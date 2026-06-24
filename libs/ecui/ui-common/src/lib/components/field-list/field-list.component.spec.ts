@@ -246,4 +246,35 @@ describe('FieldListComponent', () => {
     });
   });
 
+  describe('hiddenMembers', () => {
+    const allFieldKeys = () =>
+      Object.values(component.categorisedData).flatMap(c => c.data).map(d => d.key);
+
+    it('should exclude members listed in hiddenMembers and keep the rest', () => {
+      const cats = buildDisplayCategories();
+      component.displayCategories = cats;
+      component.hiddenMembers = ['code'];
+
+      component.ngOnChanges({ hiddenMembers: new SimpleChange([], ['code'], true) });
+
+      const keys = allFieldKeys();
+      expect(keys).not.toContain('code');
+      expect(keys).toContain('description');
+      expect(keys).toContain('unit');
+    });
+
+    it('should include every member when hiddenMembers is empty', () => {
+      const cats = buildDisplayCategories();
+      component.displayCategories = cats;
+      component.hiddenMembers = [];
+
+      component.ngOnChanges({ hiddenMembers: new SimpleChange(['code'], [], false) });
+
+      const keys = allFieldKeys();
+      expect(keys).toContain('code');
+      expect(keys).toContain('description');
+      expect(keys).toContain('unit');
+    });
+  });
+
 });

@@ -5,6 +5,7 @@ import { CostItem } from './cost-item';
 import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { EstimateItem } from './estimate-item';
 import { TypeId } from './TypeId';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('EstimateFieldInfoTemplates', () => {
   beforeEach(async() => {
@@ -22,6 +23,28 @@ describe('EstimateFieldInfoTemplates', () => {
         { provide: TranslocoService, useValue: <any>{translate() {}} }
       ]
     }).compileComponents();
+  });
+
+  describe('templateFieldsTotalsPageRowItems cost-type predicates', () => {
+    it('should expand the per-cost-category total columns via predicate functions, one per category', () => {
+      const costTypeTemplates = EstimateFieldInfoTemplates.templateFieldsTotalsPageRowItems
+        .filter(t => t.templateTableTypeId === TypeId.CostType);
+
+      // five computed cost-category total columns: Labor, Material, Equipment, Subcontractor, Other
+      expect(costTypeTemplates.length).toBe(5);
+
+      // each uses a predicate function for templateTestProperty (not a string property name)
+      costTypeTemplates.forEach(t => expect(typeof t.templateTestProperty).toBe('function'));
+
+      const matchCount = (category: CostCategory) =>
+        costTypeTemplates.filter(t => (t.templateTestProperty as (ct: any) => boolean)({ costCategory: category })).length;
+
+      expect(matchCount(CostCategory.Labor)).toBe(1);
+      expect(matchCount(CostCategory.Material)).toBe(1);
+      expect(matchCount(CostCategory.Equipment)).toBe(1);
+      expect(matchCount(CostCategory.Subcontractor)).toBe(1);
+      expect(matchCount(CostCategory.Other)).toBe(1);
+    });
   });
 
   describe('translateDisplayNames', () => {
@@ -73,38 +96,9 @@ describe('EstimateFieldInfoTemplates', () => {
   });
 
   describe('getTemplateFieldsEstimateItems', () => {
-    it('should exclude LabEq fields and change code field dataEntryMode to TextInput when labor rate tables are disabled', () => {
-      const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, true);
-
-      const fieldSuffixes = [
-        CostItem.nameof('nameFromCode'),
-        CostItem.nameof('rateTableDatabaseName'),
-        CostItem.nameof('rateTableName'),
-        CostItem.nameof('rateTableColumnName')
-      ];
-
-      const baseLabEqCount = baseTemplates.filter(template =>
-        fieldSuffixes.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`))
-      ).length;
-
-      expect(disabledTemplates.length).toBe(baseTemplates.length - baseLabEqCount);
-
-      // Verify LabEq fields are not present
-      const labEqField = disabledTemplates.find(template =>
-        fieldSuffixes.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`))
-      );
-      expect(labEqField).toBeUndefined();
-
-      // Verify code field gets TextInput mode (was AutoComplete)
-      const codeFieldPath = `${EstimateItem.nameof('costItemsByCode')}.{{code}}.${CostItem.nameof('code')}`;
-      const codeField = disabledTemplates.find(template => template.fieldInfo.fieldName === codeFieldPath);
-      expect(codeField?.fieldInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
-    });
-
     it('should exclude isActive field when Alternates are disabled', () => {
-      const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, false);
+      const baseTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, false);
+      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, false);
 
       expect(disabledTemplates.length).toBe(baseTemplates.length - 1);
 
@@ -114,12 +108,23 @@ describe('EstimateFieldInfoTemplates', () => {
       expect(isActiveField).toBeUndefined();
     });
 
-    it('should return all template fields when both laborRateTables and Alternates are enabled', () => {
+    it('should return all template fields when Alternates and equipment fleet tables are enabled', () => {
       const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
       const allTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, true);
 
       expect(allTemplates.length).toBe(baseTemplates.length);
       expect(allTemplates).toBe(baseTemplates);
+    });
+
+    it('should exclude equipment fleet table templates when the feature flag is disabled', () => {
+      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, false);
+      const enabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, true);
+
+      expect(enabledTemplates.length).toBe(disabledTemplates.length + 4);
+      expect(disabledTemplates.filter(template => template.fieldInfo.fieldName.endsWith(`.${CostItem.nameof('nameFromCode')}`)).length).toBe(1);
+      expect(enabledTemplates.filter(template => template.fieldInfo.fieldName.endsWith(`.${CostItem.nameof('nameFromCode')}`)).length).toBe(2);
+      expect(disabledTemplates.filter(template => template.fieldInfo.fieldName.endsWith(`.${CostItem.nameof('rateTableName')}`)).length).toBe(1);
+      expect(enabledTemplates.filter(template => template.fieldInfo.fieldName.endsWith(`.${CostItem.nameof('rateTableName')}`)).length).toBe(2);
     });
   });
 });

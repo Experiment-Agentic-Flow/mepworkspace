@@ -9,12 +9,9 @@ import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-e
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
-import {
-  HcuiMcaaFeatureModule,
-} from '@hcworkspace/hcui/mcaa/feature';
+import { HcuiMcaaFeatureModule } from '@hcworkspace/hcui/mcaa/feature';
 import {
   HcuiProjectsFeatureModule,
-  StateService as ProjectsHcuiFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import { HcuiSharedUtilBreadcrumbsModule } from '@hcworkspace/hcui/shared/util/breadcrumbs';
@@ -22,7 +19,6 @@ import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } fro
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
-import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
 import {
@@ -100,7 +96,11 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/d
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
-import { SharedEstimatingGridViewsDataAccessModule, GRID_VIEWS_CONFIG, GridViewsConfig } from '@hcworkspace/shared/estimating/grid-views/data-access';
+import {
+  SharedEstimatingGridViewsDataAccessModule,
+  GRID_VIEWS_CONFIG,
+  GridViewsConfig,
+} from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
 import {
@@ -200,10 +200,8 @@ import { DistributorManagementFeatureStateService } from './module-services/dist
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
-import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
@@ -278,7 +276,6 @@ const providers: EnvironmentProviders | Provider = [
   { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
   { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
   { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
-  { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
   { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
   { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
@@ -342,7 +339,7 @@ const providers: EnvironmentProviders | Provider = [
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules')()
       ),
       //When this is enabled for all users in hcui, set this flag to signal(true)
-      feature_ai_takeoff_designations: featureFlagsApi.getFlagStatus('TruEst_DesignationLinkAutocount'),      
+      feature_ai_takeoff_designations: featureFlagsApi.getFlagStatus('TruEst_DesignationLinkAutocount'),
     };
   }),
 
@@ -351,10 +348,6 @@ const providers: EnvironmentProviders | Provider = [
       feature_companyDetails: signal(env.environment.featureCompanyDetails),
     };
   }),
-  {
-    provide: ProjectsHcuiFeatureStateServiceInterface,
-    useExisting: ProjectsFeatureStateService,
-  },
   {
     provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
     useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
@@ -424,7 +417,7 @@ const providers: EnvironmentProviders | Provider = [
     // Provide a no-op to indicate delegation is configured without dispatching actions.
     return {
       delegateScaleChangeHandling: true,
-      showSpinnerDuringScaleChange: true,
+      showSpinnerDuringScaleChange: signal(true),
     };
   }),
   provideUserProfileConfig((): UserProfileConfig => {

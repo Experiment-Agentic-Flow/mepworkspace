@@ -208,7 +208,7 @@ export class BulkEditEffects {
     this.actions$.pipe(
       ofType(BulkEditActions.batchApplyProtectiveDevicesSuccess),
       switchMap((action) =>
-        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds }))
+        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
       )
     )
   );
@@ -255,6 +255,30 @@ export class BulkEditEffects {
     )
   );
 
+  batchApplyLoadsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyLoadsSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitBulkLoadTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
+      )
+    )
+  );
+
+  emitBulkLoadTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitBulkLoadTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds
+          }
+        });
+        return of(BulkEditActions.emitBulkLoadTriggeredEventsSuccess());
+      })
+    )
+  );
+
   waitForExtraInfo$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.waitForExtraInfo),
@@ -271,7 +295,7 @@ export class BulkEditEffects {
       switchMap((action) =>
         merge(
           of(BulkEditActions.waitForExtraInfo({ discriminator: 'load' })),
-          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds).pipe(
+          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds ?? undefined).pipe(
             map((loads) => BulkEditActions.getBulkLoadsSuccess({ loads })),
             catchError((error) => of(BulkEditActions.getBulkLoadsFailure({ error })))
           )
@@ -344,7 +368,7 @@ export class BulkEditEffects {
       ofType(BulkEditActions.updateExtraInfo),
       withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectExtraInfo))),
       switchMap(([action, extraInfo]) => {        
-        let columns = action.ExtraInfo.Columns ?? [];
+        let columns = action.ExtraInfo?.Columns ?? [];
         console.log('Columns length:', columns.length);
         if(!columns || columns.length === 0) {
           console.log('No columns found in action payload, falling back to extraInfo from state');

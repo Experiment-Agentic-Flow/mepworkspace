@@ -1,10 +1,11 @@
 import { Component, EventEmitter, Output } from '@angular/core';
+import { DxFileUploaderModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-drawing-file-uploader',
+  imports: [DxFileUploaderModule],
   templateUrl: './drawing-file-uploader.component.html',
   styleUrls: ['./drawing-file-uploader.component.scss'],
-  standalone: false
 })
 export class DrawingFileUploaderComponent {
   @Output() fileUploaded = new EventEmitter<File>();

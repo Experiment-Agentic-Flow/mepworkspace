@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
-import { BehaviorSubject, take } from 'rxjs';
+import { BehaviorSubject, combineLatest, take } from 'rxjs';
 
 import * as FileProcessingActions from './file-processing.actions';
 import * as FileProcessingSelectors from './file-processing.selectors';
@@ -20,7 +20,8 @@ export class FileProcessingFacade {
   manufacturers$ = this.store.pipe(select(FileProcessingSelectors.selectManufacturers));
   fileProcessingJobs$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJobs));
   fileProcessingJob$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJob));
-  calculations$ = this.store.pipe(select(FileProcessingSelectors.selectCalculations));
+  calculations$ = this.store.pipe(select(FileProcessingSelectors.selectCalculationsWithPk));
+  primaryKeyTargetFields$ = this.store.pipe(select(FileProcessingSelectors.selectPrimaryKeyTargetFields));
   comparisonResults$ = this.store.pipe(select(FileProcessingSelectors.selectComparisonResults));
 
   uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
@@ -41,8 +42,12 @@ export class FileProcessingFacade {
   confirmSaveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingFailure));
   getCalculationsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationsSuccess));
   getCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationsFailure));
-  confirmCalculationsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsSuccess));
-  confirmCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsFailure));
+  saveAndConfirmCalculationsSuccess$ = this.actions$.pipe(
+    ofType(FileProcessingActions.saveAndConfirmCalculationsSuccess)
+  );
+  saveAndConfirmCalculationsFailure$ = this.actions$.pipe(
+    ofType(FileProcessingActions.saveAndConfirmCalculationsFailure)
+  );
   getComparisonResultsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsSuccess));
   getComparisonResultsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsFailure));
   confirmTransformationSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationSuccess));
@@ -55,9 +60,14 @@ export class FileProcessingFacade {
   downloadTransformationErrorReportFailure$ = this.actions$.pipe(
     ofType(FileProcessingActions.downloadTransformationErrorReportFailure)
   );
+  downloadRawFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.downloadRawFileSuccess));
+  downloadRawFileFailure$ = this.actions$.pipe(ofType(FileProcessingActions.downloadRawFileFailure));
 
   private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
   readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
+
+  private readonly _pendingCalculationFields$ = new BehaviorSubject<string[]>([]);
+  readonly pendingCalculationFields$ = this._pendingCalculationFields$.asObservable();
 
   dispatchComparisonApproved(): void {
     this._comparisonApproved$.next(true);
@@ -65,6 +75,10 @@ export class FileProcessingFacade {
 
   clearComparisonApproved(): void {
     this._comparisonApproved$.next(false);
+  }
+
+  setPendingCalculationFields(fields: string[]): void {
+    this._pendingCalculationFields$.next(fields);
   }
 
   uploadFile(file: File, metadata: FileMetadata): void {
@@ -135,13 +149,30 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.getCalculations({ fileId }));
   }
 
-  confirmCalculations(fileId: string): void {
-    this.store.dispatch(FileProcessingActions.confirmCalculations({ fileId }));
+  togglePrimaryKey(targetField: string): void {
+    this.store.dispatch(FileProcessingActions.togglePrimaryKeyTargetField({ targetField }));
+  }
+
+  saveAndConfirmCalculations(fileId: string, excludedFields: string[] = []): void {
+    combineLatest([this.store.pipe(select(FileProcessingSelectors.selectCalculations)), this.primaryKeyTargetFields$])
+      .pipe(take(1))
+      .subscribe(([calculations, primaryKeyTargetFields]) => {
+        const filteredCalculations = calculations.filter((c) => !excludedFields.includes(c.targetField));
+        const filteredPrimaryKeyFields = primaryKeyTargetFields.filter((f) => !excludedFields.includes(f));
+        this.store.dispatch(
+          FileProcessingActions.saveAndConfirmCalculations({
+            fileId,
+            calculations: filteredCalculations,
+            primaryKeyTargetFields: filteredPrimaryKeyFields,
+          })
+        );
+      });
   }
 
   loadComparisonResults(fileId: string, pageNumber: number, pageSize: number, status?: string): void {
     this.store.dispatch(FileProcessingActions.getComparisonResults({ fileId, pageNumber, pageSize, status }));
   }
+
   confirmTransformation(fileId: string): void {
     this.store.dispatch(FileProcessingActions.confirmTransformation({ fileId }));
   }
@@ -152,5 +183,9 @@ export class FileProcessingFacade {
 
   downloadTransformationErrorReport(fileId: string): void {
     this.store.dispatch(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+  }
+
+  downloadRawFile(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.downloadRawFile({ fileId }));
   }
 }

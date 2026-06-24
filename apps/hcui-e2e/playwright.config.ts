@@ -3,19 +3,19 @@
  */
 
 import { defineConfig, devices } from '@playwright/test';
-import { ConfigurationHelper } from './src/Core/Configuration/configuration-helper';
+import { ConfigurationHelper } from './src/core/configuration/configuration-helper';
 
 /**
  * Playwright configuration for hcui-e2e.
  *
  * To switch environments, change "executionEnvironment" in config/app-execution-env.json.
- * Each environment JSON (DevEnv.json, StgEnv.json, LocalEnv.json) contains the correct
+ * Each environment JSON (dev-env.json, stg-env.json, local-env.json) contains the correct
  * BaseUrl and credential keys for that environment — no environment variables are required.
  *
  * Run all tests:        npx playwright test
  * Run headed:           npx playwright test --headed
  * Run with UI mode:     npx playwright test --ui
- * Run specific file:    npx playwright test src/Tests/Login/Login.spec.ts
+ * Run specific file:    npx playwright test src/tests/est-mep/create-project.spec.ts
  * View HTML report:     npx playwright show-report
  */
 
@@ -27,20 +27,37 @@ const isCI = !!process.env['CI'];
 const isLocalhost = baseURL.includes('localhost') || baseURL.includes('127.0.0.1');
 
 export default defineConfig({
-  testDir: './src/Tests',
+  testDir: './src/tests',
 
   // Resolve Azure App Config credentials once before any worker starts.
   // global-setup.ts ALSO performs an initial headless Cognito login and writes
   // .auth/ProjectOwner.json so tests that read AUTH_FILE before the worker
   // fixture has run (none in the EstMep suite, but defensive) still see a
   // valid storageState. The EstMep-ProjectOwner project additionally re-logs
-  // in per worker via the `loggedInContext` worker fixture in src/Fixtures
+  // in per worker via the `loggedInContext` worker fixture in src/fixtures
   // (preserves the in-memory NgRx state the takeoff route resolver needs).
-  globalSetup: require.resolve('./global-setup'),
+  globalSetup: './global-setup.ts',
+
+  /**
+   * Global teardown — runs ONCE in the main process after all workers finish
+   * (pass, fail, or Playwright-level timeout / --max-failures). Deletes the
+   * shared drawing-bearing estimate (project + drawings + scales + estimate)
+   * provisioned by Drawing.seed.spec.ts so no orphaned resources accumulate
+   * across suite runs.
+   *
+   * Why here rather than a fixture `finally` block: a SIGINT/SIGTERM kill
+   * during a test run bypasses `finally` blocks in worker processes entirely.
+   * The main-process teardown is the last reliable hook in Playwright's
+   * lifecycle and is the correct home for "must-delete" global resources.
+   *
+   * Note: a hard SIGKILL / OOM-kill will still bypass this. The seed's own
+   * idempotency guard (GET the stale id → 404 → provision fresh) ensures
+   * the NEXT seed run self-heals without operator intervention.
+   */
+  globalTeardown: './global-teardown.ts',
 
   /**
    * Global per-test timeout (ms). Individual specs may override with test.setTimeout().
-   * Login.spec.ts overrides to 90 000 ms to account for Cognito redirect latency.
    */
   timeout: 30_000,
 
@@ -68,7 +85,7 @@ export default defineConfig({
    *      (see `Utils/run-id.ts`) handle within-worker collisions only.
    *   2. Shared auth file — `AUTH_FILE` (`.auth/ProjectOwner.json`) is
    *      a single static path. The `loggedInContext` worker fixture in
-   *      `src/Fixtures/index.ts` writes the live storageState to that
+   *      `src/fixtures/index.ts` writes the live storageState to that
    *      path so the API helpers can read the bearer token from disk.
    *      With >1 worker, peer workers would race overwriting writes
    *      and any concurrent `extractBearerToken(AUTH_FILE)` read could
@@ -128,15 +145,15 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
       // EstMep specs go through the worker-scoped `loggedInContext`
-      // fixture in `src/Fixtures/index.ts` for their session, not the
+      // fixture in `src/fixtures/index.ts` for their session, not the
       // chromium project's default unauthenticated context. Skip them
       // here so they only run under their own project below.
-      testIgnore: /EstMep[\\/]/,
+      testIgnore: /est-mep[\\/]/,
     },
 
     // EstMep tests — each worker drives a fresh Cognito UI login on
     // first use (see the `loggedInContext` worker fixture in
-    // `src/Fixtures/index.ts`) and reuses the resulting BrowserContext
+    // `src/fixtures/index.ts`) and reuses the resulting BrowserContext
     // + Page for every test in the worker. We deliberately do NOT set
     // `storageState` here: the previous `storageState`-replay design
     // restored cookies + localStorage but lost the in-memory NgRx
@@ -146,7 +163,8 @@ export default defineConfig({
     // and is what makes the dblclick → takeoff navigation reliable.
     {
       name: 'EstMep-ProjectOwner',
-      testMatch: /EstMep[\\/].*\.spec\.ts/,
+      testMatch: /est-mep[\\/].*\.spec\.ts/,
+      testIgnore: /est-mep[\\/].*\.seed\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chrome',

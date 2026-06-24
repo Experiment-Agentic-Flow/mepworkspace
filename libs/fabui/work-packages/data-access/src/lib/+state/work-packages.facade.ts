@@ -6,7 +6,7 @@ import {
   SearchWorkPackagesRequest,
   WorkPackageCreationDefaults,
   PaginationMetadata,
-} from '@hcworkspace/fabui/work-packages/model';
+} from '@hcworkspace/fabui/work-packages/models';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';

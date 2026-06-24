@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  computed,
   forwardRef,
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
@@ -60,7 +62,7 @@ export type { ISelectOption };
       [options]="options()"
       [required]="required()"
       [size]="size()"
-      [value]="currentValue"
+      [value]="currentValue()"
       (inputChange)="onInputChange($event)"
       (inputBlur)="onInputBlur()"
     ></modus-wc-select>
@@ -85,6 +87,8 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
   options = input<ISelectOption[]>([]);
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
+  /** Sets the initial/controlled value when not using a form control. */
+  value = input<string | undefined>(undefined);
 
   // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
   /** Renders a `<fabui-modus-wc-label>` above the select. Takes precedence over `label` for Angular-controlled styling. */
@@ -97,7 +101,8 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
   valueChange = output<string>();
 
   // ---- Internal state ----
-  currentValue = '';
+  private readonly _internalValue = signal('');
+  readonly currentValue = computed(() => this.value() ?? this._internalValue());
   isDisabled = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
@@ -107,8 +112,7 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
   // ---- ControlValueAccessor ----
 
   writeValue(value: string | null): void {
-    this.currentValue = value ?? '';
-    this.cdr.markForCheck();
+    this._internalValue.set(value ?? '');
   }
 
   registerOnChange(fn: (value: string) => void): void {
@@ -128,7 +132,7 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
 
   onInputChange(event: CustomEvent<InputEvent> | Event): void {
     const value = extractStringValue(event);
-    this.currentValue = value;
+    this._internalValue.set(value);
     this.onChange(value);
     this.valueChange.emit(value);
   }

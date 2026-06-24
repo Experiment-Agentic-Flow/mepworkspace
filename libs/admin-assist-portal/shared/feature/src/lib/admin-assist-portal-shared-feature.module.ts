@@ -20,6 +20,9 @@ import { UserRoleTypeDisplayPipe } from './pipes/user-role-type-display.pipe';
 import { AvailableFiltersPipe } from './pipes/available-filters.pipe';
 import { FilterTypePipe } from './pipes/filter-type.pipe';
 import { FilterLabelPipe } from './pipes/filter-label.pipe';
+import { StepperComponent } from './containers/stepper/stepper.component';
+import { ShortNameFormatPipe } from './pipes/short-name-format.pipe';
+import { AdminAssistPortalSharedDataAccessModule } from '@hcworkspace/admin-assist-portal/shared/data-access';
 
 @NgModule({
   imports: [
@@ -28,9 +31,11 @@ import { FilterLabelPipe } from './pipes/filter-label.pipe';
     TranslocoLocaleModule,
     DragDropModule,
     MatExpansionModule,
-    SharedUserInterfaceMepSliderPanelModule
+    SharedUserInterfaceMepSliderPanelModule,
+    AdminAssistPortalSharedDataAccessModule
   ],
   declarations: [
+    StepperComponent,
     InfoModalComponent,
     ColumnChooserComponent,
     GridPaginationComponent,
@@ -40,6 +45,7 @@ import { FilterLabelPipe } from './pipes/filter-label.pipe';
     CommaSeparatorPipe,
     PhoneNumberFormatPipe,
     UserNameFormatPipe,
+    ShortNameFormatPipe,
     CompanyStatusFormatPipe,
     CommunicationMethodFormatPipe,
     UserRoleTypeDisplayPipe,
@@ -48,6 +54,7 @@ import { FilterLabelPipe } from './pipes/filter-label.pipe';
     FilterLabelPipe
   ],
   exports: [
+    StepperComponent,
     InfoModalComponent,
     ColumnChooserComponent,
     GridPaginationComponent,
@@ -57,6 +64,7 @@ import { FilterLabelPipe } from './pipes/filter-label.pipe';
     CommaSeparatorPipe,
     PhoneNumberFormatPipe,
     UserNameFormatPipe,
+    ShortNameFormatPipe,
     CompanyStatusFormatPipe,
     CommunicationMethodFormatPipe,
     UserRoleTypeDisplayPipe,

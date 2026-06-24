@@ -1,0 +1,22 @@
+
+.modal-container {
+  width: 100%;
+  height: 435px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.message {
+  font-weight: 400;
+  color: #6A6E79;
+  font-size: 20px;
+  line-height: 32px;
+}
+
+:host ::ng-deep {
+  .modus-wc-modal-box {
+    max-width: 900px;
+    background-color: #FFFFFF;
+  }
+}

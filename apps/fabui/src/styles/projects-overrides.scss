@@ -1,3 +1,11 @@
+//--- we need solid colors for table style overrides, as the "transparent" value causes issues with the sticky columns and rows (overlapping background colors) ---
+:root {
+  --fab-color-interactive-pale: #dcedf9;
+  @media (prefers-color-scheme: dark) {
+    --fab-color-interactive-pale: #1a4c67;
+  }
+}
+
 /*--- PROJECTS__PROJECT-LIST--TABLE ---*/
 .PROJECTS__PROJECT-LIST--TABLE {
   background-color: transparent;
@@ -15,13 +23,13 @@
     border-radius: var(--fab-radius-lg);
   }
 
-  & .dx-bordered-top-view {
+  & .dx-datagrid-headers {
     background-color: var(--fab-color-surface-secondary);
     border-color: var(--fab-color-surface-page);
-    /*box-shadow: var(--fab-shadow-sm);*/
 
     border-top-left-radius: var(--fab-radius-lg);
     border-top-right-radius: var(--fab-radius-lg);
+    box-shadow: var(--fab-shadow-sm);
 
     & .dx-row {
       background-color: transparent;
@@ -32,53 +40,124 @@
         color: var(--modus-wc-color-base-content);
         border-color: var(--fab-color-surface-secondary);
       }
+
+      &.dx-header-row {
+        & .dx-datagrid-sticky-column-left,
+        & .dx-datagrid-sticky-column-right {
+          background-color: var(--fab-color-surface-secondary);
+        }
+        & .dx-datagrid-sticky-column-left {
+          border-top-left-radius: var(--fab-radius-lg);
+        }
+        & .dx-datagrid-sticky-column-right {
+          border-top-right-radius: var(--fab-radius-lg);
+        }
+      }
+
     }
+
+    & .dx-datagrid-sticky-column-border-left {
+      border-left: 1px solid var(--fab-color-surface-secondary) !important;
+    }
+  
+    & .dx-datagrid-sticky-column-border-right {
+      border-right: 1px solid var(--fab-color-surface-secondary) !important;
+    }
+
   }
 
-  & .dx-bordered-bottom-view {
+  & .dx-datagrid-rowsview {
     border-color: var(--fab-color-surface-page);
     border-bottom-left-radius: var(--fab-radius-lg);
     border-bottom-right-radius: var(--fab-radius-lg);
+    box-shadow: var(--fab-shadow-sm);
 
     & .dx-row {
-      background-color: var(--modus-wc-color-base-100);
+
+      background-color: var(--fab-color-surface-primary);
+
+      & td {
+        border: none !important;
+        padding: 1.5rem 0.5rem !important;
+        vertical-align: middle !important;
+        background-color: var(--fab-color-surface-primary);
+
+        &.dx-datagrid-sticky-column-left {
+          background-color: var(--fab-color-surface-primary);
+          box-shadow: 1px 0 0 0 var(--fab-color-border-default);
+        }
+        &.dx-datagrid-sticky-column-right {
+          background-color: var(--fab-color-surface-primary);
+          box-shadow: -1px 0 0 0 var(--fab-color-border-default);
+        }
+        &.dx-datagrid-sticky-column-border-left {
+          border-left: none;
+        }
+        &.dx-datagrid-sticky-column-border-right {
+          border-right: none;
+        }
+      }
 
       &.dx-row-alt {
-        background: var(--modus-wc-color-base-page);
+        background-color: var(--fab-color-surface-page);
         & td {
-          background: var(--modus-wc-color-base-page);
+          background-color: var(--fab-color-surface-page);
+          &.dx-datagrid-sticky-column-right {
+            background-color: var(--fab-color-surface-page);
+          }
+          &.dx-datagrid-sticky-column-left {
+            background-color: var(--fab-color-surface-page);
+          }
         }
       }
 
       &.dx-state-hover {
-        background: var(--modus-wc-color-blue-pale);
-        @media (prefers-color-scheme: dark) {
-          background-color: color-mix(in sRGB, var(--modus-wc-color-primary) 30%, transparent);
+        background-color: var(--fab-color-surface-secondary);
+        & td {
+          background-color: var(--fab-color-surface-secondary);
+          &.dx-datagrid-sticky-column-right {
+            background-color: var(--fab-color-surface-secondary);
+          }
+          &.dx-datagrid-sticky-column-left {
+            background-color: var(--fab-color-surface-secondary);
+          }
         }
       }
 
-      & td {
-        border: none;
-        padding: 1.5rem 0.5rem;
-        border-color: var(--fab-color-surface-page);
-        vertical-align: middle;
+      &.dx-row-focused {
+        background-color: var(--fab-color-interactive-pale);
+        & td {
+          background-color: var(--fab-color-interactive-pale);
+          &.dx-datagrid-sticky-column-right {
+            background-color: var(--fab-color-interactive-pale);
+          }
+          &.dx-datagrid-sticky-column-left {
+            background-color: var(--fab-color-interactive-pale);
+          }
+        }
       }
+
+      &.dx-selection, &.dx-selection.dx-row-focused, &.dx-selection.dx-state-hover {
+        background-color: var(--fab-color-interactive-pale);
+        & td {
+          background-color: var(--fab-color-interactive-pale);
+          &.dx-datagrid-sticky-column-right {
+            background-color: var(--fab-color-interactive-pale);
+          }
+          &.dx-datagrid-sticky-column-left {
+            background-color: var(--fab-color-interactive-pale);
+          }
+        }
+      }
+
     }
+
   }
 
   & .dx-datagrid .dx-datagrid-headers {
     position: sticky;
     top: 0;
     z-index: 1000;
-  }
-
-  .modus-wc-chip-label {
-    font-size: var(--fab-font-size-sm);
-    line-height: 1rem;
-    max-width: 9rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
 }

@@ -1,0 +1,85 @@
+.work-package-list__layout--widget-controls-container {
+  padding: 0 1rem;
+  @media (max-width: 768px) {
+    padding: 0 0.5rem;
+  }
+}
+
+.work-package-list__layout--widget {
+  padding: 0.5rem;
+
+  background-color: var(--fab-color-surface-primary);
+  color: var(--fab-color-text-primary);
+  border: 1px solid var(--fab-color-border-default, #b7b9c3);
+  border-radius: var(--fab-radius-lg);
+  box-shadow: var(--fab-shadow-sm);
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: var(--fab-shadow-md);
+  }
+}
+
+.work-package-list__controls {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.work-package-list__control-group {
+  display: flex;
+  flex-direction: row;
+  gap: 0.125rem;
+  justify-content: flex-start;
+
+  &.search-group {
+    max-width: 20rem;
+    @media (max-width: 768px) {
+      display: flex;
+      flex-grow: 1;
+      max-width: 100%;
+    }
+  }
+
+  &.pagination-group {
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+
+    & .pagination-details {
+      font-weight: 500;
+      color: var(--fab-color-text-secondary, #585c65);
+      font-size: 0.875rem;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 768px) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    &.view-mode-group {
+      display: none;
+    }
+  }
+}
+
+//--- modus bug fix: normalize border radius values for grouped buttons
+:host ::ng-deep modus-wc-button-group.modus-wc-button-group {
+  & modus-wc-button .modus-wc-btn.modus-wc-btn-md {
+    border-radius: 0;
+  }
+  & modus-wc-button:first-child .modus-wc-btn.modus-wc-btn-md {
+    border-end-start-radius: var(--modus-wc-border-radius-md, 0.5rem);
+    border-start-start-radius: var(--modus-wc-border-radius-md, 0.5rem);
+  }
+  & modus-wc-button:last-child .modus-wc-btn.modus-wc-btn-md {
+    border-end-end-radius: var(--modus-wc-border-radius-md, 0.5rem);
+    border-start-end-radius: var(--modus-wc-border-radius-md, 0.5rem);
+  }
+}

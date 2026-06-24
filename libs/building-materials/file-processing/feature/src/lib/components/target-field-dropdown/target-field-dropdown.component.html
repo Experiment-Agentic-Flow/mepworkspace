@@ -1,0 +1,39 @@
+<dx-drop-down-button
+  class="target-field-btn"
+  [showArrowIcon]="false"
+  [useSelectMode]="false"
+  [disabled]="disabled()"
+  [dropDownOptions]="dropDownOptions"
+  [template]="'actionBtn'"
+  dropDownContentTemplate="fieldContent"
+>
+  <div *dxTemplate="let _ of 'actionBtn'" class="target-field-btn-content">
+    <modus-wc-icon name="add" size="xs"></modus-wc-icon>
+    <span>Select EDMS Target Field</span>
+  </div>
+  <div *dxTemplate="let _ of 'fieldContent'" class="field-dropdown-panel">
+    <div class="panel-search">
+      <div class="search-input-wrapper">
+        <modus-wc-icon name="search" size="sm" class="search-icon"></modus-wc-icon>
+        <dx-text-box
+          class="panel-search-input"
+          placeholder="Search"
+          valueChangeEvent="input"
+          [value]="searchText()"
+          (valueChange)="onSearchChange($event)"
+        >
+        </dx-text-box>
+      </div>
+    </div>
+    <dx-scroll-view class="panel-scroll">
+      <ul class="panel-list">
+        @if (filteredOptions().length === 0) {
+          <li class="panel-no-results">No results found</li>
+        }
+        @for (option of filteredOptions(); track option) {
+          <li class="panel-item" (click)="selectItem(option)">{{ option }}</li>
+        }
+      </ul>
+    </dx-scroll-view>
+  </div>
+</dx-drop-down-button>

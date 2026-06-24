@@ -2,13 +2,11 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { Project, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -41,7 +39,7 @@ describe('SetProjectComponent', () => {
     spyOnAllFunctions(estimatesFacade);
 
     await TestBed.configureTestingModule({
-      declarations: [SetProjectComponent, MockComponent(ManageProjectComponent), MockComponent(DxPopupComponent)],
+      declarations: [SetProjectComponent, MockComponent(DxPopupComponent)],
       imports: [
         RouterTestingModule,
         TranslocoTestingModule.forRoot({
@@ -164,10 +162,6 @@ describe('SetProjectComponent', () => {
     it('should let the the content from popup to be scrollable', () => {
       createComponent();
 
-      component.projectMode = 'select';
-      fixture.detectChanges();
-      const popup = fixture.debugElement.query(By.css('#select-existing-project-popup-id'))
-        .componentInstance as DxPopupComponent;
       const contentElement = {
         onmousewheel: null,
       };
@@ -179,7 +173,7 @@ describe('SetProjectComponent', () => {
         stopPropagation: jest.fn().mockImplementation(() => {}),
       };
 
-      popup.onContentReady.emit(args);
+      component.onContentReady(args);
       contentElement.onmousewheel(e);
 
       expect(e.stopPropagation).toHaveBeenCalled();

@@ -3,7 +3,6 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -31,7 +30,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsApi, DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
@@ -57,19 +56,13 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
+import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 @Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
 class DrawingCompareAlignV2ContainerStubComponent {
   @Output() deactivateDrawingCompare = new EventEmitter();
   @Output() toggleSpinner = new EventEmitter();
 }
-
-@Component({ selector: 'mep-drawing-compare-align-container', template: '', standalone: false })
-class DrawingCompareAlignContainerStubComponent {
-  @Output() deactivateDrawingCompare = new EventEmitter();
-  @Output() toggleSpinner = new EventEmitter();
-}
-import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
   // Window size constants for all tests
@@ -89,7 +82,6 @@ describe('GraphicalTakeoffComponent', () => {
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCompareApi: DrawingCompareApi;
   let estimatesApi: EstimatesApi;
-  let featureFlagsApi: FeatureFlagsApi;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
   let linkedViewService: LinkedViewService;
   let mepDialogService: MepDialogService;
@@ -99,6 +91,7 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
   let drawingsApi: DrawingsApi;
+  let drawingsConfigService: DrawingsConfigService;
   let mepAuthenticationApi: AuthenticateApi;
   let gridRefreshService: GridRefreshService;
   let annotationPersistencePreparationService: AnnotationPersistencePreparationService;
@@ -183,11 +176,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(drawingCompareApi);
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
-    spyOnAllFunctions(featureFlagsApi);
-
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId: signal(null),
     });
@@ -269,10 +257,14 @@ describe('GraphicalTakeoffComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       isChangeScaleInProgress: signal(false),
-      showSpinnerDuringScaleChange: true,
       selectedDrawing$: of({} as Drawing),
     });
     spyOnAllFunctions(drawingsApi);
+
+    drawingsConfigService = MockService(DrawingsConfigService, {
+      showSpinnerDuringScaleChange: signal(true),
+    });
+    spyOnAllFunctions(drawingsConfigService);
 
     gridRefreshService = MockService(GridRefreshService);
     spyOnAllFunctions(gridRefreshService);
@@ -300,7 +292,6 @@ describe('GraphicalTakeoffComponent', () => {
         MockDirective(SpinnerDirective),
         MockComponent(TakeoffReplaceItemComponent),
         DrawingCompareAlignV2ContainerStubComponent,
-        DrawingCompareAlignContainerStubComponent,
       ],
       providers: [
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
@@ -312,7 +303,6 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: LocalStorageService, useValue: localStorageService },
@@ -325,6 +315,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: DrawingsConfigService, useValue: drawingsConfigService },
         { provide: AuthenticateApi, useValue: mepAuthenticationApi },
         { provide: GridRefreshService, useValue: gridRefreshService },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
@@ -1360,33 +1351,20 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('drawing compare container rendering', () => {
-    it('should not render either drawing compare container when alignment is not in progress', () => {
+    it('should not render the drawing compare container when alignment is not in progress', () => {
       (drawingCompareApi as any).isAlignmentInProgress = signal(false);
 
       createComponent();
 
       expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
     });
 
-    it('should render mep-drawing-compare-align-v2-container when alignment is in progress and the feature flag is enabled', () => {
+    it('should render mep-drawing-compare-align-v2-container when alignment is in progress', () => {
       (drawingCompareApi as any).isAlignmentInProgress = signal(true);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
       createComponent();
 
       expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).not.toBeNull();
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
-    });
-
-    it('should render mep-drawing-compare-align-container when alignment is in progress and the feature flag is disabled', () => {
-      (drawingCompareApi as any).isAlignmentInProgress = signal(true);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-
-      createComponent();
-
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).not.toBeNull();
     });
   });
 
@@ -2554,7 +2532,7 @@ describe('GraphicalTakeoffComponent', () => {
     describe('DrawingsApi Integration', () => {
       it('should update when isChangeScaleInProgress changes', () => {
         const scaleChangeInProgress = signal(false);
-        jest.spyOn(drawingsApi, 'isChangeScaleInProgress').mockImplementation(scaleChangeInProgress);
+        drawingsApi.isChangeScaleInProgress = scaleChangeInProgress;
 
         createComponent();
 
@@ -2569,11 +2547,11 @@ describe('GraphicalTakeoffComponent', () => {
     describe('Spinner visibility based on isChangeScaleInProgress', () => {
       it('should update spinner visibility when isChangeScaleInProgress changes', () => {
         const scaleChangeInProgress = signal(true);
-        jest.spyOn(drawingsApi, 'isChangeScaleInProgress').mockImplementation(scaleChangeInProgress);
+        const spinnerVisibility = signal(true);
+        drawingsApi.isChangeScaleInProgress = scaleChangeInProgress;
+        drawingsConfigService.showSpinnerDuringScaleChange = spinnerVisibility;
 
         createComponent();
-
-        drawingsApi.showSpinnerDuringScaleChange = true;
 
         scaleChangeInProgress.set(true);
         expect(component.isChangeScaleInProgress()).toBe(true);
@@ -2581,7 +2559,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleChangeInProgress.set(false);
         expect(component.isChangeScaleInProgress()).toBe(false);
 
-        drawingsApi.showSpinnerDuringScaleChange = false;
+        spinnerVisibility.set(false);
         expect(component.isChangeScaleInProgress()).toBe(false);
       });
     });
