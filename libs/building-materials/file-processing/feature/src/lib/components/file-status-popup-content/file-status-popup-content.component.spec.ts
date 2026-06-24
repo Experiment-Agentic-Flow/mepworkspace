@@ -8,6 +8,7 @@ import {
   FileJobStatus,
   FileJobStepName,
   FileJobStepStatus,
+  ProcessingStep,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileStatusPopupContentComponent } from './file-status-popup-content.component';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
@@ -184,21 +185,27 @@ describe('FileStatusPopupContentComponent', () => {
   });
 
   describe('redirectToStep()', () => {
-    it('should return if current url is same as one to redirect to', () => {
+    it('should emit the mapped ProcessingStep and not navigate when already on the target url', () => {
       fixture.componentRef.setInput('file', makeFile());
       fixture.detectChanges();
+      const emitSpy = jest.spyOn(component.stepSelected, 'emit');
       const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+
       (component as any).redirectToStep(step as any);
 
+      expect(emitSpy).toHaveBeenCalledWith(ProcessingStep.Mapping);
       expect((component as any).router.navigateByUrl).not.toHaveBeenCalled();
     });
 
-    it('should redirect to step if current url is different from one to redirect to', () => {
+    it('should emit the mapped ProcessingStep and navigate when on a different url', () => {
       fixture.componentRef.setInput('file', makeFile());
       fixture.detectChanges();
+      const emitSpy = jest.spyOn(component.stepSelected, 'emit');
       const step = { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress };
+
       (component as any).redirectToStep(step as any);
 
+      expect(emitSpy).toHaveBeenCalledWith(ProcessingStep.BusinessRules);
       expect((component as any).router.navigateByUrl).toHaveBeenCalled();
     });
   });
