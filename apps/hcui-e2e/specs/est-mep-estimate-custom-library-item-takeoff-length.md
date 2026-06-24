@@ -268,6 +268,9 @@ deletes the list (cascading to the item) in `afterEach`.
   expected values.
 - **Validating the Items-tab results grid columns.** The grid is used only
   to select the item; column content validation is out of scope.
+- **Error-path / server-error handling for the POST `/components/create`
+  endpoint.** Negative-path coverage (4xx/5xx responses, error toast
+  assertions) is intentionally deferred to a dedicated error-scenario ticket.
 
 ---
 
