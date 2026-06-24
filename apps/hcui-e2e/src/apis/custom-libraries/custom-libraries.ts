@@ -378,7 +378,7 @@ export class CustomLibraries {
    * the Count input when a user selects this item.
    *
    * @param name — Shared description used for both the list and its
-   *   single item. Tests should pass `E2E-CustomLibrary-Length-<runId>`
+   *   single item. Tests should pass `E2E-CL-Length-<runId>`
    *   so {@link deleteResidualLists} can recognise residual artefacts.
    * @param itemPropsOverrides — Optional realistic catalog values
    *   (catalogNumber, size, unitPrice, laborHours, etc.) — passed
@@ -408,6 +408,14 @@ export class CustomLibraries {
    *   named public wrapper (e.g. `createAreaBasedCustomLibrary`) with a
    *   matching `deleteResidualLists` prefix. Do NOT call this method
    *   directly from test code.
+   *   Prefix isolation rule (Shwetha Devarajan, HON-38418 review): each
+   *   wrapper's `deleteResidualLists` prefix MUST NOT be a `startsWith`-
+   *   prefix of any other wrapper's prefix — in either direction. This
+   *   prevents cross-spec residual cleanup collisions when multiple specs
+   *   run sequentially under the same test user.
+   *   Current prefixes:
+   *     count-based  → `"E2E-CustomLibrary-"`
+   *     length-based → `"E2E-CL-Length-"`
    */
   private async createCustomLibraryWithItem(
     name: string,
