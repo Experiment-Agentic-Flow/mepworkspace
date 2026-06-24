@@ -46,6 +46,7 @@ export class TableComponent implements OnInit {
   @Input() buttonType: ButtonTypes;
   @Input() buttonText: string;
   @Input() isDisableButton = false;
+  @Input() smallTable = false;
   @Input() primaryButtonHeight = '40px';
   @Input() dropdownButtonHeight = '40px';
   @Input() moreMenuItems: DropdownItem[] = [];
@@ -152,8 +153,6 @@ export class TableComponent implements OnInit {
     this.digitWidth = metrics.width;
   }
 
-
-
   ngOnInit() {
     if (this.rowToggleColumnFieldName) {
       this.toggleColumnIndex = this.columnInfos.findIndex(ci => ci.fieldName === this.rowToggleColumnFieldName);
@@ -202,6 +201,10 @@ export class TableComponent implements OnInit {
   }
 
   getMoremenuVisible(row: {id: string }): boolean {
+    if (!this.moreMenuItems?.length) {
+      return false;
+    }
+
     if (!this.getRowInfo?.getToggleInfo) {
       return true;
     }
@@ -354,7 +357,7 @@ export class TableComponent implements OnInit {
     this.onRowOrderChange.emit(orderEvent);
   }
 
-  onRowClick(event: Event, row: {id: string}, rowIndex:number, columnIndex: number) {
+  onRowClick(event: Event, row: {id: string}, rowIndex:number, columnIndex: number | undefined) {
     if (this.notDraggable) {
       event.stopPropagation();
     }
@@ -367,7 +370,7 @@ export class TableComponent implements OnInit {
     }
   }
 
-  onDoubleClick(event: Event, row: {id: string}, rowIndex:number, columnIndex: number) {
+  onDoubleClick(event: Event, row: {id: string}, rowIndex:number, columnIndex: number | undefined) {
     if (this.notDraggable) {
       event.stopPropagation();
     }
@@ -617,7 +620,7 @@ export class TableComponent implements OnInit {
     this.focusOnTextInput = false;
   }
 
-  textInputEditComplete(event: Event, rowIndex: number, columnIndex: number) {
+  textInputEditComplete(changed: boolean, rowIndex: number, columnIndex: number) {
     let logic = this.getTextLogic(rowIndex, columnIndex);
     let row = this._rowCollection[rowIndex];
     let fieldName = this.columnInfos[columnIndex]?.fieldName;

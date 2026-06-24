@@ -7,6 +7,7 @@ import { TranslocoTestingModule, TranslocoService } from "@jsverse/transloco";
 import { TestBed } from "@angular/core/testing";
 import { EstimateFieldsLoader } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
+import { EstimateItemDto } from "@hcworkspace/ecui/shared/estimates/model";
 
 describe('TakeoffServiceEstimateItem', () => {
   let estimate: Estimate;
@@ -34,29 +35,89 @@ describe('TakeoffServiceEstimateItem', () => {
 
   describe('getEstimateItem', () => {
     it('should return a new EstimateItem with isNormalItem true when assembly header id and member id are both defined', () => {
-      const estItem = new EstimateItem("EstimateId", 'EstItemId');
+      const estItem = { estimateId: "EstimateId", id: 'EstItemId'} as EstimateItemDto;
       estItem.assemblyHeaderId = '124';
       estItem.assemblyMemberId = '977';
 
       const ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
 
-      expect(ei).not.toBe(estItem);
       expect(ei.id).toBe('EstItemId');
       expect(ei.estimateId).toBe('EstimateId');
       expect(ei.isNormalItem).toBe(true);
     });
 
     it('should return a new EstimateItem with isNormalItem false when assembly header id is set but member id is empty', () => {
-      const estItem = new EstimateItem("EstimateId", 'EstItemId');
+      const estItem = { estimateId: "EstimateId", id: 'EstItemId'} as EstimateItemDto;
       estItem.assemblyHeaderId = '124';
       estItem.assemblyMemberId = '';
 
       const ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
 
-      expect(ei).not.toBe(estItem);
       expect(ei.id).toBe('EstItemId');
       expect(ei.estimateId).toBe('EstimateId');
       expect(ei.isNormalItem).toBe(false);
+    });
+  });
+
+  describe('stringifyPayload', () => {
+    it('should serialize an EstimateItem to a JSON string via its toDto output', () => {
+      const estItem = new EstimateItem("EstimateId", 'ItemId');
+      estItem.takeoffQuantity = 5;
+
+      const result = TakeoffServiceEstimateItem.stringifyPayload(estItem);
+
+      expect(typeof result).toBe('string');
+      const parsed = JSON.parse(result);
+      expect(parsed.id).toBe('ItemId');
+      expect(parsed.estimateId).toBe('EstimateId');
+    });
+
+    it('should produce output that round-trips through parsePayload', () => {
+      const original = new EstimateItem("EstId", 'ItemId2');
+      original.takeoffQuantity = 10;
+      original.description = 'Round-trip item';
+
+      const json = TakeoffServiceEstimateItem.stringifyPayload(original);
+      const restored = new EstimateItem("EstId", 'ItemId2');
+      TakeoffServiceEstimateItem.parsePayload(restored, json);
+
+      expect(restored.takeoffQuantity).toBe(10);
+      expect(restored.description).toBe('Round-trip item');
+    });
+  });
+
+  describe('parsePayload', () => {
+    it('should populate an EstimateItem from a JSON string payload', () => {
+      const estItem = new EstimateItem("EstimateId", 'PItem1');
+      const dto = { estimateId: "EstimateId", id: 'PItem1', description: 'Parsed desc', takeoffQuantity: 7 };
+      const jsonStr = JSON.stringify(dto);
+
+      TakeoffServiceEstimateItem.parsePayload(estItem, jsonStr);
+
+      expect(estItem.description).toBe('Parsed desc');
+      expect(estItem.takeoffQuantity).toBe(7);
+    });
+
+    it('should populate an EstimateItem from an object payload (non-string)', () => {
+      const estItem = new EstimateItem("EstimateId", 'PItem2');
+      const payload = { estimateId: "EstimateId", id: 'PItem2', description: 'Object payload', takeoffQuantity: 3 };
+
+      TakeoffServiceEstimateItem.parsePayload(estItem, payload);
+
+      expect(estItem.description).toBe('Object payload');
+      expect(estItem.takeoffQuantity).toBe(3);
+    });
+
+    it('should reset totalUnitCost and total to 0 when there are no costs', () => {
+      const estItem = new EstimateItem("EstimateId", 'PItem3');
+      estItem.totalUnitCost = 999;
+      estItem.total = 999;
+      const payload = { estimateId: "EstimateId", id: 'PItem3' };
+
+      TakeoffServiceEstimateItem.parsePayload(estItem, payload);
+
+      expect(estItem.totalUnitCost).toBe(0);
+      expect(estItem.total).toBe(0);
     });
   });
 

@@ -215,6 +215,22 @@ describe('DataAccessEffects', () => {
         done();
       });
     });
+
+    it('should classify status=0 errors as network or CORS issue', (done) => {
+      const networkError = { status: 0, message: 'Unknown Error' };
+      dataAccessService.getProjects.mockReturnValue(throwError(() => networkError));
+      actions$ = of(DataAccessActions.getProjects({ page: 1, pageSize: 10 }));
+
+      effects.getProjects$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.getProjectsFailure({ error: networkError }));
+        expect(mepToastService.error).toHaveBeenCalledWith(
+          'Error retrieving projects - Unable to reach project API (network/CORS). Verify corsaURI and backend CORS policy.',
+          'toastError-getProjects',
+          5000
+        );
+        done();
+      });
+    });
   });
 
   describe('getUsers$', () => {

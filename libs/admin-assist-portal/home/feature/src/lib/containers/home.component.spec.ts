@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { StateService } from '../application-services/state.service';
 import { CounterTypeEnum, DistributorSummary, SummaryCounters } from '@hcworkspace/admin-assist-portal/app';
 import { of, Subject } from 'rxjs';
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { TranslocoService } from '@jsverse/transloco';
 
 describe('HomeComponent', () => {
   let component: HomeComponent;
@@ -13,6 +15,8 @@ describe('HomeComponent', () => {
   let routerMock: Partial<Router>;
   let failureSubject = new Subject<void>();
   let distributorSummarySubject = new Subject<DistributorSummary>();
+  let sharedApiServiceMock: Partial<SharedApiService>;
+  let translocoServiceMock: Partial<TranslocoService>;
 
   const fakeSummaryCounters: SummaryCounters[] = [
     { counterType: CounterTypeEnum.DistributorHqsCount, counterValue: 10 },
@@ -39,6 +43,14 @@ describe('HomeComponent', () => {
   //#region Unit Tests Setup
 
   beforeEach(() => {
+    sharedApiServiceMock = {
+      showModal: jest.fn(),
+    };
+
+    translocoServiceMock = {
+      translate: jest.fn()
+    };
+
     stateServiceMock = {
       userName$: of('Dancu Vlad'),
       distributorSummary$: distributorSummarySubject.asObservable(),
@@ -56,6 +68,8 @@ describe('HomeComponent', () => {
       providers: [
         { provide: StateService, useValue: stateServiceMock },
         { provide: Router, useValue: routerMock },
+        { provide: SharedApiService, useValue: sharedApiServiceMock },
+        { provide: TranslocoService, useValue: translocoServiceMock },
         provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
@@ -86,6 +100,34 @@ describe('HomeComponent', () => {
   it('should call getDistributorSummary on init', () => {
     component.ngOnInit();
     expect(stateServiceMock.getDistributorSummary).toHaveBeenCalled();
+  });
+
+  it('should open the info modal with the right configuration', () => {
+    let sharedApiService = TestBed.inject(SharedApiService);
+    let translocoService = TestBed.inject(TranslocoService);
+    let showModalSpy = jest.spyOn(sharedApiService, 'showModal');
+
+    const translations: Record<string, string> = {
+      'home.infoModal.title': 'Fake Title',
+      'home.infoModal.subtitle': 'Fake Message',
+      'home.infoModal.confirmBtn': 'Confirm'
+    };
+
+    jest.spyOn(translocoService, 'translate').mockImplementation(
+      (key: string) => translations[key] ?? key
+    );
+
+    component.comingSoonWarning();
+
+    expect(showModalSpy).toHaveBeenCalledWith({
+      id: 'infoModal',
+      title: 'Fake Title',
+      subtitle: 'Fake Message',
+      primaryBtnText: 'Confirm',
+      secondaryBtnText: undefined,
+      useEvents: false,
+      width: "475"
+    });
   });
 
   it('should handle distributorSummary$ and populate data correctly', () => {
@@ -123,12 +165,17 @@ describe('HomeComponent', () => {
 
   it('should navigate on onSearchClick', () => {
     component.onSearchClick();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'branch-search']); // AdminAssistPortalRoutes mocked
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'branch-search']);
   });
 
   it('should navigate on onViewIntegrationsClick', () => {
     component.onViewIntegrationsClick();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'integrated-distributors']); // AdminAssistPortalRoutes mocked
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'integrated-distributors']);
+  });
+
+  it('should navigate on onTrackIntegrationsClick', () => {
+    component.onTrackIntegrationsClick();
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'distributor-integrations']);
   });
 
   it('should open sourcing url on onGoToSourcingClick', () => {

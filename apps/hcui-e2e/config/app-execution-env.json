@@ -1,5 +1,5 @@
 {
-  "executionEnvironment": "DevEnv.json",
+  "executionEnvironment": "dev-env.json",
   "useAzureAppConfig": true,
   "azureAppConfigEnvironment": "dev",
   "azureAppConfigDomains": ["Estimating"],

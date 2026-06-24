@@ -5,7 +5,8 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
+import { EMPTY } from 'rxjs';
+import { LibraryTakeoffProviderFactory } from '../services/library-takeoff-provider-factory';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
 
@@ -13,7 +14,7 @@ import * as LibraryTakeoffQuery from './library-takeoff.selectors';
 export class LibraryTakeoffEffects {
   constructor(
     private actions$: Actions,
-    private stateService: LibraryTakeoffDataAccessStateService,
+    private providerFactory: LibraryTakeoffProviderFactory,
     private store: Store
   ) {}
 
@@ -34,7 +35,7 @@ export class LibraryTakeoffEffects {
   loadRecommendedContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.takeoffRecommendedLibraryContent),
-      withLatestFrom(this.stateService.contentProviders$),
+      withLatestFrom(this.providerFactory.libraryTakeoffProviders$),
       switchMap(([action, providers]) => {
         return providers
           .find((p) => p.providerKey === action.catalog)
@@ -58,7 +59,7 @@ export class LibraryTakeoffEffects {
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent),
-      withLatestFrom(this.stateService.contentProviders$),
+      withLatestFrom(this.providerFactory.libraryTakeoffProviders$),
       switchMap(([action, providers]) => {
         return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);
       }),

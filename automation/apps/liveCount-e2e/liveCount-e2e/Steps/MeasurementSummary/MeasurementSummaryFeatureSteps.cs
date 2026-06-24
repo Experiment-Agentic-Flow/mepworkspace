@@ -127,7 +127,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 100, "findInMeasurementSummary");
       _canvasContextMenuPage.WaitForInvisibilityOfCanvasContextMenu();
-      Assert.True(_canvasMeasurementSummaryPage.IsRowSelected(3));
+      Assert.True(_canvasMeasurementSummaryPage.IsRowSelectedWithType("Count"));
     }
 
     [Then(@"the estimator validates the excel file contents")]

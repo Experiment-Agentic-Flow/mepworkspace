@@ -149,6 +149,33 @@ describe('EditVariableComponent', () => {
 
       expect(component.variables).toBeUndefined();
     });
+
+    it('should deep-clone variableToEdit so that mutations to the input do not affect the component variable', () => {
+      const variable = new Variable();
+      variable.name = 'original';
+      component.ngOnChanges({
+        variableToEdit: new SimpleChange(null, variable, true)
+      });
+      expect(component.variable).not.toBe(variable);
+      expect(component.variable.name).toBe('original');
+    });
+
+    it('should remove the edited variable from the variables list when allVariables changes', () => {
+      const v1 = new Variable();
+      v1.name = 'editing';
+      const v2 = new Variable();
+      v2.name = 'other';
+      component.ngOnChanges({
+        variableToEdit: new SimpleChange(null, v1, true)
+      });
+
+      component.ngOnChanges({
+        allVariables: new SimpleChange(null, [v1, v2], false)
+      });
+
+      expect(component.variables.find(v => v.name === 'editing')).toBeUndefined();
+      expect(component.variables.find(v => v.name === 'other')).toBeDefined();
+    });
   });
 
   describe('ngOnInit', () => {
@@ -469,12 +496,12 @@ describe('EditVariableComponent', () => {
       fixture.detectChanges();
       component.variableNameLogic = new TextInputLogic();
       component.variableNameLogic.value = 'name';
-      component.variable = new Variable();
+      component.variable = new Variable('variable_id');
       component.variable.name = 'old name';
       component.variable.note = 'old note';
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'name', oldValue: 'old name', newValue: 'name' }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ id: component.variable.id, fieldName: 'name', oldValue: 'old name', newValue: 'name' }));
 
       component.note = 'note';
       component.variableToEdit.note = 'note';
@@ -516,13 +543,13 @@ describe('EditVariableComponent', () => {
     it('should emit fieldChanged with old and new values when name changes and not emit when numeric values are unchanged', () => {
       const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
 
-      component.variable = new Variable();
+      component.variable = new Variable('variable_id');
       component.variable.name = 'old name';
       component.variableNameLogic = new TextInputLogic();
       component.variableNameLogic.errorCode = 'error';
       component.variableNameLogic.value = 'test';
       component.onNameChange();
-      expect(fieldChangedSpy).toHaveBeenCalledWith({ fieldName: 'name', oldValue: 'old name', newValue: 'test' });
+      expect(fieldChangedSpy).toHaveBeenCalledWith({ id: component.variable.id, fieldName: 'name', oldValue: 'old name', newValue: 'test' });
 
       component.initialValueLogic = new TextInputLogic();
       component.initialValueLogic.setInitialValue(1);

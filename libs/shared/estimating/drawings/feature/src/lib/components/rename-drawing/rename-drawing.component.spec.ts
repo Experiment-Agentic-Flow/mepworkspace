@@ -1,8 +1,8 @@
-import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -23,41 +23,40 @@ describe('RenameDrawingComponent', () => {
   let fixture: ComponentFixture<RenameDrawingComponent>;
 
   let drawingsFacade: DrawingsFacade;
-  let drawingsService: DrawingsService;
+  let selectedDrawing: Drawing;
 
   beforeEach(async () => {
-    drawingsFacade = MockService(DrawingsFacade, {
-      selectedDrawing$: of({
-        id: 'mockDrawingId1',
-        numberText: '15',
-        name: 'MockSVGDrawing',
-        scale: {
-          id: 'scale1',
-          name: "1' = 10 feet",
-          screenLength: 1.0,
-          screenUoM: {
-            id: '5786b056abcf3357ba547080',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false,
-          },
-          drawingLength: 10.0,
-          drawingUoM: {
-            id: '57868145abcf3357ba547073',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false,
-          },
+    selectedDrawing = {
+      id: 'mockDrawingId1',
+      numberText: '15',
+      name: 'MockSVGDrawing',
+      scale: {
+        id: 'scale1',
+        name: "1' = 10 feet",
+        screenLength: 1.0,
+        screenUoM: {
+          id: '5786b056abcf3357ba547080',
+          name: 'Inches',
+          abbreviation: 'In',
+          isMetric: false,
         },
-        imagePath: 'mock-image-path',
-        pngPath: 'mock-png-path',
-      } as Drawing),
+        drawingLength: 10.0,
+        drawingUoM: {
+          id: '57868145abcf3357ba547073',
+          name: 'Feet',
+          abbreviation: 'ft',
+          isMetric: false,
+        },
+      },
+      imagePath: 'mock-image-path',
+      pngPath: 'mock-png-path',
+    } as Drawing;
+
+    drawingsFacade = MockService(DrawingsFacade, {
+      selectedDrawing$: of(selectedDrawing),
+      currentActiveAndInactiveDrawings: signal([selectedDrawing]),
     });
     spyOnAllFunctions(drawingsFacade);
-
-    drawingsService = MockService(DrawingsService, {
-      drawingNameAndNumberExists: jest.fn().mockReturnValue(of(false)),
-    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -72,12 +71,7 @@ describe('RenameDrawingComponent', () => {
         ReactiveFormsModule,
       ],
       declarations: [RenameDrawingComponent, FormGroupStubDirective],
-      providers: [
-        FormBuilder,
-        { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: DrawingsService, useValue: drawingsService },
-        provideZoneChangeDetection()
-      ],
+      providers: [FormBuilder, { provide: DrawingsFacade, useValue: drawingsFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -154,13 +148,6 @@ describe('RenameDrawingComponent', () => {
 
       expect(commitButton.disabled).toBe(false);
       expect(component.duplicateNameAndNumber).toBeFalse();
-
-      expect(drawingsService.drawingNameAndNumberExists).toHaveBeenCalledWith(
-        component.selectedDrawing.estimateId,
-        component.selectedDrawing.id,
-        'new drawing name',
-        'new number text'
-      );
       expect(drawingsFacade.editDrawingNameAndNumber).toHaveBeenCalledExactlyOnceWith(
         component.selectedDrawing.id,
         'new drawing name',
@@ -173,8 +160,6 @@ describe('RenameDrawingComponent', () => {
     });
 
     it('save button should be disabled when the drawing name and number text are not changed', () => {
-      jest.spyOn(drawingsService, 'drawingNameAndNumberExists').mockReturnValue(of(true));
-
       createComponent();
 
       component.renameDrawingForm.patchValue({ numberText: '15', drawingName: 'MockSVGDrawing' });
@@ -189,14 +174,7 @@ describe('RenameDrawingComponent', () => {
       component.onCommit(new MouseEvent('click'));
 
       expect(commitButton.disabled).toBeTrue();
-
-      expect(drawingsService.drawingNameAndNumberExists).toHaveBeenCalledWith(
-        component.selectedDrawing.estimateId,
-        component.selectedDrawing.id,
-        'MockSVGDrawing',
-        '15'
-      );
-      expect(component.duplicateNameAndNumber).toBeTrue();
+      expect(component.duplicateNameAndNumber).toBeFalse();
       expect(drawingsFacade.editDrawingNameAndNumber).not.toHaveBeenCalled();
       expect(drawingsFacade.setRenameDrawingContext).not.toHaveBeenCalled();
     });
@@ -215,12 +193,6 @@ describe('RenameDrawingComponent', () => {
       fixture.detectChanges();
 
       expect(commitButton.disabled).toBe(false);
-      expect(drawingsService.drawingNameAndNumberExists).toHaveBeenCalledWith(
-        component.selectedDrawing.estimateId,
-        component.selectedDrawing.id,
-        'new drawing name',
-        '15'
-      );
       expect(drawingsFacade.editDrawingNameAndNumber).toHaveBeenCalledExactlyOnceWith(
         component.selectedDrawing.id,
         'new drawing name',
@@ -242,12 +214,6 @@ describe('RenameDrawingComponent', () => {
       commitButton.click();
 
       expect(commitButton.disabled).toBe(false);
-      expect(drawingsService.drawingNameAndNumberExists).toHaveBeenCalledWith(
-        component.selectedDrawing.estimateId,
-        component.selectedDrawing.id,
-        'MockSVGDrawing',
-        'new number text'
-      );
       expect(drawingsFacade.editDrawingNameAndNumber).toHaveBeenCalledExactlyOnceWith(
         component.selectedDrawing.id,
         'MockSVGDrawing',
@@ -259,7 +225,14 @@ describe('RenameDrawingComponent', () => {
     });
 
     it('should set duplicateNameAndNumber when combination of drawing name and number exists', () => {
-      jest.spyOn(drawingsService, 'drawingNameAndNumberExists').mockReturnValue(of(true));
+      drawingsFacade.currentActiveAndInactiveDrawings = signal([
+        selectedDrawing,
+        {
+          id: 'mockDrawingId2',
+          numberText: 'Value',
+          name: 'DuplicateName',
+        } as Drawing,
+      ]);
 
       createComponent();
 

@@ -14,19 +14,19 @@ When adding or reviewing a `.spec.ts`, POM, fixture, or API client under
 | Topic | Path |
 |-------|------|
 | Playwright config | `apps/hcui-e2e/playwright.config.ts` |
-| Global setup | `apps/hcui-e2e/src/Core/Configuration/global-setup.ts` |
-| Auth worker fixture | `loggedInContext` in `apps/hcui-e2e/src/Fixtures/index.ts` |
+| Global setup | `apps/hcui-e2e/src/core/configuration/global-setup.ts` |
+| Auth worker fixture | `loggedInContext` in `apps/hcui-e2e/src/fixtures/index.ts` |
 | Storage state file | `apps/hcui-e2e/.auth/ProjectOwner.json` (gitignored) |
 | Resolved env | `apps/hcui-e2e/.auth/resolved-config.json` (gitignored) |
 | Env JSONs | `apps/hcui-e2e/config/environments/{Dev,Stg,Local}Env.json` |
 | Active env switch | `apps/hcui-e2e/config/app-execution-env.json` |
-| Fixtures (custom) | `apps/hcui-e2e/src/Fixtures/index.ts` |
-| Fixtures (auth/env) | `apps/hcui-e2e/src/Core/Configuration/fixtures.ts` |
-| POMs | `apps/hcui-e2e/src/Pages/*.page.ts` |
-| API clients | `apps/hcui-e2e/src/APIs/<Resource>/<Resource>.ts` |
-| Spec files | `apps/hcui-e2e/src/Tests/EstMep/*.spec.ts` |
-| Seed files | `apps/hcui-e2e/src/Tests/EstMep/*.seed.spec.ts` |
-| Types | `apps/hcui-e2e/src/Core/Configuration/types.ts` |
+| Fixtures (custom) | `apps/hcui-e2e/src/fixtures/index.ts` |
+| Fixtures (auth/env) | `apps/hcui-e2e/src/core/configuration/fixtures.ts` |
+| POMs | `apps/hcui-e2e/src/pages/*.page.ts` |
+| API clients | `apps/hcui-e2e/src/apis/<resource>/<resource>.ts` |
+| Spec files | `apps/hcui-e2e/src/tests/est-mep/*.spec.ts` |
+| Seed files | `apps/hcui-e2e/src/tests/est-mep/*.seed.spec.ts` |
+| Types | `apps/hcui-e2e/src/core/configuration/types.ts` |
 
 ## How to run
 
@@ -53,13 +53,13 @@ loads the matching `<Env>Env.json`, then calls
 `ConfigurationHelper.resolveCredentials()` to fill in user names / passwords
 and any `*ApiBaseUrl` keys from Azure App Config. The fully-resolved
 config is written to `.auth/resolved-config.json`. Worker fixtures read it
-via the `envConfig` worker fixture in `src/Core/Configuration/fixtures.ts` —
+via the `envConfig` worker fixture in `src/core/configuration/fixtures.ts` —
 **never re-resolve credentials inside a test**.
 
 When adding a new API base URL:
-1. Add the literal key to both `DevEnv.json` and `StgEnv.json`.
+1. Add the literal key to both `dev-env.json` and `stg-env.json`.
 2. Add the matching field to `IEnvironmentConfiguration` in
-   `src/Core/Configuration/types.ts`.
+   `src/core/configuration/types.ts`.
 3. Add the parse-and-map line in `ConfigurationHelper.mapEnvironmentConfig()`.
 4. Read it via `envConfig.<keyName>` in fixtures, never via
    `process.env.<X>` and never via `ConfigurationHelper.environmentConfiguration`
@@ -74,7 +74,7 @@ Auth runs in two phases:
    credentials and writes `.auth/resolved-config.json`. Does NOT perform
    a UI login — credential resolution only.
 2. **Worker-once: the `loggedInContext` worker fixture** in
-   `src/Fixtures/index.ts`. Drives the real Cognito sign-in form
+   `src/fixtures/index.ts`. Drives the real Cognito sign-in form
    through a live BrowserContext that stays alive for the worker's
    lifetime, then waits until the post-login bootstrap chain
    (auth/identity/permissions/license/customer-forest) has actually
@@ -86,44 +86,44 @@ The earlier design used a `storageState` replay file produced by an
 removed because cookies + localStorage came back on context reload but
 the IN-MEMORY NgRx slices populated by login-time effects did not, and
 the takeoff route resolver silently cancelled. See the `loggedInContext`
-fixture's JSDoc in `Fixtures/index.ts` for the full rationale (kept
+fixture's JSDoc in `fixtures/index.ts` for the full rationale (kept
 in-code because it explains the "why" of the current design).
 
 `loggedInContext` also writes the resulting storageState to
 `AUTH_FILE` (`.auth/ProjectOwner.json`) as a side effect, so the
 per-test API client fixtures (`projectsApi`, `estimatesApi`) can read
 the bearer token from disk via `extractBearerToken(AUTH_FILE)` (see
-`src/Auth/token-helper.ts`). `AUTH_FILE` is gitignored. Never commit
+`src/auth/token-helper.ts`). `AUTH_FILE` is gitignored. Never commit
 it. Never log its contents.
 
 ### 3. Fixtures (composition of three layers)
 
 ```
 @playwright/test base
-   └─ src/Core/Configuration/fixtures.ts   ← envConfig + getLogin (worker-scoped)
-        └─ src/Fixtures/index.ts           ← homePage, projectsApi, estimatesApi,
+   └─ src/core/configuration/fixtures.ts   ← envConfig + getLogin (worker-scoped)
+        └─ src/fixtures/index.ts           ← projectsApi, estimatesApi,
                                               sharedTakeoffEstimate (worker-scoped)
 ```
 
-Specs always import `test` and `expect` from `src/Fixtures/index.ts`, never
+Specs always import `test` and `expect` from `src/fixtures/index.ts`, never
 directly from `@playwright/test`:
 
 ```ts
-import { test, expect } from "../../Fixtures/index";
+import { test, expect } from "../../fixtures/index";
 ```
 
-Per-test API client fixtures (`projectsApi`, `estimatesApi`) re-extract the
+Per-test API client fixtures
 bearer token from disk on each setup; worker-scoped resource fixtures
 (`sharedTakeoffEstimate`) build a separate `apiRequest.newContext()` that
 outlives any single test and is disposed in teardown.
 
 When adding a destructive API fixture, gate it through the
-`assertNonProdHost(apiBaseUrl, fixtureName)` helper in `Fixtures/index.ts`
+`assertNonProdHost(apiBaseUrl, fixtureName)` helper in `fixtures/index.ts`
 so a misconfigured environment can never POST/DELETE against prod.
 
 ### 4. POMs (BasePage-derived)
 
-Every POM extends `BasePage` (`src/Pages/base.page.ts`) and:
+Every POM extends `BasePage` (`src/pages/base.page.ts`) and:
 
 - Constructor takes `Page`; declares `readonly` Locator fields built once.
 - `abstract goto()` — every POM either implements it or, for modals
@@ -153,8 +153,8 @@ linking the ticket that should add `aria-label` upstream.
 
 ### 5. API clients (Playwright `APIRequestContext`, no axios)
 
-Every resource gets a class under `src/APIs/<Resource>/<Resource>.ts`
-following the `Projects.ts` template:
+Every resource gets a class under `src/apis/<resource>/<resource>.ts`
+following the `projects.ts` template:
 
 - Constructor: `(request: APIRequestContext, bearerToken: string, apiBaseUrl: string)`.
 - Private `authHeaders` getter, private `assertOk(response, context)` helper.
@@ -171,15 +171,15 @@ in the client itself, not in the test — see
 
 | File | Pattern | Example |
 |------|---------|---------|
-| Feature seed | `<Feature>.seed.spec.ts` | `Estimate.seed.spec.ts`, `CreateProject.seed.spec.ts`, `CreateEstimate.seed.spec.ts` |
-| API-only test | `<Feature>.spec.ts` (uses `projectsApi` etc.) | `Project.spec.ts` |
-| UI test | `<Feature>.spec.ts` | `CreateProject.spec.ts` |
+| Feature seed | `<feature>.seed.spec.ts` | `estimate.seed.spec.ts`, `create-project.seed.spec.ts`, `create-estimate.seed.spec.ts` |
+| API-only test | `<feature>.spec.ts` (uses `projectsApi` etc.) | `project.spec.ts` |
+| UI test | `<feature>.spec.ts` | `create-project.spec.ts` |
 | POM | `<page-kebab>.page.ts` | `projects.page.ts` |
-| API client | `<Resource>/<Resource>.ts` | `Projects/Projects.ts` |
-| Type | added to `Core/Configuration/types.ts` | `IProject`, `IEstimate` |
+| API client | `<resource>/<resource>.ts` | `projects/projects.ts` |
+| Type | added to `core/configuration/types.ts` | `IProject`, `IEstimate` |
 
 Seed files bootstrap a canonical "starting state" for a UI scenario
-family — e.g. `Estimate.seed.spec.ts` lands the user on
+family — e.g. `estimate.seed.spec.ts` lands the user on
 `/estimate-takeoff` for a fresh worker-scoped estimate, which every
 takeoff-related UI spec then drives. Add a new seed only when the
 scenario starts from a state no existing seed covers.
@@ -228,13 +228,13 @@ The big ones (full code samples in [assertions.md](assertions.md)):
 Copy this checklist and tick off as you go:
 
 ```
-- [ ] Read existing tests in src/Tests/EstMep/ to find the closest pattern
+- [ ] Read existing tests in src/tests/est-mep/ to find the closest pattern
 - [ ] Identify or create a seed file for the starting state
-- [ ] Add types to Core/Configuration/types.ts (readonly fields)
-- [ ] Add or extend an API client under src/APIs/<Resource>/
-- [ ] Add or extend POMs under src/Pages/ (extend BasePage)
-- [ ] Add or extend a fixture in Fixtures/index.ts (per-test or worker-scoped)
-- [ ] Write the spec under src/Tests/EstMep/<Feature>.spec.ts
+- [ ] Add types to core/configuration/types.ts (readonly fields)
+- [ ] Add or extend an API client under src/apis/<resource>/
+- [ ] Add or extend POMs under src/pages/ (extend BasePage)
+- [ ] Add or extend a fixture in fixtures/index.ts (per-test or worker-scoped)
+- [ ] Write the spec under src/tests/est-mep/<feature>.spec.ts
 - [ ] Add waitForResponse listeners BEFORE the action they observe
 - [ ] Use afterEach for cleanup via the API client (idempotent)
 - [ ] Run on dev: npx playwright test --project EstMep-ProjectOwner
@@ -245,8 +245,8 @@ Copy this checklist and tick off as you go:
 Skeleton for a new spec:
 
 ```ts
-import { test, expect } from "../../Fixtures/index";
-import { MyPage } from "../../Pages/my-page.page";
+import { test, expect } from "../../fixtures/index";
+import { MyPage } from "../../pages/my-page.page";
 
 test.describe("My feature (UI)", () => {
   let createdId: string | undefined;
@@ -281,7 +281,7 @@ test.describe("My feature (UI)", () => {
 ## Anti-patterns
 
 - `import { test } from "@playwright/test"` in a spec — use
-  `Fixtures/index.ts`. The base import bypasses every custom fixture.
+  `fixtures/index.ts`. The base import bypasses every custom fixture.
 - `page.waitForTimeout(N)` — flaky and slow. Use web-first
   assertions, `waitForResponse`, or `expect.poll`.
 - Reading `ConfigurationHelper.environmentConfiguration` inside a

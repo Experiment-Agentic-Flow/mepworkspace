@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
-import { FeatureFlags } from '../../../../../drawing-compare-flags';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, map, Subject, take, takeUntil, withLatestFrom } from 'rxjs';
@@ -176,6 +175,13 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   onRealignButtonClick(overlay: DrawingOverlay) {
     this.drawingCompareFacade.realignDrawingActivated(overlay);
     this.realignDrawingsClicked.emit();
+  }
+
+  onSaveOverlayName(newName: string, overlay: DrawingOverlay) {
+    const trimmed = newName.trim();
+    if (trimmed && trimmed !== overlay.name) {
+      this.drawingsApi.updateDrawingOverlay({ ...overlay, name: trimmed });
+    }
   }
 
   deselectAll(){

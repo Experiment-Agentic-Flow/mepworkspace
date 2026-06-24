@@ -1,14 +1,5 @@
-import {
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  DestroyRef,
-  effect,
-  inject,
-  linkedSignal,
-  OnInit,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, DestroyRef, effect, inject, linkedSignal, OnInit, signal, viewChild } from '@angular/core';
+import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-modal.component';
 import { UploadedFileInfoComponent } from '../uploaded-file-info/uploaded-file-info.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -20,13 +11,28 @@ import {
 import * as moment from 'moment';
 import { UploadedFileMetadataComponent } from '../uploaded-file-metadata/uploaded-file-metadata.component';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import {
+  ModusWcButton,
+  ModusWcFileDropzone,
+  ModusWcIcon,
+  ModusWcInputLabel,
+  ModusWcModal,
+} from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-upload-file-modal',
-  imports: [UploadedFileInfoComponent, UploadedFileMetadataComponent],
+  imports: [
+    UploadedFileInfoComponent,
+    UploadedFileMetadataComponent,
+    ModusWcButton,
+    ModusWcFileDropzone,
+    ModusWcIcon,
+    ModusWcInputLabel,
+    ModusWcModal,
+    ConfirmationModalComponent,
+  ],
   templateUrl: './upload-file-modal.component.html',
   styleUrls: ['./upload-file-modal.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class UploadFileModalComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
@@ -34,6 +40,7 @@ export class UploadFileModalComponent implements OnInit {
   private readonly toastService = inject(FileProcessingToastService);
 
   readonly uploadedFileMetadataComponent = viewChild(UploadedFileMetadataComponent);
+  private readonly confirmationModalComponent = viewChild(ConfirmationModalComponent);
 
   readonly uploadFileStatusList = UploadFileStatus;
 
@@ -110,7 +117,7 @@ export class UploadFileModalComponent implements OnInit {
 
   closeModal(): void {
     if (this.selectedFile() && this.uploadFileStatus() !== UploadFileStatus.Done) {
-      document.querySelector<HTMLDialogElement>('#discard-upload-modal')?.showModal();
+      this.confirmationModalComponent()?.open();
       return;
     }
     document.querySelector<HTMLDialogElement>('#upload-file-modal')?.close();
@@ -128,14 +135,12 @@ export class UploadFileModalComponent implements OnInit {
     this.onCancelUpload();
   }
 
-  closeDiscardModal(): void {
-    document.querySelector<HTMLDialogElement>('#discard-upload-modal')?.close();
-  }
-
-  discardChanges(): void {
+  onDiscardConfirmed(isConfirmed: boolean): void {
+    if (!isConfirmed) {
+      return;
+    }
     this.showMetadata.set(false);
     this.onCancelUpload();
-    this.closeDiscardModal();
     document.querySelector<HTMLDialogElement>('#upload-file-modal')?.close();
   }
 

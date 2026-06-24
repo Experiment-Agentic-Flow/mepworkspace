@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
@@ -20,10 +20,7 @@ export class RenameDrawingComponent implements AfterViewInit {
   selectedDrawing: Drawing;
   unchangedValue = true;
 
-  constructor(
-    private drawingsFacade: DrawingsFacade,
-    private drawingsService: DrawingsService
-  ) {
+  constructor(private drawingsFacade: DrawingsFacade) {
     this.renameDrawingForm = new FormGroup({
       numberText: new FormControl(''),
       drawingName: new FormControl('', [Validators.required]),
@@ -61,37 +58,26 @@ export class RenameDrawingComponent implements AfterViewInit {
   }
 
   onCommit(event: Event) {
-    const newDrawingName: string = this.renameDrawingForm.value.drawingName?.trim();
-    const newDrawingNumberText: string = this.renameDrawingForm.value.numberText?.trim();
+    const newDrawingName = this.normalizeInputValue(this.renameDrawingForm.value.drawingName);
+    const newDrawingNumberText = this.normalizeInputValue(this.renameDrawingForm.value.numberText);
 
-    this.drawingsService
-      .drawingNameAndNumberExists(
-        this.selectedDrawing.estimateId,
-        this.selectedDrawing.id,
-        newDrawingName,
-        newDrawingNumberText
-      )
-      .subscribe((duplicateName: boolean) => {
-        this.duplicateNameAndNumber = duplicateName;
+    this.duplicateNameAndNumber = this.hasDuplicateDrawingTitle(newDrawingName, newDrawingNumberText);
 
-        if (this.duplicateNameAndNumber) {
-          return;
-        }
+    if (this.duplicateNameAndNumber || !this.hasDrawingTitleChanged(newDrawingName, newDrawingNumberText)) {
+      this.stopEventPropagation(event);
+      return;
+    }
 
-        if (this.selectedDrawing.name != newDrawingName || this.selectedDrawing.numberText !== newDrawingNumberText) {
-          this.drawingsFacade.editDrawingNameAndNumber(
-            this.selectedDrawing.id,
-            newDrawingName,
-            this.selectedDrawing.name,
-            newDrawingNumberText,
-            this.selectedDrawing.numberText
-          );
-        }
+    this.drawingsFacade.editDrawingNameAndNumber(
+      this.selectedDrawing.id,
+      newDrawingName,
+      this.selectedDrawing.name,
+      newDrawingNumberText,
+      this.selectedDrawing.numberText
+    );
 
-        this.drawingsFacade.setRenameDrawingContext('none');
-
-        this.unchangedValue = false;
-      });
+    this.drawingsFacade.setRenameDrawingContext('none');
+    this.unchangedValue = false;
     this.stopEventPropagation(event);
   }
 
@@ -108,5 +94,26 @@ export class RenameDrawingComponent implements AfterViewInit {
   private stopEventPropagation(event: Event) {
     event.stopPropagation();
     event.preventDefault();
+  }
+
+  private hasDuplicateDrawingTitle(name: string, numberText: string) {
+    return this.drawingsFacade.currentActiveAndInactiveDrawings().some((drawing) => {
+      return (
+        drawing.id !== this.selectedDrawing.id &&
+        this.normalizeInputValue(drawing.name) === name &&
+        this.normalizeInputValue(drawing.numberText) === numberText
+      );
+    });
+  }
+
+  private hasDrawingTitleChanged(name: string, numberText: string) {
+    return (
+      this.normalizeInputValue(this.selectedDrawing.name) !== name ||
+      this.normalizeInputValue(this.selectedDrawing.numberText) !== numberText
+    );
+  }
+
+  private normalizeInputValue(value?: string) {
+    return value?.trim() ?? '';
   }
 }

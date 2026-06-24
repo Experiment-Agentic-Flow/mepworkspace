@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 
 import { ModusWcButton, ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
@@ -19,6 +19,8 @@ export type ToolbarToolId =
   | 'zoom-out'
   | 'pan'
   | 'select'
+  | 'add'
+  | 'edit'
   | 'delete'
   | 'refresh'
   | 'close'
@@ -41,6 +43,8 @@ const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
   'zoom-out': { id: 'zoom-out', icon: 'zoom_out', label: 'Zoom Out' },
   pan: { id: 'pan', icon: 'open_with', label: 'Pan' },
   select: { id: 'select', icon: 'box_select', label: 'Select' },
+  add: { id: 'add', icon: 'add', label: 'Add' },
+  edit: { id: 'edit', icon: 'pencil', label: 'Edit' },
   delete: { id: 'delete', icon: 'delete', label: 'Delete' },
   refresh: { id: 'refresh', icon: 'refresh', label: 'Refresh' },
   close: { id: 'close', icon: 'close', label: 'Close' },
@@ -76,6 +80,16 @@ export class FabuiToolbarComponent {
 
   readonly activeToolIdInternal = signal<ToolbarToolId | null>(null);
   readonly activeToolId = computed(() => this.activeTool() ?? this.activeToolIdInternal());
+
+  constructor() {
+    // When the parent takes control by providing a non-null activeTool, clear the
+    // internal state so it never leaks back when the parent later resets to null.
+    effect(() => {
+      if (this.activeTool() !== null) {
+        this.activeToolIdInternal.set(null);
+      }
+    });
+  }
 
   readonly renderedTools = computed(() => {
     const uniqueIds = Array.from(new Set(this.tools()));

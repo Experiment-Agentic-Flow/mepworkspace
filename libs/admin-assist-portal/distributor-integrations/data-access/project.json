@@ -1,0 +1,32 @@
+{
+  "name": "admin-assist-portal-distributor-integrations-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/admin-assist-portal/distributor-integrations/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:admin-assist-portal", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/admin-assist-portal/distributor-integrations/data-access/**/*.ts",
+          "libs/admin-assist-portal/distributor-integrations/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/admin-assist-portal/distributor-integrations/data-access/jest.config.ts",
+        "tsConfig": "libs/admin-assist-portal/distributor-integrations/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/admin-assist-portal-distributor-integrations-data-access"]
+    }
+  }
+}

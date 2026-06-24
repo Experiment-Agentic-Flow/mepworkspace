@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
@@ -10,11 +10,12 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
+import { filter, map, pairwise, skipWhile, take, timeout } from 'rxjs/operators';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { createEarthFaultCustomStore, decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
-import { createLookupFilterExpression } from '../common/helper';
+import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
+import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
+import { createLookupFilterExpression, validateNumber } from '../common/helper';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
 
@@ -39,6 +40,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
   private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
 
+  bulkEditGrid = viewChild(BulkEditGridComponent);
   // Track selected row keys for multi-edit propagation
   selectedRowKeys = signal<string[]>([]);
 
@@ -72,25 +74,38 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Signals can't be awaited, so we convert once here.
    */
   private rowOptions$ = toObservable(this.bulkEditFacade.rowOptionsSignal);
+  private readonly batchUpdating$ = toObservable(this.bulkEditFacade.batchUpdatingSignal);
+  private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingSignal);
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
   }
 
   constructor() {
-     /**
+    /**
      * In order to wire up the filter provider, we need to request the filter and subscribe to the observable which gets updated when the filter is provided.
      * The BulkEditFilterProviderService handles the logic of whether to actually wait for the filter or not based on the query param, so we can call requestFilter unconditionally here.
      */
-    this.filterProvider.requestFilter("cable");    
+    this.filterProvider.requestFilter("cable");
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as string[] | undefined;
-      // Only call the API when it should wait for the filter and we have received the filter signal. If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init (see ngOnInit). 
+      // Only call the API when it should wait for the filter and we have received the filter signal. If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init (see ngOnInit).
       // If shouldWaitForFilter is true but we haven't received the filter signal yet, we should not call the API until we receive the signal to avoid calling the API with an incomplete filter.
       if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
-     })
+    });
+    /* 
+      Observe the batchApplyingSignal transition from true → false to know when the batch apply has completed 
+      and repaint the grid to reflect any changes from the batch apply.
+    */
+    this.batchApplying$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
   }
 
   /**
@@ -332,7 +347,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 140,
         minWidth: 100,
         sortOrder: 'asc', // Initial sort by name ascending
-        sortIndex: 0 // Make it the primary sort column
+        sortIndex: 0, // Make it the primary sort column
+        fixed: true,
+        fixedPosition: 'left'
       },
       {
         dataField: 'description',
@@ -340,7 +357,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         cssClass: 'column-header',
         allowEditing: true,
         width: 150,
-        minWidth: 120
+        minWidth: 120,
+        fixed: true,
+        fixedPosition: 'left'
       },
       {
         dataField: 'cableTypeId',
@@ -448,7 +467,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               if (!options.data?.depthOfLayAvailable) return true;
               const validation = options.data?.depthOfLayValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.depthOfLay, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.depthOfLay, options.rule, this.translocoService);
             }
           },
         ],
@@ -477,6 +496,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: this.columnStrings.isInGroundDisplay,
             cssClass: 'column-header readonly-column-header',
             allowEditing: false,
+            disable: true,
             width: 110,
             minWidth: 80,
             calculateDisplayValue: (rowData: any) => {
@@ -501,7 +521,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (!options.data?.isThermalSettingsAvailable) return true;
                   const validation = options.data?.temperatureValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.columnStrings.temperature, options.rule);
+                  return validateNumber(options.value, validation, this.columnStrings.temperature, options.rule, this.translocoService);
                 }
               },
             ],
@@ -532,7 +552,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (!options.data?.isThermalInsulationAvailable) return true;
                   const validation = options.data?.distanceValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.columnStrings.distance, options.rule);
+                  return validateNumber(options.value, validation, this.columnStrings.distance, options.rule, this.translocoService);
                 }
               },
             ],
@@ -563,6 +583,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                   ? this.columnStrings.manualThermalInsulation
                   : this.columnStrings.auto
             },
+            visible: false, // Hide the column by default;
           },
           {
             dataField: 'ciOverride',
@@ -581,10 +602,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (this.hideCiOverride(options.data?.isThermalInsulationAvailable, options.data?.ciMode)) return true;
                   const validation = options.data?.ciOverrideValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.columnStrings.ciOverride, options.rule);
+                  return validateNumber(options.value, validation, this.columnStrings.ciOverride, options.rule, this.translocoService);
                 }
               },
             ],
+            visible: false, // Hide the column by default;
           },
       //   ]
       // },
@@ -601,23 +623,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveCableNeutralDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveCableNeutralDisplayText(rowData)
       },
-      {
-        dataField: 'connectionType',
-        caption: this.columnStrings.connectionType,
-        cssClass: 'column-header',
-        allowEditing: true,
-        allowFiltering: true,
-        allowHeaderFiltering: true,
-        width: 200,
-        minWidth: 150,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveConnectionTypeDisplayText(rowData)),
-        calculateDisplayValue: (rowData: any) => this.resolveConnectionTypeDisplayText(rowData),
-      },
+      getConnectionTypeColumn(this.columnStrings.connectionType),
 
       {
         dataField: 'compliesTo5226201Or5226204',
@@ -704,7 +710,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.lengthValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.length, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.length, options.rule, this.translocoService);
             }
           },
         ],
@@ -728,7 +734,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.noInParallelValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.noInParallel, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.noInParallel, options.rule, this.translocoService);
             }
           },
         ],
@@ -773,7 +779,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.noInGroupValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.noInGroup, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.noInGroup, options.rule, this.translocoService);
             }
           },
         ],
@@ -811,6 +817,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.numberOfSupportsPerGroup,
         cssClass: 'column-header readonly-column-header',
         allowEditing: false,
+        disable: true,
         width: 150,
         minWidth: 120,
       },
@@ -838,9 +845,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     },
     selection: {
       mode: 'multiple',
+      showCheckBoxesMode: 'always',
     },
     scrolling: {
-      showScrollbar: 'onHover', 
+      showScrollbar: 'never', 
+    },
+    columnFixing: {
+      enabled: true,
     },
 
     onRowClick: (event) => this.onRowClick(event),
@@ -1019,16 +1030,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
-    if (event.dataField === 'connectionType') {
-      const currentValue = event.row?.data?.connectionType as number | null;
-      const currentDisplayText = this.resolveConnectionTypeDisplayText(event.row?.data);
-    
-      event.editorOptions = {
-        ...event.editorOptions,
-        dataSource: this.createConnectionTypeCustomStore(cableId, currentValue, currentDisplayText),
-        searchEnabled: true,
-      };
-    }
+    setupConnectionTypeEditorOptions(
+      event, cableId,
+      () => this.bulkEditFacade.rowOptionsSignal(),
+      this.rowOptions$,
+      (rowOpt) => rowOpt?.options?.connectionType?.availableOptions
+    );
 
     if (event.dataField === 'euroClassificationDisplay' && !event.row?.data?.euroClassification) {
       event.cancel = true;
@@ -1137,9 +1144,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
-    // Remark: .bind(this) ensures that when the helper internally calls it later, 'this' still refers to the component instance. 
-    // Without .bind(this), 'this' would be undefined inside the method.
-    setupEarthFaultEditorOptions(event, this.createEarthFaultCustomStore.bind(this), cableId, true);
+    setupEarthFaultEditorOptions(
+      event, cableId,
+      this.columnStrings.auto,
+      () => this.bulkEditFacade.rowOptionsSignal(),
+      this.rowOptions$,
+      (rowOpt) => rowOpt?.options?.earthFaultDisconnectionTime
+    );
 
     if (event.dataField === 'compliesTo5226201Or5226204'&& !event.row?.data?.availableInCeilingsOrFloors) {
       event.cancel = true;
@@ -1729,20 +1740,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   //
-  // Connection Type helper
-  //
-
-  /**
-   * Resolves the display text for the current connection type from the row data.
-   */
-  private resolveConnectionTypeDisplayText(rowData: any): string {
-    if (!rowData) return '';
-    return rowData.connectionTypeDisplay || '';
-  }
-
-
-
-  //
   // Cable Neutral Setting helpers
   //
 
@@ -1995,13 +1992,45 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Collects all current states of the cables that were modified (as ViewCable[])
    * and dispatches the batch-apply action to persist changes to the backend.
    */
-  private applyCableChanges(): void {
+  private async applyCableChanges(): Promise<void> {
     const projectId = this.projectId;
     if (!projectId) return;
 
+    const grid = this.bulkEditGrid()?.gridInstance;
+    if (grid?.hasEditData()) {
+      try {
+        await grid.saveEditData();
+        if (this.bulkEditFacade.batchUpdatingSignal()) {
+          await firstValueFrom(
+            this.batchUpdating$.pipe(
+              /* 
+                The guard makes skipWhile redundant in the normal flow( happy path: batchUpdating goes true → API call → batchUpdating goes false), 
+                but it's a useful safeguard in case of unexpected state changes(
+                e.g: the signal somehow emits false before true - a stale emission from toObservable's internal effect scheduler)
+               */
+              skipWhile((batchUpdateState) => !batchUpdateState),
+              filter((batchUpdateState) => !batchUpdateState), // pass only the emission when batchUpdating goes back to false, indicating the batch update has completed
+              take(1)
+            )
+          );
+        }
+      } catch (err) {
+          throw err;
+      }
+      /* 
+        Both batchUpdateCablesFailure and batchUpdateCablesSuccess set batchUpdating to false, so the error signal is checked 
+        to determine if the batch update failed. Differentiate success vs failure cases after the batch update completes.
+        Guard: if the batch update failed (batchUpdateCablesFailure set batchUpdating: false but also sets an error state),
+        don't proceed with apply.
+      */
+      if (this.bulkEditFacade.batchUpdateErrorSignal()) {
+        console.error('Apply cable changes: batch update error', this.bulkEditFacade.batchUpdateErrorSignal());
+        return;
+      }
+    }
+
     const modifiedIds = this.bulkEditFacade.modifiedCableIdsSignal();
     if (modifiedIds.length === 0) return; // nothing to apply
-
     const cables = this.bulkCablesSignal();
 
     // Strip display-only properties to get plain ViewCable[] for the API
@@ -2013,7 +2042,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       .filter((vc): vc is ViewCable => vc !== null);
 
     if (proposedStates.length === 0) return;
-
     this.bulkEditFacade.batchApplyCables(projectId, proposedStates);
   }
 
@@ -2207,6 +2235,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return rowData.spacing != null ? String(rowData.spacing) : '';
   }
 
+  //TODO
+  //TODO: replace all CustomStores in this file with createLookupCustomStore like we did for createEarthFaultCustomStore
+  //TODO
+
   //
   // Cable Type CustomStore
   //
@@ -2344,51 +2376,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return availableOptions.map((opt: any) => ({
       value: opt.value,
       description: opt.description,
-    }));
-  }
-
-  //
-  // Connection Type CustomStore
-  //
-
-  private createConnectionTypeCustomStore(
-    cableId: string,
-    currentValue: number | null,
-    currentDisplayText: string
-  ): CustomStore {
-    return new CustomStore({
-      key: 'value',
-      loadMode: 'raw',
-      load: () => {
-        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
-        if (cached?.options?.connectionType?.availableOptions) {
-          return Promise.resolve(this.mapOptions(cached.options.connectionType.availableOptions));
-        }
-        const stubItem = currentValue != null && currentDisplayText
-          ? [{ value: currentValue, description: currentDisplayText }]
-          : [];
-        return firstValueFrom(
-          this.rowOptions$.pipe(
-            map((opts) => opts[cableId]),
-            filter((rowOpt) => !!rowOpt?.options?.connectionType?.availableOptions && !rowOpt.loading),
-            map((rowOpt) => this.mapOptions(rowOpt!.options!.connectionType!.availableOptions))
-          )
-        ).catch(() => stubItem);
-      },
-      byKey: (key: number) => {
-        if (key === currentValue && currentDisplayText) {
-          return Promise.resolve({ value: currentValue, description: currentDisplayText });
-        }
-        return Promise.resolve(null);
-      },
-    });
-  }
-
-  private mapOptions(availableOptions: any[]): { value: number; description: string; disabled: boolean }[] {
-    return availableOptions.map((opt: any) => ({
-      value: opt.value,
-      description: opt.displayValue ?? '',
-      disabled: !opt.available
     }));
   }
 
@@ -2549,26 +2536,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   //
-  // Earth Fault Disconnection Time CustomStore
-  //
-
-  //TODO
-  //TODO: replace all CustomStores in this file with createLookupCustomStore like we did for createEarthFaultCustomStore
-  //TODO
-
-  private createEarthFaultCustomStore(
-    cableId: string, currentValue: string | null, currentDisplayText: string
-  ): CustomStore {
-    return createEarthFaultCustomStore(
-      cableId, currentValue, currentDisplayText,
-      this.columnStrings.auto,
-      () => this.bulkEditFacade.rowOptionsSignal(),
-      this.rowOptions$,
-      (rowOpt) => rowOpt?.options?.earthFaultDisconnectionTime
-    )
-  }
-
-  //
   // Soil Thermal Resistivity CustomStore
   //
 
@@ -2659,6 +2626,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         return Promise.resolve(null);
       },
     });
+  }
+
+  private mapOptions(availableOptions: any[]): { value: number; description: string; disabled: boolean }[] {
+    return availableOptions.map((opt: any) => ({
+      value: opt.value,
+      description: opt.displayValue ?? '',
+      disabled: !opt.available
+    }));
   }
 
   //

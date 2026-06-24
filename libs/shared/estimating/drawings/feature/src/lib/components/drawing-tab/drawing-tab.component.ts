@@ -6,11 +6,9 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@jsverse/transloco';
-import { combineLatest } from 'rxjs';
-import { map, take } from 'rxjs/operators';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { OutsideClickService } from '@hcworkspace/shared/utilities/outside-click';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -29,48 +27,9 @@ export class DrawingTabComponent implements OnDestroy {
   @Input() detachedMode: boolean = false;
   @Output() selectedDrawingChanged = new EventEmitter<Drawing>();
 
-  drawingSearchText$ = this.drawingsFacade.drawingsListFilterText$;
   currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
   activeDrawingsFilesAndFolders$ = this.drawingsFacade.activeDrawingsFilesAndFolders$;
-  currentFilteredDrawingsWithScale$ = combineLatest([
-    this.drawingsFacade.currentActiveDrawings$,
-    this.drawingsFacade.drawingsListFilterText$,
-  ]).pipe(
-    map(([currentActiveDrawings, drawingsListFilterText]) => {
-      if (!drawingsListFilterText) {
-        return currentActiveDrawings;
-      }
-      const searchText = drawingsListFilterText.toLowerCase().trim();
-      return currentActiveDrawings.filter((drawing) => {
-        // Search in individual properties
-        if (
-          drawing.name.toLowerCase().includes(searchText) ||
-          (drawing.numberText && drawing.numberText.toLowerCase().includes(searchText))
-        ) {
-          return true;
-        }
-
-        // Searching with the pattern "{numberText} - {name}"
-        if (searchText.includes('-')) {
-          const parts = searchText.split('-').map((part) => part.trim());
-
-          if (parts.length >= 2 && drawing.numberText) {
-            const numberPart = parts[0];
-            const namePart = parts.slice(1).join('-');
-
-            if (
-              drawing.numberText.toLowerCase().includes(numberPart) &&
-              drawing.name.toLowerCase().includes(namePart)
-            ) {
-              return true;
-            }
-          }
-        }
-
-        return false;
-      });
-    })
-  );
+  readonly filteredActiveDrawings = this.drawingsFacade.filteredActiveDrawings;
 
   isDropdownOpen = false;
   private hideOnOutsideClickListener: { remove: () => void };
@@ -125,14 +84,6 @@ export class DrawingTabComponent implements OnDestroy {
     this.toggleMenu();
   }
 
-  handleDrawingSearch(searchText: string) {
-    this.drawingsFacade.setDrawingsListFilterText(searchText);
-  }
-
-  clearDrawingSearch() {
-    this.drawingsFacade.setDrawingsListFilterText('');
-  }
-
   // TODO: showing iso/toaster is not the concern of this component and we should move it
   onCloseDrawingSelect() {
     setTimeout(() => {
@@ -170,13 +121,10 @@ export class DrawingTabComponent implements OnDestroy {
         return;
       }
 
-      this.currentFilteredDrawingsWithScale$.pipe(take(1)).subscribe((filteredDrawings) => {
-        const index = filteredDrawings.findIndex((d) => this.selectedDrawing?.id === d.id);
-
-        if (index > -1) {
-          this.cdkVirtualScrollViewport.scrollToIndex(index, 'smooth');
-        }
-      });
+      const index = this.filteredActiveDrawings().findIndex((d) => this.selectedDrawing?.id === d.id);
+      if (index > -1) {
+        this.cdkVirtualScrollViewport.scrollToIndex(index, 'smooth');
+      }
     });
   }
 }

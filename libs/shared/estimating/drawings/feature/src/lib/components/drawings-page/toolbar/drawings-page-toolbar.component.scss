@@ -1,0 +1,48 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 16px;
+  background-color: $col_neutral_white;
+  border-bottom: 1px solid $col_neutral_gray_2;
+
+  > section {
+    float: left;
+
+    &.right {
+      float: right;
+      margin-left: auto;
+    }
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+
+    > hr {
+      height: 16px;
+      width: 0;
+      border-left: 0.5px solid $col_neutral_gray_2;
+      border-right: 0.5px solid $col_neutral_gray_2;
+      border-top: none;
+      border-bottom: none;
+      margin: 0;
+    }
+
+    mep-drawing-filter-text {
+      width: 192px;
+    }
+
+    mep-connect-drawings-folders-dropdown {
+      width: 170px; // to fit "Unmanaged drawings" without wrapping
+    }
+
+    > span {
+      line-height: 32px;
+      margin: 0 8px;
+    }
+  }
+}

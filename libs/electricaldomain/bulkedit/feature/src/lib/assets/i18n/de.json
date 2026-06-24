@@ -15,7 +15,13 @@
         "save": "Speichern",
         "cancel": "Abbrechen",
         "loadingEditor": "Editor wird geladen...",
-        "auto": "Automatisch"
+        "auto": "Automatisch",
+        "notApplicable": "n.z.",
+        "validation": {
+            "required": "{{propertyName}} ist erforderlich.",
+            "mustBeNumber": "{{propertyName}} muss eine gültige Zahl sein.",
+            "mustBeInteger": "{{propertyName}} muss eine ganze Zahl sein."
+        }
     },
     "protectiveDevice": {
         "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
@@ -63,11 +69,6 @@
             "noOfSupports": "Anzahl der Stützen",
             "numberOfSupportsPerGroup": "Anzahl der Befestigungen pro Gruppe",
             "spacing": "Abstand"
-        },
-        "validation": {
-            "required": "{{propertyName}} ist erforderlich.",
-            "mustBeNumber": "{{propertyName}} muss eine gültige Zahl sein.",
-            "mustBeInteger": "{{propertyName}} muss eine ganze Zahl sein."
         },
         "cpc": {
             "cpc": "Schutzleiter",
@@ -133,7 +134,8 @@
             "name": "Name",
             "description": "Beschreibung",
             "loadType": "Lasttyp",
-            "isDomesticLighting": "Haushaltsbeleuchtung",
+            "isDomesticLighting": "Haushaltsbeleuchtung Stromkreis",
+            "is30mARcdRequired": "30mA RCD Erforderlich",
             "socketUsedByInstructedOrSkilledPerson": "Steckdose — Geschultes/Qualifiziertes Personal",
             "socketNotInDwelling": "Steckdose nicht in Wohngebäude",
             "socketUsedUnderSupervision": "Steckdose unter Aufsicht",
@@ -143,13 +145,22 @@
             "designCurrent": "Bemessungsstrom (A)",
             "powerFactor": "Leistungsfaktor",
             "thirdHarmonic": "Dritte Harmonische (%)",
+            "truePower": "Wirkleistung (W)",
             "earthFaultValue": "Fehlerstrom-Auslöseschwelle",
             "isDuty": "Betrieb / Bereitschaft",
             "diversityFactor": "Diversitätsfaktor",
             "connectionType": "Anschlusstyp",
             "maxCableSize": "Maximale Kabelgröße (mm²)",
-            "useGlobalVoltageDropLimit": "Globale Spannungsabfallgrenze verwenden",
+            "applyGlobalLimit": "Globale Grenze anwenden",
             "voltageDropLimitPercentage": "Spannungsabfallgrenze (%)"
+        },
+        "tooltips": {
+            "socketUsedByInstructedOrSkilledPerson": "Wird von einer unterwiesenen oder qualifizierten Person verwendet und es liegt eine dokumentierte Risikobewertung vor.",
+            "socketIsForSpecificEquipment": "Die Steckdose ist nur für den Anschluss eines bestimmten Elektrogeräts vorgesehen.\nFür die Verwendung mit einem bestimmten Gerät gekennzeichnet.",
+            "socketUsedUnderSupervision": "Die Steckdose wird unter Aufsicht qualifizierter oder ausreichend unterwiesener Personen verwendet.",
+            "socketNotInDwelling": "Nicht in einer Wohnung und mit dokumentierter Risikoanalyse.",
+            "designCurrent": "Die Gesamtlast an der Verteilung wird berechnet, indem der Laststrom dieses Stromkreises verdoppelt wird.",
+            "installedInLocationWhichRequiresAfdd": "Nicht in\n- Wohngebäuden mit höherem Risiko\n- Mehrfamilienhäusern\n- Studentenwohnheimen\n- Pflegeheimen"
         },
         "dutyOrStandby": {
             "duty": "Betrieb",

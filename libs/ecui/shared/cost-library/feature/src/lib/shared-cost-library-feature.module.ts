@@ -29,13 +29,14 @@ import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { AssembliesFormulaCalculatorComponent } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/feature';
 import { EditFormulaDefinitionComponent } from './components/assemblies/edit-formula-definition/edit-formula-definition.component';
+import { ItemLookupTableComponent } from './components/assemblies/item-lookup-table/item-lookup-table.component';
 
 const authGuards: any[] = [canActivateWithValidAuthentication];
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [...authGuards] },
   { path: 'cost', component: LibrariesComponent, canActivate: [...authGuards] },
-  { path: 'costs/create', component: CreateCostlibraryComponent, canActivate: [...authGuards] },
+  { path: 'costs/create', component: CreateCostlibraryComponent, canActivate: [...authGuards], data: { isSidebarShown: false, topBarElements: { isToggleAndTitleHidden: true, isApplicationIconInteractive: true, isGainsightHidden: false, isUserSettingsHidden: false } } },
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [...authGuards] },
   { path: 'wbsType', component: LibrariesComponent, canActivate: [...authGuards] },
   { path: 'units', component: LibrariesComponent, canActivate: [...authGuards] },
@@ -72,6 +73,7 @@ export const librariesRoutes: Route[] = [
     EditAssembliesContainerComponent,
     EditAssemblyMemberComponent,
     EditVariableComponent,
+    ItemLookupTableComponent,
     EditFormulaDefinitionComponent,
     SystemlevelTablesComponent,
     AssembliesContainerComponent,

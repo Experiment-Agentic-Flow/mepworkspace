@@ -2,7 +2,7 @@ import { Component, Output, EventEmitter, ViewChild, ElementRef, Input, AfterVie
 
 import { ClickOnEnterOrSpaceDirective, DisplayCategory, FocusHelper } from "@hcworkspace/ecui/utils-common";
 import { InsertColumnManager } from './insert-column-manager';
-import { FieldInfoSelectionMode, FieldInfoHeaderMode, PrimaryButtonComponent, TextInputComponent, FieldListComponent } from '@hcworkspace/ecui/ui-common';
+import { FieldInfoSelectionMode, FieldInfoHeaderMode, PrimaryButtonComponent, TextInputComponent, FieldListComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -43,6 +43,7 @@ export class InsertColumnComponent implements AfterViewChecked {
   init() {
     this.searchTextLogic.setInitialValue('');
     this.selectedIds = [];
+    this.focusHelper.requestFocusOnId('searchTextInput');    
   }
 
   onInsertColumn() {
@@ -55,6 +56,11 @@ export class InsertColumnComponent implements AfterViewChecked {
 
   onClose() {
     this.close.emit();
+  }
+
+  onKeyDown(event: KeyboardEvent) {
+    if (event.key === KeyboardEventKey.Escape) 
+      this.onClose();
   }
 
   onSelectedFieldIds(selectedIds: string[]) {
@@ -71,6 +77,10 @@ export class InsertColumnComponent implements AfterViewChecked {
 
   get disabledMembers(): string[] {
     return this.insertColumnManager ? this.insertColumnManager.disabledMembers : [];
+  }
+
+  get hiddenMembers(): string[] {
+    return this.insertColumnManager ? this.insertColumnManager.hiddenMembers : [];
   }
 
   clearAndFocus() {

@@ -43,26 +43,28 @@
       </div>
     </div>
 
-    <!-- Options Row -->
-    <div class="options-row">
-      <!-- Link to 3D Toggle -->
-      <div class="option-group">
-        <div class="link-to-3d-content" (mouseenter)="onLinkTo3DMouseEnter()" (mouseleave)="onLinkTo3DMouseLeave()">
-          <modus-wc-tooltip
-            #linkTo3DTooltip
-            content="When on, the BOM shows only items in the 3D model, respects the viewer filter panel, and selection syncs between BOM and viewer. When off, all BOM items are shown unfiltered with no 3D interaction."
-            position="right"
-            [forceOpen]="linkTo3DTooltipVisible()"
-          >
-            <div class="link-to-3d-content">
-              <modus-wc-input-label label-text="Link to 3D" size="md"></modus-wc-input-label>
-              <modus-wc-switch size="sm" [value]="autoSelectEnabled()" (inputChange)="onAutoSelectToggle()">
-              </modus-wc-switch>
-            </div>
-          </modus-wc-tooltip>
+    @if (showLinkTo3DToggle()) {
+      <!-- Options Row -->
+      <div class="options-row">
+        <!-- Link to 3D Toggle -->
+        <div class="option-group">
+          <div class="link-to-3d-content" (mouseenter)="onLinkTo3DMouseEnter()" (mouseleave)="onLinkTo3DMouseLeave()">
+            <modus-wc-tooltip
+              #linkTo3DTooltip
+              content="When on, the BOM shows only items in the 3D model, respects the viewer filter panel, and selection syncs between BOM and viewer. When off, all BOM items are shown unfiltered with no 3D interaction."
+              position="right"
+              [forceOpen]="linkTo3DTooltipVisible()"
+            >
+              <div class="link-to-3d-content">
+                <modus-wc-input-label label-text="Link to 3D" size="md"></modus-wc-input-label>
+                <modus-wc-switch size="sm" [value]="autoSelectEnabled()" (inputChange)="onAutoSelectToggle()">
+                </modus-wc-switch>
+              </div>
+            </modus-wc-tooltip>
+          </div>
         </div>
       </div>
-    </div>
+    }
   </div>
 
   <!-- Active Filters Chips -->

@@ -1,9 +1,0 @@
-{
-  "name": "fabui-shared-common-model",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/fabui/shared/common/model/src",
-  "prefix": "fabui",
-  "projectType": "library",
-  "tags": ["domain:fabui", "type:model", "scope:fabui-shared-common"],
-  "targets": {}
-}

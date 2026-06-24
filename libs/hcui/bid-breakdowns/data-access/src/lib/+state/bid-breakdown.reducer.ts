@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition, CalculationStatusState } from '@hcworkspace/hcui/bid-breakdowns/model';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 
 export const BID_BREAKDOWN_FEATURE_KEY = 'bidBreakdown';
@@ -10,6 +10,7 @@ export interface BidBreakdownState {
   bidBreakdownDefinitionsLoaded: boolean;
   bidBreakdowns: BidBreakdown[];
   bidBreakdownsLoaded: boolean;
+  calculationStatus: CalculationStatusState | null;
 }
 
 export interface BidBreakdownPartialState {
@@ -22,6 +23,7 @@ export const initialBidBreakdownState: BidBreakdownState = {
   bidBreakdownDefinitionsLoaded: false,
   bidBreakdowns: [],
   bidBreakdownsLoaded: false,
+  calculationStatus: null,
 };
 
 export const bidBreakdownReducer = createReducer(
@@ -60,5 +62,18 @@ export const bidBreakdownReducer = createReducer(
     ...state,
     bidBreakdowns: [],
     bidBreakdownsLoaded: false,
-  }))
+  })),
+
+ on(BidBreakdownActions.getCalculationStatus, (state) => ({
+    ...state,
+    calculationStatus: null,
+  })),
+  on(BidBreakdownActions.getCalculationStatusSuccess, (state, { status }) => ({
+    ...state,
+    calculationStatus: status.currentState,
+  })),
+  on(BidBreakdownActions.getCalculationStatusFailed, (state) => ({
+    ...state,
+    calculationStatus: 'FailedCalculation',
+  })),
 );
