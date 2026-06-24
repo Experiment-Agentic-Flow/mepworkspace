@@ -147,7 +147,7 @@ starts.
 | `assemblyDescription` | `1 x 15A S/P Switch (1/2" EMT)`             | Catalog name searched in Step 3 + audit-trail key   |
 | `editedDescription`   | `<assemblyDescription> - Estimate Assembly` | Description set by Step 5's edit                    |
 | `seedCount`           | `5`                                         | Count filled in Step 3's panel                      |
-| `reTakeoffCount`      | `10`                                        | Count filled in Step 7's re-takeoff panel           |
+| `reTakeoffCount`      | `10`                                        | Count filled in Step 8's re-takeoff panel           |
 
 The two counts are intentionally different so the Step 8 audit-trail
 assertion can distinguish the edited-seed row (`count = 5`) from the
@@ -253,7 +253,7 @@ row-id-based disambiguator.
    4. Assert re-takeoff row `drawingId ≠ "No drawing"` — canvas annotation
       links this row to the actual drawing as well.
 
-10. **Delete all created line items via API (Step 7 in user request).**
+10. **Delete all created line items via API.**
     Call `estimatesApi.deleteLineItems(estimateId, lineItemIds, annotationGroupIds)`.
     Clear stashed IDs so the `afterEach` safety net is a no-op.
 
