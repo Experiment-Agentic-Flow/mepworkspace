@@ -155,7 +155,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // assertion passes.
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
-    const lengthQuantity = "10";
+    const lengthQuantity = 10;
 
     // Per-invocation runId
     // Custom Library descriptions. Sourced from the shared
@@ -319,7 +319,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // POST captured above.
     // -------------------------------------------------------------------------
     await takeoffPanel.ensureLengthBasedMeasure();
-    await takeoffPanel.fillLength(lengthQuantity);
+    await takeoffPanel.fillLength(String(lengthQuantity));
     await takeoffPanel.clickCommit();
 
     // -------------------------------------------------------------------------
@@ -403,7 +403,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
         // Same pattern used by estimate-trade-service-item-takeoff-length
         // (HON-38343).
         count: 0,
-        length: Number(lengthQuantity), // string → number for the numeric cell assertion
+        length: lengthQuantity,
       },
     });
 
