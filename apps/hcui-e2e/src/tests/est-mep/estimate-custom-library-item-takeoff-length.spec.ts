@@ -162,7 +162,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // `generateRunId` helper rather than inlined — the helper's JSDoc
     // explicitly calls out per-spec copies as a DRY trap.
     const runId = generateRunId();
-    const customLibraryName = `E2E-CustomLibrary-Length-${runId}`;
+    const customLibraryName = `E2E-CL-Length-${runId}`;
 
     // Realistic catalog values for the Custom Library item. These
     // populate BOTH the Items-tab results grid (visible BEFORE takeoff)
@@ -199,14 +199,15 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // Step 1a — Residual cleanup.
     //
     // Deletes every Custom Library list whose description starts with
-    // "E2E-CustomLibrary-Length-". The longer prefix intentionally
-    // does NOT match HON-38417's count-based residuals
-    // ("E2E-CustomLibrary-<runId>"), so a residual from a count-based
-    // run is never accidentally deleted here. The
-    // `deleteResidualLists` method's minimum-prefix guard rejects
+    // "E2E-CL-Length-". This prefix is intentionally chosen so that
+    // neither it nor the count-based prefix ("E2E-CustomLibrary-") is
+    // a startsWith of the other — in either direction. This satisfies
+    // the `deleteResidualLists` cross-spec isolation rule: no spec's
+    // cleanup prefix may be a prefix of another spec's item names.
+    // The `deleteResidualLists` method's minimum-prefix guard rejects
     // accidental empty / single-char passes.
     // -------------------------------------------------------------------------
-    await customLibrariesApi.deleteResidualLists("E2E-CustomLibrary-Length-");
+    await customLibrariesApi.deleteResidualLists("E2E-CL-Length-");
 
     // -------------------------------------------------------------------------
     // Step 1b — Provision the length-based Custom Library: one
