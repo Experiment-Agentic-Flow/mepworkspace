@@ -25,11 +25,8 @@
 
 .wizard-step-form__grid {
   display: flex;
-  flex-direction: row;
-  gap: 1rem;
-  @media (max-width: 1200px) {
-    flex-direction: column;
-  }
+  flex-direction: column;
+  gap: 0;
 }
 
 .wizard-step-form__field {
@@ -43,12 +40,10 @@
     flex-direction: column;
     white-space: nowrap;
     overflow: hidden;
-    min-width: 40%;
-    max-width: 40%;
     min-height: 12rem;
     gap: 0.5rem;
     padding: 1rem;
-    background-color: var(--fab-color-surface-secondary);
+    background-color: var(--fab-color-surface-page);
     border-radius: var(--rounded-box);
 
     & .wizard-step-form__no-tags {
@@ -58,11 +53,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
       color: var(--fab-color-text-secondary);
-    }
-
-    @media (max-width: 1200px) {
-      min-width: 100%;
-      max-width: 100%;
     }
   }
 
@@ -84,7 +74,7 @@
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0;
 }
 
 .wizard-step-form__input-counter,
@@ -101,11 +91,14 @@
   margin-top: auto;
   align-self: flex-end;
   text-align: right;
+  &.tag-limit-reached {
+    color: var(--fab-color-status-warning);
+  }
 }
 
 .wizard-step-form__suggestions-container {
   position: absolute;
-  top: calc(100% + 0.25rem);
+  top: calc(100%);
   left: 0;
   right: 0;
   z-index: 10;
@@ -212,7 +205,7 @@
   align-items: center;
   gap: 0;
   border-radius: 999px;
-  background-color: var(--fab-color-interactive-pale);
+  background-color: var(--fab-color-surface-secondary);
   & .wizard-step-form__chip-tag {
     font-size: 0.875rem;
     padding: 0 0.25rem 0 1rem;
@@ -224,12 +217,14 @@
     color: var(--fab-color-text-primary);
   }
   & .modus-wc-btn {
-    background-color: var(--fab-color-interactive-primary);
+    background-color: var(--fab-color-surface-tertiary);
+    color: var(--fab-color-text-primary);
     border: none;
     box-shadow: none;
     margin: 0.25rem;
     &:hover {
-      background-color: var(--fab-color-interactive-active);
+      background-color: var(--fab-color-surface-tertiary); // add different color for hover (wait for Pablo's update)
+      color: var(--fab-color-text-primary);
     }
   }
   @media (prefers-color-scheme: dark) {

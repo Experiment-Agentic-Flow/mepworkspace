@@ -25,6 +25,8 @@ describe('ExportParametersComponent', () => {
   const mockFieldSet: FieldSet = { key: 2, name: 'FieldSet B' };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     formatsSubject = new Subject<Format[]>();
     fieldSetsSubject = new Subject<FieldSet[]>();
 
@@ -116,6 +118,34 @@ describe('ExportParametersComponent', () => {
     fixture.componentRef.setInput('value', { publicationType } as ExportParameters);
 
     expect(component.publicationTypeOptions()).toEqual([{ label: publicationType, value: publicationType }]);
+  });
+
+  it('should return null for formFieldsErrors when errors input is null', () => {
+    expect(component.formFieldsErrors()).toBeNull();
+  });
+
+  it('should map field errors to feedback props when errors input is set', () => {
+    fixture.componentRef.setInput('errors', {
+      ManufacturerName: ['Manufacturer is required'],
+      FormatId: ['Format is required', 'Format is invalid'],
+    });
+
+    expect(component.formFieldsErrors()).toEqual({
+      ManufacturerName: {
+        level: 'error',
+        message: 'Manufacturer is required',
+      },
+      FormatId: {
+        level: 'error',
+        message: 'Format is required, Format is invalid',
+      },
+    });
+  });
+
+  it('should return empty object for formFieldsErrors when errors input is empty object', () => {
+    fixture.componentRef.setInput('errors', {});
+
+    expect(component.formFieldsErrors()).toEqual({});
   });
 
   it('should emit changed field on inputChanged', () => {

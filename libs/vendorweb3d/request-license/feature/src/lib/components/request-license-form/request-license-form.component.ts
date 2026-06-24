@@ -45,9 +45,6 @@ export class RequestLicenseFormComponent implements OnInit, OnDestroy {
     return this.requestLicenseForm.get('phoneNumber') as FormControl;
   }
 
-  get numberOfProcurementLicenses(): FormControl {
-    return this.requestLicenseForm.get('numberOfProcurementLicenses') as FormControl;
-  }
   get numberOfVdcLicenses(): FormControl {
     return this.requestLicenseForm.get('numberOfVdcLicenses') as FormControl;
   }
@@ -81,24 +78,19 @@ export class RequestLicenseFormComponent implements OnInit, OnDestroy {
       companyName: ['', [Validators.required, Validators.maxLength(128)]],
       companyAddress: ['', [Validators.required, Validators.maxLength(256)]],
       phoneNumber: ['', [Validators.required, Validators.pattern(PHONE_NUMBER_PATTERN)]],
-      numberOfProcurementLicenses: [0, Validators.pattern(NUMBERS_PATTERN)],
       numberOfVdcLicenses: [0, Validators.pattern(NUMBERS_PATTERN)],
     });
   }
 
   onSubmit() {
     this.formSubmitAction = true;
-    if (
-      !this.requestLicenseForm.invalid &&
-      (this.numberOfProcurementLicenses.value > 0 || this.numberOfVdcLicenses.value > 0)
-    ) {
-      const { companyName, companyAddress, phoneNumber, numberOfProcurementLicenses, numberOfVdcLicenses } =
+    if ( !this.requestLicenseForm.invalid && this.numberOfVdcLicenses.value > 0 ) {
+      const { companyName, companyAddress, phoneNumber, numberOfVdcLicenses } =
         this.requestLicenseForm.value;
       const payload: RequestLicense = {
         companyName,
         companyAddress,
         phoneNumber,
-        numberOfProcurementLicenses: Number(numberOfProcurementLicenses),
         numberOfVdcLicenses: Number(numberOfVdcLicenses),
       };
 

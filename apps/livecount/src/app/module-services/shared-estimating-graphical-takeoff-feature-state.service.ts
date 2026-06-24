@@ -19,12 +19,9 @@ import { LivecountConnectLicenseService } from './livecount-connect-license.serv
 export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateService {
   activeLayerId$ = this.layersFacade.activeLayerId$;
   activeStyleId$ = this.stylesFacade.activeStyleId$;
-  allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
-  currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
   canvasSettings$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings)
   );
-  drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
 
   keyboardShortcuts$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(

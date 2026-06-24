@@ -1,18 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideZoneChangeDetection, SimpleChange } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { ManagePropertyRowComponent } from './manage-property-row.component';
 import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
 import { QueryList } from '@angular/core';
+import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
+import { DxListModule, DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
 
 describe('ManagePropertyRowComponent', () => {
   let component: ManagePropertyRowComponent;
   let fixture: ComponentFixture<ManagePropertyRowComponent>;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
-      declarations: [ManagePropertyRowComponent],
       imports: [
+        ManagePropertyRowComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -21,10 +28,21 @@ describe('ManagePropertyRowComponent', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    }).compileComponents();
+      providers: [provideZoneChangeDetection()],
+    })
+      .overrideComponent(ManagePropertyRowComponent, {
+        set: {
+          imports: [
+            CommonModule,
+            TranslocoModule,
+            MockModule(DxListModule),
+            MockModule(DxScrollViewModule),
+            MockModule(DxTooltipModule),
+            MockComponent(MultiSelectDropdownComponent),
+          ],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyRowComponent);
     component = fixture.componentInstance;
@@ -106,6 +124,8 @@ describe('ManagePropertyRowComponent', () => {
   });
 
   it('should update arrays and emit reorderedColumns when column reordering occurs', () => {
+    component.allowItemReordering = true;
+    fixture.detectChanges();
     const reorderEvent = {
       itemData: 'item2',
       fromData: ['item1', 'item2', 'item3'],
@@ -113,28 +133,12 @@ describe('ManagePropertyRowComponent', () => {
       toData: ['item4', 'item5'],
       toIndex: 1,
     };
-    component.allowItemReordering = true;
     const reorderedColumnsSpy = jest.spyOn(component.columnsReordered, 'emit');
-    component.handleColumnReordering(reorderEvent as any);
+    const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+    draggingEl.componentInstance.onReorder(reorderEvent);
 
     expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);
     expect(reorderedColumnsSpy).toHaveBeenCalledWith([{ id: 'property,pset', name: 'Property,Pset' }]);
-  });
-
-  it('should not emit reorderedColumns when allowItemReordering is false', () => {
-    const reorderedColumnsSpy = jest.spyOn(component.columnsReordered, 'emit');
-    const reorderEvent = {
-      itemData: 'item1',
-      fromData: ['item1', 'item2', 'item3'],
-      fromIndex: 0,
-      toData: ['item4', 'item5'],
-      toIndex: 1,
-    };
-    component.allowItemReordering = false;
-
-    component.handleColumnReordering(reorderEvent as any);
-
-    expect(reorderedColumnsSpy).not.toHaveBeenCalled();
   });
 
   it('should toggle column visibility and emit updated property state', () => {
@@ -160,5 +164,472 @@ describe('ManagePropertyRowComponent', () => {
     const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
     component.handleSelectionApplied(models);
     expect(emitSpy).toHaveBeenCalledWith(models);
+  });
+
+  describe('custom property display configuration', () => {
+    it('should contain the expected quantity property types', () => {
+      expect(component.quantityTypes).toEqual([
+        PropertyType.LengthMeasure,
+        PropertyType.AreaMeasure,
+        PropertyType.VolumeMeasure,
+        PropertyType.Number,
+        PropertyType.Count,
+      ]);
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should set listDataSource to a DataSource with paginate false when isActiveList is true', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = true;
+      component.dataSource = data;
+
+      // Act
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+
+      // Assert
+      expect(component.listDataSource).toBeInstanceOf(DataSource);
+    });
+
+    it('should set listDataSource to the raw array when isActiveList is false', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = false;
+      component.dataSource = data;
+
+      // Act
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+
+      // Assert
+      expect(component.listDataSource).toBe(data);
+    });
+
+    it('should update listDataSource when isActiveList input changes', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.dataSource = data;
+      component.isActiveList = true;
+
+      // Act
+      component.ngOnChanges({ isActiveList: new SimpleChange(false, true, false) });
+
+      // Assert
+      expect(component.listDataSource).toBeInstanceOf(DataSource);
+    });
+
+    it('should use empty array as store when dataSource is null and isActiveList is true', () => {
+      // Arrange
+      component.isActiveList = true;
+      component.dataSource = null;
+
+      // Act
+      component.ngOnChanges({ dataSource: new SimpleChange(undefined, null, false) });
+
+      // Assert
+      expect(component.listDataSource).toBeInstanceOf(DataSource);
+    });
+
+    it('should not update listDataSource when an unrelated input changes', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = false;
+      component.dataSource = data;
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+      const before = component.listDataSource;
+
+      // Act
+      component.ngOnChanges({ allowItemReordering: new SimpleChange(false, true, false) });
+
+      // Assert
+      expect(component.listDataSource).toBe(before);
+    });
+
+    it('should dispose existing DataSource before replacing it when dataSource input changes', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = true;
+      component.dataSource = data;
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+      const existingDataSource = component.listDataSource as DataSource;
+      const disposeSpy = jest.spyOn(existingDataSource, 'dispose');
+
+      // Act
+      component.ngOnChanges({ dataSource: new SimpleChange(data, data, false) });
+
+      // Assert
+      expect(disposeSpy).toHaveBeenCalledTimes(1);
+      expect(component.listDataSource).toBeInstanceOf(DataSource);
+      expect(component.listDataSource).not.toBe(existingDataSource);
+    });
+
+    it('should not call dispose when listDataSource is a plain array', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = false;
+      component.dataSource = data;
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+
+      // Act & Assert — no dispose method on plain array, should not throw
+      expect(() =>
+        component.ngOnChanges({ dataSource: new SimpleChange(data, data, false) })
+      ).not.toThrow();
+      expect(component.listDataSource).toBe(data);
+    });
+  });
+
+  describe('scrollToBottom', () => {
+    it('should call scrollToItem with last index when dataSource has items', () => {
+      // Arrange
+      const scrollToItemSpy = jest.fn();
+      component.dataSource = [
+        { id: 'prop1', name: 'Prop 1' } as PropertyInfo,
+        { id: 'prop2', name: 'Prop 2' } as PropertyInfo,
+      ];
+      (component as any).dxListComponent = { instance: { scrollToItem: scrollToItemSpy } } as any;
+
+      // Act
+      component.scrollToBottom();
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToItemSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('should not call scrollToItem when dataSource is empty', () => {
+      // Arrange
+      const scrollToItemSpy = jest.fn();
+      component.dataSource = [];
+      (component as any).dxListComponent = { instance: { scrollToItem: scrollToItemSpy } } as any;
+
+      // Act
+      component.scrollToBottom();
+
+      // Assert
+      expect(scrollToItemSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not throw when dxListComponent is undefined', () => {
+      // Arrange
+      component.dataSource = [{ id: 'prop1', name: 'Prop 1' } as PropertyInfo];
+      (component as any).dxListComponent = undefined;
+
+      // Act & Assert
+      expect(() => {
+        component.scrollToBottom();
+        fixture.detectChanges();
+      }).not.toThrow();
+    });
+
+    it('should not throw when dxListComponent instance is null', () => {
+      // Arrange
+      component.dataSource = [{ id: 'prop1', name: 'Prop 1' } as PropertyInfo];
+      (component as any).dxListComponent = { instance: null };
+
+      // Act & Assert
+      expect(() => {
+        component.scrollToBottom();
+        fixture.detectChanges();
+      }).not.toThrow();
+    });
+  });
+
+  describe('handleColumnReordering scroll position preservation', () => {
+    it('should capture scroll position before reorder and restore it after', () => {
+      // Arrange
+      const scrollTopSpy = jest.fn().mockReturnValue(150);
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: {
+          scrollTop: scrollTopSpy,
+          scrollTo: scrollToSpy,
+        },
+      } as any;
+      component.allowItemReordering = true;
+      fixture.detectChanges();
+      const reorderEvent = {
+        fromData: ['item1', 'item2', 'item3'],
+        fromIndex: 1,
+        toData: ['item1', 'item2', 'item3'],
+        toIndex: 2,
+      };
+
+      // Act
+      const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+      draggingEl.componentInstance.onReorder(reorderEvent);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollTopSpy).toHaveBeenCalled();
+      expect(scrollToSpy).toHaveBeenCalledWith(150);
+    });
+
+    it('should not restore scroll position when scrollTop returns undefined', () => {
+      // Arrange
+      const scrollTopSpy = jest.fn().mockReturnValue(undefined);
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: {
+          scrollTop: scrollTopSpy,
+          scrollTo: scrollToSpy,
+        },
+      } as any;
+      component.allowItemReordering = true;
+      fixture.detectChanges();
+      const reorderEvent = {
+        fromData: ['item1', 'item2'],
+        fromIndex: 0,
+        toData: ['item1', 'item2'],
+        toIndex: 1,
+      };
+
+      // Act
+      const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+      draggingEl.componentInstance.onReorder(reorderEvent);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollTopSpy).toHaveBeenCalled();
+      expect(scrollToSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not restore scroll position when scrollTop returns null', () => {
+      // Arrange
+      const scrollTopSpy = jest.fn().mockReturnValue(null);
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: {
+          scrollTop: scrollTopSpy,
+          scrollTo: scrollToSpy,
+        },
+      } as any;
+      component.allowItemReordering = true;
+      fixture.detectChanges();
+      const reorderEvent = {
+        fromData: ['item1', 'item2'],
+        fromIndex: 0,
+        toData: ['item1', 'item2'],
+        toIndex: 1,
+      };
+
+      // Act
+      const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+      draggingEl.componentInstance.onReorder(reorderEvent);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollTopSpy).toHaveBeenCalled();
+      expect(scrollToSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not throw when dxListComponent is undefined during reorder', () => {
+      // Arrange
+      (component as any).dxListComponent = undefined;
+      component.allowItemReordering = true;
+      fixture.detectChanges();
+      const reorderEvent = {
+        fromData: ['item1', 'item2'],
+        fromIndex: 0,
+        toData: ['item1', 'item2'],
+        toIndex: 1,
+      };
+      const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+
+      // Act & Assert
+      expect(() => {
+        draggingEl.componentInstance.onReorder(reorderEvent);
+        fixture.detectChanges();
+      }).not.toThrow();
+    });
+
+    it('should restore scroll position of 0 when list is scrolled to top', () => {
+      // Arrange
+      const scrollTopSpy = jest.fn().mockReturnValue(0);
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: {
+          scrollTop: scrollTopSpy,
+          scrollTo: scrollToSpy,
+        },
+      } as any;
+      component.allowItemReordering = true;
+      fixture.detectChanges();
+      const reorderEvent = {
+        fromData: ['item1', 'item2'],
+        fromIndex: 0,
+        toData: ['item1', 'item2'],
+        toIndex: 1,
+      };
+
+      // Act
+      const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+      draggingEl.componentInstance.onReorder(reorderEvent);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToSpy).toHaveBeenCalledWith(0);
+    });
+  });
+
+  describe('restoreScrollPosition', () => {
+    it('should call scrollTo with the provided scroll position', () => {
+      // Arrange
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: { scrollTo: scrollToSpy },
+      } as any;
+
+      // Act
+      (component as any).restoreScrollPosition(200);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToSpy).toHaveBeenCalledWith(200);
+    });
+
+    it('should not call scrollTo when scroll position is undefined', () => {
+      // Arrange
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: { scrollTo: scrollToSpy },
+      } as any;
+
+      // Act
+      (component as any).restoreScrollPosition(undefined);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not call scrollTo when scroll position is null', () => {
+      // Arrange
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: { scrollTo: scrollToSpy },
+      } as any;
+
+      // Act
+      (component as any).restoreScrollPosition(null as any);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToSpy).not.toHaveBeenCalled();
+    });
+
+    it('should handle scroll position of 0', () => {
+      // Arrange
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: { scrollTo: scrollToSpy },
+      } as any;
+
+      // Act
+      (component as any).restoreScrollPosition(0);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should not throw when dxListComponent is undefined', () => {
+      // Arrange
+      (component as any).dxListComponent = undefined;
+
+      // Act & Assert
+      expect(() => {
+        (component as any).restoreScrollPosition(100);
+        fixture.detectChanges();
+      }).not.toThrow();
+    });
+
+    it('should not throw when dxListComponent instance is null', () => {
+      // Arrange
+      (component as any).dxListComponent = { instance: null };
+
+      // Act & Assert
+      expect(() => {
+        (component as any).restoreScrollPosition(100);
+        fixture.detectChanges();
+      }).not.toThrow();
+    });
+  });
+
+  describe('allowItemReordering template behavior', () => {
+    it('should render dxo-list-item-dragging when allowItemReordering is true', () => {
+      // Arrange
+      component.allowItemReordering = true;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const dragging = fixture.nativeElement.querySelector('dxo-list-item-dragging');
+      expect(dragging).not.toBeNull();
+    });
+
+    it('should not render dxo-list-item-dragging when allowItemReordering is false', () => {
+      // Arrange
+      component.allowItemReordering = false;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const dragging = fixture.nativeElement.querySelector('dxo-list-item-dragging');
+      expect(dragging).toBeNull();
+    });
+
+    it('should add allowItemReordering CSS class to dx-list when allowItemReordering is true', () => {
+      // Arrange
+      component.allowItemReordering = true;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const dxList = fixture.nativeElement.querySelector('dx-list');
+      expect(dxList.classList).toContain('allowItemReordering');
+    });
+
+    it('should not add allowItemReordering CSS class to dx-list when allowItemReordering is false', () => {
+      // Arrange
+      component.allowItemReordering = false;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const dxList = fixture.nativeElement.querySelector('dx-list');
+      expect(dxList.classList).not.toContain('allowItemReordering');
+    });
+
+    it('should render dxo-list-item-dragging when allowItemReordering changes from false to true', () => {
+      // Arrange - start disabled
+      component.allowItemReordering = false;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('dxo-list-item-dragging')).toBeNull();
+
+      // Act - enable reordering
+      component.allowItemReordering = true;
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.querySelector('dxo-list-item-dragging')).not.toBeNull();
+    });
+
+    it('should remove dxo-list-item-dragging when allowItemReordering changes from true to false', () => {
+      // Arrange - start enabled
+      component.allowItemReordering = true;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('dxo-list-item-dragging')).not.toBeNull();
+
+      // Act - disable reordering
+      component.allowItemReordering = false;
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.querySelector('dxo-list-item-dragging')).toBeNull();
+    });
   });
 });

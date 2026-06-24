@@ -1,17 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { ManagePropertyContainerComponent } from './manage-property-container.component';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { MockComponent, MockDirective, MockService, MockModule } from 'ng-mocks';
-import { DxScrollViewComponent, DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
+import { AngularSplitModule } from 'angular-split';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { DxButtonModule, DxScrollViewComponent, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
+import { AddCustomPropertyComponent } from '../add-custom-property/add-custom-property.component';
 import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { of } from 'rxjs';
 import { FilterableItemSelectionEvent, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 describe('ManagePropertyContainerComponent', () => {
   let component: ManagePropertyContainerComponent;
@@ -22,6 +24,7 @@ describe('ManagePropertyContainerComponent', () => {
   let hasCustomPropertiesFeatureFlag: boolean;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     hasCustomPropertiesFeatureFlag = true;
     modelsFacadeMock = {
       models$: of([
@@ -35,15 +38,8 @@ describe('ManagePropertyContainerComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [
-        ManagePropertyContainerComponent,
-        MockComponent(SplitComponent),
-        MockDirective(SplitAreaDirective),
-        MockComponent(DxScrollViewComponent),
-        MockComponent(DxTooltipComponent),
-        MockComponent(ManagePropertyRowComponent),
-      ],
       imports: [
+        ManagePropertyContainerComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -58,7 +54,22 @@ describe('ManagePropertyContainerComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
         provideZoneChangeDetection(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(ManagePropertyContainerComponent, {
+        set: {
+          imports: [
+            CommonModule,
+            TranslocoModule,
+            MockModule(AngularSplitModule),
+            MockComponent(DxScrollViewComponent),
+            MockModule(DxButtonModule),
+            MockModule(DxTooltipModule),
+            MockComponent(ManagePropertyRowComponent),
+            MockComponent(AddCustomPropertyComponent),
+          ],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyContainerComponent);
     component = fixture.componentInstance;
@@ -109,7 +120,7 @@ describe('ManagePropertyContainerComponent', () => {
 
     it('should have all property types selected by default', () => {
       component.propertyTypesList.forEach((propType) => {
-        expect(propType.selected).toBe(true);
+        expect(propType.selected).toEqual(true);
       });
     });
   });
@@ -158,6 +169,19 @@ describe('ManagePropertyContainerComponent', () => {
 
     component.activateColumn('count');
     expect(component.filteredInactiveColumnsList).toEqual([]);
+  });
+
+  it('should do nothing when activating a column that does not exist in inactiveColumnsList', () => {
+    // Arrange
+    const activeListBefore = [...component.activeColumnsList];
+    const inactiveListBefore = [...component.inactiveColumnsList];
+
+    // Act
+    component.activateColumn('nonExistentColumn');
+
+    // Assert
+    expect(component.activeColumnsList).toEqual(activeListBefore);
+    expect(component.inactiveColumnsList).toEqual(inactiveListBefore);
   });
 
   it('should add column to active list and fixed list when activating a fixed column', () => {
@@ -238,20 +262,80 @@ describe('ManagePropertyContainerComponent', () => {
     ]);
   });
 
-  it('should update active columns by combining fixed and reordered columns', () => {
-    component.activeColumnsList = [{ id: 'itemType', name: 'Item Type' }];
-    component.fixedActiveColumnsList = [{ id: 'itemType2', name: 'Item Type 2' }];
+  describe('updateColumnOrder', () => {
+    it('should update active columns by combining fixed and reordered columns', () => {
+      component.activeColumnsList = [{ id: 'itemType', name: 'Item Type' }];
+      component.fixedActiveColumnsList = [{ id: 'itemType2', name: 'Item Type 2' }];
 
-    component.updateColumnOrder([
-      { id: 'itemType', name: 'Item Type' },
-      { id: 'origin', name: 'origin' },
-    ]);
+      component.updateColumnOrder([
+        { id: 'itemType', name: 'Item Type' },
+        { id: 'origin', name: 'origin' },
+      ]);
 
-    expect(component.activeColumnsList).toEqual([
-      { id: 'itemType2', name: 'Item Type 2' },
-      { id: 'itemType', name: 'Item Type' },
-      { id: 'origin', name: 'origin' },
-    ]);
+      expect(component.activeColumnsList).toEqual([
+        { id: 'itemType2', name: 'Item Type 2' },
+        { id: 'itemType', name: 'Item Type' },
+        { id: 'origin', name: 'origin' },
+      ]);
+    });
+
+    it('should update draggableActiveColumnsList with the provided columns when updateColumnOrder is called', () => {
+      // Arrange
+      const newOrder: PropertyInfo[] = [
+        { id: 'origin', name: 'origin' } as PropertyInfo,
+        { id: 'count', name: 'count' } as PropertyInfo,
+      ];
+
+      // Act
+      component.updateColumnOrder(newOrder);
+
+      // Assert
+      expect(component.draggableActiveColumnsList).toEqual(newOrder);
+    });
+
+    it('should result in only fixed columns in activeColumnsList when empty array is provided', () => {
+      // Arrange
+      component.fixedActiveColumnsList = [
+        { id: 'itemType', name: 'Item Type' } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description' } as PropertyInfo,
+      ];
+
+      // Act
+      component.updateColumnOrder([]);
+
+      // Assert
+      expect(component.activeColumnsList).toEqual([
+        { id: 'itemType', name: 'Item Type' },
+        { id: 'itemDescription', name: 'Item Description' },
+      ]);
+      expect(component.draggableActiveColumnsList).toEqual([]);
+    });
+
+    it('should result in only provided columns in activeColumnsList when fixedActiveColumnsList is empty', () => {
+      // Arrange
+      component.fixedActiveColumnsList = [];
+      const reorderedColumns: PropertyInfo[] = [
+        { id: 'origin', name: 'origin' } as PropertyInfo,
+        { id: 'count', name: 'count' } as PropertyInfo,
+      ];
+
+      // Act
+      component.updateColumnOrder(reorderedColumns);
+
+      // Assert
+      expect(component.activeColumnsList).toEqual(reorderedColumns);
+    });
+
+    it('should create a new array reference for activeColumnsList when updateColumnOrder is called', () => {
+      // Arrange
+      const originalRef = component.activeColumnsList;
+
+      // Act
+      component.updateColumnOrder([{ id: 'origin', name: 'origin' } as PropertyInfo]);
+
+      // Assert
+      expect(component.activeColumnsList).not.toBe(originalRef);
+    });
   });
 
   it('should update column visibility state when handleColumnVisibilityChange is called', () => {
@@ -260,7 +344,7 @@ describe('ManagePropertyContainerComponent', () => {
 
     component.toggleColumnVisibility({ name: 'Column 1', isHidden: true } as PropertyInfo);
 
-    expect(component.activeColumnsList[0].isHidden).toBe(true);
+    expect(component.activeColumnsList[0].isHidden).toEqual(true);
   });
 
   describe('LC_3DQTO_CustomProperties Feature Flag', () => {
@@ -270,7 +354,7 @@ describe('ManagePropertyContainerComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.isCustomPropertiesEnabled()).toBe(true);
+      expect(component.isCustomPropertiesEnabled()).toEqual(true);
     });
 
     it('should hide custom properties button when LC_3DQTO_CustomProperties feature flag is disabled', () => {
@@ -279,7 +363,7 @@ describe('ManagePropertyContainerComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.isCustomPropertiesEnabled()).toBe(false);
+      expect(component.isCustomPropertiesEnabled()).toEqual(false);
     });
   });
 
@@ -308,9 +392,9 @@ describe('ManagePropertyContainerComponent', () => {
 
       component.applyFilterSelection(event);
 
-      expect(component['currentPropertySetSelection'].size).toBe(2);
-      expect(component['currentPropertySetSelection'].has('Set3')).toBe(true);
-      expect(component['currentPropertySetSelection'].has('Set4')).toBe(true);
+      expect(component['currentPropertySetSelection'].size).toEqual(2);
+      expect(component['currentPropertySetSelection'].has('Set3')).toEqual(true);
+      expect(component['currentPropertySetSelection'].has('Set4')).toEqual(true);
       expect(component['applyFiltersToColumns']).toHaveBeenCalled();
       expect(component['buildPropertySetOptions']).not.toHaveBeenCalled();
     });
@@ -330,9 +414,9 @@ describe('ManagePropertyContainerComponent', () => {
       component.applyFilterSelection(event);
 
       // Verify property type selection was updated
-      expect(component['currentPropertyTypeSelection'].size).toBe(2);
-      expect(component['currentPropertyTypeSelection'].has('quantityProperties')).toBe(true);
-      expect(component['currentPropertyTypeSelection'].has('descriptiveProperties')).toBe(true);
+      expect(component['currentPropertyTypeSelection'].size).toEqual(2);
+      expect(component['currentPropertyTypeSelection'].has('quantityProperties')).toEqual(true);
+      expect(component['currentPropertyTypeSelection'].has('descriptiveProperties')).toEqual(true);
 
       // Verify property sets were NOT rebuilt (they should remain unchanged)
       expect(component.propertySetsList).toEqual(initialPropertySets);
@@ -424,12 +508,12 @@ describe('ManagePropertyContainerComponent', () => {
 
       component.applyFilterSelection(event);
 
-      expect(component['currentModelSelection'].size).toBe(1);
-      expect(component['currentModelSelection'].has('m1')).toBe(true);
+      expect(component['currentModelSelection'].size).toEqual(1);
+      expect(component['currentModelSelection'].has('m1')).toEqual(true);
       expect(component['applyFiltersToColumns']).toHaveBeenCalled();
       expect(component['buildPropertySetOptions']).toHaveBeenCalled();
-      expect(component['currentPropertySetSelection'].size).toBe(0);
-      expect(component['currentPropertyTypeSelection'].size).toBe(0);
+      expect(component['currentPropertySetSelection'].size).toEqual(0);
+      expect(component['currentPropertyTypeSelection'].size).toEqual(0);
     });
 
     it('should detect model selection change when size differs', () => {
@@ -475,7 +559,7 @@ describe('ManagePropertyContainerComponent', () => {
 
       component.applyFilterSelection(event);
 
-      expect(component['currentPropertySetSelection'].size).toBe(0);
+      expect(component['currentPropertySetSelection'].size).toEqual(0);
       expect(component['applyFiltersToColumns']).toHaveBeenCalled();
     });
 
@@ -491,7 +575,7 @@ describe('ManagePropertyContainerComponent', () => {
 
       component.applyFilterSelection(event);
 
-      expect(component['currentModelSelection'].size).toBe(0);
+      expect(component['currentModelSelection'].size).toEqual(0);
       expect(component['buildPropertySetOptions']).toHaveBeenCalled();
     });
   });
@@ -547,19 +631,207 @@ describe('ManagePropertyContainerComponent', () => {
     it('should set isInlineEditInProgress to true when onAddCustomPropertyClick is called', () => {
       component.isInlineEditInProgress.set(false);
       component.onAddCustomPropertyClick();
-      expect(component.isInlineEditInProgress()).toBe(true);
+      expect(component.isInlineEditInProgress()).toEqual(true);
     });
 
     it('should set isInlineEditInProgress to false when onInlineEditCancelled is called', () => {
       component.isInlineEditInProgress.set(true);
       component.onInlineEditCancelled();
-      expect(component.isInlineEditInProgress()).toBe(false);
+      expect(component.isInlineEditInProgress()).toEqual(false);
     });
 
     it('should set isInlineEditInProgress to false when onInlineEditConfirmed is called', () => {
       component.isInlineEditInProgress.set(true);
       component.onInlineEditConfirmed({ name: 'Test Property', type: 1 });
-      expect(component.isInlineEditInProgress()).toBe(false);
+      expect(component.isInlineEditInProgress()).toEqual(false);
+    });
+  });
+
+  describe('onInlineEditConfirmed', () => {
+    beforeEach(() => {
+      component.fixedActiveColumnsList = [
+        { id: 'itemType', name: 'Item Type' } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description' } as PropertyInfo,
+      ];
+      component.draggableActiveColumnsList = [{ id: 'existing', name: 'Existing Property' } as PropertyInfo];
+      component.activeColumnsList = [
+        { id: 'itemType', name: 'Item Type' } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description' } as PropertyInfo,
+        { id: 'existing', name: 'Existing Property' } as PropertyInfo,
+      ];
+      component.isInlineEditInProgress.set(true);
+    });
+
+    it('should create PropertyInfo with correct properties when custom property is confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Field', type: 5 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
+      expect(addedProperty.id).toBeDefined();
+      expect(addedProperty.name).toEqual('Custom Field');
+      expect(addedProperty.type).toEqual(5);
+      expect(addedProperty.isHidden).toEqual(false);
+      expect(addedProperty.isCustomProperty).toEqual(true);
+      expect(addedProperty.activatedDate).toBeInstanceOf(Date);
+    });
+
+    it('should set isInlineEditInProgress signal to false after confirmation', () => {
+      // Arrange
+      const event = { name: 'Custom Field', type: 5 };
+      expect(component.isInlineEditInProgress()).toEqual(true);
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      expect(component.isInlineEditInProgress()).toEqual(false);
+    });
+
+    it('should generate unique UUID for each custom property when confirmed', () => {
+      // Arrange
+      const event1 = { name: 'Custom Field 1', type: 5 };
+      const event2 = { name: 'Custom Field 2', type: 0 };
+
+      // Act
+      component.onInlineEditConfirmed(event1);
+      component.onInlineEditConfirmed(event2);
+
+      // Assert
+      const property1 = component.draggableActiveColumnsList[1];
+      const property2 = component.draggableActiveColumnsList[2];
+      expect(property1.id).toBeDefined();
+      expect(property2.id).toBeDefined();
+      expect(property1.id).not.toEqual(property2.id);
+    });
+
+    it('should handle LengthMeasure type custom property when confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Length', type: 0 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
+      expect(addedProperty.type).toEqual(0);
+      expect(addedProperty.name).toEqual('Custom Length');
+    });
+
+    it('should handle AreaMeasure type custom property when confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Area', type: 1 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
+      expect(addedProperty.type).toEqual(1);
+      expect(addedProperty.name).toEqual('Custom Area');
+    });
+
+    it('should handle VolumeMeasure type custom property when confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Volume', type: 2 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
+      expect(addedProperty.type).toEqual(2);
+      expect(addedProperty.name).toEqual('Custom Volume');
+    });
+
+    it('should handle StringValue type custom property when confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Text', type: 5 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
+      expect(addedProperty.type).toEqual(5);
+      expect(addedProperty.name).toEqual('Custom Text');
+    });
+
+    it('should maintain order with existing columns first then custom property', () => {
+      // Arrange
+      const event = { name: 'Custom Field', type: 5 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      expect(component.draggableActiveColumnsList).toHaveLength(2);
+      expect(component.draggableActiveColumnsList[0].id).toEqual('existing');
+      expect(component.draggableActiveColumnsList[1].name).toEqual('Custom Field');
+    });
+
+    it('should call scrollToBottom on draggableActiveList after confirming a custom property', () => {
+      // Arrange
+      const scrollToBottomSpy = jest.fn();
+      (component as any).draggableActiveList = { scrollToBottom: scrollToBottomSpy } as any;
+      const event = { name: 'New Property', type: 5 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      expect(scrollToBottomSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not throw when draggableActiveList is undefined and confirming a custom property', () => {
+      // Arrange
+      (component as any).draggableActiveList = undefined;
+      const event = { name: 'New Property', type: 5 };
+
+      // Act & Assert
+      expect(() => component.onInlineEditConfirmed(event)).not.toThrow();
+    });
+  });
+
+  describe('activateColumn scroll behaviour', () => {
+    it('should call scrollToBottom when a non-fixed column is activated', () => {
+      // Arrange
+      const scrollToBottomSpy = jest.fn();
+      (component as any).draggableActiveList = { scrollToBottom: scrollToBottomSpy } as any;
+      component.inactiveColumnsList = [{ id: 'count', name: 'count' } as PropertyInfo];
+
+      // Act
+      component.activateColumn('count');
+
+      // Assert
+      expect(scrollToBottomSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should NOT call scrollToBottom when a fixed column is activated', () => {
+      // Arrange
+      const scrollToBottomSpy = jest.fn();
+      (component as any).draggableActiveList = { scrollToBottom: scrollToBottomSpy } as any;
+      component.inactiveColumnsList = [{ id: 'itemType', name: 'Item Type' } as PropertyInfo];
+      component.activeColumnsList = [{ id: 'itemDescription', name: 'Item Description' } as PropertyInfo];
+      component.fixedActiveColumnsList = [];
+
+      // Act
+      component.activateColumn('itemType');
+
+      // Assert
+      expect(scrollToBottomSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not throw when draggableActiveList is undefined and activating a non-fixed column', () => {
+      // Arrange
+      (component as any).draggableActiveList = undefined;
+      component.inactiveColumnsList = [{ id: 'count', name: 'count' } as PropertyInfo];
+
+      // Act & Assert
+      expect(() => component.activateColumn('count')).not.toThrow();
     });
   });
 });

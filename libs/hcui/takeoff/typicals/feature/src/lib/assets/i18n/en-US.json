@@ -17,6 +17,12 @@
     "workBreakdown": "Work Breakdown",
     "placeholder": "Select Work Breakdown",
     "infoText": "Select your work breakdown and specify the occurrences of the typical per breakdown tag.",
+    "noBreakdowns": "No Breakdowns",
+    "noBreakdownsMessage": "Create a new breakdown tag for this estimate",
+    "newBreakdownTag": "New Breakdown Tag",
+    "createTagPromptPrefix": "Need more breakdown tags? Create a ",
+    "createTagLink": "New Breakdown Tag",
+    "createTagPromptSuffix": " for this estimate.",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",

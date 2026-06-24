@@ -72,7 +72,7 @@ export const addOrRemoveReadOnlyCSS = (canEdit: boolean, className: string) => {
 };
 
 export const rowSelectorColumn: MEPColumnOptions = createColumnOptions({
-  width: '16px',
+  width: 40,
   dataField: 'rowSelector',
   name: 'rowSelector',
   allowSorting: false,

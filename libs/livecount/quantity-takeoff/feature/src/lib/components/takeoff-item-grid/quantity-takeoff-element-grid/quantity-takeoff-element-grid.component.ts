@@ -7,7 +7,8 @@ import {
   Input,
   ViewChild,
   AfterViewInit,
-  signal,
+  signal, OnChanges,
+  afterNextRender,
 } from '@angular/core';
 import {
   MEPColumnOptions,
@@ -39,7 +40,7 @@ import { ItemSelection } from '../../../models/item-selection.model';
   styleUrls: ['./quantity-takeoff-element-grid.component.scss'],
   standalone: false,
 })
-export class TakeoffElementGridComponent implements OnInit, OnDestroy {
+export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   parentGridScrollValue: number;
@@ -51,7 +52,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
   @Input() gridState: any;
   @Input() set scrollLeft(value: number) {
     this.parentGridScrollValue = value;
-    this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: value });
+    this.scrollToLeft();
   }
 
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -97,20 +98,30 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
         this.doNotTriggerSelectionChange.set(false);
       });
 
-      this.quantityTakeoffGridsCoordinatorService.itemsSelected$
-        .pipe(
-          map((selectedParents) => selectedParents.find((parent) => parent.itemId === this.parentId)),
-          filter((currentParentSelection): currentParentSelection is ItemSelection => !!currentParentSelection),
-          takeUntilDestroyed()
-        )
-        .subscribe((currentParentSelection) => {
-          if (currentParentSelection.isSelected) {
-            this.elementGrid.dxGrid.instance.selectAll();
-          } else {
-            this.elementGrid.dxGrid.instance.deselectAll();
-          }
-        });
-    }
+    this.quantityTakeoffGridsCoordinatorService.itemGridExpanded$
+      .pipe(
+        filter((expandedId) => expandedId === this.parentId),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.scrollToLeft();
+        this.setGridState();
+      });
+
+    this.quantityTakeoffGridsCoordinatorService.itemsSelected$
+      .pipe(
+        map((selectedParents) => selectedParents.find((parent) => parent.itemId === this.parentId)),
+        filter((currentParentSelection): currentParentSelection is ItemSelection => !!currentParentSelection),
+        takeUntilDestroyed()
+      )
+      .subscribe((currentParentSelection) => {
+        if (currentParentSelection.isSelected) {
+          this.elementGrid.dxGrid.instance.selectAll();
+        } else {
+          this.elementGrid.dxGrid.instance.deselectAll();
+        }
+      });
+  }
 
   ngOnInit(): void {
     this.setUpGridOptions();
@@ -133,6 +144,15 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
 
   private setGridState() {
     this.elementGrid.dxGrid?.instance.state(this.gridState);
+  }
+
+  private scrollToLeft(top: undefined | number = undefined) {
+      const scrollLeft : { left: number; top?: number } = {left : this.parentGridScrollValue};
+      if (top !== undefined) {
+        scrollLeft['top'] = top;
+      }
+      const scrollable = this.elementGrid.dxGrid?.instance?.getScrollable();
+      scrollable?.scrollTo(scrollLeft);
   }
 
   private setUpGridOptions() {
@@ -263,7 +283,6 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
 
   private onContentReady(e) {
     this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: this.parentGridScrollValue });
-
     if (!this.isGridInitialized()) {
       this.isGridInitialized.set(true);
       this.elementGrid.dxGrid.instance.state(this.gridState);
@@ -285,7 +304,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
           const elementsDataSource = this.elementGrid.dxGrid.instance.getDataSource();
 
           if (isParentSelected && elementsDataSource.totalCount() !== selectedElementRowKeys.length) {
-            this.elementGrid.dxGrid.instance.selectRows(elementsDataSource.items().map((item) => item.id), false);
+            this.elementGrid.dxGrid.instance.selectAll();
           }
         }
       }
@@ -302,11 +321,6 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
     }
   };
 
-  private scrollElementGridToTop(): void {
-    const scrollable = this.elementGrid?.dxGrid?.instance?.getScrollable();
-    scrollable?.scrollTo({ top: 0, left: this.parentGridScrollValue ?? 0 });
-  }
-
   private async handleAddManualElementToItem(): Promise<void> {
     const gridInstance = this.elementGrid?.dxGrid?.instance;
     const dataSource = gridInstance.getDataSource();
@@ -318,7 +332,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.scrollElementGridToTop();
+    this.scrollToLeft(0);
     gridInstance.option('editing.mode', 'batch');
     gridInstance.addRow();
   }

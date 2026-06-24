@@ -10,7 +10,9 @@ import {
   GetProjectDetailsError,
   ConnectLicensesLoaded
 } from './projects.actions';
-import { ProjectsState, Entity, initialProjectsState, projectsReducer } from './projects.reducer';
+import { initialProjectsState, projectsReducer } from './projects.reducer';
+import { ProjectsState } from './projects-state.interface';
+import { Entity } from './entity.interface';
 import { ProjectTypeDto } from '../models/dto/project-type';
 import { ConnectFolderItem } from '../models/dto/connect-folder-item';
 import { ProjectItemTypes } from '../models/dto/project-item-types';

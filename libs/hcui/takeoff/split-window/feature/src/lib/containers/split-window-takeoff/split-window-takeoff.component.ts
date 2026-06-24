@@ -1,17 +1,17 @@
 import { Component, DestroyRef, OnDestroy, OnInit, computed, effect, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { SplitWindowDrawingFacade, SplitWindowTakeoffFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject, combineLatest, distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -21,13 +21,13 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly authenticateApi = inject(AuthenticateApi);
-  private readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
   private readonly customItemsTakeoffApi = inject(CustomItemsTakeoffApi);
   private readonly destroy = inject(DestroyRef);
   private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
+  private readonly estimatesApi = inject(EstimatesApi);
   private readonly router = inject(Router);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
-  private readonly stateService = inject(PrimaryDrawingStateService);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
   private readonly splitWindowTakeoffFacade = inject(SplitWindowTakeoffFacade);
 
@@ -41,7 +41,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
   constructor() {
-    this.coreTakeoffFacade.takeoffContext$
+    this.coreTakeoffApi.takeoffContext$
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe((ctx) => {
         if (ctx.isTwoStageCommit) {
@@ -65,7 +65,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    combineLatest([this.stateService.selectedEstimateId$, this.authenticateApi.userId$])
+    combineLatest([this.estimatesApi.selectedEstimateId$, this.authenticateApi.userId$])
       .pipe(take(1))
       .subscribe(([selectedEstimateId, userId]) => {
         this.selectedEstimateId = selectedEstimateId;
@@ -85,20 +85,20 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isTakeoffBottomPanelDisabled$.next(toggleTakeoff.toggleTakeoff);
     });
 
-    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
+    this.coreTakeoffApi.takeoffStarted$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
       this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(isPrimaryDrawingDisabled);
       this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
     });
 
-    this.coreTakeoffFacade.takeoffFinished$
+    this.coreTakeoffApi.takeoffFinished$
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe(() => {
         this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
         this.isTakeoffToolbarDisabled$.next(false);
       });
 
-    this.coreTakeoffFacade.takeoffError$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
+    this.coreTakeoffApi.takeoffError$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       //On takeoff error reenable primary drawing nad toolbar
       this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
       this.isTakeoffToolbarDisabled$.next(false);
@@ -108,8 +108,8 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isPrimaryDrawingLoaded = action.isWindowDrawingLoaded;
     });
 
-    this.coreTakeoffFacade.linkedMeasureCommitRequested$
-      .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
+    this.coreTakeoffApi.linkedMeasureCommitRequested$
+      .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.coreTakeoffApi.activeTakeoff$))
       .subscribe(([_, activeTakeoff]) => {
         if (activeTakeoff.mode === TakeoffMode.Add) {
           this.splitWindowDrawingFacade.commitGraphicalTakeoff();

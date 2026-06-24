@@ -8,7 +8,6 @@
   "deliveredOn": "{{ title }} delivered on {{ date }}",
   "deselectAll": "Deselect All",
   "dragToResize": "Drag to resize",
-  "dueDate": "Due Date",
   "expandPanel": "Expand panel",
   "from": "From",
   "generalContractor": "General Contractor",

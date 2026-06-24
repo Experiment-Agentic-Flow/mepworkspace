@@ -336,7 +336,9 @@ describe('Calculate', () => {
 
       const result = calculate.getCanvasCoordsFromPatternCoords(10, 10);
 
-      expect(result).toEqual({ x: 2057.4, y: -1273.6 });
+      // center = (img.left, img.top) = (150, 75) for originX/Y: 'center'
+      // x=-1856, y=1505 rotated 90° CW around (150,75): x'=150-1430=-1280, y'=75-2006=-1931
+      expect(result).toEqual({ x: -1283.6, y: -1934.6 });
     });
 
     it('should calculate canvas top and left coordinates from pattern if origin is not center', () => {
@@ -365,7 +367,7 @@ describe('Calculate', () => {
     });
   });
 
-  describe('getCanvasCoordsFromOcrCoords', () => {
+  describe('getCanvasCoordsFromTextSearchCoords', () => {
     it('should calculate canvas coordinates from OCR coordinates if origin is center and drawing is not rotated', () => {
       jest.spyOn(Calculate, 'determineTopLeft').mockReturnValue({ x: 10, y: 20 } as fabric.Point);
 
@@ -385,7 +387,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
       // OCR Y is NOT flipped (top-left origin), unlike pattern coords (bottom-left origin)
       expect(result).toEqual({ x: -1859.6, y: -1358.6 });
@@ -410,7 +412,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
       expect(result).toEqual({ x: -5891.6, y: -4238.6 });
     });
@@ -434,9 +436,11 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
-      expect(result).toEqual({ x: 4924.6, y: -1273.6 });
+      // center = (img.left, img.top) = (150, 75) for originX/Y: 'center'
+      // x=-1856, y=-1355 rotated 90° CW around (150,75): x'=150+1430=1580, y'=75-2006=-1931
+      expect(result).toEqual({ x: 1583.6, y: -1934.6 });
     });
 
     it('should calculate canvas coordinates from OCR coordinates if origin is not center', () => {
@@ -458,7 +462,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
       // No half-width/height offset applied; result = ocrCoord / ratio + img.left/top
       expect(result.x).toBeCloseTo(156.4);
@@ -485,7 +489,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
       // dpi = 150 → vectorRasterDpiRatio = PNG_CONVERSION_DPI(150) / 150 = 1.0
       // x = 10 / 1.0 - (4032 / 2) + 150 = -1856
@@ -564,7 +568,7 @@ describe('Calculate', () => {
 
       const result = calculate.getPatternCoordsFromCanvasCoords(10, 10);
 
-      expect(result).toEqual({ x: 2015.625, y: -3189.0625 });
+      expect(result).toEqual({ x: 3048.4375, y: 2031.25 });
     });
 
     it('should calculate pattern top and left coordinates form canvas coords if origin is not center', () => {

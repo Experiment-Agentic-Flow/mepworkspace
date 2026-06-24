@@ -1,14 +1,14 @@
-import { DestroyRef, Injectable, inject } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { of, merge } from 'rxjs';
-import { switchMap, mergeMap, exhaustMap, map, catchError, withLatestFrom } from 'rxjs/operators';
-import { select, Store } from '@ngrx/store';
-import * as BulkEditActions from './bulkedit.actions';
-import * as BulkEditSelectors from './bulkedit.selectors';
-import { BulkEditService } from '../services/bulkedit-service';
-import { BatchUpdateCablesRequest } from './bulkedit.models';
-import { CircuitProtectionDeviceType, DeviceCombination, ProtectiveDevice } from '@hcworkspace/electricaldomain/common/data-access';
+import { inject, Injectable } from '@angular/core';
 import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { select, Store } from '@ngrx/store';
+import { from, merge, of } from 'rxjs';
+import { catchError, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
+import { BulkEditService } from '../services/bulkedit-service';
+import * as BulkEditActions from './bulkedit.actions';
+import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BatchUpdateLoadsRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
+import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
 export class BulkEditEffects {
@@ -16,6 +16,7 @@ export class BulkEditEffects {
   private bulkEditService = inject(BulkEditService);
   private store = inject(Store);
   private webViewService = inject(WebViewService);
+  private extraInfoProviderService = inject(BulkEditExtraInfoProviderService);
 
   init$ = createEffect(() =>
     this.actions$.pipe(
@@ -37,9 +38,12 @@ export class BulkEditEffects {
        * Remark: switchMap is the opposite of exhaustMap
        */
       switchMap((action) =>
-        this.bulkEditService.getBulkCables(action.projectId, action.cableIds).pipe(
-          map((cables) => BulkEditActions.getBulkCablesSuccess({ cables })),
-          catchError((error) => of(BulkEditActions.getBulkCablesFailure({ error })))
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'cable' })),
+          this.bulkEditService.getBulkCables(action.projectId, action.cableIds).pipe(
+            map((cables) => BulkEditActions.getBulkCablesSuccess({ cables })),
+            catchError((error) => of(BulkEditActions.getBulkCablesFailure({ error })))
+          )
         )
       )
     )
@@ -112,7 +116,7 @@ export class BulkEditEffects {
     )
   );
 
-  // Sends the current state of the cablesthat were modified to the batch-apply endpoint.
+  // Sends the current state of the cables that were modified to the batch-apply endpoint.
   batchApplyCables$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.batchApplyCables),
@@ -130,77 +134,97 @@ export class BulkEditEffects {
     )
   );
 
+  // Sends the current state of the loads that were modified to the batch-apply endpoint.
+  batchApplyLoads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyLoads),
+      /**
+       * exhaustMap: Prevent double-click on the Apply button from sending
+       * duplicate requests. Ignore subsequent clicks until the first completes.
+       */
+      exhaustMap((action) =>
+        this.bulkEditService.batchApplyLoads(action.projectId, action.proposedStates).pipe(
+          map((response) => BulkEditActions.batchApplyLoadsSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchApplyLoadsFailure({ error })))
+        )
+      )
+    )
+  );
+
   //#region Bulk protective devices effects
 
   getBulkProtectiveDevices$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.getBulkProtectiveDevices),
       switchMap((action) =>
-        this.bulkEditService.getBulkProtectiveDevices(action.projectId, action.filter).pipe(
-          map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
-          catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'pd' })),
+          this.bulkEditService.getBulkProtectiveDevices(action.projectId, action.filter).pipe(
+            map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
+            catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
+          )
         )
       )
     )
   );
 
-  // bulkedit.effects.ts
-  bulkChangeDevice$ = createEffect(() =>
+  batchUpdateProtectiveDevices$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(BulkEditActions.bulkChangeDevice),
-      mergeMap((action) => {
-        // For each target row, build the updated combination and call the backend
-        const requests = action.targetRows.map(target => {
-          const row = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDeviceByKey(
-            target.ownerId, target.locationId
-          ))();
+      ofType(BulkEditActions.batchUpdateProtectiveDevices),
+      /**
+       * exhaustMap: Ignore rapid-fire edits while a batch update is in-flight.
+       * The current request completes before accepting the next one.
+       * This prevents race conditions where overlapping PATCH requests
+       * could apply stale pre-edit states.
+       * Remark: exhaustMap is the opposite of switchMap
+       */
+      exhaustMap((action) => {
+        const request: BatchUpdateDeviceCombinationRequest = {
+          devicesToUpdate: action.devices,
+          appliedStates: action.toBeAppliedStates
+        };
 
-          // Build updated device with new PD key
-          const deviceField = action.deviceType === CircuitProtectionDeviceType.Ocpd ? 'ocpd'
-            : action.deviceType === CircuitProtectionDeviceType.AddOnRcd ? 'rcd' : 'afdd';
+        return this.bulkEditService.batchUpdateDeviceCombinations(action.projectId, request).pipe(
+          map((response) => BulkEditActions.batchUpdateProtectiveDevicesSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchUpdateProtectiveDevicesFailure({ error })))
+        );
+      })
+    )
+  );
 
-          const updatedDevice = {
-            ...(row?.[deviceField] ?? {} as ProtectiveDevice), // keep existing properties (e.g. options) if present
-            protectiveDeviceType: {
-              pdKey: {
-                manufacturer: action.deviceDataId.manufacturer ?? '',
-                family: action.deviceDataId.family ?? '',
-                type: action.deviceDataId.type ?? '',
-                protection: action.deviceDataId.protection ?? '',
-              },
-              circuitProtectionDeviceType: action.deviceType,
-            },
-            isAutoRating: action.isAutoRating,
-            rating: action.rating,
-            manufacturer: null,
-            family: null,
-            type: null,
-            protection: null,
-          };
+  batchApplyProtectiveDevices$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyProtectiveDevices),
+      exhaustMap((action) =>
+        this.bulkEditService.batchApplyProtectiveDevices(action.projectId, action.proposedStates).pipe(
+          map((response) => BulkEditActions.batchApplyProtectiveDevicesSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchApplyProtectiveDevicesFailure({ error })))
+        )
+      )
+    )
+  );
 
-          const currentState: DeviceCombination = {
-            ocpd: deviceField === 'ocpd' ? updatedDevice : row?.ocpd ?? null,
-            rcd: deviceField === 'rcd' ? updatedDevice : row?.rcd ?? null,
-            afdd: deviceField === 'afdd' ? updatedDevice : row?.afdd ?? null,
-          };
+  batchApplyProtectiveDevicesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyProtectiveDevicesSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
+      )
+    )
+  );
 
-          return this.bulkEditService.getCombinationOptionsWithCurrentState(
-            action.projectId, target.ownerId, target.locationId, currentState
-          ).pipe(
-            map(response => BulkEditActions.bulkChangeDeviceRowSuccess({
-              ownerId: target.ownerId,
-              locationId: target.locationId,
-              deviceCombinationEntity: response,
-            })),
-            catchError(error => of(BulkEditActions.bulkChangeDeviceRowFailure({
-              ownerId: target.ownerId,
-              locationId: target.locationId,
-              error,
-            })))
-          );
+  emitProtectiveDeviceTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitProtectiveDeviceTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds,
+          },
         });
 
-        return merge(...requests);
+        return of(BulkEditActions.emitProtectiveDeviceTriggeredEventsSuccess());
       })
     )
   );
@@ -227,6 +251,155 @@ export class BulkEditEffects {
           }
         });
         return of(BulkEditActions.emitBulkCableTriggeredEventsSuccess());
+      })
+    )
+  );
+
+  batchApplyLoadsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyLoadsSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitBulkLoadTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
+      )
+    )
+  );
+
+  emitBulkLoadTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitBulkLoadTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds
+          }
+        });
+        return of(BulkEditActions.emitBulkLoadTriggeredEventsSuccess());
+      })
+    )
+  );
+
+  waitForExtraInfo$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.waitForExtraInfo),
+      tap((action) => {
+        this.extraInfoProviderService.requestExtraInfo(action.discriminator);
+      })
+    ),
+    { dispatch: false }
+  );
+
+  getBulkLoads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.getBulkLoads),
+      switchMap((action) =>
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'load' })),
+          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds ?? undefined).pipe(
+            map((loads) => BulkEditActions.getBulkLoadsSuccess({ loads })),
+            catchError((error) => of(BulkEditActions.getBulkLoadsFailure({ error })))
+          )
+        )
+      )
+    )
+  );
+
+  getRowLoadOptionsWithCurrentState$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.getRowLoadOptionsWithCurrentState),
+      withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectLoadRowOptions))),
+      mergeMap(([action, loadRowOptions]) => {
+        const cached = loadRowOptions[action.loadId];
+
+        if (cached?.stateHash === action.stateHash && cached?.options) {
+          return of(BulkEditActions.getRowLoadOptionsWithCurrentStateSuccess({
+            loadId: action.loadId,
+            stateHash: action.stateHash,
+            options: cached.options,
+          }));
+        }
+
+        return this.bulkEditService.getLoadOptionsWithCurrentState(action.projectId, action.loadId, action.currentState).pipe(
+          map((response) =>
+            BulkEditActions.getRowLoadOptionsWithCurrentStateSuccess({
+              loadId: action.loadId,
+              stateHash: action.stateHash,
+              options: response.options,
+            })
+          ),
+          catchError((error) =>
+            of(BulkEditActions.getRowLoadOptionsWithCurrentStateFailure({ loadId: action.loadId, error }))
+          )
+        );
+      })
+    )
+  );
+
+  /**
+   * Sends the BatchUpdateLoadsRequest to the backend.
+   * The pre-edit ViewLoad bodies are passed directly in the action.
+   */
+  batchUpdateLoads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchUpdateLoads),
+      /**
+       * exhaustMap: Ignore rapid-fire edits while a batch update is in-flight.
+       * The current request completes before accepting the next one.
+       * This prevents race conditions where overlapping PATCH requests
+       * could apply stale pre-edit states.
+       */
+      exhaustMap((action) => {
+        const request: BatchUpdateLoadsRequest = {
+          loads: action.loads,
+          activeLoadId: null,
+          patch: action.patch,
+        };
+
+        return this.bulkEditService.batchUpdateLoads(action.projectId, request).pipe(
+          map((response) => BulkEditActions.batchUpdateLoadsSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchUpdateLoadsFailure({ error })))
+        );
+      })
+    )
+  );
+
+  updateExtraInfo$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.updateExtraInfo),
+      withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectExtraInfo))),
+      switchMap(([action, extraInfo]) => {        
+        let columns = action.ExtraInfo?.Columns ?? [];
+        console.log('Columns length:', columns.length);
+        if(!columns || columns.length === 0) {
+          console.log('No columns found in action payload, falling back to extraInfo from state');
+          columns = extraInfo?.Columns as BulkEditExtraColumnInfo[] ?? []; 
+        }
+        const customColumns: CustomColumn[] = columns.map(col => ({
+          colId: col.Name,
+          dataField: col.Name,
+          caption: col.Caption,
+          visibleIndex: col.ColumnIndex,
+          width: col.Width,
+          allowSorting: true,
+          allowFiltering: true,
+        }));
+
+        const columnValues: Record<string, Record<string, any>> = {};
+        columns
+          .filter(col => col.Name != null && col.Values != null)
+          .forEach(col => {
+            Object.entries(col.Values!).forEach(([key, value]) => {
+              if (!columnValues[key]) {
+                columnValues[key] = {};
+              }
+              columnValues[key][col.Name!] = value;
+            });
+          });
+
+        return from([
+          BulkEditActions.updateExtraColumns({ Columns: customColumns }),
+          BulkEditActions.updateExtraColumnsValues({ values: columnValues }),
+        ]);
       })
     )
   );

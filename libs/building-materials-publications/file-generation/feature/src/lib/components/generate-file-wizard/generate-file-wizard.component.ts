@@ -8,11 +8,11 @@ import {
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxMultiViewModule } from 'devextreme-angular';
-import { GenerateFileWizardService } from '../../services';
+import { GenerateFileWizardService, NotificationsManagerService } from '../../services';
+import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-modal.component';
 import { ExportParametersComponent } from './export-parameters/export-parameters.component';
 import { SelectManufacturerComponent } from './select-manufacturer/select-manufacturer.component';
 import { SelectPublicationTypeComponent } from './select-publication-type/select-publication-type.component';
-import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'mep-generate-file-wizard',
@@ -31,11 +31,12 @@ import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-m
 export class GenerateFileWizardComponent {
   private readonly generateFileWizardService = inject(GenerateFileWizardService);
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
+  private readonly notificationsManager = inject(NotificationsManagerService);
 
   private readonly createdExportId = toSignal(this.fileGenerationFacade.createdExportId$);
 
   readonly loading = signal(false);
-  readonly exportError = toSignal(this.fileGenerationFacade.exportError$);
+  readonly exportError = toSignal(this.fileGenerationFacade.createExportError$);
 
   protected wizardModel = this.generateFileWizardService.wizardModel;
 
@@ -52,9 +53,8 @@ export class GenerateFileWizardComponent {
     effect(() => {
       const error = this.exportError();
       if (error && this.loading()) {
-        // TODO: implement error handling (show error message to the user)
         this.loading.set(false);
-        this.generateFileWizardService.completeWizard();
+        this.notificationsManager.showError('File generation failed.', error.errorMessage);
       }
     });
   }
@@ -72,6 +72,10 @@ export class GenerateFileWizardComponent {
   }
 
   goToPreviousStep(): void {
+    if (this.exportError()) {
+      this.fileGenerationFacade.resetCreateExportError();
+    }
+
     this.generateFileWizardService.goToPreviousStep();
   }
 

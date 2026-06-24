@@ -3,7 +3,7 @@ import { ComponentProperties, LaborOrigin, PriceOrigin } from "@hcworkspace/take
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 export interface AssemblyItem {
-    estimateLineItemId: string;
+    estimateLineItemId?: string;
     assemblyItemId: string;
     catalog: string;
     catalogNumber?: string;
@@ -18,7 +18,6 @@ export interface AssemblyItem {
     laborQuantity: number;
     laborValues: {};
     manufacturer?: string;
-    material?: string;
     measureType: ItemMeasureType;
     priceQuantity: number;
     quantity: number;

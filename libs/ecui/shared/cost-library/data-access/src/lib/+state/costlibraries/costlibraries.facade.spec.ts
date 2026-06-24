@@ -17,7 +17,8 @@ import {
   ClearDeletedLibrary,
   CostLibraryUpdated,
 } from './costlibraries.actions';
-import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
+import { CostLibrariesState, initialState, costLibrariesReducer } from './costlibraries.reducer';
+import { CostLibrary } from './cost-library.interface';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { RouterTestingModule } from '@angular/router/testing';

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
 
-import { UnitsPartialState } from './units.reducer';
+import { UnitsPartialState } from './units-state.interface';
 import { unitsQuery } from './units.selectors';
 import {
   LoadUnitOfMeasureAndMetadata,

@@ -1,14 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angular/core';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
-import { featureScopeFactory } from '../../../../transloco.scope';
-import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { BomGridComponent } from '../bom-grid/bom-grid.component';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
 import { FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { featureScopeFactory } from '../../../../transloco.scope';
+import { BomGridComponent } from '../bom-grid/bom-grid.component';
 
 const BOM_SYNC_CHANNEL = 'bom-sync-channel';
 const MAIN_WINDOW_NOTIFY_DELAY_MS = 500;
@@ -18,9 +15,19 @@ const STORAGE_KEYS = {
   SESSION_TOKEN: 'fabui_session_token',
 } as const;
 const GRID_STATE_CHANGE_PATTERNS = [
-  'columns', 'sorting', 'searchPanel', 'grouping',
-  'filterRow', 'headerFilter', '.visible', '.visibleIndex',
-  '.width', '.sortOrder', '.sortIndex', '.groupIndex', 'selectedRowKeys',
+  'columns',
+  'sorting',
+  'searchPanel',
+  'grouping',
+  'filterRow',
+  'headerFilter',
+  '.visible',
+  '.visibleIndex',
+  '.width',
+  '.sortOrder',
+  '.sortIndex',
+  '.groupIndex',
+  'selectedRowKeys',
 ];
 
 type BOMDataRequestPayload = { request: 'current-data' };
@@ -34,7 +41,7 @@ type BOMSyncMessage =
 @Component({
   selector: 'fabui-detached-bom-panel',
   standalone: true,
-  imports: [CommonModule, FabuiToolbarComponent, ModusWcButton, ModusWcProgress, TranslocoModule, BomGridComponent],
+  imports: [CommonModule, FabuiToolbarComponent, TranslocoModule, BomGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -48,7 +55,6 @@ type BOMSyncMessage =
 })
 export class DetachedBOMPanelComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly viewer3DFacade = inject(Viewer3DFacade);
   private broadcastChannel?: BroadcastChannel;
   private isApplyingRemoteState = false;
   private pendingStateBroadcastId: number | null = null;
@@ -77,18 +83,12 @@ export class DetachedBOMPanelComponent implements OnInit {
 
   @ViewChild(BomGridComponent, { static: false }) bomGrid!: BomGridComponent;
 
-  readonly items = signal<BOMItem[]>([]);
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly headerTools: readonly ToolbarToolId[] = ['attach', 'refresh'];
 
   ngOnInit(): void {
-    this.setupFacadeIntegration();
-
     this.setDetachedWindowState(true);
 
     // Setup BroadcastChannel for communication with main window
-    this.viewer3DFacade.getBillOfMaterials(); // Initial data load
     this.setupBroadcastChannel();
 
     window.addEventListener('beforeunload', this.onWindowClosing);
@@ -158,30 +158,6 @@ export class DetachedBOMPanelComponent implements OnInit {
     });
   }
 
-  private setupFacadeIntegration(): void {
-    // Listen to facade for BOM data updates
-    this.viewer3DFacade.billOfMaterials$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(items => {
-        this.items.set(items ?? []);
-        this.error.set(null);
-      });
-
-    // Listen to loading state
-    this.viewer3DFacade.loading$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(loading => {
-        this.loading.set(loading);
-      });
-
-    // Listen to error state
-    this.viewer3DFacade.error$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(error => {
-        this.error.set(error?.message ?? null);
-      });
-  }
-
   private notifyMainWindow(): void {
     // Give some time for the component to fully initialize
     this.pendingMainWindowNotifyId = window.setTimeout(() => {
@@ -190,7 +166,7 @@ export class DetachedBOMPanelComponent implements OnInit {
       this.sendBroadcastMessage({
         type: 'DATA_UPDATE',
         payload: { request: 'current-data' },
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
     }, MAIN_WINDOW_NOTIFY_DELAY_MS);
   }
@@ -211,18 +187,11 @@ export class DetachedBOMPanelComponent implements OnInit {
     if (timeoutId !== null) {
       clearTimeout(timeoutId);
     }
-
     return null;
   }
 
   private handleBroadcastMessage(message: BOMSyncMessage): void {
     switch (message.type) {
-      case 'DATA_UPDATE':
-        // Receive BOM data update from main window
-        if (this.isBomItemsPayload(message.payload)) {
-          this.items.set(message.payload);
-        }
-        break;
       case 'GRID_STATE_CHANGE':
         if (message.payload && this.bomGrid) {
           this.isApplyingRemoteState = true;
@@ -230,7 +199,6 @@ export class DetachedBOMPanelComponent implements OnInit {
             this.bomGrid.applyGridState(message.payload);
           } finally {
             this.resetApplyingRemoteStateId = this.clearPendingTimeout(this.resetApplyingRemoteStateId);
-
             this.resetApplyingRemoteStateId = window.setTimeout(() => {
               this.resetApplyingRemoteStateId = null;
               this.isApplyingRemoteState = false;
@@ -274,26 +242,19 @@ export class DetachedBOMPanelComponent implements OnInit {
     }
   }
 
-  private isBomItemsPayload(payload: unknown): payload is BOMItem[] {
-    return Array.isArray(payload);
-  }
-
   private isSessionTokenMessage(payload: unknown): payload is SessionTokenMessage {
     if (!payload || typeof payload !== 'object') {
       return false;
     }
 
-    return (
-      Reflect.get(payload, 'type') === 'FABUI_SESSION_TOKEN'
-      && typeof Reflect.get(payload, 'token') === 'string'
-    );
+    return Reflect.get(payload, 'type') === 'FABUI_SESSION_TOKEN' && typeof Reflect.get(payload, 'token') === 'string';
   }
 
   private isGridStateChange(event: DxDataGridTypes.OptionChangedEvent): boolean {
     const fullName = event.fullName;
     if (!fullName) return false;
 
-    return GRID_STATE_CHANGE_PATTERNS.some(pattern => fullName.includes(pattern));
+    return GRID_STATE_CHANGE_PATTERNS.some((pattern) => fullName.includes(pattern));
   }
 
   private scheduleGridStateBroadcast(): void {
@@ -308,7 +269,7 @@ export class DetachedBOMPanelComponent implements OnInit {
         this.sendBroadcastMessage({
           type: 'GRID_STATE_CHANGE',
           payload: currentState,
-          timestamp: Date.now()
+          timestamp: Date.now(),
         });
       } catch (error) {
         console.warn('Failed to send grid state change:', this.getErrorMessage(error));
@@ -317,8 +278,7 @@ export class DetachedBOMPanelComponent implements OnInit {
   }
 
   refreshData(): void {
-    // Refresh data from facade
-    this.viewer3DFacade.getBillOfMaterials();
+    this.bomGrid.refreshData();
   }
 
   attachPanel(): void {

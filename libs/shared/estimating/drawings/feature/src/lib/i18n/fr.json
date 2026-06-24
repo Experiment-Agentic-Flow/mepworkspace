@@ -3,6 +3,8 @@
   "create": "Créer",
   "cancel": "Annuler",
   "drawings": {
+    "noDrawingsAdded": "Aucun dessin n'a été ajouté",
+    "selected": "sélectionnés",
     "deleteDrawing": "Supprimer le dessin",
     "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
     "cannotDeleteHeader": "Impossible de supprimer le dessin",
@@ -21,7 +23,8 @@
     "scaleNotDetected": "L'échelle n'a pas pu être détectée automatiquement",
     "calibrateDrawing": "Calibrer le dessin",
     "drawingsConvertedProgressText": "{{drawingsConverted}} de {{totalDrawingToConvert}} converti",
-    "drawingsText": "dessins",
+    "drawings": "dessins",
+    "displayingXOfYDrawings": "Affichage de {{x}} dessins sur {{y}}",
     "drawingsConverted": "dessins convertis",
     "drawingsSuccessfullyConverted": "dessins convertis avec succès.",
     "conversionsFailed": "conversions échouées",
@@ -57,7 +60,11 @@
       "removeSavedDrawingFirstPart": "Vous ne pouvez pas supprimer le dessin",
       "removeSavedDrawingSecondPart": "car des saisies sont déjà associés.",
       "autoRenameDrawings": "Renommer automatiquement les dessins",
-      "autoRenameDrawingsTooltip": "Définit le nom du dessin en fonction des données du bloc de titre du dessin."
+      "autoRenameDrawingsTooltip": "Définit le nom du dessin en fonction des données du bloc de titre du dessin.",
+      "prefix": "Préfixe",
+      "suffix": "Suffixe",
+      "drawingNamePreview": "nom du dessin",
+      "previewLabel": "Aperçu"
     },
     "drawingScale": {
       "chooseAScale": "Choisir une échelle",
@@ -119,6 +126,8 @@
     "status": "Statut",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
+    "uploadedOldestFirst": "Téléchargés (du plus ancien au plus récent)",
+    "uploadedMostRecentFirst": "Téléchargés (du plus récent au plus ancien)",
     "showPreviousVersions": "Afficher les versions précédentes",
     "hidePreviousVersions": "Masquer les versions précédentes",
     "uploadDrawing": "Télécharger un dessin",
@@ -153,7 +162,6 @@
     "drawingsSelected": "dessins sélectionnés",
     "cancel": "Annuler",
     "dateFormat": "dd/MM/yyyy",
-    "search": "Rechercher",
     "drawingNameRequired": "Le nom du dessin est requis",
     "noScaleSelected": "Aucune échelle sélectionnée",
     "uniqueNameValidation": "La combinaison numéro de dessin et nom doit être unique",
@@ -206,7 +214,6 @@
   },
   "graphicalTakeoff": {
     "filterList": "Filtrer la liste",
-    "searchDrawings": "Rechercher des dessins",
     "footer": {
       "scale": "Échelle"
     },
@@ -271,7 +278,11 @@
     "title": "Pour scanner les horaires",
     "description": "Sélectionnez un dessin téléchargé et mettez en surbrillance les tableaux pour compter automatiquement les éléments. Les tableaux numérisés peuvent être utilisés pour créer des éléments de comptage automatique via la fonction de métré automatique.",
     "processSchedulesButtonText": "Fait",
-    "saveSchedulesFailed": "Impossible d'enregistrer le planning, veuillez réessayer"
+    "saveSchedulesFailed": "Impossible d'enregistrer le planning, veuillez réessayer",
+    "createDesignationsMessageTitle": "Créer des désignations",
+    "createDesignationsMessage": "Souhaitez-vous également créer des listes de désignations à partir des calendriers scannés ? Cela est utile pour le métré automatique.\n\n",
+    "createDesignationsMessageCreateButtonText": "Créer des désignations",
+    "createDesignationsMessageDontCreateButtonText": "Non merci"
   },
   "scheduleCategories": {
     "Communications": "Communications",

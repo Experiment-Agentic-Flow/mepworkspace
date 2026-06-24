@@ -24,7 +24,7 @@
     <!-- Panel body -->
     <div panel-body class="projects-toolbar-panel__body">
       @if (loading() && projects().length === 0) {
-        <div class="projects-toolbar-panel__loading">Loading filters...</div>
+        <div class="projects-toolbar-panel__loading">{{ 'projects.loadingFilters' | transloco }}</div>
       } @else if (errorMessage() && projects().length === 0) {
         <div class="projects-toolbar-panel__error">
           <p>{{ errorMessage() }}</p>
@@ -36,6 +36,7 @@
         <fabui-projects-filter-panel-content
           [projects]="projects()"
           [currentFilterState]="currentFilterState()"
+          [searchCriteria]="searchCriteria()"
           (filterChange)="filterChange.emit($event)"
           (closeRequested)="onCloseRequested()"
         />

@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/cor
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -18,7 +18,7 @@ class MockEstimatesApi {
 class MockDrawingsApi {
   selectedDrawing = jest.fn();
 }
-class MockCoreTakeoffFacade {
+class MockCoreTakeoffApi {
   activeTakeoff = jest.fn();
 }
 describe('TakeoffContainerSwitcherComponent', () => {
@@ -27,13 +27,13 @@ describe('TakeoffContainerSwitcherComponent', () => {
   let featureFlagsApi: MockFeatureFlagsApi;
   let estimatesApi: MockEstimatesApi;
   let drawingsApi: MockDrawingsApi;
-  let coreTakeoffFacade: MockCoreTakeoffFacade;
+  let coreTakeoffApi: MockCoreTakeoffApi;
 
   beforeEach(() => {
     featureFlagsApi = { getFlagStatus: jest.fn() };
     estimatesApi = { selectedEstimate: jest.fn() };
     drawingsApi = { selectedDrawing: jest.fn() };
-    coreTakeoffFacade = { activeTakeoff: jest.fn() };
+    coreTakeoffApi = { activeTakeoff: jest.fn() };
 
     TestBed.configureTestingModule({
       declarations: [TakeoffContainerSwitcherComponent],
@@ -41,7 +41,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
         { provide: FeatureFlagsApi, useClass: MockFeatureFlagsApi },
         { provide: EstimatesApi, useClass: MockEstimatesApi },
         { provide: DrawingsApi, useClass: MockDrawingsApi },
-        { provide: CoreTakeoffFacade, useClass: MockCoreTakeoffFacade },
+        { provide: CoreTakeoffApi, useClass: MockCoreTakeoffApi },
         provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -50,7 +50,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
     featureFlagsApi = TestBed.inject(FeatureFlagsApi) as unknown as MockFeatureFlagsApi;
     estimatesApi = TestBed.inject(EstimatesApi) as unknown as MockEstimatesApi;
     drawingsApi = TestBed.inject(DrawingsApi) as unknown as MockDrawingsApi;
-    coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade) as unknown as MockCoreTakeoffFacade;
+    coreTakeoffApi = TestBed.inject(CoreTakeoffApi) as unknown as MockCoreTakeoffApi;
     featureFlagsApi.getFlagStatus.mockReturnValue(() => true);
   });
 
@@ -107,7 +107,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
     beforeEach(() => {
       estimatesApi.selectedEstimate.mockReturnValue({ id: '1' });
       drawingsApi.selectedDrawing.mockReturnValue({ id: '2' });
-      coreTakeoffFacade.activeTakeoff.mockReturnValue({ measureType: ItemMeasureType.Length });
+      coreTakeoffApi.activeTakeoff.mockReturnValue({ measureType: ItemMeasureType.Length });
       featureFlagsApi.getFlagStatus.mockReturnValue(() => true);
     });
 
@@ -135,7 +135,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
     });
 
     it('should be false if measureType is not Length', () => {
-      coreTakeoffFacade.activeTakeoff.mockReturnValue({ measureType: 'Count' });
+      coreTakeoffApi.activeTakeoff.mockReturnValue({ measureType: 'Count' });
       initComponent();
       expect(component.isAutoFittingsEnabled()).toBe(false);
     });

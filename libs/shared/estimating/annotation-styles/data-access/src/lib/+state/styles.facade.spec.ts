@@ -1,20 +1,23 @@
 import { ApplicationRef, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Store } from '@ngrx/store';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import * as StylesActions from './styles.actions';
 import { StylesFacade } from './styles.facade';
+import { initialState, STYLES_FEATURE_KEY } from './styles.reducer';
 import { stylesQuery } from './styles.selectors';
 
 describe('StylesFacade', () => {
   let licenseApi: LicenseApi;
   let applicationSettingsApi: ApplicationSettingsApi;
+  let userSettingsApi: UserSettingsApi;
   let licenseAccountIdSignal: WritableSignal<string>;
   let regionSignal: WritableSignal<Region>;
 
@@ -30,19 +33,29 @@ describe('StylesFacade', () => {
       licenseAccountId: licenseAccountIdSignal,
     });
 
+    userSettingsApi = MockService(UserSettingsApi, {
+      get userSettings() {
+        return signal({});
+      },
+      get loadedPromise() {
+        return Promise.resolve();
+      },
+      updateUserSettings: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         StylesFacade,
-        provideMockStore(),
+        provideMockStore({ initialState: { [STYLES_FEATURE_KEY]: initialState } }),
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: LicenseApi, useValue: licenseApi },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
     });
   });
 
-  it('should be created', () => {
-    const subject = TestBed.inject(StylesFacade);
-    expect(subject).toBeTruthy();
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   it('companyStyles$ should return the company styles data', () => {
@@ -354,17 +367,6 @@ describe('StylesFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  it('resetActiveStyle() should dispatch the action resetActiveStyle', () => {
-    const action = StylesActions.resetActiveStyle();
-    const mockStore = TestBed.inject(Store);
-    jest.spyOn(mockStore, 'dispatch').mockImplementation();
-
-    const subject = TestBed.inject(StylesFacade);
-    subject.resetActiveStyle();
-
-    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-  });
-
   it('clearJobStyles() should dispatch the action clearJobStyles', () => {
     const action = StylesActions.clearJobStyles();
     const mockStore = TestBed.inject(Store);
@@ -408,5 +410,81 @@ describe('StylesFacade', () => {
     subject.addCompanyStylesToJob(['test'], 'test');
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  describe('syncActiveStyleNameWithUserSettings', () => {
+    let store: MockStore;
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+
+      store = TestBed.inject(Store) as MockStore;
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should set active style name when user settings contain it', async () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({ activeStyleName: 'active-style-name' });
+      jest.spyOn(userSettingsApi, 'loadedPromise', 'get').mockReturnValue(Promise.resolve());
+      jest.spyOn(store, 'dispatch').mockImplementation();
+
+      TestBed.inject(StylesFacade);
+      await jest.runAllTimersAsync();
+
+      expect(store.dispatch).toHaveBeenCalledWith(StylesActions.setActiveStyleName({ styleName: 'active-style-name' }));
+    });
+
+    it('should not set active style name when user settings do not contain it', async () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({});
+      jest.spyOn(userSettingsApi, 'loadedPromise', 'get').mockReturnValue(Promise.resolve());
+      jest.spyOn(store, 'dispatch').mockImplementation();
+
+      TestBed.inject(StylesFacade);
+      await jest.runAllTimersAsync();
+
+      expect(store.dispatch).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: '[Styles] Set Active Style Name' })
+      );
+    });
+
+    it('should update active style name when active style name differs from the active style name from user settings', async () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({});
+      jest.spyOn(userSettingsApi, 'loadedPromise', 'get').mockReturnValue(Promise.resolve());
+      jest.spyOn(store, 'dispatch').mockImplementation();
+      store.overrideSelector(stylesQuery.getActiveStyleName, 'other-style-name');
+
+      TestBed.inject(StylesFacade);
+      await jest.runAllTimersAsync();
+
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('activeStyleName', 'other-style-name');
+    });
+
+    it('should not update active style name in user settings when active style name equals active style name from user settings', async () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({ activeStyleName: 'same-style-name' });
+      jest.spyOn(userSettingsApi, 'loadedPromise', 'get').mockReturnValue(Promise.resolve());
+      jest.spyOn(store, 'dispatch').mockImplementation();
+      store.overrideSelector(stylesQuery.getActiveStyleName, 'same-style-name');
+
+      TestBed.inject(StylesFacade);
+      await jest.runAllTimersAsync();
+
+      expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+    });
+
+    it('should not update active style name when loadedPromise does not resolve', async () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({ activeStyleName: 'active-style-name' });
+      jest.spyOn(userSettingsApi, 'loadedPromise', 'get').mockReturnValue(new Promise<void>(() => {}));
+      jest.spyOn(store, 'dispatch').mockImplementation();
+
+      TestBed.inject(StylesFacade);
+      await jest.runAllTimersAsync();
+
+      expect(store.dispatch).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: '[Styles] Set Active Style Name' })
+      );
+      expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+    });
   });
 });

@@ -1,4 +1,5 @@
-import { ViewColumnInfo, ViewInfo } from "./view-info";
+import { ViewInfo } from "./view-info";
+import { ViewColumnInfo } from "./view-column-info";
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 

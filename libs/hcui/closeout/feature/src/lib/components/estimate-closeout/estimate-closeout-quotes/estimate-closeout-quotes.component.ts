@@ -298,12 +298,18 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     });
 
     this.closeoutQuotesFacade.quoteDeletedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
-      (this.gridOptions.dataSource as DataSource).store().push([
+      const dataSource = this.gridOptions.dataSource as DataSource;
+      const countBeforeRemoval = dataSource.items().length;
+      dataSource.store().push([
         {
           type: 'remove',
           key: updatedQuoteValues.quoteId,
         },
       ]);
+      // If this was the last item, reload to show the placeholder
+      if (countBeforeRemoval <= 1) {
+        dataSource.reload();
+      }
     });
 
     this.closeoutQuotesFacade.quoteOverheadUpdatedSuccess$
@@ -381,7 +387,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
       };
     }, 100);
   }
-  
+
   // immediately validate and save the row when a cell edit is completed
   onEditorPreparing(event) {
     if (event.parentType === 'dataRow' && event.row.isNewRow) {

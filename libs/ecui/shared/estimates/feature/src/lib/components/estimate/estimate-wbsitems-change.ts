@@ -1,6 +1,6 @@
-import { Estimate } from '../../data/Estimate';
+import { Estimate } from '../../data/estimate';
 import { WbsItem } from '../../data/wbs-hierarchy-type-item';
-import { EstimateDataAccess } from '../../services/EstimateDataAccess';
+import { EstimateDataAccess } from '../../services/estimate-data-access';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { TrackableChange } from '@hcworkspace/ecui/utils-common';
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';

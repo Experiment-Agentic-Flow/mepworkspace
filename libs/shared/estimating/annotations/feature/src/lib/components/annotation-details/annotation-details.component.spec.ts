@@ -516,6 +516,28 @@ describe('AnnotationDetailsComponent', () => {
         expect(component.endPointAdder()).toBe(0);
       });
     });
+
+    describe('isSetEndpointDisabled', () => {
+      it('should return true when selected drawing scale is isometric (NoScale)', () => {
+        jest
+          .spyOn(drawingsApi, 'selectedDrawing')
+          .mockImplementation(signal({ id: 'drawing-id', scale: { scaleType: ScaleType.NoScale } } as Drawing));
+
+        createComponent();
+
+        expect(component.isSetEndpointDisabled()).toBe(true);
+      });
+
+      it('should return false when selected drawing scale is not isometric', () => {
+        jest
+          .spyOn(drawingsApi, 'selectedDrawing')
+          .mockImplementation(signal({ id: 'drawing-id', scale: { scaleType: ScaleType.Imperial } } as Drawing));
+
+        createComponent();
+
+        expect(component.isSetEndpointDisabled()).toBe(false);
+      });
+    });
   });
 
   it('should include all state scales + calibrated scale when the drawing scale is ISO', (done) => {
@@ -1150,7 +1172,11 @@ describe('AnnotationDetailsComponent', () => {
   });
 
   describe('setShowAddEndpointPopup()', () => {
-    it('should call sharedGraphicalTakeoffApi.showAddEndpointPopup', () => {
+    it('should call sharedGraphicalTakeoffApi.showAddEndpointPopup when drawing scale is not isometric', () => {
+      jest
+        .spyOn(drawingsApi, 'selectedDrawing')
+        .mockImplementation(signal({ id: 'drawing-id', scale: { scaleType: ScaleType.Imperial } } as Drawing));
+
       createComponent();
       component.setShowAddEndpointPopup(true);
       expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(true);
@@ -1158,6 +1184,17 @@ describe('AnnotationDetailsComponent', () => {
       (sharedGraphicalTakeoffApi.setShowAddEndpointPopup as jest.Mock).mockReset();
       component.setShowAddEndpointPopup(false);
       expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
+    });
+
+    it('should not call sharedGraphicalTakeoffApi.showAddEndpointPopup when drawing scale is isometric', () => {
+      jest
+        .spyOn(drawingsApi, 'selectedDrawing')
+        .mockImplementation(signal({ id: 'drawing-id', scale: { scaleType: ScaleType.NoScale } } as Drawing));
+
+      createComponent();
+      component.setShowAddEndpointPopup(true);
+
+      expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).not.toHaveBeenCalled();
     });
   });
 

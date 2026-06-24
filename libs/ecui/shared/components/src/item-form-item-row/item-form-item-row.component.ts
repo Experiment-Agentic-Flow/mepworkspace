@@ -27,8 +27,8 @@ import {
   CostItem as CostItemLike,
   WbsItem
 } from 'libs/ecui/shared/cost-library/feature/src/lib/item-row';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
-import { CostItem as EstimateCostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostItem';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from 'libs/ecui/shared/estimates/feature/src/lib/data/estimate-item';
+import { CostItem as EstimateCostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/cost-item';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
@@ -39,7 +39,8 @@ import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, Tex
 import { Router } from '@angular/router';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
+import { DataEntryLogic } from '../data-entry/data-entry-logic';
+import { DataEntryInfo } from '../data-entry/data-entry-info';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 @Component({

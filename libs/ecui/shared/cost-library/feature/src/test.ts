@@ -1,10 +1,17 @@
-// This file is required by karma.conf.js and loads recursively all the .spec and framework files
+import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 
-import 'zone.js';
+setupZoneTestEnv();
 
-import 'zone.js/testing';
-import { getTestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
-
-// First, initialize the Angular testing environment.
-getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
+// Mock HTMLCanvasElement.getContext for jsdom (canvas npm package not installed).
+HTMLCanvasElement.prototype.getContext = jest.fn().mockReturnValue({
+  measureText: jest.fn().mockReturnValue({ width: 0 }),
+  fillText: jest.fn(),
+  clearRect: jest.fn(),
+  fillRect: jest.fn(),
+  strokeRect: jest.fn(),
+  beginPath: jest.fn(),
+  moveTo: jest.fn(),
+  lineTo: jest.fn(),
+  stroke: jest.fn(),
+  fill: jest.fn(),
+}) as any;

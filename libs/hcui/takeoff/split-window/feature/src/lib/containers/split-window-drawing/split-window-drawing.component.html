@@ -10,16 +10,10 @@
       (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
       [takeoffIdToSelect]="selectedEstimateLineItemId$"
     />
-  } @else if (newManualDrawingAlignmentEnabled()) {
+  } @else {
       <mep-drawing-compare-align-v2-container
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode()"
       (toggleSpinner)="onToggleSpinner($event)"
     ></mep-drawing-compare-align-v2-container>
-  }
-  @else {
-    <mep-drawing-compare-align-container
-      (deactivateDrawingCompare)="onDeactivateDrawingCompareMode()"
-      (toggleSpinner)="onToggleSpinner($event)"
-    ></mep-drawing-compare-align-container>
   }
 </div>

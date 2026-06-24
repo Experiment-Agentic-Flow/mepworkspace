@@ -5,6 +5,7 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: hidden;
 }
 
 details {
@@ -232,5 +233,26 @@ footer {
     margin: auto;
     border-radius: 2px;
     border: 1px solid $col_neutral_gray_1;
+  }
+}
+
+.review-panel-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  overflow: hidden;
+
+  &.visible {
+    transform: translateX(0);
+  }
+
+  mep-autocount-review-on-drawing {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
   }
 }

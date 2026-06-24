@@ -13,7 +13,7 @@ describe('ModelsApiService', () => {
     facadeMock = {
       modelsLoaded$: of(true),
       models$: of([{ id: '1' } as Model3D]),
-      updateModels: jest.fn()
+      updateModels: jest.fn(),
     };
 
     TestBed.configureTestingModule({

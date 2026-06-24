@@ -3,7 +3,6 @@ export interface BidBreakdownView {
   totalCost: number;
   totalPerQty: number;
   quantity: number;
-  totalMaterialAndLabor: number;
   materialCost: number;
   totalLaborHrs: number;
   totalLaborCost: number;
@@ -22,7 +21,6 @@ export interface BidBreakdownView {
   markupCost: number;
   materialPerQty: number;
   totalLaborPerQty: number;
-  totalMaterialAndLaborPerQty: number;
   equipmentPerQty: number;
   genExpPerQty: number;
   subcontractorsPerQty: number;

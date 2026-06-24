@@ -11,25 +11,105 @@
   overscroll-behavior: contain;
 }
 
-// ===== Modus Navbar Customizations =====
-modus-wc-navbar {
-  // Override background to white (navbar uses --modus-wc-color-base-page internally)
-  --modus-wc-color-base-page: var(--fab-color-surface-primary);
+// ===== Navbar Row (navbar + shop avatar sibling) =====
+.navbar-row {
+  position: relative;
+  z-index: var(--fab-z-navbar);
+  flex-shrink: 0;
+}
 
-  // Shadow is applied to the internal .modus-wc-navbar layer in global styles.
-  // Avoid double-rendering (host + inner) which looks harsher.
+.feature-visibility-banner {
+  flex-shrink: 0;
+  padding: 0.375rem 1rem;
+  background-color: var(--modus-wc-color-base-200, #e0e1e9);
+  color: var(--modus-wc-color-base-content, #171c1e);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.feature-visibility-banner-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feature-visibility-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .feature-visibility-banner-content {
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+// ===== Modus Navbar Customizations =====
+// position + z-index keep the navbar above the main-content stacking context (z-index: 1).
+// Without this, the focus toolbar (z-index: 1003, inside main-content at stacking level 1)
+// paints above the navbar which has no stacking context of its own.
+modus-wc-navbar {
+  --modus-wc-color-base-page: var(--fab-color-surface-primary);
   box-shadow: none;
   position: relative;
   z-index: var(--fab-z-navbar);
 }
 
 /* TODO(modus-upstream): Requires visibility.mainMenu to hide dropdown only (keep hamburger) or slot-only mode - we use side nav instead of navbar dropdown */
-// Hide the navbar's main-menu dropdown (pierce shadow DOM)
 ::ng-deep modus-wc-navbar {
   .main-menu {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;
+  }
+
+  .user-button modus-wc-avatar .initials {
+    background-color: var(--modus-wc-color-trimble-gray, #252a2e) !important;
+    color: var(--modus-wc-color-white) !important;
+  }
+}
+
+// ===== Shop Worker Avatar (sibling of navbar, NOT inside it) =====
+.shop-avatar-btn {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  border: none;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  user-select: none;
+  z-index: calc(var(--fab-z-navbar, 1002) + 1);
+  transition: opacity 150ms ease, box-shadow 150ms ease;
+
+  &:hover {
+    opacity: 0.88;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-primary, #0063a3);
+    outline-offset: 2px;
   }
 }
 
@@ -83,10 +163,47 @@ modus-wc-side-navigation {
     overflow: hidden;
   }
 
-  // Reduce icon sizes and ensure clicks pass through to parent
+  // Ensure clicks pass through to parent (we handle navigation on menu-item)
   modus-wc-icon {
-    font-size: 20px !important;
     pointer-events: none;
+  }
+
+  // Modus 1.4.0: `.side-navigation-content` gets theme-scoped horizontal padding that breaks
+  // our narrow collapsed rail (icons shifted right, selection pill clipped). Own spacing below.
+  ::ng-deep .side-navigation-content {
+    padding: 0 !important;
+  }
+
+  // Modus 1.4.0 sets hover bg to `--modus-wc-color-base-100` (#fff in light mode), which is
+  // invisible against the near-white page. Use base-200 for a subtle but visible hover tint.
+  // Applies to active/selected items too - upstream `:hover` would otherwise paint white over
+  // the active primary-pale pill (higher specificity than the active rule), making it look blank.
+  ::ng-deep modus-wc-menu-item
+    .modus-wc-menu-item:not(.modus-wc-menu-item-disabled):not(:has(.modus-wc-menu-dropdown)):hover {
+    background-color: var(--modus-wc-color-base-200);
+  }
+
+  &:not(.is-expanded) ::ng-deep modus-wc-menu-item .modus-wc-menu-item > button {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  // Inner flex row is `width: 100%`; without this the icon stays at flex-start
+  // (left edge) instead of centering against the highlight pill.
+  &:not(.is-expanded) ::ng-deep modus-wc-menu-item .modus-wc-menu-item-content {
+    justify-content: center;
+  }
+
+  &:not(.is-expanded)
+    ::ng-deep
+    modus-wc-menu-item
+    .modus-wc-menu-item-content
+    [slot='start-icon'] {
+    padding-inline-end: 0;
+  }
+
+  &.is-expanded ::ng-deep modus-wc-menu-item .modus-wc-menu-item > button {
+    padding-inline-start: 16px;
   }
 }
 
@@ -130,6 +247,7 @@ modus-wc-side-navigation.is-mobile {
 // shadow is painted behind the page and never visible.
 .main-content {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   overflow-y: auto;

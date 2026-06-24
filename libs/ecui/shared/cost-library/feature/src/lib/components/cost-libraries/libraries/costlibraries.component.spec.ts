@@ -4,13 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibrariesComponent } from './costlibraries.component';
 import { ViewCostLibrariesComponent } from '../viewcostlibraries/viewcostlibraries.component';
-import { ItemsContainerComponent } from '../../items/ItemsContainer/ItemsContainerComponent';
+import { ItemsContainerComponent } from '../../items/ItemsContainer/items-container.component';
 import { ItemRowContainerComponent } from '../../items/ItemRowContainer/ItemRowContainerComponent';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { costLibrariesFacadeStub } from '../viewcostlibraries/viewcostlibraries.component.spec';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -75,55 +75,51 @@ describe('CostLibrariesComponent', () => {
   });
 
   describe('btnClick', () => {
-    it('should do action on buttonClick', () => {
-      const buttonclick = "/libraries/costs/create";
-      fixture.detectChanges();
+    it('should navigate to create route when btnClick is called', () => {
       const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
+      const spy = jest.spyOn(router, 'navigate');
       component.btnClick();
-      expect(spy).toHaveBeenCalledWith([buttonclick]);
+      expect(spy).toHaveBeenCalledWith(['/libraries/costs/create']);
     });
   });
 
   describe('setLoaderStatus', () => {
-    it('should emit loader status for deletion', () => {
-      spyOn(component.loaderStatus, 'emit');
+    it('should emit loader status and update showAlert when setLoaderStatus is called with showAlert false', () => {
+      jest.spyOn(component.loaderStatus, 'emit');
       component.setLoaderStatus({ showLoader: true, showAlert: false });
-      expect(component.loaderStatus.emit).toHaveBeenCalled();
-      expect(component.showAlert).toBeFalsy();
+      expect(component.loaderStatus.emit).toHaveBeenCalledWith({ showLoader: true });
+      expect(component.showAlert).toBe(false);
+    });
+
+    it('should emit loader status and set showAlert to true when setLoaderStatus is called with showAlert true', () => {
+      jest.spyOn(component.loaderStatus, 'emit');
+      component.setLoaderStatus({ showLoader: false, showAlert: true });
+      expect(component.loaderStatus.emit).toHaveBeenCalledWith({ showLoader: false });
+      expect(component.showAlert).toBe(true);
     });
   });
 
   describe('newCostLibraryFromScratch', () => {
-    it('should do action on newCostLibraryFromScratch', () => {
-      const buttonclick = "/libraries/costs/create";
-      fixture.detectChanges();
+    it('should navigate to create route when newCostLibraryFromScratch is called', () => {
       const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
+      const spy = jest.spyOn(router, 'navigate');
       component.newCostLibraryFromScratch();
-      expect(spy).toHaveBeenCalledWith([buttonclick]);
+      expect(spy).toHaveBeenCalledWith(['/libraries/costs/create']);
     });
   });
 
   describe('closeAlert', () => {
-    it('should do action on closebuttonClick', () => {
-      const translate = TestBed.inject(TranslocoService);
-      let comp = new CostLibrariesComponent(undefined, translate, undefined);
-      const buttonclick = "/libraries";
-      fixture.detectChanges();
+    it('should navigate to libraries and clear alert flags when closeAlert is called', () => {
       const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
-
-      let route = new ActivatedRoute();
-      route.snapshot = new ActivatedRouteSnapshot();
-      route.snapshot.queryParams = {isNotFound : 'true', isTimeOut : 'true'};
-      comp = new CostLibrariesComponent(router, translate, route);
+      const spy = jest.spyOn(router, 'navigate');
+      component.isNotFound = true;
+      component.isTimeOut = true;
 
       component.closeAlert();
-      expect(spy).toHaveBeenCalledWith([buttonclick]);
-      expect(component.isNotFound).toBeFalsy();
-      expect(component.isTimeOut).toBeFalsy();
 
+      expect(spy).toHaveBeenCalledWith(['/libraries']);
+      expect(component.isNotFound).toBe(false);
+      expect(component.isTimeOut).toBe(false);
     });
   });
 });

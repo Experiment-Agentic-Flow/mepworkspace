@@ -5,7 +5,6 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import {
-  FERGUSON_FEATURED_LABEL,
   FILTER_DATA_ADAPTED_MOCK,
   Filters,
   FILTERS_TEST_DATA_MOCK,
@@ -24,7 +23,7 @@ describe('FiltersComponent', () => {
     mockSearchFacade = {
       filtersData$: of<Filters>(FILTERS_TEST_DATA_MOCK),
     };
-
+    
     mockActivatedRoute = {
       queryParams: of({ showCategories: true }),
     };
@@ -72,16 +71,6 @@ describe('FiltersComponent', () => {
     expect(component.showClearBtn).toBeFalsy();
   });
 
-  it('should call setFilterQuery when fergusonFeatured is true', () => {
-    component.switchFergusonFilter(true);
-    expect(mockQueryParamsService.setFilterQuery).toHaveBeenCalledWith(FERGUSON_FEATURED_LABEL, true);
-  });
-
-  it('should call removeQueryParams when fergusonFeatured is false', () => {
-    component.switchFergusonFilter(false);
-    expect(mockQueryParamsService.removeQueryParams).toHaveBeenCalledWith([FERGUSON_FEATURED_LABEL]);
-  });
-
   it('should subscribe to filters data on init', () => {
     component.ngOnInit();
     expect(component.filtersData).toEqual(FILTER_DATA_ADAPTED_MOCK);
@@ -118,7 +107,7 @@ describe('FiltersComponent', () => {
     expect(component.showClearBtn).toBeFalsy();
   });
 
-  describe('formatCamelCaseToSpaces', () => {
+   describe('formatCamelCaseToSpaces', () => {
     it('should format single word with first letter capitalized', () => {
       const result = component['formatCamelCaseToSpaces']('materials');
       expect(result).toBe('Materials');
@@ -182,9 +171,9 @@ describe('FiltersComponent', () => {
         { name: 'Item2', value: 'val2', count: 3 }
       ];
 
-      const result = component['createFilterData']('alternateManufacturers', items);
+      const result = component['createFilterData']('manufacturers', items);
 
-      expect(result.type).toBe('alternateManufacturers');
+      expect(result.type).toBe('manufacturers');
       expect(result.data[0].value).toBe('Manufacturers: All');
       expect(result.data[0].field).toBe('All Manufacturers');
       expect(result.data[1].value).toBe('Manufacturers: Item1');
@@ -213,11 +202,10 @@ describe('FiltersComponent', () => {
       expect(result.data[1].value).toBe('Materials: Material1');
     });
 
-    it('should hide manufacturers facet from adapted filters', () => {
+    it('should include manufacturers facet in adapted filters', () => {
       const result = component['filtersAdapter'](FILTERS_TEST_DATA_MOCK as Filters);
 
-      expect(result.some((item) => item.type === 'manufacturers')).toBeFalsy();
-      expect(result.some((item) => item.type === 'alternateManufacturers')).toBeTruthy();
+      expect(result.some((item) => item.type === 'manufacturers')).toBeTruthy();
     });
   });
 });

@@ -1,4 +1,4 @@
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { describe, expect, it } from '@jest/globals';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsState, initialState, projectsReducer } from './projects.reducer';
@@ -10,9 +10,7 @@ const createProject = (overrides: Partial<Project> = {}): Project => ({
   name: 'Demo Project',
   startDate: iso,
   status: 'in-progress',
-  priority: 'high',
   description: 'Test project',
-  materialType: 'steel',
   projectType: 'HVAC',
   jobsiteAddress: {
     city: 'Denver',
@@ -170,8 +168,6 @@ describe('projectsReducer', () => {
           name: 'Create Project',
           description: 'Create Description',
           status: 'pending',
-          priority: 'medium',
-          materialType: 'steel',
           projectType: 'HVAC',
           startDate: iso,
         },
@@ -212,8 +208,6 @@ describe('projectsReducer', () => {
           name: 'Updated Project',
           description: 'Updated Description',
           status: 'in-progress',
-          priority: 'high',
-          materialType: 'steel',
           projectType: 'HVAC',
           startDate: iso,
         },

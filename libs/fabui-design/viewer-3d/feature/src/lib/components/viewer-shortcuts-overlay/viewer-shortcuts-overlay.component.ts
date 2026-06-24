@@ -3,9 +3,9 @@ import {
   Component,
   computed,
   ElementRef,
-  HostListener,
   inject,
   input,
+  OnDestroy,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -20,8 +20,9 @@ import { AssemblyViewerOverlayStateService } from '@hcworkspace/fabui-design/sha
   styleUrl: './viewer-shortcuts-overlay.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ViewerShortcutsOverlayComponent {
+export class ViewerShortcutsOverlayComponent implements OnDestroy {
   private readonly overlayState = inject(AssemblyViewerOverlayStateService);
+  private readonly elementRef = inject(ElementRef);
 
   readonly isCompact = input<boolean>(false);
   readonly showAutoSelectionShortcuts = input<boolean>(true);
@@ -40,23 +41,32 @@ export class ViewerShortcutsOverlayComponent {
     return `${dx} × ${dy} × ${dz} m`;
   });
 
-  constructor(private elementRef: ElementRef) {}
+  private readonly onPointerDown = (ev: Event) => {
+    if (!this.isOpen()) return;
+    if ('isTrusted' in ev && ev.isTrusted === false) return;
+    for (const node of ev.composedPath()) {
+      if (node === this.elementRef.nativeElement) return;
+    }
+    this.isOpen.set(false);
+  };
+
+  private readonly onKeyDown = (ev: KeyboardEvent) => {
+    if (ev.key === 'Escape' && this.isOpen()) {
+      this.isOpen.set(false);
+    }
+  };
+
+  constructor() {
+    document.addEventListener('pointerdown', this.onPointerDown, true);
+    document.addEventListener('keydown', this.onKeyDown);
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('pointerdown', this.onPointerDown, true);
+    document.removeEventListener('keydown', this.onKeyDown);
+  }
 
   toggle(): void {
     this.isOpen.update((v) => !v);
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (this.isOpen() && !this.elementRef.nativeElement.contains(event.target)) {
-      this.isOpen.set(false);
-    }
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.isOpen()) {
-      this.isOpen.set(false);
-    }
   }
 }

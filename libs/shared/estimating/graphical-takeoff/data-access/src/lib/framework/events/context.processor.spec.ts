@@ -4,6 +4,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   SharedGraphicalTakeoffFeatures,
   TakeoffInProgress,
@@ -58,6 +59,9 @@ describe('ContextProcessor', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
+      },
+      get loadedDrawingScale() {
+        return signal({} as Scale);
       },
       get canvasTool() {
         return signal(undefined);
@@ -1361,6 +1365,24 @@ describe('ContextProcessor', () => {
 
       expect(result).toBe(true);
     });
+
+    it('should return false if active drawing is isometric (NoScale)', () => {
+      const contextInfo = {
+        activeRun: false,
+        objects: [
+          { groupType: AnnotationGroupType.manualCountTakeoff } as FabricAnnotation,
+          { groupType: AnnotationGroupType.autoCountTakeoff } as FabricAnnotation,
+        ],
+      } as ContextInfo;
+      jest.spyOn(annotationObjectInfo, 'supportConnectToEndpoint').mockReturnValue(true);
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale')
+        .mockImplementation(signal({ scaleType: ScaleType.NoScale } as Scale));
+
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+
+      expect(result).toBe(false);
+    });
   });
 
   describe('canSetAsEndpoint', () => {
@@ -1469,6 +1491,22 @@ describe('ContextProcessor', () => {
 
       const result = contextProcessor.canSetAsEndpoint({
         activeRun: false,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if active drawing is isometric (NoScale)', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['selected-annotation-id']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale')
+        .mockImplementation(signal({ scaleType: ScaleType.NoScale } as Scale));
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
       } as ContextInfo);
 
       expect(result).toBe(false);

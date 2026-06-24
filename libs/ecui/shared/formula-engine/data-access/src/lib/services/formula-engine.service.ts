@@ -2,7 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { FormulaEngineConfig } from '../config/formula-engine.config';
-import { EvaluatableFormula, EvaluatableFormulas, EvaluatedFormulaResult, CompiledFormulaResult } from '../models/formula-engine';
+import { EvaluatableFormula } from '../models/evaluatable-formula';
+import { EvaluatableFormulas } from '../models/evaluatable-formulas';
+import { EvaluatedFormulaResult } from '../models/evaluated-formula-result';
+import { CompiledFormulaResult } from '../models/compiled-formula-result';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with FormulaEngineServiceStub (in spec)
 @Injectable({

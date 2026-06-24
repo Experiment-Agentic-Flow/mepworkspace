@@ -77,7 +77,6 @@ describe('ModelFileVersionSelectorComponent', () => {
     modelsServiceMock = MockService(ModelsService, {
       getFileVersions: jest.fn().mockReturnValue(of(mockSingleVersion)),
       getFileProcessingStatus: jest.fn().mockReturnValue(of({ fileId: 'file-1', status: ProcessedStatusCode })),
-      loadConnectFileThumbnail: jest.fn().mockResolvedValue(new Blob(['thumb'], { type: 'image/png' })),
     });
 
     projectsApiMock = MockService(ProjectsApi, {
@@ -210,8 +209,9 @@ describe('ModelFileVersionSelectorComponent', () => {
       expect(treeNodes).toBeDefined();
       expect(treeNodes.length).toBe(1);
       expect(treeNodes[0].id).toEqual('v1');
-      expect(treeNodes[0].description).toEqual('model.ifc');
+      expect(treeNodes[0].name).toEqual('model.ifc');
       expect(treeNodes[0].isDisabled).toBe(false);
+      expect(treeNodes[0].versionPrefix).toBeUndefined();
     }));
 
     it('should disable file when processing status is not ProcessedStatusCode', fakeAsync(() => {
@@ -264,6 +264,8 @@ describe('ModelFileVersionSelectorComponent', () => {
       expect(treeNodes[0].items.length).toBe(2);
       expect(treeNodes[0].items[0].id).toEqual('v1');
       expect(treeNodes[0].items[1].id).toEqual('v2');
+      expect(treeNodes[0].items[0].versionPrefix).toEqual('V.2');
+      expect(treeNodes[0].items[1].versionPrefix).toEqual('V.1');
     }));
   });
 
@@ -331,15 +333,14 @@ describe('ModelFileVersionSelectorComponent', () => {
   });
 
   describe('onFileVersionSelected', () => {
-    it('should emit modelFileVersionSelected with file promise and context ids', fakeAsync(() => {
+    it('should emit modelFileVersionSelected with fileName, connectFileId, and versionId', () => {
       fixture.detectChanges();
 
       const emitSpy = jest.spyOn(component.modelFileVersionSelected, 'emit');
 
       const node: VersionTreeNode = {
         id: 'v1',
-        description: 'model.ifc',
-        versionName: 'model.ifc',
+        name: 'model.ifc',
         fileId: 'file-1',
         isAdded: false,
         isDisabled: false,
@@ -348,38 +349,7 @@ describe('ModelFileVersionSelectorComponent', () => {
       component.onFileVersionSelected(node);
 
       expect(emitSpy).toHaveBeenCalledTimes(1);
-      const emittedArg = emitSpy.mock.calls[0][0] as NonNullable<(typeof emitSpy.mock.calls)[0][0]>;
-      expect(emittedArg.allFilesPromises.length).toBe(1);
-      expect(emittedArg.selectedEstimateId).toEqual('estimate-1');
-      expect(emittedArg.selectedProjectId).toEqual('project-1');
-      expect(emittedArg.selectedCustomerId).toEqual('customer-1');
-    }));
-
-    it('should resolve the file promise with blob and metadata from loadConnectFileThumbnail', async () => {
-      fixture.detectChanges();
-
-      const mockBlob = new Blob(['thumb'], { type: 'image/png' });
-      (modelsServiceMock.loadConnectFileThumbnail as jest.Mock).mockResolvedValue(mockBlob);
-
-      const emitSpy = jest.spyOn(component.modelFileVersionSelected, 'emit');
-
-      const node: VersionTreeNode = {
-        id: 'v1',
-        description: 'model.ifc',
-        versionName: 'model.ifc',
-        fileId: 'file-1',
-        isAdded: false,
-        isDisabled: false,
-      };
-
-      component.onFileVersionSelected(node);
-
-      const emittedArg = emitSpy.mock.calls[0][0] as NonNullable<(typeof emitSpy.mock.calls)[0][0]>;
-      const result = await emittedArg.allFilesPromises[0];
-
-      expect(modelsServiceMock.loadConnectFileThumbnail).toHaveBeenCalledWith('file-1', 'v1');
-      expect(result).toEqual({
-        blob: mockBlob,
+      expect(emitSpy).toHaveBeenCalledWith({
         fileName: 'model.ifc',
         connectFileId: 'file-1',
         versionId: 'v1',

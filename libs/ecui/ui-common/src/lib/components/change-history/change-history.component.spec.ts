@@ -47,6 +47,7 @@ export class MyChangeHelper extends ChangeHelper {
 describe(ChangeHistoryComponent.name, () => {
   let component: ChangeHistoryComponent;
   let fixture: ComponentFixture<ChangeHistoryComponent>;
+
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
@@ -66,7 +67,9 @@ describe(ChangeHistoryComponent.name, () => {
       ]
     }).compileComponents();
   });
+
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(ChangeHistoryComponent);
     component = fixture.componentInstance;
     component.changeHelper = new MyChangeHelper(undefined);
@@ -86,6 +89,66 @@ describe(ChangeHistoryComponent.name, () => {
       component.tabsComp.tabs[0].active = false;
       component.changeHelper.viewChanged.emit([true]);
       component.ngOnDestroy();
+    });
+  });
+
+  describe('viewChanged subscription', () => {
+    it('should update tab visibility and activate first visible tab when viewChanged emits', () => {
+      const tab = component.tabsComp.tabs[0];
+      tab.active = false;
+      const selectTabSpy = jest.spyOn(component.tabsComp, 'selectTab');
+
+      component.changeHelper.viewChanged.emit([true]);
+
+      expect(tab.visible).toBe(true);
+      expect(tab.active).toBe(true);
+      expect(selectTabSpy).toHaveBeenCalledWith(tab);
+    });
+
+    it('should hide tab and not activate it when viewChanged emits false', () => {
+      const tab = component.tabsComp.tabs[0];
+      const selectTabSpy = jest.spyOn(component.tabsComp, 'selectTab');
+
+      component.changeHelper.viewChanged.emit([false]);
+
+      expect(tab.visible).toBe(false);
+      expect(selectTabSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not change active tab when a visible tab is already active', () => {
+      const tab = component.tabsComp.tabs[0];
+      tab.active = true;
+      tab.visible = true;
+      const selectTabSpy = jest.spyOn(component.tabsComp, 'selectTab');
+
+      component.changeHelper.viewChanged.emit([true]);
+
+      expect(selectTabSpy).not.toHaveBeenCalled();
+      expect(tab.visible).toBe(true);
+      expect(tab.active).toBe(true);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe from viewChanged so that subsequent emissions do not update tabs', () => {
+      const tab = component.tabsComp.tabs[0];
+      tab.active = false;
+      tab.visible = true;
+      const selectTabSpy = jest.spyOn(component.tabsComp, 'selectTab');
+      component.ngOnDestroy();
+
+      component.changeHelper.viewChanged.emit([true]);
+
+      expect(tab.active).toBe(false);
+      expect(tab.visible).toBe(true);
+      expect(selectTabSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not throw when called multiple times', () => {
+      expect(() => {
+        component.ngOnDestroy();
+        component.ngOnDestroy();
+      }).not.toThrow();
     });
   });
 });

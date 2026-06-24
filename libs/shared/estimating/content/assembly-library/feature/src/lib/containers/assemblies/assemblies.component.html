@@ -7,6 +7,7 @@
             class="content-list-tree"
             [categories]="categories"
             [customDataTestField]="'list-description'"
+            [enableCustomMovement]="true"
             (dropElementToList)="onDropElementToList($event)"
             [customAddActions]="customAddActions"
             (customAddActionClicked)="onCustomAddActionClicked($event)"
@@ -23,7 +24,7 @@
   </as-split>
 
   @if (showDesignationsAutoCreate) {
-    <mep-ai-schedule-reader 
+    <mep-ai-schedule-reader
       (cancelButtonClicked)="onCancelButtonClicked()"
       (processButtonClicked)="onProcessDesignations($event)"
       [showInProgressSpinner]="showInProgressSpinner"
@@ -31,6 +32,7 @@
       [description]="scheduleReaderDescription"
       [processButtonText]="processButtonText"
       [listCategories]="['Estimating:Designations']"
+      [showScheduleCategories]="showScheduleCategories()"
     ></mep-ai-schedule-reader>
   }
 </div>

@@ -600,12 +600,14 @@ describe('TakeoffOrchestratorEffects', () => {
       );
     });
 
-    it('should start hub, handle "UpdateTakeoffCompleted" event and dispatch updateTakeoffSuccess action and updateTakeoffSuccess event', () => {
+    it('should start hub, handle "UpdateTakeoffCompleted" event and dispatch updateTakeoffSuccess and syncSaveAnnotationGroupsSuccess', () => {
       const message = 'Successfully updated takeoff';
       const toastService: MepToastService = TestBed.inject(MepToastService);
       toastService.success = jest.fn(() => 'success');
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue(message);
+      const notifyService = TestBed.inject(EstimateItemUpdateNotificationsService) as any;
+      const notifySpy = jest.spyOn(notifyService, 'notifyEstimateItemUpdate');
 
       const annotationGroup: AnnotationGroup = {
         id: 'annotationGroupId',
@@ -666,16 +668,17 @@ describe('TakeoffOrchestratorEffects', () => {
             annotationGroupSaveObjects,
             estimateLineItemIds: updateResultInformation.estimateLineItemIds,
           }),
-          b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects),
+          b: AnnotationCommands.syncSaveAnnotationGroupsSuccess(annotationGroupSaveObjects),
           c: { type: 'fake-startSignalRHub', hub },
         })
       );
 
       expect(toastService.success).toHaveBeenCalledTimes(1);
       expect(toastService.success).toHaveBeenCalledWith(message);
+      expect(notifySpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should start hub, handle "UpdateTakeoffCompleted" event with Delete operation and dispatch updateTakeoffSuccess action', () => {
+    it('should start hub, handle "UpdateTakeoffCompleted" event with Delete operation and dispatch updateTakeoffSuccess and syncSaveAnnotationGroupsSuccess', () => {
       const message = 'Successfully updated takeoff';
       const toastService: MepToastService = TestBed.inject(MepToastService);
       toastService.success = jest.fn(() => 'success');
@@ -741,7 +744,7 @@ describe('TakeoffOrchestratorEffects', () => {
             annotationGroupSaveObjects,
             estimateLineItemIds: updateResultInformation.estimateLineItemIds,
           }),
-          b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects),
+          b: AnnotationCommands.syncSaveAnnotationGroupsSuccess(annotationGroupSaveObjects),
           c: { type: 'fake-startSignalRHub', hub },
         })
       );
@@ -831,7 +834,7 @@ describe('TakeoffOrchestratorEffects', () => {
             annotationGroupSaveObjects,
             estimateLineItemIds: updateResultInformation.estimateLineItemIds,
           }),
-          b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects),
+          b: AnnotationCommands.syncSaveAnnotationGroupsSuccess(annotationGroupSaveObjects),
           c: { type: 'fake-startSignalRHub', hub },
         })
       );
@@ -889,7 +892,7 @@ describe('TakeoffOrchestratorEffects', () => {
             annotationGroupSaveObjects,
             estimateLineItemIds: updateResultInformation.estimateLineItemIds,
           }),
-          b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects),
+          b: AnnotationCommands.syncSaveAnnotationGroupsSuccess(annotationGroupSaveObjects),
           c: { type: 'fake-startSignalRHub', hub },
         })
       );
@@ -1672,7 +1675,7 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('updateTakeoff$', () => {
-    it('should trigger the saga orchestration workflow by performing a request using updateTakeoff() method', () => {
+    it('should dispatch updateTakeoffInProgress before calling updateTakeoff()', () => {
       const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
         estimateId: 'estimateId',
         estimateLineItemQuantityUpdates: [
@@ -1702,11 +1705,13 @@ describe('TakeoffOrchestratorEffects', () => {
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest.spyOn(takeoffOrchestratorApi, 'transactionIdSignal').mockReturnValue(transactionId);
+      const updateTakeoffInProgressAction = TakeoffOrchestratorEvents.updateTakeoffInProgress();
       const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoff').mockReturnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.updateTakeoff$).toBeObservable(cold(''));
+      expect(store.dispatch).toHaveBeenCalledWith(updateTakeoffInProgressAction);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(serviceSpy).toHaveBeenCalledWith(updateTakeoffInformation, transactionId);
     });
@@ -1738,8 +1743,11 @@ describe('TakeoffOrchestratorEffects', () => {
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const updateTakeoffInProgressAction = TakeoffOrchestratorEvents.updateTakeoffInProgress();
       const error = { message: 'Server error' };
-      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoff').mockReturnValue(throwError(error));
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'updateTakeoff')
+        .mockReturnValue(throwError(() => error));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -1750,6 +1758,7 @@ describe('TakeoffOrchestratorEffects', () => {
           }),
         })
       );
+      expect(store.dispatch).toHaveBeenCalledWith(updateTakeoffInProgressAction);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });

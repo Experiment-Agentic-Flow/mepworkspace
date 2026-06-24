@@ -11,5 +11,8 @@ export interface DocumentToConvert {
   connectFileId: string;
   runScaleDetectionOption: RunScaleDetectionOption;
   runTitleBlockExtraction: boolean;
+  autoRenamePrefix?: string;
+  autoRenameSuffix?: string;
+  storeFileTextData?: boolean;
   runClassifyDrawing: boolean;
 }

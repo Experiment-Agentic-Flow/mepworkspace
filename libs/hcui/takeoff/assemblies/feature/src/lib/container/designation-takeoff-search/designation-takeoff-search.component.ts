@@ -5,7 +5,7 @@ import { Observable, take } from 'rxjs';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 @Component({
   selector: 'mep-designation-takeoff',
   standalone: false,
@@ -17,12 +17,12 @@ export class DesignationTakeoffSearchComponent implements OnInit {
 
   assemblyCategory = AssemblyCategory.Designation;
   isTakeoffPanelVisible = false;
-  private coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private CoreTakeoffApi = inject(CoreTakeoffApi);
   constructor(
     private designationTakeoffSearchConfigFactoryService: DesignationTakeoffSearchConfigFactoryService,
     private assemblyFacade: AssemblyFacade
   ) {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.CoreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isTakeoffPanelVisible = false;
     });
   }

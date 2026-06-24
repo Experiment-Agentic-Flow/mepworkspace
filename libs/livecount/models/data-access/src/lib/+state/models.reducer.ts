@@ -1,11 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import {
-  modelsOrchestratorInitialState,
-  modelsOrchestratorReducer,
-  ModelsOrchestratorState,
-} from './models-orchestrator/models-orchestrator.reducer';
 
 export const MODELS_FEATURE_KEY = 'models';
 
@@ -16,7 +11,6 @@ export interface ModelsState {
   selectedConnectFileId?: string;
   isModelsOperationInProgress: boolean;
   model3DTakeoffItemsAdded?: boolean;
-  modelsOrchestratorState: ModelsOrchestratorState;
   modelConversionInProgress?: number;
 }
 export const initialState: ModelsState = {
@@ -27,7 +21,6 @@ export const initialState: ModelsState = {
   isModelsOperationInProgress: false,
   model3DTakeoffItemsAdded: undefined,
   modelConversionInProgress: undefined,
-  modelsOrchestratorState: modelsOrchestratorInitialState,
 };
 
 export const partialModelsReducer = createReducer<ModelsState>(
@@ -42,7 +35,6 @@ export const partialModelsReducer = createReducer<ModelsState>(
       isModelsOperationInProgress: false,
       modelConversionInProgress: undefined,
       selectedConnectFileId: state.selectedConnectFileId,
-      modelsOrchestratorState: modelsOrchestratorInitialState,
     };
   }),
   on(ModelsActions.modelsLoaded, (state, action) => ({
@@ -93,6 +85,10 @@ export const partialModelsReducer = createReducer<ModelsState>(
     ...state,
     isModelsOperationInProgress: false,
   })),
+  on(ModelsActions.updateModels, (state) => ({
+    ...state,
+    isModelsOperationInProgress: true,
+  })),
   on(ModelsActions.updateModelsSuccess, (state, action) => {
     let updatedModelsList = [...state.modelsList];
 
@@ -106,8 +102,44 @@ export const partialModelsReducer = createReducer<ModelsState>(
     return {
       ...state,
       modelsList: updatedModelsList,
+      isModelsOperationInProgress: false,
     };
   }),
+  on(ModelsActions.updateModelsError, (state) => ({
+    ...state,
+    isModelsOperationInProgress: false,
+  })),
+  on(ModelsActions.updateModelVersionField, (state) => ({
+    ...state,
+    isModelsOperationInProgress: true,
+  })),
+  on(ModelsActions.updateModelVersionFieldSuccess, (state, action) => {
+    const { modelId, version } = action;
+    return {
+      ...state,
+      isModelsOperationInProgress: false,
+      modelsList: state.modelsList.map((model) => {
+        if (model.id !== modelId) return model;
+
+        const isActiveVersion = model.activeVersion?.versionNumber === version.versionNumber;
+        return {
+          ...model,
+          activeVersion: isActiveVersion
+            ? { ...model.activeVersion, ...version, isModelConverted: model.activeVersion.isModelConverted }
+            : model.activeVersion,
+          versions: model.versions.map((v) =>
+            v.versionNumber === version.versionNumber
+              ? { ...v, ...version, isModelConverted: v.isModelConverted }
+              : v
+          ),
+        };
+      }),
+    };
+  }),
+  on(ModelsActions.updateModelVersionFieldError, (state) => ({
+    ...state,
+    isModelsOperationInProgress: false,
+  })),
   on(ModelsActions.handleModelConversionSuccess, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: true,
@@ -121,9 +153,7 @@ export const partialModelsReducer = createReducer<ModelsState>(
   })),
   on(ModelsActions.addModelVersionSuccess, (state, action) => ({
     ...state,
-    modelsList: state.modelsList.map((model) =>
-      model.id === action.model.id ? action.model : model
-    ),
+    modelsList: state.modelsList.map((model) => (model.id === action.model.id ? action.model : model)),
     model3DTakeoffItemsAdded: action.model.activeVersion?.isModelConverted === true ? true : undefined,
     modelConversionInProgress: action.model.activeVersion?.isModelConverted ? 100 : state.modelConversionInProgress,
   })),
@@ -146,24 +176,35 @@ export const partialModelsReducer = createReducer<ModelsState>(
         if (!tcVersions?.length) return { ...model, newestAvailableVersion: null };
 
         const latestTcVersion = tcVersions.reduce((latest, curr) => (curr.revision > latest.revision ? curr : latest));
-        const versionExistsInList = [model.activeVersion, ...(model.versions ?? [])].some(
+        const latestVersionAvailableInList = [model.activeVersion, ...(model.versions || [])].some(
           (v) => v.connectVersionId === latestTcVersion.versionId
         );
 
-        return { ...model, newestAvailableVersion: versionExistsInList ? null : latestTcVersion };
+        // If user already has the latest version, no update needed - skip base version computation
+        if (latestVersionAvailableInList) {
+          return {
+            ...model,
+            newestAvailableVersion: null,
+            baseVersionDetails: null,
+          };
+        }
+
+        // Update is available - compute base version for the update dialog
+        const baseVersion = model.versions?.length
+          ? model.versions.reduce((min, v) => (v.versionNumber < min.versionNumber ? v : min))
+          : model.activeVersion;
+
+        const baseTcVersion = tcVersions.find((v) => v.versionId === baseVersion.connectVersionId);
+
+        return {
+          ...model,
+          newestAvailableVersion: latestTcVersion,
+          baseVersionDetails: baseTcVersion || null,
+        };
       }),
     };
   })
 );
 
 // // If you want to combine reducers, export a root reducer function instead:
-export function rootModelsReducer(state: ModelsState | undefined, action: any): ModelsState {
-  // Apply orchestrator reducer to the orchestrator slice
-  const intermediateState = partialModelsReducer(state, action);
-  return {
-    ...intermediateState,
-    modelsOrchestratorState: modelsOrchestratorReducer(intermediateState.modelsOrchestratorState, action),
-  };
-}
-
-export const modelsReducer = rootModelsReducer;
+export const modelsReducer = partialModelsReducer;

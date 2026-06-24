@@ -27,7 +27,8 @@
 
 :host {
   //--- fix input height bug
-  modus-wc-date ::ng-deep .date-input-container .modus-wc-date-input {
-    height: 0;
+  modus-wc-date ::ng-deep .date-input-container .modus-wc-date-input.modus-wc-input-md {
+    height: var(--modus-wc-size-md) !important;
+    min-height: var(--modus-wc-size-md) !important;
   }
 }

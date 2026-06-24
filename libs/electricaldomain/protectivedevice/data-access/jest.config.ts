@@ -19,6 +19,7 @@ module.exports = {
       },
     },
     testMatch: ['**/+(*.)+(spec).+(ts)'],
+    transformIgnorePatterns: ['node_modules/(?!.*\.mjs$|@jsverse)'],
     collectCoverage: true,
     coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
     coverageDirectory: '<rootDir>/../../../../testreports/electricaldomain-protectivedevice-data-access/coverage',

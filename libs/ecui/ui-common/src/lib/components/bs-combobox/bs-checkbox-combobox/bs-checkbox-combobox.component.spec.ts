@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { TestHelper } from '../../../test-helper';
-import { BsBaseItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
+import { BsBaseItem } from '../../bs-dropdown/base-dropdown/bs-base-item';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
 import { BsCheckBoxComboBoxComponent } from './bs-checkbox-combobox.component';
@@ -22,6 +22,7 @@ describe('BsCheckBoxComboBoxComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(BsCheckBoxComboBoxComponent);
     component = fixture.componentInstance;
     component.id = 'bscbcb';
@@ -29,7 +30,7 @@ describe('BsCheckBoxComboBoxComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => {
+    it('should initialize with default state when created', () => {
       expect(component).toBeTruthy();
       expect(component.checkedItemIds).toBeUndefined();
 
@@ -44,7 +45,7 @@ describe('BsCheckBoxComboBoxComponent', () => {
   });
 
   describe('checkBoxClicked', () => {
-    it('should work with items', () => {
+    it('should update selected text and remove item when already-checked key is clicked again', () => {
       component.selectAllItem = undefined;
       component.checkedItemIds = [];
       component.checkBoxClicked(undefined);
@@ -64,12 +65,19 @@ describe('BsCheckBoxComboBoxComponent', () => {
       }
       // Checkboxes are covered by CustomCheckBoxComponent's
 
+      const checkBoxChangedSpy = jest.spyOn(component.checkBoxChanged, 'emit');
+
       component.checkedItemIds = ['key'];
       component.checkBoxClicked('key');
+      expect(component.checkedItemIds).toEqual([]);
+      expect(checkBoxChangedSpy).toHaveBeenCalledWith('key');
 
       component.checkedItemIds = [];
       component.checkBoxClicked(component.items[1].key);
       fixture.detectChanges();
+
+      expect(component.checkedItemIds).toContain(component.items[1].key);
+      expect(checkBoxChangedSpy).toHaveBeenLastCalledWith(component.items[1].key);
 
       const helper = new TestHelper(fixture.debugElement);
       const elem = helper.getById(`${component.id}Sel`);
@@ -77,7 +85,7 @@ describe('BsCheckBoxComboBoxComponent', () => {
       expect(elem.textContent).toBe('Name2');
     });
 
-    it('should work with drodown items with select all option', () => {
+    it('should handle select all logic correctly when select all option is clicked', () => {
       const helper = new TestHelper(fixture.debugElement);
       const elem = helper.getById(`${component.id}Sel`);
       component.selectAllItem = {id: '456', name: 'All'};
@@ -96,31 +104,43 @@ describe('BsCheckBoxComboBoxComponent', () => {
       }
       // Checkboxes are covered by CustomCheckBoxComponent's
 
+      const allOptionChangedSpy = jest.spyOn(component.allOptionCheckBoxChanged, 'emit');
+
       component.checkedItemIds = ['1'];
       component.checkBoxClicked('1');
       expect(component.checkedItemIds.length).toBe(0);
+      expect(component.isSelectAllOptionSelected).toBe(false);
+      expect(allOptionChangedSpy).toHaveBeenLastCalledWith({ newValue: [], allSelected: false });
 
       component.checkedItemIds = ['456'];
       component.checkBoxClicked('456');
       fixture.detectChanges();
       expect(component.checkedItemIds.length).toBe(0);
+      expect(component.isSelectAllOptionSelected).toBe(false);
+      expect(allOptionChangedSpy).toHaveBeenLastCalledWith({ newValue: [], allSelected: false });
 
       component.checkedItemIds = ['1'];
       component.checkBoxClicked('456');
       fixture.detectChanges();
       expect(component.checkedItemIds.length).toEqual(component.itemsSource.length);
+      expect(component.isSelectAllOptionSelected).toBe(true);
+      expect(allOptionChangedSpy).toHaveBeenLastCalledWith(expect.objectContaining({ allSelected: true }));
       expect(elem.textContent).toBe('All');
 
       component.checkedItemIds = ['1', '2'];
       component.checkBoxClicked('3');
       fixture.detectChanges();
       expect(component.checkedItemIds.length).toEqual(component.itemsSource.length);
+      expect(component.isSelectAllOptionSelected).toBe(true);
+      expect(allOptionChangedSpy).toHaveBeenLastCalledWith(expect.objectContaining({ allSelected: true }));
       expect(elem.textContent).toBe('All');
 
       component.checkedItemIds = ['456'];
       component.checkBoxClicked('2');
       fixture.detectChanges();
       expect(component.checkedItemIds.length).toEqual(0);
+      expect(component.isSelectAllOptionSelected).toBe(false);
+      expect(allOptionChangedSpy).toHaveBeenLastCalledWith({ newValue: [], allSelected: false });
 
       component.itemsSource = [];
       component.setIncludeSelectAllOption = {id:"All", name: 'All'};
@@ -134,7 +154,7 @@ describe('BsCheckBoxComboBoxComponent', () => {
   });
 
   describe('disabled', () => {
-    it('can be disabled', () => {
+    it('should disable the button when disabled input is true', () => {
       component.disabled = true;
       fixture.detectChanges();
 
@@ -146,60 +166,65 @@ describe('BsCheckBoxComboBoxComponent', () => {
   });
 
   describe('okClicked', () => {
-    it('verify event emitters and get boolean properties', () => {
-      component.cssBorderBottom = 'white';
-      const getBorderBottom = component.getBorderBottom;
+    it('should not throw when buttonClicked is undefined and ok or cancel is clicked', () => {
+      component.buttonClicked = undefined;
+      expect(() => component.okClicked()).not.toThrow();
 
       component.buttonClicked = undefined;
-      component.okClicked();
-      fixture.detectChanges();
+      expect(() => component.cancelClicked()).not.toThrow();
+    });
 
-      component.buttonClicked = undefined;
-      component.cancelClicked();
-      fixture.detectChanges();
-
+    it('should emit true when okClicked is called with buttonClicked defined', () => {
       component.buttonClicked = new EventEmitter();
       jest.spyOn(component.buttonClicked, 'emit');
       component.okClicked();
       expect(component.buttonClicked.emit).toHaveBeenCalledWith(true);
-      fixture.detectChanges();
+    });
 
+    it('should emit false when cancelClicked is called with buttonClicked defined', () => {
       component.buttonClicked = new EventEmitter();
       jest.spyOn(component.buttonClicked, 'emit');
       component.cancelClicked();
       expect(component.buttonClicked.emit).toHaveBeenCalledWith(false);
+    });
 
-      const okButtonEnabled = component.okButtonEnabled;
-      expect(okButtonEnabled).toBeTruthy();
+    it('should return true for okButtonEnabled and cancelButtonEnabled', () => {
+      expect(component.okButtonEnabled).toBeTruthy();
+      expect(component.cancelButtonEnabled).toBeTruthy();
+    });
+  });
 
-      const cancelButtonEnabled = component.cancelButtonEnabled;
-      expect(cancelButtonEnabled).toBeTruthy();
+  describe('getBorderBottom', () => {
+    it('should return cssBorderBottom value when getBorderBottom is called', () => {
+      component.cssBorderBottom = 'white';
+      expect(component.getBorderBottom).toBe('white');
     });
   });
 
   describe('onFocusOut', () => {
-    it('should be focus out', () => {
+    it('should emit focusOut and clear focused when called without error', () => {
       component.focusOut = new EventEmitter();
       component.isError = false;
       jest.spyOn(component.focusOut, 'emit');
       component.onFocusOut();
       expect(component.focusOut.emit).toHaveBeenCalled();
-      fixture.detectChanges();
+      expect(component.focused).toBe(false);
+    });
 
+    it('should set focused to true and not emit when called with error', () => {
+      component.focusOut = new EventEmitter();
+      jest.spyOn(component.focusOut, 'emit');
       component.id = '12';
       component.isError = true;
       component.focused = false;
       component.onFocusOut();
-
-      document.createElement('div').id = component.id;
-      fixture.detectChanges();
-      component.onFocusOut();
-      expect(document.getElementById(component.id)).toBeDefined();
+      expect(component.focused).toBe(true);
+      expect(component.focusOut.emit).not.toHaveBeenCalled();
     });
   });
 
   describe('borderBottom', () => {
-    it('should get correct border bottom', () => {
+    it('should return correct border style when error or focused state changes', () => {
       component.isError = true;
       let borderBottom = component.borderBottom;
       expect(component.hasError).toBeTruthy();
@@ -227,7 +252,7 @@ describe('BsCheckBoxComboBoxComponent', () => {
   });
 
   describe('onClick', () => {
-    it('verify isError to be false with onClick', () => {
+    it('should clear error state when onClick is called', () => {
       component.isError = true;
       component.onClick();
       fixture.detectChanges();
@@ -236,7 +261,7 @@ describe('BsCheckBoxComboBoxComponent', () => {
   });
 
   describe('onKeyDown', () => {
-    it('should select checkbox with keyboard actions', () => {
+    it('should toggle checkbox item and stop propagation when space key is pressed', () => {
       const item = new BsBaseItem('name');
       item.text = 'name';
       item.key = '1';
@@ -245,18 +270,34 @@ describe('BsCheckBoxComboBoxComponent', () => {
         preventDefault: () => {},
         stopPropagation: () => {}
       } as KeyboardEvent;
+      const noOpSpy = jest.spyOn(keyboardEvent, 'stopPropagation');
       component.onKeyDown(keyboardEvent, item);
-      fixture.detectChanges();
+      expect(noOpSpy).not.toHaveBeenCalled();
 
+      component.checkedItemIds = [];
       const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       jest.spyOn(event, 'stopPropagation');
       component.onKeyDown(event, item);
       expect(event.stopPropagation).toHaveBeenCalled();
+      expect(component.checkedItemIds).toContain('1');
+    });
+
+    it('should toggle checkbox item and stop propagation when enter key is pressed', () => {
+      const item = new BsBaseItem('name');
+      item.text = 'name';
+      item.key = '2';
+
+      component.checkedItemIds = [];
+      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      jest.spyOn(event, 'stopPropagation');
+      component.onKeyDown(event, item);
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(component.checkedItemIds).toContain('2');
     });
   });
 
   describe('ngOnChanges', () => {
-    it('On Changes', () => {
+    it('should populate items when itemsSource changes', () => {
       component.items = [];
       component.ngOnChanges({});
       expect(component.items.length).toEqual(0);
@@ -266,16 +307,23 @@ describe('BsCheckBoxComboBoxComponent', () => {
         itemsSource: <any>{ currentValue: [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }] }
       });
       expect(component.items.length).toEqual(3);
+      expect(component.items[0].text).toEqual('Name1');
+      expect(component.items[1].text).toEqual('Name2');
+      expect(component.items[2].text).toEqual('Name3');
+      expect(component.items[0].key).toEqual(1);
+      expect(component.items[1].key).toEqual(2);
+      expect(component.items[2].key).toEqual(3);
     });
   });
 
   describe('setBorderBottom', () => {
-    it('set Border Bottom', () => {
+    it('should update cssBorderBottom based on focused state and existing value when setBorderBottom is called', () => {
       expect(component.borderBottom).toEqual('none');
 
       component.focused = false;
       component.cssBorderBottom = undefined;
       component.setBorderBottom();
+      expect(component.cssBorderBottom).toEqual('none');
 
       component.cssBorderBottom = '10px';
       component.setBorderBottom();
@@ -284,7 +332,7 @@ describe('BsCheckBoxComboBoxComponent', () => {
   });
 
   describe('onInputKeyDown', () => {
-    it('should close dropdown while pressing esc',()=>{
+    it('should stop propagation when escape key is pressed', ()=>{
       const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
       const spy = jest.spyOn(event, 'stopPropagation');
       component.onInputKeyDown(event);

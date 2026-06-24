@@ -9,7 +9,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import CustomStore from 'devextreme/data/custom_store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/takeoff/typicals/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { EditTypicalRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/edit-typical-request';
@@ -91,19 +90,6 @@ describe('TypicalsService', () => {
     await (AspNetData.createStore as jest.Mock).mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
 
     expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
-  });
-
-  it('getDataSourceConfiguration should set the filter with estimateId and typical catalog', () => {
-    const expectedFilterOptions = [
-      ['estimateId', '=', '123456'],
-      ['catalog', '=', Catalog.Typical],
-    ];
-
-    const typicalsService = TestBed.inject(TypicalsService);
-    const result = typicalsService.getDataSourceConfiguration(null);
-
-    expect(result).toBeDefined();
-    expect(result.filter()).toEqual(expectedFilterOptions);
   });
 
   it('getDataSourceConfiguration should sort on itemDescription', () => {

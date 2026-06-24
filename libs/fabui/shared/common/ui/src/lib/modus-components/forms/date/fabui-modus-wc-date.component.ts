@@ -10,6 +10,8 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IInputFeedbackProp, ModusSize, WeekStartDay } from '@trimble-oss/moduswebcomponents';
 import { ModusWcDate } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 type ModusDateFormat =
   | 'yyyy-mm-dd'
@@ -35,7 +37,7 @@ type ModusDateFormat =
 @Component({
   selector: 'fabui-modus-wc-date',
   standalone: true,
-  imports: [ModusWcDate],
+  imports: [ModusWcDate, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-date.component.scss',
   providers: [
@@ -46,6 +48,14 @@ type ModusDateFormat =
     },
   ],
   template: `
+    @if (customLabel()) {
+      <fabui-modus-wc-label
+        [labelText]="customLabel()"
+        [forId]="inputId()"
+        [required]="required()"
+        [size]="size()"
+      />
+    }
     <modus-wc-date
       [bordered]="bordered()"
       [customClass]="customClass()"
@@ -67,6 +77,13 @@ type ModusDateFormat =
       (inputChange)="onInputChange($event)"
       (inputBlur)="onInputBlur()"
     ></modus-wc-date>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `,
 })
 export class FabuiModusWcDate implements ControlValueAccessor {
@@ -86,6 +103,12 @@ export class FabuiModusWcDate implements ControlValueAccessor {
   showWeekNumbers = input<boolean | undefined>(undefined);
   size = input<ModusSize | undefined>(undefined);
   weekStartDay = input<WeekStartDay | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` above the date input. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the date input. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   // ---- Output ----
   /** Emits the ISO 8601 date string (or empty string) whenever the value changes. */

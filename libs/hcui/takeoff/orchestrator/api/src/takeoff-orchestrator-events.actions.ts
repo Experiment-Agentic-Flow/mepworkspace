@@ -13,6 +13,8 @@ export const updateTakeoffFailed = createAction(
   props<{ updateTakeoffErrorInformation: { errorMessage?: string } }>()
 );
 
+export const updateTakeoffInProgress = createAction('[TakeoffOrchestrator API] Update Takeoff In Progress');
+
 export const updateTakeoffByScaleChangeSuccess = createAction(
   '[TakeoffOrchestrator API] Update Takeoff By Scale Change Success',
   props<{ drawingId: string; newScale: Scale }>()
@@ -41,6 +43,7 @@ export const scaleChangeInProgress = createAction(
 export const TakeoffOrchestratorEvents = {
   updateTakeoffSuccess,
   updateTakeoffFailed,
+  updateTakeoffInProgress,
   updateTakeoffByScaleChangeSuccess,
   updateTakeoffByScaleChangeFailed,
   editTypicalSuccess,

@@ -3,7 +3,8 @@ import {
   WbsTypeClients,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { EditingWbsRow, WbsHierarchySettings } from '../../wbs-model';
+import { EditingWbsRow } from '../../editing-wbs-row';
+import { WbsHierarchySettings } from '../../wbs-hierarchy-settings';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
@@ -214,7 +215,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   // therefore we treat absense of this.queryWbsItemsInUse as requiring we use the costlibrary service check.
   // When editing from the estimate panels, we use the @Input() of queryWbsItemsInUse to pass in a similar check.
   //
-  queryWbsItemsInUseCostLibrary(wbsItemIds: string[]): Observable<boolean> {
+  queryWbsItemsInUseCostLibrary = (wbsItemIds: string[]): Observable<boolean> => {
     return this.costLibraryService.checkWbsIsInUse(wbsItemIds);
   }
 
@@ -309,7 +310,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     const errorMessage = this.translation.translate("wbs.itemsContainer.loadFailed");
     this.showSnackbar(errorMessage, SnackbarEntryMessageType.Error);
     console.log(errorMessage + "  Error status code: " + error.error.status);
-    this.wbsLoadSave.clearLoadHierarchyFailed();
+    this.wbsLoadSave.clearLoadHierarchiesFailed();
   }
 
   wbsHierarchyWasUpdated(update: {wbsHierarchy: WbsHierarchy, patch: JsonPatch}) {

@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
-import { provideMockStore } from '@ngrx/store/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 import { saveAs } from 'file-saver';
 
 import * as FileGenerationActions from './file-generation.actions';
@@ -11,10 +10,12 @@ import { FileGenerationService } from '../services/file-generation/file-generati
 import {
   CreateExportResponse,
   Export,
+  ExportFileStatus,
   ExportParameters,
   FieldSet,
   Format,
   Manufacturer,
+  MergeExportResponse,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 
@@ -27,6 +28,7 @@ describe('FileGenerationEffects', () => {
   let effects: FileGenerationEffects;
   let fileGenerationService: {
     getExports: jest.Mock;
+    getExport: jest.Mock;
     createExport: jest.Mock;
     deleteExport: jest.Mock;
     getFileStream: jest.Mock;
@@ -34,6 +36,7 @@ describe('FileGenerationEffects', () => {
     getManufacturers: jest.Mock;
     getFormats: jest.Mock;
     getFieldSets: jest.Mock;
+    mergeExport: jest.Mock;
   };
 
   const exports: Export[] = [{ id: '1', publicationType: 'ED', fileName: 'ED_Export_File.pdf' } as Export];
@@ -72,8 +75,11 @@ describe('FileGenerationEffects', () => {
   ];
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     fileGenerationService = {
       getExports: jest.fn(),
+      getExport: jest.fn(),
       createExport: jest.fn(),
       deleteExport: jest.fn(),
       getFileStream: jest.fn(),
@@ -81,6 +87,7 @@ describe('FileGenerationEffects', () => {
       getManufacturers: jest.fn(),
       getFormats: jest.fn(),
       getFieldSets: jest.fn(),
+      mergeExport: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -88,7 +95,6 @@ describe('FileGenerationEffects', () => {
       providers: [
         FileGenerationEffects,
         provideMockActions(() => actions$),
-        provideMockStore(),
         {
           provide: FileGenerationService,
           useValue: fileGenerationService,
@@ -215,6 +221,49 @@ describe('FileGenerationEffects', () => {
     });
   });
 
+  describe('loadExport$', () => {
+    const exportId = 'export-123';
+
+    it('should dispatch loadExportSuccess when service call succeeds', (done) => {
+      const exportData: Export = {
+        id: exportId,
+        publicationType: 'ED',
+        fileName: 'ED_Export_File.pdf',
+      } as Export;
+      fileGenerationService.getExport.mockReturnValue(of(exportData));
+
+      actions$ = of(FileGenerationActions.loadExport({ exportId }));
+
+      effects.loadExport$.subscribe((action) => {
+        expect(fileGenerationService.getExport).toHaveBeenCalledWith(exportId);
+        expect(action).toEqual(FileGenerationActions.loadExportSuccess({ export: exportData }));
+        done();
+      });
+    });
+
+    it('should dispatch loadExportFailure with service error message', (done) => {
+      fileGenerationService.getExport.mockReturnValue(throwError(() => ({ message: 'Service failed to load export' })));
+
+      actions$ = of(FileGenerationActions.loadExport({ exportId }));
+
+      effects.loadExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.loadExportFailure({ error: 'Service failed to load export' }));
+        done();
+      });
+    });
+
+    it('should dispatch loadExportFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.getExport.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.loadExport({ exportId }));
+
+      effects.loadExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.loadExportFailure({ error: 'Failed to load export' }));
+        done();
+      });
+    });
+  });
+
   describe('loadManufacturers$', () => {
     const publicationKey = 1;
 
@@ -284,26 +333,45 @@ describe('FileGenerationEffects', () => {
       });
     });
 
-    it('should dispatch createExportFailure with service error message', (done) => {
+    it('should dispatch createExportFailure with server validation error payload', (done) => {
       fileGenerationService.createExport.mockReturnValue(
-        throwError(() => ({ message: 'Service failed to create export' }))
+        throwError(() => ({
+          error: {
+            title: 'Service failed to create export',
+            errors: { publicationType: ['Required field'] },
+          },
+        }))
       );
 
       actions$ = of(FileGenerationActions.createExport({ exportData }));
 
       effects.createExport$.subscribe((action) => {
-        expect(action).toEqual(FileGenerationActions.createExportFailure({ error: 'Service failed to create export' }));
+        expect(action).toEqual(
+          FileGenerationActions.createExportFailure({
+            error: {
+              errorMessage: 'Service failed to create export',
+              formFieldsErrors: { publicationType: ['Required field'] },
+            },
+          })
+        );
         done();
       });
     });
 
-    it('should dispatch createExportFailure with fallback message when error message is missing', (done) => {
+    it('should dispatch createExportFailure with fallback message when error payload is missing', (done) => {
       fileGenerationService.createExport.mockReturnValue(throwError(() => ({ status: 500 })));
 
       actions$ = of(FileGenerationActions.createExport({ exportData }));
 
       effects.createExport$.subscribe((action) => {
-        expect(action).toEqual(FileGenerationActions.createExportFailure({ error: 'Create export failed' }));
+        expect(action).toEqual(
+          FileGenerationActions.createExportFailure({
+            error: {
+              errorMessage: 'Failed to create export',
+              formFieldsErrors: undefined,
+            },
+          })
+        );
         done();
       });
     });
@@ -357,9 +425,22 @@ describe('FileGenerationEffects', () => {
       });
     });
 
-    it('should dispatch downloadFileFailure when file type is not pdf', (done) => {
-      const fileBlob = new Blob(['test content'], { type: 'text/plain' });
+    it('should dispatch downloadFileSuccess and call saveAs', (done) => {
+      const fileBlob = new Blob(['test content'], { type: 'application/octet-stream' });
       fileGenerationService.getFileStream.mockReturnValue(of(fileBlob));
+
+      actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(fileGenerationService.getFileStream).toHaveBeenCalledWith(exportId);
+        expect(saveAs).toHaveBeenCalledWith(fileBlob, fileName);
+        expect(action).toEqual(FileGenerationActions.downloadFileSuccess());
+        done();
+      });
+    });
+
+    it('should dispatch downloadFileFailure when service returns empty blob', (done) => {
+      fileGenerationService.getFileStream.mockReturnValue(of(null));
 
       actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
 
@@ -367,7 +448,7 @@ describe('FileGenerationEffects', () => {
         expect(fileGenerationService.getFileStream).toHaveBeenCalledWith(exportId);
         expect(saveAs).not.toHaveBeenCalled();
         expect(action).toEqual(
-          FileGenerationActions.downloadFileFailure({ error: 'Unexpected file type: text/plain' })
+          FileGenerationActions.downloadFileFailure({ error: `File blob is empty for export ID: ${exportId}` })
         );
         done();
       });
@@ -462,6 +543,61 @@ describe('FileGenerationEffects', () => {
     });
   });
 
+  describe('mergeExport$', () => {
+    const exportId = 'export-123';
+
+    it('should dispatch mergeExportSuccess and loadExportSuccess when service calls succeed', (done) => {
+      const mergeResponse: MergeExportResponse = { id: 'merged-456' };
+      const exportData: Export = {
+        id: 'merged-456',
+        publicationType: 'ED',
+        fileName: 'ED_Export_File.pdf',
+      } as Export;
+      fileGenerationService.mergeExport.mockReturnValue(of(mergeResponse));
+      fileGenerationService.getExport.mockReturnValue(of(exportData));
+
+      actions$ = of(FileGenerationActions.mergeExport({ exportId }));
+
+      const emittedActions: Action[] = [];
+      effects.mergeExport$.subscribe({
+        next: (action) => emittedActions.push(action),
+        complete: () => {
+          expect(fileGenerationService.mergeExport).toHaveBeenCalledWith(exportId);
+          expect(fileGenerationService.getExport).toHaveBeenCalledWith(mergeResponse.id);
+          expect(emittedActions).toEqual([
+            FileGenerationActions.mergeExportSuccess({ response: mergeResponse }),
+            FileGenerationActions.loadExportSuccess({ export: exportData }),
+          ]);
+          done();
+        },
+      });
+    });
+
+    it('should dispatch mergeExportFailure with service error message', (done) => {
+      fileGenerationService.mergeExport.mockReturnValue(
+        throwError(() => ({ message: 'Service failed to merge export' }))
+      );
+
+      actions$ = of(FileGenerationActions.mergeExport({ exportId }));
+
+      effects.mergeExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.mergeExportFailure({ error: 'Service failed to merge export' }));
+        done();
+      });
+    });
+
+    it('should dispatch mergeExportFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.mergeExport.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.mergeExport({ exportId }));
+
+      effects.mergeExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.mergeExportFailure({ error: 'Merge export failed' }));
+        done();
+      });
+    });
+  });
+
   describe('deleteExport$', () => {
     const exportId = 'export-123';
 
@@ -499,6 +635,137 @@ describe('FileGenerationEffects', () => {
         expect(action).toEqual(FileGenerationActions.deleteExportFailure({ error: 'Delete failed' }));
         done();
       });
+    });
+  });
+
+  describe('pollExportStatus$', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should not emit polling actions when there are no in progress exports', () => {
+      const completedExports: Export[] = [
+        {
+          id: '1',
+          publicationType: 'ED',
+          fileName: 'ED_Export_File.pdf',
+          status: ExportFileStatus.Ready,
+        } as Export,
+      ];
+      const emittedActions: Action[] = [];
+
+      actions$ = of(FileGenerationActions.loadExportsSuccess({ exports: completedExports }));
+
+      effects.pollExportStatus$.subscribe((action) => emittedActions.push(action));
+
+      expect(emittedActions).toEqual([]);
+    });
+
+    it('should emit loadExport actions after polling interval for in progress exports', () => {
+      jest.useFakeTimers();
+
+      const inProgressExports: Export[] = [
+        {
+          id: '1',
+          publicationType: 'ED',
+          fileName: 'ED_Export_File.pdf',
+          status: ExportFileStatus.InProgress,
+        } as Export,
+        {
+          id: '2',
+          publicationType: 'ES',
+          fileName: 'ES_Export_File.pdf',
+          status: ExportFileStatus.InProgress,
+        } as Export,
+      ];
+      const emittedActions: Action[] = [];
+
+      actions$ = of(FileGenerationActions.loadExportsSuccess({ exports: inProgressExports }));
+
+      const subscription = effects.pollExportStatus$.subscribe((action) => emittedActions.push(action));
+
+      jest.advanceTimersByTime(20000);
+
+      expect(emittedActions).toEqual([
+        FileGenerationActions.loadExport({ exportId: '1' }),
+        FileGenerationActions.loadExport({ exportId: '2' }),
+      ]);
+
+      subscription.unsubscribe();
+    });
+
+    it('should stop polling when stopExportPolling action is dispatched', () => {
+      jest.useFakeTimers();
+
+      const inProgressExports: Export[] = [
+        {
+          id: '1',
+          publicationType: 'ED',
+          fileName: 'ED_Export_File.pdf',
+          status: ExportFileStatus.InProgress,
+        } as Export,
+      ];
+      const emittedActions: Action[] = [];
+      const actionsSubject = new Subject<Action>();
+
+      actions$ = actionsSubject.asObservable();
+
+      const subscription = effects.pollExportStatus$.subscribe((action) => emittedActions.push(action));
+
+      actionsSubject.next(FileGenerationActions.loadExportsSuccess({ exports: inProgressExports }));
+      actionsSubject.next(FileGenerationActions.stopExportPolling());
+      jest.advanceTimersByTime(20000);
+
+      expect(emittedActions).toEqual([]);
+
+      subscription.unsubscribe();
+      actionsSubject.complete();
+    });
+
+    it('should emit loadExport actions after polling interval for exports with MergeInProgress status', () => {
+      jest.useFakeTimers();
+
+      const mergeInProgressExports: Export[] = [
+        {
+          id: '5',
+          publicationType: 'ED',
+          fileName: 'ED_Export_File.pdf',
+          status: ExportFileStatus.MergeInProgress,
+        } as Export,
+      ];
+      const emittedActions: Action[] = [];
+
+      actions$ = of(FileGenerationActions.loadExportsSuccess({ exports: mergeInProgressExports }));
+
+      const subscription = effects.pollExportStatus$.subscribe((action) => emittedActions.push(action));
+
+      jest.advanceTimersByTime(20000);
+
+      expect(emittedActions).toEqual([FileGenerationActions.loadExport({ exportId: '5' })]);
+
+      subscription.unsubscribe();
+    });
+
+    it('should emit loadExport action after polling interval when triggered by loadExportSuccess with an in-progress export', () => {
+      jest.useFakeTimers();
+
+      const inProgressExport: Export = {
+        id: '3',
+        publicationType: 'ED',
+        fileName: 'ED_Export_File.pdf',
+        status: ExportFileStatus.InProgress,
+      } as Export;
+      const emittedActions: Action[] = [];
+
+      actions$ = of(FileGenerationActions.loadExportSuccess({ export: inProgressExport }));
+
+      const subscription = effects.pollExportStatus$.subscribe((action) => emittedActions.push(action));
+
+      jest.advanceTimersByTime(20000);
+
+      expect(emittedActions).toEqual([FileGenerationActions.loadExport({ exportId: '3' })]);
+
+      subscription.unsubscribe();
     });
   });
 });

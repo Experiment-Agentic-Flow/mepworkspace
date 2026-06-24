@@ -1,8 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
-  ResultFilterCategory,
-  ResultFilterFacade,
   SearchFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
@@ -12,8 +10,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from './action-panel.component';
 import { Component, provideZoneChangeDetection } from '@angular/core';
-import { fi } from 'date-fns/locale';
-import { ActionsOptions } from './action-panel.options';
 
 describe('ActionPanelComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -27,13 +23,6 @@ describe('ActionPanelComponent', () => {
 
     const searchProviderFacadeStub = MockService(SearchProviderFacade, {
       selectedSearchProvider$: EMPTY,
-    });
-
-    const resultFilterFacadeStub = MockService(ResultFilterFacade, {
-      isPanelOpen$: EMPTY,
-      selectedFilterCategories$: EMPTY,
-      closeResultFilterPanel: () => {},
-      openResultFilterPanel: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -50,7 +39,6 @@ describe('ActionPanelComponent', () => {
       providers: [
         { provide: SearchFacade, useValue: searchFacadeStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
-        { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -78,14 +66,13 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.componentInstance.options = {
         addSearchItem: {
-          text: undefined,
+          text: '',
           isVisible: true,
           isTooltipVisible: false,
           tooltipEnabledText: '',
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -99,14 +86,13 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.componentInstance.options = {
         addSearchItem: {
-          text: undefined,
+          text: '',
           isVisible: false,
           isTooltipVisible: false,
           tooltipEnabledText: '',
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -135,14 +121,13 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.componentInstance.options = {
         addSearchItem: {
-          text: undefined,
+          text: '',
           isVisible: true,
           isTooltipVisible: false,
           tooltipEnabledText: '',
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -166,7 +151,6 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        resultsFilterIcon: { isVisible: true },
       };
       fixture.detectChanges();
 
@@ -182,14 +166,13 @@ describe('ActionPanelComponent', () => {
       const subject = fixture.componentInstance;
       fixture.componentInstance.options = {
         addSearchItem: {
-          text: undefined,
+          text: '',
           isVisible: true,
           isTooltipVisible: false,
           tooltipEnabledText: '',
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -210,14 +193,13 @@ describe('ActionPanelComponent', () => {
       const subject = fixture.componentInstance;
       fixture.componentInstance.options = {
         addSearchItem: {
-          text: undefined,
+          text: '',
           isVisible: true,
           isTooltipVisible: false,
           tooltipEnabledText: '',
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: true },
-        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -231,14 +213,13 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.componentInstance.options = {
         addSearchItem: {
-          text: undefined,
+          text: '',
           isVisible: true,
           isTooltipVisible: false,
           tooltipEnabledText: '',
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -253,14 +234,13 @@ describe('ActionPanelComponent', () => {
       const subject = fixture.componentInstance;
       fixture.componentInstance.options = {
         addSearchItem: {
-          text: undefined,
+          text: '',
           isVisible: true,
           isTooltipVisible: false,
           tooltipEnabledText: '',
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: true },
-        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -272,150 +252,6 @@ describe('ActionPanelComponent', () => {
       createNewItemButton.click();
 
       expect(subject.createItem.emit).toHaveBeenCalled();
-    });
-  });
-
-  describe('Result Filter Icon', () => {
-    it('should show result filter icon', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of([{ id: '1' }]);
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-
-      const filterIcon = fixture.debugElement.query(By.css('#filterSearch'));
-      expect(filterIcon).not.toBeNull();
-    });
-
-    it('should not show result filter icon when result filter is not supported', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of([{ id: '1' }]);
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: false } });
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-
-      const filterIcon = fixture.debugElement.query(By.css('#filterSearch'));
-      expect(filterIcon).toBeNull();
-    });
-
-    it('should not show result filter icon when search results are not available', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of([]);
-      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultFilterFacade.selectedFilterCategories$ = of(undefined);
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-
-      const filterIcon = fixture.debugElement.query(By.css('#filterSearch'));
-      expect(filterIcon).toBeNull();
-    });
-
-    it('should show result filter icon when result filters are applied', () => {
-      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultFilterFacade.selectedFilterCategories$ = of([{ filterKey: '1' }] as ResultFilterCategory[]);
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-
-      const filterIcon = fixture.debugElement.query(By.css('#filterSearch'));
-      expect(filterIcon).not.toBeNull();
-    });
-
-    it('should not show the result filter icon when resultsFilterIcon.isVisible is set to false', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of([{ id: '1' }]);
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
-
-      const configuredOptions = new ActionsOptions();
-      configuredOptions.resultsFilterIcon.isVisible = false;
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.options = configuredOptions;
-      fixture.detectChanges();
-
-      const filterIcon = fixture.debugElement.query(By.css('#filterSearch'));
-      expect(filterIcon).toBeNull();
-    });
-
-    it('should highlight result filter icon if result filters are applied', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of([{ id: '1' }]);
-      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultFilterFacade.selectedFilterCategories$ = of([{ filterKey: '1' }] as ResultFilterCategory[]);
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-
-      const filterIcon = fixture.debugElement.query(By.css('#filterSearch')).nativeElement as HTMLButtonElement;
-      expect(filterIcon.classList).toContain('result-filter-applied');
-    });
-
-    it('should highlight result filter icon if result filter panel is open', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of([{ id: '1' }]);
-      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultFilterFacade.isPanelOpen$ = of(true);
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-
-      const filterIcon = fixture.debugElement.query(By.css('#filterSearch')).nativeElement as HTMLButtonElement;
-      expect(filterIcon.classList).toContain('filter-panel-open');
-    });
-
-    it('should open result filter panel when result filter icon is clicked', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of([{ id: '1' }]);
-      searchFacade.searchTerm$ = of('searchTerm');
-      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      jest.spyOn(resultFilterFacade, 'openResultFilterPanel');
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-      const filterIcon = fixture.debugElement.query(By.css('#filterSearch')).nativeElement as HTMLButtonElement;
-      filterIcon.click();
-
-      expect(resultFilterFacade.openResultFilterPanel).toHaveBeenCalled();
-    });
-
-    it('should toggle filter icon tooltip visibility when mouse entering to filter container', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-      const filterContainer = fixture.debugElement.query(By.css('#filterSearchContainer'))
-        .nativeElement as HTMLDivElement;
-      filterContainer.dispatchEvent(new Event('mouseenter'));
-
-      expect(fixture.componentInstance.isFilterTooltipVisible).toBeTruthy();
-    });
-
-    it('should toggle filter icon tooltip visibility when mouse leaving from filter container', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-      fixture.componentInstance.isFilterTooltipVisible = true;
-      const filterContainer = fixture.debugElement.query(By.css('#filterSearchContainer'))
-        .nativeElement as HTMLDivElement;
-      filterContainer.dispatchEvent(new Event('mouseleave'));
-
-      expect(fixture.componentInstance.isFilterTooltipVisible).toBeFalsy();
     });
   });
 
@@ -442,21 +278,6 @@ describe('ActionPanelComponent', () => {
       const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#showSelectedSearchResultsCount'));
 
       expect(createSelecteCategoriesCount).toBeFalsy();
-    });
-
-    it('should handle onFilterIconClick', () => {
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      const component = fixture.componentInstance;
-      fixture.componentInstance.isResultFilteringActive = true;
-      fixture.detectChanges();
-      component.onFilterIconClick();
-
-      fixture.detectChanges();
-
-      fixture.componentInstance.isResultFilteringActive = false;
-      component.onFilterIconClick();
-
-      expect(component.isFilterTooltipVisible).toBeFalsy()
     });
   });
 });

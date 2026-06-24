@@ -1,5 +1,4 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { HashMap } from '@jsverse/transloco';
 import { SearchPersonLogic, EmailInputState } from './SearchPersonLogic';
 import { TranslocoService } from '@jsverse/transloco';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
@@ -30,7 +29,7 @@ export class SearchPersonComponent {
   private _input = '';
   constructor(private readonly translation: TranslocoService) {}
 
-  errorMessageGetter = (code: string, args?: HashMap) => {
+  errorMessageGetter = (code: string, args?: Record<string, unknown>) => {
     const message = this.translation.translate(code, args);
     return message;
   };

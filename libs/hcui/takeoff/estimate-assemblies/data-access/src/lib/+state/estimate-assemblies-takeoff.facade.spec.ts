@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyDefinition } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject, of } from 'rxjs';
@@ -42,15 +41,15 @@ describe('EstimateAssembliesTakeoffFacade', () => {
   });
 
   describe('takeoffContentSelected', () => {
-    it('should dispatch the contentSelected action', () => {
+    it('should dispatch the assemblySelectedForTakeoff action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
-      const content = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
+      const assemblyData = { catalog: 'Custom', itemId: 'itemId' };
       const subject = TestBed.inject(EstimateAssembliesTakeoffContainerFacade);
-      subject.takeoffContentSelected(content);
+      subject.takeoffContentSelected(assemblyData);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffContainerActions.contentSelected({ content }));
+      expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffContainerActions.assemblySelectedForTakeoff({ assemblyData }));
     });
   });
 

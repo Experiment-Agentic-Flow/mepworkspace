@@ -1,13 +1,13 @@
 import { WbsTypeFlags } from './WbsTypeFlags';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
-import { CostType } from './CostType';
-import { WbsLink } from './WbsLink';
+import { CostType } from './cost-type';
+import { WbsLink } from './wbs-link';
 import { WbsItem } from './WbsItem';
 import { WbsHierarchy } from './WbsHierarchy';
 import { WbsType } from './WbsType';
-import { CostItem } from './CostItem';
+import { CostItem } from './cost-item';
 import { Undefined, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { EstimateItem } from './EstimateItem';
+import { EstimateItem } from './estimate-item';
 
 // Some real data exported from from winest
 

@@ -144,6 +144,26 @@ export const TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT = new InjectionToken<En
 });
 
 /**
+ * URI factory for the Trimble US East API.
+ *
+ * **⚠ NA (US East) region only — not functional for EU or other regions.**
+ **/
+export const TRIMBLE_US_EAST_API_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_US_EAST_API_URI_FACTORY', {
+  providedIn: 'root',
+  factory: () => (env: string, _region: 'EU' | 'NA' = 'NA') => {
+    switch (env) {
+      case 'dev':
+      case 'stg':
+        return 'https://us-east.stage.api.trimblecloud.com';
+      case 'prod':
+        return 'https://us-east.api.trimble.com';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+/**
  * URI factory for the Trimble Cloud IAM API.
  *
  * **⚠ NA region only — EU, EU-GB support not yet available.**

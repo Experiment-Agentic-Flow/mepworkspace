@@ -7,6 +7,8 @@ import {
   computed,
   inject,
   input,
+  output,
+  effect,
   DestroyRef,
   ViewChild,
   viewChild,
@@ -20,17 +22,18 @@ import {
   PaginationOptions,
   CreateWorkPackagePayload,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import {
-  WorkPackage,
-  WorkPackageStatus,
-  Material,
-  isWorkPackagePendingModelDefinition,
-} from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageStatus, Material, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { NavigationOriginService, WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  NavigationOriginService,
+  WpCreationContextService,
+  WpFocusContextService,
+  WpFocusParentProjectRef,
+} from '@hcworkspace/fabui-design/shared/data-access';
 import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcSkeletonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
 import { WorkPackagesTableComponent } from './table/work-packages-table.component';
@@ -38,10 +41,9 @@ import { WorkPackagesBoardComponent } from './board/work-packages-board.componen
 import { ReleaseToShopModalComponent } from './modals/release-to-shop-modal.component';
 import { WorkPackagesToolbarPanelComponent } from './toolbar-panel/work-packages-toolbar-panel.component';
 import {
-  WorkPackageCreateDropdownComponent,
   CreateWorkPackageFormData,
   CreatedFor3DEvent,
-} from './create-dropdown/work-package-create-dropdown.component';
+} from './create-panel/work-package-create-panel-content.component';
 
 export type ViewMode = 'table' | 'board';
 
@@ -58,7 +60,6 @@ const TOOLBAR_WIDTH = 48;
     WorkPackagesBoardComponent,
     ReleaseToShopModalComponent,
     WorkPackagesToolbarPanelComponent,
-    WorkPackageCreateDropdownComponent,
     ModalComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
@@ -72,6 +73,7 @@ const TOOLBAR_WIDTH = 48;
 export class WorkPackagesComponent implements OnInit, OnDestroy {
   @ViewChild(WorkPackagesTableComponent) private wpTable?: WorkPackagesTableComponent;
   private boardRef = viewChild(WorkPackagesBoardComponent);
+  private toolbarPanel = viewChild(WorkPackagesToolbarPanelComponent);
 
   readonly canScrollBoardLeft = computed(() => this.boardRef()?.canScrollLeft() ?? false);
   readonly canScrollBoardRight = computed(() => this.boardRef()?.canScrollRight() ?? false);
@@ -82,6 +84,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private wpCreationContext = inject(WpCreationContextService);
   private navigationOrigin = inject(NavigationOriginService);
+  private wpFocusContext = inject(WpFocusContextService);
+  private featureVisibility = inject(FeatureVisibilityService);
 
   /** When set, filters work packages to this project only */
   readonly projectId = input<string | undefined>();
@@ -89,17 +93,46 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   /** Optional Trimble Connect project ID for the 3D flow when projectId is an internal ID */
   readonly trimbleConnectProjectId = input<string | undefined>();
 
+  /** Pre-select project in create form when master list has a single project filter */
+  readonly createDefaultProjectId = computed(() => {
+    const ids = this.filter().projectIds;
+    return ids?.length === 1 ? ids[0] : undefined;
+  });
+
+  /**
+   * When embedded (e.g. project details), pass Corsa project trimble mapping so WP→viewer
+   * can use staging TC UUIDs without relying on WP-domain project mocks alone.
+   */
+  readonly focusParentProject = input<WpFocusParentProjectRef | undefined>();
+
   /** When true, hides the page header and toolbar panel for embedding in another page */
   readonly embedded = input<boolean>(false);
 
   /** Initial filter to apply on load (e.g. from dashboard metric card navigation) */
   readonly initialFilter = input<WorkPackageFilter | undefined>();
 
-  // Toolbar panel state
+  /**
+   * Live filter controlled by an embedding parent (e.g. project-details).
+   * Changes are applied reactively and trigger a data reload.
+   */
+  readonly externalFilter = input<WorkPackageFilter | undefined>();
+
+  /** Emitted when the embedded WP component wants to create a new WP (parent handles panel) */
+  readonly createRequested = output<void>();
+
+  /** Emitted when the embedded WP component wants to edit a WP (parent handles panel) */
+  readonly editRequested = output<WorkPackage>();
+
+  // Toolbar strip + sliding filter panel state
   toolbarPanelOpen = signal(false);
   toolbarPanelClosing = signal(false);
   toolbarPanelWidth = signal(340);
   toolbarWidth = TOOLBAR_WIDTH;
+
+  /** Tracks whether the toolbar panel's active view is 'create' (for pressed state on header button) */
+  createPanelOpen = signal(false);
+
+  editingWorkPackage = signal<WorkPackage | null>(null);
 
   // Mobile viewport detection (for conditional margin application)
   isMobileViewport = signal(false);
@@ -137,9 +170,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   selectedCount = computed(() => this.selectedIds().size);
   hasSelection = computed(() => this.selectedIds().size > 0);
 
-  // Create/edit dropdown state
-  showCreateDropdown = signal(false);
-  editingWorkPackage = signal<WorkPackage | null>(null);
 
   // Delete confirmation
   showDeleteModal = signal(false);
@@ -179,17 +209,80 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   activeFilterCount = computed(() => {
     const f = this.filter();
     let count = 0;
+    if (f.projectIds?.length) count += f.projectIds.length;
     if (f.statuses?.length) count += f.statuses.length;
     if (f.materials?.length) count += f.materials.length;
     if (f.workshopSlugs?.length) count += f.workshopSlugs.length;
-    if (f.dueDateRange) count += 1;
+    if (f.workAreaSlugs?.length) count += f.workAreaSlugs.length;
+    if (f.tags?.length) count += f.tags.length;
+    if (f.groupNames?.length) count += f.groupNames.length;
+    if (f.packageIdSearch) count += 1;
     if (f.searchTerm) count += 1;
+    if (f.dueDateRange) count += 1;
+    if (f.needByDateFrom || f.needByDateTo) count += 1;
+    if (f.vdcDueDateFrom || f.vdcDueDateTo) count += 1;
+    if (f.fabricationStartDateFrom || f.fabricationStartDateTo) count += 1;
     if (f.isReleasedToShop !== undefined) count += 1;
     if (f.isAssigned !== undefined) count += 1;
-    if (f.groupNames?.length) count += f.groupNames.length;
     if (f.hasGroups === true) count += 1;
+    if (f.projectTypes?.length) count += f.projectTypes.length;
+    if (f.generalContractors?.length) count += f.generalContractors.length;
+    if (f.projectManagers?.length) count += f.projectManagers.length;
+    if (f.foremen?.length) count += f.foremen.length;
+    if (f.superintendents?.length) count += f.superintendents.length;
     return count;
   });
+
+  readonly pageRightMarginPx = computed(() => {
+    if (this.isMobileViewport()) return 0;
+    if (this.embedded()) return 0;
+    if (!this.showWorkPackagesToolbarPanel()) return 0;
+    const panelWidth =
+      this.toolbarPanelOpen() && !this.toolbarPanelClosing() ? this.toolbarPanelWidth() : 0;
+    return this.toolbarWidth + panelWidth;
+  });
+  readonly showWorkPackagesBoardView = this.featureVisibility.isVisible('workPackagesBoardView');
+  readonly showWorkPackagesReleaseToShop = this.featureVisibility.isVisible('workPackagesReleaseToShop');
+  readonly showWorkPackagesToolbarPanel = this.featureVisibility.isVisible('workPackagesToolbarPanel');
+  readonly showWorkPackagesCreate = this.featureVisibility.isVisible('workPackagesCreate');
+  readonly showWorkPackagesFilterToolbar = this.featureVisibility.isVisible('workPackagesFilterToolbar');
+  readonly showWorkPackagesTableView = this.featureVisibility.isVisible('workPackagesTableView');
+  readonly showWorkPackagesFilterBar = this.featureVisibility.isVisible('workPackagesFilterBar');
+  readonly showWorkPackagesSettingsToolbar = this.featureVisibility.isVisible('workPackagesSettingsToolbar');
+  readonly showWorkPackagesEdit = this.featureVisibility.isVisible('workPackagesEdit');
+  readonly showWorkPackagesDelete = this.featureVisibility.isVisible('workPackagesDelete');
+
+  constructor() {
+    // React to externalFilter changes driven by an embedding parent (e.g. project-details filter panel).
+    // Skip the first emission so ngOnInit's loadInitialData handles the very first load.
+    let externalFilterInitialized = false;
+    effect(
+      () => {
+        const ext = this.externalFilter();
+        if (!externalFilterInitialized) {
+          externalFilterInitialized = true;
+          return;
+        }
+        if (ext !== undefined) {
+          this.filter.set(ext);
+          this.currentPage.set(1);
+          this.loadWorkPackages();
+        }
+      },
+      { allowSignalWrites: true }
+    );
+
+    effect(() => {
+      if (!this.showWorkPackagesBoardView() && this.viewMode() === 'board') {
+        this.viewMode.set('table');
+      }
+      if (!this.showWorkPackagesTableView() && this.viewMode() === 'table') {
+        if (this.showWorkPackagesBoardView()) {
+          this.viewMode.set('board');
+        }
+      }
+    }, { allowSignalWrites: true });
+  }
 
   ngOnInit(): void {
     this.initMobileDetection();
@@ -309,6 +402,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   // ============================================
 
   onViewModeChange(mode: ViewMode): void {
+    if (mode === 'board' && !this.showWorkPackagesBoardView()) return;
     this.viewMode.set(mode);
     // Clear selection when switching views
     this.clearSelection();
@@ -353,6 +447,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   onToolbarPanelOpened(): void {
     this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(true);
+    this.createPanelOpen.set(this.toolbarPanel()?.activeView() === 'create');
+    this.scheduleTableLayoutRefresh();
   }
 
   onToolbarPanelClosing(): void {
@@ -364,12 +460,29 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   onToolbarPanelClosed(): void {
     this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(false);
+    this.createPanelOpen.set(false);
+    this.scheduleTableLayoutRefresh();
   }
 
   onToolbarPanelResizeChanged(event: { width?: number; height?: number; layout: string }): void {
     if (event.width) {
       this.toolbarPanelWidth.set(event.width);
     }
+    this.scheduleTableLayoutRefresh();
+  }
+
+  private scheduleTableLayoutRefresh(): void {
+    // Run after margin transition so DX measures the scroll container, not squeezed columns
+    setTimeout(() => this.wpTable?.refreshLayout(), 220);
+  }
+
+  // ============================================
+  // WORK PACKAGE CREATE (via toolbar panel)
+  // ============================================
+
+  onWpCreateCancelled(): void {
+    this.editingWorkPackage.set(null);
+    this.createPanelOpen.set(false);
   }
 
   // ============================================
@@ -442,6 +555,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   // ============================================
 
   onReleaseToShop(): void {
+    if (!this.showWorkPackagesReleaseToShop()) return;
     const packages = this.workPackages();
     const selected = this.selectedIds();
     const selectedPackages = packages.filter((p) => selected.has(p.id));
@@ -451,6 +565,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   onConfirmRelease(ids: string[]): void {
+    if (!this.showWorkPackagesReleaseToShop()) return;
     this.workPackagesService
       .releaseToShopAndAutoAssign(ids)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -498,6 +613,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   onUnreleaseFromShop(): void {
+    if (!this.showWorkPackagesReleaseToShop()) return;
     const ids = Array.from(this.selectedIds());
 
     this.workPackagesService
@@ -558,23 +674,39 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   onCreateWorkPackage(): void {
-    this.editingWorkPackage.set(null);
-    this.showCreateDropdown.update((v) => !v);
-  }
+    if (!this.showWorkPackagesCreate()) return;
+    if (this.embedded()) {
+      this.editingWorkPackage.set(null);
+      this.createRequested.emit();
+      return;
+    }
 
-  onCreateDropdownCancelled(): void {
-    this.showCreateDropdown.set(false);
-    this.editingWorkPackage.set(null);
-  }
+    const panel = this.toolbarPanel();
+    if (!panel) return;
 
-  // ============================================
-  // EDIT / DELETE
-  // ============================================
+    if (panel.isOpen() && panel.activeView() === 'create' && !this.editingWorkPackage()) {
+      panel.close();
+      this.createPanelOpen.set(false);
+      return;
+    }
+
+    this.editingWorkPackage.set(null);
+    this.createPanelOpen.set(true);
+    panel.reopenCreate();
+  }
 
   onEditWorkPackage(wp: WorkPackage): void {
-    this.showCreateDropdown.set(false);
     this.editingWorkPackage.set(wp);
-    this.showCreateDropdown.set(true);
+
+    if (this.embedded()) {
+      this.editRequested.emit(wp);
+      return;
+    }
+
+    const panel = this.toolbarPanel();
+    if (!panel) return;
+    this.createPanelOpen.set(true);
+    panel.reopenCreate();
   }
 
   onAddGroupToWorkPackage(wp: WorkPackage): void {
@@ -615,13 +747,15 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         name: event.data.name,
         status: event.data.status,
         dueDate: event.data.dueDate,
+        vdcDueDate: event.data.vdcDueDate || undefined,
+        fabricationStartDate: event.data.fabricationStartDate || undefined,
         description: event.data.description,
         tags: event.data.tags,
         workshopSlug: event.data.workshopSlug,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((updated) => {
-        this.showCreateDropdown.set(false);
+        this.toolbarPanel()?.close();
         this.editingWorkPackage.set(null);
         this.loadWorkPackages();
 
@@ -698,7 +832,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .createWorkPackage(payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((created) => {
-        this.showCreateDropdown.set(false);
+        this.toolbarPanel()?.close();
 
         if (this.passesActiveFilters(created)) {
           this.toastService.success(`Work package "${created.name}" created`);
@@ -732,7 +866,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .createWorkPackage(payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((created) => {
-        this.showCreateDropdown.set(false);
+        this.toolbarPanel()?.close();
 
         this.wpCreationContext.setContext({
           wpId: created.id,
@@ -780,16 +914,26 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
-  /**
-   * When the user focuses a work package that has no model-defined scope yet, explain that
-   * linking selections from the Work Packages page is not available until a later iteration.
-   */
+  private resolveFocusParent(wp: WorkPackage): WpFocusParentProjectRef | undefined {
+    const explicit = this.focusParentProject();
+    if (explicit) return explicit;
+    const proj = this.projects().find((p) => p.id === wp.projectId);
+    if (!proj) return undefined;
+    return {
+      id: proj.id,
+      name: proj.name,
+      trimbleConnectProjectName: proj.trimbleConnectProjectName,
+      trimbleConnect: proj.trimbleConnectProjectId
+        ? { projectId: proj.trimbleConnectProjectId, projectName: proj.trimbleConnectProjectName }
+        : undefined,
+    };
+  }
+
+  /** Row primary action: open Focus when the WP has model scope. */
   onWorkPackagePrimaryActivate(wp: WorkPackage): void {
-    if (!isWorkPackagePendingModelDefinition(wp)) {
+    if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))) {
       return;
     }
-    this.toastService.info(
-      'No elements have been selected from a 3D model for this work package yet. Linking a model and defining the package from this page will be available in a future update.'
-    );
+    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, this.resolveFocusParent(wp), this.router, this.toastService);
   }
 }

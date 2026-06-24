@@ -30,17 +30,18 @@ import {
   SpreadsheetClipboardCell,
   SpreadsheetClipboardRow,
 } from '@hcworkspace/ecui/ui-common';
-import { EstimatingEntity } from '../../../data/TwineRec';
-import { CostItem } from '../../../data/CostItem';
+import { EstimatingEntity } from '../../../data/estimating-entity';
+import { CostItem } from '../../../data/cost-item';
 import {
   EstimateItem,
   EstimateItemGroupRow,
   EstimateItemParentFooter,
   EstimateItemParentHeader,
-} from '../../../data/EstimateItem';
+} from '../../../data/estimate-item';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { Estimate, LabEqRateTable } from '../../../data/Estimate';
-import { EstimateDataSource } from '../../../data/EstimateDataSource';
+import { Estimate } from '../../../data/estimate'
+import { LabEqRateTable } from '../../../data/lab-eq-types.interface';
+import { EstimateDataSource } from '../../../data/estimate-data-source';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";

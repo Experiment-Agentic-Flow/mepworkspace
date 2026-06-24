@@ -11,9 +11,9 @@ export class PricingUpdateService {
     private httpClient: HttpClient
   ) {}
 
-  applyPricingUpdates(pricingRequestId: string, estimateId: string) {
+  applyPricingUpdates(pricingRequestId: string, estimateId: string, overwriteEstimatePrices: boolean) {
     return this.httpClient.post<any>(
-      `${this.estimateLineItemBaseURI}/v1/${estimateId}/components/sync-prices?groupId=${pricingRequestId}`,
+      `${this.estimateLineItemBaseURI}/v1/${estimateId}/components/sync-prices?groupId=${pricingRequestId}&overwriteEstimatePrices=${overwriteEstimatePrices}`,
       {}
     );
   }

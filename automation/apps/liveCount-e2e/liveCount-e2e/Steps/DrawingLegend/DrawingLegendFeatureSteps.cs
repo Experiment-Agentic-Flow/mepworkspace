@@ -92,7 +92,9 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorMovesResizesAndRotatesTheDrawingLegend()
     {
       // move Legend to new location
+      PointCoords[] SelectCoords = { new(350, 85) };
       RectangleCoords moveStartEndCoords = new(350, 85, 700, 300);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
 
       // Resize Legend
@@ -200,8 +202,9 @@ namespace liveCount_e2e.Steps.DrawingLegend
     [Then(@"the estimator verifies imperial quantities on the drawing legend")]
     public void ThenTheEstimatorVerifiesImperialQuantitiesOnTheDrawingLegend()
     {
+      PointCoords[] moveCoords = { new(300,300) };
       _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
-
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(moveCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendImperial.webp",
@@ -297,6 +300,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel("Branch Wiring");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineManualCountUpdatedStyle.webp",
@@ -352,6 +356,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
       // Deselect Annotation
       PointCoords[] deSelectCoords = { new(700, 700) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
     }
 
     #endregion Scenario: Verify manual count quantities of multiple types

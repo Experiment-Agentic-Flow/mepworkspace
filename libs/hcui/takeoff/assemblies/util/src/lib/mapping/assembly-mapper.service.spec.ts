@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { AssemblyMapperService } from './assembly-mapper.service';
 import {
   AssemblyCategory,
   AssemblyType,
@@ -8,34 +7,46 @@ import {
   ContentItem,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  Assembly,
+  AssemblyComponentDefinition,
+  AssemblyDefinition,
+  AssemblyItem,
+  AssemblyView,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
+import { AssemblyMapperService } from './assembly-mapper.service';
+
 describe('AssemblyMapperService', () => {
+  let subject: AssemblyMapperService;
+
   beforeEach(() => {
+    jest.resetAllMocks();
+
     TestBed.configureTestingModule({
-      imports: [],
       providers: [AssemblyMapperService],
     });
+
+    subject = TestBed.inject(AssemblyMapperService);
   });
 
-  const mockAssemblyContent = () => {
-    const assemblyContent = {
+  function createAssemblyContent(): ContentItem {
+    return {
       itemId: 'item-item-id',
       assemblyType: AssemblyType.Count,
+      assemblyCategory: AssemblyCategory.Assembly,
       catalog: 'catalog',
       itemDescription: 'description',
-      children: [mockAssemblyItemContent()],
+      children: [createAssemblyItemContent()],
       measureType: ItemMeasureType.Count,
       designationKey: 'designation-key',
     } as ContentItem;
+  }
 
-    return assemblyContent;
-  };
-
-  const mockAssemblyItemContent = () => {
-    const assemblyItemContent = {
+  function createAssemblyItemContent(): ContentItem {
+    return {
       catalog: 'item-catalog',
       catalogNumber: 'item-catalog-number',
       finish: 'finish',
@@ -63,63 +74,12 @@ describe('AssemblyMapperService', () => {
       laborValues: {},
       discountMultiplier: 1,
       netPrice: 0,
-      priceOrigin: undefined,
-      laborOrigin: undefined,
-      laborType: undefined,
       assemblyCategory: AssemblyCategory.Assembly,
     } as ContentItem;
+  }
 
-    return assemblyItemContent;
-  };
-
-  const mockEstimateLineItem = () => {
-    const item = {
-      id: 'item-id',
-      discountMultiplier: 1,
-      componentProperties: {
-        finish: 'finish',
-        material: 'material',
-        installationType: 'installationType',
-        color: 'color',
-        upc: 'upc',
-      },
-      estimateId: 'estimate-id',
-      isAssembly: false,
-      labor: 0,
-      laborTotal: 0,
-      manufacturer: 'manufacturer',
-      material: 'material',
-      netPrice: 100,
-      origin: Origin.Manual,
-      priceTotal: 0,
-      sizeString: 'size-string',
-      sizes: [],
-      wbsMetadata: {},
-      catalog: Catalog.Custom,
-      catalogNumber: 'item-catalog-number',
-      assemblyProperties: undefined,
-      itemDescription: 'item-description',
-      itemId: 'item-item-id',
-      itemType: 'item-item-type',
-      laborHours: 50,
-      laborQuantity: 100,
-      manufacturerName: 'item-manufacturer',
-      materialName: 'item-material',
-      measureType: ItemMeasureType.Length,
-      priceQuantity: 1,
-      quantity: 10,
-      size: 'item-size',
-      unitPrice: 123,
-      laborValues: {},
-      laborOrigin: LaborOrigin.CompanyDefined,
-      laborType: LaborUnits.TrimbleLabor,
-    } as EstimateLineItem;
-
-    return item;
-  };
-
-  const mockComponentLineItem = () => {
-    const componentLineItem = {
+  function createComponentLineItem(): Partial<EstimateLineItem> {
+    return {
       id: 'id',
       catalog: 'catalog' as any,
       itemDescription: 'item-description',
@@ -140,21 +100,15 @@ describe('AssemblyMapperService', () => {
       },
       quantity: 9,
       laborValues: {},
+      netPrice: 2,
     };
-
-    return componentLineItem;
-  };
+  }
 
   it('should map a content item to an assembly', () => {
-    const subject = TestBed.inject(AssemblyMapperService);
-    jest.spyOn(subject, 'mapContentItemToAssemblyItem').mockImplementation();
+    const assemblyContent = createAssemblyContent();
 
-    const assemblyContent = mockAssemblyContent();
-
-    // Act
     const result = subject.mapContentItemToAssembly(assemblyContent);
 
-    // Assert
     expect(result).toEqual({
       id: undefined,
       assemblyCategory: assemblyContent.assemblyCategory,
@@ -162,34 +116,30 @@ describe('AssemblyMapperService', () => {
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
       itemId: assemblyContent.itemId,
-      items: expect.anything(),
+      items: expect.arrayContaining([
+        expect.objectContaining({
+          itemId: assemblyContent.children?.[0].itemId,
+          itemDescription: assemblyContent.children?.[0].itemDescription,
+          itemType: assemblyContent.children?.[0].itemType,
+        }),
+      ]),
       measureType: assemblyContent.measureType,
       key: assemblyContent.designationKey,
     } as Assembly);
-
-    expect(subject.mapContentItemToAssemblyItem).toHaveBeenCalled();
   });
 
-  it('should default the assembly items to be an empty array', () => {
-    const subject = TestBed.inject(AssemblyMapperService);
-    jest.spyOn(subject, 'mapContentItemToAssemblyItem').mockImplementation();
-
-    const assemblyContent = mockAssemblyContent();
+  it('should map a content item to an assembly with empty items when children are undefined', () => {
+    const assemblyContent = createAssemblyContent();
     assemblyContent.children = undefined;
 
-    // Act
     const result = subject.mapContentItemToAssembly(assemblyContent);
 
-    // Assert
     expect(result.items).toEqual([]);
   });
 
   it('should map a content item to an assembly item', () => {
-    const subject = TestBed.inject(AssemblyMapperService);
+    const assemblyItemContent = createAssemblyItemContent();
 
-    const assemblyItemContent = mockAssemblyItemContent();
-
-    // Act
     const result = subject.mapContentItemToAssemblyItem(assemblyItemContent);
 
     expect(result).toEqual({
@@ -213,7 +163,6 @@ describe('AssemblyMapperService', () => {
       laborHours: assemblyItemContent.laborHours,
       laborQuantity: assemblyItemContent.laborQuantity,
       manufacturer: assemblyItemContent.manufacturerName,
-      material: assemblyItemContent.materialName,
       measureType: assemblyItemContent.measureType,
       priceQuantity: assemblyItemContent.priceQuantity,
       quantity: assemblyItemContent.quantity,
@@ -229,18 +178,13 @@ describe('AssemblyMapperService', () => {
     });
   });
 
-  it('should map a line item to an assembly item', () => {
-    const subject = TestBed.inject(AssemblyMapperService);
-    jest.spyOn(subject, 'getCalculationBaseType');
+  it('should map a line item to an assembly item from custom item', () => {
+    const componentLine = createComponentLineItem();
+    const getCalculationBaseTypeSpy = jest.spyOn(subject, 'getCalculationBaseType');
 
-    const componentLine = mockComponentLineItem();
+    const result = subject.mapCustomLineItemToAssemblyItem(componentLine);
 
-    // Act
-    const result = subject.mapLineItemToAssemblyItem(componentLine);
-
-    // Assert
     expect(result).toEqual({
-      estimateLineItemId: componentLine.id,
       assemblyItemId: result.assemblyItemId,
       catalog: componentLine.catalog,
       calculationBase: CalculationBaseType.Length,
@@ -251,7 +195,6 @@ describe('AssemblyMapperService', () => {
       laborHours: componentLine.labor,
       laborQuantity: componentLine.laborQuantity,
       manufacturer: componentLine.manufacturer,
-      material: componentLine.material,
       measureType: componentLine.measureType,
       priceQuantity: componentLine.priceQuantity,
       quantity: 4,
@@ -259,143 +202,49 @@ describe('AssemblyMapperService', () => {
       totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
       laborValues: {},
+      netPrice: componentLine.netPrice,
     });
-    expect(subject.getCalculationBaseType).toHaveBeenCalledWith(componentLine);
+    expect(getCalculationBaseTypeSpy).toHaveBeenCalledWith(componentLine);
   });
 
-  it('should map a line item to an assembly', () => {
-    const subject = TestBed.inject(AssemblyMapperService);
+  it('should map a legacy line item to an assembly item when assemblyProperties are missing', () => {
+    const lineItem = {
+      ...createComponentLineItem(),
+      id: undefined,
+      measureType: ItemMeasureType.Count,
+      assemblyProperties: undefined,
+    } as unknown as EstimateLineItem;
 
-    let assembly = {
-      ...mockEstimateLineItem(),
-      assemblyCount: 10,
-      assemblyLength: 100,
-      assemblyCategory: AssemblyCategory.Designation,
-    };
-    let content = [
-      {
-        ...mockEstimateLineItem(),
-        assemblyProperties: {
-          itemFrequency: 3,
-          itemQuantity: 2,
-          calculationBase: CalculationBaseType.Length,
-        },
-        priceOrigin: PriceOrigin.CompanyPriced,
-        discountMultiplier: 0.5,
-        quantity: 14,
-      },
-      {
-        ...mockEstimateLineItem(),
-        assemblyProperties: {
-          itemFrequency: 5,
-          itemQuantity: 4,
-        },
-        discountMultiplier: 1,
-        quantity: 19,
-      },
-    ];
+    const result = subject.mapEstimateLineItemToAssemblyItem(lineItem, 10, 100);
 
-    //"old" assemblies don't have an assemblyItemFrequency property
-    assembly.assemblyProperties = undefined;
-    content[1].measureType = ItemMeasureType.Count;
-    content[1].id = undefined;
-
-    // Act
-    const result = subject.mapEstimateLineItemToAssembly(assembly, content);
-
-    // Assert
-    expect(result).toEqual({
-      id: assembly.id,
-      assemblyType: assembly.assemblyType,
-      assemblyCategory: assembly.assemblyCategory,
-      catalog: assembly.catalog,
-      description: assembly.itemDescription,
-      itemId: assembly.itemId,
-      measureType: assembly.measureType,
-      length: assembly.assemblyLength,
-      count: assembly.assemblyCount,
-      annotationGroupId: assembly.annotationGroupId,
-      estimateLineItemId: assembly.id,
-      items: [
-        {
-          assemblyItemId: 'item-id',
-          catalog: assembly.catalog,
-          catalogNumber: assembly.catalogNumber,
-          calculationBase: CalculationBaseType.Length,
-          componentProperties: content[0].componentProperties,
-          frequency: 3,
-          frequencyManuallyChanged: false,
-          itemDescription: assembly.itemDescription,
-          itemId: assembly.itemId,
-          itemType: assembly.itemType,
-          laborHours: assembly.labor,
-          laborQuantity: assembly.laborQuantity,
-          manufacturer: assembly.manufacturer,
-          material: assembly.material,
-          measureType: assembly.measureType,
-          priceQuantity: assembly.priceQuantity,
-          quantity: 2,
-          quantityManuallyChanged: false,
-          size: assembly.sizeString,
-          totalQuantity: 14,
-          unitPrice: assembly.unitPrice,
-          netPrice: assembly.netPrice,
-          priceOrigin: PriceOrigin.CompanyPriced,
-          discountMultiplier: 0.5,
-          laborOrigin: assembly.laborOrigin,
-          laborType: assembly.laborType,
-          laborValues: {},
-        } as AssemblyItem,
-        {
-          assemblyItemId: result.items[1].assemblyItemId,
-          catalog: assembly.catalog,
-          catalogNumber: assembly.catalogNumber,
-          calculationBase: undefined,
-          componentProperties: content[1].componentProperties,
-          frequency: 5,
-          frequencyManuallyChanged: false,
-          itemDescription: assembly.itemDescription,
-          itemId: assembly.itemId,
-          itemType: assembly.itemType,
-          laborHours: assembly.labor,
-          laborQuantity: assembly.laborQuantity,
-          manufacturer: assembly.manufacturer,
-          material: assembly.material,
-          measureType: ItemMeasureType.Count,
-          priceQuantity: assembly.priceQuantity,
-          quantity: 4,
-          quantityManuallyChanged: false,
-          size: assembly.sizeString,
-          totalQuantity: 19,
-          unitPrice: assembly.unitPrice,
-          netPrice: assembly.netPrice,
-          priceOrigin: undefined,
-          discountMultiplier: 1,
-          laborOrigin: assembly.laborOrigin,
-          laborType: assembly.laborType,
-          laborValues: {},
-        } as AssemblyItem,
-      ],
-    } as Assembly);
+    expect(result).toEqual(
+      expect.objectContaining({
+        calculationBase: undefined,
+        frequency: undefined,
+        quantity: undefined,
+        totalQuantity: lineItem.quantity,
+        measureType: ItemMeasureType.Count,
+      })
+    );
+    expect(result.assemblyItemId).toBeTruthy();
   });
 
   it('should map a line item to an assembly item from Custom Item', () => {
-    const subject = TestBed.inject(AssemblyMapperService);
-
-    const componentLine = mockComponentLineItem();
+    const componentLine = createComponentLineItem();
 
     // make this look like custom item
     componentLine.id = <any>[componentLine.id];
+    componentLine.componentProperties = undefined;
 
     // Act
-    const result = subject.mapLineItemToAssemblyItem(componentLine);
+    const result = subject.mapCustomLineItemToAssemblyItem(componentLine);
 
     // Assert
     expect(result).toEqual({
-      estimateLineItemId: componentLine.id[0],
       assemblyItemId: result.assemblyItemId,
       catalog: componentLine.catalog,
       calculationBase: CalculationBaseType.Length,
+      componentProperties: undefined, // custom items do not have extended component properties such as color, finish, material, etc.
       frequency: 12,
       itemDescription: componentLine.itemDescription,
       itemId: componentLine.itemId,
@@ -403,7 +252,6 @@ describe('AssemblyMapperService', () => {
       laborHours: componentLine.labor,
       laborQuantity: componentLine.laborQuantity,
       manufacturer: componentLine.manufacturer,
-      material: componentLine.material,
       measureType: componentLine.measureType,
       priceQuantity: componentLine.priceQuantity,
       quantity: 4,
@@ -411,13 +259,77 @@ describe('AssemblyMapperService', () => {
       totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
       laborValues: {},
+      netPrice: componentLine.netPrice,
     });
   });
 
-  it('should map an assembly item to a line item', () => {
-    const subject = TestBed.inject(AssemblyMapperService);
-    jest.spyOn(subject, 'getCalculationBaseType');
+  it('should map an estimate line item to an assembly item', () => {
+    const lineItem = {
+      id: 'line-id',
+      estimateId: 'estimate-id',
+      catalog: Catalog.Assemblies,
+      catalogNumber: 'cat-number',
+      assemblyProperties: {
+        calculationBase: CalculationBaseType.Length,
+        itemFrequency: 2,
+        itemQuantity: 3,
+      },
+      componentProperties: {
+        color: 'blue',
+      },
+      itemDescription: 'line-description',
+      itemId: 'line-item-id',
+      itemType: 'line-item-type',
+      isAssembly: false,
+      labor: 4,
+      laborTotal: 4,
+      laborQuantity: 5,
+      laborValues: { value: 1 },
+      manufacturer: 'manufacturer',
+      material: 'material',
+      measureType: ItemMeasureType.Length,
+      priceQuantity: 6,
+      priceTotal: 9,
+      quantity: 7,
+      sizeString: 'size',
+      sizes: [],
+      unitPrice: 8,
+      wbsMetadata: {},
+      origin: Origin.Manual,
+      discountMultiplier: 0.9,
+      netPrice: 9,
+      priceOrigin: PriceOrigin.CompanyPriced,
+      laborOrigin: LaborOrigin.CompanyDefined,
+      laborType: LaborUnits.TrimbleLabor,
+    } as EstimateLineItem;
 
+    const result = subject.mapEstimateLineItemToAssemblyItem(lineItem, 10, 20);
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        assemblyItemId: lineItem.id,
+        calculationBase: lineItem.assemblyProperties?.calculationBase,
+        frequency: lineItem.assemblyProperties?.itemFrequency,
+        quantity: lineItem.assemblyProperties?.itemQuantity,
+        totalQuantity: lineItem.quantity,
+        material: lineItem.material,
+      })
+    );
+  });
+
+  it('should generate guid for assembly item id when estimate line item id is not set', () => {
+    const lineItem = {
+      ...createComponentLineItem(),
+      id: undefined,
+      measureType: ItemMeasureType.Count,
+    } as unknown as EstimateLineItem;
+
+    const result = subject.mapEstimateLineItemToAssemblyItem(lineItem, 0, 0);
+
+    expect(result.assemblyItemId).toBeTruthy();
+  });
+
+  it('should map an assembly item to a line item', () => {
     const assemblyItem: AssemblyItem = {
       estimateLineItemId: 'id',
       assemblyItemId: 'id',
@@ -432,7 +344,6 @@ describe('AssemblyMapperService', () => {
       laborHours: 50,
       laborQuantity: 100,
       manufacturer: 'manufacturer',
-      material: 'material',
       measureType: ItemMeasureType.Length,
       priceQuantity: 100,
       size: 'item-size',
@@ -441,10 +352,8 @@ describe('AssemblyMapperService', () => {
       laborValues: {},
     };
 
-    // Act
     const result = subject.mapAssemblyItemToLineItem(assemblyItem);
 
-    // Assert
     expect(result).toEqual(
       expect.objectContaining({
         id: assemblyItem.estimateLineItemId,
@@ -461,7 +370,6 @@ describe('AssemblyMapperService', () => {
         labor: assemblyItem.laborHours,
         laborQuantity: assemblyItem.laborQuantity,
         manufacturer: assemblyItem.manufacturer,
-        material: assemblyItem.material,
         measureType: assemblyItem.measureType,
         priceQuantity: assemblyItem.priceQuantity,
         quantity: assemblyItem.totalQuantity,
@@ -469,12 +377,9 @@ describe('AssemblyMapperService', () => {
         unitPrice: assemblyItem.unitPrice,
       })
     );
-    expect(subject.getCalculationBaseType).toHaveBeenCalledWith(assemblyItem);
   });
 
   it('should map an assembly item to a new assembly component', () => {
-    const subject = TestBed.inject(AssemblyMapperService);
-
     const assemblyItem: AssemblyItem = {
       estimateLineItemId: 'estimate-line-item-id',
       assemblyItemId: 'assembly-item-id',
@@ -498,7 +403,6 @@ describe('AssemblyMapperService', () => {
       laborQuantity: 100,
       laborValues: { key: 'value' },
       manufacturer: 'manufacturer',
-      material: 'material',
       measureType: ItemMeasureType.Length,
       priceQuantity: 100,
       size: 'item-size',
@@ -511,19 +415,17 @@ describe('AssemblyMapperService', () => {
       laborType: LaborUnits.TrimbleLabor,
     };
 
-    // Act
     const result = subject.mapAssemblyItemToNewAssemblyComponent(assemblyItem);
 
-    // Assert
     expect(result).toEqual({
       calculationBaseType: assemblyItem.calculationBase,
       catalog: assemblyItem.catalog,
       catalogNumber: assemblyItem.catalogNumber,
-      color: assemblyItem.componentProperties.color,
+      color: assemblyItem.componentProperties?.color,
       discountMultiplier: assemblyItem.discountMultiplier,
-      finish: assemblyItem.componentProperties.finish,
+      finish: assemblyItem.componentProperties?.finish,
       id: assemblyItem.assemblyItemId,
-      installationType: assemblyItem.componentProperties.installationType,
+      installationType: assemblyItem.componentProperties?.installationType,
       itemDescription: assemblyItem.itemDescription,
       itemFrequency: assemblyItem.frequency,
       itemId: assemblyItem.itemId,
@@ -535,7 +437,7 @@ describe('AssemblyMapperService', () => {
       laborType: assemblyItem.laborType,
       laborValues: assemblyItem.laborValues,
       manufacturer: assemblyItem.manufacturer,
-      material: assemblyItem.material,
+      material: assemblyItem.componentProperties?.material,
       measureType: assemblyItem.measureType,
       netPrice: assemblyItem.netPrice,
       origin: Origin.Manual,
@@ -543,68 +445,419 @@ describe('AssemblyMapperService', () => {
       priceQuantity: assemblyItem.priceQuantity,
       sizeString: assemblyItem.size,
       unitPrice: assemblyItem.unitPrice,
-      upc: assemblyItem.componentProperties.upc,
-      tsi: assemblyItem.componentProperties.tsi,
-    });
+      upc: assemblyItem.componentProperties?.upc,
+      tsi: assemblyItem.componentProperties?.tsi,
+    } as any);
   });
 
-  describe('getCalculationBaseType', () => {
-    it('should return the assemblyProperties calculation base if set', () => {
-      const subject = TestBed.inject(AssemblyMapperService);
-
-      const assemblyItem = {
-        assemblyProperties: {
+  it('should map a definition to an assembly', () => {
+    const definition: AssemblyDefinition = {
+      assemblyType: AssemblyType.Count,
+      assemblyCategory: AssemblyCategory.Assembly,
+      catalog: 'catalog',
+      itemId: 'item-id',
+      itemDescription: 'description',
+      measureType: ItemMeasureType.Count,
+      components: [
+        {
           calculationBase: CalculationBaseType.Length,
-        },
-      };
+          catalog: 'component-catalog',
+          catalogNumber: 'cat-num',
+          color: 'color',
+          discountMultiplier: 0.9,
+          finish: 'finish',
+          installationType: 'installation-type',
+          itemDescription: 'component-desc',
+          itemFrequency: 3,
+          itemId: 'comp-item-id',
+          itemQuantity: 2,
+          itemType: 'item-type',
+          labor: 5,
+          laborOrigin: LaborOrigin.CompanyDefined,
+          laborQuantity: 10,
+          laborType: LaborUnits.TrimbleLabor,
+          laborValues: { key: 1 },
+          manufacturer: 'mfg',
+          material: 'material',
+          measureType: ItemMeasureType.Length,
+          netPrice: 100,
+          origin: Origin.Manual,
+          priceOrigin: PriceOrigin.CompanyPriced,
+          priceQuantity: 1,
+          sizeString: 'size',
+          unitPrice: 12,
+          upc: 'upc',
+          tsi: 'tsi',
+        } as AssemblyComponentDefinition,
+      ],
+    } as AssemblyDefinition;
 
-      // Act
-      const result = subject.getCalculationBaseType(assemblyItem);
+    const result = subject.mapDefinitionToAssembly(definition);
 
-      // Assert
-      expect(result).toEqual(CalculationBaseType.Length);
-    });
-
-    it('should return the calculation base if set', () => {
-      const subject = TestBed.inject(AssemblyMapperService);
-
-      const assemblyItem = {
-        calculationBase: CalculationBaseType.Length,
-      };
-
-      // Act
-      const result = subject.getCalculationBaseType(assemblyItem);
-
-      // Assert
-      expect(result).toEqual(CalculationBaseType.Length);
-    });
-
-    it('should return the calculation base length if no calculation base set and measure type is length', () => {
-      const subject = TestBed.inject(AssemblyMapperService);
-
-      const assemblyItem = {
-        measureType: 'LeNgTh',
-      };
-
-      // Act
-      const result = subject.getCalculationBaseType(assemblyItem);
-
-      // Assert
-      expect(result).toEqual(CalculationBaseType.Length);
-    });
-
-    it('should return the calculation base count if no calculation base set and no measure type is set', () => {
-      const subject = TestBed.inject(AssemblyMapperService);
-
-      const assemblyItem = {
-        measureType: undefined,
-      };
-
-      // Act
-      const result = subject.getCalculationBaseType(assemblyItem);
-
-      // Assert
-      expect(result).toEqual(CalculationBaseType.Count);
-    });
+    expect(result).toEqual({
+      assemblyType: definition.assemblyType,
+      assemblyCategory: definition.assemblyCategory,
+      catalog: definition.catalog,
+      description: definition.itemDescription,
+      itemId: definition.itemId,
+      measureType: definition.measureType,
+      items: expect.arrayContaining([
+        expect.objectContaining({
+          catalog: definition.components[0].catalog,
+          catalogNumber: definition.components[0].catalogNumber,
+          calculationBase: definition.components[0].calculationBase,
+          frequency: definition.components[0].itemFrequency,
+          itemDescription: definition.components[0].itemDescription,
+          itemId: definition.components[0].itemId,
+          itemType: definition.components[0].itemType,
+        }),
+      ]),
+    } as Assembly);
   });
+
+  it('should map a component definition to a line item', () => {
+    const componentDefinition: AssemblyComponentDefinition = {
+      calculationBase: CalculationBaseType.Length,
+      catalog: 'component-catalog',
+      catalogNumber: 'cat-num',
+      color: 'color',
+      discountMultiplier: 0.9,
+      finish: 'finish',
+      installationType: 'installation-type',
+      itemDescription: 'component-desc',
+      itemFrequency: 3,
+      itemId: 'comp-item-id',
+      itemQuantity: 2,
+      itemType: 'item-type',
+      labor: 5,
+      laborOrigin: LaborOrigin.CompanyDefined,
+      laborQuantity: 10,
+      laborType: LaborUnits.TrimbleLabor,
+      laborValues: { key: 1 },
+      manufacturer: 'mfg',
+      material: 'material',
+      measureType: ItemMeasureType.Length,
+      netPrice: 100,
+      origin: Origin.Manual,
+      priceOrigin: PriceOrigin.CompanyPriced,
+      priceQuantity: 1,
+      sizeString: 'size',
+      unitPrice: 12,
+      upc: 'upc',
+      tsi: 'tsi',
+    } as AssemblyComponentDefinition;
+
+    const result = subject.mapComponentDefinitionToLineItem(componentDefinition);
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        catalog: componentDefinition.catalog,
+        catalogNumber: componentDefinition.catalogNumber,
+        assemblyProperties: {
+          calculationBase: componentDefinition.calculationBase,
+          itemFrequency: componentDefinition.itemFrequency,
+          itemQuantity: componentDefinition.itemQuantity,
+        },
+        componentProperties: {
+          color: componentDefinition.color,
+          finish: componentDefinition.finish,
+          installationType: componentDefinition.installationType,
+          material: componentDefinition.material,
+          upc: componentDefinition.upc,
+          tsi: componentDefinition.tsi,
+        },
+        itemDescription: componentDefinition.itemDescription,
+        itemId: componentDefinition.itemId,
+        itemType: componentDefinition.itemType,
+        labor: componentDefinition.labor,
+        laborQuantity: componentDefinition.laborQuantity,
+        laborType: componentDefinition.laborType,
+        measureType: componentDefinition.measureType,
+        quantity: componentDefinition.itemQuantity,
+        sizeString: componentDefinition.sizeString,
+        unitPrice: componentDefinition.unitPrice,
+      })
+    );
+  });
+
+  it('should map a component definition with optional values omitted', () => {
+    const componentDefinition = {
+      calculationBase: CalculationBaseType.Count,
+      catalog: 'component-catalog',
+      discountMultiplier: 1,
+      itemDescription: 'component-desc',
+      itemFrequency: 1,
+      itemId: 'comp-item-id',
+      itemQuantity: 1,
+      labor: 0,
+      laborOrigin: LaborOrigin.CompanyDefined,
+      laborQuantity: 1,
+      measureType: ItemMeasureType.Count,
+      netPrice: 0,
+      origin: Origin.Manual,
+      priceOrigin: PriceOrigin.NotSet,
+      priceQuantity: 1,
+      unitPrice: 0,
+    } as AssemblyComponentDefinition;
+
+    const result = subject.mapComponentDefinitionToLineItem(componentDefinition);
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        componentProperties: {
+          color: undefined,
+          finish: undefined,
+          installationType: undefined,
+          material: undefined,
+          upc: undefined,
+          tsi: undefined,
+        },
+        itemType: undefined,
+        manufacturer: undefined,
+        laborType: undefined,
+        laborValues: undefined,
+      })
+    );
+  });
+
+  it('should prioritize assemblyProperties calculation base when determining calculation base type', () => {
+    const result = subject.getCalculationBaseType({
+      assemblyProperties: { calculationBase: CalculationBaseType.Length },
+      calculationBase: CalculationBaseType.Count,
+      measureType: ItemMeasureType.Count,
+    });
+
+    expect(result).toBe(CalculationBaseType.Length);
+  });
+
+  it('should fallback to calculationBase when assemblyProperties calculation base is missing', () => {
+    const result = subject.getCalculationBaseType({
+      calculationBase: CalculationBaseType.Length,
+      measureType: ItemMeasureType.Count,
+    });
+
+    expect(result).toBe(CalculationBaseType.Length);
+  });
+
+  it('should infer calculation base from measure type and default to count', () => {
+    const lengthResult = subject.getCalculationBaseType({
+      measureType: 'LeNgTh',
+    });
+    const countResult = subject.getCalculationBaseType({
+      measureType: undefined,
+    });
+
+    expect(lengthResult).toBe(CalculationBaseType.Length);
+    expect(countResult).toBe(CalculationBaseType.Count);
+  });
+
+  it('should map an assembly view to an assembly', () => {
+    const assemblyView = {
+      header: {
+        id: 'assembly-id',
+        estimateId: 'estimate-id',
+        annotationGroupId: 'annotation-group-id',
+        assemblyType: AssemblyType.Count,
+        assemblyCategory: AssemblyCategory.Assembly,
+        catalog: 'catalog',
+        itemDescription: 'description',
+        itemId: 'item-id',
+        measureType: ItemMeasureType.Count,
+        length: 10,
+        count: 2,
+      },
+      components: [
+        {
+          id: 'component-id',
+          catalog: 'catalog',
+          catalogNumber: 'catalog-number',
+          itemFrequency: 3,
+          calculationBase: CalculationBaseType.Length,
+          color: 'color',
+          itemDescription: 'component-description',
+          itemId: 'component-item-id',
+          itemType: 'component-item-type',
+          labor: 5,
+          laborQuantity: 6,
+          laborValues: {},
+          manufacturer: 'manufacturer',
+          measureType: ItemMeasureType.Length,
+          priceQuantity: 7,
+          quantity: 8,
+          sizeString: 'size',
+          unitPrice: 9,
+        },
+      ],
+    } as AssemblyView;
+
+    const result = subject.mapAssemblyViewToAssembly(assemblyView);
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        id: assemblyView.header.id,
+        assemblyType: assemblyView.header.assemblyType,
+        assemblyCategory: assemblyView.header.assemblyCategory,
+        catalog: assemblyView.header.catalog,
+        description: assemblyView.header.itemDescription,
+        itemId: assemblyView.header.itemId,
+        measureType: assemblyView.header.measureType,
+        length: assemblyView.header.length,
+        count: assemblyView.header.count,
+        annotationGroupId: assemblyView.header.annotationGroupId,
+        estimateLineItemId: assemblyView.header.id,
+        items: expect.arrayContaining([
+          expect.objectContaining({
+            assemblyItemId: assemblyView.components[0].id,
+            catalog: assemblyView.components[0].catalog,
+            catalogNumber: assemblyView.components[0].catalogNumber,
+            frequency: assemblyView.components[0].itemFrequency,
+            quantity: assemblyView.components[0].quantity,
+            itemDescription: assemblyView.components[0].itemDescription,
+            itemId: assemblyView.components[0].itemId,
+            itemType: assemblyView.components[0].itemType,
+          }),
+        ]),
+      })
+    );
+  });
+
+  it('should map an assembly view to estimate line items', () => {
+    const assemblyView = {
+      header: {
+        id: 'assembly-id',
+        estimateId: 'estimate-id',
+        annotationGroupId: 'annotation-group-id',
+        assemblyType: AssemblyType.Count,
+        assemblyCategory: AssemblyCategory.Assembly,
+        catalog: 'catalog',
+        itemDescription: 'description',
+        itemId: 'item-id',
+        measureType: ItemMeasureType.Count,
+        length: 10,
+        count: 2,
+      },
+      components: [
+        {
+          id: 'component-id',
+          catalog: 'catalog',
+          catalogNumber: 'catalog-number',
+          itemFrequency: 3,
+          itemQuantity: 12,
+          calculationBase: CalculationBaseType.Length,
+          material: 'material',
+          itemDescription: 'component-description',
+          itemId: 'component-item-id',
+          itemType: 'component-item-type',
+          labor: 5,
+          laborQuantity: 6,
+          laborValues: {},
+          manufacturer: 'manufacturer',
+          measureType: ItemMeasureType.Length,
+          priceQuantity: 7,
+          quantity: 8,
+          sizeString: 'size',
+          unitPrice: 9,
+          netPrice: 11,
+          priceOrigin: PriceOrigin.CompanyPriced,
+          laborOrigin: LaborOrigin.CompanyDefined,
+          laborType: LaborUnits.TrimbleLabor,
+        },
+      ],
+    } as AssemblyView;
+
+    const result = subject.mapAssemblyViewToEstimateLineItem(assemblyView);
+
+    expect(result).toEqual([
+      expect.objectContaining({
+        id: assemblyView.components[0].id,
+        estimateId: assemblyView.header.estimateId,
+        annotationGroupId: assemblyView.header.annotationGroupId,
+        assemblyCount: assemblyView.header.count,
+        assemblyLength: assemblyView.header.length,
+        assemblyType: assemblyView.header.assemblyType,
+        assemblyCategory: assemblyView.header.assemblyCategory,
+        catalog: assemblyView.components[0].catalog,
+        catalogNumber: assemblyView.components[0].catalogNumber,
+        itemDescription: assemblyView.components[0].itemDescription,
+        itemId: assemblyView.components[0].itemId,
+        itemType: assemblyView.components[0].itemType,
+        labor: assemblyView.components[0].labor,
+        laborTotal: assemblyView.components[0].labor,
+        assemblyProperties: {
+          itemFrequency: assemblyView.components[0].itemFrequency,
+          itemQuantity: assemblyView.components[0].itemQuantity,
+          calculationBase: assemblyView.components[0].calculationBase,
+        },
+        componentProperties: expect.objectContaining({
+          material: assemblyView.components[0].material,
+        }),
+        material: assemblyView.components[0].material,
+        quantity: assemblyView.components[0].quantity,
+        sizeString: assemblyView.components[0].sizeString,
+        unitPrice: assemblyView.components[0].unitPrice,
+        origin: Origin.Manual,
+      }),
+    ]);
+  });
+
+  it('should map an assembly view component with minimal fields to estimate line items', () => {
+    const assemblyView = {
+      header: {
+        id: 'assembly-id',
+        estimateId: 'estimate-id',
+        annotationGroupId: 'annotation-group-id',
+        assemblyType: AssemblyType.Count,
+        assemblyCategory: AssemblyCategory.Assembly,
+        catalog: 'catalog',
+        itemDescription: 'description',
+        itemId: 'item-id',
+        measureType: ItemMeasureType.Count,
+        length: 10,
+        count: 2,
+      },
+      components: [
+        {
+          id: 'component-id',
+          catalog: 'catalog',
+          itemDescription: 'component-description',
+          itemId: 'component-item-id',
+          itemType: 'component-item-type',
+          labor: 5,
+          laborQuantity: 6,
+          laborValues: {},
+          measureType: ItemMeasureType.Length,
+          priceQuantity: 7,
+          quantity: 8,
+          unitPrice: 9,
+          netPrice: 11,
+        },
+      ],
+    } as AssemblyView;
+
+    const result = subject.mapAssemblyViewToEstimateLineItem(assemblyView);
+
+    expect(result).toEqual([
+      expect.objectContaining({
+        id: 'component-id',
+        componentProperties: {
+          color: undefined,
+          finish: undefined,
+          installationType: undefined,
+          material: undefined,
+          upc: undefined,
+          tsi: undefined,
+        },
+        assemblyProperties: {
+          calculationBase: undefined,
+          itemFrequency: undefined,
+          itemQuantity: undefined,
+        },
+        material: undefined,
+        laborTotal: 5,
+        priceTotal: 11,
+        estimateId: 'estimate-id',
+      }),
+    ]);
+  });
+
 });

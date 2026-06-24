@@ -35,6 +35,7 @@ describe(SnackbarComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(SnackbarComponent);
     comp = fixture.componentInstance;
     fixture.detectChanges();
@@ -49,41 +50,73 @@ describe(SnackbarComponent.name, () => {
 
   // Tests that exercise rendering and service interactions that don't map to a single component method
   describe('general', () => {
-    it('should show snackbar with empty data', () => {
+    it('should display message text when an entry is shown', () => {
+      showEmptyData("caller", "Hello World", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
+      fixture.detectChanges();
+
+      const helper = new TestHelper(fixture.debugElement);
+      const elem = helper.getById("snackbar-text");
+      expect(elem.innerHTML.trim()).toBe(comp.service.entry.message);
+      expect(elem.innerHTML.trim()).toBe("Hello World");
+    });
+
+    it('should show retry button text when action type is Retry', () => {
       showEmptyData("caller", "A", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
       fixture.detectChanges();
 
       const helper = new TestHelper(fixture.debugElement);
-      let elem = helper.getById("snackbar-text");
-      expect(elem.innerHTML.trim()).toBe(comp.service.entry.message);
-
-      elem = helper.getById("snackbar-btn-txt");
+      const elem = helper.getById("snackbar-btn-txt");
       expect(elem.innerHTML).toContain("retry");
+    });
 
-      showEmptyData("caller", "B", SnackbarEntryMessageType.Warning, SnackbarEntryActionType.Undo);
-      fixture.detectChanges();
-      expect(comp.service.backGroundColor).toBe(SnackbarColors.warning);
-
+    it('should show undo button text when action type is Undo', () => {
       showEmptyData("caller", "B", SnackbarEntryMessageType.Error, SnackbarEntryActionType.Undo);
       fixture.detectChanges();
-      expect(comp.service.backGroundColor).toBe(SnackbarColors.error);
 
-      elem = helper.getById("snackbar-btn-txt");
+      const helper = new TestHelper(fixture.debugElement);
+      const elem = helper.getById("snackbar-btn-txt");
       expect(elem.innerHTML).toContain("undo");
     });
 
-    it('should return false for undo and retry when no entry exists', () => {
-      expect(comp.actionTypeIsUndo).toBeFalsy();
-      expect(comp.actionTypeIsRetry).toBeFalsy();
+    it('should apply warning background color when message type is Warning', () => {
+      showEmptyData("caller", "B", SnackbarEntryMessageType.Warning, SnackbarEntryActionType.Undo);
+      fixture.detectChanges();
+
+      expect(comp.service.backGroundColor).toBe(SnackbarColors.warning);
+    });
+
+    it('should apply error background color when message type is Error', () => {
+      showEmptyData("caller", "B", SnackbarEntryMessageType.Error, SnackbarEntryActionType.Undo);
+      fixture.detectChanges();
+
+      expect(comp.service.backGroundColor).toBe(SnackbarColors.error);
+    });
+
+    it('should return false for actionTypeIsUndo and actionTypeIsRetry when no entry exists', () => {
+      expect(comp.actionTypeIsUndo).toBe(false);
+      expect(comp.actionTypeIsRetry).toBe(false);
+    });
+
+    it('should return true for actionTypeIsUndo when entry has Undo action type', () => {
       showEmptyData("caller", "B", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
+
+      expect(comp.actionTypeIsUndo).toBe(true);
+      expect(comp.actionTypeIsRetry).toBe(false);
+    });
+
+    it('should return true for actionTypeIsRetry when entry has Retry action type', () => {
+      showEmptyData("caller", "B", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
+
+      expect(comp.actionTypeIsRetry).toBe(true);
+      expect(comp.actionTypeIsUndo).toBe(false);
     });
   });
 
   describe('invokeAction', () => {
-    it('invoke Action should call service',()=>{
-      const spy = jest.spyOn(comp.service,'invokeAction');
+    it('should call service invokeAction when invokeAction is called', () => {
+      const spy = jest.spyOn(comp.service, 'invokeAction');
       comp.invokeAction();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 

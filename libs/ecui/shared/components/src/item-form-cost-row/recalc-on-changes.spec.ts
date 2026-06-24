@@ -99,75 +99,147 @@ describe('RecalcOnChanges', () => {
   });
 
   describe('calculateAdjustedFromBase', () => {
-    it('should calculate adjusted values for each adjustment method', () => {
+    it('should return base multiplied by adjustment when method is Multiply', () => {
       expect(RecalcOnChanges.calculateAdjustedFromBase(5, 2, AdjustmentMethod.Multiply)).toBe(10);
-      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 50, AdjustmentMethod.MarkupPercent)).toBe(7.5);
-      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 2, AdjustmentMethod.MarkupAmount)).toBe(7);
-      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 50, AdjustmentMethod.DiscountPercent)).toBe(2.5);
-      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 2, AdjustmentMethod.DiscountAmount)).toBe(3);
-      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 50, AdjustmentMethod.MarginPercent)).toBe(10);
+    });
 
-      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 0, AdjustmentMethod.Multiply)).toBe(5); // divide by zero case
-      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 110, AdjustmentMethod.MarginPercent)).toBe(5); // greater than 100 case
+    it('should return base value unchanged when method is Multiply and adjustment is zero', () => {
+      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 0, AdjustmentMethod.Multiply)).toBe(5);
+    });
+
+    it('should return base plus percentage markup when method is MarkupPercent', () => {
+      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 50, AdjustmentMethod.MarkupPercent)).toBe(7.5);
+    });
+
+    it('should return base plus fixed amount when method is MarkupAmount', () => {
+      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 2, AdjustmentMethod.MarkupAmount)).toBe(7);
+    });
+
+    it('should return base minus percentage discount when method is DiscountPercent', () => {
+      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 50, AdjustmentMethod.DiscountPercent)).toBe(2.5);
+    });
+
+    it('should return base minus fixed amount when method is DiscountAmount', () => {
+      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 2, AdjustmentMethod.DiscountAmount)).toBe(3);
+    });
+
+    it('should return base grossed up by margin when method is MarginPercent', () => {
+      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 50, AdjustmentMethod.MarginPercent)).toBe(10);
+    });
+
+    it('should return base value unchanged when method is MarginPercent and adjustment is 100 or more', () => {
+      expect(RecalcOnChanges.calculateAdjustedFromBase(5, 110, AdjustmentMethod.MarginPercent)).toBe(5);
     });
   });
 
   describe('calculateBaseFromAdjusted', () => {
-    it('should calculate base values for each adjustment method', () => {
+    it('should return adjusted divided by factor when method is Multiply', () => {
       expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 2, AdjustmentMethod.Multiply)).toBe(2.5);
-      expect(RecalcOnChanges.calculateBaseFromAdjusted(6, 200, AdjustmentMethod.MarkupPercent)).toBe(2);
-      expect(RecalcOnChanges.calculateBaseFromAdjusted(10, 4, AdjustmentMethod.MarkupAmount)).toBe(6);
-      expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 50, AdjustmentMethod.DiscountPercent)).toBe(10);
-      expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 3, AdjustmentMethod.DiscountAmount)).toBe(8);
-      expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 50, AdjustmentMethod.MarginPercent)).toBe(2.5);
+    });
 
-      expect(RecalcOnChanges.calculateBaseFromAdjusted(5, -100, AdjustmentMethod.MarkupPercent)).toBe(5); // divide by zero case
-      expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 100, AdjustmentMethod.DiscountPercent)).toBe(5); // divide by zero case
+    it('should return adjusted divided by markup factor when method is MarkupPercent', () => {
+      expect(RecalcOnChanges.calculateBaseFromAdjusted(6, 200, AdjustmentMethod.MarkupPercent)).toBe(2);
+    });
+
+    it('should return adjusted value unchanged when method is MarkupPercent and adjustment is -100', () => {
+      expect(RecalcOnChanges.calculateBaseFromAdjusted(5, -100, AdjustmentMethod.MarkupPercent)).toBe(5);
+    });
+
+    it('should return adjusted minus fixed amount when method is MarkupAmount', () => {
+      expect(RecalcOnChanges.calculateBaseFromAdjusted(10, 4, AdjustmentMethod.MarkupAmount)).toBe(6);
+    });
+
+    it('should return adjusted divided by discount factor when method is DiscountPercent', () => {
+      expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 50, AdjustmentMethod.DiscountPercent)).toBe(10);
+    });
+
+    it('should return adjusted value unchanged when method is DiscountPercent and adjustment is 100', () => {
+      expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 100, AdjustmentMethod.DiscountPercent)).toBe(5);
+    });
+
+    it('should return adjusted plus fixed amount when method is DiscountAmount', () => {
+      expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 3, AdjustmentMethod.DiscountAmount)).toBe(8);
+    });
+
+    it('should return adjusted multiplied by margin factor when method is MarginPercent', () => {
+      expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 50, AdjustmentMethod.MarginPercent)).toBe(2.5);
     });
   });
 
   describe('conversionFieldChange', () => {
-    it('should map conversion field changes to UI updates', () => {
-      const costItem = new CostItem();
-      let fieldName: any = nameof("conversionInverted");
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'conversion', value: 1, changedUiFields: Object({}) });
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, undefined)).toEqual({ fieldName: 'conversion', value: 0, changedUiFields: Object({}) });
+    it('should return inverted conversion value when fieldName is conversionInverted', () => {
+      const item = new CostItem();
+      expect(RecalcOnChanges.conversionFieldChange(item, nameof("conversionInverted"), 4))
+        .toEqual({ fieldName: 'conversion', value: 0.25, changedUiFields: Object({}) });
+    });
 
-      fieldName = nameof("conversionByUnit");
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'conversion', value: 1, changedUiFields: Object({}) });
+    it('should return zero conversion when fieldName is conversionInverted and value is undefined', () => {
+      const item = new CostItem();
+      expect(RecalcOnChanges.conversionFieldChange(item, nameof("conversionInverted"), undefined))
+        .toEqual({ fieldName: 'conversion', value: 0, changedUiFields: Object({}) });
+    });
 
-      costItem.conversionByUnitIsInverted = true;
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'conversion', value: 1, changedUiFields: Object({}) });
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, undefined)).toEqual({ fieldName: 'conversion', value: 0, changedUiFields: Object({}) });
+    it('should return direct conversion value when fieldName is conversionByUnit and item is not inverted', () => {
+      const item = new CostItem();
+      expect(RecalcOnChanges.conversionFieldChange(item, nameof("conversionByUnit"), 1))
+        .toEqual({ fieldName: 'conversion', value: 1, changedUiFields: Object({}) });
+    });
 
-      fieldName = nameof("conversion");
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'conversion', value: 1, changedUiFields: Object({}) });
+    it('should return inverted conversion value when fieldName is conversionByUnit and item is inverted', () => {
+      const item = new CostItem();
+      item.conversionByUnitIsInverted = true;
+      expect(RecalcOnChanges.conversionFieldChange(item, nameof("conversionByUnit"), 4))
+        .toEqual({ fieldName: 'conversion', value: 0.25, changedUiFields: Object({}) });
+    });
 
-      fieldName = nameof("conversionUnit");
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'flags', value: 0, changedUiFields: Object({ conversionByUnit: 0 }) });
+    it('should return zero conversion when fieldName is conversionByUnit, item is inverted, and value is undefined', () => {
+      const item = new CostItem();
+      item.conversionByUnitIsInverted = true;
+      expect(RecalcOnChanges.conversionFieldChange(item, nameof("conversionByUnit"), undefined))
+        .toEqual({ fieldName: 'conversion', value: 0, changedUiFields: Object({}) });
+    });
 
-      fieldName = nameof("unitCost");
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'unitCost', value: 1, changedUiFields: Object({ conversionByUnit: 0 }) });
+    it('should return conversion value unchanged when fieldName is conversion', () => {
+      const item = new CostItem();
+      expect(RecalcOnChanges.conversionFieldChange(item, nameof("conversion"), 1))
+        .toEqual({ fieldName: 'conversion', value: 1, changedUiFields: Object({}) });
+    });
 
-      fieldName = nameof("code");
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, undefined)).toEqual(undefined);
+    it('should return flags update and changedUiFields with conversionByUnit when fieldName is conversionUnit', () => {
+      const item = new CostItem();
+      const result = RecalcOnChanges.conversionFieldChange(item, nameof("conversionUnit"), 1);
+      expect(result).toEqual({ fieldName: 'flags', value: 0, changedUiFields: Object({ conversionByUnit: 0 }) });
+      expect(item.flags).toBe(0);
+    });
 
-      fieldName = nameof("code");
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, true)).toEqual(undefined);
+    it('should return unitCost with changedUiFields containing conversionByUnit when fieldName is unitCost', () => {
+      const item = new CostItem();
+      expect(RecalcOnChanges.conversionFieldChange(item, nameof("unitCost"), 1))
+        .toEqual({ fieldName: 'unitCost', value: 1, changedUiFields: Object({ conversionByUnit: 0 }) });
+    });
 
-      fieldName = nameof("code");
-      expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, '')).toEqual(undefined);
+    it('should return undefined when fieldName is not a recognized conversion field', () => {
+      const item = new CostItem();
+      expect(RecalcOnChanges.conversionFieldChange(item, nameof("code"), undefined)).toBeUndefined();
+      expect(RecalcOnChanges.conversionFieldChange(item, nameof("code"), true)).toBeUndefined();
+      expect(RecalcOnChanges.conversionFieldChange(item, nameof("code"), '')).toBeUndefined();
     });
   });
 
   describe('fixFractionalErrors', () => {
-    it('should normalize fractional precision issues', () => {
+    it('should return value unchanged when decimal precision is within tolerance', () => {
       expect(RecalcOnChanges.fixFractionalErrors(2.99999)).toBe(2.99999);
-      expect(RecalcOnChanges.fixFractionalErrors(2.9999999)).toBe(3);
       expect(RecalcOnChanges.fixFractionalErrors(2.12345678901234)).toBe(2.12345678901234);
       expect(RecalcOnChanges.fixFractionalErrors(2.49999999998432)).toBe(2.49999999998432);
-      expect(RecalcOnChanges.fixFractionalErrors(223.000)).toBe(223);
       expect(RecalcOnChanges.fixFractionalErrors(2.9999988)).toBe(2.9999988);
+    });
+
+    it('should round to nearest integer when value has excessive trailing nines', () => {
+      expect(RecalcOnChanges.fixFractionalErrors(2.9999999)).toBe(3);
+    });
+
+    it('should return exact integer when value is already a whole number', () => {
+      expect(RecalcOnChanges.fixFractionalErrors(223.000)).toBe(223);
     });
   });
 });

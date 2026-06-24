@@ -1,8 +1,7 @@
 import { inject, Injectable, signal, Signal } from '@angular/core';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
-import { Actions, ofType } from '@ngrx/effects';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { map } from 'rxjs';
@@ -24,7 +23,6 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   private takeoffSagaHub = inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) as { url: string; hubName: string };
   private store = inject(Store) as Store<TakeoffOrchestratorPartialState>;
   private takeoffOrchestratorFacade = inject(TakeoffOrchestratorFacade);
-  private actions$ = inject(Actions);
 
   linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
@@ -32,10 +30,6 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$.pipe(map(() => {}));
   unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$.pipe(map(() => {}));
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
-  updateTakeoffSuccess$ = this.actions$.pipe(
-    ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
-    map((action) => ({ estimateLineItemIds: action.estimateLineItemIds }))
-  );
 
   createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string) {
     const hub = {

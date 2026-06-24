@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DuplicateOptions, EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
@@ -155,6 +155,41 @@ describe('HcuiEstimateDataService', () => {
       expect(requestResult.request.body.workBreakdownTreeList).toEqual([{ id: '1', name: 'Phase' }]);
       expect(requestResult.request.body.physicalDrawings).toEqual([{ id: 'drawing1', name: 'Drawing 1' }]);
       expect(requestResult.request.body.options.duplicateOptions).toEqual(duplicateOptions);
+      expect(requestResult.request.body.options.bidBreakdownsFeatureFlag).toEqual(false);
+    });
+
+    it('should include bidBreakdownsFeatureFlag as true when TruEst_BidBreakdown flag is enabled', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      (service.bidBreakdownEnabled as WritableSignal<boolean>).set(true);
+      const duplicateOptions = {
+        copyCloseout: true,
+        copyDrawings: true,
+        copyEstimateLineItems: false,
+        copyEstimateWbs: false,
+      } as DuplicateOptions;
+
+      const estimateToCreate = {
+        transactionId: 'transactionId',
+        generateNewProject: false,
+        withTakeoff: true,
+        estimateViewModel: {
+          id: 'estimateId',
+          name: 'copy estimate',
+          industry: 'Electrical',
+          region: 'US',
+          workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+          physicalDrawings: [{ id: 'drawing1', name: 'Drawing 1' }],
+          estimatorName: 'estimatorName',
+        } as HcuiEstimate,
+        customerForest: 'customerForestId',
+        duplicateOptions: duplicateOptions,
+      } as EstimateToCreate;
+
+      service.copyEstimateWithTakeoff(estimateToCreate).subscribe();
+
+      const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/copy');
+      expect(requestResult.request.body.options.bidBreakdownsFeatureFlag).toEqual(true);
     });
   });
 });

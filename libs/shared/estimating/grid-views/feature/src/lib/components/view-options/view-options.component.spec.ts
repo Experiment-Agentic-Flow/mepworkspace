@@ -7,7 +7,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, BehaviorSubject } from 'rxjs';
 import { ViewOptionsComponent } from './view-options.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
@@ -29,10 +29,11 @@ describe('ViewOptionsComponent', () => {
     isGridEditedSignal = signal(false);
 
     gridViewsFacade = MockService(GridViewsFacade, {
-      views$: EMPTY,
-      selectedView$: EMPTY,
-      saveGridViewSuccessEvent$: EMPTY,
-      deleteGridViewSuccessEvent$: EMPTY,
+      views$: () => EMPTY,
+      selectedView$: () => EMPTY,
+      saveGridViewSuccessEvent$: () => EMPTY,
+      deleteGridViewSuccessEvent$: () => EMPTY,
+      gridViewSaveFailureEvent$: () => EMPTY,
       setGridEdited: (isEdited: boolean) => isGridEditedSignal.set(isEdited),
       isGridEdited: isGridEditedSignal,
     });
@@ -85,7 +86,7 @@ describe('ViewOptionsComponent', () => {
 
   it('on Save as option Click', () => {
     createComponent();
-    component.onItemClick({ itemData: { id: component.optionsIds.saveAs } });
+    component.onItemClick({ itemData: { linkAttr: { 'data-id': component.optionsIds.saveAs } } });
 
     expect(gridViewsFacade.showCreateViewDialog).toHaveBeenCalledWith(true);
   });
@@ -98,7 +99,7 @@ describe('ViewOptionsComponent', () => {
     const discardChangesSpy = jest.spyOn(component.discardViewChanges, 'emit');
     component.currentView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
 
-    component.onItemClick({ itemData: { id: component.optionsIds.discardChanges } });
+    component.onItemClick({ itemData: { linkAttr: { 'data-id': component.optionsIds.discardChanges } } });
 
     expect(gridViewsFacade.setGridEdited).toHaveBeenCalledWith(false);
     expect(discardChangesSpy).toHaveBeenCalled();
@@ -120,7 +121,7 @@ describe('ViewOptionsComponent', () => {
 
   it('should assign selected view from grid view service and set current view', () => {
     const view: View = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
-    gridViewsFacade.selectedView$ = of(view);
+    gridViewsFacade.selectedView$ = () => of(view);
 
     createComponent();
     expect(component.currentView).toBe(view);
@@ -130,14 +131,14 @@ describe('ViewOptionsComponent', () => {
     createComponent();
     const saveViewChangesSpy = jest.spyOn(component.saveViewChanges, 'emit');
 
-    component.onItemClick({ itemData: { id: component.optionsIds.saveChanges } });
+    component.onItemClick({ itemData: { linkAttr: { 'data-id': component.optionsIds.saveChanges } } });
 
     expect(saveViewChangesSpy).toHaveBeenCalled();
   });
 
   it('deletedView$ should remove edited tag from views selector and display success toast message', () => {
     const deletedView = { id: 'view-id', name: 'view-name' };
-    gridViewsFacade.deleteGridViewSuccessEvent$ = of(deletedView);
+    gridViewsFacade.deleteGridViewSuccessEvent$ = () => of(deletedView);
 
     createComponent();
 
@@ -150,15 +151,15 @@ describe('ViewOptionsComponent', () => {
     createComponent();
 
     component.currentView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
-    component.onItemClick({ itemData: { id: component.optionsIds.deleteView } });
+    component.onItemClick({ itemData: { linkAttr: { 'data-id': component.optionsIds.deleteView } } });
 
-    expect(gridViewsFacade.deleteGridView).toHaveBeenCalledWith(component.currentView.id);
+    expect(gridViewsFacade.deleteGridView).toHaveBeenCalledWith(component.currentView.id, undefined);
   });
 
   describe('Save view event', () => {
     it('should show toast message when view is saved', () => {
       const view = { name: 'User View' } as View;
-      gridViewsFacade.saveGridViewSuccessEvent$ = of(view);
+      gridViewsFacade.saveGridViewSuccessEvent$ = () => of(view);
 
       createComponent();
 
@@ -167,7 +168,7 @@ describe('ViewOptionsComponent', () => {
 
     it('should NOT show toast message when the default view is saved', () => {
       const view = { name: 'User View', isDefaultView: true } as View;
-      gridViewsFacade.saveGridViewSuccessEvent$ = of(view);
+      gridViewsFacade.saveGridViewSuccessEvent$ = () => of(view);
 
       createComponent();
 
@@ -190,6 +191,30 @@ describe('ViewOptionsComponent', () => {
       fixture.detectChanges();
 
       expect(component.disabled).toBeFalse();
+    });
+  });
+
+  describe('Save changes failure toast', () => {
+    it('should call toastService.error when gridViewSaveFailureEvent$ emits', () => {
+      // Arrange
+      const failureSubject = new BehaviorSubject<void>(undefined);
+      gridViewsFacade.gridViewSaveFailureEvent$ = () => failureSubject.asObservable();
+      createComponent();
+
+      // Act
+      failureSubject.next();
+
+      // Assert
+      expect(toastService.error).toHaveBeenCalledWith('gridViewsFeature.views.saveChangesFailureToast');
+    });
+
+    it('should not call toastService.error when no failure events emit', () => {
+      // Arrange
+      gridViewsFacade.gridViewSaveFailureEvent$ = () => EMPTY;
+      createComponent();
+
+      // Assert
+      expect(toastService.error).not.toHaveBeenCalled();
     });
   });
 });

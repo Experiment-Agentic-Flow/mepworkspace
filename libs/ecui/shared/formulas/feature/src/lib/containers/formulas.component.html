@@ -1,66 +1,56 @@
-<div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'formulas'">
-  <!--Title-->
-  @if (!showTitleInTitleBar) {
-    <div id="libraries-title" class="row w-100 m-0">
-      <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%">
-      </combo-title>
+<div id="div-formulas-table" class="box-system" *transloco="let tl; prefix:'formulas'">
+  <div class="row p-3">
+    <div class="col">
+      <section-header>
+        <!-- Title -->
+        <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
+        <!-- Action buttons -->
+        <primary-button class="section-action" text="{{tl('addButton')}}" title="{{tl('addButton')}}"
+          height="2.5em" [disabled]="snackBarIsOpen || hasFormulaError" id="add-item" (onButton)="addFormula()">
+        </primary-button>
+      </section-header>
     </div>
-  }
+  </div>
+  <div class="row align-items-center w-100 header-row pl-2 pr-2">
+    <div class="col-auto" style="width:calc(100% - 40px); cursor: default">
+      <div class="row">
+        <div class="column-header-row pl-5 col centerVertical">
+          <div class="row w-100 h-100">
+            <div id="header1" class="col-10 column-header-cell centerVertical" style="cursor: pointer">
+              <sorting-column-header
+                fieldName="name"
+                label="{{ tl('formulasTableHeader.name') }}"
+                (onSortBy)="resortedRows($event)"
+                [columnHeadersLogic]="columnHeadersLogic"
+              ></sorting-column-header>
+            </div>
 
-  <div id="div-formulas-table" class="box-system" style="background-color:white;">
-    <div class="row p-3" style="background-color: white">
-      <div class="col">
-        <section-header>
-          <!-- Title -->
-          <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
-          <!-- Action buttons -->
-          <primary-button class="section-action" text="{{tl('addButton')}}" title="{{tl('addButton')}}"
-            height="2.5em" [disabled]="snackBarIsOpen || hasFormulaError" id="add-item" (onButton)="addFormula()">
-          </primary-button>
-        </section-header>
-      </div>
-    </div>
-    <div class="row align-items-center w-100 header-row pl-2 pr-2">
-      <div class="col-auto" style="width:calc(100% - 40px); cursor: default">
-        <div class="row">
-          <div class="column-header-row pl-5 col centerVertical">
-            <div class="row w-100 h-100">
-              <div id="header1" class="col-10 column-header-cell centerVertical" style="cursor: pointer">
-                <sorting-column-header
-                  fieldName="name"
-                  label="{{ tl('formulasTableHeader.name') }}"
-                  (onSortBy)="resortedRows($event)"
-                  [columnHeadersLogic]="columnHeadersLogic"
-                ></sorting-column-header>
-              </div>
-
-              <div id="header2" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
-                <sorting-column-header
-                  fieldName="unit"
-                  label="{{ tl('formulasTableHeader.unit') }}"
-                  (onSortBy)="resortedRows($event)"
-                  [columnHeadersLogic]="columnHeadersLogic"
-                ></sorting-column-header>
-              </div>
+            <div id="header2" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
+              <sorting-column-header
+                fieldName="unit"
+                label="{{ tl('formulasTableHeader.unit') }}"
+                (onSortBy)="resortedRows($event)"
+                [columnHeadersLogic]="columnHeadersLogic"
+              ></sorting-column-header>
             </div>
           </div>
         </div>
       </div>
     </div>
-    @if (formulasLoaded) {
-      <div class="contanier pl-5" style="height: calc(100vh - 270px); overflow-y:auto;">
-        @for (formula of allFormulas; track formula) {
-          <div class="row align-items-center w-100 formula-rows m-0">
-            <div class="col">
-              <twineworkspace-formula-row [formula]="formula" [allFormulas]="allFormulas" (formulaDeleted)="deleteFormula($event)" (duplicatedFormula)="duplicatedFormula($event)">
-              </twineworkspace-formula-row>
-            </div>
-          </div>
-        }
-      </div>
-    }
-    <twineworkspace-spinner [loading]="!formulasLoaded"></twineworkspace-spinner>
   </div>
+  @if (formulasLoaded) {
+    <div class="container pl-5">
+      @for (formula of allFormulas; track formula) {
+        <div class="row align-items-center w-100 formula-rows m-0">
+          <div class="col">
+            <twineworkspace-formula-row [formula]="formula" [allFormulas]="allFormulas" (formulaDeleted)="deleteFormula($event)" (duplicatedFormula)="duplicatedFormula($event)">
+            </twineworkspace-formula-row>
+          </div>
+        </div>
+      }
+    </div>
+  }
+  <twineworkspace-spinner [loading]="!formulasLoaded"></twineworkspace-spinner>
 </div>
 
 <bs-simple-modal #formulaCantDeleteModal [id]="'formulaCantDeleteModal'">

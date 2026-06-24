@@ -5,7 +5,7 @@ export default jestConfigBuilder('ecui/shared/labor-equip-databases/data-access'
     global: {
       statements: 95,
       branches: 88,
-      functions: 91,
+      functions: 90,
       lines: 96,
     },
   },

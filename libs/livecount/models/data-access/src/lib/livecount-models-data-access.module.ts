@@ -6,8 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { ModelsEffects } from './+state/models.effects';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { ModelsApiService } from './api-services/models-api.service';
-import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
-import { ModelsOrchestratorApiService } from './api-services/models-orchestrator-api.service';
 import { ModelsOrchestratorEffects } from './+state/models-orchestrator/models-orchestrator.effects';
 import { SignalREffects } from 'ngrx-signalr-core';
 
@@ -19,7 +17,6 @@ import { SignalREffects } from 'ngrx-signalr-core';
   ],
   providers: [
     { provide: ModelsApi, useExisting: ModelsApiService },
-    { provide: ModelsOrchestratorApi, useExisting: ModelsOrchestratorApiService },
   ],
 })
 export class LivecountModelsDataAccessModule {}

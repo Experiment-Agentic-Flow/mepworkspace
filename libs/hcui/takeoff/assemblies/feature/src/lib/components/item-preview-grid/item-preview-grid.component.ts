@@ -1,10 +1,11 @@
-import { Component, OnInit, effect } from '@angular/core';
+import { Component, OnInit, computed, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ItemPreviewGridConfig } from './configuration/item-preview-grid.config';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-item-preview-grid',
@@ -15,17 +16,14 @@ import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access
   standalone: true,
 })
 export class ItemPreviewGridComponent implements OnInit {
-  gridOptions: MEPGridOptions;
+  gridOptions!: MEPGridOptions;
+  dataSource: Signal<AssemblyItem[]> = this.assemblyFacade.previewAssemblyItems;
 
   constructor(
     private gridConfig: ItemPreviewGridConfig,
     private translocoService: TranslocoService,
     private assemblyFacade: AssemblyFacade
-  ) {
-    effect(() => {
-      this.gridOptions.dataSource = this.assemblyFacade.previewAssemblyItems();
-    });
-  }
+  ) {}
 
   ngOnInit(): void {
     this.gridOptions = this.gridConfig.getGridOptions();

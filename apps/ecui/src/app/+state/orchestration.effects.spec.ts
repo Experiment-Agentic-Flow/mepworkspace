@@ -11,7 +11,7 @@ import * as UserSettingsActions from '@hcworkspace/shared/platform/user-settings
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot, Scheduler } from 'jest-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
 import { OrchestrationEffects } from './orchestration.effects';
@@ -82,7 +82,7 @@ describe('OrchestrationEffects', () => {
   describe('navigateToLandingPage$', () => {
     it('should redirect to estimates when user settings and company setup are both complete', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
       const store = TestBed.inject<any>(Store);
       store.setState({
         [USER_SETTINGS_FEATURE_KEY]: {
@@ -100,13 +100,14 @@ describe('OrchestrationEffects', () => {
 
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToLandingPage$.subscribe();
-      getTestScheduler().flush();
+      Scheduler.get().flush();
+      expect(router.navigate).toHaveBeenCalledTimes(1);
       expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
     });
 
     it('should not redirect to estimates before company setup is complete', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
       const store = TestBed.inject<any>(Store);
       store.setState({
         [USER_SETTINGS_FEATURE_KEY]: {
@@ -124,13 +125,13 @@ describe('OrchestrationEffects', () => {
 
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToLandingPage$.subscribe();
-      getTestScheduler().flush();
+      Scheduler.get().flush();
       expect(router.navigate).not.toHaveBeenCalled();
     });
 
     it('should redirect to estimates when company setup completes after user settings are already loaded', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
       const store = TestBed.inject<any>(Store);
       store.setState({
         [USER_SETTINGS_FEATURE_KEY]: {
@@ -148,19 +149,20 @@ describe('OrchestrationEffects', () => {
 
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToLandingPage$.subscribe();
-      getTestScheduler().flush();
+      Scheduler.get().flush();
+      expect(router.navigate).toHaveBeenCalledTimes(1);
       expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
     });
   });
 
   describe('selectOrCreateEstimate$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimatesActionTypes.SelectEstimate}`, () => {
+    it('should dispatch initializeEstimateTree when SelectEstimate action is dispatched', () => {
       actions$ = hot('a', { a: new SelectEstimate('123') });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
     });
 
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimatesActionTypes.EstimateCreated}`, () => {
+    it('should dispatch initializeEstimateTree when EstimateCreated action is dispatched', () => {
       actions$ = hot('a', { a: new EstimateCreated(undefined) });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));

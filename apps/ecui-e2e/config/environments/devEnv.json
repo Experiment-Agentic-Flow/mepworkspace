@@ -1,0 +1,30 @@
+{
+  "Environment": "dev",
+  "BaseUrl": "https://dev-ecui.trimbleplatform.ninja",
+  "LinuxLogFolder": null,
+  "MongoDbSettings": {
+    "DatabaseName": ""
+  },
+  "EcuiAuthorizationSettings": {
+    "TransformClaims": true
+  },
+  "AutomationLogin": true,
+  "ProjectsApiBaseUrl": "https://app.stage.connect.trimble.com",
+  "_projectsApiBaseUrl_note": "Intentionally points to staging — no separate dev Connect API endpoint exists. DO NOT change to the production URL (app.connect.trimble.com); the fixture prod-guard will block it, but the data would be at risk.",
+  "PlatformServicesApiBaseUrl": "https://dev-services.trimbleplatform.ninja",
+  "_platformServicesApiBaseUrl_note": "Hosts /estimatedata, /estimatelineitem, /takeofforchestrators on dev. See libs/shared/platform/tokens.ts > platformServicesNaTokenFactory for resolution. DO NOT change to a production URL.",
+  "LayersApiBaseUrl": "https://org-api.us-east-1.stage.connect.trimble.com",
+  "_layersApiBaseUrl_note": "Trimble Connect Organisation API used by the test framework to provision LayersTree documents for API-seeded estimates. Pinned to US-East-1 stage because the dev tenant we currently run against lives in that region. If the test user is in a different region, change this to the matching org-api host (e.g. eu-west-1, ap-southeast-1).",
+  "Users": {
+    "UserList": [
+      {
+        "CompanyName": "ProjectOwner",
+        "CredentialsKey": "E2ETestUser:Primary:Password",
+        "Password": "",
+        "RegionIndustryId": "ProjectOwner",
+        "UserAccountType": "automation",
+        "UserName": "E2ETestUser:Primary:Username"
+      }
+    ]
+  }
+}

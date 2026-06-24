@@ -1,20 +1,21 @@
 import { DataType, TemplateFieldInfo, DataEntryMode } from "@hcworkspace/ecui/utils-common-model";
 import { TypeId } from './TypeId';
-import { EstimateItem } from './EstimateItem';
+import { EstimateItem } from './estimate-item';
 import { WbsItem } from './WbsItem';
 import { WbsType } from './WbsType';
-import { CostType } from './CostType';
-import { CostItem, CostItemValueToTextMaps } from './CostItem';
-import { CostCenter } from './CostCenter';
+import { CostType } from './cost-type';
+import { CostItem } from './cost-item';
+import { CostItemValueToTextMaps } from './cost-item-value-to-text-maps';
+import { CostCenter } from './cost-center';
 import { ItemDto as EstimateItemDto, CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ConversionUnitKey, CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { WbsItemDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { TotalsPageRowItem } from './totalspagerowitem';
+import { TotalsPageItemValueToTextMaps, TotalsPageRowItem } from './totals-page-row-item';
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from './totalspageitem';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { Estimate, EstimateInfo, EstimateInfoSections } from "./Estimate";
+import { Estimate, EstimateInfo, EstimateInfoSections } from "./estimate";
 import { EstimateInfoSectionClient, EstimateInfoSectionJobEstimate } from "@hcworkspace/ecui/shared/estimates/data-access";
 
 export enum DefaultFormat {
@@ -24,6 +25,8 @@ export enum DefaultFormat {
 
   // 2 decimals, show currency symbol. Hide zeros
   total = "C2:Z-",
+
+  totalsPage = "C0:Z-",
 
   // 2 decimals, show currency symbol. Hide zeros
   unitCostRate = "C2:Z-",
@@ -65,7 +68,7 @@ enum DefaultWidth {
   name = 250,
 
   datetime = 200,
-
+  enum = 100,
   // any field not listed above
   default = 150,
 }
@@ -134,11 +137,10 @@ export class EstimateFieldInfoTemplates {
 
     // equipment LabEq fields
     { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameCode}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("code"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.costItemCode, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
-    // When we implement Equipment rate tables, we will need these fields again. so as for now commenting it out
-    // { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameCode}} Name", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("nameFromCode"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.costItemCode, align: "left", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
-    // { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameRateTableDatabaseName}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("rateTableDatabaseName"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.costItemCode, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.AutoComplete, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
-    // { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameRateTableName}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("rateTableName"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.costItemCode, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.AutoComplete, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
-    // { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameRateTableColumnName}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("rateTableColumnName"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.costItemCode, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.AutoComplete, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
+    { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameCode}} Name", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("nameFromCode"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.costItemCode, align: "left", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
+    { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameRateTableDatabaseName}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("rateTableDatabaseName"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.costItemCode, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.AutoComplete, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
+    { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameRateTableName}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("rateTableName"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.costItemCode, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.AutoComplete, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
+    { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameRateTableColumnName}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("rateTableColumnName"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.costItemCode, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.AutoComplete, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
 
     { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameConversion}} (Time/Qty)", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("conversion"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.hasHours },
     { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameConversion}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("conversionByUnit"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.hasHours },
@@ -186,47 +188,43 @@ export class EstimateFieldInfoTemplates {
     { fieldInfo: { fieldDisplayName: "{{name}}", fieldName: EstimateItem.nameof("wbsItemsByCode") + ".{{code}}", dataType: DataType.Object, /*wordWrap: false, */ format: "", width: DefaultWidth.name, align: "left", readOnly: false, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.WbsType, templateTestProperty: "" },
   ];
 
-  static getTemplateFieldsEstimateItems(enableLaborRateTables: boolean = false, enableAlternates: boolean = false): TemplateFieldInfo[] {
+  static getTemplateFieldsEstimateItems(enableAlternates: boolean = false, enableEquipmentFleetTables: boolean = false): TemplateFieldInfo[] {
     let fieldTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
 
-    if (enableLaborRateTables && enableAlternates) {
-      return fieldTemplates;
-    } else {
-      if (!enableAlternates) {
-        fieldTemplates = fieldTemplates.filter(template => template.fieldInfo.fieldName != EstimateItem.nameof("isActive"));
-      }
+    if (!enableAlternates) {
+      fieldTemplates = fieldTemplates.filter(template => template.fieldInfo.fieldName != EstimateItem.nameof("isActive"));
+    }
 
-      if (!enableLaborRateTables) {
-        fieldTemplates = EstimateFieldInfoTemplates.cloneForNoRateTables(fieldTemplates);
-      }
+    if (!enableEquipmentFleetTables) {
+      fieldTemplates = EstimateFieldInfoTemplates.cloneForNoEquipmentFleetTables(fieldTemplates);
     }
 
     return fieldTemplates;
   }
 
-  private static cloneForNoRateTables(fieldTemplates: TemplateFieldInfo[]): TemplateFieldInfo[] {
+  private static cloneForNoEquipmentFleetTables(fieldTemplates: TemplateFieldInfo[]): TemplateFieldInfo[] {
     const fieldSuffixesToRemove = [
       CostItem.nameof("nameFromCode"),
       CostItem.nameof("rateTableDatabaseName"),
       CostItem.nameof("rateTableName"),
       CostItem.nameof("rateTableColumnName")
     ];
-    const codeFieldSuffix = CostItem.nameof("code");
 
-    return fieldTemplates
-      .filter(template => !fieldSuffixesToRemove.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`)))
-      .map(template => {
-        const clonedTemplate: TemplateFieldInfo = {
-          ...template,
-          fieldInfo: { ...template.fieldInfo }
-        };
+    return fieldTemplates.filter(template => {
+      if (!fieldSuffixesToRemove.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`))) {
+        return true;
+      }
 
-        if (clonedTemplate.fieldInfo.fieldName.endsWith(`.${codeFieldSuffix}`)) {
-          clonedTemplate.fieldInfo.dataEntryMode = DataEntryMode.TextInput;
-        }
+      return !EstimateFieldInfoTemplates.isEquipmentCostTypeTemplate(template);
+    });
+  }
 
-        return clonedTemplate;
-      });
+  private static isEquipmentCostTypeTemplate(template: TemplateFieldInfo): boolean {
+    if (template.templateTableTypeId !== TypeId.CostType || typeof template.templateTestProperty !== "function") {
+      return false;
+    }
+
+    return template.templateTestProperty({ costCategory: CostCategory.Equipment } as CostType) === true;
   }
 
   static translateDisplayNames(typeId: TypeId, transLocoService: TranslocoService, fieldName: string, subrecord?: object): string {
@@ -336,17 +334,18 @@ export class EstimateFieldInfoTemplates {
   static templateFieldsTotalsPageRowItems: TemplateFieldInfo[] = [
 
     { fieldInfo: { fieldDisplayName: "Id", fieldName: TotalsPageRowItem.nameof("id"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.id, align: "left", readOnly: true, nonEditable: true, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined }, templateTableTypeId: "", templateTestProperty: "" },
+    { fieldInfo: { fieldDisplayName: "Percent", fieldName: TotalsPageRowItem.nameof("percent"), dataType: DataType.Number, /*wordWrap: false, */ format: "P2", width: DefaultWidth.enum, align: "left", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: "", templateTestProperty: "" },
+    { fieldInfo: { fieldDisplayName: "Markup Type", fieldName: TotalsPageRowItem.nameof("calcType"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: DefaultWidth.enum, align: "left", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: TotalsPageItemValueToTextMaps.calcType }, templateTableTypeId: "", templateTestProperty: "" },
+    { fieldInfo: { fieldDisplayName: "Markup Value", fieldName: TotalsPageRowItem.nameof("value"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: "", templateTestProperty: "" },
     { fieldInfo: { fieldDisplayName: "Name", fieldName: TotalsPageRowItem.nameof("name"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.name, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: "", templateTestProperty: "" },
-    { fieldInfo: { fieldDisplayName: "Percent", fieldName: TotalsPageRowItem.nameof("percent"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: "", templateTestProperty: "" },
-    { fieldInfo: { fieldDisplayName: "Total", fieldName: TotalsPageRowItem.nameof("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.total, width: DefaultWidth.number, align: "right", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: "", templateTestProperty: "" },
+    { fieldInfo: { fieldDisplayName: "Total", fieldName: TotalsPageRowItem.nameof("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.totalsPage, width: DefaultWidth.number, align: "right", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: "", templateTestProperty: "" },
     { fieldInfo: { fieldDisplayName: "Hours", fieldName: TotalsPageRowItem.nameof("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: "", templateTestProperty: "" },
     { fieldInfo: { fieldDisplayName: "Tag", fieldName: TotalsPageRowItem.nameof("tag"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.name, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: "", templateTestProperty: "" },
-
-    // Due to MEPTW-3162 commented this
-    // { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameQuantity}}", fieldName: TotalsPageRowItem.nameof("calculatedTotalsByCostTypeCode") + ".{{code}}." + FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: "displayNameQuantity" },
-    // { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameTotal}}", fieldName: TotalsPageRowItem.nameof("calculatedTotalsByCostTypeCode") + ".{{code}}." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.total, width: DefaultWidth.currency, align: "right", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: "displayNameTotal" },
-    // these two are for the future when we support "horizontal" totals page views.
-    // These two will actually expand out into one orw two entries per cost type
+    { fieldInfo: { fieldDisplayName: "{{name}}", fieldName: TotalsPageRowItem.nameof("calculatedTotalsByCostTypeCode") + ".{{code}}." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.totalsPage, width: DefaultWidth.currency, align: "right", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Labor },
+    { fieldInfo: { fieldDisplayName: "{{name}}", fieldName: TotalsPageRowItem.nameof("calculatedTotalsByCostTypeCode") + ".{{code}}." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.totalsPage, width: DefaultWidth.currency, align: "right", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Material },
+    { fieldInfo: { fieldDisplayName: "{{name}}", fieldName: TotalsPageRowItem.nameof("calculatedTotalsByCostTypeCode") + ".{{code}}." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.totalsPage, width: DefaultWidth.currency, align: "right", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
+    { fieldInfo: { fieldDisplayName: "{{name}}", fieldName: TotalsPageRowItem.nameof("calculatedTotalsByCostTypeCode") + ".{{code}}." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.totalsPage, width: DefaultWidth.currency, align: "right", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Subcontractor },
+    { fieldInfo: { fieldDisplayName: "{{name}}", fieldName: TotalsPageRowItem.nameof("calculatedTotalsByCostTypeCode") + ".{{code}}." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.totalsPage, width: DefaultWidth.currency, align: "right", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Other },
   ];
 
   static templateFieldsTotalsPageItems: TemplateFieldInfo[] = [

@@ -1,7 +1,8 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
+import { MEPEstimateDto } from '../models/dto/mep-estimate-dto';
+import { CreateMEPEstimateDto } from '../models/dto/create-mep-estimate-dto';
 import { ESTIMATE_DATA_BASE_URI } from "@hcworkspace/shared/estimating/estimates/tokens";
 
 @Injectable({

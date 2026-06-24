@@ -11,8 +11,8 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TitleBarDropdownComponent } from './components/titlebar-dropdown/titlebar-dropdown.component';
 import {
   AttributeListPanelComponent,
-  Attribute,
 } from './components/attribute-list-panel/attribute-list-panel.component';
+import { Attribute } from './components/attribute-list-panel/attribute.directive';
 import { AutoCompleteComponent } from './components/autoComplete/auto-complete.component';
 import { BreadcrumbComponent } from './components/breadcrumb/breadcrumb.component';
 import { BsComboBoxComponent } from './components/bs-combobox/bs-combobox.component';

@@ -1,5 +1,6 @@
-import { EstimateItem } from '../../data/EstimateItem';
-import { Pass, PassTable, PassType, PassValue } from '../../data/pass';
+import { EstimateItem } from '../../data/estimate-item';
+import { Pass, PassType, PassValue } from '../../data/pass';
+import { PassTable } from '../../data/pass-table';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   FieldPath,

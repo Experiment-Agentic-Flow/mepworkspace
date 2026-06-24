@@ -1,8 +1,7 @@
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { EstimateAssembliesTakeoffContainerFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -10,27 +9,28 @@ import { Observable } from 'rxjs';
   templateUrl: './estimate-assemblies-takeoff-container.component.html',
   styleUrls: ['./estimate-assemblies-takeoff-container.component.scss'],
   providers: [EstimateAssembliesTakeoffContainerFacade],
-  standalone: false
+  standalone: false,
 })
 export class EstimateAssembliesTakeoffContainerComponent implements OnInit {
   @Input() gridStoreKey = 'estimate-assemblies-grid';
 
   isDisplayTakeoffEstimateAssemblyPanel$: Observable<boolean>;
   isTakeoffPanelVisible = false;
-  private coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(private estimateAssembliesTakeoffContainerFacade: EstimateAssembliesTakeoffContainerFacade) {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isTakeoffPanelVisible = false;
     });
   }
 
   ngOnInit(): void {
-    this.isDisplayTakeoffEstimateAssemblyPanel$ = this.estimateAssembliesTakeoffContainerFacade.isDisplayTakeoffEstimateAssemblyPanel$;
+    this.isDisplayTakeoffEstimateAssemblyPanel$ =
+      this.estimateAssembliesTakeoffContainerFacade.isDisplayTakeoffEstimateAssemblyPanel$;
   }
 
-  onTakeoffContentSelected(item: EstimateLineItem) {
-    this.estimateAssembliesTakeoffContainerFacade.takeoffContentSelected(item);
-     this.isTakeoffPanelVisible = true;
+  onTakeoffAssemblyClicked(assembly: { itemId: string; catalog: string }) {
+    this.estimateAssembliesTakeoffContainerFacade.takeoffContentSelected(assembly);
+    this.isTakeoffPanelVisible = true;
   }
 }

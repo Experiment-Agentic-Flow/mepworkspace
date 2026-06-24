@@ -169,6 +169,11 @@
     }
 
     <main class="main-content">
+      @if (routeLoading()) {
+        <div class="route-loading-overlay" aria-hidden="true">
+          <div class="route-loading-stripe"></div>
+        </div>
+      }
       <router-outlet></router-outlet>
     </main>
   </div>

@@ -12,8 +12,9 @@ import {
   LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { DEFAULT_STYLE_NAME, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -49,7 +50,7 @@ describe('LayersFacade', () => {
     manageLayersVisible: false,
     isLayerDeleteInProgress: false,
     selectedLayerId: null,
-    activeLayerId: null,
+    activeLayerName: DEFAULT_STYLE_NAME,
     customerLayerTemplateForestId: null,
     layerTemplates: [],
     isSaveTemplateDialogOpen: false,
@@ -61,6 +62,7 @@ describe('LayersFacade', () => {
   let licenseApi: LicenseApi;
   let applicationSettingsApi: ApplicationSettingsApi;
   let annotationStylesApi: AnnotationStylesApi;
+  let userSettingsApi: UserSettingsApi;
   let licenseAccountIdSignal: WritableSignal<string>;
   let regionSignal: WritableSignal<Region>;
   let defaultLayersProvider: DefaultLayersProvider;
@@ -89,6 +91,16 @@ describe('LayersFacade', () => {
       },
     });
 
+    userSettingsApi = MockService(UserSettingsApi, {
+      get userSettings() {
+        return signal({});
+      },
+      get loadedPromise() {
+        return Promise.resolve();
+      },
+      updateUserSettings: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         LayersFacade,
@@ -97,6 +109,7 @@ describe('LayersFacade', () => {
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: DefaultLayersProvider, useValue: defaultLayersProvider },
         { provide: LicenseApi, useValue: licenseApi },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
     });
 
@@ -519,6 +532,78 @@ describe('LayersFacade', () => {
     });
   });
 
+  describe('syncActiveLayerNameWithUserSettings', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should set active layer name when user settings contain it', async () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({ activeLayerName: 'active-layer-name' });
+      jest.spyOn(userSettingsApi, 'loadedPromise', 'get').mockReturnValue(Promise.resolve());
+      jest.spyOn(store, 'dispatch').mockImplementation();
+
+      TestBed.inject(LayersFacade);
+      await jest.runAllTimersAsync();
+
+      expect(store.dispatch).toHaveBeenCalledWith(LayersActions.setActiveLayerName({ layerName: 'active-layer-name' }));
+    });
+
+    it('should not set active layer name when user settings do not contain it', async () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({});
+      jest.spyOn(userSettingsApi, 'loadedPromise', 'get').mockReturnValue(Promise.resolve());
+      jest.spyOn(store, 'dispatch').mockImplementation();
+
+      TestBed.inject(LayersFacade);
+      await jest.runAllTimersAsync();
+
+      expect(store.dispatch).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: '[Layers] Set Active Layer Name' })
+      );
+    });
+
+    it('should update active layer name when active layer name differs from the active layer name from user settings', async () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({});
+      jest.spyOn(userSettingsApi, 'loadedPromise', 'get').mockReturnValue(Promise.resolve());
+      jest.spyOn(store, 'dispatch').mockImplementation();
+      store.overrideSelector(layersQuery.getActiveLayerName, 'other-layer-name');
+
+      TestBed.inject(LayersFacade);
+      await jest.runAllTimersAsync();
+
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('activeLayerName', 'other-layer-name');
+    });
+
+    it('should not update active layer name in user settings when active layer name equals active layer name from user settings', async () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({ activeLayerName: 'same-layer-name' });
+      jest.spyOn(userSettingsApi, 'loadedPromise', 'get').mockReturnValue(Promise.resolve());
+      jest.spyOn(store, 'dispatch').mockImplementation();
+      store.overrideSelector(layersQuery.getActiveLayerName, 'same-layer-name');
+
+      TestBed.inject(LayersFacade);
+      await jest.runAllTimersAsync();
+
+      expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+    });
+
+    it('should not update active layer name when loadedPromise does not resolve', async () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({ activeLayerName: 'active-layer-name' });
+      jest.spyOn(userSettingsApi, 'loadedPromise', 'get').mockReturnValue(new Promise<void>(() => {}));
+      jest.spyOn(store, 'dispatch').mockImplementation();
+
+      TestBed.inject(LayersFacade);
+      await jest.runAllTimersAsync();
+
+      expect(store.dispatch).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: '[Layers] Set Active Layer Name' })
+      );
+      expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+    });
+  });
+
   it('should be created', () => {
     const subject = TestBed.inject(LayersFacade);
     expect(subject).toBeTruthy();
@@ -547,18 +632,6 @@ describe('LayersFacade', () => {
       subject.toggleCreateLayerDialog(false);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.toggleCreateLayerDialog({ state: false }));
-    });
-  });
-
-  describe('resetActiveLayer', () => {
-    it('should dispatch the action resetActiveLayer', () => {
-      const mockStore = TestBed.inject(Store);
-      jest.spyOn(mockStore, 'dispatch');
-
-      const action = LayersActions.resetActiveLayer();
-      const subject = TestBed.inject(LayersFacade);
-      subject.resetActiveLayer();
-      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
 

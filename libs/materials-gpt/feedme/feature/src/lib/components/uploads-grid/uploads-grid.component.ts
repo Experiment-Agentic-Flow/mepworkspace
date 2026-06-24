@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import {
-  getIsDownloading,
   getReloadFileUploadsGrid,
   MaterialsGptUploadsFacade,
 } from '@hcworkspace/materials-gpt/feedme/data-access';
@@ -18,7 +17,6 @@ import { UploadStatusClassPipe } from '../../pipes/upload-status-class.pipe';
 import { UploadStatusIconPipe } from '../../pipes/upload-status-icon.pipe';
 import CustomStore from 'devextreme/data/custom_store';
 import { UploadsGridSearchComponent } from '../uploads-grid-search/uploads-grid-search.component';
-import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 import { PdfPreviewPopupComponent } from '../pdf-preview-popup/pdf-preview-popup.component';
 
 @Component({
@@ -51,10 +49,8 @@ export class UploadsGridComponent implements OnInit {
   selectedFileId: number;
   searchEnabled: boolean = false;
   searchText: string = '';
-  DocumentType = DocumentType;
   showPdfPreviewPopup: boolean = false;
   pdfBytes: ArrayBuffer | null = null;
-  isDownloading: boolean = false;
   previewFileName: string | null = null;
   documentTypeHeaderFilter = DocumentTypeHeaderFilter;
 
@@ -67,7 +63,6 @@ export class UploadsGridComponent implements OnInit {
   ngOnInit(): void {
     this.subscribeToReloadUploads();
     this.subscribeToToggleSearch();
-    this.subscribeToDownload();
     this.subscribeToFilePreview();
     this.dataSource = this.uploadsFacade.getGridDataSource(
       (count) => {
@@ -113,10 +108,6 @@ export class UploadsGridComponent implements OnInit {
     this.previewFileName = event.data.fileName;
   }
 
-  download(event: RowClickEvent): void {
-    this.uploadsFacade.downloadFile(event.data.id, event.data.fileName);
-  }
-
   private subscribeToReloadUploads(): void {
     this.store
       .select(getReloadFileUploadsGrid)
@@ -141,15 +132,6 @@ export class UploadsGridComponent implements OnInit {
       });
   }
 
-  private subscribeToDownload(): void {
-    this.store
-      .select(getIsDownloading)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((isDownloading) => {
-        this.isDownloading = isDownloading;
-      });
-  }
-
   private subscribeToFilePreview(): void {
     this.uploadsFacade.previewFile$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((previewFile) => {
       if (previewFile) {
@@ -163,7 +145,7 @@ export class UploadsGridComponent implements OnInit {
       | string[]
       | null
       | undefined;
-      
+
     if (!excluded?.length) {
       return;
     }

@@ -5,7 +5,6 @@ import {
   FilterData,
   Filters,
   DEFAULT_FILTER_VALUE,
-  FERGUSON_FEATURED_LABEL,
   MIN_OPTIONS_TO_ENABLE_FILTER,
   SubFiltersItem,
 } from '@hcworkspace/vendorweb3d/search/model';
@@ -24,12 +23,9 @@ export class FiltersComponent implements OnInit, OnDestroy {
   filtersData: FilterData[];
   showClearBtn = false;
   showCategories = false;
-  fergusonFilter = false;
   defaultFilters: Filters = {
     categories: [],
     manufacturers: [],
-    alternateManufacturers: [],
-    brands: [],
     materials: [],
     installTypes: [],
     productTypes: [],
@@ -37,10 +33,6 @@ export class FiltersComponent implements OnInit, OnDestroy {
     pressureClass: [],
   };
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
-  private readonly hiddenFilterTypes = new Set<string>(['manufacturers']);
-  private readonly filterDisplayNameMap: Record<string, string> = {
-    alternateManufacturers: 'Manufacturers',
-  };
   private readonly unsubscribe = new Subject<void>();
 
   constructor(
@@ -73,19 +65,8 @@ export class FiltersComponent implements OnInit, OnDestroy {
   subscribeToQueryParams(): void {
     this.activatedRoute.queryParams.subscribe((params) => {
       this.showCategories = params['showCategories'];
-      this.fergusonFilter = params[FERGUSON_FEATURED_LABEL];
       this.showClearBtn = FILTERS_TYPES.some((type) => type in params);
     });
-  }
-
-  switchFergusonFilter(value: boolean): void {
-    this.fergusonFilter = value;
-    this.searchControlService.setIgnoreToggle(false);
-    if (this.fergusonFilter) {
-      this.queryParamsService.setFilterQuery(FERGUSON_FEATURED_LABEL, this.fergusonFilter);
-    } else {
-      this.queryParamsService.removeQueryParams([FERGUSON_FEATURED_LABEL]);
-    }
   }
 
   clearFilters(): void {
@@ -101,7 +82,6 @@ export class FiltersComponent implements OnInit, OnDestroy {
 
   private filtersAdapter(filters: Filters): FilterData[] {
     return Object.keys(filters)
-      .filter((key) => !this.hiddenFilterTypes.has(key))
       .map((key) => this.createFilterData(key, filters[key as keyof Filters]));
   }
 
@@ -116,7 +96,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
   }
 
   private getFilterDisplayName(type: string): string {
-    return this.filterDisplayNameMap[type] ?? this.formatCamelCaseToSpaces(type);
+    return this.formatCamelCaseToSpaces(type);
   }
 
   private createFilterItems(formattedKey: string, items: SubFiltersItem[]): FilterItem[] {

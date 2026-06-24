@@ -3,6 +3,7 @@ import {
   AddModelVersionDetails,
   ConnectFileVersion,
   Model3D,
+  ModelVersionConfig,
   Update3DModelRequest,
   UpdateModelVersionFieldRequest,
 } from '@hcworkspace/livecount/models/model';
@@ -69,11 +70,11 @@ export const updateModelVersionField = createAction(
   ModelsActionTypes.updateModelVersionField,
   props<{ request: UpdateModelVersionFieldRequest }>()
 );
-export const updateModelFieldSuccess = createAction(
+export const updateModelVersionFieldSuccess = createAction(
   ModelsActionTypes.updateModelVersionFieldSuccess,
-  props<{ request: UpdateModelVersionFieldRequest }>()
+  props<{ modelId: string; version: ModelVersionConfig }>()
 );
-export const updateModelFieldError = createAction(
+export const updateModelVersionFieldError = createAction(
   ModelsActionTypes.updateModelVersionFieldError,
   props<{ error: any }>()
 );

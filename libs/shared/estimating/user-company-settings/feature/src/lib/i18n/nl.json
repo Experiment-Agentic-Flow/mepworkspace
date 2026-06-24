@@ -39,7 +39,9 @@
     "pointText": "Punttekst",
     "showWhenSelected": "Laten zien wanneer geselecteerd",
     "showNever": "Nooit tonen",
-    "showAlways": "Altijd tonen"
+    "showAlways": "Altijd tonen",
+    "annotationDisplay": "Affichage des annotations",
+    "unlinkedTakeoffOpacity": "Niet-gelinkte annotatie ondoorzichtigheid"
   },
   "canvasMaximumZoomSettings": {
     "maximumZoomLevel": "Maximaal zoomniveau",

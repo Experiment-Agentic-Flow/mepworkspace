@@ -1,8 +1,8 @@
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { JsonPatch, JsonPatchItem } from '@hcworkspace/ecui/utils-common';
 
 export interface ItemsPatchChunk {
   chunkIndex: number;
   chunkSize: number;
-  patches: { [itemId: string]: JsonPatch; };
+  patches: { [itemId: string]: JsonPatchItem[]; };
   errorMessage: string;
 }

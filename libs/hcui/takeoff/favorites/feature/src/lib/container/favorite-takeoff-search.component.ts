@@ -1,7 +1,7 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -22,9 +22,9 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
   destroyed$ = new Subject<void>();
   showLibraryItemPanel = false;
   showAssemblyPanel = false;
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(
-    private coreTakeoffFacade: CoreTakeoffFacade,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private stateService: TakeoffFavoritesFeatureStateServiceInterface,
@@ -35,7 +35,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.providerConfigs$ = this.stateService.searchProviderConfigs$.pipe(takeUntil(this.destroyed$));
 
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {
+    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {
       this.showAssemblyPanel = false;
       this.showLibraryItemPanel = false;
     });

@@ -1,11 +1,5 @@
-import { Component, ContentChildren, QueryList, Directive, Input } from "@angular/core"
-
-
-@Directive({ selector: '[attribute]' })
-export class Attribute {
-  @Input("attribute-name") name: string;
-  @Input("attribute-value") value: string;
-}
+import { Component, ContentChildren, QueryList } from "@angular/core"
+import { Attribute } from './attribute.directive';
 
 /**
  * Component used to display attributes with a label and value in a panel.

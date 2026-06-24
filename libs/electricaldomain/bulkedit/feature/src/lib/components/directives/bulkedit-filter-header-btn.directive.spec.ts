@@ -60,16 +60,16 @@ describe('BulkEditFilterHeaderBtnDirective', () => {
       expect(gridElement.querySelectorAll('.bulkedit-filter-header-btn')).toHaveLength(1);
     });
 
-    it('should skip cells with non-numeric aria-colindex', () => {
+    it('should create buttons even when aria-colindex is missing', () => {
       const gridElement = buildGridDom(`
-        <td aria-colindex="abc"></td>
-        <td aria-colindex="1.5"></td>
-        <td aria-colindex="2"></td>
+        <td></td>
+        <td></td>
+        <td></td>
       `);
 
       host.directive.sync(gridElement);
 
-      expect(gridElement.querySelectorAll('.bulkedit-filter-header-btn')).toHaveLength(1);
+      expect(gridElement.querySelectorAll('.bulkedit-filter-header-btn')).toHaveLength(3);
     });
 
     it('should not create duplicate buttons on repeated sync', () => {
@@ -116,6 +116,41 @@ describe('BulkEditFilterHeaderBtnDirective', () => {
       (triggers[1] as HTMLElement).click();
 
       expect(dispatchSpy).toHaveBeenCalled();
+    });
+
+    it('should target the matching header filter in the same table section', () => {
+      const gridElement = host.gridHost.nativeElement;
+      gridElement.innerHTML = `
+        <table data-section="left">
+          <tr class="dx-header-row">
+            <td><span class="dx-header-filter" data-filter="left-1"></span></td>
+          </tr>
+          <tr class="dx-datagrid-filter-row">
+            <td></td>
+          </tr>
+        </table>
+        <table data-section="right">
+          <tr class="dx-header-row">
+            <td><span class="dx-header-filter" data-filter="right-1"></span></td>
+          </tr>
+          <tr class="dx-datagrid-filter-row">
+            <td></td>
+          </tr>
+        </table>
+      `;
+
+      const leftHeaderFilter = gridElement.querySelector('[data-filter="left-1"]') as HTMLElement;
+      const rightHeaderFilter = gridElement.querySelector('[data-filter="right-1"]') as HTMLElement;
+      const leftDispatchSpy = jest.spyOn(leftHeaderFilter, 'dispatchEvent');
+      const rightDispatchSpy = jest.spyOn(rightHeaderFilter, 'dispatchEvent');
+
+      host.directive.sync(gridElement);
+
+      const triggers = gridElement.querySelectorAll('.bulkedit-filter-header-btn');
+      (triggers[1] as HTMLElement).click();
+
+      expect(rightDispatchSpy).toHaveBeenCalledWith(expect.any(MouseEvent));
+      expect(leftDispatchSpy).not.toHaveBeenCalled();
     });
   });
 

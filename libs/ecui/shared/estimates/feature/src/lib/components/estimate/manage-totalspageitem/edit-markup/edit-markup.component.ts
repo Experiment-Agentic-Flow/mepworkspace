@@ -8,7 +8,8 @@ import {
   AfterViewChecked,
   OnChanges,
 } from '@angular/core';
-import { TotalsPageEditItem, TpiUndoHelper } from '../manage-totalspageitem.component';
+import { TotalsPageEditItem } from '../totals-page-edit-item';
+import { TpiUndoHelper } from '../tpi-undo-helper';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   FilterModel,
@@ -31,7 +32,7 @@ import {
   ConditionInfo
 } from '@hcworkspace/ecui/utils-common-model';
 import { MarkupCalcType, TotalsPageItem } from '../../../../data/totalspageitem';
-import { EstimateValidator } from '../../../create/create-estimate.component';
+import { EstimateValidator } from '../../../create/estimate-validator';
 import { cloneDeep } from 'lodash';
 import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 

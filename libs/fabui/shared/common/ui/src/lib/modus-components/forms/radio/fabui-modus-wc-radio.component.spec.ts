@@ -22,10 +22,28 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
     @Output() inputBlur = new EventEmitter<void>();
   }
 
-  return { ModusWcRadio };
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-label',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputLabel {}
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-feedback',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputFeedback {}
+
+  return { ModusWcRadio, ModusWcInputLabel, ModusWcInputFeedback };
 });
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { FabuiModusWcRadio } from './fabui-modus-wc-radio.component';
@@ -35,6 +53,7 @@ describe('FabuiModusWcRadio', () => {
   let component: FabuiModusWcRadio;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [FabuiModusWcRadio],
     }).compileComponents();
@@ -90,6 +109,18 @@ describe('FabuiModusWcRadio', () => {
     component.setDisabledState(false);
 
     expect(component.isDisabled).toBe(false);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Inputs — disabled
+  // ---------------------------------------------------------------------------
+
+  it('should disable the underlying radio when radioDisabled input is true', () => {
+    fixture.componentRef.setInput('radioDisabled', true);
+    fixture.detectChanges();
+
+    const radio = fixture.debugElement.query(By.css('modus-wc-radio'));
+    expect(radio.componentInstance.disabled).toBe(true);
   });
 
   // ---------------------------------------------------------------------------
@@ -244,5 +275,67 @@ describe('FabuiModusWcRadio', () => {
     );
 
     expect(emitSpy).toHaveBeenCalledWith(false);
+  });
+
+  // ---------------------------------------------------------------------------
+  // ControlValueAccessor — NG_VALUE_ACCESSOR token
+  // ---------------------------------------------------------------------------
+
+  it('should register itself as ControlValueAccessor via NG_VALUE_ACCESSOR token', () => {
+    const accessor = fixture.debugElement.injector.get(NG_VALUE_ACCESSOR);
+
+    expect(accessor).toBeTruthy();
+  });
+
+  // ---------------------------------------------------------------------------
+  // Group mode (radioValue)
+  // ---------------------------------------------------------------------------
+
+  describe('group mode', () => {
+    it('should set currentValue to true when writeValue matches radioValue', () => {
+      fixture.componentRef.setInput('radioValue', 'option-a');
+      fixture.detectChanges();
+
+      component.writeValue('option-a');
+
+      expect(component.currentValue).toBe(true);
+    });
+
+    it('should set currentValue to false when writeValue does not match radioValue', () => {
+      fixture.componentRef.setInput('radioValue', 'option-a');
+      fixture.detectChanges();
+
+      component.writeValue('option-b');
+
+      expect(component.currentValue).toBe(false);
+    });
+
+    it('should emit radioValue string and call onChange when checked in group mode', () => {
+      fixture.componentRef.setInput('radioValue', 'option-a');
+      fixture.detectChanges();
+      const onChange = jest.fn();
+      component.registerOnChange(onChange);
+
+      component.onInputChange(
+        new CustomEvent('inputChange', { detail: { target: { checked: true } } })
+      );
+
+      expect(onChange).toHaveBeenCalledWith('option-a');
+      expect(component.currentValue).toBe(true);
+    });
+
+    it('should not call onChange when unchecked in group mode', () => {
+      fixture.componentRef.setInput('radioValue', 'option-a');
+      fixture.detectChanges();
+      const onChange = jest.fn();
+      component.registerOnChange(onChange);
+
+      component.onInputChange(
+        new CustomEvent('inputChange', { detail: { target: { checked: false } } })
+      );
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(component.currentValue).toBe(false);
+    });
   });
 });

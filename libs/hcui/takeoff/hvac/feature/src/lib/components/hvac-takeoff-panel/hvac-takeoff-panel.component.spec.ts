@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { MEPFormTemplateDirective, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
@@ -19,7 +19,7 @@ import { HvacTakeoffPanelComponent } from './hvac-takeoff-panel.component';
 
 describe('HvacTakeoffPanelComponent', () => {
   const hvacTakeoffFacade = MockService(HvacTakeoffFacade);
-  const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
+  const coreTakeoffApi = MockService(CoreTakeoffApi, { activeTakeoff$: of({} as any) });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -45,7 +45,7 @@ describe('HvacTakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -60,8 +60,8 @@ describe('HvacTakeoffPanelComponent', () => {
   describe('ngOnInit', () => {
     it('should set the active takeoff', () => {
       const activeTakeoff = { id: '123456', description: 'new description' };
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = of(activeTakeoff as any);
+      const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      coreTakeoffApi.activeTakeoff$ = of(activeTakeoff as any);
       const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
       fixture.detectChanges();
 
@@ -71,8 +71,8 @@ describe('HvacTakeoffPanelComponent', () => {
     it('should set the activeToolbarOption back to dimensions when takeoff is cancelled', () => {
       const activeTakeoff = { id: '123456', description: 'new description' };
       const activeTakeoffSubject = new BehaviorSubject(activeTakeoff);
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = activeTakeoffSubject.asObservable() as any;
+      const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      coreTakeoffApi.activeTakeoff$ = activeTakeoffSubject.asObservable() as any;
       const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -88,8 +88,8 @@ describe('HvacTakeoffPanelComponent', () => {
 
   it('should display item description', () => {
     const expectedDescription = 'item-description';
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.activeTakeoff$ = of({ description: expectedDescription } as any);
+    const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+    coreTakeoffApi.activeTakeoff$ = of({ description: expectedDescription } as any);
 
     const expectedForm = new FormGroup({});
 

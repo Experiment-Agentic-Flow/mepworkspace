@@ -1,14 +1,12 @@
 import { Subject, Subscription } from 'rxjs';
-import { Estimate } from './Estimate';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './EstimateItem';
-import { EstimatingEntity } from './TwineRec';
-import { CostItem } from './CostItem';
+import { Estimate } from './estimate';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './estimate-item';
+import { EstimatingEntity } from './estimating-entity';
+import { CostItem } from './cost-item';
 import { TotalsPageEngine } from './TotalsPageEngine';
-import {
-  EstimateComponent,
-  EstimateDataAccess,
-  ManageTotalsPageItemComponent,
-} from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateComponent } from '../components/estimate/estimate.component';
+import { EstimateDataAccess } from '../services/estimate-data-access';
+import { ManageTotalsPageItemComponent } from '../components/estimate/manage-totalspageitem/manage-totalspageitem.component';
 import { AddSubtractZero, CssStyleOverride, GroupRowFactory, UndoableViewRecManager, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import {
   TrackableChangeUpdate,
@@ -17,6 +15,7 @@ import {
   RepositoryById,
   TrackableChange,
   TrackableChangeAddRecord,
+  ConditionUtils,
   FieldUtils,
   FormatParse,
 } from '@hcworkspace/ecui/utils-common';
@@ -29,9 +28,9 @@ import { DataType, ValueToText,
 } from '@hcworkspace/ecui/utils-common-model';
 import { FieldPath, FormatValue } from '@hcworkspace/ecui/utils-common';
 import { TypeId } from './TypeId';
-import { TotalsPageRowItem, TotalsPageRowItemType } from './totalspagerowitem';
+import { TotalsPageRowItem, TotalsPageRowItemType } from './totals-page-row-item';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { TotalsPageItem } from './totalspageitem';
+import { TotalsPageItem, TotalsPageItemType } from './totalspageitem';
 import { WbsItem } from './WbsItem';
 import { TranslocoService } from '@jsverse/transloco';
 import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -52,7 +51,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     fieldName: string,
     dataType: DataType,
     format: string,
-    valueToTextMap: ValueToText[]
+    valueToTextMap: ValueToText[] | undefined
   ) => string;
 
   public fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
@@ -243,9 +242,9 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     fieldName: string,
     dataType: DataType,
     formatString: string,
-    valueToTextMap: ValueToText[]
+    valueToTextMap: ValueToText[] | undefined
   ): string {
-    let text: string = undefined;
+    let text: string | undefined = undefined;
 
     // if we get through these tests below and 'text' remains undefined, we know we can just take
     // the 'value' that was input to this method and format it normally
@@ -292,6 +291,46 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
           //handle Productivity Unit
           if (dataType === DataType.String && EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("conversionUnit"))) {
             text = this.getConversionUnitText(dataItem, value, fieldName);
+          }
+        }
+      }
+    } else if (dataItem instanceof TotalsPageRowItem) {
+      if (dataType === DataType.Number && fieldName === TotalsPageRowItem.nameof("calcType")) {
+        text = "";
+        if (dataItem.isMarkup) {
+          if (valueToTextMap) {
+            const vtt = valueToTextMap.find(vtt => vtt.value === value);
+            if (vtt) {
+              text = vtt.text;    
+            }
+          } else {
+            text = value.toString();
+          }
+        }
+      } else if (dataType === DataType.Number) {
+        const viewInfo = this.viewState.getViewInfo();
+        if (viewInfo?.rowFormattingRules?.length) {
+          for (let rule of viewInfo.rowFormattingRules) {
+            if (
+              rule.matchColumnFieldNames?.length && 
+              !rule.matchColumnFieldNames.some((fn) => FieldPath.matchPartialPaths(fn, fieldName))) {
+                break;
+            }
+
+            if (ConditionUtils.recordMatchesConditions(dataItem, rule.conditions)) {
+                formatString = rule.format;
+                break;
+            }
+          }
+        }
+
+        if (
+          (dataItem.type === TotalsPageRowItemType.TabularNetCostsPerUnit || dataItem.type === TotalsPageRowItemType.TabularGrandCostsPerUnit) && 
+          this.estimate.estimateInfo?.sections?.jobEstimate?.jobUnit
+        ) {
+          text = FormatValue.format(dataItem, value, fieldName, dataType, formatString);
+          if (text) {
+            text += " / " + this.estimate.estimateInfo.sections.jobEstimate.jobUnit;
           }
         }
       }
@@ -850,6 +889,22 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
 
     if (this.viewRecParent !== undefined) {
       viewRecs = this.viewRecParent.getAllChildren(this.viewRecTypeId);
+      if (this.viewRecTypeId === TypeId.TotalsPageRowItem) {
+        // Fill in the special row names
+        const typeAndKeys: { type: TotalsPageRowItemType, key: string }[] = [
+          { type: TotalsPageRowItemType.TabularPercentOfNetCosts, key: 'percentOfNetCostsRowName'},
+          { type: TotalsPageRowItemType.TabularPercentOfGrandCosts, key: 'percentOfGrandCostsRowName'},
+          { type: TotalsPageRowItemType.TabularNetCostsPerUnit, key: 'netCostsPerUnitRowName'},
+          { type: TotalsPageRowItemType.TabularGrandCostsPerUnit, key: 'grandCostsPerUnitRowName'},
+          { type: TotalsPageRowItemType.TabularHours, key: 'hoursRowName'},
+        ];
+        typeAndKeys.forEach((typeAndKey) => {
+          const rowItem = viewRecs.find(vr => vr instanceof TotalsPageRowItem && vr.type === typeAndKey.type) as TotalsPageRowItem;
+          if (rowItem) {
+            rowItem.name = this.translation.translate("fieldDisplayNames.totalsPageRowItem." + typeAndKey.key);  
+          }
+        });
+      }
     }
 
     return viewRecs;

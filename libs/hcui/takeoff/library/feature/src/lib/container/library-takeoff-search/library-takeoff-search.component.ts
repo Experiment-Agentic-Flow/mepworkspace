@@ -4,7 +4,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -20,12 +20,12 @@ export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   providerIdentifier = 'library';
   isTakeoffPanelVisible = false;
-  private coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private CoreTakeoffApi = inject(CoreTakeoffApi);
   constructor(
     private stateService: HcuiTakeoffLibraryFeatureStateService,
     private libraryTakeoffSearchFacade: LibraryTakeoffSearchFacade
   ) {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.CoreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isTakeoffPanelVisible = false;
     });
   }

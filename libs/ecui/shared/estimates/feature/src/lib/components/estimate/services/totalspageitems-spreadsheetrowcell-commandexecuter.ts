@@ -6,10 +6,10 @@ import { ChangeMethod, ChangeType, ColumnInfo, DataType } from "@hcworkspace/ecu
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from "@hcworkspace/ecui/ui-common";
 import { CommandState, ViewRec } from "@hcworkspace/ecui/ui-common";
 import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
-import { EstimatingEntity } from "../../../data/TwineRec";
-import { TotalsPageRowItem, TotalsPageRowItemType } from "../../../data/totalspagerowitem";
+import { EstimatingEntity } from '../../../data/estimating-entity';
+import { TotalsPageRowItem, TotalsPageRowItemType } from "../../../data/totals-page-row-item";
 import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
-import { Estimate } from "../../../data/Estimate";
+import { Estimate } from "../../../data/estimate";
 import { TranslocoService } from "@jsverse/transloco";
 import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { ModalAdapter } from "@hcworkspace/ecui/ui-common";
@@ -434,7 +434,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
           // copy only certain rows on totals page
           if (copyThisRow && row.dataItem && (row.dataItem instanceof TotalsPageRowItem)) {
             const tprowitem = row.dataItem as TotalsPageRowItem;
-            copyThisRow = tprowitem.type != TotalsPageRowItemType.CostType &&
+            copyThisRow = tprowitem.type != TotalsPageRowItemType.LedgerCostType &&
                                       !tprowitem.isNetCosts &&
                                       !tprowitem.isGrandTotal;
           }
@@ -513,7 +513,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
               const tpRowItem = row.dataItem as TotalsPageRowItem;
               if (canCopy) {
                 canCopy = tpRowItem.id &&
-                                    tpRowItem.type !== TotalsPageRowItemType.CostType &&
+                                    tpRowItem.type !== TotalsPageRowItemType.LedgerCostType &&
                                     !tpRowItem.isNetCosts &&
                                     !tpRowItem.isGrandTotal;
               }
@@ -539,7 +539,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
         const tpRow = row.dataItem as TotalsPageRowItem;
         // Sometimes dataItem is EstimateItem
         if (row.dataItem instanceof TotalsPageRowItem) {
-          canCopy = (row && ! ViewRow.isDummyRow(row) && tpRow.type !== TotalsPageRowItemType.CostType && tpRow.canCopyCell(column.fieldName));
+          canCopy = (row && ! ViewRow.isDummyRow(row) && tpRow.type !== TotalsPageRowItemType.LedgerCostType && tpRow.canCopyCell(column.fieldName));
         }
       }
     }
@@ -823,7 +823,11 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
     } else if (this.clipboard.containsRawText) {
       if (selection.isSingleCell && ViewRow.isDataItemRow(row)) {
         const tpRowItem = row.dataItem as TotalsPageRowItem;
-        canPaste = tpRowItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellPaste);
+        //make sure there is a 'col' - user can click on the column to the right of the last column and we will get here with a missing 'col'
+        if (col) {
+          canPaste = tpRowItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellPaste);
+        }
+
         if (canPaste) {
           canPaste = this.canPasteRawTextClipboardValue(col, row);
         }

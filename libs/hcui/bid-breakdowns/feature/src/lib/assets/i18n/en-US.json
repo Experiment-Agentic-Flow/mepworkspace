@@ -34,7 +34,7 @@
     "allocateCost": "Allocate Cost",
     "allocateCostTooltip": "Allocate costs to work breakdowns",
     "totals": {
-      "revisedTotals": "Revised totals",
+      "totals": "Totals",
       "remainder": "Remainder",
       "finalPrice": "Final price"
     },
@@ -43,7 +43,6 @@
       "total": "Total",
       "totalQty": "Total / Qty",
       "quantity": "Quantity",
-      "totalMaterialLabor": "Total Material & Labor",
       "material": "Material",
       "totalLaborHrs": "Total Labor (Hrs)",
       "totalLabor": "Total Labor",
@@ -62,7 +61,6 @@
       "markup": "Markup",
       "materialQty": "Material / Qty",
       "totalLaborQty": "Total Labor / Qty",
-      "totalMaterialLaborQty": "Total Material & Labor / Qty",
       "equipmentQty": "Equipment / Qty",
       "genExpQty": "Gen. Exp. / Qty",
       "subContractorsQty": "Sub-contractors / Qty",

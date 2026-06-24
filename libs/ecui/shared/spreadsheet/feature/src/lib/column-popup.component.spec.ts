@@ -3,7 +3,8 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { ColumnInfoOperations, ColumnPopupComponent } from './column-popup.component';
+import { ColumnPopupComponent } from './column-popup.component';
+import { ColumnInfoOperations } from './column-info-operations';
 import { FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
 import { AlignText, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { HttpClientModule } from '@angular/common/http';
@@ -34,6 +35,7 @@ describe('ColumnPopupComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(ColumnPopupComponent);
     component = fixture.componentInstance;
     component.id = 'cp';
@@ -43,50 +45,87 @@ describe('ColumnPopupComponent', () => {
   });
 
   describe('init', () => {
-    it('should create and init', () => {
-      expect(component).toBeTruthy();
-
+    it('should create component and initialize EditColumnLabel operation when column is provided', () => {
       const helper = new TestHelper(fixture.debugElement);
-      //const view = ViewInfo.create(ViewInfoType.User, 'UV1', '1');
       const columns: ViewColumnInfo[] = [new ViewColumnInfo('total', 'Total', DataType.String)];
       component.init(ColumnInfoOperations.EditColumnLabel, columns[0], 0);
       fixture.detectChanges();
 
+      expect(component).toBeTruthy();
       expect(helper.cantHaveIds([`${component.id}-paras`])).toEqual([]);
       expect(component.okDisabled).toBeFalsy();
       expect(component.name.errorCode).toBe('');
+      expect(component.operation).toBe(ColumnInfoOperations.EditColumnLabel);
+      expect(component.columnIndex).toBe(0);
+      expect(component.columnInfo).toBe(columns[0]);
     });
   });
 
   describe('validateNameKey', () => {
-    it('validateNameKey', () => {
+    it('should return true and have no errors when operation is EditColumnLabel and name is valid', () => {
       component.operation = ColumnInfoOperations.EditColumnLabel;
-      expect(component.validateNameKey()).toBeTruthy();
 
+      const result = component.validateNameKey();
+
+      expect(result).toBeTruthy();
+      expect(component.okDisabled).toBeFalsy();
+      expect(component.name.errorCode).toBe('');
+    });
+
+    it('should return true and not disable ok when name is a reserved key', () => {
       component.operation = ColumnInfoOperations.EditColumnLabel;
       component.name.value = ViewInfoKeys.Takeoff;
-      expect(component.validateNameKey()).toBeTruthy();
+
+      const result = component.validateNameKey();
+
+      expect(result).toBeTruthy();
       expect(component.okDisabled).toBeFalsy();
+    });
 
+    it('should return false and set error when name exceeds max length', () => {
+      component.operation = ColumnInfoOperations.EditColumnLabel;
       component.name.value = '0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789a';
-      expect(component.validateNameKey()).toBeFalsy();
 
+      const result = component.validateNameKey();
+
+      expect(result).toBeFalsy();
+      expect(component.name.errorCode).not.toBe('');
+    });
+
+    it('should disable ok button when name is undefined', () => {
+      component.operation = ColumnInfoOperations.EditColumnLabel;
       component.name.value = undefined;
+
       expect(component.okDisabled).toBeTruthy();
     });
   });
 
   describe('validateNameBlur', () => {
-    it('validateNameBlur', () => {
+    it('should return true and clear errors when operation is EditColumnLabel and name is valid', () => {
       component.operation = ColumnInfoOperations.EditColumnLabel;
-      expect(component.validateNameBlur()).toBeTruthy();
 
+      const result = component.validateNameBlur();
+
+      expect(result).toBeTruthy();
+      expect(component.name.errorCode).toBe('');
+    });
+
+    it('should return true when name has a non-empty value', () => {
       component.operation = ColumnInfoOperations.EditColumnLabel;
       component.name.value = 'hello';
-      expect(component.validateNameBlur()).toBeTruthy();
 
+      const result = component.validateNameBlur();
+
+      expect(result).toBeTruthy();
+    });
+
+    it('should return false when name is empty', () => {
+      component.operation = ColumnInfoOperations.EditColumnLabel;
       component.name.value = '';
-      expect(component.validateNameBlur()).toBeFalsy();
+
+      const result = component.validateNameBlur();
+
+      expect(result).toBeFalsy();
     });
   });
 

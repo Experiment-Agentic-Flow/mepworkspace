@@ -16,7 +16,7 @@ export const disconnectPricingUpdate = createAction(
 
 export const applyPricingUpdates = createAction(
   '[Pricing Update] Apply Pricing Updates',
-  props<{ pricingUpdateId: string; estimateId: string }>()
+  props<{ pricingUpdateId: string; estimateId: string, overwriteEstimatePrices: boolean }>()
 );
 
 export const pricingUpdateConnected = createAction(

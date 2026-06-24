@@ -83,9 +83,9 @@ describe('CableNeutralConductorSizingUi', () => {
         },
         reducedNeutralSizeId: {
           availableOptions: [
-            { value: 9, displayValue: '50 mm', available: true, notAvailableReason: ''},
-            { value: 10, displayValue: '70 mm', available: true, notAvailableReason: ''},
-            { value: 11, displayValue: '95 mm', available: true, notAvailableReason: ''}
+            { value: 9, size: 50, displayValue: '50 mm²', available: true, notAvailableReason: ''},
+            { value: 10, size: 70, displayValue: '70 mm²', available: true, notAvailableReason: ''},
+            { value: 11, size: 95, displayValue: '95 mm²', available: true, notAvailableReason: ''}
           ],
           available: true,
           notAvailableReason: '' 
@@ -112,9 +112,9 @@ describe('CableNeutralConductorSizingUi', () => {
         },
         reducedNeutralSizeId: {
           availableOptions: [
-            { value: 9, displayValue: '50 mm', available: true,  notAvailableReason: '' },
-            { value: 10, displayValue: '70 mm', available: true,  notAvailableReason: '' },
-            { value: 11, displayValue: '95 mm', available: true,  notAvailableReason: '' }
+            { value: 9, size: 50, displayValue: '50 mm²', available: true,  notAvailableReason: '' },
+            { value: 10, size: 70, displayValue: '70 mm²', available: true,  notAvailableReason: '' },
+            { value: 11, size: 95, displayValue: '95 mm²', available: true,  notAvailableReason: '' }
           ],
           available: true,
           notAvailableReason: ''
@@ -142,8 +142,8 @@ describe('CableNeutralConductorSizingUi', () => {
       const opts: NeutralSizeConductorOptions = {
         reducedNeutralSizeId: {
           availableOptions: [
-            { value: 9, displayValue: '50 mm', available: true },
-            { value: 10, displayValue: '70 mm', available: true }
+            { value: 9, size: 50, displayValue: '50 mm²', available: true },
+            { value: 10, size: 70, displayValue: '70 mm²', available: true }
           ]
         } as any,
         // No match in availableOptions
@@ -166,8 +166,8 @@ describe('CableNeutralConductorSizingUi', () => {
       const opts: NeutralSizeConductorOptions = {
         reducedNeutralSizeId: {
           availableOptions: [
-            { value: 9, displayValue: '50 mm²', available: true, notAvailableReason: '' },
-            { value: 10, displayValue: '70 mm²', available: true, notAvailableReason: '' }
+            { value: 9, size: 50, displayValue: '50 mm²', available: true, notAvailableReason: '' },
+            { value: 10, size: 70, displayValue: '70 mm²', available: true, notAvailableReason: '' }
           ],
           available: true,
           notAvailableReason: ''
@@ -210,8 +210,8 @@ describe('CableNeutralConductorSizingUi', () => {
     const opts: NeutralSizeConductorOptions = {
         availableOptions: 
         [
-          { value: 9, displayValue: '50 mm²', available: true, notAvailableReason: '' },
-          { value: 10, displayValue: '70 mm²', available: true, notAvailableReason: '' }
+          { value: 9, size: 50, displayValue: '50 mm²', available: true, notAvailableReason: '' },
+          { value: 10, size: 70, displayValue: '70 mm²', available: true, notAvailableReason: '' }
         ]} as any;
     const spyReducedNeutralSizeUpdated= jest.spyOn(cableFacade, 'reducedNeutralSizeUpdated');
 

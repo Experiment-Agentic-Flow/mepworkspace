@@ -8,7 +8,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { Observable, map, take } from 'rxjs';
 import {
   DomainType,
   IFabItem,
@@ -25,6 +25,10 @@ import {
 import * as AssemblyActions from './assembly.actions';
 import { assemblyQuery } from './assembly.selectors';
 import { ViewerStateMachineService } from '../../services/viewer/viewer-state-machine.service';
+import {
+  finalizeModelWpSeedForPanel,
+  resolveModelWpSeed,
+} from '../../mock-data/model-work-packages.mock';
 
 @Injectable({ providedIn: 'root' })
 export class AssemblyFacade {
@@ -67,6 +71,7 @@ export class AssemblyFacade {
   // Loading & Errors
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<string | null>;
+  public readonly fabricationDataInitialized$: Observable<boolean>;
 
   // Derived
   public readonly canCreateAssembly$: Observable<boolean>;
@@ -89,6 +94,7 @@ export class AssemblyFacade {
   public readonly createWorkPackageFailure$: Observable<{ error: string }>;
   public readonly updateWorkPackageSuccess$: Observable<{ workPackage: IFabItem }>;
   public readonly deleteWorkPackageSuccess$: Observable<{ workPackageId: string }>;
+  public readonly assignAssemblyToWorkPackageSuccess$: Observable<{ assemblyId: string; workPackageId: string }>;
 
   // ============================================
   // LOCAL SIGNALS (for UI state not in store)
@@ -135,6 +141,7 @@ export class AssemblyFacade {
 
     this.loading$ = this.store.pipe(select(assemblyQuery.selectLoading));
     this.error$ = this.store.pipe(select(assemblyQuery.selectError));
+    this.fabricationDataInitialized$ = this.store.pipe(select(assemblyQuery.selectFabricationDataInitialized));
 
     this.canCreateAssembly$ = this.store.pipe(select(assemblyQuery.selectCanCreateAssembly));
     this.assemblyStatusCounts$ = this.store.pipe(select(assemblyQuery.selectAssemblyStatusCounts));
@@ -153,6 +160,9 @@ export class AssemblyFacade {
     this.createWorkPackageFailure$ = this.actions$.pipe(ofType(AssemblyActions.createWorkPackageFailure));
     this.updateWorkPackageSuccess$ = this.actions$.pipe(ofType(AssemblyActions.updateWorkPackageSuccess));
     this.deleteWorkPackageSuccess$ = this.actions$.pipe(ofType(AssemblyActions.deleteWorkPackageSuccess));
+    this.assignAssemblyToWorkPackageSuccess$ = this.actions$.pipe(
+      ofType(AssemblyActions.assignAssemblyToWorkPackageSuccess)
+    );
   }
 
   // ============================================
@@ -176,6 +186,31 @@ export class AssemblyFacade {
 
   public loadWorkPackageData(modelId: string): void {
     this.store.dispatch(AssemblyActions.loadWorkPackageData({ modelId }));
+  }
+
+  /** Resolves after the next `loadWorkPackageDataSuccess` action (one-shot). */
+  public workPackageLoadComplete$(): Observable<void> {
+    return this.actions$.pipe(
+      ofType(AssemblyActions.loadWorkPackageDataSuccess),
+      take(1),
+      map(() => undefined),
+    );
+  }
+
+  /**
+   * Merge {@link MODEL_WP_SEED} + session runtime extras into the fabrication store
+   * for the given Trimble file id (panel row id). Safe to call after model load effects run.
+   */
+  public mergeRegistrySeedForModel(panelModelId: string, fileName?: string): void {
+    const seed = resolveModelWpSeed(panelModelId, fileName);
+    const hydrated = seed ? finalizeModelWpSeedForPanel(seed, panelModelId) : undefined;
+    this.store.dispatch(
+      AssemblyActions.mergeRegistryFabricationSeed({
+        panelModelId,
+        workPackages: hydrated?.workPackages ?? [],
+        assemblies: hydrated?.assemblies ?? [],
+      })
+    );
   }
 
   /**

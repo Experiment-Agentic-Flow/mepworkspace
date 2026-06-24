@@ -145,26 +145,41 @@
         }
       </div>
     }
-    <div class="filter">
-      <div class="filter-header">
-        {{ t('layers') }}
-      </div>
-      @for (layer of baseFilters.layers | keyvalue: keyValueLayerNamesComparator; track layer) {
+
+    @if (isVisibleLayersFilter()) {
+      <div class="filter">
+        <div class="filter-header">
+          {{ t('layers') }}
+        </div>
         <div class="filter-item">
-          @if (layer.value.isVisible) {
-            <label>
-              <input
-                type="checkbox"
-                [(ngModel)]="baseFilters.layers[layer.key].checked"
-                [disabled]="areBaseFiltersDisabled$ | async"
-                (change)="onCheckboxChange()"
-              />
-              <span>{{ baseFilters.layers[layer.key].name }}</span>
-            </label>
+          <label>
+            <input
+              type="checkbox"
+              [ngModel]="areAllLayersChecked()"
+              [disabled]="areBaseFiltersDisabled$ | async"
+              (change)="onSelectAllLayersCheckboxChange($event.target.checked)"
+              [indeterminate]="areLayersPartiallyChecked()"
+            />
+            <span>{{ t('selectAllLayers') }}</span>
+          </label>
+          @for (layer of baseFilters.layers | keyvalue: keyValueLayerNamesComparator; track layer) {
+            <div class="filter-item">
+              @if (layer.value.isVisible) {
+                <label>
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="baseFilters.layers[layer.key].checked"
+                    [disabled]="areBaseFiltersDisabled$ | async"
+                    (change)="onCheckboxChange()"
+                  />
+                  <span>{{ baseFilters.layers[layer.key].name }}</span>
+                </label>
+              }
+            </div>
           }
         </div>
-      }
-    </div>
+      </div>
+    }
   </div>
   @if (areBaseFiltersDisabled$ | async) {
     <div id="estimating-filters-enabled-warning">

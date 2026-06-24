@@ -1,109 +1,22 @@
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
-import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Subject } from 'rxjs';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { TypeId } from 'libs/ecui/shared/estimates/feature/src/lib/data/TypeId';
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { Enumerable } from '@hcworkspace/ecui/utils-common';
+import { GrandCostItem } from './grand-cost-item';
+import { CostItem } from './cost-item.interface';
+import { WbsItem, WbsType } from './wbs-type.interface';
+import { ItemRowCollections } from './item-row-collections.interface';
+import { Item } from './item.interface';
+import { ItemUpdate } from './item-update';
+import { RecalcedChanges } from './recalced-changes';
 
-export class GrandCostItem {
-  public displayNameUnitCost: string;
-  public displayNameTotal: string;
-  public totalUnitCost: number;
-  public total: number;
-  public costCenter: CostCenter;
-}
-
-export interface CostItem {
-  unitCost: number;
-  costType: { id: string; code: string; name: string; order: number };
-  //total: number;
-}
-
-// these interfaces help bridge between the estimate classes and the cost library classes
-
-export interface WbsType {
-  id: string;
-  code: string;
-  name: string;
-  order: number;
-  wbsHierarchy: WbsHierarchy;
-  wbsItems: Enumerable<WbsItem>;
-  isJobCostCategory: boolean;
-  isOnline: boolean;
-  isDefault: boolean;
-  wbsTypeClient: WbsTypeClients;
-  clientId: string;
-  parentWbsType?: WbsType;
-}
-
-export interface WbsItem {
-  id: string;
-  code: string;
-  name: string;
-  unit: string;
-  isUnassignedWbsItem: boolean;
-  keyQuantityType: string;
-  wbsType: WbsType;
-  parentWbsItem?: WbsItem;
-}
-
-export interface WbsHierarchy {
-  id: string;
-  code: string;
-  name: string;
-  isOnline: boolean;
-  wbsTypeClient: WbsTypeClients;
-  clientId: string;
-  wbsTypes: Enumerable<WbsType>;
-}
-
-// this is an interface that should implement the collections that are in a LibraryVM
-export interface ItemRowCollections {
-  wbsTypes: WbsType[];
-  wbsHierarchies: WbsHierarchy[];
-  costCenters: CostCenter[];
-  systemCostTypes: CostType[];
-  keyQuantityTypes: KeyQuantityType[];
-  labEqDbs: LabEqDbDto[];
-  labEqCrews: LabEqCrewDto[];
-  labEqFleets: LabEqCrewDto[];
-  labEqLaborRateTables: LabEqRateTableDto[];
-  labEqEquipmentRateTables: LabEqRateTableDto[];
-  formulas: Formula[];
-  units: UnitWithCode[];
-}
-
-export interface Item {
-  id: string;
-  code: string;
-  formulaId: string;
-  takeoffUnit: string;
-  keyQuantityType: string;
-  description: string;
-  memo:string;
-  imageId: string;
-  imageName: string;
-  isTaxable: boolean;
-  partNumber: string;
-  costItemsByCode: { [costTypeCode: string]: CostItem };
-  wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
-}
-
-// this object is used by the updated$ observables to communicate changes
-export class ItemUpdate<T> {
-  item: T;
-  fieldName: string;
-  // feel free to add any new properties that needs to be communicated as updated
-}
-
-export class RecalcedChanges {
-  fieldName: string; // this is the field that was changed to cause the changes
-  values: object;
-}
+// Re-export extracted types for backward compatibility with direct file imports
+export { GrandCostItem } from './grand-cost-item';
+export type { CostItem } from './cost-item.interface';
+export type { WbsType, WbsItem, WbsHierarchy } from './wbs-type.interface';
+export type { ItemRowCollections } from './item-row-collections.interface';
+export type { Item } from './item.interface';
+export { ItemUpdate } from './item-update';
+export { RecalcedChanges } from './recalced-changes';
 
 export class ItemRow {
 

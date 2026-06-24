@@ -15,24 +15,7 @@
     <div class="settings-content-panel">
       @if (selectedSettingLink === 'takeoff') {
         <div class="takeoff-2d-settings">
-          <div>
-            <mep-canvas-settings
-              [canvasSettingsViewModel]="canvasSettingsData"
-              (canvasSettingsChanged)="onCanvasSettingsChanged($event)"
-            ></mep-canvas-settings>
-          </div>
-          <div>
-            <mep-polar-settings
-              [polarSettingsViewModel]="polarSettingsData"
-              (polarSettingsChanged)="onPolarSettingsChanged($event)"
-            >
-            </mep-polar-settings>
-            <mep-maximum-zoom-level
-              [value]="canvasSettingsData?.maxZoomLevel"
-              (maximumZoomLevelChanged)="onMaximumZoomLevelChanged($event)"
-            >
-            </mep-maximum-zoom-level>
-          </div>
+          <mep-canvas-settings></mep-canvas-settings>
         </div>
       } @else if (selectedSettingLink === 'companyDetails') {
         <mep-company-details></mep-company-details>
@@ -52,7 +35,7 @@
         ></mep-keyboard-shortcuts-management>
       } @else if (selectedSettingLink === 'performanceSettings.performance') {
         <mep-performance-settings
-          [performanceSettingsViewModel]="performanceSettingsData"
+          [performanceSettingsViewModel]="performanceSettingsData()"
           (performanceSettingsChanged)="onPerformanceSettingsChanged($event)"
         >
         </mep-performance-settings>

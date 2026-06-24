@@ -1,20 +1,41 @@
 <div #managePropertyButton *transloco="let t" class="manage-property-wrapper">
-  <button
-    id="managePropertyButton"
-    class="btn image-button"
-    type="button"
-    [disabled]="disabled"
-    (click)="showManagePropertyPopup()"
-  >
-    <img src="assets/shared/images/column-property.svg" alt="" />
-  </button>
+  @if (isMergePropertiesEnabled()) {
+    <dx-drop-down-button
+      id="managePropertyDropdownButton"
+      icon="assets/shared/images/column-property.svg"
+      hint=""
+      [disabled]="disabled"
+      [splitButton]="false"
+      [showArrowIcon]="false"
+      stylingMode="text"
+      [items]="propertyDropdownItems"
+      itemTemplate="dropdownItemTemplate"
+      [dropDownOptions]="{ minWidth: 260 }"
+      [useItemTextAsTitle]="false"
+      (onItemClick)="onPropertyDropdownItemClick($event)"
+    >
+      <div *dxTemplate="let item of 'dropdownItemTemplate'">
+        {{ t(item.translationKey) }}
+      </div>
+    </dx-drop-down-button>
+  } @else {
+    <button
+      id="managePropertyButton"
+      class="btn image-button"
+      type="button"
+      [disabled]="disabled"
+      (click)="showManagePropertyPopup()"
+    >
+      <img src="assets/shared/images/column-property.svg" alt="" />
+    </button>
+  }
 
   <div #managePropertyPopupSection>
-    @if (showManagePropertyModal) {
+    @if (activePropertiesModal() === 'Manage') {
       <dx-popup
         id="managePropertyModalId"
         title="{{ t('quantityTakeoffUi.manageProperty.managePropertiesHeader') }}"
-        [(visible)]="showManagePropertyModal"
+        [visible]="true"
         [width]="'90%'"
         [height]="'90%'"
         [dragEnabled]="false"
@@ -30,6 +51,30 @@
           (managePropertyPopupClosed)="hideManagePropertyPopup()"
           (columnConfigApplied)="applyAndClosePropertyPopup($event)"
         ></mep-manage-property-container>
+      </dx-popup>
+    }
+  </div>
+
+  <!-- Merge properties modal popup -->
+  <div #mergePropertiesPopupSection>
+    @if (activePropertiesModal() === 'Merge') {
+      <dx-popup
+        id="mergePropertiesModalId"
+        title="{{ t('quantityTakeoffUi.mergeProperty.mergePropertiesHeader') }}"
+        [visible]="true"
+        [width]="'800px'"
+        [height]="'90%'"
+        [dragEnabled]="false"
+        [showCloseButton]="true"
+        [hideOnOutsideClick]="false"
+        [showTitle]="true"
+        [wrapperAttr]="{ class: 'merge-properties-dialog' }"
+        (onHiding)="hideMergePropertiesPopup()"
+      >
+        <mep-merge-properties-modal
+          [activeColumnsList]="activeColumnsList"
+          (close)="hideMergePropertiesPopup()"
+        ></mep-merge-properties-modal>
       </dx-popup>
     }
   </div>

@@ -1,9 +1,6 @@
 <header class="home-page-header container-fluid">
   <div class="row">
     <div class="container-fluid controls-wrapper d-flex">
-      @if (hasExtendedAccess) {
-        <mep-navbar-icon></mep-navbar-icon>
-      }
       <div class="list-icon" (click)="hasBasicAccess || hasExtendedAccess ? openDownloadsPopup() : openSingInPopup()">
         <img
           id="download-icon"

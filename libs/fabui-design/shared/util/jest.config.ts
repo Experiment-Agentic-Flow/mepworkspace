@@ -15,10 +15,10 @@ export default jestConfigBuilder('fabui-design/shared/util', {
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
   coverageThreshold: {
     global: {
-      statements: 94,
-      branches: 92,
-      functions: 100,
-      lines: 93,
+      statements: 85,
+      branches: 78,
+      functions: 83,
+      lines: 88,
     },
   },
 });

@@ -1,6 +1,6 @@
-import { Estimate } from '../../../data/Estimate';
-import { EstimateItem } from '../../../data/EstimateItem';
-import { CostItem } from '../../../data/CostItem';
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem } from '../../../data/estimate-item';
+import { CostItem } from '../../../data/cost-item';
 import { DataType, FieldInfo} from '@hcworkspace/ecui/utils-common-model';
 import { CombineLikeItemsInfo } from '@hcworkspace/ecui/ui-common';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";

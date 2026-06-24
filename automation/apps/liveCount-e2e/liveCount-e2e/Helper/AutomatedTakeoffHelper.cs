@@ -67,17 +67,5 @@ namespace liveCount_e2e.Helper
       _automatedTakeoffPage.ClickConfirmSelectionButton();
       _spinners.WaitForMepMiniBlueSpinnerToBeInvisible();
     }
-
-    public void RunSecondarySearchForAutomatedTakeoff(RectangleCoords secondarySearchxyCoords, int index)
-    {
-      _graphicalTakeoffAutoCountPage.ClickSecondarySearchIcon(index);
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(secondarySearchxyCoords);
-      _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount("SecondaryAI");
-      _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
-      _graphicalTakeoffAutoCountPage.ClickRotationOption("Original Rotation");
-      _graphicalTakeoffAutoCountPage.ClickCreateSecondarySearchButton();
-      _graphicalTakeoffAutoCountPage.ClickToExpandAutomatedSearchResultPanel(0);
-      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
-    }
   }
 }

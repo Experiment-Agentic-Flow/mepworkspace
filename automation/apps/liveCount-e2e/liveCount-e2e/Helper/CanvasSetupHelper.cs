@@ -47,6 +47,7 @@ namespace liveCount_e2e.Helper
     private SettingsStyleHelper _settingsStyleHelper;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
     #endregion Private Variables
 
@@ -68,7 +69,8 @@ namespace liveCount_e2e.Helper
       SettingsStyleHelper settingsStyleHelper,
       Spinners spinner,
       WaitHelper waitHelper,
-      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -86,6 +88,7 @@ namespace liveCount_e2e.Helper
       _spinner = spinner;
       _waitHelper = waitHelper;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
     #endregion Constructor
@@ -100,6 +103,7 @@ namespace liveCount_e2e.Helper
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
+      _canvasLayerHelper.SetLayerAndStyleToDefault();
       _canvasLayerHelper.SelectLayerByNameFromDropdown("LCN Auto Layer");
     }
 

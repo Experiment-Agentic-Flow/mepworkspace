@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -12,14 +13,14 @@ import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimatin
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
-import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_ACCESS, Project } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
+import { DxScrollViewModule } from 'devextreme-angular';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
@@ -52,6 +53,7 @@ describe('AddDrawingsComponent', () => {
       allActiveAndInactiveDrawings$: of(mockDrawings),
       isAutoRenameEnabled: signal(true),
       runTitleBlockExtraction: signal(false),
+      isTextSearchEnabled: signal(false),
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -79,16 +81,8 @@ describe('AddDrawingsComponent', () => {
     jest.spyOn(console, 'log').mockImplementation();
 
     await TestBed.configureTestingModule({
-      declarations: [
-        AddDrawingsComponent,
-        MockComponent(ProjectFilesSelectorComponent),
-        MockComponent(DxPopupComponent),
-        MockComponent(DxScrollViewComponent),
-        MockComponent(ToggleButtonComponent),
-        MockComponent(AddDrawingsAutoRenameCheckboxComponent),
-        MockComponent(DrawingFileUploaderComponent),
-      ],
       imports: [
+        AddDrawingsComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -108,7 +102,21 @@ describe('AddDrawingsComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         provideZoneChangeDetection(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(AddDrawingsComponent, {
+        set: {
+          imports: [
+            MockComponent(AddDrawingsAutoRenameCheckboxComponent),
+            AsyncPipe,
+            MockComponent(DrawingFileUploaderComponent),
+            MockModule(DxScrollViewModule),
+            MockModule(SharedPlatformProjectFilesFeatureModule),
+            MockModule(SharedUserInterfaceToggleButtonModule),
+            TranslocoDirective,
+          ],
+        },
+      })
+      .compileComponents();
   });
 
   function createComponent() {
@@ -745,8 +753,13 @@ describe('AddDrawingsComponent', () => {
           { blob: {} as Blob, fileName: 'file_name_2.pdf', connectFileId: 'file_Id_2' },
           { blob: {} as Blob, fileName: 'file_name_3.pdf', connectFileId: 'file_Id_3' },
         ],
-        'selected_estimate_Id',
-        true
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: '',
+          storeFileTextData: false,
+        }
       );
       expect(console.log).not.toHaveBeenCalled();
     }));
@@ -823,6 +836,43 @@ describe('AddDrawingsComponent', () => {
       expect(drawingsFacade.uploadDrawings).not.toHaveBeenCalled();
       expect(console.log).toHaveBeenCalledExactlyOnceWith('error');
     }));
+
+    it('should pass prefix and suffix from signals when adding drawings from Connect', fakeAsync(() => {
+      const filesAndFolders: FSObject[] = [
+        { id: 'sub_folder_Id', nm: 'sub_folder', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'file_Id_1', nm: 'file_name_1.pdf', pid: 'sub_folder_Id', tp: FILE_TYPE },
+      ];
+
+      projectsApi.filesAndFolders$ = of(filesAndFolders);
+      jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
+      jest.spyOn(drawingsFacade, 'isAutoRenameEnabled').mockImplementation(signal(true));
+
+      createComponent();
+
+      component.autoRenamePrefix.set('DRAWING_');
+      component.autoRenameSuffix.set('_V1');
+
+      component.onFileSelectionChanged([
+        { id: 'file_Id_1', name: 'file_name_1.pdf', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem,
+      ]);
+      component.addDrawings();
+
+      flush();
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
+        [{ blob: {} as Blob, fileName: 'file_name_1.pdf', connectFileId: 'file_Id_1' }],
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: 'DRAWING_',
+          autoRenameSuffix: '_V1',
+          storeFileTextData: false,
+        }
+      );
+
+      expect(component.autoRenamePrefix()).toBe('DRAWING_');
+      expect(component.autoRenameSuffix()).toBe('_V1');
+    }));
   });
 
   describe('file upload to Connect', () => {
@@ -853,8 +903,13 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id',
-        true
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: '',
+          storeFileTextData: false,
+        }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -908,8 +963,13 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id',
-        true
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: '',
+          storeFileTextData: false,
+        }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -941,8 +1001,13 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id',
-        true
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: '',
+          storeFileTextData: false,
+        }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -956,6 +1021,90 @@ describe('AddDrawingsComponent', () => {
       expect(component.uploadInProgress).toBeFalse();
       expect(component.uploadMoreEnabled).toBeFalse();
       expect(component.filesToUpload).toEqual([]);
+    });
+
+    it('should pass prefix and suffix values from signals when uploading', async () => {
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+      (projectFilesFacade.uploadFileToConnect as jest.Mock).mockReturnValue(
+        Promise.resolve({ connectFileIdPromise: 'connectFileId' })
+      );
+      jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
+      jest.spyOn(drawingsFacade, 'isAutoRenameEnabled').mockImplementation(signal(true));
+
+      createComponent();
+
+      component.autoRenamePrefix.set('PRE_');
+      component.autoRenameSuffix.set('_SUF');
+
+      await component.onFileUploaded(mockFile);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: 'PRE_',
+          autoRenameSuffix: '_SUF',
+          storeFileTextData: false,
+        }
+      );
+
+      expect(component.autoRenamePrefix()).toBe('PRE_');
+      expect(component.autoRenameSuffix()).toBe('_SUF');
+    });
+
+    it('should pass empty prefix and suffix when autoRename is disabled', async () => {
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+      (projectFilesFacade.uploadFileToConnect as jest.Mock).mockReturnValue(
+        Promise.resolve({ connectFileIdPromise: 'connectFileId' })
+      );
+      jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(false));
+
+      createComponent();
+
+      await component.onFileUploaded(mockFile);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: false,
+          storeFileTextData: false,
+        }
+      );
+    });
+
+    it('should pass storeFileTextData as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+      (projectFilesFacade.uploadFileToConnect as jest.Mock).mockReturnValue(
+        Promise.resolve({ connectFileIdPromise: 'connectFileId' })
+      );
+      jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
+      jest.spyOn(drawingsFacade, 'isTextSearchEnabled').mockImplementation(signal(true));
+
+      createComponent();
+
+      await component.onFileUploaded(mockFile);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: '',
+          storeFileTextData: true,
+        }
+      );
     });
   });
 });

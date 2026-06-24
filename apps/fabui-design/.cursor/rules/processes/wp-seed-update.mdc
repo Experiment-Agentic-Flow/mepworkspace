@@ -1,0 +1,96 @@
+---
+description: Process for updating hardcoded Work Package and Assembly seed data from a Corsa snapshot. Use when updating WP seeds, changing mock WPs, loading new seed data, or working with model-work-packages.mock.ts.
+globs: "**/model-work-packages.mock.ts"
+alwaysApply: false
+---
+
+# Updating the WP & Assembly Seed Data
+
+## Overview
+
+Work packages and assemblies are seeded from `model-work-packages.mock.ts`. The user captures a snapshot from the running app (via console export), saves it to a `.txt` file, and asks you to update the seed.
+
+## Seed File Location
+
+```
+libs/fabui-design/shared/data-access/src/lib/mock-data/model-work-packages.mock.ts
+```
+
+## Step-by-Step Process
+
+### 1. Read the user's seed file
+
+The user provides a snapshot file (e.g. `Corsa WP Seed - WPs no Assy.txt`). Read it to extract:
+
+- **Work Packages** — `IFabItem` objects with `fabItemType: 'wp'`
+- **Assemblies** — `IFabItem` objects with `fabItemType: 'assembly'` (often an empty array)
+- **Loose parts** — `lc` children under each WP, each with `itemIds` like `rsMneTzaHKY.trb-3748`
+
+### 2. Extract loose-part numeric suffixes
+
+Each WP's children are `lc` (loose component) items with `itemIds` containing entity IDs. Extract the numeric suffix from each `itemId`:
+
+```
+rsMneTzaHKY.trb-3748  →  3748
+```
+
+Group these numbers into a `const` array named `<WP_NAME>_LOOSE` (e.g. `HWS_L4_001_LOOSE`).
+
+### 3. Update the `_LOOSE` arrays
+
+Replace existing `_LOOSE` arrays at the top of the file. Format them as `// prettier-ignore` arrays of numbers, ~20 numbers per line.
+
+```typescript
+// prettier-ignore
+const HWS_L4_001_LOOSE: number[] = [
+  3748, 3104, 3745, 8253, 3750, 3109, ...
+];
+```
+
+### 4. Update `buildWestminsterSeed()`
+
+Replace the `workPackages` array inside the function. Each WP has:
+
+| Field | Source | Notes |
+|---|---|---|
+| `fabItemType` | Always `'wp'` | |
+| `id` | From snapshot | e.g. `'wp-1779181704021-bfsgz0'` |
+| `name` | From snapshot | e.g. `'HWS-L4-001'` |
+| `workPackageColor` | From snapshot | Hex color string |
+| `workshopSlug` | From snapshot or infer | e.g. `'pipe-shop'`, `'sheet-shop'` |
+| `fabDataWorkPackage` | From snapshot | `{ status: 'Draft' }` — status flows to the filter panel |
+| `materials` | From snapshot | e.g. `['Copper']` |
+| `deliveryDate` | Set to future dates | Spread across coming months, not in the past |
+| `createdDate` | From snapshot | Keep original creation timestamps |
+| `children` | Use helper | `westminsterLoose('wp-id', WP_NAME_LOOSE)` |
+
+### 5. Update the assemblies array
+
+Set `assemblies: []` unless the snapshot includes assemblies. Assemblies are user-created at runtime; the seed typically starts empty.
+
+### 6. Update the doc comment
+
+Update the JSDoc comment above `buildWestminsterSeed()` to reflect the new WP count and names.
+
+### 7. Build and verify
+
+```bash
+npx nx build fabui-design
+```
+
+No other files need changing — the seed is the single source of truth.
+
+## Key Architecture Points
+
+- The `westminsterLoose(wpId, suffixes)` helper expands numeric arrays into full `IFabItem` children with `fabItemType: 'lc'` and proper `itemIds`.
+- Seeds hydrate the NgRx store via `resolveModelWpSeed()` when the viewer loads a matching model.
+- WP `fabDataWorkPackage.status` (e.g. `'Draft'`) is stamped onto BOM parts via `enrichBomPartsWithWorkPackages()` and appears in the Filters panel Status section.
+- Delivery dates should be set to **future dates** (spread across coming months) to avoid past-due warnings in the UI.
+
+## Common Pitfalls
+
+- **Don't remove `westminsterLoose` helper** — it's used by all WP children.
+- **Don't set delivery dates in the past** — they trigger overdue indicators.
+- **Don't forget `workshopSlug`** — drives workshop assignment in the work list.
+- **Assemblies array should usually be empty** — assemblies come from user interaction, not the seed.
+- **Status values are lowercase in the filter** — the enrichment function lowercases `fabDataWorkPackage.status` before stamping.

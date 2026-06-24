@@ -1,19 +1,17 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AsyncPipe } from '@angular/common';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ConnectFileOrFolderItem,
   DrawingsSelectionOptions,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { FoldersTreeViewComponent } from '@hcworkspace/shared/platform/project-files/feature';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
+import { MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { DrawingFolderOptionsComponent } from './drawings-folder-options.component';
 
 describe('DrawingFolderOptionsComponent', () => {
@@ -24,7 +22,6 @@ describe('DrawingFolderOptionsComponent', () => {
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade);
     spyOnAllFunctions(drawingsFacade);
-   
 
     jest.spyOn(console, 'log').mockImplementation();
 
@@ -35,14 +32,8 @@ describe('DrawingFolderOptionsComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      declarations: [
-        DrawingFolderOptionsComponent,
-        MockComponent(FoldersTreeViewComponent),
-        MockComponent(DxDropDownBoxComponent),
-        MockComponent(DxTextBoxComponent),
-      ],
       imports: [
-        DevextremeTestDoublesModule,
+        DrawingFolderOptionsComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -51,11 +42,14 @@ describe('DrawingFolderOptionsComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: DrawingsFacade, useValue: drawingsFacade },
-        provideZoneChangeDetection()
-      ],
-    }).compileComponents();
+      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade }, provideZoneChangeDetection()],
+    })
+      .overrideComponent(DrawingFolderOptionsComponent, {
+        set: {
+          imports: [MockModule(SharedPlatformProjectFilesFeatureModule), AsyncPipe, TranslocoDirective],
+        },
+      })
+      .compileComponents();
   });
 
   function createComponent() {

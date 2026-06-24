@@ -92,6 +92,7 @@
         <div *dxTemplate>
           <mep-export-parameters
             [value]="wizardModel().exportParameters"
+            [errors]="exportError()?.formFieldsErrors"
             (exportParametersChanged)="handleExportParametersChanged($event)"
           ></mep-export-parameters>
         </div>

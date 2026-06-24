@@ -2,8 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
-import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
-import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
+import { BaseRateColumn } from '../models/dto/base-rate-column';
+import { LabEqRateTableDto } from '../models/dto/lab-eq-rate-table-dto';
+import { UserRateColumn } from '../models/dto/user-rate-column';
+import { LabEqRateTableMemberDto } from '../models/dto/lab-eq-rate-table-member-dto';
 
 @Injectable({
   providedIn: 'root'

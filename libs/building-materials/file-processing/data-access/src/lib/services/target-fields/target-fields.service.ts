@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { TargetField } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
@@ -12,7 +12,8 @@ export class TargetFieldsService {
 
   private readonly baseUri = inject(CONTENT_BASE_URI);
 
-  getTargetFields(): Observable<TargetField[]> {
-    return this.httpClient.get<TargetField[]>(`${this.baseUri}/TargetFields`);
+  getTargetFields(fileId: string): Observable<TargetField[]> {
+    const params = new HttpParams().set('fileId', fileId);
+    return this.httpClient.get<TargetField[]>(`${this.baseUri}/TargetFields`, { params });
   }
 }

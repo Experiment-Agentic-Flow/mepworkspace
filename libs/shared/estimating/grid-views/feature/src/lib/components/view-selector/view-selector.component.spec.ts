@@ -18,8 +18,8 @@ describe('ViewSelectorComponent', () => {
     isGridEditedSignal = signal(false);
 
     gridViewsFacade = MockService(GridViewsFacade, {
-      views$: EMPTY,
-      selectedView$: EMPTY,
+      views$: () => EMPTY,
+      selectedView$: () => EMPTY,
       setGridEdited: (isEdited: boolean) => isGridEditedSignal.set(isEdited),
       isGridEdited: isGridEditedSignal,
     });
@@ -78,7 +78,7 @@ describe('ViewSelectorComponent', () => {
       gridConfig: {},
     };
 
-    gridViewsFacade.views$ = of([defaultView, view1, view2]);
+    gridViewsFacade.views$ = () => of([defaultView, view1, view2]);
 
     createComponent();
 
@@ -105,7 +105,7 @@ describe('ViewSelectorComponent', () => {
       isDefaultView: false,
       gridConfig: {},
     };
-    gridViewsFacade.selectedView$ = of(view);
+    gridViewsFacade.selectedView$ = () => of(view);
 
     createComponent();
 
@@ -131,7 +131,7 @@ describe('ViewSelectorComponent', () => {
     createComponent();
     component.viewSelectionChange(view);
 
-    expect(gridViewsFacade.setSelectedView).toHaveBeenCalledWith(view);
+    expect(gridViewsFacade.setSelectedView).toHaveBeenCalledWith(view, undefined);
     expect(gridViewsFacade.setGridEdited).toHaveBeenCalledWith(false);
   });
 

@@ -1,8 +1,12 @@
-import { Component, EventEmitter, Input, Output, ViewChildren, QueryList } from '@angular/core';
+import { afterNextRender, Component, EventEmitter, inject, Injector, Input, OnChanges, Output, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TranslocoModule } from '@jsverse/transloco';
+import { DxListModule, DxScrollViewModule, DxTooltipModule, DxListComponent } from 'devextreme-angular';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { FilterableItem, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
+import DataSource from 'devextreme/data/data_source';
 
 type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
@@ -10,19 +14,31 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
   selector: 'mep-manage-property-row',
   templateUrl: './manage-property-row.component.html',
   styleUrls: ['./manage-property-row.component.scss'],
-  standalone: false,
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    DxListModule,
+    DxScrollViewModule,
+    DxTooltipModule,
+    MultiSelectDropdownComponent,
+  ],
+  standalone: true,
 })
-export class ManagePropertyRowComponent {
+export class ManagePropertyRowComponent implements OnChanges {
   readonly FilterCategoryType = FilterCategoryType;
   quantityTypes = [
     PropertyType.LengthMeasure,
     PropertyType.AreaMeasure,
     PropertyType.VolumeMeasure,
     PropertyType.Number,
+    PropertyType.Count,
   ];
 
+  private readonly injector = inject(Injector);
+  @ViewChild(DxListComponent) private dxListComponent!: DxListComponent;
   @ViewChildren(MultiSelectDropdownComponent) dropdowns!: QueryList<MultiSelectDropdownComponent>;
   @Input() dataSource: PropertyInfo[];
+  listDataSource: PropertyInfo[] | DataSource;
   @Input() allowItemReordering: boolean;
   @Input() showHideColumnCheckbox: boolean;
   @Input() isActiveList: boolean;
@@ -35,6 +51,17 @@ export class ManagePropertyRowComponent {
   @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
   @Output() filterSelectionApplied = new EventEmitter<FilterableItem[]>();
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['dataSource'] || changes['isActiveList']) {
+      if (this.listDataSource instanceof DataSource) {
+        this.listDataSource.dispose();
+      }
+      this.listDataSource = this.isActiveList
+        ? new DataSource({ store: this.dataSource ?? [], paginate: false })
+        : this.dataSource;
+    }
+  }
+
   handleDropdownOpen(openedDropdown: MultiSelectDropdownComponent): void {
     // Close all other dropdowns when one opens
     this.dropdowns.forEach((dropdown) => {
@@ -43,7 +70,6 @@ export class ManagePropertyRowComponent {
       }
     });
   }
-
   emitItemStateChange(itemId) {
     this.itemStateChanged.emit(itemId);
   }
@@ -60,12 +86,15 @@ export class ManagePropertyRowComponent {
     e.fromData.splice(e.fromIndex, 1);
   };
 
+  // This handler is bound inside an @if (allowItemReordering) block in the template,
+  // so it is only ever invoked when allowItemReordering is enabled.
   handleColumnReordering: DxoItemDraggingProperties['onReorder'] = (e) => {
+    // Capture current scroll position before reorder
+    const scrollPosition = this.dxListComponent?.instance?.scrollTop();
     this.removeItemFromSource(e as DxSortableTypes.RemoveEvent);
     this.insertItemAtPosition(e as DxSortableTypes.AddEvent);
-    if (this.allowItemReordering) {
-      this.columnsReordered.emit(this.dataSource);
-    }
+    this.columnsReordered.emit(this.dataSource);
+    this.restoreScrollPosition(scrollPosition);
   };
 
   toggleColumnVisibility(property: PropertyInfo) {
@@ -75,5 +104,23 @@ export class ManagePropertyRowComponent {
 
   handleSelectionApplied(selectedItems) {
     this.filterSelectionApplied.emit(selectedItems);
+  }
+
+  scrollToBottom(): void {
+    if (!this.dataSource?.length) {
+      return;
+    }
+    afterNextRender(() => {
+      this.dxListComponent?.instance?.scrollToItem(this.dataSource.length - 1);
+    }, { injector: this.injector });
+  }
+
+  private restoreScrollPosition(scrollPosition: number | undefined): void {
+    if (scrollPosition == null) {
+      return;
+    }
+    afterNextRender(() => {
+      this.dxListComponent?.instance?.scrollTo(scrollPosition);
+    }, { injector: this.injector });
   }
 }

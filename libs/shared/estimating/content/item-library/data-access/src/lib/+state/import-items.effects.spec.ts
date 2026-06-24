@@ -367,6 +367,60 @@ describe('ImportItemsEffects', () => {
       );
     }));
 
+    it('should set metadata containing file name and content type when uploading a csv file to azure blob storage', fakeAsync(() => {
+      const subject = TestBed.inject(ImportItemsEffects);
+      const store = TestBed.inject(MockStore);
+      const selectedFile = createSelectedFile();
+      selectedFile.file = new File([''], 'filename.csv', { type: 'text/csv' });
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+
+      const blockBlobClient = {
+        uploadData: jest.fn().mockImplementation((_, options) => {
+          return new Promise<void>((resolve) => {
+            resolve();
+          });
+        }),
+      };
+      (BlockBlobClient as jest.Mock).mockImplementation(() => blockBlobClient);
+
+      const emits = [];
+      subject.uploadFileWithProgress$.subscribe((action) => emits.push(action));
+      actions$.next(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
+      tick(100);
+
+      expect(blockBlobClient.uploadData).toHaveBeenCalledWith(selectedFile.file, expect.objectContaining({
+        metadata: {
+          source: 'Csv',
+          database: 'filename',
+        },
+      }));
+    }));
+
+    it('should set metadata as empty when uploading a non-csv file to azure blob storage', fakeAsync(() => {
+      const subject = TestBed.inject(ImportItemsEffects);
+      const store = TestBed.inject(MockStore);
+      const selectedFile = createSelectedFile();
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+
+      const blockBlobClient = {
+        uploadData: jest.fn().mockImplementation((_, options) => {
+          return new Promise<void>((resolve) => {
+            resolve();
+          });
+        }),
+      };
+      (BlockBlobClient as jest.Mock).mockImplementation(() => blockBlobClient);
+
+      const emits = [];
+      subject.uploadFileWithProgress$.subscribe((action) => emits.push(action));
+      actions$.next(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
+      tick(100);
+
+      expect(blockBlobClient.uploadData).toHaveBeenCalledWith(selectedFile.file, expect.objectContaining({
+        metadata: {},
+      }));
+    }));
+
     it('should emit a upload success action when the upload completes', fakeAsync(() => {
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
@@ -414,6 +468,7 @@ describe('ImportItemsEffects', () => {
 
       expect(emits[0]).toEqual(ImportItemsActions.fileUploadFailed());
     }));
+
     [ImportItemsActions.importCancelRequested, ImportItemsActions.fileUploadCancelled].forEach((cancelAction) => {
       it(`should abort the upload when the import is cancelled by ${cancelAction.type}`, fakeAsync(() => {
         const cancelAfterMs = 100;

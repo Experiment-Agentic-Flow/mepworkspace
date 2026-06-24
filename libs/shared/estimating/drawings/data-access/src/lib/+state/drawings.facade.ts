@@ -1,7 +1,7 @@
-import { computed, Injectable, Signal, signal, inject } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingCommands, DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DocumentToConvert,
   Drawing,
@@ -9,24 +9,28 @@ import {
   DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
+  FileCountResult,
+  FileSearchMatch,
   Legend,
   RenameDrawingContext,
   RunScaleDetectionOption,
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { combineLatest, firstValueFrom } from 'rxjs';
-import { delay, map, take, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, firstValueFrom, Observable } from 'rxjs';
+import { delay, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
-  clearSelectedDrawingIds,
   convertDrawings,
   deleteDrawing,
   deleteDrawingOverlay,
@@ -37,7 +41,6 @@ import {
   editDrawingRotation,
   editDrawingScale,
   editDrawingStatus,
-  editDrawingVersionText,
   editMultipleDrawingsScale,
   getDrawingOverlays,
   getDrawingsWithAnnotations,
@@ -71,22 +74,34 @@ import {
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 import { FeatureFlags } from '../../../../drawings-flags';
+import { AllDrawingsTextSearchActions, TextSearchActions } from './text-search.actions';
+
+export enum AddDrawingsMode {
+  UploadDrawings,
+  AddDrawingsWithoutConnect,
+  AddDrawings,
+  RequestProjectAccess,
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsFacade {
-  private readonly _isScaleChangeInProgress = signal(false);
-  readonly isScaleChangeInProgress: Signal<boolean> = this._isScaleChangeInProgress.asReadonly();
-  private readonly store = inject(Store) as Store<any>;
+  private readonly actions$ = inject(Actions);
+  private readonly config = inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
-  private readonly trimbleConversionService = inject(TrimbleConversionService);
+  private readonly projectsApi = inject(ProjectsApi);
   private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
-  private readonly actions$ = inject(Actions);
-  private readonly drawingsConfigService = inject(DrawingsConfigService);
+  private readonly store = inject(Store) as Store<any>;
+  private readonly trimbleConversionService = inject(TrimbleConversionService);
 
-  private readonly _init = (() => {
+  private readonly busy = this.store.selectSignal(drawingsQuery.getBusy);
+
+  private readonly _isScaleChangeInProgress = signal(false);
+  readonly isScaleChangeInProgress = computed(() => this._isScaleChangeInProgress() || this.busy());
+
+  constructor() {
     this.actions$
       .pipe(ofType(scaleChange), delay(200), takeUntilDestroyed())
       .subscribe(() => this._isScaleChangeInProgress.set(true));
@@ -98,7 +113,7 @@ export class DrawingsFacade {
     this.actions$
       .pipe(ofType(DrawingCommands.revertScaleChange), takeUntilDestroyed())
       .subscribe(() => this._isScaleChangeInProgress.set(false));
-  })();
+  }
 
   private readonly extractTitleBlock = this.sharedGraphicalTakeoffFeatures.aiRename;
   private readonly optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus(
@@ -113,11 +128,18 @@ export class DrawingsFacade {
     return this.extractTitleBlock() && !this.optOutExtractTitleBlock();
   });
 
+  readonly isTextSearchEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
+
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);
 
   selectedDrawing = toSignal(this.selectedDrawing$);
+
+  readonly selectedDigitalDrawings = computed(() => {
+    const selectedIds = this.selectedDrawingIds();
+    return this.allActiveDrawings().filter((x) => selectedIds.has(x.id) && (x.imagePath || x.pngPath));
+  });
 
   isDigitalDrawing$ = this.store.select(drawingsQuery.getIsDigitalDrawing);
 
@@ -139,6 +161,14 @@ export class DrawingsFacade {
   );
   allActiveDrawings = toSignal(this.allActiveDrawings$);
 
+  readonly noDrawings = computed(() => {
+    return (
+      this.allActiveDrawings().filter((drawing) => drawing.id /* filter out "No drawing" (id is null) */).length < 1
+    );
+  });
+
+  filteredActiveDrawings = this.store.selectSignal(drawingsQuery.getFilteredActiveDrawings);
+
   allActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getAllActiveAndInactiveDrawings).pipe(
     withLatestFrom(this.estimatesApi.selectedEstimateId$),
     map(([drawings, estId]) => {
@@ -154,15 +184,15 @@ export class DrawingsFacade {
   );
   convertingDrawings = toSignal(this.convertingDrawings$);
 
-  selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
-
-  busy$ = this.store.select(drawingsQuery.getBusy);
+  selectedDrawingIds = this.store.selectSignal(drawingsQuery.getSelectedDrawingIds);
 
   isLoadDrawingsWithAnnotationsSuccess$ = this.store.select(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess);
 
   activeSort$ = this.store.select(drawingsQuery.getActiveSort);
+  activeSort = toSignal(this.activeSort$);
 
   drawingsListFilterText$ = this.store.select(drawingsQuery.getDrawingsListFilterText);
+  drawingsListFilterText = toSignal(this.drawingsListFilterText$);
 
   renameContext$ = this.store.select(drawingsQuery.getRenameContext);
 
@@ -189,15 +219,37 @@ export class DrawingsFacade {
 
   unmanagedActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getUnmanagedActiveAndInactiveDrawings);
 
-  get showSpinnerDuringScaleChange(): boolean {
-    return this.drawingsConfigService.showSpinnerDuringScaleChange;
-  }
+  private readonly enableTrimbleConnectProjects = toSignal(this.config.enableTrimbleConnectProjects$);
+
+  readonly addDrawingsMode = computed(() => {
+    if (!this.enableTrimbleConnectProjects()) {
+      return AddDrawingsMode.UploadDrawings;
+    }
+
+    const selectedEstimate = this.estimatesApi.selectedEstimate();
+    if (!selectedEstimate?.projectId || selectedEstimate.projectId === NO_PROJECT) {
+      return AddDrawingsMode.AddDrawingsWithoutConnect;
+    }
+
+    const selectedProject = this.projectsApi.selectedProject();
+    if (!selectedProject) {
+      // known issue, project request popup does not appear for admins, they can get access via other means anyway
+      return AddDrawingsMode.RequestProjectAccess;
+    }
+
+    return AddDrawingsMode.AddDrawings;
+  });
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
-    estimateId: string,
-    autoRenameDrawings: boolean
+    options: {
+      estimateId: string;
+      autoRenameDrawings: boolean;
+      autoRenamePrefix?: string;
+      autoRenameSuffix?: string;
+      storeFileTextData?: boolean;
+    }
   ) {
     this.store.dispatch(resetDrawingsConverted());
     this.store.dispatch(
@@ -224,12 +276,15 @@ export class DrawingsFacade {
       );
 
       this.saveDocumentToConvert(fileName, {
-        estimateId,
+        estimateId: options.estimateId,
         connectFileId: resolvedConnectFileId,
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
-        runTitleBlockExtraction: autoRenameDrawings,
+        runTitleBlockExtraction: options.autoRenameDrawings,
+        autoRenamePrefix: options.autoRenameDrawings ? options.autoRenamePrefix : undefined,
+        autoRenameSuffix: options.autoRenameDrawings ? options.autoRenameSuffix : undefined,
+        storeFileTextData: options.storeFileTextData,
         runClassifyDrawing: this.runClassifyDrawing(),
       });
     });
@@ -316,10 +371,6 @@ export class DrawingsFacade {
     this.store.dispatch(editDrawingNameAndNumber({ drawingId, newName, oldName, newNumberText, oldNumberText }));
   }
 
-  editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {
-    this.store.dispatch(editDrawingVersionText({ drawingId, newVersionText, oldVersionText }));
-  }
-
   editDrawingRotation(drawingId: string, newRotation: any, oldRotation: any) {
     this.store.dispatch(editDrawingRotation({ drawingId, newRotation, oldRotation }));
   }
@@ -348,12 +399,8 @@ export class DrawingsFacade {
     this.store.dispatch(saveLegend({ drawingId, legend }));
   }
 
-  setSelectedDrawingIds(drawingIds: string[]) {
+  setSelectedDrawingIds(drawingIds: Set<string>) {
     this.store.dispatch(selectDrawingIds({ drawingIds }));
-  }
-
-  clearSelectedDrawingIds() {
-    this.store.dispatch(clearSelectedDrawingIds());
   }
 
   getDrawingsWithAnnotations(estimateId: string) {
@@ -434,5 +481,62 @@ export class DrawingsFacade {
 
   setDrawingsAutoRenameCheckbox(isAutoRenameEnabled: boolean) {
     this.store.dispatch(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled }));
+  }
+
+  /**
+   * Dispatches an OCR text search for the given drawing file key, waits for the result,
+   * and returns an observable that emits the matched bounding boxes.
+   *
+   * @param drawingId  Client-side drawing id (for state correlation).
+   * @param fileKey    Drawing.pngPath — the key used to query the OCR search endpoint.
+   * @param query      Text to search for.
+   */
+  searchDrawing(drawingId: string, fileKey: string, query: string): Observable<FileSearchMatch[]> {
+    this.store.dispatch(TextSearchActions.searchDrawing({ drawingId, fileKey, query }));
+    return this.store.select(drawingsQuery.getTextSearchStatus).pipe(
+      filter((status) => status === 'success' || status === 'failure'),
+      take(1),
+      withLatestFrom(this.store.select(drawingsQuery.getTextSearchMatches)),
+      map(([status, matches]) => {
+        if (status === 'failure') {
+          throw new Error('OCR search failed');
+        }
+        return matches;
+      })
+    );
+  }
+
+  clearTextSearch(): void {
+    this.store.dispatch(TextSearchActions.clearTextSearch());
+  }
+
+  /**
+   * Dispatches a count search across all drawings in the currently selected estimate,
+   * waits for the result, and returns an observable that emits per-drawing match counts.
+   *
+   * @param query  Text to search for.
+   */
+  countAllDrawings(query: string): Observable<FileCountResult[]> {
+    return this.estimatesApi.selectedEstimateId$.pipe(
+      take(1),
+      switchMap((estimateId) => {
+        this.store.dispatch(AllDrawingsTextSearchActions.countAllDrawings({ estimateId, query }));
+        return this.store.select(drawingsQuery.getAllDrawingsTextSearchCountStatus).pipe(
+          filter((status) => status === 'success' || status === 'failure'),
+          take(1),
+          withLatestFrom(this.store.select(drawingsQuery.getAllDrawingsTextSearchCounts)),
+          map(([status, counts]) => {
+            if (status === 'failure') {
+              throw new Error('OCR all-drawings count search failed');
+            }
+            return counts;
+          })
+        );
+      })
+    );
+  }
+
+  clearAllDrawingsTextSearch(): void {
+    this.store.dispatch(AllDrawingsTextSearchActions.clearAllDrawingsTextSearch());
   }
 }

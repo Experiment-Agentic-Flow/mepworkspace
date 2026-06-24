@@ -7,9 +7,7 @@ import {
   AnnotationGroupType,
   AnnotationGroupWith,
   AnnotationType,
-  AutoCountTakeoffAnnotation,
   EndPoint,
-  ManualCountTakeoffAnnotation,
   SCALE_TO_BE_CALIBRATED_ID,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -19,12 +17,12 @@ import {
   PathwayIntersectionHelper,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   SharedGraphicalTakeoffApi,
   SharedGraphicalTakeoffFeatures,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { combineLatest } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -246,6 +244,10 @@ export class AnnotationDetailsComponent {
     return this.endpoint()?.adder ?? 0;
   });
 
+  readonly isSetEndpointDisabled = computed(() => {
+    return this.drawingsApi.selectedDrawing()?.scale.scaleType === ScaleType.NoScale;
+  });
+
   hoverMeasurementId = null;
 
   constructor(
@@ -353,6 +355,10 @@ export class AnnotationDetailsComponent {
   }
 
   setShowAddEndpointPopup(show: boolean) {
+    if (this.isSetEndpointDisabled()) {
+      return;
+    }
+
     this.sharedGraphicalTakeoffApi.setShowAddEndpointPopup(show);
   }
 

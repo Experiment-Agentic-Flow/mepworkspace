@@ -1,35 +1,52 @@
-import { CreateMEPEstimateDto, MEPEstimate, MEPEstimateDto } from './estimate';
+import { CreateMEPEstimateDto } from './create-mep-estimate-dto';
+import { MEPEstimate } from './mep-estimate';
+import { MEPEstimateDto } from './mep-estimate-dto';
 
 describe('MEPEstimate', () => {
-  let stringPayload = '{ "estimate": {"jobSize":100,"jobUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';
+  // stringPayload uses "estimate" key (not "jobEstimate"), so loadFromString will load only wbs section
+  const stringPayload = '{ "estimate": {"jobSize":100,"jobUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';
 
   describe('constructor', () => {
-    it('should create MEPEstimate with no constructor arg', () => {
-      let subject = new MEPEstimate();
+    it('should initialize with empty defaults when created without a constructor arg', () => {
+      const subject = new MEPEstimate();
       expect(subject.name).toBe("");
+      expect(subject.payload).toBeTruthy();
+      expect(subject.payload.jobEstimate.jobSize).toBe(0);
+      expect(subject.payload.wbs.attributeWbsTypeIds).toEqual([]);
     });
 
-    it('should create MEPEstimate with constructor arg', () => {
-      let dto = new MEPEstimateDto();
+    it('should initialize from dto and parse wbs from customPayload when created with a constructor arg', () => {
+      const dto = new MEPEstimateDto();
       dto.name = "test1";
+      dto.id = "dto-id";
+      dto.projectId = "dto-project";
       dto.customPayload = stringPayload;
-      let subject = new MEPEstimate(dto);
+      const subject = new MEPEstimate(dto);
       expect(subject.name).toBe("test1");
-      expect(subject.name).toBe("test1");
+      expect(subject.id).toBe("dto-id");
+      expect(subject.projectId).toBe("dto-project");
+      // wbs section is loaded (key matches); "estimate" key is not recognized so jobEstimate stays at defaults
+      expect(subject.payload.wbs.attributeWbsTypeIds).toEqual(["wid1"]);
+      expect(subject.payload.wbs.alternateWbsTypeIds).toEqual(["wid2"]);
+      expect(subject.payload.jobEstimate.jobSize).toBe(0);
     });
   });
 
   describe('general', () => {
-    it('should set and get estimate properties', () => {
-      let dto = new MEPEstimateDto();
-      let date = new Date();
-      let date2 = new Date(100000);
-      dto.id = "id1"
-      dto.projectId = "projectId1"
+    it('should set and get estimate properties when properties are assigned', () => {
+      const dto = new MEPEstimateDto();
+      const date = new Date();
+      const date2 = new Date(100000);
+      dto.id = "id1";
+      dto.projectId = "projectId1";
       dto.createdDate = date;
       dto.modifiedDate = date;
 
-      let subject = new MEPEstimate(dto);
+      const subject = new MEPEstimate(dto);
+
+      // verify initial mappings from dto
+      expect(subject.id).toBe("id1");
+      expect(subject.projectId).toBe("projectId1");
 
       expect(subject.createdOn).toEqual(date);
       subject.createdOn = date2;
@@ -74,14 +91,27 @@ describe('MEPEstimate', () => {
 
 describe('CreateMEPEstimateDto', () => {
   describe('initPayload', () => {
-    it('should preserve estimatorName when initPayload is called', () => {
-      let subject = new CreateMEPEstimateDto("Joe Smith", "Hospital");
+    it('should preserve estimatorName and serialize job size and unit when initPayload is called', () => {
+      const subject = new CreateMEPEstimateDto("Joe Smith", "Hospital");
       expect(subject.name).toBe("Hospital");
       expect(subject.estimatorName).toBe("Joe Smith");
+      expect(subject.projectId).toBeUndefined();
 
       subject.initPayload(1000, "ft");
-      expect(subject.estimatorName).toBe("Joe Smith");
 
+      expect(subject.estimatorName).toBe("Joe Smith");
+      expect(subject.customPayload).toBeTruthy();
+
+      const parsedPayload = JSON.parse(subject.customPayload);
+      expect(parsedPayload.jobEstimate.jobSize).toBe(1000);
+      expect(parsedPayload.jobEstimate.jobUnit).toBe("ft");
+    });
+
+    it('should set projectId when provided as constructor arg', () => {
+      const subject = new CreateMEPEstimateDto("Jane Doe", "Clinic", "proj-42");
+      expect(subject.name).toBe("Clinic");
+      expect(subject.estimatorName).toBe("Jane Doe");
+      expect(subject.projectId).toBe("proj-42");
     });
   });
 });

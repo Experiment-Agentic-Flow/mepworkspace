@@ -1,6 +1,6 @@
 import { Component, computed, EventEmitter, inject, Input, Output, Signal } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -20,14 +20,14 @@ export class TakeoffContainerSwitcherComponent {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly drawingsApi = inject(DrawingsApi);
-  private readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private readonly CoreTakeoffApi = inject(CoreTakeoffApi);
 
   readonly isAutoFittingsEnabled: Signal<boolean> = computed(() => {
     const automaticFittingsEnabled = this.featureFlagsApi.getFlagStatus('TruEst_AutomaticFittings');
     const estimate = this.estimatesApi.selectedEstimate();
     const drawing = this.drawingsApi.selectedDrawing();
     const isDrawingSelected = drawing?.id !== estimate?.id && !!drawing?.id;
-    const isLengthMeasure = this.coreTakeoffFacade.activeTakeoff()?.measureType === ItemMeasureType.Length;
+    const isLengthMeasure = this.CoreTakeoffApi.activeTakeoff()?.measureType === ItemMeasureType.Length;
     return automaticFittingsEnabled() && isDrawingSelected && isLengthMeasure;
   });
 

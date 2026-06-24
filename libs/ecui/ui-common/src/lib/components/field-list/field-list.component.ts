@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, SimpleChange } from '@angular/core';
-import { FieldChooserFieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfoHeader } from './field-list.model';
+import { FieldChooserFieldInfo, FieldInfoSelectionMode } from './field-chooser-field-info';
+import { FieldInfoHeader, FieldInfoHeaderMode } from './field-info-header';
 import $ from "jquery";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
@@ -18,6 +19,7 @@ export class FieldListComponent implements OnChanges {
   @ViewChild('fieldContainer') fieldContainer: ElementRef;
   @Input() displayCategories: DisplayCategory[] = [];
   @Input() disabledMembers: string[] = [];
+  @Input() hiddenMembers: string[] = [];
   @Input() selectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Multiple;
   @Input() headerMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   @Input() searchTextMinLength = 3;
@@ -46,13 +48,13 @@ export class FieldListComponent implements OnChanges {
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
     let refreshList = false;
     for (const propName in changes) {
-      if (propName === "displayCategories" || propName === "disabledMembers") {
+      if (propName === "displayCategories" || propName === "disabledMembers" || propName === "hiddenMembers") {
         refreshList = true;
       }
     }
 
     if (refreshList) {
-      this.data = this.getFieldInfoFromDisplayCategories(this.displayCategories, this.disabledMembers);
+      this.data = this.getFieldInfoFromDisplayCategories(this.displayCategories, this.disabledMembers, this.hiddenMembers);
       this.categoriseDataByHeader();
     }
     if (this.selectAll && !this.clearAll) {
@@ -169,17 +171,19 @@ export class FieldListComponent implements OnChanges {
     }
   }
 
-  private getFieldInfoFromDisplayCategories(displayCategories: DisplayCategory[], disabledMembers: string[]): FieldChooserFieldInfo[] {
+  private getFieldInfoFromDisplayCategories(displayCategories: DisplayCategory[], disabledMembers: string[], hiddenMembers: string[]): FieldChooserFieldInfo[] {
     const fields = []
 
     displayCategories.forEach(dc => {
       dc.members.forEach(member => {
         const field = new FieldChooserFieldInfo(member[dc.memberKeyProperty], member[dc.memberNameProperty]);
-        field.isChecked = disabledMembers.some(dm => dm === field.key);
-        field.isDisabled = field.isChecked;
-        field.headerIcon = dc.iconName;
-        field.headerName = dc.categoryName;
-        fields.push(field);
+        if (!hiddenMembers.some(dm => dm === field.key)) {
+          field.isChecked = disabledMembers.some(dm => dm === field.key);
+          field.isDisabled = field.isChecked;
+          field.headerIcon = dc.iconName;
+          field.headerName = dc.categoryName;
+          fields.push(field);
+        }
       });
     });
 

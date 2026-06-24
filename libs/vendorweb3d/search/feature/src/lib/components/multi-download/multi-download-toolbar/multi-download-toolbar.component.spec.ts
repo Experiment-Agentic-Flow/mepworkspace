@@ -107,7 +107,6 @@ describe('MultiDownloadToolbarComponent', () => {
           advanced: '',
           basic: '',
         },
-        isFergusonApproved: false,
         material: 'Test material',
         files: [
           {
@@ -142,7 +141,6 @@ describe('MultiDownloadToolbarComponent', () => {
           advanced: '',
           basic: '',
         },
-        isFergusonApproved: false,
         material: 'Test material',
         files: [
           {
@@ -177,7 +175,6 @@ describe('MultiDownloadToolbarComponent', () => {
           advanced: '',
           basic: '',
         },
-        isFergusonApproved: false,
         material: 'Test material',
         files: [
           {
@@ -199,7 +196,6 @@ describe('MultiDownloadToolbarComponent', () => {
           advanced: '',
           basic: '',
         },
-        isFergusonApproved: false,
         material: 'Test material',
         files: [
           {
@@ -357,7 +353,6 @@ describe('MultiDownloadToolbarComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -379,7 +374,6 @@ describe('MultiDownloadToolbarComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -401,7 +395,6 @@ describe('MultiDownloadToolbarComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -460,7 +453,6 @@ describe('MultiDownloadToolbarComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -492,7 +484,6 @@ describe('MultiDownloadToolbarComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -527,7 +518,6 @@ describe('MultiDownloadToolbarComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -551,7 +541,6 @@ describe('MultiDownloadToolbarComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -585,7 +574,6 @@ describe('MultiDownloadToolbarComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -609,7 +597,6 @@ describe('MultiDownloadToolbarComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {

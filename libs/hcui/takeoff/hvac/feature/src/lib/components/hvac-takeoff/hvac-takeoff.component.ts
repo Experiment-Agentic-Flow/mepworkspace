@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, of } from 'rxjs';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -14,10 +14,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class HvacTakeoffComponent implements OnInit {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   isTakeoffPanelVisible = false;
-  private coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(private hvacTakeoffFacade: HvacTakeoffFacade) {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isTakeoffPanelVisible = false;
     });
   }

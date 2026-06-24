@@ -39,11 +39,8 @@ export const supportRoutes: Route[] = [
     children: [
       { path: 'help', component: HelpComponent },
       { path: 'contact-us', component: ContactUsComponent },
-      {
-        path: 'connect-applications',
-        canActivate: [ConnectApplicationsGuard],
-        component: ConnectApplicationsComponent,
-      },
+      // redirect user to hopage is case they try to access connect applications because this feature should not be available in PROD environment
+      { path: 'connect-applications', redirectTo: '/homepage', pathMatch: 'full' },
     ],
   },
 ];

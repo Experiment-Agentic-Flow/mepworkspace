@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import type { Project as FabuiProject, SearchProjectsResponse } from '@hcworkspace/fabui/projects/model';
+import type { Project as FabuiProject, SearchProjectsResponse } from '@hcworkspace/fabui/projects/models';
 import type { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
 import { FABUI_DESIGN_CORSA_API_URI, mockSearchResponse, SearchResponse } from '@hcworkspace/fabui-design/shared/util';
-import { delay, map, Observable, of, throwError } from 'rxjs';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { combineLatest, Observable, of, throwError } from 'rxjs';
+import { catchError, concatMap, delay, filter, map, take, timeout } from 'rxjs/operators';
 import {
   buildProjectListSearchRequest,
   clampPageSize,
@@ -11,8 +13,15 @@ import {
   toProjectViewModel,
   toUpdateRequest,
 } from '../mappers/project.mapper';
-import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
-import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
+import {
+  EXTRA_MOCK_PROJECTS,
+  MOCK_PROJECTS,
+  MOCK_TASKS,
+  MOCK_WORKERS,
+  computeVisiblePrototypeCorsaProjectMocks,
+  MOCK_TRIMBLE_GATE_MS,
+} from '../mock-database.data';
+import { Project, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
 import { DataAccessFacade } from './facade';
@@ -22,6 +31,13 @@ import { DataAccessFacade } from './facade';
 export interface ProjectAggregateStats {
   totalActiveProjects: number;
   totalAvgCompletion: number;
+}
+
+export class ProjectSearchContractError extends Error {
+  constructor(message: string, readonly payload?: unknown) {
+    super(message);
+    this.name = 'ProjectSearchContractError';
+  }
 }
 
 interface PicklistItemDto {
@@ -36,6 +52,77 @@ interface PicklistTypeDto {
 
 interface PicklistsResponseDto {
   picklistTypes: PicklistTypeDto[];
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return null;
+  }
+  return value as Record<string, unknown>;
+}
+
+function normalizeProjectSearchResult(result: unknown, requestedPage: number, requestedPageSize: number) {
+  const pageIndex = Math.max(0, requestedPage - 1);
+  const totalItemsFromRows = (rows: ProjectViewModel[]) => rows.length;
+
+  if (Array.isArray(result)) {
+    // eslint-disable-next-line no-console
+    console.warn('[fabui-design] /project/search returned array payload; expected envelope.');
+    const data = result.map((p) => toProjectViewModel(p as FabuiProject)) as Project[];
+    const totalItems = totalItemsFromRows(data);
+    const totalPages = requestedPageSize > 0 ? Math.ceil(totalItems / requestedPageSize) : 0;
+    return {
+      data,
+      pagination: {
+        pageIndex,
+        pageSize: requestedPageSize,
+        totalItems,
+        totalPages,
+        hasPrevious: pageIndex > 0,
+        hasNext: pageIndex < totalPages - 1,
+      },
+      meta: {
+        totalActiveProjects: 0,
+        totalAvgCompletion: 0,
+      },
+    } as SearchResponse<Project, ProjectAggregateStats>;
+  }
+
+  const envelope = asRecord(result);
+  if (!envelope) {
+    throw new ProjectSearchContractError('Invalid /project/search response: expected object envelope or array.', result);
+  }
+
+  const dataValue = envelope['data'];
+  if (dataValue != null && !Array.isArray(dataValue)) {
+    throw new ProjectSearchContractError('Invalid /project/search response: `data` must be an array when present.', result);
+  }
+
+  const rows = (dataValue ?? []) as FabuiProject[];
+  const data = rows.map((p) => toProjectViewModel(p)) as Project[];
+  const pagination = asRecord(envelope['pagination']);
+  const totalItems = typeof pagination?.['totalItems'] === 'number' ? Number(pagination['totalItems']) : data.length;
+  const totalPages = requestedPageSize > 0 ? Math.ceil(totalItems / requestedPageSize) : 0;
+  const totalActiveProjects =
+    typeof envelope['totalActiveProjects'] === 'number' ? Number(envelope['totalActiveProjects']) : 0;
+  const totalAvgCompletion =
+    typeof envelope['totalAvgCompletion'] === 'number' ? Number(envelope['totalAvgCompletion']) : 0;
+
+  return {
+    data,
+    pagination: {
+      pageIndex,
+      pageSize: requestedPageSize,
+      totalItems,
+      totalPages,
+      hasPrevious: pageIndex > 0,
+      hasNext: pageIndex < totalPages - 1,
+    },
+    meta: {
+      totalActiveProjects,
+      totalAvgCompletion,
+    },
+  } as SearchResponse<Project, ProjectAggregateStats>;
 }
 
 function toIso(value: string | Date | undefined): string {
@@ -54,8 +141,16 @@ export class DataAccessService {
   constructor(
     @Inject(FABUI_DESIGN_CORSA_API_URI) private corsaApiUri: string,
     private dataAccessFacade: DataAccessFacade,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+    private projectsFacade: ProjectsFacade
   ) {}
+
+  private withOptionalExtraMockProjects(baseProjects: Project[]): Project[] {
+    if (!this.dataAccessFacade.extraMockProjectsMode()) {
+      return baseProjects;
+    }
+    return [...baseProjects, ...EXTRA_MOCK_PROJECTS];
+  }
 
   getPicklists(listNames: string[]): Observable<
     {
@@ -96,50 +191,43 @@ export class DataAccessService {
     if (this.dataAccessFacade.mockDataMode()) {
       const pageIndex = Math.max(0, page - 1);
 
-      const totalActiveProjects = MOCK_PROJECTS.filter((p) => p.status === ProjectStatus.Active).length;
-      const totalCompletion = MOCK_PROJECTS.reduce((sum, p) => sum + (p.completion ?? 0), 0);
-      const totalAvgCompletion = MOCK_PROJECTS.length > 0 ? Math.round(totalCompletion / MOCK_PROJECTS.length) : 0;
+      this.projectsFacade.loadCustomerProjects();
 
-      const response = mockSearchResponse<Project, ProjectAggregateStats>(MOCK_PROJECTS, pageIndex, pageSize, {
-        meta: { totalActiveProjects, totalAvgCompletion },
-      });
+      return combineLatest([this.projectsFacade.allUserProjects$, this.projectsFacade.isLoaded$]).pipe(
+        filter(([, loaded]) => loaded),
+        take(1),
+        timeout({ first: MOCK_TRIMBLE_GATE_MS }),
+        map(([accessibleTcProjects]) =>
+          this.withOptionalExtraMockProjects(computeVisiblePrototypeCorsaProjectMocks(accessibleTcProjects))
+        ),
+        catchError(() => of(this.withOptionalExtraMockProjects(computeVisiblePrototypeCorsaProjectMocks(undefined)))),
+        concatMap((gatedMocks) => {
+          const totalActiveProjects = gatedMocks.filter((p) => p.status === ProjectStatus.Active).length;
+          const totalCompletion = gatedMocks.reduce((sum, p) => sum + (p.completion ?? 0), 0);
+          const totalAvgCompletion =
+            gatedMocks.length > 0 ? Math.round(totalCompletion / gatedMocks.length) : 0;
 
-      return of(response).pipe(delay(3000));
+          const response = mockSearchResponse<Project, ProjectAggregateStats>(gatedMocks, pageIndex, pageSize, {
+            meta: { totalActiveProjects, totalAvgCompletion },
+          });
+
+          return of(response).pipe(delay(3000));
+        })
+      );
     }
 
     const safeSize = clampPageSize(pageSize);
     const req = buildProjectListSearchRequest(page, safeSize);
 
-    return this.httpClient.post<SearchProjectsResponse>(`${this.corsaApiUri}/project/search`, req).pipe(
-      map((result) => {
-        const rows = result.data ?? [];
-        const data = rows.map((p) => toProjectViewModel(p)) as Project[];
-        const totalItems = result.pagination?.totalItems ?? 0;
-        const pageIndex = Math.max(0, page - 1);
-        const totalPages = safeSize > 0 ? Math.ceil(totalItems / safeSize) : 0;
-
-        return {
-          data,
-          pagination: {
-            pageIndex,
-            pageSize: safeSize,
-            totalItems,
-            totalPages,
-            hasPrevious: pageIndex > 0,
-            hasNext: pageIndex < totalPages - 1,
-          },
-          meta: {
-            totalActiveProjects: result.totalActiveProjects ?? 0,
-            totalAvgCompletion: result.totalAvgCompletion ?? 0,
-          },
-        } as SearchResponse<Project, ProjectAggregateStats>;
-      })
-    );
+    return this.httpClient
+      .post<SearchProjectsResponse | FabuiProject[] | unknown>(`${this.corsaApiUri}/project/search`, req)
+      .pipe(map((result) => normalizeProjectSearchResult(result, page, safeSize)));
   }
 
   getProjectById(id: string): Observable<Project> {
     if (this.dataAccessFacade.mockDataMode()) {
-      const p = MOCK_PROJECTS.find((x) => x.id === id);
+      const availableMockProjects = this.withOptionalExtraMockProjects(MOCK_PROJECTS);
+      const p = availableMockProjects.find((x) => x.id === id);
       return p ? of(p as Project).pipe(delay(100)) : throwError(() => new Error(`Project not found: ${id}`));
     }
     return this.httpClient.get<FabuiProject>(`${this.corsaApiUri}/project/${id}`).pipe(map((p) => toProjectViewModel(p) as Project));
@@ -168,9 +256,7 @@ export class DataAccessService {
         id: `PROJ-${Math.random().toString(36).substring(2, 11).toUpperCase()}`,
         name: projectData.name || '',
         description: projectData.description || 'No description',
-        materialType: projectData.materialType || 'mixed',
         status: (projectData.status as string) || ProjectStatus.Planning,
-        priority: (projectData.priority as string) || ProjectPriority.Medium,
         startDate,
         location: projectData.location ?? '',
         locationRegion: projectData.locationRegion,

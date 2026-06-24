@@ -8,24 +8,28 @@ import { AutocountImageService } from './autocount-image.service';
 describe('AutocountImageService', () => {
   let service: AutocountImageService;
   let imageService: ImageService;
-  let searchResult;
+  let searchResult: SearchResult;
   const dataUrl = '_Test_Data_URL_';
 
   beforeEach(() => {
+    jest.clearAllMocks();
+
+    imageService = MockService(ImageService);
+    jest.spyOn(imageService, 'getCroppedImageDataURLs').mockResolvedValue([dataUrl]);
+
     searchResult = {
       searchId: 'searchId:1',
       url: 'test-Url',
+      centerX: 9,
+      centerY: 10,
       width: 10,
       height: 11,
       matches: [
-        { centerX: 1, centerY: 2, confidence: 1, width: 10, height: 20 },
-        { centerX: 3, centerY: 4, confidence: 2, width: 30, height: 40 },
-        { centerX: 5, centerY: 6, confidence: 1, width: 50, height: 60 },
+        { centerX: 1, centerY: 2, confidence: 1, width: 100, height: 200 },
+        { centerX: 3, centerY: 4, confidence: 2, width: 300, height: 400 },
+        { centerX: 5, centerY: 6, confidence: 1, width: 500, height: 600 },
       ],
     } as SearchResult;
-
-    imageService = MockService(ImageService);
-    jest.spyOn(imageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve([dataUrl]));
 
     TestBed.configureTestingModule({
       imports: [],
@@ -39,15 +43,14 @@ describe('AutocountImageService', () => {
   });
 
   describe('generatePatternDataUrl()', () => {
-    it('should not generate pattern data URL for undefined search ', async () => {
-      searchResult = undefined;
+    it('should return undefined when search is undefined', async () => {
+      const patternDataURL = await service.generatePatternDataUrl(undefined);
 
-      const patternDataURL = await service.generatePatternDataUrl(searchResult);
       expect(imageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
       expect(patternDataURL).toEqual(undefined);
     });
 
-    it('should not generate pattern data URL for undefined search url ', async () => {
+    it('should return undefined when search url is undefined', async () => {
       searchResult.url = undefined;
 
       const patternDataURL = await service.generatePatternDataUrl(searchResult);
@@ -55,39 +58,7 @@ describe('AutocountImageService', () => {
       expect(patternDataURL).toEqual(undefined);
     });
 
-    it('should not generate pattern data URL for empty subsearch matches array ', async () => {
-      searchResult.subSearches = [
-        {
-          searchId: 'subSearchId:1',
-          url: 'test-Url-subsearch1',
-          width: 20,
-          height: 31,
-          matches: [],
-        },
-        {
-          searchId: 'subSearchId:2',
-          url: 'test-Url-subsearch2',
-          width: 30,
-          height: 41,
-          matches: [],
-        },
-      ];
-
-      const patternDataURL = await service.generatePatternDataUrl(searchResult.subSearches[0]);
-
-      expect(imageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
-      expect(patternDataURL).toBe(undefined);
-    });
-
-    it('should not generate pattern data URL for undefined matches ', async () => {
-      searchResult.matches = undefined;
-
-      const patternDataURL = await service.generatePatternDataUrl(searchResult);
-      expect(imageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
-      expect(patternDataURL).toEqual(undefined);
-    });
-
-    it('should generate pattern data url', async () => {
+    it('should use highest confidence match center when matches exist', async () => {
       const patternDataURL = await service.generatePatternDataUrl(searchResult);
 
       expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
@@ -99,12 +70,13 @@ describe('AutocountImageService', () => {
       expect(patternDataURL).toEqual(dataUrl);
     });
 
-    it('should generate pattern data url for automated search', async () => {
+    it('should use highest confidence match dimensions when search is automated', async () => {
       searchResult.isAutomated = true;
+
       const patternDataURL = await service.generatePatternDataUrl(searchResult);
 
       expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
-        [{ width: 30, height: 40, x: 3, y: 4 }],
+        [{ width: 300, height: 400, x: 3, y: 4 }],
         searchResult.url,
         0,
         0
@@ -112,52 +84,48 @@ describe('AutocountImageService', () => {
       expect(patternDataURL).toEqual(dataUrl);
     });
 
-    it('should generate pattern data url for search with subsearches', async () => {
-      searchResult.subSearches = [
-        {
-          searchId: 'subSearchId:1',
-          url: 'test-Url-subsearch1',
-          width: 20,
-          height: 31,
-          matches: [
-            { centerX: 1, centerY: 2, confidence: 1, width: 10, height: 20 },
-            { centerX: 3, centerY: 4, confidence: 2, width: 30, height: 40 },
-            { centerX: 5, centerY: 6, confidence: 1, width: 50, height: 60 },
-          ],
-        },
-        {
-          searchId: 'subSearchId:2',
-          url: 'test-Url-subsearch2',
-          width: 30,
-          height: 41,
-          matches: [
-            { centerX: 1, centerY: 2, confidence: 1, width: 10, height: 20 },
-            { centerX: 3, centerY: 4, confidence: 2, width: 30, height: 40 },
-            { centerX: 5, centerY: 6, confidence: 1, width: 50, height: 60 },
-          ],
-        },
-      ];
+    it('should use search center and dimensions when matches are empty', async () => {
+      searchResult.matches = [];
 
-      const patternDataURL = await service.generatePatternDataUrl(searchResult.subSearches[1]);
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
 
       expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
-        [{ width: 30, height: 41, x: 3, y: 4 }],
-        searchResult.subSearches[1].url,
+        [{ width: 10, height: 11, x: 9, y: 10 }],
+        searchResult.url,
         0,
         0
       );
       expect(patternDataURL).toEqual(dataUrl);
+    });
+
+    it('should pass rotation when provided', async () => {
+      const rotation = 90;
+      await service.generatePatternDataUrl(searchResult, rotation);
+
+      expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
+        [{ width: 10, height: 11, x: 3, y: 4 }],
+        searchResult.url,
+        0,
+        rotation
+      );
     });
   });
 
   describe('getCroppedImageDataURLs', () => {
-    it('should call image service to get the cropped image data urls', async () => {
+    it('should call image service with mapped areas when pattern search areas are provided', async () => {
       const croppedImageDataURLs = await service.getCroppedImageDataURLs(
         [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
         searchResult.url,
-        0
+        5,
+        180
       );
 
+      expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
+        [{ width: 10, height: 11, x: 3, y: 4 }],
+        searchResult.url,
+        5,
+        180
+      );
       expect(croppedImageDataURLs).toEqual([dataUrl]);
     });
   });

@@ -146,8 +146,8 @@ export interface ModelFilterState {
   // Category (auto-updated when disciplines change, but can be manually overridden)
   categories: BOMCategory[];
 
-  // Status
-  statuses: BOMItemStatus[];
+  // Status (includes BOMItemStatus values and WP-derived statuses like 'draft')
+  statuses: string[];
 
   // Work Packages (includes 'unassigned' as special value)
   workPackages: string[];
@@ -164,6 +164,12 @@ export interface ModelFilterState {
 
   // System/Service filter
   systems: SystemService[];
+
+  /**
+   * Per-instance "System Name" filter (e.g. "HWS 20"). Dynamic values pulled from the
+   * Mechanical property set on each element — distinct from the curated `systems` enum.
+   */
+  systemNames: string[];
 
   // Material filter
   materials: MaterialType[];
@@ -190,13 +196,14 @@ export interface ModelFilterState {
 
   // Hidden selections (preserved but not shown in UI when options become unavailable)
   _hiddenCategories?: BOMCategory[];
-  _hiddenStatuses?: BOMItemStatus[];
+  _hiddenStatuses?: string[];
   _hiddenWorkPackages?: string[];
   _hiddenAssemblies?: string[];
   _hiddenFloors?: string[];
   _hiddenAreas?: string[];
   _hiddenZones?: string[];
   _hiddenSystems?: SystemService[];
+  _hiddenSystemNames?: string[];
   _hiddenMaterials?: MaterialType[];
   _hiddenSizes?: string[];
   _hiddenConnectionTypes?: ConnectionType[];
@@ -219,6 +226,7 @@ export const DEFAULT_FILTER_STATE: ModelFilterState = {
   areas: [],
   zones: [],
   systems: [],
+  systemNames: [],
   materials: [],
   sizes: [],
   connectionTypes: [],
@@ -291,6 +299,7 @@ export function hasActiveFilters(state: ModelFilterState): boolean {
     state.areas.length > 0 ||
     state.zones.length > 0 ||
     state.systems.length > 0 ||
+    state.systemNames.length > 0 ||
     state.materials.length > 0 ||
     state.sizes.length > 0 ||
     state.connectionTypes.length > 0 ||
@@ -310,11 +319,12 @@ export function countActiveFilterCategories(state: ModelFilterState): number {
 
   if (state.disciplines.length > 0 && state.disciplines.length < ALL_DISCIPLINES.length) count++;
   if (state.categories.length > 0 && state.categories.length < ALL_CATEGORIES.length) count++;
-  if (state.statuses.length > 0 && state.statuses.length < ALL_STATUSES.length) count++;
+  if (state.statuses.length > 0) count++;
   if (state.workPackages.length > 0 || state.includeUnassignedWorkPackage) count++;
   if (state.assemblies.length > 0 || state.includeUnassignedAssembly) count++;
   if (state.floors.length > 0 || state.areas.length > 0 || state.zones.length > 0) count++;
   if (state.systems.length > 0 && state.systems.length < ALL_SYSTEM_SERVICES.length) count++;
+  if (state.systemNames.length > 0) count++;
   if (state.materials.length > 0 && state.materials.length < ALL_MATERIAL_TYPES.length) count++;
   if (state.sizes.length > 0) count++;
   if (state.connectionTypes.length > 0 && state.connectionTypes.length < ALL_CONNECTION_TYPES.length) count++;

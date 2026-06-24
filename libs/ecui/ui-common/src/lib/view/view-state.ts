@@ -4,10 +4,17 @@ import { FindState } from '../components/find/find-state';
 import { ViewTable } from "./view-table";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
-import { GroupMode, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo, CombineLikeItemsInfo } from "./view-info";
+import { ViewInfo } from "./view-info";
+import { GroupMode } from "./group-mode";
+import { ViewConditionInfo } from "./view-condition-info";
+import { ViewSortInfo } from "./view-sort-info";
+import { GrandTotalRowInfo } from "./grand-total-row-info";
+import { CombineLikeItemsInfo } from "./combine-like-items-info";
 import { ColumnInfo, ChangeMethod, ChangeType, ValueToText, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { ViewRec, ViewGroupRec, ViewRecGroupType, GroupRowFactory, } from './view-rec'
-import { CssStyleOverride, ViewRecManager } from "./view-rec-manager";
+import { ViewRec } from './view-rec.interface';
+import { ViewGroupRec, ViewRecGroupType, GroupRowFactory } from './view-group-rec.interface'
+import { CssStyleOverride } from './css-style-override';
+import { ViewRecManager } from "./view-rec-manager";
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
 import { Subject } from "rxjs";
 import { ViewRow, ViewGroupRow, ViewGroupEndRow, GridCellType } from "./view-row"
@@ -39,6 +46,7 @@ export class ViewState {
   private _viewRecTotals: ViewGroupRec;
   private _viewRecFieldInfos: FieldInfo[];
 
+  public nonInsertableFieldInfoNames: string[];
   public combineLikeItemsInfo = new CombineLikeItemsInfo();
   public combineLikeItemsIsEnabled = false;
 
@@ -406,7 +414,7 @@ export class ViewState {
 
     let refreshRows = true;
     let previousViewInfo = this._viewInfo;
-    const sameViewRecTypeId = viewInfo.viewRecTypeId === previousViewInfo.viewRecTypeId;
+    const sameViewRecTypeId = viewInfo.viewRecTypeId === previousViewInfo.viewRecTypeId && viewInfo.key === previousViewInfo.key;
 
     const sameSortsAndConditions = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
     if (sameSortsAndConditions && sameViewRecTypeId) {
@@ -1700,6 +1708,8 @@ export class ViewState {
 
       this.insertColumnIndex = colIndex;
       this.insertColumnManager.disabledMembers = this.columns.map(c => c.fieldName);
+      this.insertColumnManager.hiddenMembers = this.nonInsertableFieldInfoNames ?? [];
+
       this.showInsertColumnModal();
     }
   }

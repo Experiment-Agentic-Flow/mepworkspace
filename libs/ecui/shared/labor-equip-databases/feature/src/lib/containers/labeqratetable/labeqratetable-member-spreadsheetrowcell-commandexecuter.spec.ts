@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "@hcworkspace/ecui/ui-common";
 import { throwError, of } from "rxjs";
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from "./labeqratetable-member-spreadsheetrowcell-commandexecuter";
-import { LabEqRateTable, LabEqRateTableMemberRow } from "./labeqratetable-viewrec-manager";
+import { LabEqRateTable, LabEqRateTableMemberRow } from "./lab-eq-rate-table";
 import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 // TODO: this needs much more work
@@ -49,6 +49,7 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     viewState = new ViewState();
     viewState.columns[0] = new ViewColumnInfo("", "", DataType.Boolean);
     viewState.columns[0].hidden = true;
@@ -64,11 +65,32 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('executeFilldown', () => {
-    it('should query and execute Filldown', () => {
-      expect(subject.executeFilldown()).toBeFalsy();
+    it('should return false and not call filldown when filldown is not allowed', () => {
+      const filldownSpy = jest.spyOn(subject.viewState, 'filldown');
 
+      const result = subject.executeFilldown();
+
+      expect(result).toBeFalsy();
+      expect(filldownSpy).not.toHaveBeenCalled();
+    });
+
+    it('should set state as disabled and return false when querying filldown when not allowed', () => {
       const state = new CommandState(true);
-      expect(subject.queryFilldown(state, 2)).toBeFalsy();
+
+      const result = subject.queryFilldown(state, 2);
+
+      expect(result).toBeFalsy();
+      expect(state.isDisabled).toBe(true);
+    });
+
+    it('should call filldown and return true when filldown is allowed', () => {
+      jest.spyOn(subject.viewState, 'queryFilldown').mockReturnValue(true);
+      const filldownSpy = jest.spyOn(subject.viewState, 'filldown').mockImplementation(() => {});
+
+      const result = subject.executeFilldown();
+
+      expect(result).toBeTruthy();
+      expect(filldownSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -82,30 +104,37 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('canPasteEntity', () => {
-    it('should canPasteEntity', () => {
+    it('should return true when entity is LabEqRateTableMemberRow and typeId matches, and false otherwise', () => {
       const row = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
       expect(subject.canPasteEntity(row, row.typeId)).toBeTruthy();
       expect(subject.canPasteEntity(row, '')).toBeFalsy();
+      expect(subject.canPasteEntity(null as any, row.typeId)).toBeFalsy();
     });
   });
 
   describe('canPasteRawTextClipboardValue', () => {
-    it('should canPasteRawTextClipboardValue', () => {
+    it('should return true for string type and valid number/boolean text, false for invalid values', () => {
       const row = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
       const viewRow = new ViewRow();
       const columnInfo = new ViewColumnInfo('dummy', 'dummy', DataType.String);
       viewRow.dataItem = row;
-      let result = subject.canPasteRawTextClipboardValue('hello', columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), '', LabEqType.Labor));
+      const rateTable = new LabEqRateTable(new LabEqRateTableDto(), '', LabEqType.Labor);
+
+      let result = subject.canPasteRawTextClipboardValue('hello', columnInfo, viewRow, rateTable);
       expect(result).toBe(true);
+
       columnInfo.dataType = DataType.Number;
-      result = subject.canPasteRawTextClipboardValue('hello', columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), '', LabEqType.Labor));
+      result = subject.canPasteRawTextClipboardValue('hello', columnInfo, viewRow, rateTable);
       expect(result).toBe(false);
-      result = subject.canPasteRawTextClipboardValue('1', columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), '', LabEqType.Labor));
+      result = subject.canPasteRawTextClipboardValue('1', columnInfo, viewRow, rateTable);
       expect(result).toBe(true);
+
       columnInfo.dataType = DataType.Boolean;
-      result = subject.canPasteRawTextClipboardValue('hello', columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), '', LabEqType.Labor));
+      result = subject.canPasteRawTextClipboardValue('hello', columnInfo, viewRow, rateTable);
       expect(result).toBe(false);
-      result = subject.canPasteRawTextClipboardValue('true', columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), '', LabEqType.Labor));
+      result = subject.canPasteRawTextClipboardValue('true', columnInfo, viewRow, rateTable);
+      expect(result).toBe(true);
+      result = subject.canPasteRawTextClipboardValue('false', columnInfo, viewRow, rateTable);
       expect(result).toBe(true);
     });
 
@@ -130,11 +159,14 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('executeClipboardPasteInsert', () => {
-    it('should query and execute paste Insert', () => {
+    it('should return false and disable state when paste insert is not supported', () => {
       expect(subject.executeClipboardPasteInsert()).toBeFalsy();
 
       const state = new CommandState(true);
-      expect(subject.queryClipboardPasteInsert(state, 2)).toBeFalsy();
+      const result = subject.queryClipboardPasteInsert(state, 2);
+
+      expect(result).toBeFalsy();
+      expect(state.isDisabled).toBe(true);
     });
   });
 
@@ -197,18 +229,18 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('executeClipboardCut', () => {
-    it('should query and execute ClipboardCut Row', () => {
+    it('should return false and set state disabled when no single cell is selected', () => {
       const row = new ViewRow();
       const selection = { isSingleRowSelection: true, isRowSelection: true, isSingleCell: false } as any;
       row.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
-      //const selectedRowsSpy = jest.spyOn(subject.viewState, "getSelectedRows").mockReturnValue([row]);
       const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       const state = new CommandState(true);
-      subject.queryClipboardCut(state, 2);
+      const canCut = subject.queryClipboardCut(state, 2);
 
-      //jest.spyOn(subject, "doClipboardCopyRows").mockReturnValue(false);
+      expect(canCut).toBeFalsy();
+      expect(state.isDisabled).toBe(true);
       expect(subject.executeClipboardCut()).toBeFalsy();
 
       selection.isSingleCell = true;
@@ -226,8 +258,8 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('executeClipboardCopy', () => {
-    it('should query and execute ClipboardCopy', () => {
-      const selection = { isSingleCell: false, isRowSelection: false } as any;
+    it('should return false and disable copy when no cell or row is selected', () => {
+      const selection = { isSingleCell: false, isRowSelection: false, isCellOrCellsSelection: false } as any;
       const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
@@ -237,11 +269,12 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       selection.isSingleCell = false;
       selection.isRowSelection = true;
       subject.queryClipboardCopy(state, 2);
+      expect(state.isDisabled).toBe(true);
 
       viewStateSpy.mockRestore();
     });
 
-    it('should query and execute ClipboardCopy', () => {
+    it('should return false and handle exception gracefully when getSelection throws', () => {
       const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(throwError('error') as any);
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
@@ -293,12 +326,13 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('checkAndPasteValueToCell', () => {
-    it('should check And Paste Value To Cell', () => {
+    it('should return false and not call applyUserChange when paste conditions are not met', () => {
       const row = new ViewRow();
       row.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
       const spy = jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(row);
       const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      const applyUserChangeSpy = jest.spyOn(subject.viewState, 'applyUserChange');
 
       const rateTable = new LabEqRateTable(new LabEqRateTableDto(), '', LabEqType.Labor);
       expect(subject.checkAndPasteValueToCell(rateTable, 'true')).toBeFalsy();
@@ -314,8 +348,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
 
       const cell = new SpreadsheetClipboardCell(1, 1);
       cell.dataType = DataType.Number;
-
       expect(subject.checkAndPasteValueToCell(rateTable, cell)).toBeFalsy();
+
+      expect(applyUserChangeSpy).not.toHaveBeenCalled();
 
       spy.mockRestore();
       viewStateSpy.mockRestore();

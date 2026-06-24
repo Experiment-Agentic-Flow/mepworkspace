@@ -15,6 +15,7 @@ type FilterButtonEntry = { open: EventListener };
 export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
   private readonly ngZone = inject(NgZone);
   private readonly buttons = new Map<HTMLElement, FilterButtonEntry>();
+  private readonly dataCellSelector = 'td:not(.dx-command-select):not(.dx-datagrid-group-space)';
 
   /**
    * Syncs header-filter trigger buttons with the current filter-row DOM state.
@@ -42,7 +43,7 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
   private doSync(gridElement: HTMLElement, gridInstance?: any): void {
         // Select all filter-row cells that are not command-select or group-space (which don't have header filters).
     const filterCells = gridElement.querySelectorAll<HTMLElement>(
-      '.dx-datagrid-filter-row > td:not(.dx-command-select):not(.dx-datagrid-group-space)'
+      `.dx-datagrid-filter-row > ${this.dataCellSelector}`
     );
 
     // Track which buttons should remain based on the current filter cells.
@@ -55,6 +56,9 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
 
       // If aria-colindex is missing or not a valid number, we can't reliably associate the button with the correct column, so skip it.
       if (!ariaColIndex || !/^\d+$/.test(ariaColIndex)) return;
+      
+      const targetHeaderFilter = this.findHeaderFilterForFilterCell(gridElement, cellElement);
+      if (!targetHeaderFilter) return;
 
       // Check if a button already exists for this cell.
       let trigger = cellElement.querySelector<HTMLSpanElement>('.bulkedit-filter-header-btn');
@@ -72,11 +76,7 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
           ev.preventDefault();
           ev.stopPropagation();
 
-          const headerCell = gridElement.querySelector<HTMLElement>(
-            `.dx-header-row > td[aria-colindex="${ariaColIndex}"]`
-          );
-          headerCell
-            ?.querySelector<HTMLElement>('.dx-header-filter')
+          this.findHeaderFilterForFilterCell(gridElement, cellElement)
             ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
         };
 
@@ -108,6 +108,28 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
         this.removeButton(btn, listeners);
       }
     });
+  }
+
+  /**
+   * Finds the matching header-filter icon for a filter-row cell within the same rendered table section.
+   * DevExtreme can split headers into multiple tables; mapping by local cell index avoids crossing sections.
+   */
+  private findHeaderFilterForFilterCell(gridElement: HTMLElement, filterCell: HTMLElement): HTMLElement | null {
+    const filterTable = filterCell.closest('table') ?? gridElement;
+    const filterRow = filterCell.closest('tr');
+    if (!filterRow) return null;
+
+    const cellIndex = (filterCell as HTMLTableCellElement).cellIndex;
+    if (cellIndex < 0) return null;
+
+    const headerRows = Array.from(filterTable.querySelectorAll<HTMLElement>('.dx-header-row'));
+    const leafHeaderRow = [...headerRows].reverse().find((row) =>
+      row.querySelectorAll(`:scope > ${this.dataCellSelector} .dx-header-filter`).length > 0
+    );
+    if (!leafHeaderRow) return null;
+
+    const headerCell = leafHeaderRow.children.item(cellIndex) as HTMLElement | null;
+    return headerCell?.querySelector<HTMLElement>('.dx-header-filter') ?? null;
   }
 
   /**

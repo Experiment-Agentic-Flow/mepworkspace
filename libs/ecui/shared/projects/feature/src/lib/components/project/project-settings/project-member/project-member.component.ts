@@ -5,6 +5,8 @@ import { takeUntil, filter } from 'rxjs/operators';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { ProjectService } from '@hcworkspace/ecui/shared/projects/data-access';
 import { TextInputLogic, TextInputValidator, DropdownItem, BsConfirmModalComponent, ConfirmModalData, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { ConnectRoles } from './connect-roles';
+import { ConnectProjectMember } from './connect-project-member';
 
 @Component({
   selector: 'twineworkspace-project-member',
@@ -193,32 +195,4 @@ export class ProjectMemberComponent {
     return this.members.filter(m => m.isAdmin).length;
   }
   private userIdToRemove: string;
-}
-
-export enum ConnectRoles {
-  Admin = 'ADMIN',
-  User = 'USER'
-}
-
-export class ConnectProjectMember {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  role: string;
-
-  get fullname(): string {
-    return this.firstName ? `${this.firstName} ${this.lastName}` : this.email
-  }
-  get isAdmin(): boolean {
-    return this.role === ConnectRoles.Admin
-  }
-
-  constructor(value: any) {
-    this.id = value.id;
-    this.email = value.email;
-    this.firstName = value.firstName;
-    this.lastName = value.lastName;
-    this.role = value.role;
-  }
 }

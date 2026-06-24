@@ -13,11 +13,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ecui/shared/formulas/feature/src/test.ts",
-        "tsConfig": "libs/ecui/shared/formulas/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/shared/formulas/feature/karma.conf.js"
+        "jestConfig": "libs/ecui/shared/formulas/feature/jest.config.ts",
+        "tsConfig": "libs/ecui/shared/formulas/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-formulas-feature"]
     }

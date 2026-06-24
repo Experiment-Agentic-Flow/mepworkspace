@@ -21,6 +21,7 @@ import { Guid } from 'guid-typescript';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
+import { UpdatePricesComponent } from '../components/update-prices/update-prices.component';
 import { SummaryComponent } from './summary.component';
 import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -73,7 +74,7 @@ describe('SummaryComponent', () => {
     const toastServiceStub = MockService(MepToastService);
 
     await TestBed.configureTestingModule({
-      declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
+      declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent), MockComponent(UpdatePricesComponent)],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
@@ -281,23 +282,7 @@ describe('SummaryComponent', () => {
       expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesEmptyListTooltip');
     });
 
-    it('should show UK tooltip when grid not empty and region is UK', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$ = of({
-        region: 'UK',
-        industry: 'Mechanical',
-        createdDate: '2025-01-01',
-      } as any);
-
-      const fixture = TestBed.createComponent(SummaryComponent);
-      fixture.detectChanges();
-      const component = fixture.componentInstance;
-      component.isGridEmpty.set(false);
-
-      expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesUKTooltip');
-    });
-
-    it('should show NA tooltip when grid not empty and region is US', () => {
+    it('should show tooltip when grid not empty', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimate$ = of({
         region: 'US',
@@ -310,7 +295,7 @@ describe('SummaryComponent', () => {
       const component = fixture.componentInstance;
       component.isGridEmpty.set(false);
 
-      expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesNATooltip');
+      expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesTooltip');
     });
 
     it('should handle item click', () => {
@@ -325,6 +310,48 @@ describe('SummaryComponent', () => {
       updatePricesButtonToolbarItem.itemClicked({});
       fixture.detectChanges();
       expect(fixture.componentInstance.onUpdatePricesButtonClicked).toHaveBeenCalled();
+    });
+
+    it('should open update prices confirmation dialog when update prices button is clicked', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      fixture.componentInstance.onUpdatePricesButtonClicked();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.showUpdatePricesDialog()).toBeTrue();
+      expect(fixture.debugElement.query(By.directive(UpdatePricesComponent))).toBeTruthy();
+    });
+
+    it('should close update prices dialog when update-prices closed event fires', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.componentInstance.showUpdatePricesDialog.set(true);
+      fixture.detectChanges();
+
+      const updatePrices = fixture.debugElement.query(By.directive(UpdatePricesComponent));
+      const updatePricesInstance = updatePrices.componentInstance as UpdatePricesComponent;
+
+      updatePricesInstance.closed.emit();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.showUpdatePricesDialog()).toBeFalse();
+      expect(fixture.debugElement.query(By.directive(UpdatePricesComponent))).toBeNull();
+    });
+
+    it('should call onUpdatePricesConfirmed when update-prices confirmed event fires', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.componentInstance.showUpdatePricesDialog.set(true);
+      fixture.detectChanges();
+
+      jest.spyOn(fixture.componentInstance, 'onUpdatePricesConfirmed');
+
+      const updatePrices = fixture.debugElement.query(By.directive(UpdatePricesComponent));
+      const updatePricesInstance = updatePrices.componentInstance as UpdatePricesComponent;
+
+      updatePricesInstance.confirmed.emit();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.onUpdatePricesConfirmed).toHaveBeenCalled();
     });
 
     it('should start apply manufacturer prices update if calculateStateMachine feature is enabled', () => {
@@ -344,7 +371,7 @@ describe('SummaryComponent', () => {
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
-      fixture.componentInstance.onUpdatePricesButtonClicked();
+      fixture.componentInstance.onUpdatePricesConfirmed({ updatePrices: true, overwritePrices: false });
 
       expect(applyManufacturerPriceUpdatesSpy).toHaveBeenCalledTimes(1);
     });
@@ -352,7 +379,7 @@ describe('SummaryComponent', () => {
     it('should show progress dialog when starting update prices process', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
-      fixture.componentInstance.onUpdatePricesButtonClicked();
+      fixture.componentInstance.onUpdatePricesConfirmed({ updatePrices: true, overwritePrices: false });
 
       expect(fixture.componentInstance.progressDialogRef).toBeDefined();
     });

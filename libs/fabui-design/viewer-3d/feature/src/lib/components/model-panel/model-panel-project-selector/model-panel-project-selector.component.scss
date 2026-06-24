@@ -1,6 +1,11 @@
+:host {
+  --modus-wc-color-base-page: var(--fab-color-surface-primary);
+}
+
 .project-selector-container {
   position: relative;
   padding: 0.75rem 1rem;
+  background: var(--fab-color-surface-primary);
   border-bottom: 1px solid var(--fab-color-border-default);
   flex-shrink: 0;
 }
@@ -16,5 +21,14 @@
   gap: 0.5rem;
   padding: 0.5rem 0;
   font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}
+
+.empty-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0;
+  font-size: 0.8125rem;
   color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 }

@@ -1,0 +1,57 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.row {
+  background: white;
+  display: grid;
+  grid-template-columns: 30% 70px 50px 17% calc(53% - 370px) 250px;
+  grid-column-gap: 2px;
+  align-items: center;
+  border: 1px solid $col_neutral_gray_2;
+  border-radius: 8px;
+  padding: 16px 0px;
+  padding-left: 10px;
+  margin-bottom: 8px;
+  margin-left: 17%;
+  margin-right: 10px;
+
+  section {
+    display: contents; // Makes children participate in parent grid
+  }
+
+  .name-field {
+    position: relative;
+  }
+
+  input {
+    padding: 8px 0px;
+    border-color: transparent;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  input[name='versionText'] {
+    padding-left: 2px;
+  }
+
+  .input-error {
+    border-color: $col_red_light !important;
+    border-style: solid;
+    border-width: 1px;
+    border-radius: 4px;
+    outline: none;
+  }
+
+  .validation-message {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    color: $col_red_light;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .uploadedDate {
+    grid-column: 5; // Uploaded column (skip versionIcon at column 3 and status at column 4)
+    padding-left: 2px;
+  }
+}

@@ -4,7 +4,8 @@
       "saveAs":"Enregistrer sous",
       "deleteView":"Supprimer la vue",
       "discardChanges":"Annuler les modifications",
-      "saveChanges": "Enregistrer les changements"
+      "saveChanges": "Enregistrer les changements",
+      "saveChangesFailureToast": "Impossible d'enregistrer les modifications"
     },
     "manageView": {
       "saveNewView": "Enregistrer une nouvelle vue"

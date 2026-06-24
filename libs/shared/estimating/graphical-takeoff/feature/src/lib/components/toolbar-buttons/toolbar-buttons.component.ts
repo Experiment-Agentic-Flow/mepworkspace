@@ -1,7 +1,8 @@
 import { Component, computed, inject, input, linkedSignal, signal, Signal } from '@angular/core';
+import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { IconButtonTooltipPosition } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { KeyboardShortcutData } from '../keyboard-shortcuts/keyboard-shortcuts.component';
-import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-toolbar-buttons',
@@ -70,7 +71,7 @@ export class ToolbarButtonsComponent {
       })
   );
 
-  readonly tooltipPosition = input<'right' | 'left' | 'bottom'>('bottom');
+  readonly tooltipPosition = input<IconButtonTooltipPosition>('bottom');
 
   onOptionClick(key: string, option: ToolbarButtonData) {
     option.onClick();

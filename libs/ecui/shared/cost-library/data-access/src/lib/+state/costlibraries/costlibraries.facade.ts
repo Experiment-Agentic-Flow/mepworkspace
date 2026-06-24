@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 
-import { CostLibrariesPartialState, CostLibrary } from './costlibraries.reducer';
+import { CostLibrariesPartialState } from './costlibraries.reducer';
+import { CostLibrary } from './cost-library.interface';
 import { costLibrariesQuery } from './costlibraries.selectors';
 import {
   LoadCostLibraries,
@@ -13,7 +14,7 @@ import {
   ClearCostLibraryError,
 } from './costlibraries.actions';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { CostLibraryCreateDto } from '../../models/dto/costlibraries/costlibrary';
+import { CostLibraryCreateDto } from '../../models/dto/costlibraries/cost-library-create-dto.interface';
 
 // Facade to hide details of actions, effects, reducer and selectors
 @Injectable()

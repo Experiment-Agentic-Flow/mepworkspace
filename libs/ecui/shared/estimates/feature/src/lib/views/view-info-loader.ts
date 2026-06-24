@@ -3,7 +3,7 @@ import { ViewInfo, ViewInfoType, ViewInfoKeys } from "@hcworkspace/ecui/ui-commo
 import { TranslocoService } from "@jsverse/transloco";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
+import { DefaultTwineViews } from "./DefaultTwineViews";
 import { UserAppSettingManager} from '@hcworkspace/ecui/ui-common';
 import { UserDataModelValue, UserAppSettingsViews } from "@hcworkspace/ecui/ui-common-model";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
@@ -108,9 +108,9 @@ export class ViewInfoLoader {
   getViewInfoList(dtos: ProjectViewDto[]): ViewInfo[] {
     const list: ViewInfo[] = [];
     // add in the twine views
-    const names = this.twineViews.getViewNames();
+    const names = this.twineViews.getViewIds();
     names.forEach(name => {
-      const vi = this.twineViews.getViewByName(name);
+      const vi = this.twineViews.getViewById(name);
       if (vi) {
         list.push(vi);
       }
@@ -152,9 +152,9 @@ export class ViewInfoLoader {
     this.defaultTwineViews = twineViews;
 
     // Update clones' TWINE views so that they have right number of columns
-    const names = this.twineViews.getViewNames();
+    const names = this.twineViews.getViewIds();
     names.forEach(name => {
-      const vi = this.twineViews.getViewByName(name);
+      const vi = this.twineViews.getViewById(name);
       if (vi) {
         const index = this.clones.findIndex(cl => cl.name === vi.name && cl.type === vi.type);
         if (index !== -1) {
@@ -181,7 +181,7 @@ export class ViewInfoLoader {
 
   restoreView(view: ViewInfo): ViewInfo {
     if (view.type === ViewInfoType.TrimbleSupplied) {
-      return this.twineViews.getViewByName(view.name);
+      return this.twineViews.getViewById(view.id);
     }
 
     const found = this.getViews(view.type).mustFind(uv => uv.id === view.id);

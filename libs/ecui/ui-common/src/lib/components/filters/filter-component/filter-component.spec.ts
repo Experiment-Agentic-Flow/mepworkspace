@@ -43,6 +43,7 @@ describe(FilterComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(FilterComponent);
     component = fixture.componentInstance;
     // Let each case to detect changes since some need more set up
@@ -54,7 +55,7 @@ describe(FilterComponent.name, () => {
       expect(component).toBeDefined();
     });
 
-    it("should have required UI", ()=>{
+    it("should render filter combobox with display name when source is provided", ()=>{
       fixture.detectChanges();
 
       const data1 = new FilterSource("role", "Role");
@@ -120,10 +121,12 @@ describe(FilterComponent.name, () => {
       const elem = helper.getByClassName("userCountNumber");
       expect(elem).toBeDefined();
 
-      component.filterResult.subscribe((data: TestEntity[]) => expect(data.length).toBe(entities.length));
+      const emitSpy = jest.spyOn(component.filterResult, 'emit');
 
       component.search();
       fixture.detectChanges();
+
+      expect(emitSpy).toHaveBeenCalledWith(expect.arrayContaining(entities));
 
       component.clearFilters("firstname");
       fixture.detectChanges();
@@ -154,18 +157,30 @@ describe(FilterComponent.name, () => {
   });
 
   describe('clearFilters', () => {
-    it('should clear filter', () => {
-      component.selectedOptionsToFilter = [{columnName: 'firstname',filterItem: {checked: 'false'} }, {columnName: 'firstname', filterItem: {checked: 'false'} }];
+    it('should remove all matching options and emit original records when column name matches', () => {
+      const originalRecords = [{id: '1'}, {id: '2'}];
+      component.originalRecordSrc = originalRecords;
+      const emitSpy = jest.spyOn(component.filterResult, 'emit');
+      component.selectedOptionsToFilter = [
+        {columnName: 'firstname', filterItem: {checked: true, value: 'Daniel'}},
+        {columnName: 'firstname', filterItem: {checked: true, value: 'Ed'}}
+      ];
       component.clearFilters("firstname");
-      fixture.detectChanges();
       expect(component.selectedOptionsToFilter.length).toBe(0);
+      expect(emitSpy).toHaveBeenCalledWith(originalRecords);
     });
 
-    it('should clear selected options when mixed checked states are present', () => {
-      component.selectedOptionsToFilter = [{columnName: 'firstname',filterItem: {checked: 'true'} }, {columnName: 'firstname', filterItem: {checked: 'false'} }];
+    it('should remove all options when all items have matching column name regardless of initial checked state', () => {
+      const originalRecords = [{id: '1'}];
+      component.originalRecordSrc = originalRecords;
+      const emitSpy = jest.spyOn(component.filterResult, 'emit');
+      component.selectedOptionsToFilter = [
+        {columnName: 'firstname', filterItem: {checked: true, value: 'Daniel'}},
+        {columnName: 'firstname', filterItem: {checked: false, value: 'Ed'}}
+      ];
       component.clearFilters("firstname");
-      fixture.detectChanges();
       expect(component.selectedOptionsToFilter.length).toBe(0);
+      expect(emitSpy).toHaveBeenCalledWith(originalRecords);
     });
   });
 

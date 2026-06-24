@@ -62,6 +62,29 @@ describe('FileGenerationService', () => {
     });
   });
 
+  describe('getExport', () => {
+    it('should call export by id http endpoint', () => {
+      const exportId = 'export-123';
+      const expectedResponse: Export = {
+        id: exportId,
+        publicationType: 'ED',
+        fileName: 'ED_Export_File.pdf',
+      } as Export;
+      let result: Export | undefined;
+
+      service.getExport(exportId).subscribe((response) => {
+        result = response;
+      });
+
+      const request = httpTestingController.expectOne(`${baseUri}/Exports/${exportId}`);
+      expect(request.request.method).toBe('GET');
+
+      request.flush(expectedResponse);
+
+      expect(result).toEqual(expectedResponse);
+    });
+  });
+
   describe('getPublicationTypes', () => {
     it('should call publication types http endpoint', () => {
       const expectedResponse: PublicationType[] = [{ publicationKey: 10, shortName: 'TEST', name: 'Test Publication' }];
@@ -90,7 +113,7 @@ describe('FileGenerationService', () => {
         result = response;
       });
 
-      const request = httpTestingController.expectOne(`${baseUri}/exports/${exportId}/download`);
+      const request = httpTestingController.expectOne(`${baseUri}/Exports/${exportId}/download`);
       expect(request.request.method).toBe('GET');
       expect(request.request.responseType).toBe('blob');
 
@@ -213,6 +236,25 @@ describe('FileGenerationService', () => {
 
       const request = httpTestingController.expectOne(`${baseUri}/Exports/${exportId}`);
       expect(request.request.method).toBe('DELETE');
+
+      request.flush(null);
+
+      expect(completed).toBe(true);
+    });
+  });
+
+  describe('mergeExport', () => {
+    it('should call merge export http endpoint', () => {
+      const exportId = 'export-123';
+      let completed = false;
+
+      service.mergeExport(exportId).subscribe(() => {
+        completed = true;
+      });
+
+      const request = httpTestingController.expectOne(`${baseUri}/Exports/${exportId}/merge`);
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toBeNull();
 
       request.flush(null);
 

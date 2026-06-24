@@ -75,9 +75,31 @@
 }
 
 // Accordion Content - Expandable area with chips
+// Cap height so the filter sections below are always reachable when there are many active filters
 .accordion-content {
-  padding: 1rem;
+  max-height: 12rem;
+  overflow-y: auto;
+  padding: 0.75rem 1rem;
   animation: slideDown 0.2s ease-out;
+
+  // Custom scrollbar to match the rest of the panel
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--fab-color-surface-secondary);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--fab-color-border-strong);
+    border-radius: 3px;
+
+    &:hover {
+      background: var(--fab-color-text-tertiary);
+    }
+  }
 
   @keyframes slideDown {
     from {
@@ -88,9 +110,9 @@
     }
     to {
       opacity: 1;
-      max-height: 500px;
-      padding-top: 1rem;
-      padding-bottom: 1rem;
+      max-height: 12rem;
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
     }
   }
 }

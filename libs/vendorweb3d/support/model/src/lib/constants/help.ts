@@ -1,4 +1,4 @@
-import { HelpTextBlock } from '../models/help.model';
+﻿import { HelpTextBlock } from '../models/help.model';
 
 export const HELP_TEXT_BLOCKS: HelpTextBlock[] = [
   {
@@ -21,8 +21,8 @@ export const HELP_TEXT_BLOCKS: HelpTextBlock[] = [
   {
     title: '4. Which manufacturers are represented?',
     text: [
-      `Manufacturers on Buildable Content are hand selected based on their vendor/supplier relationship with Ferguson.
-      This guarantees that the models are not only compatible with your VDC software, but also procurable from Ferguson.
+      `Manufacturers on Buildable Content are hand selected based on their vendor/supplier relationship with our distribution partners.
+      This guarantees that the models are not only compatible with your VDC software, but also procurable through your preferred supplier.
       Please contact us to let us know if the manufacturer you are looking for is missing.
       We’re consistently adding manufacturers to the site.`,
     ],
@@ -32,15 +32,15 @@ export const HELP_TEXT_BLOCKS: HelpTextBlock[] = [
     text: [
       `Buildable Content is here to support a model-based procurement workflow for commercial mechanical contractors.
       Design/detailers can download Revit 2024, 2025, and 2026 families (RFA files)
-      and ITM file downloads of products of the manufacturers Ferguson carries.
+      and ITM file downloads of products from our supported manufacturers.
       These files are compatible with and can be used immediately in your Revit 2024, 2025, and 2026 or
-      Autodesk Fabrication MEP software, respectively, and purchased from Ferguson.`,
+      Autodesk Fabrication MEP software, respectively, and available for purchase through your preferred distributor.`,
     ],
   },
   {
     title: '6. Does it cost anything to get access to the Buildable Content?',
     text: [
-      `No. Buildable Content, through a strategic alliance between Trimble and Ferguson,
+      `No. Buildable Content, through a strategic alliance between Trimble and our distribution partners,
       enables you to digitally prototype building systems with manufacturer-specific dynamic content and generate an accurate
       bill of materials (BOM) for seamless procurement at no cost.`,
     ],
@@ -49,7 +49,7 @@ export const HELP_TEXT_BLOCKS: HelpTextBlock[] = [
     title: '7. What article information is incorporated in the content?',
     text: [
       `The Revit families and ITMs contain information needed for a correct representation in both a generic and specific model.
-      The elements contain a 3D representation and may reference product codes from Ferguson.`,
+      The elements contain a 3D representation and may reference product codes from the manufacturer.`,
     ],
   },
   {

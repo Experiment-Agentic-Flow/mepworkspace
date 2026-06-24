@@ -1,0 +1,25 @@
+<modus-wc-modal
+  #modalElement
+  modal-id="no-access-modal"
+  aria-label="No Access modal"
+  custom-class="no-access-modal"
+  backdrop="static"
+  position="center"
+  show-close="false"
+  show-fullscreen-toggle="false"
+>
+  <div slot="content">
+    <img src="assets/images/main-logo.svg" alt="Logo" class="logo" />
+    <h4 class="title">This is awkward…</h4>
+    <p class="message">
+      You don't have access to this page. Try signing out and signing back in with the correct account
+    </p>
+
+    <div class="account-info">
+      <p>You are currently logged in as:</p>
+      <p class="email">{{ userEmail() }}</p>
+    </div>
+
+    <modus-wc-button color="primary" (buttonClick)="logOut()" size="md">Logout</modus-wc-button>
+  </div>
+</modus-wc-modal>

@@ -5,7 +5,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsViews, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '../../../data/EstimateItem';
+import { EstimateItem } from '../../../data/estimate-item';
 
 export class CombineLikeItemsCommand {
   constructor (

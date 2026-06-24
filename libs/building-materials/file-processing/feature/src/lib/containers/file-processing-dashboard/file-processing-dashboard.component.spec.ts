@@ -17,8 +17,10 @@ describe('FileProcessingDashboardComponent', () => {
     clearComparisonApproved: jest.Mock;
   };
   let statusPollingService: { sync: jest.Mock; stopAll: jest.Mock };
+  let downloadFailureSubject: Subject<void>;
 
   beforeEach(async () => {
+    downloadFailureSubject = new Subject<void>();
     facade = {
       uploadFileStatus$: new BehaviorSubject(null),
       uploadFileSuccess$: new Subject<void>(),
@@ -26,12 +28,14 @@ describe('FileProcessingDashboardComponent', () => {
       manufacturers$: new BehaviorSubject([]),
       fileProcessingJobs$: new BehaviorSubject<FileJob[]>([]),
       comparisonApproved$: new BehaviorSubject<boolean>(false),
+      downloadRawFileFailure$: downloadFailureSubject.asObservable(),
       clearComparisonApproved: jest.fn(),
       uploadFile: jest.fn(),
       deleteFile: jest.fn(),
       getManufacturers: jest.fn(),
       saveFileMetadata: jest.fn(),
       getFiles: jest.fn(),
+      downloadRawFile: jest.fn(),
     } as any;
 
     statusPollingService = {
@@ -218,6 +222,37 @@ describe('FileProcessingDashboardComponent', () => {
       fixture.destroy();
 
       expect(statusPollingService.stopAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('onMetadataChange()', () => {
+    it('should delegate to saveFileMetadata on the facade with fileId and changes', () => {
+      const event = { fileId: 'file-abc', changes: { priority: 'High' } as any };
+
+      component.onMetadataChange(event);
+
+      expect(facade.saveFileMetadata).toHaveBeenCalledWith('file-abc', { priority: 'High' });
+    });
+  });
+
+  describe('onDownloadFile()', () => {
+    it('should call downloadRawFile on the facade with the provided fileId', () => {
+      (facade as any).downloadRawFile = jest.fn();
+      component.onDownloadFile('file-uuid-xyz');
+      expect((facade as any).downloadRawFile).toHaveBeenCalledWith('file-uuid-xyz');
+    });
+  });
+
+  describe('downloadRawFileFailure$ toast subscription', () => {
+    it('should show an error toast when downloadRawFileFailure$ emits', () => {
+      const toastSpy = jest.spyOn(component.toastService, 'show');
+      downloadFailureSubject.next();
+      expect(toastSpy).toHaveBeenCalledWith(expect.objectContaining({ type: ToastNotificationType.Error }));
+    });
+
+    it('should not show a toast when downloadRawFileFailure$ has not emitted', () => {
+      const toastSpy = jest.spyOn(component.toastService, 'show');
+      expect(toastSpy).not.toHaveBeenCalledWith(expect.objectContaining({ type: ToastNotificationType.Error }));
     });
   });
 });

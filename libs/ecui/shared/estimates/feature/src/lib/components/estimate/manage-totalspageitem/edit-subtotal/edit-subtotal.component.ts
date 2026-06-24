@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, OnChanges, AfterViewChecked } from '@angular/core';
 import { NameSearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FocusHelper, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
-import { TotalsPageEditItem, TpiUndoHelper } from '../manage-totalspageitem.component';
+import { TotalsPageEditItem } from '../totals-page-edit-item';
+import { TpiUndoHelper } from '../tpi-undo-helper';
 import { TranslocoService } from '@jsverse/transloco';
 import { TotalsPageItem } from '../../../../data/totalspageitem';
 

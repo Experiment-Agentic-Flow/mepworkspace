@@ -1,4 +1,3 @@
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { createAction, props } from '@ngrx/store';
@@ -49,13 +48,6 @@ export const commitTakeoff = createAction(
 
 export const cancelTakeoff = createAction('[Split Window Drawing] Cancel Takeoff');
 
-export const updateTakeoffWithSaga = createAction(
-  '[Split Window Drawing] Update Takeoff With Saga',
-  props<{
-    updateTakeoffInformation: UpdateTakeoffSagaRequest;
-  }>()
-);
-
 export const cancelLinkAnnotation = createAction('[Split Window Drawing] Cancel Link Annotation');
 
 export const toggleTakeoffOnDrawingCompare = createAction(
@@ -100,5 +92,4 @@ export const SplitWindowActions = {
   selectAnnotationByEstimateLineItemId,
   commitGraphicalTakeoff,
   selectDrawing,
-  updateTakeoffWithSaga,
 };

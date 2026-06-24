@@ -34,6 +34,7 @@
             [expanded]="section.expanded ?? false"
             (rangeChanged)="onRangeChanged(section.id, $event)"
             (clearRange)="onRangeCleared(section.id)"
+            (expandedChanged)="onSectionExpandedChanged(section.id, $event)"
           >
           </fabui-filter-range-section>
         }
@@ -48,6 +49,7 @@
             [expanded]="section.expanded ?? false"
             (dateChanged)="onDateChanged(section.id, $event)"
             (clearDate)="onDateCleared(section.id)"
+            (expandedChanged)="onSectionExpandedChanged(section.id, $event)"
           >
           </fabui-filter-date-section>
         }
@@ -63,6 +65,7 @@
             (selectionChanged)="onSelectionChanged(section.id, $event)"
             (selectAll)="onSelectAll(section.id, true)"
             (deselectAll)="onSelectAll(section.id, false)"
+            (expandedChanged)="onSectionExpandedChanged(section.id, $event)"
           >
           </fabui-filter-chips-section>
         }
@@ -76,6 +79,7 @@
             (selectionChanged)="onSelectionChanged(section.id, $event)"
             (selectAll)="onSelectAll(section.id, true)"
             (deselectAll)="onSelectAll(section.id, false)"
+            (expandedChanged)="onSectionExpandedChanged(section.id, $event)"
           >
           </fabui-filter-section>
         }

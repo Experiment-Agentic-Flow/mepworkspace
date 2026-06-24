@@ -47,7 +47,7 @@
         @if (item$.parent.value.expanded) {
           <div class="option-div">
             <span id="{{ item.id }}" class="view-name" #optionViewName>{{ item.name }} </span>
-            @if (isGridEdited() && selectedView?.id == item.id) {
+            @if (isGridEdited() && selectedView?.id === item.id) {
               <span id="editedTag" class="edited-tag">
                 {{ t('edited') }}
               </span>

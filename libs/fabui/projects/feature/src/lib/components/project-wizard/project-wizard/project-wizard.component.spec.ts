@@ -1,10 +1,34 @@
+jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+  const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  function makeStub(sel: string) {
+    @Component({ selector: sel, standalone: true, template: '' })
+    class Stub {}
+    return Stub;
+  }
+  return {
+    ModusWcButton: makeStub('modus-wc-button'),
+    ModusWcAlert: makeStub('modus-wc-alert'),
+    ModusWcCheckbox: makeStub('modus-wc-checkbox'),
+    ModusWcDate: makeStub('modus-wc-date'),
+    ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
+    ModusWcIcon: makeStub('modus-wc-icon'),
+    ModusWcInputFeedback: makeStub('modus-wc-input-feedback'),
+    ModusWcInputLabel: makeStub('modus-wc-input-label'),
+    ModusWcModal: makeStub('modus-wc-modal'),
+    ModusWcRadio: makeStub('modus-wc-radio'),
+    ModusWcSelect: makeStub('modus-wc-select'),
+    ModusWcTextInput: makeStub('modus-wc-text-input'),
+    ModusWcTextarea: makeStub('modus-wc-textarea'),
+  };
+});
+
 import { HttpErrorResponse } from '@angular/common/http';
 import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, UrlTree, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ProjectWizardComponent } from './project-wizard.component';
@@ -81,12 +105,6 @@ describe('ProjectWizardComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should request tc projects on init', () => {
-    const facade = TestBed.inject(ProjectsFacade) as unknown as { getTCProjects: jest.Mock };
-
-    expect(facade.getTCProjects).toHaveBeenCalledWith('projects.get-tc-projects');
   });
 
   it('should update returnUrl from query params when changed', () => {
@@ -189,11 +207,11 @@ describe('ProjectWizardComponent', () => {
     expect(component.furthestEnabledIndex()).toBe(1);
   });
 
-  it('should disable creation steps after project is created', () => {
+  it('should keep integrations enabled after project is created', () => {
     createProjectSuccess$.next({ project: { id: '1', tags: [] } as Project });
 
     expect(component.isStepDisabled('home')).toBe(true);
-    expect(component.isStepDisabled('integrations')).toBe(true);
+    expect(component.isStepDisabled('integrations')).toBe(false);
     expect(component.isStepDisabled('basics')).toBe(false);
   });
 

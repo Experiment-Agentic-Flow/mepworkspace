@@ -3,9 +3,6 @@ import { WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-
 
 export interface EditableWorkPackage extends IFabItem {
   status?: WorkPackageStatus;
-  vdcDueDate?: Date | string | null;
-  fabricationStartDate?: Date | string | null;
-  tags?: string[];
 }
 
 /** Emitted on create — contains all data. */
@@ -33,6 +30,7 @@ export interface WorkPackageDetailsData {
   color: string;
   description: string;
   tags: string[];
+  workshopSlug?: string;
 }
 
 export interface WorkPackageAssemblyData {

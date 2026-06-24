@@ -27,26 +27,7 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../feature-flags';
-
-//
-export const CostLibraryCreationComponentConsts = {
-  maxLengths: {
-    costLibraryName: 100
-  },
-  minLengths: {
-    costLibraryName: 3
-  },
-  key: 'costlibrary'
-};
-
-export class CostLibraryNameValidator {
-  static validateKey(name: TextInputLogic) {
-    if (!TextInputValidator.validateMaxLength(name, CostLibraryCreationComponentConsts.maxLengths.costLibraryName)) {
-      return false;
-    }
-    return TextInputValidator.clearErrorCode(name);
-  }
-}
+import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from './cost-library-name-validator';
 
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({

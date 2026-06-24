@@ -221,6 +221,14 @@ export interface DateFilterChangeEvent {
 }
 
 /**
+ * Event emitted when a filter section is expanded or collapsed
+ */
+export interface SectionExpandedChangeEvent {
+  sectionId: string;
+  expanded: boolean;
+}
+
+/**
  * Event emitted when filters are applied in batch mode
  * Contains all pending changes to apply at once
  */

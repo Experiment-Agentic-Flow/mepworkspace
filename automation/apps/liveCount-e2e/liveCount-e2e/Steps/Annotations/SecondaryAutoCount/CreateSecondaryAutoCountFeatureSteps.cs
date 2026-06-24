@@ -21,6 +21,7 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
     #region Common Annotation Data
 
     private static CommonAnnotationData _customStyleData;
+    private static CommonAnnotationData _defaultStyleData;
     private static CommonAnnotationData _expectedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
 
@@ -120,6 +121,7 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
       _secondarySearchCustomDrawn = data[19];
       _secondarySearchUncounted = data[33];
       _customStyleData = common[16];
+      _defaultStyleData = common[15];
       _drawnCountReviewOnDrawing = data[34];
       _drawnCountPointDeleted = data[35];
     }
@@ -134,19 +136,17 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
       _expectedCountDeleted = _drawnCountPointDeleted;
 
       CreateSecondaryAutoCount(_rotation.originalRotation);
-      CreateLayerStyleForAutoCountDraw();
       DrawSelectedSecondaryResultsReviewOnDrawing();
-      _graphicalTakeoffAutoCountPage.WaitForDrawCountToUpdate("4 uncounted search results");
-      Assert.Equal(_expectedUncountedSearchResults.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
-      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountModalReviewOnDrawing();
+      _graphicalTakeoffAutoCountPage.WaitForTextReviewOnDrawingUncountedResultsSecondary();
+      Assert.Equal("0 / 4", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResultsSecondary());
+      _graphicalTakeoffAutoCountPage.ClickReviewOnDrawingButton(1);
+      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
     }
 
     [Then(@"the estimator deletes a point and validates secondary count on auto count side panel")]
     public void ThenTheEstimatorDeletesAPointAndValidatesSecondaryCountOnAutoCountSidePanel()
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(535, 648, "delete");
-      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
-      _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       _assertHelper.AutoCountSecondaryResultsAssertHelper(_expectedCountDeleted);
     }
 
@@ -178,9 +178,8 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
     public void ThenTheEstimatorValidatesTheCountOfDrawSecondaryResultsByReviewOnDrawing()
     {
       PointCoords[] xyPointCoords = { new(1266, 500) };
-      _expectedStyleData = _customStyleData;
+      _expectedStyleData = _defaultStyleData;
 
-      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_expectedStyleData);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
@@ -245,20 +244,16 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
     private void DrawSecondaryAutoCountResults(int index)
     {
       _graphicalTakeoffAutoCountPage.ClickOnReturnedSecondarySearchResult(index);
-      _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
+      _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton(1);
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
     }
 
     private void DrawSelectedSecondaryResultsReviewOnDrawing()
     {
-      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
-      _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
       _graphicalTakeoffAutoCountPage.ClickOnReturnedSecondarySearchResult(0);
       _graphicalTakeoffAutoCountHelper.DeselectResultsReviewOnDrawing();
-      _graphicalTakeoffAutoCountPage.ClickAutoCountLayerDropdown();
-      _graphicalTakeoffAutoCountPage.ClickSpecificRecordAutoCountLayerComboBox("LCN Auto Layer");
-      _graphicalTakeoffAutoCountPage.ClickDrawAndContinueButton();
+      _graphicalTakeoffAutoCountPage.ClickDrawAndContinueButton(1);
 
     }
   }

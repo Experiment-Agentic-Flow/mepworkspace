@@ -1,8 +1,8 @@
 import {
   defaultData,
   defaultKeyboardShortcuts,
-  UserCompanySettings,
   KeyboardShortcuts,
+  UserCompanySettings,
 } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { userSettingsQuery } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { createSelector } from '@ngrx/store';
@@ -51,6 +51,8 @@ const getUserCompanySettings = createSelector(
         polarSettings: userSettings.canvasSettings?.polarSettings ?? defaultData.canvasSettings.polarSettings,
         crossHairEnabled: userSettings.canvasSettings?.crossHairEnabled ?? defaultData.canvasSettings.crossHairEnabled,
         polarModeEnabled: userSettings.canvasSettings?.polarModeEnabled ?? defaultData.canvasSettings.polarModeEnabled,
+        unlinkedTakeoffOpacity:
+          userSettings.canvasSettings?.unlinkedTakeoffOpacity ?? defaultData.canvasSettings.unlinkedTakeoffOpacity,
       },
       keyboardShortcuts,
       performanceSettings: {
@@ -64,8 +66,10 @@ const getUserCompanySettings = createSelector(
       },
       overlaySettings: {
         ...userSettings.overlaySettings,
-        initialDrawingColor: userSettings.overlaySettings?.initialDrawingColor ?? defaultData.overlaySettings.initialDrawingColor,
-        revisedDrawingColor: userSettings.overlaySettings?.revisedDrawingColor ?? defaultData.overlaySettings.revisedDrawingColor,
+        initialDrawingColor:
+          userSettings.overlaySettings?.initialDrawingColor ?? defaultData.overlaySettings.initialDrawingColor,
+        revisedDrawingColor:
+          userSettings.overlaySettings?.revisedDrawingColor ?? defaultData.overlaySettings.revisedDrawingColor,
       },
     };
 
@@ -73,10 +77,7 @@ const getUserCompanySettings = createSelector(
   }
 );
 
-const getCanvasSettings = createSelector(
-  getUserCompanySettings,
-  (performanceSettings) => performanceSettings.canvasSettings
-);
+const getCanvasSettings = createSelector(getUserCompanySettings, (companySettings) => companySettings.canvasSettings);
 
 export const sharedUserCompanySettingsQuery = {
   getUserCompanySettings,

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { SessionToken } from '../../../../../libs/shared/platform/mep-authenticate/data-access/src/lib/models/session-token.model';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FabuiSessionRestoreService } from './fabui-session-restore.service';
 
 const SESSION_STORAGE_KEY = 'fabui_session_token';

@@ -15,7 +15,6 @@ export abstract class TakeoffOrchestratorApi {
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract linkErrorInformation$: Observable<void>;
   abstract unlinkErrorInformation$: Observable<void>;
-  abstract updateTakeoffSuccess$: Observable<{ estimateLineItemIds: string[] }>;
 
   abstract createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string, transactionId: string);

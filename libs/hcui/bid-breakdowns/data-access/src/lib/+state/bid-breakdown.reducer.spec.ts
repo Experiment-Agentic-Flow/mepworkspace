@@ -1,4 +1,4 @@
-import { BidBreakdown, BidBreakdownDefinition} from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { bidBreakdownReducer, BidBreakdownState, initialBidBreakdownState } from './bid-breakdown.reducer';
 
@@ -130,6 +130,33 @@ describe('BidBreakdown Reducer', () => {
 
       expect(result.bidBreakdowns).toEqual([]);
       expect(result.bidBreakdownsLoaded).toBe(false);
+    });
+  });
+
+  describe('getCalculationStatus action', () => {
+    it('should reset calculationStatus to null', () => {
+      const state: BidBreakdownState = { ...initialBidBreakdownState, calculationStatus: 'Completed' };
+      const result = bidBreakdownReducer(state, BidBreakdownActions.getCalculationStatus());
+
+      expect(result.calculationStatus).toBe(null);
+    });
+  });
+
+  describe('getCalculationStatusSuccess action', () => {
+    it('should set calculationStatus from the returned status', () => {
+      const status: CalculationStatus = { estimateId: 'est-1', currentState: 'CompletedCalculation' };
+      const result = bidBreakdownReducer(initialBidBreakdownState, BidBreakdownActions.getCalculationStatusSuccess({ status }));
+
+      expect(result.calculationStatus).toBe('CompletedCalculation');
+    });
+  });
+
+  describe('getCalculationStatusFailed action', () => {
+    it('should reset calculationStatus to FailedCalculation', () => {
+      const state: BidBreakdownState = { ...initialBidBreakdownState, calculationStatus: 'PendingCalculation' };
+      const result = bidBreakdownReducer(state, BidBreakdownActions.getCalculationStatusFailed());
+
+      expect(result.calculationStatus).toBe("FailedCalculation");
     });
   });
 });

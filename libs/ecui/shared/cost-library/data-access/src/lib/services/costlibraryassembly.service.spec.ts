@@ -4,105 +4,109 @@ import { CostLibraryAssemblyService } from './costlibraryassembly.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 
-const config: CostLibraryConfig = <any>{costLibraryURI : 'https://dev-costlibraryTest'};
+const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 
 describe(CostLibraryAssemblyService.name, () => {
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [HttpClientTestingModule],
-    providers: [{ provide: CostLibraryConfig, useFactory: () => config }]
-  }));
+  let service: CostLibraryAssemblyService;
+  let httpTestingController: HttpTestingController;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [{ provide: CostLibraryConfig, useFactory: () => config }]
+    });
+    service = TestBed.inject(CostLibraryAssemblyService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
+  });
 
   describe('component creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
-      const service: CostLibraryAssemblyService = TestBed.inject(CostLibraryAssemblyService);
       expect(service).toBeTruthy();
     });
   });
 
   describe('checkWbsIsInUse', () => {
-    it('should check checkWbsIsInUse', () => {
-      const service: CostLibraryAssemblyService = TestBed.inject(CostLibraryAssemblyService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const costLibraryURI = `${config.costLibraryURI}/assemblies/CheckWbsIsInUse`;
-
+    it('should return inUse status when posting wbs ids', () => {
+      const expectedUrl = `${config.costLibraryURI}/assemblies/CheckWbsIsInUse`;
+      const wbsIds = <any>['1', '2'];
+      const mockResponse = { inUse: false };
       const results = [];
-      const data = <any>['1', '2'];
-      service.checkWbsIsInUse(data).subscribe(result => {
-        results.push(result);
-      })
 
-      const testRequest = httpTestingController.expectOne(costLibraryURI, data);
-      testRequest.flush({ inUse: false });
+      service.checkWbsIsInUse(wbsIds).subscribe(result => results.push(result));
 
-      expect(results).toBeDefined();
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(mockResponse);
+
       expect(results.length).toBe(1);
-      expect(results[0].isUse).toBeFalsy();
-
+      expect(results[0]).toEqual(mockResponse);
+      expect((results[0] as any).inUse).toBeFalsy();
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(costLibraryURI);
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.body).toEqual(wbsIds);
     });
   });
 
   describe('deleteImage', () => {
-    it('deleteImage', () => {
-      const service: CostLibraryAssemblyService = TestBed.inject(CostLibraryAssemblyService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const costLibraryURI = `${config.costLibraryURI}/assemblies/DeleteImage`;
-
+    it('should post form data when deleting an image', () => {
+      const expectedUrl = `${config.costLibraryURI}/assemblies/DeleteImage`;
+      const formData = new FormData();
+      const mockResponse = { result: true };
       const results = [];
-      const data = new FormData();
-      service.deleteImage(data).subscribe(result => {
-        results.push(result);
-      });
 
-      const testRequest = httpTestingController.expectOne(costLibraryURI);
-      testRequest.flush({ result: true });
+      service.deleteImage(formData).subscribe(result => results.push(result));
 
-      expect(results).toBeDefined();
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(mockResponse);
+
       expect(results.length).toBe(1);
+      expect(results[0]).toEqual(mockResponse);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.body).toBe(formData);
     });
   });
 
   describe('uploadImage', () => {
-    it('uploadImage', () => {
-      const service: CostLibraryAssemblyService = TestBed.inject(CostLibraryAssemblyService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const costLibraryURI = `${config.costLibraryURI}/assemblies/UploadImage`;
-
+    it('should post form data and return image url when uploading an image', () => {
+      const expectedUrl = `${config.costLibraryURI}/assemblies/UploadImage`;
+      const formData = new FormData();
+      const mockResponse = 'uploaded-image-url';
       const results = [];
-      const data = new FormData();
-      service.uploadImage(data).subscribe(result => {
-        results.push(result);
-      });
 
-      const testRequest = httpTestingController.expectOne(costLibraryURI);
-      testRequest.flush('');
+      service.uploadImage(formData).subscribe(result => results.push(result));
 
-      expect(results).toBeDefined();
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(mockResponse);
+
       expect(results.length).toBe(1);
+      expect(results[0]).toEqual(mockResponse);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.body).toBe(formData);
     });
   });
 
   describe('downloadImage', () => {
-    it('downloadImage', () => {
-      const service: CostLibraryAssemblyService = TestBed.inject(CostLibraryAssemblyService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const costLibraryURI = `${config.costLibraryURI}/assemblies/DownloadImage/125`;
-
+    it('should make GET request and return image data when downloading by image id', () => {
+      const imgId = '125';
+      const expectedUrl = `${config.costLibraryURI}/assemblies/DownloadImage/${imgId}`;
+      const mockResponse = [1, 2, 3];
       const results = [];
-      service.downloadImage("125").subscribe(result => {
-        results.push(result);
-      });
 
-      const testRequest = httpTestingController.expectOne(costLibraryURI);
-      testRequest.flush([]);
+      service.downloadImage(imgId).subscribe(result => results.push(result));
 
-      expect(results).toBeDefined();
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(mockResponse);
+
       expect(results.length).toBe(1);
+      expect(results[0]).toEqual(mockResponse);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
     });
   });
 });

@@ -6,6 +6,11 @@
   --modus-wc-font-family: "Segoe UI","Noto Sans","San Francisco","Helvetica","Arial",;
 }
 
+[data-theme=modus-modern-light] modus-wc-side-navigation .side-navigation-content,
+[data-theme=modus-modern-dark] modus-wc-side-navigation .side-navigation-content {
+  padding: 0 !important;
+}
+
 label, span {
   font-family: "Segoe UI","Noto Sans","San Francisco","Helvetica","Arial";
 }

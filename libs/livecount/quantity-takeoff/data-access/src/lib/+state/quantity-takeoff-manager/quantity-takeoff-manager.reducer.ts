@@ -7,9 +7,8 @@ import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 export interface QuantityTakeoffManagerState {
   currentGridState: any;
   objects3DIdentifiers: Array<Objects3DIdentifier>;
-  propertyCellDataToReset: PropertyResetRequest;
-  isPropertyChangesetRemoved: boolean;
-  isTakeoffItemDeleted: boolean;
+  propertyCellDataToReset?: PropertyResetRequest;
+  isPropertyChangesetRemoved?: boolean;
   isDrawingSelected: boolean;
   show3DView: boolean;
   connectModelsDataProcessed: boolean;
@@ -24,7 +23,6 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   objects3DIdentifiers: [],
   propertyCellDataToReset: undefined,
   isPropertyChangesetRemoved: undefined,
-  isTakeoffItemDeleted: undefined,
   isDrawingSelected: false,
   show3DView: true,
   connectModelsDataProcessed: false,
@@ -36,24 +34,6 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
   initialTakeoffManagerState,
-  on(quantityTakeoffManagerAction.deleteTakeoffEntry, (state) => ({
-    ...state,
-    isQuantityTakeoffLoading: true,
-  })),
-  on(quantityTakeoffManagerAction.takeoffEntryDeleteSuccess, (state) => ({
-    ...state,
-    isTakeoffItemDeleted: true,
-    isQuantityTakeoffLoading: false,
-  })),
-  on(quantityTakeoffManagerAction.takeoffEntryDeleteFailure, (state) => ({
-    ...state,
-    isTakeoffItemDeleted: false,
-    isQuantityTakeoffLoading: false,
-  })),
-  on(quantityTakeoffManagerAction.resetIsTakeoffItemDeleted, (state) => ({
-    ...state,
-    isTakeoffItemDeleted: undefined,
-  })),
   on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
     ...state,
     currentGridState: action.gridState,
@@ -148,6 +128,18 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.clearRowsSelection, (state) => ({
     ...state,
     selectedRows: [],
-    objects3DIdentifiers: []
+    objects3DIdentifiers: [],
+  })),
+  on(quantityTakeoffManagerAction.deleteTakeoffEntries, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: true,
+  })),
+  on(quantityTakeoffManagerAction.deleteTakeoffEntriesSuccess, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: false,
+  })),
+  on(quantityTakeoffManagerAction.deleteTakeoffEntriesFailure, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: false,
   }))
 );

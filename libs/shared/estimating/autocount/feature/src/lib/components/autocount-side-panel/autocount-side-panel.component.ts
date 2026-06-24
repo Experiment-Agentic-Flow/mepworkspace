@@ -15,6 +15,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   allAutocountCategories,
+  AutocountContextType,
   PatternSymbolCategory,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
@@ -35,6 +36,15 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
+  @Output() reviewInGridClicked = new EventEmitter<{ searchId: string; subSearchId?: string }>();
+
+  readonly reviewPrimarySearchId = signal<string>(undefined);
+  readonly reviewSubSearchId = signal<string>(undefined);
+
+  readonly showReviewPanel = computed(() => {
+    const type = this.autocountFacade.activeContext()?.type;
+    return type === AutocountContextType.ReviewingOnDrawing || type === AutocountContextType.AddingMissedSymbols;
+  });
   @ViewChildren('displayGrid') private displayGrids!: QueryList<ElementRef<HTMLElement>>;
   @HostBinding('style.--autocount-side-panel-display-grid-width.px') displayGridWidthPx: number | undefined;
 
@@ -158,18 +168,34 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
     this.autoCountPanelCancelled.emit();
   }
 
+  onCloseReviewPanel(): void {
+    this.autocountFacade.closeContext();
+  }
+
+  onReviewInGrid(event: { searchId: string; subSearchId?: string }): void {
+    this.reviewInGridClicked.emit(event);
+  }
+
+  onReviewOnDrawing(): void {
+    this.autocountFacade.reviewOnDrawing();
+  }
+
   onNewSearchClicked() {
     this.newSearchClicked.emit();
   }
 
   onShowSearchResult(searchResult: SearchResult) {
     if (searchResult.isDone) {
+      this.reviewPrimarySearchId.set(searchResult.searchId);
+      this.reviewSubSearchId.set(undefined);
       this.showAutoCountSearchResult.emit({ searchId: searchResult.searchId });
     }
   }
 
   onShowSubSearchResult(searchId: string, subSearchResult: SearchResult) {
     if (subSearchResult.isDone) {
+      this.reviewPrimarySearchId.set(searchId);
+      this.reviewSubSearchId.set(subSearchResult.searchId);
       this.showAutoCountSearchResult.emit({ searchId: searchId, subSearchId: subSearchResult.searchId });
     }
   }

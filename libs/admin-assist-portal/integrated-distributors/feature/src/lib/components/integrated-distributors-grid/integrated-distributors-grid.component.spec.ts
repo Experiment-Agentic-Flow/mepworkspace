@@ -64,7 +64,7 @@ describe('IntegratedDistributorsGridComponent', () => {
         { provide: IntegratedDistributorsGridConfig, useValue: gridConfigStub },
         { provide: IntegratedDistributorsTranslocoLoadService, useValue: translocoLoadServiceStub }
       ],
-      schemas: [NO_ERRORS_SCHEMA,  NO_ERRORS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
     }).overrideComponent(IntegratedDistributorsGridComponent, {
       set: {
         providers: [
@@ -105,13 +105,18 @@ describe('IntegratedDistributorsGridComponent', () => {
 
   describe('setupDataSource', () => {
     it('should update allIntegratedDistributors and pagination metadata when data is received', () => {
+      const updateGridDataSourceSpy = jest.spyOn(component, 'updateGridDataSource');
+
       component.allIntegratedDistributors = undefined as any;
+      component.currentPage = 3;
       component.setupDataSource();
       distributorsResultsSubject.next(mockIntegratedDistributors);
 
       expect(component.allIntegratedDistributors).toEqual(mockIntegratedDistributors);
       expect(component.totalItems).toBe(2);
+      expect(component.currentPage).toBe(1);
       expect(component.totalPages).toBe(Math.ceil(2 / component.currentPageSize));
+      expect(updateGridDataSourceSpy).toHaveBeenCalled();
     });
   });
 

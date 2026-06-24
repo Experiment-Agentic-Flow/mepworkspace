@@ -1,0 +1,96 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+::ng-deep .dx-overlay-wrapper.dx-popup-wrapper.update-model-version-dialog .dx-overlay-content {
+  border-radius: 5px !important;
+}
+
+::ng-deep .update-model-version-dialog {
+  .dx-popup-title .dx-closebutton {
+    top: -4px;
+    position: relative;
+  }
+
+  .dx-popup-content {
+    padding: 0 20px 12px;
+  }
+
+  .dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dialog-description {
+    font-size: $font-size-14;
+    margin: 0;
+    padding-top: 4px;
+  }
+
+  .version-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: $col_neutral_gray_light;
+    border-radius: 4px;
+    padding: 10px 14px;
+    min-width: 0;
+    margin-top: 8px;
+  }
+
+  .version-item {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    max-width: 200px;
+    overflow: hidden;
+  }
+
+  .version-name {
+    font-size: $font-size-14;
+    color: $col_neutral_gray_10;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .version-number {
+    font-size: $font-size-14;
+    color: $col_neutral_gray_10;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .version-arrow {
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+
+  .change-link {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: $font-size-14;
+    font-weight: 600;
+    color: $col_trimble_brand_blue;
+    cursor: pointer;
+
+    &:focus,
+    &:active {
+      outline: none;
+      box-shadow: none;
+    }
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid $col_neutral_gray_light;
+  }
+}

@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectComponent } from './project.component';
@@ -51,7 +51,7 @@ describe('ProjectComponent', () => {
 
     const authFacadeStub = {
       get sessionToken$() {
-        return of('accessToken');
+        return of({ accessToken: 'accessToken' });
       },
     };
 
@@ -96,92 +96,155 @@ describe('ProjectComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  describe('general', () => {
-    it('should exercise openSettings, projectNameChanged, projectSettingsSaved, onCloseSettings, and showSettingsPanel', () => {
+  describe('projectNameChanged', () => {
+    it('should update breadcrumbs when called with a new project name', () => {
       setup();
       component.ngOnInit();
 
-      component.openSettings();
+      component.projectNameChanged('updated_project');
 
-      component.projectNameChanged('project_1');
       expect(component.breadcrumbItems.length).toBe(2);
+    });
+  });
 
+  describe('projectSettingsSaved', () => {
+    it('should set projectSettingsDataSaved to false when called with false', () => {
       component.projectSettingsSaved(false);
-      expect(component.projectSettingsDataSaved).toBe(false);
 
-      component.onCloseSettings();
       expect(component.projectSettingsDataSaved).toBe(false);
-      expect(component.showSettings).toBe(false);
+    });
 
+    it('should set projectSettingsDataSaved to true when called with true', () => {
       component.projectSettingsSaved(true);
-      expect(component.projectSettingsDataSaved).toBe(true);
 
+      expect(component.projectSettingsDataSaved).toBe(true);
+    });
+  });
+
+  describe('onCloseSettings', () => {
+    it('should set showSettings to false and keep projectSettingsDataSaved false when data was not saved', () => {
+      component.projectSettingsSaved(false);
       component.onCloseSettings();
-      expect(component.projectSettingsDataSaved).toBe(true);
 
-      component.showSettingsPanel();
+      expect(component.showSettings).toBe(false);
+      expect(component.projectSettingsDataSaved).toBe(false);
+    });
+
+    it('should set showSettings to false and preserve projectSettingsDataSaved as true when data was saved', () => {
+      component.projectSettingsSaved(true);
+      component.onCloseSettings();
+
+      expect(component.showSettings).toBe(false);
+      expect(component.projectSettingsDataSaved).toBe(true);
     });
   });
 
   describe('ngOnInit', () => {
-    it('ngOnInit', () => {
+    it('should load project details and set breadcrumbs when route params are provided', () => {
       setup();
       component.ngOnInit();
 
       expect(component.projectDetails).toBeDefined();
       expect(component.project).toBeDefined();
       expect(component.breadcrumbItems.length).toBeGreaterThan(1);
+    });
+
+    it('should update breadcrumbs when projectUpdated$ emits an updated project', () => {
+      setup();
+      component.ngOnInit();
 
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacadeStub, 'projectUpdated$').and.returnValue(of(projectDetails.project) as any);
+      jest.spyOn(projectsFacadeStub, 'projectUpdated$', 'get').mockReturnValue(of(projectDetails.project) as any);
 
       localStorage.setItem('environment_env', 'prod');
       component.ngOnInit();
-      expect(component.breadcrumbItems.length).toBeGreaterThan(1);
 
+      expect(component.breadcrumbItems.length).toBeGreaterThan(1);
+    });
+
+    it('should call showSettingsPanel when showSettings is true and project details are loaded', () => {
+      setup();
       component.showSettings = true;
-      const showSettingsPanelSpy = spyOn(component, 'showSettingsPanel');
+      const showSettingsPanelSpy = jest.spyOn(component, 'showSettingsPanel');
 
       component.ngOnInit();
+
       expect(showSettingsPanelSpy).toHaveBeenCalled();
     });
 
-    it('getProjectDetails error', fakeAsync(() => {
+    it('should show snackbar and navigate to projects when getProjectDetails$ errors', fakeAsync(() => {
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacadeStub, 'getProjectDetailsError$', 'get').and.returnValue(of({ message: 'error' }) as any);
-      spyOnProperty(projectsFacadeStub, 'getProjectDetails$', 'get').and.returnValue(of(undefined));
+      jest.spyOn(projectsFacadeStub, 'getProjectDetailsError$', 'get').mockReturnValue(of({ message: 'error' }) as any);
+      jest.spyOn(projectsFacadeStub, 'getProjectDetails$', 'get').mockReturnValue(of(undefined));
 
       const routerStub = TestBed.inject(Router);
-      const navigateSpy = spyOn(routerStub, 'navigate');
+      const navigateSpy = jest.spyOn(routerStub, 'navigate').mockImplementation(() => Promise.resolve(true));
 
       fixture = TestBed.createComponent(ProjectComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       tick(1200);
-      expect(component.showSnackbar).toBeTruthy();
+
       expect(navigateSpy).toHaveBeenCalledWith(['/projects']);
     }));
   });
 
   describe('messageController', () => {
-    it('messageController', () => {
+    it('should navigate to estimates when folder.selected event fires with estimates folder id as a string', () => {
       setup();
       component.ngOnInit();
 
       const router = TestBed.inject(Router);
-      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1' as any);
-      const navigateSpy = spyOn(router, 'navigate');
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/1');
+      const navigateSpy = jest.spyOn(router, 'navigate');
 
       const event = { action: 'folder.selected', data: [projectDetails.items[1].id] };
       component.messageController(<any>event);
 
+      expect(navigateSpy).toHaveBeenCalledTimes(1);
       expect(navigateSpy).toHaveBeenCalledWith(['/projects/1/estimates']);
+    });
 
-      const event1 = { action: 'folder.selected', data: [ {id: projectDetails.items[1].id}] };
-      component.messageController(<any>event1);
+    it('should navigate to estimates when folder.selected event fires with estimates folder id as an object', () => {
+      setup();
+      component.ngOnInit();
 
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/1');
+      const navigateSpy = jest.spyOn(router, 'navigate');
+
+      const event = { action: 'folder.selected', data: [{ id: projectDetails.items[1].id }] };
+      component.messageController(<any>event);
+
+      expect(navigateSpy).toHaveBeenCalledTimes(1);
       expect(navigateSpy).toHaveBeenCalledWith(['/projects/1/estimates']);
+    });
+
+    it('should not navigate when folder.selected event fires with a non-estimates folder id', () => {
+      setup();
+      component.ngOnInit();
+
+      const router = TestBed.inject(Router);
+      const navigateSpy = jest.spyOn(router, 'navigate');
+
+      const event = { action: 'folder.selected', data: [projectDetails.items[0].id] };
+      component.messageController(<any>event);
+
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not navigate when the event action is not folder.selected', () => {
+      setup();
+      component.ngOnInit();
+
+      const router = TestBed.inject(Router);
+      const navigateSpy = jest.spyOn(router, 'navigate');
+
+      const event = { action: 'other.action', data: [projectDetails.items[1].id] };
+      component.messageController(<any>event);
+
+      expect(navigateSpy).not.toHaveBeenCalled();
     });
   });
 

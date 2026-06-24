@@ -110,11 +110,13 @@ describe('EditFormulaDefinitionComponent', () => {
   });
 
   describe('setId', () => {
-    it('should split the element id when a suffix is provided', () => {
+    it('should split the element id and set id to the prefix when a suffix is provided', () => {
       component.setId = '1@formulaID';
       expect(component.id).toBe('1');
       expect(component.elementID).toBe('1@formulaID');
+    });
 
+    it('should set both id and elementID to the same value when no suffix is provided', () => {
       component.setId = '1';
       expect(component.id).toBe('1');
       expect(component.elementID).toBe('1');
@@ -159,6 +161,10 @@ describe('EditFormulaDefinitionComponent', () => {
       variable1.unit = 'sqft';
       component.setVariables = [variable1];
       expect(component.variables.length).toEqual(1);
+      expect(component.variables[0].id).toEqual('var1');
+      expect(component.variables[0].name).toEqual('Var 1');
+      expect(component.variables[0].unit).toEqual('sqft');
+      expect(component.variables[0]).not.toBe(variable1);
     });
   });
 
@@ -194,7 +200,7 @@ describe('EditFormulaDefinitionComponent', () => {
 
   describe('onDefinitionFocusOut', () => {
     it('should not emit changes when the definition is unchanged', () => {
-      spyOn(component.onChanges, 'emit');
+      jest.spyOn(component.onChanges, 'emit');
 
       component.formulaDefinition = '';
       component.formulaDefinitionLogic.setInitialValue('');
@@ -203,14 +209,14 @@ describe('EditFormulaDefinitionComponent', () => {
       expect(component.onChanges.emit).toHaveBeenCalledTimes(0);
     });
 
-    it('should emit changes when the definition changes', () => {
-      spyOn(component.onChanges, 'emit');
+    it('should emit changes with updated definition when the definition changes', () => {
+      jest.spyOn(component.onChanges, 'emit');
 
       component.formulaDefinition = 'hello';
       component.formulaDefinitionLogic.setInitialValue('hello violet');
       component.onDefinitionFocusOut();
 
-      expect(component.onChanges.emit).toHaveBeenCalled();
+      expect(component.onChanges.emit).toHaveBeenCalledWith(expect.objectContaining({ formulaDefinition: 'hello violet' }));
     });
   });
 
@@ -279,6 +285,7 @@ describe('EditFormulaDefinitionComponent', () => {
 
       component.unitLogic.value = 'cm';
       component.onUnitEntered();
+      expect(component.unitLogic.hasError).toBeTruthy();
 
       component.unitLogic.value = 'sqft';
       component.onUnitEntered();
@@ -292,13 +299,11 @@ describe('EditFormulaDefinitionComponent', () => {
 
   describe('onFocusDefinition', () => {
     it('should emit and reload suggestions when the definition gains focus', () => {
-      const spy = spyOn(component.onSelect, 'emit');
-      const reloadSuggestionsSpy = spyOn(component.unitSearchProvider, 'reloadSuggestions');
+      const spy = jest.spyOn(component.onSelect, 'emit');
+      const reloadSuggestionsSpy = jest.spyOn(component.unitSearchProvider, 'reloadSuggestions');
       component.onFocusDefinition();
       expect(spy).toHaveBeenCalled();
       expect(reloadSuggestionsSpy).toHaveBeenCalled();
-
-      component.onFocusUnit();
     });
   });
 
@@ -312,14 +317,17 @@ describe('EditFormulaDefinitionComponent', () => {
   });
 
   describe('unitChanged', () => {
-    it('should emit changes when the unit value changes', () => {
+    it('should not emit changes when the unit value has not changed', () => {
       component.unit = 'unit';
+      const spy = jest.spyOn(component.onChanges, 'emit');
       component.unitChanged('unit');
+      expect(spy).not.toHaveBeenCalled();
+    });
 
+    it('should emit changes when the unit value changes', () => {
       component.unit = '';
-      const spy = spyOn(component.onChanges,'emit');
+      const spy = jest.spyOn(component.onChanges, 'emit');
       component.unitChanged('test');
-
       expect(spy).toHaveBeenCalled();
     });
   });
@@ -339,14 +347,18 @@ describe('EditFormulaDefinitionComponent', () => {
   describe('general', () => {
     it('should update multiple form values when their inputs change', () => {
       component.setDefinition = undefined;
+      expect(component.formulaDefinition).toEqual('');
 
       component.setDefinition = 'X + Y';
       expect(component.formulaDefinitionLogic.value).toEqual('X + Y');
+      expect(component.formulaDefinition).toEqual('X + Y');
 
       component.setUnit = undefined;
+      expect(component.unit).toEqual('');
 
       component.setUnit = 'sqft';
       expect(component.unitLogic.value).toEqual('sqft');
+      expect(component.unit).toEqual('sqft');
 
       const formulaMetadata = new FormulaMetaData();
       component.setMetaData = formulaMetadata;
@@ -364,6 +376,7 @@ describe('EditFormulaDefinitionComponent', () => {
       variable1.unit = 'sqft';
       component.setVariables = [variable1];
       expect(component.variables.length).toEqual(1);
+      expect(component.variables[0].name).toEqual('Var 1');
     });
   });
 

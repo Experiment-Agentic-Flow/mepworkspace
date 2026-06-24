@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -14,7 +15,9 @@ import { fromEvent, merge } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
-import { ModelClassificationService } from '@hcworkspace/fabui-design/shared/data-access';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
+import { ModelClassificationService, NewModelScanService, NEW_MODEL_SCAN_DURATION_MS } from '@hcworkspace/fabui-design/shared/data-access';
+import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import {
   ModusWcButtonComponent,
   ModusWcTextInputComponent,
@@ -34,6 +37,7 @@ export type ModelClassificationMenuAction = 'corsa' | 'reference' | 'other' | 'r
     ModusWcTextInputComponent,
     ModusWcIconComponent,
     ModusWcLoaderComponent,
+    ModalComponent,
   ],
   templateUrl: './models-tab.component.html',
   styleUrls: ['../model-panel-content/model-panel-content.component.scss', './models-tab.component.scss'],
@@ -41,6 +45,8 @@ export type ModelClassificationMenuAction = 'corsa' | 'reference' | 'other' | 'r
 })
 export class ModelsTabComponent {
   private readonly modelClassification = inject(ModelClassificationService);
+  private readonly newModelScan = inject(NewModelScanService);
+  private readonly featureVisibility = inject(FeatureVisibilityService);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -54,6 +60,9 @@ export class ModelsTabComponent {
   private menuOpenedAt = 0;
   /** Grace period (ms) after opening during which outside-click dismissals are ignored. */
   private static readonly MENU_OPEN_GRACE_MS = 150;
+
+  /** When true, expand the New model accordion once the scan reaches `scanned` (user ran Fetch). */
+  private pendingExpandNewSectionAfterFetch = false;
 
   constructor() {
     // Single consolidated outside-click listener. We listen in the capture
@@ -71,12 +80,36 @@ export class ModelsTabComponent {
         }
         this.dismissMenuIfPointerOutside(ev);
       });
+
+    /** After Fetch New Models finishes, reveal the rows or notify when none are found. */
+    effect(
+      () => {
+        if (this.newModelScanState() !== 'scanned') return;
+        if (!this.pendingExpandNewSectionAfterFetch) return;
+        this.pendingExpandNewSectionAfterFetch = false;
+
+        if (this.filteredNewFiles().length > 0) {
+          this.newSectionCollapsed.set(false);
+          return;
+        }
+
+        if (this.simplifiedIngestion()) {
+          this.noNewModelsFound.emit();
+        }
+      },
+      { allowSignalWrites: true },
+    );
   }
+
+  /** Match {@link NewModelScanService} bar duration. */
+  readonly newModelScanDurationMs = NEW_MODEL_SCAN_DURATION_MS;
+  readonly simplifiedIngestion = this.featureVisibility.isVisible('viewerSimplifiedIngestion');
 
   readonly projectId = input<string | null>(null);
   readonly newSectionFiles = input<FSObject[]>([]);
   readonly corsaSectionFiles = input<FSObject[]>([]);
   readonly otherSectionFiles = input<FSObject[]>([]);
+  readonly outdatedModelIds = input<ReadonlySet<string>>(new Set());
   readonly loadingTCFiles = input<boolean>(false);
   readonly selectedProjectName = input<string | null>(null);
   readonly fileThumbnails = input<Map<string, string>>(new Map());
@@ -93,17 +126,19 @@ export class ModelsTabComponent {
 
   readonly refreshRequested = output<void>();
   readonly uploadRequested = output<void>();
+  readonly noNewModelsFound = output<void>();
   readonly visibilityToggled = output<{ modelId: string; fileName?: string }>();
   readonly conversionRequested = output<FSObject>();
   readonly classificationAction = output<{ file: FSObject; action: ModelClassificationMenuAction }>();
 
   /** Client-side search filter for all three sections. */
   readonly searchQuery = signal('');
+  readonly pendingModelUpdate = signal<FSObject | null>(null);
   /** Which file's "..." menu is open (id). */
   readonly openMenuForFileId = signal<string | null>(null);
   readonly newSectionCollapsed = signal(true);
   readonly corsaSectionCollapsed = signal(false);
-  readonly otherSectionCollapsed = signal(false);
+  readonly otherSectionCollapsed = signal(true);
 
   readonly filteredNewFiles = computed(() => {
     void this.modelClassification.stateVersion();
@@ -128,11 +163,28 @@ export class ModelsTabComponent {
     if (!search) return files;
     return files.filter((file) => (file.nm || '').toLowerCase().includes(search));
   });
+  readonly corsaOutdatedFiles = computed(() =>
+    this.filteredCorsaFiles().filter((file) => this.outdatedModelIds().has(file.id)),
+  );
+  readonly otherOutdatedFiles = computed(() =>
+    this.filteredOtherFiles().filter((file) => this.outdatedModelIds().has(file.id)),
+  );
+  readonly regularCorsaFiles = computed(() =>
+    this.filteredCorsaFiles().filter((file) => !this.outdatedModelIds().has(file.id)),
+  );
+  readonly regularOtherFiles = computed(() =>
+    this.filteredOtherFiles().filter((file) => !this.outdatedModelIds().has(file.id)),
+  );
+
+  readonly newModelScanState = computed(() => this.newModelScan.getState(this.projectId())());
 
   /** Filename-based suggestion shown in the triage UI. */
   getSuggestedClassification(file: FSObject): 'corsa' | 'reference' | 'other' {
     const suggestion = this.modelClassification.getSuggestedClassification(file.nm || '');
-    if (suggestion === 'corsa' || suggestion === 'reference') return suggestion;
+    if (suggestion === 'corsa') return suggestion;
+    if (suggestion === 'reference') {
+      return this.simplifiedIngestion() ? 'other' : 'reference';
+    }
     return 'other';
   }
 
@@ -249,6 +301,7 @@ export class ModelsTabComponent {
 
   /** Hide "Make reference model" when already a reference model. */
   showMakeReferenceMenuItem(file: FSObject): boolean {
+    if (this.simplifiedIngestion()) return false;
     void this.modelClassification.stateVersion();
     const t = this.modelClassification.getEffectiveClassification(this.projectId(), file.id, file.nm || '');
     return t !== 'reference';
@@ -256,9 +309,21 @@ export class ModelsTabComponent {
 
   /** Show "Move to other models" unless the file is already parked in the Other section. */
   showMoveToOtherMenuItem(file: FSObject): boolean {
+    if (this.simplifiedIngestion()) return false;
     void this.modelClassification.stateVersion();
     const t = this.modelClassification.getEffectiveClassification(this.projectId(), file.id, file.nm || '');
     return t !== 'other';
+  }
+
+  /**
+   * In simplified ingestion, Fabrication rows have no kebab actions in MVP.
+   * Legacy mode always shows the menu when the row supports model actions.
+   */
+  showKebabForFile(file: FSObject): boolean {
+    if (!this.simplifiedIngestion()) return true;
+    void this.modelClassification.stateVersion();
+    const t = this.modelClassification.getEffectiveClassification(this.projectId(), file.id, file.nm || '');
+    return t !== 'corsa';
   }
 
   getFileExtension(fileName: string): string {
@@ -314,5 +379,22 @@ export class ModelsTabComponent {
 
   getFileSource(file: FSObject): string {
     return 'From Trimble Connect';
+  }
+
+  onFetchNewModels(event?: Event): void {
+    event?.stopPropagation();
+    const id = this.projectId();
+    if (!id) return;
+    this.pendingExpandNewSectionAfterFetch = true;
+    this.newModelScan.startScan(id);
+  }
+
+  openModelUpdater(file: FSObject, event: Event): void {
+    event.stopPropagation();
+    this.pendingModelUpdate.set(file);
+  }
+
+  closeModelUpdater(): void {
+    this.pendingModelUpdate.set(null);
   }
 }

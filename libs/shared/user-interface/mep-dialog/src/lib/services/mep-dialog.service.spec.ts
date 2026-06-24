@@ -9,9 +9,11 @@ import {
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
+  MEPDialogResult,
 } from '../components/custom-dialog/models/dialog-options';
 import { featureScopeName } from '../transloco.scope';
 import { MepDialogService } from './mep-dialog.service';
+import { of } from 'rxjs';
 
 describe('MepDialogService', () => {
   let mepDialogService: MepDialogService;
@@ -23,7 +25,9 @@ describe('MepDialogService', () => {
   };
 
   const dialogServiceStub = <any>{
-    open() {},
+    open() {
+      return { afterClosed$: of(MEPDialogResult.Primary) };
+    },
   };
 
   beforeEach(async () => {
@@ -127,6 +131,121 @@ describe('MepDialogService', () => {
         error: done.fail,
       });
     });
+
+    it('should return an observable that emits true when the dialog result is Primary', (done) => {
+      const options: MEPDialogOptions = {
+        title: 'title', message: 'message', primaryButtonText: 'primaryButtonText',
+        secondaryButtonText: 'secondaryButtonText', isCloseDisabled: false,
+        dialogWidth: '307px', dialogHeight: 'auto', dialogMinHeight: '120px',
+        useInnerHTML: false, wrapperClass: 'wrapperClass',
+      };
+
+      mepDialogService.customDialog(options).afterClosed$.subscribe({
+        next: (value) => { expect(value).toBe(true); done(); },
+        error: done.fail,
+      });
+    });
+  });
+
+  describe('customDialogWithMultipleResults', () => {
+    afterEach(() => {
+      localStorage.clear();
+    });
+
+    it('should call open on the dialog service with given options', () => {
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
+      const options: MEPDialogOptions = {
+        title: 'title',
+        message: 'message',
+        primaryButtonText: 'primaryButtonText',
+        secondaryButtonText: 'secondaryButtonText',
+        isCloseDisabled: false,
+        dialogWidth: '307px',
+        dialogHeight: 'auto',
+        dialogMinHeight: '120px',
+        useInnerHTML: false,
+        wrapperClass: 'wrapperClass',
+      };
+
+      mepDialogService.customDialogWithMultipleResults(options);
+
+      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
+        enableClose: false,
+        width: options.dialogWidth,
+        height: options.dialogHeight,
+        minHeight: options.dialogMinHeight,
+        data: {
+          title: options.title,
+          message: options.message,
+          icon: undefined,
+          primaryButtonText: options.primaryButtonText,
+          secondaryButtonText: options.secondaryButtonText,
+          isCloseButtonDisabled: options.isCloseDisabled,
+          useInnerHTML: options.useInnerHTML,
+          wrapperClass: options.wrapperClass,
+        },
+      });
+    });
+
+    it('should return an observable that emits MEPDialogResult.Primary without opening dialog when dontShowAgain is true', (done) => {
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
+      const storageKey = 'test-multi-result-key';
+      localStorage.setItem(storageKey, 'true');
+
+      const options: MEPDialogOptions = {
+        title: 'title',
+        message: 'message',
+        primaryButtonText: 'primaryButtonText',
+        secondaryButtonText: 'secondaryButtonText',
+        isCloseDisabled: false,
+        dialogWidth: '307px',
+        dialogHeight: 'auto',
+        dialogMinHeight: '120px',
+        useInnerHTML: false,
+        wrapperClass: 'wrapperClass',
+        doNotShowAgainOptions: {
+          key: storageKey,
+        },
+      };
+
+      const result = mepDialogService.customDialogWithMultipleResults(options);
+
+      result.afterClosed$.subscribe({
+        next: (value) => {
+          expect(value).toBe(MEPDialogResult.Primary);
+          expect(dialogSpy).not.toHaveBeenCalled();
+          done();
+        },
+        error: done.fail,
+      });
+    });
+
+    it('should open dialog when dontShowAgain key is present but set to false', () => {
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
+      const storageKey = 'test-multi-result-key';
+      localStorage.setItem(storageKey, 'false');
+
+      const options: MEPDialogOptions = {
+        title: 'title',
+        message: 'message',
+        primaryButtonText: 'primaryButtonText',
+        secondaryButtonText: 'secondaryButtonText',
+        isCloseDisabled: false,
+        dialogWidth: '307px',
+        dialogHeight: 'auto',
+        dialogMinHeight: '120px',
+        useInnerHTML: false,
+        wrapperClass: 'wrapperClass',
+        doNotShowAgainOptions: {
+          key: storageKey,
+        },
+      };
+
+      mepDialogService.customDialogWithMultipleResults(options);
+
+      expect(dialogSpy).toHaveBeenCalled();
+    });
   });
 
   describe('deleteConfirmation', () => {
@@ -191,6 +310,27 @@ describe('MepDialogService', () => {
         },
       });
     });
+
+    it('should return an observable that emits true when the dialog result is Primary (default options)', (done) => {
+      mepDialogService.deleteConfirmation().afterClosed$.subscribe({
+        next: (value) => { expect(value).toBe(true); done(); },
+        error: done.fail,
+      });
+    });
+
+    it('should return an observable that emits true when the dialog result is Primary (provided options)', (done) => {
+      const options: MEPDialogOptions = {
+        title: 'title', message: 'message', primaryButtonText: 'primaryButtonText',
+        secondaryButtonText: 'secondaryButtonText', isCloseDisabled: false,
+        dialogWidth: '307px', dialogHeight: 'auto', dialogMinHeight: '120px',
+        useInnerHTML: false, wrapperClass: 'wrapperClass',
+      };
+
+      mepDialogService.deleteConfirmation(options).afterClosed$.subscribe({
+        next: (value) => { expect(value).toBe(true); done(); },
+        error: done.fail,
+      });
+    });
   });
 
   describe('quitEditingConfirmation', () => {
@@ -216,6 +356,13 @@ describe('MepDialogService', () => {
           useInnerHTML: defaultQuitEditingConfirmationDialog.useInnerHTML,
           wrapperClass: defaultQuitEditingConfirmationDialog.wrapperClass,
         },
+      });
+    });
+
+    it('should return an observable that emits true when the dialog result is Primary', (done) => {
+      mepDialogService.quitEditingConfirmation().afterClosed$.subscribe({
+        next: (value) => { expect(value).toBe(true); done(); },
+        error: done.fail,
       });
     });
   });
@@ -245,6 +392,13 @@ describe('MepDialogService', () => {
         },
       });
     });
+
+    it('should return an observable that emits true when the dialog result is Primary', (done) => {
+      mepDialogService.quitCreatingConfirmation().afterClosed$.subscribe({
+        next: (value) => { expect(value).toBe(true); done(); },
+        error: done.fail,
+      });
+    });
   });
 
   describe('cancelWarningConfirmation', () => {
@@ -272,6 +426,13 @@ describe('MepDialogService', () => {
         },
       });
     });
+
+    it('should return an observable that emits true when the dialog result is Primary', (done) => {
+      mepDialogService.cancelWarningConfirmation().afterClosed$.subscribe({
+        next: (value) => { expect(value).toBe(true); done(); },
+        error: done.fail,
+      });
+    });
   });
 
   describe('discardChangesConfirmation', () => {
@@ -297,6 +458,13 @@ describe('MepDialogService', () => {
           useInnerHTML: defaultDiscardChangesConfirmationDialog.useInnerHTML,
           wrapperClass: defaultCancelWarningConfirmationDialog.wrapperClass,
         },
+      });
+    });
+
+    it('should return an observable that emits true when the dialog result is Primary', (done) => {
+      mepDialogService.discardChangesConfirmation().afterClosed$.subscribe({
+        next: (value) => { expect(value).toBe(true); done(); },
+        error: done.fail,
       });
     });
   });

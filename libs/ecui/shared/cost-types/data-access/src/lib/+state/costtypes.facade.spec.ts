@@ -25,7 +25,8 @@ import {
   ClearCreatedCostType,
   ClearDuplicatedCostType,
 } from './costtypes.actions';
-import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
+import { CosttypesState } from './costtypes-state.interface';
+import { initialCostTypeState, costtypesReducer } from './costtypes.reducer';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';

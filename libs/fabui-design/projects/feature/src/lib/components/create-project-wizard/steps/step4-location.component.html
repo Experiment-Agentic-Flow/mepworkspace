@@ -2,95 +2,85 @@
   <h3 class="section-title">Site Address</h3>
   <p class="section-description">Specify the site's address</p>
 
-  <div class="form-columns">
-    <!-- Left Column -->
-    <div class="form-column form-column-left">
-      <div class="form-section">
-        <!-- Country (searchable list) -->
-        <div class="tags-input-container">
-          <div class="tag-input-wrapper">
-            <modus-wc-text-input
-              label="Country"
-              placeholder="Type to search countries"
-              [value]="countryQuery()"
-              [includeSearch]="true"
-              (inputChange)="onCountryInput($event)"
-              (focus)="onCountryFocus()"
-              (blur)="onCountryBlur()"
-            >
-            </modus-wc-text-input>
-            @if (countryDropdownOpen() && filteredCountries().length > 0) {
-              <div class="tag-suggestions-dropdown country-dropdown" role="listbox">
-                @for (c of filteredCountries(); track c.value) {
-                  <div class="suggestion-item" role="option" (mousedown)="selectCountry(c); $event.preventDefault()">
-                    <span>{{ c.label }}</span>
-                    <span class="country-code">{{ c.value }}</span>
-                  </div>
-                }
+  <div class="form-section">
+    <!-- Country (searchable list) -->
+    <div class="tags-input-container">
+      <div class="tag-input-wrapper">
+        <modus-wc-text-input
+          label="Country"
+          placeholder="Type to search countries"
+          [value]="countryQuery()"
+          [includeSearch]="true"
+          (inputChange)="onCountryInput($event)"
+          (focus)="onCountryFocus()"
+          (blur)="onCountryBlur()"
+        >
+        </modus-wc-text-input>
+        @if (countryDropdownOpen() && filteredCountries().length > 0) {
+          <div class="tag-suggestions-dropdown country-dropdown" role="listbox">
+            @for (c of filteredCountries(); track c.value) {
+              <div class="suggestion-item" role="option" (mousedown)="selectCountry(c); $event.preventDefault()">
+                <span>{{ c.label }}</span>
+                <span class="country-code">{{ c.value }}</span>
               </div>
             }
           </div>
-        </div>
-
-        <!-- Address Line 1 -->
-        <div class="form-field">
-          <modus-wc-text-input
-            label="Address Line 1"
-            placeholder="e.g. 123 Main Street"
-            [value]="form.get('addressLine1')?.value || ''"
-            (valueChange)="onFieldChange('addressLine1', $event)"
-          >
-          </modus-wc-text-input>
-        </div>
-
-        <!-- Address Line 2 -->
-        <div class="form-field">
-          <modus-wc-text-input
-            label="Address Line 2"
-            placeholder="e.g. Suite 400, Floor 3"
-            [value]="form.get('addressLine2')?.value || ''"
-            (valueChange)="onFieldChange('addressLine2', $event)"
-          >
-          </modus-wc-text-input>
-        </div>
+        }
       </div>
     </div>
 
-    <!-- Right Column: City, State, ZIP -->
-    <div class="form-column form-column-right">
-      <div class="form-section">
-        <!-- City -->
-        <div class="form-field">
-          <modus-wc-text-input
-            label="City"
-            placeholder="e.g. Austin"
-            [value]="form.get('city')?.value || ''"
-            (valueChange)="onFieldChange('city', $event)"
-          >
-          </modus-wc-text-input>
-        </div>
+    <!-- Address Line 1 -->
+    <div class="form-field">
+      <modus-wc-text-input
+        label="Address Line 1"
+        placeholder="e.g. 123 Main Street"
+        [value]="form.get('addressLine1')?.value || ''"
+        (valueChange)="onFieldChange('addressLine1', $event)"
+      >
+      </modus-wc-text-input>
+    </div>
 
-        <!-- State / Province -->
-        <div class="form-field">
-          <modus-wc-text-input
-            label="State / Province"
-            placeholder="e.g. Texas"
-            [value]="form.get('state')?.value || ''"
-            (valueChange)="onFieldChange('state', $event)"
-          >
-          </modus-wc-text-input>
-        </div>
+    <!-- Address Line 2 (optional) -->
+    <div class="form-field">
+      <modus-wc-text-input
+        label="Address Line 2 (optional)"
+        placeholder="e.g. Suite 400, Floor 3"
+        [value]="form.get('addressLine2')?.value || ''"
+        (valueChange)="onFieldChange('addressLine2', $event)"
+      >
+      </modus-wc-text-input>
+    </div>
 
-        <!-- ZIP / Postal Code -->
-        <div class="form-field">
-          <modus-wc-text-input
-            label="ZIP / Postal Code"
-            placeholder="e.g. 78701"
-            [value]="form.get('postalCode')?.value || ''"
-            (valueChange)="onFieldChange('postalCode', $event)"
-          >
-          </modus-wc-text-input>
-        </div>
+    <!-- City / State / ZIP — single horizontal row, US-conventional order -->
+    <div class="form-row-three">
+      <div class="form-field">
+        <modus-wc-text-input
+          label="City"
+          placeholder="e.g. Austin"
+          [value]="form.get('city')?.value || ''"
+          (valueChange)="onFieldChange('city', $event)"
+        >
+        </modus-wc-text-input>
+      </div>
+
+      <div class="form-field">
+        <modus-wc-text-input
+          label="State / Province"
+          placeholder="e.g. Texas"
+          [value]="form.get('state')?.value || ''"
+          (valueChange)="onFieldChange('state', $event)"
+        >
+        </modus-wc-text-input>
+      </div>
+
+      <div class="form-field">
+        <modus-wc-text-input
+          label="ZIP / Postal Code"
+          placeholder="e.g. 78701"
+          [value]="form.get('postalCode')?.value || ''"
+          (valueChange)="onFieldChange('postalCode', $event)"
+        >
+        </modus-wc-text-input>
       </div>
     </div>
   </div>

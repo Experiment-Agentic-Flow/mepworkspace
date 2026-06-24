@@ -1,4 +1,5 @@
 import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { CrewMemberRow } from "./crew-member-row";
 
 export class ChooseCrewState {
   labEqType: LabEqType;
@@ -232,11 +233,4 @@ export class ChooseCrewState {
 
     this.calculate();
   }
-}
-
-export class CrewMemberRow {
-  trade: LabEqTradeDto;
-  quantity: number = 0;
-  tradeRate: number = 0;
-  totalRate: number = 0;
 }

@@ -32,6 +32,7 @@ describe(MoreMenuComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(MoreMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -43,11 +44,32 @@ describe(MoreMenuComponent.name, () => {
     });
   });
 
+  describe('initialization', () => {
+    it('should set default properties when created', () => {
+      expect(component.icon).toBe('more_vert');
+      expect(component.isSvgIcon).toBe(false);
+      expect(component.buttonClass).toBe('more-button');
+      expect(component.toolTipTextForButton).toBe('moreButtonTooltip');
+    });
+  });
+
   describe('iconClass', () => {
-    it('should get icon class', () => {
+    it('should return more-icon-disabled when disabled is true', () => {
       component.disabled = true;
-      const iconClass = component.iconClass;
-      expect(iconClass).toBe('more-icon-disabled');
+      expect(component.iconClass).toBe('more-icon-disabled');
+    });
+
+    it('should return more-icon when disabled is false', () => {
+      component.disabled = false;
+      expect(component.iconClass).toBe('more-icon');
+    });
+
+    it('should return mutually exclusive classes based on disabled state', () => {
+      component.disabled = false;
+      expect(component.iconClass).not.toBe('more-icon-disabled');
+
+      component.disabled = true;
+      expect(component.iconClass).not.toBe('more-icon');
     });
   });
 

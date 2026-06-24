@@ -13,8 +13,11 @@ import {
   CableEuroClassificationOptions,
   CableEuroClassification,
   EuroClass, 
+  SmokeProduction,
+  FlamingDroplets,
+  Acidity,
 } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { MatToolbar } from '@angular/material/toolbar';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -49,7 +52,9 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
       this.sub = undefined;
     }
   }
-  private cableService = inject(CableService);
+  private readonly cableService = inject(CableService);
+  private readonly translocoService = inject(TranslocoService);
+
   private sub: Subscription;
   showPopup = false;
 
@@ -85,9 +90,23 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
   onSave(): void {
     this.showPopup = false;
     let displayValue = getEuroClassificationDisplayValue(this.ec, this.opts);
-    this.ec = getNormalizedEuroClassification(this.ec, this.opts);
+    
+    // If euro class is set to Undefined, reset SmokeProduction, FlamingDroplets and Acidity
+    if (this.ec.euroClass === EuroClass.Undefined) {
+      this.ec = {
+        euroClass: EuroClass.Undefined,
+        smokeProduction: SmokeProduction.Undefined,
+        flamingDroplets: FlamingDroplets.Undefined,
+        acidity: Acidity.Undefined,
+      };
+    } 
+    else {
+      this.ec = getNormalizedEuroClassification(this.ec, this.opts);
+    }
+
     this.cellInfoIp().setValue(this.ec); // This causes the RowUpdating event to fire in the grid.
     this.value = displayValue; // Update the component's value property for immediate display
+    const undefinedString = this.translocoService.translate('bulkedit.cable.euroClass.undefined');
 
     const dpNameParts = [
       this.opts?.euroClass?.available
@@ -102,13 +121,16 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
       this.opts?.acidity?.available
         ? (this.opts.acidity.availableOptions.find(o => o.value === this.ec.acidity)?.displayValue ?? null)
         : null,
-    ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== 'Undefined')
+    ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== undefinedString);
 
-    this.value = dpNameParts.length > 0 ? dpNameParts.join(', ') : 'Undefined';
+    this.value = dpNameParts.length > 0 ? dpNameParts.join(', ') : undefinedString;
+
+    this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
   }
 
   onCancel(): void {
     this.showPopup = false;
+    this.cellInfoIp().component?.cancelEditData(); // Manually cancel the edit and close the popup
   }
 
   // This method is similar to `onUpdateEuroClass` in `CableEuroClassUi`, but simplified for the bulk edit.
@@ -117,7 +139,6 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     euroClass: CableEuroClassification,
     options: CableEuroClassificationOptions | undefined
   ): void {
-    console.log(event);
     let varEuroClass = euroClass;
     varEuroClass.euroClass = event.value;
 

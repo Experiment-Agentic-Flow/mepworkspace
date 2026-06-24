@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { Observable } from 'rxjs';
-import { checkListExistsComplete, expandedListsLoadedSuccess, listAddedSuccess, listsLoadedFailure } from '../list/content-list.actions';
+import { checkListExistsComplete, expandedListsLoadedSuccess, listAddedSuccess, listDeletedSuccess, listsLoadedFailure } from '../list/content-list.actions';
 import { PublishContentListManagementEventsEffects } from './publish-content-list-management-events.effects';
 import { ContentListManagementEvents } from '@hcworkspace/shared/content/list-management/api';
 
@@ -68,6 +68,20 @@ describe('PublishContentListManagementEventsEffects', () => {
       expect(effects.listsLoadedFailure$).toBeObservable(
         hot('a', {
           a: ContentListManagementEvents.listsLoadedFailure(),
+        })
+      );
+    });
+  });
+
+  describe('listDeletedSuccess$', () => {
+    it('should dispatch listDeletedSuccess event when listDeletedSuccess action is dispatched', () => {
+      actions$ = hot('a', { a: listDeletedSuccess({ listId: 'list-123' }) });
+
+      const effects = TestBed.inject(PublishContentListManagementEventsEffects);
+
+      expect(effects.listDeletedSuccess$).toBeObservable(
+        hot('a', {
+          a: ContentListManagementEvents.listDeletedSuccess({ listId: 'list-123' }),
         })
       );
     });

@@ -56,6 +56,7 @@ export class FilterChipsSectionComponent {
   readonly selectionChanged = output<{ value: string; selected: boolean }>();
   readonly selectAll = output<void>();
   readonly deselectAll = output<void>();
+  readonly expandedChanged = output<boolean>();
 
   // Internal state
   private readonly searchTermValue = signal<string>('');
@@ -194,7 +195,7 @@ export class FilterChipsSectionComponent {
    * Handle collapse expanded change
    */
   onExpandedChange(event: CustomEvent<{ expanded: boolean }>): void {
-    // The collapse component handles its own state
+    this.expandedChanged.emit(event.detail?.expanded ?? false);
   }
 
   /**

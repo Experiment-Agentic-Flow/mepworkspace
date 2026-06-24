@@ -1,38 +1,11 @@
 @use 'trimbleThemes/theme.scss' as *;
-@use 'ferguson-colors.scss' as *;
+@use 'buildable-content-colors.scss' as *;
 
 .filters-container {
   padding-top: 16px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-
-    .ferguson-switch-filter {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background-color: $neutral-prog-grey0_5;
-      border-radius: 20px;
-      border: none;
-      padding-left: 12px;
-      height: 32px;
-
-      &.active {
-        background-color: $neutral-prog-grey2;
-      }
-
-      &.disabled-switcher {
-        opacity: 0.5;
-      }
-
-      div {
-        font-size: $font-size-small;
-        font-weight: $font-weight-semi-bold;
-        line-height: 18px;
-        letter-spacing: 0.15px;
-        color: $buildable-content-primary;
-      }
-    }
 
     .btn {
       padding: 0;

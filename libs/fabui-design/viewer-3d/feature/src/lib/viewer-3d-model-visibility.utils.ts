@@ -245,14 +245,6 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
 
       if (tcFabViewer) {
         const viewerHost = tcFabViewer as TcFabViewerElement;
-        // For subsequent models the SolidJS createEffect only re-fires when
-        // modelData actually changes (signal equality is ===). Clear modelData
-        // first so the transition undefined→buffer is always a fresh change,
-        // even if the previous load left a stale reference in the signal.
-        if (viewerHost.modelData !== undefined) {
-          viewerHost.modelData = undefined;
-          await new Promise((resolve) => setTimeout(resolve, 0));
-        }
         viewerHost.modelId = viewerModelId;
         viewerHost.modelData = modelArrayBuffer;
       }
@@ -262,24 +254,34 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
       const preLoadModels = viewerInstance.getModels?.() || [];
       const preLoadNonMarkupCount = preLoadModels.filter((m) => m.modelId !== 'markup').length;
 
-      const pollStart = Date.now();
-      const maxWait = 30000;
-      let modelFound = false;
-      while (!modelFound && Date.now() - pollStart < maxWait) {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-
+      const isModelPresent = (): boolean => {
         try {
-          const models = viewerInstance.getModels?.() || [];
-          modelFound = models.some(
-            (model) => model.modelId === viewerModelId || model.modelId === modelId || model.modelId?.includes(modelId)
-          );
-
-          if (!modelFound) {
-            const nonMarkup = models.filter((model) => model.modelId !== 'markup');
-            modelFound = nonMarkup.length > preLoadNonMarkupCount;
+          const models = viewerInstance!.getModels?.() || [];
+          if (
+            models.some(
+              (model) =>
+                model.modelId === viewerModelId || model.modelId === modelId || model.modelId?.includes(modelId)
+            )
+          ) {
+            return true;
           }
+          const nonMarkup = models.filter((model) => model.modelId !== 'markup');
+          return nonMarkup.length > preLoadNonMarkupCount;
         } catch {
-          // polling fallback
+          return false;
+        }
+      };
+
+      // Check immediately — the SolidJS createEffect may have already loaded the model
+      // via a parallel trigger before we enter the polling loop.
+      let modelFound = isModelPresent();
+
+      if (!modelFound) {
+        const pollStart = Date.now();
+        const maxWait = 30000;
+        while (!modelFound && Date.now() - pollStart < maxWait) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          modelFound = isModelPresent();
         }
       }
 
@@ -287,7 +289,7 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
       window.dispatchEvent(new Event('resize'));
 
       if (!modelFound) {
-        throw new Error(`Model ${modelId} did not appear within ${maxWait / 1000}s`);
+        throw new Error(`Model ${modelId} did not appear within 30s`);
       }
 
       // The tc-fab-viewer-3d web component fires repeated internal camera.fitToView()
@@ -328,7 +330,7 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
       viewerIntegration.updateCurrentModelId(modelId);
       modelLoading.setViewerInstance(viewerInstance);
       options.onDirectModeModelLoaded?.(modelId);
-      modelLoading.buildSpoolIndexAndLoadAssembliesForModel(modelId, viewerModelId)
+      modelLoading.buildSpoolIndexAndLoadAssembliesForModel(modelId, viewerModelId, fileName)
         .then(() => options.onDirectModeIndexReady?.(modelId));
 
       if (!options.skipPostLoadFitToView) {

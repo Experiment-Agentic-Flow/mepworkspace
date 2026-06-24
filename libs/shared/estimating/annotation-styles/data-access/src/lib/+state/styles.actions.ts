@@ -43,7 +43,7 @@ export enum StylesActionTypes {
   clearSelectedStyle = '[Styles] Clear Selected Style',
 
   setActiveStyle = '[Styles] Set Active Style',
-  resetActiveStyle = '[Styles] Reset Active Style',
+  setActiveStyleName = '[Styles] Set Active Style Name',
 
   clearJobStyles = '[Styles] Clear Job Styles',
 
@@ -161,7 +161,7 @@ export const createJobStyleForNewLayerError = createAction(StylesActionTypes.cre
 
 export const setActiveStyle = createAction(StylesActionTypes.setActiveStyle, props<{ styleId: string }>());
 
-export const resetActiveStyle = createAction(StylesActionTypes.resetActiveStyle);
+export const setActiveStyleName = createAction(StylesActionTypes.setActiveStyleName, props<{ styleName: string }>());
 
 export const setSelectedStyle = createAction(StylesActionTypes.setSelectedStyle, props<{ styleId: string }>());
 

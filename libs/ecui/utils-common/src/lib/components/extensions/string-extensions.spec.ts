@@ -39,6 +39,10 @@ describe('String', () => {
     it('should return true when the string contains allowed special characters', () => {
       expect(str.isAlphaNumericSpecials()).toBe(true);
     });
+
+    it('should return false when the string contains disallowed special characters', () => {
+      expect('hello[]world'.isAlphaNumericSpecials()).toBe(false);
+    });
   });
 
   describe('isAlphaNumericSpecials1', () => {
@@ -47,6 +51,10 @@ describe('String', () => {
     it('should return true when the string contains the extended allowed characters', () => {
       expect(str.isAlphaNumericSpecials1()).toBe(true);
     });
+
+    it('should return false when the string contains disallowed characters', () => {
+      expect('hello{world}'.isAlphaNumericSpecials1()).toBe(false);
+    });
   });
 
   describe('isAlphaNumericWithSpace', () => {
@@ -54,6 +62,10 @@ describe('String', () => {
 
     it('should return true when the string contains letters, numbers, and spaces', () => {
       expect(strValue.isAlphaNumericWithSpace()).toBe(true);
+    });
+
+    it('should return false when the string contains special characters', () => {
+      expect('hello!world'.isAlphaNumericWithSpace()).toBe(false);
     });
   });
 
@@ -92,12 +104,16 @@ describe('String', () => {
   });
 
   describe('undefinedOrEmpty', () => {
-    it('should return true when the string is empty or undefined', () => {
-      const emptyString = '';
-      expect(String.undefinedOrEmpty(emptyString)).toBe(true);
+    it('should return true when the string is empty', () => {
+      expect(String.undefinedOrEmpty('')).toBe(true);
+    });
 
-      // undefined
+    it('should return true when the value is undefined', () => {
       expect(String.undefinedOrEmpty(undefined)).toBe(true);
+    });
+
+    it('should return false when the string has content', () => {
+      expect(String.undefinedOrEmpty('hello')).toBe(false);
     });
   });
 
@@ -106,12 +122,25 @@ describe('String', () => {
       const sampleGuid = 'b12b7cee-df6a-49d7-8708-c31f18fb4b9e';
       expect(sampleGuid.isGuid()).toBe(true);
     });
+
+    it('should return false when the string is not a valid GUID', () => {
+      expect('not-a-guid'.isGuid()).toBe(false);
+      expect('b12b7cee-df6a-49d7-8708'.isGuid()).toBe(false);
+    });
   });
 
   describe('startsWithNumber', () => {
     it('should return false when the string starts with a non-number', () => {
       const stringWhichStartsWithLetter = 'A123';
       expect(stringWhichStartsWithLetter.startsWithNumber()).toBe(false);
+    });
+
+    it('should return true when the string starts with a number', () => {
+      expect('1test'.startsWithNumber()).toBe(true);
+    });
+
+    it('should return false when the string is empty', () => {
+      expect(''.startsWithNumber()).toBe(false);
     });
   });
 
@@ -148,37 +177,54 @@ describe('String', () => {
       const str = 'something';
       expect(str.isControlCharacterFree()).toBe(true);
     });
+
+    it('should return false when the string contains a control character', () => {
+      expect('hello\x01world'.isControlCharacterFree()).toBe(false);
+      expect('tab\x7Fchar'.isControlCharacterFree()).toBe(false);
+    });
   });
 
   describe('format', () => {
-    it('should replace positional placeholders and normalize undefined or null arguments', () => {
-      let str = ['a', 'b', 'c'];
-      expect('b'.format(...str)).toBe('b');
+    it('should replace positional placeholders with provided arguments', () => {
+      expect('{0} {1}'.format('hello', 'world')).toBe('hello world');
+      expect('{0}-{1}-{2}'.format('a', 'b', 'c')).toBe('a-b-c');
+    });
 
-      str = ['a', undefined, 'c'];
-      expect('b'.format(...str)).toBe('b');
+    it('should replace undefined arguments with the literal string "undefined"', () => {
+      expect('{0}'.format(undefined)).toBe('undefined');
+    });
 
-      str = ['a', null, 'c'];
-      expect('b'.format(...str)).toBe('b');
+    it('should replace null arguments with the literal string "null"', () => {
+      expect('{0}'.format(null)).toBe('null');
+    });
+
+    it('should return the original string when it contains no placeholders', () => {
+      expect('no placeholders'.format('a', 'b')).toBe('no placeholders');
     });
   });
 
   describe('compareAlphaNumeric', () => {
-    it('should compare numeric strings and return ordering by value length', () => {
-      const str = '50';
-      expect(str.compareAlphaNumeric('50')).toBe(0);
-
-      expect(str.compareAlphaNumeric('800')).toBe(-1);
-
-      expect(str.compareAlphaNumeric('50A')).toBe(-1);
+    it('should return 0 when both numeric strings are equal', () => {
+      expect('50'.compareAlphaNumeric('50')).toBe(0);
     });
 
-    it('should compare tab-separated values when both strings contain tabs', () => {
-      let str = 'A	1';
-      expect(str.compareAlphaNumeric('	')).toBe(1);
+    it('should return -1 when numeric string has fewer digits than the other', () => {
+      expect('50'.compareAlphaNumeric('800')).toBe(-1);
+    });
 
-      str = 'A	11	1';
-      expect(str.compareAlphaNumeric('	')).toBe(1);
+    it('should return 1 when numeric string has more digits than the other', () => {
+      expect('800'.compareAlphaNumeric('50')).toBe(1);
+    });
+
+    it('should fall back to string comparison when one operand is not an integer', () => {
+      expect('50'.compareAlphaNumeric('50A')).toBe(-1);
+      expect('50A'.compareAlphaNumeric('50')).toBe(1);
+      expect('50A'.compareAlphaNumeric('50A')).toBe(0);
+    });
+
+    it('should compare tab-separated values part by part when both strings contain tabs', () => {
+      expect('A\t1'.compareAlphaNumeric('\t')).toBe(1);
+      expect('A\t11\t1'.compareAlphaNumeric('\t\t')).toBe(1);
     });
   });
 

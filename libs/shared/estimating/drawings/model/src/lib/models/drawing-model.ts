@@ -43,7 +43,6 @@ export interface Drawing {
    */
   isScaleDetectionVerified: boolean;
   isDigitalDrawing: boolean;
-  isNoDrawing: boolean;
   status: StatusType;
   hasAnnotations: boolean;
   transformMatrix?: TransformMatrix;

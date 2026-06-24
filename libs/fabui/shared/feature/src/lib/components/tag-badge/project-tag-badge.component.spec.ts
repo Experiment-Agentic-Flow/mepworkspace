@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectTagBadgeComponent } from './project-tag-badge.component';
 import { TagBadgeComponent } from './tag-badge.component';
-import { TagCategory, TagStandardsService, TagType } from '@hcworkspace/fabui/shared/data-access';
+import { TagCategory, TagStandardsService, TagType } from '@hcworkspace/fabui/shared/tags/data-access';
 import { DebugElement, provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 

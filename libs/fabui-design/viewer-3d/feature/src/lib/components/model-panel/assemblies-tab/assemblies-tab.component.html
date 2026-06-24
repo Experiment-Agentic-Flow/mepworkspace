@@ -28,7 +28,7 @@
       [selectedElementIds]="selectedElementIds()"
       [loosePartToWpMap]="loosePartToWpMap"
       [workPackages]="allWorkPackages()"
-      [allAssemblies]="allAssemblies()"
+      [allAssemblies]="sortedViewerAssemblies()"
       [loading]="assemblyLoading()"
       [suggestedName]="currentPreview()?.suggestedName || ''"
       [preview]="currentPreview()"
@@ -71,16 +71,26 @@
   } @else {
     <!-- Default state: "Create New Assembly" button -->
     <div class="create-button-section">
-      <modus-wc-button
-        variant="filled"
-        color="primary"
-        size="md"
-        [disabled]="!hasLoadedModels() || !allowFabricationCreate()"
-        (buttonClick)="onShowCreateForm()"
-      >
-        <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-        Assembly
-      </modus-wc-button>
+      <div class="create-button-row">
+        <fabui-viewer-sort-dropdown
+          [options]="viewerAssemblySortDimensionOptions"
+          [selectedDimension]="assemblyViewerSortDimension()"
+          [direction]="assemblyViewerSortDirection()"
+          ariaLabel="Sort assemblies"
+          (dimensionChange)="onAssemblyViewerDimensionChange($event)"
+          (directionChange)="onAssemblyViewerDirectionChange($event)"
+        />
+        <modus-wc-button
+          variant="filled"
+          color="primary"
+          size="md"
+          [disabled]="!hasLoadedModels() || !allowFabricationCreate()"
+          (buttonClick)="onShowCreateForm()"
+        >
+          <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+          Assembly
+        </modus-wc-button>
+      </div>
       @if (!hasLoadedModels()) {
         <span class="no-model-hint">Load a model to start creating assemblies</span>
       } @else if (!allowFabricationCreate()) {
@@ -89,17 +99,17 @@
     </div>
   }
 
-  @if (!showCreateForm() && hasLoadedModels() && allAssemblies().length === 0) {
+  @if (!showCreateForm() && hasLoadedModels() && !fabricationDataInitialized()) {
     <div class="loading-state">
       <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading assemblies"></modus-wc-loader>
       <p>Loading assemblies...</p>
     </div>
   }
 
-  <!-- Assembly List (hidden during creation mode) -->
-  @if (!showCreateForm()) {
+  <!-- Assembly List: hidden during creation mode and during initial data load to avoid empty-state flash -->
+  @if (!showCreateForm() && (fabricationDataInitialized() || !hasLoadedModels())) {
     <fabui-assembly-list
-      [assemblies]="allAssemblies()"
+      [assemblies]="sortedViewerAssemblies()"
       [activeAssemblyId]="activeAssembly()?.id || null"
       [highlightedAssemblyId]="lastCreatedAssemblyId()"
       [disabled]="false"

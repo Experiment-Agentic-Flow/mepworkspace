@@ -12,8 +12,6 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
 import {
   ModusWcButtonComponent,
   ModusWcCheckboxComponent,
@@ -137,6 +135,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
   externalFilterState = input<ModelFilterState | undefined>(undefined);
   loading = input(false);
   autoSelectEnabled = input(true);
+  showLinkTo3DToggle = input(true);
   itemCount = input(1000);
 
   // External selection input (from parent component - for viewer selection sync)
@@ -227,23 +226,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
 
   filteredItems = computed(() => this.applyAllBomFilters());
 
-  bomGridDataSource = computed(() => {
-    const filtered = this.filteredItems();
-    // #region agent log
-    const _dsT0 = performance.now();
-    // #endregion
-    const ds = new DataSource({
-      store: new ArrayStore({ data: filtered, key: 'id' }),
-      paginate: true,
-      pageSize: this.pageSize,
-    });
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-grid.component.ts:bomGridDataSource',message:'DataSource created',data:{itemCount:filtered.length,elapsedMs:performance.now()-_dsT0},timestamp:Date.now(),hypothesisId:'B1'})}).catch(()=>{});
-    // #endregion
-    return ds;
-  });
-
-  gridDataSourceForView = computed(() => this.bomGridDataSource());
+  gridDataSourceForView = computed(() => this.filteredItems());
 
   partNumberInitialSort = computed<'asc' | undefined>(() => undefined);
 
@@ -254,9 +237,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
    * Single-pass filter equivalent to the previous chained `.filter()` calls (fewer allocations).
    */
   private applyAllBomFilters(): BOMItem[] {
-    // #region agent log
-    const _filterT0 = performance.now();
-    // #endregion
     const source = this.items();
     const search = this.searchTerm().toLowerCase();
     const internalCategory = this.filterCategory();
@@ -327,9 +307,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
 
       out.push(item);
     }
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-grid.component.ts:applyAllBomFilters',message:'applyAllBomFilters completed',data:{inputCount:source.length,outputCount:out.length,elapsedMs:performance.now()-_filterT0},timestamp:Date.now(),hypothesisId:'B2'})}).catch(()=>{});
-    // #endregion
     return out;
   }
 
@@ -496,13 +473,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       this.filteredItems();
       let idleHandle: number | undefined;
       const run = (): void => {
-        // #region agent log
-        const _sumT0 = performance.now();
-        // #endregion
         this.summary.set(this.computeSummaryFromItems(this.filteredItems()));
-        // #region agent log
-        fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-grid.component.ts:summary-effect',message:'Summary computed',data:{elapsedMs:performance.now()-_sumT0},timestamp:Date.now(),hypothesisId:'B4'})}).catch(()=>{});
-        // #endregion
       };
       if (typeof requestIdleCallback !== 'undefined') {
         idleHandle = requestIdleCallback(run, { timeout: 500 });
@@ -555,12 +526,17 @@ export class BomGridComponent implements OnInit, OnDestroy {
    * Apply external selection (from viewer or parent component)
    * Programmatically selects rows in DevExtreme grid
    */
+  private _selectionRetryCount = 0;
+  private static readonly MAX_SELECTION_RETRIES = 10;
+
   private applyExternalSelection(items: BOMItem[]): void {
     if (!this.dataGrid?.instance) {
-      // Grid not ready yet, try again after a short delay
-      setTimeout(() => this.applyExternalSelection(items), UI_TIMING.short);
+      if (this._selectionRetryCount++ < BomGridComponent.MAX_SELECTION_RETRIES) {
+        setTimeout(() => this.applyExternalSelection(items), UI_TIMING.short);
+      }
       return;
     }
+    this._selectionRetryCount = 0;
 
     const grid = this.dataGrid.instance;
 
@@ -1166,14 +1142,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
     tryReplaceIcon();
   }
 
-  // Add close button to column chooser when it's initialized
-  onColumnChooserInitialized(_e: unknown): void {
-    // Wait a bit for DOM to be ready, then replace the icon
-    setTimeout(() => {
-      this.addCloseButtonToColumnChooser();
-    }, UI_TIMING.short);
-  }
-
   // Grouping
   private applyGrouping(): void {
     if (!this.dataGrid?.instance) return;
@@ -1260,39 +1228,9 @@ export class BomGridComponent implements OnInit, OnDestroy {
   /**
    * Called when grid content is ready - add close buttons to group panel items
    */
-  // #region agent log
-  private _contentReadySeq = 0;
-  private _contentReadyT0 = 0;
-  // #endregion
-
   private _dimensionsUpdated = false;
 
   onContentReady(_e: unknown): void {
-    // #region agent log
-    if (this._contentReadySeq === 0) this._contentReadyT0 = performance.now();
-    this._contentReadySeq++;
-    fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-grid.component.ts:onContentReady',message:'Grid onContentReady fired',data:{seq:this._contentReadySeq,elapsedSinceFirstMs:performance.now()-this._contentReadyT0},timestamp:Date.now(),hypothesisId:'B1'})}).catch(()=>{});
-    if (this._contentReadySeq === 1) {
-      try {
-        const pagerEl = (document.querySelector('.dx-pager') || document.querySelector('[class*="pager"]')) as HTMLElement | null;
-        const btns = pagerEl ? pagerEl.querySelectorAll('button, [role="button"], .dx-button, [class*="navigate"], [class*="prev"], [class*="next"]') : [];
-        const btnInfo = Array.from(btns).map((b) => { const el = b as HTMLElement; return {tag: el.tagName, cls: el.className?.toString().substring(0, 300), ariaLabel: el.getAttribute('aria-label'), inner: el.innerHTML?.substring(0, 200)}; });
-        const rowsView = document.querySelector('.dx-datagrid-rowsview') as HTMLElement;
-        const gridEl = document.querySelector('.dx-datagrid') as HTMLElement;
-        const gridWrapper = document.querySelector('.grid-wrapper') as HTMLElement;
-        const pagerWrapper = document.querySelector('.dx-datagrid-pager') as HTMLElement;
-        fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-grid.component.ts:onContentReady:layout',message:'Grid layout dimensions',data:{
-          pagerClass:pagerEl?.className?.toString().substring(0,200),btnCount:btns.length,btns:btnInfo,
-          gridWrapper:{h:gridWrapper?.offsetHeight,scrollH:gridWrapper?.scrollHeight,style:gridWrapper?.getAttribute('style')?.substring(0,200),computedH:gridWrapper?getComputedStyle(gridWrapper).height:'N/A',computedOverflow:gridWrapper?getComputedStyle(gridWrapper).overflow:'N/A'},
-          grid:{h:gridEl?.offsetHeight,scrollH:gridEl?.scrollHeight,style:gridEl?.getAttribute('style')?.substring(0,200),computedDisplay:gridEl?getComputedStyle(gridEl).display:'N/A',computedH:gridEl?getComputedStyle(gridEl).height:'N/A'},
-          rowsView:{h:rowsView?.offsetHeight,scrollH:rowsView?.scrollHeight,style:rowsView?.getAttribute('style')?.substring(0,200),computedH:rowsView?getComputedStyle(rowsView).height:'N/A',computedOverflow:rowsView?getComputedStyle(rowsView).overflowY:'N/A',computedFlex:rowsView?getComputedStyle(rowsView).flex:'N/A'},
-          pager:{h:pagerEl?.offsetHeight,rect:pagerEl?.getBoundingClientRect()},
-          pagerWrap:{h:pagerWrapper?.offsetHeight,style:pagerWrapper?.getAttribute('style')?.substring(0,200)}
-        },timestamp:Date.now(),hypothesisId:'P2'})}).catch(()=>{});
-      } catch(_e2) { /* ignore */ }
-    }
-    // #endregion
-
     // Force DevExtreme to recalculate its layout after our flex CSS kicks in.
     // Without this, the pager is rendered off-screen on the first paint.
     if (!this._dimensionsUpdated && this.dataGrid?.instance) {
@@ -1452,27 +1390,41 @@ export class BomGridComponent implements OnInit, OnDestroy {
   }
 
   // Status badge color (legacy - keeping for reference)
-  getStatusColor(status: BOMItemStatus): string {
-    const colors: Record<BOMItemStatus, string> = {
+  getStatusColor(status: BOMItemStatus | undefined): string {
+    if (!status) return '#6a6e79';
+    const colors: Partial<Record<BOMItemStatus, string>> = {
       pending: '#6a6e79',
       validated: '#0063a3',
       approved: '#1e8e3e',
       fabricated: '#e49325',
       shipped: '#8e44ad',
       installed: '#27ae60',
+      'Draft': '#6a6e79',
+      'Ready': '#0063a3',
+      'In Progress': '#e49325',
+      'At Risk': '#e74c3c',
+      'Complete': '#1e8e3e',
+      'Hold': '#8e44ad',
     };
     return colors[status] || '#6a6e79';
   }
 
   // Status badge Modus color mapping
-  getStatusBadgeColor(status: BOMItemStatus): string {
-    const colorMap: Record<BOMItemStatus, string> = {
+  getStatusBadgeColor(status: BOMItemStatus | undefined): string {
+    if (!status) return 'tertiary';
+    const colorMap: Partial<Record<BOMItemStatus, string>> = {
       pending: 'tertiary',
       validated: 'primary',
       approved: 'success',
       fabricated: 'warning',
       shipped: 'secondary',
       installed: 'success',
+      'Draft': 'tertiary',
+      'Ready': 'primary',
+      'In Progress': 'warning',
+      'At Risk': 'danger',
+      'Complete': 'success',
+      'Hold': 'secondary',
     };
     return colorMap[status] || 'tertiary';
   }
@@ -1493,6 +1445,22 @@ export class BomGridComponent implements OnInit, OnDestroy {
     };
     return icons[category] || 'category';
   }
+
+  // Group totals formatting
+  formatGroupQuantity = (e: { value?: number }): string => {
+    const value = e.value ?? 0;
+    return value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  };
+
+  formatGroupWeight = (e: { value?: number }): string => {
+    const value = e.value ?? 0;
+    return `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lb`;
+  };
+
+  formatGroupCount = (e: { value?: number }): string => {
+    const value = e.value ?? 0;
+    return `(${value.toLocaleString('en-US')})`;
+  };
 
   // Format helpers
   formatWeight(value: number | undefined): string {

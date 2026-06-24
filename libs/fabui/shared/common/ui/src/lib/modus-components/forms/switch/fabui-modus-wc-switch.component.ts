@@ -8,8 +8,10 @@ import {
   output,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ModusSize } from '@trimble-oss/moduswebcomponents';
+import { IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
 import { ModusWcSwitch } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 /**
  * Thin wrapper around `<modus-wc-switch>` that implements `ControlValueAccessor`.
@@ -24,7 +26,7 @@ import { ModusWcSwitch } from '@trimble-oss/moduswebcomponents-angular';
 @Component({
   selector: 'fabui-modus-wc-switch',
   standalone: true,
-  imports: [ModusWcSwitch],
+  imports: [ModusWcSwitch, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-switch.component.scss',
   providers: [
@@ -35,20 +37,37 @@ import { ModusWcSwitch } from '@trimble-oss/moduswebcomponents-angular';
     },
   ],
   template: `
-    <modus-wc-switch
-      [customClass]="customClass()"
-      [disabled]="isDisabled"
-      [indeterminate]="indeterminate()"
-      [inputId]="inputId()"
-      [inputTabIndex]="inputTabIndex()"
-      [label]="label()"
-      [name]="name()"
-      [required]="required()"
-      [size]="size()"
-      [value]="currentValue"
-      (inputChange)="onInputChange($event)"
-      (inputBlur)="onInputBlur()"
-    ></modus-wc-switch>
+    <div class="fabui-control-row">
+      <modus-wc-switch
+        [customClass]="customClass()"
+        [disabled]="isDisabled"
+        [indeterminate]="indeterminate()"
+        [inputId]="inputId()"
+        [inputTabIndex]="inputTabIndex()"
+        [label]="label()"
+        [name]="name()"
+        [required]="required()"
+        [size]="size()"
+        [value]="currentValue"
+        (inputChange)="onInputChange($event)"
+        (inputBlur)="onInputBlur()"
+      ></modus-wc-switch>
+      @if (customLabel()) {
+        <fabui-modus-wc-label
+          [labelText]="customLabel()"
+          [forId]="inputId()"
+          [required]="required()"
+          [size]="$any(size())"
+        />
+      }
+    </div>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="$any(size())"
+      />
+    }
   `,
 })
 export class FabuiModusWcSwitch implements ControlValueAccessor {
@@ -61,6 +80,12 @@ export class FabuiModusWcSwitch implements ControlValueAccessor {
   name = input<string | undefined>(undefined);
   required = input(false);
   size = input<ModusSize | 'xs' | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` inline beside the switch. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the switch row. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   // ---- Output ----
   /** Emits the boolean toggled state whenever the value changes. */

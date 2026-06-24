@@ -4,11 +4,18 @@
     "outDir": "../../../../dist/out-tsc",
     "target": "es2015",
     "declaration": true,
-    "declarationMap": true,
     "inlineSources": true,
     "types": [],
     "lib": ["dom", "es2022"]
   },
+  "angularCompilerOptions": {
+    "annotateForClosureCompiler": true,
+    "skipTemplateCodegen": true,
+    "strictMetadataEmit": true,
+    "strictTemplates": true,
+    "strictInjectionParameters": true,
+    "enableResourceInlining": true
+  },
   "exclude": ["src/**/*.spec.ts", "jest.config.ts", "src/**/*.test.ts"],
-  "include": ["src/**/*.ts"]
+  "include": ["**\\*.ts"]
 }

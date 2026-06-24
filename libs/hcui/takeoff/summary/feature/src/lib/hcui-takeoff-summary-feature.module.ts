@@ -55,6 +55,7 @@ import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/su
 import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 import { SharedUserInterfaceMepNotificationCardModule } from '@hcworkspace/shared/user-interface/mep-notification-card';
 import { SummaryItemTypeGroupingTemplateComponent } from './components/summary-grid/templates/summary-item-type-grouping-template.component';
+import { UpdatePricesComponent } from './components/update-prices/update-prices.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -142,6 +143,7 @@ export const summaryRoutes: Route[] = [
     SharedUserInterfaceMepProgressDialogModule,
     SharedUserInterfaceMepNotificationCardModule,
     DxFileUploaderModule,
+    UpdatePricesComponent,
   ],
   declarations: [
     SummaryComponent,

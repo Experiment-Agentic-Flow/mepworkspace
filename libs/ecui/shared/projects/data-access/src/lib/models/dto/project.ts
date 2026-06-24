@@ -38,7 +38,3 @@ export class ProjectDto extends ProjectBaseDto {
   thumbnailUrl: SafeUrl;
 }
 
-export class ProjectToCreate extends ProjectDto {
-  pickedConnectProjectId: string;
-  mappedFolderNames: {[name: string]: string;}
-}

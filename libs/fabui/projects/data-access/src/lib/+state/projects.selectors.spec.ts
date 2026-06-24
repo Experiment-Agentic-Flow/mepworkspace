@@ -11,9 +11,7 @@ describe('projectsQuery', () => {
         name: 'Project One',
         startDate: '2024-01-01T00:00:00.000Z',
         status: 'in-progress',
-        priority: 'high',
         description: 'Demo project',
-        materialType: 'steel',
         projectType: 'HVAC',
         estimatedCompletion: '2024-02-01T00:00:00.000Z',
         jobsiteAddress: {
@@ -27,8 +25,6 @@ describe('projectsQuery', () => {
       id: '2',
       name: 'Selected Project',
       status: 'pending',
-      priority: 'medium',
-      materialType: 'aluminum',
     },
     selectedProjectLoading: false,
     totalProjectCount: 25,

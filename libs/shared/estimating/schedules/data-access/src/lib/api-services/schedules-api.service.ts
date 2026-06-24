@@ -52,7 +52,7 @@ export class SchedulesApiService implements SchedulesApi {
     this.schedulesFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 
-  loadSchedules(estimateId: string, listCategories: string[]): void { 
+  loadSchedules(estimateId: string, listCategories: string[][]): void { 
     this.schedulesFacade.loadSchedules(estimateId, listCategories);
   }
 

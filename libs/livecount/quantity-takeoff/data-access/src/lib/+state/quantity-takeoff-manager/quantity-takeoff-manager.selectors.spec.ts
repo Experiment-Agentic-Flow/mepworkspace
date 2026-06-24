@@ -50,14 +50,6 @@ describe('Takeoff Labor Selectors', () => {
     });
   });
 
-  describe('getIsTakeoffItemDeleted', () => {
-    it('should return takeoff manager deleted from state', () => {
-      const result = quantityTakeoffManagerQuery.getIsTakeoffItemDeleted(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.isTakeoffItemDeleted);
-    });
-  });
-
   describe('getCurrentGridState', () => {
     it('should return current grid state', () => {
       const result = quantityTakeoffManagerQuery.getCurrentGridState(storeState);

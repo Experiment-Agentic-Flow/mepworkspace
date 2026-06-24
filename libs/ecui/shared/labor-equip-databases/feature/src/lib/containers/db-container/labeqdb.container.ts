@@ -5,13 +5,11 @@ import { ConfirmModalData, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-import { LabEqItem } from '../../models/labeqitemrow';
+import { LabEqItem } from '../../models/lab-eq-item.interface';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-
+import { cloneDeep } from 'lodash';
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
 
 @Component({
@@ -24,7 +22,6 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   //databases$ = this.labEqDbsFacade.databases$;
   databases: LabEqDbDto[] = [];
   unsubscribe = new Subject<void>();
-  featureRateTablesAndCrews = false;
   databaseTable: LabEqDbTableDefinition;
   tableType = TableType.databases;
   databaseDeleteConfirmModalData: ConfirmModalData;
@@ -33,23 +30,15 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private router: Router,
     private _snackbarService: SnackbarService,
     private readonly titleBarService: TitleBarService,
     private translation: TranslocoService
   ) {
-    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-        if (flagLoaded && data != undefined) {
-          this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
-        }
-      });
-    });
-
     this.labEqType = this.router.url.includes("labor/databases") ? LabEqType.Labor : LabEqType.Equipment;
 
     this.labEqDbsFacade.databases$.subscribe(dtos => {
+      dtos = cloneDeep(dtos);
       this.databases = dtos.filter(dto => dto.type == this.labEqType);
     });
 
@@ -88,12 +77,12 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   }
 
   onCreateItem(item: LabEqItem) {
-    this.labEqDbsFacade.createLabEqDb(item as LabEqDbDto);
+    this.labEqDbsFacade.createLabEqDb(cloneDeep(item as LabEqDbDto));
     this.onEditItem(item);
   }
 
   onUpdateItem(item: LabEqItem) {
-    this.labEqDbsFacade.updateLabEqDb(item as LabEqDbDto);
+    this.labEqDbsFacade.updateLabEqDb(cloneDeep(item as LabEqDbDto));
   }
 
   onDeleteItem(id: string) {

@@ -12,7 +12,6 @@ export class BidBreakdownGridColumnDefinition {
       this.getTotalColumn(),
       this.getTotalPerQtyColumn(),
       this.getQuantityColumn(),
-      this.getTotalMaterialAndLaborColumn(),
       this.getMaterialColumn(),
       this.getTotalLaborHrsColumn(),
       this.getTotalLaborCostColumn(),
@@ -31,7 +30,6 @@ export class BidBreakdownGridColumnDefinition {
       this.getMarkupColumn(),
       this.getMaterialPerQtyColumn(),
       this.getTotalLaborPerQtyColumn(),
-      this.getTotalMaterialAndLaborPerQtyColumn(),
       this.getEquipmentPerQtyColumn(),
       this.getGenExpPerQtyColumn(),
       this.getSubcontractorsPerQtyColumn(),
@@ -102,18 +100,6 @@ export class BidBreakdownGridColumnDefinition {
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.quantity'),
       dataType: 'number',
       allowSorting: true,
-      alignment: 'right',
-      cellTemplate: 'precisionTwoCell',
-    });
-  }
-
-  private getTotalMaterialAndLaborColumn(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'totalMaterialAndLabor',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLabor'),
-      dataType: 'number',
-      allowSorting: true,
-      headerCellTemplate: 'currencyHeaderCell',
       alignment: 'right',
       cellTemplate: 'precisionTwoCell',
     });
@@ -323,18 +309,6 @@ export class BidBreakdownGridColumnDefinition {
     return createColumnOptions({
       dataField: 'totalLaborPerQty',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalLaborQty'),
-      dataType: 'number',
-      allowSorting: true,
-      headerCellTemplate: 'currencyHeaderCell',
-      alignment: 'right',
-      cellTemplate: 'precisionTwoCell',
-    });
-  }
-
-  private getTotalMaterialAndLaborPerQtyColumn(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'totalMaterialAndLaborPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLaborQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',

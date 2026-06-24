@@ -1,11 +1,11 @@
 import { FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { SortCompare, SortCompareMode } from '@hcworkspace/ecui/utils-common-model';
-import { TwineException } from "../common/twineexception";
+import { TwineException } from "../common/twine-exception";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldPath } from "./fieldpath";
 import { FormatParse } from "../localization/formatparse";
 import { Guid } from "guid-typescript";
-import { FieldValueGetter } from './fieldinfo';
+import { FieldValueGetter } from './field-value-getter.interface';
 
 export class FieldUtils {
 
