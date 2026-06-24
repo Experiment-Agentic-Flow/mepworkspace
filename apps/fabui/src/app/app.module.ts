@@ -99,7 +99,6 @@ import { AiAssistantConfig } from '@hcworkspace/fabui/ai-assistant/model';
 
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     StoreModule.forFeature(AI_ASSISTANT_FEATURE_KEY, aiAssistantReducer, { initialState: aiAssistantInitialState }),
-    FabuiDataAccessModule,
 
     EffectsModule.forRoot([
       MepAuthenticateEffects,

@@ -25,7 +25,7 @@ export class AiToolBridgeService {
           definition: {
             name: 'navigate_to_projects',
             description: 'Navigate the user to the Projects list page.',
-            parameters: { type: 'object', properties: {} },
+            parameters: { type: 'object', properties: {}, required: [] },
           },
           callback: async () => {
             await this.ngZone.run(() => this.router.navigate(['/projects']));
@@ -162,7 +162,7 @@ export class AiToolBridgeService {
             name: 'open_create_project_dialog',
             description:
               'Open the Create Project dialog. Navigates to /projects and sets the action=create query param which the page listens for.',
-            parameters: { type: 'object', properties: {} },
+            parameters: { type: 'object', properties: {}, required: [] },
           },
           callback: async () => {
             await this.ngZone.run(() =>
