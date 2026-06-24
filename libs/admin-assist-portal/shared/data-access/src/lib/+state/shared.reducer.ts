@@ -1,11 +1,12 @@
+import { InfoModal } from "@hcworkspace/admin-assist-portal/shared/feature";
 import * as SharedActions from "./shared.actions";
 
 export interface SharedState {
-  showModal: boolean;
+  infoModal: InfoModal | undefined;
 }
 
 export const sharedInitialState: SharedState = {
-  showModal: false
+  infoModal: undefined
 };
 
 export function sharedReducer(
@@ -16,13 +17,15 @@ export function sharedReducer(
     case SharedActions.SharedActionTypes.ShowModal:
       return {
         ...state,
-        showModal: true
+        infoModal: action.infoModal
       };
 
-    case SharedActions.SharedActionTypes.HideModal:
+    case SharedActions.SharedActionTypes.OnSubmit:
+    case SharedActions.SharedActionTypes.OnCancel:
+    case SharedActions.SharedActionTypes.ResetModal:
       return {
         ...state,
-        showModal: false
+        infoModal: undefined
       };
       
     default:
