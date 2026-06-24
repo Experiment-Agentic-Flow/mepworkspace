@@ -103,6 +103,21 @@ describe('NotifyDetachedWindowService', () => {
     });
   });
 
+  describe('notifyActiveAnnotationsUpdated when there is no active drawing', () => {
+    it('should not notify windows when there is no active drawing', () => {
+      drawingsApi.selectedDrawing$ = EMPTY;
+      const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
+
+      jest.spyOn(multiWindowService, 'getKnownWindows');
+      jest.spyOn(multiWindowService, 'sendMessage');
+
+      notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
+
+      expect(multiWindowService.getKnownWindows).not.toHaveBeenCalled();
+      expect(multiWindowService.sendMessage).not.toHaveBeenCalled();
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should unsubscribe from any observables', () => {
       const service = TestBed.inject(NotifyDetachedWindowService);
