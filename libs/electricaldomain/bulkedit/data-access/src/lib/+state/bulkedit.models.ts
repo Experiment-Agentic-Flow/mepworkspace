@@ -1,5 +1,5 @@
 import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { CalculateCurrentRequest, LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   CellPreparedEvent,
   ContentReadyEvent,
@@ -553,9 +553,21 @@ export interface DisplayableMaxCableSize {
   available?: boolean | null;
 }
 
-export interface DisplayableTruePower {
-  calculatedTruePowerDisplayValue?: number | null;
-  available?: boolean | null;
+export interface BatchCalculateCurrentRequestItem extends CalculateCurrentRequest {
+  loadId: string;
+}
+
+export interface BatchCalculateCurrentRequest {
+  items: BatchCalculateCurrentRequestItem[];
+}
+
+export interface BatchCalculateCurrentResultItem {
+  loadId: string;
+  currentValue: number;
+}
+
+export interface BatchCalculateCurrentResponse {
+  results: BatchCalculateCurrentResultItem[];
 }
 
 export interface DisplayableDiversityFactor {
@@ -596,8 +608,18 @@ export interface DisplayableLoadType {
   is30mARcdRequired?: DisplayableIs30mARcdRequired | null;
 }
 
+export interface DisplayableTruePower {
+  available?: boolean | null;
+  truePowerValidation?: NumberValidation | null;
+  calculatedTruePowerValue?: number | null;
+  calculatedTruePowerDisplayValue?: number | null;
+  voltage?: number | null;
+}
+
 export interface DisplayableLoading {
   currentValidation?: NumberValidation | null;
+  currentDecimalPlaces?: number | null;
+  currentIsCalculated?: boolean | null;
   powerFactorValidation?: NumberValidation | null;
   thirdHarmonicValidation?: NumberValidation | null;
 }
@@ -643,7 +665,7 @@ export interface ViewLoadPatch {
     socketUsedUnderSupervision?: boolean | null;
     socketNotInDwelling?: boolean | null;
   } | null;
-  loading?: { current?: number | null; thirdHarmonic?: number | null; powerFactor?: number | null } | null;
+  loading?: { current?: number | null; powerFactor?: number | null; thirdHarmonic?: number | null;} | null;
   disconnection?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
   diversity?: { diversityFactor?: number | null; isDuty?: boolean | null } | null;
   cableSizing?: { maxCableSize?: number | null } | null;
