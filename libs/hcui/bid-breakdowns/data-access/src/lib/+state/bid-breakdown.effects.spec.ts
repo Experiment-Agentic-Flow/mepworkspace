@@ -1,14 +1,20 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CLOSEOUT_BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
-import { BidBreakdown, BidBreakdownDefinition, BidBreakdownGroupBy } from '@hcworkspace/hcui/bid-breakdowns/model';
+import {
+  BidBreakdown,
+  BidBreakdownDefinition,
+  BidBreakdownGroupBy,
+  BidBreakdownResponse,
+  CalculationStatusState,
+} from '@hcworkspace/hcui/bid-breakdowns/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
-import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
+import { ISignalRHub, signalrConnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { BidBreakdownService } from '../services/bid-breakdown.service';
 import * as BidBreakdownActions from './bid-breakdown.actions';
@@ -42,6 +48,7 @@ describe('BidBreakdownEffects', () => {
   const hubConfig = {
     hubName: 'BidBreakdownCalculationHub',
     url: 'http://closeout.service/bidBreakdownCalculationHub',
+    connectionId: undefined,
   };
 
   beforeEach(() => {
@@ -246,12 +253,12 @@ describe('BidBreakdownEffects', () => {
       const payload = { estimateId: 'est-1', applicationId: 'app-1', customerId: 'customer-1' };
       const hub = {
         on: jest.fn((eventName: string) => (eventName === 'BidBreakdownCalculationCompleted' ? of(payload) : EMPTY)),
-      };
+      } as unknown as ISignalRHub;
 
       jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
-        const result = callback({ hub } as { hub: ISignalRHub });
-        return () => result;
-      }) as any);
+        const result = callback({ action: signalrHubUnstarted(hubConfig), hub });
+        return (_: Observable<Action>) => result;
+      }) as typeof ngrxSignalr.switchMapHubToAction);
 
       jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return { type: 'fake-startSignalRHub', hub: _hub } as Action;
@@ -279,12 +286,12 @@ describe('BidBreakdownEffects', () => {
       const payload = { estimateId: 'est-1', applicationId: 'app-1', customerId: 'customer-1', result: 'Error' };
       const hub = {
         on: jest.fn((eventName: string) => (eventName === 'BidBreakdownCalculationFailed' ? of(payload) : EMPTY)),
-      };
+      } as unknown as ISignalRHub;
 
       jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
-        const result = callback({ hub } as { hub: ISignalRHub });
-        return () => result;
-      }) as any);
+        const result = callback({ action: signalrHubUnstarted(hubConfig), hub });
+        return (_: Observable<Action>) => result;
+      }) as typeof ngrxSignalr.switchMapHubToAction);
 
       jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return { type: 'fake-startSignalRHub', hub: _hub } as Action;
@@ -440,6 +447,198 @@ describe('BidBreakdownEffects', () => {
       // Assert
       expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.calculationFailed');
       expect(toastService.error).toHaveBeenCalledWith('Bid breakdown calculation failed.');
+    });
+  });
+
+  describe('loadBidBreakdownsWithSagaState$', () => {
+    it('should dispatch bidBreakdownsLoaded when service succeeds', (done) => {
+      // Arrange
+      const subject = getEffects();
+      const bidBreakdownDefinitionId = 'def-1';
+      const mockBidBreakdowns: BidBreakdown[] = [
+        { id: 'bd-1', description: 'Test Breakdown 1' } as BidBreakdown,
+        { id: 'bd-2', description: 'Test Breakdown 2' } as BidBreakdown,
+      ];
+      const mockResponse: BidBreakdownResponse = {
+        items: mockBidBreakdowns,
+        currentState: 'Waiting',
+      };
+
+      actions$ = of(BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId }));
+      jest.spyOn(bidBreakdownService, 'getBidBreakdownsWithSagaState').mockReturnValue(of(mockResponse));
+
+      // Act
+      subject.loadBidBreakdownsWithSagaState$.subscribe((action) => {
+        // Assert
+        expect(action).toEqual(
+          BidBreakdownActions.bidBreakdownsLoaded({
+            bidBreakdowns: mockBidBreakdowns,
+            calculationStatus: 'Waiting',
+          })
+        );
+        done();
+      });
+    });
+
+    it('should dispatch bidBreakdownsLoadError when service fails', (done) => {
+      // Arrange
+      const subject = getEffects();
+      const bidBreakdownDefinitionId = 'def-1';
+      const error = { message: 'Network error' };
+
+      actions$ = of(BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId }));
+      jest.spyOn(bidBreakdownService, 'getBidBreakdownsWithSagaState').mockReturnValue(throwError(() => error));
+
+      // Act
+      subject.loadBidBreakdownsWithSagaState$.subscribe((action) => {
+        // Assert
+        expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoadError({ error }));
+        done();
+      });
+    });
+
+    it('should pass the correct bidBreakdownDefinitionId to the service', (done) => {
+      // Arrange
+      const subject = getEffects();
+      const bidBreakdownDefinitionId = 'def-123';
+      const mockResponse: BidBreakdownResponse = {
+        items: [],
+        currentState: 'NotFound',
+      };
+
+      actions$ = of(BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId }));
+      const serviceCall = jest
+        .spyOn(bidBreakdownService, 'getBidBreakdownsWithSagaState')
+        .mockReturnValue(of(mockResponse));
+
+      // Act
+      subject.loadBidBreakdownsWithSagaState$.subscribe(() => {
+        // Assert
+        expect(serviceCall).toHaveBeenCalledWith(bidBreakdownDefinitionId);
+        done();
+      });
+    });
+  });
+
+  describe('initBidBreakdownView$', () => {
+    it('should dispatch createBidBreakdownCalculationHub when initBidBreakdownView is dispatched', (done) => {
+      // Arrange
+      const subject = getEffects();
+      actions$ = of(BidBreakdownActions.initBidBreakdownView());
+
+      // Act
+      subject.initBidBreakdownView$.subscribe((action) => {
+        // Assert
+        expect(action).toEqual(BidBreakdownActions.createBidBreakdownCalculationHub());
+        done();
+      });
+    });
+  });
+
+  describe('loadDataAfterHubStarts$', () => {
+    it('should dispatch loadBidBreakdownsWithSagaState when hub connects and definition exists', (done) => {
+      // Arrange
+      const subject = getEffects();
+      const selectedDefinition: BidBreakdownDefinition = {
+        id: 'def-456',
+        estimateId: 'est-1',
+        name: 'System',
+        groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
+        roundTotal: 10,
+        autoAllocationMethod: 'Labour',
+      };
+      bidBreakdownFacade.selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(selectedDefinition);
+
+      actions$ = of(signalrConnected(hubConfig));
+
+      // Act
+      subject.loadDataAfterHubStarts$.subscribe((action) => {
+        // Assert
+        expect(action).toEqual(
+          BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: 'def-456' })
+        );
+        done();
+      });
+    });
+
+    it('should not dispatch when hub name does not match', () => {
+      // Arrange
+      const subject = getEffects();
+      const selectedDefinition: BidBreakdownDefinition = {
+        id: 'def-456',
+        estimateId: 'est-1',
+        name: 'System',
+        groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
+        roundTotal: 10,
+        autoAllocationMethod: 'Labour',
+      };
+      bidBreakdownFacade.selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(selectedDefinition);
+
+      actions$ = of(signalrConnected({ hubName: 'DifferentHub', url: 'http://other', connectionId: undefined }));
+      const emits: Action[] = [];
+
+      // Act
+      subject.loadDataAfterHubStarts$.subscribe((action) => emits.push(action));
+
+      // Assert
+      expect(emits).toEqual([]);
+    });
+
+    it('should not dispatch when selected definition is null', () => {
+      // Arrange
+      const subject = getEffects();
+      bidBreakdownFacade.selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(null);
+
+      actions$ = of(signalrConnected(hubConfig));
+      const emits: Action[] = [];
+
+      // Act
+      subject.loadDataAfterHubStarts$.subscribe((action) => emits.push(action));
+
+      // Assert
+      expect(emits).toEqual([]);
+    });
+  });
+
+  describe('stopHubOnTerminalState$', () => {
+    ['NotFound', 'CompletedCalculation', 'FailedCalculation'].forEach((terminalState) => {
+      it(`should dispatch stopBidBreakdownCalculationHub when status is ${terminalState}`, (done) => {
+        // Arrange
+        const subject = getEffects();
+        actions$ = of(
+          BidBreakdownActions.bidBreakdownsLoaded({
+            bidBreakdowns: [],
+            calculationStatus: terminalState as CalculationStatusState,
+          })
+        );
+
+        // Act
+        subject.stopHubOnTerminalState$.subscribe((action) => {
+          // Assert
+          expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub());
+          done();
+        });
+      });
+    });
+
+    ['Initial', 'Waiting', 'PendingCalculation'].forEach((nonTerminalState) => {
+      it(`should not dispatch when status is ${nonTerminalState}`, () => {
+        // Arrange
+        const subject = getEffects();
+        actions$ = of(
+          BidBreakdownActions.bidBreakdownsLoaded({
+            bidBreakdowns: [],
+            calculationStatus: nonTerminalState as CalculationStatusState,
+          })
+        );
+        const emits: Action[] = [];
+
+        // Act
+        subject.stopHubOnTerminalState$.subscribe((action) => emits.push(action));
+
+        // Assert
+        expect(emits).toEqual([]);
+      });
     });
   });
 });
