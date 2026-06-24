@@ -195,4 +195,21 @@ describe('BidBreakdown Reducer', () => {
       expect(result.loadBidBreakdownState).toBe('error');
     });
   });
+
+  describe('initBidBreakdownView action', () => {
+    it('should reset bidBreakdowns, calculationSagaState, and loadBidBreakdownState', () => {
+      const state: BidBreakdownState = {
+        ...initialBidBreakdownState,
+        bidBreakdowns: mockBidBreakdown,
+        calculationSagaState: 'CompletedCalculation',
+        loadBidBreakdownState: 'success',
+      };
+      const action = BidBreakdownActions.initBidBreakdownView();
+      const result = bidBreakdownReducer(state, action);
+
+      expect(result.bidBreakdowns).toEqual([]);
+      expect(result.calculationSagaState).toBeNull();
+      expect(result.loadBidBreakdownState).toBe('init');
+    });
+  });
 });
