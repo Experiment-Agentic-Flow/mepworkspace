@@ -29,7 +29,14 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   // how many annotations were placed.
   private _lastAnnotationPos: { x: number; y: number } | undefined;
 
-  /** Canvas has no standalone URL — goto() is intentionally not supported. */
+  /**
+   * `goto()` is intentionally unsupported — `GraphicalTakeoffCanvasPage` has
+   * no standalone URL. Navigate to the graphical-takeoff surface via
+   * `EstimatePage`, then construct this page object to interact with the
+   * canvas. Required by the `BasePage` abstract contract.
+   *
+   * @throws {Error} Always — enforces the navigation contract at runtime.
+   */
   override async goto(): Promise<void> {
     throw new Error(
       "[GraphicalTakeoffCanvasPage] goto() is not supported — navigate via EstimatePage."
@@ -123,7 +130,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
     const offsets = Array.from({ length: count }, (_, i) => {
       const xOff = Math.min(100 + i * 50, bbox.width - 20);
       const yOff = Math.min(100 + i * 50, bbox.height - 20);
-      if (xOff <= 0 || yOff <= 0) {
+      if (xOff < 20 || yOff < 20) {
         throw new Error(
           `[GraphicalTakeoffCanvasPage] Canvas (${bbox.width}x${bbox.height}) ` +
             `too small to place annotation ${i + 1}`

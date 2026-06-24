@@ -13,6 +13,63 @@ import { EstimatePage } from "../../pages/estimate.page";
 import { generateRunId } from "../../utils/run-id";
 import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
 
+/**
+ * Scans the audit-trail grid backwards (newest-first) for a row that
+ * matches a count-based Custom Library canvas annotation:
+ *   - catalog == "Custom Library"
+ *   - drawingId is non-empty and not "No drawing"
+ *   - count == 2
+ *   - length ≈ 0 (count-based items; assemblyLength == 0 on backend)
+ *
+ * Returns the matched row index, or -1 if not found.
+ * Extracted at module scope to keep test-body nesting depth ≤ 4.
+ */
+async function findTargetRowIndex(
+  auditTrail: AuditTrailGridPage
+): Promise<number> {
+  const normalize = AuditTrailGridPage.normalizeCellText;
+  const catalogs = await auditTrail.grid
+    .locator('[data-test-field="catalog"]')
+    .allInnerTexts();
+  const drawingIds = await auditTrail.grid
+    .locator('[data-test-field="drawingId"]')
+    .allInnerTexts();
+  const counts = await auditTrail.grid
+    .locator('[data-test-field="count"]')
+    .allInnerTexts();
+  const lengths = await auditTrail.grid
+    .locator('[data-test-field="length"]')
+    .allInnerTexts();
+
+  const rowCount = Math.min(catalogs.length, drawingIds.length, counts.length);
+
+  // Scan from the last row backwards so we always prefer the most
+  // recently committed row. Orphaned rows from prior failed runs
+  // (same catalog, same drawing) live at lower indices; the newest
+  // row is at the highest index (audit trail is oldest-first).
+  for (let i = rowCount - 1; i >= 0; i--) {
+    const catalog = normalize(catalogs[i]);
+    const drawingId = normalize(drawingIds[i]);
+    const countRaw = counts[i] ?? "";
+    const countNum = countRaw === "" ? 0 : Number(countRaw.replace(/,/g, ""));
+    const lengthRaw = lengths[i] ?? "";
+    const lengthNum = lengthRaw === "" ? 0 : Number(lengthRaw.replace(/,/g, ""));
+
+    if (
+      catalog === "Custom Library" &&
+      drawingId !== "" &&
+      drawingId !== "No drawing" &&
+      Number.isFinite(countNum) &&
+      countNum === 2 &&
+      Number.isFinite(lengthNum) &&
+      Math.abs(lengthNum) < 0.005
+    ) {
+      return i;
+    }
+  }
+  return -1;
+}
+
 test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing Estimate (UI)", () => {
   // 10-minute budget: drawing background load can take up to 60 s on first
   // entry; canvas annotation + commit + Two-Stage audit-trail polling add
@@ -300,61 +357,11 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
 
     // Stage 2: Find the specific row for this commit.
-    const findTargetRowIndex = async (): Promise<number> => {
-      const normalize = AuditTrailGridPage.normalizeCellText;
-      const catalogs = await auditTrail.grid
-        .locator('[data-test-field="catalog"]')
-        .allInnerTexts();
-      const drawingIds = await auditTrail.grid
-        .locator('[data-test-field="drawingId"]')
-        .allInnerTexts();
-      const counts = await auditTrail.grid
-        .locator('[data-test-field="count"]')
-        .allInnerTexts();
-      const lengths = await auditTrail.grid
-        .locator('[data-test-field="length"]')
-        .allInnerTexts();
-
-      const rowCount = Math.min(
-        catalogs.length,
-        drawingIds.length,
-        counts.length
-      );
-
-      // Scan from the last row backwards so we always prefer the most
-      // recently committed row. Orphaned rows from prior failed runs
-      // (same catalog, same drawing) live at lower indices; the newest
-      // row is at the highest index (audit trail is oldest-first).
-      for (let i = rowCount - 1; i >= 0; i--) {
-        const catalog = normalize(catalogs[i]);
-        const drawingId = normalize(drawingIds[i]);
-        const countRaw = counts[i] ?? "";
-        const countNum =
-          countRaw === "" ? 0 : Number(countRaw.replace(/,/g, ""));
-        const lengthRaw = lengths[i] ?? "";
-        const lengthNum =
-          lengthRaw === "" ? 0 : Number(lengthRaw.replace(/,/g, ""));
-
-        if (
-          catalog === "Custom Library" &&
-          drawingId !== "" &&
-          drawingId !== "No drawing" &&
-          Number.isFinite(countNum) &&
-          countNum === 2 &&
-          Number.isFinite(lengthNum) &&
-          Math.abs(lengthNum) < 0.005
-        ) {
-          return i;
-        }
-      }
-      return -1;
-    };
-
     let targetRowIndex = -1;
     await expect
       .poll(
         async () => {
-          targetRowIndex = await findTargetRowIndex();
+          targetRowIndex = await findTargetRowIndex(auditTrail);
           return targetRowIndex;
         },
         {
@@ -372,6 +379,10 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     // most recently committed row first. (The UI grid in findTargetRowIndex is
     // oldest-first, so that scan runs backwards; these two directions are
     // intentionally opposite.)
+    // TODO(coverage-gap): this fallback is never exercised on the happy path
+    // because the orchestrator 202 body consistently carries `id`. To validate
+    // the fallback, a future test should mock an empty-body 202 response and
+    // assert that the audit-trail API scan still populates `createdLineItemId`.
     if (!createdLineItemId) {
       console.log(
         `[graphical-custom-library-takeoff] Orchestrator returned no id — ` +
@@ -398,7 +409,7 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
         // The API stores the raw catalog key; "ItemLibrary" maps to the
         // UI-rendered "Custom Library". Accept both forms here.
         const isCustomLibrary =
-          catalog === "Custom Library" || catalog === "itemlibrary";
+          catalog === "Custom Library" || catalog === "ItemLibrary";
         if (
           isCustomLibrary &&
           drawingId !== "" &&
