@@ -103,11 +103,21 @@
             @if (val) {
               <div [class]="'priority-cell ' + val.toLowerCase()">
                 <div class="priority-content">
-                  <modus-wc-icon
-                    custom-class="priority-icon mr-1"
-                    size="xs"
-                    [name]="fileJobPriorityIcon[val]"
-                  ></modus-wc-icon>
+                  @if (val === FileJobPriority.Urgent) {
+                    <img
+                      src="/assets/images/icons/urgent_arrow.svg"
+                      class="priority-icon mr-1"
+                      width="18"
+                      height="18"
+                      alt="Urgent priority"
+                    />
+                  } @else {
+                    <modus-wc-icon
+                      custom-class="priority-icon mr-1"
+                      size="xs"
+                      [name]="fileJobPriorityIcon[val]"
+                    ></modus-wc-icon>
+                  }
                   <span class="priority-label">{{ val }}</span>
                 </div>
               </div>
@@ -120,11 +130,21 @@
           </div>
           <div *dxTemplate="let item of 'priorityItemTpl'">
             <div [class]="'priority-cell ' + item.toLowerCase()">
-              <modus-wc-icon
-                custom-class="priority-icon mr-1"
-                size="xs"
-                [name]="fileJobPriorityIcon[item]"
-              ></modus-wc-icon>
+              @if (item === FileJobPriority.Urgent) {
+                <img
+                  src="/assets/images/icons/urgent_arrow.svg"
+                  class="priority-icon mr-1"
+                  width="18"
+                  height="18"
+                  alt="Urgent priority"
+                />
+              } @else {
+                <modus-wc-icon
+                  custom-class="priority-icon mr-1"
+                  size="xs"
+                  [name]="fileJobPriorityIcon[item]"
+                ></modus-wc-icon>
+              }
               <span class="priority-label">{{ item }}</span>
             </div>
           </div>
