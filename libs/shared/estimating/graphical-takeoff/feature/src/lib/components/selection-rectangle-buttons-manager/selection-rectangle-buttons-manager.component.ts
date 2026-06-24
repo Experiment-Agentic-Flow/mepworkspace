@@ -4,7 +4,7 @@ import { SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/share
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Actions, ofType } from '@ngrx/effects';
-import { getAiDesignationsSuccess } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { filter } from 'rxjs';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
@@ -122,11 +122,11 @@ export class SelectionRectangleButtonsManagerComponent {
     });
 
     this.actions$.pipe(
-      ofType(getAiDesignationsSuccess), //Todo: change this to a more generic action see tech debt https://jira.trimble.tools/browse/HON-35344
+      ofType(SharedGraphicalTakeoffActions.selectionRectangleOperationSuccess),
       filter(() => this.selectionRectangleInProgress !== null),
       takeUntilDestroyed()
     ).subscribe((action) => {
-      const scheduleTitle = action.listName;
+      const scheduleTitle = action.title;
 
       this.updateItem({
         selectionRectangle: {...this.selectionRectangleInProgress},
@@ -141,7 +141,7 @@ export class SelectionRectangleButtonsManagerComponent {
         SelectionRectangleStatus.Success,
         this.selectionRectangleInProgress.id,
         scheduleTitle,
-        action.scheduleId //Todo: change this to item id see tech debt https://jira.trimble.tools/browse/HON-35344
+        action.itemId
       );
     });
 
