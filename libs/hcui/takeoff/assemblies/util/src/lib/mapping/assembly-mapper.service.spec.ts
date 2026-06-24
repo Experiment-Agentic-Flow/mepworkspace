@@ -870,11 +870,11 @@ describe('AssemblyMapperService', () => {
         description: 'Test Item',
         sourceIdentifier: 'source-id-1',
         itemProps: {
-          category: AssemblyCategory.SpecializedAccessories,
+          itemCategory: AssemblyCategory.SpecializedAccessories,
         },
       } as ContentListItem;
 
-      const result = subject.createSpecializedStageItem(contentListItem, 'list-1');
+      const result = subject.mapContentListItemToSpecializedStageItem(contentListItem, 'list-1');
 
       expect(result).toEqual({
         id: 'item-1',
@@ -892,11 +892,11 @@ describe('AssemblyMapperService', () => {
         description: 'Another Item',
         sourceIdentifier: 'source-id-2',
         itemProps: {
-          category: AssemblyCategory.SpecializedAccessories,
+          itemCategory: AssemblyCategory.SpecializedAccessories,
         },
       } as ContentListItem;
 
-      const result = subject.createSpecializedStageItem(contentListItem);
+      const result = subject.mapContentListItemToSpecializedStageItem(contentListItem);
 
       expect(result).toEqual({
         id: 'item-2',
@@ -915,7 +915,7 @@ describe('AssemblyMapperService', () => {
         assemblyCategory: AssemblyCategory.SpecializedAccessories,
       };
 
-      const result = subject.createSpecializedStageAssembly(assembly, 'list-1');
+      const result = subject.mapLengthCountAssemblyDetailToSpecializedStageAssembly(assembly, 'list-1');
 
       expect(result).toEqual({
         id: 'assembly-1',
@@ -933,7 +933,7 @@ describe('AssemblyMapperService', () => {
         assemblyCategory: AssemblyCategory.SpecializedWiring,
       };
 
-      const result = subject.createSpecializedStageAssembly(assembly);
+      const result = subject.mapLengthCountAssemblyDetailToSpecializedStageAssembly(assembly);
 
       expect(result).toEqual({
         id: 'assembly-2',
@@ -950,7 +950,7 @@ describe('AssemblyMapperService', () => {
         description: 'Test List',
       } as ContentList;
 
-      const result = subject.createSpecializedStageList(contentList, 'parent-list-1');
+      const result = subject.mapContentListToSpecializedStageList(contentList, 'parent-list-1');
 
       expect(result).toEqual({
         id: 'list-1',
@@ -967,7 +967,7 @@ describe('AssemblyMapperService', () => {
         description: 'Root List',
       } as ContentList;
 
-      const result = subject.createSpecializedStageList(contentList);
+      const result = subject.mapContentListToSpecializedStageList(contentList);
 
       expect(result).toEqual({
         id: 'list-2',
@@ -984,7 +984,7 @@ describe('AssemblyMapperService', () => {
         description: 'Category Test',
       } as ContentList;
 
-      const result = subject.createSpecializedStageList(contentList);
+      const result = subject.mapContentListToSpecializedStageList(contentList);
 
       expect(result.category).toBe(AssemblyCategory.SpecializedWiring);
     });

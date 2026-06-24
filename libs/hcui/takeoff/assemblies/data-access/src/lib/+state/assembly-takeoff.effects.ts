@@ -124,10 +124,7 @@ export class AssemblyTakeoffEffects {
       switchMap(([action, specializedItems]) => {
         const cachedLists =
           action.append && action.listId
-            ? specializedItems.filter(
-                (item: SpecializedStageItem) =>
-                  item.category === AssemblyCategory.SpecializedWiring && item.listId === action.listId
-              )
+            ? specializedItems.filter((item: SpecializedStageItem) => item.listId === action.listId)
             : [];
 
         if (cachedLists.length > 0) {
@@ -469,14 +466,16 @@ export class AssemblyTakeoffEffects {
 
         const categorizedItems: SpecializedStageItem[] = listItems
           .filter((item) => item.itemProps?.itemCategory === itemCategory)
-          .map((item) => this.assemblyMapperService.createSpecializedStageItem(item, listId));
+          .map((item) => this.assemblyMapperService.mapContentListItemToSpecializedStageItem(item, listId));
 
         const categorizedAssemblies: SpecializedStageItem[] = assemblies.items
           .filter((assembly) => assembly.assemblyCategory === itemCategory)
-          .map((assembly) => this.assemblyMapperService.createSpecializedStageAssembly(assembly, listId));
+          .map((assembly) =>
+            this.assemblyMapperService.mapLengthCountAssemblyDetailToSpecializedStageAssembly(assembly, listId)
+          );
 
         const listNodes: SpecializedStageItem[] = lists.map((list) =>
-          this.assemblyMapperService.createSpecializedStageList(list, listId)
+          this.assemblyMapperService.mapContentListToSpecializedStageList(list, listId)
         );
 
         return AssemblyAction.specializedStageItemsLoaded({
