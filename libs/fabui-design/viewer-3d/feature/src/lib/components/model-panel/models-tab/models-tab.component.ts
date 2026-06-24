@@ -81,13 +81,21 @@ export class ModelsTabComponent {
         this.dismissMenuIfPointerOutside(ev);
       });
 
-    /** After Fetch New Models finishes, reveal the rows; initial page load stays collapsed unless `expandSectionFor` is used. */
+    /** After Fetch New Models finishes, reveal the rows or notify when none are found. */
     effect(
       () => {
         if (this.newModelScanState() !== 'scanned') return;
         if (!this.pendingExpandNewSectionAfterFetch) return;
         this.pendingExpandNewSectionAfterFetch = false;
-        this.newSectionCollapsed.set(false);
+
+        if (this.filteredNewFiles().length > 0) {
+          this.newSectionCollapsed.set(false);
+          return;
+        }
+
+        if (this.simplifiedIngestion()) {
+          this.noNewModelsFound.emit();
+        }
       },
       { allowSignalWrites: true },
     );
@@ -118,6 +126,7 @@ export class ModelsTabComponent {
 
   readonly refreshRequested = output<void>();
   readonly uploadRequested = output<void>();
+  readonly noNewModelsFound = output<void>();
   readonly visibilityToggled = output<{ modelId: string; fileName?: string }>();
   readonly conversionRequested = output<FSObject>();
   readonly classificationAction = output<{ file: FSObject; action: ModelClassificationMenuAction }>();
@@ -300,9 +309,21 @@ export class ModelsTabComponent {
 
   /** Show "Move to other models" unless the file is already parked in the Other section. */
   showMoveToOtherMenuItem(file: FSObject): boolean {
+    if (this.simplifiedIngestion()) return false;
     void this.modelClassification.stateVersion();
     const t = this.modelClassification.getEffectiveClassification(this.projectId(), file.id, file.nm || '');
     return t !== 'other';
+  }
+
+  /**
+   * In simplified ingestion, Fabrication rows have no kebab actions in MVP.
+   * Legacy mode always shows the menu when the row supports model actions.
+   */
+  showKebabForFile(file: FSObject): boolean {
+    if (!this.simplifiedIngestion()) return true;
+    void this.modelClassification.stateVersion();
+    const t = this.modelClassification.getEffectiveClassification(this.projectId(), file.id, file.nm || '');
+    return t !== 'corsa';
   }
 
   getFileExtension(fileName: string): string {
