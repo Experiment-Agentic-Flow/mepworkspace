@@ -37,12 +37,12 @@ import { generateRunId } from "../../utils/run-id";
  *
  * Per-test setup (Step 1)
  *   1a. Residual cleanup — delete every Custom Library list whose
- *       description starts with `"E2E-CustomLibrary-Length-"`. The
- *       longer prefix avoids accidentally matching and deleting
- *       count-based residuals from HON-38417 runs (which use the
- *       shorter `"E2E-CustomLibrary-"` prefix).
+ *       description starts with `"E2E-CL-Length-"`. This prefix
+ *       satisfies the cross-spec isolation rule: neither it nor the
+ *       count-based prefix `"E2E-CustomLibrary-"` is a
+ *       `startsWith`-prefix of the other in either direction.
  *   1b. Create a fresh list + single length-based item, both named
- *       `"E2E-CustomLibrary-Length-<runId>"`. Naming the list and
+ *       `"E2E-CL-Length-<runId>"`. Naming the list and
  *       item the same lets the UI search step type one string and
  *       yields a single, unambiguous result row.
  *
