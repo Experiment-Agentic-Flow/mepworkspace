@@ -2,15 +2,15 @@ import { Injectable } from '@angular/core';
 import { AssemblyCategory, CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import {
   Assembly,
-  AssemblyItem,
-  NewAssemblyComponent,
-  AssemblyDefinition,
   AssemblyComponentDefinition,
+  AssemblyDefinition,
+  AssemblyItem,
   AssemblyView,
   AssemblyViewComponent,
   SpecializedCategory,
   SpecializedStageItem,
   SpecializedItemContentType,
+  NewAssemblyComponent,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {

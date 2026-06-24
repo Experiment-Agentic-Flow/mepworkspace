@@ -56,9 +56,16 @@
     margin-bottom: 1.5rem;
 
     // When title/description are wrapped in a div (sections with buttons)
-    > div {
+    > div:not(.feature-visibility-section-actions) {
       flex: 1;
       min-width: 0; // Allow text to wrap
+    }
+
+    .feature-visibility-section-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
     }
 
     // Direct button children (right-aligned)
@@ -662,7 +669,21 @@
   .feature-visibility-preset-card-actions {
     display: flex;
     gap: 0.375rem;
+    align-items: center;
     justify-content: flex-end;
+  }
+
+  .feature-visibility-share-dropdown {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .feature-visibility-share-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
   }
 
 
@@ -786,6 +807,30 @@
     strong {
       color: var(--fab-color-text-primary);
     }
+
+    &--scenario {
+      background: var(--modus-semantic-warning-lighter, #fffbf0);
+      border: 1px solid var(--modus-semantic-warning-light, #ffeaa3);
+
+      &:hover {
+        background: var(--modus-semantic-warning-light, #fff3cd);
+      }
+
+      strong {
+        color: var(--modus-semantic-warning-dark, #c57a00);
+      }
+
+      .visibility-group-scenario-icon {
+        --modus-wc-icon-color: var(--modus-semantic-warning-dark, #c57a00);
+      }
+    }
+  }
+
+  .visibility-group-description {
+    margin: 0.25rem 0 0.5rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--fab-color-text-secondary);
+    line-height: 1.45;
   }
 
   .feature-visibility-row {
@@ -864,6 +909,42 @@
     border: 1px solid color-mix(in srgb, var(--modus-wc-color-primary) 40%, transparent);
   }
 
+  .feature-visibility-chip--variant {
+    color: var(--fab-color-text-secondary);
+    background: color-mix(in srgb, var(--fab-color-text-secondary) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--fab-color-text-secondary) 25%, transparent);
+  }
+
+  .feature-visibility-variant-group {
+    margin: 0.25rem 0;
+    border: 1px solid var(--fab-color-border-subtle, color-mix(in srgb, var(--fab-color-text-secondary) 20%, transparent));
+    border-radius: var(--fab-radius-md, 6px);
+    overflow: hidden;
+  }
+
+  .feature-visibility-variant-group-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.75rem;
+    background: color-mix(in srgb, var(--fab-color-surface-secondary) 60%, transparent);
+    border-bottom: 1px solid var(--fab-color-border-subtle, color-mix(in srgb, var(--fab-color-text-secondary) 15%, transparent));
+  }
+
+  .feature-visibility-variant-group-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--fab-color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .feature-visibility-variant-group-description {
+    padding: 0.35rem 0.75rem;
+    background: color-mix(in srgb, var(--fab-color-surface-secondary) 30%, transparent);
+    border-bottom: 1px solid var(--fab-color-border-subtle, color-mix(in srgb, var(--fab-color-text-secondary) 12%, transparent));
+    margin: 0;
+  }
 
   .feature-visibility-flag-description {
     margin: 0.15rem 0 0;

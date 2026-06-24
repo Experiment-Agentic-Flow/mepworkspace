@@ -18,6 +18,8 @@ import {
   ModusWcNumberInputComponent,
   ModusWcTooltipComponent,
   ModusWcModalComponent,
+  ModusWcDropdownMenuComponent,
+  ModusWcMenuItemComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   ModalComponent,
@@ -44,6 +46,7 @@ import {
   ThemePreference,
   STORAGE_KEYS,
   extractModusValue,
+  PresetShareTarget,
 } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -246,16 +249,34 @@ interface PermissionMatrix {
   };
 }
 
+interface FeatureVisibilityVariantGroupDefinition {
+  label: string;
+  description?: string;
+  keys: FeatureFlagKey[];
+}
+
 interface FeatureVisibilityGroupDefinition {
   id: string;
   label: string;
+  description?: string;
+  isScenarios?: boolean;
   keys: FeatureFlagKey[];
+  variantGroups?: FeatureVisibilityVariantGroupDefinition[];
+}
+
+interface FeatureVisibilityVariantGroup {
+  label: string;
+  description?: string;
+  flags: FeatureFlagViewModel[];
 }
 
 interface FeatureVisibilityGroup {
   id: string;
   label: string;
+  description?: string;
+  isScenarios: boolean;
   flags: FeatureFlagViewModel[];
+  variantGroups: FeatureVisibilityVariantGroup[];
 }
 
 const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
@@ -277,14 +298,19 @@ const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
       'projectsTableView',
       'projectsCardEdit',
       'projectsCardPreview',
-      'projectInfoPanel',
-      'projectDashboardStats',
-      'projectDashboardWorkPackages',
-      'projectDashboard3dModels',
-      'projectCorsaViews',
-      'projectFilesTab',
-      'projectActivityTab',
-      'projectEdit',
+      'projectDetails',
+      'projectDetailsDashboard',
+      'projectDetailsDashboardStatusBanner',
+      'projectDetailsDashboardStats',
+      'projectDetailsDashboardWorkPackages',
+      'projectDetailsDashboard3dModels',
+      'projectDetailsCorsaViews',
+      'projectDetailsFilesTab',
+      'projectDetailsWorkPackages',
+      'projectDetailsBomTab',
+      'projectDetailsActivityTab',
+      'projectDetailsInfoPanel',
+      'projectDetailsEdit',
       'projectSettingsIntegrations',
     ],
   },
@@ -335,7 +361,13 @@ const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
       'viewerBomTab',
       'viewerFiltersTab',
       'viewerAppearanceTab',
-      'viewerModelIngestion',
+    ],
+    variantGroups: [
+      {
+        label: 'Ingestion Mode',
+        description: 'At most one ingestion mode can be active at a time. Enabling one disables the other.',
+        keys: ['viewerModelIngestion', 'viewerSimplifiedIngestion'],
+      },
     ],
   },
   {
@@ -389,6 +421,13 @@ const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
     label: 'Standalone Routes',
     keys: ['focus', 'uiComponentsDemo'],
   },
+  {
+    id: 'scenarios',
+    label: 'Scenarios',
+    description: 'Demo hooks that simulate product states for previewing features before they are fully implemented. Can be included in deployment presets for stakeholder demos.',
+    isScenarios: true,
+    keys: ['viewerNewModelDemo', 'viewerOutdatedModelDemo'],
+  },
 ];
 
 const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(FEATURE_VISIBILITY_GROUPS.map((group) => group.id));
@@ -418,6 +457,8 @@ const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(FEATURE_VISIBILITY_GROUPS
     MiniSidenavComponent,
     ModusWcNumberInputComponent,
     ModusWcModalComponent,
+    ModusWcDropdownMenuComponent,
+    ModusWcMenuItemComponent,
     SettingsShopStructureComponent,
     SettingsRoutingRulesComponent,
     SettingsTeamMembersComponent,
@@ -660,16 +701,29 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const grouped = FEATURE_VISIBILITY_GROUPS.map((group) => ({
       id: group.id,
       label: group.label,
+      description: group.description,
+      isScenarios: group.isScenarios ?? false,
       flags: group.keys.map((key) => byKey.get(key)).filter((flag): flag is FeatureFlagViewModel => !!flag),
-    })).filter((group) => group.flags.length > 0);
+      variantGroups: (group.variantGroups ?? []).map((vg) => ({
+        label: vg.label,
+        description: vg.description,
+        flags: vg.keys.map((key) => byKey.get(key)).filter((flag): flag is FeatureFlagViewModel => !!flag),
+      })).filter((vg) => vg.flags.length > 0),
+    })).filter((group) => group.flags.length > 0 || (group.variantGroups?.length ?? 0) > 0);
 
-    const groupedKeys = new Set(grouped.flatMap((group) => group.flags.map((flag) => flag.key)));
+    const groupedKeys = new Set([
+      ...grouped.flatMap((group) => group.flags.map((flag) => flag.key)),
+      ...grouped.flatMap((group) => group.variantGroups.flatMap((vg) => vg.flags.map((flag) => flag.key))),
+    ]);
     const ungrouped = flags.filter((flag) => !groupedKeys.has(flag.key));
     if (ungrouped.length > 0) {
       grouped.push({
         id: 'other',
         label: 'Other',
+        description: undefined,
+        isScenarios: false,
         flags: ungrouped,
+        variantGroups: [],
       });
     }
 
@@ -691,6 +745,18 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }))
   );
   readonly selectedFeatureVisibilityPreset = computed(() => this.activeFeatureVisibilityPreset()?.id ?? '');
+  readonly canUseFeatureVisibilityLocalOverrides = this.featureVisibilityService.canUseLocalOverrides;
+
+  getPresetShareMenuLabel(target: PresetShareTarget): string {
+    const labels: Record<PresetShareTarget, string> = {
+      local: 'Copy Local URL',
+      dev: 'Copy for Dev',
+      stg: 'Copy for Stg',
+      prod: 'Copy for Prod',
+    };
+    return labels[target];
+  }
+
   openCreatePresetModal(): void {
     (document.getElementById('create-preset-modal') as HTMLDialogElement | null)?.showModal();
   }
@@ -1958,12 +2024,45 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const current = this.editingPresetOverrides();
     if (!current) return;
     const newValue = !current[flagKey];
-    this.editingPresetOverrides.set({ ...current, [flagKey]: newValue });
+
+    const updated: typeof current = { ...current, [flagKey]: newValue };
+
+    // When enabling a flag that belongs to a variant group, auto-disable siblings
+    // so at most one member of the group is active at a time.
+    if (newValue) {
+      for (const group of FEATURE_VISIBILITY_GROUPS) {
+        for (const vg of group.variantGroups ?? []) {
+          if (vg.keys.includes(flagKey)) {
+            for (const sibling of vg.keys) {
+              if (sibling !== flagKey) {
+                updated[sibling] = false;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    this.editingPresetOverrides.set(updated);
 
     // When editing the active preset, apply the change immediately so the app
     // reflects it in real time — no need to hit Save to see the effect.
-    if (this.editingPreset()?.id === this.activeFeatureVisibilityPreset()?.id) {
+    const isActivePreset = this.editingPreset()?.id === this.activeFeatureVisibilityPreset()?.id;
+    if (isActivePreset) {
       this.featureVisibilityService.setOverride(flagKey, newValue);
+      if (newValue) {
+        for (const group of FEATURE_VISIBILITY_GROUPS) {
+          for (const vg of group.variantGroups ?? []) {
+            if (vg.keys.includes(flagKey)) {
+              for (const sibling of vg.keys) {
+                if (sibling !== flagKey) {
+                  this.featureVisibilityService.setOverride(sibling, false);
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 
@@ -2099,6 +2198,43 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!preset) return;
     this.featureVisibilityService.resetPresetToDefault(preset.id);
     this.toastService.info(`Reset "${preset.label}" preset to defaults`);
+  }
+
+  onSharePresetUrl(preset: FeatureVisibilityPreset, target: PresetShareTarget): void {
+    if (!this.featureVisibilityService.canUseLocalOverrides) return;
+
+    const url = this.featureVisibilityService.generateShareableUrlForEnv(preset.id, target);
+    const envLabel = target === 'local' ? 'local' : target.charAt(0).toUpperCase() + target.slice(1);
+    void this.copyFeatureVisibilityShareUrl(url, `Copied ${envLabel} URL for "${preset.label}"`);
+  }
+
+  onCopyCurrentFeatureVisibilityStateUrl(): void {
+    if (!this.featureVisibilityService.canUseLocalOverrides) return;
+    const url = this.featureVisibilityService.generateShareableUrl('state');
+    void this.copyFeatureVisibilityShareUrl(url, 'Copied current feature visibility URL');
+  }
+
+  private async copyFeatureVisibilityShareUrl(url: string, successMessage: string): Promise<void> {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else if (typeof document !== 'undefined') {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'absolute';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } else {
+        throw new Error('Clipboard unavailable');
+      }
+      this.toastService.success(successMessage);
+    } catch {
+      this.toastService.info('Could not copy URL to clipboard');
+    }
   }
 
   // Preview mode removed to reduce UX ambiguity; selection now opens editor directly.

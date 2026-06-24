@@ -56,13 +56,14 @@ describe('DistributorOnboardingEffects', () => {
     });
   
     it('should dispatch the CreateIntegrationFailure action when createIntegration fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new DistributorOnboardingActions.CreateIntegration(undefined));
 
       const emits = [];
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
       const createIntegrationSpy = jest
         .spyOn(distributorOnboardingService, 'createIntegration')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(DistributorOnboardingEffects);
       effect.createIntegration$.subscribe((result) => {
@@ -70,7 +71,10 @@ describe('DistributorOnboardingEffects', () => {
       });
 
       expect(createIntegrationSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.CreateIntegrationFailure('Error'));
+      expect(consoleSpy).toHaveBeenCalledWith('Failed to create new Integration:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.CreateIntegrationFailure('Fake Error'));
+
+      consoleSpy.mockRestore();
     });
   });
 });

@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   name: 'Model Panel',
   domain: 'viewer-3d',
   pattern: 'viewer-with-panels',
-  intent: 'Multi-view side panel hosting Project Data, Assemblies, Work Packages, Filters, BOM, and Appearance tabs',
+  intent: 'Multi-view side panel hosting Project Models, Assemblies, Work Packages, Filters, BOM, and Appearance tabs',
   personas: ['VDC Coordinator', 'Project Manager', 'Workshop Superintendent'],
   states: ['open', 'closed', 'closing', 'view-models', 'view-assemblies', 'view-work-packages', 'view-filters', 'view-bom', 'view-appearance', 'assembly-create-mode', 'batch-mode'],
   primaryAction: undefined,
