@@ -125,7 +125,10 @@ export class SplitWindowTakeOffOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
-          const description = action.item.itemDescription;
+          const description =
+            action.type === EstimateTakeoffActions.createLineItemSuccess.type
+              ? action.item.itemDescription
+              : action.assemblyView.header.itemDescription;
           this.broadcastService.publish(SplitWindowBroadcastActions.broadcastTakeoffSuccess({ description }));
         })
       ),
