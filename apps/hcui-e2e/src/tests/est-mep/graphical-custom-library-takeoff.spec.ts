@@ -17,19 +17,29 @@ import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas
  * Scans the audit-trail grid backwards (newest-first) for a row that
  * matches a count-based Custom Library canvas annotation:
  *   - catalog == "Custom Library"
+ *   - itemDescription == expectedItemDescription (run-scoped; prevents stale-row collisions)
  *   - drawingId is non-empty and not "No drawing"
  *   - count == 2
  *   - length ≈ 0 (count-based items; assemblyLength == 0 on backend)
+ *
+ * `expectedItemDescription` must be passed so the finder targets only the
+ * row created by the current run. Without it, residual rows from prior runs
+ * (same catalog, same drawingId, same count) satisfy all criteria and cause
+ * the scan to match stale data.
  *
  * Returns the matched row index, or -1 if not found.
  * Extracted at module scope to keep test-body nesting depth ≤ 4.
  */
 async function findTargetRowIndex(
-  auditTrail: AuditTrailGridPage
+  auditTrail: AuditTrailGridPage,
+  expectedItemDescription: string
 ): Promise<number> {
   const normalize = AuditTrailGridPage.normalizeCellText;
   const catalogs = await auditTrail.grid
     .locator('[data-test-field="catalog"]')
+    .allInnerTexts();
+  const itemDescriptions = await auditTrail.grid
+    .locator('[data-test-field="itemDescription"]')
     .allInnerTexts();
   const drawingIds = await auditTrail.grid
     .locator('[data-test-field="drawingId"]')
@@ -41,7 +51,16 @@ async function findTargetRowIndex(
     .locator('[data-test-field="length"]')
     .allInnerTexts();
 
-  const rowCount = Math.min(catalogs.length, drawingIds.length, counts.length);
+  // Include all five arrays in the guard so no column can be read past its
+  // own bounds (lengths was previously excluded, allowing undefined → "" → 0
+  // to silently satisfy the length ≈ 0 criterion).
+  const rowCount = Math.min(
+    catalogs.length,
+    itemDescriptions.length,
+    drawingIds.length,
+    counts.length,
+    lengths.length
+  );
 
   // Scan from the last row backwards so we always prefer the most
   // recently committed row. Orphaned rows from prior failed runs
@@ -49,6 +68,7 @@ async function findTargetRowIndex(
   // row is at the highest index (audit trail is oldest-first).
   for (let i = rowCount - 1; i >= 0; i--) {
     const catalog = normalize(catalogs[i]);
+    const itemDescription = normalize(itemDescriptions[i]);
     const drawingId = normalize(drawingIds[i]);
     const countRaw = counts[i] ?? "";
     const countNum = countRaw === "" ? 0 : Number(countRaw.replace(/,/g, ""));
@@ -57,6 +77,7 @@ async function findTargetRowIndex(
 
     if (
       catalog === "Custom Library" &&
+      itemDescription === expectedItemDescription &&
       drawingId !== "" &&
       drawingId !== "No drawing" &&
       Number.isFinite(countNum) &&
@@ -361,7 +382,7 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     await expect
       .poll(
         async () => {
-          targetRowIndex = await findTargetRowIndex(auditTrail);
+          targetRowIndex = await findTargetRowIndex(auditTrail, customLibraryName);
           return targetRowIndex;
         },
         {
