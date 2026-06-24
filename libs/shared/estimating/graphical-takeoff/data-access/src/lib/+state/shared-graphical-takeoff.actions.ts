@@ -84,7 +84,11 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
       drawingId: string;
       isExternal?: boolean;
     }>(),
-
+    'Selection Rectangle Operation Success': props<{ 
+      title: string;     
+      itemId?: string; 
+      drawingId: string;    
+    }>(),
     //Will need to update this to save coordinantes, willdo in later story
     'Save selection rectangle': props<{ rectangleToSave: SelectionRectangle }>(),
     'Cancel selection rectangle': props<{ rectangleId: string }>(),

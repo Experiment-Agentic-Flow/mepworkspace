@@ -6,7 +6,7 @@ import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/c
 import { MiscFabricGroupType, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { EMPTY, Subject } from 'rxjs';
 import { Actions } from '@ngrx/effects';
-import { getAiDesignationsSuccess } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 describe('SelectionRectangleButtonsManagerComponent', () => {
   let component: SelectionRectangleButtonsManagerComponent;
@@ -354,7 +354,22 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
       });
     });
 
-    describe('getAiDesignationsSuccess action', () => {
+    describe('cancelAllSelectionRectangles changes', () => {
+      it('should clear all buttons when cancelAllSelectionRectangles$ emits', () => {
+        const cancelAllSelectionRectangles$ = new Subject<void>();
+
+        selectionRectangleService.cancelAllSelectionRectangles$ = cancelAllSelectionRectangles$.asObservable();
+
+        initComponent();
+        component.clearAllButtons = jest.fn();
+
+        cancelAllSelectionRectangles$.next();
+
+        expect(component.clearAllButtons).toHaveBeenCalled();
+      });
+    });
+
+    describe('SelectionRectangleOperationSuccess action', () => {
       it('should update item and selection rectangle status when action is dispatched and selectionRectangleInProgress exists', () => {
         const selectionRectangle = {
           id: 'rect1',
@@ -376,9 +391,9 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         component.selectionRectangleInProgress = {...selectionRectangle};
         component.updateItem = jest.fn();
 
-        actions$.next(getAiDesignationsSuccess({ 
-          listName: 'Unique Schedule Name',
-          scheduleId: 'schedule123',
+        actions$.next(SharedGraphicalTakeoffActions.selectionRectangleOperationSuccess({ 
+          title: 'Unique Schedule Name',
+          itemId: 'schedule123',
         }));
 
         expect(component.updateItem).toHaveBeenCalledWith({
@@ -411,8 +426,8 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         component.updateItem = jest.fn();
         jest.clearAllMocks();
 
-        actions$.next(getAiDesignationsSuccess({ 
-          listName: 'Unique Schedule Name'
+        actions$.next(SharedGraphicalTakeoffActions.selectionRectangleOperationSuccess({ 
+          title: 'Unique Schedule Name',
         }));
 
         expect(component.updateItem).not.toHaveBeenCalled();
