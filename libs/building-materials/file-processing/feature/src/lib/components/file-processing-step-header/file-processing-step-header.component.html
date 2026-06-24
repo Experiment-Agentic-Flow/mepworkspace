@@ -30,7 +30,11 @@
 
           <div slot="menu">
             @if (file()) {
-              <mep-file-status-popup-content [file]="file()!"></mep-file-status-popup-content>
+              <mep-file-status-popup-content
+                [hasUnsavedChanges]="hasMappingChanged()"
+                [file]="file()!"
+                (stepSelected)="currentStep.set($event)"
+              ></mep-file-status-popup-content>
             }
           </div>
         </modus-wc-dropdown-menu>
@@ -44,7 +48,12 @@
             >
               <button class="status-btn status-warning">
                 <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
-                <span>{{ businessRulesPendingCount() }} business rule{{ businessRulesPendingCount() === 1 ? '' : 's' }} required</span>
+                <span
+                  >{{ businessRulesPendingCount() }} business rule{{
+                    businessRulesPendingCount() === 1 ? '' : 's'
+                  }}
+                  required</span
+                >
               </button>
               @if (isPendingFieldsPopupOpen()) {
                 <div class="popup-content">
@@ -318,7 +327,10 @@
         dismissible="true"
         (dismissClick)="toastService.dismiss()"
       >
-        <span slot="content"><strong>{{ fieldName }}</strong>{{ toastService.toast()?.message }}</span>
+        <span slot="content"
+          ><strong>{{ fieldName }}</strong
+          >{{ toastService.toast()?.message }}</span
+        >
       </modus-wc-alert>
     } @else {
       <modus-wc-alert
