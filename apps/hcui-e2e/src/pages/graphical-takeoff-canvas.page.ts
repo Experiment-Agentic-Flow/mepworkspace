@@ -34,15 +34,6 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   // land on seed annotation circles from a previous call (HON-38499).
   private _callCount = 0;
 
-  /**
-   * Resets annotation-session state for callers that intentionally reuse the
-   * same POM instance across independent flows/retries.
-   */
-  resetAnnotationSession(): void {
-    this._lastAnnotationPos = undefined;
-    this._callCount = 0;
-  }
-
   // BasePage requires goto() — the canvas has no standalone URL.
   async goto(): Promise<void> {
     throw new Error(
