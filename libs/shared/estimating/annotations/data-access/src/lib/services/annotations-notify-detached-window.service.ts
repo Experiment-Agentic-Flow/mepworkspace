@@ -23,9 +23,10 @@ export class NotifyDetachedWindowService implements OnDestroy {
   }
 
   notifyActiveAnnotationsUpdated() {
+    if (!this.activeDrawing?.id) return;
     this.notifyAllOtherWindows({
       event: 'annotationsUpdated',
-      data: { drawingId: this.activeDrawing?.id },
+      data: { drawingId: this.activeDrawing.id },
     });
   }
 
