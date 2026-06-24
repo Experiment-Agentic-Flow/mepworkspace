@@ -763,6 +763,92 @@ describe('FileProcessingFacade', () => {
         })
       );
     });
+
+    it('should filter out excluded fields from calculations', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const mockCalculations = [
+        { targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] },
+        { targetField: 'GTIN', dataType: 'String', formula: null, sourceFields: [] },
+        { targetField: 'PRICE', dataType: 'Number', formula: null, sourceFields: [] },
+      ];
+      store.dispatch(
+        FileProcessingActions.getCalculationsSuccess({ calculations: mockCalculations, primaryKeyTargetFields: [] })
+      );
+
+      facade.saveAndConfirmCalculations('test-file-id', ['GTIN']);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.saveAndConfirmCalculations({
+          fileId: 'test-file-id',
+          calculations: [
+            { targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] },
+            { targetField: 'PRICE', dataType: 'Number', formula: null, sourceFields: [] },
+          ],
+          primaryKeyTargetFields: [],
+        })
+      );
+    });
+
+    it('should filter out excluded fields from primaryKeyTargetFields', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      store.dispatch(FileProcessingActions.togglePrimaryKeyTargetField({ targetField: 'UPC' }));
+      store.dispatch(FileProcessingActions.togglePrimaryKeyTargetField({ targetField: 'GTIN' }));
+
+      facade.saveAndConfirmCalculations('test-file-id', ['UPC']);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.saveAndConfirmCalculations({
+          fileId: 'test-file-id',
+          calculations: [],
+          primaryKeyTargetFields: ['GTIN'],
+        })
+      );
+    });
+
+    it('should filter out multiple excluded fields from both calculations and pk fields', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const mockCalculations = [
+        { targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] },
+        { targetField: 'GTIN', dataType: 'String', formula: null, sourceFields: [] },
+        { targetField: 'PRICE', dataType: 'Number', formula: null, sourceFields: [] },
+      ];
+      store.dispatch(
+        FileProcessingActions.getCalculationsSuccess({
+          calculations: mockCalculations,
+          primaryKeyTargetFields: ['UPC', 'GTIN'],
+        })
+      );
+
+      facade.saveAndConfirmCalculations('test-file-id', ['UPC', 'PRICE']);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.saveAndConfirmCalculations({
+          fileId: 'test-file-id',
+          calculations: [{ targetField: 'GTIN', dataType: 'String', formula: null, sourceFields: [] }],
+          primaryKeyTargetFields: ['GTIN'],
+        })
+      );
+    });
+
+    it('should handle empty excludedFields array', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const mockCalculations = [
+        { targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] },
+      ];
+      store.dispatch(
+        FileProcessingActions.getCalculationsSuccess({ calculations: mockCalculations, primaryKeyTargetFields: ['UPC'] })
+      );
+
+      facade.saveAndConfirmCalculations('test-file-id', []);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.saveAndConfirmCalculations({
+          fileId: 'test-file-id',
+          calculations: mockCalculations,
+          primaryKeyTargetFields: ['UPC'],
+        })
+      );
+    });
   });
 
   describe('primaryKeyTargetFields$', () => {

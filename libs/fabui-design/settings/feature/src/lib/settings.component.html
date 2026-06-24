@@ -285,9 +285,17 @@
               <h2>Feature Visibility</h2>
               <p class="section-description">Manage presets, deployment assignments, and local preview behavior</p>
             </div>
-            <modus-wc-badge [color]="featureVisibilityModeLabel() === 'External' ? 'warning' : 'success'" variant="filled">
-              {{ featureVisibilityModeLabel() }} Mode
-            </modus-wc-badge>
+            <div class="feature-visibility-section-actions">
+              @if (canUseFeatureVisibilityLocalOverrides) {
+                <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCopyCurrentFeatureVisibilityStateUrl()">
+                  <modus-wc-icon name="link" decorative size="sm"></modus-wc-icon>
+                  Copy Current State URL
+                </modus-wc-button>
+              }
+              <modus-wc-badge [color]="featureVisibilityModeLabel() === 'External' ? 'warning' : 'success'" variant="filled">
+                {{ featureVisibilityModeLabel() }} Mode
+              </modus-wc-badge>
+            </div>
           </div>
           <div class="settings-section">
             <div class="section-content preferences-form">
@@ -348,6 +356,29 @@
                         }
                       </div>
                       <div class="feature-visibility-preset-card-actions" (click)="$event.stopPropagation()">
+                        @if (canUseFeatureVisibilityLocalOverrides) {
+                          <modus-wc-dropdown-menu
+                            class="feature-visibility-share-dropdown"
+                            button-color="primary"
+                            button-size="xs"
+                            button-variant="borderless"
+                            menu-bordered
+                            menu-placement="bottom-end"
+                            menu-size="sm"
+                            menu-offset="8"
+                            button-aria-label="Share preset URL"
+                          >
+                            <div slot="button" class="feature-visibility-share-trigger">
+                              <modus-wc-icon name="link" size="sm" decorative></modus-wc-icon>
+                            </div>
+                            <div slot="menu" class="feature-visibility-share-menu">
+                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('local')" value="local" (itemSelect)="onSharePresetUrl(preset, 'local')"></modus-wc-menu-item>
+                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('dev')" value="dev" (itemSelect)="onSharePresetUrl(preset, 'dev')"></modus-wc-menu-item>
+                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('stg')" value="stg" (itemSelect)="onSharePresetUrl(preset, 'stg')"></modus-wc-menu-item>
+                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('prod')" value="prod" (itemSelect)="onSharePresetUrl(preset, 'prod')"></modus-wc-menu-item>
+                            </div>
+                          </modus-wc-dropdown-menu>
+                        }
                         <modus-wc-button shape="circle" variant="borderless" color="primary" size="xs" aria-label="Duplicate preset" (buttonClick)="onDuplicatePreset(preset)">
                           <i class="modus-icons">copy_content</i>
                         </modus-wc-button>

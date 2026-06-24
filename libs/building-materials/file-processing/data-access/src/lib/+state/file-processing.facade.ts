@@ -153,12 +153,18 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.togglePrimaryKeyTargetField({ targetField }));
   }
 
-  saveAndConfirmCalculations(fileId: string): void {
+  saveAndConfirmCalculations(fileId: string, excludedFields: string[] = []): void {
     combineLatest([this.store.pipe(select(FileProcessingSelectors.selectCalculations)), this.primaryKeyTargetFields$])
       .pipe(take(1))
       .subscribe(([calculations, primaryKeyTargetFields]) => {
+        const filteredCalculations = calculations.filter((c) => !excludedFields.includes(c.targetField));
+        const filteredPrimaryKeyFields = primaryKeyTargetFields.filter((f) => !excludedFields.includes(f));
         this.store.dispatch(
-          FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields })
+          FileProcessingActions.saveAndConfirmCalculations({
+            fileId,
+            calculations: filteredCalculations,
+            primaryKeyTargetFields: filteredPrimaryKeyFields,
+          })
         );
       });
   }

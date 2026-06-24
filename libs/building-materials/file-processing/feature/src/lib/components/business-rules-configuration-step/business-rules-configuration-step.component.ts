@@ -7,8 +7,7 @@ import {
   OnDestroy,
   computed,
   DestroyRef,
-  effect,
-  HostListener,
+  effect
 } from '@angular/core';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import {
@@ -68,20 +67,31 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   private readonly targetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
   private readonly addedRows = signal<FileCalculation[]>([]);
   private readonly dismissedServerFields = signal<Set<string>>(new Set());
-  readonly fieldPendingDelete = signal<string | null>(null);
-  readonly popupPosition = signal<{ top: number; left: number }>({ top: 0, left: 0 });
 
   readonly dataTypeLabels = DATA_TYPE_LABELS;
   readonly calculationRows = computed(() => {
     const dismissed = this.dismissedServerFields();
     const serverRows = (this.calculations() ?? [])
       .filter((r) => !dismissed.has(r.targetField))
-      .map((r) => ({
-        ...r,
-        isPending: false,
-        isRequiredRule: (r.sourceFields?.length ?? 0) > 1 && !r.formula,
-      }));
-    const added = this.addedRows().map((r) => ({ ...r, isPending: true, isRequiredRule: false, isPrimaryKey: false }));
+      .map((r) => {
+        const hasNoSource = !r.sourceFields?.length;
+        const hasFormula = !!r.formula;
+        return {
+          ...r,
+          isPending: false,
+          isRequiredRule: !!r.sourceFields?.length && !hasFormula,
+          canDelete: hasNoSource,
+          requiresDeleteConfirmation: hasNoSource && hasFormula,
+        };
+      });
+    const added = this.addedRows().map((r) => ({
+      ...r,
+      isPending: true,
+      isRequiredRule: false,
+      isPrimaryKey: false,
+      canDelete: true,
+      requiresDeleteConfirmation: false,
+    }));
     const rows = [...serverRows, ...added].map((calculation) => ({
       ...calculation,
       extraFieldsTooltip: (calculation.sourceFields ?? [])
@@ -112,13 +122,6 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
     effect(() => {
       this.fileProcessingFacade.setPendingCalculationFields(this.pendingRows().map((r) => r.targetField));
     });
-  }
-
-  @HostListener('window:scroll')
-  onWindowScroll(): void {
-    if (this.fieldPendingDelete()) {
-      this.fieldPendingDelete.set(null);
-    }
   }
 
   ngOnInit(): void {
@@ -153,7 +156,8 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   onContinue(): void {
     if (this.fileId) {
       this.isSaving.set(true);
-      this.fileProcessingFacade.saveAndConfirmCalculations(this.fileId);
+      const excludedFields = Array.from(this.dismissedServerFields());
+      this.fileProcessingFacade.saveAndConfirmCalculations(this.fileId, excludedFields);
     }
   }
 
@@ -162,16 +166,22 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   }
 
   addTargetField(fieldName: string): void {
+    const field = this.targetFields().find((f) => f.name === fieldName);
+    const dataType = field?.dataType ?? '';
     this.addedRows.update((rows) => [
       ...rows,
-      { targetField: fieldName, dataType: '', sourceFields: [], formula: null },
+      { targetField: fieldName, dataType, sourceFields: [], formula: null },
     ]);
   }
 
-  deleteAddedRow(targetField: string): void {
-    this.addedRows.update((rows) => rows.filter((r) => r.targetField !== targetField));
+  deleteRow(row: { targetField: string; isPending: boolean }): void {
+    if (row.isPending) {
+      this.addedRows.update((rows) => rows.filter((r) => r.targetField !== row.targetField));
+    } else {
+      this.dismissedServerFields.update((set) => new Set([...set, row.targetField]));
+    }
     this.toastService.show({
-      fieldName: targetField,
+      fieldName: row.targetField,
       message: ' field was removed',
       type: ToastNotificationType.Success,
     });
@@ -181,40 +191,21 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
     this.dismissedServerFields.update((set) => new Set([...set, targetField]));
   }
 
-  requestDeleteRequiredRow(targetField: string, event: MouseEvent): void {
-    this.popupPosition.set(this.calculatePopupPosition(event));
-    this.fieldPendingDelete.set(targetField);
+  confirmDeleteRequiredRow(targetField: string): void {
+    this.closeDeleteDropdown(targetField);
+    this.deleteRequiredRow(targetField);
+    this.toastService.show({ fieldName: targetField, message: ' field was removed', type: ToastNotificationType.Success });
   }
 
-  private calculatePopupPosition(event: MouseEvent): { top: number; left: number } {
-    const btn = (event.target as HTMLElement).closest('.row-delete-btn') as HTMLElement;
-    const rect = btn?.getBoundingClientRect();
-    const popupHeight = 160;
-    const popupWidth = 367;
-    const gap = 4;
-    const anchorBottom = rect?.bottom ?? event.clientY;
-    const anchorTop = rect?.top ?? event.clientY;
-    const anchorRight = rect?.right ?? event.clientX;
-    const anchorLeft = rect?.left ?? event.clientX;
-    const top =
-      window.innerHeight - anchorBottom >= popupHeight + gap
-        ? anchorBottom + gap
-        : anchorTop - popupHeight - gap;
-    const left = window.innerWidth - anchorRight >= popupWidth ? anchorRight : anchorLeft - popupWidth;
-    return { top, left };
+  cancelDeleteRequiredRow(targetField: string): void {
+    this.closeDeleteDropdown(targetField);
   }
 
-  confirmDeleteRequiredRow(): void {
-    const field = this.fieldPendingDelete();
-    if (field) {
-      this.deleteRequiredRow(field);
-      this.toastService.show({ fieldName: field, message: ' field was removed', type: ToastNotificationType.Success });
+  private closeDeleteDropdown(targetField: string): void {
+    const dropdown = document.querySelector(`modus-wc-dropdown-menu[data-field="${targetField}"]`) as HTMLElement & { menuVisible: boolean };
+    if (dropdown) {
+      dropdown.menuVisible = false;
     }
-    this.fieldPendingDelete.set(null);
-  }
-
-  cancelDeleteRequiredRow(): void {
-    this.fieldPendingDelete.set(null);
   }
 
   ngOnDestroy(): void {
