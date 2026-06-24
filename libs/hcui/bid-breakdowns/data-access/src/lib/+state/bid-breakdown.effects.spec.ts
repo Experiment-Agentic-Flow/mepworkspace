@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
-import { BidBreakdown, BidBreakdownDefinition, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { CLOSEOUT_BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
+import { BidBreakdown, BidBreakdownDefinition, BidBreakdownGroupBy } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
@@ -33,7 +33,7 @@ describe('BidBreakdownEffects', () => {
       id: '1',
       estimateId: 'est-1',
       name: 'System',
-      groupedBy: ['System'],
+      groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
       roundTotal: 10,
       autoAllocationMethod: 'Labour',
     },
@@ -48,13 +48,12 @@ describe('BidBreakdownEffects', () => {
     bidBreakdownService = MockService(BidBreakdownService, {
       getBidBreakdownDefinitions: jest.fn(),
       getBidBreakdowns: jest.fn(),
-      getCalculationStatus: jest.fn(),
       forceCalculation: jest.fn(),
+      getBidBreakdownsWithSagaState: jest.fn(),
     });
 
-    estimatesApi = MockService(EstimatesApi, {
-      selectedEstimateId: jest.fn(() => 'estimate-123'),
-    });
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimateId = signal('estimate-123');
 
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       selectedBidBreakdownDefinition: signal<BidBreakdownDefinition | null>(null),
@@ -64,9 +63,8 @@ describe('BidBreakdownEffects', () => {
       error: jest.fn(),
     });
 
-    translocoService = MockService(TranslocoService, {
-      translate: jest.fn(() => 'Bid breakdown calculation failed.'),
-    });
+    translocoService = MockService(TranslocoService);
+    translocoService.translate = jest.fn().mockReturnValue('Bid breakdown calculation failed.');
 
     TestBed.configureTestingModule({
       providers: [
@@ -77,7 +75,7 @@ describe('BidBreakdownEffects', () => {
         { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
         { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
-        { provide: BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_BASE, useValue: hubConfig },
+        { provide: CLOSEOUT_BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_BASE, useValue: hubConfig },
       ],
     });
   });
@@ -103,10 +101,9 @@ describe('BidBreakdownEffects', () => {
   describe('triggerForceCalculationOnWaiting$', () => {
     it('should dispatch forceCalculationSuccess when status is Waiting', (done) => {
       // Arrange
-      const waitingStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Waiting' };
       const subject = getEffects();
 
-      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status: waitingStatus }));
+      actions$ = of(BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: [], calculationStatus: 'Waiting' }));
       jest.spyOn(bidBreakdownService, 'forceCalculation').mockReturnValue(of([]));
 
       // Act
@@ -119,10 +116,9 @@ describe('BidBreakdownEffects', () => {
 
     it('should dispatch forceCalculationFailed when forceCalculation throws', (done) => {
       // Arrange
-      const waitingStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Waiting' };
       const subject = getEffects();
 
-      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status: waitingStatus }));
+      actions$ = of(BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: [], calculationStatus: 'Waiting' }));
       jest.spyOn(bidBreakdownService, 'forceCalculation').mockReturnValue(throwError(() => new Error('error')));
 
       // Act
@@ -135,10 +131,11 @@ describe('BidBreakdownEffects', () => {
 
     it('should not dispatch when status is not Waiting', () => {
       // Arrange
-      const completedStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Completed' };
       const subject = getEffects();
 
-      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status: completedStatus }));
+      actions$ = of(
+        BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: [], calculationStatus: 'CompletedCalculation' })
+      );
       const emits: Action[] = [];
 
       // Act
@@ -190,14 +187,16 @@ describe('BidBreakdownEffects', () => {
       const subject = getEffects();
 
       const bidBreakdownDefinitionId = 'def-1';
-      const mockBidBreakdowns: BidBreakdown[] = [{ id: 'bd-1', description: 'Test Breakdown' }];
-      actions$ = of(BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId }));
+      const mockBidBreakdowns: BidBreakdown[] = [{ id: 'bd-1', description: 'Test Breakdown' }] as BidBreakdown[];
+      actions$ = of(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
       jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(of(mockBidBreakdowns));
 
       // Act
       subject.loadBidBreakdowns$.subscribe((action) => {
         // Assert
-        expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdowns }));
+        expect(action).toEqual(
+          BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdowns, calculationStatus: 'NotFound' })
+        );
         done();
       });
     });
@@ -208,7 +207,7 @@ describe('BidBreakdownEffects', () => {
 
       const error = { message: 'Network error' };
       const bidBreakdownDefinitionId = 'def-1';
-      actions$ = of(BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId }));
+      actions$ = of(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
       jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(throwError(() => error));
 
       // Act
@@ -374,11 +373,11 @@ describe('BidBreakdownEffects', () => {
         id: 'def-123',
         estimateId: 'est-1',
         name: 'System',
-        groupedBy: ['System'],
+        groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
         roundTotal: 10,
         autoAllocationMethod: 'Material',
       });
-      (bidBreakdownFacade as any).selectedBidBreakdownDefinition = selectedBidBreakdownDefinition;
+      bidBreakdownFacade.selectedBidBreakdownDefinition = selectedBidBreakdownDefinition;
 
       const subject = getEffects();
 
@@ -393,16 +392,14 @@ describe('BidBreakdownEffects', () => {
       // Act
       subject.reloadBidBreakdownsOnCompleted$.subscribe((action) => {
         // Assert
-        expect(action).toEqual(
-          BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: 'def-123' })
-        );
+        expect(action).toEqual(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId: 'def-123' }));
         done();
       });
     });
 
     it('should not dispatch when no selected definition exists', () => {
       // Arrange
-      (bidBreakdownFacade as any).selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(null);
+      bidBreakdownFacade.selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(null);
 
       const subject = getEffects();
 

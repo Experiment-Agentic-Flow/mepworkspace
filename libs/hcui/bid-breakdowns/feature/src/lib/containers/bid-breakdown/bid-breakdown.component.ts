@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit } from '@angular/core';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownGridComponent } from '../../components/bid-breakdown-grid/bid-breakdown-grid.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -13,13 +13,16 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 })
 export class BidBreakdownComponent implements OnInit, OnDestroy {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
-
-  readonly bidBreakdownsLoaded = this.bidBreakdownFacade.bidBreakdownsLoaded;
-  readonly isLoading = this.bidBreakdownFacade.isLoading;
+  
+  readonly isLoading = computed(
+    () =>
+      this.bidBreakdownFacade.loadBidBreakdownState() === 'loading' ||
+      this.bidBreakdownFacade.loadBidBreakdownState() === 'calculating'
+  );
+  readonly isSuccess = computed(() => this.bidBreakdownFacade.loadBidBreakdownState() === 'success');
   readonly bidBreakdowns = this.bidBreakdownFacade.bidBreakdowns;
 
   ngOnInit(): void {
-    // this.bidBreakdownFacade.loadBidBreakdowns(this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.id);
     this.bidBreakdownFacade.initBidBreakdownView();
   }
 

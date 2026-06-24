@@ -1,5 +1,10 @@
 import { createReducer, on } from '@ngrx/store';
-import { BidBreakdown, BidBreakdownDefinition, CalculationStatusState } from '@hcworkspace/hcui/bid-breakdowns/model';
+import {
+  BidBreakdown,
+  BidBreakdownDefinition,
+  CalculationStatusState,
+  LoadBidBreakdownState,
+} from '@hcworkspace/hcui/bid-breakdowns/model';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 
 export const BID_BREAKDOWN_FEATURE_KEY = 'bidBreakdown';
@@ -9,9 +14,8 @@ export interface BidBreakdownState {
   selectedBidBreakdownDefinition: BidBreakdownDefinition | null;
   bidBreakdownDefinitionsLoaded: boolean;
   bidBreakdowns: BidBreakdown[];
-  bidBreakdownsLoaded: boolean;
-  calculationStatus: CalculationStatusState | null;
-  isLoading: boolean;
+  calculationSagaState: CalculationStatusState | null;
+  loadBidBreakdownState: LoadBidBreakdownState;
 }
 
 export interface BidBreakdownPartialState {
@@ -23,9 +27,8 @@ export const initialBidBreakdownState: BidBreakdownState = {
   selectedBidBreakdownDefinition: null,
   bidBreakdownDefinitionsLoaded: false,
   bidBreakdowns: [],
-  bidBreakdownsLoaded: false,
-  calculationStatus: null,
-  isLoading: false,
+  calculationSagaState: null,
+  loadBidBreakdownState: 'init',
 };
 
 export const bidBreakdownReducer = createReducer(
@@ -50,41 +53,39 @@ export const bidBreakdownReducer = createReducer(
     ...state,
     selectedBidBreakdownDefinition: bidBreakdownDefinition,
   })),
-  on(BidBreakdownActions.loadBidBreakdownsWithSagaState, (state) => ({
+  on(BidBreakdownActions.initBidBreakdownView, (state) => ({
     ...state,
-    bidBreakdownsLoaded: false,
     bidBreakdowns: [],
-    isLoading: true,
+    calculationSagaState: null,
+    loadBidBreakdownState: 'init',
   })),
-  on(BidBreakdownActions.bidBreakdownsLoaded, (state, { bidBreakdowns, currentState }) => ({
+  on(BidBreakdownActions.loadBidBreakdownsWithSagaState, (state) => ({
+    ...state,    
+    bidBreakdowns: [],
+    loadBidBreakdownState: 'loading',
+  })),
+  on(BidBreakdownActions.bidBreakdownsLoaded, (state, { bidBreakdowns, calculationStatus: currentState }) => ({
     ...state,
     bidBreakdowns: bidBreakdowns,
-    bidBreakdownsLoaded: true,
-    calculationStatus: currentState,
-    isLoading: currentState === 'PendingCalculation' || currentState === 'Waiting',
+    calculationSagaState: currentState,
+    loadBidBreakdownState:
+      currentState === 'PendingCalculation' || currentState === 'Waiting' ? 'calculating' : 'success',
   })),
   on(BidBreakdownActions.bidBreakdownsLoadError, (state) => ({
     ...state,
     bidBreakdowns: [],
-    bidBreakdownsLoaded: false,
+    calculationSagaState: null,
+    loadBidBreakdownState: 'error',
   })),
   on(BidBreakdownActions.bidBreakdownCalculationCompleted, (state) => ({
     ...state,
-    calculationStatus: 'CompletedCalculation',
-    isLoading: true, //still waiting for bidBreakdownsLoaded
-    bidBreakdownsLoaded: false,
+    calculationSagaState: 'CompletedCalculation',
+    // It goes back to loading because effect reloads the breakdowns
+    loadBidBreakdownState: 'loading',
   })),
   on(BidBreakdownActions.bidBreakdownCalculationFailed, (state) => ({
     ...state,
-    calculationStatus: 'FailedCalculation',
-    isLoading: false,
-    bidBreakdownsLoaded: false,
-  })),
-  on(BidBreakdownActions.initBidBreakdownView, (state) => ({
-    ...state,
-    bidBreakdowns: [],
-    bidBreakdownsLoaded: false,
-    calculationStatus: null,
-    isLoading: false,
+    calculationSagaState: 'FailedCalculation',
+    loadBidBreakdownState: 'error',
   }))
 );

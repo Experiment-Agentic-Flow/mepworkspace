@@ -63,7 +63,7 @@ export class BidBreakdownEffects {
           map((bidBreakdowns) =>
             BidBreakdownActions.bidBreakdownsLoaded({
               bidBreakdowns: bidBreakdowns.items,
-              currentState: bidBreakdowns.currentState,
+              calculationStatus: bidBreakdowns.currentState,
             })
           ),
           catchError((error) => {
@@ -74,18 +74,18 @@ export class BidBreakdownEffects {
     )
   );
 
-  // triggerForceCalculationOnWaiting$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(BidBreakdownActions.getCalculationStatusSuccess),
-  //     filter(({ status }) => status.currentState === 'Waiting'),
-  //     switchMap(() =>
-  //       this.bidBreakdownService.forceCalculation().pipe(
-  //         map(() => BidBreakdownActions.forceCalculationSuccess()),
-  //         catchError(() => of(BidBreakdownActions.forceCalculationFailed()))
-  //       )
-  //     )
-  //   )
-  // );
+  triggerForceCalculationOnWaiting$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BidBreakdownActions.bidBreakdownsLoaded),
+      filter(({ calculationStatus }) => calculationStatus === 'Waiting'),
+      switchMap(() =>
+        this.bidBreakdownService.forceCalculation().pipe(
+          map(() => BidBreakdownActions.forceCalculationSuccess()),
+          catchError(() => of(BidBreakdownActions.forceCalculationFailed()))
+        )
+      )
+    )
+  );
 
   initBidBreakdownView$ = createEffect(() =>
     this.actions$.pipe(
@@ -156,8 +156,8 @@ export class BidBreakdownEffects {
     this.actions$.pipe(
       ofType(BidBreakdownActions.bidBreakdownsLoaded),
       filter(
-        ({ currentState }) =>
-          currentState === 'NotFound' || currentState === 'CompletedCalculation' || currentState === 'FailedCalculation'
+        ({ calculationStatus }) =>
+          calculationStatus === 'NotFound' || calculationStatus === 'CompletedCalculation' || calculationStatus  === 'FailedCalculation'
       ),
       map(() => BidBreakdownActions.stopBidBreakdownCalculationHub())
     )
@@ -193,7 +193,9 @@ export class BidBreakdownEffects {
       ofType(BidBreakdownActions.loadBidBreakdowns),
       switchMap((action) =>
         this.bidBreakdownService.getBidBreakdowns(action.bidBreakdownDefinitionId).pipe(
-          map((bidBreakdowns) => BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns, currentState: 'NotFound' })),
+          map((bidBreakdowns) =>
+            BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns, calculationStatus: 'NotFound' })
+          ),
           catchError((error) => {
             return of(BidBreakdownActions.bidBreakdownsLoadError({ error }));
           })

@@ -30,7 +30,7 @@ export const loadBidBreakdownsWithSagaState = createAction(
 
 export const bidBreakdownsLoaded = createAction(
   '[Bid Breakdown] Bid Breakdowns Loaded',
-  props<{ bidBreakdowns: BidBreakdown[]; currentState: CalculationStatusState }>()
+  props<{ bidBreakdowns: BidBreakdown[]; calculationStatus: CalculationStatusState }>()
 );
 
 export const bidBreakdownsLoadError = createAction(

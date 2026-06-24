@@ -1,4 +1,9 @@
-import { BidBreakdown, BidBreakdownDefinition, CalculationStatusState } from '@hcworkspace/hcui/bid-breakdowns/model';
+import {
+  BidBreakdown,
+  BidBreakdownDefinition,
+  BidBreakdownGroupBy,
+  CalculationStatusState,
+} from '@hcworkspace/hcui/bid-breakdowns/model';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { bidBreakdownReducer, BidBreakdownState, initialBidBreakdownState } from './bid-breakdown.reducer';
 
@@ -6,19 +11,16 @@ describe('BidBreakdown Reducer', () => {
   const mockBidBreakdowns: BidBreakdownDefinition[] = [
     {
       name: 'System',
-      unallocatedCost: 9999,
-      groupedBy: 'System',
-      roundTotal: 10,
+      groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
       autoAllocationMethod: 'Material',
     },
     {
       name: 'Unit',
-      unallocatedCost: 56757,
-      groupedBy: 'Unit',
+      groupedBy: [{ fieldName: 'Unit' }] as BidBreakdownGroupBy[],
       roundTotal: 1000,
       autoAllocationMethod: 'Labour',
     },
-  ];
+  ] as BidBreakdownDefinition[];
 
   const mockBidBreakdown = [
     {
@@ -88,8 +90,8 @@ describe('BidBreakdown Reducer', () => {
     });
   });
 
-  describe('loadBidBreakdowns action', () => {
-    it('should set bidBreakdownsLoaded to false and reset bidBreakdowns', () => {
+  describe('loadBidBreakdownsWithSagaState action', () => {
+    it('should set loadBidBreakdownState to loading and reset bidBreakdowns', () => {
       const state = {
         ...initialBidBreakdownState,
         bidBreakdowns: mockBidBreakdown,
@@ -98,40 +100,70 @@ describe('BidBreakdown Reducer', () => {
       const action = BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: '1' });
       const result = bidBreakdownReducer(state, action);
 
-      expect(result.bidBreakdownsLoaded).toBe(false);
       expect(result.bidBreakdowns).toEqual([]);
+      expect(result.loadBidBreakdownState).toBe('loading');
     });
   });
 
   describe('bidBreakdownsLoaded action', () => {
-    it('should set bidBreakdowns and bidBreakdownsLoaded on true', () => {
-      let state = bidBreakdownReducer(
-        initialBidBreakdownState,
-        BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: '1' })
-      );
-      expect(state.bidBreakdownsLoaded).toBe(false);
+    ['PendingCalculation', 'Waiting'].forEach((calculationStatus) => {
+      it(`should set bidBreakdowns and loadBidBreakdownState to calculating when calculationStatus is ${calculationStatus}`, () => {
+        let state = bidBreakdownReducer(
+          initialBidBreakdownState,
+          BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: '1' })
+        );
+        expect(state.loadBidBreakdownState).toBe('loading');
 
-      state = bidBreakdownReducer(state, BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdown, currentState: 'CompletedCalculation' }));
-      expect(state.bidBreakdownsLoaded).toBe(true);
-      expect(state.bidBreakdowns).toEqual(mockBidBreakdown);
-      expect(state.calculationStatus).toEqual('CompletedCalculation');
+        state = bidBreakdownReducer(
+          state,
+          BidBreakdownActions.bidBreakdownsLoaded({
+            bidBreakdowns: mockBidBreakdown,
+            calculationStatus: calculationStatus as CalculationStatusState,
+          })
+        );
+        expect(state.loadBidBreakdownState).toBe('calculating');
+        expect(state.bidBreakdowns).toEqual(mockBidBreakdown);
+        expect(state.calculationSagaState).toEqual(calculationStatus as CalculationStatusState);
+      });
+    });
+
+    ['CompletedCalculation', 'FailedCalculation', 'NotFound'].forEach((calculationStatus) => {
+      it(`should set bidBreakdowns and loadBidBreakdownState on success when calculationStatus is ${calculationStatus}`, () => {
+        let state = bidBreakdownReducer(
+          initialBidBreakdownState,
+          BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: '1' })
+        );
+        expect(state.loadBidBreakdownState).toBe('loading');
+
+        state = bidBreakdownReducer(
+          state,
+          BidBreakdownActions.bidBreakdownsLoaded({
+            bidBreakdowns: mockBidBreakdown,
+            calculationStatus: calculationStatus as CalculationStatusState,
+          })
+        );
+        expect(state.loadBidBreakdownState).toBe('success');
+        expect(state.bidBreakdowns).toEqual(mockBidBreakdown);
+        expect(state.calculationSagaState).toEqual(calculationStatus as CalculationStatusState);
+      });
     });
   });
 
   describe('bidBreakdownsLoadError action', () => {
-    it('should clear bidBreakdowns and set bidBreakdownsLoaded to false', () => {
+    it('should clear bidBreakdowns and set calculationSagaState to null and loadBidBreakdownState to error', () => {
       const error = { message: 'Test error' };
       const action = BidBreakdownActions.bidBreakdownsLoadError({ error });
       const result = bidBreakdownReducer(initialBidBreakdownState, action);
 
       expect(result.bidBreakdowns).toEqual([]);
-      expect(result.bidBreakdownsLoaded).toBe(false);
+      expect(result.calculationSagaState).toBeNull();
+      expect(result.loadBidBreakdownState).toBe('error');
     });
   });
 
   describe('bidBreakdownCalculationCompleted action', () => {
-    it('should set calculationStatus to CompletedCalculation', () => {
-      const state: BidBreakdownState = { ...initialBidBreakdownState, calculationStatus: 'PendingCalculation' };
+    it('should set calculationSagaState to CompletedCalculation', () => {
+      const state: BidBreakdownState = { ...initialBidBreakdownState, calculationSagaState: 'PendingCalculation' };
       const result = bidBreakdownReducer(
         state,
         BidBreakdownActions.bidBreakdownCalculationCompleted({
@@ -141,13 +173,14 @@ describe('BidBreakdown Reducer', () => {
         })
       );
 
-      expect(result.calculationStatus).toBe('CompletedCalculation');
+      expect(result.calculationSagaState).toBe('CompletedCalculation');
+      expect(result.loadBidBreakdownState).toBe('loading');
     });
   });
 
   describe('bidBreakdownCalculationFailed action', () => {
-    it('should set calculationStatus to FailedCalculation', () => {
-      const state: BidBreakdownState = { ...initialBidBreakdownState, calculationStatus: 'PendingCalculation' };
+    it('should set calculationSagaState to FailedCalculation', () => {
+      const state: BidBreakdownState = { ...initialBidBreakdownState, calculationSagaState: 'PendingCalculation' };
       const result = bidBreakdownReducer(
         state,
         BidBreakdownActions.bidBreakdownCalculationFailed({
@@ -158,7 +191,8 @@ describe('BidBreakdown Reducer', () => {
         })
       );
 
-      expect(result.calculationStatus).toBe('FailedCalculation');
+      expect(result.calculationSagaState).toBe('FailedCalculation');
+      expect(result.loadBidBreakdownState).toBe('error');
     });
   });
 });
