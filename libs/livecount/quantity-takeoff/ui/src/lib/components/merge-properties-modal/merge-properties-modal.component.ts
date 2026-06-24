@@ -43,29 +43,27 @@ export class MergePropertiesModalComponent implements OnInit {
   }
 
   onPropertySelectionChange(property: MergeablePropertyItem): void {
-    property.selected = !property.selected;
+    this.mergeableProperties.update((props) =>
+      props.map((p) => (p.id === property.id ? { ...p, selected: !p.selected } : p))
+    );
+
     const selectedItems = this.mergeableProperties().filter((p) => p.selected);
+    const selectedCount = selectedItems.length;
 
-    this.isMergedNameDisabled.set(selectedItems.length === 0);
-    this.isMergeButtonDisabled.set(selectedItems.length < 2);
+    this.isMergedNameDisabled.set(selectedCount === 0);
+    this.isMergeButtonDisabled.set(selectedCount < 2);
 
-    if (selectedItems.length === 0) {
+    if (selectedCount === 0) {
       this.mergedName.set('');
-      this.mergeableProperties().forEach((p) => {
-        p.disabled = false;
-      });
-    } else if (selectedItems.length === 1 && property.selected) {
-      this.mergedName.set(property.name);
-      const propertyTypeLabel = this.getPropertyTypeLabel(property.type);
-      this.mergeableProperties().forEach((p) => {
-        if (!p.selected) {
-          p.disabled = this.getPropertyTypeLabel(p.type) !== propertyTypeLabel;
-        }
-      });
+      this.mergeableProperties.update((props) => props.map((p) => ({ ...p, disabled: false })));
+    } else if (selectedCount === 1) {
+      const first = this.mergeableProperties().find((p) => p.selected)!;
+      this.mergedName.set(first.name);
+      const label = this.getPropertyTypeLabel(first.type);
+      this.mergeableProperties.update((props) =>
+        props.map((p) => (p.selected ? p : { ...p, disabled: this.getPropertyTypeLabel(p.type) !== label }))
+      );
     }
-    // Signal notification: in-place mutations above are invisible to Angular signals.
-    // A new array reference is required to trigger OnPush change detection.
-    this.mergeableProperties.update((props) => [...props]);
   }
 
   getPropertyTypeLabel(type: PropertyType | undefined): string {
