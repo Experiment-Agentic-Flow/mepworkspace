@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -85,38 +84,24 @@ describe('FabuiDesignLoginLicenseOrchestrationEffects', () => {
   });
 
   it('should navigate to apiError on LoadCustomersToSelectFailure', async () => {
-    const error = new HttpErrorResponse({ status: 500, statusText: 'Server Error' });
-    actions$ = of(CustomerActions.LoadCustomersToSelectFailure({ error }));
+    actions$ = of(CustomerActions.LoadCustomersToSelectFailure({ error: new Error('customers failed') }));
 
     await firstValueFrom(effects.loginLicenseFailure$);
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['apiError'], {
-      queryParams: {
-        source: 'customers',
-        status: '500',
-        errorMessage: 'Http failure response for (unknown url): 500 Server Error',
-      },
-    });
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['apiError']);
   });
 
   it('should navigate to apiError on NoCustomerAvailable', async () => {
     actions$ = of(CustomerActions.NoCustomerAvailable());
 
     await firstValueFrom(effects.loginLicenseFailure$);
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['apiError'], {
-      queryParams: { source: 'no-customer' },
-    });
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['apiError']);
   });
 
   it('should navigate to apiError on loadLicenseFailure', async () => {
     actions$ = of(LicenseActions.loadLicenseFailure({ error: new Error('license failed') }));
 
     await firstValueFrom(effects.loginLicenseFailure$);
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['apiError'], {
-      queryParams: {
-        source: 'license',
-        errorMessage: 'license failed',
-      },
-    });
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['apiError']);
   });
 
   it('should set layout menu visibility when AutoSelectCustomer flow ends with loadLicenseSuccess', () => {

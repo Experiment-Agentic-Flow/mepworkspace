@@ -2,11 +2,6 @@
   "errorPageTitle": "Hoppla! Da ist etwas schiefgegangen.",
   "errorPageCardMessage": "In Ihrer Sitzung ist ein Fehler aufgetreten. Bitte melden Sie sich ab und wieder an, um fortzufahren. Wir entschuldigen uns für die Unannehmlichkeiten!",
   "errorPageButtonText": "Ausloggen",
-  "errorPageDetailAuth": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
-  "errorPageDetailCustomers": "Ihre lizenzierten Konten konnten nicht geladen werden. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support.",
-  "errorPageDetailLicense": "Ihre Lizenz konnte nicht aktiviert werden. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support.",
-  "errorPageDetailNoCustomer": "Für Ihr Konto wurde keine FAB UI-Lizenz gefunden. Wenden Sie sich an Ihren Administrator, um Zugriff anzufordern.",
-  "errorPageTechnicalDetail": "Details (HTTP {{status}}): {{errorMessage}}",
   "accessDenied": {
     "accessDeniedMessage": "In Ihrer Sitzung ist ein Fehler aufgetreten. Bitte melden Sie sich ab und wieder an, um fortzufahren. Wir entschuldigen uns für die Unannehmlichkeiten!",
     "accessDeniedTitle": "Hoppla! Da ist etwas schiefgegangen."
