@@ -154,7 +154,9 @@ export class CanvasManager {
     });
 
     effect(() => {
-      Config.showPointText = this.sharedGraphicalTakeoffFacade.pointText();
+      this.decoration.showPointText = this.sharedGraphicalTakeoffFacade.pointText();
+      this.decoration.showSegmentLengths = this.sharedGraphicalTakeoffFacade.segmentLength();
+      this.decoration.showVerticalLengths = this.sharedGraphicalTakeoffFacade.verticalLength();
 
       const objects = ActiveCanvas.canvas?.getObjects();
       if (objects?.length > 0) {
@@ -234,7 +236,7 @@ export class CanvasManager {
     detached: boolean;
     polarCountEnabled?: boolean;
     showVerticalLengths?: Decoration['showVerticalLengths'];
-    showHorizontalLengths?: Decoration['showHorizontalLengths'];
+    showSegmentLengths?: Decoration['showSegmentLengths'];
     perimeterText: string;
     areaText: string;
     stickyNoteText: string;
@@ -271,7 +273,7 @@ export class CanvasManager {
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
     this.decoration.showVerticalLengths = options.showVerticalLengths;
-    this.decoration.showHorizontalLengths = options.showHorizontalLengths;
+    this.decoration.showSegmentLengths = options.showSegmentLengths;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text

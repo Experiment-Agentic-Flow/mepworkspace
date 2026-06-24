@@ -98,6 +98,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    decoration.showSegmentLengths = 'whenSelected';
     (decoration.drawLengthText as jest.Mock).mockImplementation((text: string, options: any) =>
       Object.assign(
         { specialType: DecorationSpecialTypes.lengthDecoration, text: text, set: jest.fn().mockName('decoration.set') },
@@ -306,11 +307,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     jest.spyOn(UncountUtils, 'isUncountActive').mockImplementation(() => spyResults.UncountUtils.isUncountActive);
 
     (workspaceUtil.getDetailScale as jest.Mock).mockReturnValue({ workspaceId: '' });
-    Config.showPointText = true;
-  });
-
-  afterEach(() => {
-    Config.showPointText = true;
+    decoration.showPointText = 'always';
   });
 
   /**
@@ -1020,7 +1017,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           } as Scale)
         );
 
-        Config.showPointText = true;
+        decoration.showPointText = 'always';
         jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ pointText: 'text' } as Style));
         tool.onMouseUp({ e: event });
         tool.setElevation({ elevation: 55 });

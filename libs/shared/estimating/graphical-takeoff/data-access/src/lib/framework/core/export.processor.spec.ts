@@ -640,7 +640,7 @@ describe('ExportProcessor', () => {
         [],
         { includeHorizontalLengths: true }
       );
-      expect(decoration.showHorizontalLengths).toEqual('always');
+      expect(decoration.showSegmentLengths).toEqual('always');
 
       await exportProcessor.createCanvasForExport(
         {
@@ -649,7 +649,7 @@ describe('ExportProcessor', () => {
         [],
         { includeHorizontalLengths: false }
       );
-      expect(decoration.showHorizontalLengths).not.toEqual('always');
+      expect(decoration.showSegmentLengths).not.toEqual('always');
 
       await exportProcessor.createCanvasForExport(
         {
@@ -660,7 +660,7 @@ describe('ExportProcessor', () => {
           // not specifying the option should retain the last value
         }
       );
-      expect(decoration.showHorizontalLengths).not.toEqual('always');
+      expect(decoration.showSegmentLengths).not.toEqual('always');
     });
 
     it('should set apply vertical lengths option when specified', async () => {

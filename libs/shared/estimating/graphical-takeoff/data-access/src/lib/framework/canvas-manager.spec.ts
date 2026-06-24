@@ -227,7 +227,13 @@ describe('CanvasManager', () => {
         return signal(undefined);
       },
       get pointText() {
-        return signal(false);
+        return signal('always' as 'always' | 'whenSelected' | 'never');
+      },
+      get segmentLength() {
+        return signal('whenSelected' as 'always' | 'whenSelected' | 'never');
+      },
+      get verticalLength() {
+        return signal('always' as 'always' | 'whenSelected' | 'never');
       },
       isInitializedCanvasManager,
     });
@@ -490,12 +496,30 @@ describe('CanvasManager', () => {
     });
 
     it('should set point text', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockReturnValue(false);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockReturnValue('never');
+
+      const canvasManager = TestBed.inject(CanvasManager);
+
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(TestBed.inject(Decoration).showPointText).toEqual('never');
+    });
+
+    it('should set segment length', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'segmentLength').mockReturnValue('never');
 
       TestBed.inject(CanvasManager);
 
       await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
-      expect(Config.showPointText).toEqual(false);
+      expect(TestBed.inject(Decoration).showSegmentLengths).toEqual('never');
+    });
+
+    it('should set vertical length', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLength').mockReturnValue('never');
+
+      TestBed.inject(CanvasManager);
+
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(TestBed.inject(Decoration).showVerticalLengths).toEqual('never');
     });
 
     it('should bind object decorations when objects are available', async () => {
@@ -675,7 +699,7 @@ describe('CanvasManager', () => {
         perimeterText: 'Perimetru',
         polarCountEnabled: false,
         showVerticalLengths: 'whenSelected',
-        showHorizontalLengths: 'never',
+        showSegmentLengths: 'never',
         snapAngles: [0, 90, 180, 270],
         stickyNoteText: 'Nota',
       });
@@ -689,7 +713,7 @@ describe('CanvasManager', () => {
       expect(Config.perimeter).toBe('Perimetru');
       expect(PolarUtils.polarCountEnabled).toBeFalse();
       expect(decoration.showVerticalLengths).toBe('whenSelected');
-      expect(decoration.showHorizontalLengths).toBe('never');
+      expect(decoration.showSegmentLengths).toBe('never');
       expect(Config.snapAngles).toEqual([0, 90, 180, 270]);
       expect(ActiveCanvas.stickyNoteText).toBe('Nota');
     });
