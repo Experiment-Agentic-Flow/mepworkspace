@@ -117,7 +117,7 @@ export const getSpecializedWiringItems = createSelector(
 export const getAssemblyKey = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => state.key);
 
 export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
-  var result =
+  const result =
     !!state.assemblyChanges &&
     (!!state.assemblyChanges.headerUpdates?.description ||
       Object.keys(state.assemblyChanges.newComponents).length > 0 ||

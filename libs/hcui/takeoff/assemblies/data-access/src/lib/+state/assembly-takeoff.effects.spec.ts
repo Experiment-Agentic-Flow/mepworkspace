@@ -478,6 +478,71 @@ describe('AssemblyTakeoffEffects', () => {
 
       expect(emits).toEqual([]);
     });
+
+    it('should dispatch specializedStageItemsRequested when assembly selected with listId', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+          listId: 'list-123',
+        })
+      );
+
+      // Assert
+      expect(emits[0]).toEqual(
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'list-123',
+          listId: undefined,
+          append: false,
+        })
+      );
+    });
+
+    it('should NOT dispatch when listId is not provided', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+        })
+      );
+
+      // Assert
+      expect(emits.length).toBe(0);
+    });
+
+    it('should NOT dispatch when assemblyCategory is not SpecializedBase', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Assembly,
+          listId: 'list-123',
+        })
+      );
+
+      // Assert
+      expect(emits.length).toBe(0);
+    });
   });
 
   describe('requestSpecializedStageItemsFromStageItemsSelection$', () => {
@@ -539,6 +604,51 @@ describe('AssemblyTakeoffEffects', () => {
       );
 
       expect(emits).toEqual([]);
+    });
+
+    it('should dispatch specializedStageItemsRequested when a list item is selected', () => {
+      const listItem: SpecializedStageItem = {
+        id: 'list-456',
+        contentType: SpecializedItemContentType.List,
+        description: 'Child List',
+        category: AssemblyCategory.SpecializedWiring as any,
+      };
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromStageItemsSelection$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.specializedStageItemSelected({ item: listItem }));
+
+      // Assert
+      expect(emits[0]).toEqual(
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'list-456',
+          listId: 'list-456',
+          append: true,
+        })
+      );
+    });
+
+    it('should NOT dispatch when selected item is not a List', () => {
+      const itemToSelect: SpecializedStageItem = {
+        id: 'item-789',
+        contentType: SpecializedItemContentType.Item,
+        description: 'Some Item',
+        category: AssemblyCategory.SpecializedWiring as any,
+        itemId: 'source-id',
+      };
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromStageItemsSelection$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.specializedStageItemSelected({ item: itemToSelect }));
+
+      // Assert
+      expect(emits.length).toBe(0);
     });
   });
 
@@ -2017,120 +2127,6 @@ describe('AssemblyTakeoffEffects', () => {
       expect(emits.length).toBe(1);
       expect(emits[0].type).toBe(CoreTakeoffAction.priceAndLaborCalculated.type);
     }));
-  });
-
-  describe('requestSpecializedStageItemsFromBaseAssemblySelection$', () => {
-    it('should dispatch specializedStageItemsRequested when assembly selected with listId', () => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits: any[] = [];
-      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(
-        AssemblyAction.assemblySelected({
-          catalog: 'test-catalog',
-          itemId: 'item-id-1',
-          assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.SpecializedBase,
-          listId: 'list-123',
-        })
-      );
-
-      // Assert
-      expect(emits[0]).toEqual(
-        AssemblyAction.specializedStageItemsRequested({
-          id: 'list-123',
-          listId: undefined,
-          append: false,
-        })
-      );
-    });
-
-    it('should NOT dispatch when listId is not provided', () => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits: any[] = [];
-      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(
-        AssemblyAction.assemblySelected({
-          catalog: 'test-catalog',
-          itemId: 'item-id-1',
-          assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.SpecializedBase,
-        })
-      );
-
-      // Assert
-      expect(emits.length).toBe(0);
-    });
-
-    it('should NOT dispatch when assemblyCategory is not SpecializedBase', () => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits: any[] = [];
-      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(
-        AssemblyAction.assemblySelected({
-          catalog: 'test-catalog',
-          itemId: 'item-id-1',
-          assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.Assembly,
-          listId: 'list-123',
-        })
-      );
-
-      // Assert
-      expect(emits.length).toBe(0);
-    });
-  });
-
-  describe('requestSpecializedStageItemsFromStageItemsSelection$', () => {
-    it('should dispatch specializedStageItemsRequested when a list item is selected', () => {
-      const listItem: SpecializedStageItem = {
-        id: 'list-456',
-        contentType: SpecializedItemContentType.List,
-        description: 'Child List',
-        category: AssemblyCategory.SpecializedWiring as any,
-      };
-
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits: any[] = [];
-      effect.requestSpecializedStageItemsFromStageItemsSelection$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssemblyAction.specializedStageItemSelected({ item: listItem }));
-
-      // Assert
-      expect(emits[0]).toEqual(
-        AssemblyAction.specializedStageItemsRequested({
-          id: 'list-456',
-          listId: 'list-456',
-          append: true,
-        })
-      );
-    });
-
-    it('should NOT dispatch when selected item is not a List', () => {
-      const itemToSelect: SpecializedStageItem = {
-        id: 'item-789',
-        contentType: SpecializedItemContentType.Item,
-        description: 'Some Item',
-        category: AssemblyCategory.SpecializedWiring as any,
-        itemId: 'source-id',
-      };
-
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits: any[] = [];
-      effect.requestSpecializedStageItemsFromStageItemsSelection$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssemblyAction.specializedStageItemSelected({ item: itemToSelect }));
-
-      // Assert
-      expect(emits.length).toBe(0);
-    });
   });
 
   describe('loadSpecializedStageItems$', () => {
