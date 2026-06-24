@@ -1,10 +1,8 @@
 <div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl;">
   <div [ngClass]="[true ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
     <div class="row p-2 row p-2 d-flex justify-content-end align-items-center" style="border: 0.5px solid #E2E2E7;">
-      <!-- Show Percent Columns As toggle — positioned left of Add Base Rate / Add Custom Rate -->
-      <div class="percent-toggle" role="group"
-        [attr.aria-label]="tl('labEqRateTable.showPercentColumnsAs.label')">
-        <span>
+      <div class="percent-toggle" role="group">
+        <span class="percent-toggle-label">
           {{ tl('labEqRateTable.showPercentColumnsAs.label') }}
         </span>
         <div class="percent-toggle-option">
