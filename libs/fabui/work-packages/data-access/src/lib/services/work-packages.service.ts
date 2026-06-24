@@ -4,13 +4,15 @@ import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/d
 import {
   FilterElement,
   FilterGroup,
+  GroupedSearchWorkPackagesRequest,
+  GroupedSearchWorkPackagesResponse,
   ICreateWorkPackageRequest,
-  SearchWorkPackagesRequest,
-  SearchWorkPackagesResponse,
-  SearchCriteria,
   IUpdateWorkPackageRequest,
   IWorkPackage,
   PaginationMetadata,
+  SearchCriteria,
+  SearchWorkPackagesRequest,
+  SearchWorkPackagesResponse,
   WorkPackageCreationDefaults,
 } from '@hcworkspace/fabui/work-packages/models';
 import { map, Observable } from 'rxjs';
@@ -71,6 +73,27 @@ export class WorkPackagesService {
 
     return this.httpClient
       .post<SearchWorkPackagesResponse>(`${this.dataAccessConfig.corsaApiUrl}/workpackage/search`, request, options)
+      .pipe(
+        map((result) => ({
+          ...result,
+          data: result.data ?? [],
+          pagination: result.pagination ?? {},
+        }))
+      );
+  }
+
+  getWorkPackageGrouping(
+    request: GroupedSearchWorkPackagesRequest,
+    apiMessagesContext?: string
+  ): Observable<GroupedSearchWorkPackagesResponse> {
+    const options = this.buildContextOptions(apiMessagesContext);
+
+    return this.httpClient
+      .post<GroupedSearchWorkPackagesResponse>(
+        `${this.dataAccessConfig.corsaApiUrl}/workpackage/search/grouped`,
+        request,
+        options
+      )
       .pipe(
         map((result) => ({
           ...result,

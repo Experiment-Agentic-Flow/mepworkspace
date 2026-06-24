@@ -1,0 +1,13 @@
+<fabui-filter-panel
+	[config]="filterConfig()"
+	[activeChips]="activeChips()"
+	[searchTerm]="mainSearchTerm()"
+	(searchTermChange)="mainSearchTerm.set($event)"
+	(filterChanged)="onFilterChanged($event)"
+	(selectAllChanged)="onSelectAllChanged($event)"
+	(dateChanged)="onDateChanged($event)"
+	(chipRemoved)="onChipRemoved($event)"
+	(sectionExpandedChanged)="onSectionExpandedChanged($event)"
+	(clearAll)="onClearAll()"
+>
+</fabui-filter-panel>

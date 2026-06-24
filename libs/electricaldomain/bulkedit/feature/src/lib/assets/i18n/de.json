@@ -135,6 +135,7 @@
             "description": "Beschreibung",
             "loadType": "Lasttyp",
             "isDomesticLighting": "Haushaltsbeleuchtung Stromkreis",
+            "is30mARcdRequired": "30mA RCD Erforderlich",
             "socketUsedByInstructedOrSkilledPerson": "Steckdose — Geschultes/Qualifiziertes Personal",
             "socketNotInDwelling": "Steckdose nicht in Wohngebäude",
             "socketUsedUnderSupervision": "Steckdose unter Aufsicht",

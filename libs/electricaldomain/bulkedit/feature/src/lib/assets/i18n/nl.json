@@ -135,6 +135,7 @@
             "description": "Beschrijving",
             "loadType": "Lasttype",
             "isDomesticLighting": "Huishoudelijke verlichting circuit",
+            "is30mARcdRequired": "30mA RCD Vereist",
             "socketUsedByInstructedOrSkilledPerson": "Stopcontact — Opgeleide/Bevoegde Persoon",
             "socketNotInDwelling": "Stopcontact niet in woning",
             "socketUsedUnderSupervision": "Stopcontact onder toezicht",
