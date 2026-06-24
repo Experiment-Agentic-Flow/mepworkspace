@@ -33,6 +33,7 @@
               <mep-file-status-popup-content
                 [hasUnsavedChanges]="hasMappingChanged()"
                 [file]="file()!"
+                (stepSelected)="currentStep.set($event)"
               ></mep-file-status-popup-content>
             }
           </div>

@@ -1,4 +1,4 @@
-import { Component, inject, input, signal, viewChild } from '@angular/core';
+import { Component, inject, input, output, signal, viewChild } from '@angular/core';
 import {
   FileJob,
   FileJobStep,
@@ -6,6 +6,7 @@ import {
   FILE_JOB_STEP_NAME_LABEL,
   FILE_JOB_STEP_STATUS_ICON,
   FILE_JOB_STEP_STATUS_LABEL,
+  ProcessingStep,
   STEP_ROUTE_MAP,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { Router } from '@angular/router';
@@ -22,8 +23,9 @@ import { FileProcessingNavigationService } from '../../services/file-processing-
 export class FileStatusPopupContentComponent {
   private readonly router = inject(Router);
   private readonly navigationService = inject(FileProcessingNavigationService);
-
   private readonly confirmationModalComponent = viewChild(ConfirmationModalComponent);
+
+  readonly stepSelected = output<ProcessingStep>();
 
   readonly file = input.required<FileJob>();
   readonly hasUnsavedChanges = input<boolean>(false);
@@ -63,12 +65,11 @@ export class FileStatusPopupContentComponent {
 
   private redirectToStep(step: FileJobStep): void {
     const processingStep = STEP_ROUTE_MAP[step.name];
+    this.stepSelected.emit(processingStep);
     const targetUrl = `/file-processing/${this.file().fileId}/${processingStep}`;
-
     if (this.router.url === targetUrl) {
       return;
     }
-
     this.router.navigateByUrl(targetUrl);
   }
 }
