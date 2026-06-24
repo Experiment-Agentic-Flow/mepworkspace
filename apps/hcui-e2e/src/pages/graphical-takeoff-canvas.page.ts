@@ -190,7 +190,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
 
   /**
    * Places count-circle annotations on the canvas and commits them via the
-    * context menu, returning a Promise for the matching orchestrator response.
+   * context menu, returning a Promise for the matching orchestrator response.
    *
    * Encapsulates the common pattern of:
    *   1. `placeCountAnnotations(count)`
@@ -198,21 +198,21 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *   3. `commitViaContextMenu()`
    *   4. Await and return the response
    *
-  * This method handles the full lifecycle of a canvas-based takeoff,
-  * eliminating boilerplate in tests that need to validate an orchestrator
-  * response.
+   * This method handles the full lifecycle of a canvas-based takeoff,
+   * eliminating boilerplate in tests that need to validate an orchestrator
+   * response.
    *
    * Usage:
    *   const resp = await canvas.placeCountAnnotationsAndCommit(5);
    *   if (resp.status() !== 202) throw new Error(...);
    *   const body = await resp.json();
-
+   *
    * For non-assembly takeoff flows, pass the matching endpoint pattern, e.g.:
    *   await canvas.placeCountAnnotationsAndCommit(
    *     2,
    *     /\/takeofforchestrators\/takeofforchestrator\/estimate-item-line-item/
    *   );
-
+   *
    * @invariant The response listener MUST be registered before
    * `commitViaContextMenu()` is called (HON-38228 race-prevention).
    *
