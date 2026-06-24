@@ -1,10 +1,9 @@
 import { Component, effect, EventEmitter, input, Output, signal, untracked } from '@angular/core';
-import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SelectionRectangleService, SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Actions, ofType } from '@ngrx/effects';
-import { SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { filter } from 'rxjs';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
@@ -122,11 +121,11 @@ export class SelectionRectangleButtonsManagerComponent {
     });
 
     this.actions$.pipe(
-      ofType(SharedGraphicalTakeoffActions.selectionRectangleOperationSuccess),
+      ofType(SharedGraphicalTakeoffActions.selectionRectangleComplete),
       filter(() => this.selectionRectangleInProgress !== null),
       takeUntilDestroyed()
     ).subscribe((action) => {
-      const scheduleTitle = action.title;
+      const scheduleTitle = action.listName;
 
       this.updateItem({
         selectionRectangle: {...this.selectionRectangleInProgress},
