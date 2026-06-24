@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { MepAuthenticateDataAccessConfig } from '../config/mep-authenticate-data-access.config';
@@ -66,112 +65,7 @@ describe('MepCredentialService', () => {
         .expectOne(`${authenticationBaseURI}/v3/authentication/code/product`)
         .error(new ErrorEvent('network error'));
       expect(req).toBeFalsy();
-      expect(routerSpy).toHaveBeenCalledWith(['apiError'], {
-        queryParams: {
-          source: 'auth',
-          errorMessage: 'Http failure response for http://service/authentications/v3/authentication/code/product: 0 ',
-        },
-      });
-    });
-
-    it('should navigate to apiError with auth context when login fails with HttpErrorResponse', () => {
-      const authenticationBaseURI = TestBed.inject(AUTHENTICATION_BASE_URI);
-      const router = TestBed.inject(Router);
-      const routerSpy = jest.spyOn(router, 'navigate');
-
-      credentialsService.loginAuthViaTpaas('code', 'product').subscribe();
-
-      httpTestingController
-        .expectOne(`${authenticationBaseURI}/v3/authentication/code/product`)
-        .flush(
-          { error: 'invalid_grant', error_description: 'redirect_uri is invalid' },
-          { status: 400, statusText: 'Bad Request' }
-        );
-
-      expect(routerSpy).toHaveBeenCalledWith(['apiError'], {
-        queryParams: {
-          source: 'auth',
-          status: '400',
-          errorMessage: 'redirect_uri is invalid',
-        },
-      });
-    });
-
-    it('should include string and message error payloads in apiError query params', () => {
-      const authenticationBaseURI = TestBed.inject(AUTHENTICATION_BASE_URI);
-      const router = TestBed.inject(Router);
-      const routerSpy = jest.spyOn(router, 'navigate');
-
-      credentialsService.loginAuthViaTpaas('code', 'product').subscribe();
-      httpTestingController
-        .expectOne(`${authenticationBaseURI}/v3/authentication/code/product`)
-        .flush('OAuth failed', { status: 401, statusText: 'Unauthorized' });
-
-      expect(routerSpy).toHaveBeenCalledWith(['apiError'], {
-        queryParams: {
-          source: 'auth',
-          status: '401',
-          errorMessage: 'OAuth failed',
-        },
-      });
-
-      credentialsService.loginAuthViaTpaas('code', 'product').subscribe();
-      httpTestingController
-        .expectOne(`${authenticationBaseURI}/v3/authentication/code/product`)
-        .flush({ message: 'license service unavailable' }, { status: 503, statusText: 'Service Unavailable' });
-
-      expect(routerSpy).toHaveBeenCalledWith(['apiError'], {
-        queryParams: {
-          source: 'auth',
-          status: '503',
-          errorMessage: 'license service unavailable',
-        },
-      });
-    });
-
-    it('should omit empty auth error messages from apiError query params', () => {
-      const authenticationBaseURI = TestBed.inject(AUTHENTICATION_BASE_URI);
-      const router = TestBed.inject(Router);
-      const routerSpy = jest.spyOn(router, 'navigate');
-
-      credentialsService.loginAuthViaTpaas('code', 'product').subscribe();
-      httpTestingController
-        .expectOne(`${authenticationBaseURI}/v3/authentication/code/product`)
-        .flush('   ', { status: 400, statusText: 'Bad Request' });
-
-      expect(routerSpy).toHaveBeenCalledWith(['apiError'], {
-        queryParams: {
-          source: 'auth',
-          status: '400',
-        },
-      });
-    });
-
-    it('should navigate with auth source only for non-http errors', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = jest.spyOn(router, 'navigate');
-
-      (credentialsService as unknown as { showApiError(error: unknown): void }).showApiError({});
-
-      expect(routerSpy).toHaveBeenCalledWith(['apiError'], {
-        queryParams: { source: 'auth' },
-      });
-    });
-
-    it('should omit auth errorMessage when the response has no extractable details', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = jest.spyOn(router, 'navigate');
-      const error = new HttpErrorResponse({ status: 500, statusText: 'Server Error', error: {} });
-      Object.defineProperty(error, 'message', { value: '' });
-
-      (credentialsService as unknown as { showApiError(error: unknown): void }).showApiError(error);
-
-      expect(routerSpy).toHaveBeenCalledWith(['apiError'], {
-        queryParams: {
-          source: 'auth',
-          status: '500',
-        },
-      });
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
   });
 

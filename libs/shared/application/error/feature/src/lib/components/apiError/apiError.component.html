@@ -7,16 +7,6 @@
       <div id="errorPageCardText" class="card-body-text card-text">
         {{ t('errorPageCardMessage') }}
       </div>
-      @if (detailTranslationKey()) {
-        <div id="errorPageDetailText" class="card-body-text card-text error-detail">
-          {{ t(detailTranslationKey()!) }}
-        </div>
-      }
-      @if (showTechnicalDetail()) {
-        <div id="errorPageTechnicalDetail" class="card-body-text card-text error-technical-detail">
-          {{ t('errorPageTechnicalDetail', technicalDetailParams()) }}
-        </div>
-      }
       @if (canLogout()) {
         <button id="errorPageCardButton" class="error-card-button btn btn-primary" (click)="logout()">
           {{ t('errorPageButtonText') }}
