@@ -14,5 +14,10 @@
       <modus-wc-loader variant="ring" color="primary" size="sm" ariaLabel="Loading projects"></modus-wc-loader>
       <span>Loading projects...</span>
     </div>
+  } @else if (projectOptions().length === 0) {
+    <div class="empty-indicator">
+      <modus-wc-icon name="info" decorative size="xs"></modus-wc-icon>
+      <span>No linked Corsa projects</span>
+    </div>
   }
 </div>

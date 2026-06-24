@@ -181,6 +181,7 @@ export function getSocketUsedByInstructedOrSkilledPersonColumn(textContent: stri
     },
     cssClass: 'narrow-column-header',
     allowEditing: false,
+    visible: false, //This column it is not visible because it is not applicable for VDE, will be handled when we will add the other regulations.
     width: 110,
     minWidth: 90,
     lookup: {
@@ -212,6 +213,7 @@ export function getSocketNotInDwellingColumn(textContent: string, title: string,
     },
     cssClass: 'narrow-column-header',
     allowEditing: false,
+    visible: false, //This column it is not visible because it is not applicable for VDE, will be handled when we will add the other regulations.
     width: 110,
     minWidth: 90,
     lookup: {
@@ -242,7 +244,7 @@ export function getSocketUsedUnderSupervisionColumn(textContent: string, title: 
       container.title = title;
     },
     cssClass: 'narrow-column-header',
-    allowEditing: false,
+    allowEditing: true,
     width: 110,
     minWidth: 90,
     lookup: {
@@ -272,7 +274,7 @@ export function getSocketIsForSpecificEquipmentColumn(textContent: string, title
       container.textContent = textContent;
       container.title = title;
     },
-    allowEditing: false,
+    allowEditing: true,
     cssClass: 'narrow-column-header',
     width: 110,
     minWidth: 90,
@@ -305,6 +307,7 @@ export function getInstalledInLocationWhichRequiresAfddColumn(textContent: strin
     },
     cssClass: 'narrow-column-header',
     allowEditing: false,
+    visible: false, //This column it is not visible because it is not applicable for VDE, will be handled when we will add the other regulations.
     width: 110,
     minWidth: 90,
     lookup: {
