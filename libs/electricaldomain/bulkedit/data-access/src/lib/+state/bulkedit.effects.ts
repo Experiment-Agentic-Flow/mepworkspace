@@ -368,7 +368,7 @@ export class BulkEditEffects {
       ofType(BulkEditActions.updateExtraInfo),
       withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectExtraInfo))),
       switchMap(([action, extraInfo]) => {        
-        let columns = action.ExtraInfo.Columns ?? [];
+        let columns = action.ExtraInfo?.Columns ?? [];
         console.log('Columns length:', columns.length);
         if(!columns || columns.length === 0) {
           console.log('No columns found in action payload, falling back to extraInfo from state');
