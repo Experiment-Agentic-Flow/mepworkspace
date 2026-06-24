@@ -195,17 +195,20 @@
       [width]="160"
     />
     <div *dxTemplate="let cell of 'actionsTemplate'" class="d-flex justify-center align-items-center gap-2">
+      <modus-wc-tooltip content="Download Source file" position="bottom">
+        <modus-wc-button
+          color="tertiary"
+          custom-class="download-btn"
+          size="sm"
+          variant="borderless"
+          (buttonClick)="downloadRawFile(cell.data.fileId)"
+        >
+          <modus-wc-icon name="download" size="xs"></modus-wc-icon
+        ></modus-wc-button>
+      </modus-wc-tooltip>
       <modus-wc-button
         color="tertiary"
-        custom-class="download-btn"
-        size="sm"
-        variant="borderless"
-        (buttonClick)="downloadRawFile(cell.data.fileId)"
-      >
-        <modus-wc-icon name="download" size="xs"></modus-wc-icon
-      ></modus-wc-button>
-      <modus-wc-button
-        color="tertiary"
+        class="ml-3"
         custom-class="open-btn"
         size="sm"
         [disabled]="isOpenDisabled(cell.data)"
