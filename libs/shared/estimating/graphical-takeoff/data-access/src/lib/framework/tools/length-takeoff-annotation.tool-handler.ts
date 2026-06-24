@@ -134,7 +134,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     if (
       !this.sharedGraphicalTakeoffFacade.isIsometric() &&
-      (this.decoration.showHorizontalLengths === 'whenSelected' || this.decoration.showHorizontalLengths === 'always')
+      (this.decoration.showSegmentLengths === 'whenSelected' || this.decoration.showSegmentLengths === 'always')
     ) {
       const lengthText = this.decoration.drawLengthText();
       this.decoration.attach(this.lineInProgress, lengthText, false);
@@ -232,13 +232,13 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     circle.pointText = circle.counted ? circle.pointText : undefined;
 
-    if (circle.pointText) {
+    if (circle.pointText && this.decoration.showPointText !== 'never') {
       const pointText = Decoration.drawText(circle.pointText, <any>{
         position: this.sharedGraphicalTakeoffFacade.verticalLengthEnabled() ? 'bottom-right' : 'top-right',
       });
-      this.decoration.attach(circle, pointText, Config.showPointText);
+      this.decoration.attach(circle, pointText, this.decoration.showPointText === 'always');
       circle.updateDecorations(false);
-      circle.showDecorations(Config.showPointText);
+      circle.showDecorations(true);
     }
 
     if (!this.checkedDetailScale) {
@@ -304,14 +304,14 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         if ('decorations' in lastObject) {
           lastObject.removeDecorations();
         }
-        if (Config.showPointText) {
+        if (this.decoration.showPointText !== 'never') {
           const pointTextDecoration = Decoration.drawText(pointText, {
             position: args.elevation ? 'bottom-right' : 'top-right',
           });
-          this.decoration.attach(lastObject, pointTextDecoration, Config.showPointText);
+          this.decoration.attach(lastObject, pointTextDecoration, this.decoration.showPointText === 'always');
           if ('decorations' in lastObject) {
             lastObject.updateDecorations(false);
-            lastObject.showDecorations(Config.showPointText);
+            lastObject.showDecorations(true);
           }
         }
       }

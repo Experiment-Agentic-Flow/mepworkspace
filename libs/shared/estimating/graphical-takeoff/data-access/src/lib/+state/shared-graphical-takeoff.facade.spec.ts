@@ -1131,11 +1131,33 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.setPointText(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPointText({ isActive: true }));
+      subject.setPointText('always');
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPointText({ showPointText: 'always' }));
     });
   });
 
+  describe('setSegmentLength', () => {
+    it('should dispatch action to set segment length', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setSegmentLength('always');
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setSegmentLength({ showSegmentLengths: 'always' }));
+    });
+  });
+
+  describe('setVerticalLength', () => {
+    it('should dispatch action to set vertical length', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setVerticalLength('always');
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setVerticalLength({ showVerticalLengths: 'always' }));
+    });
+  });
+  
   describe('toggleAnnotations', () => {
     it('should dispatch action to show the annotations', () => {
       const store = TestBed.inject(Store);

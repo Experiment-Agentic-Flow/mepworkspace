@@ -33,8 +33,9 @@ export default class Decoration {
     private localizationUtilities: LocalizationUtilities
   ) {}
 
-  showHorizontalLengths: 'always' | 'whenSelected' | 'never' = 'whenSelected';
-  showVerticalLengths: 'always' | 'whenSelected' = 'always';
+  showSegmentLengths: 'always' | 'whenSelected' | 'never' = 'whenSelected';
+  showVerticalLengths: 'always' | 'whenSelected' | 'never' = 'always';
+  showPointText: 'always' | 'whenSelected' | 'never' = 'always';
 
   static getDefaultOptions() {
     const options: Partial<FabricDecoration> = {
@@ -194,8 +195,14 @@ export default class Decoration {
           showDecoration = true;
         } else if (
           decoration.persist &&
-          Config.showPointText &&
+          this.showPointText === 'always' &&
           decoration.specialType === DecorationSpecialTypes.textDecoration
+        ) {
+          showDecoration = true;
+        } else if (
+          decoration.persist &&
+          this.showSegmentLengths === 'always' &&
+          decoration.specialType === DecorationSpecialTypes.lengthDecoration
         ) {
           showDecoration = true;
         } else if (decoration.persist && decoration.specialType === DecorationSpecialTypes.linkDecoration) {
@@ -232,9 +239,15 @@ export default class Decoration {
             decoration.specialType === DecorationSpecialTypes.adderDecoration ||
             decoration.specialType === DecorationSpecialTypes.elevationDecoration
           ) {
-            visible = Boolean(_this.showVerticalLengths === 'always' || objDecorated.visibleDecorations);
+            visible = _this.showVerticalLengths !== 'never' && Boolean(_this.showVerticalLengths === 'always' || objDecorated.visibleDecorations);
           } else if (decoration.specialType === DecorationSpecialTypes.textDecoration) {
-            visible = Boolean(Config.showPointText);
+            visible =
+              _this.showPointText === 'always' ||
+              (_this.showPointText === 'whenSelected' && Boolean(objDecorated.visibleDecorations));
+          } else if (decoration.specialType === DecorationSpecialTypes.lengthDecoration) {
+            visible =
+              _this.showSegmentLengths !== 'never' &&
+              Boolean(_this.showSegmentLengths === 'always' || objDecorated.visibleDecorations);
           }
 
           decoration.visible = decoration.isVisible = visible;
@@ -342,7 +355,7 @@ export default class Decoration {
 
   bindObjectDecorations(objects: FabricObject[], scale: Scale) {
     objects.forEach((obj) => {
-      if (obj.type !== 'line' && 'decorations' in obj && obj.decorations && obj.decorations.length > 0) {
+      if ('decorations' in obj && obj.decorations && obj.decorations.length > 0) {
         obj.removeDecorations();
       }
     });
@@ -372,6 +385,10 @@ export default class Decoration {
   }
 
   private bindElevationIndicator(previousElevation: number, obj: FabricLengthTakeoffCircleAnnotation, scale: Scale) {
+    if (this.showVerticalLengths === 'never') {
+      return;
+    }
+
     const elevationChanged = obj.elevation !== previousElevation;
     if (!elevationChanged) {
       return;
@@ -399,15 +416,17 @@ export default class Decoration {
         obj.showDecorations(true);
       }
 
-      if ('pointText' in obj && obj.pointText && Config.showPointText) {
+      if ('pointText' in obj && obj.pointText && this.showPointText !== 'never') {
         const pointText = Decoration.drawText(obj.pointText, {
           position:
             ('adder' in obj && obj.adder > 0) || ('elevation' in obj && obj.elevation) ? 'bottom-right' : 'top-right',
           backgroundColor: obj.pointTextBackground || DEFAULT_POINT_TEXT_BACKGROUND,
           fill: obj.pointTextColor || DEFAULT_POINT_TEXT_COLOR,
         });
-        this.attach(obj, pointText, true);
-        obj.showDecorations(true);
+        this.attach(obj, pointText, this.showPointText === 'always');
+        if (this.showPointText === 'always') {
+          obj.showDecorations(true);
+        }
       }
 
       if ('multiDrawingLink' in obj && obj.multiDrawingLink && obj.multiDrawingLink.linkRevisionId !== 'PENDING') {
@@ -423,16 +442,21 @@ export default class Decoration {
         link.setCoords();
       }
     } else if (obj.type === AnnotationType.line) {
-      if (
-        obj.groupType === AnnotationGroupType.dimension ||
-        (obj.groupType === AnnotationGroupType.lengthTakeoff &&
-          obj.counted &&
-          !obj.isIsometric &&
-          this.showHorizontalLengths === 'always')
-      ) {
+      if (obj.groupType === AnnotationGroupType.dimension) {
         const lengthText = this.drawLengthText();
         this.attach(obj, lengthText, true, uoM);
         obj.showDecorations(true);
+      } else if (
+        obj.groupType === AnnotationGroupType.lengthTakeoff &&
+        obj.counted &&
+        !obj.isIsometric &&
+        this.showSegmentLengths !== 'never'
+      ) {
+        const lengthText = this.drawLengthText();
+        this.attach(obj, lengthText, this.showSegmentLengths === 'always', uoM);
+        if (this.showSegmentLengths === 'always') {
+          obj.showDecorations(true);
+        }
       }
     }
   }

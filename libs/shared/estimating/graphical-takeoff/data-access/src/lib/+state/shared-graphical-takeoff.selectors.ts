@@ -96,6 +96,16 @@ export const getPointText = createSelector(
   (state: SharedGraphicalTakeoffState) => state.pointText
 );
 
+export const getSegmentLength = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.segmentLength
+);
+
+export const getVerticalLength = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.verticalLength
+);
+
 export const getLoadedAnnotationGroups = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.loadedAnnotationGroups

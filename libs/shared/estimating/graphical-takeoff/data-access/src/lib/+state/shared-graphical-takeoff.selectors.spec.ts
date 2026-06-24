@@ -41,7 +41,9 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         takeoffEditingEnabled: false,
         isInitializedCanvasManager: false,
         isCanvasViewportSet: false,
-        pointText: false,
+        pointText: 'always',
+        segmentLength: 'whenSelected',
+        verticalLength: 'always',
         areAnnotationsHidden: false,
         takeoffInProgress: {} as TakeoffInProgress,
         multiPageRunInfo: {} as MultiPageRunInfo,
@@ -193,7 +195,17 @@ describe('SharedGraphicalTakeoff Selectors', () => {
 
   it('getPointText() should return pointText value', () => {
     const result = SharedGraphicalTakeoffSelectors.getPointText(state);
-    expect(result).toEqual(false);
+    expect(result).toEqual('always');
+  });
+
+  it('getSegmentLength() should return segmentLength value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getSegmentLength(state);
+    expect(result).toEqual('whenSelected');
+  });
+
+  it('getVerticalLength() should return verticalLength value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getVerticalLength(state);
+    expect(result).toEqual('always');
   });
 
   it('getLoadedAnnotationGroups() should return loadedAnnotationGroups', () => {

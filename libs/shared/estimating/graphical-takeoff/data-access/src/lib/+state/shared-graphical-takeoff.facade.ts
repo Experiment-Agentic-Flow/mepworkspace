@@ -106,6 +106,12 @@ export class SharedGraphicalTakeoffFacade {
   pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
   pointText = toSignal(this.pointText$);
 
+  segmentLength$ = this.store.select(SharedGraphicalTakeoffSelectors.getSegmentLength);
+  segmentLength = toSignal(this.segmentLength$);
+  
+  verticalLength$ = this.store.select(SharedGraphicalTakeoffSelectors.getVerticalLength);
+  verticalLength = toSignal(this.verticalLength$);
+
   selectionRectangles$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
   selectionRectangles = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
   selectionRectangleInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress);
@@ -551,8 +557,16 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet }));
   }
 
-  setPointText(isActive: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.setPointText({ isActive }));
+  setPointText(showPointText: 'always' | 'whenSelected' | 'never') {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setPointText({ showPointText }));
+  }
+
+  setSegmentLength(showSegmentLengths: 'always' | 'whenSelected' | 'never') {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setSegmentLength({ showSegmentLengths }));
+  }
+
+  setVerticalLength(showVerticalLengths: 'always' | 'whenSelected' | 'never') {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setVerticalLength({ showVerticalLengths }));
   }
 
   toggleAnnotations() {

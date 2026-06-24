@@ -23,7 +23,9 @@ export interface SharedGraphicalTakeoffState {
   takeoffEditingEnabled: boolean;
   isInitializedCanvasManager: boolean;
   isCanvasViewportSet: boolean;
-  pointText: boolean;
+  pointText: 'always' | 'whenSelected' | 'never';
+  segmentLength: 'always' | 'whenSelected' | 'never';
+  verticalLength: 'always' | 'whenSelected' | 'never';
   loadedAnnotationGroups: AnnotationGroup[];
   areAnnotationsHidden: boolean;
   takeoffInProgress: TakeoffInProgress;
@@ -47,7 +49,9 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   takeoffEditingEnabled: true,
   isInitializedCanvasManager: false,
   isCanvasViewportSet: false,
-  pointText: false,
+  pointText: 'always',
+  segmentLength: 'whenSelected',
+  verticalLength: 'always',
   loadedAnnotationGroups: [],
   areAnnotationsHidden: false,
   takeoffInProgress: null,
@@ -152,7 +156,13 @@ const reducer = createReducer(
     return { ...state, canvasTool };
   }),
   on(SharedGraphicalTakeoffActions.setPointText, (state, action) => {
-    return { ...state, pointText: action.isActive };
+    return { ...state, pointText: action.showPointText };
+  }),
+  on(SharedGraphicalTakeoffActions.setSegmentLength, (state, action) => {
+    return { ...state, segmentLength: action.showSegmentLengths };
+  }),
+  on(SharedGraphicalTakeoffActions.setVerticalLength, (state, action) => {
+    return { ...state, verticalLength: action.showVerticalLengths };
   }),
   on(SharedGraphicalTakeoffActions.annotationGroupsLoaded, (state, action) => {
     return { ...state, loadedAnnotationGroups: action.annotationGroups };

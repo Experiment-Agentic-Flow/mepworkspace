@@ -80,6 +80,8 @@ describe('CanvasComponent', () => {
 
     stateService = MockService(StateService, {
       showPointText$: EMPTY,
+      showSegmentLength$: EMPTY,
+      showVerticalLength$: EMPTY,
       polarSettings$: of(polarSettings),
     });
     spyOnAllFunctions(stateService);
@@ -194,7 +196,7 @@ describe('CanvasComponent', () => {
       expect(options.activeUserName).toBe('');
     }));
 
-    it('should init with showHorizontalLengths "whenSelected" from user settings', fakeAsync(() => {
+    it('should init with showSegmentLengths "whenSelected" from user settings', fakeAsync(() => {
       jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
         signal({
           showSegmentLength: SegmentLengths.showWhenSelected,
@@ -208,10 +210,10 @@ describe('CanvasComponent', () => {
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.showHorizontalLengths).toBe('whenSelected');
+      expect(options.showSegmentLengths).toBe('whenSelected');
     }));
 
-    it('should init with showHorizontalLengths "never" from user settings', fakeAsync(() => {
+    it('should init with showSegmentLengths "never" from user settings', fakeAsync(() => {
       jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
         signal({
           showSegmentLength: SegmentLengths.showNever,
@@ -225,7 +227,7 @@ describe('CanvasComponent', () => {
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.showHorizontalLengths).toBe('never');
+      expect(options.showSegmentLengths).toBe('never');
     }));
 
     it('should init with showVerticalLengths "always" from user settings', fakeAsync(() => {
@@ -262,6 +264,23 @@ describe('CanvasComponent', () => {
       expect(options.showVerticalLengths).toBe('whenSelected');
     }));
 
+    it('should init with showVerticalLengths "never" from user settings', fakeAsync(() => {
+      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
+        signal({
+          showVerticalLength: VerticalLengths.showNever,
+        } as CanvasSettings)
+      );
+
+      createComponent();
+      tick();
+
+      expect(canvasManager.init).toHaveBeenCalled();
+      const options = (canvasManager.init as jest.Mock).mock.calls[
+        (canvasManager.init as jest.Mock).mock.calls.length - 1
+      ][0] as Parameters<CanvasManager['init']>[0];
+      expect(options.showVerticalLengths).toBe('never');
+    }));
+
     it('should get showPointText from stateService and set value to options object', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
       stateService.showPointText$ = of(PointTexts.showAlways);
@@ -269,7 +288,87 @@ describe('CanvasComponent', () => {
       createComponent().ngOnInit();
       tick();
       fixture.detectChanges();
-      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith('always');
+    }));
+
+    it('should map PointTexts.showWhenSelected to "whenSelected" when setting point text', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showPointText$ = of(PointTexts.showWhenSelected);
+
+      createComponent().ngOnInit();
+      tick();
+      fixture.detectChanges();
+      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith('whenSelected');
+    }));
+
+    it('should map PointTexts.showNever to "never" when setting point text', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showPointText$ = of(PointTexts.showNever);
+
+      createComponent().ngOnInit();
+      tick();
+      fixture.detectChanges();
+      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith('never');
+    }));
+
+    it('should map SegmentLengths.showAlways to "always" when setting segment length', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showSegmentLength$ = of(SegmentLengths.showAlways);
+
+      createComponent().ngOnInit();
+      tick();
+      fixture.detectChanges();
+      expect(sharedGraphicalTakeoffFacade.setSegmentLength).toHaveBeenCalledWith('always');
+    }));
+
+    it('should map SegmentLengths.showWhenSelected to "whenSelected" when setting segment length', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showSegmentLength$ = of(SegmentLengths.showWhenSelected);
+
+      createComponent().ngOnInit();
+      tick();
+      fixture.detectChanges();
+      expect(sharedGraphicalTakeoffFacade.setSegmentLength).toHaveBeenCalledWith('whenSelected');
+    }));
+
+    it('should map SegmentLengths.showNever to "never" when setting segment length', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showSegmentLength$ = of(SegmentLengths.showNever);
+
+      createComponent().ngOnInit();
+      tick();
+      fixture.detectChanges();
+      expect(sharedGraphicalTakeoffFacade.setSegmentLength).toHaveBeenCalledWith('never');
+    }));
+
+    it('should map VerticalLengths.showAlways to "always" when setting vertical length', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showVerticalLength$ = of(VerticalLengths.showAlways);
+
+      createComponent().ngOnInit();
+      tick();
+      fixture.detectChanges();
+      expect(sharedGraphicalTakeoffFacade.setVerticalLength).toHaveBeenCalledWith('always');
+    }));
+
+    it('should map VerticalLengths.showWhenSelected to "whenSelected" when setting vertical length', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showVerticalLength$ = of(VerticalLengths.showWhenSelected);
+
+      createComponent().ngOnInit();
+      tick();
+      fixture.detectChanges();
+      expect(sharedGraphicalTakeoffFacade.setVerticalLength).toHaveBeenCalledWith('whenSelected');
+    }));
+
+    it('should map VerticalLengths.showNever to "never" when setting vertical length', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showVerticalLength$ = of(VerticalLengths.showNever);
+
+      createComponent().ngOnInit();
+      tick();
+      fixture.detectChanges();
+      expect(sharedGraphicalTakeoffFacade.setVerticalLength).toHaveBeenCalledWith('never');
     }));
 
     describe('takeoff in progress', () => {

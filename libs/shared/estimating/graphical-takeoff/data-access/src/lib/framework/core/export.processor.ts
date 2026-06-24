@@ -194,7 +194,7 @@ export class ExportProcessor {
     this.connection.bindConnectedObjects(annotationObjects, true);
 
     if ('includeHorizontalLengths' in options) {
-      this.decoration.showHorizontalLengths = options.includeHorizontalLengths ? 'always' : 'never';
+      this.decoration.showSegmentLengths = options.includeHorizontalLengths ? 'always' : 'never';
     }
     if ('includeVerticalLengths' in options) {
       this.decoration.showVerticalLengths = options.includeVerticalLengths ? 'always' : 'whenSelected';
