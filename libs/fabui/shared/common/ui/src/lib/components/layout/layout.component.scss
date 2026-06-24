@@ -58,11 +58,12 @@
 
   @mixin page-header() {
     .header-text {
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       align-self: flex-start;
-      @include gap();
-      @include pad();
+      //@include gap();
+      //@include pad();
       @extend .gap, .gap-xs;
       @extend .pad, .pad-md;
       .header-text--title {
@@ -72,7 +73,7 @@
         color: var(--fab-color-text-primary);
         margin: 0;
         padding: 0;
-        width: 100%;
+        max-width: 100%;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -84,7 +85,7 @@
         color: var(--fab-color-text-secondary);
         margin: 0;
         padding: 0;
-        width: 100%;
+        max-width: 100%;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
