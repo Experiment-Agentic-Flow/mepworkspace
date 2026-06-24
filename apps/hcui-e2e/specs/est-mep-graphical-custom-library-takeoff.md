@@ -153,9 +153,9 @@ The test validates the complete workflow:
    - Toolbar loses disabled class only after background loads
 3. Get canvas bounding box for click offsets
 4. Place two count-circle annotations:
-   - `page.mouse.click(bbox.x + 100, bbox.y + 100)` — first annotation
-   - `page.mouse.click(bbox.x + 150, bbox.y + 150)` — second annotation
-   - Offsets place clicks inside the drawing area (away from controls)
+   - Clicks placed at `Math.min(100 + i*50, bbox.width - 20)` × `Math.min(100 + i*50, bbox.height - 20)` from the canvas origin (i = 0, 1).
+   - Offsets are clamped to stay ≥ 20 px from every canvas edge so clicks always land inside the drawing area, even on constrained CI viewports with a side panel open.
+   - A canvas narrower than 20 px throws immediately with a diagnostic error rather than silently missing the drawing area.
 5. Right-click to open context menu: `page.mouse.click(..., { button: "right" })`
 6. Click "Commit": `#commitRunMenuItem` → native mouse click
    - Fires `POST /takeofforchestrators/takeofforchestrator/component-line-items` (202)
