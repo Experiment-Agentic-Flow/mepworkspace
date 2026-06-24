@@ -193,8 +193,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   public activeGridRow: ViewRow;
 
   public disabled = false;
-  /** Toolbar toggle: 'percent' shows stored % value; 'amount' shows resolved dollar amount. */
+  //Toggle between showing percent columns as percent or amount
   readonly showPercentColumnsAs = signal<'percent' | 'amount'>('percent');
+
   setActiveTabIndex = -1;
   backgroundColor = '#FFFFFF';
   uniqueNames = [];
@@ -756,8 +757,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   createUserRateColumnInfo(index: number, userRateColumnName?: string, userRateColumn?: UserRateColumn): ViewColumnInfo {
     const isPercent = userRateColumn?.valueType === LabEqUserRateColumnType.Percent;
     const showAsPercent = isPercent && this.showPercentColumnsAs() === 'percent';
-    // TODO (OQ1 MEPTW-6802): Format for percent mode assumes whole-number storage (e.g. 15 = 15%).
-    // Use 'P2' instead of 'N2' if MemberUserRate.value is stored as a fraction (e.g. 0.15).
     const format = showAsPercent ? 'N2' : 'C2';
     const memberField = showAsPercent
       ? FieldPath.nameof<MemberUserRate>('value')
