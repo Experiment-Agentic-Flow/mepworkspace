@@ -5,9 +5,8 @@ import { CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
 import { ColumnChooserConfigModel } from "../../models/column-chooser-config.model";
 import { MEPGridComponent } from "@hcworkspace/shared/user-interface/mep-grid";
 import { SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
-import { InfoModal } from "../../models/info-modal.model";
+import { InfoModal } from "@hcworkspace/admin-assist-portal/shared/data-access";
 import { TranslocoService } from "@jsverse/transloco";
-import { take } from "rxjs";
 
 @Component({
   selector: 'mep-column-chooser',
@@ -25,7 +24,7 @@ export class ColumnChooserComponent implements OnInit {
   sections: Array<SectionModel> = new Array<SectionModel>();
   mepGrid: MEPGridComponent;
 
-  constructor(private sharedApi: SharedApiService, private translocoService: TranslocoService) {}
+  constructor(private sharedApiService: SharedApiService, private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
     this.openModalEvent.subscribe((event) => {
@@ -53,14 +52,14 @@ export class ColumnChooserComponent implements OnInit {
       });
     });
 
-    this.sharedApi.onSubmit$.subscribe((_) => {
+    this.sharedApiService.onSubmit$.subscribe((_) => {
       localStorage.removeItem(this.mepGrid.gridOptions.stateStoring.storageKey);
        this.mepGrid.dxGrid.instance.state(null);
        this.mepGrid.dxGrid.instance.refresh();
        this.sections = new Array<SectionModel>();
     });
 
-    this.sharedApi.onCancel$.subscribe((_) => {
+    this.sharedApiService.onCancel$.subscribe((_) => {
       this.isOpen = true;
     });
   }
@@ -139,7 +138,7 @@ export class ColumnChooserComponent implements OnInit {
       primaryBtnText: this.translocoService.translate(`${this.translationBaseSelector}.infoModal.confirmBtn`)
     } as InfoModal;
     
-    this.sharedApi.showModal(infoModal);
+    this.sharedApiService.showModal(infoModal);
   }
 
   onSubmitClick() {
