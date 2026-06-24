@@ -23,7 +23,9 @@ describe('ConfirmationModalComponent', () => {
   describe('confirm()', () => {
     it('should close the dialog and emit true when called with true', () => {
       const mockDialog = { showModal: jest.fn(), close: jest.fn() };
-      (component as any).modalElement = () => ({ nativeElement: { firstElementChild: mockDialog } });
+      (component as any).modalElement = () => ({
+        nativeElement: { querySelector: jest.fn().mockReturnValue(mockDialog) },
+      });
       const confirmedEmitSpy = jest.spyOn(component.confirmed, 'emit');
 
       component.confirm(true);
@@ -34,7 +36,9 @@ describe('ConfirmationModalComponent', () => {
 
     it('should close the dialog and emit false when called with false', () => {
       const mockDialog = { showModal: jest.fn(), close: jest.fn() };
-      (component as any).modalElement = () => ({ nativeElement: { firstElementChild: mockDialog } });
+      (component as any).modalElement = () => ({
+        nativeElement: { querySelector: jest.fn().mockReturnValue(mockDialog) },
+      });
       const confirmedEmitSpy = jest.spyOn(component.confirmed, 'emit');
 
       component.confirm(false);
@@ -47,7 +51,9 @@ describe('ConfirmationModalComponent', () => {
   describe('open()', () => {
     it('should call showModal on the dialog', () => {
       const mockDialog = { showModal: jest.fn(), close: jest.fn() };
-      (component as any).modalElement = () => ({ nativeElement: { firstElementChild: mockDialog } });
+      (component as any).modalElement = () => ({
+        nativeElement: { querySelector: jest.fn().mockReturnValue(mockDialog) },
+      });
 
       component.open();
 
