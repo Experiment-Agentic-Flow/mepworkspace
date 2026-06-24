@@ -20,13 +20,13 @@ export class EstimateTakeoffAssembliesEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createAssembly),
       concatMap((action) =>
-        this.estimateItemService.createAssembly(action.assembly).pipe(
-          map((item) => {
-            const itemDescription = item.itemDescription;
+        this.estimateItemService.createAssembly(action.request).pipe(
+          map((assemblyView) => {
+            const itemDescription = assemblyView.header.itemDescription;
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', { itemDescription })
             );
-            return EstimateTakeoffActions.createAssemblySuccess({ item });
+            return EstimateTakeoffActions.createAssemblySuccess({ assemblyView });
           }),
           catchError((err) => {
             if (err.status === 409) {
