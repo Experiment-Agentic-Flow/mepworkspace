@@ -37,7 +37,6 @@ export interface IFeatureToggle {
   TruEst_LC_ProfilePanelUpdate: boolean;
   TruEst_LC_2DCanvas_ManualDrawingAlignment: boolean;
   TruEst_LC_2DCanvas_RestoreVersion: boolean;
-  TruEst_LC_2DCanvas_DrawingClassification: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -86,7 +85,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_ProfilePanelUpdate: boolean;
   TruEst_LC_2DCanvas_ManualDrawingAlignment: boolean;
   TruEst_LC_2DCanvas_RestoreVersion: boolean;
-  TruEst_LC_2DCanvas_DrawingClassification: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -134,5 +132,4 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_ProfilePanelUpdate: false,
   TruEst_LC_2DCanvas_ManualDrawingAlignment: false,
   TruEst_LC_2DCanvas_RestoreVersion: false,
-  TruEst_LC_2DCanvas_DrawingClassification: false,
 };
