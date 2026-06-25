@@ -182,7 +182,7 @@ export class WorkPackageListPageComponent {
 
       const queryParams: Params = {
         view: this.viewMode() !== 'table' ? this.viewMode() : null,
-        q: this.debouncedSearchTerm().trim() ? this.debouncedSearchTerm().trim() : null,
+        q: this.debouncedSearchTerm().trim() ? this.debouncedSearchTerm() : null,
         fields:
           this.searchFields().length === 0 || this.isDefaultSearchFields(this.searchFields())
             ? null
