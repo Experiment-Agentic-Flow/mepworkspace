@@ -1,6 +1,6 @@
 import { AssemblyMemberItem } from './assembly-member-item';
-import { AssemblyMemberType } from '../assembly-member';
-import { AssemblyMemberDto } from '../assembly-member';
+import { AssemblyMemberType } from '../assembly-member-type';
+import { AssemblyMemberDto } from '../assembly-member-dto';
 import { FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/model';
 
 export class AssemblyMember {

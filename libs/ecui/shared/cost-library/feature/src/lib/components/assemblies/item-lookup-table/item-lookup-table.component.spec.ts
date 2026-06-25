@@ -19,6 +19,7 @@ import {
   KeyboardEventKey,
   CustomCheckBoxComponent,
   UiCommonModule,
+  SnackbarEntryMessageType,
 } from "@hcworkspace/ecui/ui-common";
 import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -32,6 +33,7 @@ import { ItemLookupTable } from "./item-lookup-table";
 import { AssemblyMember, BrowserListItem, ItemDto } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { Variable, VariableChoice } from "@hcworkspace/ecui/shared/formulas/model";
 import { ItemLookupTableRow } from "./item-lookup-table-row";
+import { ItemLookupTableVariableCell } from "./item-lookup-table-variable-cell";
 import { DataEntryMode, DataType } from "@hcworkspace/ecui/utils-common-model";
 
 describe(ItemLookupTableComponent.name, () => {
@@ -394,6 +396,14 @@ describe(ItemLookupTableComponent.name, () => {
       expect(spy).toHaveBeenCalledWith('someCommand', true);
       expect(result).toBe(true);
     });
+
+    it("should default reloadCommandState to false", () => {
+      const spy = jest.spyOn(component['itemLookupTableCommands'], 'queryCommand').mockReturnValue(false);
+
+      component['queryCommand']('someCommand');
+
+      expect(spy).toHaveBeenCalledWith('someCommand', false);
+    });
   });
 
   describe('ngOnChanges', () => {
@@ -406,6 +416,18 @@ describe(ItemLookupTableComponent.name, () => {
       expect(component['specificationVariablesSource'].length).toBe(2);
       expect(component['specificationVariablesSource'][0].id).toEqual("twoChoices");
       expect(component['specificationVariablesSource'][1].id).toEqual("threeChoices");
+    });
+
+    it("should not clear undo/redo or refresh when the lookup table is unchanged", () => {
+      // same() returning true => changed=false => both guarded blocks are skipped
+      jest.spyOn(component['itemLookupTable'], "same").mockReturnValue(true);
+      const clearSpy = jest.spyOn(component['undoRedoStack'], "clear");
+      const refreshSpy = jest.spyOn(component as any, "onRefreshGrid");
+
+      component.ngOnChanges({});
+
+      expect(clearSpy).not.toHaveBeenCalled();
+      expect(refreshSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -497,6 +519,33 @@ describe(ItemLookupTableComponent.name, () => {
 
       expect(component.assemblyMember.lookupVariables.length).toEqual(0);
       expect(component['itemLookupTable'].variables.length).toEqual(0);
+    });
+
+    it("should not re-add a checked variable that is already a lookup variable", () => {
+      // currentIds=[twoChoices], checked adds threeChoices, but it is already in lookupVariables
+      component['itemLookupTable'].variables = [variable1];
+      component.assemblyMember.lookupVariables = [variable2.name];
+      component['specificationVariablesCheckedItemIds'] = [variable1.name, variable2.name];
+      const emitSpy = jest.spyOn(component.assemblyMemberChanged, "emit");
+
+      component['onSpecificationVariablesChanged']();
+
+      // nothing changed -> no duplicate push and no save/emit
+      expect(component.assemblyMember.lookupVariables).toEqual([variable2.name]);
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it("should ignore an unchecked variable that is not in lookupVariables", () => {
+      // currentIds=[twoChoices] is unchecked, but lookupVariables does not contain it
+      component['itemLookupTable'].variables = [variable1];
+      component.assemblyMember.lookupVariables = [];
+      component['specificationVariablesCheckedItemIds'] = [];
+      const emitSpy = jest.spyOn(component.assemblyMemberChanged, "emit");
+
+      component['onSpecificationVariablesChanged']();
+
+      expect(component.assemblyMember.lookupVariables).toEqual([]);
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -739,6 +788,39 @@ describe(ItemLookupTableComponent.name, () => {
 
       expect(spy).toHaveBeenCalled();
     });
+
+    it("should do nothing when there is no browser modal", () => {
+      component['changeItemBrowserModal'] = undefined;
+      const row = new ItemLookupTableRow();
+      component['itemLookupTable'].tableRows = [row];
+
+      expect(() => component['chooseItemForRow']()).not.toThrow();
+      expect(component['showingUpdateItemBrowserDialog']).toBeFalsy();
+    });
+
+    it("should build the dialog subtitle from the row's variable cells", () => {
+      const ranges = [SelectionCellRange.createCellSelection(0, 0, 0, 0)];
+      const selection = new ViewSelection();
+      selection.ranges = ranges;
+
+      const row = new ItemLookupTableRow();
+      row.variableCells = [
+        new ItemLookupTableVariableCell(11, 'one 1', 'twoChoices'),
+        new ItemLookupTableVariableCell(21, 'two 1', 'threeChoices'),
+      ];
+      component['itemLookupTable'].tableRows = [row];
+      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
+
+      component['changeItemBrowserModal'] = new BsComponentModalComponent();
+      const showSpy = jest.spyOn(component['changeItemBrowserModal'], 'show');
+
+      component['chooseItemForRow']();
+
+      expect(showSpy).toHaveBeenCalled();
+      // the variableCells.map callback ran for both cells
+      expect(component['browserSingleSelectData'].dialogSubTitle).toContain('twoChoices = ');
+      expect(component['browserSingleSelectData'].dialogSubTitle).toContain('threeChoices = ');
+    });
   });
 
   describe('closeUpdateItemDialog', () => {
@@ -793,6 +875,16 @@ describe(ItemLookupTableComponent.name, () => {
 
       expect(spy).toHaveBeenCalledWith('test', undefined);
     });
+
+    it("should not call executeCommand for a disabled command", () => {
+      const command = { disabled: true, name: 'test' } as ContextMenuCommand;
+      const sender = { selectedItem: command } as ContextMenu;
+      const spy = jest.spyOn(component['itemLookupTableCommands'], "executeCommand");
+
+      component['onContextMenuItemClicked'](sender);
+
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 
   describe('writeUserSettings', () => {
@@ -804,6 +896,18 @@ describe(ItemLookupTableComponent.name, () => {
 	    component['writeUserSettings']();
 	    expect(spy).toHaveBeenCalled();
 	  });
+
+    it("should not persist when the width equals the default column width", () => {
+      // defaultItemColumnWidth is 250 - the typeof-number && != default branch must be false
+      component['viewInfo'].columns = [new ViewColumnInfo('itemCell', 'Item', DataType.Object, 250)];
+      component['viewInfo'].changedByUser = true;
+      const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+      const spy = jest.spyOn(userAppSettingManager, "setSettingByKeys");
+
+      component['writeUserSettings']();
+
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 
   describe('loadUserSettings', () => {
@@ -813,5 +917,95 @@ describe(ItemLookupTableComponent.name, () => {
 	    component['loadUserSettings']();
 	    expect(spy).toHaveBeenCalled();
 	  });
+
+    it("should store the persisted item-cell width when one is returned", () => {
+      const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+      jest.spyOn(userAppSettingManager, "getSettingByKeys").mockReturnValue(of(321));
+
+      component['itemCellColumnWidth'] = undefined;
+      component['loadUserSettings']();
+
+      expect(component['itemCellColumnWidth']).toBe(321);
+    });
+
+    it("should ignore a falsy persisted item-cell width", () => {
+      const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+      jest.spyOn(userAppSettingManager, "getSettingByKeys").mockReturnValue(of(0));
+
+      component['itemCellColumnWidth'] = undefined;
+      component['loadUserSettings']();
+
+      expect(component['itemCellColumnWidth']).toBeUndefined();
+    });
   });
+
+  describe('viewState subscriptions', () => {
+    it("should refresh selection state when selectionChanged$ emits", () => {
+      const gridSpy = jest.spyOn(component as any, "gridSelectionChanged");
+
+      (component['viewState'] as any)['selectionChangedSubject'].next(new ViewSelection());
+
+      expect(gridSpy).toHaveBeenCalled();
+    });
+
+    it("should handle the active row when selectedItemChanged$ emits", () => {
+      const row = makeDataRow('item-sub');
+      jest.spyOn(component['viewState'], "getActiveRow").mockReturnValue(row);
+      const selectedSpy = jest.spyOn(component as any, "gridSelectedItemChanged");
+
+      (component['viewState'] as any)['selectedItemChangedSubject'].next();
+
+      expect(selectedSpy).toHaveBeenCalledWith(row);
+      expect(component['currentlySelectedItemId']).toBe('item-sub');
+    });
+  });
+
+  describe('unsubscribeAndClearSubscriptions', () => {
+    it("should unsubscribe a present changeSubject", () => {
+      const unsubscribe = jest.fn();
+      component['changeSubject'] = { unsubscribe } as any;
+
+      component['unsubscribeAndClearSubscriptions']();
+
+      expect(unsubscribe).toHaveBeenCalled();
+      expect(component['changeSubject']).toBeUndefined();
+    });
+  });
+
+  describe('setFocusOnGrid', () => {
+    it("should set focus on the grid even when there is no active element", () => {
+      const descriptor = Object.getOwnPropertyDescriptor(Document.prototype, 'activeElement');
+      Object.defineProperty(document, 'activeElement', { configurable: true, get: () => null });
+      const focusSpy = jest.spyOn(component['viewState'], "setFocusOnGrid").mockImplementation(() => {});
+
+      try {
+        expect(() => component['setFocusOnGrid']()).not.toThrow();
+        expect(focusSpy).toHaveBeenCalled();
+      } finally {
+        if (descriptor) {
+          Object.defineProperty(document, 'activeElement', descriptor);
+        } else {
+          delete (document as any).activeElement;
+        }
+      }
+    });
+  });
+
+  describe('showSnackbar', () => {
+    it("should default to a success message", () => {
+      const spy = jest.spyOn(component['snackbarService'], "show");
+
+      component['showSnackbar']('hello');
+
+      expect(spy).toHaveBeenCalledWith(
+        "twineworkspace-estimates",
+        SnackbarEntryMessageType.Success,
+        'hello',
+        expect.anything(),
+        undefined,
+        undefined
+      );
+    });
+  });
+
 });
