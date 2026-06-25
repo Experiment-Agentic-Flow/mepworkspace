@@ -42,7 +42,7 @@ namespace MEP.automation.drawingCompare.Pages
     private By _byRedBlueChannelTransparencyValue = By.CssSelector("[class=\"col-md-1 transparency-value label-font\"]");
     private By _bySavedOverlayHeaderText = By.Id("drawingComparePanelHeaderSubtitle");
     private By _bySavedOverlayInSidePanel = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-list-item-content\"]");
-    private By _bySavedOverlayName = By.CssSelector(".saved-overlay > div:nth-of-type(1)");
+    private By _bySavedOverlayName = By.CssSelector(".saved-overlay .field-value");
     private By _bySavedOverlayNameOverwriteOKButton = By.Id("modalSubmit");
     private By _bySavedOverlayNameValidation = By.CssSelector("[data-test=\"name-unique-error\"]");
     private By _bySavedOverlaySaveButton = By.Id("modalSubmit");

@@ -3,6 +3,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffState, estimatesTakeoffReducer, initialState } from './estimate-takeoff.reducer';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { AssemblyType, AssemblyCategory, ItemMeasureType, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('EstimateTakeoff Reducer', () => {
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
@@ -66,7 +68,7 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.isEstimateItemReplaced).toEqual(false);
     });
 
-     it('should set isAssemblyReplaced to false ', () => {
+    it('should set isAssemblyReplaced to false ', () => {
       const action = EstimateTakeoffActions.clearSelectedLineItem();
       const currentState: EstimateTakeoffState = {
         ...initialState,
@@ -315,7 +317,44 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('createAssembly & createAssemblySuccess', () => {
     it('should set the isEstimateItemCreated and isEstimateItemError on false when createAssembly()', () => {
-      const action = EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{} });
+      const action = EstimateTakeoffActions.createAssembly({
+        request: {
+          estimateId: 'estimate-1',
+          header: {
+            assemblyCount: 1,
+            assemblyLength: 1,
+            catalog: Catalog.Custom,
+            description: 'Assembly 1',
+            id: 'assembly-1',
+            itemId: 'item-1',
+            assemblyType: AssemblyType.Count,
+            assemblyCategory: AssemblyCategory.Assembly,
+          },
+          components: [
+            {
+              id: 'component-1',
+              catalog: Catalog.Custom,
+              catalogNumber: 'CAT-001',
+              itemFrequency: 2,
+              itemQuantity: 5,
+              calculationBaseType: 'Length',
+              itemDescription: 'Component 1',
+              itemId: 'item-comp-1',
+              itemType: 'Material',
+              labor: 10,
+              laborQuantity: 20,
+              laborValues: { rate: 50 },
+              manufacturer: 'Vendor A',
+              measureType: ItemMeasureType.Length,
+              priceQuantity: 1,
+              sizeString: '10mm',
+              unitPrice: 25,
+              netPrice: 125,
+              origin: Origin.Manual,
+            },
+          ],
+        },
+      });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
@@ -324,7 +363,46 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should clear properties when createAssemblySuccess()', () => {
-      const action = EstimateTakeoffActions.createAssemblySuccess({ item: <EstimateLineItem>{} });
+      const action = EstimateTakeoffActions.createAssemblySuccess({
+        assemblyView: {
+          header: {
+            id: 'assembly-1',
+            estimateId: 'estimate-1',
+            itemId: 'item-1',
+            catalog: Catalog.Custom,
+            itemDescription: 'Assembly 1',
+            assemblyType: AssemblyType.Count,
+            assemblyCategory: AssemblyCategory.Assembly,
+            measureType: ItemMeasureType.Count,
+            count: 1,
+            length: 1,
+          },
+          components: [
+            {
+              id: 'component-1',
+              catalog: Catalog.Custom,
+              catalogNumber: 'CAT-001',
+              itemFrequency: 2,
+              itemQuantity: 5,
+              calculationBase: 'Length',
+              itemDescription: 'Component 1',
+              itemId: 'item-comp-1',
+              itemType: 'Material',
+              labor: 10,
+              laborQuantity: 20,
+              laborValues: { rate: 50 },
+              manufacturer: 'Vendor A',
+              measureType: ItemMeasureType.Length,
+              priceQuantity: 1,
+              quantity: 5,
+              sizeString: '10mm',
+              unitPrice: 25,
+              netPrice: 125,
+              discountMultiplier: 0.9,
+            },
+          ],
+        },
+      });
       const currentState: EstimateTakeoffState = {
         ...initialState,
         selectedEstimateLineItem: <any>{},
@@ -547,14 +625,16 @@ describe('EstimateTakeoff Reducer', () => {
       expect(resultState.isDuplicatedSuccessfully).toBe(false);
     });
   });
-  
+
   describe('updateLineItemsQuantities', () => {
     it('updateLineItemsQuantities should reset the isEstimateItemError flag when called', () => {
       const currentState: EstimateTakeoffState = {
         ...initialState,
-       isEstimateItemError: true,
+        isEstimateItemError: true,
       };
-      const action = EstimateTakeoffActions.updateLineItemsQuantities({ quantityUpdates: [{ itemId: '123', count: 5, length: 2 }] });
+      const action = EstimateTakeoffActions.updateLineItemsQuantities({
+        quantityUpdates: [{ itemId: '123', count: 5, length: 2 }],
+      });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(result.isEstimateItemError).toBe(false);
@@ -909,14 +989,19 @@ describe('EstimateTakeoff Reducer', () => {
         isAssemblyReplaced: true,
       };
 
-      const action = EstimateTakeoffActions.replaceAssembly({ estimateId: 'est123', assemblyToReplace: <EstimateLineItem>{}, selectedReplacementAssembly: <EstimateLineItem>{}, isReplaceAllEnabled: false } );
+      const action = EstimateTakeoffActions.replaceAssembly({
+        estimateId: 'est123',
+        assemblyToReplace: <EstimateLineItem>{},
+        selectedReplacementAssembly: <EstimateLineItem>{},
+        isReplaceAllEnabled: false,
+      });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(result).toBeDefined();
       expect(result.isAssemblyReplaced).toBe(false);
     });
   });
-  
+
   describe('replaceAssemblySuccess', () => {
     it('should set isAssemblyReplaced to true and selectedEstimateLineItem to undefined', () => {
       const currentState: EstimateTakeoffState = {
@@ -926,7 +1011,7 @@ describe('EstimateTakeoff Reducer', () => {
 
       const action = EstimateTakeoffActions.replaceAssemblySuccess({
         newDescription: 'New Assembly Description',
-        takeoffIds: ['assembly-id-1']
+        takeoffIds: ['assembly-id-1'],
       });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 

@@ -1,18 +1,23 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Inject, Injectable } from '@angular/core';
+import { AssemblyView } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { CreateComponentLineItemRequest, EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import {
+  CreateAssemblyRequest,
+  CreateComponentLineItemRequest,
+  EstimateLineItem,
+} from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { take, tap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
+import { take, tap } from 'rxjs/operators';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 
@@ -32,8 +37,11 @@ export class EstimateLineItemService {
     private authenticateApi: AuthenticateApi
   ) {}
 
-  createAssembly(assembly: EstimateLineItem) {
-    return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/v2/assemblylineitem`, assembly);
+  createAssembly(request: CreateAssemblyRequest) {
+    return this.httpClient.post<AssemblyView>(
+      `${this.estimateLineItemBaseURI}/v1/${request.estimateId}/assemblies/create`,
+      request
+    );
   }
 
   editAssembly(assembly: EstimateLineItem) {
@@ -232,5 +240,4 @@ export class EstimateLineItemService {
       this.toastService.error(error.message);
     }
   }
-
 }
