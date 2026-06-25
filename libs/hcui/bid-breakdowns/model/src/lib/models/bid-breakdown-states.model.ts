@@ -6,4 +6,4 @@ export type CalculationStatusState =
   | 'FailedCalculation'
   | 'NotFound';
 
-export type LoadBidBreakdownState = 'init' | 'loading' | 'calculating' | 'success' | 'error';
+export type LoadBidBreakdownState = 'Init' | 'Loading' | 'Calculating' | 'Success' | 'Error';

@@ -111,7 +111,7 @@ export class BidBreakdownEffects {
 
   loadDataAfterHubStarts$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(signalrConnected), // specific action from ngrx-signalr-core
+      ofType(signalrConnected),
       filter((action: any) => action.hubName === this.bidBreakdownCalculationHub.hubName),
       map(() => this.bidBreakdownFacade.selectedBidBreakdownDefinition()),
       filter((definition) => definition !== null),
@@ -124,7 +124,7 @@ export class BidBreakdownEffects {
   listenToBidBreakdownCalculationEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
-      filter(/* istanbul ignore next */ (action) => action.hubName === this.bidBreakdownCalculationHub.hubName),
+      filter((action) => action.hubName === this.bidBreakdownCalculationHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onCompleted$ = hub
           .on<{ estimateId: string; applicationId: string; customerId: string }>('BidBreakdownCalculationCompleted')
@@ -157,7 +157,9 @@ export class BidBreakdownEffects {
       ofType(BidBreakdownActions.bidBreakdownsLoaded),
       filter(
         ({ calculationStatus }) =>
-          calculationStatus === 'NotFound' || calculationStatus === 'CompletedCalculation' || calculationStatus  === 'FailedCalculation'
+          calculationStatus === 'NotFound' ||
+          calculationStatus === 'CompletedCalculation' ||
+          calculationStatus === 'FailedCalculation'
       ),
       map(() => BidBreakdownActions.stopBidBreakdownCalculationHub())
     )

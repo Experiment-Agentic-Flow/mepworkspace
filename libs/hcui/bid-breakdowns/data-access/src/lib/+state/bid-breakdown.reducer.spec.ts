@@ -101,7 +101,7 @@ describe('BidBreakdown Reducer', () => {
       const result = bidBreakdownReducer(state, action);
 
       expect(result.bidBreakdowns).toEqual([]);
-      expect(result.loadBidBreakdownState).toBe('loading');
+      expect(result.loadBidBreakdownState).toBe('Loading');
     });
   });
 
@@ -112,7 +112,7 @@ describe('BidBreakdown Reducer', () => {
           initialBidBreakdownState,
           BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: '1' })
         );
-        expect(state.loadBidBreakdownState).toBe('loading');
+        expect(state.loadBidBreakdownState).toBe('Loading');
 
         state = bidBreakdownReducer(
           state,
@@ -121,7 +121,7 @@ describe('BidBreakdown Reducer', () => {
             calculationStatus: calculationStatus as CalculationStatusState,
           })
         );
-        expect(state.loadBidBreakdownState).toBe('calculating');
+        expect(state.loadBidBreakdownState).toBe('Calculating');
         expect(state.bidBreakdowns).toEqual(mockBidBreakdown);
         expect(state.calculationSagaState).toEqual(calculationStatus as CalculationStatusState);
       });
@@ -133,7 +133,7 @@ describe('BidBreakdown Reducer', () => {
           initialBidBreakdownState,
           BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: '1' })
         );
-        expect(state.loadBidBreakdownState).toBe('loading');
+        expect(state.loadBidBreakdownState).toBe('Loading');
 
         state = bidBreakdownReducer(
           state,
@@ -142,7 +142,7 @@ describe('BidBreakdown Reducer', () => {
             calculationStatus: calculationStatus as CalculationStatusState,
           })
         );
-        expect(state.loadBidBreakdownState).toBe('success');
+        expect(state.loadBidBreakdownState).toBe('Success');
         expect(state.bidBreakdowns).toEqual(mockBidBreakdown);
         expect(state.calculationSagaState).toEqual(calculationStatus as CalculationStatusState);
       });
@@ -157,7 +157,7 @@ describe('BidBreakdown Reducer', () => {
 
       expect(result.bidBreakdowns).toEqual([]);
       expect(result.calculationSagaState).toBeNull();
-      expect(result.loadBidBreakdownState).toBe('error');
+      expect(result.loadBidBreakdownState).toBe('Error');
     });
   });
 
@@ -174,7 +174,7 @@ describe('BidBreakdown Reducer', () => {
       );
 
       expect(result.calculationSagaState).toBe('CompletedCalculation');
-      expect(result.loadBidBreakdownState).toBe('loading');
+      expect(result.loadBidBreakdownState).toBe('Loading');
     });
   });
 
@@ -192,7 +192,7 @@ describe('BidBreakdown Reducer', () => {
       );
 
       expect(result.calculationSagaState).toBe('FailedCalculation');
-      expect(result.loadBidBreakdownState).toBe('error');
+      expect(result.loadBidBreakdownState).toBe('Error');
     });
   });
 
@@ -202,14 +202,14 @@ describe('BidBreakdown Reducer', () => {
         ...initialBidBreakdownState,
         bidBreakdowns: mockBidBreakdown,
         calculationSagaState: 'CompletedCalculation',
-        loadBidBreakdownState: 'success',
+        loadBidBreakdownState: 'Success',
       };
       const action = BidBreakdownActions.initBidBreakdownView();
       const result = bidBreakdownReducer(state, action);
 
       expect(result.bidBreakdowns).toEqual([]);
       expect(result.calculationSagaState).toBeNull();
-      expect(result.loadBidBreakdownState).toBe('init');
+      expect(result.loadBidBreakdownState).toBe('Init');
     });
   });
 });

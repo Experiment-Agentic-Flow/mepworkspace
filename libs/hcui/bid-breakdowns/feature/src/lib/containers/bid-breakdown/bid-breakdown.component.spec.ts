@@ -26,7 +26,7 @@ describe('BidBreakdownComponent', () => {
     },
   ] as BidBreakdown[];
   beforeEach(async () => {
-    loadBidBreakdownState = signal<LoadBidBreakdownState>('loading');
+    loadBidBreakdownState = signal<LoadBidBreakdownState>('Loading');
     calculationStatus = signal<CalculationStatusState>('PendingCalculation');
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       initBidBreakdownView: jest.fn(),
@@ -71,13 +71,13 @@ describe('BidBreakdownComponent', () => {
   });
 
   describe('isLoading', () => {
-    ['loading', 'calculating'].forEach((state) => {
+    ['Loading', 'Calculating'].forEach((state) => {
       it(`should return true when loadBidBreakdownState is ${state}`, () => {
         loadBidBreakdownState.set(state as LoadBidBreakdownState);
         expect(component.isLoading()).toBe(true);
       });
     });
-    ['success', 'error', 'init'].forEach((state) => {
+    ['Success', 'Error', 'Init'].forEach((state) => {
       it(`should return false when loadBidBreakdownState is ${state}`, () => {
         loadBidBreakdownState.set(state as LoadBidBreakdownState);
         expect(component.isLoading()).toBe(false);
@@ -86,12 +86,12 @@ describe('BidBreakdownComponent', () => {
   });
 
   describe('isSuccess', () => {
-    it('should return true when loadBidBreakdownState is success', () => {
-      loadBidBreakdownState.set('success');
+    it('should return true when loadBidBreakdownState is Success', () => {
+      loadBidBreakdownState.set('Success');
       expect(component.isSuccess()).toBe(true);
     });
 
-    ['loading', 'calculating', 'error', 'init'].forEach((state) => {
+    ['Loading', 'Calculating', 'Error', 'Init'].forEach((state) => {
       it(`should return false when loadBidBreakdownState is ${state}`, () => {
         loadBidBreakdownState.set(state as LoadBidBreakdownState);
         expect(component.isSuccess()).toBe(false);
