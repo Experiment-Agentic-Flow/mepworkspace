@@ -6,6 +6,9 @@
 .env.*
 !.env.*.example
 
+# Local MCP configuration
+.mcp.json
+
 # VS Code personal/local settings — not repo-wide config
 .vscode/settings.json
 
@@ -20,3 +23,7 @@ playwright-report/
 # committed with Azure App Config KEY references only — never real credentials.
 # If you temporarily replace UserName / Password with real values for local testing,
 # do NOT commit those changes. Use "git restore" to discard them before pushing.
+
+# Runtime-provisioned ids written when afterEach cleanup fails or is interrupted.
+# Never committed — global-teardown.ts reads this file for post-suite cleanup.
+config/environments/.runtime-ids.json

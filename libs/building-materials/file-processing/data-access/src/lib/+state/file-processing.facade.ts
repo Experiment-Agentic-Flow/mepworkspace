@@ -62,6 +62,9 @@ export class FileProcessingFacade {
   );
   downloadRawFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.downloadRawFileSuccess));
   downloadRawFileFailure$ = this.actions$.pipe(ofType(FileProcessingActions.downloadRawFileFailure));
+  calculationChanges$ = this.store.pipe(select(FileProcessingSelectors.selectCalculationChanges));
+  getCalculationChangesSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationChangesSuccess));
+  getCalculationChangesFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationChangesFailure));
 
   private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
   readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
@@ -187,5 +190,9 @@ export class FileProcessingFacade {
 
   downloadRawFile(fileId: string): void {
     this.store.dispatch(FileProcessingActions.downloadRawFile({ fileId }));
+  }
+
+  getCalculationChanges(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getCalculationChanges({ fileId }));
   }
 }
