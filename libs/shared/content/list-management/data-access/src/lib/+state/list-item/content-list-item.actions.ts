@@ -30,7 +30,7 @@ export const itemUpdatedFailure = createAction(
 
 export const itemListIdUpdatedSuccess = createAction('[Content List Management] Item List Id Updated Success');
 
-export const itemListIdUpdatedFailure = createAction('[Content List Management] Item List IdUpdated Failure');
+export const itemListIdUpdatedFailure = createAction('[Content List Management] Item List Id Updated Failure');
 
 export const itemSelectedToAdd = createAction(
   '[Content List Management] Item Selected To Add',
