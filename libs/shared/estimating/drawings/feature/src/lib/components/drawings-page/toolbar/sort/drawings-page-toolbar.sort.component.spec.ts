@@ -13,12 +13,20 @@ describe('DrawingsSortDropdownComponent', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
-    drawingsFacade = MockService(DrawingsFacade, {
-      activeSort: signal([{ sortBy: 'numberText', sortOrder: 'asc' }] as {
+    const activeSort = signal<
+      {
         sortBy: keyof Drawing;
         sortOrder: 'asc' | 'desc';
-      }[]),
-      sortDrawings: jest.fn(),
+      }[]
+    >([
+      { sortBy: 'numberText', sortOrder: 'asc' },
+      { sortBy: 'name', sortOrder: 'asc' },
+    ]);
+    drawingsFacade = MockService(DrawingsFacade, {
+      activeSort,
+      sortDrawings: jest.fn((sortOptions) => {
+        activeSort.set(sortOptions);
+      }),
     });
 
     await TestBed.configureTestingModule({
@@ -72,5 +80,19 @@ describe('DrawingsSortDropdownComponent', () => {
       { sortBy: 'numberText', sortOrder: 'asc' },
       { sortBy: 'name', sortOrder: 'asc' },
     ]);
+  });
+
+  describe('sortLabelIcon', () => {
+    it('should return sort-down icon when selected option is ascending', () => {
+      const subject = createComponent();
+      subject.onSelectChange(subject.options.find((option) => option.key === 'numberText'));
+      expect(subject.sortLabelIcon()).toBe('assets/estimation/images/sort-down.svg');
+    });
+
+    it('should return sort-up icon when selected option is descending', () => {
+      const subject = createComponent();
+      subject.onSelectChange(subject.options.find((option) => option.key === 'uploadedMostRecentFirst'));
+      expect(subject.sortLabelIcon()).toBe('assets/estimation/images/sort-up.svg');
+    });
   });
 });

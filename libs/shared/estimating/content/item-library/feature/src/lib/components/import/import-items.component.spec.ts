@@ -1,4 +1,10 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange, provideZoneChangeDetection, WritableSignal } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  signal,
+  SimpleChange,
+  provideZoneChangeDetection,
+  WritableSignal,
+} from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
@@ -21,6 +27,7 @@ describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
   let fixture: ComponentFixture<ImportItemsComponent>;
   let isNALicenseSignal: WritableSignal<boolean>;
+  let isUkLicenseSignal: WritableSignal<boolean>;
 
   beforeEach(waitForAsync(() => {
     jest.resetAllMocks();
@@ -59,7 +66,8 @@ describe('ImportItemsComponent', () => {
           provide: FeatureFlagsApi,
           useFactory: () => {
             isNALicenseSignal = signal(false);
-            return { isNALicense: isNALicenseSignal, getFlagStatus: () => signal(false) };
+            isUkLicenseSignal = signal(false);
+            return { isNALicense: isNALicenseSignal, isUkLicense: isUkLicenseSignal, getFlagStatus: () => signal(false) };
           },
         },
         provideZoneChangeDetection(),
@@ -1051,6 +1059,27 @@ describe('ImportItemsComponent', () => {
       expect(component.invalidMappingKeys.has('topLevelFolder')).toBe(true);
       expect(component.invalidMappingKeys.has('description')).toBe(true);
       expect(component.invalidMappingKeys.has('measureType')).toBe(true);
+    });
+
+    [{ region: 'UK', isUkLicense: true }, { region: 'NA', isUkLicense: false }].forEach(({ region, isUkLicense }) => {
+    it(`should replace priceCode column mapping key with ${region === 'UK' ? 'tsi' : 'upc'} for ${region} region`, () => {
+      isUkLicenseSignal.set(isUkLicense);
+      const file = new File(['Description,Supplier,Total price,Price code'], 'test.csv', { type: 'text/csv' });
+      component.pendingFile = file;
+      component.onMappingChanged({ key: 'topLevelFolder', required: true }, { value: 'Top Level Folder' });
+      component.onMappingChanged({ key: 'description', required: true }, { value: 'Description' });
+      component.onMappingChanged({ key: 'measureType', required: true }, { value: 'Total price' });
+      component.onMappingChanged({ key: 'priceCode', required: false }, { value: 'Price code' });
+      fixture.detectChanges();
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      jest.spyOn(importItemsFacade, 'startImport');
+
+      const continueImportButton = fixture.debugElement.query(By.css(`[data-test-button='continue']`))
+        .nativeElement as HTMLButtonElement;
+      continueImportButton.click();
+
+      expect(component.columnMappings['priceCode']).toBeUndefined();
+      expect(component.columnMappings[region === 'UK' ? 'tsi' : 'upc']).toEqual('Price code');
     });
 
     it('should not emit start file import event when columns mapping is not completed and user clicks continue button', () => {

@@ -2,12 +2,12 @@ import { Injectable } from '@angular/core';
 import { CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import {
   Assembly,
-  AssemblyItem,
-  NewAssemblyComponent,
-  AssemblyDefinition,
   AssemblyComponentDefinition,
+  AssemblyDefinition,
+  AssemblyItem,
   AssemblyView,
   AssemblyViewComponent,
+  NewAssemblyComponent,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
@@ -91,7 +91,7 @@ export class AssemblyMapperService {
       size: lineItem.sizeString,
       totalQuantity: lineItem.quantity,
       unitPrice: lineItem.unitPrice,
-      netPrice: lineItem.netPrice
+      netPrice: lineItem.netPrice,
     };
 
     return assemblyItem;

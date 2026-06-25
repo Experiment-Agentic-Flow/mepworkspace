@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { ComponentDefinition, EstimateLineItem, CreateComponentLineItemRequest } from '@hcworkspace/takeoff/estimate/model';
+import {
+  ComponentDefinition,
+  CreateComponentLineItemRequest,
+  EstimateLineItem,
+  NewAssemblyHeader,
+} from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable({
   providedIn: 'root',
@@ -19,6 +24,29 @@ export class EstimateLineItemMapper {
       calculationBaseType: lineItem.assemblyProperties?.calculationBase,
       itemFrequency: lineItem.assemblyProperties?.itemFrequency ?? 0,
       itemQuantity: lineItem.assemblyProperties?.itemQuantity ?? 0,
+      id: lineItem.id,
+    };
+  }
+
+  mapToNewAssemblyHeader(lineItem: EstimateLineItem): NewAssemblyHeader {
+    return {
+      annotationGroupId: lineItem.annotationGroupId,
+      assemblyCategory: lineItem.assemblyCategory,
+      assemblyType: lineItem.assemblyType,
+      assemblyCount: lineItem.assemblyCount ?? 0,
+      assemblyLength: lineItem.assemblyLength ?? 0,
+      catalog: lineItem.catalog,
+      description: lineItem.itemDescription,
+      drawingId: lineItem.drawingId,
+      id: lineItem.id,
+      itemId: lineItem.itemId,
+      workBreakdown1: lineItem.workBreakdown1,
+      workBreakdown2: lineItem.workBreakdown2,
+      workBreakdown3: lineItem.workBreakdown3,
+      workBreakdown4: lineItem.workBreakdown4,
+      workBreakdown5: lineItem.workBreakdown5,
+      workBreakdown6: lineItem.workBreakdown6,
+      wbsMetadata: lineItem.wbsMetadata,
     };
   }
 
