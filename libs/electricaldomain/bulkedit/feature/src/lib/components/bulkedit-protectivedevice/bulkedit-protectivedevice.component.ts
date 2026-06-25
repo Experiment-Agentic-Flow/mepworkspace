@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, NgZone, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -56,6 +56,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly tooltipTextColumns = ['displayableOwnerName', 'protectedComponentName'] as const;
   private readonly tooltipDeviceColumns = [OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase()] as const;
   private readonly tooltipResizeObservers = new Map<HTMLElement, ResizeObserver>();
+  private readonly ngZone = inject(NgZone);
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
   private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingProtectiveDevicesSignal);
@@ -764,9 +765,15 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
     const applyTooltip = () => this.setTooltip(textElement);
 
-    requestAnimationFrame(applyTooltip);
+    // Run outside NgZone since setTooltip only mutates DOM attributes, not Angular state.
+    // This avoids unnecessary change detection cycles while staying explicit about timing.
+    this.ngZone.runOutsideAngular(() => {
+      requestAnimationFrame(applyTooltip);
+    });
 
-    const observer = new ResizeObserver(applyTooltip);
+    const observer = new ResizeObserver(() => {
+      this.ngZone.runOutsideAngular(applyTooltip);
+    });
     observer.observe(cellElement);
     if (textElement !== cellElement) {
       observer.observe(textElement);
