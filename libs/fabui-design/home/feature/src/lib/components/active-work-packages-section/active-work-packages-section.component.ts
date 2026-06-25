@@ -35,7 +35,11 @@ export class ActiveWorkPackagesSectionComponent {
   }
 
   canOpenFocusView(wp: DashboardWorkPackage): boolean {
-    return canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id), !!findSeedForWorkPackageId(wp.id));
+    return canOpenWorkPackageFocusView(
+      wp,
+      findRuntimeModelKeyForWorkPackageId(wp.id),
+      findSeedForWorkPackageId(wp.id) != null
+    );
   }
 
   isOverdue(wp: DashboardWorkPackage): boolean {

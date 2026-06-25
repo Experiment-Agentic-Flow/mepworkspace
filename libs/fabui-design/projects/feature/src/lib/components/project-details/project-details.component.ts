@@ -41,6 +41,7 @@ import {
 import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/project-dashboard.component';
+import { resolveProjectDashboardWpFocusAction } from './project-details-wp-focus.util';
 import { WorkPackagesComponent, CreateWorkPackageFormData, CreatedFor3DEvent } from '@hcworkspace/fabui-design/work-packages/feature';
 import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload, WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
@@ -677,26 +678,25 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   }
 
   onOpenWorkPackageInViewerFromDashboard(wp: WpWorkPackage): void {
-    const proj = this.project();
-    const parentRef = proj
-      ? {
-          id: proj.id,
-          name: proj.name ?? undefined,
-          trimbleConnect: proj.trimbleConnect?.projectId
-            ? { projectId: proj.trimbleConnect.projectId }
-            : undefined,
-        }
-      : undefined;
+    const action = resolveProjectDashboardWpFocusAction(
+      this.featureVisibility.isVisible('focus')(),
+      this.project()
+    );
+
+    if (action.type === 'hidden') {
+      this.toastService.info('Focus workflow is hidden in the current visibility profile');
+      return;
+    }
+    if (action.type === 'no-project') {
+      return;
+    }
 
     this.wpFocusContext.navigateWorkPackageToFocusPage(
       wp,
-      parentRef,
+      action.parentRef,
       this.router,
       this.toastService,
-      {
-        commands: ['/projects', proj?.id ?? ''],
-        queryParams: { tab: 'dashboard' },
-      },
+      action.returnTarget
     );
   }
 
