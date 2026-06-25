@@ -96,7 +96,8 @@
  * `estimate-trade-service-item-takeoff.spec.ts` and running the spec once.
  *
  * @see audit-trail-grid.page.ts — `verifyRowFromBackend` consumes this map.
- * @see estimate-trade-service-item-takeoff.spec.ts — sole caller as of this PR.
+ * @see estimate-trade-service-item-takeoff.spec.ts
+ * @see replace-item-trade-service-item.spec.ts
  */
 export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
   // Identity mappings — same name on both sides.
