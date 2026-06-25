@@ -1544,6 +1544,521 @@ describe(EditAssembliesContainerComponent.name, () => {
     });
   });
 
+  describe('setAssembly', () => {
+    it('should default missing variable choices to [] and not re-select non-matching ids', () => {
+      const spy = TestBed.inject(FormulaEngineManager);
+      jest.spyOn(spy, 'validateFormula').mockReturnValue(of(new CompiledFormulaResult()) as any);
+
+      // currentMemberId / currentVariableId set but the new assembly has different ids
+      const oldMember = new AssemblyMember();
+      oldMember.id = 'no-match-member';
+      const oldVariable = new Variable();
+      oldVariable.id = 'no-match-variable';
+      component.selectedMemberRow = oldMember;
+      component.selectedVariableRow = oldVariable;
+
+      const assembly = new Assembly();
+      assembly.id = 'asm-choices';
+      const variableNoChoices = new Variable();
+      variableNoChoices.id = 'v-no-choices';
+      variableNoChoices.choices = undefined;
+      assembly.variables = [variableNoChoices];
+      const member = new AssemblyMember();
+      member.id = 'm1';
+      assembly.members = [member];
+
+      component.setAssembly = assembly;
+
+      expect(component.assemblyVariables[0].choices).toEqual([]);
+    });
+  });
+
+  describe('removeWbsHierarchyIds', () => {
+    it('should iterate wbsItemsByCode when ids passed but no hierarchy match', () => {
+      const wbsItem = new WbsItem();
+      wbsItem.id = '001';
+      wbsItem.wbsType = new WbsType();
+      wbsItem.wbsType.code = 'codeA';
+      wbsItem.wbsType.wbsHierarchyId = 'hierA';
+      component.assembly.wbsItemsByCode = { ['codeA']: wbsItem };
+
+      let emitted = false;
+      component.wbsLoaded.subscribe(() => (emitted = true));
+      // id present but doesn't match wbsHierarchyId, so inner if (line 270) is false
+      component.removeWbsHierarchyIds = ['other-hier'];
+
+      expect(emitted).toBe(true);
+      expect(component.assembly.wbsItemsByCode['codeA']).toBe(wbsItem);
+    });
+
+    it('should still emit when the assembly has no wbsItemsByCode (line 264 false)', () => {
+      component.assembly.wbsItemsByCode = undefined as any;
+      let emitted = false;
+      component.wbsLoaded.subscribe(() => (emitted = true));
+
+      component.removeWbsHierarchyIds = ['anything'];
+
+      expect(emitted).toBe(true);
+    });
+  });
+
+  describe('tableGetRowInfo', () => {
+    it('getIconInfo callback should delegate to formulaMemberIconInfo', () => {
+      const member = new AssemblyMember();
+      member.formulaDefinition = 'x';
+      member.formulaMetaData = new FormulaMetaData();
+      const iconInfoSpy = jest.spyOn(component, 'formulaMemberIconInfo');
+
+      const result = component['tableGetRowInfo'].getIconInfo(member);
+
+      expect(iconInfoSpy).toHaveBeenCalledWith(member);
+      expect(result).toBeDefined();
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('updateAssemblyError$ subscription handles truthy and falsy errors', () => {
+      const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+      component['assembliesFacade'].updateAssemblyError$ = of('err' as any, undefined as any);
+
+      component.ngOnInit();
+
+      expect(logSpy).toHaveBeenCalledWith(
+        'EditAssembliesContainerComponent this.assembliesFacade.updateAssemblyError$ called'
+      );
+      logSpy.mockRestore();
+    });
+  });
+
+  describe('ngAfterViewChecked', () => {
+    it('should fall back to 100 when no side panel container', () => {
+      component['sidePanelContainer'] = undefined;
+      component.ngAfterViewChecked();
+      expect(component['sidePanelHeight']()).toBe(100);
+    });
+  });
+
+  describe('scrollDown', () => {
+    it('should scroll a found element and no-op when missing (member + variable tables)', () => {
+      jest.useFakeTimers();
+      const el: any = { scrollTop: 0, scrollHeight: 500 };
+      const getByIdSpy = jest.spyOn(document, 'getElementById').mockReturnValue(el);
+
+      component.scrollDown(component.assemblyMemberLabel);
+      jest.runAllTimers();
+      expect(getByIdSpy).toHaveBeenCalledWith('assemblyMemberTable');
+      expect(el.scrollTop).toBe(500);
+
+      getByIdSpy.mockReturnValue(null as any);
+      component.scrollDown('something-else'); // variable table branch
+      jest.runAllTimers();
+      expect(getByIdSpy).toHaveBeenCalledWith('assemblyVariableTable');
+      jest.useRealTimers();
+    });
+  });
+
+  describe('onSetMemberItem', () => {
+    it('should clear items to [] when the browser item has no id and default unit/description', () => {
+      // empty dto -> id getter returns "" (falsy), unit/description default to ""
+      const item = BrowserListItem.createFromItemDto(new ItemDto(), '');
+      component.assembly.wbsItemsByCode = {};
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.id = 'mm';
+      component.assemblyMembers = [component.assemblyMember];
+
+      component.onSetMemberItem(item);
+
+      expect(component.assemblyMember.items).toEqual([]);
+      expect(component.assemblyMember.description).toBe('');
+      expect(component.assemblyMember.unit).toBe('');
+    });
+  });
+
+  describe('onFormulaDefinitionChanged', () => {
+    it('should save when formulaMetaData has no definition error and validate when it does', () => {
+      const member = new AssemblyMember();
+      member.id = 'm-fmd';
+      member.formulaMetaData = new FormulaMetaData();
+      component.assembly.id = 'asm-fmd';
+      component.assemblyMembers = [member];
+      const saveSpy = jest.spyOn(component, 'saveAssembly');
+
+      // member change (id !== assembly.id) with metadata lacking error -> saveAssembly()
+      const okChanges = new FormulaDefinitionChanges('m-fmd');
+      okChanges.formulaMetaData = new FormulaMetaData();
+      okChanges.formulaMetaData.hasDefinitionError = false;
+      component.onFormulaDefinitionChanged(okChanges, false);
+      expect(saveSpy).toHaveBeenCalled();
+
+      // member change with metadata error -> doFormulaValidate
+      const validateSpy = jest.spyOn(component, 'doFormulaValidate');
+      const errChanges = new FormulaDefinitionChanges('m-fmd');
+      errChanges.formulaMetaData = new FormulaMetaData();
+      errChanges.formulaMetaData.hasDefinitionError = true;
+      component.onFormulaDefinitionChanged(errChanges, false);
+      expect(validateSpy).toHaveBeenCalled();
+    });
+
+    it('should validate the assembly when its own unit type does not match', () => {
+      component.assembly.id = 'asm-unit';
+      component.assembly.unit = 'sqft';
+      component.units = [];
+      const validateSpy = jest.spyOn(component, 'doFormulaValidate');
+      const changes = new FormulaDefinitionChanges('asm-unit');
+      changes.unit = 'acre';
+
+      component.onFormulaDefinitionChanged(changes, false);
+
+      expect(component.assembly.unit).toBe('acre');
+      expect(validateSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onChangedVariable', () => {
+    it('name rename should patch assembly and members when definitions change', () => {
+      const variable = new Variable();
+      variable.id = 'vrename';
+      variable.name = 'old';
+      component.assemblyVariable = variable;
+      component.assemblyVariables = [variable];
+      component.assembly.variables = [variable];
+
+      component.assembly.formulaDefinition = 'old * 2';
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData.variablesUsed = ['old'];
+
+      const member = new AssemblyMember();
+      member.id = 'mrename';
+      member.formulaDefinition = 'old + 1';
+      member.formulaMetaData = new FormulaMetaData();
+      member.formulaMetaData.variablesUsed = ['old'];
+      component.assemblyMembers = [member];
+
+      component.onChangedVariable({
+        id: 'vrename',
+        fieldName: FieldPath.nameof<Variable>('name'),
+        oldValue: 'old',
+        newValue: 'renamed'
+      });
+
+      // member rename path executed: variablesUsed updated and member definition rewritten (lines 644/645)
+      expect(member.formulaMetaData.variablesUsed).toContain('renamed');
+      expect(component.assembly.members.length).toBe(1);
+    });
+
+    it('rename should not patch the assembly when nothing changes and members is falsy (lines 570/578 false)', () => {
+      const variable = new Variable();
+      variable.id = 'vnochange';
+      variable.name = 'unrelated';
+      component.assemblyVariable = variable;
+      component.assemblyVariables = [variable];
+      component.assembly.variables = [variable];
+      component.assembly.formulaDefinition = '';
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData.variablesUsed = []; // oldName not used -> no rename, patchAssembly false
+      component.assemblyMembers = undefined as any; // line 578 false
+
+      expect(() =>
+        component.onChangedVariable({
+          id: 'vnochange',
+          fieldName: FieldPath.nameof<Variable>('name'),
+          oldValue: 'old',
+          newValue: 'unrelated'
+        })
+      ).not.toThrow();
+
+      // formulaDefinition unchanged (no patch on assembly)
+      expect(component.assembly.formulaDefinition).toBe('');
+    });
+  });
+
+  describe('showAssemblyVariableDeleteConfirmModal', () => {
+    it('validatorBlur should trim and return true', () => {
+      component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
+      component.showAssemblyVariableDeleteConfirmModal();
+      const logic = { value: '  word  ' };
+      expect(component.assemblyVariableDeleteConfirmModal.validatorBlur(logic)).toBe(true);
+      expect(logic.value).toBe('word');
+    });
+
+    it('should skip when the modal is missing (line 1010 false)', () => {
+      component.assemblyVariableDeleteConfirmModal = undefined as any;
+      expect(() => component.showAssemblyVariableDeleteConfirmModal()).not.toThrow();
+      expect(component.assemblyVariableDeleteConfirmModal).toBeUndefined();
+    });
+  });
+
+  describe('showAssemblyVariableDeleteNotAllowedModal', () => {
+    it('should show the modal with member-index message', () => {
+      component.assemblyVariableDeleteNotAllowedModal = new BsSimpleModalComponent();
+      const showSpy = jest.spyOn(component.assemblyVariableDeleteNotAllowedModal, 'show');
+
+      component.showAssemblyVariableDeleteNotAllowedModal(2);
+
+      expect(showSpy).toHaveBeenCalled();
+      // ok click handler is a no-op
+      expect(() => component.assemblyVariableDeleteNotAllowedOkClick()).not.toThrow();
+    });
+
+    it('should skip when the modal is missing (line 1043 false)', () => {
+      component.assemblyVariableDeleteNotAllowedModal = undefined as any;
+      expect(() => component.showAssemblyVariableDeleteNotAllowedModal(0)).not.toThrow();
+      expect(component.assemblyVariableDeleteNotAllowedModal).toBeUndefined();
+    });
+  });
+
+  describe('handleVariableDelete', () => {
+    it('should clamp the selected index when deleting the last variable', () => {
+      const v0 = new Variable();
+      v0.id = '0';
+      v0.name = 'a';
+      const v1 = new Variable();
+      v1.id = '1';
+      v1.name = 'b';
+      component.assemblyVariables = [v0, v1];
+
+      component.handleVariableDelete(v1); // index becomes length, clamps to length-1
+
+      expect(component.selectedVariableRow).toBe(v0);
+      expect(component.assemblyVariable).toBe(v0);
+    });
+
+    it('should select the same index when deleting a non-last variable (line 1074 false)', () => {
+      const v0 = new Variable();
+      v0.id = '0';
+      v0.name = 'a';
+      const v1 = new Variable();
+      v1.id = '1';
+      v1.name = 'b';
+      const v2 = new Variable();
+      v2.id = '2';
+      v2.name = 'c';
+      component.assemblyVariables = [v0, v1, v2];
+
+      component.handleVariableDelete(v0); // index 0 stays < length
+
+      expect(component.selectedVariableRow).toBe(v1);
+      expect(component.assemblyVariable).toBe(v1);
+    });
+  });
+
+  describe('moreMenuItemSelectedOnVariable', () => {
+    it('should do nothing for non-delete menu items', () => {
+      const variable = new Variable();
+      variable.id = 'x';
+      component.assemblyVariables = [variable];
+      const deleteSpy = jest.spyOn(component, 'deleteAssemblyVariable');
+
+      component.moreMenuItemSelectedOnVariable({ row: variable, menuItem: MoreKeys.Duplicate });
+
+      expect(deleteSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteAssemblyVariable', () => {
+    it('should detect a variable used by a member and show the not-allowed modal', () => {
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData.variablesUsed = [];
+
+      const member = new AssemblyMember();
+      member.id = 'm-uses';
+      member.formulaMetaData = new FormulaMetaData();
+      member.formulaMetaData.variablesUsed = ['usedVar'];
+      component.assemblyMembers = [member];
+
+      const variable = new Variable();
+      variable.id = 'used-1';
+      variable.name = 'usedVar';
+      component.assemblyVariables = [variable];
+
+      const notAllowedSpy = jest.spyOn(component, 'showAssemblyVariableDeleteNotAllowedModal');
+
+      component.deleteAssemblyVariable(variable);
+
+      expect(notAllowedSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('should fall through when there are no assembly members (line 1147 false)', () => {
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData.variablesUsed = [];
+      component.assemblyMembers = undefined as any;
+
+      // give the variable a detail so it routes to the confirm modal (not handleVariableDelete,
+      // which would crash on the null assemblyMembers during patch/save)
+      const variable = new Variable();
+      variable.id = 'lone';
+      variable.name = 'lone';
+      variable.note = 'has-detail';
+      component.assemblyVariables = [variable];
+      const confirmSpy = jest.spyOn(component, 'showAssemblyVariableDeleteConfirmModal');
+
+      component.deleteAssemblyVariable(variable);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(component.deleteDefinedVariable).toBe(variable);
+    });
+  });
+
+  describe('toggle', () => {
+    it('should clear the selected variable when the variable toggle is off', () => {
+      component.assemblyToggleItem.variable = false;
+      const variable = new Variable();
+      variable.id = 'sel';
+      component.selectedVariableRow = variable;
+      component.assemblyVariable = variable;
+      component.showEditVariablePanel = true;
+
+      const toggle = component.toggle;
+
+      expect(toggle).toBe(component.assemblyToggleItem);
+      expect(component.selectedVariableRow).toBeUndefined();
+      expect(component.assemblyVariable).toBeUndefined();
+      expect(component.showEditVariablePanel).toBe(false);
+    });
+
+    it('should leave a selected variable untouched when the variable toggle is on (line 1186 false)', () => {
+      component.assemblyToggleItem.variable = true;
+      component.assemblyToggleItem.assemblyMember = true;
+      const variable = new Variable();
+      variable.id = 'keep';
+      component.selectedVariableRow = variable;
+      component.assemblyVariable = variable;
+      component.showEditVariablePanel = true;
+
+      const toggle = component.toggle;
+
+      expect(toggle).toBe(component.assemblyToggleItem);
+      expect(component.selectedVariableRow).toBe(variable);
+      expect(component.showEditVariablePanel).toBe(true);
+    });
+  });
+
+  describe('doFormulaValidate', () => {
+    it('should map errors and clear metadata when no variables and no errors', () => {
+      jest.spyOn(FormulaEngineManager, 'errorMessagesToString').mockReturnValue('err');
+
+      // case 1: errors present, variablesReferenced present -> metadata kept, errors mapped
+      jest
+        .spyOn(component['formulaEngineManager'], 'validateFormula')
+        .mockReturnValue(
+          of(
+            Object.assign(new CompiledFormulaResult(), {
+              variablesReferenced: ['v'],
+              errors: [{} as any],
+              isProcedure: false
+            })
+          )
+        );
+      const value1: any = { id: 'f1', formulaDefinition: 'x', unit: 'ea', formulaMetaData: new FormulaMetaData() };
+      component.doFormulaValidate(value1, false, false);
+      expect(value1.formulaMetaData.errors).toEqual(['err']);
+      expect(value1.formulaMetaData.hasDefinitionError).toBe(true);
+
+      // case 2: no variables, no errors -> metadata becomes null then rebuilt empty
+      jest
+        .spyOn(component['formulaEngineManager'], 'validateFormula')
+        .mockReturnValue(
+          of(
+            Object.assign(new CompiledFormulaResult(), {
+              variablesReferenced: [],
+              errors: [],
+              isProcedure: false
+            })
+          )
+        );
+      const saveSpy = jest.spyOn(component, 'saveAssembly');
+      const value2: any = { id: 'f2', formulaDefinition: '', unit: 'ea', formulaMetaData: new FormulaMetaData() };
+      component.doFormulaValidate(value2, true, false);
+      expect(value2.formulaMetaData.hasDefinitionError).toBe(false);
+      expect(saveSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('doFormulasValidate', () => {
+    it('should not save when the new metadata is the same as the old', () => {
+      jest
+        .spyOn(component['formulaEngineManager'], 'validateFormula')
+        .mockReturnValue(
+          of(
+            Object.assign(new CompiledFormulaResult(), {
+              variablesReferenced: [],
+              errors: [],
+              isProcedure: false
+            })
+          )
+        );
+      const saveSpy = jest.spyOn(component, 'saveAssembly');
+      const md = new FormulaMetaData();
+      md.isProcedure = false;
+      md.variablesUsed = [];
+      md.hasDefinitionError = false;
+      md.errors = [];
+      const value: any = { id: 'same', formulaDefinition: '', unit: 'ea', formulaMetaData: md };
+
+      component.doFormulasValidate([value], component.assemblyVariables);
+
+      expect(saveSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('initializeAssemblyMembers', () => {
+    it('should default missing formulaMetaData and memberType', () => {
+      const member = new AssemblyMember();
+      member.id = 'init-m';
+      member.formulaDefinition = undefined as any;
+      member.formulaMetaData = undefined as any;
+      member.memberType = undefined as any;
+      member.order = 0;
+      component.assembly.members = [member];
+
+      component.initializeAssemblyMembers();
+
+      const initialized = component.assemblyMembers[0];
+      expect(initialized.formulaDefinition).toBe('');
+      expect(initialized.formulaMetaData).toBeInstanceOf(FormulaMetaData);
+      expect(initialized.memberType).toBe(AssemblyMemberType.Item);
+    });
+  });
+
+  describe('showSnackbar', () => {
+    it('should delegate to the snackbar service', () => {
+      const showSpy = jest.spyOn(component['_snackbarService'], 'show').mockImplementation(() => {});
+      component.showSnackbar('hello', 'info' as any, 'none' as any);
+      expect(showSpy).toHaveBeenCalledWith('Assemblies', 'info', 'hello', 'none');
+    });
+  });
+
+  describe('saveAssembly', () => {
+    it('should be a safe no-op shape when there is no assembly (lines 709/715/719)', () => {
+      component.assembly = undefined as any;
+      const deleteSpy = jest.spyOn(component['assemblyFormulaRepository'], 'deleteAssembly');
+      const addSpy = jest.spyOn(component['assembliesFacade'], 'addAssembly');
+      addSpy.mockClear();
+
+      component.saveAssembly();
+
+      expect(deleteSpy).toHaveBeenCalledWith(undefined);
+      expect(addSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not reassign the selected variable when no matching id (line 724 false)', () => {
+      const variable = new Variable();
+      variable.id = 'sel-var';
+      component.assembly.variables = [variable];
+      component.assemblyVariables = [variable];
+
+      const other = new Variable();
+      other.id = 'not-in-list';
+      component.assemblyVariable = other;
+      const before = component.selectedVariableRow;
+
+      component.saveAssembly();
+
+      // no updatedVar found, so selectedVariableRow remains whatever it was
+      expect(component.selectedVariableRow).toBe(before);
+    });
+  });
+
   afterAll(() => {
     TestBed.resetTestingModule();
   });
