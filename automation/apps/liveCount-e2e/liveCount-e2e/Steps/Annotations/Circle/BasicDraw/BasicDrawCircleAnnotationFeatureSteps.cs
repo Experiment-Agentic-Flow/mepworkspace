@@ -348,7 +348,7 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
 
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
-      _drawingsHelper.ClickScaleDropdownUpdateScale(0, "3/16\" = 1'");
+      _drawingsHelper.ClickScaleDropdownUpdateScale(1, "3/16\" = 1'");
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCircleCoords);

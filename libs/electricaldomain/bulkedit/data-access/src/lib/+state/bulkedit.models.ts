@@ -563,16 +563,37 @@ export interface DisplayableDiversityFactor {
   calculatedDiversityFactor?: number | null;
 }
 
+export interface DisplayableDomesticLighting {
+  domesticLightingValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableSocketIsForSpecificEquipment {
+  socketIsForSpecificEquipmentValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableSocketUsedUnderSupervision {
+  socketUsedUnderSupervisionValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableIs30mARcdRequired {
+  is30mARcdRequiredValue?: boolean | null;
+  available?: boolean | null;
+}
+
 export interface DisplayableLoadType {
   descriptionDisplayName?: string | null;
-  isDomesticLightingAvailable?: boolean | null;
+  domesticLighting?: DisplayableDomesticLighting | null;
   lengthToFirstFittingAvailable?: boolean | null;
   lengthToFirstFittingValidation?: NumberValidation | null;
   installedInLocationWhichRequiresAfddAvailable?: boolean | null;
-  socketIsForSpecificEquipmentAvailable?: boolean | null;
+  socketIsForSpecificEquipment?: DisplayableSocketIsForSpecificEquipment | null;
   socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
-  socketUsedUnderSupervisionAvailable?: boolean | null;
+  socketUsedUnderSupervision?: DisplayableSocketUsedUnderSupervision | null;
   socketNotInDwellingAvailable?: boolean | null;
+  is30mARcdRequired?: DisplayableIs30mARcdRequired | null;
 }
 
 export interface DisplayableLoading {

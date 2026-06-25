@@ -1,4 +1,4 @@
-import { Component, Directive, Input, TemplateRef, ViewContainerRef } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Directive, Input, NO_ERRORS_SCHEMA, TemplateRef, ViewContainerRef } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { BadgeCellTemplateComponent } from './badge-cell-template.component';
@@ -43,6 +43,7 @@ describe('BadgeCellTemplate', () => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule],
         declarations: [BadgeWrapperComponent, BadgeCellTemplateComponent, MockTranslocoDirective],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
         providers: [
           {
             provide: TranslocoService,
