@@ -16,15 +16,6 @@
   flex-direction: column;
   gap: 12px;
   padding: 8px 0;
-
-  .selected-item-description {
-    font-weight: 800;
-    font-size: 13px;
-  }
-
-  > button {
-    align-self: flex-start;
-  }
 }
 
 .header-details-container {
@@ -60,11 +51,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 0;
+
+  .stage-title {
+    font-weight: 800;
+    font-size: 13px;
+  }
 }
 
-.stage-title {
-  font-weight: 800;
-  font-size: 13px;
+.back-button {
+  align-self: flex-start;
 }
 
 .add-from-library-button {

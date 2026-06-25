@@ -71,10 +71,12 @@ export class SpecializedTakeoffPanelComponent {
     const accessoriesTitle = this.translocoService.translate(
       `${featureScopeName}.specializedTakeoffPanel.accessoriesTitle`
     );
+    const wiringTitle = this.translocoService.translate(`${featureScopeName}.specializedTakeoffPanel.wiringTitle`);
 
     return [
       { key: SpecializedTakeoffStages.BaseAssembly, title: baseAssemblyDescription },
       { key: SpecializedTakeoffStages.Accessories, title: accessoriesTitle },
+      { key: SpecializedTakeoffStages.Wiring, title: wiringTitle },
     ];
   });
   readonly SpecializedTakeoffStages = SpecializedTakeoffStages;
