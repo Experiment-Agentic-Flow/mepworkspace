@@ -1265,7 +1265,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       localChanges['description'] = newData.description;
     }
 
-    if('euroClassification' in newData && newData.euroClassification.displayValue) {
+    if('euroClassification' in newData && newData.euroClassification && newData.euroClassification.displayValue) {
       localChanges['euroClassificationDisplayValue'] = newData.euroClassification.displayValue;
     }
 
@@ -1430,8 +1430,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
-    if('euroClassification' in newData) {
-      patch.euroClassification = newData.euroClassification.ec as CableEuroClassification | null;
+    if ('euroClassification' in newData) {
+      patch.euroClassification =
+        newData.euroClassification != null ? (newData.euroClassification.ec as CableEuroClassification | null) : null;
     }
 
     // Configuration
