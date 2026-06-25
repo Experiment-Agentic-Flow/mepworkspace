@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CLOSEOUT_BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
 import {
@@ -31,6 +31,7 @@ describe('BidBreakdownEffects', () => {
   let bidBreakdownService: BidBreakdownService;
   let estimatesApi: EstimatesApi;
   let bidBreakdownFacade: BidBreakdownFacade;
+  let selectedBidBreakdownDefinition: WritableSignal<BidBreakdownDefinition | null>;
   let toastService: ToastService;
   let translocoService: TranslocoService;
 
@@ -62,8 +63,9 @@ describe('BidBreakdownEffects', () => {
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.selectedEstimateId = signal('estimate-123');
 
+    selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(null);
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
-      selectedBidBreakdownDefinition: signal<BidBreakdownDefinition | null>(null),
+      selectedBidBreakdownDefinition,
     });
 
     toastService = MockService(ToastService, {
@@ -375,27 +377,6 @@ describe('BidBreakdownEffects', () => {
     });
   });
 
-  describe('stopHubOnCompletion$', () => {
-    it('should dispatch stopBidBreakdownCalculationHub when calculation is completed', (done) => {
-      // Arrange
-      const subject = getEffects();
-      actions$ = of(
-        BidBreakdownActions.bidBreakdownCalculationCompleted({
-          estimateId: 'est-1',
-          applicationId: 'app-1',
-          customerId: 'customer-1',
-        })
-      );
-
-      // Act
-      subject.stopHubOnCompletion$.subscribe((action) => {
-        // Assert
-        expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub());
-        done();
-      });
-    });
-  });
-
   describe('stopBidBreakdownCalculationHub$', () => {
     it('should dispatch stopSignalRHub with configured bid breakdown hub', (done) => {
       // Arrange
@@ -419,7 +400,7 @@ describe('BidBreakdownEffects', () => {
   describe('reloadBidBreakdownsOnCompleted$', () => {
     it('should dispatch loadBidBreakdowns when selected definition exists', (done) => {
       // Arrange
-      const selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>({
+      selectedBidBreakdownDefinition.set({
         id: 'def-123',
         estimateId: 'est-1',
         name: 'System',
@@ -427,7 +408,6 @@ describe('BidBreakdownEffects', () => {
         roundTotal: 10,
         autoAllocationMethod: 'Material',
       });
-      bidBreakdownFacade.selectedBidBreakdownDefinition = selectedBidBreakdownDefinition;
 
       const subject = getEffects();
 
@@ -449,7 +429,7 @@ describe('BidBreakdownEffects', () => {
 
     it('should not dispatch when no selected definition exists', () => {
       // Arrange
-      bidBreakdownFacade.selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(null);
+      selectedBidBreakdownDefinition.set(null);
 
       const subject = getEffects();
 
@@ -590,7 +570,7 @@ describe('BidBreakdownEffects', () => {
         roundTotal: 10,
         autoAllocationMethod: 'Labour',
       };
-      bidBreakdownFacade.selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(selectedDefinition);
+      selectedBidBreakdownDefinition.set(selectedDefinition);
 
       actions$ = of(signalrConnected(hubConfig));
 
@@ -615,7 +595,7 @@ describe('BidBreakdownEffects', () => {
         roundTotal: 10,
         autoAllocationMethod: 'Labour',
       };
-      bidBreakdownFacade.selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(selectedDefinition);
+      selectedBidBreakdownDefinition.set(selectedDefinition);
 
       actions$ = of(signalrConnected({ hubName: 'DifferentHub', url: 'http://other', connectionId: undefined }));
       const emits: Action[] = [];
@@ -630,7 +610,7 @@ describe('BidBreakdownEffects', () => {
     it('should not dispatch when selected definition is null', () => {
       // Arrange
       const subject = getEffects();
-      bidBreakdownFacade.selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(null);
+      selectedBidBreakdownDefinition.set(null);
 
       actions$ = of(signalrConnected(hubConfig));
       const emits: Action[] = [];
@@ -681,6 +661,26 @@ describe('BidBreakdownEffects', () => {
 
         // Assert
         expect(emits).toEqual([]);
+      });
+    });
+
+    it('should dispatch stopBidBreakdownCalculationHub when calculation fails via SignalR', (done) => {
+      // Arrange
+      const subject = getEffects();
+      actions$ = of(
+        BidBreakdownActions.bidBreakdownCalculationFailed({
+          estimateId: 'est-1',
+          applicationId: 'app-1',
+          customerId: 'customer-1',
+          result: 'Failure',
+        })
+      );
+
+      // Act
+      subject.stopHubOnTerminalState$.subscribe((action) => {
+        // Assert
+        expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub());
+        done();
       });
     });
   });
