@@ -1,27 +1,29 @@
-<modus-wc-modal
-  #modal
-  [attr.modal-id]="modalId"
-  layout="vertical"
-  padding="normal"
-  fullscreen="false"
-  backdrop="false"
-  position="center"
-  show-close="true"
-  show-fullscreen-toggle="false"
->
-  <span slot="header" class="title">{{ title }}</span>
-  <span slot="content" [ngStyle]="{ 'width.px': width }">{{ subtitle }}</span>
+@if (infoModal) {
+  <modus-wc-modal
+    [attr.modal-id]="infoModal.id"
+    layout="vertical"
+    padding="normal"
+    fullscreen="false"
+    backdrop="false"
+    position="center"
+    show-close="true"
+    show-fullscreen-toggle="false"
+  >
+    <span slot="header" class="title">{{ infoModal.title }}</span>
+    <span slot="content" [ngStyle]="{ 'width.px': infoModal.width }">{{ infoModal.subtitle }}</span>
 
-  <div slot="footer" class="button-group">
-    @if (secondaryBtnText) {
-      <modus-wc-button (click)="secondaryBtnClick()" color="tertiary" shape="rectangle" size="md" variant="outlined">{{
-        secondaryBtnText
-      }}</modus-wc-button>
-    }
-    @if (primaryBtnText) {
-      <modus-wc-button (click)="primaryBtnClick()" color="primary" shape="rectangle" size="md" variant="filled">{{
-        primaryBtnText
-      }}</modus-wc-button>
-    }
-  </div>
-</modus-wc-modal>
+    <div slot="footer" class="button-group">
+      @if (infoModal.secondaryBtnText) {
+        <modus-wc-button (click)="secondaryBtnClick()" color="tertiary" shape="rectangle" size="md" variant="outlined">{{
+          infoModal.secondaryBtnText
+        }}</modus-wc-button>
+      }
+      
+      @if (infoModal.primaryBtnText) {
+        <modus-wc-button (click)="primaryBtnClick()" color="primary" shape="rectangle" size="md" variant="filled">{{
+          infoModal.primaryBtnText
+        }}</modus-wc-button>
+      }
+    </div>
+  </modus-wc-modal>
+}

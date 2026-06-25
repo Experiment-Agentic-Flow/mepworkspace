@@ -1,5 +1,5 @@
 import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { CalculateCurrentRequest, LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   CellPreparedEvent,
   ContentReadyEvent,
@@ -80,6 +80,7 @@ export interface BulkEditColumnOptions {
   headerCellTemplate?: any;
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
+  calculateSortValue?: (rowData: any) => any;
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
@@ -553,9 +554,21 @@ export interface DisplayableMaxCableSize {
   available?: boolean | null;
 }
 
-export interface DisplayableTruePower {
-  calculatedTruePowerDisplayValue?: number | null;
-  available?: boolean | null;
+export interface BatchCalculateCurrentRequestItem extends CalculateCurrentRequest {
+  loadId: string;
+}
+
+export interface BatchCalculateCurrentRequest {
+  items: BatchCalculateCurrentRequestItem[];
+}
+
+export interface BatchCalculateCurrentResultItem {
+  loadId: string;
+  currentValue: number;
+}
+
+export interface BatchCalculateCurrentResponse {
+  results: BatchCalculateCurrentResultItem[];
 }
 
 export interface DisplayableDiversityFactor {
@@ -568,21 +581,46 @@ export interface DisplayableDomesticLighting {
   available?: boolean | null;
 }
 
+export interface DisplayableSocketIsForSpecificEquipment {
+  socketIsForSpecificEquipmentValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableSocketUsedUnderSupervision {
+  socketUsedUnderSupervisionValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableIs30mARcdRequired {
+  is30mARcdRequiredValue?: boolean | null;
+  available?: boolean | null;
+}
+
 export interface DisplayableLoadType {
   descriptionDisplayName?: string | null;
   domesticLighting?: DisplayableDomesticLighting | null;
   lengthToFirstFittingAvailable?: boolean | null;
   lengthToFirstFittingValidation?: NumberValidation | null;
   installedInLocationWhichRequiresAfddAvailable?: boolean | null;
-  socketIsForSpecificEquipmentAvailable?: boolean | null;
+  socketIsForSpecificEquipment?: DisplayableSocketIsForSpecificEquipment | null;
   socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
-  socketUsedUnderSupervisionAvailable?: boolean | null;
+  socketUsedUnderSupervision?: DisplayableSocketUsedUnderSupervision | null;
   socketNotInDwellingAvailable?: boolean | null;
-  is30mARcdRequiredAvailable?: boolean | null;
+  is30mARcdRequired?: DisplayableIs30mARcdRequired | null;
+}
+
+export interface DisplayableTruePower {
+  available?: boolean | null;
+  truePowerValidation?: NumberValidation | null;
+  calculatedTruePowerValue?: number | null;
+  calculatedTruePowerDisplayValue?: number | null;
+  voltage?: number | null;
 }
 
 export interface DisplayableLoading {
   currentValidation?: NumberValidation | null;
+  currentDecimalPlaces?: number | null;
+  currentIsCalculated?: boolean | null;
   powerFactorValidation?: NumberValidation | null;
   thirdHarmonicValidation?: NumberValidation | null;
 }
@@ -628,7 +666,7 @@ export interface ViewLoadPatch {
     socketUsedUnderSupervision?: boolean | null;
     socketNotInDwelling?: boolean | null;
   } | null;
-  loading?: { current?: number | null; thirdHarmonic?: number | null; powerFactor?: number | null } | null;
+  loading?: { current?: number | null; powerFactor?: number | null; thirdHarmonic?: number | null;} | null;
   disconnection?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
   diversity?: { diversityFactor?: number | null; isDuty?: boolean | null } | null;
   cableSizing?: { maxCableSize?: number | null } | null;

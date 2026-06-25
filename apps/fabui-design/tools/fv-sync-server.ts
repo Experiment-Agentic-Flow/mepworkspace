@@ -21,6 +21,8 @@ const SERVICE_FILE = resolve(
 interface PresetPayload {
   id: string;
   overrides: Record<string, boolean>;
+  label?: string;
+  description?: string;
 }
 
 interface DeploymentPayload {
@@ -84,17 +86,55 @@ function upsertVisibleFlagsConstant(source: string, constantName: string, lines:
   return `${source.slice(0, insertionPoint)}${declaration}${source.slice(insertionPoint)}`;
 }
 
-function upsertPresetDefinition(source: string, presetId: string, constantName: string): string {
-  // Detect existence by searching for the unique id literal — avoids brace-counting issues
-  // with nested objects like `preferences: { ... },` that fool a lazy regex.
+function escapeSingleQuotedString(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+function rewritePresetMetadata(source: string, presetId: string, label: string, description: string): string {
   const idLiteral = `id: '${presetId}'`;
-  if (source.includes(idLiteral)) return source;
+  if (!source.includes(idLiteral)) return source;
+
+  const escapedId = escapeRegExp(presetId);
+  const escapedLabel = escapeSingleQuotedString(label);
+  const escapedDescription = escapeSingleQuotedString(description);
+
+  const labelPattern = new RegExp(`(id: '${escapedId}',\\s*\\n\\s*label: )'(?:\\\\.|[^'\\\\])*'(,)`);
+  const descriptionPattern = new RegExp(
+    `(id: '${escapedId}'[\\s\\S]*?\\n\\s*description: )'(?:\\\\.|[^'\\\\])*'(,)`
+  );
+
+  let updated = source;
+  if (labelPattern.test(updated)) {
+    updated = updated.replace(labelPattern, `$1'${escapedLabel}'$2`);
+  }
+  if (descriptionPattern.test(updated)) {
+    updated = updated.replace(descriptionPattern, `$1'${escapedDescription}'$2`);
+  }
+  return updated;
+}
+
+function upsertPresetDefinition(
+  source: string,
+  presetId: string,
+  constantName: string,
+  metadata?: { label?: string; description?: string },
+): string {
+  const idLiteral = `id: '${presetId}'`;
+  if (source.includes(idLiteral)) {
+    if (metadata?.label !== undefined && metadata.description !== undefined) {
+      return rewritePresetMetadata(source, presetId, metadata.label, metadata.description);
+    }
+    return source;
+  }
+
+  const label = metadata?.label?.trim() || presetId;
+  const description = metadata?.description?.trim() || 'Custom synced preset.';
 
   const presetBlock = [
     '  {',
     `    id: '${presetId}',`,
-    `    label: '${presetId}',`,
-    "    description: 'Custom synced preset.',",
+    `    label: '${escapeSingleQuotedString(label)}',`,
+    `    description: '${escapeSingleQuotedString(description)}',`,
     `    overrides: buildPresetFlagsFromVisibleSet(${constantName}),`,
     '  },',
   ].join('\n');
@@ -167,7 +207,10 @@ async function handleSyncRequest(req: IncomingMessage, res: ServerResponse): Pro
       const nextLines = buildVisibleSetLines(payload.overrides);
       const constantName = toConstantName(payload.id);
       let updated = upsertVisibleFlagsConstant(source, constantName, nextLines);
-      updated = upsertPresetDefinition(updated, payload.id, constantName);
+      updated = upsertPresetDefinition(updated, payload.id, constantName, {
+        label: payload.label,
+        description: payload.description,
+      });
       writeFileSync(SERVICE_FILE, updated, 'utf8');
 
       const msg = `Synced preset "${payload.id}" with ${nextLines.length} visible flags`;

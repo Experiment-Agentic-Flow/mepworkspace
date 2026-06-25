@@ -10,6 +10,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import {
   TakeoffOrchestratorAction,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -43,6 +44,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   let stateService: TakeoffOrchestratorDataAccessStateServiceInterface;
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
   let estimateLineItemMapperService: EstimateLineItemMapperService;
+  let estimateLineItemMapper: EstimateLineItemMapper;
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
   let effect: GenerateLineItemOrchestratorEffects;
 
@@ -87,6 +89,29 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         ),
     } as any;
 
+    estimateLineItemMapper = MockService(EstimateLineItemMapper, {
+      mapToNewAssemblyComponent: jest.fn((lineItem: EstimateLineItem) => lineItem as any),
+      mapToNewAssemblyHeader: jest.fn((lineItem: EstimateLineItem) => ({
+        annotationGroupId: lineItem.annotationGroupId,
+        assemblyCategory: lineItem.assemblyCategory,
+        assemblyType: lineItem.assemblyType,
+        assemblyCount: lineItem.assemblyCount ?? 0,
+        assemblyLength: lineItem.assemblyLength ?? 0,
+        catalog: lineItem.catalog,
+        description: lineItem.itemDescription,
+        drawingId: lineItem.drawingId,
+        id: lineItem.id,
+        itemId: lineItem.itemId,
+        workBreakdown1: lineItem.workBreakdown1,
+        workBreakdown2: lineItem.workBreakdown2,
+        workBreakdown3: lineItem.workBreakdown3,
+        workBreakdown4: lineItem.workBreakdown4,
+        workBreakdown5: lineItem.workBreakdown5,
+        workBreakdown6: lineItem.workBreakdown6,
+        wbsMetadata: lineItem.wbsMetadata,
+      })),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         GenerateLineItemOrchestratorEffects,
@@ -97,6 +122,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
         { provide: EstimateLineItemMapperService, useValue: estimateLineItemMapperService },
+        { provide: EstimateLineItemMapper, useValue: estimateLineItemMapper },
         provideMockActions(() => actions$),
         provideMockStore({}),
       ],
@@ -417,9 +443,20 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     });
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createAssembly action if an assembly item', () => {
-      const lineItem = createPartialLineItem({ isAssembly: true });
+      const childLineItem: Partial<EstimateLineItem> = {
+        id: 'child_1',
+        itemDescription: 'Child Component',
+        catalog: Catalog.Custom,
+      };
+      const mappedChild = { id: 'child_1', itemDescription: 'Child Component', catalog: Catalog.Custom };
+      (estimateLineItemMapper.mapToNewAssemblyComponent as jest.Mock).mockReturnValue(mappedChild);
+
+      const lineItem = createPartialLineItem({ isAssembly: true, children: [childLineItem as EstimateLineItem] });
       const mappedLineItem = createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem);
-      (estimateLineItemMapperService.mapToEstimateLineItem as jest.Mock).mockReturnValue(mappedLineItem);
+      (estimateLineItemMapperService.mapToEstimateLineItem as jest.Mock).mockReturnValue({
+        ...mappedLineItem,
+        children: lineItem.children,
+      });
 
       const emits = [];
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
@@ -427,12 +464,33 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       expect(emits[0]).toEqual(
         EstimateTakeoffAction.createAssembly({
-          assembly: expect.objectContaining({
-            ...mappedLineItem,
-            annotationGroupId: undefined,
-          }),
+          request: {
+            estimateId: mappedLineItem.estimateId,
+            header: {
+              annotationGroupId: undefined,
+              assemblyCategory: mappedLineItem.assemblyCategory,
+              assemblyType: mappedLineItem.assemblyType,
+              assemblyCount: mappedLineItem.assemblyCount ?? 0,
+              assemblyLength: mappedLineItem.assemblyLength ?? 0,
+              catalog: mappedLineItem.catalog,
+              description: mappedLineItem.itemDescription,
+              drawingId: mappedLineItem.drawingId,
+              id: mappedLineItem.id,
+              itemId: mappedLineItem.itemId,
+              workBreakdown1: mappedLineItem.workBreakdown1,
+              workBreakdown2: mappedLineItem.workBreakdown2,
+              workBreakdown3: mappedLineItem.workBreakdown3,
+              workBreakdown4: mappedLineItem.workBreakdown4,
+              workBreakdown5: mappedLineItem.workBreakdown5,
+              workBreakdown6: mappedLineItem.workBreakdown6,
+              wbsMetadata: mappedLineItem.wbsMetadata,
+            },
+            components: [mappedChild],
+          },
         })
       );
+
+      expect(estimateLineItemMapper.mapToNewAssemblyComponent).toHaveBeenCalledWith(childLineItem);
     });
 
     it('should dispatch createComponentLineItemsAnnotations when AF toggle is enabled, AF preview is enabled and has a length based annotation drawn on the canvas', () => {

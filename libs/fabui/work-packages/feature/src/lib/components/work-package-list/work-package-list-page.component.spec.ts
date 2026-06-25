@@ -257,7 +257,7 @@ describe('WorkPackageListPageComponent', () => {
       expect.objectContaining({
         queryParams: expect.objectContaining({
           view: 'group',
-          q: 'pipe',
+          q: '  pipe  ',
           sort: 'status',
           order: 'desc',
         }),

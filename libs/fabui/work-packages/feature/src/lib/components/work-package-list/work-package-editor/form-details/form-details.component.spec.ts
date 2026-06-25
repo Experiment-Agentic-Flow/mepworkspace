@@ -167,4 +167,58 @@ describe('WpFormDetailsComponent', () => {
     expect(val.prefix).toBeNull();
     expect(val.workshopId).toBeNull();
   });
+
+  it('should have statusIsReady as false by default', () => {
+    expect(subject.statusIsReady()).toBe(false);
+  });
+
+  it('should set statusIsReady to true and make workshopId required when status is set to Ready', () => {
+    const validityChangeSpy = jest.spyOn(subject.validityChange, 'emit');
+    subject.form.controls.status.setValue('Ready');
+    expect(subject.statusIsReady()).toBe(true);
+    expect(subject.form.controls.workshopId.hasError('required')).toBe(true);
+    expect(validityChangeSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should remove workshopId required and set statusIsReady to false when status changes from Ready to Draft', () => {
+    subject.form.controls.status.setValue('Ready');
+    subject.form.controls.status.setValue('Draft');
+    expect(subject.statusIsReady()).toBe(false);
+    expect(subject.form.controls.workshopId.hasError('required')).toBe(false);
+  });
+
+  it('should be case-insensitive when evaluating Ready status', () => {
+    subject.form.controls.status.setValue('READY');
+    expect(subject.statusIsReady()).toBe(true);
+    subject.form.controls.status.setValue('ready');
+    expect(subject.statusIsReady()).toBe(true);
+  });
+
+  it('should make workshopId required via workPackage effect when status is Ready', () => {
+    (subject as any).isCreating = signal(false);
+    (subject as any).workPackage = signal({
+      prefix: 'WP',
+      number: 1,
+      description: null,
+      status: 'Ready',
+      workshop: null,
+    });
+    TestBed.flushEffects();
+    expect(subject.statusIsReady()).toBe(true);
+    expect(subject.form.controls.workshopId.hasError('required')).toBe(true);
+  });
+
+  it('should not make workshopId required via workPackage effect when status is not Ready', () => {
+    (subject as any).isCreating = signal(false);
+    (subject as any).workPackage = signal({
+      prefix: 'WP',
+      number: 1,
+      description: null,
+      status: 'Draft',
+      workshop: null,
+    });
+    TestBed.flushEffects();
+    expect(subject.statusIsReady()).toBe(false);
+    expect(subject.form.controls.workshopId.hasError('required')).toBe(false);
+  });
 });
