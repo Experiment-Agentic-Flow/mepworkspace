@@ -9,6 +9,8 @@
  * to run the same test with different data sets in the future.
  */
 export const ADD_COST_LIBRARY_ITEM_DATA = {
+  /** Prefix used when generating a unique cost library name per test run. */
+  namePrefix: 'Automation CL Item',
   itemCode: '0000',
   description: 'Test Description for Pipe',
   partNumber: '02',

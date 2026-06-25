@@ -54,13 +54,18 @@ export class CostLibraryItemPage extends BasePage {
   readonly costConversionByUnitField: Locator;
   /** Breadcrumb link back to the library list. */
   readonly breadcrumb: Locator;
+  /** Settings button on the library detail page. */
+  readonly settingsButton: Locator;
   /** Add Cost Library button on /libraries (readiness gate). */
   readonly addCostLibraryButton: Locator;
 
   constructor(page: Page) {
     super(page);
     this.spinner                   = page.locator('.spinner-container');
-    this.titleHeader               = page.locator('#title-header-text');
+    // #title-header-text (combo-title) is commented out (MEPTW-3566).
+    // The Settings panel renders the library name via <text-input [id]="'name-'">,
+    // which produces <input id="name-"> — assert with toHaveValue(), not toHaveText().
+    this.titleHeader               = page.locator('[id="name-"]');
     this.createButton              = page.getByRole('button', { name: /create/i });
     this.itemCodeInput             = page.getByRole('textbox', { name: /item code/i });
     this.itemCodeField             = page.locator('[data-test-field="edit-item-code"]');
@@ -75,13 +80,14 @@ export class CostLibraryItemPage extends BasePage {
     this.costsTab                  = page.locator('[datatestfield="costs-tab"]');
     this.costConversionByUnitField = page.locator('[data-test-field="edit-item-cost-conversionByUnit"]');
     this.breadcrumb                = page.locator('#bcrumb1');
+    this.settingsButton            = page.locator('[title="Settings"]');
     this.addCostLibraryButton      = page.locator('#add-cost-libraryButton');
   }
 
   /**
    * Navigate to the Cost Library detail page and wait for spinner to hide.
    */
-  async goto(costLibraryId: string): Promise<void> {
+  async goto(costLibraryId = ""): Promise<void> {
     await this.page.goto(`/libraries/costs/${costLibraryId}`);
     await this.spinner.waitFor({ state: 'hidden', timeout: 30_000 });
   }
@@ -142,6 +148,16 @@ export class CostLibraryItemPage extends BasePage {
    */
   itemRow(code: string): Locator {
     return this.page.locator('[data-test-id^="item-row:"]').filter({ hasText: code });
+  }
+
+  /**
+   * Return the Cost Types icons cell within an item row.
+   * The cell's `title` attribute is set to the comma-joined cost type names
+   * (e.g. "Labor,Material") and is the correct target for cost-type assertions
+   * in the list view — cost types render as icon glyphs, not text.
+   */
+  itemCostTypesCell(code: string): Locator {
+    return this.itemRow(code).locator('[data-test-id$=":icons"]');
   }
 
   // ── Network helpers ───────────────────────────────────────────────────────

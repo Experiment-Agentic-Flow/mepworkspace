@@ -20,26 +20,27 @@ cost items within a cost library. Users can:
 **Pre-conditions**
 
 - The user is authenticated (`ProjectOwner` role) and has permissions to manage cost libraries and their items.
-- A fresh Cost Library is created via API before the test (`Automation CL Item <timestamp>`);
+- Authentication is handled by the `loggedInContext` worker fixture — no login step in the test itself.
+- A fresh Cost Library is created via API inside the test (`Automation CL Item <timestamp>`);
   its `id` is stored as `costLibraryId`.
 - No cost item with code `0000` exists in that library.
 
 **Seed State**
 
-The test begins on the login page; the library is pre-created via API so the test
-navigates directly to `/libraries/costs/<costLibraryId>` after authentication.
+The `loggedInContext` fixture authenticates once per worker and navigates to `/estimates`.
+The test then navigates to `/libraries` as its first step; the library is created via API
+before navigating to its detail page.
 
 **Steps**
 
-1. Log in and navigate to `/libraries`. Wait for the page to fully render.
+1. Navigate to `/libraries`. Wait for the **Add Cost Library** button to become visible.
 2. **[API]** Create a new Cost Library via API; store its `id` as `costLibraryId`.
-3. Navigate directly to `/libraries/costs/<costLibraryId>`. Wait for the spinner to disappear.
+3. Navigate directly to `/libraries/costs/<costLibraryId>`. Wait for the page to load.
 4. Click the **Create** button to open the new cost item inline form.
+   Wait for the **Item Code** input to become visible.
 5. In the **Item Code** field, enter `0000`, then press **Tab**.
    - Tab commits the code, triggers an auto-save API call, and enables the rest of the form.
    - The app has no `/items/:id` route — the URL stays at `/libraries/costs/{libId}`.
-   - The item ID is captured later from the cost-row element ID attribute
-     (`id="item:{itemId}:cost:{type}:{field}"`) once the Costs tab is rendered.
 6. Wait for the **Description** field to become enabled (reliable gate that auto-save completed).
 7. In the **Description** field, enter `Test Description for Pipe`, then press **Tab**.
 8. In the **Part Number** field, enter `02`, then press **Tab**.
@@ -55,11 +56,13 @@ navigates directly to `/libraries/costs/<costLibraryId>` after authentication.
     > after the Takeoff Unit auto-save has completed.
 12. Click the **Costs** tab to load the cost input rows for the selected cost types.
     Wait for the Labor Productivity input to become visible.
-    Extract the item ID from the input's element ID (`item:{itemId}:cost:Labor:conversionByUnit`).
-    Wait for all in-flight auto-saves to settle (`networkidle`).
+    Wait for all in-flight auto-saves to settle (`networkidle`) before entering cost values —
+    avoids a race condition that resets Labor rows.
 13. In the **Labor** cost row (scoped to `item-form-cost-row[label=Labor]`):
     a. Enter **Productivity** = `5`, then press **Tab** to commit.
        Wait for the PATCH containing `/conversion` to complete, then flush Angular zone (1 s).
+       The item ID (`costLibraryItemId`) is captured from the first PATCH response URL
+       (regex: `costlibraries\/items\/([^/?]+)`).
     b. Enter **Rate** = `2`, then press **Tab** to commit.
        Wait for the PATCH containing `/rate` to complete, then flush Angular zone (1 s).
        → `unitCost = rate × conversion = 2 × 5 = 10.00`
@@ -82,30 +85,37 @@ navigates directly to `/libraries/costs/<costLibraryId>` after authentication.
 >   (e.g. `'/conversion"'` matches `"/costs/{code}/conversion"` exactly, not `"/conversionByUnit"`).
 > - `conversionByUnit` is transformed to `conversion` by `RecalcOnChanges.conversionFieldChange`
 >   before the JSON Patch is built, so the PATCH path is `/costs/{code}/conversion`.
-> - `flushAngularZone(1000 ms)` waits for the XHR `load` macrotask to propagate into Angular's zone
+> - `waitForAutoSave()` waits 1 s for the XHR `load` macrotask to propagate into Angular's zone
 >   (`itemServiceUpdateSuccess → costItem.conversion/rate update`) before the next field fires its
 >   own recalculation.
 > - Field entry order matters: **Productivity before Rate** and **Price before Conversion** ensures
 >   `costItem.conversion` / `costItem.rate` are set in the Angular model before the dependent
 >   field's `recalcCostItem` call reads them to compute `unitCost`.
+> - If `costLibraryItemId` cannot be extracted from the PATCH URL, a warning is logged and the
+>   item will not be individually deleted — the library delete in `afterEach` will cascade.
 
 **Assertions — Item Detail Page**
 
-- **Assert:** The **Item Code** field displays `0000`.
-- **Assert:** The **Description** field displays `Test Description for Pipe`.
-- **Assert:** The **Part Number** field displays `02`.
-- **Assert:** The **Cost Types** button text contains both `Labor` and `Material`.
-- **Assert:** The **Takeoff Unit** input displays `LF`.
-- **Assert:** The **Formula Name** input displays `Area of Length x Height`.
-- **Assert:** Labor **Productivity** (`conversionByUnit`) displays `5`.
-- **Assert:** Labor **Rate** displays `2`.
-- **Assert:** Labor **Unit Cost** displays `10.00` (auto-calculated: `2 × 5`).
-- **Assert:** Material **Price** (`rate`) displays `20`.
-- **Assert:** Material **Conversion** displays `5`.
-- **Assert:** Material **Unit Cost** displays `100.00` (auto-calculated: `20 × 5`).
+All assertions use `toHaveValue()` (inputs, not text nodes).
 
-13. Click the first **breadcrumb** link (the library name) to navigate back to the Cost Library
-    detail page. Wait for the spinner to disappear.
+- **Assert:** The **Item Code** field has value `0000`.
+- **Assert:** The **Description** field has value `Test Description for Pipe`.
+- **Assert:** The **Part Number** field has value `02`.
+- **Assert:** The **Cost Types** button text contains `Labor`.
+- **Assert:** The **Cost Types** button text contains `Material`.
+- **Assert:** The **Takeoff Unit** input has value `LF`.
+- **Assert:** The **Formula Name** input has value `Area of Length x Height`.
+- **Assert:** Labor **Productivity** (`conversionByUnit`) field has value `5`.
+- **Assert:** Labor **Rate** field has value `2`.
+- **Assert:** Labor **Unit Cost** field has value `10.00` (auto-calculated: `2 × 5`, timeout 15 s).
+- **Assert:** Material **Price** (`rate`) field has value `20`.
+- **Assert:** Material **Conversion** field has value `5`.
+- **Assert:** Material **Unit Cost** field has value `100.00` (auto-calculated: `20 × 5`, timeout 15 s).
+
+**Step 15 — Breadcrumb navigation back to library detail**
+
+Click the **breadcrumb** link (the library name, `#bcrumb1`) to navigate back to the Cost Library
+detail page. Wait for the spinner to disappear.
 
 **Assertions — Library Detail Page (after breadcrumb)**
 
@@ -113,15 +123,28 @@ navigates directly to `/libraries/costs/<costLibraryId>` after authentication.
 - **Assert:** The item row (scoped to `[data-test-id^="item-row:"]` filtered by text `0000`)
   shows **Code** = `0000`.
 - **Assert:** The same scoped item row shows **Description** = `Test Description for Pipe`.
-- **Assert:** The same scoped item row shows **Takeoff Unit** = `LF` (exact match, avoids header
-  and other row false positives).
+- **Assert:** The same scoped item row shows **Takeoff Unit** = `LF` (exact match).
+- **Assert:** The **Cost Types** icons cell (`[data-test-id$=":icons"]`) within the same row has a
+  `title` attribute matching `/Labor/` and `/Material/`.
+  > Cost Types are rendered as icon glyphs in the list view, not as text. The cell's `title`
+  > attribute is set to the comma-joined cost type names (e.g. `"Labor,Material"`) and is the
+  > correct target for assertions.
 
-**Teardown** (`afterEach` — always runs regardless of test outcome)
+**Step 16 — In-test API cleanup**
 
-- **[API]** Delete the cost item using `costLibraryItemId` (if captured).
-- **[API]** Delete the Cost Library using `costLibraryId`.
-- On **pass / skip**: close the page. On **failure**: leave the page open for trace/screenshot
-  collection by Playwright.
+- **[API]** If both `costLibraryId` and `costLibraryItemId` are set, delete the cost item;
+  set `costLibraryItemId = null`.
+- **[API]** If `costLibraryId` is set, delete the Cost Library; set `costLibraryId = null`.
+- Nulling both IDs prevents `afterEach` from issuing duplicate deletes (which would produce 404
+  warnings for resources already removed).
+
+**Teardown** (`afterEach` — safety net, always runs regardless of test outcome)
+
+- Uses the `costLibrariesApi` fixture directly (pre-authenticated; no `AUTH_FILE` reads).
+- **[API]** If `costLibraryItemId` is still set, delete the cost item first (item must be deleted
+  before the library to avoid a 409 conflict).
+- **[API]** If `costLibraryId` is still set, delete the Cost Library. A `404` response is silently
+  ignored (resource was already cleaned up by Step 16).
 
 **Expected Outcomes**
 
@@ -132,8 +155,11 @@ navigates directly to `/libraries/costs/<costLibraryId>` after authentication.
   - Labor Unit Cost = `10.00`
   - Material Unit Cost = `100.00`
 - Breadcrumb navigation returns to the library detail page without data loss.
-- The item is visible in the library item list with correct Code, Description, and Takeoff Unit.
-- API cleanup removes all created data, leaving no test artifacts.
+- The item is visible in the library item list with correct Code, Description, Takeoff Unit, and
+  Cost Types (verified via the icon cell `title` attribute).
+- In-test API cleanup (Step 16) explicitly deletes the item and library within the test body;
+  `afterEach` acts as a safety net and handles any 404s silently.
+- All created data is removed, leaving no test artifacts.
 
 ---
 

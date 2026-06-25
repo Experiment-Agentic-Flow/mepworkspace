@@ -2,6 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import * as fs from "fs";
+
 import {
   type BrowserContext,
   type Page,
@@ -78,11 +80,25 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // After storageState restore, the session tokens are already in localStorage.
       // Use an explicit 90s timeout (matching login-helper.ts) so Cognito's redirect
       // chain and Angular's app-init do not hit the 30s navigationTimeout from config.
-      await page.goto("/estimates", { timeout: 90_000, waitUntil: "domcontentloaded" });
-      await page.locator("#add-estimate").waitFor({
-        state: "visible",
-        timeout: 60_000,
-      });
+      try {
+        await page.goto("/estimates", { timeout: 90_000, waitUntil: "domcontentloaded" });
+        await page.locator("#add-estimate").waitFor({
+          state: "visible",
+          timeout: 60_000,
+        });
+      } catch (e) {
+        // The most common cause is an expired or invalid cached auth token — Cognito's
+        // redirect chain never completes within the 90s window. Delete the stale cache
+        // so the next run's global-setup performs a fresh login automatically.
+        if (fs.existsSync(AUTH_FILE)) {
+          fs.unlinkSync(AUTH_FILE);
+          console.warn(
+            `[loggedInContext] Navigation to /estimates failed — deleted stale auth cache "${AUTH_FILE}". ` +
+              `Re-run to trigger a fresh Cognito login.`
+          );
+        }
+        throw e;
+      }
 
       // Write the post-bootstrap storageState back to AUTH_FILE so that any
       // token silently refreshed by the app during Angular init is captured.
