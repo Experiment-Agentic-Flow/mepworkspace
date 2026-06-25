@@ -36,24 +36,30 @@ export class ItemLookupTableCommands {
     this.notifyToolbarChanged();
   }
 
+  // Selection/clipboard state is already committed by the time the spreadsheet
+  // emits its change events (SpreadsheetComponent.selectionChanged / clipboardChanged),
+  // so the toolbar command state can be refreshed synchronously. Change detection is
+  // covered by notifyToolbarChanged() and the caller's markForCheck(); no setTimeout needed.
   spreadSheetSelectionChanged() {
-    setTimeout(() => {
-      this.queryCommand(SpreadsheetRowCellCommandNames.Delete, true);
-      this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true);
-      this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true);
-      this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true);
-      this.queryCommand(SpreadsheetRowCellCommandNames.Filldown, true);
-      this.notifyToolbarChanged();
-    }, 1);
+    const states = {
+      delete: this.queryCommand(SpreadsheetRowCellCommandNames.Delete, true),
+      cut: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true),
+      copy: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true),
+      paste: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true),
+      filldown: this.queryCommand(SpreadsheetRowCellCommandNames.Filldown, true),
+    };
+    console.debug("[ItemLookupTableCommands] spreadSheetSelectionChanged -> toolbar enabled state", states);
+    this.notifyToolbarChanged();
   }
 
   spreadSheetClipboardChanged() {
-    setTimeout(() => {
-      this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true);
-      this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true);
-      this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true);
-      this.notifyToolbarChanged();
-    }, 1);
+    const states = {
+      paste: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true),
+      copy: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true),
+      cut: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true),
+    };
+    console.debug("[ItemLookupTableCommands] spreadSheetClipboardChanged -> toolbar enabled state", states);
+    this.notifyToolbarChanged();
   }
 
   gridCommandKeyPressed(event: KeyboardEvent) {
