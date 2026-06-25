@@ -792,10 +792,15 @@ describe(ItemLookupTableComponent.name, () => {
       selection.ranges = ranges;
 
       const row = new ItemLookupTableRow();
-      row.variableCells = [
-        new ItemLookupTableVariableCell(11, 'one 1', 'twoChoices'),
-        new ItemLookupTableVariableCell(21, 'two 1', 'threeChoices'),
-      ];
+      const rvc1 = new ItemLookupTableVariableCell();
+      rvc1.setChoiceCode(11);
+      rvc1.choiceName = 'one 1';
+      rvc1.variableName = 'twoChoices';
+      const rvc2 = new ItemLookupTableVariableCell();
+      rvc2.setChoiceCode(21);
+      rvc2.choiceName = 'two 1';
+      rvc2.variableName = 'threeChoices';
+      row.variableCells = [rvc1, rvc2];
       component['itemLookupTable'].tableRows = [row];
       jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
 

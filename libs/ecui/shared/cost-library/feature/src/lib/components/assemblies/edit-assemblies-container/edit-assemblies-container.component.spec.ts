@@ -333,14 +333,21 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.showSnackbar).toBeTruthy();
     });
 
-    it('should validate error when createAssemblyError emits', () => { 
+    it('should validate error when createAssemblyError emits', () => {
 	    let member = new AssemblyMember();
 	    member.id = '1';
 	    member.description = 'desc';
-	    component.assemblyMembers = [member];
+	    component.selectedMemberRow = member;
+
+	    let assembly = new Assembly();
+	    assembly.id = '1234';
+	    assembly.members = [member];
+	    assembly.variables = [];
+	    component.setAssembly = assembly;
+
       component.ngOnInit();
       expect(component.selectedMemberRow.id).toBe('1');
-    });    
+    });
   });
 
   describe('deleteAssemblyMember', () => {

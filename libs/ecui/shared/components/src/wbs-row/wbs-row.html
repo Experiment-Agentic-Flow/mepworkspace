@@ -40,11 +40,6 @@
               }
             </ul>
           }
-          <!--
-          <datalist [id]="'droplist' + wbs.wbsType.id" class="droplist" autocomplete="off">
-            <option *ngFor="let codeandname of droplists[i]" style="cursor: pointer;" (click)="selectWbs(wbs.wbsType.id, codeandname)" [value]="codeandname">{{codeandname}}</option>
-          </datalist>
-          -->
         </div>
       </div>
     }
@@ -76,10 +71,6 @@
                 [title]="wbs?.code + ' ' + wbs?.name"
                 value='{{wbs?.isUnassignedWbsItem || !wbs?.id ? unassignText : wbs?.code + " " + wbs?.name}}'
                 />
-              <!--
-              (focus)="initDropDown(wbs.wbsType.id)"
-              (click)="clickWbsCell($event)"
-              -->
               <div class="expandcollapse" (click)="expandOrCollapse($event, wbs?.wbsType?.id)"><i class="ticons ticons-arrow_drop_down expandcollapse-icon"></i></div>
             </div>
             <!-- Due to bug 1965 removed dropup in ul tag "[style.bottom]="dropUpOrDown('wbs' + wbs?.wbsType?.id)" -->
@@ -95,11 +86,6 @@
                 }
               </ul>
             }
-            <!--
-            <datalist [id]="'droplist' + wbs.wbsType.id" class="droplist" autocomplete="off">
-              <option *ngFor="let codeandname of droplists[i]" style="cursor: pointer;" (click)="selectWbs(wbs.wbsType.id, codeandname)" [value]="codeandname">{{codeandname}}</option>
-            </datalist>
-            -->
           </div>
         </div>
       }

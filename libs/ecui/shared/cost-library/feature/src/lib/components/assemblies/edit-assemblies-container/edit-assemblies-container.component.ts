@@ -360,10 +360,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         console.log("EditAssembliesContainerComponent this.assembliesFacade.updateAssemblyError$ called")
       }
     });
-    
-    if (this.assemblyMembers.length) {
-      this.selectMember(this.assemblyMembers[0]);
-    }
   }
 
   ngAfterViewChecked() {

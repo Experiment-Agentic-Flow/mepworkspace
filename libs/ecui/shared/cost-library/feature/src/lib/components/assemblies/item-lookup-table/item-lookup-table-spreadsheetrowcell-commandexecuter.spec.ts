@@ -81,9 +81,15 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     subject = new ItemLookupTableSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, userAppSettingManager);
 
     itemLookupTableRow1.itemCell = new ItemLookupTableItemCell("itemId1", "", "Item 1");
-    itemLookupTableRow1.variableCells = [new ItemLookupTableVariableCell(123, "123 name")];
+    const vc1 = new ItemLookupTableVariableCell();
+    vc1.setChoiceCode(123);
+    vc1.choiceName = "123 name";
+    itemLookupTableRow1.variableCells = [vc1];
     itemLookupTableRow2.itemCell = new ItemLookupTableItemCell("itemId2", "", "Item 2");
-    itemLookupTableRow2.variableCells = [new ItemLookupTableVariableCell(345, "345 name")];
+    const vc2 = new ItemLookupTableVariableCell();
+    vc2.setChoiceCode(345);
+    vc2.choiceName = "345 name";
+    itemLookupTableRow2.variableCells = [vc2];
 
     // default to upper left cell
     ranges = [SelectionCellRange.createCellSelection(0, 0, 0, 0)];
@@ -502,6 +508,34 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
       jest.spyOn(subject, "checkAndPasteValueToCell").mockReturnValue(false);
 
       expect(subject.executeClipboardPaste()).toBe(false);
+    });
+
+    it('should not mutate clipboard cell rowIndex values after paste', () => {
+      subject.clipboard = new SpreadsheetClipboard();
+      // clipboard cell at row 5 (non-zero) to exercise the minRow shift
+      const clipCell = new SpreadsheetClipboardCell(5, 0);
+      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      subject.clipboard.cellEntries = [clipCell];
+      ranges[0] = SelectionCellRange.createCellSelection(0, 0, 0, 0);
+      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+
+      subject.executeClipboardPaste();
+
+      expect(subject.clipboard.cellEntries[0].rowIndex).toBe(5);
+    });
+
+    it('should paste correctly on a second call without corrupting the result', () => {
+      subject.clipboard = new SpreadsheetClipboard();
+      const clipCell = new SpreadsheetClipboardCell(5, 0);
+      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      subject.clipboard.cellEntries = [clipCell];
+      ranges[0] = SelectionCellRange.createCellSelection(1, 0, 1, 0);
+      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+
+      subject.executeClipboardPaste();
+      subject.executeClipboardPaste();
+
+      expect(itemLookupTableRow2.itemCell.itemId).toBe("itemId1");
     });
   });
 

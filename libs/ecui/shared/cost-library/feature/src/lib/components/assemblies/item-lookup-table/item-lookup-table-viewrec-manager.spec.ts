@@ -25,7 +25,11 @@ describe(ItemLookupTableViewRecManager.name, () => {
     row1.id = "1";
     row0.itemCell = new ItemLookupTableItemCell('item1', 'code 1', 'Item 1');
     row0.variableCells = [];
-    row0.variableCells[0] = new ItemLookupTableVariableCell(123.456, 'choice name', 'variable 1');
+    const vc0 = new ItemLookupTableVariableCell();
+    vc0.setChoiceCode(123.456);
+    vc0.choiceName = 'choice name';
+    vc0.variableName = 'variable 1';
+    row0.variableCells[0] = vc0;
     itemLookupTable = new ItemLookupTable();
     itemLookupTable.tableRows.push(row0);
     itemLookupTable.tableRows.push(row1);

@@ -1,7 +1,7 @@
 import { Subject } from "rxjs";
 import { AddSubtractZero, CssStyleOverride, UndoableViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
 import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
-import { UndoRedoStack, FieldPath, FieldUtils, TrackableChange, TrackableChangeUpdate, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { UndoRedoStack, FieldPath, TrackableChange, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { 
   DataType,
   ChangeType, 
@@ -105,14 +105,14 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
 
   public formatFieldValue(
     dataItem: object,
-    value: { title: string },
+    value: { getTitle(): string },
     fieldName: string,
     dataType: DataType,
     formatString: string,
     valueToTextMap: ValueToText[]
   ): string {
-    // all the spreadsheet cells have title properties for displaying their data
-    return value.title;
+    // all the spreadsheet cells expose getTitle() for display
+    return value.getTitle();
   }
 
   public get orderFieldName(): string {
@@ -140,13 +140,12 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
     newValue: any,
     changeMethod: ChangeMethod,
   ): boolean {
-    let trackableChangeUpdate: TrackableChangeUpdate;
-    let saveChanges = !this.batchChanges;
+    const saveChanges = !this.batchChanges;
 
     const oldValue = entity.getFieldValue(fieldName);
     entity.setFieldValue(fieldName, newValue);
 
-    trackableChangeUpdate = entity.createTrackableChange(fieldName, oldValue, newValue);
+    const trackableChangeUpdate = entity.createTrackableChange(fieldName, oldValue, newValue);
     trackableChangeUpdate.changeMethod = changeMethod;
 
     if (saveChanges) {
