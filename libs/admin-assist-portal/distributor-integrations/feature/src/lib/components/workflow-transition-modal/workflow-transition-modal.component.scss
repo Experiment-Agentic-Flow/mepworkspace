@@ -1,0 +1,61 @@
+.spinner-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #FFFFFFE5;
+  z-index: 1000;
+}
+
+.buttons-container {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.subtitle {
+  color: #171C1E;
+  font-weight: 400;
+  font-size: 16px;
+}
+
+.error-message {
+  color: #AB1F26;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+:host ::ng-deep {
+  .red-border {
+    border: 1px solid #AB1F26 !important;
+  }
+
+  .modus-wc-textarea {
+    height: 175px;
+    max-height: 400px;
+  }
+
+  .modus-wc-modal-action {
+    padding: 0;
+  }
+
+  .modus-wc-modal-content span {
+    gap: 20px !important;
+  }
+
+  .modus-wc-modal-box {
+    gap: 20px;
+    background-color: #FFFFFF;
+  }
+
+  .modus-wc-input-label {
+    color: #6A6E79;
+    font-weight: 700;
+    font-size: 16px !important;
+  }
+}

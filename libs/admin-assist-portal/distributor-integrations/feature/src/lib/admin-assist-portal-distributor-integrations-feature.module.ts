@@ -21,6 +21,7 @@ import { StatusCellTemplateComponent } from './components/update-history-grid/te
 import { ActionCellTemplateComponent } from './components/update-history-grid/templates/action-cell-template.component';
 import { EditedByCellTemplateComponent } from './components/update-history-grid/templates/edited-by-cell-template.component';
 import { DateCellTemplateComponent } from './components/update-history-grid/templates/date-cell-template.component';
+import { WorkflowTransitionModalComponent } from './components/workflow-transition-modal/workflow-transition-modal.component';
 
 export const distributorIntegrationsFeatureRoutes: Routes = [
   {
@@ -48,6 +49,7 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
     CustomTimeFormatPipe,
     IntegrationStatusBadgePipe,
     ManageCommentModalComponent,
+    WorkflowTransitionModalComponent,
     UpdateHistoryModalComponent,
     UpdateHistoryGridComponent,
     StageCellTemplateComponent,
