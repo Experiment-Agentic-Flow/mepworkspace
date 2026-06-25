@@ -37,10 +37,8 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import {
-  SharedContentDistributorManagementFeatureModule,
-  StateService as SharedContentDistributorManagementStateServiceInterface,
-} from '@hcworkspace/shared/content/distributor/management/feature';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG } from '@hcworkspace/shared/content/distributor/management/feature';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import {
@@ -98,7 +96,6 @@ import { OrdersDataAccessStateService } from './module-services/orders-data-acce
 import { OrdersFeatureStateService } from './module-services/orders-feature-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { SearchFeatureStateService } from './module-services/search-feature-state.service';
-import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 
@@ -108,6 +105,16 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
+    },
+    {
+      provide: DISTRIBUTOR_MANAGEMENT_CONFIG,
+      useFactory: () => ({
+        showRelationsAdditionalColumns: env.environment.features.showRelationsAdditionalColumns,
+        requestSupplierFromAddress: env.environment.requestSupplierFromAddress,
+        requestSupplierFromName: env.environment.requestSupplierFromName,
+        requestSupplierToAddress: env.environment.requestSupplierToAddress,
+        requestSupplierToName: env.environment.requestSupplierToName,
+      }),
     },
     {
       provide: ENVIRONMENT_REGION,
@@ -128,11 +135,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     }),
     provideTranslocoLocale(),
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
-    {
-      provide: SharedContentDistributorManagementStateServiceInterface,
-      useExisting: SharedContentDistributorManagementStateService,
-    },
-
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

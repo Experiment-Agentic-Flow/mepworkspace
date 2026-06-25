@@ -46,6 +46,7 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
   SharedContentDistributorPricingFeatureModule,
   StateService as SharedContentPricingStateServiceInterface,
@@ -228,6 +229,16 @@ const providers: EnvironmentProviders | Provider = [
   {
     provide: ENVIRONMENT_TYPE,
     useFactory: () => env.environment.type,
+  },
+  {
+    provide: DISTRIBUTOR_MANAGEMENT_CONFIG,
+    useFactory: () => ({
+      showRelationsAdditionalColumns: env.environment.features.showRelationsAdditionalColumns,
+      requestSupplierFromAddress: env.environment.requestSupplierFromAddress,
+      requestSupplierFromName: env.environment.requestSupplierFromName,
+      requestSupplierToAddress: env.environment.requestSupplierToAddress,
+      requestSupplierToName: env.environment.requestSupplierToName,
+    }),
   },
   {
     provide: ENVIRONMENT_REGION,
