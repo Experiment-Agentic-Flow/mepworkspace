@@ -284,6 +284,41 @@ describe(ItemLookupTableViewRecManager.name, () => {
     });
   });
 
+  describe('batch block markers during undo/redo replay', () => {
+    it('should push block markers for a normal (non-replay) batch change', () => {
+      const startSpy = jest.spyOn(undoRedoStack, 'startBlock');
+      const endSpy = jest.spyOn(undoRedoStack, 'endBlock');
+
+      itemLookupTableViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.CellFillDown);
+      itemLookupTableViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.CellFillDown);
+
+      expect(startSpy).toHaveBeenCalledTimes(1);
+      expect(endSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not push block markers while replaying an Undo (avoids corrupting the stack)', () => {
+      const startSpy = jest.spyOn(undoRedoStack, 'startBlock');
+      const endSpy = jest.spyOn(undoRedoStack, 'endBlock');
+
+      itemLookupTableViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.Undo);
+      itemLookupTableViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Undo);
+
+      expect(startSpy).not.toHaveBeenCalled();
+      expect(endSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not push block markers while replaying a Redo (avoids corrupting the stack)', () => {
+      const startSpy = jest.spyOn(undoRedoStack, 'startBlock');
+      const endSpy = jest.spyOn(undoRedoStack, 'endBlock');
+
+      itemLookupTableViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.Redo);
+      itemLookupTableViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Redo);
+
+      expect(startSpy).not.toHaveBeenCalled();
+      expect(endSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('getViewRecs', () => {
     it('should return an empty list when there is no view-rec parent', () => {
       itemLookupTableViewRecManager.viewRecParent = undefined;
