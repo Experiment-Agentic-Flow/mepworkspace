@@ -53,7 +53,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase(), 'earthFaultSelectivity'];
-  private readonly linkableDeviceFields = new Set([OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase()]);
+  private readonly tooltipTextColumns = ['displayableOwnerName', 'protectedComponentName'] as const;
+  private readonly tooltipDeviceColumns = [OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase()] as const;
+  private readonly tooltipResizeObservers = new Map<HTMLElement, ResizeObserver>();
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
   private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingProtectiveDevicesSignal);
@@ -368,6 +370,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.tooltipResizeObservers.forEach((observer) => observer.disconnect());
+    this.tooltipResizeObservers.clear();
     this.applyService.unregister();
   }
 
@@ -549,6 +553,18 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     }
 
     const cellElement = event.cellElement as HTMLElement;
+    const dataField = event.column?.dataField?.toString().toLowerCase();
+
+    if (dataField && this.tooltipTextColumns.includes(dataField as (typeof this.tooltipTextColumns)[number])) {
+      this.bindTooltipToElement(cellElement, cellElement);
+    }
+
+    if (dataField && this.tooltipDeviceColumns.includes(dataField as (typeof this.tooltipDeviceColumns)[number])) {
+      const textElement = cellElement.querySelector('.protective-device-selector') as HTMLElement | null;
+      if (textElement) {
+        this.bindTooltipToElement(cellElement, textElement);
+      }
+    }
 
     if (event.column?.dataField === 'earthFaultSelectivity') {
       const isEditable = this.isEarthFaultSelectivityEditable(
@@ -718,11 +734,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     deviceField: 'ocpd' | 'rcd' | 'afdd',
   ) {
     switch (deviceField) {
-      case OCPD.toLowerCase():
+      case 'ocpd':
         return rowData?.ocpdOptions ?? null;
-      case RCD.toLowerCase():
+      case 'rcd':
         return rowData?.rcdOptions ?? null;
-      case AFDD.toLowerCase():
+      case 'afdd':
         return rowData?.afddOptions ?? null;
       default:
         return null;
@@ -741,6 +757,41 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       span.textContent = value;
       container.appendChild(span);
     }) as BulkEditColumnOptions['cellTemplate'];
+  }
+
+  private bindTooltipToElement(cellElement: HTMLElement, textElement: HTMLElement): void {
+    this.tooltipResizeObservers.get(cellElement)?.disconnect();
+
+    const applyTooltip = () => this.setTooltip(textElement);
+
+    requestAnimationFrame(applyTooltip);
+
+    const observer = new ResizeObserver(applyTooltip);
+    observer.observe(cellElement);
+    if (textElement !== cellElement) {
+      observer.observe(textElement);
+    }
+    this.tooltipResizeObservers.set(cellElement, observer);
+  }
+
+  private setTooltip(element: HTMLElement | null): void {
+    if (!element) {
+      return;
+    }
+
+    const text = element.textContent?.trim() ?? '';
+    if (!text) {
+      element.removeAttribute('title');
+      return;
+    }
+
+    const elementWidth = element.clientWidth;
+    if (elementWidth > 0 && element.scrollWidth > elementWidth) {
+      element.title = text;
+      return;
+    }
+
+    element.removeAttribute('title');
   }
   
   // The whole object needs to be built to avoid the coercions in the backend
