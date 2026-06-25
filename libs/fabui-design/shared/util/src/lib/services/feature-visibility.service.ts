@@ -833,6 +833,76 @@ const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'workPackagesToolbarPanel',
 ]);
 
+const MAY26_SHAREOUT_COPY_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
+  'focus',
+  'homeActiveProjects',
+  'homeActiveWorkPackages',
+  'homeIssuesWidget',
+  'homeStats',
+  'navbarNotifications',
+  'projectCreate',
+  'projectDetails',
+  'projectDetailsBomTab',
+  'projectDetailsDashboard',
+  'projectDetailsDashboard3dModels',
+  'projectDetailsDashboardStats',
+  'projectDetailsDashboardWorkPackages',
+  'projectDetailsEdit',
+  'projectDetailsInfoPanel',
+  'projectDetailsWorkPackages',
+  'projectsCardEdit',
+  'projectsCardPreview',
+  'projectsCardView',
+  'projectSettings',
+  'projectSettingsDangerZone',
+  'projectSettingsGeneral',
+  'projectSettingsIntegrations',
+  'projectSettingsKeyContacts',
+  'projectSettingsLocation',
+  'projectSettingsMoreDetails',
+  'projectSettingsNotifications',
+  'projectSettingsTags',
+  'projectsFilterBar',
+  'projectsPage',
+  'projectsSideFilters',
+  'projectsTableView',
+  'projectsToolbarPanel',
+  'projectWizardContacts',
+  'projectWizardDecisionPage',
+  'projectWizardIntegrations',
+  'projectWizardLocation',
+  'projectWizardTags',
+  'settingsPage',
+  'settingsPreferences',
+  'settingsProfile',
+  'settingsRoutingRules',
+  'settingsShopSetup',
+  'settingsShopStructure',
+  'shopFloor',
+  'shopFloorFiltersPanel',
+  'shopFloorFocusView',
+  'shopFloorKanban',
+  'viewer3d',
+  'viewerAssembliesPanel',
+  'viewerBomTab',
+  'viewerFiltersTab',
+  'viewerModelIngestion',
+  'viewerNewModelDemo',
+  'viewerProjectDataPanel',
+  'viewerWorkPackagesPanel',
+  'workPackagesBoardView',
+  'workPackagesCreate',
+  'workPackagesDelete',
+  'workPackagesEdit',
+  'workPackagesFilterBar',
+  'workPackagesFilterToolbar',
+  'workPackagesPage',
+  'workPackagesReleaseToShop',
+  'workPackagesSettingsToolbar',
+  'workPackagesTableView',
+  'workPackagesToolbarPanel',
+]);
+
 const PRESETS: readonly FeatureVisibilityPreset[] = [
   {
     id: 'internal-all',
@@ -854,6 +924,12 @@ const PRESETS: readonly FeatureVisibilityPreset[] = [
     description: 'Daily internal baseline while preserving advanced controls and WIP routing.',
     overrides: buildPresetFlagsFromVisibleSet(DEVELOPER_DEFAULT_VISIBLE_FLAGS),
     preferences: { projectDataSource: 'mock', extraMockProjects: false, viewerMode: 'tarball' },
+  },
+  {
+    id: 'may26-shareout-copy',
+    label: 'may26-shareout-copy',
+    description: 'Custom synced preset.',
+    overrides: buildPresetFlagsFromVisibleSet(MAY26_SHAREOUT_COPY_VISIBLE_FLAGS),
   },
 ];
 
@@ -1146,6 +1222,24 @@ export class FeatureVisibilityService {
     }
   }
 
+  updatePresetMetadata(presetId: FeatureVisibilityPresetId, label: string, description: string): void {
+    if (!this.canUseLocalOverrides) return;
+    const preset = this.getPresetById(presetId);
+    if (!preset) return;
+
+    const normalizedLabel = label.trim() || preset.id;
+    const normalizedDescription = description.trim();
+
+    this.presetDefinitions.update((definitions) =>
+      definitions.map((existing) =>
+        existing.id === presetId
+          ? { ...existing, label: normalizedLabel, description: normalizedDescription }
+          : existing
+      )
+    );
+    this.persistPresetDefinitions();
+  }
+
   setDeploymentTarget(target: 'dev' | 'prod', presetId: FeatureVisibilityPresetId): void {
     if (!this.getPresetById(presetId)) return;
     this.deploymentPresetIds.update((current) => ({ ...current, [target]: presetId }));
@@ -1239,7 +1333,25 @@ export class FeatureVisibilityService {
       target === 'local'
         ? this.getDefaultShareBaseUrl()
         : `${EXTERNAL_SHARE_BASE_URLS[target]}/home`;
-    return this.generateShareableUrl('preset', presetId, { baseUrl });
+
+    if (target === 'local') {
+      return this.generateShareableUrl('preset', presetId, { baseUrl });
+    }
+
+    const preset = this.getPresetById(presetId);
+    if (!preset) return baseUrl;
+
+    const enabledKeys = FLAG_DEFS.filter((def) => preset.overrides[def.key] === true).map((def) => def.key);
+    const params = new URLSearchParams();
+    params.set(FEATURE_VISIBILITY_URL_PARAMS.state, encodeFeatureVisibilityState(enabledKeys));
+
+    const encodedPrefs = preset.preferences ? encodeFeatureVisibilityPreferences(preset.preferences) : null;
+    if (encodedPrefs) {
+      params.set(FEATURE_VISIBILITY_URL_PARAMS.prefs, encodedPrefs);
+    }
+
+    const query = params.toString();
+    return query ? `${baseUrl}?${query}` : baseUrl;
   }
 
   applyFromUrlParams(search: string): boolean {
@@ -1275,6 +1387,22 @@ export class FeatureVisibilityService {
         const preset = this.getPresetById(presetId);
         if (preset) {
           this.applyExternalPresetOverride(preset);
+        }
+      }
+
+      const stateParam = params.get(FEATURE_VISIBILITY_URL_PARAMS.state);
+      if (!presetId && stateParam) {
+        const overrides = decodeFeatureVisibilityState(stateParam);
+        if (overrides) {
+          this.applyExternalStateOverride(overrides);
+        }
+      }
+
+      const prefsParam = params.get(FEATURE_VISIBILITY_URL_PARAMS.prefs);
+      if (prefsParam) {
+        const preferences = decodeFeatureVisibilityPreferences(prefsParam);
+        if (preferences) {
+          this.persistPreferences(preferences);
         }
       }
     }
@@ -1334,7 +1462,8 @@ export class FeatureVisibilityService {
 
     if (!this.canUseLocalOverrides) {
       const externalPresetId = window.localStorage.getItem(EXTERNAL_PRESET_OVERRIDE_STORAGE_KEY);
-      if (!externalPresetId) return {};
+      const rawOverrides = window.localStorage.getItem(FEATURE_OVERRIDES_STORAGE_KEY);
+      if (!externalPresetId && !rawOverrides) return {};
     }
 
     const raw = window.localStorage.getItem(FEATURE_OVERRIDES_STORAGE_KEY);
@@ -1493,6 +1622,13 @@ export class FeatureVisibilityService {
     if (preset.preferences) {
       this.persistPreferences(preset.preferences);
     }
+  }
+
+  private applyExternalStateOverride(overrides: Record<FeatureFlagKey, boolean>): void {
+    if (typeof window === 'undefined') return;
+    this.overrides.set({ ...overrides });
+    window.localStorage.removeItem(EXTERNAL_PRESET_OVERRIDE_STORAGE_KEY);
+    window.localStorage.setItem(FEATURE_OVERRIDES_STORAGE_KEY, JSON.stringify(overrides));
   }
 
   private applyOverridesSnapshot(overrides: Record<FeatureFlagKey, boolean>): void {

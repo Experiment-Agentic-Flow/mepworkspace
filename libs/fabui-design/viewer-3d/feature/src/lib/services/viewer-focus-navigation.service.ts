@@ -168,12 +168,18 @@ export class ViewerFocusNavigationService {
         const needle = ctx.workPackageName.trim().toLowerCase();
         fabWp = workPackages.find((w) => (w.name || '').trim().toLowerCase() === needle);
       }
-      if (fabWp) {
-        this.viewerStateMachine.focusWorkPackage(fabWp.id, fabWp.name ?? ctx.workPackageName ?? fabWp.id);
+      const focusWpId = fabWp?.id ?? ctx.workPackageId;
+      const focusWpName = fabWp?.name ?? ctx.workPackageName ?? ctx.workPackageId;
+      if (focusWpId) {
+        this.viewerStateMachine.focusWorkPackage(focusWpId, focusWpName);
         await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages, {
           autoZoomDelayMs: 450,
         });
-        this.toastService.success(`Focused on work package "${fabWp.name ?? ctx.workPackageName}"`);
+        if (fabWp) {
+          this.toastService.success(`Focused on work package "${fabWp.name ?? ctx.workPackageName}"`);
+        } else {
+          this.toastService.success(`Focused on work package "${focusWpName}"`);
+        }
       } else {
         this.toastService.warning(
           `Work package "${ctx.workPackageName ?? ctx.workPackageId}" was not found in the loaded model metadata.`

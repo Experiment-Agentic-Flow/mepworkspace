@@ -73,7 +73,8 @@ function flattenFsObjects(nodes: FsTreeRow[] | undefined): FsTreeRow[] {
 
 function pickModelFileForWorkPackageOrFirst(
   items: FsTreeRow[] | undefined,
-  workPackageId: string
+  workPackageId: string,
+  trimbleConnectProjectId?: string
 ): { modelId: string; modelName: string } | null {
   const flat = flattenFsObjects(items);
   const modelFiles = flat.filter((file) => {
@@ -81,7 +82,7 @@ function pickModelFileForWorkPackageOrFirst(
     const name = (file.nm || '').toLowerCase();
     return MODEL_EXTENSIONS.some((ext) => name.endsWith(ext));
   });
-  const seed = findSeedForWorkPackageId(workPackageId);
+  const seed = findSeedForWorkPackageId(workPackageId, trimbleConnectProjectId);
   if (seed) {
     const hit = modelFiles.find((f) => (f.nm || '').toLowerCase() === seed.modelFileName.toLowerCase());
     if (hit?.id) {
@@ -162,7 +163,11 @@ export class WpFocusContextService {
         if (!target?.id) return of(null);
         return this.tcProjects.getFilesAndFolders(target.id).pipe(
           map((result) => {
-            const picked = pickModelFileForWorkPackageOrFirst(result.items as FsTreeRow[], workPackageId ?? '');
+            const picked = pickModelFileForWorkPackageOrFirst(
+              result.items as FsTreeRow[],
+              workPackageId ?? '',
+              target.id
+            );
             if (!picked) return null;
             return {
               trimbleConnectProjectUuid: target.id,
@@ -188,7 +193,11 @@ export class WpFocusContextService {
     if (!id) return of(null);
     return this.tcProjects.getFilesAndFolders(id).pipe(
       map((result) => {
-        const picked = pickModelFileForWorkPackageOrFirst(result.items as FsTreeRow[], workPackageId ?? '');
+        const picked = pickModelFileForWorkPackageOrFirst(
+          result.items as FsTreeRow[],
+          workPackageId ?? '',
+          id
+        );
         if (!picked) return null;
         return {
           trimbleConnectProjectUuid: id,
@@ -207,7 +216,10 @@ export class WpFocusContextService {
     workPackageId: string,
     parentProject: WpFocusParentProjectRef | undefined
   ): { trimbleConnectProjectUuid: string; modelId: string; modelName: string } | null {
-    const seed: ModelWpSeed | undefined = findSeedForWorkPackageId(workPackageId);
+    const seed: ModelWpSeed | undefined = findSeedForWorkPackageId(
+      workPackageId,
+      parentProject?.trimbleConnect?.projectId?.trim()
+    );
     if (!seed) return null;
 
     const tcProjectId =
