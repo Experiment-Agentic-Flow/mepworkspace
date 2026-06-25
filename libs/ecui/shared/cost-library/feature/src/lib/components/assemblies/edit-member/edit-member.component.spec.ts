@@ -290,13 +290,15 @@ describe('EditAssemblyMemberComponent', () => {
       expect(component.itemLogic.focused).toBeFalsy();
     });
 
-    it('should seed the dialog from the first existing item', () => {
+    it('should show the change member browser popup', () => {
       component.assemblyMember.items = [{ itemId: 'seed-id' } as AssemblyMemberItem];
       component.changeMemberBrowserPopup = new BsComponentModalComponent();
+      const showSpy = jest.spyOn(component.changeMemberBrowserPopup, 'show');
 
       component.showChangeMemberBrowserPopup();
 
-      expect(component.browserSingleSelectData.initializeToItemId).toBe('seed-id');
+      expect(showSpy).toHaveBeenCalled();
+      expect(component.showingChangeMemberBrowserPopup).toBe(true);
     });
   });
 
@@ -351,15 +353,17 @@ describe('EditAssemblyMemberComponent', () => {
       expect(spyEmit).toHaveBeenCalledTimes(1);
     });
 
-    it('should seed from the last existing item', () => {
+    it('should show the add pick list member popup', () => {
       const item = new AssemblyMemberItem();
       item.itemId = 'last-id';
       component.assemblyMember.items = [item];
       component.addPickListMemberPopup = new BsComponentModalComponent();
+      const showSpy = jest.spyOn(component.addPickListMemberPopup, 'show');
 
       component.openAddPickListMemberBrowserPopup();
 
-      expect(component.browserSingleSelectData.initializeToItemId).toBe('last-id');
+      expect(showSpy).toHaveBeenCalled();
+      expect(component.showingAddPickListBrowserPopup).toBe(true);
     });
 
     it('should do nothing when there is no popup', () => {

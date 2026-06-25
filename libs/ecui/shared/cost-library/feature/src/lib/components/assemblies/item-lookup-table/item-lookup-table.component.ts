@@ -51,7 +51,6 @@ import {
   ViewState,
   ModalAdapter
 } from '@hcworkspace/ecui/ui-common';
-import { BrowserSingleSelectData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemLookupTableSpreadsheetRowCellCommandExecuter } from './item-lookup-table-spreadsheetrowcell-commandexecuter';
 import { ItemLookupTableViewRecManager } from './item-lookup-table-viewrec-manager';
 import { UserAppSettingsItemLookupTable, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
@@ -103,7 +102,6 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
   private activeGridRow: ViewRow;
   private itemCellColumnWidth: number;
   private readonly defaultItemColumnWidth = 250;
-  private currentlySelectedItemId: string;
 
   private setActiveTabIndex = -1;
   private backgroundColor = "#FFFFFF";
@@ -122,7 +120,6 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
   protected disabled = false;
 
   private memberSpreadCmdExecuter: ItemLookupTableSpreadsheetRowCellCommandExecuter;
-  private browserSingleSelectData = new BrowserSingleSelectData();
 
   private findCmdExecuter: FindCommandExecuter;
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -215,8 +212,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     });
 
     this.selectedItemChangedSubscription = this.viewState.selectedItemChanged$.subscribe(() => {
-      const row = this.viewState.getActiveRow();
-      this.gridSelectedItemChanged(row);
+      this.gridSelectedItemChanged();
     });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -328,12 +324,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     }
   }
 
-  private gridSelectedItemChanged(row?: ViewRow) {
-    if (row && ViewRow.isDataItemRow(row)) {
-      const item = row.dataItem as ItemLookupTableRow
-      this.currentlySelectedItemId = item.itemCell.itemId;
-    }
-
+  private gridSelectedItemChanged() {
     this.itemLookupTableCommands.spreadSheetSelectionChanged();
     this.changeDetectionRef.markForCheck();
   }
@@ -352,7 +343,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     const changed = row != this.activeGridRow;
     if (changed || forceRefresh) {
       this.activeGridRow = row;
-      this.gridSelectedItemChanged(row);
+      this.gridSelectedItemChanged();
     } else {
       this.itemLookupTableCommands.spreadSheetSelectionChanged();
     }
@@ -605,10 +596,6 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
         const itemLookupTableRow = this.getSelectedRow();
 
         if (itemLookupTableRow) {
-          this.browserSingleSelectData = new BrowserSingleSelectData();
-          this.browserSingleSelectData.initializeToItemId = this.currentlySelectedItemId;
-          this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
-          this.browserSingleSelectData.dialogSubTitle = itemLookupTableRow.variableCells.map((cell => cell.variableName + " = " + cell.title)).join(", ");
           this.showingUpdateItemBrowserDialog = true;
           this.changeItemBrowserModal.show();
         }

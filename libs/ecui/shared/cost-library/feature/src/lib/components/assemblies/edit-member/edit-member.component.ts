@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AssemblyMember, AssemblyDto, Item, BrowserListItem, AssemblyMemberType, AssemblyMemberItem, AssemblyMemberItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { LibraryData, BrowserSingleSelectData } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Variable, FormulaTools, Formula, FormulaMetaData, FormulaDefinitionChanges} from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath, FocusHelper, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
 import { BsComponentModalComponent, ButtonTypes, DropdownItem, EmptyStateData, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -64,7 +64,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   formulaForCalculator: Formula;
   public focusHelper = new FocusHelper();
   buttonTypePrimary = ButtonTypes.Primary;
-  browserSingleSelectData = new BrowserSingleSelectData();
 
   showingChangeMemberBrowserPopup: boolean;
   showingAddPickListBrowserPopup: boolean;
@@ -264,10 +263,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   }
 
   showChangeMemberBrowserPopup() {
-    this.browserSingleSelectData = new BrowserSingleSelectData();
-    this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items ? this.assemblyMember.items[0]?.itemId : "";
-    this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
-
     if (this.changeMemberBrowserPopup) {
       this.showingChangeMemberBrowserPopup = true;
 
@@ -297,10 +292,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   }
 
   openAddPickListMemberBrowserPopup() {
-    this.browserSingleSelectData = new BrowserSingleSelectData();
-    this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items?.length ? this.assemblyMember.items.last().itemId : undefined;
-    this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
-
     if (this.addPickListMemberPopup) {
       this.showingAddPickListBrowserPopup = true;
      
