@@ -105,6 +105,10 @@ export class ContentListItemsGridComponent implements OnInit {
         stream$: this.contentListItemFacade.itemUpdatedFailure$,
         translationKey: 'contentListsGrid.itemUpdatedFailure',
       },
+      updatedListId: {
+        stream$: this.contentListItemFacade.itemListIdUpdatedFailure$,
+        translationKey: 'contentListsGrid.itemListIdUpdatedFailure',
+      },
     });
 
     this.operationToastService.toastOnOperationSuccess({
@@ -119,6 +123,10 @@ export class ContentListItemsGridComponent implements OnInit {
       updated: {
         stream$: this.contentListItemFacade.itemUpdatedSuccess$,
         translationKey: 'contentListsGrid.itemUpdatedSuccess',
+      },
+      updatedListId: {
+        stream$: this.contentListItemFacade.itemListIdUpdatedSuccess$,
+        translationKey: 'contentListsGrid.itemListIdUpdatedSuccess',
       },
     });
   }

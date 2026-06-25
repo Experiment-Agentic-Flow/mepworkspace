@@ -1043,6 +1043,42 @@ describe('ContentListItemsGridComponent', () => {
         // Assert
         expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
       });
+
+      it('should show success toast when an item list id has been updated with success', () => {
+        const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+        const updateSuccessSubject = new Subject<any>();
+        contentListItemFacade.itemListIdUpdatedSuccess$ = updateSuccessSubject;
+
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationSuccess');
+
+        initializeComponent();
+        component.mepGrid = <any>{
+          dxGrid: getMockDxDataGrid(),
+        };
+
+        // Act
+        updateSuccessSubject.next({});
+
+        // Assert
+        expect(toastService.toastOnOperationSuccess).toHaveBeenCalled();
+      });
+
+      it('should show error toast when an item list id failed to be updated', () => {
+        const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+        const updateFailureSubject = new Subject<any>();
+        contentListItemFacade.itemListIdUpdatedFailure$ = updateFailureSubject;
+
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationFailure');
+        initializeComponent();
+
+        // Act
+        updateFailureSubject.next({});
+
+        // Assert
+        expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
+      });
     });
   });
 
