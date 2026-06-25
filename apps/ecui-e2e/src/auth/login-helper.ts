@@ -40,9 +40,14 @@ export async function loginToSite(
     `${baseUrl}/login${baseQuery}` +
     (extraParams ? `${separator}${extraParams}` : "");
 
-  // Increase timeout for page.goto() to account for Cognito latency.
-  // Use 90s to match the login test's timeout (test.setTimeout(90000)).
-  await page.goto(loginUrl, { timeout: 90_000, waitUntil: "domcontentloaded" });
+  // "commit" fires as soon as Playwright receives the first bytes of the final
+  // redirect target (the Cognito login form) — well before "domcontentloaded"
+  // or "load". This makes page.goto() robust to the cold-start latency seen on
+  // the first fresh-context navigation to the dev server: Chrome's TLS + DNS
+  // setup can take 60–90 s on a fully cold context. Using "commit" lets us
+  // unblock immediately on the server response and rely on the explicit element
+  // waits below (usernameField.waitFor) as the actual readiness gate.
+  await page.goto(loginUrl, { timeout: 90_000, waitUntil: "commit" });
 
   // Targets the desktop-visible Cognito form — the page renders both a mobile
   // and desktop form with identical IDs, so we scope to the visible container.
@@ -59,9 +64,6 @@ export async function loginToSite(
   await page.waitForURL((url) => !url.pathname.includes("/login"), {
     timeout: 60_000,
   });
-  // Bootstrap-complete gate — wait for the post-login landing page.
-  await page.locator("#add-estimateButton").waitFor({
-    state: "visible",
-    timeout: 60_000,
-  });
+  // Wait for the app shell to render — #content is present after Angular bootstraps.
+  await page.locator("#content").waitFor({ state: "visible", timeout: 30_000 });
 }
