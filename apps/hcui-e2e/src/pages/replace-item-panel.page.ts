@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, type Locator, type Page } from "@playwright/test";
+import { errors, expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
 
 /**
@@ -200,7 +200,14 @@ export class ReplaceItemPanelPage extends BasePage {
       .locator('#searchSpinner [data-test="mep-spinner-background"]');
     await spinner
       .waitFor({ state: "visible", timeout: 5_000 })
-      .catch(() => {/* spinner may never appear on instant results */});
+      .catch((e) => {
+        // Spinner may never appear when results return instantly.
+        // Re-throw anything that is NOT a timeout so real failures
+        // (page crash, context closed, detached locator) surface immediately
+        // instead of being swallowed and resurfacing as a misleading
+        // 30 s "hidden" timeout below.
+        if (!(e instanceof errors.TimeoutError)) throw e;
+      });
     await spinner.waitFor({ state: "hidden", timeout: 30_000 });
   }
 

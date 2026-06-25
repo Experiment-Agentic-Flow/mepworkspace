@@ -46,7 +46,6 @@ test.describe("Estimate Items Tab — Trade Service Replace Item (UI)", () => {
   test("take off a count-based Trade Service item, select the audit-trail row and click Replace", async ({
     page,
     sharedTakeoffEstimate,
-    estimatesApi,
     takeoffApi,
   }) => {
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
@@ -82,6 +81,11 @@ test.describe("Estimate Items Tab — Trade Service Replace Item (UI)", () => {
     await auditTrail.verifyRowFromBackend(created, {
       extraInvariants: { catalog: "Trade Service" },
     });
+    // WBS stop-gap: assert every WBS column that rendered is empty for
+    // this row — mirrors the pattern in estimate-trade-service-item-takeoff.spec.ts.
+    // No WBS tag was assigned during the API-based takeoff, so all WBS
+    // cells must be empty. See expectWbsCellsEmpty JSDoc for full rationale.
+    await auditTrail.expectWbsCellsEmpty(created, { timeout: 10_000 });
     // Select the created row in the audit trail via its checkbox cell
     await auditTrail.selectRowByDescription(created.itemDescription!);
 
@@ -101,11 +105,6 @@ test.describe("Estimate Items Tab — Trade Service Replace Item (UI)", () => {
     // selection (e.g. a timing issue between the click and the NgRx
     // store update that feeds the grid's input binding).
     await replacePanel.verifySelectedReplacement(replaceSearchTerm);
-
-    // Capture ALL cell values from the Selected Replacement grid BEFORE
-    // clicking Replace Item. The replace API returns an empty body so the
-    // grid is the only reliable source for the replacement item's attributes.
-    const replacementCells = await replacePanel.readSelectedReplacementCells();
 
     // Register the replace-POST listener BEFORE clicking Replace Item so
     // the listener is in place when the button fires the request
