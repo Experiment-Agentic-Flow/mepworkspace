@@ -10,6 +10,7 @@ import {
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { UserProfileCommands } from '@hcworkspace/shared/user-profile/api';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
@@ -103,6 +104,13 @@ export class LoginOrchestrationEffects {
         LayersActions.initializeLayersForest(),
         LayersActions.initializeLayerTemplatesForest(),
       ])
+    )
+  );
+
+  loadProfileAfterAuthentication$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.AuthenticatedLogin),
+      map(() => UserProfileCommands.loadUserProfile())
     )
   );
 

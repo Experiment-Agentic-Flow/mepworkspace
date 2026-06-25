@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core'; // 💡 Add this import
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TransitionComponent } from './transition.component';
 import { MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
@@ -58,8 +58,7 @@ describe('TransitionComponent', () => {
         { provide: MepAuthenticateFacade, useValue: mockFacade },
         { provide: MepCredentialService, useValue: mockCredentialService }
       ],
-      // 💡 THE FIX: Suppresses warnings for 'modus-wc-loader' or other Web Components
-      schemas: [CUSTOM_ELEMENTS_SCHEMA] 
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     });
   });
 
@@ -99,15 +98,15 @@ describe('TransitionComponent', () => {
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
     });
 
-    // 💡 THE FIX: Re-adding this branch hits the 13th missing branch path
-    it('should do nothing if token is present and authentication is valid', () => {
+    it('should navigate directly to /home if token is present and authentication is already valid', () => {
       createComponent();
 
       token$.next('existing-token');
       validAuthentication$.next(true);
 
+      // No token refresh needed — valid auth skips authenticatedLogin and goes straight to /home
       expect(mockFacade.authenticatedLogin).not.toHaveBeenCalled();
-      expect(mockRouter.navigate).not.toHaveBeenCalled();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
     });
   });
 

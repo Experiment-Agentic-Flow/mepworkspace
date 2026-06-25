@@ -12,9 +12,11 @@ import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
-import { getLoadTypeColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
-import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
 import { LOAD_COLUMNS } from './bulkedit-load.constants';
+import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
+import { getDesignCurrentColumn, getPowerFactorColumn, getThirdHarmonicColumn, getTruePowerColumn } from './loading/bulkedit-loading-helper';
+import { getInstalledInLocationWhichRequiresAfddColumn, getIs30mARcdRequiredColumn, getIsDomesticLightingColumn, getLengthToFirstFittingColumn, getLoadTypeColumn, getSocketIsForSpecificEquipmentColumn, getSocketNotInDwellingColumn, getSocketUsedByInstructedOrSkilledPersonColumn, getSocketUsedUnderSupervisionColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
+import { getMaxCableSizeColumn, setupMaxCableSizeEditorOptions } from './cablesizing/bulkedit-cablesizing-helper';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -63,7 +65,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
   //Columns that support multi-edit propagation to other selected rows.
   private readonly multiEditColumns = [LOAD_COLUMNS.name, LOAD_COLUMNS.description, LOAD_COLUMNS.loadTypeId, LOAD_COLUMNS.earthFaultValue, LOAD_COLUMNS.isDuty,
-     LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType, LOAD_COLUMNS.designCurrent] as const;
+  LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType, LOAD_COLUMNS.designCurrent, LOAD_COLUMNS.powerFactor, LOAD_COLUMNS.thirdHarmonic,
+  LOAD_COLUMNS.lengthToFirstFitting,  LOAD_COLUMNS.maxCableSize, LOAD_COLUMNS.isDomesticLighting,
+  LOAD_COLUMNS.socketIsForSpecificEquipment, LOAD_COLUMNS.socketUsedUnderSupervision] as const;
 
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.load.columns.name'),
@@ -85,14 +89,24 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     diversityFactor: this.translocoService.translate('bulkedit.load.columns.diversityFactor'),
     connectionType: this.translocoService.translate('bulkedit.load.columns.connectionType'),
     maxCableSize: this.translocoService.translate('bulkedit.load.columns.maxCableSize'),
-    useGlobalVoltageDropLimit: this.translocoService.translate('bulkedit.load.columns.useGlobalVoltageDropLimit'),
+    applyGlobalLimit: this.translocoService.translate('bulkedit.load.columns.applyGlobalLimit'),
     voltageDropLimitPercentage: this.translocoService.translate('bulkedit.load.columns.voltageDropLimitPercentage'),
+    is30mARcdRequired: this.translocoService.translate('bulkedit.load.columns.is30mARcdRequired'),
     duty: this.translocoService.translate('bulkedit.load.dutyOrStandby.duty'),
     standby: this.translocoService.translate('bulkedit.load.dutyOrStandby.standby'),
     yes: this.translocoService.translate('bulkedit.common.yes'),
     no: this.translocoService.translate('bulkedit.common.no'),
     auto: this.translocoService.translate('bulkedit.common.auto'),
     notApplicable : this.translocoService.translate('bulkedit.common.notApplicable'),
+  } as const;
+
+  private readonly tooltips = {
+    socketUsedByInstructedOrSkilledPersonTooltip: this.translocoService.translate('bulkedit.load.tooltips.socketUsedByInstructedOrSkilledPerson'),
+    socketIsForSpecificEquipmentTooltip: this.translocoService.translate('bulkedit.load.tooltips.socketIsForSpecificEquipment'),
+    socketUsedUnderSupervisionTooltip: this.translocoService.translate('bulkedit.load.tooltips.socketUsedUnderSupervision'),
+    socketNotInDwellingTooltip: this.translocoService.translate('bulkedit.load.tooltips.socketNotInDwelling'),
+    designCurrentTooltip: this.translocoService.translate('bulkedit.load.tooltips.designCurrent'),
+    installedInLocationWhichRequiresAfddTooltip: this.translocoService.translate('bulkedit.load.tooltips.installedInLocationWhichRequiresAfdd'),
   } as const;
 
   private get projectId(): string {
@@ -110,20 +124,25 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         loadTypeId: load.loadType?.id ?? null,
         loadTypeDisplayName: displayable.displayableLoadType?.descriptionDisplayName ?? '',
 
-        isDomesticLighting: (displayable.displayableLoadType?.isDomesticLightingAvailable ?? false)
-          ? (load.loadType?.isDomesticLighting ?? null)
+        isDomesticLightingAvailable: displayable.displayableLoadType?.domesticLighting?.available ?? false,
+        isDomesticLighting: (displayable.displayableLoadType?.domesticLighting?.available ?? false)
+          ? (displayable.displayableLoadType?.domesticLighting?.domesticLightingValue ?? null)
           : null,
         lengthToFirstFitting: (displayable.displayableLoadType?.lengthToFirstFittingAvailable ?? false)
           ? (load.loadType?.lengthToFirstFitting ?? null)
           : null,
-        socketIsForSpecificEquipment: (displayable.displayableLoadType?.socketIsForSpecificEquipmentAvailable ?? false)
-          ? (load.loadType?.socketIsForSpecificEquipment ?? null)
+        lengthToFirstFittingAvailable: displayable.displayableLoadType?.lengthToFirstFittingAvailable ?? false,
+        lengthToFirstFittingValidation: displayable.displayableLoadType?.lengthToFirstFittingValidation ?? null,
+        socketIsForSpecificEquipmentAvailable: displayable.displayableLoadType?.socketIsForSpecificEquipment?.available ?? false,
+        socketIsForSpecificEquipment: (displayable.displayableLoadType?.socketIsForSpecificEquipment?.available ?? false)
+          ? (displayable.displayableLoadType?.socketIsForSpecificEquipment?.socketIsForSpecificEquipmentValue ?? null)
           : null,
         socketUsedByInstructedOrSkilledPerson: (displayable.displayableLoadType?.socketUsedByInstructedOrSkilledPersonAvailable ?? false)
           ? (load.loadType?.socketUsedByInstructedOrSkilledPerson ?? null)
           : null,
-        socketUsedUnderSupervision: (displayable.displayableLoadType?.socketUsedUnderSupervisionAvailable ?? false)
-          ? (load.loadType?.socketUsedUnderSupervision ?? null)
+        socketUsedUnderSupervisionAvailable: displayable.displayableLoadType?.socketUsedUnderSupervision?.available ?? false,
+        socketUsedUnderSupervision: (displayable.displayableLoadType?.socketUsedUnderSupervision?.available ?? false)
+          ? (displayable.displayableLoadType?.socketUsedUnderSupervision?.socketUsedUnderSupervisionValue ?? null)
           : null,
         socketNotInDwelling: (displayable.displayableLoadType?.socketNotInDwellingAvailable ?? false)
           ? (load.loadType?.socketNotInDwelling ?? null)
@@ -133,10 +152,14 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         connectionTypeDisplay: displayable.connectionTypeDisplayName ?? '',
 
         designCurrent: load.loading?.current ?? null,
+        designCurrentValidation: displayable.displayableLoading?.currentValidation ?? null,
+        truePower: displayable.displayableTruePower?.available
+          ? displayable.displayableTruePower.calculatedTruePowerDisplayValue
+          : this.columnStrings.notApplicable,
         powerFactor: load.loading?.powerFactor ?? null,
+        powerFactorValidation: displayable.displayableLoading?.powerFactorValidation ?? null,
         thirdHarmonic: load.loading?.thirdHarmonic ?? null,
-        truePower: displayable.displayableTruePower?.available ? 
-        (displayable.displayableTruePower?.calculatedTruePowerDisplayValue ?? null) :  this.columnStrings.notApplicable,
+        thirdHarmonicValidation: displayable.displayableLoading?.thirdHarmonicValidation ?? null,
 
         disconnectionTimeMode: load.disconnection?.maxDisconnectionTimeMode ?? null,
         disconnectionTime: load.disconnection?.disconnectionTime ?? null,
@@ -145,20 +168,27 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           ? (displayable.earthFaultDisconnectionTimeDisplayName?.maxDisconnectionTimeModeDisplayName ?? '')
           : (displayable.earthFaultDisconnectionTimeDisplayName?.disconnectionTimeDisplayNameValue ?? ''),
 
-        diversityFactor: (load.diversity?.isDuty ?? false)
-        ? (load.diversity?.diversityFactor ?? null)
-        : (displayable.displayableDiversityFactor?.calculatedDiversityFactor ?? null),
-
+        diversityFactor: load.diversity?.isDuty
+          ? (load.diversity?.diversityFactor ?? null)
+          : (displayable.displayableDiversityFactor?.calculatedDiversityFactor ?? null),
+        diversityFactorValidation: displayable.displayableDiversityFactor?.diversityFactorValidation ?? null,
         isDuty: load.diversity?.isDuty ?? null,
 
         maxCableSize: load.cableSizing?.maxCableSize ?? null,
 
-        useGlobalVoltageDropLimit: load.voltageDrop?.useGlobalLimit ?? null,
-        voltageDropLimitPercentage: load.voltageDrop?.limitPercentage ?? null,
+        applyGlobalLimit: load.voltageDrop?.useGlobalLimit ?? null,
+        maxCableSizeDisplay: displayable.displayableMaxCableSize?.maxCableSizeDisplayValue ?? '',
+        maxCableSizeAvailable: displayable.displayableMaxCableSize?.available ?? false,
+        voltageDropLimitPercentage: displayable.displayableVoltageDropPercentage ?? null,
 
         installedInLocationWhichRequiresAfdd: (displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false)
           ? (load.loadType?.installedInLocationWhichRequiresAfdd ?? null)
           : null,
+
+        is30mARcdRequired: (displayable.displayableLoadType?.is30mARcdRequired?.available ?? false)
+          ? (displayable.displayableLoadType?.is30mARcdRequired?.is30mARcdRequiredValue ?? null)
+          : null,
+
         // Spread extra column values for this load row (keyed by column name)
         ...(this.extraColumnsValuesSignal()?.[load.id ?? ''] ?? {}),
       };
@@ -184,6 +214,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     },
     selection: {
       mode: 'multiple',
+      showCheckBoxesMode: 'always',
     },
     scrolling: {
       showScrollbar: 'never',
@@ -221,128 +252,32 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       },
       // ── Load Type
       getLoadTypeColumn(this.columnStrings.loadType),
-      {
-        dataField: LOAD_COLUMNS.isDomesticLighting,
-        caption: this.columnStrings.isDomesticLighting,
-        allowEditing: false,
-        cssClass: 'narrow-column-header',
-        width: 110,
-        minWidth: 90,
-        lookup: {
-          dataSource: [
-            { value: true, text: this.columnStrings.yes },
-            { value: false, text: this.columnStrings.no },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      {
-        dataField: LOAD_COLUMNS.socketUsedByInstructedOrSkilledPerson,
-        caption: this.columnStrings.socketUsedByInstructedOrSkilledPerson,
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 110,
-        minWidth: 90,
-        lookup: {
-          dataSource: [
-            { value: true, text: this.columnStrings.yes },
-            { value: false, text: this.columnStrings.no },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      {
-        dataField: LOAD_COLUMNS.socketNotInDwelling,
-        caption: this.columnStrings.socketNotInDwelling,
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 110,
-        minWidth: 90,
-        lookup: {
-          dataSource: [
-            { value: true, text: this.columnStrings.yes },
-            { value: false, text: this.columnStrings.no },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      {
-        dataField: LOAD_COLUMNS.socketUsedUnderSupervision,
-        caption: this.columnStrings.socketUsedUnderSupervision,
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 110,
-        minWidth: 90,
-        lookup: {
-          dataSource: [
-            { value: true, text: this.columnStrings.yes },
-            { value: false, text: this.columnStrings.no },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      {
-        dataField: LOAD_COLUMNS.socketIsForSpecificEquipment,
-        caption: this.columnStrings.socketIsForSpecificEquipment,
-        allowEditing: false,
-        cssClass: 'narrow-column-header',
-        width: 110,
-        minWidth: 90,
-        lookup: {
-          dataSource: [
-            { value: true, text: this.columnStrings.yes },
-            { value: false, text: this.columnStrings.no },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      {
-        dataField: LOAD_COLUMNS.installedInLocationWhichRequiresAfdd,
-        caption: this.columnStrings.installedInLocationWhichRequiresAfdd,
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 110,
-        minWidth: 90,
-        lookup: {
-          dataSource: [
-            { value: true, text: this.columnStrings.yes },
-            { value: false, text: this.columnStrings.no },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      {
-        dataField: LOAD_COLUMNS.lengthToFirstFitting,
-        caption: this.columnStrings.lengthToFirstFitting,
-        dataType: 'number',
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 110,
-        minWidth: 90
-      },
-       // ── Loading
-      { dataField: LOAD_COLUMNS.designCurrent, caption: this.columnStrings.designCurrent, dataType: 'number',  allowEditing: true, width: 150, minWidth: 130},
-      { dataField: LOAD_COLUMNS.truePower, caption: this.columnStrings.truePower, dataType: 'string', allowEditing: false, cssClass: 'column-header readonly-column-header', width: 150, minWidth: 130 },
-      { dataField: LOAD_COLUMNS.powerFactor,   caption: this.columnStrings.powerFactor, dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
-      { dataField: LOAD_COLUMNS.thirdHarmonic, caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
+      getIsDomesticLightingColumn(this.columnStrings.isDomesticLighting, this.columnStrings.yes, this.columnStrings.no),
+      getSocketUsedByInstructedOrSkilledPersonColumn(this.columnStrings.socketUsedByInstructedOrSkilledPerson, this.tooltips.socketUsedByInstructedOrSkilledPersonTooltip, this.columnStrings.yes, this.columnStrings.no),
+      getSocketNotInDwellingColumn(this.columnStrings.socketNotInDwelling, this.tooltips.socketNotInDwellingTooltip, this.columnStrings.yes, this.columnStrings.no),
+      getSocketUsedUnderSupervisionColumn(this.columnStrings.socketUsedUnderSupervision, this.tooltips.socketUsedUnderSupervisionTooltip, this.columnStrings.yes, this.columnStrings.no),
+      getSocketIsForSpecificEquipmentColumn(this.columnStrings.socketIsForSpecificEquipment, this.tooltips.socketIsForSpecificEquipmentTooltip, this.columnStrings.yes, this.columnStrings.no),
+      getInstalledInLocationWhichRequiresAfddColumn(this.columnStrings.installedInLocationWhichRequiresAfdd, this.tooltips.installedInLocationWhichRequiresAfddTooltip, this.columnStrings.yes, this.columnStrings.no),
+      getLengthToFirstFittingColumn(this.columnStrings.lengthToFirstFitting, this.translocoService),
+      getIs30mARcdRequiredColumn(this.columnStrings.is30mARcdRequired, this.columnStrings.yes, this.columnStrings.no),
+    
+      // ── Loading
+      getDesignCurrentColumn(this.columnStrings.designCurrent, this.tooltips.designCurrentTooltip, this.translocoService),
+      getTruePowerColumn(this.columnStrings.truePower),
+      getPowerFactorColumn(this.columnStrings.powerFactor, this.translocoService),
+      getThirdHarmonicColumn(this.columnStrings.thirdHarmonic, this.translocoService),
       // ── Earth Fault Disconnection
       getEarthFaultColumn(this.columnStrings.earthFaultValue),
       // ── Diversity
       getIsDutyColumn(this.columnStrings.isDuty, this.columnStrings.duty, this.columnStrings.standby),
-      getDiversityFactorColumn(this.columnStrings.diversityFactor),
+      getDiversityFactorColumn(this.columnStrings.diversityFactor, this.translocoService),
       // ── Connection type
       getConnectionTypeColumn(this.columnStrings.connectionType),
       // ── Voltage Drop
-      { dataField: LOAD_COLUMNS.maxCableSize, caption: this.columnStrings.maxCableSize, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
+      getMaxCableSizeColumn(this.columnStrings.maxCableSize),
       {
-        dataField: LOAD_COLUMNS.useGlobalVoltageDropLimit,
-        caption: this.columnStrings.useGlobalVoltageDropLimit,
+        dataField: LOAD_COLUMNS.applyGlobalLimit,
+        caption: this.columnStrings.applyGlobalLimit,
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
@@ -356,7 +291,15 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           displayExpr: 'text',
         },
       },
-      { dataField: LOAD_COLUMNS.voltageDropLimitPercentage, caption: this.columnStrings.voltageDropLimitPercentage, dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
+      {
+        dataField: LOAD_COLUMNS.voltageDropLimitPercentage, 
+        caption: this.columnStrings.voltageDropLimitPercentage,
+        cssClass: 'column-header readonly-column-header', 
+        dataType: 'number',
+        allowEditing: false, 
+        width: 150, 
+        minWidth: 130 
+      },
     ],
   };
 
@@ -508,6 +451,16 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     const loadId = event.row?.data?.id as string | undefined;
     if (!loadId) return;
 
+    if (event.dataField === LOAD_COLUMNS.diversityFactor && !event.row?.data?.isDuty ||
+      event.dataField === LOAD_COLUMNS.lengthToFirstFitting && !event.row?.data?.lengthToFirstFittingAvailable ||
+      event.dataField === LOAD_COLUMNS.maxCableSize && !event.row?.data?.maxCableSizeAvailable ||
+      event.dataField === LOAD_COLUMNS.isDomesticLighting && !event.row?.data?.isDomesticLightingAvailable ||
+      event.dataField === LOAD_COLUMNS.socketIsForSpecificEquipment && !event.row?.data?.socketIsForSpecificEquipmentAvailable ||
+      event.dataField === LOAD_COLUMNS.socketUsedUnderSupervision && !event.row?.data?.socketUsedUnderSupervisionAvailable) {
+        event.cancel = true;
+        return;
+    }
+
     setupLoadTypeEditorOptions(
       event, loadId,
       () => this.bulkEditFacade.loadRowOptionsSignal(),
@@ -531,17 +484,31 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       (rowOpt) => rowOpt?.options?.connectionType?.availableOptions
     );
 
+    setupMaxCableSizeEditorOptions(
+      event, loadId,
+      () => this.bulkEditFacade.loadRowOptionsSignal(),
+      this.loadRowOptions$,
+      (rowOpt) => rowOpt?.options?.cableSizing?.maxCableSize?.availableOptions
+    );
+
   }
 
   /**
    * Fired for every prepared cell. Applies conditional CSS classes based on row data.
    * For the diversityFactor column in Standby mode (isDuty === false), applies readonly styling.
+   * For the isDomesticLighting column when unavailable for the load type, applies readonly styling.
    */
   private onCellPrepared(event: any): void {
     if (event.rowType !== 'data' || !event.data) return;
 
     // Apply readonly styling to diversityFactor cells when in Standby mode (isDuty === false)
-    if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data.isDuty !== true) {
+    // Apply readonly styling to maxCableSize cells when the load is not connected to an auto-sized cable.
+    if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data.isDuty !== true ||
+      event.column?.dataField === LOAD_COLUMNS.maxCableSize &&!event.data.maxCableSizeAvailable ||
+      event.column?.dataField === LOAD_COLUMNS.isDomesticLighting && !event.data.isDomesticLightingAvailable ||
+      event.column?.dataField === LOAD_COLUMNS.socketIsForSpecificEquipment && !event.data.socketIsForSpecificEquipmentAvailable ||
+      event.column?.dataField === LOAD_COLUMNS.socketUsedUnderSupervision && !event.data.socketUsedUnderSupervisionAvailable
+    ) {
       event.cellElement.classList.add('readonly-column-header');
       event.cellElement.style.pointerEvents = 'none';
     }
@@ -593,7 +560,27 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
     // Load Type
     if (LOAD_COLUMNS.loadTypeId in newData) {
-      patch.loadType = { id: newData.loadTypeId };
+      patch.loadType = { ...patch.loadType, id: newData.loadTypeId };
+    }
+
+    // Is Domestic Lighting
+    if (LOAD_COLUMNS.isDomesticLighting in newData) {
+      patch.loadType = { ...patch.loadType, isDomesticLighting: newData.isDomesticLighting };
+    }
+
+    // Socket Is For Specific Equipment
+    if (LOAD_COLUMNS.socketIsForSpecificEquipment in newData) {
+      patch.loadType = { ...patch.loadType, socketIsForSpecificEquipment: newData.socketIsForSpecificEquipment };
+    }
+
+    // Socket Used Under Supervision
+    if (LOAD_COLUMNS.socketUsedUnderSupervision in newData) {
+      patch.loadType = { ...patch.loadType, socketUsedUnderSupervision: newData.socketUsedUnderSupervision };
+    }
+
+    // Length to First Fitting
+    if (LOAD_COLUMNS.lengthToFirstFitting in newData) {
+      patch.loadType = { ...patch.loadType, lengthToFirstFitting: newData.lengthToFirstFitting };
     }
 
     // Earth Fault Disconnection Time
@@ -612,19 +599,29 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       patch.connectionType = newData.connectionType;
     }
 
-    // Design Current (which affects true power calculation)
-     //todo: this needs to befully implemented, it was added in order to check
-     //the behaviour of the true power column
-    if ('designCurrent' in newData) {
-      if (!patch.loading) {
-        patch.loading = {};
-      }
-      patch.loading.current = newData.designCurrent;
+    // Design Current
+    if (LOAD_COLUMNS.designCurrent in newData) {
+      patch.loading = { ...patch.loading, current: newData.designCurrent };
+    }
+
+    // Power Factor
+    if (LOAD_COLUMNS.powerFactor in newData) {
+      patch.loading = { ...patch.loading, powerFactor: newData.powerFactor };
+    }
+
+    // Third Harmonic
+    if (LOAD_COLUMNS.thirdHarmonic in newData) {
+      patch.loading = { ...patch.loading, thirdHarmonic: newData.thirdHarmonic };
     }
 
     // Diversity
     if (LOAD_COLUMNS.isDuty in newData) {
       patch.diversity = { ...patch.diversity, isDuty: newData.isDuty };
+    }
+
+    // Max Cable Size
+    if (LOAD_COLUMNS.maxCableSize in newData) {
+      patch.cableSizing = { maxCableSize: newData.maxCableSize };
     }
 
     // When the value changes, automatically set isDuty to true (Duty mode)
@@ -655,6 +652,14 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         if (!changedFieldToAvoidForBatchUpdate) {
           const otherLoad = this.bulkLoadsSignal().find((l) => l.id === otherKey);
           if (!otherLoad) continue;
+
+          // Skip rows where Length To First Fitting, Max Cable Size, Domestic Lighting, or the two new socket fields are not available
+          if (LOAD_COLUMNS.lengthToFirstFitting in newData && !otherLoad.displayableLoadType?.lengthToFirstFittingAvailable ||
+            LOAD_COLUMNS.maxCableSize in newData && !(otherLoad as DisplayableViewLoad).displayableMaxCableSize?.available ||
+            LOAD_COLUMNS.isDomesticLighting in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.domesticLighting?.available ||
+            LOAD_COLUMNS.socketIsForSpecificEquipment in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.socketIsForSpecificEquipment?.available ||
+            LOAD_COLUMNS.socketUsedUnderSupervision in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.socketUsedUnderSupervision?.available
+          ) continue;        
 
           // Capture pre-edit state before optimistic update
           const otherPreEdit = this.stripDisplayProperties(otherLoad);
@@ -766,10 +771,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       cableSizing: rowData[LOAD_COLUMNS.maxCableSize] != null
         ? { ...originalLoad?.cableSizing, maxCableSize: rowData[LOAD_COLUMNS.maxCableSize] }
         : originalLoad?.cableSizing,
-      voltageDrop: (rowData[LOAD_COLUMNS.useGlobalVoltageDropLimit] != null || rowData[LOAD_COLUMNS.voltageDropLimitPercentage] != null)
+      voltageDrop: (rowData[LOAD_COLUMNS.applyGlobalLimit] != null || rowData[LOAD_COLUMNS.voltageDropLimitPercentage] != null)
         ? {
           ...originalLoad?.voltageDrop,
-          ...(rowData[LOAD_COLUMNS.useGlobalVoltageDropLimit] != null && { useGlobalLimit: rowData[LOAD_COLUMNS.useGlobalVoltageDropLimit] }),
+          ...(rowData[LOAD_COLUMNS.applyGlobalLimit] != null && { useGlobalLimit: rowData[LOAD_COLUMNS.applyGlobalLimit] }),
           ...(rowData[LOAD_COLUMNS.voltageDropLimitPercentage] != null && { limitPercentage: rowData[LOAD_COLUMNS.voltageDropLimitPercentage] }),
         }
         : originalLoad?.voltageDrop,
@@ -793,6 +798,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       earthFaultDisconnectionTimeDisplayName,
       displayableLoadType,
       displayableDiversityFactor,
+      displayableVoltageDropPercentage,
+      displayableTruePower,
+      displayableLoading,
+      displayableMaxCableSize,
       ...viewLoad
     } = load;
 
@@ -811,6 +820,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     const relevantFields = {
       loadTypeId: rowData[LOAD_COLUMNS.loadTypeId] ?? null,
       connectionType: rowData[LOAD_COLUMNS.connectionType] ?? null,
+      useGlobalVoltageDropLimit: rowData[LOAD_COLUMNS.applyGlobalLimit] ?? null,
+      isDomesticLighting: rowData[LOAD_COLUMNS.isDomesticLighting] ?? null,
+      socketIsForSpecificEquipment: rowData[LOAD_COLUMNS.socketIsForSpecificEquipment] ?? null,
+      socketUsedUnderSupervision: rowData[LOAD_COLUMNS.socketUsedUnderSupervision] ?? null,
     };
     return JSON.stringify(relevantFields);
   }

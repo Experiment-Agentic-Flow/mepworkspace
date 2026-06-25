@@ -8,7 +8,7 @@
     <modus-wc-card layout="vertical" custom-class="padding-25">
       <div class="d-flex flex-column gap-30">
         <div class="d-flex flex-space-between">
-          <div class="d-flex flex-row gap-15">
+          <div class="d-flex flex-row gap-15 align-items-center">
             <span id="searchBy" class="card-title">{{ t('searchBy') }}</span>
 
             <div class="button-group-container">
@@ -217,11 +217,11 @@
                         {{ t('newIntegration', { user: integrationDetails.lastActionBy | shortName }) }}
                       </span>
 
-                      <span class="update-info">{{ integrationDetails.createdDateTimeUtc | date:'MMM d y, hh:mm a':'UTC':'en-US' }} PST</span>
+                      <span class="update-info">{{ integrationDetails.createdDateTimeUtc | date:'MMM d yyyy, hh:mm a z':browserTimeZone }}</span>
                     </div>
                   </div>
 
-                  <modus-wc-button color="primary" variant="outlined" size="sm">
+                  <modus-wc-button color="primary" variant="outlined" size="sm" (buttonClick)="onViewHistoryClick(integrationDetails.integrationId)">
                     <modus-wc-icon name="history" variant="outlined" size="xs"></modus-wc-icon>
                     {{ t('viewHistory') }}
                   </modus-wc-button>
@@ -280,10 +280,10 @@
                           </modus-wc-badge>
                         </div>
 
-                        <span class="normal-text">{{ comment.commentText }}</span>
+                        <span class="normal-text long-text">{{ comment.commentText }}</span>
                       </div>
 
-                      <div class="d-flex flex-column gap-25">
+                      <div class="d-flex flex-column gap-25 align-items-center min-w-80">
                         <span class="normal-text">{{ comment.addedDateTimeUtc | date:'MMM d, yyyy':'UTC':'en-US' }}</span>
 
                         <div *ngIf="comment.allowActions" class="d-flex flex-row justify-content-end">
@@ -325,16 +325,7 @@
     </ng-template>
 
     <mep-manage-comment [openModalEvent]="openManageCommentModalEvent" (operationCompleted)="onOperationCompleted()"></mep-manage-comment>
-  
-    <mep-info-modal
-      modalId="infoModal"
-      [title]="t('infoModal.title')"
-      [subtitle]="t('infoModal.message')"
-      [primaryBtnText]="t('infoModal.delete')"
-      [secondaryBtnText]="t('infoModal.cancel')"
-      [openModalEvent]="openInfoModalEvent"
-      (submitEvent)="onSubmitEvent()"
-      (cancelEvent)="onCancelEvent()">
-    </mep-info-modal>
+
+    <mep-update-history [openModalEvent]="openUpdateHistoryModalEvent"></mep-update-history>
   </div>
 </div>

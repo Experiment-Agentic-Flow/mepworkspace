@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 
 import { ModusWcButton, ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
@@ -80,6 +80,16 @@ export class FabuiToolbarComponent {
 
   readonly activeToolIdInternal = signal<ToolbarToolId | null>(null);
   readonly activeToolId = computed(() => this.activeTool() ?? this.activeToolIdInternal());
+
+  constructor() {
+    // When the parent takes control by providing a non-null activeTool, clear the
+    // internal state so it never leaks back when the parent later resets to null.
+    effect(() => {
+      if (this.activeTool() !== null) {
+        this.activeToolIdInternal.set(null);
+      }
+    });
+  }
 
   readonly renderedTools = computed(() => {
     const uniqueIds = Array.from(new Set(this.tools()));

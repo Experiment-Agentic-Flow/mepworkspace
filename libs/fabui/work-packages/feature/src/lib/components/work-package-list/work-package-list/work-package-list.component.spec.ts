@@ -14,6 +14,8 @@ describe('WorkPackageListComponent', () => {
   let paginationSubject: BehaviorSubject<{ totalItems?: number }>;
   let errorSubject: BehaviorSubject<string | null>;
   let deleteSuccessSubject: Subject<{ id: string }>;
+  let createSuccessSubject: Subject<{ workPackage: any }>;
+  let updateSuccessSubject: Subject<{ workPackage: any }>;
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -23,6 +25,8 @@ describe('WorkPackageListComponent', () => {
     paginationSubject = new BehaviorSubject<{ totalItems?: number }>({ totalItems: 0 });
     errorSubject = new BehaviorSubject<string | null>(null);
     deleteSuccessSubject = new Subject<{ id: string }>();
+    createSuccessSubject = new Subject<{ workPackage: any }>();
+    updateSuccessSubject = new Subject<{ workPackage: any }>();
 
     workPackagesFacadeMock = MockService(WorkPackagesFacade, {
       loading$: loadingSubject.asObservable(),
@@ -30,6 +34,8 @@ describe('WorkPackageListComponent', () => {
       pagination$: paginationSubject.asObservable(),
       error$: errorSubject.asObservable(),
       deleteWorkPackageSuccess$: deleteSuccessSubject.asObservable(),
+      createWorkPackageSuccess$: createSuccessSubject.asObservable(),
+      updateWorkPackageSuccess$: updateSuccessSubject.asObservable(),
       getAllWorkPackages: jest.fn(),
       getWorkPackagesByProject: jest.fn(),
       deleteWorkPackage: jest.fn(),
@@ -63,87 +69,22 @@ describe('WorkPackageListComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(workPackage);
   });
 
-  it('should open delete confirmation state on delete click', () => {
-    subject.onDeleteClick({ id: 'wp-1', name: 'WP-001' } as any);
-
-    expect(subject.deleteConfirmOpen()).toBe(true);
-    expect(subject.pendingDeleteWorkPackage()).toEqual({ id: 'wp-1', name: 'WP-001' });
-    expect(subject.getPendingDeletePackageDisplayId()).toBe('WP-001');
-  });
-
-  it('should not open delete modal when work package has no id', () => {
-    const workPackage = { name: 'WP-001' } as any;
-
-    subject.onDeleteClick(workPackage);
-
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
-  });
-
-  it('should delete when confirmation is accepted', () => {
+  it('should emit deleteClick when work package has a valid id', () => {
     const emitSpy = jest.spyOn(subject.deleteClick, 'emit');
-
     subject.onDeleteClick({ id: 'wp-1', name: 'WP-001' } as any);
-    subject.onDeleteConfirm();
-
-    expect(workPackagesFacadeMock.deleteWorkPackage).toHaveBeenCalledWith('wp-1', 'work-packages.work-package-delete');
     expect(emitSpy).toHaveBeenCalledWith({ id: 'wp-1', name: 'WP-001' });
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
   });
 
-  it('should not delete when confirmation is canceled', () => {
+  it('should not emit deleteClick when work package has no id', () => {
     const emitSpy = jest.spyOn(subject.deleteClick, 'emit');
-
-    subject.onDeleteClick({ id: 'wp-1', name: 'WP-001' } as any);
-    subject.onDeleteCancel();
-
-    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
+    subject.onDeleteClick({ name: 'WP-001' } as any);
     expect(emitSpy).not.toHaveBeenCalled();
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
   });
 
-  it('should delete with null work package in onDeleteConfirm', () => {
-    subject.pendingDeleteWorkPackage.set(null);
-    subject.deleteConfirmOpen.set(true);
-
-    subject.onDeleteConfirm();
-
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
-    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
-  });
-
-  it('should delete with invalid id in onDeleteConfirm', () => {
-    subject.pendingDeleteWorkPackage.set({ name: 'WP-001' } as any);
-    subject.deleteConfirmOpen.set(true);
-
-    subject.onDeleteConfirm();
-
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
-    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
-  });
-
-  it('should handle onDeleteClick with null id gracefully', () => {
-    const workPackage = { name: 'WP-001', id: null } as any;
-
-    subject.onDeleteClick(workPackage);
-
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
-  });
-
-  it('should return display id for pending delete package', () => {
-    subject.pendingDeleteWorkPackage.set({ id: 'wp-1', name: 'WP-001' } as any);
-    expect(subject.getPendingDeletePackageDisplayId()).toBe('WP-001');
-
-    subject.pendingDeleteWorkPackage.set({ id: 'wp-2' } as any);
-    expect(subject.getPendingDeletePackageDisplayId()).toBe('wp-2');
-
-    subject.pendingDeleteWorkPackage.set(null);
-    expect(subject.getPendingDeletePackageDisplayId()).toBe('');
+  it('should not emit deleteClick when work package id is null', () => {
+    const emitSpy = jest.spyOn(subject.deleteClick, 'emit');
+    subject.onDeleteClick({ name: 'WP-001', id: null } as any);
+    expect(emitSpy).not.toHaveBeenCalled();
   });
 
   it('should clear retry state and refresh grid when present', () => {
@@ -162,10 +103,10 @@ describe('WorkPackageListComponent', () => {
   });
 
   it('should handle status and value helper fallbacks', () => {
-    expect(subject.getStatusLabel({ status: 'Draft' } as any)).toBe('Draft');
-    expect(subject.getStatusLabel({ status: 'Unknown' } as any)).toBe('Unknown');
-    expect(subject.getStatusLabel({ status: null } as any)).toBe('Unknown');
-    expect(subject.getStatusBackgroundColor({ status: 'Ready' } as any)).toBe('var(--fab-color-status-info-alt, #0891b2)');
+    expect(subject.getStatusLabel('Draft')).toBe('Draft');
+    expect(subject.getStatusLabel('Unknown')).toBe('Unknown');
+    expect(subject.getStatusLabel(null)).toBe('');
+    expect(subject.getStatusColor('Ready')).toBe('primary');
 
     expect(subject.getProjectName(undefined as any)).toBe('\u2014');
     expect(subject.getProjectColor(undefined as any)).toBe('transparent');
@@ -253,7 +194,8 @@ describe('WorkPackageListComponent', () => {
 
   it('should run showColumnChooser effect and call instance when dataGrid is set', () => {
     const showFn = jest.fn();
-    (subject as any).dataGrid = { instance: { showColumnChooser: showFn } };
+    const refreshFn = jest.fn();
+    (subject as any).dataGrid = { instance: { showColumnChooser: showFn, refresh: refreshFn } };
     (subject as any).showColumnChooser = signal(true);
     TestBed.flushEffects();
     expect(showFn).toHaveBeenCalled();
@@ -263,6 +205,31 @@ describe('WorkPackageListComponent', () => {
     (subject as any).showColumnChooser = signal(true);
     TestBed.flushEffects();
     expect(subject).toBeTruthy();
+  });
+
+  it('searchCriteria effect should reset in-flight state and refresh grid when dataGrid is set', () => {
+    const refreshFn = jest.fn();
+    (subject as any).dataGrid = { instance: { showColumnChooser: jest.fn(), refresh: refreshFn } };
+    (subject as any).inFlightRequestKey = 'abc';
+    (subject as any).inFlightPromise = Promise.resolve({ data: [], totalCount: 0 });
+
+    // Changing a signal that the searchCriteria effect depends on triggers it
+    (subject as any).searchCriteria = signal({ keyword: { value: 'test' } });
+    TestBed.flushEffects();
+
+    expect((subject as any).inFlightRequestKey).toBeNull();
+    expect((subject as any).inFlightPromise).toBeNull();
+    expect(refreshFn).toHaveBeenCalled();
+  });
+
+  it('searchCriteria effect should not throw when dataGrid is absent', () => {
+    (subject as any).dataGrid = undefined;
+    expect(() => TestBed.flushEffects()).not.toThrow();
+  });
+
+  it('searchCriteria effect should not throw when dataGrid instance is null', () => {
+    (subject as any).dataGrid = { instance: null };
+    expect(() => TestBed.flushEffects()).not.toThrow();
   });
 
   it('should load via getAllWorkPackages and resolve with pagination data', async () => {
@@ -337,5 +304,24 @@ describe('WorkPackageListComponent', () => {
 
     await firstPromise;
     await secondPromise;
+  });
+
+  it('buildSearchRequest should include search criteria when searchCriteria input is set', () => {
+    const criteria = { keyword: { value: 'pipe', fields: ['name'] } };
+    (subject as any).searchCriteria = () => criteria;
+
+    const request = (subject as any).buildSearchRequest({ skip: 0, take: 25 });
+
+    expect(request.search).toEqual(criteria);
+    expect(request.pagination).toEqual({ pageIndex: 0, pageSize: 25 });
+  });
+
+  it('buildSearchRequest should omit search when searchCriteria is undefined', () => {
+    (subject as any).searchCriteria = () => undefined;
+
+    const request = (subject as any).buildSearchRequest({ skip: 0, take: 25 });
+
+    expect(request.search).toBeUndefined();
+    expect(request.pagination).toEqual({ pageIndex: 0, pageSize: 25 });
   });
 });

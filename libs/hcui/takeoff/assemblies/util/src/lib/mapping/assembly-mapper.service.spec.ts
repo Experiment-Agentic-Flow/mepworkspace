@@ -711,6 +711,7 @@ describe('AssemblyMapperService', () => {
             catalog: assemblyView.components[0].catalog,
             catalogNumber: assemblyView.components[0].catalogNumber,
             frequency: assemblyView.components[0].itemFrequency,
+            quantity: assemblyView.components[0].quantity,
             itemDescription: assemblyView.components[0].itemDescription,
             itemId: assemblyView.components[0].itemId,
             itemType: assemblyView.components[0].itemType,
@@ -741,6 +742,7 @@ describe('AssemblyMapperService', () => {
           catalog: 'catalog',
           catalogNumber: 'catalog-number',
           itemFrequency: 3,
+          itemQuantity: 12,
           calculationBase: CalculationBaseType.Length,
           material: 'material',
           itemDescription: 'component-description',
@@ -783,7 +785,7 @@ describe('AssemblyMapperService', () => {
         laborTotal: assemblyView.components[0].labor,
         assemblyProperties: {
           itemFrequency: assemblyView.components[0].itemFrequency,
-          itemQuantity: assemblyView.components[0].quantity,
+          itemQuantity: assemblyView.components[0].itemQuantity,
           calculationBase: assemblyView.components[0].calculationBase,
         },
         componentProperties: expect.objectContaining({
@@ -848,7 +850,7 @@ describe('AssemblyMapperService', () => {
         assemblyProperties: {
           calculationBase: undefined,
           itemFrequency: undefined,
-          itemQuantity: 8,
+          itemQuantity: undefined,
         },
         material: undefined,
         laborTotal: 5,
@@ -857,4 +859,5 @@ describe('AssemblyMapperService', () => {
       }),
     ]);
   });
+
 });

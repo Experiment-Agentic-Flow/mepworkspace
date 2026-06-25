@@ -5158,6 +5158,10 @@ function buildUniversityScienceSeed(): ModelWpSeed {
 const DOWNTOWN_COMPANY_KEYS = [
   'PROJ-001-BR', 'PROJ-001-DV', 'PROJ-001-DM', 'PROJ-001-FF',
   'PROJ-001-GP', 'PROJ-001-HF', 'PROJ-001-KC', 'PROJ-001-TR',
+  'PROJ-001-MW',
+  'PROJ-001-PK',
+  'PROJ-001-TG',
+  'PROJ-001-KE',
 ] as const;
 
 function buildDowntownCompanySeed(projKey: string): ModelWpSeed {
@@ -5186,6 +5190,10 @@ const UNIVERSITY_COMPANY_KEYS = [
   'PROJ-006-HF',
   'PROJ-006-KC',
   'PROJ-006-TR',
+  'PROJ-006-MW',
+  'PROJ-006-PK',
+  'PROJ-006-TG',
+  'PROJ-006-KE',
 ] as const;
 
 function buildUniversityCompanySeed(projKey: string): ModelWpSeed {

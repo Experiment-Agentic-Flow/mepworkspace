@@ -9,6 +9,8 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
 import { ToastMessageConfig } from './models/shared/toast-message-config.model';
 import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
+import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { TranslocoService } from '@jsverse/transloco';
 
 validateDevExtremeLicense();
 
@@ -29,6 +31,7 @@ export class AppComponent implements OnInit {
   navBarItems = { mainMenu: true, user: false };
   userCard: UserCard = new UserCard();
   copyrightCurrentYear = new Date().getFullYear();
+  infoModal: InfoModal | undefined = undefined;
   toastMessageConfig: ToastMessageConfig = undefined;
 
   constructor(
@@ -36,6 +39,8 @@ export class AppComponent implements OnInit {
     private cd: ChangeDetectorRef,
     private route: ActivatedRoute,
     private spinnerFacade: SpinnerFacade,
+    private translocoService: TranslocoService,
+    private sharedApiService: SharedApiService,
     private toastMessageFacade: ToastMessageFacade,
     private stateService: LoginOrchestrationStateService
   ) {
@@ -69,7 +74,12 @@ export class AppComponent implements OnInit {
 
       setTimeout(() => {
         this.toastMessageFacade.resetToastMessageConfig();
-      }, this.toastMessageConfig.delay);
+      }, this.toastMessageConfig?.delay);
+    });
+
+    this.sharedApiService.infoModal$.subscribe((infoModal) => {
+      this.infoModal = infoModal;
+      this.cd.detectChanges();
     });
     
     this.stateService.sessionToken$.subscribe((sessionToken) => {
@@ -80,6 +90,20 @@ export class AppComponent implements OnInit {
         }
       }
     });
+  }
+
+  comingSoonWarning() {
+    let infoModal = new InfoModal();
+    infoModal = {
+      ...infoModal,
+      title: this.translocoService.translate('infoModal.title'),
+      subtitle: this.translocoService.translate('infoModal.subtitle'),
+      primaryBtnText: this.translocoService.translate('infoModal.confirmBtn'),
+      secondaryBtnText: undefined,
+      useEvents: false
+    } as InfoModal;
+  
+    this.sharedApiService.showModal(infoModal);
   }
 
   onSelectMenu(selectedPath: string) {

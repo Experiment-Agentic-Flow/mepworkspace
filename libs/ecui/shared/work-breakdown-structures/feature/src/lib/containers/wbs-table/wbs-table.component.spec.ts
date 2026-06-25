@@ -72,15 +72,6 @@ describe('WbsHierarchyTableComponent', () => {
       },
     };
 
-    const licenseFacadeStub = {
-      get featureFlagData$() {
-        return of({ Twine_LaborRateTables: true });
-      },
-      get flagsLoaded$() {
-        return of(true);
-      },
-    };
-
     await TestBed.configureTestingModule({
       imports: [
         ComboTitleComponent,

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { effect, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AiDrawing,
@@ -7,6 +7,7 @@ import {
   PatternSymbolCategory,
   RepeatSearchSource,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -17,6 +18,8 @@ import { AutocountService, RunAiForDrawingsRequest } from '../services/autocount
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
 
+export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
+
 @Injectable()
 export class AutocountEffects {
   constructor(
@@ -24,10 +27,12 @@ export class AutocountEffects {
     private AISymbolService: AISymbolService,
     private autoCountFacade: AutocountFacade,
     private autocountService: AutocountService,
+    private estimatesApi: EstimatesApi,
     private mepToastService: MepToastService,
     private translocoService: TranslocoService
   ) {
     this.savePendingMissedSymbolsOnContextChange();
+    this.pollIfPendingAiDetectionsExist();
   }
 
   loadSearches$ = createEffect(() =>
@@ -363,6 +368,20 @@ export class AutocountEffects {
       .subscribe(() => {
         this.autoCountFacade.commitPendingMissedSymbols();
       });
+  }
+
+  private aiDetectionsPollTimeoutId: ReturnType<typeof setTimeout>;
+
+  private pollIfPendingAiDetectionsExist() {
+    effect(() => {
+      const pending = this.autoCountFacade.pendingAIDetections();
+      if (pending.length > 0) {
+        clearTimeout(this.aiDetectionsPollTimeoutId);
+        this.aiDetectionsPollTimeoutId = setTimeout(() => {
+          this.autoCountFacade.loadDoneAIDetectionsForEstimate(this.estimatesApi.selectedEstimateId());
+        }, AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
+      }
+    });
   }
 
   runAIForSelectedDrawingsV2$ = createEffect(() =>

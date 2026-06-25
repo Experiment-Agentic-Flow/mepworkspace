@@ -8,13 +8,14 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
-import { TextSearchHighlight, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, TextSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { EMPTY, Subject } from 'rxjs';
@@ -127,12 +128,16 @@ export class SearchTextPopupComponent {
       } else {
         this.isTextSearchInProgress.set(false);
         this.searchText.set('');
+        const hadSearch = untracked(() => this.allFilesSearchResult()) !== null;
         this.allFilesSearchResult.set(null);
         this.currentFileSearchResultIndex.set(1);
         this.searchResultMatches.set([]);
         this.resetAllDrawingsSearch();
         this.drawingsFacade.clearTextSearch();
         this.drawingsFacade.clearAllDrawingsTextSearch();
+        if (hadSearch) {
+          this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
+        }
       }
     });
 
@@ -177,8 +182,8 @@ export class SearchTextPopupComponent {
           return;
         }
         const countsMap = new Map(counts.map((c) => [c.fileKey, c.count]));
-        const realDrawings = this.allActiveDrawings().filter((d) => !d.isNoDrawing);
-        const drawingResults: DrawingSearchResult[] = realDrawings
+        const digitalDrawings = this.allActiveDrawings().filter((d) => d.isDigitalDrawing);
+        const drawingResults: DrawingSearchResult[] = digitalDrawings
           .filter((d) => (countsMap.get(d.pngPath) ?? 0) > 0)
           .map((d) => ({ drawing: d, count: countsMap.get(d.pngPath)! }));
         const total = drawingResults.reduce((sum, r) => sum + r.count, 0);
@@ -328,7 +333,6 @@ export class SearchTextPopupComponent {
     this.isSearchingAllDrawings.set(true);
     this.allDrawingsSearchTrigger$.next(this.searchText());
   }
-
 
   private switchToDrawing(drawingId: string): void {
     const fileKey = this.allActiveDrawings().find((d) => d.id === drawingId)?.pngPath;

@@ -55,11 +55,12 @@ const CREATE_PREFIX = '__create__::';
       #autocomplete
       [inputId]="inputId()"
       [label]="label()"
-      [bordered]="true"
+      [bordered]="bordered()"
       [size]="size() ?? 'md'"
-      [customClass]="'fabui-modus-wc-autocomplete'"
       [items]="items()"
       [value]="inputValue()"
+      [autoComplete]="'off'"
+      [autoCorrect]="'off'"
       [showMenuOnFocus]="true"
       [includeClear]="includeClear()"
       [includeSearch]="includeSearch()"
@@ -88,6 +89,7 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
   readonly label = input<string>('');
   readonly searchFn = input.required<SearchAutocompleteItemsFn>();
   readonly createFn = input<CreateAutocompleteItemFn | null>(null);
+  readonly bordered = input<boolean>(true);
   readonly includeClear = input<boolean>(true);
   readonly includeSearch = input<boolean>(true);
   readonly inputId = input<string | undefined>(undefined);

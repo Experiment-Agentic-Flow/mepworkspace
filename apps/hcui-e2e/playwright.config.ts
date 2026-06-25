@@ -36,7 +36,25 @@ export default defineConfig({
   // valid storageState. The EstMep-ProjectOwner project additionally re-logs
   // in per worker via the `loggedInContext` worker fixture in src/fixtures
   // (preserves the in-memory NgRx state the takeoff route resolver needs).
-  globalSetup: require.resolve('./global-setup'),
+  globalSetup: './global-setup.ts',
+
+  /**
+   * Global teardown — runs ONCE in the main process after all workers finish
+   * (pass, fail, or Playwright-level timeout / --max-failures). Deletes the
+   * shared drawing-bearing estimate (project + drawings + scales + estimate)
+   * provisioned by Drawing.seed.spec.ts so no orphaned resources accumulate
+   * across suite runs.
+   *
+   * Why here rather than a fixture `finally` block: a SIGINT/SIGTERM kill
+   * during a test run bypasses `finally` blocks in worker processes entirely.
+   * The main-process teardown is the last reliable hook in Playwright's
+   * lifecycle and is the correct home for "must-delete" global resources.
+   *
+   * Note: a hard SIGKILL / OOM-kill will still bypass this. The seed's own
+   * idempotency guard (GET the stale id → 404 → provision fresh) ensures
+   * the NEXT seed run self-heals without operator intervention.
+   */
+  globalTeardown: './global-teardown.ts',
 
   /**
    * Global per-test timeout (ms). Individual specs may override with test.setTimeout().
@@ -146,6 +164,7 @@ export default defineConfig({
     {
       name: 'EstMep-ProjectOwner',
       testMatch: /est-mep[\\/].*\.spec\.ts/,
+      testIgnore: /est-mep[\\/].*\.seed\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chrome',
