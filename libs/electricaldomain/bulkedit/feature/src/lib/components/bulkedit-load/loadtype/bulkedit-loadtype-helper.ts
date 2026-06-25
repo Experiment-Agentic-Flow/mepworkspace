@@ -1,18 +1,19 @@
-import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditColumnOptions, NumberValidation } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { TranslocoService } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable } from 'rxjs';
-import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions } from '../../common/helper';
+import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions, validateNumber } from '../../common/helper';
 import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 
 /**
  * Helper function to generate the BulkEditColumnOptions for the Load Type column in the Bulk Edit grid.
- * @param caption The caption to be displayed for the Load Type column header.
+ * @param textContent The text content to be displayed for the Load Type column header.
  * @return BulkEditColumnOptions configured for the Load Type column.
  */
-export function getLoadTypeColumn(caption: string): BulkEditColumnOptions {
+export function getLoadTypeColumn(textContent: string): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.loadTypeId,
-    caption: caption,
+    caption: textContent,
     allowEditing: true,
     allowFiltering: true,
     allowHeaderFiltering: true,
@@ -106,4 +107,245 @@ function createLoadTypeCustomStore(
     extractLoadTypeOpts,
     (opts) => mapSelectionOptions(opts, 'description')
   );
+}
+
+/**
+ * Helper function to generate the BulkEditColumnOptions for the "30mA RCD Required" read-only column.
+ *
+ * @param caption The translated caption for the column header.
+ * @param yesText The translated display text for the "Yes" option.
+ * @param noText The translated display text for the "No" option.
+ * @return BulkEditColumnOptions configured for the 30mA RCD Required column.
+ */
+export function getIs30mARcdRequiredColumn(caption: string, yesText: string, noText: string): BulkEditColumnOptions {
+  return {
+    dataField: LOAD_COLUMNS.is30mARcdRequired,
+    caption,
+    cssClass: 'narrow-column-header readonly-column-header',
+    allowEditing: false,
+    width: 110,
+    minWidth: 90,
+    lookup: {
+      dataSource: [
+        { value: true, text: yesText },
+        { value: false, text: noText },
+      ],
+      valueExpr: 'value',
+      displayExpr: 'text',
+    },
+  };
+}
+
+/**
+ * Helper function to generate the BulkEditColumnOptions for the "Is Domestic Lighting" column.
+ *
+ * @param textContent The translated text content for the column header.
+ * @param yesText The translated display text for the "Yes" option.
+ * @param noText The translated display text for the "No" option.
+ * @return BulkEditColumnOptions configured for the Is Domestic Lighting column.
+ */
+export function getIsDomesticLightingColumn(textContent: string, yesText: string, noText: string): BulkEditColumnOptions {
+  return {
+    dataField: LOAD_COLUMNS.isDomesticLighting,
+    caption: textContent,
+    allowEditing: true,
+    cssClass: 'narrow-column-header',
+    width: 110,
+    minWidth: 90,
+    lookup: {
+      dataSource: [
+        { value: true, text: yesText },
+        { value: false, text: noText },
+      ],
+      valueExpr: 'value',
+      displayExpr: 'text',
+    },
+  };
+}
+
+/**
+ * Helper function to generate the BulkEditColumnOptions for the "Socket Used By Instructed Or Skilled Person" column.
+ *
+ * @param textContent The text content for the column header.
+ * @param title The title attribute for the column header (tooltip).
+ * @param yesText The translated display text for the "Yes" option.
+ * @param noText The translated display text for the "No" option.
+ * @return BulkEditColumnOptions configured for the Socket Used By Instructed Or Skilled Person column.
+ */
+export function getSocketUsedByInstructedOrSkilledPersonColumn(textContent: string, title: string, yesText: string, noText: string): BulkEditColumnOptions {
+  return {
+    dataField: LOAD_COLUMNS.socketUsedByInstructedOrSkilledPerson,
+    headerCellTemplate: (container) => {
+      container.textContent = textContent;
+      container.title = title;
+    },
+    cssClass: 'narrow-column-header',
+    allowEditing: false,
+    visible: false, //This column it is not visible because it is not applicable for VDE, will be handled when we will add the other regulations.
+    width: 110,
+    minWidth: 90,
+    lookup: {
+      dataSource: [
+        { value: true, text: yesText },
+        { value: false, text: noText },
+      ],
+      valueExpr: 'value',
+      displayExpr: 'text',
+    },
+  };
+}
+
+/**
+ * Helper function to generate the BulkEditColumnOptions for the "Socket Not In Dwelling" column.
+ *
+ * @param textContent The text content for the column header.
+ * @param title The title attribute for the column header (tooltip).
+ * @param yesText The translated display text for the "Yes" option.
+ * @param noText The translated display text for the "No" option.
+ * @return BulkEditColumnOptions configured for the Socket Not In Dwelling column.
+ */
+export function getSocketNotInDwellingColumn(textContent: string, title: string, yesText: string, noText: string): BulkEditColumnOptions {
+  return {
+    dataField: LOAD_COLUMNS.socketNotInDwelling,
+    headerCellTemplate: (container) => {
+      container.textContent = textContent;
+      container.title = title;
+    },
+    cssClass: 'narrow-column-header',
+    allowEditing: false,
+    visible: false, //This column it is not visible because it is not applicable for VDE, will be handled when we will add the other regulations.
+    width: 110,
+    minWidth: 90,
+    lookup: {
+      dataSource: [
+        { value: true, text: yesText },
+        { value: false, text: noText },
+      ],
+      valueExpr: 'value',
+      displayExpr: 'text',
+    },
+  };
+}
+
+/**
+ * Helper function to generate the BulkEditColumnOptions for the "Socket Used Under Supervision" column.
+ *
+ * @param textContent The text content for the column header.
+ * @param title The title attribute for the column header (tooltip).
+ * @param yesText The translated display text for the "Yes" option.
+ * @param noText The translated display text for the "No" option.
+ * @return BulkEditColumnOptions configured for the Socket Used Under Supervision column.
+ */
+export function getSocketUsedUnderSupervisionColumn(textContent: string, title: string, yesText: string, noText: string): BulkEditColumnOptions {
+  return {
+    dataField: LOAD_COLUMNS.socketUsedUnderSupervision,
+    headerCellTemplate: (container) => {
+      container.textContent = textContent;
+      container.title = title;
+    },
+    cssClass: 'narrow-column-header',
+    allowEditing: true,
+    width: 110,
+    minWidth: 90,
+    lookup: {
+      dataSource: [
+        { value: true, text: yesText },
+        { value: false, text: noText },
+      ],
+      valueExpr: 'value',
+      displayExpr: 'text',
+    },
+  };
+}
+
+/**
+ * Helper function to generate the BulkEditColumnOptions for the "Socket Is For Specific Equipment" column.
+ *
+ * @param textContent The text content for the column header.
+ * @param title The title attribute for the column header (tooltip).
+ * @param yesText The translated display text for the "Yes" option.
+ * @param noText The translated display text for the "No" option.
+ * @return BulkEditColumnOptions configured for the Socket Is For Specific Equipment column.
+ */
+export function getSocketIsForSpecificEquipmentColumn(textContent: string, title: string, yesText: string, noText: string): BulkEditColumnOptions {
+  return {
+    dataField: LOAD_COLUMNS.socketIsForSpecificEquipment,
+    headerCellTemplate: (container) => {
+      container.textContent = textContent;
+      container.title = title;
+    },
+    allowEditing: true,
+    cssClass: 'narrow-column-header',
+    width: 110,
+    minWidth: 90,
+    lookup: {
+      dataSource: [
+        { value: true, text: yesText },
+        { value: false, text: noText },
+      ],
+      valueExpr: 'value',
+      displayExpr: 'text',
+    },
+  };
+}
+
+/**
+ * Helper function to generate the BulkEditColumnOptions for the "Installed In Location Which Requires AFDD" column.
+ *
+ * @param textContent The text content for the column header.
+ * @param title The title attribute for the column header (tooltip).
+ * @param yesText The translated display text for the "Yes" option.
+ * @param noText The translated display text for the "No" option.
+ * @return BulkEditColumnOptions configured for the Installed In Location Which Requires AFDD column.
+ */
+export function getInstalledInLocationWhichRequiresAfddColumn(textContent: string, title: string, yesText: string, noText: string): BulkEditColumnOptions {
+  return {
+    dataField: LOAD_COLUMNS.installedInLocationWhichRequiresAfdd,
+    headerCellTemplate: (container) => {
+      container.textContent = textContent;
+      container.title = title;
+    },
+    cssClass: 'narrow-column-header',
+    allowEditing: false,
+    visible: false, //This column it is not visible because it is not applicable for VDE, will be handled when we will add the other regulations.
+    width: 110,
+    minWidth: 90,
+    lookup: {
+      dataSource: [
+        { value: true, text: yesText },
+        { value: false, text: noText },
+      ],
+      valueExpr: 'value',
+      displayExpr: 'text',
+    },
+  };
+}
+
+/**
+ * Helper function to generate the BulkEditColumnOptions for the "Length To First Fitting" column.
+ *
+ * @param textContent The translated text content for the column header.
+ * @param translocoService The Transloco service used to translate validation error messages.
+ * @return BulkEditColumnOptions configured for the Length To First Fitting column.
+ */
+export function getLengthToFirstFittingColumn(textContent: string, translocoService: TranslocoService): BulkEditColumnOptions {
+  return {
+    dataField: LOAD_COLUMNS.lengthToFirstFitting,
+    caption: textContent,
+    dataType: 'number',
+    cssClass: 'narrow-column-header',
+    allowEditing: true,
+    width: 110,
+    minWidth: 90,
+    validationRules: [
+      {
+        type: 'custom',
+        validationCallback: (options: { data: any; value: any; rule: any }) => {
+          if (!options.data?.lengthToFirstFittingAvailable) return true;
+          const validation = options.data?.lengthToFirstFittingValidation as NumberValidation | null;
+          return validateNumber(options.value, validation, textContent, options.rule, translocoService);
+        }
+      },
+    ],
+  };
 }

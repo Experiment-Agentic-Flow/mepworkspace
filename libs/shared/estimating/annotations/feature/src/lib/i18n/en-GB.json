@@ -165,7 +165,6 @@
     }
   },
   "drawingsPanel": {
-    "findPlaceholder": "Find",
     "drawings": "Drawings",
     "scale": "Scale",
     "status": "Status",

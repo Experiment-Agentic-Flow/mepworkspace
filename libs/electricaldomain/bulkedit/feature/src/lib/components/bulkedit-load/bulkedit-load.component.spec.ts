@@ -4,7 +4,6 @@ import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';
 import { BulkEditLoadComponent } from './bulkedit-load.component';
 
@@ -38,6 +37,21 @@ describe('BulkEditLoadComponent', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    shouldWaitForFilter = false;
+
+    bulkLoadsSignal = signal<any[]>([]);
+    loadRowOptionsSignal = signal<Record<string, any>>({});
+    bulkEditFacadeMock.bulkLoadsSignal = bulkLoadsSignal;
+    bulkEditFacadeMock.bulkLoadsLoadedSignal = signal(false);
+    bulkEditFacadeMock.loadRowOptionsSignal = loadRowOptionsSignal;
+    bulkEditFacadeMock.isWaitingForFilterSignal = signal(false);
+    bulkEditFacadeMock.extraColumnsSignal = signal<any[]>([]);
+    bulkEditFacadeMock.extraColumnsValuesSignal = signal<Record<string, any>>({});
+    bulkEditFacadeMock.modifiedLoadIdsSignal = signal<string[]>([]);
+    bulkEditFacadeMock.batchUpdatingLoadsSignal = signal(false);
+    bulkEditFacadeMock.batchApplyingLoadsSignal = signal(false);
+    bulkEditFacadeMock.batchUpdateErrorSignal = signal(null);
+
     filterProviderMock = {
       filter$: EMPTY,
       requestFilter: jest.fn(),
@@ -127,11 +141,12 @@ describe('BulkEditLoadComponent', () => {
       descriptionDisplayName: 'Socket outlet',
       isDomesticLightingAvailable: true,
       lengthToFirstFittingAvailable: true,
-      socketIsForSpecificEquipmentAvailable: true,
+      socketIsForSpecificEquipment: { available: true, socketIsForSpecificEquipmentValue: false },
       socketUsedByInstructedOrSkilledPersonAvailable: true,
-      socketUsedUnderSupervisionAvailable: true,
+      socketUsedUnderSupervision: { available: true, socketUsedUnderSupervisionValue: false },
       socketNotInDwellingAvailable: true,
       installedInLocationWhichRequiresAfddAvailable: true,
+      is30mARcdRequired: { available: true, is30mARcdRequiredValue: false },
     },
     connectionTypeDisplayName: 'Single phase',
     earthFaultDisconnectionTimeDisplayName: {
@@ -195,15 +210,11 @@ describe('BulkEditLoadComponent', () => {
     });
 
     it('should set grid width when initialized', () => {
-      // Arrange
-      const expectedWidth = component.gridOptions().columns
-        .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
-
       // Act
       createComponent();
 
       // Assert
-      expect(component.gridOptions().width).toBe(expectedWidth);
+      expect(component.gridOptions().width).toBeUndefined();
     });
   });
 
@@ -228,6 +239,7 @@ describe('BulkEditLoadComponent', () => {
           earthFaultValue: 'auto',
           earthFaultDisplay: 'Auto',
           diversityFactor: 80,
+          applyGlobalLimit: false,
           maxCableSize: 35,
           voltageDropLimitPercentage: 3,
           installedInLocationWhichRequiresAfdd: true,
@@ -277,6 +289,7 @@ describe('BulkEditLoadComponent', () => {
 
       const event = {
         dataField: 'earthFaultValue',
+        parentType: 'dataRow',
         row: {
           data: {
             id: 'load-1',
@@ -307,6 +320,7 @@ describe('BulkEditLoadComponent', () => {
       createComponent();
       const event = {
         dataField: 'name',
+        parentType: 'dataRow',
         row: { data: { id: 'load-1' } },
         editorOptions: {},
       } as any;
@@ -323,6 +337,7 @@ describe('BulkEditLoadComponent', () => {
       createComponent();
       const event = {
         dataField: 'earthFaultValue',
+        parentType: 'dataRow',
         row: {
           data: {
             id: 'load-1',
@@ -356,6 +371,7 @@ describe('BulkEditLoadComponent', () => {
     it('should request row options when a data row is clicked', () => {
       // Arrange
       jest.useFakeTimers();
+      bulkLoadsSignal.set([createBulkLoad()] as any);
       createComponent();
 
       const event = {
@@ -376,20 +392,21 @@ describe('BulkEditLoadComponent', () => {
       expect(bulkEditFacadeMock.getRowLoadOptionsWithCurrentState).toHaveBeenCalledWith(
         'proj-1',
         'load-1',
-        'auto',
-        {
+        JSON.stringify({ loadTypeId: null, connectionType: null }),
+        expect.objectContaining({
           id: 'load-1',
           disconnection: {
             maxDisconnectionTimeMode: MaxDisconnectionTimeMode.Auto,
             disconnectionTime: 0.4,
           },
-        }
+        })
       );
     });
 
     it('should request row options when editing starts', () => {
       // Arrange
       jest.useFakeTimers();
+      bulkLoadsSignal.set([createBulkLoad()] as any);
       createComponent();
 
       const event = {
@@ -409,14 +426,14 @@ describe('BulkEditLoadComponent', () => {
       expect(bulkEditFacadeMock.getRowLoadOptionsWithCurrentState).toHaveBeenCalledWith(
         'proj-1',
         'load-1',
-        'fixed:5',
-        {
+        JSON.stringify({ loadTypeId: null, connectionType: null }),
+        expect.objectContaining({
           id: 'load-1',
           disconnection: {
             maxDisconnectionTimeMode: MaxDisconnectionTimeMode.Fixed,
             disconnectionTime: 5,
           },
-        }
+        })
       );
     });
 

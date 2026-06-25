@@ -1,7 +1,6 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
 using MEP.automation.core.Helpers;
-using MEP.automation.drawingCompare.Pages;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -127,6 +126,7 @@ namespace liveCount_e2e.Steps.DrawingDownload
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickDownloadDrawingsButton();
+      _drawingsPage.WaitForDownloadDrawingWithOptionsButton();
       _drawingsPage.ClickDownloadDrawingWithOptionsButton();
     }
 

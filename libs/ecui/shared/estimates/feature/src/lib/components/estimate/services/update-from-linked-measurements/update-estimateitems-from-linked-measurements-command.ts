@@ -59,7 +59,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     }
 
     const viewInfo = this.viewState.getViewInfo();
-    if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
+    if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.TotalsPageLedger || viewInfo.key === ViewInfoKeys.WbsItems) {
       state.isHidden = canUpdate;
       canUpdate = false;
     }

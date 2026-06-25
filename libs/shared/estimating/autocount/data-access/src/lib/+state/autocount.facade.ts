@@ -54,6 +54,7 @@ export class AutocountFacade {
   selectedSearchId = this.store.selectSignal(AutocountSelectors.getSelectedSearchId);
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
   pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
+  pendingAIDetections = toSignal(this.pendingAIDetections$);
   doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
   AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
   AISymbolCategories = this.store.selectSignal(AutocountSelectors.getAISymbolCategories);

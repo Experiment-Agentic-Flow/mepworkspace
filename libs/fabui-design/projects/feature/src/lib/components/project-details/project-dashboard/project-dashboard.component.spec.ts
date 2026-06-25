@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard.component';
-import { ProjectStatus, ProjectPriority } from '@hcworkspace/fabui-design/shared/data-access';
+import { ProjectStatus, ProjectPriority, ModelClassificationService, NewModelScanService } from '@hcworkspace/fabui-design/shared/data-access';
 import { WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 const MOCK_PROJECT = {
@@ -204,6 +204,100 @@ describe('ProjectDashboardComponent', () => {
       expect(component.getClassificationBadge(models[1])).toBeNull();
       expect(component.getClassificationBadge(models[2])).toBeNull();
       expect(component.getClassificationBadge(models[3])).toBeNull();
+    });
+  });
+
+  describe('outdated model partitioning', () => {
+    const models: DashboardModel[] = [
+      { id: 'm-corsa-outdated', name: 'Westminster Pipe Demo 2024.trb', fileType: 'trb', size: 1000 },
+      { id: 'm-corsa-current', name: 'Current Corsa Model.trb', fileType: 'trb', size: 2000 },
+      { id: 'm-other-outdated', name: '4th Floor Electrical.trb', fileType: 'trb', size: 3000 },
+    ];
+
+    beforeEach(() => {
+      const modelClassification = TestBed.inject(ModelClassificationService);
+      jest.spyOn(modelClassification, 'getEffectiveClassification').mockImplementation((_pid, id) => {
+        if (id === 'm-corsa-outdated' || id === 'm-corsa-current') return 'corsa';
+        return 'other';
+      });
+      jest.spyOn(modelClassification, 'isModelOutdated').mockImplementation((_pid, id) => {
+        return id === 'm-corsa-outdated' || id === 'm-other-outdated';
+      });
+
+      fixture.componentRef.setInput('models', models);
+      fixture.componentRef.setInput('tcProjectId', 'tc-project-123');
+      fixture.detectChanges();
+    });
+
+    it('splits corsa models into outdated and regular sections', () => {
+      expect(component.outdatedCorsaModels().map((m) => m.id)).toEqual(['m-corsa-outdated']);
+      expect(component.regularCorsaModels().map((m) => m.id)).toEqual(['m-corsa-current']);
+    });
+
+    it('identifies outdated models in the other section', () => {
+      expect(component.outdatedOtherModels().map((m) => m.id)).toEqual(['m-other-outdated']);
+    });
+  });
+
+  describe('new model scan', () => {
+    it('starts a scan for the current TC project', () => {
+      const newModelScan = TestBed.inject(NewModelScanService);
+      const startSpy = jest.spyOn(newModelScan, 'startScan');
+
+      fixture.componentRef.setInput('tcProjectId', 'tc-project-456');
+      fixture.detectChanges();
+
+      component.onFetchNewModels();
+      expect(startSpy).toHaveBeenCalledWith('tc-project-456');
+    });
+
+    it('exposes scan state for the current TC project', () => {
+      fixture.componentRef.setInput('tcProjectId', 'tc-project-789');
+      fixture.detectChanges();
+
+      expect(component.newModelScanState()).toBeDefined();
+    });
+  });
+
+  describe('focus view eligibility', () => {
+    it('does not emit when the work package cannot open focus view', () => {
+      const spy = jest.fn();
+      component.openWorkPackageInViewer.subscribe(spy);
+
+      const pendingWp = {
+        id: 'wp-pending-unknown',
+        name: 'Pending WP',
+        packageId: 'PKG-PENDING',
+        status: 'In Progress',
+        assemblyCount: 0,
+        totalItems: 0,
+      } as WorkPackage;
+
+      component.onOpenWorkPackageInViewer(pendingWp);
+
+      expect(spy).not.toHaveBeenCalled();
+      expect(component.canOpenFocusView(pendingWp)).toBe(false);
+    });
+  });
+
+  describe('viewer visibility gating', () => {
+    it('does not emit openViewer when viewer3d is hidden', () => {
+      Object.defineProperty(component, 'showViewer3d', { value: () => false });
+
+      const spy = jest.fn();
+      component.openViewer.subscribe(spy);
+      component.onOpenViewer();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('does not emit openModel when viewer3d is hidden', () => {
+      Object.defineProperty(component, 'showViewer3d', { value: () => false });
+
+      const spy = jest.fn();
+      const model: DashboardModel = { id: '1', name: 'test.ifc', fileType: 'ifc', size: 100 };
+      component.openModel.subscribe(spy);
+      component.onOpenModel(model);
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 

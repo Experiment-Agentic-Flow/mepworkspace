@@ -1,0 +1,9 @@
+{
+  "name": "fabui-design-shop-floor-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui-design/shop-floor/data-access/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["scope:fabui", "type:data-access", "domain:fabui-design"],
+  "targets": {}
+}

@@ -2,19 +2,23 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BulkEditGridComponent } from './bulkedit-grid.component';
 import { BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { CellPreparedEvent } from 'devextreme/ui/data_grid';
 
 describe('BulkEditGridComponent', () => {
   let component: BulkEditGridComponent;
   let fixture: ComponentFixture<BulkEditGridComponent>;
   let onGridEditorPreparing: jest.Mock;
+  let onGridCellPrepared: jest.Mock;
   let gridOptions: BulkEditGridOptions;
 
   beforeEach(async () => {
     onGridEditorPreparing = jest.fn();
+    onGridCellPrepared = jest.fn();
     gridOptions = {
       keyExpr: 'id',
       columns: [],
       onEditorPreparing: onGridEditorPreparing,
+      onCellPrepared: onGridCellPrepared,
     };
 
     await TestBed.configureTestingModule({
@@ -102,6 +106,19 @@ describe('BulkEditGridComponent', () => {
     expect(outputSpy).toHaveBeenCalledWith(event);
   });
 
+  it('should emit cell prepared callbacks', () => {
+    const outputSpy = jest.spyOn(component.onCellPrepared, 'emit');
+    const event = {
+      rowType: 'data',
+      column: { dataField: 'ocpd' },
+    } as CellPreparedEvent;
+
+    component.handleCellPrepared(event);
+
+    expect(onGridCellPrepared).toHaveBeenCalledWith(event);
+    expect(outputSpy).toHaveBeenCalledWith(event);
+  });
+
   describe('load panel', () => {
     it('should have isLoading false and loadingText empty when loading input is false', () => {
       fixture.componentRef.setInput('loading', false);
@@ -136,6 +153,45 @@ describe('BulkEditGridComponent', () => {
         at: 'center',
         of: window,
       });
+    });
+  });
+  describe('context menu', () => {
+    it('should clear context menu items when right-clicking on header', () => {
+      const event: any = {
+        target: 'header',
+        items: [
+          { text: 'Sort Ascending' },
+          { text: 'Sort Descending' },
+          { text: 'Group by This Column' },
+        ],
+      };
+
+      component.handleContextMenuPreparing(event);
+
+      expect(event.items).toEqual([]);
+    });
+
+    it('should not clear context menu items when target is not header', () => {
+      const items = [{ text: 'Cut' }, { text: 'Copy' }, { text: 'Paste' }];
+      const event: any = {
+        target: 'cell',
+        items: items,
+      };
+
+      component.handleContextMenuPreparing(event);
+
+      expect(event.items).toEqual(items);
+    });
+
+    it('should handle undefined items gracefully', () => {
+      const event: any = {
+        target: 'header',
+        items: undefined,
+      };
+
+      component.handleContextMenuPreparing(event);
+
+      expect(event.items).toEqual([]);
     });
   });
 

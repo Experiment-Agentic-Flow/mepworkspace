@@ -21,6 +21,7 @@ import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
 import { CustomTimeFormatPipe } from '../assets/pipes/date-time.pipe';
 import { StepperItem } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { TranslocoService } from '@jsverse/transloco';
+import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -36,6 +37,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   showInternalSpinner = false;
   searchTerm = '';
   commentId: string = '';
+  browserTimeZone: string = '';
   totalOfIntegrations = 0;
   totalOfActiveIntegrations = 0;
   totalOfInactiveIntegrations = 0;
@@ -49,11 +51,12 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   integrationTypes = Object.keys(IntegrationTypeEnum);
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
 
-  openInfoModalEvent: EventEmitter<void> = new EventEmitter();
+  openUpdateHistoryModalEvent: EventEmitter<string> = new EventEmitter();
   openManageCommentModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
 
   constructor(
     private stateService: StateService,
+    private sharedApi: SharedApiService,
     private translocoService: TranslocoService,
     private distributorOnboardingFacade: DistributorOnboardingFacade
   ) {}
@@ -72,7 +75,36 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.isLoading = true;
+    this.browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    
     this.loadIntegrations();
+
+    this.sharedApi.onSubmit$.pipe(takeUntil(this.destroy$)).subscribe((_) => {
+      this.showInternalSpinner = true;
+
+      const request = {
+        op: "add",
+        path: "/IsDeleted",
+        value: true
+      } as UpdateComment;
+
+      this.distributorOnboardingFacade.updateComment(this.commentId, [request]);
+
+      this.distributorOnboardingFacade.isModifyCommentSuccess$.pipe(take(1)).subscribe((_) => {
+        this.stateService.showToastMessage(new ToastMessageConfig('Comment deleted successfully.', 'success'));
+
+        this.loadIntegrationDetails(this.integrationDetails.integrationId);
+      });
+
+      this.distributorOnboardingFacade.isModifyCommentFailure$.pipe(take(1)).subscribe((_) => {
+        this.showInternalSpinner = false;
+        this.stateService.showToastMessage(new ToastMessageConfig('Failed to delete comment.', 'error'));
+      });
+    });
+
+    this.sharedApi.onCancel$.pipe(takeUntil(this.destroy$)).subscribe((_) => {
+      this.commentId = '';
+    });
   }
   
   onSelectionChange(event: any) {
@@ -114,6 +146,10 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   onClearAllFiltersClick() {
     this.appliedFilters = [];
     this.filterIntegrations();
+  }
+
+  onViewHistoryClick(integrationId: string) {
+    this.openUpdateHistoryModalEvent.emit(integrationId);
   }
 
   onExportClick() {
@@ -175,34 +211,17 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
 
   deleteCommentClick(commentId: string) {
     this.commentId = commentId;
-    this.openInfoModalEvent.emit();
-  }
 
-  onSubmitEvent() {
-    this.showInternalSpinner = true;
+    let infoModal = new InfoModal();
+    infoModal = {
+      ...infoModal,
+      title: this.translocoService.translate('distributorIntegrations.infoModal.title'),
+      subtitle: this.translocoService.translate('distributorIntegrations.infoModal.message'),
+      primaryBtnText: this.translocoService.translate('distributorIntegrations.infoModal.delete'),
+      secondaryBtnText: this.translocoService.translate('distributorIntegrations.infoModal.cancel')
+    } as InfoModal;
 
-    const request = {
-      op: "add",
-      path: "/IsDeleted",
-      value: true
-    } as UpdateComment;
-
-    this.distributorOnboardingFacade.updateComment(this.commentId, [request]);
-
-    this.distributorOnboardingFacade.isModifyCommentSuccess$.pipe(take(1)).subscribe((_) => {
-      this.stateService.showToastMessage(new ToastMessageConfig('Comment deleted successfully.', 'success'));
-
-      this.loadIntegrationDetails(this.integrationDetails.integrationId);
-    });
-
-    this.distributorOnboardingFacade.isModifyCommentFailure$.pipe(take(1)).subscribe((_) => {
-      this.showInternalSpinner = false;
-      this.stateService.showToastMessage(new ToastMessageConfig('Failed to delete comment.', 'error'));
-    });
-  }
-
-  onCancelEvent() {
-    this.commentId = '';
+    this.sharedApi.showModal(infoModal);
   }
 
   onOperationCompleted() {

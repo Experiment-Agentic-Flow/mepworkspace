@@ -15,26 +15,26 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import {
   IWorkPackage,
+  SearchCriteria,
   SearchWorkPackagesRequest,
-  STATUS_CONFIG,
   SortField,
   SortOrder,
   WorkPackageSortFieldKey,
   isWorkPackageSortFieldKey,
 } from '@hcworkspace/fabui/work-packages/models';
+import { PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { LoadOptions } from 'devextreme/data/load_options';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
-import { FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
+import { ModusWcButton, ModusWcIcon, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'fabui-work-package-list',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, DxDataGridModule, ModusWcButton, ModusWcIcon, FabuiModusWcModal],
+  imports: [CommonModule, TranslocoModule, DxDataGridModule, ModusWcButton, ModusWcIcon, ModusWcBadge],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     {
@@ -50,8 +50,20 @@ import { FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 export class WorkPackageListComponent {
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
   private readonly emptyValue = '\u2014';
-  private readonly statusLookup: Record<string, (typeof STATUS_CONFIG)[keyof typeof STATUS_CONFIG]> =
-    Object.fromEntries(Object.entries(STATUS_CONFIG).map(([k, v]) => [this.normalizeStatusKey(k), v]));
+
+  public readonly mappedPickLists = input<Record<string, PickListItem[]>>({});
+
+  private readonly statusMetaMap = computed(() => {
+    const statuses = this.mappedPickLists()['workpackagestatus'] ?? [];
+    const map: Record<string, { label: string; color: string }> = {};
+    statuses.forEach((entry) => {
+      const key = this.normalizeStatusKey(entry?.value);
+      if (!key) return;
+      const label = entry?.label ?? entry?.value ?? '';
+      map[key] = { label, color: this.resolveStatusColor(entry?.value) };
+    });
+    return map;
+  });
 
   private inFlightRequestKey: string | null = null;
   private inFlightPromise: Promise<{ data: IWorkPackage[]; totalCount: number }> | null = null;
@@ -60,16 +72,17 @@ export class WorkPackageListComponent {
   public readonly createClick = output<void>();
   public readonly editClick = output<IWorkPackage>();
   public readonly deleteClick = output<IWorkPackage>();
+  public readonly paginationLoadedChange = output<number>();
+  public readonly paginationTotalChange = output<number>();
   public readonly showProjectColumn = input(true);
   public readonly projectId = input<string | null>(null);
   public readonly loading = signal(false);
   public readonly totalCount = signal(0);
   public readonly error = signal<string | null>(null);
-  public readonly deleteConfirmOpen = signal(false);
-  public readonly pendingDeleteWorkPackage = signal<IWorkPackage | null>(null);
 
   readonly showColumnChooser = input(false);
   readonly viewMode = input<'table' | 'group'>('table');
+  readonly searchCriteria = input<SearchCriteria | undefined>(undefined);
 
   public readonly remoteOperations = {
     paging: true,
@@ -92,6 +105,49 @@ export class WorkPackageListComponent {
       .subscribe((err) => this.error.set(typeof err === 'string' ? err : null));
 
     this.workPackagesFacade.deleteWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.inFlightRequestKey = null;
+      this.inFlightPromise = null;
+      this.dataGrid?.instance?.refresh();
+    });
+
+    this.workPackagesFacade.createWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
+      this.inFlightRequestKey = null;
+      this.inFlightPromise = null;
+      const refreshed = this.dataGrid?.instance?.refresh();
+      if (refreshed && workPackage?.id) {
+        const id = workPackage.id;
+        void refreshed.then(() => {
+          this.dataGrid?.instance?.option("focusedRowKey", id);
+          //--- enabled focusedRowEnabled and autoNavigateToFocusedRow to true in the html file
+          //--- this will navigate to the newly created or edited work package
+          //--- navigateToRow(id) is another way to do it but it needs some css highlighting to be implemented, so we are using the focusedRowKey option instead
+          //--- keep this code commented out for now, in case we want to use it in the future
+          //this.dataGrid?.instance?.navigateToRow(id);
+        });
+      }
+    });
+
+    this.workPackagesFacade.updateWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
+      this.inFlightRequestKey = null;
+      this.inFlightPromise = null;
+      const refreshed = this.dataGrid?.instance?.refresh();
+      if (refreshed && workPackage?.id) {
+        const id = workPackage.id;
+        void refreshed.then(() => {
+          this.dataGrid?.instance?.option("focusedRowKey", id);
+          //--- enabled focusedRowEnabled and autoNavigateToFocusedRow to true in the html file
+          //--- this will navigate to the newly created or edited work package
+          //--- navigateToRow(id) is another way to do it but it needs some css highlighting to be implemented, so we are using the focusedRowKey option instead
+          //--- keep this code commented out for now, in case we want to use it in the future
+          //this.dataGrid?.instance?.navigateToRow(id);
+        });
+      }
+    });
+
+    effect(() => {
+      // Re-read searchCriteria so Angular tracks it as a dependency,
+      // then reset caches and reload whenever it changes.
+      void this.searchCriteria();
       this.inFlightRequestKey = null;
       this.inFlightPromise = null;
       this.dataGrid?.instance?.refresh();
@@ -155,11 +211,15 @@ export class WorkPackageListComponent {
             throw new Error(error);
           }
 
-          this.totalCount.set(pagination?.totalItems ?? 0);
+          const total = pagination?.totalItems ?? 0;
+          const loaded = workPackages?.length ?? 0;
+          this.totalCount.set(total);
+          this.paginationLoadedChange.emit(loaded);
+          this.paginationTotalChange.emit(total);
 
           return {
             data: workPackages ?? [],
-            totalCount: pagination?.totalItems ?? 0,
+            totalCount: total,
           };
         } finally {
           this.loading.set(false);
@@ -195,47 +255,7 @@ export class WorkPackageListComponent {
       return;
     }
 
-    this.pendingDeleteWorkPackage.set(workPackage);
-    this.deleteConfirmOpen.set(true);
-  }
-
-  public onDeleteCancel(): void {
-    this.deleteConfirmOpen.set(false);
-    this.pendingDeleteWorkPackage.set(null);
-  }
-
-  public onDeleteConfirm(): void {
-    const workPackage = this.pendingDeleteWorkPackage();
-    this.deleteConfirmOpen.set(false);
-
-    if (!workPackage?.id) {
-      this.pendingDeleteWorkPackage.set(null);
-      return;
-    }
-
-    this.workPackagesFacade.deleteWorkPackage(workPackage.id, 'work-packages.work-package-delete');
     this.deleteClick.emit(workPackage);
-    this.pendingDeleteWorkPackage.set(null);
-  }
-
-  public getPendingDeletePackageDisplayId(): string {
-    const workPackage = this.pendingDeleteWorkPackage();
-    return workPackage?.name ?? workPackage?.id ?? '';
-  }
-
-  public getStatusLabel(workPackage: IWorkPackage): string {
-    const config = this.getStatusConfig(workPackage.status);
-    return config?.label ?? workPackage.status ?? 'Unknown';
-  }
-
-  public getStatusBackgroundColor(workPackage: IWorkPackage): string {
-    const config = this.getStatusConfig(workPackage.status);
-    return config?.color ?? 'var(--fab-color-text-secondary, #6a6e79)';
-  }
-
-  public getStatusTextColor(workPackage: IWorkPackage): string {
-    const config = this.getStatusConfig(workPackage.status);
-    return config?.textColor ?? 'var(--fab-color-text-secondary, #6a6e79)';
   }
 
   public readonly getProjectName = (workPackage: IWorkPackage | null | undefined): string =>
@@ -279,18 +299,46 @@ export class WorkPackageListComponent {
     return parsedDate.getTime() < Date.now();
   }
 
-  private getStatusConfig(
-    status: string | null | undefined
-  ): (typeof STATUS_CONFIG)[keyof typeof STATUS_CONFIG] | null {
+  private resolveStatusColor(status: string | null | undefined): string {
+    switch (this.normalizeStatusKey(status)) {
+      case 'draft':
+        return 'tertiary';
+      case 'ready':
+        return 'primary';
+      case 'in-progress':
+        return 'warning';
+      case 'at-risk':
+        return 'danger';
+      case 'complete':
+        return 'success';
+      default:
+        return '';
+    }
+  }
+
+  getStatusColor(status: string | null | undefined): string {
     const key = this.normalizeStatusKey(status);
-    return key ? (this.statusLookup[key] ?? null) : null;
+    if (!key) {
+      return '';
+    }
+
+    return this.statusMetaMap()[key]?.color ?? this.resolveStatusColor(status);
+  }
+
+  getStatusLabel(status: string | null | undefined): string {
+    const rawValue = status ?? '';
+    if (!rawValue) {
+      return '';
+    }
+
+    const key = this.normalizeStatusKey(rawValue);
+    return this.statusMetaMap()[key]?.label ?? rawValue;
   }
 
   private normalizeStatusKey(status: string | null | undefined): string {
     return (status ?? '')
       .trim()
-      .toLowerCase()
-      .replace(/[\s_-]+/g, ' ');
+      .toLowerCase();
   }
 
   private buildRequestKey(
@@ -318,8 +366,10 @@ export class WorkPackageListComponent {
     const pageSize = this.getPageSize(loadOptions);
     const pageIndex = this.getPageIndex(loadOptions, pageSize);
     const sort = this.getSort(loadOptions);
+    const search = this.searchCriteria();
 
     return {
+      ...(search ? { search } : {}),
       pagination: {
         pageIndex,
         pageSize,
