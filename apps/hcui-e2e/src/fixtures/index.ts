@@ -1166,7 +1166,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // present. The whole foundation hinges on this — fail loudly
         // at fixture setup rather than a "canvas not visible" timeout
         // 60 seconds into a test.
-        const drawings = await drawingsApi.listDrawingsForEstimate(estimateId);
+        const drawings = await drawingsApi.listDrawingsForEstimate(estimateId!);
         if (drawings.length === 0) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] Estimate ${estimateId} has zero drawings. ` +
@@ -1189,7 +1189,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         }
 
         await use({
-          projectId,
+          projectId: projectId!,
           estimateId: estimate.id,
           estimateName: estimate.name,
           drawingId: drawing.id,

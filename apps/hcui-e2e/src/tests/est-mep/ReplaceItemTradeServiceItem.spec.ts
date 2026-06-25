@@ -6,7 +6,7 @@
 // seed: src/Tests/EstMep/Estimate.seed.spec.ts
 
 import { test, expect } from "../../Fixtures/index";
-import type { IEstimateLineItem } from "../../Core/Configuration/types";
+import type { IEstimateLineItem } from "../../core/configuration/types";
 import { AllEstimatesPage } from "../../Pages/all-estimates.page";
 import { EstimatePage } from "../../Pages/estimate.page";
 import type {
