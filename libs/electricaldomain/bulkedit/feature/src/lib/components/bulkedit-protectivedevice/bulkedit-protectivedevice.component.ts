@@ -663,7 +663,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         this.navigationService.bulkEditFilterState = savedFilters;
       }
       
-      console.log('BulkEditProtectiveDeviceComponent: regulationSignal', this.regulation());
       this.router.navigate(['/pd/selector'], {
         queryParams: { reg: this.regulation() },
         queryParamsHandling: 'merge'
