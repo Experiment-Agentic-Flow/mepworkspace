@@ -3,7 +3,7 @@
  */
 
 import { test, expect } from "../../core/configuration/fixtures";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
+import { HomePage } from "../../pages/home.page";
 import { loginToSite } from "../../auth/login-helper";
 
 /**
@@ -35,9 +35,9 @@ test.afterEach(async ({ page }, testInfo) => {
 });
 
 test("Login Test", async ({ page, getLogin, envConfig }) => {
-  const allEstimatesPage = new AllEstimatesPage(page);
+  const homePage = new HomePage(page);
   const login = getLogin("ProjectOwner");
 
   await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
-  await allEstimatesPage.waitForBootstrap();
+  await expect(homePage.content).toBeVisible({ timeout: 30000 });
 });
