@@ -82,7 +82,7 @@ describe('BidBreakdown Selectors', () => {
   });
 
   describe('getBidBreakdowns', () => {
-    ['loading', 'calculating', 'error', 'init'].forEach((loadState) => {
+    ['Loading', 'Calculating', 'Error', 'Init'].forEach((loadState) => {
       it(`should return empty array when load state is ${loadState}`, () => {
         const mockBidBreakdowns: BidBreakdown[] = [
           {
@@ -105,7 +105,7 @@ describe('BidBreakdown Selectors', () => {
         } as BidBreakdown,
       ];
       initialState.bidBreakdowns = mockBidBreakdowns;
-      initialState.loadBidBreakdownState = 'success';
+      initialState.loadBidBreakdownState = 'Success';
       const result = bidBreakdownQuery.getBidBreakdowns(storeState);
       expect(result).toEqual(mockBidBreakdowns);
     });
@@ -121,9 +121,9 @@ describe('BidBreakdown Selectors', () => {
 
   describe('getLoadBidBreakdownState', () => {
     it('should return the load bid breakdown state', () => {
-      initialState.loadBidBreakdownState = 'loading';
+      initialState.loadBidBreakdownState = 'Loading';
       const result = bidBreakdownQuery.getLoadBidBreakdownState(storeState);
-      expect(result).toBe('loading');
+      expect(result).toBe('Loading');
     });
   });
 });

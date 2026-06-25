@@ -28,7 +28,7 @@ export const initialBidBreakdownState: BidBreakdownState = {
   bidBreakdownDefinitionsLoaded: false,
   bidBreakdowns: [],
   calculationSagaState: null,
-  loadBidBreakdownState: 'init',
+  loadBidBreakdownState: 'Init',
 };
 
 export const bidBreakdownReducer = createReducer(
@@ -57,35 +57,35 @@ export const bidBreakdownReducer = createReducer(
     ...state,
     bidBreakdowns: [],
     calculationSagaState: null,
-    loadBidBreakdownState: 'init',
+    loadBidBreakdownState: 'Init',
   })),
   on(BidBreakdownActions.loadBidBreakdownsWithSagaState, (state) => ({
-    ...state,    
+    ...state,
     bidBreakdowns: [],
-    loadBidBreakdownState: 'loading',
+    loadBidBreakdownState: 'Loading',
   })),
   on(BidBreakdownActions.bidBreakdownsLoaded, (state, { bidBreakdowns, calculationStatus: currentState }) => ({
     ...state,
     bidBreakdowns: bidBreakdowns,
     calculationSagaState: currentState,
     loadBidBreakdownState:
-      currentState === 'PendingCalculation' || currentState === 'Waiting' ? 'calculating' : 'success',
+      currentState === 'PendingCalculation' || currentState === 'Waiting' ? 'Calculating' : 'Success',
   })),
   on(BidBreakdownActions.bidBreakdownsLoadError, (state) => ({
     ...state,
     bidBreakdowns: [],
     calculationSagaState: null,
-    loadBidBreakdownState: 'error',
+    loadBidBreakdownState: 'Error',
   })),
   on(BidBreakdownActions.bidBreakdownCalculationCompleted, (state) => ({
     ...state,
     calculationSagaState: 'CompletedCalculation',
     // It goes back to loading because effect reloads the breakdowns
-    loadBidBreakdownState: 'loading',
+    loadBidBreakdownState: 'Loading',
   })),
   on(BidBreakdownActions.bidBreakdownCalculationFailed, (state) => ({
     ...state,
     calculationSagaState: 'FailedCalculation',
-    loadBidBreakdownState: 'error',
+    loadBidBreakdownState: 'Error',
   }))
 );

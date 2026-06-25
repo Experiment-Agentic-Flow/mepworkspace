@@ -13,13 +13,13 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 })
 export class BidBreakdownComponent implements OnInit, OnDestroy {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
-  
+
   readonly isLoading = computed(
     () =>
-      this.bidBreakdownFacade.loadBidBreakdownState() === 'loading' ||
-      this.bidBreakdownFacade.loadBidBreakdownState() === 'calculating'
+      this.bidBreakdownFacade.loadBidBreakdownState() === 'Loading' ||
+      this.bidBreakdownFacade.loadBidBreakdownState() === 'Calculating'
   );
-  readonly isSuccess = computed(() => this.bidBreakdownFacade.loadBidBreakdownState() === 'success');
+  readonly isSuccess = computed(() => this.bidBreakdownFacade.loadBidBreakdownState() === 'Success');
   readonly bidBreakdowns = this.bidBreakdownFacade.bidBreakdowns;
 
   ngOnInit(): void {

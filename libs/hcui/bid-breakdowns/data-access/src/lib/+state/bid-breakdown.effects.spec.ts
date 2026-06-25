@@ -136,21 +136,28 @@ describe('BidBreakdownEffects', () => {
       });
     });
 
-    it('should not dispatch when status is not Waiting', () => {
-      // Arrange
-      const subject = getEffects();
+    ['Initial', 'PendingCalculation', 'CompletedCalculation', 'FailedCalculation', 'NotFound'].forEach(
+      (nonWaitingStatus) => {
+        it(`should not dispatch when status is ${nonWaitingStatus}`, () => {
+          // Arrange
+          const subject = getEffects();
 
-      actions$ = of(
-        BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: [], calculationStatus: 'CompletedCalculation' })
-      );
-      const emits: Action[] = [];
+          actions$ = of(
+            BidBreakdownActions.bidBreakdownsLoaded({
+              bidBreakdowns: [],
+              calculationStatus: nonWaitingStatus as CalculationStatusState,
+            })
+          );
+          const emits: Action[] = [];
 
-      // Act
-      subject.triggerForceCalculationOnWaiting$.subscribe((action) => emits.push(action));
+          // Act
+          subject.triggerForceCalculationOnWaiting$.subscribe((action) => emits.push(action));
 
-      // Assert
-      expect(emits).toEqual([]);
-    });
+          // Assert
+          expect(emits).toEqual([]);
+        });
+      }
+    );
   });
 
   describe('loadBidBreakdownDefinitions$', () => {
@@ -262,11 +269,9 @@ describe('BidBreakdownEffects', () => {
 
       jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return { type: 'fake-startSignalRHub', hub: _hub } as Action;
-      }) as any);
+      }) as typeof ngrxSignalr.startSignalRHub);
 
       const subject = getEffects();
-      actions$ = of(signalrHubUnstarted(hubConfig));
-
       const emits: Action[] = [];
 
       // Act
@@ -295,11 +300,9 @@ describe('BidBreakdownEffects', () => {
 
       jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return { type: 'fake-startSignalRHub', hub: _hub } as Action;
-      }) as any);
+      }) as typeof ngrxSignalr.startSignalRHub);
 
       const subject = getEffects();
-      actions$ = of(signalrHubUnstarted(hubConfig));
-
       const emits: Action[] = [];
 
       // Act
@@ -313,22 +316,62 @@ describe('BidBreakdownEffects', () => {
       });
     });
 
-    it('should not process events for a different hub name', () => {
-      // Arrange - let the real filter run by using an action with a different hub name.
-      // The spy must support being called (pipe operator syntax) but produce no output.
-      const switchMapSpy = jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(() => () => EMPTY as any);
+    it('should pass action through filter when hub name matches configured hub name', () => {
+      // Arrange
+      // This mock subscribes to its source so the filter callback actually executes
+      // (unlike the other tests where the source-ignoring mock bypasses the filter).
+      const handlerInvoked = jest.fn();
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((cb) => {
+        return (source$: Observable<any>) =>
+          new Observable((subscriber) => {
+            const sub = source$.subscribe({
+              next: () => {
+                handlerInvoked();
+                subscriber.complete();
+              },
+              error: (err) => subscriber.error(err),
+              complete: () => subscriber.complete(),
+            });
+            return () => sub.unsubscribe();
+          });
+      }) as typeof ngrxSignalr.switchMapHubToAction);
+
+      const subject = getEffects();
+      actions$ = of(signalrHubUnstarted(hubConfig));
+
+      // Act
+      subject.listenToBidBreakdownCalculationEvents$.subscribe();
+
+      // Assert
+      expect(handlerInvoked).toHaveBeenCalled();
+    });
+
+    it('should block action through filter when hub name does not match configured hub name', () => {
+      // Arrange
+      const handlerInvoked = jest.fn();
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((cb) => {
+        return (source$: Observable<any>) =>
+          new Observable((subscriber) => {
+            const sub = source$.subscribe({
+              next: () => {
+                handlerInvoked();
+                subscriber.complete();
+              },
+              error: (err) => subscriber.error(err),
+              complete: () => subscriber.complete(),
+            });
+            return () => sub.unsubscribe();
+          });
+      }) as typeof ngrxSignalr.switchMapHubToAction);
 
       const subject = getEffects();
       actions$ = of(signalrHubUnstarted({ hubName: 'DifferentHub', url: 'http://other' }));
-      const emits: Action[] = [];
 
       // Act
-      subject.listenToBidBreakdownCalculationEvents$.subscribe((action) => emits.push(action));
+      subject.listenToBidBreakdownCalculationEvents$.subscribe();
 
-      // Assert: switchMapHubToAction operator was set up (pipe constructed) but
-      // since no matching action passes the filter, the callback is never invoked.
-      expect(emits).toEqual([]);
-      expect(switchMapSpy).toHaveBeenCalled();
+      // Assert
+      expect(handlerInvoked).not.toHaveBeenCalled();
     });
   });
 

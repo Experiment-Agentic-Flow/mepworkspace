@@ -30,7 +30,7 @@ const getBidBreakdowns = createSelector(
   getBidBreakdownState,
   getLoadBidBreakdownState,
   (state: BidBreakdownState, loadState) => {
-    return loadState === 'success' ? state.bidBreakdowns : [];
+    return loadState === 'Success' ? state.bidBreakdowns : [];
   }
 );
 
