@@ -14,3 +14,4 @@ export * from './lib/models/responses/transition.model';
 export * from './lib/models/responses/integration-details.model';
 export * from './lib/models/responses/activity.model';
 export * from './lib/models/enums/action.enum';
+export * from './lib/models/requests/create-transition.model';

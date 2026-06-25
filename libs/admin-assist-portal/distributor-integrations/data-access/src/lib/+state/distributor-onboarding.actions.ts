@@ -6,6 +6,7 @@ import { IntegrationDetails } from "../models/responses/integration-details.mode
 import { CreateComment } from "../models/requests/create-comment.model";
 import { UpdateComment } from "../models/requests/update-comment.model";
 import { Activity } from "../models/responses/activity.model";
+import { CreateTransition } from "../models/requests/create-transition.model";
 
 export enum DistributorOnboardingActionTypes {
   LoadIntegrations = '[Distributor Onboarding] Load Integrations',
@@ -23,6 +24,10 @@ export enum DistributorOnboardingActionTypes {
   AddComment = '[Distributor Onboarding] Add Comment',
   AddCommentSuccess = '[Distributor Onboarding] Add Comment Success',
   AddCommentFailure = '[Distributor Onboarding] Add Comment Failure',
+
+  AddTransition = '[Distributor Onboarding] Add Transition',
+  AddTransitionSuccess = '[Distributor Onboarding] Add Transition Success',
+  AddTransitionFailure = '[Distributor Onboarding] Add Transition Failure',
 
   ModifyComment = '[Distributor Onboarding] Modify Comment',
   ModifyCommentSuccess = '[Distributor Onboarding] Modify Comment Success',
@@ -92,6 +97,21 @@ export class AddCommentFailure implements Action {
   constructor(public error: any) {}
 }
 
+export class AddTransition implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddTransition;
+  constructor(public request: CreateTransition) {}
+}
+
+export class AddTransitionSuccess implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddTransitionSuccess;
+  constructor(public transitionId: string) {}
+}
+
+export class AddTransitionFailure implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddTransitionFailure;
+  constructor(public error: any) {}
+}
+
 export class ModifyComment implements Action {
   readonly type = DistributorOnboardingActionTypes.ModifyComment;
   constructor(public commentId: string, public request: Array<UpdateComment>) {}
@@ -134,6 +154,9 @@ export type DistributorOnboardingActionsUnion =
   | AddComment
   | AddCommentSuccess
   | AddCommentFailure
+  | AddTransition
+  | AddTransitionSuccess
+  | AddTransitionFailure
   | ModifyComment
   | ModifyCommentSuccess
   | ModifyCommentFailure

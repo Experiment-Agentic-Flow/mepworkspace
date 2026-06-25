@@ -10,6 +10,8 @@ import { CreateComment } from "../models/requests/create-comment.model";
 import { CommentCreated } from "../models/responses/comment-created.model";
 import { UpdateComment } from "../models/requests/update-comment.model";
 import { Activity } from "../models/responses/activity.model";
+import { CreateTransition } from "../models/requests/create-transition.model";
+import { TransitionCreated } from "../models/responses/transition-created.model";
 
 @Injectable({
   providedIn: 'root',
@@ -19,6 +21,10 @@ export class DistributorOnboardingService {
 
   createComment(request: CreateComment): Observable<CommentCreated> {
     return this.httpClient.post<CommentCreated>(`${this.baseUri}/comments`, request);
+  }
+
+  createTransition(request: CreateTransition): Observable<TransitionCreated> {
+    return this.httpClient.post<TransitionCreated>(`${this.baseUri}/transitions`, request);
   }
 
   updateComment(commentId: string, request: Array<UpdateComment>): Observable<HttpResponse<void>> {
