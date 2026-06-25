@@ -22,13 +22,14 @@ import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import {
   HubAction,
+  selectHubsStatuses,
   signalrDisconnected,
   signalrHubUnstarted,
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mergeMap, switchMap, tap } from 'rxjs/operators';
+import { catchError, filter, first, map, mergeMap, switchMap, tap } from 'rxjs/operators';
 import { TakeoffOrchestratorAction } from '../..';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
@@ -576,29 +577,36 @@ export class TakeoffOrchestratorEffects {
         this.store.dispatch(TakeoffOrchestratorEvents.scaleChangeInProgress(action));
       }),
       switchMap((action) =>
-        this.takeoffOrchestratorService
-          .updateTakeoffByScaleChange(
-            {
-              estimateId: action.drawing.estimateId,
-              newScale: action.newScale,
-              drawingId: action.drawing.id,
-              scaleMultiplierRatio: action.scaleMultiplierRatio,
-            },
-            this.takeoffOrchestratorApi.transactionIdSignal()
-          )
-          .pipe(
-            switchMap(() => {
-              return EMPTY;
-            }),
-            catchError((error) => {
-              return of(
-                TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
-                  errorMessage: error,
+        (this.store as unknown as Store<any>).select(selectHubsStatuses).pipe(
+          map((statuses) => statuses.some((s) => s.hubName === this.takeoffSagaHub.hubName && s.state === 'connected')),
+          filter((isConnected) => isConnected),
+          first(),
+          switchMap(() =>
+            this.takeoffOrchestratorService
+              .updateTakeoffByScaleChange(
+                {
+                  estimateId: action.drawing.estimateId,
+                  newScale: action.newScale,
                   drawingId: action.drawing.id,
+                  scaleMultiplierRatio: action.scaleMultiplierRatio,
+                },
+                this.takeoffOrchestratorApi.transactionIdSignal()
+              )
+              .pipe(
+                switchMap(() => {
+                  return EMPTY;
+                }),
+                catchError((error) => {
+                  return of(
+                    TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+                      errorMessage: error,
+                      drawingId: action.drawing.id,
+                    })
+                  );
                 })
-              );
-            })
+              )
           )
+        )
       )
     )
   );
