@@ -134,7 +134,8 @@
             "name": "Name",
             "description": "Beschreibung",
             "loadType": "Lasttyp",
-            "isDomesticLighting": "Haushaltsbeleuchtung",
+            "isDomesticLighting": "Haushaltsbeleuchtung Stromkreis",
+            "is30mARcdRequired": "30mA RCD Erforderlich",
             "socketUsedByInstructedOrSkilledPerson": "Steckdose — Geschultes/Qualifiziertes Personal",
             "socketNotInDwelling": "Steckdose nicht in Wohngebäude",
             "socketUsedUnderSupervision": "Steckdose unter Aufsicht",
@@ -150,8 +151,16 @@
             "diversityFactor": "Diversitätsfaktor",
             "connectionType": "Anschlusstyp",
             "maxCableSize": "Maximale Kabelgröße (mm²)",
-            "useGlobalVoltageDropLimit": "Globale Spannungsabfallgrenze verwenden",
+            "applyGlobalLimit": "Globale Grenze anwenden",
             "voltageDropLimitPercentage": "Spannungsabfallgrenze (%)"
+        },
+        "tooltips": {
+            "socketUsedByInstructedOrSkilledPerson": "Wird von einer unterwiesenen oder qualifizierten Person verwendet und es liegt eine dokumentierte Risikobewertung vor.",
+            "socketIsForSpecificEquipment": "Die Steckdose ist nur für den Anschluss eines bestimmten Elektrogeräts vorgesehen.\nFür die Verwendung mit einem bestimmten Gerät gekennzeichnet.",
+            "socketUsedUnderSupervision": "Die Steckdose wird unter Aufsicht qualifizierter oder ausreichend unterwiesener Personen verwendet.",
+            "socketNotInDwelling": "Nicht in einer Wohnung und mit dokumentierter Risikoanalyse.",
+            "designCurrent": "Die Gesamtlast an der Verteilung wird berechnet, indem der Laststrom dieses Stromkreises verdoppelt wird.",
+            "installedInLocationWhichRequiresAfdd": "Nicht in\n- Wohngebäuden mit höherem Risiko\n- Mehrfamilienhäusern\n- Studentenwohnheimen\n- Pflegeheimen"
         },
         "dutyOrStandby": {
             "duty": "Betrieb",

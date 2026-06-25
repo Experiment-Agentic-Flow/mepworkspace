@@ -14,7 +14,6 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
   selector: 'mep-manage-property-row',
   templateUrl: './manage-property-row.component.html',
   styleUrls: ['./manage-property-row.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     TranslocoModule,
@@ -23,6 +22,7 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
     DxTooltipModule,
     MultiSelectDropdownComponent,
   ],
+  standalone: true,
 })
 export class ManagePropertyRowComponent implements OnChanges {
   readonly FilterCategoryType = FilterCategoryType;
@@ -86,12 +86,15 @@ export class ManagePropertyRowComponent implements OnChanges {
     e.fromData.splice(e.fromIndex, 1);
   };
 
+  // This handler is bound inside an @if (allowItemReordering) block in the template,
+  // so it is only ever invoked when allowItemReordering is enabled.
   handleColumnReordering: DxoItemDraggingProperties['onReorder'] = (e) => {
+    // Capture current scroll position before reorder
+    const scrollPosition = this.dxListComponent?.instance?.scrollTop();
     this.removeItemFromSource(e as DxSortableTypes.RemoveEvent);
     this.insertItemAtPosition(e as DxSortableTypes.AddEvent);
-    if (this.allowItemReordering) {
-      this.columnsReordered.emit(this.dataSource);
-    }
+    this.columnsReordered.emit(this.dataSource);
+    this.restoreScrollPosition(scrollPosition);
   };
 
   toggleColumnVisibility(property: PropertyInfo) {
@@ -109,6 +112,15 @@ export class ManagePropertyRowComponent implements OnChanges {
     }
     afterNextRender(() => {
       this.dxListComponent?.instance?.scrollToItem(this.dataSource.length - 1);
+    }, { injector: this.injector });
+  }
+
+  private restoreScrollPosition(scrollPosition: number | undefined): void {
+    if (scrollPosition == null) {
+      return;
+    }
+    afterNextRender(() => {
+      this.dxListComponent?.instance?.scrollTo(scrollPosition);
     }, { injector: this.injector });
   }
 }

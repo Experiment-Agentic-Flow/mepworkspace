@@ -4,6 +4,17 @@
   min-width: 192px;
 }
 
+.select-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  svg-icon {
+    color: $col_trimble_brand_neutral_gray;
+    line-height: 0;
+  }
+}
+
 :host ::ng-deep .drawings-sort-dropdown {
   min-width: 192px;
   font-family: $sans-serif;

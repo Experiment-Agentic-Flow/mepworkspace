@@ -1,7 +1,7 @@
 <!-- Project Selector - only visible in Models view -->
-@if (activeView() === 'models') {
+@if (activeView() === 'models' && !projectLocked()) {
   <fabui-model-panel-project-selector
-    [projects]="tcProjects()"
+    [projects]="linkedProjects()"
     [selectedProject]="selectedProject()"
     [loadingProjects]="loadingProjects()"
     (projectSelected)="onProjectSelected($event)"
@@ -18,6 +18,7 @@
         [newSectionFiles]="modelsTabSections().newSection"
         [corsaSectionFiles]="modelsTabSections().corsaSection"
         [otherSectionFiles]="modelsTabSections().otherSection"
+        [outdatedModelIds]="outdatedModelIds()"
         [loadingTCFiles]="loadingTCFiles()"
         [selectedProjectName]="selectedProject()?.name || null"
         [fileThumbnails]="fileThumbnails()"
@@ -28,6 +29,7 @@
         [ingestingFileIds]="modelIngestionInProgress()"
         [ingestionDurationMs]="ingestionSimulationMs"
         (refreshRequested)="selectedProject() && loadProjectFiles(selectedProject()!.id)"
+        (noNewModelsFound)="onNoNewModelsFound()"
         (uploadRequested)="onUploadRequested()"
         (visibilityToggled)="onModelVisibilityToggled($event)"
         (conversionRequested)="triggerFileConversion($event)"
@@ -46,7 +48,7 @@
         [allWorkPackages]="allWorkPackages()"
         [colorByMode]="colorByMode()"
         [hasLoadedModels]="hasVisibleModels()"
-        [allowFabricationCreate]="fabricationBomAllowed()"
+        [allowFabricationCreate]="fabricationBomAllowed() && showViewerAssembliesPanel()"
         [fabricationDataInitialized]="fabricationDataInitialized()"
         [showCreateFormInput]="assemblyShowCreateForm()"
         [batchModeEnabledInput]="assemblyBatchModeEnabled()"
@@ -73,7 +75,7 @@
         [colorByMode]="colorByMode()"
         [editWorkPackageId]="editWorkPackageId()"
         [hasLoadedModels]="hasVisibleModels()"
-        [allowFabricationCreate]="fabricationBomAllowed()"
+        [allowFabricationCreate]="fabricationBomAllowed() && showViewerWorkPackagesPanel()"
         [fabricationDataInitialized]="fabricationDataInitialized()"
         (createRequested)="onWorkPackageCreateRequested()"
         (workPackageClicked)="onWorkPackageClick($event)"
@@ -85,15 +87,17 @@
     }
 
     @case ('filters') {
-      <fabui-filters-tab
-        [fabricationBomAllowed]="fabricationBomAllowed()"
-        [bomParts]="bomParts()"
-        [workPackages]="filtersTabWorkPackages()"
-        [assemblies]="filtersTabAssemblies()"
-        [filterState]="filterState()"
-        (filterChanged)="onFilterChanged($event)"
-      >
-      </fabui-filters-tab>
+      @if (showViewerFiltersTab()) {
+        <fabui-filters-tab
+          [fabricationBomAllowed]="fabricationBomAllowed()"
+          [bomParts]="bomParts()"
+          [workPackages]="filtersTabWorkPackages()"
+          [assemblies]="filtersTabAssemblies()"
+          [filterState]="filterState()"
+          (filterChanged)="onFilterChanged($event)"
+        >
+        </fabui-filters-tab>
+      }
     }
 
     @case ('bom') {
@@ -101,23 +105,25 @@
     }
 
     @case ('appearance') {
-      <fabui-appearance-tab
-        [assemblies]="allAssemblies()"
-        [workPackages]="allWorkPackages()"
-        [colorByMode]="colorByMode()"
-        [selectedElementIds]="selectedElementIds()"
-        (colorByModeChanged)="onColorByModeChanged($event)"
-        (tagsChanged)="onTagsChanged($event)"
-        (measurementsChanged)="onMeasurementsChanged($event)"
-        (transparencyChanged)="onTransparencyChanged($event)"
-      />
+      @if (showViewerAppearanceTab()) {
+        <fabui-appearance-tab
+          [assemblies]="allAssemblies()"
+          [workPackages]="allWorkPackages()"
+          [colorByMode]="colorByMode()"
+          [selectedElementIds]="selectedElementIds()"
+          (colorByModeChanged)="onColorByModeChanged($event)"
+          (tagsChanged)="onTagsChanged($event)"
+          (measurementsChanged)="onMeasurementsChanged($event)"
+          (transparencyChanged)="onTransparencyChanged($event)"
+        />
+      }
     }
   }
 </div>
 
 <!-- Confirmation modal shown before ingesting a model as Fab (corsa) -->
 @let pendingFile = pendingCorsaClassification();
-@if (pendingFile) {
+@if (showViewerModelIngestion() && pendingFile) {
   <fabui-modal
     [visible]="true"
     title="Ingest as Fab model"
@@ -154,7 +160,7 @@
 
 <!-- Warning modal shown before demoting a Fab (corsa) model to reference / other / remove -->
 @let pendingDowngrade = pendingCorsaDowngrade();
-@if (pendingDowngrade) {
+@if (showViewerModelIngestion() && pendingDowngrade) {
   <fabui-modal
     [visible]="true"
     title="Remove Fab status?"

@@ -1,0 +1,15 @@
+﻿@use 'trimbleThemes/theme.scss' as *;
+
+:host ::ng-deep {
+  .bm-confirmation-modal {
+    .modus-wc-modal-box {
+      max-width: 383px;
+      background-color: $col_neutral_white;
+    }
+  }
+}
+
+.confirmation-modal-title {
+  font-weight: $font-weight-bold;
+  color: $col_neutral_gray_10;
+}

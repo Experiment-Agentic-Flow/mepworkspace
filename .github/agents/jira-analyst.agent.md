@@ -122,6 +122,19 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
 
    **Do NOT** produce an "Implementation Impact Note" or any speculative codebase analysis — that is the Tech Researcher's responsibility and belongs in the Technical Context, not the Requirement Brief.
 
+## Audit Log Policy
+
+After successfully writing `BRIEF-{JIRA_KEY}.md`, **APPEND** one entry to `docs/specs/{JIRA_KEY}/audit.log` (create if absent — APPEND only, never overwrite). The `workflowId` is provided in the orchestrator state passed in the invocation prompt.
+
+```
+## {workflowId} | {ISO-8601-timestamp} | jira-analyst
+Decision: extracted issueType={issueType}; isEpic={true|false}; isSpike={true|false}
+Output: docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md
+Warnings: {Google Doc extraction failures, partial data, or "none"}
+```
+
+---
+
 ## Jira Operations Policy
 
 **READ-ONLY**: This agent performs read-only Jira operations only.

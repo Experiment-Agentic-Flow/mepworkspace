@@ -113,7 +113,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'home',
-    loadComponent: () => import('./home-page.component').then((m) => m.HomePageComponent),
+    loadComponent: () => import('@hcworkspace/fabui/home/feature').then((m) => m.HomePageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -147,21 +147,6 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackageListPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     providers: [provideWorkPackagesState()],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'projects/:projectId',
-    loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectDetailsPageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
@@ -191,8 +176,40 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'projects/:projectId',
+    loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectDetailsPageComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    resolve: { modusReady: modusPreloadResolver },
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
     path: 'projects/:projectId/editor',
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectEditorPageComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    resolve: { modusReady: modusPreloadResolver },
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
+    path: 'projects/:projectId/viewer-3d',
+    loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.Viewer3DPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     resolve: { modusReady: modusPreloadResolver },
     data: {

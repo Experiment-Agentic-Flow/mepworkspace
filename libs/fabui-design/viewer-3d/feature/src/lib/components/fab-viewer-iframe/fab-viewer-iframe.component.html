@@ -7,8 +7,19 @@
   <div class="status-container">
     <p class="message">3D Viewer is unavailable.</p>
     <p class="hint">The remote at {{ remoteUrl }} could not be reached.</p>
+    @if (errorHint()) {
+      <p class="hint">{{ errorHint() }}</p>
+    }
   </div>
 }
 @if (state() === 'ready') {
-  <iframe #viewerIframe [src]="safeSrc" class="viewer-iframe" frameborder="0" allow="fullscreen"></iframe>
+  <iframe
+    #viewerIframe
+    [src]="safeSrc"
+    class="viewer-iframe"
+    frameborder="0"
+    allow="fullscreen"
+    (load)="onIframeLoad()"
+    (error)="onIframeError()"
+  ></iframe>
 }

@@ -39,7 +39,17 @@ export default defineConfig({
   testDir: './src/tests',
 
   // Resolve Azure App Config credentials once before any worker starts.
+  // global-setup.ts also performs a headless Cognito login when the cached
+  // token is missing or near expiry, writing .auth/ProjectOwner.json so API
+  // fixtures can read a bearer token before the worker fixture runs.
   globalSetup: require.resolve('./global-setup'),
+
+  /**
+   * Global teardown — runs ONCE after all workers finish. Deletes cost
+   * libraries registered in config/environments/.runtime-ids.json when
+   * per-test afterEach cleanup failed or the suite was interrupted.
+   */
+  globalTeardown: require.resolve('./global-teardown'),
 
   /**
    * Global per-test timeout (ms). Individual specs may override with test.setTimeout().
@@ -61,8 +71,8 @@ export default defineConfig({
 
   /**
    * Always 1 worker to enforce sequential execution and prevent shared-environment
-   * data collisions when manipulating Estimates or Projects. Scale up only after
-   * full test isolation is validated.
+   * data collisions when manipulating cost libraries. Scale up only after full
+   * test isolation is validated.
    */
   workers: 1,
 
@@ -108,16 +118,6 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 } },
-      testIgnore: /estimates[\\/]/,
-    },
-
-    {
-      name: "Estimates-ProjectOwner",
-      testMatch: /estimates[\\/].*\.spec\.ts/,
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1920, height: 1080 },
-      },
     },
   ],
 
