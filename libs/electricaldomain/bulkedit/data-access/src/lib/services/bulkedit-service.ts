@@ -1,15 +1,16 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from "../+state/bulkedit.models";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoService } from "@jsverse/transloco";
 import { DeviceCombination } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 import { Observable } from 'rxjs';
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from "../+state/bulkedit.models";
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
 
 const CABLE_ENDPOINT = 'cable';
 const LOAD_ENDPOINT = 'load';
+const CALC_ENDPOINT = 'calculation';
 const DEVICECOMBINATION_ENDPOINT = 'devicecombination';
 
 @Injectable({
@@ -153,6 +154,17 @@ export class BulkEditService{
     const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/batchupdate/${projectId}`;
     console.log(url);
     return this.httpClient.patch<BatchUpdateLoadsResponse>(url, request, { headers: { 'Accept-Language': lang } });
+  }
+
+  /**
+   * Calculates the Current value for multiple loads in a batch.
+   * POST load/batchCalculateCurrent
+   */
+  batchCalculateCurrent(request: BatchCalculateCurrentRequest): Observable<BatchCalculateCurrentResponse> {
+    const url = `${this.env.loadLogic_URI}/${CALC_ENDPOINT}/batchCalculateCurrent`;
+    console.log('%cBatchCalculateCurrent URL:', 'background: black; color: Orange');
+    console.log(url);
+    return this.httpClient.post<BatchCalculateCurrentResponse>(url, request);
   }
 
   //#region Private methods

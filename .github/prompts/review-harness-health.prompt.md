@@ -18,13 +18,20 @@ Analyze the accumulated spec quality signals (accept/reject metrics) and propose
 
 1. **Read METRICS.md**: Load `docs/specs/METRICS.md`. If it does not exist or has fewer than 3 data rows, report "Insufficient data for harness health analysis" and stop.
 
+   **Legacy row handling**: Rows without a `WorkflowId` column (written before D was implemented) have `WorkflowId: legacy`. These rows can be aggregated by issue key but cannot be correlated by workflow run. Count them in keep-rate calculations but exclude them from `workflowId`-based audit cross-correlation.
+
 2. **Compute Keep Rate**:
    ```
    keepRate = accepted / (accepted + rejected) × 100
    ```
    Display the overall keep rate and trend (improving/declining/stable) based on the last 10 entries vs all-time.
 
-3. **Categorize Rejection Patterns**: Group rejections by reason code and compute frequency. Where `--section` data is available, break down by section within each reason code to identify the exact spec section driving the most rework:
+3. **Audit Log Cross-Correlation** (optional — run when `docs/specs/*/audit.log` files are present):
+   For each rejected spec in the METRICS data that has a `workflowId`, read `docs/specs/{KEY}/audit.log` and locate the entries matching that `workflowId`. Identify the agent decision that immediately preceded the generation of the rejected spec (e.g., Backend Discovery skipped, blocking assumptions found, classification=minimal on a cross-domain ticket). Surface these as causal hypotheses for the rejection.
+
+   Example pattern: "Backend Discovery was skipped in 4/7 workflows with `wrong-api-contracts` rejections — the skip decision appears in their audit.log entries."
+
+4. **Categorize Rejection Patterns**: Group rejections by reason code and compute frequency. Where `--section` data is available, break down by section within each reason code to identify the exact spec section driving the most rework:
 
    | Reason Code | Count | % of Rejections | Top Section | Harness Guide to Inspect |
    |-------------|-------|-----------------|-------------|--------------------------|

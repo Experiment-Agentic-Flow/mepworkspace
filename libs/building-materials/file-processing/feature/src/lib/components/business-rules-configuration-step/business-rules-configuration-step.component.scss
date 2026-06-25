@@ -1,6 +1,88 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .business-rules-configuration-step {
+  .required-asterisk {
+    color: $col_red_dark;
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+    line-height: 1;
+  }
+
+  .row-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      background: $col_red_pale;
+      color: $col_red_dark;
+    }
+  }
+
+  ::ng-deep modus-wc-dropdown-menu.delete-dropdown {
+    background-color: transparent;
+
+    .modus-wc-btn:not(.delete-confirmation .modus-wc-btn) {
+      padding: 0;
+      min-width: 28px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      transition:
+        background 0.15s ease,
+        color 0.15s ease;
+
+      &:hover {
+        background: $col_red_pale;
+        color: $col_red_dark;
+      }
+    }
+
+    .modus-wc-icon {
+      font-size: $font-size-18;
+    }
+  }
+
+  .target-field-cell {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+
+    .target-field-main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+
+      .source-field-name {
+        font-size: $font-size-14;
+        font-weight: $font-weight-regular;
+        line-height: 24px;
+      }
+
+      .sample-values {
+        color: $col_neutral_gray_6;
+        font-size: $font-size-12;
+        font-weight: $font-weight-regular;
+        line-height: 20px;
+      }
+    }
+  }
+
   .source-field-cell {
     display: flex;
     flex-direction: column;
@@ -84,17 +166,30 @@
 
   .grid-actions {
     display: flex;
-    margin-top: 16px;
+    margin: 14px 0 18px 5px;
+  }
 
-    ::ng-deep modus-wc-button .modus-wc-btn {
-      color: $col_blue;
+  .delete-confirmation {
+    padding: 24px;
+    width: 370px;
+
+    .delete-confirmation-title {
+      font-size: $font-size-18;
+      font-weight: $font-weight-bold;
+      color: $col_neutral_gray_10;
+      margin-bottom: 16px;
+    }
+
+    .delete-confirmation-body {
       font-size: $font-size-16;
-      font-weight: $font-weight-semi-bold;
+      color: $col_neutral_gray_10;
+      margin-bottom: 32px;
+    }
 
-      modus-wc-icon,
-      .modus-icons {
-        color: $col_blue;
-      }
+    .delete-confirmation-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
   }
 

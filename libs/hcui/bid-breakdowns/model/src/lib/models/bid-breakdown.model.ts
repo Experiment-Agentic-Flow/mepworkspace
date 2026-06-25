@@ -20,6 +20,7 @@ export interface BidBreakdown {
   overheadCost: number;
   markupCost: number;
   totalCost: number;
+  quantity: number;
 }
 
 export interface BidBreakdownResponse {

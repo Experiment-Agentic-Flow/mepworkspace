@@ -10,7 +10,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
-import { filter, map, pairwise, skipWhile, take, timeout } from 'rxjs/operators';
+import { filter, map, pairwise, skipWhile, take } from 'rxjs/operators';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
@@ -342,8 +342,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       {
         dataField: 'name',
         caption: this.columnStrings.name,
-        cssClass: 'column-header',
-        allowEditing: true,
+        cssClass: 'column-header readonly-column-header',
+        allowEditing: false,
         width: 140,
         minWidth: 100,
         sortOrder: 'asc', // Initial sort by name ascending
@@ -496,6 +496,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: this.columnStrings.isInGroundDisplay,
             cssClass: 'column-header readonly-column-header',
             allowEditing: false,
+            disable: true,
             width: 110,
             minWidth: 80,
             calculateDisplayValue: (rowData: any) => {
@@ -582,6 +583,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                   ? this.columnStrings.manualThermalInsulation
                   : this.columnStrings.auto
             },
+            visible: false, // Hide the column by default;
           },
           {
             dataField: 'ciOverride',
@@ -604,6 +606,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 }
               },
             ],
+            visible: false, // Hide the column by default;
           },
       //   ]
       // },
@@ -814,6 +817,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.numberOfSupportsPerGroup,
         cssClass: 'column-header readonly-column-header',
         allowEditing: false,
+        disable: true,
         width: 150,
         minWidth: 120,
       },
@@ -1473,8 +1477,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       && selectedKeys.includes(cableId)
       && selectedKeys.length > 1;
 
-    // Step 3. Collect all cable IDs and their pre-edit ViewCables for the batch update
-    const allAffectedCableIds: string[] = [cableId];
+    // Step 3. Collect all the necessary data for an update
     const allPreEditViewCables: ViewCable[] = preEditViewCable ? [preEditViewCable] : [];
 
     if (isMultiEdit) {
@@ -1529,7 +1532,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           if (otherPreEdit) {
             allPreEditViewCables.push(otherPreEdit);
           }
-          allAffectedCableIds.push(otherKey);
         }
         else {
           // Build local changes for the other row using the same patch values

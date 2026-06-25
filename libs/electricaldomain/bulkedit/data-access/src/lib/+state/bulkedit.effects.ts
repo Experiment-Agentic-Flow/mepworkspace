@@ -3,7 +3,7 @@ import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { from, merge, of } from 'rxjs';
-import { catchError, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
 import { BulkEditService } from '../services/bulkedit-service';
 import * as BulkEditActions from './bulkedit.actions';
@@ -363,12 +363,33 @@ export class BulkEditEffects {
     )
   );
 
+  /**
+   * Sends the BatchCalculateCurrentRequest to the backend.
+   * On success, the reducer updates loading.current for each load in the response.
+   */
+  batchCalculateCurrent$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchCalculateCurrent),
+      /**
+       * concatMap: Each calculation targets different loadIds — all results are
+       * needed. Queue sequentially so no request is dropped or cancelled, and
+       * the batchUpdatingLoads flag stays consistent.
+       */
+      concatMap((action) => {
+        return this.bulkEditService.batchCalculateCurrent(action.request).pipe(
+          map((response) => BulkEditActions.batchCalculateCurrentSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchCalculateCurrentFailure({ error })))
+        );
+      })
+    )
+  );
+
   updateExtraInfo$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.updateExtraInfo),
       withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectExtraInfo))),
       switchMap(([action, extraInfo]) => {        
-        let columns = action.ExtraInfo.Columns ?? [];
+        let columns = action.ExtraInfo?.Columns ?? [];
         console.log('Columns length:', columns.length);
         if(!columns || columns.length === 0) {
           console.log('No columns found in action payload, falling back to extraInfo from state');

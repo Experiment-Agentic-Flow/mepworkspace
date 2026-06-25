@@ -13,6 +13,7 @@
       [customLabel]="t('editor.details.number')"
       [size]="'md'"
       type="number"
+      [readOnly]="true"
       [bordered]="true"
     ></fabui-modus-wc-text>
   } @else {
@@ -49,6 +50,7 @@
     [searchFn]="searchWorkshops"
     [includeClear]="true"
     [bordered]="true"
+    [required]="statusIsReady()"
   ></fabui-modus-wc-autocomplete>
 
   <fabui-modus-wc-textarea

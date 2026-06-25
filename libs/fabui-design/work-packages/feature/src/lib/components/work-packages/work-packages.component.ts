@@ -8,6 +8,7 @@ import {
   inject,
   input,
   output,
+  effect,
   DestroyRef,
   ViewChild,
   viewChild,
@@ -32,7 +33,7 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcSkeletonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
 import { WorkPackagesTableComponent } from './table/work-packages-table.component';
@@ -84,6 +85,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   private wpCreationContext = inject(WpCreationContextService);
   private navigationOrigin = inject(NavigationOriginService);
   private wpFocusContext = inject(WpFocusContextService);
+  private featureVisibility = inject(FeatureVisibilityService);
 
   /** When set, filters work packages to this project only */
   readonly projectId = input<string | undefined>();
@@ -108,6 +110,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   /** Initial filter to apply on load (e.g. from dashboard metric card navigation) */
   readonly initialFilter = input<WorkPackageFilter | undefined>();
+
+  /**
+   * Live filter controlled by an embedding parent (e.g. project-details).
+   * Changes are applied reactively and trigger a data reload.
+   */
+  readonly externalFilter = input<WorkPackageFilter | undefined>();
 
   /** Emitted when the embedded WP component wants to create a new WP (parent handles panel) */
   readonly createRequested = output<void>();
@@ -201,25 +209,80 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   activeFilterCount = computed(() => {
     const f = this.filter();
     let count = 0;
+    if (f.projectIds?.length) count += f.projectIds.length;
     if (f.statuses?.length) count += f.statuses.length;
     if (f.materials?.length) count += f.materials.length;
     if (f.workshopSlugs?.length) count += f.workshopSlugs.length;
-    if (f.dueDateRange) count += 1;
+    if (f.workAreaSlugs?.length) count += f.workAreaSlugs.length;
+    if (f.tags?.length) count += f.tags.length;
+    if (f.groupNames?.length) count += f.groupNames.length;
+    if (f.packageIdSearch) count += 1;
     if (f.searchTerm) count += 1;
+    if (f.dueDateRange) count += 1;
+    if (f.needByDateFrom || f.needByDateTo) count += 1;
+    if (f.vdcDueDateFrom || f.vdcDueDateTo) count += 1;
+    if (f.fabricationStartDateFrom || f.fabricationStartDateTo) count += 1;
     if (f.isReleasedToShop !== undefined) count += 1;
     if (f.isAssigned !== undefined) count += 1;
-    if (f.groupNames?.length) count += f.groupNames.length;
     if (f.hasGroups === true) count += 1;
+    if (f.projectTypes?.length) count += f.projectTypes.length;
+    if (f.generalContractors?.length) count += f.generalContractors.length;
+    if (f.projectManagers?.length) count += f.projectManagers.length;
+    if (f.foremen?.length) count += f.foremen.length;
+    if (f.superintendents?.length) count += f.superintendents.length;
     return count;
   });
 
   readonly pageRightMarginPx = computed(() => {
     if (this.isMobileViewport()) return 0;
     if (this.embedded()) return 0;
+    if (!this.showWorkPackagesToolbarPanel()) return 0;
     const panelWidth =
       this.toolbarPanelOpen() && !this.toolbarPanelClosing() ? this.toolbarPanelWidth() : 0;
     return this.toolbarWidth + panelWidth;
   });
+  readonly showWorkPackagesBoardView = this.featureVisibility.isVisible('workPackagesBoardView');
+  readonly showWorkPackagesReleaseToShop = this.featureVisibility.isVisible('workPackagesReleaseToShop');
+  readonly showWorkPackagesToolbarPanel = this.featureVisibility.isVisible('workPackagesToolbarPanel');
+  readonly showWorkPackagesCreate = this.featureVisibility.isVisible('workPackagesCreate');
+  readonly showWorkPackagesFilterToolbar = this.featureVisibility.isVisible('workPackagesFilterToolbar');
+  readonly showWorkPackagesTableView = this.featureVisibility.isVisible('workPackagesTableView');
+  readonly showWorkPackagesFilterBar = this.featureVisibility.isVisible('workPackagesFilterBar');
+  readonly showWorkPackagesSettingsToolbar = this.featureVisibility.isVisible('workPackagesSettingsToolbar');
+  readonly showWorkPackagesEdit = this.featureVisibility.isVisible('workPackagesEdit');
+  readonly showWorkPackagesDelete = this.featureVisibility.isVisible('workPackagesDelete');
+
+  constructor() {
+    // React to externalFilter changes driven by an embedding parent (e.g. project-details filter panel).
+    // Skip the first emission so ngOnInit's loadInitialData handles the very first load.
+    let externalFilterInitialized = false;
+    effect(
+      () => {
+        const ext = this.externalFilter();
+        if (!externalFilterInitialized) {
+          externalFilterInitialized = true;
+          return;
+        }
+        if (ext !== undefined) {
+          this.filter.set(ext);
+          this.currentPage.set(1);
+          this.loadWorkPackages();
+        }
+      },
+      { allowSignalWrites: true }
+    );
+
+    effect(() => {
+      if (!this.showWorkPackagesBoardView() && this.viewMode() === 'board') {
+        this.viewMode.set('table');
+      }
+      if (!this.showWorkPackagesTableView() && this.viewMode() === 'table') {
+        if (this.showWorkPackagesBoardView()) {
+          this.viewMode.set('board');
+        }
+      }
+    }, { allowSignalWrites: true });
+  }
 
   ngOnInit(): void {
     this.initMobileDetection();
@@ -339,6 +402,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   // ============================================
 
   onViewModeChange(mode: ViewMode): void {
+    if (mode === 'board' && !this.showWorkPackagesBoardView()) return;
     this.viewMode.set(mode);
     // Clear selection when switching views
     this.clearSelection();
@@ -491,6 +555,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   // ============================================
 
   onReleaseToShop(): void {
+    if (!this.showWorkPackagesReleaseToShop()) return;
     const packages = this.workPackages();
     const selected = this.selectedIds();
     const selectedPackages = packages.filter((p) => selected.has(p.id));
@@ -500,6 +565,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   onConfirmRelease(ids: string[]): void {
+    if (!this.showWorkPackagesReleaseToShop()) return;
     this.workPackagesService
       .releaseToShopAndAutoAssign(ids)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -547,6 +613,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   onUnreleaseFromShop(): void {
+    if (!this.showWorkPackagesReleaseToShop()) return;
     const ids = Array.from(this.selectedIds());
 
     this.workPackagesService
@@ -607,6 +674,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   onCreateWorkPackage(): void {
+    if (!this.showWorkPackagesCreate()) return;
     if (this.embedded()) {
       this.editingWorkPackage.set(null);
       this.createRequested.emit();
