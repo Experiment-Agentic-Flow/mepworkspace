@@ -99,7 +99,24 @@
               </div>
             </div>
           </div>
+
+          <!-- style containers as needed to accommodate fabui-design -->
+          <fabui-layout [direction]="'row'" [equal]="true">
+            <div fabuiLeft>
+              <div class="pad pad-md">
+                work packages list here...
+              </div>
+            </div>
+            <div fabuiRight>
+              <div class="pad pad-md">
+                models here...
+                <a [routerLink]="['/projects', projectId(), 'viewer-3d']">Open 3D Viewer</a>
+              </div>
+            </div>
+          </fabui-layout>
+
           <!-- Add additional dashboard content here -->
+
         </div>
         <!--/ work packages tab panel /-->
         <div slot="tab-1" class="project-details__body--tab-panel">
