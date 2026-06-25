@@ -498,6 +498,25 @@ describe(ItemLookupTableComponent.name, () => {
       expect(component.assemblyMember.lookupVariables.length).toEqual(0);
       expect(component['itemLookupTable'].variables.length).toEqual(0);
     });
+
+    it('should leave no rows or items when ALL variables are unchecked (MEPTW-6641 orphaned itemId)', () => {
+      component.assemblyMember.lookupVariables = [variable1.name, variable2.name];
+      component['itemLookupTable'].variables = [variable1, variable2];
+      component['itemLookupTable'].loadFromAssemblyMember(component.assemblyMember, [variable1, variable2], []);
+
+      // assign an item to one of the rows so there is something that could be left behind
+      component['itemLookupTable'].tableRows[0].itemCell.itemId = 'itemId1';
+
+      // uncheck every variable
+      component['specificationVariablesCheckedItemIds'] = [];
+      component['onSpecificationVariablesChanged']();
+
+      expect(component.assemblyMember.lookupVariables.length).toEqual(0);
+      expect(component['itemLookupTable'].variables.length).toEqual(0);
+      expect(component['itemLookupTable'].tableRows.length).toEqual(0);
+      // no orphaned itemId may remain on the assembly member
+      expect(component.assemblyMember.items.length).toEqual(0);
+    });
   });
 
   describe('gridSelectionChanged', () => {

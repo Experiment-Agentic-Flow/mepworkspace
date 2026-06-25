@@ -67,6 +67,7 @@ describe('ItemLookupTableCommands', () => {
         { keyboardkey: KeyboardEventKey.F3, ctrlKey: false, shiftKey: false, command: FindCommandNames.FindNext, expectsPreventDefault: true },
         { keyboardkey: KeyboardEventKey.F3, ctrlKey: false, shiftKey: true, command: FindCommandNames.FindPrevious, expectsPreventDefault: true },
         { keyboardkey: KeyboardEventKey.Delete, ctrlKey: false, shiftKey: false, command: SpreadsheetRowCellCommandNames.Delete, expectsPreventDefault: false },
+        { keyboardkey: KeyboardEventKey.Backspace, ctrlKey: false, shiftKey: false, command: SpreadsheetRowCellCommandNames.Delete, expectsPreventDefault: false },
       ];
 
       let spy = jest.spyOn(subject.commandRouter, 'execute');

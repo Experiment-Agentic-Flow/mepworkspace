@@ -477,6 +477,11 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
           changed = true;
         }
       });
+
+      // when no variables remain, there are no combinations - clear the rows so no orphaned itemId is kept.
+      if (this.itemLookupTable.variables.length === 0) {
+        this.itemLookupTable.tableRows = [];
+      }
     }
 
     if (changed) {
