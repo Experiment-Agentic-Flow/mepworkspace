@@ -412,12 +412,28 @@
               @if (editingPreset(); as editing) {
                 <div class="feature-visibility-local-controls-label feature-visibility-local-controls-label--top">
                   <modus-wc-icon name="edit" decorative size="sm"></modus-wc-icon>
-                  <span>Editing: {{ editing.label }}</span>
+                  <span>Editing: {{ editingPresetLabel() || editing.label }}</span>
                   @if (editingPresetDeploymentDiffs().size > 0) {
                     <span class="feature-visibility-chip feature-visibility-chip--diff">
                       {{ editingPresetDeploymentDiffs().size }} unsaved changes
                     </span>
                   }
+                </div>
+                <div class="feature-visibility-create-grid feature-visibility-preset-metadata-grid">
+                  <modus-wc-text-input
+                    [value]="editingPresetLabel()"
+                    (valueChange)="onEditingPresetLabelChange($event)"
+                    placeholder="Display name"
+                    size="md"
+                    label="Label"
+                  ></modus-wc-text-input>
+                  <modus-wc-text-input
+                    [value]="editingPresetDescription()"
+                    (valueChange)="onEditingPresetDescriptionChange($event)"
+                    placeholder="Optional description"
+                    size="md"
+                    label="Description"
+                  ></modus-wc-text-input>
                 </div>
                 @for (group of featureVisibilityGroups(); track group.id) {
                   @if (group.flags.length > 0 || group.variantGroups.length > 0) {

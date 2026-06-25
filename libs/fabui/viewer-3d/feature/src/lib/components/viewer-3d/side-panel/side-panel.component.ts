@@ -136,7 +136,9 @@ export class SidePanelComponent implements OnInit, OnChanges {
     this.applyPanelSize(event.size);
   }
 
-  onHeaderToolSelected(event: { id: ToolbarToolId }): void {
+  onHeaderToolSelected(event: { id: ToolbarToolId } | null): void {
+    if (!event) return;
+
     switch (event.id) {
       case 'detach':
         this.detach();

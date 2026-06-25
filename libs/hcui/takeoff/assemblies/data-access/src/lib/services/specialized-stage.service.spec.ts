@@ -35,6 +35,70 @@ describe('SpecializedStageService', () => {
     expect(subject).toBeTruthy();
   });
 
+  describe('getHotlists', () => {
+    it('should return hotlists when API returns data', () => {
+      // Arrange
+      const expectedLists = [
+        { id: 'list-1', description: 'Hotlist 1' },
+        { id: 'list-2', description: 'Hotlist 2' },
+      ];
+      let emittedResult;
+
+      // Act
+      subject.getHotlists().subscribe((result) => {
+        emittedResult = result;
+      });
+
+      // Assert
+      const req = httpTestingController.expectOne((request) =>
+        request.url.includes('/contentlist/lists?categories=Estimating%3AHotlists')
+      );
+      expect(req.request.method).toEqual('GET');
+      req.flush(expectedLists);
+      expect(emittedResult).toEqual(expectedLists);
+    });
+
+    it('should include parentId query parameter when parentListId is provided', () => {
+      // Arrange
+      const parentListId = 'parent-list-123';
+      const expectedLists = [{ id: 'child-list-1', description: 'Child Wiring List' }];
+      let emittedResult;
+
+      // Act
+      subject.getHotlists(parentListId).subscribe((result) => {
+        emittedResult = result;
+      });
+
+      // Assert
+      const req = httpTestingController.expectOne(
+        (request) =>
+          request.url.includes('/contentlist/lists?') &&
+          request.url.includes('categories=Estimating%3AHotlists') &&
+          request.url.includes('parentId=parent-list-123')
+      );
+      expect(req.request.method).toEqual('GET');
+      req.flush(expectedLists);
+      expect(emittedResult).toEqual(expectedLists);
+    });
+
+    it('should return empty array when API returns no data', () => {
+      // Arrange
+      let emittedResult;
+
+      // Act
+      subject.getHotlists().subscribe((result) => {
+        emittedResult = result;
+      });
+
+      // Assert
+      const req = httpTestingController.expectOne((request) =>
+        request.url.includes('/contentlist/lists?categories=Estimating%3AHotlists')
+      );
+      req.flush([]);
+      expect(emittedResult).toEqual([]);
+    });
+  });
+
   describe('getListItems', () => {
     it('should return list items when API returns data', () => {
       // Arrange

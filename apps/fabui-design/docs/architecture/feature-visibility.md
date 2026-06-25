@@ -625,38 +625,50 @@ Builds are triggered automatically when commits land on `develop`.
 
 ## External Pilot via URL
 
-Allows client-facing A/B testing by sharing preset URLs that work on **stg** and **prod** deployments (where full local overrides are normally blocked). Any known preset can be applied via URL on external environments — no allowlist required.
+Allows client-facing A/B testing by sharing preset configurations to **dev**, **stg**, and **prod** deployments (where full local overrides are normally blocked). External share URLs are **self-contained**: they carry encoded flag state (`fv-state`) rather than a preset ID, so they work even when the target deployment does not know about locally created presets.
 
 ### How it works
 
 1. **Share menu** (internal/dev only): On each preset card, click the **link icon** to open a share menu with Local / Dev / Stg / Prod options.
-2. **Copy for environment**: Pick the target environment — the URL is generated for that host and copied to the clipboard.
-3. **Share with clients**: When the user opens the URL on stg/prod, the preset is applied if it exists in the preset definitions. Raw `fv-state` params are silently ignored on external environments.
-4. **Persistence**: Once applied, the external override persists in `localStorage` under a dedicated key so it survives page refreshes.
+2. **Copy for environment**:
+   - **Local** — URL uses `fv-preset=<id>` (both sides share localStorage preset definitions).
+   - **Dev / Stg / Prod** — URL uses `fv-state=<encoded flags>` (+ optional `fv-prefs`) so the target applies flags directly without looking up a preset ID.
+3. **Share with clients**: When the user opens the URL on an external deployment, flag overrides are decoded and applied immediately.
+4. **Persistence**: Overrides persist in `fabui_feature_visibility_overrides` across page refreshes. Preset-ID URLs still work as a fallback for hardcoded presets.
 
 ### Environment matrix
 
-| Environment | URL | Accepts all `fv-*` params? | Preset URLs? |
+| Environment | URL | Share URL format | Applies inline `fv-state`? |
 |---|---|---|---|
-| Local | `localhost:4200` | Yes | Yes |
-| Dev-deployed | `dev-fabui-design.mepdevelopment.net` | Yes | Yes |
-| Staging | `stg-fabui-design.mepdevelopment.net` | No (preset only) | Yes |
-| Production | `fabui-design.trimbleplatform.net` | No (preset only) | Yes |
+| Local | `localhost:4200` | `fv-preset` or `fv-state` | Yes |
+| Dev-deployed | `dev-fabui-design.mepdevelopment.net` | `fv-state` (from share menu) | Yes |
+| Staging | `stg-fabui-design.mepdevelopment.net` | `fv-state` | Yes |
+| Production | `fabui-design.trimbleplatform.net` | `fv-state` | Yes |
+
+### URL parameters
+
+| Param | Purpose |
+|---|---|
+| `fv-preset` | Preset ID lookup (local sharing; external fallback for built-in presets) |
+| `fv-state` | Base64url-encoded list of enabled flag keys (self-contained external sharing) |
+| `fv-prefs` | Base64url-encoded deployment preferences (mock/live, viewer mode, etc.) |
 
 ### Key storage keys
 
 | Key | Purpose |
 |---|---|
-| `fabui_feature_visibility_external_preset_override` | Currently applied external preset ID (on stg/prod) |
+| `fabui_feature_visibility_overrides` | Applied flag overrides (including from `fv-state` URLs) |
+| `fabui_feature_visibility_external_preset_override` | Preset ID when applied via `fv-preset` on external |
 
 ### Typical workflow
 
 ```
-Developer (local/dev)                          Client (stg/prod)
-─────────────────────                          ──────────────────
-1. Click link icon on preset card
-2. Choose "Copy for Stg" or "Copy for Prod"
-3. Share URL with client           ───────►   4. Opens URL
-                                              5. Preset applied
-                                              6. Override persists across refreshes
+Developer (local)                              Client (dev/stg/prod)
+─────────────────                              ────────────────────
+1. Create or customize a preset
+2. Click link icon → "Copy for Dev/Stg/Prod"
+   (URL contains fv-state, not preset ID)
+3. Share URL with client               ───────►  4. Opens URL
+                                                  5. Flags applied from URL
+                                                  6. Overrides persist across refreshes
 ```
