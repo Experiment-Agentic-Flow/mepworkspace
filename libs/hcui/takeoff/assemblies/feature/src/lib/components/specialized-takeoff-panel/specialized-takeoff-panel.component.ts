@@ -66,19 +66,21 @@ export class SpecializedTakeoffPanelComponent {
   selectedStageIndex = SpecializedTakeoffStages.BaseAssembly;
   selectedWbsAccordionIndex = 0;
 
-  readonly takeoffStages: Signal<{ key: SpecializedTakeoffStages; title: string }[]> = computed(() => {
-    const baseAssemblyDescription = this.baseAssemblyDescription();
-    const accessoriesTitle = this.translocoService.translate(
-      `${featureScopeName}.specializedTakeoffPanel.accessoriesTitle`
-    );
-    const wiringTitle = this.translocoService.translate(`${featureScopeName}.specializedTakeoffPanel.wiringTitle`);
+  readonly takeoffStages: Signal<{ key: SpecializedTakeoffStages; title: string; disabled: boolean }[]> = computed(
+    () => {
+      const baseAssemblyDescription = this.baseAssemblyDescription();
+      const accessoriesTitle = this.translocoService.translate(
+        `${featureScopeName}.specializedTakeoffPanel.accessoriesTitle`
+      );
+      const wiringTitle = this.translocoService.translate(`${featureScopeName}.specializedTakeoffPanel.wiringTitle`);
 
-    return [
-      { key: SpecializedTakeoffStages.BaseAssembly, title: baseAssemblyDescription },
-      { key: SpecializedTakeoffStages.Accessories, title: accessoriesTitle },
-      { key: SpecializedTakeoffStages.Wiring, title: wiringTitle },
-    ];
-  });
+      return [
+        { key: SpecializedTakeoffStages.BaseAssembly, title: baseAssemblyDescription, disabled: false },
+        { key: SpecializedTakeoffStages.Accessories, title: accessoriesTitle, disabled: true },
+        { key: SpecializedTakeoffStages.Wiring, title: wiringTitle, disabled: true },
+      ];
+    }
+  );
   readonly SpecializedTakeoffStages = SpecializedTakeoffStages;
   readonly wbsAccordionItems: { title: string }[] = [
     { title: this.translocoService.translate(`${featureScopeName}.specializedTakeoffPanel.workBreakdownTitle`) },
@@ -103,9 +105,19 @@ export class SpecializedTakeoffPanelComponent {
 
   onAddBaseAssemblyClicked() {
     const activeTakeoff = this.coreTakeoffApi.activeTakeoff();
-    this.assemblyFacade.stageItemAddedToPreview(activeTakeoff.itemId, activeTakeoff.pricing?.priceTotal, activeTakeoff.labor?.laborTotal);
+    this.assemblyFacade.stageItemAddedToPreview(
+      activeTakeoff.itemId,
+      activeTakeoff.pricing?.priceTotal,
+      activeTakeoff.labor?.laborTotal
+    );
     this.selectedStageIndex = SpecializedTakeoffStages.Accessories;
     this.selectedWbsAccordionIndex = -1; // collapse WBS accordion after adding base assembly items to preview grid
+    // enable next stages
+    this.takeoffStages()
+      .filter((stage) => stage.key !== SpecializedTakeoffStages.BaseAssembly)
+      .forEach((stage) => {
+        stage.disabled = false;
+      });
   }
 
   onStageChanged(stageIndex: SpecializedTakeoffStages) {

@@ -169,9 +169,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
       it('should use transloco key for wiring accordion title', () => {
         createComponent();
 
-        expect(component.takeoffStages()[2].title).toBe(
-          'assembliesTakeoffFeature.specializedTakeoffPanel.wiringTitle'
-        );
+        expect(component.takeoffStages()[2].title).toBe('assembliesTakeoffFeature.specializedTakeoffPanel.wiringTitle');
       });
 
       it('should use transloco key for wbs accordion title', () => {
@@ -222,7 +220,11 @@ describe('SpecializedTakeoffPanelComponent', () => {
       });
 
       it('should add items to preview and expand accessories accordion when clicked, and collapse wbs accordion', () => {
-        coreTakeoffApiMock.activeTakeoff = signal({ itemId: 'item-123', pricing: { priceTotal: 50 }, labor: { laborTotal: 25 } } as any);
+        coreTakeoffApiMock.activeTakeoff = signal({
+          itemId: 'item-123',
+          pricing: { priceTotal: 50 },
+          labor: { laborTotal: 25 },
+        } as any);
         createComponent();
 
         component.onAddBaseAssemblyClicked();
@@ -239,6 +241,21 @@ describe('SpecializedTakeoffPanelComponent', () => {
         component.onAddBaseAssemblyClicked();
 
         expect(assemblyFacadeMock.stageItemAddedToPreview).toHaveBeenCalledWith('item-456', undefined, undefined);
+      });
+
+      it('should enable next stages when base assembly is added', () => {
+        coreTakeoffApiMock.activeTakeoff = signal({
+          itemId: 'item-789',
+          pricing: { priceTotal: 100 },
+          labor: { laborTotal: 50 },
+        } as any);
+        createComponent();
+        component.onAddBaseAssemblyClicked();
+        component.takeoffStages()
+          .filter((stage) => stage.key !== SpecializedTakeoffStages.BaseAssembly)
+          .forEach((stage) => {
+            expect(stage.disabled).toBe(false);
+          });
       });
     });
   });
