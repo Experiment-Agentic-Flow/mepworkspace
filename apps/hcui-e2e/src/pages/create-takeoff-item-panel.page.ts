@@ -399,10 +399,7 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // structurally dead under normal TypeScript callers (the
     // discriminated union forbids omitting the variant-required
     // field), but kept as belt-and-braces against `as any` callers
-    // (one-shot probes, future JS-only call sites). Skip the
-    // `selectMeasureType` call when the panel is already on its
-    // default measure type (count) so we don't pay the dropdown-open
-    // cost for a no-op selection.
+    // (one-shot probes, future JS-only call sites).
     if (fields.measureType === "length") {
       if (fields.length === undefined) {
         throw new Error(

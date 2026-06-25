@@ -1043,6 +1043,18 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // first expansion — the store already holds the saga-generated
     // child line items from the POST body.
     //
+    // TODO(HON-XXXXX): The POST-vs-GET contract is no longer verified
+    // here. Previously a `waitForResponse` on GET /get-assembly-contents
+    // acted as the cross-check between what POST /create persists inline
+    // and what the GET endpoint returns; removing it (to fix the 60 s
+    // timeout caused by the store-served first expansion never firing
+    // the request) leaves that contract unverified. Add a separate
+    // isolated test that forces a page reload before expanding the
+    // assembly row — reloading empties the NgRx store cache, which
+    // causes the real GET /get-assembly-contents to fire on the next
+    // expansion and allows a proper POST-response-vs-GET-response
+    // comparison.
+    //
     // Verification source: `createdChildren` (from the create POST
     // response) is used as the API source of truth for per-child
     // cell assertions. The DOM snapshot from the expanded detail
