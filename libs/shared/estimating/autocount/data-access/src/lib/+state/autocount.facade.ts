@@ -103,7 +103,7 @@ export class AutocountFacade {
         points: area.points?.length ? area.points : undefined,
         delta: 0,
       };
-      this.createPatternSearch(template);
+      this.createPatternSearch(template, true);
     } else {
       this.store.dispatch(AutocountActions.definePrimarySearch(area));
     }
@@ -129,8 +129,8 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.loadSearches(drawingUrl));
   }
 
-  createPatternSearch(template: SearchTemplate) {
-    this.store.dispatch(AutocountActions.createPatternSearch(template));
+  createPatternSearch(template: SearchTemplate, isV2: boolean) {
+    this.store.dispatch(AutocountActions.createPatternSearch({ template, isV2 }));
   }
 
   deletePatternSearch(searchId: string) {
