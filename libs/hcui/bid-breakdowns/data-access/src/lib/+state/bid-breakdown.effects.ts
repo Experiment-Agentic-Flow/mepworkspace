@@ -144,25 +144,22 @@ export class BidBreakdownEffects {
     )
   );
 
-  stopHubOnCompletion$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(BidBreakdownActions.bidBreakdownCalculationCompleted, BidBreakdownActions.bidBreakdownCalculationFailed),
-      map(() => BidBreakdownActions.stopBidBreakdownCalculationHub())
-    )
-  );
-
-  // Disconnect the hub immediately if the data lands in a terminal state
+  // Disconnect the hub when:
+  // - data lands in a terminal state (initial saga load or post-completion reload covers the completed path)
+  // - a SignalR failed event is received directly (no reload is triggered for failures)
   stopHubOnTerminalState$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(BidBreakdownActions.bidBreakdownsLoaded),
-      filter(
-        ({ calculationStatus }) =>
-          calculationStatus === 'NotFound' ||
-          calculationStatus === 'CompletedCalculation' ||
-          calculationStatus === 'FailedCalculation'
+    merge(
+      this.actions$.pipe(
+        ofType(BidBreakdownActions.bidBreakdownsLoaded),
+        filter(
+          ({ calculationStatus }) =>
+            calculationStatus === 'NotFound' ||
+            calculationStatus === 'CompletedCalculation' ||
+            calculationStatus === 'FailedCalculation'
+        )
       ),
-      map(() => BidBreakdownActions.stopBidBreakdownCalculationHub())
-    )
+      this.actions$.pipe(ofType(BidBreakdownActions.bidBreakdownCalculationFailed))
+    ).pipe(map(() => BidBreakdownActions.stopBidBreakdownCalculationHub()))
   );
 
   stopBidBreakdownCalculationHub$ = createEffect(() =>

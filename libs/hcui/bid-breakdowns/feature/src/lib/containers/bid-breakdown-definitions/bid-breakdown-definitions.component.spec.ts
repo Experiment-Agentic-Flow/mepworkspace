@@ -1,7 +1,7 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition, BidBreakdownGroupBy, CalculationStatusState } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockModule, MockService } from 'ng-mocks';
 import { BidBreakdownDefinitionsComponent } from './bid-breakdown-definitions.component';
@@ -11,14 +11,14 @@ describe('BidBreakdownDefinitionsComponent', () => {
   let component: BidBreakdownDefinitionsComponent;
   let fixture: ComponentFixture<BidBreakdownDefinitionsComponent>;
   let bidBreakdownFacade: BidBreakdownFacade;
-  let calculationStatus: WritableSignal<string>;
+  let calculationStatus: WritableSignal<CalculationStatusState>;
 
   const mockBidBreakdownData: BidBreakdownDefinition[] = [
     {
       id: '1',
       estimateId: 'estimate1',
       name: 'System',
-      groupedBy: ['System'],
+      groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
       roundTotal: 10,
       autoAllocationMethod: 'Material',
     },
@@ -26,21 +26,21 @@ describe('BidBreakdownDefinitionsComponent', () => {
       id: '2',
       estimateId: 'estimate1',
       name: 'Unit',
-      groupedBy: ['Unit'],
+      groupedBy: [{ fieldName: 'Unit' }] as BidBreakdownGroupBy[],
       roundTotal: 1000,
       autoAllocationMethod: 'Labour',
     },
   ];
 
   beforeEach(async () => {
-    calculationStatus = signal('');
+    jest.resetAllMocks();
+    calculationStatus = signal<CalculationStatusState>('PendingCalculation');
 
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
       bidBreakdownDefinitionsLoaded: signal(true),
       calculationStatus,
       loadBidBreakdownDefinitions: jest.fn(),
-      startCalculation: jest.fn(),
     });
     spyOnAllFunctions(bidBreakdownFacade);
 
