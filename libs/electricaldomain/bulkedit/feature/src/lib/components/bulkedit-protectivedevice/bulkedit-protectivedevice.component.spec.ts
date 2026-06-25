@@ -1431,6 +1431,8 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     it('should pass the regulation from the store as the reg query param when navigating', () => {
       // Arrange
       bulkEditFacadeMock.regulationSignal = signal(Regulation.Iec);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
       const event = createCellClickEvent('ocpd', {
         ocpd: mockOcpdDevice,
         compositeKey: 'owner1|loc1',
@@ -1444,7 +1446,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       // Assert
       expect(routerMock.navigate).toHaveBeenCalledWith(
         ['/pd/selector'],
-        expect.objectContaining({ queryParams: { reg: Regulation.Vde2023 } })
+        expect.objectContaining({ queryParams: { reg: Regulation.Iec } })
       );
     });
 
