@@ -25,6 +25,16 @@ export class CostLibrariesPage extends BasePage {
   readonly addCostLibraryButton: Locator;
 
   /**
+   * Name text input in the Create Cost Library dialog.
+   */
+  readonly nameInput: Locator;
+
+  /**
+   * Confirm button in the Create Cost Library dialog.
+   */
+  readonly createLibraryButton: Locator;
+
+  /**
    * The main content container for the libraries list. Scoped to the specific
    * page section to avoid strict mode violations when multiple #content exist.
    */
@@ -34,6 +44,8 @@ export class CostLibrariesPage extends BasePage {
     super(page);
     this.sectionTitle = page.locator('#section-title');
     this.addCostLibraryButton = page.getByRole('button', { name: /add cost library/i });
+    this.nameInput = page.getByRole('textbox', { name: /name/i });
+    this.createLibraryButton = page.getByRole('button', { name: 'Create', exact: true });
     // Use the section title's container as the scoped content area
     this.librariesContainer = page.locator('div:has(#section-title)').locator('xpath=/following-sibling::div[1]');
   }

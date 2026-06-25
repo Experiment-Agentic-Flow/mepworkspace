@@ -6,7 +6,7 @@
 
 import { test, expect } from "../../fixtures/index";
 import { CostLibraryItemPage } from "../../pages/cost-library-item.page";
-import { ADD_COST_LIBRARY_ITEM_DATA as data } from "./add-cost-library-item.data";
+import { ADD_COST_LIBRARY_ITEM_DATA as data } from "../data/add-cost-library-item.data";
 
 test.setTimeout(180_000);
 
@@ -16,12 +16,12 @@ test.describe("Add Item in Cost Library", () => {
   let costLibraryItemId: string | null = null;
 
   test.beforeEach(() => {
-    costLibraryName = `Automation CL Item ${Date.now()}`;
+    costLibraryName = `${data.namePrefix} ${Date.now()}`;
     costLibraryId = null;
     costLibraryItemId = null;
   });
 
-  test.afterEach(async ({ page, costLibrariesApi }) => {
+  test.afterEach(async ({ costLibrariesApi }) => {
     // Always attempt API cleanup regardless of test outcome.
     // The costLibrariesApi fixture provides a pre-authenticated client —
     // no need to re-read the token from AUTH_FILE here.
@@ -64,6 +64,7 @@ test.describe("Add Item in Cost Library", () => {
     });
 
     await test.step("3. Navigate to library detail page", async () => {
+      if (!costLibraryId) throw new Error("costLibraryId was not set by createCostLibrary");
       await libraryPage.goto(costLibraryId);
     });
 
@@ -192,7 +193,7 @@ test.describe("Add Item in Cost Library", () => {
     await test.step("Breadcrumb navigation back to library detail", async () => {
       await libraryPage.breadcrumb.click();
       await libraryPage.spinner.waitFor({ state: "hidden", timeout: 30_000 });
-      await expect(page).toHaveURL(new RegExp(`/libraries/costs/${costLibraryId}`));
+      await expect(page).toHaveURL(`/libraries/costs/${costLibraryId}`);
     });
 
     await test.step("Assertions — library item list", async () => {
@@ -200,6 +201,22 @@ test.describe("Add Item in Cost Library", () => {
       await expect(itemRow.getByText(data.itemCode)).toBeVisible();
       await expect(itemRow.getByText(data.description)).toBeVisible();
       await expect(itemRow.getByText(data.takeoffUnit, { exact: true })).toBeVisible();
+      // Cost Types render as icons; the icons cell title holds the comma-joined
+      // type names — regex match because the title is "Labor,Material", not exact.
+      const costTypesCell = libraryPage.itemCostTypesCell(data.itemCode);
+      await expect(costTypesCell).toHaveAttribute("title", new RegExp(data.costTypes.labor));
+      await expect(costTypesCell).toHaveAttribute("title", new RegExp(data.costTypes.material));
+    });
+
+    await test.step("API cleanup — delete item then cost library", async () => {
+      if (costLibraryId && costLibraryItemId) {
+        await costLibrariesApi.deleteCostLibraryItem(costLibraryId, costLibraryItemId);
+        costLibraryItemId = null;
+      }
+      if (costLibraryId) {
+        await costLibrariesApi.deleteCostLibrary(costLibraryId);
+        costLibraryId = null;
+      }
     });
   });
 });

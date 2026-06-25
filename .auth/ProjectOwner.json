@@ -2,37 +2,17 @@
   "cookies": [
     {
       "name": "X-Correlation-Id",
-      "value": "112c40f274594b57a7a38b4d0a6956e6_1782112407",
+      "value": "c5ea739ed9c140be9967ef9a966f31ef_1782375000",
       "domain": ".stage.id.trimblecloud.com",
       "path": "/",
-      "expires": 1782198807.698841,
+      "expires": 1782461401.202039,
       "httpOnly": true,
       "secure": true,
       "sameSite": "None"
-    },
-    {
-      "name": "csrf-state",
-      "value": "\"\"",
-      "domain": "test-automation-stg.auth.us-west-2.amazoncognito.com",
-      "path": "/",
-      "expires": 1782112708.419011,
-      "httpOnly": true,
-      "secure": true,
-      "sameSite": "None"
-    },
-    {
-      "name": "csrf-state-legacy",
-      "value": "\"\"",
-      "domain": "test-automation-stg.auth.us-west-2.amazoncognito.com",
-      "path": "/",
-      "expires": 1782112708.419047,
-      "httpOnly": true,
-      "secure": true,
-      "sameSite": "Lax"
     },
     {
       "name": "XSRF-TOKEN",
-      "value": "482d67a2-0b4e-4faa-b689-1eacf8f8b7a9",
+      "value": "e1964636-3a9c-4565-be07-8f96dda2e303",
       "domain": "test-automation-stg.auth.us-west-2.amazoncognito.com",
       "path": "/",
       "expires": -1,
@@ -42,60 +22,60 @@
     },
     {
       "name": "cognito",
-      "value": "\"H4sIAAAAAAAAAAH3AAj/J1igzoPRQWEp/RBPCkpI2wdDlDE9LJxHYlJ94bRLqHceiw6AdmjXq0oBmCi6Uk4hAHavzCNdG/L08VbQPvqjmGj0wmH6OvPBL1WuRRXCdA2/0UDOHfhC46HtKFHLzJ47H8ktqSU+xQ2rDREyRlHf7z60iNxxxtKWhLQ71BRoflrIn2obpo3kSsNDKND5lpKTzfbBATcKvXRtwur8sQ2dwG+OVlMfk8Frrum82kCsz4c0BJiwNIt998EXp3tPplCjXnPSgu8iB3vm6ThK0GWHUn5R4IZP9XCu5rF4yPYirP0WKYkCcFhhBbL1axAAzrYB1rFFCUf77yhgDTr3AAAA.H4sIAAAAAAAAAPvDrV6ZWet7UPo8w+Se6pw5O6dVTVh541KN8QUPidayaCYAfCjhvCAAAAA=.3\"",
+      "value": "\"H4sIAAAAAAAAAAH3AAj/eq2g1yJcZA2/AytJ+ep1LZsvaBMV+jSthKN4m9vFu1ONXvGZtoVI+7Z58Dh3PGlvytMkPwJ7xtSK4zqHzWHs/MwZeKj/Y33r8lyo/uC64N17IJVehxIqBf6q2ZPV2aOplQmkEGs30jBBDyISuOUvcy1C9vJLTQHMs9umOLqSCQ/VYSBdMAjP8izuOxVf5H+UEJEDT6jSvAQc7yM9doRH4t9q/IT10F8t3Phti2zsop6OR211DRM50R1pyCsAqk5WPHj1hCxI7A2LtU6SPJgJ7kApRrkFypcs2tGVTKlNjQFNytyCV7wJzGbfK5VEJpw/SydtvQRbONe+aN33AAAA.H4sIAAAAAAAAAAEgAN//iwEKolbP51dLq3vp9zS5b/wVSVKF0hqf3ag7lh+85ord2xbEIAAAAA==.3\"",
       "domain": ".test-automation-stg.auth.us-west-2.amazoncognito.com",
       "path": "/",
-      "expires": 1782116010.282752,
+      "expires": 1782378602.60205,
       "httpOnly": true,
       "secure": true,
       "sameSite": "Lax"
     },
     {
       "name": "__session__",
-      "value": "us_cea6f6599b8a4641a58ac4d494ff6c06",
+      "value": "us_7981109eb7ed47d8947f6613db281cc8",
       "domain": ".stage.id.trimblecloud.com",
       "path": "/",
-      "expires": 1782371611.876109,
+      "expires": 1782634204.821423,
       "httpOnly": true,
       "secure": true,
       "sameSite": "None"
     },
     {
       "name": "apt.sid",
-      "value": "AP-KX74ADFFEOFX-2-3-1782112417653-79793311",
+      "value": "AP-KX74ADFFEOFX-2-3-1782375009142-29337358",
       "domain": ".dev-ecui.trimbleplatform.ninja",
       "path": "/",
-      "expires": 1782114220,
+      "expires": 1782376811,
       "httpOnly": false,
       "secure": true,
       "sameSite": "Lax"
     },
     {
       "name": "apt.uid",
-      "value": "AP-KX74ADFFEOFX-2-3-1782112417654-51523369.0.2.e3dd9f9a-8c71-4227-a16d-2c557e27cb3c",
+      "value": "AP-KX74ADFFEOFX-2-3-1782375009143-81437215.0.2.e3dd9f9a-8c71-4227-a16d-2c557e27cb3c",
       "domain": ".dev-ecui.trimbleplatform.ninja",
       "path": "/",
-      "expires": 1813648417,
+      "expires": 1813911009,
       "httpOnly": false,
       "secure": true,
       "sameSite": "Lax"
     },
     {
       "name": "_lr_hb_-nrtgow%2Festimationconstructloc",
-      "value": "{%22heartbeat%22:1782112589420}",
+      "value": "{%22heartbeat%22:1782376123538}",
       "domain": "dev-ecui.trimbleplatform.ninja",
       "path": "/",
-      "expires": 1782198989,
+      "expires": 1782462523,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "_lr_tabs_-nrtgow%2Festimationconstructloc",
-      "value": "{%22recordingID%22:%226-019eee30-1661-74b0-99cf-0d7d120ab7a2%22%2C%22sessionID%22:0%2C%22lastActivity%22:1782112589422%2C%22hasActivity%22:false%2C%22clearsIdentifiedUser%22:false}",
+      "value": "{%22recordingID%22:%226-019efde4-2d81-749f-a602-063d9b00dfb2%22%2C%22sessionID%22:0%2C%22lastActivity%22:1782376123540%2C%22hasActivity%22:false%2C%22clearsIdentifiedUser%22:false}",
       "domain": "dev-ecui.trimbleplatform.ninja",
       "path": "/",
-      "expires": 1782198989,
+      "expires": 1782462523,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
@@ -106,16 +86,12 @@
       "origin": "https://dev-ecui.trimbleplatform.ninja",
       "localStorage": [
         {
-          "name": "ngxmw_w_tm4400kyregc6",
-          "value": "{\"heartbeat\":1782112588852,\"id\":\"tm4400kyregc6\",\"name\":\"AppWindow tm4400kyregc6\",\"messages\":[]}"
-        },
-        {
           "name": "environment_production",
           "value": "false"
         },
         {
           "name": "license-v3",
-          "value": "{\"loaded\":true,\"license\":{\"id\":\"e4954503-b99f-4991-8d40-24d79a543161\",\"productSku\":\"SUB-EST-GC-BASE-D\",\"features\":[\"FEA-CONN-MAX-INVITE\",\"FEA-CANVAS-PRO\",\"FEA-CONN-CDM-ORGANIZER\",\"FEA-SUB-EST-GC-BASE\",\"FEA-CONN-PREMIUM\",\"FEA-CONN-MAX-FORMS\",\"FEA-CONN-MAX-STORAGE\",\"FEA-CONN-MAX-COLLAB\",\"FEA-CONN-MAX-PRJ\",\"FEA-CONN-CDM-PROPERTYSETS\",\"FEA-CONN-STATUS-SHARE\",\"FEA-CANVAS-BASE\",\"FEA-CONN-VISUALIZER\"],\"accountId\":\"300000148726978\",\"uuid\":\"74034f86-681c-4600-b55c-cdd51b3223f6\",\"expires\":null,\"accountName\":\"TwineDev(en-US)\",\"licenseType\":1},\"licenseId\":\"\",\"flagsLoaded\":false,\"flagsByGroupLoaded\":false,\"featureFlagsData\":null,\"flagEMS4\":false,\"error\":null}"
+          "value": "{\"loaded\":true,\"license\":{\"id\":\"7b155355-9e7e-4e1d-8baf-25c5319e89e7\",\"productSku\":\"SUB-EST-GC-BASE-D\",\"features\":[\"FEA-SUB-EST-GC-BASE\",\"FEA-CONN-MAX-INVITE\",\"FEA-CONN-CDM-ORGANIZER\",\"FEA-CONN-MAX-PRJ\",\"FEA-CONN-PREMIUM\",\"FEA-CONN-MAX-FORMS\",\"FEA-CANVAS-PRO\",\"FEA-CONN-MAX-STORAGE\",\"FEA-CONN-MAX-COLLAB\",\"FEA-CONN-STATUS-SHARE\",\"FEA-CANVAS-BASE\",\"FEA-CONN-CDM-PROPERTYSETS\",\"FEA-CONN-VISUALIZER\"],\"accountId\":\"300000148726978\",\"uuid\":\"74034f86-681c-4600-b55c-cdd51b3223f6\",\"expires\":null,\"accountName\":\"TwineDev(en-US)\",\"licenseType\":1},\"licenseId\":\"\",\"flagsLoaded\":false,\"flagsByGroupLoaded\":false,\"featureFlagsData\":null,\"flagEMS4\":false,\"error\":null}"
         },
         {
           "name": "scales",
@@ -127,7 +103,7 @@
         },
         {
           "name": "symbolPoints",
-          "value": "{\"allSymbolPoints\":[],\"selectedCompanySymbolPointIds\":[],\"selectedDefaultSymbolPointIds\":[]}"
+          "value": "{\"allSymbolPoints\":[{\"id\":\"f3c8a6f5-f1e2-495c-85a6-e87711454447\",\"name\":\"Switch, 4-Gang, $-$-$-$\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/95e0572f-41a1-4b33-97d3-a2b7489b360a.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"b97ca75c-e647-483d-b438-837747766ea9\",\"name\":\"Box, Wall\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/3d0dab34-f144-4f18-9b53-b135c7f1bc4c.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"e5348689-0a8d-4570-8a60-774c15883036\",\"name\":\"Box\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/12caa298-d4f3-4c16-91ea-471cb88865ad.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"bf693f52-df62-468e-978d-21d3dec63486\",\"name\":\"Data\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/323dcfd3-d8d1-40a8-8f3e-7d7c2070f99e.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"38f01360-2b26-4965-9611-17c3a1a840cd\",\"name\":\"Switch, 3-Gang, $-$-$3\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/92092a87-1baa-409e-928f-9209323c1f40.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"281b2b8e-53cc-4522-8d42-3f8c295b8d4d\",\"name\":\"Emergency\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/60b6e76a-48f8-4f04-8839-c0f230c96f21.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"e5d42688-9981-4b46-8c83-e5828fe8a249\",\"name\":\"Switch, 1-Gang, 4 Way\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/49c2ba6b-e17c-45a1-a22a-8d5c42a85b25.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"1a27f1d6-a2b2-4bf5-af37-5461815b3d2e\",\"name\":\"Receptacle, Duplex\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/41bffa57-948c-45c0-8001-1456096bcdb6.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"39e5a40a-f6dc-43ca-995b-5a7d50f24bc3\",\"name\":\"Receptacle, Double Duplex\",\"fileType\":\"svg\",\"url\":null,\"tags\":[],\"isDefault\":true},{\"id\":\"72ab555a-4ebe-47cd-8732-fe83bb0bae6a\",\"name\":\"Box, Outlet\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/d602bfeb-b134-4c35-8466-713b1dba7a7d.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"2357a069-98c1-45c3-9182-14282a8078d6\",\"name\":\"Box, Floor\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/3b50754c-7adf-4482-88d3-ea30414fb3cc.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"7d516cb2-4be1-46d5-a98a-dff9a6cf6adb\",\"name\":\"Receptacle, Duplex, Switched Half\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/80906d80-5e91-403b-908b-a76ade0ffd75.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"081a3cbb-7200-490f-9568-5d9817ee7aa8\",\"name\":\"Tele\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/f758c44d-24fe-4042-9f7f-dd7e046b7ba0.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"8bce7d85-24f1-4b6c-aa76-23feefd792f5\",\"name\":\"Tele/Data\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/5e1fbbc2-ed13-4206-bb3a-900083c8da16.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"870691f4-5d17-4db1-aa88-2dff1711321f\",\"name\":\"Receptacle, Duplex, Switched Full\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/e1b00875-0891-41dd-98f7-dc5b3e354186.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"95aa4db0-a0f0-4810-a9a4-4f9f2e83c269\",\"name\":\"Switch, 1-Gang, 1 Pole\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/8f825593-c2a1-4fa7-85ef-5535d48f68b0.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"28a20bc5-a997-44f9-b897-cf9d54578adc\",\"name\":\"Switch, 2-Gang, $-$\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/d9895611-0e67-4bbb-a1c7-c16489a794a1.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"97e9c13d-387a-4ecd-93bb-447cde6f04fd\",\"name\":\"Switch, 3-Gang, $-$-$\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/468cc959-fc1a-4fcd-ab1f-1ebfa5bad4f2.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"d0cdd55f-bac1-445d-b60c-e4ff29d91d46\",\"name\":\"Switch, 4-Gang, $-$-$-$3\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/249dda04-ea88-4231-bc64-5abb166364e1.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"879be29e-f003-48c5-a8d5-847bce266356\",\"name\":\"Switch, 4-Gang, $-$-$3-$3\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/fcae1ac5-c935-4c09-960b-cdd3f69ee93b.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"dd88917e-0124-4aca-9d31-29c4bf6527ce\",\"name\":\"Switch, 2-Gang, $-$3\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/8c667cdc-b8cd-4e96-b3be-eb62bf666108.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"3f212b7c-c45a-4f90-b0cc-60a0f62d933f\",\"name\":\"Switch, 3-Gang, $-$3-$3\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/6578d1d2-47e0-4bc9-99cc-8f57e0ebd770.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"d07866da-dbd9-41d0-9533-86a9384d4772\",\"name\":\"Switch, 4-Gang, $-$3-$3-$3\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/b8d1a41f-68c7-4b38-a9fd-71fbcfa3f1bf.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"59cf3360-1277-409e-8102-20f30a601aa3\",\"name\":\"Switch, 2-Gang, $-$4\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/7ecc38bc-efe3-47b4-bd9d-17bee7267bef.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"8c304a8c-db78-495c-8b60-fc56b34e39b5\",\"name\":\"Switch, 1-Gang, Double Pole\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/6c42dd18-4011-4e90-9e2f-aec283c292db.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"a85658a4-47a0-42cf-a196-40bd61281a2c\",\"name\":\"Switch, 2-Gang, $3-$3\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/dbdd53ce-eec3-441c-a1a3-95ff61d7d18d.6\",\"tags\":[],\"isDefault\":true},{\"id\":\"32a6dd6d-ea90-46de-9375-7119c17afe10\",\"name\":\"Switch, 3-Gang, $3-$3-$3\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/f0993a40-7926-4e42-a38a-5d4108a6d8d7.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"7f122848-71b2-40c1-bca4-04fc9a15a494\",\"name\":\"Switch, 4-Gang, $3-$3-$3-$3\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/198723d4-f1a2-4228-8c50-e10becd39e07.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"122e737b-3cec-4f15-b95a-8147ecaf581b\",\"name\":\"Switch, 1-Gang, 3 Way\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/3d8d678c-803e-4df2-9756-15c9e45857de.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"982f5452-1f71-46ff-ba4c-859293dccff2\",\"name\":\"GFI\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/1445c1d0-e53f-49ad-8835-315a3072af28.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"c1f1de0a-07e0-40d9-8000-b57860339a99\",\"name\":\"Isolated Ground\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/2428c17e-15b5-4f2c-a3cf-fb2dc2a5d92e.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"5c709324-e7d4-4546-8cf2-03fdfed231e2\",\"name\":\"Night Light\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/7ed3ac99-6724-4cc1-bc91-c067b9a82a3b.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"59b108ad-940e-4208-aff2-effc76369c8e\",\"name\":\"Weather Proof\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/761e7872-3673-4756-8aa0-52b96ec66f39.7\",\"tags\":[],\"isDefault\":true},{\"id\":\"e42d1fac-a76b-46dc-a8bd-fca4756de38d\",\"name\":\"_V3 New\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/8009e54f-e764-4639-8af9-646e5e77a722.4\",\"tags\":[],\"isDefault\":true},{\"id\":\"dbba2cf4-cfa6-42e9-ac7d-ec60b8e1c0e8\",\"name\":\"_V3 artist\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/604a5006-eed2-4a8b-9e93-ce433e892696.4\",\"tags\":[],\"isDefault\":true},{\"id\":\"35c4b592-6f6c-4fb5-8840-06d6dff15006\",\"name\":\"Switch, 1-Gang, Double Pole copy\",\"fileType\":\"svg\",\"url\":\"https://do-ro-us1.stage.dataocean.trimblecloud.com/e/05ae2965-ec0c-45fc-9326-ce7cb84a68d2.7\",\"tags\":[],\"isDefault\":true}],\"selectedCompanySymbolPointIds\":[],\"selectedDefaultSymbolPointIds\":[]}"
         },
         {
           "name": "estimates",
@@ -146,6 +122,10 @@
           "value": "{\"flagsLoaded\":true,\"flagsByGroupLoaded\":false,\"featureFlagsData\":{\"PriceSummary\":false,\"BreakdownFactor\":false,\"TruEst_UKLicense\":false,\"TruEst_Dev_SetCountLength\":false,\"TruEst_ImportFavourites\":false,\"TruEst_LC_AddersElevation\":false,\"TruEst_LC_AutoCount\":true,\"TruEst_AutomaticFittings\":false,\"LC_DebugTools\":false,\"TruEst_HVAC\":false,\"Twine_Alternates\":false,\"SX_DEV_Digital_Orders\":false,\"SX_DEV_SendERP\":false,\"SX_DEV_CreateBOM\":false,\"SX_DistributorPortal\":false,\"SX_SearchItemForBoms\":false,\"SX_MyBomsGrid\":false,\"SX_NewQuoteOrderUI\":false,\"CSUI_ShowSiteUnderConstruction\":false,\"LC_3dQuantityTakeoff\":false,\"LC_3DQTO_ItemTypesMEP\":false,\"LC_3DQTO_ModelVersions\":false,\"TruEst_LC_BranchLengthTakeoff\":false,\"TruEst_Hvac_Dynamic_Forms\":false,\"TruEst_DEV_SaveEditedAssembly\":false,\"TruEst_DEV_TopazPriceUpdate_Mock\":false,\"TruEst_DEV_RecommendedProducts\":false,\"TruEst_DEV_ShowSourceName\":false,\"TruEst_Calculations_State_Machine\":false,\"TruEst_Typicals\":false,\"TruEst_DEV_CreateEstimateIssue\":false,\"TruEst_Designations\":false,\"DEV_TruEst_Quotes\":false,\"TruEst_Designations_AutoCreate\":false,\"C2F_Repair\":false,\"Corsa_Sandbox\":false,\"TruEst_SupplierPricing_CustomItems\":false,\"TruEst_CostAllocation\":false,\"TruEst_LC_ProfilePanelUpdate\":true,\"TruEst_LC_2DCanvas_RestoreVersion\":true,\"TruEst_DesignationLinkAutocount\":false},\"flagEMS4\":false}"
         },
         {
+          "name": "ngxmw_w_ohmt8u3xz1u4i",
+          "value": "{\"heartbeat\":1782376049477,\"id\":\"ohmt8u3xz1u4i\",\"name\":\"AppWindow ohmt8u3xz1u4i\",\"messages\":[]}"
+        },
+        {
           "name": "environment_env",
           "value": "dev"
         },
@@ -155,7 +135,7 @@
         },
         {
           "name": "mepauthenticate",
-          "value": "{\"token\":{\"uuid\":\"74034f86-681c-4600-b55c-cdd51b3223f6\",\"expires\":\"2026-06-22T08:13:34.000Z\",\"accessToken\":\"eyJhbGciOiJSUzI1NiIsImtpZCI6IjIiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3N0YWdlLmlkLnRyaW1ibGVjbG91ZC5jb20iLCJleHAiOjE3ODIxMTYwMTMsIm5iZiI6MTc4MjExMjQxMywiaWF0IjoxNzgyMTEyNDEzLCJqdGkiOiJkOTYzNzAwOGMzMWI0MWRmOWEzNDJjOWUwZjQ5ODBmNiIsImp3dF92ZXIiOjIsInN1YiI6Ijc0MDM0Zjg2LTY4MWMtNDYwMC1iNTVjLWNkZDUxYjMyMjNmNiIsImlkZW50aXR5X3R5cGUiOiJ1c2VyIiwiYW1yIjpbImZlZGVyYXRlZCIsInRyaW1ibGVfYXV0b21hdGlvbiJdLCJhdXRoX3RpbWUiOjE3ODIxMTI0MTEsImF6cCI6IjhjYTA0ZGM2LWExY2ItNDk0Mi1iNzUxLWM0NTQzZTViZDliOSIsImFjY291bnRfaWQiOiI4NDVlZTcwYS1mNWE5LTUwYzgtODI5MS1kZmQ3NDM5ODJiNjMiLCJhdWQiOlsiMWQyN2I1YzktNzJhYS00ZmQwLWEzYzItMTEzNjA3ZTQzYjhlIiwiNjk1ZDc0MWItMmY0YS00Y2I4LThkOTctZTgxZmQ0ZGJkNzY1Il0sInNjb3BlIjoidHdpbmV1aV9kZXZfdjQgaWFtIiwiZGF0YV9yZWdpb24iOiJ1cyIsInN1Yl90cm4iOiJ0cm46MjppYW06dXM6dXNlcjo3NDAzNGY4Ni02ODFjLTQ2MDAtYjU1Yy1jZGQ1MWIzMjIzZjYiLCJhenBfdHJuIjoidHJuOjI6aWFtOnVzOmFwcGxpY2F0aW9uOjhjYTA0ZGM2LWExY2ItNDk0Mi1iNzUxLWM0NTQzZTViZDliOSJ9.xnxwZ3hSN0MAAiE0ITVlKgKl66gOwsf510OgkbFwYloYiGCe42_Rhpe5KUnzYeEFoOV7d2buwePjl5JiX9aM8_t1BKvirdkuTCg7nLU3pXWoiH07Qw58neQ0uh1ab9uzKGkmZoJLigQoe_VHsgJvpkkU69HpulCzRhKnXmI7tvdorhAEZ5AdJZPe5huUcBHY5cXDevMpgsDoc91UJg6DuToybOjnTUDn2cUBnSJh5Uk87tLx6yvQO6yaPHf90sogWC16WbTtv3pNH7mwbEFmc6J3PKa52zVcg95Jo7GSyujGtN4eBK7x46i4LQLVU9tKrFQ_3u0mRVZoaFdHHWNW0A\",\"idToken\":\"eyJhbGciOiJSUzI1NiIsImtpZCI6IjIiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3N0YWdlLmlkLnRyaW1ibGVjbG91ZC5jb20iLCJleHAiOjE3ODIxMTYwMTMsIm5iZiI6MTc4MjExMjQxMywiaWF0IjoxNzgyMTEyNDEzLCJqdGkiOiIzZjVlMDk5ZDgzM2U0ZjJmOWMyN2QyNjgzNjc1YzBjMyIsImp3dF92ZXIiOjIsInN1YiI6Ijc0MDM0Zjg2LTY4MWMtNDYwMC1iNTVjLWNkZDUxYjMyMjNmNiIsImF1ZCI6IjhjYTA0ZGM2LWExY2ItNDk0Mi1iNzUxLWM0NTQzZTViZDliOSIsImlkZW50aXR5X3R5cGUiOiJ1c2VyIiwiYXV0aF90aW1lIjoxNzgyMTEyNDExLCJhbXIiOlsiZmVkZXJhdGVkIiwidHJpbWJsZV9hdXRvbWF0aW9uIl0sImF6cCI6IjhjYTA0ZGM2LWExY2ItNDk0Mi1iNzUxLWM0NTQzZTViZDliOSIsImF0X2hhc2giOiJiYUVtdlNPVEppVHhMVjdhY2pUTlJBIiwiYWNjb3VudF9pZCI6Ijg0NWVlNzBhLWY1YTktNTBjOC04MjkxLWRmZDc0Mzk4MmI2MyIsImZlZGVyYXRpb25fb3JpZ2luIjoidHJpbWJsZV9hdXRvbWF0aW9uIiwiZ2l2ZW5fbmFtZSI6ImVjdWktYnVpbGRhZ2VudC1wcmltYXJ5IiwiZmFtaWx5X25hbWUiOiJ0cmltYmxlYXV0b21hdGlvbi5jb20iLCJlbWFpbCI6ImVjdWktYnVpbGRhZ2VudC1wcmltYXJ5QHRyaW1ibGVhdXRvbWF0aW9uLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJwaWN0dXJlIjoiaHR0cHM6Ly91cy5zdGFnZS5pZC50cmltYmxlY2xvdWQuY29tL3VpL3Jlc291cmNlcy9kZWZhdWx0X3Byb2ZpbGUucG5nP3Y9MSIsImRhdGFfcmVnaW9uIjoidXMiLCJzdWJfdHJuIjoidHJuOjI6aWFtOnVzOnVzZXI6NzQwMzRmODYtNjgxYy00NjAwLWI1NWMtY2RkNTFiMzIyM2Y2IiwiYXpwX3RybiI6InRybjoyOmlhbTp1czphcHBsaWNhdGlvbjo4Y2EwNGRjNi1hMWNiLTQ5NDItYjc1MS1jNDU0M2U1YmQ5YjkifQ.LQfGyMgmFV80h-O1EwRpmEUkgrxKgz3elapR_QYsaZWrNVx5Lzjoyduzo7H0nV9ps4h3d1fyp1Y5Sfbe5h5jqWpUEDywsTumm9bCyJJgKJUGy7VM6VOFCuHsj7ZWhdPkZhJo4yUgep298HT8I6x1z0uFwRIxaHKIi4nRC83_feB8C0vkuPLTNMF5KF0eDLl71paSuL8UIaD8VsGvOIC-2RIvX8o6WasYiC-puT90zT8S4p6gOmKloZNM5XJR8lbeYJdFeKqTQOvzqfoeu5yAfcXiJK522236MV9XGj8VNs4oTxvCYzLG75_c3YBnsdLt9I44wACFy90Z8b6qVfIasQ\",\"name\":\"ecui-buildagent-primary trimbleautomation.com\",\"email\":\"ecui-buildagent-primary@trimbleautomation.com\",\"roles\":[],\"jwt\":\"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiRWN1aS1idWlsZGFnZW50LXByaW1hcnkgVHJpbWJsZWF1dG9tYXRpb24uY29tIiwiaHR0cDovL3dzbzIub3JnL2NsYWltcy9naXZlbm5hbWUiOiJlY3VpLWJ1aWxkYWdlbnQtcHJpbWFyeSIsImh0dHA6Ly93c28yLm9yZy9jbGFpbXMvZmlyc3RuYW1lIjoiZWN1aS1idWlsZGFnZW50LXByaW1hcnkiLCJodHRwOi8vd3NvMi5vcmcvY2xhaW1zL2ZhbWlseW5hbWUiOiJ0cmltYmxlYXV0b21hdGlvbi5jb20iLCJodHRwOi8vd3NvMi5vcmcvY2xhaW1zL2xhc3RuYW1lIjoidHJpbWJsZWF1dG9tYXRpb24uY29tIiwiaHR0cDovL3dzbzIub3JnL2NsYWltcy91dWlkIjoiNzQwMzRmODYtNjgxYy00NjAwLWI1NWMtY2RkNTFiMzIyM2Y2IiwibmFtZWlkIjoiNzQwMzRmODYtNjgxYy00NjAwLWI1NWMtY2RkNTFiMzIyM2Y2Iiwic3ViIjoiNzQwMzRmODYtNjgxYy00NjAwLWI1NWMtY2RkNTFiMzIyM2Y2IiwiZ2l2ZW5fbmFtZSI6ImVjdWktYnVpbGRhZ2VudC1wcmltYXJ5IiwiZmFtaWx5X25hbWUiOiJ0cmltYmxlYXV0b21hdGlvbi5jb20iLCJlbWFpbCI6WyJlY3VpLWJ1aWxkYWdlbnQtcHJpbWFyeUB0cmltYmxlYXV0b21hdGlvbi5jb20iLCJlY3VpLWJ1aWxkYWdlbnQtcHJpbWFyeUB0cmltYmxlYXV0b21hdGlvbi5jb20iXSwiaHR0cDovL3dzbzIub3JnL2NsYWltcy9lbWFpbGFkZHJlc3MiOiJlY3VpLWJ1aWxkYWdlbnQtcHJpbWFyeUB0cmltYmxlYXV0b21hdGlvbi5jb20iLCJqdGkiOiIzZjVlMDk5ZDgzM2U0ZjJmOWMyN2QyNjgzNjc1YzBjMyIsImp3dF92ZXIiOiIyIiwiaWRlbnRpdHlfdHlwZSI6InVzZXIiLCJhdXRoX3RpbWUiOiIxNzgyMTEyNDExIiwiYW1yIjoiZmVkZXJhdGVkIiwiYXpwIjoiOGNhMDRkYzYtYTFjYi00OTQyLWI3NTEtYzQ1NDNlNWJkOWI5IiwiYXRfaGFzaCI6ImJhRW12U09USmlUeExWN2FjalROUkEiLCJhY2NvdW50X2lkIjoiODQ1ZWU3MGEtZjVhOS01MGM4LTgyOTEtZGZkNzQzOTgyYjYzIiwiZmVkZXJhdGlvbl9vcmlnaW4iOiJ0cmltYmxlX2F1dG9tYXRpb24iLCJlbWFpbF92ZXJpZmllZCI6InRydWUiLCJwaWN0dXJlIjoiaHR0cHM6Ly91cy5zdGFnZS5pZC50cmltYmxlY2xvdWQuY29tL3VpL3Jlc291cmNlcy9kZWZhdWx0X3Byb2ZpbGUucG5nP3Y9MSIsImRhdGFfcmVnaW9uIjoidXMiLCJzdWJfdHJuIjoidHJuOjI6aWFtOnVzOnVzZXI6NzQwMzRmODYtNjgxYy00NjAwLWI1NWMtY2RkNTFiMzIyM2Y2IiwiYXpwX3RybiI6InRybjoyOmlhbTp1czphcHBsaWNhdGlvbjo4Y2EwNGRjNi1hMWNiLTQ5NDItYjc1MS1jNDU0M2U1YmQ5YjkiLCJhdWQiOiJUcmltYmxlTUVQQXVkaWVuY2UiLCJpc3MiOiJUcmltYmxlVFBhYXMiLCJleHAiOjE3ODIxMTYwMTQsImlhdCI6MTc4MjExMjExNCwibmJmIjoxNzgyMTEyMTE0fQ.g7R92-9Hs5MIUsVF2kWUam_weA8eE6IV85ETMJ7RlGc0gq9-nvVsNGyu6QQoyw2jqnPI7tJwT3PUZlk43cBUm4QEKz1Gn-z2ddPFkQh9Vc7U0RsuhfkeFGhbAkDIPb6MUS_f27DageD22DM6tqbX_7J82QWjv5EJb2mdp1p3dZ6lUqRb2GQJeVUw5H1H1P48x1EeJwKt_9ASYDA42SNBGyXZSp8nM-KoS8pp4QJJe9nmDB6AsQrF_BuAiPNDEPlaXzgwg3QM64De9f9w7LeQNMfRCv3by3uWyhVjqImZqsRlNPTvy_6ou_ajPBxhQkVEQYYVr3wJ2tCvApKa8AEE6w\"},\"authenticated\":true,\"sessionAcquired\":true}"
+          "value": "{\"token\":{\"uuid\":\"74034f86-681c-4600-b55c-cdd51b3223f6\",\"expires\":\"2026-06-25T09:10:05.000Z\",\"accessToken\":\"eyJhbGciOiJSUzI1NiIsImtpZCI6IjIiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3N0YWdlLmlkLnRyaW1ibGVjbG91ZC5jb20iLCJleHAiOjE3ODIzNzg2MDUsIm5iZiI6MTc4MjM3NTAwNSwiaWF0IjoxNzgyMzc1MDA1LCJqdGkiOiJhZGYwOTYwNWZlNTY0ZTg0YjIxOTM0MDBiMjc2YzhlNSIsImp3dF92ZXIiOjIsInN1YiI6Ijc0MDM0Zjg2LTY4MWMtNDYwMC1iNTVjLWNkZDUxYjMyMjNmNiIsImlkZW50aXR5X3R5cGUiOiJ1c2VyIiwiYW1yIjpbImZlZGVyYXRlZCIsInRyaW1ibGVfYXV0b21hdGlvbiJdLCJhdXRoX3RpbWUiOjE3ODIzNzUwMDMsImF6cCI6IjhjYTA0ZGM2LWExY2ItNDk0Mi1iNzUxLWM0NTQzZTViZDliOSIsImFjY291bnRfaWQiOiI4NDVlZTcwYS1mNWE5LTUwYzgtODI5MS1kZmQ3NDM5ODJiNjMiLCJhdWQiOlsiNjk1ZDc0MWItMmY0YS00Y2I4LThkOTctZTgxZmQ0ZGJkNzY1IiwiMWQyN2I1YzktNzJhYS00ZmQwLWEzYzItMTEzNjA3ZTQzYjhlIl0sInNjb3BlIjoidHdpbmV1aV9kZXZfdjQgaWFtIiwiZGF0YV9yZWdpb24iOiJ1cyIsInN1Yl90cm4iOiJ0cm46MjppYW06dXM6dXNlcjo3NDAzNGY4Ni02ODFjLTQ2MDAtYjU1Yy1jZGQ1MWIzMjIzZjYiLCJhenBfdHJuIjoidHJuOjI6aWFtOnVzOmFwcGxpY2F0aW9uOjhjYTA0ZGM2LWExY2ItNDk0Mi1iNzUxLWM0NTQzZTViZDliOSJ9.b-rbbdL2iJWH6hx7_rVa1PCly0F1sq5KykPqimAENE64w8B7xYdeUyInQ0TkhdTp_HvyYIYSoYRoNAcLXhiE4Yxhdvda4zDOsqfVrSSqZUFY0C9N5pSCJUV3Az1M4e4A-SVnoAWYyHFBE9wU0E0zakWKuhLovF5baHAaz6KlFt7sBYAfMI6T8hBV2UmUr7eEoE1vEvP7di6j0nfFAFq7BQzQKEGbP2YxzNRIheCwtSqC0J3omoU_Odwe4CxclN1MhH9Ei-EMISFG8s7ft-SCU1YkYlrnWZQwC9o3hLzC5LfPVMh7XXaw2KVfyutiAvj_Sy7DAw3KqMUpUUsFVEaXFw\",\"idToken\":\"eyJhbGciOiJSUzI1NiIsImtpZCI6IjIiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3N0YWdlLmlkLnRyaW1ibGVjbG91ZC5jb20iLCJleHAiOjE3ODIzNzg2MDUsIm5iZiI6MTc4MjM3NTAwNSwiaWF0IjoxNzgyMzc1MDA1LCJqdGkiOiI5NzQ4OThkMmMyMGM0MzEyYTU2YmFhMGZlMmY0YWRmNSIsImp3dF92ZXIiOjIsInN1YiI6Ijc0MDM0Zjg2LTY4MWMtNDYwMC1iNTVjLWNkZDUxYjMyMjNmNiIsImF1ZCI6IjhjYTA0ZGM2LWExY2ItNDk0Mi1iNzUxLWM0NTQzZTViZDliOSIsImlkZW50aXR5X3R5cGUiOiJ1c2VyIiwiYXV0aF90aW1lIjoxNzgyMzc1MDAzLCJhbXIiOlsiZmVkZXJhdGVkIiwidHJpbWJsZV9hdXRvbWF0aW9uIl0sImF6cCI6IjhjYTA0ZGM2LWExY2ItNDk0Mi1iNzUxLWM0NTQzZTViZDliOSIsImF0X2hhc2giOiJhUm5Pb0VjMVUwSzF1OURxMmFKd0tBIiwiYWNjb3VudF9pZCI6Ijg0NWVlNzBhLWY1YTktNTBjOC04MjkxLWRmZDc0Mzk4MmI2MyIsImZlZGVyYXRpb25fb3JpZ2luIjoidHJpbWJsZV9hdXRvbWF0aW9uIiwiZ2l2ZW5fbmFtZSI6ImVjdWktYnVpbGRhZ2VudC1wcmltYXJ5IiwiZmFtaWx5X25hbWUiOiJ0cmltYmxlYXV0b21hdGlvbi5jb20iLCJlbWFpbCI6ImVjdWktYnVpbGRhZ2VudC1wcmltYXJ5QHRyaW1ibGVhdXRvbWF0aW9uLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJwaWN0dXJlIjoiaHR0cHM6Ly91cy5zdGFnZS5pZC50cmltYmxlY2xvdWQuY29tL3VpL3Jlc291cmNlcy9kZWZhdWx0X3Byb2ZpbGUucG5nP3Y9MSIsImRhdGFfcmVnaW9uIjoidXMiLCJzdWJfdHJuIjoidHJuOjI6aWFtOnVzOnVzZXI6NzQwMzRmODYtNjgxYy00NjAwLWI1NWMtY2RkNTFiMzIyM2Y2IiwiYXpwX3RybiI6InRybjoyOmlhbTp1czphcHBsaWNhdGlvbjo4Y2EwNGRjNi1hMWNiLTQ5NDItYjc1MS1jNDU0M2U1YmQ5YjkifQ.Yue4_iU4_jXwnPp6PPjKUghDYxROVjNbDmqAnEG3b2hqM0AGbHDsxVKfJQGDnSf9Rm_R7Rve2f9viztt5xP7ficw-at5WUhqjDQ0rjlP8oxeu-6pnEBl0hhQZoxlTntSSnjDVcvxNfDHxXeCK0gkeN8kHSwMHv4yUYk3HUZAPBOGKEUyAbV8EH_KQSdn0kvAFskUPAqFjTcPigGYh41DmXzogFsbdjYOfR8PeRiAOioOE2UpPEjFhOUqJ35mCn7KfUrB5evZNRo6Nvu-2v87jaU_fgwp7x3EA3-GxfKp-OrI1ZgznG3tUKU13XfkiQg0XTEIL91AB-Z7tPlx0PYUyw\",\"name\":\"ecui-buildagent-primary trimbleautomation.com\",\"email\":\"ecui-buildagent-primary@trimbleautomation.com\",\"roles\":[],\"jwt\":\"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiRWN1aS1idWlsZGFnZW50LXByaW1hcnkgVHJpbWJsZWF1dG9tYXRpb24uY29tIiwiaHR0cDovL3dzbzIub3JnL2NsYWltcy9naXZlbm5hbWUiOiJlY3VpLWJ1aWxkYWdlbnQtcHJpbWFyeSIsImh0dHA6Ly93c28yLm9yZy9jbGFpbXMvZmlyc3RuYW1lIjoiZWN1aS1idWlsZGFnZW50LXByaW1hcnkiLCJodHRwOi8vd3NvMi5vcmcvY2xhaW1zL2ZhbWlseW5hbWUiOiJ0cmltYmxlYXV0b21hdGlvbi5jb20iLCJodHRwOi8vd3NvMi5vcmcvY2xhaW1zL2xhc3RuYW1lIjoidHJpbWJsZWF1dG9tYXRpb24uY29tIiwiaHR0cDovL3dzbzIub3JnL2NsYWltcy91dWlkIjoiNzQwMzRmODYtNjgxYy00NjAwLWI1NWMtY2RkNTFiMzIyM2Y2IiwibmFtZWlkIjoiNzQwMzRmODYtNjgxYy00NjAwLWI1NWMtY2RkNTFiMzIyM2Y2Iiwic3ViIjoiNzQwMzRmODYtNjgxYy00NjAwLWI1NWMtY2RkNTFiMzIyM2Y2IiwiZ2l2ZW5fbmFtZSI6ImVjdWktYnVpbGRhZ2VudC1wcmltYXJ5IiwiZmFtaWx5X25hbWUiOiJ0cmltYmxlYXV0b21hdGlvbi5jb20iLCJlbWFpbCI6WyJlY3VpLWJ1aWxkYWdlbnQtcHJpbWFyeUB0cmltYmxlYXV0b21hdGlvbi5jb20iLCJlY3VpLWJ1aWxkYWdlbnQtcHJpbWFyeUB0cmltYmxlYXV0b21hdGlvbi5jb20iXSwiaHR0cDovL3dzbzIub3JnL2NsYWltcy9lbWFpbGFkZHJlc3MiOiJlY3VpLWJ1aWxkYWdlbnQtcHJpbWFyeUB0cmltYmxlYXV0b21hdGlvbi5jb20iLCJqdGkiOiI5NzQ4OThkMmMyMGM0MzEyYTU2YmFhMGZlMmY0YWRmNSIsImp3dF92ZXIiOiIyIiwiaWRlbnRpdHlfdHlwZSI6InVzZXIiLCJhdXRoX3RpbWUiOiIxNzgyMzc1MDAzIiwiYW1yIjoiZmVkZXJhdGVkIiwiYXpwIjoiOGNhMDRkYzYtYTFjYi00OTQyLWI3NTEtYzQ1NDNlNWJkOWI5IiwiYXRfaGFzaCI6ImFSbk9vRWMxVTBLMXU5RHEyYUp3S0EiLCJhY2NvdW50X2lkIjoiODQ1ZWU3MGEtZjVhOS01MGM4LTgyOTEtZGZkNzQzOTgyYjYzIiwiZmVkZXJhdGlvbl9vcmlnaW4iOiJ0cmltYmxlX2F1dG9tYXRpb24iLCJlbWFpbF92ZXJpZmllZCI6InRydWUiLCJwaWN0dXJlIjoiaHR0cHM6Ly91cy5zdGFnZS5pZC50cmltYmxlY2xvdWQuY29tL3VpL3Jlc291cmNlcy9kZWZhdWx0X3Byb2ZpbGUucG5nP3Y9MSIsImRhdGFfcmVnaW9uIjoidXMiLCJzdWJfdHJuIjoidHJuOjI6aWFtOnVzOnVzZXI6NzQwMzRmODYtNjgxYy00NjAwLWI1NWMtY2RkNTFiMzIyM2Y2IiwiYXpwX3RybiI6InRybjoyOmlhbTp1czphcHBsaWNhdGlvbjo4Y2EwNGRjNi1hMWNiLTQ5NDItYjc1MS1jNDU0M2U1YmQ5YjkiLCJhdWQiOiJUcmltYmxlTUVQQXVkaWVuY2UiLCJpc3MiOiJUcmltYmxlVFBhYXMiLCJleHAiOjE3ODIzNzg2MDUsImlhdCI6MTc4MjM3NDcwNiwibmJmIjoxNzgyMzc0NzA2fQ.Uaxq_Za50YiH70628TMSavmjIESvXTX1Tz5SGB4DMiQc-hPaDZ2TEwAW8FnLFfqYDbuu-6tnu5dlrQLTGUIzj43MaoY9uo2SarMAau3iUE8vYxHiOmojDSNciHAFJZXxrdaGPcTteYeAVSmoIZnlVrrfp3l8bTY1SGLTmsRFwi5DVTNS4D9gT36y8ZI90JprhbWTMeSFYeh5x-HGuGlnLwSVUrnfjckBGLB4FSLLXW0C92QSeBvYur3s6a-RBxeyrF4Qgw4N2sCffx7h1E8GKRUIxQsMHVQx-dn6tBiYp1Wcydv7IAV9d4oKOcfE-7J9UQkzW5_nBFKdtE4rTGauJw\"},\"authenticated\":true,\"sessionAcquired\":true}"
         },
         {
           "name": "terms",
@@ -168,6 +148,10 @@
         {
           "name": "companySetup",
           "value": "{\"costLibraryImportStatus\":\"Completed\",\"unitsImportStatus\":\"Completed\",\"importCompleted\":true,\"showSpinner\":false}"
+        },
+        {
+          "name": "ngxmw_w_q2bypbxpuuhfj",
+          "value": "{\"heartbeat\":1782376122958,\"id\":\"q2bypbxpuuhfj\",\"name\":\"AppWindow q2bypbxpuuhfj\",\"messages\":[]}"
         },
         {
           "name": "styles",
@@ -195,7 +179,7 @@
         },
         {
           "name": "_lr_id_",
-          "value": "{\"userID\":\"de8e6017-a2b0-4008-9895-c323a624112f\"}"
+          "value": "{\"userID\":\"0a017cac-4d16-4832-abfc-5093ca20c888\"}"
         }
       ]
     },
@@ -204,11 +188,11 @@
       "localStorage": [
         {
           "name": "amznfbgid",
-          "value": "X04-1213726-1689802:1782112409"
+          "value": "X18-5047619-1861865:1782375002"
         },
         {
           "name": "Amazon.AWS.Cognito.ContextData.LS_UBID",
-          "value": "aihpt2o5unbyncm72bt0:1782112409749"
+          "value": "pqzycrolm6j8zb8k2b0d:1782375002016"
         }
       ]
     }
