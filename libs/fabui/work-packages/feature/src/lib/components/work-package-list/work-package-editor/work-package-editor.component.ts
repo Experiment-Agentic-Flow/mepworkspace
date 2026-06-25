@@ -76,6 +76,7 @@ export class WorkPackageEditorComponent {
 
   readonly isCreating = computed(() => !this.workPackage());
   readonly activeFormGroup = signal<WPEditorFormGroupId>('details');
+  readonly statusIsReady = computed(() => this.draft().status?.toLowerCase() === 'ready');
 
   readonly formGroups: { id: WPEditorFormGroupId; label: string; icon: string }[] = [
     { id: 'details', label: 'Details', icon: 'package' },
