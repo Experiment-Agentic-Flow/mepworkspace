@@ -22,13 +22,13 @@ import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import {
   HubAction,
-  selectHubsStatuses,
+  signalrConnected,
   signalrDisconnected,
   signalrHubUnstarted,
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { EMPTY, merge, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, merge, Observable, of } from 'rxjs';
 import { catchError, filter, first, map, mergeMap, switchMap, tap } from 'rxjs/operators';
 import { TakeoffOrchestratorAction } from '../..';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
@@ -54,6 +54,9 @@ export class TakeoffOrchestratorEffects {
   private readonly store = inject(Store) as Store<TakeoffOrchestratorPartialState>;
   private readonly notifyService = inject(EstimateItemUpdateNotificationsService);
 
+  private readonly hubConnectedSubject = new BehaviorSubject<boolean>(false);
+  private readonly hubConnected$: Observable<boolean> = this.hubConnectedSubject.asObservable();
+
   private readonly linkLineItemAnnotation_annotationGroupsToSave: Map<string, AnnotationGroup[]> = new Map<
     string,
     AnnotationGroup[]
@@ -73,6 +76,16 @@ export class TakeoffOrchestratorEffects {
         throw new Error(`Unknown CrudOperation from server: ${serverValue}`);
     }
   }
+
+  trackHubConnection$ = createEffect(
+    () =>
+      this.actionsHub$.pipe(
+        ofType(signalrConnected, signalrDisconnected),
+        filter((action) => action.hubName === this.takeoffSagaHub.hubName),
+        tap((action) => this.hubConnectedSubject.next(action.type === signalrConnected.type))
+      ),
+    { dispatch: false }
+  );
 
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
@@ -577,8 +590,7 @@ export class TakeoffOrchestratorEffects {
         this.store.dispatch(TakeoffOrchestratorEvents.scaleChangeInProgress(action));
       }),
       switchMap((action) =>
-        (this.store as unknown as Store<any>).select(selectHubsStatuses).pipe(
-          map((statuses) => statuses.some((s) => s.hubName === this.takeoffSagaHub.hubName && s.state === 'connected')),
+        this.hubConnected$.pipe(
           filter((isConnected) => isConnected),
           first(),
           switchMap(() =>
