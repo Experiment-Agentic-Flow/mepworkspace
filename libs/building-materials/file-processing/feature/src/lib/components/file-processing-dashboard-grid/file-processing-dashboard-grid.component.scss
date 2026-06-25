@@ -45,7 +45,6 @@
                     display: flex;
                     align-self: center;
                     padding: 0;
-                    padding-right: 16px;
 
                     &:hover {
                       background-color: transparent;
@@ -111,6 +110,10 @@
     .priority-cell {
       display: flex;
       align-items: center;
+
+      .modus-wc-icon {
+        font-size: $font-size-18;
+      }
 
       &.urgent,
       &.high {
@@ -223,6 +226,10 @@
     .priority-cell {
       display: flex;
       align-items: center;
+
+      .modus-wc-icon {
+        font-size: $font-size-18;
+      }
 
       &.urgent,
       &.high {

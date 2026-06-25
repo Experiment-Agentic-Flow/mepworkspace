@@ -1,6 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BusinessRulesConfigurationStepComponent } from './business-rules-configuration-step.component';
-import { CalculationChangesResponse, DATA_TYPE_LABELS, FileCalculation, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  CalculationChangesResponse,
+  DATA_TYPE_LABELS,
+  FileCalculation,
+  ToastNotificationType,
+} from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
@@ -86,8 +91,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     const getCalculationsFailure$ = overrides?.getCalculationsFailure$ ?? new Subject<void>();
     const getCalculationChangesSuccess$ =
       overrides?.getCalculationChangesSuccess$ ?? new Subject<{ changes: CalculationChangesResponse }>();
-    const getCalculationChangesFailure$ =
-      overrides?.getCalculationChangesFailure$ ?? new Subject<{ error: string }>();
+    const getCalculationChangesFailure$ = overrides?.getCalculationChangesFailure$ ?? new Subject<{ error: string }>();
     const fileId = overrides?.fileId !== undefined ? overrides.fileId : 'test-file-id';
     const mockFacade = {
       calculations$: of(calculations),
@@ -101,13 +105,15 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       getCalculationChanges: jest.fn(),
       getCalculationChangesSuccess$: getCalculationChangesSuccess$.asObservable(),
       getCalculationChangesFailure$: getCalculationChangesFailure$.asObservable(),
-      calculationChanges$: overrides?.calculationChanges$ ?? of({
-        hasChanges: false,
-        fileId: '',
-        primaryKeyChanges: [],
-        mappingChanges: [],
-        calculationChanges: [],
-      }),
+      calculationChanges$:
+        overrides?.calculationChanges$ ??
+        of({
+          hasChanges: false,
+          fileId: '',
+          primaryKeyChanges: [],
+          mappingChanges: [],
+          calculationChanges: [],
+        }),
       primaryKeyTargetFields$: overrides?.primaryKeyTargetFields$ ?? of([]),
       targetFields$: overrides?.targetFields$ ?? of([]),
       setPendingCalculationFields: jest.fn(),
@@ -472,6 +478,24 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
       expect(rows[0].targetField).toBe('GTIN');
       expect(rows[1].targetField).toBe('VENDOR_CATALOG_NO');
+    });
+
+    it('should place the most recently assigned PK at the top of the PK group', async () => {
+      const calcs: CalcWithPk[] = [
+        { targetField: 'GTIN', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: true },
+        { targetField: 'UPC', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: true },
+        { targetField: 'Price', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ];
+
+      // GTIN was assigned first, UPC was assigned most recently (last in array = highest index)
+      const { component: c } = await setupComponent(calcs, {
+        primaryKeyTargetFields$: of(['GTIN', 'UPC']),
+      });
+      const rows = c.calculationRows();
+
+      expect(rows[0].targetField).toBe('UPC');
+      expect(rows[1].targetField).toBe('GTIN');
+      expect(rows[2].targetField).toBe('Price');
     });
   });
 
