@@ -9,12 +9,12 @@ import { GenerateReport } from '../models/requests/generate-report.model';
 import { IntegrationDetails } from '../models/responses/integration-details.model';
 import { Transition } from '../models/responses/transition.model';
 import { Comment } from '../models/responses/comment.model';
-import { CreateComment } from '../models/requests/create-commnet.model';
-import { UpdateComment } from '../models/requests/update-comment.model';
+import { PatchOperation } from '../models/requests/patch-operation.model';
 import { CommentCreated } from '../models/responses/comment-created.model';
 import { Activity } from '../models/responses/activity.model';
 import { CreateTransition } from '../models/requests/create-transition.model';
 import { TransitionCreated } from '../models/responses/transition-created.model';
+import { CreateComment } from '../models/requests/create-comment.model';
 
 describe('DistributorOnboardingService', () => {
   let mockIntegrationDetails = {
@@ -158,15 +158,32 @@ describe('DistributorOnboardingService', () => {
     const subject = TestBed.inject(DistributorOnboardingService);
     const results = [] as any[];
     const commentId = 'comment-123';
-    const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+    const updateRequest: PatchOperation = { op: "Add", path: "/comment", value: "updated" };
 
-    subject.updateComment(commentId, updateRequest).subscribe((result) => results.push(result));
+    subject.updateComment(commentId, [updateRequest]).subscribe((result) => results.push(result));
 
     const request = httpTestingController.expectOne(`${distributorOnboardingURI}/comments/${commentId}`);
 
     expect(results[0]).toEqual(undefined);
     expect(request.request.method).toEqual('PATCH');
     expect(request.request.url).toEqual(`${distributorOnboardingURI}/comments/${commentId}`);
+  });
+
+  it('should modify a transition', () => {
+    const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(DistributorOnboardingService);
+    const results = [] as any[];
+    const transitionId = 'transition-123';
+    const updateRequest: PatchOperation = { op: "Add", path: "/transition", value: "updated" };
+
+    subject.updateTransition(transitionId, [updateRequest]).subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(`${distributorOnboardingURI}/transitions/${transitionId}`);
+
+    expect(results[0]).toEqual(undefined);
+    expect(request.request.method).toEqual('PATCH');
+    expect(request.request.url).toEqual(`${distributorOnboardingURI}/transitions/${transitionId}`);
   });
 
   it('should get information about integrations', () => {

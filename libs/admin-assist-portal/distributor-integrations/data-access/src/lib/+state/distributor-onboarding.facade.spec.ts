@@ -4,13 +4,13 @@ import { TestBed } from "@angular/core/testing";
 import { Store } from "@ngrx/store";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { DistributorOnboardingFacade } from "./distributor-onboarding.facade";
-import { AddComment, AddTransition, GenerateIntegrationsReport, LoadActivities, LoadIntegrationDetails, LoadIntegrations, ModifyComment } from "./distributor-onboarding.actions";
+import { AddComment, AddTransition, GenerateIntegrationsReport, LoadActivities, LoadIntegrationDetails, LoadIntegrations, ModifyComment, ModifyTransition } from "./distributor-onboarding.actions";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { Transition } from "../models/responses/transition.model";
 import { Comment } from "../models/responses/comment.model";
-import { UpdateComment } from "../models/requests/update-comment.model";
+import { PatchOperation } from "../models/requests/patch-operation.model";
 import { Activity } from "../models/responses/activity.model";
 import { CreateTransition } from "../models/requests/create-transition.model";
 import { CreateComment } from "../models/requests/create-comment.model";
@@ -116,13 +116,26 @@ describe('Distributor Onboarding Facade', () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
     const commentId = 'comment-123';
-    const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+    const updateRequest: PatchOperation = { op: "Add", path: "/comment", value: "updated" };
 
     const component = TestBed.inject(DistributorOnboardingFacade);
     component.updateComment(commentId, [updateRequest]);
     getTestScheduler().flush();
 
     expect(dispatchSpy).toHaveBeenCalledWith(new ModifyComment(commentId, [updateRequest]));
+  });
+
+  it(`should dispatch 'ModifyTransition' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    const transitionId = 'transition-123';
+    const updateRequest: PatchOperation = { op: "Add", path: "/transition", value: "updated" };
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    component.updateTransition(transitionId, [updateRequest]);
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new ModifyTransition(transitionId, [updateRequest]));
   });
 
   it(`should dispatch 'LoadIntegrations' action`, () => {
@@ -276,6 +289,27 @@ describe('Distributor Onboarding Facade', () => {
     actions$.next(new DistributorOnboardingActions.ModifyCommentFailure({ error: 'error' }));
 
     expect(emits[0]).toEqual(new DistributorOnboardingActions.ModifyCommentFailure({ error: 'error' }));
+  });
+
+  it('should capture modify transition success action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+
+    subject.isModifyTransitionSuccess$.subscribe((success) => emits.push(success));
+
+    actions$.next(new DistributorOnboardingActions.ModifyTransitionSuccess());
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.ModifyTransitionSuccess());
+  });
+
+  it('should capture modify transition failure action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+    subject.isModifyTransitionFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new DistributorOnboardingActions.ModifyTransitionFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.ModifyTransitionFailure({ error: 'error' }));
   });
 
   it('should capture load integrations failure action', () => {

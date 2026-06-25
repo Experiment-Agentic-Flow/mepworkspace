@@ -8,7 +8,7 @@ import { Report } from "../models/responses/report.model";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { CreateComment } from "../models/requests/create-comment.model";
 import { CommentCreated } from "../models/responses/comment-created.model";
-import { UpdateComment } from "../models/requests/update-comment.model";
+import { PatchOperation } from "../models/requests/patch-operation.model";
 import { Activity } from "../models/responses/activity.model";
 import { CreateTransition } from "../models/requests/create-transition.model";
 import { TransitionCreated } from "../models/responses/transition-created.model";
@@ -27,8 +27,12 @@ export class DistributorOnboardingService {
     return this.httpClient.post<TransitionCreated>(`${this.baseUri}/transitions`, request);
   }
 
-  updateComment(commentId: string, request: Array<UpdateComment>): Observable<HttpResponse<void>> {
+  updateComment(commentId: string, request: Array<PatchOperation>): Observable<HttpResponse<void>> {
     return this.httpClient.patch<void>(`${this.baseUri}/comments/${commentId}`, request, { observe: 'response' });
+  }
+
+  updateTransition(transitionId: string, request: Array<PatchOperation>): Observable<HttpResponse<void>> {
+    return this.httpClient.patch<void>(`${this.baseUri}/transitions/${transitionId}`, request, { observe: 'response' });
   }
 
   getIntegrations(): Observable<Array<Integration>> {
