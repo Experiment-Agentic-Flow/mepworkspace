@@ -128,10 +128,18 @@ export class FileProcessingDashboardGridComponent {
     if (!e.event) {
       return;
     }
+
     if (!e.value?.length) {
       e.component.option('value', e.previousValue);
       return;
     }
+
+    const curr: string[] = e.value ?? [];
+    const prev: string[] = file.countries ?? [];
+    if (curr.length === prev.length && curr.every((v) => prev.includes(v))) {
+      return;
+    }
+
     this.metadataChange.emit({ fileId: file.fileId, changes: { countries: e.value } });
   }
 
