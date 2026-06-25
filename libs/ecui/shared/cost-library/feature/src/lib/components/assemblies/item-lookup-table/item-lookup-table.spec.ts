@@ -245,8 +245,10 @@ describe(ItemLookupTable.name, () => {
     it('should skip rows whose itemCell has no itemId', () => {
       const rowWithItem = new ItemLookupTableRow();
       rowWithItem.itemCell.itemId = 'has-id';
+      rowWithItem.variableCells = [new ItemLookupTableVariableCell(1, 'one', 'name1')];
       const rowWithoutItem = new ItemLookupTableRow();
       rowWithoutItem.itemCell.itemId = '';
+      rowWithoutItem.variableCells = [new ItemLookupTableVariableCell(2, 'two', 'name2')];
 
       const table = new ItemLookupTable();
       table.tableRows = [rowWithItem, rowWithoutItem];
@@ -256,6 +258,20 @@ describe(ItemLookupTable.name, () => {
 
       expect(assemblyMember.items.length).toBe(1);
       expect(assemblyMember.items[0].itemId).toBe('has-id');
+    });
+
+    it('should skip rows whose itemCell has an itemId but no variable cells (orphaned after all variables removed)', () => {
+      const orphanRow = new ItemLookupTableRow();
+      orphanRow.itemCell.itemId = 'orphan-id';
+      orphanRow.variableCells = [];
+
+      const table = new ItemLookupTable();
+      table.tableRows = [orphanRow];
+
+      const assemblyMember = new AssemblyMember();
+      table.loadIntoAssemblyMember(assemblyMember);
+
+      expect(assemblyMember.items.length).toBe(0);
     });
   });
 

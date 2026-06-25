@@ -114,9 +114,16 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
           const columnInfo = this.viewState.columns[cell.colIndex];
           if (ViewRow.isDataItemRow(row) && (row.dataItem instanceof ItemLookupTableRow)) {
             const itemLookupTableRow = row.dataItem as ItemLookupTableRow;
-            if (ItemLookupTableRow.isItemCellFieldName(columnInfo.fieldName)) {
-              itemLookupTableRow.itemCell = new ItemLookupTableItemCell("", "", "");
-              this.viewState.applyUserChange(itemLookupTableRow, columnInfo.fieldName, itemLookupTableRow.itemCell, ChangeMethod.CellDelete);
+            // Only an already-populated cell can be deleted. Skipping empty cells avoids
+            // pushing a no-op entry onto the undo/redo stack (userChangedField only does a
+            // reference comparison, so a fresh empty cell would otherwise register as a change).
+            if (ItemLookupTableRow.isItemCellFieldName(columnInfo.fieldName) && itemLookupTableRow.itemCell.itemId) {
+              // Pass a fresh empty cell as the new value WITHOUT pre-mutating the row.
+              // applyUserChange compares the row's current cell (old value) against this
+              // new cell; pre-mutating would make old === new, so userChangedField would
+              // report "no change" and the delete would never reach the undo/redo stack.
+              const emptyCell = new ItemLookupTableItemCell("", "", "");
+              this.viewState.applyUserChange(itemLookupTableRow, columnInfo.fieldName, emptyCell, ChangeMethod.CellDelete);
             }
           }
         });

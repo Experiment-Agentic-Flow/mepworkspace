@@ -107,6 +107,8 @@ export class ItemLookupTableCommands {
       }
     } else {
       switch (event.key) {
+        // Both Backspace and Delete can be used to clear a cell
+        case KeyboardEventKey.Backspace:
         case KeyboardEventKey.Delete:
           command = SpreadsheetRowCellCommandNames.Delete;
           break;

@@ -57,11 +57,17 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     viewState.columns[0] = new ViewColumnInfo(FieldPath.nameof<ItemLookupTableRow>("itemCell"), "Item", DataType.Object);
     viewState.columns[1] = new ViewColumnInfo(FieldPath.nameof<ItemLookupTableRow>("variableCells") + "[0]", "Item", DataType.Object);
 
+    // Mirror production wiring: the component shares a single UndoRedoStack between the
+    // view-rec manager (which records changes) and the command executer (which reads
+    // canUndo/canRedo and drives undo/redo). Using one instance here lets the tests
+    // observe the entries that delete/cut push onto the stack.
+    undoRedoStack = new UndoRedoStack();
+
     const itemLookupTableViewRecManager = new ItemLookupTableViewRecManager(
       viewState,
       ItemLookupTableRow.typeId,
       undefined,
-      new UndoRedoStack()
+      undoRedoStack
     );
 
     itemLookupTableViewRecManager.viewRecParent = itemLookupTable;
@@ -69,7 +75,6 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     viewState.viewRecManager = itemLookupTableViewRecManager;
 
     adapter = [];
-    undoRedoStack = new UndoRedoStack();
     snackbarService = TestBed.inject(SnackbarService);
     translation = TestBed.inject(TranslocoService);
     spreadsheetClipboard = new SpreadsheetClipboard();
@@ -185,6 +190,47 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
       expect(subject.executeDelete()).toBeTruthy();
       expect(itemLookupTableRow1.itemCell.itemId).toBeFalsy();
     });
+
+    it("should push an undoable entry onto the undo/redo stack", () => {
+      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+
+      expect(undoRedoStack.canUndo).toBeFalsy();
+
+      subject.executeDelete();
+
+      expect(itemLookupTableRow1.itemCell.itemId).toBeFalsy();
+      expect(undoRedoStack.canUndo).toBeTruthy();
+      expect(undoRedoStack.indexForTest).toBeGreaterThan(0);
+    });
+
+    it("should restore the deleted item when the delete is undone", () => {
+      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, "gridSelectionChangedHandler").mockImplementation(() => {});
+
+      const originalItemId = itemLookupTableRow1.itemCell.itemId;
+
+      subject.executeDelete();
+      expect(itemLookupTableRow1.itemCell.itemId).toBeFalsy();
+
+      expect(subject.executeUndo()).toBeTruthy();
+      expect(itemLookupTableRow1.itemCell.itemId).toBe(originalItemId);
+
+      // and a redo re-clears the cell
+      expect(subject.executeRedo()).toBeTruthy();
+      expect(itemLookupTableRow1.itemCell.itemId).toBeFalsy();
+    });
+
+    it("should not push an undo entry when the selected cell is already empty", () => {
+      itemLookupTableRow1.itemCell = new ItemLookupTableItemCell("", "", "");
+      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+
+      subject.executeDelete();
+
+      expect(undoRedoStack.canUndo).toBeFalsy();
+    });
   });
 
   describe('executeClipboardCut', () => {
@@ -202,6 +248,8 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
       expect(itemLookupTableRow1.itemCell.itemId).toBeFalsy();
       const clipcell = spreadsheetClipboard.cellEntries[0].value as ItemLookupTableItemCell;
       expect(clipcell.itemId).toBe(cellvalueid);
+      // cut clears the cell via executeDelete, so it must also be undoable
+      expect(undoRedoStack.canUndo).toBeTruthy();
     });
 
     it("should handle thrown error on executeClipboardCut", () => {

@@ -62,7 +62,9 @@ export class ItemLookupTable {
     // for each row, convert the assigned cost library items to an AssemblyMemberItem to put into the AssemblyMember
     this.tableRows.forEach((row) => {
       const itemId = row.itemCell.itemId;
-      if (itemId) {
+      // a lookup item must map to at least one variable-choice combination; a row with no variable
+      // cells (e.g. left over after all variables were removed) must not produce an orphaned item.
+      if (itemId && row.variableCells.length > 0) {
         let item = new AssemblyMemberItem();
         item.itemId = itemId;
         item.specifications = [];
