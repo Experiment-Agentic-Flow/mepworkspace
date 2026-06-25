@@ -243,6 +243,7 @@
       "@hcworkspace/fabui/shared/web-storage/data-access": ["libs/fabui/shared/web-storage/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/web-storage": ["libs/fabui/shared/web-storage/index.ts"],
       "@hcworkspace/fabui/shared/web-storage/models": ["libs/fabui/shared/web-storage/models/index.ts"],
+      "@hcworkspace/fabui/home/feature": ["libs/fabui/home/feature/src/index.ts"],
       "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui/projects/feature": ["libs/fabui/projects/feature/src/index.ts"],
       "@hcworkspace/fabui/projects": ["libs/fabui/projects/index.ts"],
@@ -982,6 +983,7 @@
         "libs/admin-assist-portal/branch-search/feature/src/index.ts"
       ],
       "@hcworkspace/admin-assist-portal/shared/feature": ["libs/admin-assist-portal/shared/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/shared/data-access": ["libs/admin-assist-portal/shared/data-access/src/index.ts"],
       "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": [
         "apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"
       ],
