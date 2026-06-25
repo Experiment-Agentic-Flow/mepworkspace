@@ -718,6 +718,7 @@ export interface ITopazAssemblySearchResponse {
  * Mirrors the environment JSON (dev-env.json, stg-env.json, etc.)
  */
 export interface IEnvironmentConfiguration {
+  topazDiscoveryApiBaseUrl: string;
   /**
    * Environment label — used as the Azure App Config label filter.
    * Values: "local" | "dev" | "stg" | "prod"
