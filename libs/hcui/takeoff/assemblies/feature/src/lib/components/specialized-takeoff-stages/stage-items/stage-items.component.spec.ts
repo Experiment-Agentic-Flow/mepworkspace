@@ -1,5 +1,5 @@
 import { signal, WritableSignal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -33,6 +33,8 @@ describe('StageItemsComponent', () => {
       specializedWiringItems: signal([]),
       selectedStageHeader: signal(undefined),
       selectedStageHeaderKey: signal(undefined),
+      selectedStageItem: signal(undefined),
+      assemblyCategory: signal(undefined),
       assemblyType: signal(AssemblyType.LengthAndCount),
       assemblyNumberOfRuns: signal(1),
       assemblyCount$: EMPTY,
@@ -199,8 +201,21 @@ describe('StageItemsComponent', () => {
   });
 
   describe('onBackClicked', () => {
-    it('should reset form, keep current number-of-runs, and deselect stage item', () => {
+    it('should reset form when a stage header exists and deselect stage item', () => {
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(3);
+      (assemblyFacadeMock.selectedStageHeader as WritableSignal<StageHeader>).set({
+        headerKey: 'header-1',
+        assemblyHeaderId: 'item-1',
+        description: 'Test',
+        count: 0,
+        length: 0,
+        numberOfRuns: 1,
+        category: AssemblyCategory.SpecializedAccessories,
+        assemblyType: AssemblyType.Count,
+        totalPrice: 0,
+        totalLabor: 0,
+        isEditing: true,
+      });
 
       setup();
       fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
@@ -213,6 +228,18 @@ describe('StageItemsComponent', () => {
       expect(component.measureForm.controls.count.value).toBeNull();
       expect(component.numberOfRunsControl.value).toBe(6);
       expect(assemblyFacadeMock.numberOfRunsChanged).not.toHaveBeenCalled();
+      expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled();
+    });
+
+    it('should not reset form when no stage header exists and should deselect stage item', () => {
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      component.measureForm.controls.count.setValue(5);
+      component.onBackClicked();
+
+      expect(component.measureForm.controls.count.value).toBe(5);
       expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled();
     });
   });
@@ -405,7 +432,7 @@ describe('StageItemsComponent', () => {
       expect(component.measureForm.controls.length.enabled).toBe(true);
     });
 
-    it('should reset disabled control value when switching assembly type', () => {
+    it('should reset disabled control value when switching assembly type', fakeAsync(() => {
       const assemblyTypeSignal = assemblyFacadeMock.assemblyType as WritableSignal<AssemblyType>;
       assemblyTypeSignal.set(AssemblyType.LengthAndCount);
 
@@ -416,11 +443,11 @@ describe('StageItemsComponent', () => {
       component.measureForm.controls.count.setValue(10, { emitEvent: false });
 
       assemblyTypeSignal.set(AssemblyType.Length);
-      TestBed.tick();
+      tick();
       fixture.detectChanges();
 
       expect(component.measureForm.controls.count.value).toBeNull();
-    });
+    }));
   });
 
   describe('isAddDisabled', () => {
@@ -457,7 +484,7 @@ describe('StageItemsComponent', () => {
   });
 
   describe('resetOnStageHeaderChange', () => {
-    it('should reset form and use number-of-runs from selected stage header when header key changes', () => {
+    it('should reset form and use number-of-runs from selected stage header when header key changes', fakeAsync(() => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
       (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set({ numberOfRuns: 9 });
@@ -470,15 +497,15 @@ describe('StageItemsComponent', () => {
       component.numberOfRunsControl.setValue(2, { emitEvent: false });
 
       headerKeySignal.set('new-header-key');
-      TestBed.tick();
+      tick();
       fixture.detectChanges();
 
       expect(component.measureForm.controls.count.value).toBeNull();
       expect(component.numberOfRunsControl.value).toBe(9);
       expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(9);
-    });
+    }));
 
-    it('should reset form and fallback to parallel runs when selectedStageHeader has no numberOfRuns', () => {
+    it('should reset form and fallback to parallel runs when selectedStageHeader has no numberOfRuns', fakeAsync(() => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
       (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set(undefined);
@@ -491,15 +518,15 @@ describe('StageItemsComponent', () => {
       component.numberOfRunsControl.setValue(2, { emitEvent: false });
 
       headerKeySignal.set('new-header-key');
-      TestBed.tick();
+      tick();
       fixture.detectChanges();
 
       expect(component.measureForm.controls.count.value).toBeNull();
       expect(component.numberOfRunsControl.value).toBe(4);
       expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(4);
-    });
+    }));
 
-    it('should fallback to parallel runs when runs control has no previous value', () => {
+    it('should fallback to parallel runs when runs control has no previous value', fakeAsync(() => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
       (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set(undefined);
@@ -510,12 +537,49 @@ describe('StageItemsComponent', () => {
 
       component.numberOfRunsControl.reset(undefined, { emitEvent: false });
       headerKeySignal.set('new-header-key');
-      TestBed.tick();
+      tick();
       fixture.detectChanges();
 
       expect(component.numberOfRunsControl.value).toBe(4);
       expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(4);
-    });
+    }));
+  });
+
+  describe('resetOnAssemblyCategoryChange', () => {
+    it('should reset form, restore runs, and deselect stage item when category changes after init', fakeAsync(() => {
+      const assemblyCategorySignal = assemblyFacadeMock.assemblyCategory as WritableSignal<
+        AssemblyCategory | undefined
+      >;
+      (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(6);
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      component.measureForm.controls.count.setValue(9, { emitEvent: false });
+      component.numberOfRunsControl.setValue(2, { emitEvent: false });
+
+      assemblyCategorySignal.set(AssemblyCategory.SpecializedAccessories);
+      tick();
+      fixture.detectChanges();
+
+      expect(component.measureForm.controls.count.value).toBeNull();
+      expect(component.numberOfRunsControl.value).toBe(6);
+      expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled();
+    }));
+
+    it('should ignore initial assembly category value (skip first emission)', fakeAsync(() => {
+      (assemblyFacadeMock.assemblyCategory as WritableSignal<AssemblyCategory | undefined>).set(
+        AssemblyCategory.SpecializedAccessories
+      );
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+      tick();
+
+      expect(assemblyFacadeMock.specializedStageItemDeselected).not.toHaveBeenCalled();
+    }));
   });
 
   describe('defaultNumberOfRuns', () => {
@@ -642,4 +706,3 @@ describe('StageItemsComponent', () => {
     });
   });
 });
-
