@@ -27,6 +27,7 @@ import {
   LV_RCD_USE_CASE,
   ProtectiveDevice,
   ProtectivedeviceSelectorNavigationService,
+  Regulation,
 } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { CellClickEvent, CellPreparedEvent, ContentReadyEvent, EditingStartEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
@@ -121,7 +122,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     { value: true, text: 'Yes' },
     { value: false, text: 'No' },
   ];
-  private readonly regulation = computed(() => this.regulationSignal() ?? DefaultRegulation);
+  private readonly regulation = computed(() => this.regulationSignal() ?? Regulation.Vde2023);
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
