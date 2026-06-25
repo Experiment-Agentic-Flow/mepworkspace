@@ -117,6 +117,39 @@
               <modus-wc-icon slot="start-icon" name="between"></modus-wc-icon>
             </modus-wc-menu-item>
           </modus-wc-tooltip>
+
+          <modus-wc-tooltip [content]="t('investigateErrors')" position="right">
+            <modus-wc-menu-item
+              id="investigateErrors"
+              [ngClass]="{ 'custom-width': !expanded }"
+              [label]="expanded ? t('investigateErrors') : ''"
+              (itemSelect)="comingSoonWarning()"
+            >
+              <modus-wc-icon slot="start-icon" name="alert"></modus-wc-icon>
+            </modus-wc-menu-item>
+          </modus-wc-tooltip>
+
+           <modus-wc-tooltip [content]="t('analyzeRequests')" position="right">
+            <modus-wc-menu-item
+              id="analyzeRequests"
+              [ngClass]="{ 'custom-width': !expanded }"
+              [label]="expanded ? t('analyzeRequests') : ''"
+              (itemSelect)="comingSoonWarning()"
+            >
+              <modus-wc-icon slot="start-icon" name="monetarization"></modus-wc-icon>
+            </modus-wc-menu-item>
+          </modus-wc-tooltip>
+
+           <modus-wc-tooltip [content]="t('uploadItems')" position="right">
+            <modus-wc-menu-item
+              id="uploadItems"
+              [ngClass]="{ 'custom-width': !expanded }"
+              [label]="expanded ? t('uploadItems') : ''"
+              (itemSelect)="comingSoonWarning()"
+            >
+              <modus-wc-icon slot="start-icon" name="upload"></modus-wc-icon>
+            </modus-wc-menu-item>
+          </modus-wc-tooltip>
         </modus-wc-menu>
       </modus-wc-side-navigation>
 
@@ -144,6 +177,9 @@
               ></modus-wc-alert>
             </modus-wc-toast>
           }
+
+          <!-- Info Modal -->
+          <mep-info-modal [infoModal]="infoModal"></mep-info-modal>
         </router-outlet>
       </div>
     </div>

@@ -11,6 +11,7 @@ import {
   FileMapping,
   FileCalculation,
   GetComparisonResultsResponse,
+  CalculationChangesResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const FILE_PROCESSING_FEATURE_KEY = 'fileProcessing';
@@ -32,6 +33,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   calculations: FileCalculation[] | null;
   primaryKeyTargetFields: string[];
   comparisonResults: GetComparisonResultsResponse | null;
+  calculationChanges: CalculationChangesResponse | null;
 }
 
 export interface FileProcessingPartialState {
@@ -55,6 +57,7 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   calculations: null,
   primaryKeyTargetFields: [],
   comparisonResults: null,
+  calculationChanges: null,
 });
 
 const reducer = createReducer(
@@ -255,6 +258,21 @@ const reducer = createReducer(
   on(FileProcessingActions.downloadRawFileFailure, (state, { error }) => ({
     ...state,
     error,
+  })),
+
+  on(FileProcessingActions.getCalculationChanges, (state) => ({
+    ...state,
+    calculationChanges: null,
+  })),
+
+  on(FileProcessingActions.getCalculationChangesSuccess, (state, { changes }) => ({
+    ...state,
+    calculationChanges: changes,
+  })),
+  on(FileProcessingActions.getCalculationChangesFailure, (state, { error }) => ({
+    ...state,
+    error,
+    calculationChanges: null,
   }))
 );
 
