@@ -8,6 +8,7 @@ import {
   computed,
   DestroyRef,
   effect,
+  viewChild,
 } from '@angular/core';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import {
@@ -27,6 +28,7 @@ import { StepStrategyRegistryService } from '../../services/step-strategy-regist
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { TargetFieldDropdownComponent } from '../target-field-dropdown/target-field-dropdown.component';
+import { UpdateDictionaryModalComponent } from '../update-dictionary-modal/update-dictionary-modal.component';
 
 @Component({
   selector: 'mep-business-rules-configuration-step',
@@ -36,12 +38,14 @@ import { TargetFieldDropdownComponent } from '../target-field-dropdown/target-fi
     SampleValuesOverflowDirective,
     TextOverflowDirective,
     TargetFieldDropdownComponent,
+    UpdateDictionaryModalComponent,
   ],
   templateUrl: './business-rules-configuration-step.component.html',
   styleUrls: ['./business-rules-configuration-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BusinessRulesConfigurationStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {
+  readonly updateDictionaryModal = viewChild(UpdateDictionaryModalComponent);
   private readonly route = inject(ActivatedRoute);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly registry = inject(StepStrategyRegistryService);
@@ -64,9 +68,11 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   readonly visibleValuesCount = signal<Record<string, number>>({});
 
   private readonly calculations = toSignal(this.fileProcessingFacade.calculations$, { initialValue: [] });
-  private readonly targetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
+  readonly targetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
   private readonly addedRows = signal<FileCalculation[]>([]);
   private readonly dismissedServerFields = signal<Set<string>>(new Set());
+
+  readonly calculationChanges = toSignal(this.fileProcessingFacade.calculationChanges$);
 
   readonly dataTypeLabels = DATA_TYPE_LABELS;
   readonly calculationRows = computed(() => {
@@ -161,9 +167,38 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
         this.isSaving.set(false);
         this.toastService.show({ message: error, type: ToastNotificationType.Error });
       });
+
+    this.fileProcessingFacade.getCalculationChangesSuccess$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ changes }) => {
+        this.isSaving.set(false);
+        if (changes.hasChanges) {
+          this.updateDictionaryModal()?.openModal();
+        } else {
+          this.proceedWithSave();
+        }
+      });
+
+    this.fileProcessingFacade.getCalculationChangesFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.isSaving.set(false);
+        this.toastService.show({ message: error, type: ToastNotificationType.Error });
+      });
   }
 
   onContinue(): void {
+    if (this.fileId) {
+      this.isSaving.set(true);
+      this.fileProcessingFacade.getCalculationChanges(this.fileId);
+    }
+  }
+
+  onConfirmDictionaryUpdate(): void {
+    this.proceedWithSave();
+  }
+
+  private proceedWithSave(): void {
     if (this.fileId) {
       this.isSaving.set(true);
       const excludedFields = Array.from(this.dismissedServerFields());
