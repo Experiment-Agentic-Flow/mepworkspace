@@ -59,34 +59,65 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   }
 
   /**
-   * Waits for the count draw tool button to become active (`.selected`).
+   * Clicks "Draw new" (if the annotation-mode prompt is showing) then
+   * waits for the count draw-tool button to become active (`.selected`).
    *
-   * Required for library / Trade Service callers. After `clickTakeoff()`,
-   * the library path activates draw mode via:
-   *   takeoffStarted$ → setTakeoffTool() → startTakeoff() →
-   *   queueMicrotask(() => setCanvasTool(manualCountTakeoff))
+   * ### When the "Draw new / Select existing" prompt appears
    *
-   * This is asynchronous — at least one microtask + one NgRx dispatch +
-   * one Angular change-detection cycle after the panel becomes visible.
-   * `waitForReady()` passes immediately because the drawing was already
-   * loaded; without this extra gate the mouse clicks in
-   * `placeCountAnnotations()` fire before the canvas is in draw mode and
-   * no annotations are registered.
+   * On re-takeoff flows (Estimate Assemblies path), the canvas component
+   * `<mep-takeoff-in-progress>` renders a `#toggle-draw-new-annotation`
+   * div when it detects existing annotations for the assembly. Clicking
+   * "Draw new" (the first `<button>` inside that div) calls
+   * `setIsLinkToEstimatingStep(false)`, which:
+   *   1. Cancels the current annotation run (`cancelRun(true)`).
+   *   2. Restarts the takeoff in draw-new mode (`startTakeoff(...)`).
+   *   3. Triggers the NgRx effect chain →
+   *      `queueMicrotask(() => setCanvasTool(manualCountTakeoff))` →
+   *      `button.selected`.
    *
-   * Assembly tests skip this call: `AssemblyTakeoffPanelPage.expectVisible()`
-   * waits for the panel spinner to hide (a multi-second network round-trip
-   * for content details). By the time that wait resolves, `setCanvasTool`
-   * has long since propagated. The library panel has no such spinner.
+   * Without this click the canvas stays in "select existing" mode
+   * indefinitely and the count-tool button never gains `.selected`,
+   * causing a 30 s timeout.
    *
-   * `mep-icon-button` adds `[class.selected]="selected()"` when the
-   * toolbar button's `isActive$` emits `true` — which happens in the same
-   * Angular change-detection pass that processes the `setCanvasTool` NgRx
-   * action. When this class is present the canvas IS in draw mode; it is
-   * the authoritative draw-mode signal, not a cursor heuristic.
-   * (`data-product-id` is bound via `[attr.data-product-id]` on the inner
-   * `<button>` element — see `icon-button.component.ts`.)
+   * ### Why the prompt is absent for first-time annotation flows
+   *
+   * For seed / library / trade-service callers `#toggle-draw-new-annotation`
+   * either does not appear (no existing annotations) or "Draw new" is
+   * already disabled (auto-entered draw mode). The 5 s wait-and-catch
+   * is therefore a no-op for those callers.
+   *
+   * ### CSS selector — why `.selected` and `data-product-id` are on
+   * the same `<button>` node
+   *
+   * `mep-icon-button` binds `[class.selected]="selected()"` and
+   * `[attr.data-product-id]="dataProductId()"` in its **inline template**
+   * on the rendered `<button>` element — NOT as host bindings (the
+   * component's `host` property only carries CSS custom-property styles).
+   * Both attributes therefore live on the same `<button>` node and the
+   * compound selector `button[data-product-id="..."].selected` is correct.
+   * (Verified in
+   * `libs/shared/estimating/user-interface/icon-button/src/
+   * icon-button.component.ts`.)
    */
   async waitForCountTool(): Promise<void> {
+    // Re-takeoff path: click "Draw new" to leave "select existing" mode
+    // and start a fresh annotation run (which activates the count tool).
+    const drawNewBtn = this.page
+      .locator("#toggle-draw-new-annotation button")
+      .first();
+    try {
+      await drawNewBtn.waitFor({ state: "visible", timeout: 5_000 });
+      // Guard: only click when enabled — disabled means draw-new is already
+      // the active mode (first-time annotation flows auto-enter draw mode,
+      // leaving "Draw new" disabled and "Select existing" enabled).
+      if (await drawNewBtn.isEnabled()) {
+        await drawNewBtn.click();
+      }
+    } catch {
+      // #toggle-draw-new-annotation not present — canvas is auto-entering
+      // draw mode (first-time annotation path, no existing annotations).
+    }
+
     await this.page
       .locator(
         'button[data-product-id="manualCountTakeoffToolbarButton"].selected'
