@@ -694,6 +694,34 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(optionSpy).toHaveBeenCalledWith('value', previousValue);
       expect(emitSpy).not.toHaveBeenCalled();
     });
+
+    it('should not emit metadataChange when e.value contains the same countries as e.previousValue', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: ['US', 'CA'],
+        previousValue: ['CA', 'US'],
+        component: { option: jest.fn() },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit metadataChange when e.value is identical to e.previousValue', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: ['US'],
+        previousValue: ['US'],
+        component: { option: jest.fn() },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('getCountryLabels()', () => {
