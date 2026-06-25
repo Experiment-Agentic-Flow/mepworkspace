@@ -6,7 +6,6 @@
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
 import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { EstimatePage } from "../../pages/estimate.page";
 
@@ -50,6 +49,10 @@ test.describe("Estimate Items Tab — Trade Service Replace Item (UI)", () => {
   }) => {
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
+    // TP7102 is a count-based Trade Service (ElectricalNA) item — the same
+    // catalog number used by estimate-trade-service-item-takeoff.spec.ts so
+    // the seed row is a known-good count-based item whose audit-trail columns
+    // are fully populated by the create-POST response.
     const searchTerm = "TP7102";
     const count = 5;
 
@@ -86,13 +89,18 @@ test.describe("Estimate Items Tab — Trade Service Replace Item (UI)", () => {
     // No WBS tag was assigned during the API-based takeoff, so all WBS
     // cells must be empty. See expectWbsCellsEmpty JSDoc for full rationale.
     await auditTrail.expectWbsCellsEmpty(created, { timeout: 10_000 });
+
     // Select the created row in the audit trail via its checkbox cell
     await auditTrail.selectRowByDescription(created.itemDescription!);
 
     // Click the Replace toolbar button — opens the Replace Item slider panel
     const replacePanel = await auditTrail.clickReplaceItem();
 
-    // Ensure the provider is set to Trade Service and search for a replacement
+    // Ensure the provider is set to Trade Service and search for a replacement.
+    // TP7152 is a different count-based Trade Service item from the same
+    // ElectricalNA catalog — using a distinct catalog number from TP7102
+    // ensures verifyRowAfterReplace asserts a real component swap, not a
+    // no-op replace against the same item.
     const replaceSearchTerm = "TP7152";
     await replacePanel.ensureProvider("Trade Service");
     await replacePanel.search(replaceSearchTerm);
@@ -140,10 +148,11 @@ test.describe("Estimate Items Tab — Trade Service Replace Item (UI)", () => {
 
     // The request PAYLOAD has catalog fields nested under `replacementComponent`:
     //   { isReplaceAllInstances, estimateLineItemId, replacementComponent: { ... } }
-    const replacePayload = replaceResponse.request().postDataJSON() as {
-      replacementComponent: IEstimateLineItem;
-    };
-    const rc = replacePayload.replacementComponent as Record<string, unknown>;
+    const rawPayload = replaceResponse.request().postDataJSON() as Record<string, unknown>;
+    expect(rawPayload, "Replace request must carry a JSON body with a replacementComponent field").toBeTruthy();
+    const rc = rawPayload["replacementComponent"] as Record<string, unknown>;
+    expect(rc, "replacementComponent must be present in the replace request payload").toBeTruthy();
+    expect(rc["itemDescription"], "replacementComponent.itemDescription must be a non-empty string").toBeTruthy();
 
     // The replace payload sends installationType/material flat on rc —
     // verifyRowAfterReplace uses BACKEND_TO_GRID_FIELD_AFTER_REPLACE which
