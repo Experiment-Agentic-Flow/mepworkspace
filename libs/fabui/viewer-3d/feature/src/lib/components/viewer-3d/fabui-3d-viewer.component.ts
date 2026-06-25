@@ -1,44 +1,20 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  ViewChild,
+  inject,
+  signal,
+} from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { init, loadRemote } from '@module-federation/runtime';
+import {
+  Fab3DViewerElement,
+  Viewer3DService,
+} from '@hcworkspace/fabui/viewer3D/data-access';
+import { loadFab3DRemote } from './fab-3d-remote-loader';
 
-// Always request the manifest through the same-origin /fabshop3d reverse-proxy.
-// This avoids browser CORS issues in both localhost (proxy.conf.json) and cloud (nginx.conf).
-//const remoteEntry = `${window.location.origin}/fabshop3d/mf-manifest.json`;
-const remoteEntry = 'https://dev-fabshop3d.mepdevelopment.net/mf-manifest.json';
-//const remoteEntry = `http://localhost:4800/mf-manifest.json`;
-
-const remoteName = 'fab-3d-provider';
-
-try {
-  init({
-    name: 'mf-host',
-    remotes: [
-      {
-        name: remoteName,
-        entry: remoteEntry,
-        type: 'esm',
-      },
-    ],
-    shared: {},
-  });
-} catch (e) {
-  console.error('Error initializing Fab 3D Viewer Module Federation', e);
-}
-
-loadRemote(`${remoteName}/fab-3d-wc`, {
-  from: 'runtime',
-})
-  .then((moduleDefaultExport) => {
-    console.log('Module Federation loaded successfully', moduleDefaultExport);
-    (moduleDefaultExport as any).default();
-  })
-  .catch((e: unknown) => {
-    console.log('Module Federation failed', e);
-    // Perhaps defined a fallback component here, or set a flag to show a fallback component
-    // Also consider moving this inside the component to use the state to show a loading spinner
-  });
+type RemoteStatus = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'fabui-3d-viewer',
@@ -50,4 +26,39 @@ loadRemote(`${remoteName}/fab-3d-wc`, {
 })
 export class Viewer3DComponent {
   readonly authFacade = inject(MepAuthenticateFacade);
+  private readonly viewerService = inject(Viewer3DService);
+
+  /** Drives the federation load lifecycle (replaces the old module-scope init). */
+  readonly status = signal<RemoteStatus>('loading');
+
+  /**
+   * Fires when the <trb-fab-3d-viewer> element enters the DOM (i.e. once `status`
+   * flips to 'ready' and the @case renders it). Using a setter sidesteps the
+   * @ViewChild + control-flow chicken-and-egg.
+   */
+  @ViewChild('viewer')
+  set viewer(ref: ElementRef<Fab3DViewerElement> | undefined) {
+    if (ref?.nativeElement) {
+      this.viewerService.attach(ref.nativeElement);
+    }
+  }
+
+  constructor() {
+    void this.load();
+  }
+
+  async load(): Promise<void> {
+    this.status.set('loading');
+    try {
+      await loadFab3DRemote();
+      this.status.set('ready');
+    } catch (error) {
+      console.error('Fab 3D Viewer remote failed to load', error);
+      this.status.set('error');
+    }
+  }
+
+  retry(): void {
+    void this.load();
+  }
 }
