@@ -14,11 +14,10 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 export class BidBreakdownComponent implements OnInit, OnDestroy {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
 
-  readonly isLoading = computed(
-    () =>
-      this.bidBreakdownFacade.loadBidBreakdownState() === 'Loading' ||
-      this.bidBreakdownFacade.loadBidBreakdownState() === 'Calculating'
-  );
+  readonly isLoading = computed(() => {
+    const state = this.bidBreakdownFacade.loadBidBreakdownState();
+    return state === 'Loading' || state === 'Calculating';
+  });
   readonly isSuccess = computed(() => this.bidBreakdownFacade.loadBidBreakdownState() === 'Success');
   readonly bidBreakdowns = this.bidBreakdownFacade.bidBreakdowns;
 

@@ -70,6 +70,14 @@ describe('BidBreakdownComponent', () => {
     });
   });
 
+  describe('ngOnDestroy', () => {
+    it('should call stopBidBreakdownCalculationHub when component is destroyed', () => {
+      fixture.destroy();
+
+      expect(bidBreakdownFacade.stopBidBreakdownCalculationHub).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('isLoading', () => {
     ['Loading', 'Calculating'].forEach((state) => {
       it(`should return true when loadBidBreakdownState is ${state}`, () => {

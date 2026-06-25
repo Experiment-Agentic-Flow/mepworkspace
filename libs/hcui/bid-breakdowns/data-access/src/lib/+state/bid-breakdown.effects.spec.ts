@@ -1,4 +1,4 @@
-import { signal, WritableSignal } from '@angular/core';
+﻿import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CLOSEOUT_BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
 import {
@@ -468,7 +468,7 @@ describe('BidBreakdownEffects', () => {
       subject.toastOnCalculationFailed$.subscribe();
 
       // Assert
-      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.calculationFailed');
+      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownDataAccess.calculationFailed');
       expect(toastService.error).toHaveBeenCalledWith('Bid breakdown calculation failed.');
     });
   });
@@ -685,3 +685,4 @@ describe('BidBreakdownEffects', () => {
     });
   });
 });
+

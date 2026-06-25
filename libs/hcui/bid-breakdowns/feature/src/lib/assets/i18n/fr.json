@@ -1,6 +1,5 @@
 {
   "bidBreakdowns": "Répartition des offres",
-  "calculationFailed": "Le calcul de la répartition des offres a échoué.",
   "bidBreakdownDefinitionsGrid": {
     "columns": {
       "name": "Nom",

@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+﻿import { inject, Injectable } from '@angular/core';
 import { CLOSEOUT_BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -18,6 +18,7 @@ import { catchError, filter, map, switchMap, tap } from 'rxjs/operators';
 import { BidBreakdownService } from '../services/bid-breakdown.service';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { BidBreakdownFacade } from './bid-breakdown.facade';
+import { BID_BREAKDOWN_HUB_EVENTS } from '@hcworkspace/hcui/bid-breakdowns/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -112,7 +113,7 @@ export class BidBreakdownEffects {
   loadDataAfterHubStarts$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrConnected),
-      filter((action: any) => action.hubName === this.bidBreakdownCalculationHub.hubName),
+      filter((action) => action.hubName === this.bidBreakdownCalculationHub.hubName),
       map(() => this.bidBreakdownFacade.selectedBidBreakdownDefinition()),
       filter((definition) => definition !== null),
       map((definition) =>
@@ -127,7 +128,7 @@ export class BidBreakdownEffects {
       filter((action) => action.hubName === this.bidBreakdownCalculationHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onCompleted$ = hub
-          .on<{ estimateId: string; applicationId: string; customerId: string }>('BidBreakdownCalculationCompleted')
+          .on<{ estimateId: string; applicationId: string; customerId: string }>(BID_BREAKDOWN_HUB_EVENTS.completed)
           .pipe(map((payload) => BidBreakdownActions.bidBreakdownCalculationCompleted(payload)));
 
         const onFailed$ = hub
@@ -136,7 +137,7 @@ export class BidBreakdownEffects {
             applicationId: string;
             customerId: string;
             result: string;
-          }>('BidBreakdownCalculationFailed')
+          }>(BID_BREAKDOWN_HUB_EVENTS.failed)
           .pipe(map((payload) => BidBreakdownActions.bidBreakdownCalculationFailed(payload)));
 
         return merge(onCompleted$, onFailed$, of(ngrxSignalr.startSignalRHub(hub)));
@@ -208,7 +209,7 @@ export class BidBreakdownEffects {
       this.actions$.pipe(
         ofType(BidBreakdownActions.bidBreakdownCalculationFailed),
         tap(() => {
-          this.toastService.error(this.translocoService.translate('bidBreakdownFeature.calculationFailed'));
+          this.toastService.error(this.translocoService.translate('bidBreakdownDataAccess.calculationFailed'));
         })
       ),
     { dispatch: false }
