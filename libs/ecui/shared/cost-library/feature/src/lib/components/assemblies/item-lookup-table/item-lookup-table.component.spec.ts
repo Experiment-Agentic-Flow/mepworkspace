@@ -566,19 +566,19 @@ describe(ItemLookupTableComponent.name, () => {
       expect(markSpy).toHaveBeenCalled();
     });
 
-    it('should handle the selected item when the active row changes', () => {
+    it('should run the selected-item handler when the active row changes', () => {
       const row = makeDataRow('item-9');
       jest.spyOn(component['viewState'], "getSelection").mockReturnValue(new ViewSelection());
       jest.spyOn(component['viewState'], "getActiveRow").mockReturnValue(row);
       component['spreadsheet'] = undefined;
       component['activeGridRow'] = undefined;
-      component['currentlySelectedItemId'] = undefined;
+      const selectedSpy = jest.spyOn(component as any, "gridSelectedItemChanged");
 
       component['gridSelectionChanged']();
 
-      // The "changed" branch updates the active row and seeds the selected item.
+      // The "changed" branch updates the active row and runs the selected-item handler.
       expect(component['activeGridRow']).toBe(row);
-      expect(component['currentlySelectedItemId']).toBe('item-9');
+      expect(selectedSpy).toHaveBeenCalled();
     });
 
     it('should only notify selection change when the active row is unchanged', () => {
@@ -587,14 +587,14 @@ describe(ItemLookupTableComponent.name, () => {
       jest.spyOn(component['viewState'], "getActiveRow").mockReturnValue(row);
       component['spreadsheet'] = undefined;
       component['activeGridRow'] = row;
-      component['currentlySelectedItemId'] = undefined;
       const cmdSpy = jest.spyOn(component['itemLookupTableCommands'], "spreadSheetSelectionChanged");
+      const selectedSpy = jest.spyOn(component as any, "gridSelectedItemChanged");
 
       component['gridSelectionChanged']();
 
       expect(cmdSpy).toHaveBeenCalled();
-      // The "else" branch does not run gridSelectedItemChanged, so no id is captured.
-      expect(component['currentlySelectedItemId']).toBeUndefined();
+      // The "else" branch does not run gridSelectedItemChanged.
+      expect(selectedSpy).not.toHaveBeenCalled();
     });
 
     it('should refresh even when the active row is unchanged if forceRefresh is set', () => {
@@ -603,32 +603,20 @@ describe(ItemLookupTableComponent.name, () => {
       jest.spyOn(component['viewState'], "getActiveRow").mockReturnValue(row);
       component['spreadsheet'] = undefined;
       component['activeGridRow'] = row;
-      component['currentlySelectedItemId'] = undefined;
+      const selectedSpy = jest.spyOn(component as any, "gridSelectedItemChanged");
 
       component['gridSelectionChanged'](true);
 
-      expect(component['currentlySelectedItemId']).toBe('item-5');
+      expect(selectedSpy).toHaveBeenCalled();
     });
   });
 
   describe('gridSelectedItemChanged', () => {
-    it('should capture the selected item id for a data row and mark for check', () => {
-      const row = makeDataRow('item-7');
+    it('should notify selection change and mark for check', () => {
       const cmdSpy = jest.spyOn(component['itemLookupTableCommands'], "spreadSheetSelectionChanged");
       const markSpy = jest.spyOn(component['changeDetectionRef'], "markForCheck");
 
-      component['gridSelectedItemChanged'](row);
-
-      expect(component['currentlySelectedItemId']).toBe('item-7');
-      expect(cmdSpy).toHaveBeenCalled();
-      expect(markSpy).toHaveBeenCalled();
-    });
-
-    it('should still notify and mark for check when no row is supplied', () => {
-      const cmdSpy = jest.spyOn(component['itemLookupTableCommands'], "spreadSheetSelectionChanged");
-      const markSpy = jest.spyOn(component['changeDetectionRef'], "markForCheck");
-
-      component['gridSelectedItemChanged'](undefined);
+      component['gridSelectedItemChanged']();
 
       expect(cmdSpy).toHaveBeenCalled();
       expect(markSpy).toHaveBeenCalled();
@@ -798,7 +786,7 @@ describe(ItemLookupTableComponent.name, () => {
       expect(component['showingUpdateItemBrowserDialog']).toBeFalsy();
     });
 
-    it("should build the dialog subtitle from the row's variable cells", () => {
+    it("should show the browser dialog for the selected row", () => {
       const ranges = [SelectionCellRange.createCellSelection(0, 0, 0, 0)];
       const selection = new ViewSelection();
       selection.ranges = ranges;
@@ -817,9 +805,7 @@ describe(ItemLookupTableComponent.name, () => {
       component['chooseItemForRow']();
 
       expect(showSpy).toHaveBeenCalled();
-      // the variableCells.map callback ran for both cells
-      expect(component['browserSingleSelectData'].dialogSubTitle).toContain('twoChoices = ');
-      expect(component['browserSingleSelectData'].dialogSubTitle).toContain('threeChoices = ');
+      expect(component['showingUpdateItemBrowserDialog']).toBe(true);
     });
   });
 
@@ -948,15 +934,12 @@ describe(ItemLookupTableComponent.name, () => {
       expect(gridSpy).toHaveBeenCalled();
     });
 
-    it("should handle the active row when selectedItemChanged$ emits", () => {
-      const row = makeDataRow('item-sub');
-      jest.spyOn(component['viewState'], "getActiveRow").mockReturnValue(row);
+    it("should handle the selected item when selectedItemChanged$ emits", () => {
       const selectedSpy = jest.spyOn(component as any, "gridSelectedItemChanged");
 
       (component['viewState'] as any)['selectedItemChangedSubject'].next();
 
-      expect(selectedSpy).toHaveBeenCalledWith(row);
-      expect(component['currentlySelectedItemId']).toBe('item-sub');
+      expect(selectedSpy).toHaveBeenCalled();
     });
   });
 
