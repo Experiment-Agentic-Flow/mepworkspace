@@ -5,6 +5,9 @@ import {
   AddComment,
   AddCommentFailure,
   AddCommentSuccess,
+  AddTransition,
+  AddTransitionFailure,
+  AddTransitionSuccess,
   DistributorOnboardingActionTypes, 
   GenerateIntegrationsReport, 
   GenerateIntegrationsReportFailure, 
@@ -24,6 +27,7 @@ import {
 import { catchError, map, of, switchMap } from 'rxjs';
 import { CommentCreated } from '../models/responses/comment-created.model';
 import { HttpResponse } from '@angular/common/http';
+import { TransitionCreated } from '../models/responses/transition-created.model';
 
 @Injectable()
 export class DistributorOnboardingEffects {
@@ -47,6 +51,26 @@ export class DistributorOnboardingEffects {
           catchError((error) => {
             console.error('Add Comment Error:', error);
             return of(new AddCommentFailure(error));
+          })
+        );
+      })
+  ));
+
+  addTransition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.AddTransition),
+      switchMap((action: AddTransition) => {
+        return this.distributorOnboardingService.createTransition(action.request).pipe(
+          map((transitionCreated: TransitionCreated) => {
+            if(transitionCreated) {
+              return new AddTransitionSuccess(transitionCreated.transitionId);
+            } else {
+              return new AddTransitionFailure('Failed to add transition.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Add Transition Error:', error);
+            return of(new AddTransitionFailure(error));
           })
         );
       })

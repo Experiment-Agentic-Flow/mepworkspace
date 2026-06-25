@@ -5,6 +5,7 @@ import { Actions, ofType } from "@ngrx/effects";
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
 import { 
   AddComment, 
+  AddTransition, 
   DistributorOnboardingActionTypes, 
   GenerateIntegrationsReport, 
   GenerateIntegrationsReportSuccess, 
@@ -17,6 +18,7 @@ import { GenerateReport } from "../models/requests/generate-report.model";
 import { map, Observable } from "rxjs";
 import { CreateComment } from "../models/requests/create-comment.model";
 import { UpdateComment } from "../models/requests/update-comment.model";
+import { CreateTransition } from "../models/requests/create-transition.model";
 
 @Injectable({
   providedIn: 'root',
@@ -33,6 +35,8 @@ export class DistributorOnboardingFacade {
   
   isAddCommentSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddCommentSuccess)) as Observable<void>;
   isAddCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddCommentFailure)) as Observable<void>;
+  isAddTransitionSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionSuccess)) as Observable<void>;
+  isAddTransitionFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionFailure)) as Observable<void>;
   isModifyCommentSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentSuccess)) as Observable<void>;
   isModifyCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentFailure)) as Observable<void>;
   isLoadIntegrationsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationsFailure)) as Observable<void>;
@@ -44,6 +48,10 @@ export class DistributorOnboardingFacade {
 
   createComment(request: CreateComment) {
     this.store.dispatch(new AddComment(request));
+  }
+
+  createTransition(request: CreateTransition) {
+    this.store.dispatch(new AddTransition(request));
   }
 
   updateComment(commentId: string, request: Array<UpdateComment>) {

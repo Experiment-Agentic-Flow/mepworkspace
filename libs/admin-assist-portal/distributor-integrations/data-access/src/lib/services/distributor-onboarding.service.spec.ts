@@ -13,6 +13,8 @@ import { CreateComment } from '../models/requests/create-commnet.model';
 import { UpdateComment } from '../models/requests/update-comment.model';
 import { CommentCreated } from '../models/responses/comment-created.model';
 import { Activity } from '../models/responses/activity.model';
+import { CreateTransition } from '../models/requests/create-transition.model';
+import { TransitionCreated } from '../models/responses/transition-created.model';
 
 describe('DistributorOnboardingService', () => {
   let mockIntegrationDetails = {
@@ -129,6 +131,25 @@ describe('DistributorOnboardingService', () => {
     expect(results[0]).toEqual(responsePayload);
     expect(request.request.method).toEqual('POST');
     expect(request.request.url).toEqual(`${distributorOnboardingURI}/comments`);
+  });
+
+  it('should create a new transition', () => {
+    const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(DistributorOnboardingService);
+    const results = [] as any[];
+
+    const requestPayload = { integrationId: 'integration-123', startTransition: true, transitionStatus: 'InProgress' } as CreateTransition;
+    const responsePayload = { transitionId: 'transition-123' } as TransitionCreated;
+
+    subject.createTransition(requestPayload).subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(`${distributorOnboardingURI}/transitions`);
+    request.flush(responsePayload);
+
+    expect(results[0]).toEqual(responsePayload);
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.url).toEqual(`${distributorOnboardingURI}/transitions`);
   });
 
   it('should modify a comment', () => {

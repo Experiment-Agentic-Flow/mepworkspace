@@ -14,6 +14,8 @@ import { CommentCreated } from '../models/responses/comment-created.model';
 import { UpdateComment } from '../models/requests/update-comment.model';
 import { HttpResponse } from '@angular/common/http';
 import { Activity } from '../models/responses/activity.model';
+import { CreateTransition } from '../models/requests/create-transition.model';
+import { TransitionCreated } from '../models/responses/transition-created.model';
 
 describe('Distributor Onboarding Effects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -105,6 +107,7 @@ describe('Distributor Onboarding Effects', () => {
 
   const mockDistributorOnboardingService = {
     createComment: jest.fn(),
+    createTransition: jest.fn(),
     updateComment: jest.fn(),
     getIntegrations: jest.fn(),
     getActivities: jest.fn(),
@@ -190,6 +193,71 @@ describe('Distributor Onboarding Effects', () => {
 
       expect(createCommentSpy).toHaveBeenCalled();
       expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.AddCommentFailure('Failed to add comment.'));
+    });
+  });
+
+  describe('addTransition$', () => {
+    it('should dispatch the AddTransitionSuccess action when add transition operation succeeds', () => {
+      let request: CreateTransition = { transitionStatus: 'test', integrationId: '123', startTransition: true };
+      actions$ = of(new DistributorOnboardingActions.AddTransition(request));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createTransitionSpy = jest
+        .spyOn(distributorOnboardingService, 'createTransition')
+        .mockReturnValue(of({ transitionId: 'transition-123' } as TransitionCreated));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addTransition$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createTransitionSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.AddTransitionSuccess('transition-123'));
+    });
+
+    it('should dispatch the AddTransitionFailure action when add transition operation fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      let request: CreateTransition = { transitionStatus: 'test', integrationId: '123', startTransition: true };
+      actions$ = of(new DistributorOnboardingActions.AddTransition(request));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createTransitionSpy = jest
+        .spyOn(distributorOnboardingService, 'createTransition')
+        .mockReturnValue(throwError('Fake Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addTransition$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createTransitionSpy).toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('Add Transition Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.AddTransitionFailure('Fake Error')
+      );
+
+      consoleSpy.mockRestore();
+    });
+
+    it('should dispatch the AddTransitionFailure action when add transition operation returns invalid response', () => {
+      let request: CreateTransition = { transitionStatus: 'test', integrationId: '123', startTransition: true };
+      actions$ = of(new DistributorOnboardingActions.AddTransition(request));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createTransitionSpy = jest
+        .spyOn(distributorOnboardingService, 'createTransition')
+        .mockReturnValue(of(undefined as any));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addTransition$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createTransitionSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.AddTransitionFailure('Failed to add transition.'));
     });
   });
 
