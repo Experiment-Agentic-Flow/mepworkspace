@@ -13,7 +13,7 @@ export function getMaxCableSizeColumn(caption: string): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.maxCableSize,
     caption,
-    cssClass: 'column-header',
+    cssClass: 'column-header null-placeholder',
     allowEditing: true,
     width: 140,
     minWidth: 120,
@@ -57,6 +57,7 @@ export function setupMaxCableSizeEditorOptions(
         getRowOptionsSignal, rowOptions$, extractMaxCableSizeOpts
       ),
       searchEnabled,
+      placeholder: currentDisplayText || '',
     };
   }
 }

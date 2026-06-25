@@ -23,7 +23,15 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
-import { ModusWcDropdownMenu, ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
+import {
+  ModusWcAlert,
+  ModusWcButton,
+  ModusWcDropdownMenu,
+  ModusWcIcon,
+  ModusWcMenuItem,
+  ModusWcToast,
+  ModusWcTooltip,
+} from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-file-processing-step-header',
@@ -36,6 +44,10 @@ import { ModusWcDropdownMenu, ModusWcIcon, ModusWcTooltip } from '@trimble-oss/m
     ModusWcDropdownMenu,
     ModusWcIcon,
     ModusWcTooltip,
+    ModusWcButton,
+    ModusWcAlert,
+    ModusWcToast,
+    ModusWcMenuItem,
   ],
   templateUrl: './file-processing-step-header.component.html',
   styleUrls: ['./file-processing-step-header.component.scss'],
@@ -169,7 +181,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       .subscribe((file) => {
         this.isFileLoading.set(false);
         this.file.set(file);
-        if (file.activeStep) {
+        if (!this.route.firstChild && file.activeStep) {
           const step = STEP_ROUTE_MAP[file.activeStep];
           this.navigateToStep(step);
         }

@@ -55,7 +55,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byWorkspace(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='workspaceName']");
 
+    private By _bySelectedRowByType(string type) => By.XPath($"//tr[contains(@class,'dx-data-row') and @aria-selected='true']" + $"[.//td[normalize-space()='{type}']]");
 
+    private By _bySelectedRowByAnnotationDescription(string annotationDescription) => By.XPath($"//tr[contains(@class,'dx-data-row') and @aria-selected='true']" + $"[.//td[normalize-space()='{annotationDescription}']]");
+
+    private By _byAnySelectedRow() => By.CssSelector("tr.dx-data-row[aria-selected='true']");
 
     #endregion By Locators
 
@@ -115,6 +119,45 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnWorkspaceValue(int rowIndex) => ActionsHelper.ReturnText(_byWorkspace(rowIndex));
     public bool WaitForLayerField(int rowIndex) => ActionsHelper.IsElementVisible(_byLayerText(rowIndex));
+
+    public bool IsRowSelectedWithAnnotationDescription(string annotationDescription)
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementExists(_bySelectedRowByAnnotationDescription(annotationDescription));
+        return true;
+      }
+      catch (Exception)
+      {
+        return false;
+      }
+    }
+
+    public bool IsRowSelectedWithType(string type)
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementExists(_bySelectedRowByType(type));
+        return true;
+      }
+      catch (Exception)
+      {
+        return false;
+      }
+    }
+
+    public bool IsAnyRowSelected()
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementExists(_byAnySelectedRow());
+        return true;
+      }
+      catch (Exception)
+      {
+        return false;
+      }
+    }
 
     #endregion Methods
   }

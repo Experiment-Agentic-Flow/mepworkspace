@@ -54,6 +54,7 @@ export class FileProcessingDashboardGridComponent {
   readonly FileJobStatus = FileJobStatus;
 
   readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
+  readonly FileJobPriority = FileJobPriority;
   readonly priorities = Object.values(FileJobPriority);
   readonly priorityDropDownOptions = { width: 130, maxHeight: 175 };
 

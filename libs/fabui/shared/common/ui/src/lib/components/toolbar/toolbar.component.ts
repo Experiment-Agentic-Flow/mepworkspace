@@ -26,7 +26,10 @@ export type ToolbarToolId =
   | 'close'
   | 'detach'
   | 'attach'
-  | 'bill-of-materials';
+  | 'bill-of-materials'
+  | 'work-packages'
+  | 'assemblies'
+  | 'project-models';
 
 interface ToolbarToolConfig {
   readonly id: ToolbarToolId;
@@ -51,6 +54,9 @@ const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
   detach: { id: 'detach', icon: 'window_dock_undock', label: 'Detach' },
   attach: { id: 'attach', icon: 'close_fullscreen', label: 'Attach' },
   'bill-of-materials': { id: 'bill-of-materials', icon: 'clipboard_planning', label: 'Bill of Materials' },
+  'work-packages': { id: 'work-packages', icon: 'package', label: 'Work Packages' },
+  assemblies: { id: 'assemblies', icon: 'group_items', label: 'Assemblies' },
+  'project-models': { id: 'project-models', icon: 'master_data', label: 'Project Models' },
 };
 
 @Component({
