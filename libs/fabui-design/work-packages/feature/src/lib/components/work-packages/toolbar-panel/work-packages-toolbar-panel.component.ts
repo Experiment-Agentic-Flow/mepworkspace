@@ -111,6 +111,9 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   readonly defaultProjectId = input<string | undefined>();
   readonly createMode = input<'create' | 'edit'>('create');
   readonly editWorkPackage = input<WorkPackage | null>(null);
+  readonly allowCreate = input<boolean>(true);
+  readonly showAdvancedFilters = input<boolean>(true);
+  readonly showSettingsToolbar = input<boolean>(true);
 
   // State
   isOpen = signal<boolean>(false);
@@ -163,28 +166,36 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
     const isEditingInCreateView = isCreateViewActive && this.createMode() === 'edit';
 
     return [
-    {
-      id: 'filters',
-      icon: 'filter',
-      label: 'Filters',
-      tooltip: this.activeFilterCount() > 0 ? `${this.activeFilterCount()} filter(s) active` : 'Filters',
-      active: this.isOpen() && this.activeView() === 'filters',
-      badge: this.activeFilterCount() > 0 ? 1 : undefined,
-    },
-    {
-      id: 'settings',
-      icon: 'tune',
-      label: 'Settings',
-      tooltip: 'Settings',
-      active: this.isOpen() && this.activeView() === 'settings',
-    },
-    {
-      id: 'create',
-      icon: isEditingInCreateView ? 'pencil' : 'add',
-      label: isEditingInCreateView ? 'Edit' : 'New',
-      tooltip: isEditingInCreateView ? 'Edit Work Package' : 'New Work Package',
-      active: isCreateViewActive,
-    },
+      {
+        id: 'filters',
+        icon: 'filter',
+        label: 'Filters',
+        tooltip: this.activeFilterCount() > 0 ? `${this.activeFilterCount()} filter(s) active` : 'Filters',
+        active: this.isOpen() && this.activeView() === 'filters',
+        badge: this.activeFilterCount() > 0 ? 1 : undefined,
+      },
+      ...(this.showSettingsToolbar()
+        ? [
+            {
+              id: 'settings',
+              icon: 'tune',
+              label: 'Settings',
+              tooltip: 'Settings',
+              active: this.isOpen() && this.activeView() === 'settings',
+            } as FloatingToolbarItem,
+          ]
+        : []),
+      ...(this.allowCreate()
+        ? [
+            {
+              id: 'create',
+              icon: isEditingInCreateView ? 'pencil' : 'add',
+              label: isEditingInCreateView ? 'Edit' : 'New',
+              tooltip: isEditingInCreateView ? 'Edit Work Package' : 'New Work Package',
+              active: isCreateViewActive,
+            } as FloatingToolbarItem,
+          ]
+        : []),
     ];
   });
 
@@ -266,6 +277,7 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   onToolbarItemClick(item: FloatingToolbarItem): void {
     const view = item.id as WorkPackagesToolbarView;
     if (view === 'create') {
+      if (!this.allowCreate()) return;
       if (this.isOpen() && this.activeView() === 'create' && this.createMode() === 'edit') {
         this.wpCancelled.emit();
         this.close();

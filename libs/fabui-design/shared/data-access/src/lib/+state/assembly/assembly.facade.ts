@@ -201,8 +201,12 @@ export class AssemblyFacade {
    * Merge {@link MODEL_WP_SEED} + session runtime extras into the fabrication store
    * for the given Trimble file id (panel row id). Safe to call after model load effects run.
    */
-  public mergeRegistrySeedForModel(panelModelId: string, fileName?: string): void {
-    const seed = resolveModelWpSeed(panelModelId, fileName);
+  public mergeRegistrySeedForModel(
+    panelModelId: string,
+    fileName?: string,
+    trimbleConnectProjectId?: string
+  ): void {
+    const seed = resolveModelWpSeed(panelModelId, fileName, trimbleConnectProjectId);
     const hydrated = seed ? finalizeModelWpSeedForPanel(seed, panelModelId) : undefined;
     this.store.dispatch(
       AssemblyActions.mergeRegistryFabricationSeed({

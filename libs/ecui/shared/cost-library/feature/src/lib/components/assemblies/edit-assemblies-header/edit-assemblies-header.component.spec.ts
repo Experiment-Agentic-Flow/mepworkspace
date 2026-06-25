@@ -110,6 +110,9 @@ describe('EditAssembliesHeaderComponent', () => {
     component.assemblyNameLogic.value = 'Name';
     const library = new LibraryData();
     library.id = '11';
+    library.items = [];
+    library.wbsHierarchies = [];
+    library.units = [];
     component.library = library;
     fixture.detectChanges();
   });
@@ -171,13 +174,13 @@ describe('EditAssembliesHeaderComponent', () => {
       assembly.id = '12';
       assembly.description = 'test'
       assembly.libraryId = '1';
-      const assemblies:AssemblyDto[] = [];
-      assemblies.push(assembly);
-
+      const assemblies = [assembly];
+      const assemblyKeys: {code: string, description: string}[] = [{code: assembly.code, description: assembly.description}];
+      
       const spy = jest.spyOn(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').mockReturnValue(of(assemblies) as any);
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
-      expect(component.assemblies).toEqual(assemblies);
+      expect(component.assemblyKeys).toEqual(expect.arrayContaining(assemblyKeys));
     });
 
     it('should navigate away when error$ emits and assembly is not new', () => {
@@ -390,12 +393,10 @@ describe('EditAssembliesHeaderComponent', () => {
       component.validateAssemblyNameBlur();
       expect(component.assemblyNameLogic.hasError).toBeTruthy();
 
-      const assemblies: AssemblyDto[] = [];
       const assembly = new AssemblyDto();
       assembly.description = 'Duplicate 1';
       assembly.code = '1';
-      assemblies.push(assembly);
-      component.assemblies = assemblies;
+      component.assemblyKeys = [{ code: assembly.code, description: assembly.description}];
 
       const assembly2 = new Assembly();
       assembly2.code = '1';
@@ -479,6 +480,51 @@ describe('EditAssembliesHeaderComponent', () => {
 
       component.setAssembly = assembly;
       expect(component.assembly).toBeDefined();
+    });
+  });
+
+  describe('emitAssemblyToggle on ngOnInit', () => {
+    it('should emit assemblyToggle during ngOnInit', () => {
+      const spy = jest.spyOn(component.assemblyToggle, 'emit');
+      component.ngOnInit();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateAssembly clone emit', () => {
+    it('should emit assemblyChanged with a clone when assembly description changes', () => {
+      component.assembly = new Assembly();
+      component.assembly.id = '789';
+      component.assembly.description = 'Original Name';
+      component.assemblyNameLogic.value = 'Updated Name';
+      component.assemblyCodeLogic.value = '';
+      component.memo = '';
+      component.file = undefined;
+
+      const emitSpy = jest.spyOn(component.assemblyChanged, 'emit');
+
+      component.updateAssembly();
+
+      expect(emitSpy).toHaveBeenCalled();
+      const emitted = emitSpy.mock.calls[0][0] as Assembly;
+      expect(emitted).not.toBe(component.assembly);
+      expect(emitted.description).toBe('Updated Name');
+    });
+  });
+
+  describe('createdAssembly$ assemblyChanged emit', () => {
+    it('should emit assemblyChanged with the loaded assembly when createdAssembly$ emits', () => {
+      const dto = new AssemblyDto();
+      dto.id = '42';
+      dto.libraryId = '11';
+      jest.spyOn(assembliesFacadeStub, 'createdAssembly$', 'get').mockReturnValue(of(dto) as any);
+      const emitSpy = jest.spyOn(component.assemblyChanged, 'emit');
+
+      component.ngOnInit();
+
+      expect(emitSpy).toHaveBeenCalled();
+      const emitted = emitSpy.mock.calls[0][0] as Assembly;
+      expect(emitted.id).toBe('42');
     });
   });
 

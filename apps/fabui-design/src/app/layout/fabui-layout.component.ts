@@ -14,9 +14,12 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterModule } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ShopSessionService } from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { filter, map, Subject } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { LayoutMenuFacade } from '../+state/layout-menu.facade';
 import { NavigationStateService } from '../module-services/navigation-state.service';
+import { FeatureVisibilityService, extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 // Modus 2.0 Components
 import {
@@ -25,6 +28,9 @@ import {
   ModusWcMenuComponent,
   ModusWcMenuItemComponent,
   ModusWcIconComponent,
+  ModusWcTooltipComponent,
+  ModusWcSelectComponent,
+  ModusWcButtonComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 
 interface MenuItem {
@@ -51,6 +57,9 @@ interface MenuItem {
     ModusWcMenuComponent,
     ModusWcMenuItemComponent,
     ModusWcIconComponent,
+    ModusWcTooltipComponent,
+    ModusWcSelectComponent,
+    ModusWcButtonComponent,
   ],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss'],
@@ -71,8 +80,8 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
 
   // Navigation state signals
   sideNavExpanded = signal(false);
-  userName = signal('');
-  userInitials = signal('');
+  authUserName = signal('');
+  isShopRoute = signal(false);
 
   // Separate top and bottom menu items
   topMenuItems = signal<MenuItem[]>([]);
@@ -83,28 +92,72 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   flattenedBottomMenuItems = computed(() => this.flattenMenuItems(this.bottomMenuItems()));
 
   readonly layoutMenuFacade = inject(LayoutMenuFacade);
+  readonly shopSession = inject(ShopSessionService);
+  readonly featureVisibility = inject(FeatureVisibilityService);
 
   // Profile dropdown state (kept for compatibility)
   showProfileDropdown = signal(false);
 
-  // Modus Navbar configuration
   userCard = computed(() => ({
-    name: this.userName(),
+    name: this.authUserName() || 'User',
     email: '',
-    avatarSrc: undefined,
   }));
 
-  navbarVisibility = {
+  readonly showVisibilityBanner = computed(() => {
+    if (!this.featureVisibility.canUseLocalOverrides) return false;
+    if (this.featureVisibility.isPreviewExternalMode()) return true;
+    if (this.featureVisibility.isActivePresetCustomized()) return true;
+    const activePreset = this.featureVisibility.activePreset();
+    const targets = this.featureVisibility.deploymentTargets();
+    const isDeploymentPreset = activePreset && (activePreset.id === targets.dev || activePreset.id === targets.prod);
+    // Suppress banner for deployment presets only when feature visibility controls
+    // are still accessible — if the preset hides them, keep the banner as escape hatch.
+    if (isDeploymentPreset && this.featureVisibility.isVisible('featureVisibilityControls')()) return false;
+    // Always show banner when a non-default local preset is active so the user can switch back.
+    if (activePreset && activePreset.id !== 'internal-all') return true;
+    if (activePreset) return false;
+    return this.featureVisibility.hasAnyOverrides();
+  });
+  readonly visibilityBannerMessage = computed(() => {
+    if (this.featureVisibility.isPreviewExternalMode()) return 'Previewing external visibility mode (local only).';
+    if (this.featureVisibility.isActivePresetCustomized()) return 'Feature visibility overrides are active (local only).';
+    const activePreset = this.featureVisibility.activePreset();
+    if (activePreset && activePreset.id !== 'internal-all') return `Active preset: ${activePreset.label}`;
+    return 'Feature visibility overrides are active (local only).';
+  });
+  readonly presetOptions = computed(() =>
+    this.featureVisibility.presets().map((preset) => ({ value: preset.id, label: preset.label }))
+  );
+  readonly activePresetId = computed(() => this.featureVisibility.activePreset()?.id ?? '');
+  readonly showNavbarNotifications = this.featureVisibility.isVisible('navbarNotifications');
+
+  /**
+   * On shop routes: hide hamburger, notifications, and user button.
+   * We render our own avatar button as a sibling of the navbar — entirely
+   * outside the web component DOM to avoid all Stencil slot/dropdown issues.
+   */
+  navbarVisibility = computed(() => ({
     logo: false,
-    mainMenu: true,
-    user: true,
+    mainMenu: !this.isShopRoute(),
+    user: !this.isShopRoute(),
     apps: false,
-    notifications: true,
+    notifications: !this.isShopRoute() && this.showNavbarNotifications(),
     search: false,
     searchInput: false,
     help: false,
     ai: false,
-  };
+  }));
+
+  /** Worker avatar data for the custom button rendered outside the navbar. */
+  shopWorkerAvatar = computed(() => {
+    const session = this.shopSession.activeSession();
+    if (!session) return null;
+    return {
+      initials: session.workerInitials || 'W',
+      color: session.avatarColor ?? '#0063a3',
+      name: session.workerName ?? 'Worker',
+    };
+  });
 
   constructor(
     private navigationFacade: NavigationFacade,
@@ -127,6 +180,9 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     );
 
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.isShopRoute.set(this.router.url.startsWith('/shop'));
+      }
       if (event instanceof NavigationStart) {
         this.startRouteLoadingIndicator();
         return;
@@ -136,20 +192,11 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
         this.stopRouteLoadingIndicator();
       }
     });
+    this.isShopRoute.set(this.router.url.startsWith('/shop'));
 
-    // Subscribe to user name
+    // Subscribe to user name — fall back to mockUserName in local auth-bypass mode
     this.authFacade.userName$.pipe(takeUntilDestroyed()).subscribe((name) => {
-      this.userName.set(name || 'User');
-      // Generate initials from name
-      const initials = name
-        ? name
-            .split(' ')
-            .map((n) => n[0])
-            .join('')
-            .toUpperCase()
-            .slice(0, 2)
-        : 'U';
-      this.userInitials.set(initials);
+      this.authUserName.set(name || environment.mockUserName || 'User');
     });
 
     // Subscribe to sidebar expanded state
@@ -180,7 +227,6 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Check initial screen size and set mobile view
     this.checkScreenSize();
   }
 
@@ -392,10 +438,10 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Handle logo/home click
+   * Handle logo/home click — stay within shop context when on a shop route.
    */
   onLogoClick(): void {
-    this.router.navigate(['/']);
+    this.router.navigate([this.isShopRoute() ? '/shop' : '/']);
   }
 
   /**
@@ -420,12 +466,32 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     this.router.navigate(['/settings']);
   }
 
+  onPresetChange(event: CustomEvent<string> | Event): void {
+    if (!this.featureVisibility.canUseLocalOverrides) return;
+    const presetId = extractModusValue(event);
+    if (!presetId) return;
+    this.featureVisibility.setActivePreset(presetId as 'internal-all' | 'may26-shareout' | 'developer-default');
+  }
+
+  onResetVisibilityOverrides(): void {
+    if (!this.featureVisibility.canUseLocalOverrides) return;
+    this.featureVisibility.resetToEnvironmentDefaults();
+  }
+
   /**
    * Handle logout
    */
   onLogout(): void {
     this.closeProfileDropdown();
     this.authFacade.logout();
+  }
+
+  onToggleWorkerSwitcher(): void {
+    if (this.shopSession.showSwitcherOverlay()) {
+      this.shopSession.closeWorkerSwitcher();
+    } else {
+      this.shopSession.openWorkerSwitcher();
+    }
   }
 
   /**

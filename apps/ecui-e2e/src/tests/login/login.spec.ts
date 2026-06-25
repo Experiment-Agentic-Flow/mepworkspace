@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { test, expect } from "../../core/configuration/fixtures";
 import { HomePage } from "../../pages/home.page";
 import { loginToSite } from "../../auth/login-helper";

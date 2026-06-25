@@ -32,7 +32,7 @@
     "setup-wijmo": "node ./setup-wijmo.mjs",
     "reset": "jest --clearCache && nx reset",
     "web-driver-update": "webdriver-manager update",
-    "postinstall": "node ./decorate-angular-cli.js && node ./setup-dx.mjs && node ./setup-wijmo.mjs",
+    "postinstall": "node ./setup-dx.mjs && node ./setup-wijmo.mjs",
     "workspace-generator": "nx workspace-generator"
   },
   "private": true,

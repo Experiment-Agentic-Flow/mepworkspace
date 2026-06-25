@@ -23,6 +23,8 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { MOCK_PROJECTS } from '../mock-data/work-packages.mock';
 import { ShopStructureService } from './shop-structure.service';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- localAuthBypass fast-path mirrors mock-database.data.ts precedent
+import { environment } from 'apps/fabui-design/src/environments/environment';
 import { mapFabItemToWorkPackage } from '../utils/map-fab-item-to-work-package';
 
 /**
@@ -162,6 +164,16 @@ export class WorkPackagesService {
   constructor() {
     const raw = WorkPackagesService.buildInitialWorkPackagesFromRegistry();
     this.workPackagesSignal.set(this.applyPrototypeAutoReleasedPipeShop(raw));
+
+    // In local auth-bypass mode there is no TC token, so the gate would sit
+    // undefined for the full MOCK_TRIMBLE_GATE_MS before the timeout fires.
+    // Skip straight to the degradation path so the board is populated immediately.
+    if (environment.localAuthBypass) {
+      const ids = computeVisiblePrototypeCorsaIdsForMocks(undefined);
+      this.visiblePrototypeProjectIds.set(ids);
+      this.projectsSignal.set(MOCK_PROJECTS.filter((p) => ids.has(p.id)));
+      return;
+    }
 
     this.projectsFacade.loadCustomerProjects();
 

@@ -62,9 +62,15 @@ export class FileProcessingFacade {
   );
   downloadRawFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.downloadRawFileSuccess));
   downloadRawFileFailure$ = this.actions$.pipe(ofType(FileProcessingActions.downloadRawFileFailure));
+  calculationChanges$ = this.store.pipe(select(FileProcessingSelectors.selectCalculationChanges));
+  getCalculationChangesSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationChangesSuccess));
+  getCalculationChangesFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationChangesFailure));
 
   private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
   readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
+
+  private readonly _pendingCalculationFields$ = new BehaviorSubject<string[]>([]);
+  readonly pendingCalculationFields$ = this._pendingCalculationFields$.asObservable();
 
   dispatchComparisonApproved(): void {
     this._comparisonApproved$.next(true);
@@ -72,6 +78,10 @@ export class FileProcessingFacade {
 
   clearComparisonApproved(): void {
     this._comparisonApproved$.next(false);
+  }
+
+  setPendingCalculationFields(fields: string[]): void {
+    this._pendingCalculationFields$.next(fields);
   }
 
   uploadFile(file: File, metadata: FileMetadata): void {
@@ -146,12 +156,18 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.togglePrimaryKeyTargetField({ targetField }));
   }
 
-  saveAndConfirmCalculations(fileId: string): void {
+  saveAndConfirmCalculations(fileId: string, excludedFields: string[] = []): void {
     combineLatest([this.store.pipe(select(FileProcessingSelectors.selectCalculations)), this.primaryKeyTargetFields$])
       .pipe(take(1))
       .subscribe(([calculations, primaryKeyTargetFields]) => {
+        const filteredCalculations = calculations.filter((c) => !excludedFields.includes(c.targetField));
+        const filteredPrimaryKeyFields = primaryKeyTargetFields.filter((f) => !excludedFields.includes(f));
         this.store.dispatch(
-          FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields })
+          FileProcessingActions.saveAndConfirmCalculations({
+            fileId,
+            calculations: filteredCalculations,
+            primaryKeyTargetFields: filteredPrimaryKeyFields,
+          })
         );
       });
   }
@@ -159,6 +175,7 @@ export class FileProcessingFacade {
   loadComparisonResults(fileId: string, pageNumber: number, pageSize: number, status?: string): void {
     this.store.dispatch(FileProcessingActions.getComparisonResults({ fileId, pageNumber, pageSize, status }));
   }
+
   confirmTransformation(fileId: string): void {
     this.store.dispatch(FileProcessingActions.confirmTransformation({ fileId }));
   }
@@ -173,5 +190,9 @@ export class FileProcessingFacade {
 
   downloadRawFile(fileId: string): void {
     this.store.dispatch(FileProcessingActions.downloadRawFile({ fileId }));
+  }
+
+  getCalculationChanges(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getCalculationChanges({ fileId }));
   }
 }
