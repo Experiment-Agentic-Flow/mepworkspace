@@ -180,6 +180,20 @@ export class Takeoff {
    *      `priceQuantity`, `laborHours`, `laborQuantity`, `laborValues`
    *   3. Accubid contributor → `laborHours`, `laborQuantity` (fallback when no
    *      Luckins labor data is available)
+   *
+   * ⚠ Drift risk — this mapper duplicates production logic. Re-validate
+   * against the sources below whenever either file changes:
+   *
+   *   - `libs/shared/estimating/content-provider/topaz-component/data-access/
+   *      src/lib/mappers/discovery-item.mapper.ts`
+   *      (pricing/labor contributor precedence, contributor key names,
+   *      `laborValues` key — currently `"Trimble Labor"`)
+   *
+   *   - `libs/hcui/takeoff/estimate/feature/src/lib/services/
+   *      takeoff-content.service.ts`
+   *      (field names in `CreateComponentLineItemRequest`, payload shape)
+   *
+   * Last verified: May 2026 (HON-38344 implementation probe run).
    */
   private mapDiscoveryItemToCreatePayload(
     item: Record<string, unknown>,
