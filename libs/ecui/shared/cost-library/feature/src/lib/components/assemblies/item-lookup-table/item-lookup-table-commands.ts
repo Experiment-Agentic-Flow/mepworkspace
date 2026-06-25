@@ -41,24 +41,18 @@ export class ItemLookupTableCommands {
   // so the toolbar command state can be refreshed synchronously. Change detection is
   // covered by notifyToolbarChanged() and the caller's markForCheck(); no setTimeout needed.
   spreadSheetSelectionChanged() {
-    const states = {
-      delete: this.queryCommand(SpreadsheetRowCellCommandNames.Delete, true),
-      cut: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true),
-      copy: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true),
-      paste: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true),
-      filldown: this.queryCommand(SpreadsheetRowCellCommandNames.Filldown, true),
-    };
-    console.debug("[ItemLookupTableCommands] spreadSheetSelectionChanged -> toolbar enabled state", states);
+    this.queryCommand(SpreadsheetRowCellCommandNames.Delete, true);
+    this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true);
+    this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true);
+    this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true);
+    this.queryCommand(SpreadsheetRowCellCommandNames.Filldown, true);
     this.notifyToolbarChanged();
   }
 
   spreadSheetClipboardChanged() {
-    const states = {
-      paste: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true),
-      copy: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true),
-      cut: this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true),
-    };
-    console.debug("[ItemLookupTableCommands] spreadSheetClipboardChanged -> toolbar enabled state", states);
+    this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true);
+    this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true);
+    this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true);
     this.notifyToolbarChanged();
   }
 

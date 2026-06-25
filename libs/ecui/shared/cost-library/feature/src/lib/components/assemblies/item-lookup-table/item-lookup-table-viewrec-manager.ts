@@ -77,16 +77,27 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
 
   private doBatchChangeBegin(type: ChangeType, method: ChangeMethod): void {
     this.batchChanges++;
-    this.undoRedoStack.startBlock(this.uiContext, type, method);
+    // Undo/Redo replay re-applies an existing block; it must not record new
+    // block markers onto the undo stack. startBlock/endBlock assume the cursor
+    // is at the top of the stack, but during replay it sits in the middle
+    // (index < length), so pushing markers here would corrupt the stack and
+    // break subsequent redo. This mirrors the Undo/Redo guard around addChange.
+    // Same behavior as in EstimateViewRecManager
+    if (!(method === ChangeMethod.Undo || method === ChangeMethod.Redo)) {
+      this.undoRedoStack.startBlock(this.uiContext, type, method);
+    }
   }
 
   private doBatchChangeEnd(type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void): void {
-    this.undoRedoStack.endBlock();
+    // Same behavior as in EstimateViewRecManager
+    if (!(method === ChangeMethod.Undo || method === ChangeMethod.Redo)) {
+      this.undoRedoStack.endBlock();
+    }
     if (this.batchChanges) {
       this.batchChanges--;
       this.saveChanges();
     }
-  }  
+  }
 
   trackableChangeHappened(trackableChange: TrackableChange) {
     this.trackableChangeHappenedSubject.next(trackableChange);
