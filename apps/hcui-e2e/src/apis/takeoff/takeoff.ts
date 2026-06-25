@@ -4,7 +4,7 @@
 
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { randomUUID } from "crypto";
-import type { IEstimateLineItem } from "../../Core/Configuration/types";
+import type { IEstimateLineItem } from "../../core/configuration/types";
 
 /**
  * API client for **Trade Service (TopazComponent) takeoff** operations.
