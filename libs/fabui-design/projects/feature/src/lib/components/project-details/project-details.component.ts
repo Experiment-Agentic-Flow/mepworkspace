@@ -23,6 +23,7 @@ import {
   DashboardModelContextService,
   NavigationOriginService,
   Project,
+  WpFocusContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
@@ -519,6 +520,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private tcProjectsService = inject(ProjectsService);
   private dashboardModelContext = inject(DashboardModelContextService);
   private navigationOrigin = inject(NavigationOriginService);
+  private wpFocusContext = inject(WpFocusContextService);
 
   /** The real Trimble Connect project UUID resolved during model loading */
   resolvedTcProjectId = signal<string | null>(null);
@@ -672,6 +674,30 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
   onNoNewModelsFound(): void {
     this.toastService.info('No new models found — Corsa is up to date.');
+  }
+
+  onOpenWorkPackageInViewerFromDashboard(wp: WpWorkPackage): void {
+    const proj = this.project();
+    const parentRef = proj
+      ? {
+          id: proj.id,
+          name: proj.name ?? undefined,
+          trimbleConnect: proj.trimbleConnect?.projectId
+            ? { projectId: proj.trimbleConnect.projectId }
+            : undefined,
+        }
+      : undefined;
+
+    this.wpFocusContext.navigateWorkPackageToFocusPage(
+      wp,
+      parentRef,
+      this.router,
+      this.toastService,
+      {
+        commands: ['/projects', proj?.id ?? ''],
+        queryParams: { tab: 'dashboard' },
+      },
+    );
   }
 
   onOpenViewerFromDashboard(): void {
