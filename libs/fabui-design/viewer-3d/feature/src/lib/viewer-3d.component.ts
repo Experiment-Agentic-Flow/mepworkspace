@@ -179,6 +179,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   modelPanelOpen = signal<boolean>(false);
   modelPanelClosing = signal<boolean>(false);
 
+  /** True when the viewer was opened from a specific project context (e.g. dashboard model click). */
+  projectLocked = signal<boolean>(false);
+
   // Delegate to model loading service
   readonly hasLoadedModel = this.modelLoading.hasLoadedModel;
   readonly isModelLoading = this.modelLoading.isModelLoading;
@@ -572,7 +575,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       fileName: ctx.modelName,
     }).catch(() => {
       this.pendingWpContext = null;
-      this.toastService.error(`Failed to load model "${ctx.modelName}". You can load it manually from Project Data.`);
+      this.toastService.error(`Failed to load model "${ctx.modelName}". You can load it manually from Project Models.`);
     });
   }
 
@@ -645,6 +648,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         void this.initFromWpFocusContext();
       }
       if (params['dashboardModel'] === 'true') {
+        this.projectLocked.set(true);
         this.initFromDashboardModelContext();
       }
       if (params['restoreFromFocus'] === 'true') {
@@ -929,7 +933,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Opens the Project Data panel from the empty state
+   * Opens the Project Models panel from the empty state
    */
   /** Returns to Projects or Work Packages (whichever opened this viewer). */
   onNavigateBackToOrigin(): void {
@@ -1478,7 +1482,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         // Create the assembly button using Connect icon font
         const assemblyButton = document.createElement('button');
         assemblyButton.className = 'connect-icon';
-        assemblyButton.setAttribute('data-icon', 'bolt');
+        assemblyButton.setAttribute('data-icon', 'group_items');
         assemblyButton.title = 'Assembly Manager';
         assemblyButton.style.cssText = `
           background: none;
@@ -1495,7 +1499,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         // Use Material Icons font (already loaded via Connect)
         const icon = document.createElement('i');
         icon.className = 'modus-icons';
-        icon.textContent = 'bolt';
+        icon.textContent = 'group_items';
         icon.style.fontSize = '1.25rem';
         icon.style.color = '#474655';
 

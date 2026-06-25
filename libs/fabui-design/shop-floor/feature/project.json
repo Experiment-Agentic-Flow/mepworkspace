@@ -1,0 +1,9 @@
+{
+  "name": "fabui-design-shop-floor-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui-design/shop-floor/feature/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["scope:fabui", "type:feature", "domain:fabui-design"],
+  "targets": {}
+}

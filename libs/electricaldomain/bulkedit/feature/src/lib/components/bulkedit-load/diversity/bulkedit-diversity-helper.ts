@@ -5,14 +5,14 @@ import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 
 /**
  * Returns the BulkEditColumnOptions for the isDuty column in the Bulk Edit Load grid.
- * @param caption The translated caption for the column header.
+ * @param textContent The translated text content for the column header.
  * @param dutyText The translated display text for the "Duty" option.
  * @param standbyText The translated display text for the "Standby" option.
  */
-export function getIsDutyColumn(caption: string, dutyText: string, standbyText: string): BulkEditColumnOptions {
+export function getIsDutyColumn(textContent: string, dutyText: string, standbyText: string): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.isDuty,
-    caption,
+    caption: textContent,
     cssClass: 'column-header',
     allowEditing: true,
     width: 120,
@@ -35,13 +35,13 @@ export function getIsDutyColumn(caption: string, dutyText: string, standbyText: 
  * When isDuty is false (Standby mode), the column is read-only and shows the calculated diversity factor
  * from the backend options. Read-only styling is applied dynamically in onCellPrepared based on row data.
  * 
- * @param caption The translated caption for the column header.
+ * @param textContent The translated text content for the column header.
  * @param translocoService The Transloco service used to translate validation error messages
  */
-export function getDiversityFactorColumn(caption: string, translocoService: TranslocoService): BulkEditColumnOptions {
+export function getDiversityFactorColumn(textContent: string, translocoService: TranslocoService): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.diversityFactor,
-    caption,
+    caption: textContent,
     cssClass: 'column-header',
     dataType: 'number',
     allowEditing: true,
@@ -53,7 +53,7 @@ export function getDiversityFactorColumn(caption: string, translocoService: Tran
         validationCallback: (options: { data: any; value: any; rule: any }) => {
           if (!options.data?.isDuty) return true;
           const validation = options.data?.diversityFactorValidation as NumberValidation | null;
-          return validateNumber(options.value, validation, caption, options.rule, translocoService);
+          return validateNumber(options.value, validation, textContent, options.rule, translocoService);
         }
       },
     ],

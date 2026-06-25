@@ -14,6 +14,7 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   corsaURI: 'https://corsaapi.trimbleplatform.net/corsaservice',
+  localAuthBypass: false,
   protoTcProjectMap: {
     'PROJ-001': { projectId: 'mhwSyBGKZc4', fileId: '9fVQggOQEVo' },
     'PROJ-001-BR': { projectId: 'JiiuYogHUaA' },
@@ -25,6 +26,9 @@ export const environment: IEnvironment = {
     'PROJ-001-KC': { projectId: 'PMr6hI-PdnM' },
     'PROJ-001-TR': { projectId: 'xVAVx8EGCXA' },
     'PROJ-001-MW': { projectId: '25zZZxOcPc8' },
+    'PROJ-001-PK': { projectId: 'yhXagnqTpL0' },
+    'PROJ-001-TG': { projectId: 'AopvqOGC2fk' },
+    'PROJ-001-KE': { projectId: 'wNknSNrUwIs' },
     'PROJ-006': { projectId: 'L8Si60RW_eE', fileId: 'izcShQJB4xM' },
     'PROJ-006-BR': { projectId: 'CXjv4Uy6oVg' },
     'PROJ-006-DV': { projectId: 'rET05IDdPoE' },
@@ -35,5 +39,8 @@ export const environment: IEnvironment = {
     'PROJ-006-KC': { projectId: 'nyGABH-HOWs' },
     'PROJ-006-TR': { projectId: 'GUddiu0kiBU' },
     'PROJ-006-MW': { projectId: 'sEu5IK4DDak' },
+    'PROJ-006-PK': { projectId: 'NG1KX0fHDKo' },
+    'PROJ-006-TG': { projectId: 'mDL_zBRPcgw' },
+    'PROJ-006-KE': { projectId: 'nsS6PBT6dJc' },
   },
 };

@@ -103,6 +103,10 @@ export class ConditionUtils {
             break;
           }
         }
+
+        if (condition.not) {
+          match = ! match;
+        }
       }
 
       // I brought this logic over from WinEst since it is known to work

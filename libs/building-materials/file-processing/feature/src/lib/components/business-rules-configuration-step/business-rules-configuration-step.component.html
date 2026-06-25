@@ -23,7 +23,7 @@
       dataField="targetField"
       caption="EDMS Target Field"
       cellTemplate="targetFieldCellTemplate"
-      [minWidth]="255"
+      [width]="255"
     ></dxi-data-grid-column>
 
     <dxi-data-grid-column
@@ -40,9 +40,54 @@
       [minWidth]="800"
     ></dxi-data-grid-column>
 
-    <div *dxTemplate="let cellData of 'targetFieldCellTemplate'" class="source-field-cell">
-      <div class="source-field-name">{{ cellData.data.targetField }}</div>
-      <div class="sample-values">{{ dataTypeLabels[cellData.data.dataType] || cellData.data.dataType }}</div>
+    <div *dxTemplate="let cellData of 'targetFieldCellTemplate'" class="target-field-cell">
+      <div class="target-field-main">
+        <div class="source-field-name">{{ cellData.data.targetField }}</div>
+        <div class="sample-values">{{ dataTypeLabels[cellData.data.dataType] || cellData.data.dataType }}</div>
+      </div>
+      @if (cellData.data.canDelete && !cellData.data.requiresDeleteConfirmation) {
+        <modus-wc-tooltip content="Remove field" position="top">
+          <button class="row-delete-btn" (click)="deleteRow(cellData.data)">
+            <modus-wc-icon name="delete" size="xs"></modus-wc-icon>
+          </button>
+        </modus-wc-tooltip>
+      } @else if (cellData.data.canDelete && cellData.data.requiresDeleteConfirmation) {
+        <modus-wc-tooltip content="Remove field" position="top">
+          <modus-wc-dropdown-menu
+            [attr.data-field]="cellData.data.targetField"
+            button-color="tertiary"
+            button-size="xs"
+            button-variant="borderless"
+            menu-placement="bottom-start"
+            custom-class="delete-dropdown"
+          >
+            <div slot="button">
+              <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+            </div>
+            <div slot="menu" class="delete-confirmation">
+              <div class="delete-confirmation-title">Remove EDMS Target Field</div>
+              <div class="delete-confirmation-body">Are you sure you want to remove the field?</div>
+              <div class="delete-confirmation-actions">
+                <modus-wc-button
+                  color="tertiary"
+                  size="md"
+                  variant="filled"
+                  (buttonClick)="cancelDeleteRequiredRow(cellData.data.targetField)"
+                >
+                  Keep
+                </modus-wc-button>
+                <modus-wc-button
+                  color="danger"
+                  size="md"
+                  (buttonClick)="confirmDeleteRequiredRow(cellData.data.targetField)"
+                >
+                  Remove
+                </modus-wc-button>
+              </div>
+            </div>
+          </modus-wc-dropdown-menu>
+        </modus-wc-tooltip>
+      }
     </div>
 
     <div
@@ -50,8 +95,6 @@
       class="source-field-cell"
       mepSampleValuesOverflow
       #overflow="sampleValuesOverflow"
-      [collapsedSampleValues]="collapsedSampleValues"
-      [visibleValuesCount]="visibleValuesCount"
     >
       @let fields = cellData.data.sourceFields;
       @let firstField = fields[0];
@@ -117,28 +160,36 @@
     </div>
 
     <div *dxTemplate="let cellData of 'formulaCellTemplate'">
-      <div class="formula-readonly-box">
-        <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
-        @if (cellData.data.formula) {
-          <span
-            mepTextOverflow
-            #formulaOverflow="textOverflow"
-            class="formula-text"
-            [id]="cellData.data.targetField + '-formula'"
-            >{{ cellData.data.formula }}</span
-          >
-          @if (formulaOverflow.isOverflowing()) {
-            <dx-tooltip
-              [target]="'#' + cellData.data.targetField + '-formula'"
-              showEvent="mouseenter"
-              hideEvent="mouseleave"
-              [hideOnOutsideClick]="false"
+      @if (cellData.data.isPending || cellData.data.isRequiredRule) {
+        <modus-wc-button color="primary" size="sm" variant="borderless">
+          <modus-wc-icon name="add" size="xs"></modus-wc-icon>
+          Create New Business Rule
+          <span class="required-asterisk">*</span>
+        </modus-wc-button>
+      } @else {
+        <div class="formula-readonly-box">
+          <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
+          @if (cellData.data.formula) {
+            <span
+              mepTextOverflow
+              #formulaOverflow="textOverflow"
+              class="formula-text"
+              [id]="cellData.data.targetField + '-formula'"
+              >{{ cellData.data.formula }}</span
             >
-              <div *dxTemplate="let d of 'content'">{{ cellData.data.formula }}</div>
-            </dx-tooltip>
+            @if (formulaOverflow.isOverflowing()) {
+              <dx-tooltip
+                [target]="'#' + cellData.data.targetField + '-formula'"
+                showEvent="mouseenter"
+                hideEvent="mouseleave"
+                [hideOnOutsideClick]="false"
+              >
+                <div *dxTemplate="let d of 'content'">{{ cellData.data.formula }}</div>
+              </dx-tooltip>
+            }
           }
-        }
-      </div>
+        </div>
+      }
     </div>
 
     <div
@@ -153,9 +204,16 @@
     </div>
   </dx-data-grid>
   <div class="grid-actions">
-    <modus-wc-button color="tertiary" size="md" variant="borderless">
-      <modus-wc-icon name="add" size="xs"></modus-wc-icon>
-      Select EDMS Target Field
-    </modus-wc-button>
+    <mep-target-field-dropdown
+      [options]="availableTargetFields()"
+      [disabled]="addButtonDisabled()"
+      (fieldSelected)="addTargetField($event)"
+    />
   </div>
 </div>
+
+<mep-update-dictionary-modal
+  [changes]="calculationChanges()"
+  [targetFields]="targetFields()"
+  (confirm)="onConfirmDictionaryUpdate()"
+/>

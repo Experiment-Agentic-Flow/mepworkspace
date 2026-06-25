@@ -150,7 +150,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
   });
 
   describe('Base assembly', () => {
-    describe('Accordian', () => {
+    describe('Accordion', () => {
       it('should set the title to match that of the selected assembly for takeoff', () => {
         coreTakeoffApiMock.activeTakeoff = signal({ id: 'takeoff-1', description: 'Assembly A' } as any);
         createComponent();
@@ -163,6 +163,14 @@ describe('SpecializedTakeoffPanelComponent', () => {
 
         expect(component.takeoffStages()[1].title).toBe(
           'assembliesTakeoffFeature.specializedTakeoffPanel.accessoriesTitle'
+        );
+      });
+
+      it('should use transloco key for wiring accordion title', () => {
+        createComponent();
+
+        expect(component.takeoffStages()[2].title).toBe(
+          'assembliesTakeoffFeature.specializedTakeoffPanel.wiringTitle'
         );
       });
 

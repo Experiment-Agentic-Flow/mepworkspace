@@ -5,39 +5,39 @@ tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'nx-mcp-s
 user-invocable: true
 disable-model-invocation: false
 handoffs:
-  - label: "Step 1: Analyze Requirements"
+  - label: "Step 3: Analyze Requirements"
     agent: Jira Analyst
     prompt: "Analyze the Jira ticket and produce a Requirement Brief. Include YAML frontmatter with issueKey, issueType, isEpic, isSpike."
     send: false
-  - label: "Step 2: Route Validation"
+  - label: "Step 4: Route Validation"
     agent: Specs Workflow Orchestrator
     prompt: "Determine agent routing based on issueType from Requirement Brief YAML frontmatter. Read .github/skills/specs-workflow-routing/SKILL.md for the routing matrix. Populate routing.techResearcherAgent, routing.specsWriterAgent, and routing.specFilename in workflow state."
     send: false
-  - label: "Step 3: Research Codebase (Story/Task/Bug/Regression Bug)"
+  - label: "Step 5: Research Codebase (Story/Task/Bug/Regression Bug)"
     agent: Tech Researcher (Story)
     prompt: "Research the codebase using the Requirement Brief above. Produce Technical Context with backend service validation."
     send: false
-  - label: "Step 3: Research Codebase (Epic)"
+  - label: "Step 5: Research Codebase (Epic)"
     agent: Tech Researcher (Epic)
     prompt: "Research the codebase for Epic milestone planning and cross-team coordination."
     send: false
-  - label: "Step 3: Research Codebase (Spike)"
+  - label: "Step 5: Research Codebase (Spike)"
     agent: Tech Researcher (Spike)
     prompt: "Research the codebase for experiment design and timebox planning."
     send: false
-  - label: "Step 4: Generate Spec (Story/Task/Bug/Regression Bug)"
+  - label: "Step 6: Generate Spec (Story/Task/Bug/Regression Bug)"
     agent: Specs Writer (Story)
     prompt: "Generate the Spec document from Requirement Brief and Technical Context. Use edit/createFile tool and resolve filename from routing matrix."
     send: false
-  - label: "Step 4: Generate Spec (Epic)"
+  - label: "Step 6: Generate Spec (Epic)"
     agent: Specs Writer (Epic)
     prompt: "Generate the Epic Spec document with Milestones and child ticket breakdown."
     send: false
-  - label: "Step 4: Generate Spec (Spike)"
+  - label: "Step 6: Generate Spec (Spike)"
     agent: Specs Writer (Spike)
     prompt: "Generate the Spike Spec document with Experiment Plan and Success/Failure Criteria."
     send: false
-  - label: "Step 5: Validate Quality"
+  - label: "Step 7: Validate Quality"
     agent: Spec Reviewer
     prompt: "Validate the generated Spec for quality and completeness. Cross-validate against Technical Context. Return qualityBucket, qualityScore, and report findings."
     send: false
@@ -87,14 +87,43 @@ This file owns workflow execution order, transition guards, and minimal integrat
 
 ## Core Workflow
 
-### Step 0: Initialize Workflow
+### Step 1: Session Resume Check
 
-**Action**: Create initial workflow state
+**Action**: Before initializing, check for an existing state file.
+
+1. Check for `docs/specs/{JIRA_KEY}/specs-workflow-state.yml`.
+2. If **not found**: proceed to Step 2 (Initialize) normally.
+3. If **found**: read `currentStep` and `resumable`.
+   - **Terminal state** (`complete`, `error`, `terminated`, `aborted`): display run summary (completedSteps, startedAt) and ask "Start fresh? (y/n)". If yes: keep `BRIEF-{KEY}.md`, delete any stale `CONTEXT-{KEY}.md` and draft SPEC files, proceed to Step 2 (Initialize). If no: exit.
+   - **Resumable state**: display resume prompt:
+     ```
+     ⏸ Interrupted workflow found for {JIRA_KEY}
+     Last step: {currentStep}  |  Interrupted at: {interruptedAt}
+     Completed: {completedSteps}
+
+     Resume from {currentStep}? (resume/restart/cancel)
+     ```
+   - If `resume`: skip completed steps using the Resume Decision Table in `specs-workflow-state-machine/SKILL.md`. Restore `options` from state (e.g. `options.reviewContext`).
+   - If `restart`: delete stale CONTEXT and SPEC drafts, proceed to Step 2 (Initialize).
+   - If `cancel`: exit.
+
+### Step 2: Initialize Workflow
+
+**Action**: Create initial workflow state and persist to file.
 
 ```yaml
-workflowId: specs-{JIRA_KEY}-{timestamp}
+workflowId: wf-{JIRA_KEY}-{YYYYMMDDTHHmmssZ}
 workflowType: specs-generation
 currentStep: init
+resumable: true
+interruptedAt: null
+completedSteps: []
+options:
+  reviewContext: {true if --review-context flag passed, else false}
+researchCheckpoints: []
+contextVersion: null
+pauseReason: null
+pendingDecision: null
 ticket:
   key: {JIRA_KEY}
 artifacts:
@@ -103,9 +132,11 @@ artifacts:
   specFile: pending
 ```
 
+Write this state to `docs/specs/{JIRA_KEY}/specs-workflow-state.yml` (create the directory if absent).
+
 See "Specs Workflow State Schema" section below for the full state schema.
 
-### Step 1: Analyze Requirements (ANALYZE)
+### Step 3: Analyze Requirements (ANALYZE)
 
 **Agent**: `Jira Analyst`
 
@@ -115,13 +146,14 @@ See "Specs Workflow State Schema" section below for the full state schema.
 1. Invoke Jira Analyst with ticket key
 2. Receive Requirement Brief file from `docs/specs/{JIRA_KEY}/`
 3. Extract `issueType`, `isEpic`, `isSpike` from output
-   > `Regression Bug` does not have a dedicated boolean flag — it is handled by the routing matrix lookup in Step 2. When `issueType` is `Regression Bug`, `isEpic` and `isSpike` are both `false` and routing resolves to `Tech Researcher (Story)` / `Specs Writer (Story)`.
-4. Update workflow state: `currentStep: route`
+   > `Regression Bug` does not have a dedicated boolean flag — it is handled by the routing matrix lookup in Step 4 (Route Validation). When `issueType` is `Regression Bug`, `isEpic` and `isSpike` are both `false` and routing resolves to `Tech Researcher (Story)` / `Specs Writer (Story)`.
+4. Update workflow state: `currentStep: route`. Add `analyze` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/specs-workflow-state.yml`.
 
 **State Update**:
 ```yaml
 currentStep: route
 previousStep: analyze
+completedSteps: [analyze]
 ticket:
   issueType: {extracted}
 artifacts:
@@ -130,7 +162,7 @@ artifacts:
 
 **On Error**: See "Error Recovery" section
 
-### Step 2: Route Validation (ROUTE)
+### Step 4: Route Validation (ROUTE)
 
 **Action**: Determine agent routing based on `issueType`
 
@@ -138,6 +170,10 @@ artifacts:
 
 - Read `.github/skills/specs-workflow-routing/SKILL.md` and use the Routing Matrix to look up `techResearcherAgent`, `specsWriterAgent`, and `specFilename` for the detected `issueType`.
 - Populate `routing.techResearcherAgent` and `routing.specsWriterAgent` with the typed agent names from the matrix (e.g., `Tech Researcher (Story)`, `Specs Writer (Epic)`). **Do NOT hardcode agent names here** — always derive them from the routing skill.
+
+**Disk-Existence Gate** (REQUIRED before ROUTE completes):
+- Verify `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` exists on disk.
+- If missing → return to ANALYZE with error: `"BRIEF file not found on disk. Re-run Jira Analyst before routing."`
 
 **State Update**:
 ```yaml
@@ -153,7 +189,7 @@ routing:
 
 **Validation Gate**: If `issueType` is missing or invalid, return to ANALYZE with error.
 
-### Step 3: Technical Research (RESEARCH)
+### Step 5: Technical Research (RESEARCH)
 
 **Agent**: `{routing.techResearcherAgent}` — typed agent selected during ROUTE step (`Tech Researcher (Story)`, `Tech Researcher (Epic)`, or `Tech Researcher (Spike)`)
 
@@ -172,15 +208,56 @@ routing:
    - Record user decision in `backendValidationDecision` (continue | stop)
    - If stop: terminate workflow with error report
    - If continue: set `backendValidationOverride: true` and capture notes
-7. **Blocking Condition**: Do NOT proceed to GENERATE unless:
+7. **Ambiguity Gate** (REQUIRED — see `.github/skills/specs-ambiguity-detection/SKILL.md` for gate UI and resolution flow):
+   - Read the `assumptions` block from `CONTEXT-{JIRA_KEY}.md` YAML frontmatter.
+   - If any entry has `blocking: true`:
+     - Set `currentStep: paused`, `pauseReason: ambiguity-gate`, `pendingDecision: { assumptions: [{blocking entries}] }`. Write state.
+     - Display the gate UI defined in `specs-ambiguity-detection/SKILL.md § Orchestrator Gate`.
+     - On user **resolution** → re-invoke the Tech Researcher with clarification prepended. Reset `researchCheckpoints` to `[]` and re-enter from checkpoint `contextWritten`. After re-run, re-read assumptions and re-check for remaining `blocking: true` entries.
+     - On user **accept-as-is** → convert entries to `blocking: false` in state record (do NOT modify CONTEXT file). Add `ambiguityGateResolved` to `researchCheckpoints`.
+     - On user **abort** → set `currentStep: aborted`. Retain BRIEF. Exit.
+   - If no `blocking: true` entries: add `ambiguityGateResolved` to `researchCheckpoints` and continue.
+
+8. **Review Context Gate** (only when `options.reviewContext: true`):
+   - Extract a compact Research Summary from `CONTEXT-{JIRA_KEY}.md`:
+     - Impacted projects (list, max 5 — show count if more)
+     - Backend services required: Yes/No
+     - Key implementation approach (1 sentence)
+     - Shared libraries touched: Yes/No
+     - Top risk (1 sentence)
+   - Set `currentStep: paused`, `pauseReason: review-context-approval`, `pendingDecision: { summary: [...], lastContextPath: 'docs/specs/{KEY}/CONTEXT-{KEY}.md' }`. Write state.
+   - Display to user:
+     ```
+     📋 Research Summary — {JIRA_KEY}
+     Impacted projects: {list}
+     Backend services: {Yes/No}
+     Approach: {1-sentence summary}
+     Shared libs: {Yes/No}
+     Top risk: {1-sentence}
+
+     Continue to spec generation, or provide feedback to revise the Technical Context?
+     (approve / provide feedback)
+     ```
+   - **If approved**: add `reviewContextGateResolved` to `researchCheckpoints` and continue.
+   - **If feedback provided**: classify the feedback:
+     - **Scope, backend needs, or shared-lib impact change** → full research refresh: reset `researchCheckpoints: []`, prepend feedback as context, re-invoke the Tech Researcher. After the re-run, re-apply all gates from `researchValidationComplete` onward. Re-present the Research Summary when all gates resolve — the user may provide further feedback; the `--review-context` guarantee applies to each cycle.
+     - **Localised clarification** (file path correction, missing detail, wording fix that doesn't change scope) → pass structured revision notes to the Tech Researcher: `{ sections: [list of section headings], feedback: string, preserveContext: true }`. The Tech Researcher updates only the flagged sections (see Revision Mode in the Tech Researcher agents). After revision, re-run the ambiguity gate and backend gate on the updated CONTEXT, then re-present the Research Summary once. Proceed to GENERATE without another feedback round.
+   - Append orchestrator audit log entry for this decision.
+
+9. **Blocking Condition**: Do NOT proceed to GENERATE unless:
    - Quality validation passes (all checkpoints above), AND
-   - `backendValidationDecision == continue` (if validation failed) OR `backendValidationPassed == true`
-8. Update workflow state: `currentStep: generate`
+   - `backendValidationDecision == continue` (if validation failed) OR `backendValidationPassed == true`, AND
+   - `ambiguityGateResolved` is in `researchCheckpoints`, AND
+   - `reviewContextGateResolved` is in `researchCheckpoints` (if `options.reviewContext: true`)
+10. Update workflow state: `currentStep: generate`. Add `research` to `completedSteps`. Set `contextVersion` to the last-modified timestamp of `CONTEXT-{JIRA_KEY}.md`. Write updated state to `docs/specs/{JIRA_KEY}/specs-workflow-state.yml`.
 
 **State Update**:
 ```yaml
 currentStep: generate
 previousStep: research
+completedSteps: [analyze, route, research]
+researchCheckpoints: [contextWritten, researchValidationComplete, backendGateResolved, ambiguityGateResolved, reviewContextGateResolved]
+contextVersion: {last-modified timestamp of CONTEXT file}
 artifacts:
   technicalContext: present
   technicalContextPath: 'docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md'
@@ -192,7 +269,7 @@ validation:
   backendValidationNotes: {optional}
 ```
 
-### Step 4: Generate Spec (GENERATE)
+### Step 6: Generate Spec (GENERATE)
 
 **Agent**: `{routing.specsWriterAgent}` — typed agent selected during ROUTE step (`Specs Writer (Story)`, `Specs Writer (Epic)`, or `Specs Writer (Spike)`)
 
@@ -200,12 +277,13 @@ validation:
 1. Pass Requirement Brief, Technical Context, and required workflow flags to Specs Writer. MUST explicitly embed `backendValidationOverride: true|false` in the subagent prompt — the Specs Writer runs as a stateless subagent and cannot read in-memory state directly.
 2. Specs Writer creates file using `edit/createFile` tool
 3. Verify file creation succeeded
-4. Update workflow state: `currentStep: validate`
+4. Update workflow state: `currentStep: validate`. Add `generate` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/specs-workflow-state.yml`.
 
 **State Update**:
 ```yaml
 currentStep: validate
 previousStep: generate
+completedSteps: [analyze, route, research, generate]
 artifacts:
   specFile: present
   specFilePath: 'docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}[-Epic|-Spike].md'
@@ -213,7 +291,12 @@ artifacts:
 
 **Validation Gate**: If file creation fails, return with HARD STOP and remediation steps.
 
-### Step 5: Reviewer Validation (VALIDATE)
+### Step 7: Reviewer Validation (VALIDATE)
+
+**Pre-Validation Gate** (REQUIRED — orchestrator-enforced before invoking Spec Reviewer):
+- Verify `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` exists on disk. If missing → **HARD STOP** with remediation: `"BRIEF file not found. Cannot validate Spec without requirements source."`
+- Verify `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` exists on disk. If missing → **HARD STOP** with remediation: `"CONTEXT file not found. Re-run Technical Research before validation."`
+- Only proceed to invoke the Spec Reviewer when both files are confirmed present on disk.
 
 **Agent**: `Spec Reviewer` — dedicated Spec document quality reviewer
 
@@ -246,12 +329,14 @@ artifacts:
    - `failedImportantGates`: the list of failed important gate names
    - `status`: `accepted` if `qualityBucket === 'proceed'`, otherwise `pending`
    The reviewer must NOT write files — the orchestrator owns this write.
-6. Update workflow state: `currentStep: complete`
+6. Update workflow state: `currentStep: complete`. Add `validate` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/specs-workflow-state.yml`. Then **archive**: move `specs-workflow-state.yml` to `docs/specs/{JIRA_KEY}/archive/specs-workflow-state-{workflowId}.yml` (create `archive/` directory if absent).
 
 **State Update**:
 ```yaml
 currentStep: complete
 previousStep: validate
+resumable: false
+completedSteps: [analyze, route, research, generate, validate]
 validation:
   qualityScore: {score}
   qualityBucket: proceed | iterate | abort
@@ -262,7 +347,7 @@ validation:
 
 **Reviewer Decision Gate**: Only proceed to COMPLETE when reviewer returns `qualityBucket: proceed` or approved post-iteration continuation per transition guards.
 
-### Step 6: Complete Workflow (COMPLETE)
+### Step 8: Complete Workflow (COMPLETE)
 
 **Action**: Produce final summary for user
 
@@ -376,10 +461,10 @@ This orchestrator should emit normalized error payloads and avoid redefining tem
 
 - **Automated Steps**: All steps (Init → Analyze → Route → Research → Generate → Validate → Complete) are fully automated
 - **User Decision Points**:
-  - **Step 2 (Research)**: If backend validation fails, PAUSE and prompt user (continue or stop)
+  - **Step 5 (Research)**: If backend validation fails, PAUSE and prompt user (continue or stop)
     - Workflow blocked until explicit user decision captured
     - User choice determines whether to proceed to Generate step
-  - **Step 4 (Validate)**: Quality gate may trigger iteration if reviewer returns `qualityBucket: iterate` (up to 2 cycles)
+  - **Step 7 (Validate)**: Quality gate may trigger iteration if reviewer returns `qualityBucket: iterate` (up to 2 cycles)
 
 ## Jira Operations Policy
 
@@ -398,9 +483,38 @@ This orchestrator should emit normalized error payloads and avoid redefining tem
 - ❌ Link issues
 - ❌ Change assignee, priority, or labels
 
+## Audit Log Policy
+
+The orchestrator maintains `docs/specs/{JIRA_KEY}/audit.log` (append-only, never overwrite). All subagents also append to this file (see their individual Audit Log Policy sections). The orchestrator additionally appends entries for user-override decisions that subagents never see:
+
+- Backend validation override (user chose "continue" after failure)
+- Ambiguity gate resolution (user resolved, accepted-as-is, or aborted)
+- `--review-context` gate decision (user provided feedback or approved)
+- Manual route override (user corrected detected issue type)
+
+Entry format for orchestrator decisions:
+```
+## {workflowId} | {ISO-8601-timestamp} | specs-workflow-orchestrator
+Decision: {decision description — e.g., "user accepted backend validation failure; backendValidationOverride=true"}
+Output: {state file updated | no artifact}
+Warnings: {any warnings or "none"}
+```
+
+At COMPLETE, append a final summary entry:
+```
+## {workflowId} | {ISO-8601-timestamp} | specs-workflow-orchestrator
+Decision: workflow complete; qualityBucket={proceed|iterate}; qualityScore={N}
+Output: docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}*.md
+Warnings: {any accumulated warnings or "none"}
+```
+
+**Pass `workflowId` to all subagents** in the invocation prompt so they can include it in their audit log entries. The `workflowId` is generated in Step 2 (Initialize) and is available in `workflowState.workflowId` for all subsequent steps.
+
+---
+
 ## Workflow Flags
 
-No flags.
+- `--review-context`: After Tech Research completes, pause and show a Research Summary before invoking the Spec Writer. Persisted to `options.reviewContext` in state so it survives interruption.
 
 ## Agent Invocation Patterns
 

@@ -23,7 +23,15 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
-import { ModusWcDropdownMenu, ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
+import {
+  ModusWcAlert,
+  ModusWcButton,
+  ModusWcDropdownMenu,
+  ModusWcIcon,
+  ModusWcMenuItem,
+  ModusWcToast,
+  ModusWcTooltip,
+} from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-file-processing-step-header',
@@ -36,6 +44,10 @@ import { ModusWcDropdownMenu, ModusWcIcon, ModusWcTooltip } from '@trimble-oss/m
     ModusWcDropdownMenu,
     ModusWcIcon,
     ModusWcTooltip,
+    ModusWcButton,
+    ModusWcAlert,
+    ModusWcToast,
+    ModusWcMenuItem,
   ],
   templateUrl: './file-processing-step-header.component.html',
   styleUrls: ['./file-processing-step-header.component.scss'],
@@ -61,6 +73,11 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     initialValue: [],
   });
   readonly isPrimaryKeyMissing = computed(() => this.primaryKeyTargetFields().length === 0);
+  private readonly pendingCalculationFields = toSignal(this.fileProcessingFacade.pendingCalculationFields$, {
+    initialValue: [],
+  });
+  readonly businessRulesPendingCount = computed(() => this.pendingCalculationFields().length);
+  readonly businessRulesPendingFields = computed(() => this.pendingCalculationFields());
 
   readonly fileId = toSignal(this.route.params);
   readonly file = signal<FileJob | null>(null);
@@ -74,6 +91,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
   readonly isComparisonStep = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
   readonly isBusinessRulesStep = computed(() => this.currentStep() === ProcessingStep.BusinessRules);
+  readonly isPendingFieldsPopupOpen = signal(false);
   readonly comparisonSummary = toSignal(this.fileProcessingFacade.comparisonResults$);
   readonly continueButton = computed(() =>
     this.isComparisonStep()
@@ -163,7 +181,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       .subscribe((file) => {
         this.isFileLoading.set(false);
         this.file.set(file);
-        if (file.activeStep) {
+        if (!this.route.firstChild && file.activeStep) {
           const step = STEP_ROUTE_MAP[file.activeStep];
           this.navigateToStep(step);
         }
@@ -207,6 +225,14 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   hideRequiredFieldsPopup(): void {
     this.isRequiredFieldsPopupOpen.set(false);
+  }
+
+  showPendingFieldsPopup(): void {
+    this.isPendingFieldsPopupOpen.set(true);
+  }
+
+  hidePendingFieldsPopup(): void {
+    this.isPendingFieldsPopupOpen.set(false);
   }
 
   onKeepEditing(): void {
