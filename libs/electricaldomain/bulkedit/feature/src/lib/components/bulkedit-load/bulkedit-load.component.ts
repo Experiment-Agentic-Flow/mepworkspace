@@ -174,7 +174,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         diversityFactorValidation: displayable.displayableDiversityFactor?.diversityFactorValidation ?? null,
         isDuty: load.diversity?.isDuty ?? null,
 
-        maxCableSize: load.cableSizing?.maxCableSize ?? null,
+        maxCableSize: (displayable.displayableMaxCableSize?.available ?? false)
+          ? (load.cableSizing?.maxCableSize ?? null)
+          : undefined,
 
         applyGlobalLimit: load.voltageDrop?.useGlobalLimit ?? null,
         maxCableSizeDisplay: displayable.displayableMaxCableSize?.maxCableSizeDisplayValue ?? '',
