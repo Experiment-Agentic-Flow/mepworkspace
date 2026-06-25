@@ -1,6 +1,5 @@
 {
-  "bidBreakdowns": "Bid Breakdowns",
-  "calculationFailed": "Bid breakdown calculation failed.",
+  "bidBreakdowns": "Bid Breakdowns",  
   "bidBreakdownDefinitionsGrid": {
     "columns": {
       "name": "Name",

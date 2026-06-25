@@ -1,4 +1,4 @@
-import { CalculationStatusState } from "../..";
+import { CalculationStatusState } from './bid-breakdown-states.model';
 
 export interface BidBreakdown {
   id: string;
