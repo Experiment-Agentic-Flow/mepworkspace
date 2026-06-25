@@ -91,6 +91,21 @@ describe('Distributor Onboarding Actions', () => {
     expect(action.type).toEqual('[Distributor Onboarding] Modify Comment Failure');
   });
 
+  it('should return modify transition action', () => {
+    const action = new DistributorOnboardingActions.ModifyTransition(undefined as any, undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Modify Transition');
+  });
+
+  it('should return modify transition success action', () => {
+    const action = new DistributorOnboardingActions.ModifyTransitionSuccess();
+    expect(action.type).toEqual('[Distributor Onboarding] Modify Transition Success');
+  });
+
+  it('should return modify transition failure action', () => {
+    const action = new DistributorOnboardingActions.ModifyTransitionFailure(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Modify Transition Failure');
+  });
+
   it('should return generate integrations report action', () => {
     const action = new DistributorOnboardingActions.GenerateIntegrationsReport(undefined as any);
     expect(action.type).toEqual('[Distributor Onboarding] Generate Integrations Report');

@@ -9,13 +9,13 @@ import * as DistributorOnboardingActions from './distributor-onboarding.actions'
 import { IntegrationDetails } from '../models/responses/integration-details.model';
 import { Transition } from '../models/responses/transition.model';
 import { Comment } from '../models/responses/comment.model';
-import { CreateComment } from '../models/requests/create-commnet.model';
 import { CommentCreated } from '../models/responses/comment-created.model';
-import { UpdateComment } from '../models/requests/update-comment.model';
+import { PatchOperation } from '../models/requests/patch-operation.model';
 import { HttpResponse } from '@angular/common/http';
 import { Activity } from '../models/responses/activity.model';
 import { CreateTransition } from '../models/requests/create-transition.model';
 import { TransitionCreated } from '../models/responses/transition-created.model';
+import { CreateComment } from '../models/requests/create-comment.model';
 
 describe('Distributor Onboarding Effects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -109,6 +109,7 @@ describe('Distributor Onboarding Effects', () => {
     createComment: jest.fn(),
     createTransition: jest.fn(),
     updateComment: jest.fn(),
+    updateTransition: jest.fn(),
     getIntegrations: jest.fn(),
     getActivities: jest.fn(),
     getIntegrationDetails: jest.fn(),
@@ -264,9 +265,9 @@ describe('Distributor Onboarding Effects', () => {
   describe('modifyComment$', () => {
     it('should dispatch the ModifyCommentSuccess action when modify comment operation succeeds', () => {
       const commentId = 'comment-123';
-      const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+      const updateRequest: PatchOperation = { op: "Add", path: "/comment", value: "updated" };
       
-      actions$ = of(new DistributorOnboardingActions.ModifyComment(commentId, updateRequest));
+      actions$ = of(new DistributorOnboardingActions.ModifyComment(commentId, [updateRequest]));
 
       const emits = [] as any[];
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
@@ -286,9 +287,9 @@ describe('Distributor Onboarding Effects', () => {
     it('should dispatch the ModifyCommentFailure action when modify comment operation fails', () => {
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       const commentId = 'comment-123';
-      const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+      const updateRequest: PatchOperation = { op: "Add", path: "/comment", value: "updated" };
       
-      actions$ = of(new DistributorOnboardingActions.ModifyComment(commentId, updateRequest));
+      actions$ = of(new DistributorOnboardingActions.ModifyComment(commentId, [updateRequest]));
 
       const emits = [] as any[];
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
@@ -313,9 +314,9 @@ describe('Distributor Onboarding Effects', () => {
     [400, 401, 403, 500].forEach((statusCode) => {
       it(`should dispatch the ModifyCommentFailure action when modify comment operation returns ${statusCode}`, () => {
         const commentId = 'comment-123';
-        const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+        const updateRequest: PatchOperation = { op: "Add", path: "/comment", value: "updated" };
 
-        actions$ = of(new DistributorOnboardingActions.ModifyComment(commentId, updateRequest));
+        actions$ = of(new DistributorOnboardingActions.ModifyComment(commentId, [updateRequest]));
 
         const emits = [] as any[];
         const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
@@ -330,6 +331,79 @@ describe('Distributor Onboarding Effects', () => {
 
         expect(updateCommentSpy).toHaveBeenCalled();
         expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.ModifyCommentFailure('Failed to modify comment.'));
+      });
+    });
+  });
+
+  describe('modifyTransition$', () => {
+    it('should dispatch the ModifyTransitionSuccess action when modify transition operation succeeds', () => {
+      const transitionId = 'transition-123';
+      const updateRequest: PatchOperation = { op: "Add", path: "/transition", value: "updated" };
+      
+      actions$ = of(new DistributorOnboardingActions.ModifyTransition(transitionId, [updateRequest]));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const updateTransitionSpy = jest
+        .spyOn(distributorOnboardingService, 'updateTransition')
+        .mockReturnValue(of(new HttpResponse<void>({ status: 204 })));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.modifyTransition$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(updateTransitionSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.ModifyTransitionSuccess());
+    });
+
+    it('should dispatch the ModifyTransitionFailure action when modify transition operation fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      const transitionId = 'transition-123';
+      const updateRequest: PatchOperation = { op: "Add", path: "/transition", value: "updated" };
+      
+      actions$ = of(new DistributorOnboardingActions.ModifyTransition(transitionId, [updateRequest]));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const updateTransitionSpy = jest
+        .spyOn(distributorOnboardingService, 'updateTransition')
+        .mockReturnValue(throwError('Fake Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.modifyTransition$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(updateTransitionSpy).toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('Modify Transition Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.ModifyTransitionFailure('Fake Error')
+      );
+
+      consoleSpy.mockRestore();
+    });
+
+    [400, 401, 403, 500].forEach((statusCode) => {
+      it(`should dispatch the ModifyTransitionFailure action when modify transition operation returns ${statusCode}`, () => {
+        const transitionId = 'transition-123';
+        const updateRequest: PatchOperation = { op: "Add", path: "/transition", value: "updated" };
+
+        actions$ = of(new DistributorOnboardingActions.ModifyTransition(transitionId, [updateRequest]));
+
+        const emits = [] as any[];
+        const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+        const updateTransitionSpy = jest
+          .spyOn(distributorOnboardingService, 'updateTransition')
+          .mockReturnValue(of(new HttpResponse<void>({ status: statusCode })));
+
+        const effect = TestBed.inject(DistributorOnboardingEffects);
+        effect.modifyTransition$.subscribe((result) => {
+          emits.push(result);
+        });
+
+        expect(updateTransitionSpy).toHaveBeenCalled();
+        expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.ModifyTransitionFailure('Failed to modify transition.'));
       });
     });
   });

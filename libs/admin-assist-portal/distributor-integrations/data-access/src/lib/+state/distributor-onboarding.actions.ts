@@ -4,7 +4,7 @@ import { GenerateReport } from "../models/requests/generate-report.model";
 import { Report } from "../models/responses/report.model";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { CreateComment } from "../models/requests/create-comment.model";
-import { UpdateComment } from "../models/requests/update-comment.model";
+import { PatchOperation } from "../models/requests/patch-operation.model";
 import { Activity } from "../models/responses/activity.model";
 import { CreateTransition } from "../models/requests/create-transition.model";
 
@@ -32,6 +32,10 @@ export enum DistributorOnboardingActionTypes {
   ModifyComment = '[Distributor Onboarding] Modify Comment',
   ModifyCommentSuccess = '[Distributor Onboarding] Modify Comment Success',
   ModifyCommentFailure = '[Distributor Onboarding] Modify Comment Failure',
+
+  ModifyTransition = '[Distributor Onboarding] Modify Transition',
+  ModifyTransitionSuccess = '[Distributor Onboarding] Modify Transition Success',
+  ModifyTransitionFailure = '[Distributor Onboarding] Modify Transition Failure',
 
   GenerateIntegrationsReport = '[Distributor Onboarding] Generate Integrations Report',
   GenerateIntegrationsReportSuccess = '[Distributor Onboarding] Generate Integrations Report Success',
@@ -114,7 +118,7 @@ export class AddTransitionFailure implements Action {
 
 export class ModifyComment implements Action {
   readonly type = DistributorOnboardingActionTypes.ModifyComment;
-  constructor(public commentId: string, public request: Array<UpdateComment>) {}
+  constructor(public commentId: string, public request: Array<PatchOperation>) {}
 }
 
 export class ModifyCommentSuccess implements Action {
@@ -123,6 +127,20 @@ export class ModifyCommentSuccess implements Action {
 
 export class ModifyCommentFailure implements Action {
   readonly type = DistributorOnboardingActionTypes.ModifyCommentFailure;
+  constructor(public error: any) {}
+}
+
+export class ModifyTransition implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyTransition;
+  constructor(public transitionId: string, public request: Array<PatchOperation>) {}
+}
+
+export class ModifyTransitionSuccess implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyTransitionSuccess;
+}
+
+export class ModifyTransitionFailure implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyTransitionFailure;
   constructor(public error: any) {}
 }
 
@@ -160,6 +178,9 @@ export type DistributorOnboardingActionsUnion =
   | ModifyComment
   | ModifyCommentSuccess
   | ModifyCommentFailure
+  | ModifyTransition
+  | ModifyTransitionSuccess
+  | ModifyTransitionFailure
   | GenerateIntegrationsReport
   | GenerateIntegrationsReportSuccess
   | GenerateIntegrationsReportFailure;

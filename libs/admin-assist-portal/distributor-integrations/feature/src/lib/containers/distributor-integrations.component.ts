@@ -7,7 +7,7 @@ import {
   IntegrationStatusEnum, 
   Report, 
   TransitionStatusEnum, 
-  UpdateComment, 
+  PatchOperation, 
   workflowByIntegrationType
 } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
@@ -86,7 +86,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
         op: "add",
         path: "/IsDeleted",
         value: true
-      } as UpdateComment;
+      } as PatchOperation;
 
       this.distributorOnboardingFacade.updateComment(this.commentId, [request]);
 

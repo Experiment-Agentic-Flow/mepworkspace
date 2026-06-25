@@ -22,7 +22,10 @@ import {
   LoadIntegrationsSuccess, 
   ModifyComment,
   ModifyCommentFailure,
-  ModifyCommentSuccess
+  ModifyCommentSuccess,
+  ModifyTransition,
+  ModifyTransitionFailure,
+  ModifyTransitionSuccess
 } from './distributor-onboarding.actions';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { CommentCreated } from '../models/responses/comment-created.model';
@@ -91,6 +94,26 @@ export class DistributorOnboardingEffects {
           catchError((error) => {
             console.error('Modify Comment Error:', error);
             return of(new ModifyCommentFailure(error));
+          })
+        );
+      })
+  ));
+
+  modifyTransition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.ModifyTransition),
+      switchMap((action: ModifyTransition) => {
+        return this.distributorOnboardingService.updateTransition(action.transitionId, action.request).pipe(
+          map((response: HttpResponse<void>) => {
+            if(response.status === 204) {
+              return new ModifyTransitionSuccess();
+            } else {
+              return new ModifyTransitionFailure('Failed to modify transition.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Modify Transition Error:', error);
+            return of(new ModifyTransitionFailure(error));
           })
         );
       })

@@ -12,12 +12,13 @@ import {
   LoadActivities,
   LoadIntegrationDetails, 
   LoadIntegrations, 
-  ModifyComment 
+  ModifyComment, 
+  ModifyTransition
 } from "./distributor-onboarding.actions";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { map, Observable } from "rxjs";
 import { CreateComment } from "../models/requests/create-comment.model";
-import { UpdateComment } from "../models/requests/update-comment.model";
+import { PatchOperation } from "../models/requests/patch-operation.model";
 import { CreateTransition } from "../models/requests/create-transition.model";
 
 @Injectable({
@@ -39,6 +40,8 @@ export class DistributorOnboardingFacade {
   isAddTransitionFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionFailure)) as Observable<void>;
   isModifyCommentSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentSuccess)) as Observable<void>;
   isModifyCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentFailure)) as Observable<void>;
+  isModifyTransitionSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionSuccess)) as Observable<void>;
+  isModifyTransitionFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionFailure)) as Observable<void>;
   isLoadIntegrationsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationsFailure)) as Observable<void>;
   isLoadIntegrationDetailsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure)) as Observable<void>;
   isLoadActivitiesFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadActivitiesFailure)) as Observable<void>;
@@ -54,8 +57,12 @@ export class DistributorOnboardingFacade {
     this.store.dispatch(new AddTransition(request));
   }
 
-  updateComment(commentId: string, request: Array<UpdateComment>) {
+  updateComment(commentId: string, request: Array<PatchOperation>) {
     this.store.dispatch(new ModifyComment(commentId, request));
+  }
+
+  updateTransition(transitionId: string, request: Array<PatchOperation>) {
+    this.store.dispatch(new ModifyTransition(transitionId, request));
   }
 
   getIntegrations() {
