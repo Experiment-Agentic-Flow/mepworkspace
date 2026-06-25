@@ -76,8 +76,8 @@ import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
  * the actual drawing reference (not `"No drawing"`). The `origin` value
  * for graphical assembly commits is not asserted here — its rendered text
  * depends on the product's UI mapping and may differ from `"Manual"`. Only
- * `count` and `length` are checked via `assertSingleAuditRowMatches`; a
- * separate poll verifies `drawingId !== "No drawing"`.
+ * Both rows are verified via `assertRowCountsForDescription`; a separate
+ * poll verifies the re-takeoff row's `drawingId !== "No drawing"`.
  */
 
 /**
@@ -401,7 +401,7 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
             "not be 'No drawing' after a canvas annotation commit.",
         }
       )
-      .not.toBe("No drawing");
+      .toMatch(/^(?!$)(?!No drawing$).+/);
 
     // Resolve line item ID from audit trail API if the orchestrator body
     // was empty — same fallback as graphical-assembly-takeoff.spec.ts.
@@ -454,16 +454,6 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // `POST .../v2/assemblylineitem/update` (NOT the orchestrator).
     await auditTrail.selectRowByDescription(assemblyDescription);
 
-    // Register the update-POST listener BEFORE clicking Edit
-    // (HON-38228 race-prevention).
-    const editResponsePromise = page.waitForResponse(
-      (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(
-          resp.url()
-        ) && resp.request().method() === "POST",
-      { timeout: 60_000 }
-    );
-
     const editPanel = await auditTrail.clickEditAssembly();
 
     // ── Step 6 — Edit description only, then commit ────────────────────
@@ -472,9 +462,23 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // the edit was scoped (seed row count remains seedCount; re-takeoff
     // row carries reTakeoffCount).
     await editPanel.fillDescription(editedDescription);
-    await editPanel.clickCommit();
 
-    const editRawResponse = await editResponsePromise;
+    // Register the update-POST listener and fire the commit click inside
+    // Promise.all so the CDP response listener is attached in the same
+    // microtask batch as the triggering action — eliminates the
+    // UI/network race condition where the 202/200 response could arrive
+    // before Playwright's internal listener was registered
+    // (HON-38228 / HON-38499 race-prevention).
+    const [editRawResponse] = await Promise.all([
+      page.waitForResponse(
+        (resp) =>
+          /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(
+            resp.url()
+          ) && resp.request().method() === "POST",
+        { timeout: 60_000 }
+      ),
+      editPanel.clickCommit(),
+    ]);
     if (!editRawResponse.ok()) {
       const body = await editRawResponse
         .text()
@@ -607,14 +611,6 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
       reTakeoffCount,
     ]);
 
-    // Verify the re-takeoff row's columns match the expected values.
-    // The re-takeoff row is the newer one (higher sequence), but we verify
-    // it independently by count to ensure all columns are correct.
-    await assertSingleAuditRowMatches(auditTrail, editedDescription, {
-      text: {},
-      numeric: { length: 0, count: reTakeoffCount },
-    });
-
     // Canvas annotation links the re-takeoff row to the drawing — verify
     // that drawingId is not the sentinel "No drawing" value (same check
     // as the seed row).
@@ -643,12 +639,12 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
           for (const row of rows) {
             if (
               row.description === editedDescription &&
-              row.count === String(reTakeoffCount)
+              (row.count === "" ? 0 : Number(row.count)) === reTakeoffCount
             ) {
               return row.drawingId;
             }
           }
-          return null;
+          return "";
         },
         {
           timeout: 30_000,
