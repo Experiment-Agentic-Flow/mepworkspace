@@ -5,6 +5,8 @@
     "strict": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
+    // Suppresses TS 5.x deprecation errors that became hard errors in TS 6.0.
+    // TODO: identify and migrate the deprecated usages so this flag can be removed.
     "ignoreDeprecations": "6.0"
   },
   "include": [

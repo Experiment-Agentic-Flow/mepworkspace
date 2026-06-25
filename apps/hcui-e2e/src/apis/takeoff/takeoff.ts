@@ -245,7 +245,7 @@ export class Takeoff {
 
     return {
       estimateId,
-      id: randomUUID(),
+      id: randomUUID(), // Idempotency key — server may assign its own id; use response .id for all downstream operations.
       quantity: count,
       wbsMetadata: {},
       catalog: "TopazComponent",

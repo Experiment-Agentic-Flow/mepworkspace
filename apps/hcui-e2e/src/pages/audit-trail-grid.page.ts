@@ -1441,25 +1441,6 @@ export class AuditTrailGridPage extends BasePage {
   }
 
   /**
-   * Click the audit-trail grid's left-toolbar **Replace** button — opens
-   * the Replace Item slider panel for the currently-selected row.
-   *
-   * Button identification
-   *   The toolbar item is registered with `id: 'replace'` in
-   *   `takeoff-audit-trail-grid.component.ts:390`. The shared toolbar
-   *   template renders it as `<button id="replace" …>` inside the
-   *   mep-toolbar template (same pattern as `clickEditAssembly`).
-   *
-   * The button is gated by `isReplaceButtonDisabled` on the toolbar helper,
-   * so a row must be selected via {@link selectRowByDescription} before
-   * calling this method. We assert the button is enabled before clicking
-   * so a failure surfaces the gate rather than a generic click timeout.
-   *
-   * Returns the {@link ReplaceItemPanelPage} POM whose readiness probe
-   * has already resolved — the panel is ready to drive provider selection,
-   * search, and item selection immediately after this method returns.
-   */
-  /**
    * Verify the audit-trail row after a replace operation, driven by the
    * **replace-POST request payload** (`replacementComponent`).
    *
