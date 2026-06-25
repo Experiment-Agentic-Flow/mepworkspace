@@ -303,7 +303,11 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
       this.applyContext(ctx);
       if (ctx.focusType === 'workPackage' && ctx.models?.length) {
         for (const m of ctx.models) {
-          this.assemblyFacade.mergeRegistrySeedForModel(m.modelId, m.modelName);
+          this.assemblyFacade.mergeRegistrySeedForModel(
+            m.modelId,
+            m.modelName,
+            ctx.trimbleConnectProjectId
+          );
         }
       }
     }
