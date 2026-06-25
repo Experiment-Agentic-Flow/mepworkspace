@@ -45,10 +45,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import {
-  StateService as DistributorManagementFeatureStateServiceInterface,
-  SharedContentDistributorManagementFeatureModule,
-} from '@hcworkspace/shared/content/distributor/management/feature';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
   SharedContentDistributorPricingFeatureModule,
   StateService as SharedContentPricingStateServiceInterface,
@@ -196,7 +193,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
@@ -359,10 +355,6 @@ const providers: EnvironmentProviders | Provider = [
   {
     provide: ProjectSharedFeatureStateServiceInterface,
     useExisting: ProjectsSharedFeatureStateService,
-  },
-  {
-    provide: DistributorManagementFeatureStateServiceInterface,
-    useExisting: DistributorManagementFeatureStateService,
   },
   {
     provide: ViewsDataAccessStateServiceInterface,

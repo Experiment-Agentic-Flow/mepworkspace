@@ -1,15 +1,15 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, effect } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { finalize } from 'rxjs/operators';
-
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
-import { StateService } from '../../application-services/state.service';
 import { RequestDistributor } from '../../models/request-distributor';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { environment } from '../../environment';
 
 @Component({
   selector: 'mep-request-distributor',
@@ -98,12 +98,14 @@ export class RequestDistributorComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private toastService: ToastService,
     private router: Router,
-    private stateService: StateService,
+    private customerApi: CustomerApi,
     private mepEmailService: SharedMepEmailService
   ) {
     this.formGroup = this.formBuilder.group({});
 
-    stateService.companyName$.subscribe((companyName) => (this.companyName = companyName));
+    effect(() => {
+      this.companyName = this.customerApi.customer()?.accountName ?? '';
+    });
   }
 
   ngOnInit() {
@@ -206,11 +208,11 @@ export class RequestDistributorComponent implements OnInit, OnDestroy {
 
     return {
       subject: 'Supplier Xchange - NEW Request for non-participating Supplier',
-      fromAddress: this.stateService.requestSupplierFromAddress,
-      fromName: this.stateService.requestSupplierFromName,
+      fromAddress: environment.requestSupplierFromAddress,
+      fromName: environment.requestSupplierFromName,
 
-      toAddress: this.stateService.requestSupplierToAddress,
-      toName: this.stateService.requestSupplierToName,
+      toAddress: environment.requestSupplierToAddress,
+      toName: environment.requestSupplierToName,
       htmlBody: body,
     };
   }

@@ -3,14 +3,12 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@jsverse/transloco';
 import { RelationshipStatusCellTemplateComponent } from '../templates/relationship-status-cell-template.component';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
-import { StateService } from '../../../application-services/state.service';
 import { DistributorActionsCellTemplateComponent } from '../templates/distributor-actions-cell-template.component';
 import { EmailAddressesCellTemplateComponent } from '../templates/email-addresses-cell-template.component';
 
 @Injectable()
 export class DistributorsGridColumnDefinition {
-
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {}
+  constructor(private translocoService: TranslocoService) {}
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
