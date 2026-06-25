@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, effect } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, effect } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -9,7 +9,7 @@ import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-da
 import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
 import { RequestDistributor } from '../../models/request-distributor';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { environment } from '../../environment';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../../tokens';
 
 @Component({
   selector: 'mep-request-distributor',
@@ -99,7 +99,8 @@ export class RequestDistributorComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private router: Router,
     private customerApi: CustomerApi,
-    private mepEmailService: SharedMepEmailService
+    private mepEmailService: SharedMepEmailService,
+    @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig,
   ) {
     this.formGroup = this.formBuilder.group({});
 
@@ -208,11 +209,11 @@ export class RequestDistributorComponent implements OnInit, OnDestroy {
 
     return {
       subject: 'Supplier Xchange - NEW Request for non-participating Supplier',
-      fromAddress: environment.requestSupplierFromAddress,
-      fromName: environment.requestSupplierFromName,
+      fromAddress: this.config.requestSupplierFromAddress,
+      fromName: this.config.requestSupplierFromName,
 
-      toAddress: environment.requestSupplierToAddress,
-      toName: environment.requestSupplierToName,
+      toAddress: this.config.requestSupplierToAddress,
+      toName: this.config.requestSupplierToName,
       htmlBody: body,
     };
   }

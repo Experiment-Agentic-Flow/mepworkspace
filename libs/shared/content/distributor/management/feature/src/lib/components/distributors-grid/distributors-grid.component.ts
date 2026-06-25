@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
@@ -17,7 +17,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import CustomStore from 'devextreme/data/custom_store';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { environment } from '../../environment';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../../tokens';
 
 @Component({
   selector: 'mep-distributors-grid',
@@ -45,6 +45,7 @@ export class DistributorsGridComponent implements OnInit {
     private distributorManagementFacade: DistributorManagementFacade,
     private toastService: ToastService,
     private featureFlagsApi: FeatureFlagsApi,
+    @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig,
   ) {}
 
   ngOnInit() {
@@ -98,7 +99,7 @@ export class DistributorsGridComponent implements OnInit {
     ];
 
     combineLatest([
-      of(environment.features.showRelationsAdditionalColumns),
+      of(this.config.showRelationsAdditionalColumns),
       this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP)),
     ])
       .pipe(takeUntil(this.unsubscribe))

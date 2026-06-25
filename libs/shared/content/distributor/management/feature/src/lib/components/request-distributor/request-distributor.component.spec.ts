@@ -14,13 +14,21 @@ import { of, throwError } from 'rxjs';
 import { signal } from '@angular/core';
 import { delay } from 'rxjs/operators';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { environment } from '../../environment';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../../tokens';
 import { RequestDistributorComponent } from './request-distributor.component';
 
 describe('RequestDistributorComponent', () => {
   let component: RequestDistributorComponent;
   let fixture: ComponentFixture<RequestDistributorComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
+
+  const distributorConfig: DistributorManagementConfig = {
+    showRelationsAdditionalColumns: false,
+    requestSupplierFromAddress: 'noreply@trimble.com',
+    requestSupplierFromName: 'Trade Service',
+    requestSupplierToAddress: 'supplier-pricing-new-distributor-requests-test-ug@trimble.com',
+    requestSupplierToName: 'Supplier To Name',
+  };
 
   const mockCustomerApi = MockService(CustomerApi, {
     customer: signal({ accountName: 'test-company' } as any),
@@ -58,6 +66,7 @@ describe('RequestDistributorComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: Router, useFactory: () => MockService(Router) },
         { provide: CustomerApi, useFactory: () => mockCustomerApi },
+        { provide: DISTRIBUTOR_MANAGEMENT_CONFIG, useValue: distributorConfig },
         { provide: SharedMepEmailService, useFactory: () => mockMepEmailService },
         { provide: ToastService, useFactory: () => mockToastService },
         provideZoneChangeDetection()
@@ -177,10 +186,10 @@ describe('RequestDistributorComponent', () => {
 
       expect(sendEmailSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          fromAddress: environment.requestSupplierFromAddress,
-          fromName: environment.requestSupplierFromName,
-          toAddress: environment.requestSupplierToAddress,
-          toName: environment.requestSupplierToName,
+          fromAddress: distributorConfig.requestSupplierFromAddress,
+          fromName: distributorConfig.requestSupplierFromName,
+          toAddress: distributorConfig.requestSupplierToAddress,
+          toName: distributorConfig.requestSupplierToName,
         })
       );
     });

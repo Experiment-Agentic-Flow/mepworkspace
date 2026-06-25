@@ -24,16 +24,17 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EditRelationshipComponent } from '../edit-relationship-dialog/edit-relationship-dialog.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { environment } from '../../environment';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../../tokens';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
   let fixture: ComponentFixture<DistributorsGridComponent>;
   let mockContacts: Paginated<ContactResponse>;
   let mockErpVendorsResponse: Paginated<ErpVendorResponse>;
+  let distributorConfig: DistributorManagementConfig;
 
   const setShowRelationsAdditionalColumns = (showRelationsAdditionalColumns: boolean) => {
-    environment.features.showRelationsAdditionalColumns = showRelationsAdditionalColumns;
+    distributorConfig.showRelationsAdditionalColumns = showRelationsAdditionalColumns;
   };
 
   const setIsSendToERPEnabled = (isSendToERPEnabled: boolean) => {
@@ -70,6 +71,14 @@ describe('DistributorsGridComponent', () => {
   } as any;
 
   beforeEach(waitForAsync(() => {
+    distributorConfig = {
+      showRelationsAdditionalColumns: false,
+      requestSupplierFromAddress: 'noreply@trimble.com',
+      requestSupplierFromName: 'Trade Service',
+      requestSupplierToAddress: 'supplier-pricing-new-distributor-requests-test-ug@trimble.com',
+      requestSupplierToName: 'Supplier To Name',
+    };
+
     const mockGridOptions = <MEPGridOptions>{
       columns: [{ dataField: 'distributorId' }],
       editing: {},
@@ -165,6 +174,7 @@ describe('DistributorsGridComponent', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationServiceStub },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: DISTRIBUTOR_MANAGEMENT_CONFIG, useValue: distributorConfig },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -175,7 +185,6 @@ describe('DistributorsGridComponent', () => {
   }));
 
   afterEach(() => {
-    environment.features.showRelationsAdditionalColumns = false;
     jest.resetAllMocks();
   });
 
