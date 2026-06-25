@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, Signal, signal } from '@angular/core';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { select, Store } from '@ngrx/store';
@@ -38,7 +38,7 @@ export class BulkEditFacade {
   modifiedCableIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedCableIds);
 
   // Bulk protective devices
-  bulkProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
+  bulkProtectiveDevicesSignal: Signal< readonly DisplayableDeviceCombination[]> = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
   bulkProtectiveDevicesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevicesLoaded);
   protectiveDeviceRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectProtectiveDeviceRowOptions);
 
@@ -48,6 +48,9 @@ export class BulkEditFacade {
   batchApplyResponseProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyResponseProtectiveDevices);
   batchApplyErrorProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyErrorProtectiveDevices);
   modifiedProtectiveDeviceKeysSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedProtectiveDeviceKeys);
+
+  // Regulation signal( used for protective device ONLY for now - ELCAP-664)
+  regulationSignal = this.store.selectSignal(BulkEditSelectors.selectRegulation);
 
   /**
    * Use the initialization action to perform one

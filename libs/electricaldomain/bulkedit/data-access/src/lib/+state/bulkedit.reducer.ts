@@ -2,6 +2,7 @@ import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
 import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BulkEditCableRowOptions, BulkEditEntity, BulkEditExtraInfo, BulkEditLoadRowOptions, BulkEditProtectiveDeviceRowOptions, CustomColumn, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from './bulkedit.models';
+import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -55,6 +56,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkProtectiveDevicesLoaded: boolean;
   bulkProtectiveDevicesError?: string | null;
   protectiveDeviceRowOptions: { [ownerId: string]: BulkEditProtectiveDeviceRowOptions };
+  regulation: Regulation | null;
 
   // Bulk loads
   bulkLoads: DisplayableViewLoad[];
@@ -122,6 +124,7 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   batchApplyResponseProtectiveDevices: null,
   waitForFilter: false,
   waitForExtraInfo: false,
+  regulation: null,
 });
 
 const reducer = createReducer(
@@ -305,9 +308,10 @@ const reducer = createReducer(
     bulkProtectiveDevicesLoaded: false,
     bulkProtectiveDevicesError: null
   })),
-  on(BulkEditActions.getBulkProtectiveDevicesSuccess, (state, { devices }) => ({
+  on(BulkEditActions.getBulkProtectiveDevicesSuccess, (state, { response }) => ({
     ...state,
-    bulkProtectiveDevices: devices,
+    bulkProtectiveDevices: response.devices,
+    regulation: response.regulation,
     bulkProtectiveDevicesLoaded: true,
     modifiedProtectiveDeviceKeys: []
   })),
