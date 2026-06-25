@@ -2,101 +2,137 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Page, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './base.page';
+import { generateRunId } from '../utils/run-id';
+
+/** Static routes, labels, and patterns for the Cost Libraries feature. */
+export const COST_LIBRARIES = {
+  path: '/libraries',
+  sectionTitle: 'Cost Libraries',
+  namePrefix: 'Automation Cl',
+  buttons: {
+    addCostLibrary: 'Add Cost Library',
+    create: 'Create',
+  },
+  nameInputLabel: /name/i,
+  detailUrlPathSegment: '/libraries/costs/',
+  detailUrlIdPattern: /\/libraries\/costs\/([a-f0-9-]{36})/,
+  uuidPattern: /^[a-f0-9-]+$/,
+} as const;
+
+const READY_TIMEOUT_MS = 30_000;
+const SPINNER_TIMEOUT_MS = 30_000;
 
 /**
- * Page Object Model for the Cost Libraries listing page (/libraries).
- *
- * Provides locators and methods to interact with the Cost Libraries collection,
- * including verification that a specific library exists in the UI before
- * API deletion.
+ * Page Object Model for the ECUI Cost Libraries listing and detail pages.
  */
 export class CostLibrariesPage extends BasePage {
-  /**
-   * The section title "Cost Libraries" displayed at the top of the page.
-   * Used as the readiness gate and to identify the correct page area.
-   */
+  readonly content: Locator;
   readonly sectionTitle: Locator;
-
-  /**
-   * Button to create a new cost library.
-   */
   readonly addCostLibraryButton: Locator;
-
-  /**
-   * Name text input in the Create Cost Library dialog.
-   */
   readonly nameInput: Locator;
-
-  /**
-   * Confirm button in the Create Cost Library dialog.
-   */
-  readonly createLibraryButton: Locator;
-
-  /**
-   * The main content container for the libraries list. Scoped to the specific
-   * page section to avoid strict mode violations when multiple #content exist.
-   */
-  readonly librariesContainer: Locator;
+  readonly createButton: Locator;
+  readonly spinner: Locator;
+  readonly settingsButton: Locator;
+  readonly settingsPanel: Locator;
+  readonly settingsLibraryNameInput: Locator;
+  readonly breadcrumb: Locator;
 
   constructor(page: Page) {
     super(page);
+    this.content = page.locator('#content');
     this.sectionTitle = page.locator('#section-title');
-    this.addCostLibraryButton = page.getByRole('button', { name: /add cost library/i });
-    this.nameInput = page.getByRole('textbox', { name: /name/i });
-    this.createLibraryButton = page.getByRole('button', { name: 'Create', exact: true });
-    // Use the section title's container as the scoped content area
-    this.librariesContainer = page.locator('div:has(#section-title)').locator('xpath=/following-sibling::div[1]');
+    this.addCostLibraryButton = page.getByRole('button', {
+      name: COST_LIBRARIES.buttons.addCostLibrary,
+    });
+    this.nameInput = page.getByRole('textbox', { name: COST_LIBRARIES.nameInputLabel });
+    this.createButton = page.getByRole('button', {
+      name: COST_LIBRARIES.buttons.create,
+      exact: true,
+    });
+    this.spinner = page.locator('.spinner-container');
+    this.settingsButton = page.locator('#settings');
+    this.settingsPanel = page.locator('#settingsPanel');
+    this.settingsLibraryNameInput = page.locator('#name-');
+    this.breadcrumb = page.locator('#bcrumb1');
   }
 
-  /**
-   * Navigate to the Cost Libraries page.
-   */
+  /** Generates a unique cost library name for the current test run. */
+  static generateUniqueName(): string {
+    return `${COST_LIBRARIES.namePrefix} ${generateRunId()}`;
+  }
+
+  /** Returns true when `id` looks like a valid cost library UUID. */
+  static isValidCostLibraryId(id: string | null | undefined): id is string {
+    return typeof id === 'string' && COST_LIBRARIES.uuidPattern.test(id);
+  }
+
   async goto(): Promise<void> {
-    await this.page.goto('/libraries');
-    await this.sectionTitle.waitFor({ state: 'visible', timeout: 15_000 });
+    await this.page.goto(COST_LIBRARIES.path);
+    await this.waitForReady();
   }
 
-  /**
-   * Verify that a specific Cost Library exists in the UI by searching for it
-   * in the table/list. This is a safety check before API deletion to ensure
-   * we're deleting the correct library and catching any orphaned ones.
-   *
-   * @param libraryName - The display name of the cost library to search for.
-   * @returns true if the library is found in the UI, false otherwise.
-   */
-  async verifyCostLibraryExistsInUI(libraryName: string): Promise<boolean> {
-    // Wait for the section title to be visible (page loaded)
-    await this.sectionTitle.waitFor({ state: 'visible', timeout: 10_000 });
-
-    // Search for a row/cell containing the library name
-    // The library name appears in a table cell or list item on the page
-    const libraryRow = this.page.locator('text=' + libraryName);
-
-    try {
-      // Check if the element is visible (times out after 3s if not found)
-      await libraryRow.first().waitFor({ state: 'visible', timeout: 3_000 });
-      return true;
-    } catch {
-      // Library not found in the UI
-      return false;
-    }
+  async waitForReady(): Promise<void> {
+    await this.content.waitFor({ state: 'visible', timeout: READY_TIMEOUT_MS });
   }
 
-  /**
-   * Get the count of cost libraries currently displayed in the UI.
-   * Useful for verifying cleanup operations or detecting orphaned libraries.
-   *
-   * @returns The number of library rows visible in the UI.
-   */
-  async getCostLibraryCount(): Promise<number> {
-    await this.sectionTitle.waitFor({ state: 'visible', timeout: 10_000 });
+  async expectListingPage(): Promise<void> {
+    await expect(this.sectionTitle).toHaveText(COST_LIBRARIES.sectionTitle);
+  }
 
-    // Count rows in the libraries table (assumes standard table structure)
-    // Adjust selector based on actual DOM structure
-    const libraryRows = this.page.locator('tbody tr, [data-testid="library-item"]');
+  libraryCard(name: string): Locator {
+    return this.page.getByText(name, { exact: true });
+  }
 
-    return await libraryRows.count();
+  async clickAddCostLibrary(): Promise<void> {
+    await this.addCostLibraryButton.click();
+  }
+
+  async fillName(name: string): Promise<void> {
+    await this.nameInput.fill(name);
+  }
+
+  async clickCreate(): Promise<void> {
+    await this.createButton.click();
+  }
+
+  async waitForDetailPageNavigation(): Promise<void> {
+    await this.page.waitForURL((url) => {
+      const path = url.pathname;
+      return (
+        path.includes(COST_LIBRARIES.detailUrlPathSegment) &&
+        !path.endsWith('/create')
+      );
+    });
+  }
+
+  extractCostLibraryIdFromUrl(): string | null {
+    const idMatch = new URL(this.page.url()).pathname.match(
+      COST_LIBRARIES.detailUrlIdPattern
+    );
+    return idMatch?.[1] ?? null;
+  }
+
+  async waitForSpinnerHidden(): Promise<void> {
+    await this.spinner.waitFor({ state: 'hidden', timeout: SPINNER_TIMEOUT_MS });
+  }
+
+  async clickSettings(): Promise<void> {
+    await this.settingsButton.click();
+    await this.settingsPanel.waitFor({ state: 'visible', timeout: READY_TIMEOUT_MS });
+  }
+
+  async expectSettingsPanelName(name: string): Promise<void> {
+    await expect(this.settingsLibraryNameInput).toHaveValue(name);
+  }
+
+  async expectBreadcrumbName(name: string): Promise<void> {
+    await expect(this.breadcrumb).toHaveText(name);
+    await expect(this.breadcrumb).toHaveAttribute('title', name);
+  }
+
+  async expectLibraryCardVisible(name: string): Promise<void> {
+    await expect(this.libraryCard(name)).toBeVisible();
   }
 }

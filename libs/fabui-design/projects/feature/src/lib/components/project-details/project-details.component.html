@@ -175,7 +175,7 @@
     <!-- Scrollable Content Area -->
     <div class="scrollable-content" [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard'">
       <!-- Dashboard Tab -->
-      @if (activeTab() === 'dashboard') {
+      @if (activeTab() === 'dashboard' && showDashboardTab()) {
         <div class="dashboard-section">
           <fabui-project-dashboard
             [project]="proj"
@@ -192,6 +192,7 @@
             (openViewer)="onOpenViewerFromDashboard()"
             (openModel)="onOpenModelFromDashboard($event)"
             (viewAllWorkPackages)="onSwitchToWorkPackagesTab()"
+            (noNewModelsFound)="onNoNewModelsFound()"
           />
         </div>
       }
@@ -504,7 +505,7 @@
       }
 
       <!-- Work Packages Tab -->
-      @if (activeTab() === 'work-packages') {
+      @if (activeTab() === 'work-packages' && showWorkPackagesTab()) {
         <fabui-work-packages
           [projectId]="proj.id"
           [trimbleConnectProjectId]="proj.trimbleConnect?.projectId"
@@ -512,6 +513,17 @@
           [externalFilter]="wpFilter()"
           (createRequested)="onWpCreateRequested(proj)"
           (editRequested)="onWpEditRequested(proj, $event)"
+        />
+      }
+
+      @if (activeTab() === 'bom' && showBomTab()) {
+        <fabui-bom-grid
+          [items]="bomItems()"
+          [workPackages]="bomWorkPackages()"
+          [spools]="bomSpools()"
+          [loading]="false"
+          [autoSelectEnabled]="false"
+          [showLinkTo3DToggle]="false"
         />
       }
 

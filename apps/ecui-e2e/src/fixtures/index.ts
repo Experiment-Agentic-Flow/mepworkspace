@@ -10,38 +10,56 @@ import {
 } from "@playwright/test";
 
 import { test as base, expect } from "../core/configuration/fixtures";
-import { AUTH_FILE } from "../auth/constants";
-import { extractBearerToken } from "../auth/token-helper";
 import { CostLibraries } from "../apis/cost-libraries/cost-libraries";
+import { extractBearerToken } from "../auth/token-helper";
+import { AUTH_FILE } from "../auth/constants";
+import { loginToSite } from "../auth/login-helper";
+import { CostLibrariesPage } from "../pages/cost-libraries.page";
+import { restrictAuthFilePermissions } from "../utils/secure-auth-file";
+
+const ALLOWED_API_HOSTS =
+  /\.stage\.|\.stg\.|\b\.dev\.|\btest\.|localhost|\b(dev|stg|staging|test)-[^.]+\.trimbleplatform\.ninja$/i;
+
+function assertNonProdHost(apiBaseUrl: string, fixtureName: string): void {
+  const hostname = new URL(apiBaseUrl).hostname;
+  if (!ALLOWED_API_HOSTS.test(hostname)) {
+    throw new Error(
+      `[${fixtureName} fixture] Hostname "${hostname}" is not a recognised non-production host. ` +
+        `Check the active environment JSON's PlatformServicesApiBaseUrl value.`
+    );
+  }
+}
 
 export type AppFixtures = {
-  /** Pre-configured Cost Libraries API client authenticated with the current session's Bearer token. */
+  /** Pre-configured Cost Libraries API client for the current session. */
   costLibrariesApi: CostLibraries;
 };
 
 export type AppWorkerFixtures = {
-  /** Worker-scoped BrowserContext restored from the cached auth state written by global-setup. */
+  /**
+   * Worker-scoped BrowserContext driven through Cognito UI login once per
+   * worker. Stays alive so every authenticated UI test reuses the same session
+   * without logging in again.
+   *
+   * Trade-offs accepted for the shared Page:
+   *   • Open modals, toasts, or route listeners from a prior test remain in
+   *     the DOM until navigation clears them — each test must call its POM
+   *     `goto()` at the start to land on a known URL.
+   *   • Never call `context.newPage()` from a test; a fresh tab loses the
+   *     in-memory session this fixture preserves.
+   */
   loggedInContext: BrowserContext;
-  /** The single Page belonging to {@link loggedInContext}, shared across all tests in the worker. */
+
+  /**
+   * Worker-scoped Page belonging to {@link loggedInContext}. Tests must reuse
+   * this Page and navigate via POM `goto()` — never `context.newPage()`.
+   */
   loggedInPage: Page;
-  /**
-   * Bearer token read from AUTH_FILE exactly once per worker, after {@link loggedInContext}
-   * has written the refreshed storageState. All API fixtures must consume this instead
-   * of calling `extractBearerToken(AUTH_FILE)` directly.
-   */
-  bearerToken: string;
-  /**
-   * Resolved API base URL for the Cost Libraries service, computed once per worker
-   * from the active environment config. Falls back to `baseUrl` when
-   * `platformServicesApiBaseUrl` is not set.
-   */
-  apiBaseUrl: string;
 };
 
 /**
- * Extended test with app-specific fixtures.
- * Import `test` and `expect` from this file in all spec files
- * instead of from `@playwright/test` directly.
+ * Extended test with authenticated session + API client fixtures.
+ * Import `test` and `expect` from this file in authenticated UI specs.
  */
 export const test = base.extend<AppFixtures, AppWorkerFixtures>({
   /**
@@ -50,20 +68,12 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * detailed rationale on {@link AppWorkerFixtures.loggedInContext}.
    */
   loggedInContext: [
-    async ({ browser }, use, workerInfo) => {
-      // AUTH_FILE is a single static path (.auth/ProjectOwner.json) and
-      // this fixture writes the resulting storageState to it. With more
-      // than one worker each worker would overwrite the file at roughly
-      // the same time, and a peer worker that calls `extractBearerToken(AUTH_FILE)`
-      // could read a partial JSON document and fail with a cryptic parse error.
+    async ({ browser, getLogin, envConfig }, use, workerInfo) => {
       if (workerInfo.config.workers > 1) {
         throw new Error(
-          `[loggedInContext] Detected workers=${workerInfo.config.workers} in ` +
-            `playwright.config.ts but AUTH_FILE is a single shared path ` +
-            `(.auth/ProjectOwner.json). Multiple workers writing concurrently ` +
-            `will race storageState writes and any peer worker reading the ` +
-            `bearer token from disk mid-write will see malformed JSON. Either ` +
-            `revert to workers=1 or refactor AUTH_FILE to be per-worker.`
+          `[loggedInContext] Detected workers=${workerInfo.config.workers} but AUTH_FILE is a ` +
+            `single shared path (.auth/ProjectOwner.json). Revert to workers=1 or make AUTH_FILE ` +
+            `per-worker before scaling parallelism.`
         );
       }
 
@@ -75,60 +85,37 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         storageState: AUTH_FILE,
       });
       const page = await context.newPage();
+      const login = getLogin("ProjectOwner");
 
-      // Bootstrap-complete gate: Navigate to a page and wait for Angular to bootstrap.
-      // After storageState restore, the session tokens are already in localStorage.
-      // Use an explicit 90s timeout (matching login-helper.ts) so Cognito's redirect
-      // chain and Angular's app-init do not hit the 30s navigationTimeout from config.
-      try {
-        await page.goto("/estimates", { timeout: 90_000, waitUntil: "domcontentloaded" });
-        await page.locator("#add-estimate").waitFor({
-          state: "visible",
-          timeout: 60_000,
-        });
-      } catch (e) {
-        // The most common cause is an expired or invalid cached auth token — Cognito's
-        // redirect chain never completes within the 90s window. Delete the stale cache
-        // so the next run's global-setup performs a fresh login automatically.
-        if (fs.existsSync(AUTH_FILE)) {
-          fs.unlinkSync(AUTH_FILE);
-          console.warn(
-            `[loggedInContext] Navigation to /estimates failed — deleted stale auth cache "${AUTH_FILE}". ` +
-              `Re-run to trigger a fresh Cognito login.`
-          );
-        }
-        throw e;
-      }
+      await loginToSite(
+        page,
+        login,
+        envConfig.baseUrl,
+        envConfig.automationLogin ?? true
+      );
 
-      // Write the post-bootstrap storageState back to AUTH_FILE so that any
-      // token silently refreshed by the app during Angular init is captured.
-      // API fixtures read tokens from AUTH_FILE at test time — without this
-      // write they would read the pre-refresh token and get 401s mid-suite.
+      const librariesPage = new CostLibrariesPage(page);
+      await librariesPage.goto();
+      await librariesPage.expectListingPage();
+
       await context.storageState({ path: AUTH_FILE });
+      restrictAuthFilePermissions(AUTH_FILE);
       console.log(
-        `[loggedInContext] Restored from cached auth state; storageState refreshed; ready for test.`
+        `[loggedInContext] Live login complete; storageState saved to "${AUTH_FILE}".`
       );
 
       await use(context);
       await context.close();
     },
-    { scope: "worker", timeout: 180_000 },
+    { scope: "worker", timeout: 120_000 },
   ],
 
-  /**
-   * Hand back the long-lived Page that {@link loggedInContext} created
-   * during login. NEVER call `context.newPage()` from a test — a fresh
-   * tab gets its own Angular bootstrap and loses the in-memory NgRx
-   * state that this whole fixture stack exists to preserve.
-   */
   loggedInPage: [
     async ({ loggedInContext }, use) => {
       const existing = loggedInContext.pages();
       if (existing.length === 0) {
         throw new Error(
-          "[loggedInPage] loggedInContext has no pages — the fixture must " +
-            "have created and yielded a page. Check that the context was " +
-            "properly initialized."
+          "[loggedInPage] loggedInContext has no pages — did loginToSite throw?"
         );
       }
       await use(existing[0]);
@@ -136,48 +123,20 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     { scope: "worker" },
   ],
 
-  /**
-   * Override the built-in `page` fixture to return the worker-scoped
-   * {@link loggedInPage}. All tests receive the same long-lived Page across
-   * every test in the worker. Every spec must call its own `page.goto()` at
-   * the start to put the page on a known URL — relying on it being "where the
-   * previous test left it" couples tests and breaks when another test is
-   * inserted between them.
-   */
   page: async ({ loggedInPage }, use) => {
     await use(loggedInPage);
   },
 
-  /**
-   * Read the Bearer token from AUTH_FILE once per worker, after loggedInContext
-   * has written the refreshed storageState to disk. Consumed by API fixtures —
-   * tests and API fixtures must never call `extractBearerToken` directly.
-   */
-  bearerToken: [
-    async ({ loggedInContext: _ }, use) => {
-      await use(extractBearerToken(AUTH_FILE));
-    },
-    { scope: 'worker' },
-  ],
-
-  /**
-   * API base URL resolved once per worker from the active environment config.
-   * Uses `platformServicesApiBaseUrl` when available, falling back to `baseUrl`.
-   */
-  apiBaseUrl: [
-    async ({ envConfig }, use) => {
-      await use(envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl);
-    },
-    { scope: 'worker' },
-  ],
-
-  /**
-   * Pre-configured Cost Libraries API client authenticated with the current
-   * session's Bearer token. Token and base URL are resolved once per worker
-   * via the worker fixtures above.
-   */
-  costLibrariesApi: async ({ request, bearerToken, apiBaseUrl }, use) => {
-    await use(new CostLibraries(request, bearerToken, apiBaseUrl));
+  costLibrariesApi: async (
+    { request, envConfig, loggedInContext: _loggedInContext },
+    use
+  ) => {
+    const token = extractBearerToken(AUTH_FILE);
+    const apiBaseUrl =
+      envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, "costLibrariesApi");
+    const api = new CostLibraries(request, token, apiBaseUrl);
+    await use(api);
   },
 });
 

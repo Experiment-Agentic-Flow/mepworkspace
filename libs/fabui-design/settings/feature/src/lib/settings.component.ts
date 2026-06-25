@@ -18,6 +18,8 @@ import {
   ModusWcNumberInputComponent,
   ModusWcTooltipComponent,
   ModusWcModalComponent,
+  ModusWcDropdownMenuComponent,
+  ModusWcMenuItemComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   ModalComponent,
@@ -44,6 +46,7 @@ import {
   ThemePreference,
   STORAGE_KEYS,
   extractModusValue,
+  PresetShareTarget,
 } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -295,14 +298,19 @@ const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
       'projectsTableView',
       'projectsCardEdit',
       'projectsCardPreview',
-      'projectInfoPanel',
-      'projectDashboardStats',
-      'projectDashboardWorkPackages',
-      'projectDashboard3dModels',
-      'projectCorsaViews',
-      'projectFilesTab',
-      'projectActivityTab',
-      'projectEdit',
+      'projectDetails',
+      'projectDetailsDashboard',
+      'projectDetailsDashboardStatusBanner',
+      'projectDetailsDashboardStats',
+      'projectDetailsDashboardWorkPackages',
+      'projectDetailsDashboard3dModels',
+      'projectDetailsCorsaViews',
+      'projectDetailsFilesTab',
+      'projectDetailsWorkPackages',
+      'projectDetailsBomTab',
+      'projectDetailsActivityTab',
+      'projectDetailsInfoPanel',
+      'projectDetailsEdit',
       'projectSettingsIntegrations',
     ],
   },
@@ -449,6 +457,8 @@ const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(FEATURE_VISIBILITY_GROUPS
     MiniSidenavComponent,
     ModusWcNumberInputComponent,
     ModusWcModalComponent,
+    ModusWcDropdownMenuComponent,
+    ModusWcMenuItemComponent,
     SettingsShopStructureComponent,
     SettingsRoutingRulesComponent,
     SettingsTeamMembersComponent,
@@ -735,6 +745,18 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }))
   );
   readonly selectedFeatureVisibilityPreset = computed(() => this.activeFeatureVisibilityPreset()?.id ?? '');
+  readonly canUseFeatureVisibilityLocalOverrides = this.featureVisibilityService.canUseLocalOverrides;
+
+  getPresetShareMenuLabel(target: PresetShareTarget): string {
+    const labels: Record<PresetShareTarget, string> = {
+      local: 'Copy Local URL',
+      dev: 'Copy for Dev',
+      stg: 'Copy for Stg',
+      prod: 'Copy for Prod',
+    };
+    return labels[target];
+  }
+
   openCreatePresetModal(): void {
     (document.getElementById('create-preset-modal') as HTMLDialogElement | null)?.showModal();
   }
@@ -2176,6 +2198,43 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!preset) return;
     this.featureVisibilityService.resetPresetToDefault(preset.id);
     this.toastService.info(`Reset "${preset.label}" preset to defaults`);
+  }
+
+  onSharePresetUrl(preset: FeatureVisibilityPreset, target: PresetShareTarget): void {
+    if (!this.featureVisibilityService.canUseLocalOverrides) return;
+
+    const url = this.featureVisibilityService.generateShareableUrlForEnv(preset.id, target);
+    const envLabel = target === 'local' ? 'local' : target.charAt(0).toUpperCase() + target.slice(1);
+    void this.copyFeatureVisibilityShareUrl(url, `Copied ${envLabel} URL for "${preset.label}"`);
+  }
+
+  onCopyCurrentFeatureVisibilityStateUrl(): void {
+    if (!this.featureVisibilityService.canUseLocalOverrides) return;
+    const url = this.featureVisibilityService.generateShareableUrl('state');
+    void this.copyFeatureVisibilityShareUrl(url, 'Copied current feature visibility URL');
+  }
+
+  private async copyFeatureVisibilityShareUrl(url: string, successMessage: string): Promise<void> {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else if (typeof document !== 'undefined') {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'absolute';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } else {
+        throw new Error('Clipboard unavailable');
+      }
+      this.toastService.success(successMessage);
+    } catch {
+      this.toastService.info('Could not copy URL to clipboard');
+    }
   }
 
   // Preview mode removed to reduce UX ambiguity; selection now opens editor directly.

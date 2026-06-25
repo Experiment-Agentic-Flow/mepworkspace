@@ -48,6 +48,8 @@ import {
   FABUI_DESIGN_3D_VIEWER_REMOTE_URL,
   FEATURE_VISIBILITY_ENV_TYPE,
   FABUI_DESIGN_CORSA_API_URI,
+  FeatureVisibilityService,
+  featureVisibilityUrlInitializerFactory,
   IconModeService,
   resolvePlatformEnvironmentType,
 } from '@hcworkspace/fabui-design/shared/util';
@@ -134,6 +136,12 @@ function initIconMode(iconMode: IconModeService): () => void {
       provide: APP_INITIALIZER,
       useFactory: initIconMode,
       deps: [IconModeService],
+      multi: true,
+    },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: featureVisibilityUrlInitializerFactory,
+      deps: [FeatureVisibilityService],
       multi: true,
     },
     { provide: ENVIRONMENT_TYPE, useFactory: () => resolvePlatformEnvironmentType(environment.type) },

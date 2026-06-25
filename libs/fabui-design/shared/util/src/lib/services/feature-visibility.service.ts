@@ -26,14 +26,19 @@ export type FeatureFlagKey =
   | 'projectWizardContacts'
   | 'projectWizardDecisionPage'
   | 'projectWizardConnectExisting'
-  | 'projectCorsaViews'
-  | 'projectFilesTab'
-  | 'projectActivityTab'
-  | 'projectInfoPanel'
-  | 'projectDashboardStats'
-  | 'projectDashboardWorkPackages'
-  | 'projectDashboard3dModels'
-  | 'projectEdit'
+  | 'projectDetails'
+  | 'projectDetailsDashboard'
+  | 'projectDetailsCorsaViews'
+  | 'projectDetailsFilesTab'
+  | 'projectDetailsWorkPackages'
+  | 'projectDetailsBomTab'
+  | 'projectDetailsActivityTab'
+  | 'projectDetailsInfoPanel'
+  | 'projectDetailsDashboardStatusBanner'
+  | 'projectDetailsDashboardStats'
+  | 'projectDetailsDashboardWorkPackages'
+  | 'projectDetailsDashboard3dModels'
+  | 'projectDetailsEdit'
   | 'projectSettings'
   | 'projectSettingsGeneral'
   | 'projectSettingsLocation'
@@ -128,6 +133,27 @@ const PREVIEW_MODE_STORAGE_KEY = 'fabui_feature_visibility_preview_external_mode
 const FEATURE_OVERRIDES_STORAGE_KEY = 'fabui_feature_visibility_overrides';
 const ACTIVE_PRESET_STORAGE_KEY = 'fabui_feature_visibility_active_preset';
 const PRESET_DEFINITIONS_STORAGE_KEY = 'fabui_feature_visibility_preset_definitions';
+const EXTERNAL_PRESET_OVERRIDE_STORAGE_KEY = 'fabui_feature_visibility_external_preset_override';
+
+export type ShareTargetEnvironment = 'dev' | 'stg' | 'prod';
+export type PresetShareTarget = 'local' | ShareTargetEnvironment;
+
+export const EXTERNAL_SHARE_BASE_URLS: Readonly<Record<ShareTargetEnvironment, string>> = {
+  dev: 'https://dev-fabui-design.mepdevelopment.net',
+  stg: 'https://stg-fabui-design.mepdevelopment.net',
+  prod: 'https://fabui-design.trimbleplatform.net',
+};
+
+export const FEATURE_VISIBILITY_URL_PARAMS = {
+  preset: 'fv-preset',
+  state: 'fv-state',
+  prefs: 'fv-prefs',
+} as const;
+
+export interface FeatureVisibilityShareUrlOptions {
+  baseUrl?: string;
+  includePreferences?: boolean;
+}
 
 const FLAG_DEPENDENCIES: Partial<Record<FeatureFlagKey, FeatureFlagKey>> = {
   homeStats: 'homePage',
@@ -138,14 +164,19 @@ const FLAG_DEPENDENCIES: Partial<Record<FeatureFlagKey, FeatureFlagKey>> = {
   navbarNotifications: 'homePage',
 
   projectCreate: 'projectsPage',
-  projectCorsaViews: 'projectsPage',
-  projectFilesTab: 'projectsPage',
-  projectActivityTab: 'projectsPage',
-  projectInfoPanel: 'projectsPage',
-  projectDashboardStats: 'projectsPage',
-  projectDashboardWorkPackages: 'projectsPage',
-  projectDashboard3dModels: 'projectsPage',
-  projectEdit: 'projectsPage',
+  projectDetails: 'projectsPage',
+  projectDetailsDashboard: 'projectDetails',
+  projectDetailsCorsaViews: 'projectDetails',
+  projectDetailsFilesTab: 'projectDetails',
+  projectDetailsWorkPackages: 'projectDetails',
+  projectDetailsBomTab: 'projectDetails',
+  projectDetailsActivityTab: 'projectDetails',
+  projectDetailsInfoPanel: 'projectDetails',
+  projectDetailsDashboardStatusBanner: 'projectDetailsDashboard',
+  projectDetailsDashboardStats: 'projectDetailsDashboard',
+  projectDetailsDashboardWorkPackages: 'projectDetailsDashboard',
+  projectDetailsDashboard3dModels: 'projectDetailsDashboard',
+  projectDetailsEdit: 'projectDetails',
   projectsFilterBar: 'projectsPage',
   projectsCardView: 'projectsPage',
   projectsTableView: 'projectsPage',
@@ -266,14 +297,19 @@ export const FLAG_DEFS: readonly FeatureFlagDefinition[] = [
   { key: 'projectWizardContacts', label: 'Project Wizard — Contacts Step', description: 'Shows the Key Contacts step in the new project wizard.', external: false },
   { key: 'projectWizardDecisionPage', label: 'Project Wizard — Decision Page', description: 'Shows the intro decision page (New vs Connect Existing) when starting a project.', external: false },
   { key: 'projectWizardConnectExisting', label: 'Project Wizard — Connect Existing', description: 'Enables the "Connect to Existing" option in the wizard. Off shows it as "Coming Soon".', external: false },
-  { key: 'projectCorsaViews', label: 'Project — Corsa Views', description: 'Shows prototype Corsa-specific views in the project detail area.', external: false },
-  { key: 'projectFilesTab', label: 'Project — Files Tab', description: 'Shows the Files tab in the project detail view.', external: false },
-  { key: 'projectActivityTab', label: 'Project — Activity Tab', description: 'Shows the Activity tab in the project detail view.', external: false },
-  { key: 'projectInfoPanel', label: 'Project — Info Panel', description: 'Shows the collapsible info panel in the right toolbar of a project.', external: false },
-  { key: 'projectDashboardStats', label: 'Project Dashboard — Stats', description: 'Shows stat summary cards on the project dashboard.', external: false },
-  { key: 'projectDashboardWorkPackages', label: 'Project Dashboard — Work Packages', description: 'Shows the Work Packages section on the project dashboard.', external: false },
-  { key: 'projectDashboard3dModels', label: 'Project Dashboard — 3D Models', description: 'Shows the 3D Models section on the project dashboard.', external: false },
-  { key: 'projectEdit', label: 'Project Edit', description: 'Shows the edit action button on a project card or header.', external: false },
+  { key: 'projectDetails', label: 'Project Details', description: 'Enables the project details page and its top-level shell.', external: false },
+  { key: 'projectDetailsDashboard', label: 'Project Details — Dashboard Tab', description: 'Shows the Dashboard tab in the project details view.', external: false },
+  { key: 'projectDetailsCorsaViews', label: 'Project Details — Corsa Views Tab', description: 'Shows the Corsa Views tab in the project details view.', external: false },
+  { key: 'projectDetailsFilesTab', label: 'Project Details — Files Tab', description: 'Shows the Files tab in the project details view.', external: false },
+  { key: 'projectDetailsWorkPackages', label: 'Project Details — Work Packages Tab', description: 'Shows the Work Packages tab in the project details view.', external: false },
+  { key: 'projectDetailsBomTab', label: 'Project Details — Bill of Materials Tab', description: 'Shows the BOM tab in the project details view.', external: false },
+  { key: 'projectDetailsActivityTab', label: 'Project Details — Activity Tab', description: 'Shows the Activity tab in the project details view.', external: false },
+  { key: 'projectDetailsInfoPanel', label: 'Project Details — Info Panel', description: 'Shows the collapsible info panel in the right toolbar of project details.', external: false },
+  { key: 'projectDetailsDashboardStatusBanner', label: 'Project Details Dashboard — Status Banner', description: 'Shows the project status banner with completion summary on the dashboard.', external: false },
+  { key: 'projectDetailsDashboardStats', label: 'Project Details Dashboard — Stats', description: 'Shows stat summary cards on the project dashboard.', external: false },
+  { key: 'projectDetailsDashboardWorkPackages', label: 'Project Details Dashboard — Work Packages', description: 'Shows the Work Packages section on the project dashboard.', external: false },
+  { key: 'projectDetailsDashboard3dModels', label: 'Project Details Dashboard — 3D Models', description: 'Shows the 3D Models section on the project dashboard.', external: false },
+  { key: 'projectDetailsEdit', label: 'Project Details — Edit', description: 'Shows the edit action button in the project details header.', external: false },
   { key: 'projectSettings', label: 'Project Settings', description: 'Enables access to the Project Settings page.', external: false },
   { key: 'projectSettingsGeneral', label: 'Project Settings — General', description: 'Shows the General tab in Project Settings.', external: false },
   { key: 'projectSettingsLocation', label: 'Project Settings — Location', description: 'Shows the Location tab in Project Settings.', external: false },
@@ -421,6 +457,82 @@ function sanitizePreferences(raw: unknown): DeploymentPreferences | undefined {
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
+function base64UrlEncode(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = '';
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlDecode(value: string): string | null {
+  try {
+    const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+    const padding = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+    const binary = atob(base64 + padding);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+/** Encodes enabled flag keys as a compact base64url JSON array. */
+export function encodeFeatureVisibilityState(enabledKeys: readonly FeatureFlagKey[]): string {
+  const validKeys = enabledKeys.filter((key) => FLAG_KEY_SET.has(key));
+  return base64UrlEncode(JSON.stringify(validKeys));
+}
+
+/** Decodes a base64url state payload into a full flag override map. */
+export function decodeFeatureVisibilityState(encoded: string): Record<FeatureFlagKey, boolean> | null {
+  const json = base64UrlDecode(encoded);
+  if (!json) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(json);
+    if (!Array.isArray(parsed)) return null;
+
+    const enabledKeys = new Set(
+      parsed.filter((key): key is FeatureFlagKey => typeof key === 'string' && FLAG_KEY_SET.has(key as FeatureFlagKey))
+    );
+
+    return FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
+      acc[def.key] = enabledKeys.has(def.key);
+      return acc;
+    }, {} as Record<FeatureFlagKey, boolean>);
+  } catch {
+    return null;
+  }
+}
+
+export function encodeFeatureVisibilityPreferences(preferences: DeploymentPreferences): string | null {
+  const sanitized = sanitizePreferences(preferences);
+  if (!sanitized || Object.keys(sanitized).length === 0) return null;
+  return base64UrlEncode(JSON.stringify(sanitized));
+}
+
+export function decodeFeatureVisibilityPreferences(encoded: string): DeploymentPreferences | null {
+  const json = base64UrlDecode(encoded);
+  if (!json) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(json);
+    return sanitizePreferences(parsed) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function hasFeatureVisibilityUrlParams(search: string): boolean {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  return (
+    params.has(FEATURE_VISIBILITY_URL_PARAMS.preset) ||
+    params.has(FEATURE_VISIBILITY_URL_PARAMS.state) ||
+    params.has(FEATURE_VISIBILITY_URL_PARAMS.prefs)
+  );
+}
+
 function mergePreferences(
   base: DeploymentPreferences | undefined,
   stored: unknown,
@@ -449,6 +561,171 @@ function mergePreferences(
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
+  'focus',
+  'homeActiveProjects',
+  'homeActiveWorkPackages',
+  'homeIssuesWidget',
+  'homePage',
+  'homeStats',
+  'navbarNotifications',
+  'projectCreate',
+  'projectDetails',
+  'projectDetailsBomTab',
+  'projectDetailsDashboard',
+  'projectDetailsDashboard3dModels',
+  'projectDetailsDashboardStats',
+  'projectDetailsDashboardWorkPackages',
+  'projectDetailsEdit',
+  'projectDetailsInfoPanel',
+  'projectDetailsWorkPackages',
+  'projectsCardEdit',
+  'projectsCardPreview',
+  'projectsCardView',
+  'projectSettings',
+  'projectSettingsDangerZone',
+  'projectSettingsGeneral',
+  'projectSettingsIntegrations',
+  'projectSettingsKeyContacts',
+  'projectSettingsLocation',
+  'projectSettingsMoreDetails',
+  'projectSettingsNotifications',
+  'projectSettingsTags',
+  'projectsFilterBar',
+  'projectsPage',
+  'projectsSideFilters',
+  'projectsTableView',
+  'projectsToolbarPanel',
+  'projectWizardContacts',
+  'projectWizardDecisionPage',
+  'projectWizardIntegrations',
+  'projectWizardLocation',
+  'projectWizardTags',
+  'settingsPage',
+  'settingsPreferences',
+  'settingsProfile',
+  'settingsRoutingRules',
+  'settingsShopSetup',
+  'settingsShopStructure',
+  'shopFloor',
+  'shopFloorFiltersPanel',
+  'shopFloorFocusView',
+  'shopFloorKanban',
+  'viewer3d',
+  'viewerAssembliesPanel',
+  'viewerBomTab',
+  'viewerFiltersTab',
+  'viewerModelIngestion',
+  'viewerNewModelDemo',
+  'viewerProjectDataPanel',
+  'viewerWorkPackagesPanel',
+  'workPackagesBoardView',
+  'workPackagesCreate',
+  'workPackagesDelete',
+  'workPackagesEdit',
+  'workPackagesFilterBar',
+  'workPackagesFilterToolbar',
+  'workPackagesPage',
+  'workPackagesReleaseToShop',
+  'workPackagesSettingsToolbar',
+  'workPackagesTableView',
+  'workPackagesToolbarPanel',
+]);
+
+
+
+const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
+  'featureVisibilityControls',
+  'focus',
+  'homeActiveProjects',
+  'homeActiveWorkPackages',
+  'homeIssuesContent',
+  'homeIssuesWidget',
+  'homePage',
+  'homeStats',
+  'navbarNotifications',
+  'projectCreate',
+  'projectDetails',
+  'projectDetailsBomTab',
+  'projectDetailsDashboard',
+  'projectDetailsDashboard3dModels',
+  'projectDetailsDashboardWorkPackages',
+  'projectDetailsEdit',
+  'projectDetailsInfoPanel',
+  'projectDetailsWorkPackages',
+  'projectsCardEdit',
+  'projectsCardPreview',
+  'projectsCardView',
+  'projectSettings',
+  'projectSettingsDangerZone',
+  'projectSettingsGeneral',
+  'projectSettingsIntegrations',
+  'projectSettingsKeyContacts',
+  'projectSettingsLocation',
+  'projectSettingsMoreDetails',
+  'projectSettingsNotifications',
+  'projectSettingsTags',
+  'projectsFilterBar',
+  'projectsPage',
+  'projectsSettings',
+  'projectsSideFilters',
+  'projectsTableView',
+  'projectsToolbarPanel',
+  'projectWizardConnectExisting',
+  'projectWizardContacts',
+  'projectWizardDecisionPage',
+  'projectWizardIntegrations',
+  'projectWizardLocation',
+  'projectWizardTags',
+  'settingsDevPreferences',
+  'settingsExtraMockProjects',
+  'settingsNotifications',
+  'settingsPage',
+  'settingsPreferences',
+  'settingsProfile',
+  'settingsProjectDataSource',
+  'settingsRoutingRules',
+  'settingsSecurity',
+  'settingsShopSetup',
+  'settingsShopStructure',
+  'settingsStandards',
+  'settingsViewerMode',
+  'settingsWorkflows',
+  'viewer3d',
+  'viewerAppearanceTab',
+  'viewerAssembliesPanel',
+  'viewerBomTab',
+  'viewerFiltersTab',
+  'viewerProjectDataPanel',
+  'viewerSimplifiedIngestion',
+  'viewerWorkPackagesPanel',
+  'workPackagesBoardView',
+  'workPackagesCreate',
+  'workPackagesDelete',
+  'workPackagesEdit',
+  'workPackagesFilterBar',
+  'workPackagesFilterToolbar',
+  'workPackagesPage',
+  'workPackagesReleaseToShop',
+  'workPackagesSettingsToolbar',
+  'workPackagesTableView',
+  'workPackagesToolbarPanel',
+]);
+
 const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'featureVisibilityControls',
   'focus',
@@ -459,15 +736,18 @@ const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'homePage',
   'homeStats',
   'navbarNotifications',
-  'projectActivityTab',
-  'projectCorsaViews',
   'projectCreate',
-  'projectDashboard3dModels',
-  'projectDashboardStats',
-  'projectDashboardWorkPackages',
-  'projectEdit',
-  'projectFilesTab',
-  'projectInfoPanel',
+  'projectDetails',
+  'projectDetailsActivityTab',
+  'projectDetailsBomTab',
+  'projectDetailsCorsaViews',
+  'projectDetailsDashboard',
+  'projectDetailsDashboard3dModels',
+  'projectDetailsDashboardWorkPackages',
+  'projectDetailsEdit',
+  'projectDetailsFilesTab',
+  'projectDetailsInfoPanel',
+  'projectDetailsWorkPackages',
   'projectsCardEdit',
   'projectsCardPreview',
   'projectsCardView',
@@ -536,164 +816,7 @@ const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'viewerBomTab',
   'viewerFiltersTab',
   'viewerNewModelDemo',
-  'viewerProjectDataPanel',
-  'viewerSimplifiedIngestion',
-  'viewerWorkPackagesPanel',
-  'workPackagesBoardView',
-  'workPackagesCreate',
-  'workPackagesDelete',
-  'workPackagesEdit',
-  'workPackagesFilterBar',
-  'workPackagesFilterToolbar',
-  'workPackagesPage',
-  'workPackagesReleaseToShop',
-  'workPackagesSettingsToolbar',
-  'workPackagesTableView',
-  'workPackagesToolbarPanel',
-]);
-
-
-
-
-const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
-  'focus',
-  'homeActiveProjects',
-  'homeActiveWorkPackages',
-  'homeIssuesWidget',
-  'homePage',
-  'homeStats',
-  'navbarNotifications',
-  'projectCreate',
-  'projectDashboard3dModels',
-  'projectDashboardStats',
-  'projectDashboardWorkPackages',
-  'projectEdit',
-  'projectInfoPanel',
-  'projectsCardEdit',
-  'projectsCardPreview',
-  'projectsCardView',
-  'projectSettings',
-  'projectSettingsDangerZone',
-  'projectSettingsGeneral',
-  'projectSettingsIntegrations',
-  'projectSettingsKeyContacts',
-  'projectSettingsLocation',
-  'projectSettingsMoreDetails',
-  'projectSettingsNotifications',
-  'projectSettingsTags',
-  'projectsFilterBar',
-  'projectsPage',
-  'projectsSideFilters',
-  'projectsTableView',
-  'projectsToolbarPanel',
-  'projectWizardContacts',
-  'projectWizardDecisionPage',
-  'projectWizardIntegrations',
-  'projectWizardLocation',
-  'projectWizardTags',
-  'settingsPage',
-  'settingsPreferences',
-  'settingsProfile',
-  'settingsRoutingRules',
-  'settingsShopSetup',
-  'settingsShopStructure',
-  'shopFloor',
-  'shopFloorFiltersPanel',
-  'shopFloorFocusView',
-  'shopFloorKanban',
-  'viewer3d',
-  'viewerAssembliesPanel',
-  'viewerBomTab',
-  'viewerFiltersTab',
-  'viewerNewModelDemo',
-  'viewerProjectDataPanel',
-  'viewerSimplifiedIngestion',
-  'viewerWorkPackagesPanel',
-  'workPackagesBoardView',
-  'workPackagesCreate',
-  'workPackagesDelete',
-  'workPackagesEdit',
-  'workPackagesFilterBar',
-  'workPackagesFilterToolbar',
-  'workPackagesPage',
-  'workPackagesReleaseToShop',
-  'workPackagesSettingsToolbar',
-  'workPackagesTableView',
-  'workPackagesToolbarPanel',
-]);
-
-const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
-  'featureVisibilityControls',
-  'focus',
-  'homeActiveProjects',
-  'homeActiveWorkPackages',
-  'homeIssuesContent',
-  'homeIssuesWidget',
-  'homePage',
-  'homeStats',
-  'navbarNotifications',
-  'projectActivityTab',
-  'projectCorsaViews',
-  'projectCreate',
-  'projectDashboard3dModels',
-  'projectDashboardStats',
-  'projectDashboardWorkPackages',
-  'projectEdit',
-  'projectFilesTab',
-  'projectInfoPanel',
-  'projectsCardEdit',
-  'projectsCardPreview',
-  'projectsCardView',
-  'projectSettings',
-  'projectSettingsDangerZone',
-  'projectSettingsGeneral',
-  'projectSettingsIntegrations',
-  'projectSettingsKeyContacts',
-  'projectSettingsLocation',
-  'projectSettingsMoreDetails',
-  'projectSettingsNotifications',
-  'projectSettingsTags',
-  'projectsFilterBar',
-  'projectsPage',
-  'projectsSettings',
-  'projectsSideFilters',
-  'projectsTableView',
-  'projectsToolbarPanel',
-  'projectWizardConnectExisting',
-  'projectWizardContacts',
-  'projectWizardDecisionPage',
-  'projectWizardIntegrations',
-  'projectWizardLocation',
-  'projectWizardTags',
-  'settingsBackupRecovery',
-  'settingsCadBim',
-  'settingsDevPreferences',
-  'settingsExtraMockProjects',
-  'settingsIntegrations',
-  'settingsLicensing',
-  'settingsNotifications',
-  'settingsPage',
-  'settingsPermissionsMatrix',
-  'settingsPreferences',
-  'settingsProfile',
-  'settingsProjectDataSource',
-  'settingsProjectSight',
-  'settingsRolesPermissions',
-  'settingsRoutingRules',
-  'settingsSecurity',
-  'settingsShopSetup',
-  'settingsShopStructure',
-  'settingsStandards',
-  'settingsTrimbleConnect',
-  'settingsUsers',
-  'settingsUsersRoles',
-  'settingsViewerMode',
-  'settingsWorkflows',
-  'viewer3d',
-  'viewerAppearanceTab',
-  'viewerAssembliesPanel',
-  'viewerBomTab',
-  'viewerFiltersTab',
+  'viewerOutdatedModelDemo',
   'viewerProjectDataPanel',
   'viewerSimplifiedIngestion',
   'viewerWorkPackagesPanel',
@@ -785,6 +908,14 @@ export function generatePresetSummary(presetId: FeatureVisibilityPresetId): stri
     `**Hidden features (${hidden.length}):** ${hidden.join(', ')}`,
   ];
   return lines.join('\n');
+}
+
+/** Applies feature visibility URL params during app bootstrap. */
+export function featureVisibilityUrlInitializerFactory(featureVisibility: FeatureVisibilityService): () => void {
+  return () => {
+    if (typeof window === 'undefined') return;
+    featureVisibility.applyFromUrlParams(window.location.search);
+  };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -1020,6 +1151,14 @@ export class FeatureVisibilityService {
     this.deploymentPresetIds.update((current) => ({ ...current, [target]: presetId }));
   }
 
+
+  clearExternalPresetOverride(): void {
+    if (typeof window === 'undefined') return;
+    window.localStorage.removeItem(EXTERNAL_PRESET_OVERRIDE_STORAGE_KEY);
+    window.localStorage.removeItem(FEATURE_OVERRIDES_STORAGE_KEY);
+    this.overrides.set({});
+  }
+
   saveCurrentStateToPreset(presetId: FeatureVisibilityPresetId): void {
     if (!this.canUseLocalOverrides) return;
     const preset = this.getPresetById(presetId);
@@ -1053,6 +1192,95 @@ export class FeatureVisibilityService {
     if (this.activePresetId() === presetId) {
       this.applyPreset(presetId);
     }
+  }
+
+  generateShareableUrl(mode: 'preset', presetId: FeatureVisibilityPresetId, options?: FeatureVisibilityShareUrlOptions): string;
+  generateShareableUrl(mode: 'state', options?: FeatureVisibilityShareUrlOptions): string;
+  generateShareableUrl(
+    mode: 'preset' | 'state',
+    presetIdOrOptions?: FeatureVisibilityPresetId | FeatureVisibilityShareUrlOptions,
+    options?: FeatureVisibilityShareUrlOptions,
+  ): string {
+    const resolvedOptions: FeatureVisibilityShareUrlOptions =
+      mode === 'preset' ? (options ?? {}) : ((presetIdOrOptions as FeatureVisibilityShareUrlOptions | undefined) ?? {});
+
+    const baseUrl = resolvedOptions.baseUrl ?? this.getDefaultShareBaseUrl();
+
+    const params = new URLSearchParams();
+    const includePreferences = resolvedOptions.includePreferences !== false;
+
+    if (mode === 'preset') {
+      const presetId = presetIdOrOptions as FeatureVisibilityPresetId;
+      params.set(FEATURE_VISIBILITY_URL_PARAMS.preset, presetId);
+      if (includePreferences) {
+        const preset = this.getPresetById(presetId);
+        const encodedPrefs = preset?.preferences ? encodeFeatureVisibilityPreferences(preset.preferences) : null;
+        if (encodedPrefs) {
+          params.set(FEATURE_VISIBILITY_URL_PARAMS.prefs, encodedPrefs);
+        }
+      }
+    } else {
+      const enabledKeys = FLAG_DEFS.filter((def) => this.resolveFlag(def.key)).map((def) => def.key);
+      params.set(FEATURE_VISIBILITY_URL_PARAMS.state, encodeFeatureVisibilityState(enabledKeys));
+      if (includePreferences) {
+        const encodedPrefs = encodeFeatureVisibilityPreferences(this.activePreferences());
+        if (encodedPrefs) {
+          params.set(FEATURE_VISIBILITY_URL_PARAMS.prefs, encodedPrefs);
+        }
+      }
+    }
+
+    const query = params.toString();
+    return query ? `${baseUrl}?${query}` : baseUrl;
+  }
+
+  generateShareableUrlForEnv(presetId: FeatureVisibilityPresetId, target: PresetShareTarget): string {
+    const baseUrl =
+      target === 'local'
+        ? this.getDefaultShareBaseUrl()
+        : `${EXTERNAL_SHARE_BASE_URLS[target]}/home`;
+    return this.generateShareableUrl('preset', presetId, { baseUrl });
+  }
+
+  applyFromUrlParams(search: string): boolean {
+    if (typeof window === 'undefined') return false;
+    if (!hasFeatureVisibilityUrlParams(search)) return false;
+
+    const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+
+    if (this.canUseLocalOverrides) {
+      const presetId = params.get(FEATURE_VISIBILITY_URL_PARAMS.preset);
+      if (presetId && this.getPresetById(presetId)) {
+        this.applyPreset(presetId);
+      } else {
+        const stateParam = params.get(FEATURE_VISIBILITY_URL_PARAMS.state);
+        if (stateParam) {
+          const overrides = decodeFeatureVisibilityState(stateParam);
+          if (overrides) {
+            this.applyOverridesSnapshot(overrides);
+          }
+        }
+      }
+
+      const prefsParam = params.get(FEATURE_VISIBILITY_URL_PARAMS.prefs);
+      if (prefsParam) {
+        const preferences = decodeFeatureVisibilityPreferences(prefsParam);
+        if (preferences) {
+          this.persistPreferences(preferences);
+        }
+      }
+    } else if (this.baseMode === 'external') {
+      const presetId = params.get(FEATURE_VISIBILITY_URL_PARAMS.preset);
+      if (presetId) {
+        const preset = this.getPresetById(presetId);
+        if (preset) {
+          this.applyExternalPresetOverride(preset);
+        }
+      }
+    }
+
+    this.stripFeatureVisibilityParamsFromUrl();
+    return true;
   }
 
   private resolveFlag(key: FeatureFlagKey): boolean {
@@ -1102,7 +1330,12 @@ export class FeatureVisibilityService {
   }
 
   private loadOverrides(): Partial<Record<FeatureFlagKey, boolean>> {
-    if (!this.canUseLocalOverrides || typeof window === 'undefined') return {};
+    if (typeof window === 'undefined') return {};
+
+    if (!this.canUseLocalOverrides) {
+      const externalPresetId = window.localStorage.getItem(EXTERNAL_PRESET_OVERRIDE_STORAGE_KEY);
+      if (!externalPresetId) return {};
+    }
 
     const raw = window.localStorage.getItem(FEATURE_OVERRIDES_STORAGE_KEY);
     if (!raw) return {};
@@ -1245,5 +1478,38 @@ export class FeatureVisibilityService {
   private getPresetById(presetId: FeatureVisibilityPresetId | null | undefined): FeatureVisibilityPreset | null {
     if (!presetId) return null;
     return this.presetDefinitions().find((preset) => preset.id === presetId) ?? null;
+  }
+
+  private getDefaultShareBaseUrl(): string {
+    if (typeof window === 'undefined') return '/';
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+
+  private applyExternalPresetOverride(preset: FeatureVisibilityPreset): void {
+    if (typeof window === 'undefined') return;
+    this.overrides.set({ ...preset.overrides });
+    window.localStorage.setItem(EXTERNAL_PRESET_OVERRIDE_STORAGE_KEY, preset.id);
+    window.localStorage.setItem(FEATURE_OVERRIDES_STORAGE_KEY, JSON.stringify(preset.overrides));
+    if (preset.preferences) {
+      this.persistPreferences(preset.preferences);
+    }
+  }
+
+  private applyOverridesSnapshot(overrides: Record<FeatureFlagKey, boolean>): void {
+    if (!this.canUseLocalOverrides) return;
+    this.previewExternalMode.set(false);
+    this.overrides.set({ ...overrides });
+    this.persistPreviewMode();
+    this.persistOverrides();
+  }
+
+  private stripFeatureVisibilityParamsFromUrl(): void {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete(FEATURE_VISIBILITY_URL_PARAMS.preset);
+    url.searchParams.delete(FEATURE_VISIBILITY_URL_PARAMS.state);
+    url.searchParams.delete(FEATURE_VISIBILITY_URL_PARAMS.prefs);
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    window.history.replaceState({}, '', nextUrl);
   }
 }

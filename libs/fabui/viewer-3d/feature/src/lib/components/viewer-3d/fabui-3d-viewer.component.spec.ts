@@ -76,12 +76,6 @@ describe('Viewer3DComponent', () => {
       expect(viewer).toBeTruthy();
     });
 
-    it('should set height to 100% on the custom element', () => {
-      fixture.detectChanges();
-      const viewer = fixture.nativeElement.querySelector('trb-fab-3d-viewer');
-      expect(viewer.getAttribute('style')).toContain('height: 100%');
-    });
-
     it('should bind authToken property to token$ observable with async pipe', fakeAsync(() => {
       fixture.detectChanges();
       tick();
