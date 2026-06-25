@@ -45,7 +45,7 @@ import { BasePage } from "./base.page";
  * (`#selectedReplacedItemGrid`) before the Replace Item button is clicked.
  *
  * Column order is verified against
- * `takeoff-item-to-replace-grid-column-definition.ts`:
+ * `takeoff-selected-replacement-item-grid-column-definition.ts`:
  *
  * | aria-colindex | dataField       | type    |
  * |---------------|-----------------|---------|
@@ -245,47 +245,6 @@ export class ReplaceItemPanelPage extends BasePage {
         `Selected Replacement grid row must contain catalog number ` +
         `"${expectedCatalogNumber}".`,
     }).toContainText(expectedCatalogNumber, { timeout: 5_000 });
-  }
-
-  /**
-   * Read the `itemDescription` cell text from the Selected Replacement
-   * grid row. Call this AFTER {@link verifySelectedReplacement} so the
-   * row is guaranteed to be present.
-   *
-   * The grid columns are: catalogNumber | itemDescription | size |
-   * itemIs | itemType | manufacturer | price | labor | priceUnit | laborUnit
-   * (verified against `takeoff-selected-replacement-item-grid-column-definition.ts`).
-   *
-   * We locate via `aria-colindex="2"` (DevExtreme stamps 1-based
-   * `aria-colindex` on every `<td>` in data rows — colindex 2 = the
-   * second data column = itemDescription). This is more reliable than
-   * `.nth(N)` which counts ALL `<td>` elements including hidden command
-   * cells and can shift when the grid has selection/expand columns.
-   *
-   * @returns The trimmed inner text of the itemDescription cell.
-   */
-  async readSelectedReplacementDescription(): Promise<string> {
-    await expect(this.selectedReplacementRows.first(), {
-      message:
-        "Selected Replacement grid is empty — call verifySelectedReplacement() first.",
-    }).toBeVisible({ timeout: 5_000 });
-    // aria-colindex is 1-based: 1=catalogNumber, 2=itemDescription
-    const descCell = this.selectedReplacementRows
-      .first()
-      .locator('td[aria-colindex="2"]');
-    await expect(descCell, {
-      message:
-        "itemDescription cell (aria-colindex=2) not found in " +
-        "#selectedReplacedItemGrid row within 10s.",
-    }).toBeVisible({ timeout: 10_000 });
-    const text = (await descCell.innerText()).trim();
-    if (!text) {
-      throw new Error(
-        "readSelectedReplacementDescription: itemDescription cell " +
-          "(aria-colindex=2) in #selectedReplacedItemGrid is empty."
-      );
-    }
-    return text;
   }
 
   /**

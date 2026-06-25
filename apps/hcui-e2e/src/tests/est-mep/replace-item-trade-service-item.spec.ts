@@ -2,40 +2,15 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// spec: specs/EstMep-EstimateTradeServiceItemTakeoff.md
-// seed: src/Tests/EstMep/Estimate.seed.spec.ts
+// spec: specs/est-mep-replace-item-trade-service-item.md
+// seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../Fixtures/index";
+import { test, expect } from "../../fixtures/index";
 import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../Pages/all-estimates.page";
-import { EstimatePage } from "../../Pages/estimate.page";
-import type {
-  ReplaceItemPanelPage,
-  SelectedReplacementCells,
-} from "../../Pages/replace-item-panel.page";
+import { AllEstimatesPage } from "../../pages/all-estimates.page";
+import { EstimatePage } from "../../pages/estimate.page";
 
-/**
- * Strip currency symbols, thousands separators, and whitespace from a
- * formatted grid-cell number string, then convert to a `number`.
- *
- * Mirrors the `parseGridNumber` normalisation used by
- * `AuditTrailGridPage.verifyRowFromBackend` so the values we store from
- * the Selected Replacement grid round-trip correctly through the verifier.
- *
- * Examples: `"1,767.30"` → `1767.3`, `"$2.531"` → `2.531`, `""` → `0`.
- */
-function parseCellNum(raw: string): number {
-  if (raw === "") return 0;
-  const stripped = raw.trim().replace(/[^\d.\-]/g, "");
-  if (stripped === "" || stripped === "-") return 0;
-  const n = Number(stripped);
-  return Number.isFinite(n) ? n : 0;
-}
-
-
-
-test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", () => {
-  
+test.describe("Estimate Items Tab — Trade Service Replace Item (UI)", () => {
   test.setTimeout(300_000);
 
   /** Captured from the line-item create POST so afterEach can delete it. */
@@ -43,7 +18,6 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
   /** Cached for cleanup so we don't have to re-resolve from the fixture. */
   let estimateIdForCleanup: string | undefined;
 
-  
   test.beforeEach(() => {
     createdLineItemId = undefined;
     estimateIdForCleanup = undefined;
@@ -57,9 +31,8 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
           createdLineItemId
         );
       } catch (e) {
-        
         console.error(
-          `[EstimateTradeServiceItemTakeoff] Failed to delete line item ${createdLineItemId} ` +
+          `[ReplaceItemTradeServiceItem] Failed to delete line item ${createdLineItemId} ` +
             `from estimate ${estimateIdForCleanup}: ${
               e instanceof Error ? e.message : String(e)
             }`
@@ -76,11 +49,10 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     estimatesApi,
     takeoffApi,
   }) => {
-    
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
     const searchTerm = "TP7102";
-    const countQuantity = "5";
+    const count = 5;
 
     // Create the Trade Service line item via API BEFORE navigating to the
     // estimate page. This ensures the Angular route resolver fetches fresh
@@ -90,7 +62,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     const created = await takeoffApi.takeoffTradeServiceItem(
       sharedTakeoffEstimate.estimateId,
       searchTerm,
-      Number(countQuantity)
+      count
     );
     createdLineItemId = created.id;
 
@@ -133,8 +105,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     // Capture ALL cell values from the Selected Replacement grid BEFORE
     // clicking Replace Item. The replace API returns an empty body so the
     // grid is the only reliable source for the replacement item's attributes.
-    const replacementCells: SelectedReplacementCells =
-      await replacePanel.readSelectedReplacementCells();
+    const replacementCells = await replacePanel.readSelectedReplacementCells();
 
     // Register the replace-POST listener BEFORE clicking Replace Item so
     // the listener is in place when the button fires the request
@@ -174,7 +145,6 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
       replacementComponent: IEstimateLineItem;
     };
     const rc = replacePayload.replacementComponent as Record<string, unknown>;
-    // console.log("[replacementComponent]", JSON.stringify(rc, null, 2));
 
     // The replace payload sends installationType/material flat on rc —
     // verifyRowAfterReplace uses BACKEND_TO_GRID_FIELD_AFTER_REPLACE which
