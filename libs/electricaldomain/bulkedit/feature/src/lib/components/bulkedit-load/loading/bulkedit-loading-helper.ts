@@ -49,6 +49,10 @@ export function getTruePowerColumn(textContent: string, translocoService: Transl
     allowEditing: true,
     width: 150,
     minWidth: 130,
+    calculateSortValue: (rowData: any) => {
+      if (!rowData.truePowerAvailable) return null;
+      return Number(rowData.truePower) || 0;
+    },
     validationRules: [
       {
         type: 'custom',
@@ -137,8 +141,8 @@ export function getDesignCurrentValue(current: number | null | undefined, displa
  * @param notApplicableText The text to display when true power is not available.
  * @return The calculated display value or the not-applicable text.
  */
-export function getTruePowerDisplayValue(displayableTruePower: DisplayableTruePower | null | undefined, notApplicableText: string): number | string | null | undefined {
+export function getTruePowerDisplayValue(displayableTruePower: DisplayableTruePower | null | undefined, notApplicableText: string): string | null | undefined {
   return displayableTruePower?.available
-    ? displayableTruePower.calculatedTruePowerDisplayValue
+    ? String(displayableTruePower.calculatedTruePowerDisplayValue ?? '')
     : notApplicableText;
 }
