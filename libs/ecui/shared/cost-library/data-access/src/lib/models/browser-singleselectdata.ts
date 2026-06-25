@@ -1,0 +1,18 @@
+
+export class BrowserSingleSelectData {  
+  showBackButton = false;
+  showCancelButton = true;  
+  noBrowseForWbsItems = false;
+  noSearchBar = false;
+  dialogTitle: string;
+  dialogMidTitle: string;
+  dialogSubTitle: string;
+  pickChooseButtonLabel: string;
+  singleSelectStatusMessage: string;
+  searchPlaceholder: string;
+  initializeToItemId: string;
+  unitTypeName: string;
+  costLibraryId: string;  // can be used to decide which WBSes to make available 
+  costLibraryItems: { id: string, description: string, takeoffUnit: string}[]; // undefined means use, otherwise load from costLibrary
+  costLibraryAssemblies: { id: string, description: string, unit: string}[]; // undefined means use, otherwise load from costLibrary
+}
