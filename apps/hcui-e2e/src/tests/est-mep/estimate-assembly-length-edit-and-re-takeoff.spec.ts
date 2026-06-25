@@ -6,6 +6,7 @@
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
 import { test, expect } from "../../fixtures/index";
+import type { IEstimateLineItem } from "../../core/configuration/types";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
@@ -32,7 +33,7 @@ import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
  *      → Commit. Capture seed parent id from response header.id.
  *   4. Open Audit Trail tab → verify: length=10, count=0.
  *   5. Select row → Edit Assembly → fill editedDescription → Commit.
- *      Verify edit response editBody.id === seedParentId.
+ *      Verify edit response editBody.id === seedLineItem.id.
  *   6. Verify edited row: editedDescription, length=10, count=0.
  *   7. Open Estimate Assemblies tab → select edited row → Takeoff →
  *      fill length=20 → Commit. Capture re-takeoff parent id from header.id.
@@ -82,6 +83,11 @@ async function assertSingleAuditRowMatches(
  * matching `description` equals `expectedLengths` (order-independent).
  * Mirror of assertRowCountsForDescription from HON-38421 with
  * data-test-field switched from "count" to "length".
+ *
+ * Order-independent comparison, per-row atomic read, and DevExtreme
+ * column-fix note all apply here — see assertRowCountsForDescription
+ * in estimate-assembly-edit-and-re-takeoff.spec.ts for the full
+ * rationale.
  */
 async function assertRowLengthsForDescription(
   auditTrail: AuditTrailGridPage,
@@ -151,6 +157,34 @@ test.describe("Estimate Assembly Length Edit + Re-Takeoff (UI)", () => {
     estimateIdForCleanup = undefined;
   });
 
+  /**
+   * Drain a v1-create response body (parent + components) into the
+   * cleanup set so `afterEach` DELETE covers every id. Throws if called
+   * before `beforeEach` initialised the set — mirrors the explicit-failure
+   * contract of HON-38421's `stashIdsForCleanup`.
+   *
+   * The v1 `/assemblies/create` response shape is
+   * `{ header: { id, ... }, components: [{ id, ... }, ...] }` — distinct
+   * from the v2 `/assemblylineitem` shape HON-38421 parses via the typed
+   * `IEstimateLineItem` interface. We therefore accept the narrowed fields
+   * we actually use rather than the full interface.
+   */
+  function stashIdsForCleanup(lineItem: IEstimateLineItem): void {
+    if (!lineItemIdsForCleanup) {
+      throw new Error(
+        "[EstimateAssemblyLengthEditAndReTakeoff] stashIdsForCleanup() called " +
+          "before beforeEach initialised the cleanup Set. Did a test " +
+          "skip beforeEach?"
+      );
+    }
+    lineItemIdsForCleanup.add(lineItem.id);
+    if (lineItem.children) {
+      for (const child of lineItem.children) {
+        if (child.id) lineItemIdsForCleanup.add(child.id);
+      }
+    }
+  }
+
   test("edit a length assembly takeoff and re-take it off from Estimate Assemblies tab", async ({
     page,
     sharedTakeoffEstimate,
@@ -175,6 +209,13 @@ test.describe("Estimate Assembly Length Edit + Re-Takeoff (UI)", () => {
     // self-documenting in screenshots, ASCII-only, no collision with the
     // library description. The description mutation flips catalog →
     // EstimateAssembly, making the row visible in the Estimate Assemblies tab.
+    //
+    // Uniqueness note: the base assemblyDescription ('12 x 3" EB Duct Bank')
+    // is distinct from HON-38421's ('1 x 15A S/P Switch (1/2" EMT)'), so
+    // the two editedDescriptions are disjoint and concurrent runs of both
+    // specs against the same shared estimate cannot collide on audit-trail
+    // row counts. If this assembly is ever reused in another spec, append
+    // a per-run unique suffix (e.g. via runId()) to keep rows isolable.
     const editedDescription = `${assemblyDescription} - Estimate Assembly`;
 
     // ── Step 2 — Navigate to the Estimate detail page ─────────────
@@ -195,7 +236,14 @@ test.describe("Estimate Assembly Length Edit + Re-Takeoff (UI)", () => {
     await assembliesTab.selectResultByDescription(assemblyDescription);
 
     // HON-38228 pattern: register listener BEFORE clickTakeoff.
+    //
     // Endpoint: POST /estimatelineitem/v1/{estimateId}/assemblies/create
+    // TODO(HON-38422): the v1/v2 endpoint split (v1 for create, v2 for
+    // update) was discovered via browser Network-tab inspection and is not
+    // documented in an authoritative API contract. If the backend team
+    // ever migrates the create path to v2 (or introduces v3), these
+    // waitForResponse regexes will time out silently. Validate against a
+    // formal contract or OpenAPI spec when one becomes available.
     const seedResponsePromise = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(
@@ -231,25 +279,29 @@ test.describe("Estimate Assembly Length Edit + Re-Takeoff (UI)", () => {
     }
 
     // v1 response shape: { header: { id, itemDescription, ... }, components: [...] }
-    const seedBody = (await seedRawResponse.json()) as {
+    // Map to IEstimateLineItem so stashIdsForCleanup can iterate children
+    // with the same typed contract HON-38421 uses.
+    const seedRaw = (await seedRawResponse.json()) as {
       header?: { id?: string; itemDescription?: string };
       components?: readonly { id?: string }[];
     };
-    const seedParentId = seedBody.header?.id ?? "";
-    const seedComponentIds = (seedBody.components ?? [])
-      .map((c) => c.id)
-      .filter((id): id is string => !!id);
+    const seedLineItem: IEstimateLineItem = {
+      id: seedRaw.header?.id ?? "",
+      estimateId: sharedTakeoffEstimate.estimateId,
+      itemDescription: seedRaw.header?.itemDescription,
+      children: (seedRaw.components ?? []).map((c) => ({
+        id: c.id ?? "",
+        estimateId: sharedTakeoffEstimate.estimateId,
+      })),
+    };
 
     expect(
-      seedParentId,
-      `Seed POST must return a parent id. Body: ${JSON.stringify(seedBody).slice(0, 500)}`
+      seedLineItem.id,
+      `Seed POST must return a parent id. Body: ${JSON.stringify(seedRaw).slice(0, 500)}`
     ).toBeTruthy();
-    expect(seedBody.header?.itemDescription).toBe(assemblyDescription);
+    expect(seedLineItem.itemDescription).toBe(assemblyDescription);
 
-    if (lineItemIdsForCleanup) {
-      lineItemIdsForCleanup.add(seedParentId);
-      for (const cid of seedComponentIds) lineItemIdsForCleanup.add(cid);
-    }
+    stashIdsForCleanup(seedLineItem);
 
     await expect(seedTakeoffPanel.panel).toBeHidden({ timeout: 30_000 });
 
@@ -302,7 +354,7 @@ test.describe("Estimate Assembly Length Edit + Re-Takeoff (UI)", () => {
     expect(
       editBody.id,
       "Edit POST must echo the SAME id as the seed (in-place mutation)."
-    ).toBe(seedParentId);
+    ).toBe(seedLineItem.id);
 
     await expect(editPanel.panel).toBeHidden({ timeout: 30_000 });
 
@@ -352,25 +404,27 @@ test.describe("Estimate Assembly Length Edit + Re-Takeoff (UI)", () => {
       );
     }
 
-    const reTakeoffBody = (await reTakeoffRawResponse.json()) as {
+    // Same v1 response shape as seed — map to IEstimateLineItem for stash.
+    const reTakeoffRaw = (await reTakeoffRawResponse.json()) as {
       header?: { id?: string };
       components?: readonly { id?: string }[];
     };
-    const reTakeoffParentId = reTakeoffBody.header?.id ?? "";
-    const reTakeoffComponentIds = (reTakeoffBody.components ?? [])
-      .map((c) => c.id)
-      .filter((id): id is string => !!id);
+    const reTakeoffLineItem: IEstimateLineItem = {
+      id: reTakeoffRaw.header?.id ?? "",
+      estimateId: sharedTakeoffEstimate.estimateId,
+      children: (reTakeoffRaw.components ?? []).map((c) => ({
+        id: c.id ?? "",
+        estimateId: sharedTakeoffEstimate.estimateId,
+      })),
+    };
 
     expect(
-      reTakeoffParentId,
+      reTakeoffLineItem.id,
       "Re-takeoff POST must return a new parent id distinct from the seed."
     ).toBeTruthy();
-    expect(reTakeoffParentId).not.toBe(seedParentId);
+    expect(reTakeoffLineItem.id).not.toBe(seedLineItem.id);
 
-    if (lineItemIdsForCleanup) {
-      lineItemIdsForCleanup.add(reTakeoffParentId);
-      for (const cid of reTakeoffComponentIds) lineItemIdsForCleanup.add(cid);
-    }
+    stashIdsForCleanup(reTakeoffLineItem);
 
     await expect(reTakeoffPanel.panel).toBeHidden({ timeout: 30_000 });
 
