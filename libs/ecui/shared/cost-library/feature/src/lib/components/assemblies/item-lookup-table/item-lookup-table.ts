@@ -71,7 +71,7 @@ export class ItemLookupTable {
 
         row.variableCells.forEach((variableCell) => {
           const spec = new AssemblyMemberItemSpecification();
-          spec.choiceCode = variableCell.choiceCode;
+          spec.choiceCode = variableCell.getChoiceCode();
           spec.choiceName = variableCell.choiceName;
           spec.variableName = variableCell.variableName;
           item.specifications.push(spec);
@@ -136,7 +136,7 @@ export class ItemLookupTable {
             const row = this.tableRows[rowIndex];
             row.variableCells[cellIndex].variableName = sv.name;
             row.variableCells[cellIndex].choiceName = svc.name;
-            row.variableCells[cellIndex].choiceCode = svc.code;
+            row.variableCells[cellIndex].setChoiceCode(svc.code);
             ++rowIndex;
           }
         });
@@ -153,7 +153,7 @@ export class ItemLookupTable {
           const rowsThatMatch: ItemLookupTableRow[] = [];
           rows.forEach((row) => {
             const matchingCell = row.variableCells.find((cell) => {
-              return cell.variableName === spec.variableName && cell.choiceCode == spec.choiceCode;
+              return cell.variableName === spec.variableName && cell.getChoiceCode() == spec.choiceCode;
             });
 
             if (matchingCell) {

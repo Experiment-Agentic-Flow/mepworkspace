@@ -1,8 +1,7 @@
 <div 
-  class="row h-100" 
+  class="row h-100 table-host" 
   (click)="spreadsheet?.hideContextMenu();" 
   (keyup)="spreadsheet?.hideContextMenu();" 
-  [style.backgroundColor]="'white'" 
   *transloco="let tl; prefix: 'costLibrary.createAssembly.itemLookupTable'">
   <div class="col row-header h-100">
 
@@ -32,7 +31,7 @@
       </div>
     </div>    
 
-    <div class="row p-2 row p-2 d-flex justify-content-end" style="border: 0.5px solid #E2E2E7;">
+    <div class="row p-2 d-flex justify-content-end toolbar-row">
         <icon-button 
           [id]="toolbarHelper.findItem.id" [icon]="toolbarHelper.findItem.icon" 
           [title]="toolbarHelper.findItem.toolTip" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
@@ -64,11 +63,13 @@
                 leftIcon="search"
               ></text-input>
             </div>
-            <icon-button *ngFor="let item of toolbarHelper.findItems" 
-              [id]="item.id" [icon]="item.icon" [isSvgIcon]="item.isSvgIcon" 
-              [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
-              (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
-            </icon-button>
+            @for (item of toolbarHelper.findItems; track item.id) {
+              <icon-button 
+                [id]="item.id" [icon]="item.icon" [isSvgIcon]="item.isSvgIcon" 
+                [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
+                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
+              </icon-button>
+            }
           </ng-container>
         }
         @for (item of toolbarHelper.items; track item.id) {

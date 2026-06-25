@@ -6,7 +6,6 @@ import { ViewSelection } from  "@hcworkspace/ecui/ui-common";import { Spreadshee
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ItemLookupTableRow } from './item-lookup-table-row';
 import { ItemLookupTableItemCell } from './item-lookup-table-item-cell';
-import { ItemLookupTableVariableCell } from './item-lookup-table-variable-cell';
 import { ItemLookupTableViewRecManager } from './item-lookup-table-viewrec-manager';
 
 export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
@@ -35,9 +34,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     this.translation = translation;
   }
 
-  //=============================================================================
   // queryFilldown : Query handler for Filldown
-  //=============================================================================
   public queryFilldown(state: CommandState | undefined, arg?: any): boolean {
     const allow = this.viewState.queryFilldown(false);
     if (state) {
@@ -47,9 +44,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return allow;
   }
 
-  //=============================================================================
   // executeFilldown : Execute handler for Filldown
-  //=============================================================================
   public executeFilldown(): boolean {
     if (!this.queryFilldown(undefined)) {
       return false;
@@ -84,9 +79,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return canDelete;
   }
 
-  //=============================================================================
   // queryDelete : Query handler for Delete
-  //=============================================================================  
   public queryDelete(state: CommandState | undefined, arg?: any): boolean {
     let canDelete = this.canDeleteByMethod(ChangeMethod.CellDelete);
 
@@ -97,9 +90,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return canDelete;
   }
 
-  //=============================================================================
-  // executeDelete : Execute handler for Delete
-  //=============================================================================    
+  // executeDelete : Execute handler for Delete   
   public executeDelete(arg?: any): boolean {
     const vrm = this.viewState.viewRecManager as ItemLookupTableViewRecManager;
 
@@ -135,9 +126,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return true;
   }
 
-  //=============================================================================
-  // queryClipboardCut : Query handler for ClipboardCut
-  //=============================================================================    
+  // queryClipboardCut : Query handler for ClipboardCut   
   public queryClipboardCut(state: CommandState, arg?: any): boolean {
     let canCut = this.canDeleteByMethod(ChangeMethod.CellCut) && this.queryClipboardCopy(state, arg);
 
@@ -148,9 +137,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return canCut;
   }
 
-  //=============================================================================
-  // executeClipboardCut : Execute handler for ClipboardCut
-  //=============================================================================    
+  // executeClipboardCut : Execute handler for ClipboardCut    
   public executeClipboardCut(arg?: any): boolean {
     const vrm = this.viewState.viewRecManager as ItemLookupTableViewRecManager;
     let actionCompleted = false;
@@ -182,9 +169,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return actionCompleted;
   }
 
-  //=============================================================================
-  // queryClipboardCopy : Query handler for ClipboardCopy
-  //=============================================================================     
+  // queryClipboardCopy : Query handler for ClipboardCopy    
   public queryClipboardCopy(state: CommandState, arg?: any): boolean {
     let canCopy = false;
     const selection = this.viewState.getSelection();
@@ -197,15 +182,17 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
       }
 
       canCopy = true;
-      cells.forEach((cell) => {
+      for (const cell of cells) {
         const row = this.viewState.viewTable.getRowByIndex(cell.rowIndex);
         const columnInfo = this.viewState.columns[cell.colIndex];
-        if (!(ViewRow.isDataItemRow(row) && row.dataItem instanceof ItemLookupTableRow)) {
+        if (!(row && ViewRow.isDataItemRow(row) && row.dataItem instanceof ItemLookupTableRow)) {
           canCopy = false;
+          break;
         } else if (!columnInfo) {
           canCopy = false;
+          break;
         }
-      });
+      }
     }
 
     if (state) {
@@ -215,9 +202,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return canCopy;
   }
 
-  //=============================================================================
-  // executeClipboardCopy : Execute handler for ClipboardCopy
-  //=============================================================================    
+  // executeClipboardCopy : Execute handler for ClipboardCopy   
   public executeClipboardCopy(arg?: any): boolean {
     let actionCompleted = false;
 
@@ -239,9 +224,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return actionCompleted;
   }
 
-  //=============================================================================
   // queryClipboardPaste : Query handler for ClipboardPaste
-  //============================================================================= 
   public queryClipboardPaste(state: CommandState, arg?: any): boolean {
     // assume disabled
     if (state) {
@@ -276,9 +259,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return canPaste;
   }
 
-  //=============================================================================
   // executeClipboardPaste : Execute handler for ClipboardPaste
-  //============================================================================= 
   public executeClipboardPaste(arg?: any): boolean {
     const vrm = this.viewState.viewRecManager as ItemLookupTableViewRecManager;
     let pasteCompleted = false;
@@ -290,8 +271,11 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
 
       if (this.clipboard.containsCellData && this.isItemCellsSelection(selection)) {
         const columnInfo = this.viewState.columns[selection.range.column1];
-        let cells = this.clipboard.getCells().filter(cell => cell.columnIndex === 0);
-        
+        // Map to local copies so the clipboard's stored rowIndex values are not mutated.
+        let cells = this.clipboard.getCells()
+          .filter(cell => cell.columnIndex === 0)
+          .map(cell => ({ ...cell }));
+
         // shift the cells to start at index zero
         let minRow = cells.map(cell => cell.rowIndex).min();
         cells.forEach((cell) => cell.rowIndex -= minRow);
@@ -311,9 +295,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return pasteCompleted;
   }
 
-  //=============================================================================
   // queryClipboardPasteInsert : Query handler for ClipboardPasteInsert
-  //============================================================================= 
   public queryClipboardPasteInsert(state: CommandState | undefined, arg?: any): boolean {
     const allow = false
     if (state) {
@@ -323,18 +305,20 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return allow;
   }
   
-  //=============================================================================
   // executeClipboardPasteInsert : Execute handler for ClipboardPasteInsert
-  //============================================================================= 
-    public executeClipboardPasteInsert(arg?: any): boolean {
+  public executeClipboardPasteInsert(arg?: any): boolean {
       return false;
   }
 
-  //=============================================================================
-  // Support methods
-  //============================================================================= 
+  public queryAddNew(state: CommandState, arg?: any): boolean {
+    return false;
+  }
 
-  public isItemCellsSelection(selection: ViewSelection) {
+  public executeAddNew(arg?: any): boolean {
+    return false;
+  }
+
+  private isItemCellsSelection(selection: ViewSelection) {
     // only allow operations on the Item cells
     if (!((selection.isSingleCell || selection.isSingleColumnBlockSelection) && selection.range?.column1 === 0)) {
       return false;
@@ -346,7 +330,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return ViewRow.isDataItemRow(row1) && ViewRow.isDataItemRow(row2);
   }
 
-  public doClipboardCopyCells(
+  private doClipboardCopyCells(
     clipboard: SpreadsheetClipboard,
     cells: { rowIndex: number; colIndex: number }[]
   ): boolean {
@@ -390,7 +374,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return actionCompleted;
   }
 
-  public checkAndPasteValueToCell(
+  private checkAndPasteValueToCell(
     row: ViewRow, 
     columnInfo: ColumnInfo, 
     entry: SpreadsheetClipboardCell): boolean {
@@ -413,7 +397,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     return false;
   }
 
-  public allowPasteToCell(
+  private allowPasteToCell(
     value: string | number | boolean | Date | object,
     entity: ItemLookupTableRow,
     destFieldName: string,
@@ -427,13 +411,5 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
     }
 
     return allowPaste;
-  }
-
-  public executeAddNew(arg?: any): boolean {
-    return false;
-  }
-
-  public queryAddNew(state: CommandState, arg?: any): boolean {
-    return false;
   }
 }

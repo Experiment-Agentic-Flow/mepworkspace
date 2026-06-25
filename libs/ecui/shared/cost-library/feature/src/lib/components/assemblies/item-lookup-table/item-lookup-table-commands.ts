@@ -57,7 +57,7 @@ export class ItemLookupTableCommands {
   }
 
   gridCommandKeyPressed(event: KeyboardEvent) {
-    let command: string;
+    let command: string | undefined;
 
     if (event.key.length === 1) {
       // Single-letter commands (Copy/Paste/Cut/Filldown/Undo/Redo/Find) are
@@ -130,7 +130,7 @@ export class ItemLookupTableCommands {
 
   // This is a generic querier that also handles toolbar tooltip updates if refreshToolTip is not false
   // More refactoring must be done before this can be rolled out
-  queryCommand(cmdName: string, reloadFromCommandState = false): boolean {
+  queryCommand(cmdName: string, reloadFromCommandState = false): boolean | undefined {
     const commandState = reloadFromCommandState ? new CommandState() : undefined;
     const canDo = this.commandRouter.query(cmdName, commandState);
 
@@ -147,7 +147,7 @@ export class ItemLookupTableCommands {
   }
 
   onToolbarButton(buttonId: string) {
-    let command: string;
+    let command: string | undefined;
 
     switch (buttonId) {
       case "delete":

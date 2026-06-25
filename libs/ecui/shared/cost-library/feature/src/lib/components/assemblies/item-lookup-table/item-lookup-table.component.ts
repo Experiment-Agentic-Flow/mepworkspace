@@ -452,7 +452,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
           if (variable.choices.length) {
             const newTableRows:ItemLookupTableRow[] = [];
             this.itemLookupTable.tableRows.forEach((row) => {
-              const firstCellRow = row.variableCells.find((cell) => (cell.variableName === variableName && cell.choiceCode === variable.choices[0].code));
+              const firstCellRow = row.variableCells.find((cell) => (cell.variableName === variableName && cell.getChoiceCode() === variable.choices[0].code));
               if (firstCellRow) {
                 const cell = row.variableCells.find((c) => c.variableName == variableName);
                 row.variableCells.remove(cell);

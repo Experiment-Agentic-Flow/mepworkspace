@@ -132,10 +132,10 @@ describe(ItemLookupTable.name, () => {
 
       expect(itemLookupTable.tableRows[0].itemCell.itemId).toEqual("itemId1");
       expect(itemLookupTable.tableRows[0].variableCells[0].variableName).toBe(variable1.name);
-      expect(itemLookupTable.tableRows[0].variableCells[0].choiceCode).toBe(variable1.choices[0].code);
+      expect(itemLookupTable.tableRows[0].variableCells[0].getChoiceCode()).toBe(variable1.choices[0].code);
       expect(itemLookupTable.tableRows[0].variableCells[0].choiceName).toBe(variable1.choices[0].name);
       expect(itemLookupTable.tableRows[0].variableCells[1].variableName).toBe(variable2.name);
-      expect(itemLookupTable.tableRows[0].variableCells[1].choiceCode).toBe(variable2.choices[0].code);
+      expect(itemLookupTable.tableRows[0].variableCells[1].getChoiceCode()).toBe(variable2.choices[0].code);
       expect(itemLookupTable.tableRows[0].variableCells[1].choiceName).toBe(variable2.choices[0].name); 
     });
 
@@ -212,11 +212,11 @@ describe(ItemLookupTable.name, () => {
     const variableCell2 = new ItemLookupTableVariableCell();
 
     variableCell1.variableName = "name1"
-    variableCell1.choiceCode = 1;
+    variableCell1.setChoiceCode(1);
     variableCell1.choiceName = "one";
 
     variableCell2.variableName = "name2"
-    variableCell2.choiceCode = 2;
+    variableCell2.setChoiceCode(2);
     variableCell2.choiceName = "two";
 
     itemLookupTableRow1.itemCell.itemId = "123"
@@ -245,10 +245,18 @@ describe(ItemLookupTable.name, () => {
     it('should skip rows whose itemCell has no itemId', () => {
       const rowWithItem = new ItemLookupTableRow();
       rowWithItem.itemCell.itemId = 'has-id';
-      rowWithItem.variableCells = [new ItemLookupTableVariableCell(1, 'one', 'name1')];
+      const vc1 = new ItemLookupTableVariableCell();
+      vc1.setChoiceCode(1);
+      vc1.choiceName = 'one';
+      vc1.variableName = 'name1';
+      rowWithItem.variableCells = [vc1];
       const rowWithoutItem = new ItemLookupTableRow();
       rowWithoutItem.itemCell.itemId = '';
-      rowWithoutItem.variableCells = [new ItemLookupTableVariableCell(2, 'two', 'name2')];
+      const vc2 = new ItemLookupTableVariableCell();
+      vc2.setChoiceCode(2);
+      vc2.choiceName = 'two';
+      vc2.variableName = 'name2';
+      rowWithoutItem.variableCells = [vc2];
 
       const table = new ItemLookupTable();
       table.tableRows = [rowWithItem, rowWithoutItem];
@@ -291,7 +299,11 @@ describe(ItemLookupTable.name, () => {
       const makeRow = () => {
         const r = new ItemLookupTableRow();
         r.itemCell = new ItemLookupTableItemCell('123', 'abc', 'xyz');
-        r.variableCells = [new ItemLookupTableVariableCell(1, 'one', 'A')];
+        const vc = new ItemLookupTableVariableCell();
+        vc.setChoiceCode(1);
+        vc.choiceName = 'one';
+        vc.variableName = 'A';
+        r.variableCells = [vc];
         return r;
       };
 
