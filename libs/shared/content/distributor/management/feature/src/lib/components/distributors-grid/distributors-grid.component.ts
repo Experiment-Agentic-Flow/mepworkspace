@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { map, skip, take, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
@@ -16,7 +16,8 @@ import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import CustomStore from 'devextreme/data/custom_store';
-import { StateService } from '../../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { environment } from '../../environment';
 
 @Component({
   selector: 'mep-distributors-grid',
@@ -43,7 +44,7 @@ export class DistributorsGridComponent implements OnInit {
     private translocoService: TranslocoService,
     private distributorManagementFacade: DistributorManagementFacade,
     private toastService: ToastService,
-    private stateService: StateService
+    private featureFlagsApi: FeatureFlagsApi,
   ) {}
 
   ngOnInit() {
@@ -96,7 +97,10 @@ export class DistributorsGridComponent implements OnInit {
       },
     ];
 
-    combineLatest([this.stateService.showRelationsAdditionalColumns$, this.stateService.isSendToERPEnabled$])
+    combineLatest([
+      of(environment.features.showRelationsAdditionalColumns),
+      this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP)),
+    ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(async ([areVisible, isSendEnabled]) => {
         this.showBusy = true;

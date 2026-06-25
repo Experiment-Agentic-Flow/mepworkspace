@@ -8,14 +8,14 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgOptionComponent, NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DialogService } from '@ngneat/dialog';
+import { Store } from '@ngrx/store';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
-
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { applicationSettingsQuery } from '@hcworkspace/shared/application-settings/data-access';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
-import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 import { AddDistributorComponent } from './add-distributor.component';
@@ -54,8 +54,8 @@ describe('AddDistributorComponent', () => {
       searchDistributors: () => EMPTY,
     });
 
-    const stateServiceStub = MockService(StateService, {
-      countryCode$: EMPTY,
+    const storeStub = MockService(Store, {
+      select: () => EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -82,7 +82,7 @@ describe('AddDistributorComponent', () => {
         { provide: DialogService, useFactory: () => dialogServiceStub },
         { provide: DistributorService, useFactory: () => distributorServiceStub },
         { provide: Router, useFactory: () => MockService(Router) },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: Store, useFactory: () => storeStub },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -361,8 +361,15 @@ describe('AddDistributorComponent', () => {
 
   describe('loadDistributors', () => {
     it('should call the searchDistributors with zip code, distance, industry and pagination', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.countryCode$ = of('US');
+      const store = TestBed.inject(Store);
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
+        if (selector === applicationSettingsQuery.getRegion) {
+          return of('US');
+        }
+
+        return EMPTY;
+      });
+
       const fixture = TestBed.createComponent(AddDistributorComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -437,8 +444,15 @@ describe('AddDistributorComponent', () => {
     });
 
     it('should call the searchDistributors with proper page number and page size', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.countryCode$ = of('GB');
+      const store = TestBed.inject(Store);
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
+        if (selector === applicationSettingsQuery.getRegion) {
+          return of('GB');
+        }
+
+        return EMPTY;
+      });
+
       const fixture = TestBed.createComponent(AddDistributorComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();

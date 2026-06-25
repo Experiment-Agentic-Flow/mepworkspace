@@ -2,17 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
-import { StateService } from '../../../application-services/state.service';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
 import { DistributorActionsCellTemplateComponent } from '../templates/distributor-actions-cell-template.component';
 import { RelationshipStatusCellTemplateComponent } from '../templates/relationship-status-cell-template.component';
 
 describe('DistributorsGridColumnDefinition', () => {
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {
-      showRelationsAdditionalColumns$: EMPTY,
-    });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -25,7 +19,6 @@ describe('DistributorsGridColumnDefinition', () => {
       ],
       providers: [
         DistributorsGridColumnDefinition,
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -94,8 +87,6 @@ describe('DistributorsGridColumnDefinition', () => {
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
-        const stateService = TestBed.inject(StateService);
-        stateService.showRelationsAdditionalColumns$ = of(true);
         transloco.translate = <T>() => {
           return <any>'caption';
         };
