@@ -218,6 +218,17 @@ describe('EditFormulaDefinitionComponent', () => {
 
       expect(component.onChanges.emit).toHaveBeenCalledWith(expect.objectContaining({ formulaDefinition: 'hello violet' }));
     });
+
+    it('should emit an empty definition and skip caret logic when there is no element', () => {
+      component.formulaDefinitionLogic = new TextInputLogic(); // no value -> newDefinition is ""
+      component.formulaDefinition = 'x'; // different, so `changed` is true
+      component.definitionElement = undefined as any; // the `if (this.definitionElement)` guard is false
+      const spy = jest.spyOn(component.onChanges, 'emit');
+
+      component.onDefinitionFocusOut();
+
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ formulaDefinition: '' }));
+    });
   });
 
   describe('isNonDigitCharacterKey', () => {
@@ -329,6 +340,20 @@ describe('EditFormulaDefinitionComponent', () => {
       expect(setCaretSpy).toHaveBeenCalledWith(component.definitionElement, 5, 5);
       jest.useRealTimers();
     });
+
+    it('should not reposition the caret when no variable is replaced', () => {
+      jest.useFakeTimers();
+      component.definitionElement = {} as HTMLInputElement;
+      jest.spyOn(component, 'getCaretPosition').mockReturnValue({ start: 3, end: 3 });
+      jest.spyOn(component, 'extractAndReplaceVariable').mockReturnValue(-1); // newPos < 0 -> inner setTimeout skipped
+      const setCaretSpy = jest.spyOn(component as any, 'setCaretPosition').mockImplementation(() => undefined);
+
+      component.onDefinitionKeydown({ key: 'A' } as KeyboardEvent);
+      jest.runAllTimers();
+
+      expect(setCaretSpy).not.toHaveBeenCalled();
+      jest.useRealTimers();
+    });
   });
 
   describe('set_definitionRowCount', () => {
@@ -384,6 +409,10 @@ describe('EditFormulaDefinitionComponent', () => {
       component.setCaretPosition(input,1,2);
       expect(input.selectionStart).toEqual(0);
     });
+
+    it('should fall back to 0 when selectionStart is null', () => {
+      expect(component.getCaretPosition({ selectionStart: null } as any)).toEqual({ start: 0, end: 0 });
+    });
   });
 
   describe('general', () => {
@@ -419,6 +448,12 @@ describe('EditFormulaDefinitionComponent', () => {
       component.setVariables = [variable1];
       expect(component.variables.length).toEqual(1);
       expect(component.variables[0].name).toEqual('Var 1');
+    });
+  });
+
+  describe('onFocusUnit', () => {
+    it('should not throw', () => {
+      expect(() => component.onFocusUnit()).not.toThrow();
     });
   });
 

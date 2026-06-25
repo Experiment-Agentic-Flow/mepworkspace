@@ -20,6 +20,7 @@ describe(ItemLookupTableViewRecManager.name, () => {
   let row1 = new ItemLookupTableRow();
   
   beforeEach(() => {
+    jest.restoreAllMocks();
     row0.id = "0";
     row1.id = "1";
     row0.itemCell = new ItemLookupTableItemCell('item1', 'code 1', 'Item 1');
@@ -45,7 +46,18 @@ describe(ItemLookupTableViewRecManager.name, () => {
     });
   });
 
-  describe("resolveToRecsAndField", () => {  
+  describe("resolveToRecsAndField", () => {
+    it("should resolveToRecsAndField", () => {
+      const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
+      const item = recs[0];
+
+      let resolved = itemLookupTableViewRecManager.resolveToRecsAndField(item, "anything", ItemLookupTableRow.typeId);
+      expect(resolved.viewRecs.length).toBeGreaterThan(0);
+
+      resolved = itemLookupTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
+      expect(resolved.viewRecs.length).toBe(0);
+    });
+
     it("should resolveToRecsAndField", () => {
       const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
       const item = recs[0];
@@ -58,7 +70,7 @@ describe(ItemLookupTableViewRecManager.name, () => {
     });
   });
 
-  describe("formatFieldValue", () => {  
+  describe("formatFieldValue", () => {
     it("should formatFieldValue", () => {
       const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
       const item = recs[0];
@@ -99,7 +111,7 @@ describe(ItemLookupTableViewRecManager.name, () => {
     });
   });
 
-  describe("fieldWasChanged", () => {  
+  describe("fieldWasChanged", () => {
     it("should fieldWasChanged", () => {
       const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
       let item = recs[0];
@@ -111,9 +123,29 @@ describe(ItemLookupTableViewRecManager.name, () => {
       );
       expect(resolved).toBeTruthy();
     });
+
+    it('should not save changes while a batch is open', () => {
+      const saveSpy = jest.fn();
+      itemLookupTableViewRecManager.saveChanges = saveSpy;
+      itemLookupTableViewRecManager.batchChanges = 1;
+      const item = itemLookupTable.tableRows[0];
+
+      itemLookupTableViewRecManager.fieldWasChanged(item, 'id', 'hello', ChangeMethod.CellEdit);
+
+      expect(saveSpy).not.toHaveBeenCalled();
+    });
+
+    it('should skip the undo stack for Undo/Redo change methods', () => {
+      const item = itemLookupTable.tableRows[0];
+      const addChangeSpy = jest.spyOn(undoRedoStack, 'addChange');
+
+      itemLookupTableViewRecManager.fieldWasChanged(item, 'id', 'hello', ChangeMethod.Undo);
+
+      expect(addChangeSpy).not.toHaveBeenCalled();
+    });
   });
 
-  describe("fieldWasChangedTrackableChange", () => {  
+  describe("fieldWasChangedTrackableChange", () => {
     it("should fieldWasChangedTrackableChange", () => {
       const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
       let item = recs[0];
@@ -123,22 +155,25 @@ describe(ItemLookupTableViewRecManager.name, () => {
       let change = itemLookupTableViewRecManager.fieldWasChangedTrackableChange(item, trackableChangeUpdate, undefined);
       expect(change).toBeTruthy();
     });
-  });
 
-  describe("resolveToRecsAndField", () => {  
-    it("should resolveToRecsAndField", () => {
-      const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
-      const item = recs[0];
+    it('should not save while a batch is open and should skip the undo stack on Undo', () => {
+      itemLookupTableViewRecManager.batchChanges = 1;
+      const saveSpy = jest.fn();
+      itemLookupTableViewRecManager.saveChanges = saveSpy;
+      const addChangeSpy = jest.spyOn(undoRedoStack, 'addChange');
+      const item = itemLookupTable.tableRows[0];
+      const tcu = new TrackableChangeUpdate(item.id, item.id, ItemLookupTableRow.typeId, 'code', 'A', 'B');
+      tcu.changeMethod = ChangeMethod.Undo;
 
-      let resolved = itemLookupTableViewRecManager.resolveToRecsAndField(item, "anything", ItemLookupTableRow.typeId);
-      expect(resolved.viewRecs.length).toBeGreaterThan(0);
+      const result = itemLookupTableViewRecManager.fieldWasChangedTrackableChange(item, tcu, {});
 
-      resolved = itemLookupTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
-      expect(resolved.viewRecs.length).toBe(0);
+      expect(result).toBe(true);
+      expect(saveSpy).not.toHaveBeenCalled();
+      expect(addChangeSpy).not.toHaveBeenCalled();
     });
   });
 
-  describe("Coverage", () => {  
+  describe("Coverage", () => {
     it("Coverage", () => {
       const rec = itemLookupTable.tableRows[0];
 
@@ -211,6 +246,48 @@ describe(ItemLookupTableViewRecManager.name, () => {
       } as unknown as UndoableChangeField;
 
       expect(itemLookupTableViewRecManager.doUndoRedoFieldChange(uc, false, {})).toBe(true);
+    });
+  });
+
+  describe('fieldValueGetter', () => {
+    it('should delegate to row.getFieldValue', () => {
+      const item = itemLookupTable.tableRows[0];
+      const spy = jest.spyOn(item, 'getFieldValue');
+
+      const value = itemLookupTableViewRecManager.fieldValueGetter(item, 'id');
+
+      expect(spy).toHaveBeenCalledWith('id');
+      expect(value).toBe(item.id);
+    });
+  });
+
+  describe('fieldChangeCheckerAllowed', () => {
+    it('should delegate to row.fieldChangeAllowed', () => {
+      const item = itemLookupTable.tableRows[0];
+      const spy = jest.spyOn(item, 'fieldChangeAllowed').mockReturnValue(true);
+
+      const allowed = itemLookupTableViewRecManager.fieldChangeCheckerAllowed(item, 'id', ChangeMethod.CellEdit);
+
+      expect(spy).toHaveBeenCalledWith('id', ChangeMethod.CellEdit);
+      expect(allowed).toBe(true);
+    });
+  });
+
+  describe('doBatchChangeEnd', () => {
+    it('should not save when there is no open batch', () => {
+      const saveSpy = jest.fn();
+      itemLookupTableViewRecManager.saveChanges = saveSpy;
+      // batchChanges starts at 0 -> the `if (this.batchChanges)` guard is false
+      itemLookupTableViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Edit);
+
+      expect(saveSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getViewRecs', () => {
+    it('should return an empty list when there is no view-rec parent', () => {
+      itemLookupTableViewRecManager.viewRecParent = undefined;
+      expect(itemLookupTableViewRecManager.getViewRecs()).toEqual([]);
     });
   });
 
