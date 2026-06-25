@@ -523,7 +523,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           throw new Error(
             "[loggedInContext] Timed out waiting for the WBS bootstrap chain " +
               "to populate `workBreakdownStructures.customerForest` in " +
-              "localStorage within 60s after a fresh UI login. This means " +
+              `localStorage within ${canUseCache ? "15s from cached storageState" : "60s after a fresh UI login"}. This means ` +
               "the takeoff route resolver will silently stall (see " +
               "WbsNodesResolver in libs/hcui/wbs/feature). Most likely the " +
               "/wbsreferencedata/referencedata or " +
@@ -539,12 +539,14 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // hydrated `customerForest`; on HCUI nothing re-fires the WBS
       // chain after a reload. Region/tenant are already persisted by
       // the time `customerForest` is set, so we can skip the extra hop
-      // entirely. The 10s budget is short on purpose — by the time the
-      // WBS wait above resolves, region/tenant have almost always
-      // already been written by an earlier link in the bootstrap
-      // chain. Mirror the WBS wait's `.catch` wrapper so the rare
-      // timeout case surfaces actionable diagnostics rather than a
-      // generic Playwright timeout.
+      // entirely. Mirror the WBS wait's path-aware budget: on the fast
+      // path the value is already in storageState so 5s is generous;
+      // on the slow path, by the time the WBS wait above resolves,
+      // region/tenant have almost always already been written by an
+      // earlier link in the bootstrap chain, so 10s is sufficient.
+      // Mirror the WBS wait's `.catch` wrapper so the rare timeout
+      // case surfaces actionable diagnostics rather than a generic
+      // Playwright timeout.
       await page
         .waitForFunction(
           () => {
@@ -573,14 +575,14 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             }
           },
           null,
-          { timeout: 10_000 }
+          { timeout: canUseCache ? 5_000 : 10_000 }
         )
         .catch((err: unknown) => {
           throw new Error(
             "[loggedInContext] Timed out waiting for the user's " +
               "`applicationSettings` (region + tenant) to land in " +
-              "localStorage within 10s after the WBS bootstrap chain " +
-              "completed. These values are required by the API fixtures " +
+              `localStorage within ${canUseCache ? "5s from cached storageState" : "10s after the WBS bootstrap chain completed"}. ` +
+              "These values are required by the API fixtures " +
               "to build orchestrator payloads (see " +
               "readUserApplicationSettings in auth/token-helper). Most " +
               "likely the platform-services applicationSettings call " +

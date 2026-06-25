@@ -11,6 +11,7 @@ import { test, expect } from "../../fixtures/index";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
+import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
 
 /**
  * The count-based Trimble Assembly to search and take off.
@@ -342,59 +343,29 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     await expect(page).toHaveURL(/graphical-takeoff|drawings/, { timeout: 60_000 });
 
     // -------------------------------------------------------------------------
-    // Step 6: Annotate on the canvas and commit.
+    // Step 6: Annotate on the canvas and commit via the shared POM.
     //
-    // The graphical-takeoff canvas uses Fabric.js layers. After clickTakeoff()
-    // the canvas enters "Draw new" mode. Each left-click places a count-circle
-    // annotation. Right-click opens the DevExtreme context menu with "Commit".
+    // GraphicalTakeoffCanvasPage centralises the Fabric.js interaction pattern
+    // (waitForReady, viewport-clamped placeCountAnnotations, commitViaContextMenu)
+    // shared by all graphical-takeoff specs.
+    //
+    // waitForCountTool() is intentionally skipped — clickTakeoff() above calls
+    // AssemblyTakeoffPanelPage.expectVisible(), which waits for the assembly
+    // panel spinner to hide (a multi-second content-details network round-trip).
+    // By the time that settles, setCanvasTool(manualCountTakeoff) has long
+    // propagated. See GraphicalTakeoffCanvasPage.waitForCountTool() JSDoc for
+    // the full rationale. Library/Trade Service specs DO call waitForCountTool()
+    // because their panel has no equivalent spinner.
     // -------------------------------------------------------------------------
-    const canvasContainer = page.locator("#canvasContainer");
-    await canvasContainer.waitFor({ state: "visible", timeout: 30_000 });
-    const bbox = await canvasContainer.boundingBox();
-    if (!bbox) {
-      throw new Error(
-        "[graphical-assembly-takeoff] #canvasContainer bounding box not found"
-      );
-    }
-
-    // Wait for the drawing background to finish loading — toolbar controls
-    // lose `.toolbar-disabled` only after the background resolves.
-    await page
-      .locator(".canvas-toolbar-controls:not(.toolbar-disabled)")
-      .waitFor({ state: "visible", timeout: 60_000 });
-
-    // Place count annotations via native mouse clicks (bypasses Fabric.js
-    // upper-canvas interception that blocks element.click()).
-    // Offsets (+100, +150) place clicks well inside the drawing area, away from
-    // toolbar buttons at the top edge and sidebar at the left edge. The exact
-    // pixel values are not meaningful — they just need to land on the drawing
-    // canvas background so Fabric.js registers a count-circle annotation.
-    await page.mouse.click(bbox.x + 100, bbox.y + 100);
-    await page.mouse.click(bbox.x + 150, bbox.y + 150);
-
-    // Right-click to open the canvas context menu.
-    await page.mouse.click(bbox.x + 150, bbox.y + 150, { button: "right" });
-
-    const commitMenuItem = page.locator("#commitRunMenuItem");
-    await commitMenuItem.waitFor({ state: "visible", timeout: 10_000 });
-
-    // Click Commit via native mouse to fire the full pointer-event sequence
-    // (DevExtreme context menus require pointerdown/mousedown/mouseup).
-    const commitBbox = await commitMenuItem.boundingBox();
-    if (!commitBbox) {
-      throw new Error(
-        "[graphical-assembly-takeoff] #commitRunMenuItem has no bounding box"
-      );
-    }
-    await page.mouse.click(
-      commitBbox.x + commitBbox.width / 2,
-      commitBbox.y + commitBbox.height / 2
-    );
+    const canvas = new GraphicalTakeoffCanvasPage(page);
+    await canvas.waitForReady();
+    await canvas.placeCountAnnotations(2);
     // The graphical assembly saga is fully async — the orchestrator POST body
     // is always {} (no inline IDs). Line item and annotation group IDs are
     // resolved exclusively via the audit-trail API poll below, so intercepting
     // the orchestrator response adds no value and was the source of the
     // TimeoutError. Verification is done directly against the audit trail.
+    await canvas.commitViaContextMenu();
     console.log(
       `[graphical-assembly-takeoff] Commit clicked; waiting for audit-trail row.`
     );
