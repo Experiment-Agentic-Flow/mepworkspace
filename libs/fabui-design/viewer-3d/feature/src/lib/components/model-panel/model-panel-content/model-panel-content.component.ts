@@ -39,7 +39,7 @@ import {
   ModusWcIconComponent,
   ModusWcTextInputComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
@@ -236,6 +236,7 @@ export class ModelPanelContentComponent {
   private connectivityIndex = inject(ConnectivityIndexService);
   private modelClassification = inject(ModelClassificationService);
   private destroyRef = inject(DestroyRef);
+  private featureVisibility = inject(FeatureVisibilityService);
 
   /**
    * Simulated duration (ms) for Fab ingestion. While a file id is in
@@ -488,7 +489,17 @@ export class ModelPanelContentComponent {
     const projectId = this.selectedProject()?.id ?? null;
     const files = getModelFilesFromTrimbleFiles(this.tcFiles());
     const visible = this.modelClassification.filterProjectFiles(projectId, files);
-    return this.modelClassification.partitionForModelsTab(projectId, visible);
+    return this.modelClassification.partitionForModelsTab(projectId, visible, {
+      simplifiedIngestion: this.showViewerSimplifiedIngestion(),
+    });
+  });
+  readonly outdatedModelIds = computed(() => {
+    void this.modelClassification.stateVersion();
+    const projectId = this.selectedProject()?.id ?? null;
+    if (!projectId) return new Set<string>();
+    const files = getModelFilesFromTrimbleFiles(this.tcFiles());
+    const visible = this.modelClassification.filterProjectFiles(projectId, files);
+    return this.modelClassification.getOutdatedModelIds(projectId, visible);
   });
 
   /** True when a visible loaded model is classified as Corsa (fabrication BOM + create flows). */
@@ -504,6 +515,12 @@ export class ModelPanelContentComponent {
     const loaded = this.viewerModelLoading.getLoadedModels();
     return this.modelClassification.hasLoadedFabricationCorsaModel(projectId, loaded, files);
   });
+  readonly showViewerAssembliesPanel = this.featureVisibility.isVisible('viewerAssembliesPanel');
+  readonly showViewerWorkPackagesPanel = this.featureVisibility.isVisible('viewerWorkPackagesPanel');
+  readonly showViewerModelIngestion = this.featureVisibility.isVisible('viewerModelIngestion');
+  readonly showViewerSimplifiedIngestion = this.featureVisibility.isVisible('viewerSimplifiedIngestion');
+  readonly showViewerFiltersTab = this.featureVisibility.isVisible('viewerFiltersTab');
+  readonly showViewerAppearanceTab = this.featureVisibility.isVisible('viewerAppearanceTab');
 
   initialize(): void {
     if (this.tcProjects().length === 0) {
@@ -596,7 +613,7 @@ export class ModelPanelContentComponent {
   }
 
   openAssembliesCreate(): void {
-    if (!this.fabricationBomAllowed()) {
+    if (!this.showViewerAssembliesPanel() || !this.fabricationBomAllowed()) {
       return;
     }
     this.switchTab('assemblies');
@@ -685,6 +702,20 @@ export class ModelPanelContentComponent {
   ): void {
     const pid = this.selectedProject()?.id;
     if (!pid) return;
+    const simplifiedIngestion = this.showViewerSimplifiedIngestion();
+
+    // In simplified mode, "Yes" should always execute without depending on
+    // the legacy ingestion visibility flag.
+    if (action === 'corsa' && simplifiedIngestion) {
+      this.startFabIngestionSimulation(pid, file);
+      return;
+    }
+
+    // Legacy (non-simplified) ingest action still depends on ingestion flag.
+    if (action === 'corsa' && !this.showViewerModelIngestion()) {
+      this.toastService.info('Model ingestion is currently disabled.');
+      return;
+    }
 
     const current = this.modelClassification.getEffectiveClassification(pid, file.id, file.nm || '');
 
@@ -724,7 +755,7 @@ export class ModelPanelContentComponent {
       this.toastService.info(`${displayName} removed from this project.`);
       return;
     }
-    this.modelClassification.classify(projectId, file.id, action, file.nm);
+    this.modelClassification.classify(projectId, file.id, action, file.nm, file.vid);
     if (action === 'reference') {
       this.toastService.success(`${displayName} marked as a reference model.`);
     } else if (action === 'other') {
@@ -805,7 +836,7 @@ export class ModelPanelContentComponent {
         return next;
       });
       if (!stillPending) return;
-      this.modelClassification.classify(projectId, fileId, 'corsa', file.nm);
+      this.modelClassification.classify(projectId, fileId, 'corsa', file.nm, file.vid);
       this.toastService.success(
         `${file.nm || 'Model'} ingested as Fab — bill of materials is ready.`,
       );

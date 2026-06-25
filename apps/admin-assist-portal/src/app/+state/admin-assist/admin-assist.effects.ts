@@ -57,7 +57,7 @@ export class AdminAssistEffects {
               }
             }),
             catchError((error) => {
-              console.error('Distributor Summary Load Error', error);
+              console.error('Distributor Summary Load Error:', error);
               return of(new LoadDistributorSummaryFailure(error));
             })
           )
@@ -109,7 +109,7 @@ export class AdminAssistEffects {
             }
           }),
           catchError((error) => {
-            console.error('Load Company Detail Error', error);
+            console.error('Load Company Detail Error:', error);
             return of(new LoadCompanyDetailFailure(error));
           })
         );
@@ -130,7 +130,7 @@ export class AdminAssistEffects {
             }
           }),
           catchError((error) => {
-            console.error('Search Distributor Branches Error', error);
+            console.error('Search Distributor Branches Error:', error);
             return of(new SearchDistributorBranchesFailure(error));
           })
         );

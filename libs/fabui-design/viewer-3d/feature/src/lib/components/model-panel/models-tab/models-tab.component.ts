@@ -15,7 +15,9 @@ import { fromEvent, merge } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { ModelClassificationService, NewModelScanService, NEW_MODEL_SCAN_DURATION_MS } from '@hcworkspace/fabui-design/shared/data-access';
+import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import {
   ModusWcButtonComponent,
   ModusWcTextInputComponent,
@@ -35,6 +37,7 @@ export type ModelClassificationMenuAction = 'corsa' | 'reference' | 'other' | 'r
     ModusWcTextInputComponent,
     ModusWcIconComponent,
     ModusWcLoaderComponent,
+    ModalComponent,
   ],
   templateUrl: './models-tab.component.html',
   styleUrls: ['../model-panel-content/model-panel-content.component.scss', './models-tab.component.scss'],
@@ -43,6 +46,7 @@ export type ModelClassificationMenuAction = 'corsa' | 'reference' | 'other' | 'r
 export class ModelsTabComponent {
   private readonly modelClassification = inject(ModelClassificationService);
   private readonly newModelScan = inject(NewModelScanService);
+  private readonly featureVisibility = inject(FeatureVisibilityService);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -91,11 +95,13 @@ export class ModelsTabComponent {
 
   /** Match {@link NewModelScanService} bar duration. */
   readonly newModelScanDurationMs = NEW_MODEL_SCAN_DURATION_MS;
+  readonly simplifiedIngestion = this.featureVisibility.isVisible('viewerSimplifiedIngestion');
 
   readonly projectId = input<string | null>(null);
   readonly newSectionFiles = input<FSObject[]>([]);
   readonly corsaSectionFiles = input<FSObject[]>([]);
   readonly otherSectionFiles = input<FSObject[]>([]);
+  readonly outdatedModelIds = input<ReadonlySet<string>>(new Set());
   readonly loadingTCFiles = input<boolean>(false);
   readonly selectedProjectName = input<string | null>(null);
   readonly fileThumbnails = input<Map<string, string>>(new Map());
@@ -118,6 +124,7 @@ export class ModelsTabComponent {
 
   /** Client-side search filter for all three sections. */
   readonly searchQuery = signal('');
+  readonly pendingModelUpdate = signal<FSObject | null>(null);
   /** Which file's "..." menu is open (id). */
   readonly openMenuForFileId = signal<string | null>(null);
   readonly newSectionCollapsed = signal(true);
@@ -147,13 +154,28 @@ export class ModelsTabComponent {
     if (!search) return files;
     return files.filter((file) => (file.nm || '').toLowerCase().includes(search));
   });
+  readonly corsaOutdatedFiles = computed(() =>
+    this.filteredCorsaFiles().filter((file) => this.outdatedModelIds().has(file.id)),
+  );
+  readonly otherOutdatedFiles = computed(() =>
+    this.filteredOtherFiles().filter((file) => this.outdatedModelIds().has(file.id)),
+  );
+  readonly regularCorsaFiles = computed(() =>
+    this.filteredCorsaFiles().filter((file) => !this.outdatedModelIds().has(file.id)),
+  );
+  readonly regularOtherFiles = computed(() =>
+    this.filteredOtherFiles().filter((file) => !this.outdatedModelIds().has(file.id)),
+  );
 
   readonly newModelScanState = computed(() => this.newModelScan.getState(this.projectId())());
 
   /** Filename-based suggestion shown in the triage UI. */
   getSuggestedClassification(file: FSObject): 'corsa' | 'reference' | 'other' {
     const suggestion = this.modelClassification.getSuggestedClassification(file.nm || '');
-    if (suggestion === 'corsa' || suggestion === 'reference') return suggestion;
+    if (suggestion === 'corsa') return suggestion;
+    if (suggestion === 'reference') {
+      return this.simplifiedIngestion() ? 'other' : 'reference';
+    }
     return 'other';
   }
 
@@ -270,6 +292,7 @@ export class ModelsTabComponent {
 
   /** Hide "Make reference model" when already a reference model. */
   showMakeReferenceMenuItem(file: FSObject): boolean {
+    if (this.simplifiedIngestion()) return false;
     void this.modelClassification.stateVersion();
     const t = this.modelClassification.getEffectiveClassification(this.projectId(), file.id, file.nm || '');
     return t !== 'reference';
@@ -343,5 +366,14 @@ export class ModelsTabComponent {
     if (!id) return;
     this.pendingExpandNewSectionAfterFetch = true;
     this.newModelScan.startScan(id);
+  }
+
+  openModelUpdater(file: FSObject, event: Event): void {
+    event.stopPropagation();
+    this.pendingModelUpdate.set(file);
+  }
+
+  closeModelUpdater(): void {
+    this.pendingModelUpdate.set(null);
   }
 }
