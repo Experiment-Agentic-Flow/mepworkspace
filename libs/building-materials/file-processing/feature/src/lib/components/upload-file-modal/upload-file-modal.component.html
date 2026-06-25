@@ -72,22 +72,10 @@
   </modus-wc-button>
 </modus-wc-modal>
 
-<modus-wc-modal
-  aria-label="Discard changes modal"
-  custom-class="discard-upload-modal"
-  [modalId]="'discard-upload-modal'"
-  [attr.modal-id]="'discard-upload-modal'"
-  backdrop="static"
-  position="center"
-  show-close="false"
-  show-fullscreen-toggle="false"
->
-  <div slot="header" class="p-0">
-    <h4 class="m-0 file-upload-title">Discard Changes</h4>
-  </div>
-  <span slot="content" class="p-0">
-    <p class="">Are you sure you want to cancel? All entered metadata will be discarded.</p>
-  </span>
-  <modus-wc-button slot="footer" color="tertiary" (buttonClick)="closeDiscardModal()">Keep Editing</modus-wc-button>
-  <modus-wc-button slot="footer" color="danger" (buttonClick)="discardChanges()">Discard</modus-wc-button>
-</modus-wc-modal>
+<mep-confirmation-modal
+  title="Discard Changes"
+  message="Are you sure you want to cancel? All entered metadata will be discarded."
+  confirmButtonText="Discard"
+  cancelButtonText="Keep Editing"
+  (confirmed)="onDiscardConfirmed($event)"
+/>

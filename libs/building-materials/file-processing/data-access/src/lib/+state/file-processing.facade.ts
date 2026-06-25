@@ -62,6 +62,9 @@ export class FileProcessingFacade {
   );
   downloadRawFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.downloadRawFileSuccess));
   downloadRawFileFailure$ = this.actions$.pipe(ofType(FileProcessingActions.downloadRawFileFailure));
+  calculationChanges$ = this.store.pipe(select(FileProcessingSelectors.selectCalculationChanges));
+  getCalculationChangesSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationChangesSuccess));
+  getCalculationChangesFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationChangesFailure));
 
   private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
   readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
@@ -153,12 +156,18 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.togglePrimaryKeyTargetField({ targetField }));
   }
 
-  saveAndConfirmCalculations(fileId: string): void {
+  saveAndConfirmCalculations(fileId: string, excludedFields: string[] = []): void {
     combineLatest([this.store.pipe(select(FileProcessingSelectors.selectCalculations)), this.primaryKeyTargetFields$])
       .pipe(take(1))
       .subscribe(([calculations, primaryKeyTargetFields]) => {
+        const filteredCalculations = calculations.filter((c) => !excludedFields.includes(c.targetField));
+        const filteredPrimaryKeyFields = primaryKeyTargetFields.filter((f) => !excludedFields.includes(f));
         this.store.dispatch(
-          FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields })
+          FileProcessingActions.saveAndConfirmCalculations({
+            fileId,
+            calculations: filteredCalculations,
+            primaryKeyTargetFields: filteredPrimaryKeyFields,
+          })
         );
       });
   }
@@ -181,5 +190,9 @@ export class FileProcessingFacade {
 
   downloadRawFile(fileId: string): void {
     this.store.dispatch(FileProcessingActions.downloadRawFile({ fileId }));
+  }
+
+  getCalculationChanges(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getCalculationChanges({ fileId }));
   }
 }
