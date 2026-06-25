@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BusinessRulesConfigurationStepComponent } from './business-rules-configuration-step.component';
-import { DATA_TYPE_LABELS, FileCalculation, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
+import { CalculationChangesResponse, DATA_TYPE_LABELS, FileCalculation, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
@@ -71,6 +71,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       saveAndConfirmCalculationsFailure$?: Subject<{ error: string }>;
       getCalculationsSuccess$?: Subject<void>;
       getCalculationsFailure$?: Subject<void>;
+      getCalculationChangesSuccess$?: Subject<{ changes: CalculationChangesResponse }>;
+      getCalculationChangesFailure$?: Subject<{ error: string }>;
+      calculationChanges$?: Observable<CalculationChangesResponse | null>;
       primaryKeyTargetFields$?: Observable<string[]>;
       targetFields$?: Observable<{ name: string }[]>;
       fileId?: string | null;
@@ -81,6 +84,10 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       overrides?.saveAndConfirmCalculationsFailure$ ?? new Subject<{ error: string }>();
     const getCalculationsSuccess$ = overrides?.getCalculationsSuccess$ ?? new Subject<void>();
     const getCalculationsFailure$ = overrides?.getCalculationsFailure$ ?? new Subject<void>();
+    const getCalculationChangesSuccess$ =
+      overrides?.getCalculationChangesSuccess$ ?? new Subject<{ changes: CalculationChangesResponse }>();
+    const getCalculationChangesFailure$ =
+      overrides?.getCalculationChangesFailure$ ?? new Subject<{ error: string }>();
     const fileId = overrides?.fileId !== undefined ? overrides.fileId : 'test-file-id';
     const mockFacade = {
       calculations$: of(calculations),
@@ -91,6 +98,16 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       saveAndConfirmCalculationsFailure$: saveAndConfirmCalculationsFailure$.asObservable(),
       getCalculationsSuccess$: getCalculationsSuccess$.asObservable() as any,
       getCalculationsFailure$: getCalculationsFailure$.asObservable() as any,
+      getCalculationChanges: jest.fn(),
+      getCalculationChangesSuccess$: getCalculationChangesSuccess$.asObservable(),
+      getCalculationChangesFailure$: getCalculationChangesFailure$.asObservable(),
+      calculationChanges$: overrides?.calculationChanges$ ?? of({
+        hasChanges: false,
+        fileId: '',
+        primaryKeyChanges: [],
+        mappingChanges: [],
+        calculationChanges: [],
+      }),
       primaryKeyTargetFields$: overrides?.primaryKeyTargetFields$ ?? of([]),
       targetFields$: overrides?.targetFields$ ?? of([]),
       setPendingCalculationFields: jest.fn(),
@@ -132,6 +149,8 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       saveAndConfirmCalculationsFailure$,
       getCalculationsSuccess$,
       getCalculationsFailure$,
+      getCalculationChangesSuccess$,
+      getCalculationChangesFailure$,
     };
   }
 
@@ -312,22 +331,24 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('onContinue()', () => {
-    it('should set isSaving to true and call saveAndConfirmCalculations with fileId and excludedFields', async () => {
+    it('should set isSaving to true and call getCalculationChanges with fileId', async () => {
       const { component: c, mockFacade } = await setupComponent();
 
       c.onContinue();
 
       expect(c.isSaving()).toBe(true);
-      expect(mockFacade.saveAndConfirmCalculations).toHaveBeenCalledWith('test-file-id', []);
+      expect(mockFacade.getCalculationChanges).toHaveBeenCalledWith('test-file-id');
     });
 
-    it('should not call saveAndConfirmCalculations when fileId is null', async () => {
+    it('should not set isSaving or call getCalculationChanges when fileId is null', async () => {
       const { component: c, mockFacade } = await setupComponent(mockCalculations, { fileId: null });
+
+      expect(c.isSaving()).toBe(false);
 
       c.onContinue();
 
-      expect(mockFacade.saveAndConfirmCalculations).not.toHaveBeenCalled();
       expect(c.isSaving()).toBe(false);
+      expect(mockFacade.getCalculationChanges).not.toHaveBeenCalled();
     });
   });
 
@@ -812,6 +833,131 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       const { mockFacade } = await setupComponent(mockCalculations, { fileId: null });
 
       expect(mockFacade.getTargetFields).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getCalculationChangesSuccess$ — with changes', () => {
+    it('should set isSaving to false when changes are received', async () => {
+      const getCalculationChangesSuccess$ = new Subject<{ changes: CalculationChangesResponse }>();
+      const { component: c } = await setupComponent(mockCalculations, { getCalculationChangesSuccess$ });
+
+      c.onContinue();
+      expect(c.isSaving()).toBe(true);
+
+      getCalculationChangesSuccess$.next({
+        changes: {
+          hasChanges: true,
+          fileId: 'test-file-id',
+          primaryKeyChanges: [],
+          mappingChanges: [],
+          calculationChanges: [],
+        },
+      });
+
+      expect(c.isSaving()).toBe(false);
+    });
+
+    it('should open update dictionary modal when hasChanges is true', async () => {
+      const getCalculationChangesSuccess$ = new Subject<{ changes: CalculationChangesResponse }>();
+      const { component: c, fixture: f } = await setupComponent(mockCalculations, { getCalculationChangesSuccess$ });
+
+      const mockModal = { openModal: jest.fn() };
+      jest.spyOn(c, 'updateDictionaryModal').mockReturnValue(mockModal as any);
+
+      getCalculationChangesSuccess$.next({
+        changes: {
+          hasChanges: true,
+          fileId: 'test-file-id',
+          primaryKeyChanges: [{ previousPrimaryKeys: ['OldPK'], newPrimaryKey: ['NewPK'] }],
+          mappingChanges: [],
+          calculationChanges: [],
+        },
+      });
+
+      expect(mockModal.openModal).toHaveBeenCalled();
+    });
+
+    it('should proceed with save directly when hasChanges is false', async () => {
+      const getCalculationChangesSuccess$ = new Subject<{ changes: CalculationChangesResponse }>();
+      const { component: c, mockFacade } = await setupComponent(mockCalculations, { getCalculationChangesSuccess$ });
+
+      getCalculationChangesSuccess$.next({
+        changes: {
+          hasChanges: false,
+          fileId: 'test-file-id',
+          primaryKeyChanges: [],
+          mappingChanges: [],
+          calculationChanges: [],
+        },
+      });
+
+      expect(mockFacade.saveAndConfirmCalculations).toHaveBeenCalledWith('test-file-id', []);
+    });
+  });
+
+  describe('getCalculationChangesFailure$ — error toast', () => {
+    it('should show an error toast with the failure message', async () => {
+      const getCalculationChangesFailure$ = new Subject<{ error: string }>();
+      await setupComponent(mockCalculations, { getCalculationChangesFailure$ });
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showSpy = jest.spyOn(toastService, 'show');
+
+      getCalculationChangesFailure$.next({ error: 'Failed to get calculation changes' });
+
+      expect(showSpy).toHaveBeenCalledWith({
+        message: 'Failed to get calculation changes',
+        type: ToastNotificationType.Error,
+      });
+    });
+
+    it('should set isSaving to false on failure', async () => {
+      const getCalculationChangesFailure$ = new Subject<{ error: string }>();
+      const { component: c } = await setupComponent(mockCalculations, { getCalculationChangesFailure$ });
+
+      c.onContinue();
+      expect(c.isSaving()).toBe(true);
+
+      getCalculationChangesFailure$.next({ error: 'Network error' });
+
+      expect(c.isSaving()).toBe(false);
+    });
+  });
+
+  describe('onConfirmDictionaryUpdate()', () => {
+    it('should call saveAndConfirmCalculations with fileId and excluded fields', async () => {
+      const { component: c, mockFacade } = await setupComponent();
+
+      c.onConfirmDictionaryUpdate();
+
+      expect(mockFacade.saveAndConfirmCalculations).toHaveBeenCalledWith('test-file-id', []);
+    });
+
+    it('should set isSaving to true when proceeding with save', async () => {
+      const { component: c } = await setupComponent();
+
+      c.onConfirmDictionaryUpdate();
+
+      expect(c.isSaving()).toBe(true);
+    });
+
+    it('should include dismissed fields in excludedFields when saving', async () => {
+      const { component: c, mockFacade } = await setupComponent();
+
+      c.deleteRow({ targetField: 'GTIN', isPending: false });
+      c.onConfirmDictionaryUpdate();
+
+      expect(mockFacade.saveAndConfirmCalculations).toHaveBeenCalledWith('test-file-id', ['GTIN']);
+    });
+
+    it('should not call saveAndConfirmCalculations or set isSaving when fileId is null', async () => {
+      const { component: c, mockFacade } = await setupComponent(mockCalculations, { fileId: null });
+
+      expect(c.isSaving()).toBe(false);
+
+      c.onConfirmDictionaryUpdate();
+
+      expect(c.isSaving()).toBe(false);
+      expect(mockFacade.saveAndConfirmCalculations).not.toHaveBeenCalled();
     });
   });
 });
