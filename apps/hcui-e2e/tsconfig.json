@@ -4,10 +4,7 @@
     "outDir": "../../dist/out-tsc/apps/hcui-e2e",
     "strict": true,
     "esModuleInterop": true,
-    "resolveJsonModule": true,
-    // Suppresses TS 5.x deprecation errors that became hard errors in TS 6.0.
-    // TODO: identify and migrate the deprecated usages so this flag can be removed.
-    "ignoreDeprecations": "6.0"
+    "resolveJsonModule": true
   },
   "include": [
     "src/apis/**/*.ts",
@@ -22,3 +19,4 @@
     "global-teardown.ts"
   ]
 }
+
