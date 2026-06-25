@@ -63,7 +63,7 @@ export class AutocountEffects {
       ofType(AutocountActions.createPatternSearch),
       concatMap((action) => {
         const drawingUrl = action.template.url;
-        return this.autocountService.createPatternSearch(action.template).pipe(
+        return this.autocountService.createPatternSearch(action.template, action.isV2).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
             this.mepToastService.success(message);

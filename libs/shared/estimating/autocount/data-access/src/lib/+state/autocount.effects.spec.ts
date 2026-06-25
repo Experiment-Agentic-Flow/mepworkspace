@@ -141,13 +141,16 @@ describe('AutocountEffects', () => {
 
   describe('createSearch$', () => {
     it('should dispatch loadSearches on success', () => {
-      const template = {
-        url: 'test-url',
-      } as SearchTemplate;
+      const payload = {
+        template: {
+          url: 'test-url',
+        } as SearchTemplate,
+        isV2: false,
+      };
       (autocountService.createPatternSearch as jest.Mock).mockImplementation(() => {
         return of(true);
       });
-      actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(template) });
+      actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(payload) });
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
@@ -157,13 +160,43 @@ describe('AutocountEffects', () => {
         })
       );
       expect(autocountEffects.createSearch$).toSatisfyOnFlush(() => {
+        expect(autocountService.createPatternSearch).toHaveBeenCalledWith(payload.template, payload.isV2);
         expect(mepToastService.success).toHaveBeenCalledWith('autoCount.action.createSearchSuccess');
+      });
+    });
+
+    it('should call createPatternSearch with isV2 set to true', () => {
+      const payload = {
+        template: {
+          url: 'test-url-v2',
+        } as SearchTemplate,
+        isV2: true,
+      };
+      (autocountService.createPatternSearch as jest.Mock).mockImplementation(() => {
+        return of(true);
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(payload) });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.createSearch$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadSearches('test-url-v2'),
+        })
+      );
+      expect(autocountEffects.createSearch$).toSatisfyOnFlush(() => {
+        expect(autocountService.createPatternSearch).toHaveBeenCalledWith(payload.template, payload.isV2);
       });
     });
 
     it('should dispatch loadSearchesFailure on error', () => {
       (autocountService.createPatternSearch as jest.Mock).mockReturnValue(cold('#', {}, 'sad thing'));
-      actions$ = hot('-a', { a: AutocountActions.createPatternSearch({} as SearchTemplate) });
+      actions$ = hot('-a', {
+        a: AutocountActions.createPatternSearch({
+          template: {} as SearchTemplate,
+          isV2: false,
+        }),
+      });
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
