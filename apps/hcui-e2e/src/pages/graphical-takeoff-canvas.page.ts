@@ -29,11 +29,17 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   // how many annotations were placed.
   private _lastAnnotationPos: { x: number; y: number } | undefined;
 
-  // BasePage requires goto() — the canvas has no standalone URL.
-  async goto(): Promise<void> {
+  /**
+   * `goto()` is intentionally unsupported — `GraphicalTakeoffCanvasPage` has
+   * no standalone URL. Navigate to the graphical-takeoff surface via
+   * `EstimatePage`, then construct this page object to interact with the
+   * canvas. Required by the `BasePage` abstract contract.
+   *
+   * @throws {Error} Always — enforces the navigation contract at runtime.
+   */
+  override async goto(): Promise<void> {
     throw new Error(
-      "GraphicalTakeoffCanvasPage does not support direct navigation. " +
-      "Navigate to the estimate via AllEstimatesPage and the drawings resolver will route to the canvas."
+      "[GraphicalTakeoffCanvasPage] goto() is not supported — navigate via EstimatePage."
     );
   }
 
@@ -115,12 +121,23 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
       );
     }
 
-    // Generate a unique coordinate per annotation — spacing of 50 px keeps
-    // all clicks inside the drawing area for any reasonable count value.
-    const offsets = Array.from({ length: count }, (_, i) => ({
-      x: bbox.x + 100 + i * 50,
-      y: bbox.y + 100 + i * 50,
-    }));
+    // Generate a unique coordinate per annotation. Clamp each offset to
+    // 20 px from the canvas edge so clicks always land inside the drawing
+    // area even on small/constrained viewports (e.g. CI with a side panel).
+    // Throw early if the canvas is genuinely too small — a silent click
+    // outside the drawing area would register no annotation and fail later
+    // with a misleading audit-trail timeout message.
+    const offsets = Array.from({ length: count }, (_, i) => {
+      const xOff = Math.min(100 + i * 50, bbox.width - 20);
+      const yOff = Math.min(100 + i * 50, bbox.height - 20);
+      if (xOff < 20 || yOff < 20) {
+        throw new Error(
+          `[GraphicalTakeoffCanvasPage] Canvas (${bbox.width}x${bbox.height}) ` +
+            `too small to place annotation ${i + 1}`
+        );
+      }
+      return { x: bbox.x + xOff, y: bbox.y + yOff };
+    });
 
     for (const { x, y } of offsets) {
       await this.page.mouse.click(x, y);
