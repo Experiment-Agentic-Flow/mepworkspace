@@ -52,6 +52,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
 
   openUpdateHistoryModalEvent: EventEmitter<string> = new EventEmitter();
+  openWorkflowTransitionModalEvent: EventEmitter<any> = new EventEmitter();
   openManageCommentModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
 
   constructor(

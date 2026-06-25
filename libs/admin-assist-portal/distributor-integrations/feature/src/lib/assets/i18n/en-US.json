@@ -47,6 +47,20 @@
     "requiredMessage": "You must add a comment to submit",
     "maxLengthMessage": "Comment must not be longer than 500 characters"
   },
+  "workflowTransitionModal": {
+    "advanceIntegration": "Advance Integration Progress",
+    "advanceIntegrationMessage": "Add a comment about this stage: {{step}}",
+    "placeOnHold": "Place On Hold",
+    "placeOnHoldMessage": "Add a comment or a reason for placing the integration progress on hold.",
+    "resumeIntegration": "Resume Integration Progress",
+    "resumeIntegrationMessage": "Add a comment about resuming the integration progress.",
+    "cancel": "Cancel",
+    "advanceProgress": "Advance Progress",
+    "resumeProgress": "Resume Integration",
+    "comment": "Comment",
+    "requiredMessage": "You must add a comment to submit",
+    "maxLengthMessage": "Comment must not be longer than 500 characters"
+  },
   "infoModal": {
     "title": "Delete Comment",
     "message": "Are you sure you want to delete your comment?",
