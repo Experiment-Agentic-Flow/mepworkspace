@@ -503,6 +503,34 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
 
       expect(subject.executeClipboardPaste()).toBe(false);
     });
+
+    it('should not mutate clipboard cell rowIndex values after paste', () => {
+      subject.clipboard = new SpreadsheetClipboard();
+      // clipboard cell at row 5 (non-zero) to exercise the minRow shift
+      const clipCell = new SpreadsheetClipboardCell(5, 0);
+      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      subject.clipboard.cellEntries = [clipCell];
+      ranges[0] = SelectionCellRange.createCellSelection(0, 0, 0, 0);
+      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+
+      subject.executeClipboardPaste();
+
+      expect(subject.clipboard.cellEntries[0].rowIndex).toBe(5);
+    });
+
+    it('should paste correctly on a second call without corrupting the result', () => {
+      subject.clipboard = new SpreadsheetClipboard();
+      const clipCell = new SpreadsheetClipboardCell(5, 0);
+      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      subject.clipboard.cellEntries = [clipCell];
+      ranges[0] = SelectionCellRange.createCellSelection(1, 0, 1, 0);
+      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+
+      subject.executeClipboardPaste();
+      subject.executeClipboardPaste();
+
+      expect(itemLookupTableRow2.itemCell.itemId).toBe("itemId1");
+    });
   });
 
   describe('queryClipboardCopy', () => {
