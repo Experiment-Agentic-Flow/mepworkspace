@@ -1,0 +1,98 @@
+@use 'trimbleThemes/theme.scss' as *;
+:host ::ng-deep {
+  .update-dictionary-modal {
+    background-color: #0006;
+    .modal-title {
+      color: $col_neutral_gray_10;
+      font-size: $font-size-18;
+      font-weight: $font-weight-bold;
+    }
+
+    .close-modal {
+      cursor: pointer;
+    }
+
+    .modus-wc-modal-box {
+      min-width: 1024px;
+      background-color: $col_neutral_white;
+    }
+  }
+
+  .modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: 60vh;
+    overflow-y: auto;
+    border: none;
+  }
+
+  .modal-description {
+    font-size: $font-size-16;
+    color: $col_neutral_gray_10;
+  }
+
+  .info-banner {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 16px;
+    background-color: $col_blue_pale;
+    border-radius: 8px;
+    font-size: $font-size-16;
+    color: $col_neutral_gray_10;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 8px;
+  }
+
+  .section-title {
+    font-weight: $font-weight-bold;
+    font-size: $font-size-16;
+    color: $col_neutral_gray_10;
+  }
+
+  .changes-grid {
+    font-size: $font-size-14;
+  }
+
+  .arrow-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    modus-wc-icon {
+      color: $col_neutral_gray_10;
+      font-size: $font-size-18;
+    }
+  }
+
+  .new-value-chip,
+  .previous-value-chip {
+    padding: 4px;
+    border-radius: 4px;
+    font-size: $font-size-14;
+    margin: 8px 0;
+  }
+
+  .new-value-chip {
+    background-color: $col_green_pale;
+    color: $col_green;
+  }
+
+  .previous-value-chip {
+    background-color: $col_red_pale;
+    color: $col_red;
+  }
+
+  .required-asterisk {
+    color: $col_red;
+  }
+}

@@ -3,10 +3,19 @@ import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import {
+  findSeedForWorkPackageId,
+  MODEL_WP_SEED,
+  resolveModelWpSeed,
+} from '../mock-data/model-work-packages.mock';
 import { DashboardModelContextService } from './dashboard-model-context.service';
 import { FocusNavigationContextService } from './focus-navigation-context.service';
 import { NavigationOriginService } from './navigation-origin.service';
 import { WpFocusContextService } from './wp-focus-context.service';
+
+const universityWpId = 'wp-1779266168830-kx5slm';
+const companySeed = MODEL_WP_SEED.find((s) => s.projectId === 'PROJ-006-FF');
+const universityTcProjectId = companySeed?.trimbleConnectProjectId ?? '';
 
 describe('WpFocusContextService', () => {
   let subject: WpFocusContextService;
@@ -156,5 +165,95 @@ describe('WpFocusContextService', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/viewer-3d'], {
       queryParams: { wpFocus: 'true' },
     });
+  });
+
+  it('should resolve the first model for a Trimble project UUID using the WP seed filename', () => {
+    const tcProjects = TestBed.inject(ProjectsService);
+    jest.spyOn(tcProjects, 'getFilesAndFolders').mockReturnValue(
+      of({
+        items: [
+          {
+            tp: 'file',
+            nm: 'Renamed University Model.trb',
+            id: 'company-file-uuid',
+          },
+        ],
+      })
+    );
+
+    let resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string } | null = null;
+    subject
+      .resolveFirstModelForTrimbleProjectUuid(universityTcProjectId, universityWpId)
+      .subscribe((result) => {
+        resolved = result;
+      });
+
+    expect(resolved).toEqual({
+      trimbleConnectProjectUuid: universityTcProjectId,
+      modelId: 'company-file-uuid',
+      modelName: 'Renamed University Model.trb',
+    });
+  });
+
+  it('should navigate to focus with resolved TC project and model metadata', () => {
+    const tcProjects = TestBed.inject(ProjectsService);
+    jest.spyOn(tcProjects, 'getFilesAndFolders').mockReturnValue(
+      of({
+        items: [
+          {
+            tp: 'file',
+            nm: 'Renamed University Model.trb',
+            id: 'company-file-uuid',
+          },
+        ],
+      })
+    );
+
+    subject.navigateWorkPackageToFocusPage(
+      {
+        id: universityWpId,
+        name: 'DWR-A-001',
+        assemblyCount: 1,
+        totalItems: 1,
+      },
+      {
+        id: 'PROJ-006-FF',
+        trimbleConnect: { projectId: universityTcProjectId },
+      },
+      router,
+      toast
+    );
+
+    expect(focusNav.setContext).toHaveBeenCalledWith(
+      expect.objectContaining({
+        focusType: 'workPackage',
+        trimbleConnectProjectId: universityTcProjectId,
+        workPackageId: universityWpId,
+        workPackageName: 'DWR-A-001',
+        models: [{ modelId: 'company-file-uuid', modelName: 'Renamed University Model.trb' }],
+      })
+    );
+  });
+});
+
+describe('model wp seed resolution', () => {
+  it('should prefer a company-specific seed over the base when TC project id is provided', () => {
+    const tcProjectId = MODEL_WP_SEED.find((s) => s.projectId === 'PROJ-006-FF')?.trimbleConnectProjectId;
+    expect(tcProjectId).toBeTruthy();
+
+    const seed = findSeedForWorkPackageId(universityWpId, tcProjectId);
+
+    expect(seed?.projectId).not.toBe('PROJ-006');
+    expect(seed?.projectId.startsWith('PROJ-006-')).toBe(true);
+  });
+
+  it('should resolve seed by TC project id when the loaded file id is unknown', () => {
+    const tcProjectId = MODEL_WP_SEED.find((s) => s.projectId === 'PROJ-006-FF')?.trimbleConnectProjectId;
+    expect(tcProjectId).toBeTruthy();
+
+    const seed = resolveModelWpSeed('unknown-company-file-id', 'Renamed University Model.trb', tcProjectId);
+
+    expect(seed?.projectId.startsWith('PROJ-006-')).toBe(true);
+    expect(seed?.workPackages.some((wp) => wp.id === universityWpId)).toBe(true);
   });
 });
