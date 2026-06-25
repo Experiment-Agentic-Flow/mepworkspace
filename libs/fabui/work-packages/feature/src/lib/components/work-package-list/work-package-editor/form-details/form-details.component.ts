@@ -27,7 +27,7 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { filter, finalize, map, switchMap, take, tap } from 'rxjs';
+import { filter, finalize, map, startWith, switchMap, take, tap } from 'rxjs';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 export interface DetailsFormValue {
@@ -84,6 +84,7 @@ export class WpFormDetailsComponent {
   readonly picklists = signal<Record<string, PickListItem[]>>({});
   readonly statusOptions = computed<ISelectOption[]>(() => this.buildOptions('workpackageStatus'));
   readonly fetchingDefaults = signal(false);
+  readonly statusIsReady = signal<boolean>(false);
 
   readonly searchWorkshops: SearchAutocompleteItemsFn = (nameFilter?: string) =>
     this.workPackagesService
@@ -191,8 +192,15 @@ export class WpFormDetailsComponent {
         },
         { emitEvent: false }
       );
+      this.updateWorkshopIdValidator((wp.status ?? '').toLowerCase() === 'ready');
       this.validityChange.emit(this.form.valid);
     });
+
+    this.form.controls.status.valueChanges
+      .pipe(startWith(this.form.controls.status.value), takeUntilDestroyed())
+      .subscribe((status) => {
+        this.updateWorkshopIdValidator(status?.toLowerCase() === 'ready');
+      });
 
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       const raw = this.form.getRawValue();
@@ -236,6 +244,18 @@ export class WpFormDetailsComponent {
 
   markAllAsTouched(): void {
     this.form.markAllAsTouched();
+    this.validityChange.emit(this.form.valid);
+  }
+
+  private updateWorkshopIdValidator(isReady: boolean): void {
+    this.statusIsReady.set(isReady);
+    const workshopControl = this.form.controls.workshopId;
+    if (isReady) {
+      workshopControl.addValidators(Validators.required);
+    } else {
+      workshopControl.removeValidators(Validators.required);
+    }
+    workshopControl.updateValueAndValidity({ emitEvent: false });
     this.validityChange.emit(this.form.valid);
   }
 }
