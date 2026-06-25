@@ -5,8 +5,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
 import { AssemblyTakeoffPanelPage } from "./assembly-takeoff-panel.page";
+import { ReplaceItemPanelPage } from "./replace-item-panel.page";
 import {
   BACKEND_TO_GRID_FIELD,
+  BACKEND_TO_GRID_FIELD_AFTER_REPLACE,
   NUMERIC_GRID_FIELDS,
   SETUP_INVARIANT_EXPECTATIONS,
 } from "./audit-trail-fields";
@@ -1434,6 +1436,168 @@ export class AuditTrailGridPage extends BasePage {
     await editButton.click();
 
     const panel = new AssemblyTakeoffPanelPage(this.page);
+    await panel.expectVisible();
+    return panel;
+  }
+
+  /**
+   * Click the audit-trail grid's left-toolbar **Replace** button — opens
+   * the Replace Item slider panel for the currently-selected row.
+   *
+   * Button identification
+   *   The toolbar item is registered with `id: 'replace'` in
+   *   `takeoff-audit-trail-grid.component.ts:390`. The shared toolbar
+   *   template renders it as `<button id="replace" …>` inside the
+   *   mep-toolbar template (same pattern as `clickEditAssembly`).
+   *
+   * The button is gated by `isReplaceButtonDisabled` on the toolbar helper,
+   * so a row must be selected via {@link selectRowByDescription} before
+   * calling this method. We assert the button is enabled before clicking
+   * so a failure surfaces the gate rather than a generic click timeout.
+   *
+   * Returns the {@link ReplaceItemPanelPage} POM whose readiness probe
+   * has already resolved — the panel is ready to drive provider selection,
+   * search, and item selection immediately after this method returns.
+   */
+  /**
+   * Verify the audit-trail row after a replace operation, driven by the
+   * **replace-POST request payload** (`replacementComponent`).
+   *
+   * @remarks
+   * The replace endpoint returns an empty body, so this method accepts the
+   * raw `replacementComponent` object from the request payload directly
+   * (typed as `Record<string, unknown>`) instead of the `IEstimateLineItem`
+   * response shape that {@link verifyRowFromBackend} expects.
+   *
+   * The field mapping differences are encapsulated in
+   * {@link BACKEND_TO_GRID_FIELD_AFTER_REPLACE} — callers do not need to
+   * reshape the payload before calling this method.
+   *
+   * All other behaviour (existence gate, snapshot poll, cardinality check,
+   * numeric normalisation, extra invariants) is identical to
+   * {@link verifyRowFromBackend}.
+   *
+   * @param payload - The `replacementComponent` object from the replace
+   *   request payload. Must include `itemDescription` for row matching.
+   * @param opts - Same optional overrides as {@link verifyRowFromBackend}.
+   */
+  async verifyRowAfterReplace(
+    payload: Record<string, unknown>,
+    opts?: {
+      timeout?: number;
+      extraInvariants?: Readonly<Record<string, string | number>>;
+    }
+  ): Promise<void> {
+    const description = payload["itemDescription"];
+    if (!description || typeof description !== "string") {
+      throw new Error(
+        `verifyRowAfterReplace: payload.itemDescription must be a non-empty ` +
+          `string for row matching. Received: ${JSON.stringify(description)}. ` +
+          `Full payload: ${JSON.stringify(payload)}`
+      );
+    }
+
+    const expectedTextCells: Record<string, string> = {
+      ...SETUP_INVARIANT_EXPECTATIONS,
+    };
+    const expectedNumericCells: Record<string, number> = {};
+
+    for (const [backendField, gridField] of Object.entries(
+      BACKEND_TO_GRID_FIELD_AFTER_REPLACE
+    )) {
+      const raw = payload[backendField];
+      const isNumeric = NUMERIC_GRID_FIELDS.has(gridField);
+      if (raw === undefined || raw === null) {
+        if (isNumeric) continue;
+        expectedTextCells[gridField] = "";
+        continue;
+      }
+      if (isNumeric) {
+        const n = Number(raw);
+        if (!Number.isFinite(n)) {
+          throw new Error(
+            `verifyRowAfterReplace: payload field "${backendField}" is in ` +
+              `NUMERIC_GRID_FIELDS but its value ${JSON.stringify(raw)} ` +
+              `is not a finite number.`
+          );
+        }
+        expectedNumericCells[gridField] = n;
+      } else {
+        expectedTextCells[gridField] = String(raw);
+      }
+    }
+
+    if (opts?.extraInvariants) {
+      for (const [gridField, value] of Object.entries(opts.extraInvariants)) {
+        if (typeof value === "number") {
+          if (!Number.isFinite(value)) {
+            throw new Error(
+              `verifyRowAfterReplace: extraInvariants["${gridField}"] is ` +
+                `${JSON.stringify(value)} which is not a finite number.`
+            );
+          }
+          expectedNumericCells[gridField] = value;
+          delete expectedTextCells[gridField];
+        } else {
+          expectedTextCells[gridField] = value;
+          delete expectedNumericCells[gridField];
+        }
+      }
+    }
+
+    const timeout = opts?.timeout ?? 30_000;
+
+    await expect
+      .poll(async () => this.rowByDescription(description).count(), {
+        timeout,
+      })
+      .toBeGreaterThan(0);
+
+    const textFields = Object.keys(expectedTextCells);
+    const numericFields = Object.keys(expectedNumericCells);
+    const allFields = [...textFields, ...numericFields];
+    const expected: Record<string, string | number> = {
+      ...expectedTextCells,
+      ...expectedNumericCells,
+    };
+
+    await expect
+      .poll(
+        async () => {
+          const snapshot = await this.getCellValuesForRow(
+            description,
+            allFields
+          );
+          if (snapshot === null) return null;
+          const normalised: Record<string, string | number | null> = {};
+          for (const field of textFields) {
+            normalised[field] = snapshot[field];
+          }
+          for (const field of numericFields) {
+            normalised[field] = parseGridNumber(snapshot[field]);
+          }
+          return normalised;
+        },
+        { timeout }
+      )
+      .toEqual(expected);
+
+    await this.expectExactlyOneRow(description);
+  }
+
+  async clickReplaceItem(): Promise<ReplaceItemPanelPage> {
+    const replaceButton = this.page.locator("#replace");
+    await expect(replaceButton, {
+      message:
+        "Audit-trail Replace toolbar button never enabled. The toolbar gates " +
+        "the button on `isReplaceButtonDisabled(selectedRows)` — a row must " +
+        "be selected (via the leftmost row-selector cell) AND it must be " +
+        "a replaceable item row. Select a row via " +
+        "selectRowByDescription() before calling clickReplaceItem().",
+    }).toBeEnabled({ timeout: 10_000 });
+    await replaceButton.click();
+
+    const panel = new ReplaceItemPanelPage(this.page);
     await panel.expectVisible();
     return panel;
   }

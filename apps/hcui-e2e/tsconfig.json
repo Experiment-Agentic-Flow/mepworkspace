@@ -4,7 +4,8 @@
     "outDir": "../../dist/out-tsc/apps/hcui-e2e",
     "strict": true,
     "esModuleInterop": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "ignoreDeprecations": "6.0"
   },
   "include": [
     "src/apis/**/*.ts",
