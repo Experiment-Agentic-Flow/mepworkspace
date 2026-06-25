@@ -37,7 +37,7 @@ const SIDE_PANEL_BOUNDS = {
 export class Viewer3DComponentContainer implements OnInit {
   @ViewChild(SidePanelComponent, { static: false }) sidePanel?: SidePanelComponent;
 
-  show3DViewer = false;
+  show3DViewer = true;
 
   // Panel state
   readonly panelOpen = signal<boolean>(true);
@@ -58,10 +58,6 @@ export class Viewer3DComponentContainer implements OnInit {
   });
   readonly panelTools: readonly ToolbarToolId[] = ['bill-of-materials'];
   readonly activeTool = signal<ToolbarToolId | null>('bill-of-materials');
-
-  constructor() {
-    this.show3DViewer = confirm('Show the 3D viewer (still in development)?\n\nClick "Cancel" to only show the BOM.');
-  }
 
   ngOnInit(): void {
     this.panelOpen.set(this.getStorageValue(PANEL_STORAGE_KEYS.COLLAPSED) !== 'true');
