@@ -169,12 +169,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     public void ThenTheEstimatorActivatesAddToRunByContextMenuToDrawAddtionalAnnotations()
     {
       PointCoords[] xyPointCoordsAddToRun = { new(300, 150) };
+      PointCoords[] selectCoords = { new(85, 85) };
       _expectedTotalCount = _addToRun;
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _typeManualCount, _expectedTotalCount);
     }
