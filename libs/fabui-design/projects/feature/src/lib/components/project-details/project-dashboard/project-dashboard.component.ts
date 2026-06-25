@@ -257,7 +257,11 @@ export class ProjectDashboardComponent {
   }
 
   canOpenFocusView(wp: WorkPackage): boolean {
-    return canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id), !!findSeedForWorkPackageId(wp.id));
+    return canOpenWorkPackageFocusView(
+      wp,
+      findRuntimeModelKeyForWorkPackageId(wp.id),
+      findSeedForWorkPackageId(wp.id) != null
+    );
   }
 
   onFetchNewModels(): void {

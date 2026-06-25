@@ -67,7 +67,13 @@ export class HomeDashboardComponent implements OnInit {
       return;
     }
 
-    if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id), !!findSeedForWorkPackageId(wp.id))) {
+    if (
+      !canOpenWorkPackageFocusView(
+        wp,
+        findRuntimeModelKeyForWorkPackageId(wp.id),
+        findSeedForWorkPackageId(wp.id) != null
+      )
+    ) {
       return;
     }
     const parent = this.dashboardService.resolveWpFocusParent(wp.projectId);
