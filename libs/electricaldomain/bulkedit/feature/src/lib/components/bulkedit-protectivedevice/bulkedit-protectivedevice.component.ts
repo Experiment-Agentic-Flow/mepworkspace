@@ -306,13 +306,13 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as DeviceOwnershipFilter[] | undefined;
       // Only when the filter is received we should call the API to get the protective devices.
-      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
+      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal() && this.navigationService.shouldLoadFresh()) {
         this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, this.bulkEditFilter);
       }
      })
 
     // Find alternative for getting the regulation
-    this.projectFacade.fetchedProject$.pipe(takeUntilDestroyed()).subscribe(project => {this.regulation = project?.regulation ?? DefaultRegulation});
+    this.projectFacade.fetchedProject$.pipe(takeUntilDestroyed()).subscribe(project => {this.regulation = project?.regulation ?? Regulation.Vde2023});
     this.navigationService.deviceCallerPath = `/bulkedit/${this.projectId}/pd`;
 
     if (this.navigationService.isReturningWithSelection()) {
