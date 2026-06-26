@@ -123,6 +123,7 @@ describe('BulkEdit Reducer', () => {
 
       expect(result.bulkProtectiveDevicesLoaded).toBe(false);
       expect(result.bulkProtectiveDevicesError).toBeNull();
+      expect(result.regulation).toBeNull();
     });
 
     it('should store protective devices and reset modified keys on getBulkProtectiveDevicesSuccess', () => {
