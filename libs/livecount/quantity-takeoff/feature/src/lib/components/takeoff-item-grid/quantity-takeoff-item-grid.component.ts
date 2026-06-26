@@ -1224,7 +1224,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         location: 'before',
         imageSrc: 'assets/images/Merge_Takeoff_Items.svg',
         disableItem$: of(true),
-        tooltipText: this.translocoService.translate(featureScopeName + '.mergeTakeoff.tooltip'),
+        tooltipText: this.translocoService.translate(featureScopeName + '.mergeTakeoff.toolbarIconDisabledTooltip'),
         hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
           map((workflow) => !this.isMergeTakeoffItemsEnabled() || workflow !== AddTakeoffWorkflow.None)
         ),
