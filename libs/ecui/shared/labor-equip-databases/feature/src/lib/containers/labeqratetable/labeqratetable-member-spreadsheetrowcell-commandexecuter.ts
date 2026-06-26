@@ -1,4 +1,5 @@
 import { TranslocoService } from '@jsverse/transloco';
+import { LabEqUserRateColumnType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTableMemberRow, LabEqRateTable } from "./lab-eq-rate-table";
 import { LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -25,7 +26,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     userAppSettingManager: UserAppSettingManager
   ) {
     super(
-      "labEqRateTableMemberRowCell",
+      "spreadsheetRowCell",
       SpreadsheetRowCellCommandNames,
       viewState,
       clipboard,
@@ -83,7 +84,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       const selection = this.viewState.getSelection();
 
       if (selection.isSingleCell) {
-        // TODO
+        this.viewState.deleteSelection();
       }
     }
 
@@ -105,6 +106,20 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       const col = this.viewState.getColumnAtIndex(cells[0].colIndex);
       if (ViewRow.isDataItemRow(row) && row.dataItem instanceof LabEqRateTableMemberRow) {
         canDelete = row.dataItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellDelete);
+
+        // For user rate columns, only allow delete for Amount type (not Percent)
+        if (canDelete && LabEqRateTableMemberRow.isUserRateColumnFieldName(col.fieldName)) {
+          const memberRow = row.dataItem;
+          const memberUserRate = memberRow.getUserRate(col.fieldName);
+          if (memberUserRate) {
+            const userRateColumn = memberRow.labEqRateTable?.userRateColumns?.find(
+              uc => uc.id === memberUserRate.userRateColumnId
+            );
+            canDelete = userRateColumn?.valueType === LabEqUserRateColumnType.Amount;
+          } else {
+            canDelete = false;
+          }
+        }
       }
     }
 
