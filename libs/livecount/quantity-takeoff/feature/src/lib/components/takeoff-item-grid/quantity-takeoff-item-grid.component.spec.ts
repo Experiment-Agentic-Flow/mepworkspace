@@ -289,49 +289,10 @@ describe(TakeoffItemGridComponent.name, () => {
 
   describe('ngOnInit', () => {
     it('should set grid edited to false', () => {
-      // Arrange
-      // (mepGridViewsApiService is already mocked in beforeEach)
 
-      // Act
       component.ngOnInit();
 
-      // Assert
       expect(mepGridViewsApiService.setGridEdited).toHaveBeenCalledWith(false);
-    });
-
-    it('should initialize merge takeoff items feature flag signal', () => {
-      // Arrange
-      // (component is created in beforeEach)
-
-      // Act
-      const featureFlagSignal = component.isMergeTakeoffItemsEnabled;
-
-      // Assert
-      expect(featureFlagSignal).toBeDefined();
-      expect(typeof featureFlagSignal).toBe('function');
-    });
-
-    it('should create observable from merge takeoff items feature flag signal', () => {
-      // Arrange
-      // (component is created in beforeEach)
-
-      // Act
-      const featureFlagObservable = component.isMergeTakeoffItemsEnabled$;
-
-      // Assert
-      expect(featureFlagObservable).toBeDefined();
-      expect(typeof featureFlagObservable.subscribe).toBe('function');
-    });
-
-    it('should return false for merge takeoff items feature flag when disabled', () => {
-      // Arrange
-      // (featureFlagsApi is mocked to return false by default)
-
-      // Act
-      const featureFlagValue = component.isMergeTakeoffItemsEnabled();
-
-      // Assert
-      expect(featureFlagValue).toBe(false);
     });
 
     describe('initializeGridWithEstimateData', () => {

@@ -90,7 +90,7 @@
     "warningMessage": "At least one property must be selected"
   },
   "mergeTakeoff": {
-    "tooltip": "Selecteer twee of meer items om samen te voegen"
+    "toolbarIconDisabledTooltip": "Selecteer twee of meer items om samen te voegen"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Item(s) of element(en) verwijderen",

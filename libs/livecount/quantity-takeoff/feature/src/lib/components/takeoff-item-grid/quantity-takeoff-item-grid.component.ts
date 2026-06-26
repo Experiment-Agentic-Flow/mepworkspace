@@ -122,8 +122,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   groupingDefinitionsChanged: boolean = false;
   minCountValue = 0;
   readonly isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect');
-  readonly isMergeTakeoffItemsEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_MergeTakeoffItems');
-  readonly isMergeTakeoffItemsEnabled$ = toObservable(this.isMergeTakeoffItemsEnabled);
+  private  isMergeTakeoffItemsEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_MergeTakeoffItems');
   readonly isAddTakeoffWorkflowActive = signal(false);
   readonly isTriggeredFromElementGrid = signal(false);
   readonly doNotTriggerSelectionChange = signal(false);
@@ -1226,11 +1225,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         imageSrc: 'assets/images/Merge_Takeoff_Items.svg',
         disableItem$: of(true),
         tooltipText: this.translocoService.translate(featureScopeName + '.mergeTakeoff.tooltip'),
-        hideItem$: combineLatest([
-          this.isMergeTakeoffItemsEnabled$,
-          this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$,
-        ]).pipe(
-          map(([isFeatureEnabled, workflow]) => !isFeatureEnabled || workflow !== AddTakeoffWorkflow.None)
+        hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
+          map((workflow) => !this.isMergeTakeoffItemsEnabled() || workflow !== AddTakeoffWorkflow.None)
         ),
       },
       {

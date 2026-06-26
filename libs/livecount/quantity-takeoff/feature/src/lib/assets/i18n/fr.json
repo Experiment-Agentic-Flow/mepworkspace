@@ -90,7 +90,7 @@
     "warningMessage": "At least one property must be selected"
   },
   "mergeTakeoff": {
-    "tooltip": "Sélectionnez au moins deux éléments de métré à fusionner"
+    "toolbarIconDisabledTooltip": "Sélectionnez au moins deux éléments de métré à fusionner"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Supprimer les composantes ou éléments",
