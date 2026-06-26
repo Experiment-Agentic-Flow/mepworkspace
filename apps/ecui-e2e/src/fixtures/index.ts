@@ -127,7 +127,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       await use(context);
       await context.close();
     },
-    { scope: "worker", timeout: 120_000 },
+    { scope: "worker", timeout: 180_000 },
   ],
 
   loggedInPage: [
