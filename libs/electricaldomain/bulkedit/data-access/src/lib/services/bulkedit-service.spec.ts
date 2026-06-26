@@ -20,7 +20,10 @@ describe('BulkEditService', () => {
 
 	const config: BulkEditDataAccessConfig = {
 		production: false,
+		viewProject_URI: 'http://view-project-api',
 		cableLogic_URI: 'http://cable-api',
+		loadLogic_URI: 'http://load-api',
+		distributionBoardLogic_URI: 'http://distributionboard-api',
 		protectiveDeviceLogic_URI: 'http://protective-device-api',
     loadLogic_URI: 'http://load-api',
 	};

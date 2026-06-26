@@ -36,6 +36,7 @@
                 @case ('dates') {
                   <fabui-wp-form-dates
                     [workPackage]="workPackage()"
+                    [statusIsReady]="statusIsReady()"
                     (valueChange)="onDatesChange($event)"
                     (validityChange)="onDatesValidityChange($event)"
                   ></fabui-wp-form-dates>

@@ -107,17 +107,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'apiError',
-    loadChildren: () =>
-      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: false,
-    },
+    redirectTo: 'login',
   },
   {
     path: 'home',

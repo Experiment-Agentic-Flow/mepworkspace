@@ -342,8 +342,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       {
         dataField: 'name',
         caption: this.columnStrings.name,
-        cssClass: 'column-header',
-        allowEditing: true,
+        cssClass: 'column-header readonly-column-header',
+        allowEditing: false,
         width: 140,
         minWidth: 100,
         sortOrder: 'asc', // Initial sort by name ascending

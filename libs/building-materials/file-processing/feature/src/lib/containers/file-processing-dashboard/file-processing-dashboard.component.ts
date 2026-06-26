@@ -75,7 +75,7 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
 
     this.fileProcessingFacade.downloadRawFileFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.toastService.show({
-        message: 'Failed to download the file. Please try again.',
+        message: 'Download unavailable. This file is no longer available.',
         type: ToastNotificationType.Error,
       });
     });
