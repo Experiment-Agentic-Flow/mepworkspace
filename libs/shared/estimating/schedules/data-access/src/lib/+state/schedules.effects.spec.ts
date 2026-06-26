@@ -30,6 +30,7 @@ import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/esti
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import * as SchedulesActions from './schedules.actions';
+import { SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 describe('SchedulesEffects', () => {
   const initialState = {
@@ -952,6 +953,30 @@ describe('SchedulesEffects', () => {
         scheduleId: 'schedule-123',
         drawingId: 'Test_1234',
       }));
+    });
+
+    it('should emit selectionRectangleComplete with the resolved listName and current schedule id', () => {
+      // Arrange
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
+      });
+      const response = ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
+        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+      });
+      actions$ = of(action, response);
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits[1]).toEqual(
+        SharedGraphicalTakeoffActions.selectionRectangleComplete({ listName: 'Schedule 1', itemId: 'schedule-123' })
+      );
     });
 
     it('should emit getAiDesignationsSuccess with timestamp when list exists in content lists', () => {
