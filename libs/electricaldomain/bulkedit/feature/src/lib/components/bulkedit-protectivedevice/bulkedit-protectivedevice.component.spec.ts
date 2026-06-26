@@ -252,7 +252,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       batchUpdateProtectiveDevices: jest.fn(),
       batchApplyProtectiveDevices: jest.fn(),
       updateBulkProtectiveDeviceRow: jest.fn(),
-      regulationSignal: signal(Regulation.Vde2023),
+      regulationSignal: signal(null),
     };
 
     bulkEditApplyServiceMock = {
@@ -1451,7 +1451,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should fall back to DefaultRegulation when the regulation signal is null', () => {
-      // Arrange — regulationSignal defaults to signal(Regulation.Vde2023) in facade
+      // Arrange — regulationSignal defaults to signal(null) in facade
       const event = createCellClickEvent('ocpd', {
         ocpd: mockOcpdDevice,
         compositeKey: 'owner1|loc1',
