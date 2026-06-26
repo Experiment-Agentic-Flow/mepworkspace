@@ -9,6 +9,7 @@ import {
   AfterViewChecked,
   AfterViewInit,
   signal,
+  computed,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { filter, take, takeUntil } from 'rxjs/operators';
@@ -89,6 +90,7 @@ import {
 import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import { HostListener } from '@angular/core';
+import { ShowCustomColumnType } from './show-custom-column-type';
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from './labeqratetable-member-spreadsheetrowcell-commandexecuter';
 import {
   BaseRateColumn,
@@ -194,7 +196,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   public disabled = false;
   //Toggle between showing percent columns as percent or amount
-  readonly showPercentColumnsAs = signal<'percent' | 'amount'>('percent');
+  protected readonly showPercentColumnsAs = signal<ShowCustomColumnType>(ShowCustomColumnType.Percent);
+  protected readonly isShowingAsPercent = computed(() => this.showPercentColumnsAs() === ShowCustomColumnType.Percent);
 
   setActiveTabIndex = -1;
   backgroundColor = '#FFFFFF';
@@ -756,7 +759,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   createUserRateColumnInfo(index: number, userRateColumnName?: string, userRateColumn?: UserRateColumn): ViewColumnInfo {
     const isPercent = userRateColumn?.valueType === LabEqUserRateColumnType.Percent;
-    const showAsPercent = isPercent && this.showPercentColumnsAs() === 'percent';
+    const showAsPercent = isPercent && this.isShowingAsPercent();
     const format = showAsPercent ? 'N2' : 'C2';
     const memberField = showAsPercent
       ? FieldPath.nameof<MemberUserRate>('value')
@@ -1545,7 +1548,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, cloneDeep(userRate));
   }
 
-  onShowPercentColumnsAsChanged(value: 'percent' | 'amount'): void {
+  protected onShowAsPercent(): void {
+    this.onShowPercentColumnsAsChanged(ShowCustomColumnType.Percent);
+  }
+
+  protected onShowAsAmount(): void {
+    this.onShowPercentColumnsAsChanged(ShowCustomColumnType.Amount);
+  }
+
+  private onShowPercentColumnsAsChanged(value: ShowCustomColumnType): void {
     if (!this.labEqRateTable) {
       return;
     }
