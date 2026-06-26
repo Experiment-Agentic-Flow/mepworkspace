@@ -1199,6 +1199,51 @@ describe('ImportItemsComponent', () => {
         expect(headers).toEqual([]);
       });
     });
+
+    describe('onMappingRowsScrolled', () => {
+      it('should close open dropdowns when mapping rows are scrolled', () => {
+        const mockClose = jest.fn();
+        const mockOpenSelect = {
+          isOpen: () => true,
+          close: mockClose,
+        };
+        const mockClosedSelect = {
+          isOpen: () => false,
+          close: jest.fn(),
+        };
+
+        (component as any).mappingSelects = {
+          filter: (fn: (item: any) => boolean) => [mockOpenSelect, mockClosedSelect].filter(fn),
+        };
+
+        component.onMappingRowsScrolled();
+
+        expect(mockClose).toHaveBeenCalled();
+        expect(mockClosedSelect.close).not.toHaveBeenCalled();
+      });
+
+      it('should not call close on closed dropdowns during scroll', () => {
+        const mockClose = jest.fn();
+        const mockClosedSelect = {
+          isOpen: () => false,
+          close: mockClose,
+        };
+
+        (component as any).mappingSelects = {
+          filter: (fn: (item: any) => boolean) => [mockClosedSelect].filter(fn),
+        };
+
+        component.onMappingRowsScrolled();
+
+        expect(mockClose).not.toHaveBeenCalled();
+      });
+
+      it('should not throw when mappingSelects is undefined during scroll', () => {
+        (component as any).mappingSelects = undefined;
+
+        expect(() => component.onMappingRowsScrolled()).not.toThrow();
+      });
+    });
   });
 
   describe('NECA columns visibility by region', () => {
