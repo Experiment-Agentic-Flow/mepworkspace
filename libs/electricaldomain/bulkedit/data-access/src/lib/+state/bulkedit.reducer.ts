@@ -2,6 +2,7 @@ import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
 import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BulkEditCableRowOptions, BulkEditEntity, BulkEditExtraInfo, BulkEditLoadRowOptions, BulkEditProtectiveDeviceRowOptions, CustomColumn, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from './bulkedit.models';
+import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -60,6 +61,11 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkLoads: DisplayableViewLoad[];
   bulkLoadsLoaded: boolean;
   bulkLoadsError?: string | null;
+
+  // Bulk Distribution Boards
+  bulkDistributionBoards: DisplayableDistributionBoard[];
+  bulkDistributionBoardsLoaded: boolean;
+  bulkDistributionBoardsError?: string | null;
 
   // Per-row cached load options, keyed by load ID
   loadRowOptions: { [loadId: string]: BulkEditLoadRowOptions };
@@ -122,6 +128,8 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   batchApplyResponseProtectiveDevices: null,
   waitForFilter: false,
   waitForExtraInfo: false,
+  bulkDistributionBoards: [],
+  bulkDistributionBoardsLoaded: false,
 });
 
 const reducer = createReducer(
@@ -623,6 +631,23 @@ const reducer = createReducer(
       ...ExtraInfo,
     },
   })),
+  // Bulk distribution boards
+  on(BulkEditActions.getBulkDistributionBoards, (state) => ({
+    ...state,
+    bulkDistributionBoardsLoaded: false,
+    bulkDistributionBoardsError: null,
+  })),
+  on(BulkEditActions.getBulkDistributionBoardsSuccess, (state, { distributionBoards }) => ({
+    ...state,
+    bulkDistributionBoards: distributionBoards,
+    bulkDistributionBoardsLoaded: true,
+  })),
+  on(BulkEditActions.getBulkDistributionBoardsFailure, (state, { error }) => ({
+    ...state,
+    bulkDistributionBoardsLoaded: true,
+    bulkDistributionBoardsError: error,
+  })),
+
   on(BulkEditActions.updateExtraColumns, (state, { Columns }) => ({
     ...state,
     extraColumns: Columns,
