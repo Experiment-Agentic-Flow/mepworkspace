@@ -1,0 +1,88 @@
+import { Component, DestroyRef, Input, OnInit, computed, inject, linkedSignal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
+import { filter, skipWhile, take } from 'rxjs/operators';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+
+/**
+ * HCUI-specific content for the autocount designation slot in `mep-autocount-review-panel`.
+ *
+ * Usage — place this inside `mep-main-graphical-takeoff` wrapped in the designation template slot:
+ *
+ * ```html
+ * <mep-main-graphical-takeoff ...>
+ *   <ng-template mepAutocountPanelTemplate="designation">
+ *     <mep-autocount-designation-panel />
+ *   </ng-template>
+ * </mep-main-graphical-takeoff>
+ * ```
+ */
+@Component({
+  selector: 'mep-autocount-designation-panel',
+  templateUrl: './autocount-designation-panel.component.html',
+  styleUrls: ['./autocount-designation-panel.component.scss'],
+  standalone: false,
+})
+export class AutocountDesignationPanelComponent implements OnInit {
+  private readonly autocountFacade = inject(AutocountFacade);
+  private readonly schedulesApi = inject(SchedulesApi);
+  private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /**
+   * Observable emitted by `mep-autocount-review-panel` when Draw & Close is triggered.
+   * Passed via `ngTemplateOutlet` context — see `designationPanelContext` on the review panel.
+   */
+  @Input() drawAndCloseTrigger$?: Observable<void>;
+
+  /** Callback provided by the review panel to close the panel after the commit sequence completes. */
+  @Input() onClose?: () => void;
+
+  readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
+
+  private readonly selectedSearch = this.autocountFacade.selectedSearch;
+
+  private readonly linkedDesignation = computed(() => {
+    const search = this.selectedSearch();
+    if (!search?.isAutoScheduleDetection) return undefined;
+    const searchName = search.name;
+    return this.schedulesApi
+      .loadedSchedules()
+      .filter((s) => s.listCategories?.includes('Estimating:Designations'))
+      .flatMap((s) => s.designations)
+      .find((d) => d.key === searchName);
+  });
+
+  readonly isLinkedItem = computed(() => !!this.linkedDesignation());
+  readonly linkedItemKey = computed(() => this.linkedDesignation()?.key);
+  readonly linkedItemDescription = computed(() => this.linkedDesignation()?.description);
+  readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
+  readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
+
+  constructor() {
+    if (this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded()) {
+      const estimateId = this.estimatesApi.selectedEstimateId();
+      const listCategories = [['Estimating:Schedules'], ['Estimating:Designations']];
+      this.schedulesApi.loadSchedules(estimateId, listCategories);
+    }
+  }
+
+  ngOnInit(): void {
+    this.drawAndCloseTrigger$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (this.useTakeoffDesignation()) {
+        this.onClose?.();
+        // this.autocountFacade.designationCommitInProgress$.pipe(
+        //   skipWhile((inProgress) => !inProgress),
+        //   filter((inProgress) => !inProgress),
+        //   take(1)
+        // ).subscribe(() => this.onClose?.());
+      } else {
+        this.onClose?.();
+      }
+    });
+  }
+}

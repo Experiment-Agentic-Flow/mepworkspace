@@ -261,13 +261,6 @@ export class AutocountReviewPanelComponent {
       // Delegate the close sequence to the projected template component via context.
       this._drawAndCloseTrigger.next();
       return;
-    }
-    if (this.useTakeoffDesignation()) {
-      this.autocountFacade.designationCommitInProgress$.pipe(
-        skipWhile((inProgress) => !inProgress),
-        filter((inProgress) => !inProgress),
-        take(1)
-      ).subscribe(() => this.close.emit());
     } else {
       this.close.emit();
     }
