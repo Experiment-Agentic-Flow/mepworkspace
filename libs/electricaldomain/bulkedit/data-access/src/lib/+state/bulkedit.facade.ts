@@ -195,4 +195,12 @@ export class BulkEditFacade {
   updateExtraInfo(extraInfo: BulkEditExtraInfo): void {
       this.store.dispatch(BulkEditActions.updateExtraInfo({ ExtraInfo: extraInfo }));
   }
+
+  //Bulk edit Distribution Boards
+  bulkDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoards);
+  bulkDistributionBoardsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoardsLoaded);
+
+  getBulkDistributionBoards(projectId: string, loadIds?: string[] | null): void {
+    this.store.dispatch(BulkEditActions.getBulkDistributionBoards({ projectId, loadIds }));
+  }
 }
