@@ -574,6 +574,7 @@ describe('LabEqRateTableComponent', () => {
       ur.valueType = LabEqUserRateColumnType.Percent;
       ur.sumTo = [];
       ur.applyTo = '';
+      component.labEqRateTable.labEqRateTableDto.baseRateColumns = [];
       component.labEqRateTable.labEqRateTableDto.userRateColumns = [ur];
       component.userRateColumnRows = [new UserRateColumnRow(ur)];
 
