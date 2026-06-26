@@ -104,6 +104,29 @@ export class CostLibraries {
   }
 
   /**
+   * Retrieves all Cost Libraries via GET.
+   *
+   * @returns An array of all cost libraries accessible to the current user.
+   */
+  async getAllCostLibraries(): Promise<ICostLibrary[]> {
+    const response = await this.request.get(
+      `${this.apiBaseUrl}${this.librariesPath}`,
+      { headers: this.authHeaders }
+    );
+    await this.assertOk(response, `GET ${this.librariesPath}`);
+    const body = (await response.json()) as ICostLibrary[] | { value?: ICostLibrary[] };
+
+    // Handle both array and { value: [...] } response shapes.
+    if (Array.isArray(body)) {
+      return body;
+    }
+    if (body && 'value' in body && Array.isArray(body.value)) {
+      return body.value;
+    }
+    return [];
+  }
+
+  /**
    * Deletes a Cost Library by its id via DELETE.
    *
    * @param id - The server-assigned cost library identifier.
