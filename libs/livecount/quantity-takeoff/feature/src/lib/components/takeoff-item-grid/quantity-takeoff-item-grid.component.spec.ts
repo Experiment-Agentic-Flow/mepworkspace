@@ -1,5 +1,6 @@
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import {
+  CustomPropertiesFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
   ConnectFileItem,
@@ -16,6 +17,7 @@ import { BehaviorSubject, EMPTY, of, Subject, take } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
   OriginType,
+  PsetDefinition,
   QuantityTakeoffItem,
   ArchitecturalItemTypes,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -81,6 +83,7 @@ let annotationsApi: jest.Mocked<Partial<AnnotationsApi>>;
 let canvasManager: jest.Mocked<Partial<CanvasManager>>;
 let drawingsApi: DrawingsApi;
 let featureFlagsApi: jest.Mocked<FeatureFlagsApi>;
+let customPropertiesFacade: CustomPropertiesFacade;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -96,6 +99,9 @@ describe(TakeoffItemGridComponent.name, () => {
       getPropertiesColumnConfiguration: jest
         .fn()
         .mockImplementation((value) => ({ dataField: value, name: value }) as MEPColumnOptions),
+      getCustomPropertyColumnConfig: jest
+        .fn()
+        .mockImplementation((column: any) => ({ dataField: column.id, name: column.id }) as MEPColumnOptions),
       getAllApplicableColumns: jest.fn().mockImplementation(() => []),
       getCustomCellDisplayValue: jest.fn(),
       validEditOperations: [
@@ -229,6 +235,13 @@ describe(TakeoffItemGridComponent.name, () => {
       selectedDrawing$: EMPTY,
     });
 
+    customPropertiesFacade = MockService(CustomPropertiesFacade, {
+      customProperties: signal([]),
+      saveCustomPropertiesSuccess$: EMPTY,
+      saveCustomPropertiesFailure$: EMPTY,
+      saveCustomProperties: jest.fn(),
+    });
+
     const quantityTakeoffGridsCoordinatorService = MockService(QuantityTakeoffGridsCoordinatorService, {
       activeAddTakeoffWorkflow$: EMPTY,
     });
@@ -267,6 +280,7 @@ describe(TakeoffItemGridComponent.name, () => {
           provide: FeatureFlagsApi,
           useValue: { getFlagStatus: jest.fn().mockReturnValue(() => false) },
         },
+        { provide: CustomPropertiesFacade, useFactory: () => customPropertiesFacade },
         provideMockStore({ initialState: {} }),
         provideZoneChangeDetection(),
       ],
@@ -3567,6 +3581,31 @@ describe(TakeoffItemGridComponent.name, () => {
         done();
       });
     });
+    it('should use getCustomPropertyColumnConfig for custom property columns when adding new columns', (done) => {
+      mockDxGridInstance();
+
+      component.gridOptions = {
+        columns: [{ dataField: 'existingColumn', name: 'existingColumn' }],
+      };
+
+      const activatedDate = new Date('2024-01-15T10:00:00.000Z');
+      component.activeColumnsList = [
+        { id: 'existingColumn' },
+        { id: 'cp-001', name: 'Wall Thickness', isCustomProperty: true, type: PropertyType.Count, activatedDate } as any,
+      ] as PropertyInfo[];
+
+      takeoffManagerLoadedSuccessSubject.next({});
+
+      requestAnimationFrame(() => {
+        expect(gridConfig.getCustomPropertyColumnConfig).toHaveBeenCalledWith(
+          expect.objectContaining({ id: 'cp-001', isCustomProperty: true })
+        );
+        expect(gridConfig.getPropertiesColumnConfiguration).not.toHaveBeenCalledWith('cp-001');
+        expect(component.gridOptions.columns).toHaveLength(2);
+        done();
+      });
+    });
+
   });
 
   describe('selectedView$', () => {
@@ -4127,6 +4166,94 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(modelsApi.updateModels).not.toHaveBeenCalled();
       expect(component.areManagePropertyChangesPending).toBe(false);
     });
+
+    it('should dispatch saveCustomProperties and show success toast when new custom properties are added', () => {
+      mockDxGridInstance();
+
+      const saveSuccessSubject = new Subject<any>();
+      (customPropertiesFacade as any).saveCustomPropertiesSuccess$ = saveSuccessSubject.asObservable();
+      (customPropertiesFacade as any).saveCustomPropertiesFailure$ = EMPTY;
+
+      const activatedDate = new Date('2024-01-15T10:00:00.000Z');
+      component.previousActiveColumnsList = [{ id: 'column1' }] as PropertyInfo[];
+
+      component.onColumnConfigurationApplied([
+        { id: 'cp-001', name: 'Wall Thickness', isCustomProperty: true, type: PropertyType.Count, activatedDate } as any,
+      ]);
+
+      saveSuccessSubject.next({ customProperties: [] });
+
+      expect(customPropertiesFacade.saveCustomProperties).toHaveBeenCalledWith([
+        expect.objectContaining({ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '' }),
+      ]);
+      expect(toastService.success).toHaveBeenCalled();
+      expect(component.areManagePropertyChangesPending).toBe(true);
+    });
+
+    it('should rollback new custom properties and show error toast when save fails', () => {
+      mockDxGridInstance();
+
+      const saveFailureSubject = new Subject<any>();
+      (customPropertiesFacade as any).saveCustomPropertiesSuccess$ = EMPTY;
+      (customPropertiesFacade as any).saveCustomPropertiesFailure$ = saveFailureSubject.asObservable();
+
+      component.previousActiveColumnsList = [{ id: 'column1' }] as PropertyInfo[];
+      component.gridOptions = {
+        ...component.gridOptions,
+        columns: [{ name: 'column1', dataField: 'column1' } as any],
+      };
+
+      component.onColumnConfigurationApplied([
+        { id: 'column1', name: 'Column 1', isCustomProperty: false } as any,
+        { id: 'cp-new', name: 'New Custom Prop', isCustomProperty: true, type: PropertyType.Count } as any,
+      ]);
+
+      saveFailureSubject.next({ error: 'fail' });
+
+      // cp-new was not in gridOptions.columns, so it should be rolled back
+      expect(component.activeColumnsList.some((col) => col.id === 'cp-new')).toBe(false);
+      expect(toastService.error).toHaveBeenCalled();
+      expect(component.areManagePropertyChangesPending).toBe(true);
+    });
+
+    it('should finalize column configuration immediately when there are no custom properties', () => {
+      mockDxGridInstance();
+
+      component.previousActiveColumnsList = [{ id: 'column1' }] as PropertyInfo[];
+
+      component.onColumnConfigurationApplied([
+        { id: 'column1', activatedDate: new Date() },
+        { id: 'column2,column2PSet_modelA', modelId: 'modelA', type: PropertyType.Number, activatedDate: new Date() },
+      ] as PropertyInfo[]);
+
+      // No custom properties → finalizeColumnConfigurationChange called directly
+      expect(customPropertiesFacade.saveCustomProperties).not.toHaveBeenCalled();
+      expect(component.areManagePropertyChangesPending).toBe(true);
+    });
+
+    it('should skip save and finalize immediately when all custom properties already exist in gridOptions', () => {
+      mockDxGridInstance();
+
+      // cp-existing is already persisted — present in gridOptions.columns
+      component.gridOptions = {
+        ...component.gridOptions,
+        columns: [
+          { name: 'column1', dataField: 'column1' } as any,
+          { name: 'cp-existing', dataField: 'cp-existing.value' } as any,
+        ],
+      };
+
+      component.previousActiveColumnsList = [{ id: 'column1' }] as PropertyInfo[];
+
+      component.onColumnConfigurationApplied([
+        { id: 'column1', activatedDate: new Date() } as PropertyInfo,
+        { id: 'cp-existing', name: 'Existing Custom Prop', isCustomProperty: true, type: PropertyType.Count, activatedDate: new Date() } as any,
+      ]);
+
+      // All custom properties are already in gridOptions — no save needed
+      expect(customPropertiesFacade.saveCustomProperties).not.toHaveBeenCalled();
+      expect(component.areManagePropertyChangesPending).toBe(true);
+    });
   });
 
   describe('constructor subscriptions (non-multiselect)', () => {
@@ -4389,6 +4516,71 @@ describe(TakeoffItemGridComponent.name, () => {
         [itemRow, orphanElement],
         [updatedParent]
       );
+    });
+  });
+
+  describe('appendCustomProperties', () => {
+    const setupComponent = (customProperties: PsetDefinition[] = []) => {
+      customPropertiesFacade.customProperties = signal(customProperties);
+      estimatesApi.selectedEstimate$ = of({ id: 'estimate-123' } as any);
+      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
+      gridConfig.getDataSourceConfiguration.mockReturnValue({
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([]),
+      } as unknown as DataSource);
+      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+      fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    };
+
+    it('should add custom property columns from the facade signal on ngOnInit', () => {
+      const cp: PsetDefinition = {
+        id: 'cp-001',
+        propertyName: 'Wall Thickness',
+        pSetName: 'Custom',
+        propertyType: 1 as any,
+        activatedDate: new Date(),
+      };
+      setupComponent([cp]);
+
+      const col = component.activeColumnsList.find((c) => c.id === 'cp-001');
+      expect(col).toBeDefined();
+      expect(col?.isCustomProperty).toBe(true);
+      expect(col?.name).toBe('Wall Thickness');
+    });
+
+    it('should map propertyType and activatedDate from PsetDefinition', () => {
+      const activatedDate = new Date('2024-05-01');
+      const cp: PsetDefinition = {
+        id: 'cp-002',
+        propertyName: 'Pipe Diameter',
+        pSetName: '',
+        propertyType: 2 as any,
+        activatedDate,
+      };
+      setupComponent([cp]);
+
+      const col = component.activeColumnsList.find((c) => c.id === 'cp-002')!;
+      expect(col.type).toBe(2);
+      expect(col.activatedDate).toBe(activatedDate);
+    });
+
+    it('should add all custom properties when multiple are returned by the facade', () => {
+      const cp1: PsetDefinition = { id: 'cp-A', propertyName: 'PropA', pSetName: '', propertyType: 1 as any, activatedDate: new Date() };
+      const cp2: PsetDefinition = { id: 'cp-B', propertyName: 'PropB', pSetName: '', propertyType: 1 as any, activatedDate: new Date() };
+      setupComponent([cp1, cp2]);
+
+      const customCols = component.activeColumnsList.filter((c) => c.isCustomProperty);
+      expect(customCols.length).toBe(2);
+      expect(customCols.some((c) => c.id === 'cp-A')).toBe(true);
+      expect(customCols.some((c) => c.id === 'cp-B')).toBe(true);
+    });
+
+    it('should not add any custom property columns when the facade returns an empty array', () => {
+      setupComponent([]);
+
+      expect(component.activeColumnsList.filter((c) => c.isCustomProperty)).toHaveLength(0);
     });
   });
 });

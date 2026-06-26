@@ -161,13 +161,39 @@ export class TakeoffItemGridColumnDefinition {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,
       },
-      calculateDisplayValue: (rowData) => {
-        if (rowData[columnName]?.value && rowData[columnName].value === this.varies) {
-          return this.translocoService.translate(`quantityTakeoffFeature.varies`);
-        }
-        return rowData[columnName]?.value;
-      },
+      calculateDisplayValue: this.calculatePropertyDisplayValue(columnName),
     });
+  }
+
+  getCustomPropertyColumnConfiguration(id: string, name: string, unitSuffix: string) {
+    const isQuantitativeProperty = !!unitSuffix;
+    return createColumnOptions({
+      width: 85,
+      alignment: isQuantitativeProperty ? 'right' : 'left',
+      dataField: id + '.value',
+      name: id,
+      dataType: unitSuffix ? 'number' : 'string',
+      visible: true,
+      caption: name + unitSuffix,
+      allowEditing: true,
+      allowSorting: true,
+      allowSearch: true,
+      allowFiltering: true,
+      customCellTemplate: {
+        templateName: 'cellValidationTemplate',
+        component: CellValidationComponent,
+      },
+      calculateDisplayValue: this.calculatePropertyDisplayValue(id),
+    });
+  }
+
+  private calculatePropertyDisplayValue(key: string): (rowData: any) => any {
+    return (rowData) => {
+      if (rowData[key]?.value && rowData[key].value === this.varies) {
+        return this.translocoService.translate(`quantityTakeoffFeature.varies`);
+      }
+      return rowData[key]?.value;
+    };
   }
 
   documentNameFilterExpression(value) {
