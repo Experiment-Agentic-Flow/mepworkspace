@@ -339,6 +339,19 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         takeUntilDestroyed()
       )
       .subscribe(() => this.bulkEditGrid()?.repaint());
+
+    /*
+      Observe the batchUpdatingSignal transition from true → false (e.g. after batchCalculateCurrent completes).
+      repaintChangesOnly can drop selection-column checkboxes during partial row repaints triggered by
+      store-driven data changes, so a full repaint restores them.
+     */
+    this.batchUpdating$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
   }
 
   ngOnInit(): void {
