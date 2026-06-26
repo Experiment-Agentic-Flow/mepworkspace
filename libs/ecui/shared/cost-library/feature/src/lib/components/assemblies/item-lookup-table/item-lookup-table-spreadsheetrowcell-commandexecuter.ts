@@ -185,7 +185,7 @@ export class ItemLookupTableSpreadsheetRowCellCommandExecuter extends RowCellCom
       for (const cell of cells) {
         const row = this.viewState.viewTable.getRowByIndex(cell.rowIndex);
         const columnInfo = this.viewState.columns[cell.colIndex];
-        if (!(row && ViewRow.isDataItemRow(row) && row.dataItem instanceof ItemLookupTableRow)) {
+        if (!(ViewRow.isDataItemRow(row) && row!.dataItem instanceof ItemLookupTableRow)) {
           canCopy = false;
           break;
         } else if (!columnInfo) {
