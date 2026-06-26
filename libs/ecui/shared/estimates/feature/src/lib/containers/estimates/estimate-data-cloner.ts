@@ -30,6 +30,17 @@ class WtInfo {
   constructor(public readonly id: string, public readonly type: WbsTypeClients) {}
 }
 
+// This is a minimal implementation of WbsItem to satisfy the type requirements of EstimateItem.wbsItemsByCode
+class MinimalWbsItem {
+  constructor(public readonly id: string) {
+    this.id = id;
+  }
+
+  toJSON(): object {
+    return { id: this.id, isDeleted: false };
+  }
+}
+
 export class EstDataCloner {
   includeItems = true;
   includeTotalsPageItems = true;
@@ -142,7 +153,7 @@ export class EstDataCloner {
   private cloneEstimateItems(data: EstimateItemDto[]): EstimateItem[]  {
     const estimateItems: EstimateItem[] = [];
     EstimateItemHelper.parseEstimateItems(this.oldEst.id, data, estimateItems);
-
+    
     if (this.clearQuantities) {
       estimateItems.forEach(ei => {
         if (ei.takeoffQuantity) {
@@ -159,32 +170,32 @@ export class EstDataCloner {
       // ei is source estimate's, so replace
       ei.id = Guid.create().toString();
 
-      // Replace est wbs, eg: Level_1_10: "6e51d9dd-9f99-45df-995b-1aaaaf45dcf3" to $code: "$guid"
-      if (this.clonedEstWbsHierarchyDtos.length > 0 && ei.workBreakDownIds) {
+      if (!ei.wbsItemsByCode) {
+        ei.wbsItemsByCode = {};
+      }
+
+      // Populate wbsItemsByCode from the source workBreakDownIds:
+      // - Est-type WBS ids are remapped to the cloned item ids (when includeWbses is true).
+      // - System WBS ids and est-type ids when not cloning WBS are copied verbatim.
+      // toDto() will later serialise wbsItemsByCode back into the workBreakDownIds DTO field.
+      if (ei.workBreakDownIds) {
         const oldCodes = Object.keys(ei.workBreakDownIds);
         if (oldCodes.length) {
-          //console.log("workBreakDownIds1", ei.workBreakDownIds)
-          // Somehow, delete ei.workBreakDownIds[key] doesn't work
-          const temp: { [wbsTypeCode: string]: string } = {};
-
           oldCodes.forEach(oldCode => {
             const key = `${oldCode}:${ei.workBreakDownIds[oldCode]}`;
-            if (this.wtMap.hasOwnProperty(key)) {
+            if (this.clonedEstWbsHierarchyDtos.length > 0 && this.wtMap.hasOwnProperty(key)) {
               // Est Wbs, replace if includeWbses
               if (this.includeWbses) {
                 const value = this.wtMap[key];
                 const tokens = value.split(':');
-                temp[tokens[0]] = tokens[1];
-                //console.log("replaced", key, value)
+
+                ei.wbsItemsByCode[tokens[0]] = new MinimalWbsItem(tokens[1]) as any;
               }
             } else {
-              // Sys Wbs, copy
-              temp[oldCode] = ei.workBreakDownIds[oldCode];
-              //console.log("copied", key)
+              // System Wbs, or no WBS cloning: copy verbatim
+              ei.wbsItemsByCode[oldCode] = new MinimalWbsItem(ei.workBreakDownIds[oldCode]) as any;
             }
           });
-          ei.workBreakDownIds = temp;
-          //console.log("workBreakDownIds2", ei.workBreakDownIds)
         }
       }
     });
