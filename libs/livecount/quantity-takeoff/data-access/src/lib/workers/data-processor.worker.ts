@@ -8,8 +8,8 @@ import { OPFSService } from '../services/opfs.service';
 import {
   DataProcessorMessage,
   DataProcessorMessageType,
-  ProcessConnectFileDataRequest,
   ProcessConnectFileDataResponse,
+  DownloadAndProcessConnectFileDataRequest,
   ProjectFieldsRequest,
   ProjectFieldsResponse,
   ErrorResponse,
@@ -26,7 +26,17 @@ import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
 import { ConnectFilePsetDefinition, ConnectFileVersion } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
+import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
+
+/**
+ * Worker-local interface for data checksums (mirrors service-side DataChecksums)
+ */
+interface DataChecksums {
+  changeSetChecksum: string;
+  manualTakeoffChecksum: string;
+  modelChecksums: Record<string, string>;
+}
 
 // Initialize processor instance
 const connectFileProcessor = new ConnectFileProcessor();
@@ -123,30 +133,22 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
         break;
       }
 
-      case DataProcessorMessageType.ProcessConnectFileData: {
-        // Process data from OPFS and save results back to OPFS
-        const request = payload as ProcessConnectFileDataRequest;
+      case DataProcessorMessageType.DownloadAndProcessConnectFileData: {
+        // Download models directly in the worker, process, and save to OPFS
+        const request = payload as DownloadAndProcessConnectFileDataRequest;
         const opfsService = new OPFSService();
 
-        // Use a more optimized nested try/catch for better error handling
-        // and to avoid duplicate code in the response path
         try {
-          await opfsService.initialize();
-          const success = await loadAndProcessConnectFiles(request, opfsService);
+          const success = await downloadAndProcessConnectFiles(request, opfsService);
 
-          // Send success response
           sendResponse<ProcessConnectFileDataResponse>(DataProcessorMessageType.Success, { success }, requestId);
         } catch (error) {
-          // Handle errors and send failure response
           const errorMessage = error instanceof Error ? error.message : String(error);
-          console.error('Error processing connect file data:', errorMessage);
+          console.error('Error in download-and-process:', errorMessage);
 
           sendResponse<ProcessConnectFileDataResponse>(
             DataProcessorMessageType.Error,
-            {
-              success: false,
-              errorMessage,
-            },
+            { success: false, errorMessage },
             requestId
           );
         }
@@ -416,108 +418,6 @@ function processItemKeys(items: ConnectFileItem[], modelId: string): ConnectFile
 }
 
 /**
- * Main orchestration function for connect file processing
- * Coordinates loading data, processing it, and saving results back to OPFS
- *
- * @param request The data processing request with minimal information
- * @param opfsService The OPFS service to use for file access
- * @returns Promise resolving to a boolean indicating success or failure
- */
-async function loadAndProcessConnectFiles(
-  request: ProcessConnectFileDataRequest,
-  opfsService: OPFSService
-): Promise<boolean> {
-  try {
-    const { modelsList, isMetricJob, estimateId, estimateIndustry } = request;
-    
-    // Build connectFileVersions from modelsList for version-aware OPFS loading
-    const connectFileVersions: ConnectFileVersion[] = modelsList.map((model) => ({
-      connectFileId: model.activeVersion.connectFileId,
-      versionId: model.activeVersion.connectVersionId,
-    }));
-    
-    // Step 1: Load all required data from OPFS in parallel
-    const fileData = await loadRequiredFileData(connectFileVersions, estimateId, opfsService);
-    
-    // Step 2: Process the data directly using the loaded file data
-    const dataProcessingRequest: ConnectFileDataProcessingRequest = {
-      modelsList,
-      isMetricJob,
-      estimateId,
-      estimateIndustry,
-      connectFilesData: fileData.connectFilesData,
-      psetDefinitions: fileData.psetDefinitions,
-      changeSetDetails: fileData.changeSetDetails,
-      manualTakeoffData: fileData.manualTakeoffData,
-    };
-
-    const processedData = processConnectFileDataForModels(dataProcessingRequest);
-    
-    // Step 3: Save processed data back to OPFS
-    return await saveProcessedData(estimateId, processedData, opfsService);
-  } catch (error) {
-    console.error('Error processing connect files from OPFS:', error);
-    return false;
-  }
-}
-
-/**
- * Loads all required file data from OPFS storage
- * 
- * @param connectFileVersions Array of connect file IDs with their version IDs
- * @param estimateId The estimate ID to load data for
- * @param opfsService The OPFS service to use for file access
- * @returns Promise resolving to an object containing all loaded data
- */
-async function loadRequiredFileData(
-  connectFileVersions: ConnectFileVersion[],
-  estimateId: string,
-  opfsService: OPFSService
-): Promise<{
-  connectFilesData: Record<string, ConnectFileItem[]>;
-  psetDefinitions: ConnectFilePsetDefinition[];
-  changeSetDetails: ChangeSetDetails[];
-  manualTakeoffData: ConnectFileItem[];
-}> {
-  // Load all data in parallel for maximum efficiency
-  const [
-    connectFilesEntries,
-    pSetDefinitions,
-    changeSetDetails = [],
-    manualTakeoffData = []
-  ] = await Promise.all([
-    // Load connect files data — keyed by versionId since it's globally unique
-    Promise.all(connectFileVersions.map(async ({ connectFileId, versionId }) => {
-      const data = await opfsService.loadConnectFileData(connectFileId, versionId);
-      return [versionId, data] as [string, ConnectFileItem[]];
-    })),
-    
-    // Load PSet definitions with versioning
-    opfsService.loadPSetDefinitions(connectFileVersions),
-    
-    // Load change sets
-    opfsService.loadChangesets(estimateId),
-    // Load manual takeoff data
-    opfsService.loadManualTakeoffData(estimateId),
-  ]);
-  
-  // Convert entries to a record keyed by versionId
-  const connectFilesData: Record<string, ConnectFileItem[]> = connectFilesEntries.reduce(
-    (acc, [versionId, data]) => {
-      acc[versionId] = data;
-      return acc;
-    },
-    {} as Record<string, ConnectFileItem[]>
-  );
-  return {
-    connectFilesData,
-    psetDefinitions: pSetDefinitions,
-    changeSetDetails,
-    manualTakeoffData
-  };
-}
-
-/**
  * Saves processed data back to OPFS storage
  *
  * @param estimateId The estimate ID to save data for
@@ -586,4 +486,285 @@ function groupChildItemsByParentId(childItems: ConnectFileItem[]): Record<string
     groupedItems[item.parentId].push(item);
   }
   return groupedItems;
+}
+
+/**
+ * Downloads model files and fetches supporting data directly in the worker thread,
+ * performs the reprocessing check, processes data in-memory, and saves results to OPFS.
+ * Eliminates all main-thread I/O — the main thread only passes lightweight credentials.
+ *
+ * Flow:
+ * 1. Fetch supporting data (psetDefs, changesets, manualTakeoff) from APIs using credentials
+ * 2. Load existing metadata from OPFS for reprocessing check
+ * 3. Compute checksums → skip if nothing changed
+ * 4. Load cached model data from OPFS (or download if missing)
+ * 5. Process everything in-memory
+ * 6. Save results (items.json, elements/) + data.json cache + metadata.json to OPFS
+ *
+ * @param request The request containing credentials, model metadata, and processing config
+ * @param opfsService The OPFS service to use for file access
+ * @returns Promise resolving to a boolean indicating success or failure
+ */
+async function downloadAndProcessConnectFiles(
+  request: DownloadAndProcessConnectFileDataRequest,
+  opfsService: OPFSService
+): Promise<boolean> {
+  try {
+    const totalStart = performance.now();
+    const { modelsList, isMetricJob, estimateId, estimateIndustry, baseUrl, accessToken } = request;
+    const hasModels = modelsList?.length > 0;
+
+    // Build connect file versions for API calls and OPFS lookups
+    const connectFileVersions: ConnectFileVersion[] = hasModels
+      ? modelsList.map((model) => ({
+          connectFileId: model.activeVersion.connectFileId,
+          versionId: model.activeVersion.connectVersionId,
+        }))
+      : [];
+
+    // Step 1: Fetch supporting data from APIs + load metadata from OPFS — all in parallel
+    const authHeaders = { Authorization: `Bearer ${accessToken}` };
+    const fetchStart = performance.now();
+
+    const [psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata] = await Promise.all([
+      hasModels ? fetchJson<ConnectFilePsetDefinition[]>(buildPsetDefinitionsUrl(baseUrl, connectFileVersions), authHeaders) : Promise.resolve([]),
+      hasModels ? fetchJson<ChangeSetDetails[]>(`${baseUrl}/Changeset/${estimateId}`, authHeaders) : Promise.resolve([]),
+      fetchJson<ConnectFileItem[]>(`${baseUrl}/ManualTakeoff/${estimateId}`, authHeaders),
+      opfsService.loadProcessingMetadata(estimateId),
+    ]);
+
+    console.log(`[Worker Timing] Step 1 — API fetch + metadata load: ${(performance.now() - fetchStart).toFixed(1)}ms`);
+
+    // Step 2: Compute checksums and check if reprocessing is needed
+    const checksumStart = performance.now();
+    const currentChecksums = await calculateDataChecksumsInWorker(
+      { psetDefinitions, changeSetDetails, manualTakeoffData },
+      modelsList
+    );
+
+    const needsReprocessing = shouldReprocessInWorker(existingMetadata, currentChecksums);
+    console.log(`[Worker Timing] Step 2 — Checksum computation: ${(performance.now() - checksumStart).toFixed(1)}ms (needsReprocessing=${needsReprocessing})`);
+
+    if (!needsReprocessing) {
+      console.log(`[Worker Timing] Total (skipped): ${(performance.now() - totalStart).toFixed(1)}ms`);
+      return true; // Fast path — nothing changed
+    }
+
+    // Step 3: Get model data — check OPFS cache first, download missing models
+    const modelLoadStart = performance.now();
+    const connectFilesData: Record<string, ConnectFileItem[]> = {};
+
+    await Promise.all(
+      modelsList.map(async (model) => {
+        const { connectFileId, connectVersionId, fileDownloadUrl } = model.activeVersion;
+
+        // Try OPFS cache first (loadConnectFileData throws when the file doesn't exist)
+        try {
+          const cachedData = await opfsService.loadConnectFileData(connectFileId, connectVersionId);
+          if (cachedData && cachedData.length > 0) {
+            connectFilesData[connectVersionId] = cachedData;
+            return;
+          }
+        } catch {
+          // Cache miss — fall through to download
+        }
+
+        // Cache miss — download from Trimble File Service
+        if (!fileDownloadUrl) {
+          console.error(`No download URL for model ${connectFileId}`);
+          connectFilesData[connectVersionId] = [];
+          return;
+        }
+
+        try {
+          const response = await fetch(fileDownloadUrl);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status} downloading ${connectFileId}`);
+          }
+
+          let modelData: ConnectFileItem[];
+          const contentType = response.headers.get('content-type') || '';
+          const isGzipped = contentType.includes('gzip') || fileDownloadUrl.endsWith('.gz');
+
+          if (isGzipped && response.body) {
+            const decompressedStream = response.body.pipeThrough(new DecompressionStream('gzip'));
+            modelData = await new Response(decompressedStream).json();
+          } else {
+            modelData = await response.json();
+          }
+
+          connectFilesData[connectVersionId] = modelData;
+
+          // Fire-and-forget: cache to OPFS for future reloads (processing uses in-memory data)
+          opfsService.saveConnectFileData(connectFileId, connectVersionId, modelData).catch((err) =>
+            console.warn(`Background cache save failed for ${connectFileId}:`, err)
+          );
+        } catch (error) {
+          console.error(`Failed to download model ${connectFileId}:`, error);
+          connectFilesData[connectVersionId] = [];
+        }
+      })
+    );
+
+    console.log(`[Worker Timing] Step 3 — Model data load/download (${modelsList.length} models): ${(performance.now() - modelLoadStart).toFixed(1)}ms`);
+
+    // Step 4: Process everything in-memory
+    const processingStart = performance.now();
+    const dataProcessingRequest: ConnectFileDataProcessingRequest = {
+      modelsList,
+      isMetricJob,
+      estimateId,
+      estimateIndustry,
+      connectFilesData,
+      psetDefinitions,
+      changeSetDetails,
+      manualTakeoffData,
+    };
+
+    const processedData = processConnectFileDataForModels(dataProcessingRequest);
+    console.log(`[Worker Timing] Step 4 — Processing: ${(performance.now() - processingStart).toFixed(1)}ms`);
+
+    // Step 5: Save results to OPFS
+    const saveStart = performance.now();
+    const saveSuccess = await saveProcessedData(estimateId, processedData, opfsService);
+    if (!saveSuccess) {
+      return false;
+    }
+
+    // Step 6: Save metadata for future reprocessing checks
+    const newMetadata: ProcessingMetadata = {
+      lastProcessedTimestamp: Date.now(),
+      changeSetChecksum: currentChecksums.changeSetChecksum,
+      manualTakeoffChecksum: currentChecksums.manualTakeoffChecksum,
+      modelChecksums: currentChecksums.modelChecksums,
+    };
+    await opfsService.saveProcessingMetadata(estimateId, newMetadata);
+    console.log(`[Worker Timing] Step 5+6 — OPFS save (results + metadata): ${(performance.now() - saveStart).toFixed(1)}ms`);
+    console.log(`[Worker Timing] Total: ${(performance.now() - totalStart).toFixed(1)}ms`);
+
+    return true;
+  } catch (error) {
+    console.error('Error in downloadAndProcessConnectFiles:', error);
+    return false;
+  }
+}
+
+/**
+ * Fetch JSON from a URL with the provided headers. Returns empty array on failure.
+ */
+async function fetchJson<T>(url: string, headers: Record<string, string>): Promise<T> {
+  try {
+    const response = await fetch(url, { headers });
+    if (!response.ok) {
+      console.error(`API call failed: ${response.status} ${url}`);
+      return [] as unknown as T;
+    }
+    return await response.json();
+  } catch (error) {
+    console.error(`Failed to fetch ${url}:`, error);
+    return [] as unknown as T;
+  }
+}
+
+/**
+ * Build the PSet definitions API URL with query parameters
+ */
+function buildPsetDefinitionsUrl(baseUrl: string, connectFileVersions: ConnectFileVersion[]): string {
+  const params = new URLSearchParams();
+  for (const { connectFileId, versionId } of connectFileVersions) {
+    params.append('connectFileIds', connectFileId);
+    params.append('versionIds', versionId ?? '');
+  }
+  return `${baseUrl}/connect3DModel/Properties?${params.toString()}`;
+}
+
+/**
+ * Calculate data checksums in the worker (mirrors main-thread logic)
+ */
+async function calculateDataChecksumsInWorker(
+  freshData: { psetDefinitions: ConnectFilePsetDefinition[]; changeSetDetails: ChangeSetDetails[]; manualTakeoffData: ConnectFileItem[] },
+  modelsList: Model3D[]
+): Promise<DataChecksums> {
+  const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
+    generateWorkerChecksum(freshData.changeSetDetails),
+    generateWorkerChecksum(freshData.manualTakeoffData),
+  ]);
+
+  const modelConfigMap: Record<string, unknown> = {};
+  for (const model of modelsList) {
+    modelConfigMap[model.id] = {
+      connectFileId: model.activeVersion.connectFileId,
+      connectVersionId: model.activeVersion.connectVersionId,
+      groupingDefinition: model.groupingDefinition,
+      selectedItemTypes: model.selectedItemTypes,
+    };
+  }
+  const modelChecksums = await generateWorkerModelChecksums(modelConfigMap);
+
+  return { changeSetChecksum, manualTakeoffChecksum, modelChecksums };
+}
+
+/**
+ * SHA-256 checksum generation for use in the worker thread
+ */
+async function generateWorkerChecksum(data: unknown): Promise<string> {
+  try {
+    const jsonString = JSON.stringify(data, Object.keys(data as object).sort());
+    const encoder = new TextEncoder();
+    const dataBuffer = encoder.encode(jsonString);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', dataBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return Date.now().toString(36);
+  }
+}
+
+/**
+ * Generate checksums for multiple models' configurations
+ */
+async function generateWorkerModelChecksums(modelsData: Record<string, unknown>): Promise<Record<string, string>> {
+  const entries = Object.entries(modelsData);
+  const results = await Promise.all(
+    entries.map(async ([modelId, data]) => ({
+      modelId,
+      checksum: await generateWorkerChecksum(data),
+    }))
+  );
+  const checksums: Record<string, string> = {};
+  for (const { modelId, checksum } of results) {
+    checksums[modelId] = checksum;
+  }
+  return checksums;
+}
+
+/**
+ * Determine if reprocessing is needed (mirrors main-thread logic)
+ */
+function shouldReprocessInWorker(existingMetadata: ProcessingMetadata | null, currentChecksums: DataChecksums): boolean {
+  if (!existingMetadata) {
+    return true;
+  }
+  return (
+    existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum ||
+    existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum ||
+    !areWorkerChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)
+  );
+}
+
+/**
+ * Compare two checksum records for equality
+ */
+function areWorkerChecksumsEqual(
+  checksums1: Record<string, string>,
+  checksums2: Record<string, string>
+): boolean {
+  const keys1 = Object.keys(checksums1).sort();
+  const keys2 = Object.keys(checksums2).sort();
+  if (keys1.length !== keys2.length) return false;
+  for (let i = 0; i < keys1.length; i++) {
+    if (keys1[i] !== keys2[i]) return false;
+    if (checksums1[keys1[i]] !== checksums2[keys2[i]]) return false;
+  }
+  return true;
 }

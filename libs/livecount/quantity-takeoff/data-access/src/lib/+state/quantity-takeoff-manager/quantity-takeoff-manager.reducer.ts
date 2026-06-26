@@ -77,14 +77,10 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     show3DView: action.value,
   })),
-  on(quantityTakeoffManagerAction.downloadConnectModels, (state) => ({
+  on(quantityTakeoffManagerAction.loadQuantityTakeoffData, (state) => ({
     ...state,
     connectModelsDataProcessed: false,
     isQuantityTakeoffLoading: true,
-  })),
-  on(quantityTakeoffManagerAction.downloadConnectModelsFailure, (state) => ({
-    ...state,
-    isQuantityTakeoffLoading: false,
   })),
   on(quantityTakeoffManagerAction.processConnectModelsDataSuccess, (state, action) => ({
     ...state,
