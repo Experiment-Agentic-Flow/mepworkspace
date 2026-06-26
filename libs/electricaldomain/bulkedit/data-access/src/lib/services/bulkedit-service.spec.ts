@@ -11,7 +11,7 @@ import {
 	DisplayableDeviceCombination,
 	ProtectiveDeviceCombinationBulkResponse,
 } from '../+state/bulkedit.models';
-import { CircuitProtectionDeviceType, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 
 describe('BulkEditService', () => {
 	let service: BulkEditService;

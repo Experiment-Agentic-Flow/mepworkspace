@@ -10,7 +10,7 @@ import {
   DeviceOwnershipFilter,
   DisplayableDeviceCombination,
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { Project, ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
+import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
   CellClickEvent,
@@ -27,7 +27,7 @@ import {
   DeviceCombinationOptions,
   ProtectiveDevice,
   Regulation,
-} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+} from '@hcworkspace/electricaldomain/common/data-access';
 import {
   LV_AFDD_USE_CASE,
   LV_OCPD_USE_CASE,
