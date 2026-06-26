@@ -174,7 +174,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         diversityFactorValidation: displayable.displayableDiversityFactor?.diversityFactorValidation ?? null,
         isDuty: load.diversity?.isDuty ?? null,
 
-        maxCableSize: load.cableSizing?.maxCableSize ?? null,
+        maxCableSize: (displayable.displayableMaxCableSize?.available ?? false)
+          ? (load.cableSizing?.maxCableSize ?? null)
+          : undefined,
 
         applyGlobalLimit: load.voltageDrop?.useGlobalLimit ?? null,
         maxCableSizeDisplay: displayable.displayableMaxCableSize?.maxCableSizeDisplayValue ?? '',
@@ -229,9 +231,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       {
         dataField: LOAD_COLUMNS.name,
         caption: this.columnStrings.name,
-        cssClass: 'column-header',
+        cssClass: 'column-header readonly-column-header',
         dataType: 'string',
-        allowEditing: true,
+        allowEditing: false,
         width: 120,
         minWidth: 100,
         sortOrder: 'asc',
