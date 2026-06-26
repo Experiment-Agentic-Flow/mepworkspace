@@ -340,34 +340,6 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('createSaveTakeoffWithAnnotationsSignalRConnection', () => {
-    it('should dispatch createSaveTakeoffWithAnnotationsSignalRConnection action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.createSaveTakeoffWithAnnotationsSignalRConnection();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection()
-      );
-    });
-  });
-
-  describe('disconnectSaveTakeoffWithAnnotationsSignalR', () => {
-    it('should dispatch disconnectSaveTakeoffWithAnnotationsSignalR action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.disconnectSaveTakeoffWithAnnotationsSignalR();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.disconnectSaveTakeoffWithAnnotationsSignalR()
-      );
-    });
-  });
-
   describe('updateTakeoffEntry', () => {
     it('should dispatch updateTakeoffEntry action with item, property, and no parent', () => {
       // Arrange
@@ -560,34 +532,6 @@ describe('QuantityTakeoffManagerFacade', () => {
       });
 
       actions$.next(action);
-    });
-  });
-
-  describe('createDeleteTakeoffEntriesSignalRConnection', () => {
-    it('should dispatch createDeleteTakeoffEntriesSignalRConnection action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.createDeleteTakeoffEntriesSignalRConnection();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.createDeleteTakeoffEntriesSignalRConnection()
-      );
-    });
-  });
-
-  describe('disconnectDeleteTakeoffEntriesSignalR', () => {
-    it('should dispatch disconnectDeleteTakeoffEntriesSignalR action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.disconnectDeleteTakeoffEntriesSignalR();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.disconnectDeleteTakeoffEntriesSignalR()
-      );
     });
   });
 });
