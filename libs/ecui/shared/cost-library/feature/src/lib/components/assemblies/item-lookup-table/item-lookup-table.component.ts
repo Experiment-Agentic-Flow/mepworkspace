@@ -91,6 +91,11 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
 
   private itemLookupTable = new ItemLookupTable();
   protected showingUpdateItemBrowserDialog: boolean;
+  // Stable empty array for the item-browser dialog's attributeWbsTypeIds input.
+  // Binding an inline "[]" literal would allocate a new array on every change
+  // detection pass, making the dialog's @Input setter fire every cycle and
+  // keeping change detection churning. A single shared reference avoids that.
+  protected readonly emptyAttributeWbsTypeIds: string[] = [];
   private itemLookupTableCommands: ItemLookupTableCommands;
   private focusHelper = new FocusHelper();
   private unsubscribe = new Subject<void>();

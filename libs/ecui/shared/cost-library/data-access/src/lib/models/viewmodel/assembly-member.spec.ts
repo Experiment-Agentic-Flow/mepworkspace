@@ -1,6 +1,7 @@
 import { FormulaMetaData, FormulaMetaDataDto } from '@hcworkspace/ecui/shared/formulas/model';
-import { AssemblyMemberDto, AssemblyMemberType } from "../assembly-member";
-import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item";
+import { AssemblyMemberDto } from "../assembly-member-dto";
+import { AssemblyMemberType } from "../assembly-member-type";
+import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item-dto";
 import { AssemblyMember } from "./assembly-member";
 import { AssemblyMemberItem } from './assembly-member-item';
 
