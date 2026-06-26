@@ -7,8 +7,10 @@ import {
   input,
   OnChanges,
   Output,
+  QueryList,
   Signal,
   SimpleChanges,
+  ViewChildren,
 } from '@angular/core';
 import {
   ImportItemsFacade,
@@ -21,6 +23,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
 import * as Papa from 'papaparse';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
   selector: 'mep-import-items',
@@ -31,6 +34,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
   importOptionSelected = input.required<ImportOption>();
+  @ViewChildren(NgSelectComponent) private mappingSelects!: QueryList<NgSelectComponent>;
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
@@ -234,6 +238,10 @@ export class ImportItemsComponent implements OnChanges {
     if (item.isDefault) return true;
     return item.label.toLowerCase().includes(term.toLowerCase());
   };
+
+  onMappingRowsScrolled(): void {
+    this.mappingSelects?.filter((select) => select.isOpen()).forEach((select) => select.close());
+  }
 
   onCancelClicked() {
     this.invalidFileFormat = false;

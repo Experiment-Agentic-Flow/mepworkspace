@@ -58,7 +58,7 @@
           </div>
         }
       </div>
-      <div class="mapping-column-rows">
+      <div class="mapping-column-rows" (scroll)="onMappingRowsScrolled()">
         @for (column of regularColumns(); track column.key) {
           <div class="mapping-column-row">
             <ng-container
