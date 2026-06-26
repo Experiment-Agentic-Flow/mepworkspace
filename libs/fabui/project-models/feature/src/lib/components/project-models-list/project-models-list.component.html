@@ -1,0 +1,11 @@
+@if (loading()) {
+  <p>Loading models...</p>
+} @else if (models().length > 0) {
+  <ul>
+    @for (model of models(); track model.id) {
+      <li>{{ model.name }}</li>
+    }
+  </ul>
+} @else {
+  <p>No models available.</p>
+}

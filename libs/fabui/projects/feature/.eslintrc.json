@@ -31,6 +31,7 @@
                 "sourceTag": "scope:fabui-projects",
                 "onlyDependOnLibsWithTags": [
                   "scope:fabui-projects",
+                  "scope:fabui-project-models",
                   "scope:fabui-shared-picklist",
                   "scope:fabui-shared-tags",
                   "scope:fabui-shared-common",

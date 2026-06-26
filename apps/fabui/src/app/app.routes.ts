@@ -1,5 +1,6 @@
 import { Route } from '@angular/router';
 import { provideWorkPackagesState } from '@hcworkspace/fabui/work-packages/data-access';
+import { provideProjectModelsState } from '@hcworkspace/fabui/project-models/data-access';
 import {
   LoginComponent,
   LogoutComponent,
@@ -179,6 +180,7 @@ export const appRoutes: Route[] = [
     path: 'projects/:projectId',
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectDetailsPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    providers: [provideProjectModelsState()],
     resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
