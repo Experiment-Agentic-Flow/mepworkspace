@@ -4017,7 +4017,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
       it('should have correct tooltip text', () => {
         // Arrange
-        const expectedTooltip = 'quantityTakeoffFeature.mergeTakeoff.tooltip';
+        const expectedTooltip = 'quantityTakeoffFeature.mergeTakeoff.toolbarIconDisabledTooltip';
 
         // Act
         const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
