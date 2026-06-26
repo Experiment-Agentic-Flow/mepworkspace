@@ -1546,6 +1546,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   onShowPercentColumnsAsChanged(value: 'percent' | 'amount'): void {
+    if (!this.labEqRateTable) {
+      return;
+    }
     this.showPercentColumnsAs.set(value);
     this.initializeColumnsFromRateTable(this.labEqRateTable);
     this.viewState.columnsChanged(true);
@@ -2101,6 +2104,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           memberRow.doCalculationForRateTableMembers(this.labEqRateTable.memberRows);
           this.refreshGrid();
         }
+      }
+      if (fieldName === FieldPath.nameof<UserRateColumn>('valueType')) {
+        this.initializeColumnsFromRateTable(this.labEqRateTable);
+        this.viewState.columnsChanged(true);
       }
       this.labEqDbsFacade.updateRateTable(cloneDeep(this.labEqRateTable.labEqRateTableDto));
       this.getSelectedCellValue();

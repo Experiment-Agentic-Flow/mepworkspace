@@ -566,6 +566,28 @@ describe('LabEqRateTableComponent', () => {
       // component.updateUserRateColumnRow({row: component.userRateColumnRows[1], fieldName: 'sumTo'});
       // expect(component.labEqRateTable.labEqRateTableDto.userRateColumns[1].sumTo).toEqual(['test id']);
     });
+
+    it("should reinitialize columns when valueType changes", () => {
+      const ur = new UserRateColumn();
+      ur.id = 'urc-1';
+      ur.name = 'Custom Rate';
+      ur.valueType = LabEqUserRateColumnType.Percent;
+      ur.sumTo = [];
+      ur.applyTo = '';
+      component.labEqRateTable.labEqRateTableDto.userRateColumns = [ur];
+      component.userRateColumnRows = [new UserRateColumnRow(ur)];
+
+      const initColsSpy = jest.spyOn(component, 'initializeColumnsFromRateTable');
+      const columnsChangedSpy = jest.spyOn(component.viewState, 'columnsChanged');
+
+      const row = component.userRateColumnRows[0];
+      row.userRateColumn.valueType = LabEqUserRateColumnType.Amount;
+
+      component.updateUserRateColumnRow({ row, fieldName: 'valueType' });
+
+      expect(initColsSpy).toHaveBeenCalledWith(component.labEqRateTable);
+      expect(columnsChangedSpy).toHaveBeenCalledWith(true);
+    });
   });
 
   describe('changeBaseRateColumnName', () => {
@@ -881,6 +903,11 @@ describe('LabEqRateTableComponent', () => {
   describe('onShowPercentColumnsAsChanged', () => {
     it('should default showPercentColumnsAs signal to percent', () => {
       expect(component.showPercentColumnsAs()).toBe('percent');
+    });
+
+    it('should not throw when labEqRateTable is null', () => {
+      component.labEqRateTable = null as unknown as LabEqRateTable;
+      expect(() => component.onShowPercentColumnsAsChanged('amount')).not.toThrow();
     });
 
     it('should set signal to amount and trigger grid refresh when called with amount', () => {
