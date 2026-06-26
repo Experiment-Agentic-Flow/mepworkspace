@@ -49,6 +49,15 @@ export default class WorkspaceUtil {
     return workspaces.find((workspace) => this.areAnnotationsInWorkspace([annotation], workspace));
   }
 
+  getWorkspaceForCanvasPoint(point: { x: number; y: number }) {
+    const workspaces = this.getWorkspaces();
+
+    return workspaces.find((workspace) => {
+      const workspacePoints = this.getWorkspacePoints(workspace);
+      return workspacePoints.length > 0 && Calculate.isPointInPolygon(point, workspacePoints);
+    });
+  }
+
   updateWorkspaceOnObjects(annotations: FabricObjectWith<'groupId'>[]) {
     const objectsToSave = new Set<FabricObjectWith<'groupId'>>();
 
