@@ -289,9 +289,49 @@ describe(TakeoffItemGridComponent.name, () => {
 
   describe('ngOnInit', () => {
     it('should set grid edited to false', () => {
+      // Arrange
+      // (mepGridViewsApiService is already mocked in beforeEach)
+
+      // Act
       component.ngOnInit();
 
+      // Assert
       expect(mepGridViewsApiService.setGridEdited).toHaveBeenCalledWith(false);
+    });
+
+    it('should initialize merge takeoff items feature flag signal', () => {
+      // Arrange
+      // (component is created in beforeEach)
+
+      // Act
+      const featureFlagSignal = component.isMergeTakeoffItemsEnabled;
+
+      // Assert
+      expect(featureFlagSignal).toBeDefined();
+      expect(typeof featureFlagSignal).toBe('function');
+    });
+
+    it('should create observable from merge takeoff items feature flag signal', () => {
+      // Arrange
+      // (component is created in beforeEach)
+
+      // Act
+      const featureFlagObservable = component.isMergeTakeoffItemsEnabled$;
+
+      // Assert
+      expect(featureFlagObservable).toBeDefined();
+      expect(typeof featureFlagObservable.subscribe).toBe('function');
+    });
+
+    it('should return false for merge takeoff items feature flag when disabled', () => {
+      // Arrange
+      // (featureFlagsApi is mocked to return false by default)
+
+      // Act
+      const featureFlagValue = component.isMergeTakeoffItemsEnabled();
+
+      // Assert
+      expect(featureFlagValue).toBe(false);
     });
 
     describe('initializeGridWithEstimateData', () => {
@@ -3861,6 +3901,171 @@ describe(TakeoffItemGridComponent.name, () => {
             done();
           });
         });
+      });
+
+    });
+
+    describe('Merge Takeoff Items feature flag', () => {
+      describe('when feature flag is disabled', () => {
+        it('should hide button when workflow is None', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Act
+          mockActiveAddTakeoffWorkflowSubject.next(AddTakeoffWorkflow.None);
+
+          // Assert
+          mergeTakeoffItemsButton.hideItem$.subscribe((isHidden) => {
+            expect(isHidden).toBe(true);
+            done();
+          });
+        });
+
+        it('should hide button when workflow is AddItem', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Act
+          mockActiveAddTakeoffWorkflowSubject.next(AddTakeoffWorkflow.AddItem);
+
+          // Assert
+          mergeTakeoffItemsButton.hideItem$.subscribe((isHidden) => {
+            expect(isHidden).toBe(true);
+            done();
+          });
+        });
+
+        it('should hide button when workflow is AddElement', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Act
+          mockActiveAddTakeoffWorkflowSubject.next(AddTakeoffWorkflow.AddElement);
+
+          // Assert
+          mergeTakeoffItemsButton.hideItem$.subscribe((isHidden) => {
+            expect(isHidden).toBe(true);
+            done();
+          });
+        });
+      });
+
+      describe('when feature flag is enabled', () => {
+        let localFixture: ComponentFixture<TakeoffItemGridComponent>;
+        let localComponent: TakeoffItemGridComponent;
+        let localMockActiveWorkflowSubject: BehaviorSubject<AddTakeoffWorkflow>;
+
+        beforeEach(() => {
+          // Arrange - Enable feature flag by updating the mock
+          const enabledFlagSignal = signal(true);
+          const localFeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          localFeatureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(enabledFlagSignal);
+
+          // Reinitialize to pick up the enabled feature flag
+          const estimate = { id: 'estimate-123' } as Estimate;
+          const dataSource = {
+            reload: jest.fn().mockResolvedValue(undefined),
+            items: jest.fn().mockImplementation(() => []),
+          } as unknown as DataSource;
+
+          quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+          estimatesApi.selectedEstimate$ = of(estimate);
+          gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
+          gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
+
+          localMockActiveWorkflowSubject = new BehaviorSubject<AddTakeoffWorkflow>(AddTakeoffWorkflow.None);
+          const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+          (quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$ as any) =
+            localMockActiveWorkflowSubject.asObservable();
+
+          localFixture = TestBed.createComponent(TakeoffItemGridComponent);
+          localComponent = localFixture.componentInstance;
+          localFixture.detectChanges();
+        });
+
+        it('should show button when workflow is None', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Act
+          localMockActiveWorkflowSubject.next(AddTakeoffWorkflow.None);
+
+          // Assert
+          mergeTakeoffItemsButton.hideItem$.subscribe((isHidden) => {
+            expect(isHidden).toBe(false);
+            done();
+          });
+        });
+
+        it('should hide button when workflow is AddItem', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Act
+          localMockActiveWorkflowSubject.next(AddTakeoffWorkflow.AddItem);
+
+          // Assert
+          mergeTakeoffItemsButton.hideItem$.subscribe((isHidden) => {
+            expect(isHidden).toBe(true);
+            done();
+          });
+        });
+
+        it('should hide button when workflow is AddElement', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Act
+          localMockActiveWorkflowSubject.next(AddTakeoffWorkflow.AddElement);
+
+          // Assert
+          mergeTakeoffItemsButton.hideItem$.subscribe((isHidden) => {
+            expect(isHidden).toBe(true);
+            done();
+          });
+        });
+      });
+
+      it('should have button disabled by default', () => {
+        // Arrange
+        const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'mergeTakeoffItemsButton'
+        );
+
+        // Act
+        const disableItemObservable = mergeTakeoffItemsButton.disableItem$;
+
+        // Assert
+        expect(disableItemObservable).toBeDefined();
+        disableItemObservable.subscribe((isDisabled) => {
+          expect(isDisabled).toBe(true);
+        });
+      });
+
+      it('should have correct tooltip text', () => {
+        // Arrange
+        const expectedTooltip = 'quantityTakeoffFeature.mergeTakeoff.tooltip';
+
+        // Act
+        const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'mergeTakeoffItemsButton'
+        );
+
+        // Assert
+        expect(mergeTakeoffItemsButton).toBeDefined();
+        expect(translocoService.translate).toHaveBeenCalledWith(expectedTooltip);
       });
     });
   });
