@@ -13,7 +13,7 @@ import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo
 import { BulkEditEntity, DisplayableDeviceCombination } from './bulkedit.models';
 import { BulkEditState, bulkEditReducer } from './bulkedit.reducer';
 import { firstValueFrom } from 'rxjs';
-import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 
 interface TestSchema {
   bulkEdit: BulkEditState;
@@ -143,7 +143,7 @@ describe('BulkEditFacade', () => {
       ];
       store.dispatch(
         BulkEditActions.getBulkProtectiveDevicesSuccess({
-          response: { devices, regulation: null },
+          response: { devices, regulation: Regulation.Vde2023 },
         })
       );
     

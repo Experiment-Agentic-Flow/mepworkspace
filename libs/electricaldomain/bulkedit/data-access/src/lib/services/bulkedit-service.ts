@@ -3,7 +3,7 @@ import { Inject, Injectable } from "@angular/core";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoService } from "@jsverse/transloco";
-import { DeviceCombination } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { DeviceCombination } from "@hcworkspace/electricaldomain/common/data-access";
 import { Observable } from 'rxjs';
 import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ProtectiveDeviceCombinationBulkResponse } from "../+state/bulkedit.models";
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";

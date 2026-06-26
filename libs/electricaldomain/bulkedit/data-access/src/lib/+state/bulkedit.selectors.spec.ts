@@ -1,4 +1,4 @@
-import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 import { BulkEditEntity } from './bulkedit.models';
 import { bulkEditAdapter, BulkEditPartialState, initialBulkEditState } from './bulkedit.reducer';
 import * as BulkEditSelectors from './bulkedit.selectors';
@@ -208,7 +208,7 @@ describe('BulkEdit Selectors', () => {
     it('selectRegulation() should return the regulation', () => {
       const result = BulkEditSelectors.selectRegulation(state);
 
-      expect(result).toEqual(9);
+      expect(result).toEqual(Regulation.Vde2023);
     });
   });
 });

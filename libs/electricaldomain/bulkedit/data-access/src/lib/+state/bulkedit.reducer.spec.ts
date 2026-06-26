@@ -11,7 +11,7 @@ import {
   DisplayableViewLoad,
 } from './bulkedit.models';
 import { BulkEditState, initialBulkEditState, bulkEditReducer } from './bulkedit.reducer';
-import { DeviceCombinationEntity, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombinationEntity, Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 
 describe('BulkEdit Reducer', () => {
   const createBulkEditEntity = (id: string, name = ''): BulkEditEntity => ({
