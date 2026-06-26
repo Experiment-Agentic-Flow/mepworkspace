@@ -30,7 +30,7 @@ import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/esti
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import * as SchedulesActions from './schedules.actions';
-import { SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SchedulesEffects', () => {
   const initialState = {
@@ -102,6 +102,7 @@ describe('SchedulesEffects', () => {
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: SchedulesFacade, useValue: schedulesFacade },
+        { provide: SharedGraphicalTakeoffApi, useValue: MockService(SharedGraphicalTakeoffApi, { selectionRectangleComplete: jest.fn() }) },
       ],
     });
   });
@@ -955,8 +956,9 @@ describe('SchedulesEffects', () => {
       }));
     });
 
-    it('should emit selectionRectangleComplete with the resolved listName and current schedule id', () => {
+    it('should call selectionRectangleComplete on the facade with the resolved listName and current schedule id', () => {
       // Arrange
+      const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
       const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
       const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
         aiSchedule,
@@ -970,13 +972,10 @@ describe('SchedulesEffects', () => {
 
       // Act
       const subject = TestBed.inject(SchedulesEffects);
-      const emits = [];
-      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
+      subject.getAiDesignationsReturned$.subscribe();
 
       // Assert
-      expect(emits[1]).toEqual(
-        SharedGraphicalTakeoffActions.selectionRectangleComplete({ listName: 'Schedule 1', itemId: 'schedule-123' })
-      );
+      expect(sharedGraphicalTakeoffApi.selectionRectangleComplete).toHaveBeenCalledWith('Schedule 1', 'schedule-123');
     });
 
     it('should emit getAiDesignationsSuccess with timestamp when list exists in content lists', () => {

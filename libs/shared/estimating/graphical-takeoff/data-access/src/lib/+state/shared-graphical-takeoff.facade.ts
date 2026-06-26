@@ -496,6 +496,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles());
   }
 
+  selectionRectangleComplete(listName: string, itemId?: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.selectionRectangleComplete({ listName, itemId }));
+  }
+
   updateSelectionRectangleStatus(
     status: SelectionRectangleStatus,
     rectangleId: string,

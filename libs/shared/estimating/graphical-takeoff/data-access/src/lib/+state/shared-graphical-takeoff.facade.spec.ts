@@ -1976,6 +1976,21 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('selectionRectangleComplete()', () => {
+    it('should dispatch action to signal selection rectangle completion', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.selectionRectangleComplete('Schedule 1', 'item-123');
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.selectionRectangleComplete({ listName: 'Schedule 1', itemId: 'item-123' })
+      );
+    });
+  });
+
   describe('updateSelectionRectangleStatus()', () => {
     it('should dispatch action to update the status of a selection rectangle', () => {
       const store = TestBed.inject(Store);
