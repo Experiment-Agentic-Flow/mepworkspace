@@ -289,6 +289,21 @@ export class BulkEditEffects {
     { dispatch: false }
   );
 
+  getBulkDistributionBoards$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.getBulkDistributionBoards),
+      switchMap((action) =>
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'distributionBoard' })),
+          this.bulkEditService.getBulkDistributionBoards(action.projectId, action.loadIds ?? undefined).pipe(
+            map((distributionBoards) => BulkEditActions.getBulkDistributionBoardsSuccess({ distributionBoards })),
+            catchError((error) => of(BulkEditActions.getBulkDistributionBoardsFailure({ error })))
+          )
+        )
+      )
+    )
+  );
+
   getBulkLoads$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.getBulkLoads),
