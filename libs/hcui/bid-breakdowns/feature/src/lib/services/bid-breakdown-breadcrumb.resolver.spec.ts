@@ -8,7 +8,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition, BidBreakdownGroupBy } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { BID_BREAKDOWN_ROUTE_PATHS } from '../util/bid-breakdown-route-paths';
 import { bidBreakdownBreadcrumbResolver } from './bid-breakdown-breadcrumb.resolver';
 
@@ -29,7 +29,7 @@ describe('BidBreakdownBreadcrumbResolver', () => {
     id: '1',
     estimateId: 'est-1',
     name: 'System - Unit',
-    groupedBy: ['WorkBreakdown2'],
+    groupedBy: [{ fieldName: 'WorkBreakdown2' }] as BidBreakdownGroupBy[],
     roundTotal: 5000,
     autoAllocationMethod: 'Labour',
   };
