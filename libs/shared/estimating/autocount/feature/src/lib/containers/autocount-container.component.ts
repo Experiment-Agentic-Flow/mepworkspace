@@ -1,4 +1,4 @@
-import { Component, computed, effect, OnDestroy, Signal, TemplateRef, ViewChild } from '@angular/core';
+import { Component, computed, effect, Input, OnDestroy, Signal, TemplateRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -37,6 +37,8 @@ export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
   standalone: false,
 })
 export class AutoCountContainerComponent implements OnDestroy {
+  @Input() autocountReviewPanelTemplate: TemplateRef<any>;
+
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;

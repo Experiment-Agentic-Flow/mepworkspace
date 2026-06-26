@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
+import { Component, ContentChildren, Input, QueryList, TemplateRef, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -17,9 +17,11 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { debounceTime, map, take } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { debounceTime, filter, map, skipWhile, take } from 'rxjs/operators';
 import { DxSwitchComponent } from 'devextreme-angular';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { MepAutocountPanelTemplateDirective } from '../../directives/mep-autocount-panel-template.directive';
 
 @Component({
   selector: 'mep-autocount-review-panel',
@@ -28,7 +30,24 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
   standalone: false,
 })
 export class AutocountReviewPanelComponent {
- @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
+  @ContentChildren(MepAutocountPanelTemplateDirective) panelTemplates: QueryList<MepAutocountPanelTemplateDirective>;
+
+  /**
+   * Trigger emitted when Draw & Close is invoked while a designation template is present.
+   * The template component subscribes via `drawAndCloseTrigger$` context and calls `onClose` when ready.
+   */
+  private readonly _drawAndCloseTrigger = new Subject<void>();
+  readonly designationPanelContext = {
+    drawAndCloseTrigger$: this._drawAndCloseTrigger.asObservable(),
+    onClose: () => this.close.emit(),
+  };
+  @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
+  /** Propagated from a parent host (e.g. mep-main-graphical-takeoff) via an input binding. Takes precedence over a content-child template. */
+  @Input() autocountReviewPanelTemplate: TemplateRef<any>;
+
+  get resolvedDesignationTemplate() {
+    return this.autocountReviewPanelTemplate ?? this.panelTemplates?.find((d) => d.templateName === 'designation')?.tRef;
+  }
 
   readonly showMissedSymbolsToggle = input<boolean>(false);
   readonly showCloseButton = input<boolean>(false);
@@ -238,7 +257,20 @@ export class AutocountReviewPanelComponent {
 
   onDrawAndClose() {
     this.drawSelectedMatches();
-    this.close.emit();
+    if (this.resolvedDesignationTemplate) {
+      // Delegate the close sequence to the projected template component via context.
+      this._drawAndCloseTrigger.next();
+      return;
+    }
+    if (this.useTakeoffDesignation()) {
+      this.autocountFacade.designationCommitInProgress$.pipe(
+        skipWhile((inProgress) => !inProgress),
+        filter((inProgress) => !inProgress),
+        take(1)
+      ).subscribe(() => this.close.emit());
+    } else {
+      this.close.emit();
+    }
   }
 
   private getJobStyle(activeStyleId: string): Style {

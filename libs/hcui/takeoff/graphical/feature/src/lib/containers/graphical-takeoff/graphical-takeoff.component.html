@@ -23,7 +23,16 @@
           [hasBottomPanel]="true"
           [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
           (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
-        />
+        >
+          <ng-template mepAutocountPanelTemplate="designation"
+                       let-drawAndCloseTrigger$="drawAndCloseTrigger$"
+                       let-onClose="onClose">
+            <mep-autocount-designation-panel
+              [drawAndCloseTrigger$]="drawAndCloseTrigger$"
+              [onClose]="onClose"
+            />
+          </ng-template>
+        </mep-main-graphical-takeoff>
       </as-split-area>
       @if (showBottomPanel$ | async) {
         <as-split-area

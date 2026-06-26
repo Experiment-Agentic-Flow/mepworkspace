@@ -136,48 +136,7 @@
         ></mep-style-selector>
       </div>
 
-      @if (designationLinkAutocount() && isLinkedItem()) {
-        <hr class="wbs-designation-separator" />
-
-        <div
-          id="autoCountWbsDesignation"
-          class="wbs-designation-card"
-          [class.wbs-designation-card--active]="useTakeoffDesignation()"
-        >
-          <div class="wbs-designation-toggle">
-            <input
-              type="checkbox"
-              id="useTakeoffDesignationCheckbox"
-              [ngModel]="useTakeoffDesignation()"
-              (ngModelChange)="useTakeoffDesignation.set($event)"
-            />
-            <label for="useTakeoffDesignationCheckbox" class="wbs-designation-toggle__label">{{
-              t('takeoffDesignationLabel')
-            }}</label>
-          </div>
-          @if (useTakeoffDesignation()) {
-            @if (linkedItemLoading()) {
-              <span [mepSpinner]="true" [mepSpinnerSize]="'small'"></span>
-            } @else {
-              <table class="designation-info-table">
-                <thead>
-                  <tr>
-                    <th>{{ t('designationKeyHeader') }}</th>
-                    <th>{{ t('designationDescriptionHeader') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>{{ linkedItemKey() }}</td>
-                    <td>{{ linkedItemDescription() }}</td>
-                  </tr>
-                </tbody>
-              </table>
-              <mep-wbs-select [isTitleVisible]="false" [useSuggestedTags]="true"> </mep-wbs-select>
-            }
-          }
-        </div>
-      }
+       <ng-container *ngTemplateOutlet="resolvedDesignationTemplate; context: designationPanelContext"></ng-container>
     </div>
   </div>
   <footer id="autoCountSearchResultButtons">

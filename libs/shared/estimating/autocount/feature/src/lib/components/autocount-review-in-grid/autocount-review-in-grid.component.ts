@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, computed, EventEmitter, Input, OnDestroy, Output, TemplateRef } from '@angular/core';
 
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -15,6 +15,7 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
   @Input() primarySearchId: string;
   @Input() subSearchId: string;
   @Input() drawingRotation: number;
+  @Input() autocountReviewPanelTemplate: TemplateRef<any>;
   readonly selectedSearch = this.autocountFacade.selectedSearch;
   readonly isAutomatedSearch = computed(() => Boolean(this.selectedSearch()?.isAutomated));
   readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
