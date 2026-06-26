@@ -517,4 +517,23 @@ describe('WorkspaceUtil', () => {
       expect(workspace).toEqual(polygonWorkspace);
     });
   });
+
+  describe('getWorkspaceForCanvasPoint', () => {
+    it('should return undefined if there are no workspaces on active canvas', () => {
+      const foundWorkspace = workspaceUtil.getWorkspaceForCanvasPoint({ x: 10, y: 20 });
+
+      expect(foundWorkspace).toBeUndefined();
+    });
+
+    it('should return the polygon workspace when the point is inside it', () => {
+      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([polygonWorkspace]);
+      jest.spyOn(Calculate, 'isPointInPolygon').mockReturnValue(true);
+
+      const foundWorkspace = workspaceUtil.getWorkspaceForCanvasPoint({ x: 10, y: 20 });
+
+      expect(foundWorkspace).toEqual(polygonWorkspace);
+      expect(Calculate.isPointInPolygon).toHaveBeenCalledWith({ x: 10, y: 20 }, polygonWorkspace.points);
+    });
+  });
 });
