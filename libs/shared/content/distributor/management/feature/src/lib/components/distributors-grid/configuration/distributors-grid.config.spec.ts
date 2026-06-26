@@ -22,7 +22,7 @@ describe('DistributorsGridConfig', () => {
     });
   });
 
-  it('should provide the right columns to item list grid when showRelationsAdditionalColumns is true', () => {
+  it('should provide the static columns to item list grid', () => {
     const dataFields = ['distributor.name', 'distributorAddress', 'emailAddresses', 'erpVendorCode', 'statusUtc', 'status', 'actions'];
     const config = TestBed.inject(DistributorsGridConfig);
 

@@ -248,12 +248,12 @@ describe('DistributorsGridComponent', () => {
       expect(mepGrid.gridOptions.columns.length).toEqual(4);
     });
 
-    it('should exclude erpVendorCode column from grid when it is configured not to show it and to load only contacts', () => {
+    it('should keep additional columns when relations columns are enabled and hide vendorCode when ERP vendors are disabled', () => {
       setShowRelationsAdditionalColumns(true);
       setIsSendToERPEnabled(false);
 
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      let loadContactsSpy = jest.spyOn(distributorManagementFacade, 'loadContacts');
+      const loadContactsSpy = jest.spyOn(distributorManagementFacade, 'loadContacts');
       mockContacts.totalPages = 2;
       distributorManagementFacade.contacts$ = concat(of(undefined), of(mockContacts));
 
@@ -264,8 +264,26 @@ describe('DistributorsGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'vendorCode')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'emailAddresses')).toBeDefined();
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'actions')).toBeDefined();
       expect(mepGrid.gridOptions.columns.length).toEqual(7);
       expect(loadContactsSpy).toHaveBeenCalledWith(1, 100);
+    });
+
+    it('should hide additional columns when showRelationsAdditionalColumns is false', () => {
+      setShowRelationsAdditionalColumns(false);
+      setIsSendToERPEnabled(false);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'emailAddresses')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'vendorCode')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'actions')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.length).toEqual(4);
     });
 
     it('should set no data graphic info when there is no data', () => {

@@ -1,7 +1,6 @@
-import { Component, Inject, OnDestroy, OnInit, effect } from '@angular/core';
+import { Component, Inject, OnInit, effect, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subject } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
@@ -17,8 +16,12 @@ import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../.
   styleUrls: ['./request-distributor.component.scss'],
   standalone: false
 })
-export class RequestDistributorComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject<void>();
+export class RequestDistributorComponent implements OnInit {
+  private readonly customerApi = inject(CustomerApi);
+  private readonly companyNameEffect = effect(() => {
+    this.companyName = this.customerApi.customer()?.accountName ?? '';
+  });
+
   requestDistributor: RequestDistributor = new RequestDistributor();
   formGroup: FormGroup;
   companyName = '';
@@ -98,15 +101,10 @@ export class RequestDistributorComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private toastService: ToastService,
     private router: Router,
-    private customerApi: CustomerApi,
     private mepEmailService: SharedMepEmailService,
     @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig,
   ) {
     this.formGroup = this.formBuilder.group({});
-
-    effect(() => {
-      this.companyName = this.customerApi.customer()?.accountName ?? '';
-    });
   }
 
   ngOnInit() {
@@ -230,7 +228,4 @@ export class RequestDistributorComponent implements OnInit, OnDestroy {
     return '';
   }
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
 }
