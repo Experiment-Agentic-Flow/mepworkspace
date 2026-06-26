@@ -48,6 +48,7 @@
   },
   "specializedTakeoffPanel": {
     "accessoriesTitle": "Zubehör",
+    "wiringTitle": "Verkabelung",
     "add": "Hinzufügen",
     "footerLabor": "Arbeitsleistung (Std)",
     "footerMaterial": "Material",

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Page } from "@playwright/test";
+import { type Page, type Response as PlaywrightResponse } from "@playwright/test";
 import { BasePage } from "./base.page";
 
 /**
@@ -29,6 +29,11 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   // how many annotations were placed.
   private _lastAnnotationPos: { x: number; y: number } | undefined;
 
+  // Counts how many times placeCountAnnotations() has been called on this
+  // instance. Each call gets its own y-row so re-takeoff annotations never
+  // land on seed annotation circles from a previous call (HON-38499).
+  private _callCount = 0;
+
   // BasePage requires goto() — the canvas has no standalone URL.
   async goto(): Promise<void> {
     throw new Error(
@@ -54,34 +59,65 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   }
 
   /**
-   * Waits for the count draw tool button to become active (`.selected`).
+   * Clicks "Draw new" (if the annotation-mode prompt is showing) then
+   * waits for the count draw-tool button to become active (`.selected`).
    *
-   * Required for library / Trade Service callers. After `clickTakeoff()`,
-   * the library path activates draw mode via:
-   *   takeoffStarted$ → setTakeoffTool() → startTakeoff() →
-   *   queueMicrotask(() => setCanvasTool(manualCountTakeoff))
+   * ### When the "Draw new / Select existing" prompt appears
    *
-   * This is asynchronous — at least one microtask + one NgRx dispatch +
-   * one Angular change-detection cycle after the panel becomes visible.
-   * `waitForReady()` passes immediately because the drawing was already
-   * loaded; without this extra gate the mouse clicks in
-   * `placeCountAnnotations()` fire before the canvas is in draw mode and
-   * no annotations are registered.
+   * On re-takeoff flows (Estimate Assemblies path), the canvas component
+   * `<mep-takeoff-in-progress>` renders a `#toggle-draw-new-annotation`
+   * div when it detects existing annotations for the assembly. Clicking
+   * "Draw new" (the first `<button>` inside that div) calls
+   * `setIsLinkToEstimatingStep(false)`, which:
+   *   1. Cancels the current annotation run (`cancelRun(true)`).
+   *   2. Restarts the takeoff in draw-new mode (`startTakeoff(...)`).
+   *   3. Triggers the NgRx effect chain →
+   *      `queueMicrotask(() => setCanvasTool(manualCountTakeoff))` →
+   *      `button.selected`.
    *
-   * Assembly tests skip this call: `AssemblyTakeoffPanelPage.expectVisible()`
-   * waits for the panel spinner to hide (a multi-second network round-trip
-   * for content details). By the time that wait resolves, `setCanvasTool`
-   * has long since propagated. The library panel has no such spinner.
+   * Without this click the canvas stays in "select existing" mode
+   * indefinitely and the count-tool button never gains `.selected`,
+   * causing a 30 s timeout.
    *
-   * `mep-icon-button` adds `[class.selected]="selected()"` when the
-   * toolbar button's `isActive$` emits `true` — which happens in the same
-   * Angular change-detection pass that processes the `setCanvasTool` NgRx
-   * action. When this class is present the canvas IS in draw mode; it is
-   * the authoritative draw-mode signal, not a cursor heuristic.
-   * (`data-product-id` is bound via `[attr.data-product-id]` on the inner
-   * `<button>` element — see `icon-button.component.ts`.)
+   * ### Why the prompt is absent for first-time annotation flows
+   *
+   * For seed / library / trade-service callers `#toggle-draw-new-annotation`
+   * either does not appear (no existing annotations) or "Draw new" is
+   * already disabled (auto-entered draw mode). The 5 s wait-and-catch
+   * is therefore a no-op for those callers.
+   *
+   * ### CSS selector — why `.selected` and `data-product-id` are on
+   * the same `<button>` node
+   *
+   * `mep-icon-button` binds `[class.selected]="selected()"` and
+   * `[attr.data-product-id]="dataProductId()"` in its **inline template**
+   * on the rendered `<button>` element — NOT as host bindings (the
+   * component's `host` property only carries CSS custom-property styles).
+   * Both attributes therefore live on the same `<button>` node and the
+   * compound selector `button[data-product-id="..."].selected` is correct.
+   * (Verified in
+   * `libs/shared/estimating/user-interface/icon-button/src/
+   * icon-button.component.ts`.)
    */
   async waitForCountTool(): Promise<void> {
+    // Re-takeoff path: click "Draw new" to leave "select existing" mode
+    // and start a fresh annotation run (which activates the count tool).
+    const drawNewBtn = this.page
+      .locator("#toggle-draw-new-annotation button")
+      .first();
+    try {
+      await drawNewBtn.waitFor({ state: "visible", timeout: 5_000 });
+      // Guard: only click when enabled — disabled means draw-new is already
+      // the active mode (first-time annotation flows auto-enter draw mode,
+      // leaving "Draw new" disabled and "Select existing" enabled).
+      if (await drawNewBtn.isEnabled()) {
+        await drawNewBtn.click();
+      }
+    } catch {
+      // #toggle-draw-new-annotation not present — canvas is auto-entering
+      // draw mode (first-time annotation path, no existing annotations).
+    }
+
     await this.page
       .locator(
         'button[data-product-id="manualCountTakeoffToolbarButton"].selected'
@@ -115,17 +151,21 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
       );
     }
 
-    // Generate a unique coordinate per annotation — spacing of 50 px keeps
-    // all clicks inside the drawing area for any reasonable count value.
+    // Each call occupies its own horizontal row (60 px apart) so that
+    // re-takeoff clicks never coincide with seed annotation circles from
+    // a prior call on the same canvas instance. A 50 px x-step keeps all
+    // annotations inside the drawing area for any reasonable count value.
+    const yBase = bbox.y + 100 + this._callCount * 60;
     const offsets = Array.from({ length: count }, (_, i) => ({
       x: bbox.x + 100 + i * 50,
-      y: bbox.y + 100 + i * 50,
+      y: yBase,
     }));
 
     for (const { x, y } of offsets) {
       await this.page.mouse.click(x, y);
       this._lastAnnotationPos = { x, y };
     }
+    this._callCount++;
   }
 
   /**
@@ -168,5 +208,60 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
       commitBbox.x + commitBbox.width / 2,
       commitBbox.y + commitBbox.height / 2
     );
+  }
+
+  /**
+   * Places count-circle annotations on the canvas and commits them via the
+   * context menu, returning a Promise for the matching orchestrator response.
+   *
+   * Encapsulates the common pattern of:
+   *   1. `placeCountAnnotations(count)`
+   *   2. `page.waitForResponse(...)` (HON-38228 race-prevention registered BEFORE commit)
+   *   3. `commitViaContextMenu()`
+   *   4. Await and return the response
+   *
+   * This method handles the full lifecycle of a canvas-based takeoff,
+   * eliminating boilerplate in tests that need to validate an orchestrator
+   * response.
+   *
+   * Usage:
+   *   const resp = await canvas.placeCountAnnotationsAndCommit(5);
+   *   if (resp.status() !== 202) throw new Error(...);
+   *   const body = await resp.json();
+   *
+   * For non-assembly takeoff flows, pass the matching endpoint pattern, e.g.:
+   *   await canvas.placeCountAnnotationsAndCommit(
+   *     2,
+   *     /\/takeofforchestrators\/takeofforchestrator\/estimate-item-line-item/
+   *   );
+   *
+   * @invariant The response listener MUST be registered before
+   * `commitViaContextMenu()` is called (HON-38228 race-prevention).
+   *
+   * @param count Number of count-circle annotations to place
+   * @param orchestratorUrlPattern Endpoint matcher used by waitForResponse
+   * @param timeoutMs Listener timeout for the matching response
+   * @returns Promise<PlaywrightResponse> The matched response
+   */
+  async placeCountAnnotationsAndCommit(
+    count: number,
+    orchestratorUrlPattern: RegExp =
+      /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/,
+    timeoutMs = 90_000
+  ): Promise<PlaywrightResponse> {
+    await this.placeCountAnnotations(count);
+
+    // Register response listener BEFORE commitViaContextMenu so the race
+    // condition (HON-38228) cannot occur. The orchestrator endpoint is:
+    //   POST …/takeofforchestrators/takeofforchestrator/assembly-line-item
+    const respPromise = this.page.waitForResponse(
+      (resp) =>
+        orchestratorUrlPattern.test(resp.url()) &&
+        resp.request().method() === "POST",
+      { timeout: timeoutMs }
+    );
+
+    await this.commitViaContextMenu();
+    return respPromise;
   }
 }
