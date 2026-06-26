@@ -181,6 +181,7 @@
             }
 
             <!-- Quick View Icon Button in Thumbnail -->
+            @if (showQuickViewAction()) {
             <modus-wc-button
               class="card-quick-view-btn"
               [class.active]="openDropdownCardId() === card.id"
@@ -197,8 +198,10 @@
             >
               <modus-wc-icon name="visibility_on" decorative size="sm"></modus-wc-icon>
             </modus-wc-button>
+            }
 
             <!-- Settings Icon Button in Thumbnail -->
+            @if (showSettingsAction()) {
             <modus-wc-button
               class="card-settings-btn"
               variant="borderless"
@@ -212,6 +215,7 @@
             >
               <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
             </modus-wc-button>
+            }
           </div>
           <div class="card-content">
             <!-- Card Header -->
@@ -279,14 +283,30 @@
                     {{ formatDate(card.actualCompletion || card.estimatedCompletion) }}</span
                   >
                 </div>
+              } @else if (card.statusText === 'Planning') {
+                <div class="delivery-badge planning-badge">
+                  <modus-wc-icon name="calendar_clock" size="sm"></modus-wc-icon>
+                  <span>Project is being planned</span>
+                </div>
               } @else {
                 <div class="progress-section">
                   <div class="progress-header">
                     <span class="progress-label">Progress</span>
                     <span class="progress-percentage">{{ card.completion }}%</span>
                   </div>
-                  <modus-wc-progress [minValue]="0" [maxValue]="100" [value]="card.completion" size="default">
-                  </modus-wc-progress>
+                  @if (card.statusText === 'On Hold') {
+                    <modus-wc-progress [minValue]="0" [maxValue]="100" [value]="card.completion" color="warning" size="default">
+                    </modus-wc-progress>
+                  } @else {
+                    <modus-wc-progress
+                      [minValue]="0"
+                      [maxValue]="100"
+                      [value]="card.completion"
+                      [color]="getProgressColor(card.statusText)"
+                      size="default"
+                    >
+                    </modus-wc-progress>
+                  }
                 </div>
               }
             }
@@ -309,7 +329,7 @@
 <!-- Quick View Dropdown Container - positioned relative to cards -->
 <div #dropdownContainer class="quick-view-dropdown-container">
   @for (card of cards(); track card.id) {
-    @if (openDropdownCardId() === card.id) {
+    @if (showQuickViewAction() && openDropdownCardId() === card.id) {
       <div
         class="quick-view-dropdown"
         [attr.data-dropdown-for]="card.id"

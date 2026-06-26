@@ -3,7 +3,7 @@ import { AssemblyMemberDto } from "../assembly-member";
 import { Assembly } from "./assembly";
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyMember } from "./assembly-member";
-import { FormulaMetaData } from "@hcworkspace/ecui/shared/formulas/model";
+import { FormulaMetaData, Variable } from "@hcworkspace/ecui/shared/formulas/model";
 
 describe('Assembly', () => {
   let subject: Assembly;
@@ -107,12 +107,12 @@ describe('Assembly', () => {
   describe('loadAssemblyFormulaIntoDto', () => {
     it('should map all assembly formula properties to dto when assembly has values', () => {
       const dto = {} as { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaData, unit: string, variables: { name: string, unit: string }[] };
-
+      const variable = new Variable("123", "X", "EA", []);
       subject.id = "1";
       subject.description = "Assembly Desc";
       subject.formulaDefinition = "  x + y  ";
       subject.unit = "LF";
-      subject.variables = [{ name: "x", unit: "EA" }] as any;
+      subject.variables = [variable];
 
       Assembly.loadAssemblyFormulaIntoDto(subject, dto);
 
@@ -120,7 +120,9 @@ describe('Assembly', () => {
       expect(dto.name).toBe("Assembly Desc");
       expect(dto.formulaDefinition).toBe("x + y");
       expect(dto.unit).toBe("LF");
-      expect(dto.variables).toBe(subject.variables);
+      expect(dto.variables.length).toBe(1);
+      expect(dto.variables[0].unit).toBe(subject.variables[0].unit);
+      expect(dto.variables[0].name).toBe(subject.variables[0].name);
     });
 
     it('should use empty strings for name, formulaDefinition, and unit when they are undefined', () => {
@@ -148,7 +150,7 @@ describe('Assembly', () => {
       member.description = "Member Desc";
       member.formulaDefinition = "  a * b  ";
       member.unit = "LF";
-      subject.variables = [{ name: "a", unit: "EA" }] as any;
+      subject.variables = [new Variable("456", "a", "EA", [])];
 
       Assembly.loadAssemblyMemberFormulaIntoDto(member, subject, dto);
 
@@ -156,7 +158,7 @@ describe('Assembly', () => {
       expect(dto.name).toBe("Member Desc");
       expect(dto.formulaDefinition).toBe("a * b");
       expect(dto.unit).toBe("LF");
-      expect(dto.variables).toBe(subject.variables);
+      expect(dto.variables).toEqual(expect.arrayContaining(subject.variables));
     });
 
     it('should use assembly variables (not member variables) when populating dto variables', () => {
@@ -164,11 +166,47 @@ describe('Assembly', () => {
       const dto = {} as { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaData, unit: string, variables: { name: string, unit: string }[] };
 
       member.id = "1";
-      subject.variables = [{ name: "assemblyVar", unit: "EA" }] as any;
+      subject.variables = [new Variable("1234", "assemblyVar", "EA", [])];
 
       Assembly.loadAssemblyMemberFormulaIntoDto(member, subject, dto);
 
-      expect(dto.variables).toBe(subject.variables);
+      expect(dto.variables).toEqual(expect.arrayContaining(subject.variables));
+    });
+  });
+
+
+  describe('clone', () => {
+    it('should clone', () => {
+      let member = new Assembly();
+      
+      member.id = 'id1';
+      member.code = 'code1';
+      member.description = 'description1';
+      member.formulaDefinition = 'fdef';
+      member.variables = [new Variable()];
+      member.variables[0].name = 'v1';
+      member.variables[0].unit = 'ft';
+      member.variables[0].initialValue = 5;
+
+      let cloned = member.clone();
+      
+      expect(cloned.id).toBe(member.id);
+      expect(cloned.description).toBe(member.description);
+      expect(cloned.code).toBe(member.code);
+      expect(cloned.variables?.length).toBe(member.variables?.length);
+      expect(cloned.variables[0].id).toBe(member.variables[0].id);
+      expect(cloned.variables[0].name).toBe(member.variables[0].name);
+      expect(cloned.variables[0].unit).toBe(member.variables[0].unit);
+    });
+  });
+
+
+  describe('isNewAssembly', () => {
+    it('should get isNewAssembly', () => {
+
+      expect(subject.isNewAssembly).toBeTruthy();
+      subject.id = '1';
+      expect(subject.isNewAssembly).toBeFalsy();
     });
   });
 

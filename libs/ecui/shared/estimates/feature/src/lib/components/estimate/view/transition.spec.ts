@@ -22,6 +22,8 @@ import { StoreModule } from "@ngrx/store";
 import { EffectsModule } from "@ngrx/effects";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { DataType } from "@hcworkspace/ecui/utils-common-model";
+import { TotalsPageItemValueToTextMaps } from "../../../data/totals-page-row-item";
+import { CostItemValueToTextMaps } from "../../../data/cost-item-value-to-text-maps";
 
 describe('Transition', () => {
   let estimate: Estimate;
@@ -472,6 +474,29 @@ describe('Transition', () => {
       expect(isActiveField).toBe(undefined);
     });
 
+  });
+
+  describe('languageChanged', () => {
+    it('should translate the calcType and adjustmentMethod value-to-text maps', () => {
+      EstimateDataSource.buildMockEstimate(estimate);
+      transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
+      transition.setCostTypes(CostTypeTemplates.getMockCostTypes());
+
+      const trans = TestBed.inject(TranslocoService);
+      jest.spyOn(trans, 'translate').mockImplementation(((key: string) => 'T:' + key) as any);
+
+      (transition as any).languageChanged();
+
+      expect(TotalsPageItemValueToTextMaps.calcType.length).toBeGreaterThan(0);
+      TotalsPageItemValueToTextMaps.calcType.forEach(vtt => {
+        expect(vtt.text).toBe('T:' + vtt.translationKey);
+      });
+
+      expect(CostItemValueToTextMaps.adjustmentMethod.length).toBeGreaterThan(0);
+      CostItemValueToTextMaps.adjustmentMethod.forEach(vtt => {
+        expect(vtt.text).toBe('T:' + vtt.translationKey);
+      });
+    });
   });
 
   describe('loadNewWbsHierarchy', () => {

@@ -30,10 +30,44 @@
 
           <div slot="menu">
             @if (file()) {
-              <mep-file-status-popup-content [file]="file()!"></mep-file-status-popup-content>
+              <mep-file-status-popup-content
+                [hasUnsavedChanges]="hasMappingChanged()"
+                [file]="file()!"
+                (stepSelected)="currentStep.set($event)"
+              ></mep-file-status-popup-content>
             }
           </div>
         </modus-wc-dropdown-menu>
+
+        @if (isBusinessRulesStep() && businessRulesPendingCount() > 0) {
+          <div class="status-buttons">
+            <div
+              class="required-fields-wrapper business-rules-pending"
+              (mouseenter)="showPendingFieldsPopup()"
+              (mouseleave)="hidePendingFieldsPopup()"
+            >
+              <button class="status-btn status-warning">
+                <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
+                <span
+                  >{{ businessRulesPendingCount() }} business rule{{
+                    businessRulesPendingCount() === 1 ? '' : 's'
+                  }}
+                  required</span
+                >
+              </button>
+              @if (isPendingFieldsPopupOpen()) {
+                <div class="popup-content">
+                  <div class="popup-body">
+                    <div class="popup-title">Required EDMS Field Business Rule:</div>
+                    @for (field of businessRulesPendingFields(); track field) {
+                      <div class="popup-subtitle">{{ field }}</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
 
         @if (showStatusButtons()) {
           <div class="status-buttons">
@@ -286,12 +320,26 @@
 
 @if (toastService.isVisible()) {
   <modus-wc-toast position="bottom-center" custom-class="bm-toast" [delay]="toastService.DISMISS_DELAY">
-    <modus-wc-alert
-      [alertTitle]="toastService.toast()?.message"
-      custom-class="bm-alert"
-      [variant]="toastService.toast()?.type"
-      dismissible="true"
-      (dismissClick)="toastService.dismiss()"
-    ></modus-wc-alert>
+    @if (toastService.toast()?.fieldName; as fieldName) {
+      <modus-wc-alert
+        custom-class="bm-alert"
+        [variant]="toastService.toast()?.type"
+        dismissible="true"
+        (dismissClick)="toastService.dismiss()"
+      >
+        <span slot="content"
+          ><strong>{{ fieldName }}</strong
+          >{{ toastService.toast()?.message }}</span
+        >
+      </modus-wc-alert>
+    } @else {
+      <modus-wc-alert
+        [alertTitle]="toastService.toast()?.message"
+        custom-class="bm-alert"
+        [variant]="toastService.toast()?.type"
+        dismissible="true"
+        (dismissClick)="toastService.dismiss()"
+      ></modus-wc-alert>
+    }
   </modus-wc-toast>
 }

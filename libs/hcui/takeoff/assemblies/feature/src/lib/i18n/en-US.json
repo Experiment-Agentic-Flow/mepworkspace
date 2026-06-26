@@ -53,6 +53,7 @@
   },
   "specializedTakeoffPanel": {
     "accessoriesTitle": "Accessories",
+    "wiringTitle": "Wiring",
     "add": "Add",
     "footerLabor": "Labour (Hrs)",
     "footerMaterial": "Material",

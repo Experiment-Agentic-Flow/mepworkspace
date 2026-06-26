@@ -34,6 +34,20 @@
     border-radius: 4px;
     margin-bottom: 2px;
 
+    &.disabled-row {
+      pointer-events: none;
+
+      .checkbox-section,
+      .property-details,
+      .property-type-chip {
+        opacity: 0.5;
+      }
+
+      input[type='checkbox'] {
+        cursor: none;
+      }
+    }
+
     .checkbox-section {
       display: flex;
       align-items: center;

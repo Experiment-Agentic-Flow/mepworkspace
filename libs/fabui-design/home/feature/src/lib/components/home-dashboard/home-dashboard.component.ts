@@ -4,8 +4,10 @@ import { Router } from '@angular/router';
 import { canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   findRuntimeModelKeyForWorkPackageId,
+  findSeedForWorkPackageId,
   WpFocusContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { DashboardService, DashboardWorkPackage } from '@hcworkspace/fabui-design/home/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DashboardMetricsComponent } from '../dashboard-metrics/dashboard-metrics.component';
@@ -39,6 +41,12 @@ export class HomeDashboardComponent implements OnInit {
   private router = inject(Router);
   private wpFocusContext = inject(WpFocusContextService);
   private toastService = inject(MepToastService);
+  private featureVisibility = inject(FeatureVisibilityService);
+  readonly showHomeStats = this.featureVisibility.isVisible('homeStats');
+  readonly showHomeActiveProjects = this.featureVisibility.isVisible('homeActiveProjects');
+  readonly showHomeActiveWorkPackages = this.featureVisibility.isVisible('homeActiveWorkPackages');
+  readonly showHomeIssuesWidget = this.featureVisibility.isVisible('homeIssuesWidget');
+  readonly showHomeIssuesContent = this.featureVisibility.isVisible('homeIssuesContent');
 
   ngOnInit(): void {
     this.dashboardService.loadDashboardData();
@@ -54,7 +62,18 @@ export class HomeDashboardComponent implements OnInit {
   }
 
   onActiveWorkPackageClick(wp: DashboardWorkPackage): void {
-    if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))) {
+    if (!this.featureVisibility.isVisible('focus')()) {
+      this.toastService.info('Focus workflow is hidden in the current visibility profile');
+      return;
+    }
+
+    if (
+      !canOpenWorkPackageFocusView(
+        wp,
+        findRuntimeModelKeyForWorkPackageId(wp.id),
+        findSeedForWorkPackageId(wp.id) != null
+      )
+    ) {
       return;
     }
     const parent = this.dashboardService.resolveWpFocusParent(wp.projectId);

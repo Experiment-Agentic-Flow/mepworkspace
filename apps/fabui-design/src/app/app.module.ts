@@ -44,7 +44,15 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
-import { FABUI_DESIGN_3D_VIEWER_REMOTE_URL, FABUI_DESIGN_CORSA_API_URI, IconModeService } from '@hcworkspace/fabui-design/shared/util';
+import {
+  FABUI_DESIGN_3D_VIEWER_REMOTE_URL,
+  FEATURE_VISIBILITY_ENV_TYPE,
+  FABUI_DESIGN_CORSA_API_URI,
+  FeatureVisibilityService,
+  featureVisibilityUrlInitializerFactory,
+  IconModeService,
+  resolvePlatformEnvironmentType,
+} from '@hcworkspace/fabui-design/shared/util';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { FabuiDesignSessionPersistenceEffects } from './+state/fabui-design-session-persistence.effects';
@@ -84,18 +92,6 @@ function initIconMode(iconMode: IconModeService): () => void {
   return () => {
     void iconMode.getMode();
   };
-}
-
-/** Map app-specific env labels to values accepted by {@link ENVIRONMENT_TYPE} in shared platform libraries. */
-function resolvePlatformEnvironmentType(): 'dev' | 'stg' | 'prod' {
-  if (environment.type === 'prod-local') {
-    return 'prod';
-  }
-  const t = environment.type;
-  if (t === 'dev' || t === 'stg' || t === 'prod') {
-    return t;
-  }
-  throw new Error(`Unsupported fabui-design environment.type for platform tokens: ${t}`);
 }
 
 @NgModule({
@@ -142,8 +138,15 @@ function resolvePlatformEnvironmentType(): 'dev' | 'stg' | 'prod' {
       deps: [IconModeService],
       multi: true,
     },
-    { provide: ENVIRONMENT_TYPE, useFactory: () => resolvePlatformEnvironmentType() },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: featureVisibilityUrlInitializerFactory,
+      deps: [FeatureVisibilityService],
+      multi: true,
+    },
+    { provide: ENVIRONMENT_TYPE, useFactory: () => resolvePlatformEnvironmentType(environment.type) },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
+    { provide: FEATURE_VISIBILITY_ENV_TYPE, useValue: environment.type },
     { provide: FABUI_DESIGN_CORSA_API_URI, useValue: environment.corsaURI },
     { provide: FABUI_DESIGN_3D_VIEWER_REMOTE_URL, useValue: environment.fab3dViewerRemoteUrl ?? 'http://localhost:4202' },
     { provide: HTTP_INTERCEPTORS, useClass: CorsaBearerInterceptor, multi: true },

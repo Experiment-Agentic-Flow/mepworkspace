@@ -6,6 +6,7 @@
         <fabui-wp-form-project
           [projectId]="projectId()"
           [projectName]="projectName()"
+          [disabled]="fetchingDefaults()"
           (valueChange)="onProjectChange($event)"
           (validityChange)="onProjectValidityChange($event)"
         ></fabui-wp-form-project>
@@ -26,13 +27,16 @@
                   <fabui-wp-form-details
                     [isCreating]="isCreating()"
                     [workPackage]="workPackage()"
+                    [projectId]="selectedProjectId()"
                     (valueChange)="onDetailsChange($event)"
                     (validityChange)="onDetailsValidityChange($event)"
+                    (fetchingDefaultsChange)="onFetchingDefaultsChange($event)"
                   ></fabui-wp-form-details>
                 }
                 @case ('dates') {
                   <fabui-wp-form-dates
                     [workPackage]="workPackage()"
+                    [statusIsReady]="statusIsReady()"
                     (valueChange)="onDatesChange($event)"
                     (validityChange)="onDatesValidityChange($event)"
                   ></fabui-wp-form-dates>

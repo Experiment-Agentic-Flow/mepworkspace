@@ -21,7 +21,7 @@ export class TransitionComponent {
   ) {
     const prevUrl = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString();
 
-    this.mepAuthenticateFacade.token$.pipe(take(1)).subscribe((token) => {
+    this.mepAuthenticateFacade.token$.subscribe((token) => {
       if (token) {
         this.mepAuthenticateFacade.validAuthentication$.pipe(take(1)).subscribe((validAuthentication) => { 
           //If token expired, re-authenticate
@@ -30,8 +30,10 @@ export class TransitionComponent {
             this.mepAuthenticateFacade.authenticatedLogin(); 
             this.mepAuthenticateFacade.tokenRefreshSuccess$.pipe(take(1)).subscribe(() => {
               this.router.navigate([`/${AssetIQPortalRoutes.Home}`]);
-            });
-           
+            });          
+          }
+          else {
+            this.router.navigate([`/${AssetIQPortalRoutes.Home}`]);
           }
         });
       } else {   
@@ -53,11 +55,12 @@ export class TransitionComponent {
               break;
 
             case code === undefined && prevUrl === undefined:
-              this.router.navigate([`/login`]);
+              this.router.navigate([`/${AssetIQPortalRoutes.Login}`]);
               break;
 
             default:
               this.mepAuthenticateFacade.login(code, productId);
+              this.router.navigate([`/${AssetIQPortalRoutes.Home}`]);
               break;
           }
         });

@@ -25,10 +25,10 @@ export class ErpRegistrationEffects {
           }),
           catchError((error) => {
             if(error.status === 404) {
-              console.warn('Distributor ERP Registration was not found', error);
+              console.warn('Distributor ERP Registration was not found:', error);
               return of(new LoadDistributorErpRegistrationNotFound(error));
             } else {
-              console.error('Load Distributor ERP Registration Error', error);
+              console.error('Load Distributor ERP Registration Error:', error);
               return of(new LoadDistributorErpRegistrationFailure(error));
             }
           })

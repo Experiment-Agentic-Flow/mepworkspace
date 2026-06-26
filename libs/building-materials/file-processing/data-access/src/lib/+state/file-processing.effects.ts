@@ -262,6 +262,24 @@ export class FileProcessingEffects {
     )
   );
 
+  getCalculationChanges$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getCalculationChanges),
+      switchMap(({ fileId }) =>
+        this.calculationsService.getCalculationChanges(fileId).pipe(
+          map((changes) => FileProcessingActions.getCalculationChangesSuccess({ changes })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getCalculationChangesFailure({
+                error: error?.message ?? 'Failed to get calculation changes',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
   getComparisonResults$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.getComparisonResults),
