@@ -120,7 +120,7 @@ export class DashboardService {
     if (m.dueThisWeek > 0) {
       return `${m.dueThisWeek} work package${m.dueThisWeek > 1 ? 's' : ''} due this week across ${projectCount} project${projectCount > 1 ? 's' : ''}`;
     }
-    return `${projectCount} active project${projectCount > 1 ? 's' : ''}, ${m.notReleased} work package${m.notReleased > 1 ? 's' : ''} awaiting release`;
+    return `${projectCount} project${projectCount > 1 ? 's' : ''}, ${m.notReleased} work package${m.notReleased > 1 ? 's' : ''} awaiting release`;
   });
 
   readonly activeWorkPackages = computed<DashboardWorkPackage[]>(() => {

@@ -1,16 +1,30 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from "../+state/bulkedit.models";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoService } from "@jsverse/transloco";
 import { DeviceCombination } from "libs/electricaldomain/common/data-access/src/lib/common.models";
-import { Observable } from 'rxjs';
+import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from "../+state/bulkedit.models";
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
+import { DisplayableDistributionBoard, DistributionBoardEntity } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 const CABLE_ENDPOINT = 'cable';
 const LOAD_ENDPOINT = 'load';
+const CALC_ENDPOINT = 'calculation';
 const DEVICECOMBINATION_ENDPOINT = 'devicecombination';
+const DISTRIBUTIONBOARD_ENDPOINT = 'distributionboard';
+
+//To DELETE ONCE THERE IS A BACKEND ENDPOINT FOR GETTING ALL DISTRIBUTION BOARDS IN A PROJECT
+interface IProjectComponentSummary {
+  Id?: string;
+  Discriminator?: string;
+}
+
+interface IProjectSummaryResponse {
+  components?: Record<string, IProjectComponentSummary>;
+}
 
 @Injectable({
     providedIn: 'root'
@@ -155,7 +169,65 @@ export class BulkEditService{
     return this.httpClient.patch<BatchUpdateLoadsResponse>(url, request, { headers: { 'Accept-Language': lang } });
   }
 
+  /**
+   * Calculates the Current value for multiple loads in a batch.
+   * POST load/batchCalculateCurrent
+   */
+  batchCalculateCurrent(request: BatchCalculateCurrentRequest): Observable<BatchCalculateCurrentResponse> {
+    const url = `${this.env.loadLogic_URI}/${CALC_ENDPOINT}/batchCalculateCurrent`;
+    console.log('%cBatchCalculateCurrent URL:', 'background: black; color: Orange');
+    console.log(url);
+    return this.httpClient.post<BatchCalculateCurrentResponse>(url, request);
+  }
+
+  getBulkDistributionBoards(projectId: string, boardIds?: string[]): Observable<DisplayableDistributionBoard[]> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    const headers = { 'Accept-Language': lang };
+    const requestedBoardIds$ = boardIds && boardIds.length > 0
+      ? of(boardIds)
+      : this.httpClient.get<IProjectSummaryResponse>(`${this.env.viewProject_URI}/ViewCreatedProjects/${projectId}`, { headers }).pipe(
+        map((project) => Object.values(project.components ?? {})
+          .filter((component) => component?.Discriminator === 'DistributionBoard' && !!component.Id)
+          .map((component) => component.Id as string))
+      );
+
+    return requestedBoardIds$.pipe(
+      switchMap((resolvedBoardIds) => {
+        if (resolvedBoardIds.length === 0) {
+          return of([]);
+        }
+
+        const boardRequests = resolvedBoardIds.map((boardId) => {
+          const boardUrl = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/${projectId}/${boardId}`;
+          return this.httpClient.get<DistributionBoardEntity>(boardUrl, { headers });
+        });
+
+        return forkJoin(boardRequests).pipe(
+          map((boards) => boards.map((board) => this.toDisplayableDistributionBoard(board)))
+        );
+      })
+    );
+  }
+
   //#region Private methods
+
+  private toDisplayableDistributionBoard(board: DistributionBoardEntity): DisplayableDistributionBoard {
+    const currentState = board.currentState ?? {};
+    return {
+      ...currentState,
+      connectionTypeDisplayName: this.resolveSelectionDisplayValue(board.options?.connectionType, currentState.connectionType) ?? undefined,
+      diversityModeDisplayName: this.resolveSelectionDisplayValue(board.options?.diversity?.diversityMode, currentState.diversity?.diversityMode) ?? undefined,
+    };
+  }
+
+  private resolveSelectionDisplayValue<T>(options: SelectionOptions<T> | undefined, selectedValue: T | undefined): string | null {
+    if (!options || selectedValue === undefined || selectedValue === null) {
+      return null;
+    }
+
+    const selectedOption = options.availableOptions?.find((option) => option.value === selectedValue);
+    return selectedOption?.displayValue ?? null;
+  }
 
   /**
    * Transforms a DisplayableDeviceCombination into the format expected by the batch-apply endpoint.

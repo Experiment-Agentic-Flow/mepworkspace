@@ -18,17 +18,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
   DataAccessFacade,
   DashboardModelContextService,
   NavigationOriginService,
   Project,
   WpFocusContextService,
-  WpFocusParentProjectRef,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
   ModusWcButtonComponent,
   ModusWcButtonGroupComponent,
@@ -42,10 +41,11 @@ import {
 import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/project-dashboard.component';
-import { canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
+import { resolveProjectDashboardWpFocusAction } from './project-details-wp-focus.util';
 import { WorkPackagesComponent, CreateWorkPackageFormData, CreatedFor3DEvent } from '@hcworkspace/fabui-design/work-packages/feature';
-import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload, WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
+import { BomGridComponent, BOMItem, generateMockBOMData } from '@hcworkspace/fabui-design/viewer-3d/feature';
 
 // File and folder interfaces
 interface FileItem {
@@ -145,6 +145,7 @@ interface FilterOption {
     ProjectDetailsToolbarPanelComponent,
     ProjectDashboardComponent,
     WorkPackagesComponent,
+    BomGridComponent,
   ],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
@@ -160,7 +161,9 @@ interface FilterOption {
 })
 export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private workPackagesService = inject(WorkPackagesService);
+  private toastService = inject(MepToastService);
   private destroyRef = inject(DestroyRef);
+  private featureVisibility = inject(FeatureVisibilityService);
 
   // Toolbar Panel
   toolbarPanel = viewChild<ProjectDetailsToolbarPanelComponent>('toolbarPanel');
@@ -172,6 +175,27 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   /** WP being edited in the create-wp panel view (null = create mode) */
   wpEditTarget = signal<WpWorkPackage | null>(null);
 
+  /** Active filter for the embedded work packages component */
+  wpFilter = signal<WorkPackageFilter>({});
+
+  /** Count of active WP filter criteria (drives badge on filter toolbar button) */
+  wpActiveFilterCount = computed(() => {
+    const f = this.wpFilter();
+    let count = 0;
+    if (f.statuses?.length) count += f.statuses.length;
+    if (f.materials?.length) count += f.materials.length;
+    if (f.workshopSlugs?.length) count += f.workshopSlugs.length;
+    if (f.dueDateRange) count += 1;
+    if (f.searchTerm) count += 1;
+    if (f.isReleasedToShop !== undefined) count += 1;
+    if (f.isAssigned !== undefined) count += 1;
+    if (f.groupNames?.length) count += f.groupNames.length;
+    if (f.projectIds?.length) count += f.projectIds.length;
+    if (f.tags?.length) count += f.tags.length;
+    if (f.workAreaSlugs?.length) count += f.workAreaSlugs.length;
+    return count;
+  });
+
   // Mobile viewport detection
   isMobileViewport = signal<boolean>(false);
   private mediaQuery: MediaQueryList | null = null;
@@ -182,25 +206,43 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   project = signal<Project | null>(null);
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
-  activeTab = signal<'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('dashboard');
+  activeTab = signal<'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'bom' | 'activity' | 'settings'>('dashboard');
 
   // Feature flags
-  showCorsaViews = signal(false); // Prototype: hidden until ready
-  /** Prototype share-out: Files tab hidden until ready */
-  showFilesTab = signal(false);
+  readonly showDashboardTab = this.featureVisibility.isVisible('projectDetailsDashboard');
+  readonly showCorsaViews = this.featureVisibility.isVisible('projectDetailsCorsaViews');
+  readonly showFilesTab = this.featureVisibility.isVisible('projectDetailsFilesTab');
+  readonly showWorkPackagesTab = this.featureVisibility.isVisible('projectDetailsWorkPackages');
+  readonly showBomTab = this.featureVisibility.isVisible('projectDetailsBomTab');
+  readonly showActivityTab = this.featureVisibility.isVisible('projectDetailsActivityTab');
+  readonly showProjectSettings = this.featureVisibility.isVisible('projectSettings');
+  readonly showProjectEdit = this.featureVisibility.isVisible('projectDetailsEdit');
+  readonly showProjectInfoPanel = this.featureVisibility.isVisible('projectDetailsInfoPanel');
+  readonly showWorkPackagesCreate = this.featureVisibility.isVisible('workPackagesCreate');
+  readonly showWorkPackagesFilterToolbar = this.featureVisibility.isVisible('workPackagesFilterToolbar');
   showViewToggle = signal(true); // Show view toggle (grid/list)
 
   // Tabs configuration for modus-wc-tabs
   tabs = computed(() => {
     const tabList: { id: string; label: string }[] = [];
-    tabList.push({ id: 'dashboard', label: 'Dashboard' });
+    if (this.showDashboardTab()) {
+      tabList.push({ id: 'dashboard', label: 'Dashboard' });
+    }
     if (this.showCorsaViews()) {
       tabList.push({ id: 'corsa-views', label: 'Corsa Views' });
     }
     if (this.showFilesTab()) {
       tabList.push({ id: 'files', label: 'Files' });
     }
-    tabList.push({ id: 'work-packages', label: 'Work Packages' });
+    if (this.showWorkPackagesTab()) {
+      tabList.push({ id: 'work-packages', label: 'Work Packages' });
+    }
+    if (this.showBomTab()) {
+      tabList.push({ id: 'bom', label: 'Bill of Materials' });
+    }
+    if (this.showActivityTab()) {
+      tabList.push({ id: 'activity', label: 'Activity' });
+    }
     return tabList;
   });
 
@@ -385,6 +427,12 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Work packages stats from the service (for sidebar)
   private projectWorkPackages = signal<WpWorkPackage[]>([]);
 
+  // Read-only BOM tab data (prototype seed data)
+  private readonly bomMockData = generateMockBOMData(1000);
+  readonly bomItems = signal<BOMItem[]>(this.bomMockData.items);
+  readonly bomWorkPackages = signal(this.bomMockData.workPackages);
+  readonly bomSpools = signal(this.bomMockData.spools);
+
   // Computed values
   filteredFiles = computed(() => {
     let files = this.allFiles();
@@ -438,7 +486,9 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Project metadata
   projectManager = computed(() => this.project()?.projectManager || 'Unassigned');
   foreman = computed(() => this.project()?.foreman || 'Unassigned');
+  priority = computed(() => this.project()?.priority || 'medium');
   projectType = computed(() => this.project()?.projectType || 'Not specified');
+  materialType = computed(() => this.project()?.materialType || 'mixed');
   buildingType = computed(() => this.project()?.buildingType || 'Not specified');
 
   // Dates
@@ -472,7 +522,6 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private dashboardModelContext = inject(DashboardModelContextService);
   private navigationOrigin = inject(NavigationOriginService);
   private wpFocusContext = inject(WpFocusContextService);
-  private toastService = inject(MepToastService);
 
   /** The real Trimble Connect project UUID resolved during model loading */
   resolvedTcProjectId = signal<string | null>(null);
@@ -546,14 +595,27 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       'dashboard',
       'corsa-views',
       'models',
+      'files',
       'work-packages',
+      'bom',
+      'activity',
       'settings',
     ];
     if (!allowed.includes(raw)) {
       return;
     }
+    if (
+      (raw === 'dashboard' && !this.showDashboardTab()) ||
+      (raw === 'corsa-views' && !this.showCorsaViews()) ||
+      (raw === 'files' && !this.showFilesTab()) ||
+      (raw === 'work-packages' && !this.showWorkPackagesTab()) ||
+      (raw === 'bom' && !this.showBomTab()) ||
+      (raw === 'activity' && !this.showActivityTab())
+    ) {
+      return;
+    }
     this.activeTab.set(
-      raw as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'
+      raw as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'bom' | 'activity' | 'settings'
     );
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -599,6 +661,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   }
 
   onNavigateToSettings(): void {
+    if (!this.showProjectSettings()) return;
     const proj = this.project();
     if (proj) {
       this.router.navigate(['/projects', proj.id, 'settings']);
@@ -606,26 +669,35 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   }
 
   onSwitchToWorkPackagesTab(): void {
+    if (!this.showWorkPackagesTab()) return;
     this.activeTab.set('work-packages');
   }
 
-  wpFocusParentRef(project: Project): WpFocusParentProjectRef {
-    return {
-      id: project.id,
-      name: project.name,
-      trimbleConnect: project.trimbleConnect
-        ? { projectId: project.trimbleConnect.projectId }
-        : undefined,
-    };
+  onNoNewModelsFound(): void {
+    this.toastService.info('No new models found — Corsa is up to date.');
   }
 
-  onOpenWorkPackageFromDashboard(wp: WpWorkPackage): void {
-    if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))) {
+  onOpenWorkPackageInViewerFromDashboard(wp: WpWorkPackage): void {
+    const action = resolveProjectDashboardWpFocusAction(
+      this.featureVisibility.isVisible('focus')(),
+      this.project()
+    );
+
+    if (action.type === 'hidden') {
+      this.toastService.info('Focus workflow is hidden in the current visibility profile');
       return;
     }
-    const proj = this.project();
-    if (!proj) return;
-    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, this.wpFocusParentRef(proj), this.router, this.toastService);
+    if (action.type === 'no-project') {
+      return;
+    }
+
+    this.wpFocusContext.navigateWorkPackageToFocusPage(
+      wp,
+      action.parentRef,
+      this.router,
+      this.toastService,
+      action.returnTarget
+    );
   }
 
   onOpenViewerFromDashboard(): void {
@@ -678,7 +750,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     const index = typeof event === 'number' ? event : event.detail.newTab;
     const tab = this.tabs()[index];
     if (tab) {
-      this.activeTab.set(tab.id as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings');
+      this.activeTab.set(tab.id as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'bom' | 'activity' | 'settings');
     }
   }
 
@@ -1483,80 +1555,68 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private readonly MODEL_EXTENSIONS = ['.ifc', '.trb', '.rvt', '.nwd', '.nwc', '.dwg', '.dxf', '.skp', '.fbx', '.obj', '.stl'];
   private readonly CONVERSION_EXTENSIONS = ['ifc', 'rvt', 'skp'];
 
-  /** Avoid duplicate TC fetches when `projects$` replays; reset when navigating to another project */
-  private lastDashboardModelsProjectId: string | null = null;
+  // The real TC project name to find - all dashboard model sections use this project's files
+  private readonly PROTOTYPE_TC_PROJECT_NAME = 'Downtown Office Complex';
+
+  private modelsLoadInitiated = false;
 
   /**
    * Loads models by:
-   * 1. Fetching the real TC project list and matching the current Corsa project's TC display name
-   * 2. Using that project's UUID to fetch files via ProjectsService
+   * 1. Fetching the real TC project list to find "Downtown Office Complex" by name
+   * 2. Using its real UUID to fetch files directly via ProjectsService (no NgRx store mutation)
    * 3. Loading thumbnails in the background for each model file
    */
   private loadProjectModels(): void {
-    const proj = this.project();
-    if (!proj?.id) return;
-    if (this.lastDashboardModelsProjectId === proj.id) return;
-    this.lastDashboardModelsProjectId = proj.id;
-
+    if (this.modelsLoadInitiated) return;
+    this.modelsLoadInitiated = true;
     this.loadingModels.set(true);
 
-    const directTcId = proj.trimbleConnect?.projectId?.trim();
-    const hasRealTcId = !!directTcId && !/^tc-/i.test(directTcId);
-
-    if (hasRealTcId) {
-      this.loadDashboardModelsForTcProject(directTcId!);
-      return;
-    }
-
-    const tcSearchName = (proj.name ?? '').trim().toLowerCase();
-    if (!tcSearchName) {
-      this.loadingModels.set(false);
-      return;
-    }
-
+    // Step 1: Get all TC projects to find the real UUID for "Downtown Office Complex"
     this.tcProjectsService.getAllProjects()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (tcProjects) => {
-          const target = tcProjects.find((p) => p.name?.toLowerCase().includes(tcSearchName));
+          const target = tcProjects.find(
+            (p) => p.name?.toLowerCase().includes(this.PROTOTYPE_TC_PROJECT_NAME.toLowerCase())
+          );
+
           if (!target) {
             this.loadingModels.set(false);
             return;
           }
-          this.loadDashboardModelsForTcProject(target.id);
-        },
-        error: () => this.loadingModels.set(false),
-      });
-  }
 
-  private loadDashboardModelsForTcProject(tcProjectId: string): void {
-    this.resolvedTcProjectId.set(tcProjectId);
+          this.resolvedTcProjectId.set(target.id);
 
-    this.tcProjectsService.getFilesAndFolders(tcProjectId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => {
-          const modelFiles = (result.items || []).filter((file) => {
-            if (file.tp?.toLowerCase() !== 'file') return false;
-            const name = (file.nm || '').toLowerCase();
-            return this.MODEL_EXTENSIONS.some((ext) => name.endsWith(ext));
-          });
+          // Step 2: Fetch files for the found TC project directly (bypasses NgRx store)
+          this.tcProjectsService.getFilesAndFolders(target.id)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+              next: (result) => {
+                const modelFiles = (result.items || []).filter((file) => {
+                  if (file.tp?.toLowerCase() !== 'file') return false;
+                  const name = (file.nm || '').toLowerCase();
+                  return this.MODEL_EXTENSIONS.some((ext) => name.endsWith(ext));
+                });
 
-          const models: DashboardModel[] = modelFiles.map((file) => ({
-            id: file.id,
-            name: file.nm || 'Unnamed',
-            fileType: (file.nm || '').split('.').pop()?.toLowerCase() || '',
-            size: (file as any).sz || 0,
-          }));
+                const models: DashboardModel[] = modelFiles.map((file) => ({
+                  id: file.id,
+                  name: file.nm || 'Unnamed',
+                  fileType: (file.nm || '').split('.').pop()?.toLowerCase() || '',
+                  size: (file as any).sz || 0,
+                }));
 
-          this.dashboardModels.set(models);
-          this.loadingModels.set(false);
+                this.dashboardModels.set(models);
+                this.loadingModels.set(false);
 
-          for (const model of models) {
-            if (!this.CONVERSION_EXTENSIONS.includes(model.fileType)) {
-              this.loadModelThumbnail(model.id);
-            }
-          }
+                // Step 3: Load thumbnails in background (skip files needing conversion — they use the gradient placeholder)
+                for (const model of models) {
+                  if (!this.CONVERSION_EXTENSIONS.includes(model.fileType)) {
+                    this.loadModelThumbnail(model.id);
+                  }
+                }
+              },
+              error: () => this.loadingModels.set(false),
+            });
         },
         error: () => this.loadingModels.set(false),
       });
@@ -1635,6 +1695,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // ============================================================
   // Embedded Work Package Create/Edit (via toolbar panel)
   // ============================================================
+
+  onWpFilterChange(filter: WorkPackageFilter): void {
+    this.wpFilter.set(filter);
+  }
 
   onWpCreateRequested(proj: Project): void {
     this.wpEditTarget.set(null);

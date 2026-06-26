@@ -79,7 +79,7 @@ export class KeyboardShortcutsComponent {
       combo,
       (event: KeyboardEvent, _combo: string): ExtendedKeyboardEvent => {
         const e: ExtendedKeyboardEvent = event;
-        this.preventBubbling(e);
+        this.preventBubbling(e, allowIn);
 
         callback();
 
@@ -98,13 +98,22 @@ export class KeyboardShortcutsComponent {
     }
   }
 
-  private preventBubbling(event: ExtendedKeyboardEvent) {
+  private preventBubbling(event: ExtendedKeyboardEvent, allowIn?: string[]) {
     // We don't usually want to allow bubbling here - for example if a user sets F11 as a keyboard shortcut, we want to
     // prevent bubbling so that the default browser action of setting full screen is not executed. We want to allow
     // Ctrl+V so that we can handle the 'paste' event in a way that does not require additional browser permissions.
 
     if (event.code === 'KeyV' && event.ctrlKey) {
       return;
+    }
+
+    const target = event.target as HTMLElement;
+    if (allowIn?.length && target?.tagName) {
+      const tagName = target.tagName.toUpperCase();
+      if (allowIn.includes(tagName)) {
+        // If we are in an 'INPUT' (or other allowed tag), let the browser type the letter
+        return;
+      }
     }
 
     // prevent bubbling

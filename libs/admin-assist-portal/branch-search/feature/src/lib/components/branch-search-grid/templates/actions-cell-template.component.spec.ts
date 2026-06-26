@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
@@ -53,7 +53,8 @@ describe('ActionsCellTemplate', () => {
         providers: [
           { provide: Router, useValue: { navigate: jest.fn() } },
           { provide: StateService, useValue: stateServicesStub }
-        ]
+        ],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
       }).compileComponents();
     })
   );

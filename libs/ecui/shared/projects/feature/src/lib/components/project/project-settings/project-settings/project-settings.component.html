@@ -159,7 +159,7 @@
       menuWidth="100%"
       [id]="'architect'"
       label="{{ tl('projects.createProject.architect') }}"
-      includeMagicLabel="true"
+      [includeMagicLabel]="true"
       placeHolder=""
       [textInput]="architectLogic"
       [searchProvider]="architectSearchProvider"
@@ -172,8 +172,8 @@
       [turnOffError]="true"
       [isBubbleErrorToolTip]="true"
       [title]="tooltipArchitectCombo(getInnerTextById('architectsNoneAvailable'))"
-      (editingComplete)="onSuggestionEntered($event)"
-      isCssNoBorder="false"
+      (editingComplete)="onSuggestionEntered(autoCompleteIds.architect)"
+      [isCssNoBorder]="false"
       [border]="'1px solid #eaeaef'"
       [specialCharacterValidation]="true"
       [restrictedSpecialCharacter]="restrictedSpecialCharacter"
@@ -252,7 +252,7 @@
       [turnOffError]="true"
       [isBubbleErrorToolTip]="true"
       [title]="tooltipClientCombo(getInnerTextById('clientsNoneAvailable'))"
-      (editingComplete)="onSuggestionEntered($event)"
+      (editingComplete)="onSuggestionEntered(autoCompleteIds.clientName)"
       [specialCharacterValidation]="true"
       [restrictedSpecialCharacter]="restrictedSpecialCharacter"
       [fieldName]="tl('projects.createProject.clientName')"
@@ -346,7 +346,7 @@
         (suggestionSelected)="onSuggestionSelected($event)"
         [isBubbleErrorToolTip]="true"
         [alwaysShowLabel]="true"
-        (editingComplete)="onSuggestionEntered($event)"
+        (editingComplete)="onSuggestionEntered('project-units-combo')"
         >
       </auto-complete>
     </div>

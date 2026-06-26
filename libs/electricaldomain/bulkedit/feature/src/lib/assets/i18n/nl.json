@@ -134,7 +134,8 @@
             "name": "Naam",
             "description": "Beschrijving",
             "loadType": "Lasttype",
-            "isDomesticLighting": "Huishoudelijke verlichting",
+            "isDomesticLighting": "Huishoudelijke verlichting circuit",
+            "is30mARcdRequired": "30mA RCD Vereist",
             "socketUsedByInstructedOrSkilledPerson": "Stopcontact — Opgeleide/Bevoegde Persoon",
             "socketNotInDwelling": "Stopcontact niet in woning",
             "socketUsedUnderSupervision": "Stopcontact onder toezicht",
@@ -150,12 +151,33 @@
             "diversityFactor": "Diversiteitsfactor",
             "connectionType": "AansluitingsType",
             "maxCableSize": "Maximale kabelmaat (mm²)",
-            "useGlobalVoltageDropLimit": "Gebruik globale spanningsvalgrens",
+            "applyGlobalLimit": "Globale limiet toepassen",
             "voltageDropLimitPercentage": "Spanningsvalgrens (%)"
+        },
+        "tooltips": {
+            "socketUsedByInstructedOrSkilledPerson": "Gebruikt door voldoende onderrichte personen (BA4) of vakbekwame personen (BA5) met een gedocumenteerde risicoanalyse.",
+            "socketIsForSpecificEquipment": "De contactdoos wordt uitsluitend gebruikt voor het aansluiten van een specifiek elektrisch apparaat.\nAangewezen voor gebruik met een specifiek element of apparaat.",
+            "socketUsedUnderSupervision": "De contactdoos wordt gebruikt onder toezicht van of door adequaat opgeleide personen.",
+            "socketNotInDwelling": "Niet in een woning en met gedocumenteerde risicoanalyse.",
+            "designCurrent": "De totale belasting op het bord wordt berekend door de belastingsstroom van deze stroomkring te verdubbelen.",
+            "installedInLocationWhichRequiresAfdd": "Niet in\n- Hoog risico woongebouw\n- Meergezinswoning\n- Studenten woongebouw\n- Verzorgingshuis"
         },
         "dutyOrStandby": {
             "duty": "Dienst",
             "standby": "Standby"
+        }
+    },
+    "distributionBoard": {
+        "emptyState": "Geen verdeelborden gevonden voor dit project.",
+        "loadingState": "Verdeelborden laden...",
+        "columns": {
+            "ConnectionTypeDisplayName": "Verbindingsnaam",
+            "DiversityModeDisplayName": "Diversiteitsmodus",
+            "DescriptionDisplayName": "Beschrijving",
+            "name": "Naam",
+            "description": "Beschrijving",
+            "discriminator": "Type",
+            "id": "ID"
         }
     }
 }

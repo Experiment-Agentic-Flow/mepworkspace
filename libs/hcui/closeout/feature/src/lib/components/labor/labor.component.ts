@@ -97,6 +97,14 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.setVisibility('mep-indirectlabor');
           break;
       }
+    } else if (history.state?.laborSubSection === 'IndirectLabor') {
+      this.directLaborMenuVisible = false;
+      this.crewRateVisible = false;
+      this.indirectLaborMenuVisible = false;
+      this.indirectLaborVisible = true;
+      this.breakdownLaborMenuVisible = false;
+      this.breakMasterVisible = false;
+      this.returnToLaborVisible = true;
     }
     this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       this.estimateId = selectedEstimate.id;

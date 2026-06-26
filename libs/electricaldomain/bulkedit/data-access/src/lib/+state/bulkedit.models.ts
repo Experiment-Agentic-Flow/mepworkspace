@@ -1,6 +1,8 @@
 import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { CalculateCurrentRequest, LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import {DistributionBoardOptions, ViewDistributionBoard} from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import {
+  CellPreparedEvent,
   ContentReadyEvent,
   EditCanceledEvent,
   EditingStartEvent,
@@ -45,6 +47,8 @@ export type BulkEditFilterOperation =
   | 'anyof'
   | 'noneof';
 
+type BulkEditCellTemplate = string | ((container: HTMLElement, cellInfo: any) => void);
+
 export interface BulkEditColumnOptions {
   dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
@@ -52,6 +56,7 @@ export interface BulkEditColumnOptions {
   width?: number | string;
   minWidth?: number;
   allowEditing?: boolean;
+  disable?: boolean;
   allowFiltering?: boolean;
   allowHeaderFiltering?: boolean;
   filterOperations?: BulkEditFilterOperation[];
@@ -59,7 +64,7 @@ export interface BulkEditColumnOptions {
   sortOrder?: 'asc' | 'desc';
   sortIndex?: number;
   visible?: boolean;
-  cellTemplate?: string;
+  cellTemplate?: BulkEditCellTemplate;
   editCellTemplate?: string;
   lookup?: {
     dataSource: any[] | (() => any[]);
@@ -76,6 +81,7 @@ export interface BulkEditColumnOptions {
   headerCellTemplate?: any;
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
+  calculateSortValue?: (rowData: any) => any;
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
@@ -161,9 +167,9 @@ export interface BulkEditGridOptions {
   };
 
   onCellValueChanged?: (event: any) => void;
+  onCellPrepared?: (event: CellPreparedEvent) => void;
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
-  onCellPrepared?: (event: any) => void;
   onRowClick?: (event: any) => void;
   onCellClick?: (event: any) => void;
   onRowUpdating?: (event: RowUpdatingEvent) => void;
@@ -541,11 +547,29 @@ export interface DisplayableViewLoad extends ViewLoad {
   displayableTruePower?: DisplayableTruePower | null;
   displayableLoading?: DisplayableLoading | null;
   displayableVoltageDropPercentage?: number | null;
+  displayableMaxCableSize?: DisplayableMaxCableSize | null;
 }
 
-export interface DisplayableTruePower {
-  calculatedTruePowerDisplayValue?: number | null;
+export interface DisplayableMaxCableSize {
+  maxCableSizeDisplayValue?: string | null;
   available?: boolean | null;
+}
+
+export interface BatchCalculateCurrentRequestItem extends CalculateCurrentRequest {
+  loadId: string;
+}
+
+export interface BatchCalculateCurrentRequest {
+  items: BatchCalculateCurrentRequestItem[];
+}
+
+export interface BatchCalculateCurrentResultItem {
+  loadId: string;
+  currentValue: number;
+}
+
+export interface BatchCalculateCurrentResponse {
+  results: BatchCalculateCurrentResultItem[];
 }
 
 export interface DisplayableDiversityFactor {
@@ -553,20 +577,51 @@ export interface DisplayableDiversityFactor {
   calculatedDiversityFactor?: number | null;
 }
 
+export interface DisplayableDomesticLighting {
+  domesticLightingValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableSocketIsForSpecificEquipment {
+  socketIsForSpecificEquipmentValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableSocketUsedUnderSupervision {
+  socketUsedUnderSupervisionValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableIs30mARcdRequired {
+  is30mARcdRequiredValue?: boolean | null;
+  available?: boolean | null;
+}
+
 export interface DisplayableLoadType {
   descriptionDisplayName?: string | null;
-  isDomesticLightingAvailable?: boolean | null;
+  domesticLighting?: DisplayableDomesticLighting | null;
   lengthToFirstFittingAvailable?: boolean | null;
   lengthToFirstFittingValidation?: NumberValidation | null;
   installedInLocationWhichRequiresAfddAvailable?: boolean | null;
-  socketIsForSpecificEquipmentAvailable?: boolean | null;
+  socketIsForSpecificEquipment?: DisplayableSocketIsForSpecificEquipment | null;
   socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
-  socketUsedUnderSupervisionAvailable?: boolean | null;
+  socketUsedUnderSupervision?: DisplayableSocketUsedUnderSupervision | null;
   socketNotInDwellingAvailable?: boolean | null;
+  is30mARcdRequired?: DisplayableIs30mARcdRequired | null;
+}
+
+export interface DisplayableTruePower {
+  available?: boolean | null;
+  truePowerValidation?: NumberValidation | null;
+  calculatedTruePowerValue?: number | null;
+  calculatedTruePowerDisplayValue?: number | null;
+  voltage?: number | null;
 }
 
 export interface DisplayableLoading {
   currentValidation?: NumberValidation | null;
+  currentDecimalPlaces?: number | null;
+  currentIsCalculated?: boolean | null;
   powerFactorValidation?: NumberValidation | null;
   thirdHarmonicValidation?: NumberValidation | null;
 }
@@ -612,7 +667,7 @@ export interface ViewLoadPatch {
     socketUsedUnderSupervision?: boolean | null;
     socketNotInDwelling?: boolean | null;
   } | null;
-  loading?: { current?: number | null; thirdHarmonic?: number | null; powerFactor?: number | null } | null;
+  loading?: { current?: number | null; powerFactor?: number | null; thirdHarmonic?: number | null;} | null;
   disconnection?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
   diversity?: { diversityFactor?: number | null; isDuty?: boolean | null } | null;
   cableSizing?: { maxCableSize?: number | null } | null;
@@ -639,4 +694,12 @@ export interface BatchUpdateLoadResult {
 export interface BatchUpdateLoadsResponse {
   results: BatchUpdateLoadResult[];
   activeLoadOptions: LoadOptions | null;
+}
+
+/* Mirrors the backend DisplayableViewDistributionBoard.cs (extends ViewDistributionBoard with display names). */
+export interface DisplaybleDistributionBoard extends ViewDistributionBoard{
+  connectionTypeDisplayName?: string | null;
+  diversityModeDisplayName?: string | null;
+  diversityBreakdownByPhaseDisplayName?: string | null;
+  demandThresholdDisplayName?: string | null;
 }
