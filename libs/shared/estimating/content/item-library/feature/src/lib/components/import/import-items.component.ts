@@ -240,7 +240,7 @@ export class ImportItemsComponent implements OnChanges {
   };
 
   onMappingRowsScrolled(): void {
-    this.mappingSelects?.filter((select) => select.isOpen()).forEach((select) => select.close());
+    this.mappingSelects.filter((select) => select.isOpen()).forEach((select) => select.close());
   }
 
   onCancelClicked() {
