@@ -306,7 +306,8 @@ const reducer = createReducer(
   on(BulkEditActions.getBulkProtectiveDevices, (state) => ({
     ...state,
     bulkProtectiveDevicesLoaded: false,
-    bulkProtectiveDevicesError: null
+    bulkProtectiveDevicesError: null,
+    regulation: null,
   })),
   on(BulkEditActions.getBulkProtectiveDevicesSuccess, (state, { response }) => ({
     ...state,
