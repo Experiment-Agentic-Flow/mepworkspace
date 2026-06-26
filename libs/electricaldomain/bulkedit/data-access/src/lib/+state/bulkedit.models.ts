@@ -1,5 +1,6 @@
 import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { CalculateCurrentRequest, LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import {DistributionBoardOptions, ViewDistributionBoard} from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import {
   CellPreparedEvent,
   ContentReadyEvent,
@@ -693,4 +694,12 @@ export interface BatchUpdateLoadResult {
 export interface BatchUpdateLoadsResponse {
   results: BatchUpdateLoadResult[];
   activeLoadOptions: LoadOptions | null;
+}
+
+/* Mirrors the backend DisplayableViewDistributionBoard.cs (extends ViewDistributionBoard with display names). */
+export interface DisplaybleDistributionBoard extends ViewDistributionBoard{
+  connectionTypeDisplayName?: string | null;
+  diversityModeDisplayName?: string | null;
+  diversityBreakdownByPhaseDisplayName?: string | null;
+  demandThresholdDisplayName?: string | null;
 }

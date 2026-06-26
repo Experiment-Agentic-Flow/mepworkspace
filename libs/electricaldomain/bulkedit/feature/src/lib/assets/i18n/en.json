@@ -166,5 +166,18 @@
             "duty": "Duty",
             "standby": "Standby"
         }
+    },
+    "distributionBoard": {
+        "emptyState": "No distribution boards found for this project.",
+        "loadingState": "Loading distribution boards...",
+        "columns": {
+            "ConnectionTypeDisplayName": "Connection Name",
+            "DiversityModeDisplayName": "Diversity Mode",
+            "DescriptionDisplayName": "Description",
+            "name": "Name",
+            "description": "Description",
+            "discriminator": "Type",
+            "id": "ID"
+        }
     }
 }
