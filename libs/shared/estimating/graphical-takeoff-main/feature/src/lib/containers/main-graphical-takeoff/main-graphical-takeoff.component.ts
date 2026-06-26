@@ -1,11 +1,13 @@
 import {
   AfterViewInit,
   Component,
+  ContentChildren,
   EventEmitter,
   Input,
   OnDestroy,
   OnInit,
   Output,
+  QueryList,
   TemplateRef,
   ViewChild,
   computed,
@@ -28,6 +30,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { MepAutocountPanelTemplateDirective } from '@hcworkspace/shared/estimating/autocount/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -71,12 +74,18 @@ import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operato
   standalone: false,
 })
 export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ContentChildren(MepAutocountPanelTemplateDirective) autocountPanelTemplates: QueryList<MepAutocountPanelTemplateDirective>;
+
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
 
   @ViewChild('manageLayersPanelTemplate') manageLayersPanelTemplate: TemplateRef<any>;
+
+  get autocountReviewPanelTemplate(): TemplateRef<any> | undefined {
+    return this.autocountPanelTemplates?.find((d) => d.templateName === 'designation')?.tRef;
+  }
 
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;

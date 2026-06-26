@@ -19,6 +19,9 @@ import { TakeoffLaborComponent } from './components/takeoff-labor/takeoff-labor.
 import { TakeoffPricingAndLaborComponent } from './components/takeoff-pricing-and-labor/takeoff-pricing-and-labor.component';
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
+import { AutocountDesignationPanelComponent } from './components/autocount-designation-panel/autocount-designation-panel.component';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 
 @NgModule({
   imports: [
@@ -35,6 +38,8 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
     SharedContentUnifiedSearchFeatureModule,
     SharedLegacyUiModule,
     HcuiSharedLegacyUiModule,
+    SharedAutocountFeatureModule,
+    WbsSelectComponent,
   ],
   declarations: [
     TakeoffPanelComponent,
@@ -43,7 +48,8 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
     TakeoffPricingComponent,
     TakeoffLaborComponent,
     TakeoffPricingAndLaborComponent,
-    TakeoffSearchComponent
+    TakeoffSearchComponent,
+    AutocountDesignationPanelComponent,
   ],
   providers: [
     {
@@ -59,7 +65,9 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
     TakeoffPricingComponent,
     TakeoffLaborComponent,
     TakeoffPricingAndLaborComponent,
-    TakeoffSearchComponent
+    TakeoffSearchComponent,
+    AutocountDesignationPanelComponent,
+    SharedAutocountFeatureModule,
   ],
 })
 export class HcuiTakeoffCoreFeatureModule {}
