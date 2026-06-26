@@ -229,4 +229,34 @@ describe('WorkPackageEditorComponent', () => {
     TestBed.flushEffects();
     expect((subject as any).draft()).toEqual({});
   });
+
+  it('statusIsReady should be false by default', () => {
+    const subject = createSubject();
+    expect(subject.statusIsReady()).toBe(false);
+  });
+
+  it('statusIsReady should be true when draft status is Ready', () => {
+    const subject = createSubject();
+    subject.onDetailsChange({ status: 'Ready' });
+    expect(subject.statusIsReady()).toBe(true);
+  });
+
+  it('statusIsReady should be false when draft status is not Ready', () => {
+    const subject = createSubject();
+    subject.onDetailsChange({ status: 'Draft' });
+    expect(subject.statusIsReady()).toBe(false);
+  });
+
+  it('statusIsReady should be case-insensitive', () => {
+    const subject = createSubject();
+    subject.onDetailsChange({ status: 'READY' });
+    expect(subject.statusIsReady()).toBe(true);
+  });
+
+  it('statusIsReady should react when draft is seeded from workPackage effect with Ready status', () => {
+    const subject = createSubject();
+    (subject as any).workPackage = signal({ id: 'wp-1', status: 'Ready', tags: [] });
+    TestBed.flushEffects();
+    expect(subject.statusIsReady()).toBe(true);
+  });
 });

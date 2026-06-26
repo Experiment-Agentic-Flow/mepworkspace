@@ -305,6 +305,42 @@ describe('AssemblyFacade', () => {
     });
   });
 
+  describe('specializedItems', () => {
+    it('should provide the specialized items signal from state', () => {
+      const specializedItems = <any>[
+        { id: 'item-1', description: 'Item 1', contentType: 'Item' },
+        { id: 'item-2', description: 'Item 2', contentType: 'Item' },
+      ];
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSpecializedItems, specializedItems);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.specializedItems()).toEqual(specializedItems);
+    });
+  });
+
+  describe('selectedStageItem', () => {
+    it('should provide the selected stage item signal from state', () => {
+      const selectedItem = <any>{ id: 'stage-1', description: 'Stage Item', contentType: 'List' };
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSelectedStageItem, selectedItem);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.selectedStageItem()).toEqual(selectedItem);
+    });
+
+    it('should provide undefined when no stage item is selected', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSelectedStageItem, undefined);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.selectedStageItem()).toBeUndefined();
+    });
+  });
+
   describe('previewTotalPrice', () => {
     it('should provide the preview total price signal from state', () => {
       const storeMock = TestBed.inject(MockStore);
