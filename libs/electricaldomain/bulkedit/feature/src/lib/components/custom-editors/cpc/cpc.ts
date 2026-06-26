@@ -10,7 +10,8 @@ import {
   Cpc,
   CpcOptions,
 } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { resolveCpcDisplayText } from '../../bulkedit-cable/cpc/bulkedit-cpc-helper';
 import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
 import { BulkEditFacade } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
@@ -53,6 +54,7 @@ export class CustomCpcEditorComponent implements OnInit {
   
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly cableFacade = inject(CableFacade);
+  private readonly translocoService = inject(TranslocoService);
 
   showPopup = false;
   value: string;
@@ -87,8 +89,35 @@ export class CustomCpcEditorComponent implements OnInit {
 
   onSave(): void {
     this.showPopup = false;
-    this.cellInfoIp().setValue(this.cpc); // This causes the RowUpdating event to fire in the grid.
+
+    // Compute the display text for the updated CPC value so DevExtreme
+    // renders the correct text immediately after the editor closes.
+    const separateSizeDisplayName = this.resolveSeparateSizeDisplayName();
+    const rowData = {
+      cpc: this.cpc,
+      cpcDisplayName: { separateConductorSizeDisplayName: separateSizeDisplayName },
+      calculatedSeparateCpcSizeDisplay: this.cellInfoIp().data?.calculatedSeparateCpcSizeDisplay ?? null,
+    };
+    const displayText = resolveCpcDisplayText(rowData, this.translocoService);
+
+    this.cellInfoIp().setValue(this.cpc, displayText); // This causes the RowUpdating event to fire in the grid.
     this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
+  }
+
+  /**
+   * Resolves the display name for the selected separate conductor size
+   * from the available CPC options.
+   */
+  private resolveSeparateSizeDisplayName(): string | null {
+    if (!this.cpc.separateConductor?.isUsed || this.cpc.separateConductor?.isAuto) {
+      return null;
+    }
+    const sizeId = this.cpc.separateConductor?.sizeId;
+    const opts = this.cpcOpts?.separateConductor?.sizeId?.availableOptions;
+    if (sizeId == null || !opts) {
+      return null;
+    }
+    return opts.find(opt => opt.value === sizeId)?.displayValue ?? null;
   }
 
 
