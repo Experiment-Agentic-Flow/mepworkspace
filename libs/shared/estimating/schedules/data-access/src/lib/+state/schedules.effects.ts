@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   HubAction,
   createSignalRHub,
@@ -14,7 +15,6 @@ import {
 } from 'ngrx-signalr-core';
 import { catchError, concatMap, filter, from, map, merge, of, reduce, switchMap, take, takeUntil } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
-import { SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as SchedulesActions from './schedules.actions';
@@ -54,6 +54,7 @@ export class SchedulesEffects {
     protected store: Store<SchedulesPartialState>,
     private estimatesApi: EstimatesApi,
     private schedulesFacade: SchedulesFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -270,9 +271,9 @@ export class SchedulesEffects {
             const isDuplicate = existsInContentLists || existsInAiSchedules;
             const listName = isDuplicate ? `${description}_${this.getDateTimeString()}` : description;
             const itemId = this.schedulesFacade.currentSchedule().id;
+            this.sharedGraphicalTakeoffApi.selectionRectangleComplete(listName, itemId);
             return of(
-              SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: itemId, drawingId: requestId }),
-              SharedGraphicalTakeoffActions.selectionRectangleComplete({ listName, itemId })
+              SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: itemId, drawingId: requestId })
             )
           })
         );
