@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { WorkPackage, STATUS_CONFIG, WorkPackageStatus, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
+import { findRuntimeModelKeyForWorkPackageId, findSeedForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 
 interface MetricTile {
   label: string;
@@ -257,7 +257,11 @@ export class ProjectDashboardComponent {
   }
 
   canOpenFocusView(wp: WorkPackage): boolean {
-    return canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id));
+    return canOpenWorkPackageFocusView(
+      wp,
+      findRuntimeModelKeyForWorkPackageId(wp.id),
+      findSeedForWorkPackageId(wp.id) != null
+    );
   }
 
   onFetchNewModels(): void {
