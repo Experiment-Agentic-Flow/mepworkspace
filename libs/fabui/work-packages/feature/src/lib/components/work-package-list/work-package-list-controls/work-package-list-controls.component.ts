@@ -25,6 +25,7 @@ import { FabuiModusWcText } from '@hcworkspace/fabui/shared/common/ui';
 })
 export class WorkPackageListControlsComponent {
   readonly viewMode: InputSignal<'table' | 'group'> = input<'table' | 'group'>('table');
+  readonly showViewMode: InputSignal<boolean> = input(true);
   readonly searchTerm: InputSignal<string> = input('');
 
   readonly paginationLoaded: InputSignal<number> = input(0);
