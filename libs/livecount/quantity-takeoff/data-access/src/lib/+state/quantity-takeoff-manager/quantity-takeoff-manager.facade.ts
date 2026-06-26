@@ -88,8 +88,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.set3DView({ value }));
   }
 
-  downloadConnectModelsData(jobModelsList: Model3D[]) {
-    this.store.dispatch(quantityTakeoffManagerAction.downloadConnectModels({ jobModelsList }));
+  loadQuantityTakeoffData(jobModelsList: Model3D[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.loadQuantityTakeoffData({ jobModelsList }));
   }
 
   processModelUpdates(jobModelsList: Model3D[]) {

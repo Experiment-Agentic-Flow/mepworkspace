@@ -24,9 +24,7 @@ export enum QuantityTakeoffManagerActionTypes {
   LoadActiveProperties = '[Quantity Takeoff Manager] Load Active Properties',
   LoadActivePropertiesSuccess = '[Quantity Takeoff Manager] Load Active Properties Success',
   LoadActivePropertiesFailure = '[Quantity Takeoff Manager] Load Active Properties Failure',
-  DownloadConnectModels = '[Quantity Takeoff Manager] Download Connect Models',
-  DownloadConnectModelsSuccess = '[Quantity Takeoff Manager] Download Connect Models Success',
-  DownloadConnectModelsFailure = '[Quantity Takeoff Manager] Download Connect Models Failure',
+  LoadQuantityTakeoffData = '[Quantity Takeoff Manager] Load Quantity Takeoff Data',
   ProcessConnectModelsDataSuccess = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Success',
   ProcessConnectModelsDataFailure = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Failure',
   ProcessModelUpdates = '[Quantity Takeoff Manager] Process Model Updates',
@@ -129,19 +127,9 @@ export const processConnectModelsDataFailure = createAction(
   props<{ error: any }>()
 );
 
-export const downloadConnectModels = createAction(
-  QuantityTakeoffManagerActionTypes.DownloadConnectModels,
+export const loadQuantityTakeoffData = createAction(
+  QuantityTakeoffManagerActionTypes.LoadQuantityTakeoffData,
   props<{ jobModelsList: Model3D[] }>()
-);
-
-export const downloadConnectModelsSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.DownloadConnectModelsSuccess,
-  props<{ result: boolean; jobModelsList: Model3D[] }>()
-);
-
-export const downloadConnectModelsFailure = createAction(
-  QuantityTakeoffManagerActionTypes.DownloadConnectModelsFailure,
-  props<{ error: any }>()
 );
 
 export const processModelUpdates = createAction(

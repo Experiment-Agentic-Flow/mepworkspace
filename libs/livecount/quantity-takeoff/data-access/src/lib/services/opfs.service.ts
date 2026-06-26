@@ -6,8 +6,6 @@
 // Import type declarations for the FileSystem Access API
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { ConnectFilePsetDefinition, ConnectFileVersion, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { ChangeSetDetails } from '../models/change-set-details';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 
 @Injectable({
@@ -396,7 +394,8 @@ export class OPFSService {
 
   /**
    * Helper method to write JSON data to a file using a FileSystemFileHandle
-   * Uses compression for large datasets to reduce storage requirements
+   * Uses gzip compression via streaming pipeline to reduce storage requirements
+   * and minimize memory pressure for large datasets.
    * @param fileHandle The file handle to write to
    * @param data The data to write as JSON
    * @param errorContext Context information for error messages
@@ -404,88 +403,42 @@ export class OPFSService {
    */
   private async writeJsonToFile<T>(fileHandle: FileSystemFileHandle, data: T, errorContext: string): Promise<boolean> {
     try {
-      // Use a separate flag file to indicate compression rather than embedding in the same file
-      // This prevents issues with binary data being interpreted as text
       const writableStream = await fileHandle.createWritable();
 
       try {
-        // Use a more reliable approach for handling large data sets
-        const textEncoder = new TextEncoder();
-        let jsonBytes: Uint8Array;
+        // Serialize JSON to bytes
+        const jsonString = JSON.stringify(data);
+        const jsonBytes = new TextEncoder().encode(jsonString);
 
-        if (Array.isArray(data) && data.length > 10000) {
-          // Start with opening bracket
-          const openBracket = textEncoder.encode('[');
+        // Create a readable stream from the JSON bytes
+        const readableStream = new ReadableStream({
+          start(controller) {
+            controller.enqueue(jsonBytes);
+            controller.close();
+          },
+        });
 
-          // Calculate batch size - adjust if needed based on item complexity
-          const batchSize = 5000;
-          const batches = [];
-          batches.push(openBracket);
+        // Pipe through gzip compression directly into the writable file stream
+        // The output starts with gzip magic bytes (0x1f 0x8b) — no text marker needed
+        await readableStream
+          .pipeThrough(new CompressionStream('gzip'))
+          .pipeTo(writableStream);
 
-          // Process each batch
-          for (let i = 0; i < data.length; i += batchSize) {
-            // Get a slice of the array
-            const batch = data.slice(i, i + batchSize);
-
-            // Convert to JSON without the outer brackets
-            let batchJson = JSON.stringify(batch);
-            batchJson = batchJson.substring(1, batchJson.length - 1);
-
-            // Add comma prefix if not the first batch
-            if (i > 0) {
-              batchJson = ',' + batchJson;
-            }
-
-            // Add to batches
-            batches.push(textEncoder.encode(batchJson));
-          }
-
-          // Add closing bracket
-          const closeBracket = textEncoder.encode(']');
-          batches.push(closeBracket);
-
-          // Calculate total length
-          const totalLength = batches.reduce((acc, batch) => acc + batch.length, 0);
-          jsonBytes = new Uint8Array(totalLength);
-
-          // Combine all batches into one array
-          let offset = 0;
-          for (const batch of batches) {
-            jsonBytes.set(batch, offset);
-            offset += batch.length;
-          }
-        } else {
-          // For smaller data, process normally
-          const jsonString = JSON.stringify(data);
-          jsonBytes = textEncoder.encode(jsonString);
-        }
-
-        // Compress the data
-        const compressedArrayBuffer = await this.compressData(jsonBytes);
-
-        if (!compressedArrayBuffer) {
-          // If compression fails, throw an error - we always want to save compressed data
-          throw new Error(`Compression failed for ${errorContext}`);
-        }
-
-        // Write a simple file format marker (not mixed with binary data)
-        await writableStream.write('COMPRESSED');
-
-        // Write the compressed binary data
-        await writableStream.write(compressedArrayBuffer);
+        return true;
       } catch (err) {
         // Log the error
         console.error(`Error saving ${errorContext}:`, err);
 
-        // Close the stream
-        await writableStream.close();
+        // Attempt to close the stream if pipeTo didn't complete
+        try {
+          await writableStream.close();
+        } catch {
+          // Stream may already be closed by pipeTo on error
+        }
 
         // Return false to indicate failure
         return false;
       }
-
-      await writableStream.close(); // Ensure data is written to disk
-      return true; // Return true to indicate success
     } catch (err) {
       console.error(`Failed to write ${errorContext}:`, err);
       return false; // Return false to indicate failure
@@ -493,8 +446,12 @@ export class OPFSService {
   }
 
   /**
-   * Helper method to read JSON data from a file using a FileSystemFileHandle
-   * Handles both compressed and uncompressed data formats
+   * Helper method to read JSON data from a file using a FileSystemFileHandle.
+   * Detects format by inspecting the first bytes:
+   *   - Gzip magic (0x1f 0x8b): stream-decompress via DecompressionStream
+   *   - "COMPRESSED" text header (legacy): skip 10-byte header, decompress remainder
+   *   - "UNCOMPRESSED" text header (legacy): skip 12-byte marker, parse as plain JSON
+   *   - Otherwise: legacy plain JSON
    * @param fileHandle The file handle to read from
    * @param errorContext Context information for error messages
    * @param defaultValue Default value to return if reading fails
@@ -506,98 +463,41 @@ export class OPFSService {
     defaultValue: T
   ): Promise<T> {
     try {
-      // Get the file
       const file = await fileHandle.getFile();
 
-      // First, check if this might be a compressed file by reading the first 10 bytes
+      // Read first 10 bytes to detect format
       const headerBuffer = await file.slice(0, 10).arrayBuffer();
       const headerView = new Uint8Array(headerBuffer);
-      const decoder = new TextDecoder();
-      const headerString = decoder.decode(headerView);
 
-      if (headerString.startsWith('COMPRESSED')) {
-        // This is a compressed file, need to read as binary
-        const compressedData = await file.slice(10).arrayBuffer();
-
-        // Decompress the data
-        const decompressedData = await this.decompressData(compressedData);
-
-        if (decompressedData) {
-          // Convert the decompressed data back to a string and parse as JSON
-          const textDecoder = new TextDecoder();
-          const jsonString = textDecoder.decode(decompressedData);
-          return JSON.parse(jsonString);
-        } else {
-          console.error(`Failed to decompress ${errorContext}`);
-          return defaultValue;
-        }
-      } else if (headerString.startsWith('UNCOMPRESSED')) {
-        // Uncompressed but with our marker, read the rest as text
-        const jsonString = await file.text();
-        return JSON.parse(jsonString.substring(11)); // Skip the "UNCOMPRESSED" marker
+      // Check for gzip magic bytes (new stream-piped format)
+      if (headerView[0] === 0x1f && headerView[1] === 0x8b) {
+        // Stream the entire file through DecompressionStream and parse as JSON
+        const decompressedStream = file.stream().pipeThrough(new DecompressionStream('gzip'));
+        return await new Response(decompressedStream).json();
       }
 
-      // For files without markers (legacy files), just parse the JSON directly
+      // Decode header as text for legacy format detection
+      const headerString = new TextDecoder().decode(headerView);
+
+      if (headerString.startsWith('COMPRESSED')) {
+        // Legacy format: 10-byte "COMPRESSED" text header followed by gzip binary
+        const compressedData = file.slice(10);
+        const decompressedStream = compressedData.stream().pipeThrough(new DecompressionStream('gzip'));
+        return await new Response(decompressedStream).json();
+      }
+
+      if (headerString.startsWith('UNCOMPRESSE')) {
+        // Legacy "UNCOMPRESSED" marker (12 chars including the 'D')
+        const jsonString = await file.text();
+        return JSON.parse(jsonString.substring(12));
+      }
+
+      // Legacy plain JSON (no markers)
       const fileContent = await file.text();
       return JSON.parse(fileContent);
     } catch (err) {
       console.error(`Failed to read ${errorContext}:`, err);
-      return defaultValue; // Return default value on error
-    }
-  }
-
-  /**
-   * Compress data using GZIP
-   * @param data The data to compress
-   * @returns Promise resolving to the compressed data as ArrayBuffer, or null if compression failed
-   */
-  private async compressData(data: Uint8Array): Promise<ArrayBuffer | null> {
-    try {
-      // Create a readable stream from the data
-      const readableStream = new ReadableStream({
-        start(controller) {
-          controller.enqueue(data);
-          controller.close();
-        },
-      });
-
-      // Compress the stream
-      const compressedStream = readableStream.pipeThrough(new CompressionStream('gzip'));
-
-      // Convert the stream to a response and get the array buffer
-      const response = new Response(compressedStream);
-      return await response.arrayBuffer();
-    } catch (err) {
-      console.error('Data compression failed:', err);
-      return null;
-    }
-  }
-
-  /**
-   * Decompress GZIP data
-   * @param compressedData The compressed data as ArrayBuffer
-   * @returns Promise resolving to the decompressed data as Uint8Array, or null if decompression failed
-   */
-  private async decompressData(compressedData: ArrayBuffer): Promise<Uint8Array | null> {
-    try {
-      // Create a readable stream from the compressed data
-      const readableStream = new ReadableStream({
-        start(controller) {
-          controller.enqueue(new Uint8Array(compressedData));
-          controller.close();
-        },
-      });
-
-      // Decompress the stream
-      const decompressedStream = readableStream.pipeThrough(new DecompressionStream('gzip'));
-
-      // Convert the stream to a response and get the array buffer
-      const response = new Response(decompressedStream);
-      const buffer = await response.arrayBuffer();
-      return new Uint8Array(buffer);
-    } catch (err) {
-      console.error('Data decompression failed:', err);
-      return null;
+      return defaultValue;
     }
   }
 
@@ -785,208 +685,6 @@ export class OPFSService {
         err instanceof Error ? err.message : String(err)
       );
       return false;
-    }
-  }
-
-  /**
-   * Save PSet definition data for a connect file version
-   * Data is saved in:
-   * - Flat structure (legacy): connect-files/{connectFileId}/pSetDef.json (when versionId is null)
-   * - Versioned structure: connect-files/{connectFileId}/{versionId}/pSetDef.json (when versionId exists)
-   * @param connectFileId The connect file ID
-   * @param versionId The Trimble Connect version ID (optional for legacy models)
-   * @param pSetDefData The PSet definition data to save
-   * @returns Promise<boolean> indicating whether the save operation was successful
-   */
-  async savePSetDefinition(
-    connectFileId: string,
-    versionId: string | null,
-    pSetDefData: PsetDefinition[]
-  ): Promise<boolean> {
-    const path = this.buildConnectFilePath(connectFileId, versionId);
-    try {
-      const fileHandle = await this.getConnectFileHandle(connectFileId, versionId, 'pSetDef.json', true);
-      return this.writeJsonToFile(fileHandle, pSetDefData, `pSetDef for connect file ${path}`);
-    } catch (err) {
-      console.error(`Failed to save pSetDef data for ${path}:`, err);
-      return false;
-    }
-  }
-
-  /**
-   * Load PSet definition data for a connect file version
-   * Reads from:
-   * - Flat structure (legacy): connect-files/{connectFileId}/pSetDef.json (when versionId is null)
-   * - Versioned structure: connect-files/{connectFileId}/{versionId}/pSetDef.json (when versionId exists)
-   * @param connectFileId The connect file ID
-   * @param versionId The Trimble Connect version ID (optional for legacy models)
-   * @returns Promise resolving to the PSet definition data or null if not found
-   */
-  async loadPSetDefinition(connectFileId: string, versionId: string | null): Promise<PsetDefinition[] | null> {
-    const path = this.buildConnectFilePath(connectFileId, versionId);
-    try {
-      const fileHandle = await this.getConnectFileHandle(connectFileId, versionId, 'pSetDef.json', false);
-      return await this.readJsonFromFile<PsetDefinition[] | null>(fileHandle, `pSetDef for connect file ${path}`, null);
-    } catch (err) {
-      console.warn(
-        `PSet definition for connect file ${path} not found or corrupted: ${err instanceof Error ? err.message : String(err)}`
-      );
-      return null;
-    }
-  }
-
-  /**
-   * Load PSet definitions for multiple connect file versions
-   * @param connectFileVersions Array of ConnectFileVersion objects
-   * @returns Promise resolving to an array of PSet definition data with their connect file IDs
-   */
-  async loadPSetDefinitions(connectFileVersions: ConnectFileVersion[]): Promise<ConnectFilePsetDefinition[]> {
-    const loadPromises = connectFileVersions.map(async ({ connectFileId, versionId }) => {
-      try {
-        const pSetDefinitions = await this.loadPSetDefinition(connectFileId, versionId);
-        return { connectFileId, connectVersionId: versionId, pSetDefinitions };
-      } catch (error) {
-        console.warn(`Failed to load PSet definition for ${connectFileId}/${versionId}:`, error);
-        return { connectFileId, connectVersionId: versionId, pSetDefinitions: null };
-      }
-    });
-
-    return Promise.all(loadPromises);
-  }
-
-  /**
-   * Save PSet definitions for multiple connect files
-   * More efficient than calling savePSetDefinition multiple times
-   * @param pSetDefsWithConnectVersionIds Array of ConnectFilePsetDefinition objects
-   * @returns Promise<boolean> indicating whether all save operations were successful
-   */
-  async savePSetDefinitions(pSetDefsWithConnectVersionIds: ConnectFilePsetDefinition[]): Promise<boolean> {
-    if (!pSetDefsWithConnectVersionIds?.length) {
-      console.warn('No PSet definitions provided to save');
-      return true; // No work to do is considered a success
-    }
-
-    try {
-      // Process all saves in parallel for better performance
-      const saveResults = await Promise.all(
-        pSetDefsWithConnectVersionIds.map(({ connectFileId, connectVersionId, pSetDefinitions }) =>
-          this.savePSetDefinition(connectFileId, connectVersionId, pSetDefinitions)
-        )
-      );
-
-      // Only return true if all saves succeeded
-      const allSucceeded = saveResults.every((result) => result === true);
-
-      if (!allSucceeded) {
-        console.warn(`Some PSet definitions failed to save: ${saveResults.filter((r) => !r).length} failures`);
-      }
-
-      return allSucceeded;
-    } catch (error) {
-      console.error('Error saving multiple PSet definitions:', error);
-      return false;
-    }
-  }
-
-  /**
-   * Save manual takeoff data for an estimate
-   * Data is saved in a subdirectory structure: estimates/{estimateId}/manualTakeoffData.json
-   * @param estimateId The estimate ID
-   * @param manualTakeoffData The manual takeoff data to save
-   * @returns Promise<boolean> indicating whether the save operation was successful
-   */
-  async saveManualTakeoffData(estimateId: string, manualTakeoffData: ConnectFileItem[]): Promise<boolean> {
-    try {
-      const estimatesDirHandle = await this.getEstimatesDirectory();
-
-      // Get or create the specific estimate subdirectory
-      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
-
-      // Create or get the manualTakeoffData file within the estimate's subfolder
-      const fileHandle = await estimateSubDirHandle.getFileHandle('manualTakeoffData.json', { create: true });
-
-      // Use the common file writing helper
-      return this.writeJsonToFile(fileHandle, manualTakeoffData, `manual takeoff data for estimate ${estimateId}`);
-    } catch (err) {
-      console.error(`Failed to save manual takeoff data for estimate ${estimateId}:`, err);
-      return false; // Operation failed
-    }
-  }
-
-  /**
-   * Load manual takeoff data for an estimate
-   * Reads from subdirectory structure: estimates/{estimateId}/manualTakeoffData.json
-   * @param estimateId The estimate ID
-   * @returns Promise resolving to the manual takeoff data or null if not found
-   */
-  async loadManualTakeoffData(estimateId: string): Promise<ConnectFileItem[] | null> {
-    try {
-      const estimatesDirHandle = await this.getEstimatesDirectory();
-
-      // Get the estimate subdirectory
-      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
-
-      // Get the manualTakeoffData file handle
-      const fileHandle = await estimateSubDirHandle.getFileHandle('manualTakeoffData.json');
-
-      // Use the common file reading helper
-      return await this.readJsonFromFile<ConnectFileItem[]>(
-        fileHandle,
-        `manual takeoff data for estimate ${estimateId}`,
-        null
-      );
-    } catch (err) {
-      console.warn(`Manual takeoff data for estimate ${estimateId} not found or corrupted: ${err.message}`);
-      return null;
-    }
-  }
-
-  /**
-   * Save changesets for an estimate
-   * Data is saved in a subdirectory structure: estimates/{estimateId}/changesets.json
-   * @param estimateId The estimate ID
-   * @param changesets The changesets data to save
-   * @returns Promise<boolean> indicating whether the save operation was successful
-   */
-  async saveChangesets(estimateId: string, changesets: ChangeSetDetails[]): Promise<boolean> {
-    try {
-      const estimatesDirHandle = await this.getEstimatesDirectory();
-
-      // Get or create the specific estimate subdirectory
-      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
-
-      // Create or get the changesets file within the estimate's subfolder
-      const fileHandle = await estimateSubDirHandle.getFileHandle('changesets.json', { create: true });
-
-      // Use the common file writing helper
-      return this.writeJsonToFile(fileHandle, changesets, `changesets for estimate ${estimateId}`);
-    } catch (err) {
-      console.error(`Failed to save changesets for estimate ${estimateId}:`, err);
-      return false; // Operation failed
-    }
-  }
-
-  /**
-   * Load changesets for an estimate
-   * Reads from subdirectory structure: estimates/{estimateId}/changesets.json
-   * @param estimateId The estimate ID
-   * @returns Promise resolving to the changesets data or null if not found
-   */
-  async loadChangesets(estimateId: string): Promise<ChangeSetDetails[] | null> {
-    try {
-      const estimatesDirHandle = await this.getEstimatesDirectory();
-
-      // Get the estimate subdirectory
-      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
-
-      // Get the changesets file handle
-      const fileHandle = await estimateSubDirHandle.getFileHandle('changesets.json');
-
-      // Use the common file reading helper
-      return await this.readJsonFromFile<ChangeSetDetails[]>(fileHandle, `changesets for estimate ${estimateId}`, null);
-    } catch (err) {
-      console.warn(`Changesets for estimate ${estimateId} not found or corrupted: ${err.message}`);
-      return null;
     }
   }
 

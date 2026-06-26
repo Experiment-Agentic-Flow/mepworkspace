@@ -217,16 +217,19 @@ export class QuantityTakeoffManagerEffects {
 
   downloadConnectModelsData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.downloadConnectModels),
+      ofType(QuantityTakeoffManagerAction.loadQuantityTakeoffData),
       switchMap(({ jobModelsList }) =>
-        this.quantityTakeoffOPFSService.downloadConnectModels(jobModelsList).pipe(
+        // Worker handles everything: download from TFS (if not cached in OPFS) + API calls + processing
+        this.quantityTakeoffOPFSService.downloadAndProcessInWorker(jobModelsList).pipe(
           map((result) => {
-            return QuantityTakeoffManagerAction.downloadConnectModelsSuccess({
-              result,
-              jobModelsList,
-            });
+            if (!result) {
+              return QuantityTakeoffManagerAction.processConnectModelsDataFailure({
+                error: new Error('Connect files processing failed'),
+              });
+            }
+            return QuantityTakeoffManagerAction.processConnectModelsDataSuccess({ result });
           }),
-          catchError((error) => of(QuantityTakeoffManagerAction.downloadConnectModelsFailure({ error })))
+          catchError((error) => of(QuantityTakeoffManagerAction.processConnectModelsDataFailure({ error })))
         )
       )
     )
@@ -235,11 +238,10 @@ export class QuantityTakeoffManagerEffects {
   processConnectModelsData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        QuantityTakeoffManagerAction.downloadConnectModelsSuccess,
         QuantityTakeoffManagerAction.processModelUpdates
       ),
       switchMap((action) => {
-        return this.quantityTakeoffOPFSService.processConnectFilesData(action.jobModelsList).pipe(
+        return this.quantityTakeoffOPFSService.downloadAndProcessInWorker(action.jobModelsList).pipe(
           map((result) => {
             if (!result) {
               return QuantityTakeoffManagerAction.processConnectModelsDataFailure({

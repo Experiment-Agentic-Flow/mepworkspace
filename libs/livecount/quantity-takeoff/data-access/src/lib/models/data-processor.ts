@@ -12,6 +12,7 @@ export enum DataProcessorMessageType {
   // Core Operations
   Init = 'Init',
   ProcessConnectFileData = 'ProcessConnectFileData',
+  DownloadAndProcessConnectFileData = 'DownloadAndProcessConnectFileData',
   GroupItems = 'GroupItems',
   ProjectFields = 'ProjectFields', // For field projection
   RecomputeItemProperties = 'RecomputeItemProperties', // For recomputing item properties from elements
@@ -56,6 +57,16 @@ export interface ProcessConnectFileDataRequest {
   estimateId: string; // Current estimate ID for OPFS access
   estimateIndustry: string | undefined; // Industry of the estimate
   isMetricJob: boolean; // Whether the job uses metric units
+}
+
+// Download and Process Request — worker fetches ALL data (models + APIs) using credentials
+export interface DownloadAndProcessConnectFileDataRequest {
+  modelsList: Model3D[]; // Model metadata with download URLs, grouping config, and version info
+  estimateId: string; // Current estimate ID for OPFS access
+  estimateIndustry: string | undefined; // Industry of the estimate
+  isMetricJob: boolean; // Whether the job uses metric units
+  baseUrl: string; // QTO service base URL for API calls (e.g. https://host/quantitytakeoff)
+  accessToken: string; // Bearer token for authenticated API calls
 }
 
 // Project Fields Request

@@ -10,7 +10,7 @@ import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-ta
  * Flow:
  * 1. Wait for modelsLoaded$ to be true
  * 2. Fetch the current models data
- * 3. Trigger downloadConnectModelsData with the fetched models
+ * 3. Trigger loadQuantityTakeoffData with the fetched models
  * 4. Resolve to allow navigation
  */
 export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolean> => {
@@ -25,14 +25,14 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolea
     // Once models are loaded, fetch the models data
     switchMap(() => modelsApi.models$.pipe(take(1))),
 
-    // Trigger the download process with the fetched models
+    // Trigger the load/process flow with the fetched models
     tap(models => {
-      quantityTakeoffManagerFacade.downloadConnectModelsData(models);
+      quantityTakeoffManagerFacade.loadQuantityTakeoffData(models);
     }),
 
     // Map to true to allow navigation to proceed
     map(() => {
-      console.log('Models loaded and download initiated, proceeding with navigation');
+      console.log('Models loaded and QTO data load initiated, proceeding with navigation');
       return true;
     }),
 
