@@ -105,7 +105,7 @@ export function filterUnassignedWorkPackages(
   return allWorkPackages.filter((wp) => {
     if (wp.projectId !== corsaProjectId) return false;
     if (!isWorkPackagePendingModelDefinition(wp)) return false;
-    if (findSeedForWorkPackageId(wp.id)) return false;
+    if (findSeedForWorkPackageId(wp.id) != null) return false;
     if (findRuntimeModelKeyForWorkPackageId(wp.id)) return false;
     if (modelScopedIds.has(wp.id)) return false;
     return true;

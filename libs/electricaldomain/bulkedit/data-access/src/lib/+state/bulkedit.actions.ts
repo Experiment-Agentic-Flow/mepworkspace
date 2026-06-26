@@ -1,5 +1,6 @@
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { createAction, props } from '@ngrx/store';
 import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsResponse, BulkEditEntity, BulkEditExtraInfo, CustomColumn, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
@@ -215,3 +216,8 @@ export const emitBulkLoadTriggeredEvents = createAction(
 export const emitBulkLoadTriggeredEventsSuccess = createAction(
   '[BulkEdit] Emit Bulk Load Triggered Events Success'
 );
+
+// Bulk distribution boards actions
+export const getBulkDistributionBoards = createAction('[BulkEdit] Get Bulk Distribution Boards', props<{ projectId: string; loadIds?: string[] | null }>());
+export const getBulkDistributionBoardsSuccess = createAction('[BulkEdit] Get Bulk Distribution Boards Success', props<{ distributionBoards: DisplayableDistributionBoard[] }>());
+export const getBulkDistributionBoardsFailure = createAction('[BulkEdit] Get Bulk Distribution Boards Failure', props<{ error: any }>());
