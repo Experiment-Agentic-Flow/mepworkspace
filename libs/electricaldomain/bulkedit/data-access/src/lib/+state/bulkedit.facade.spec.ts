@@ -57,7 +57,10 @@ describe('BulkEditFacade', () => {
             provide: BulkEditDataAccessConfig,
             useValue: {
               production: false,
+              viewProject_URI: 'http://test-view-project',
               cableLogic_URI: 'http://test-cable',
+              loadLogic_URI: 'http://test-load',
+              distributionBoardLogic_URI: 'http://test-distributionboard',
               protectiveDeviceLogic_URI: 'http://test-pd',
             } satisfies BulkEditDataAccessConfig,
           },
