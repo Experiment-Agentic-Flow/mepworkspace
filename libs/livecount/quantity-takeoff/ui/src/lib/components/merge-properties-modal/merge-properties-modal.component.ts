@@ -1,25 +1,29 @@
-import { Component, EventEmitter, Input, Output, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, input, output, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { NgClass } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { MergeablePropertyItem } from './merge-properties-modal.model';
 
 @Component({
   selector: 'mep-merge-properties-modal',
   templateUrl: './merge-properties-modal.component.html',
   styleUrls: ['./merge-properties-modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TranslocoModule, DxScrollViewModule, DxTextBoxModule],
+  imports: [NgClass, TranslocoModule, DxScrollViewModule, DxTextBoxModule],
 })
 export class MergePropertiesModalComponent implements OnInit {
-  @Input() activeColumnsList: PropertyInfo[] = [];
+  readonly activeColumnsList = input<PropertyInfo[]>([]);
 
-  @Output() close = new EventEmitter<void>();
+  readonly close = output<void>();
 
-  mergeableProperties: PropertyInfo[] = [];
-  isMergeButtonDisabled = true;
+  readonly mergeableProperties = signal<MergeablePropertyItem[]>([]);
 
-  //  Exclude default LiveCount properties
+  readonly mergedName = signal('');
+  readonly isMergedNameDisabled = signal(true);
+  readonly isMergeButtonDisabled = signal(true);
+
+  // Exclude default LiveCount properties
   private readonly excludedPropertyIds = ['itemDescription', 'itemType', 'origin', 'documentName'];
 
   ngOnInit(): void {
@@ -27,21 +31,39 @@ export class MergePropertiesModalComponent implements OnInit {
   }
 
   private buildMergeablePropertiesList(): void {
-    //  Use ONLY active properties
-    const activeProperties = this.activeColumnsList;
+    const filteredProperties = this.activeColumnsList().filter((prop) => !this.excludedPropertyIds.includes(prop.id));
 
-    // Filter out excluded default LiveCount properties
-    const filteredProperties = activeProperties.filter((prop) => !this.excludedPropertyIds.includes(prop.id));
-
-    // Convert to MergeablePropertyItem with selection state
-    this.mergeableProperties = filteredProperties.map((prop) => ({
-      ...prop,
-      selected: false,
-    }));
+    this.mergeableProperties.set(
+      filteredProperties.map((prop) => ({
+        ...prop,
+        selected: false,
+        disabled: false,
+      }))
+    );
   }
 
-  onPropertySelectionChange(property: PropertyInfo & { selected?: boolean }): void {
-    property.selected = !property.selected;
+  onPropertySelectionChange(property: MergeablePropertyItem): void {
+    this.mergeableProperties.update((props) =>
+      props.map((p) => (p.id === property.id ? { ...p, selected: !p.selected } : p))
+    );
+
+    const selectedItems = this.mergeableProperties().filter((p) => p.selected);
+    const selectedCount = selectedItems.length;
+
+    this.isMergedNameDisabled.set(selectedCount === 0);
+    this.isMergeButtonDisabled.set(selectedCount < 2);
+
+    if (selectedCount === 0) {
+      this.mergedName.set('');
+      this.mergeableProperties.update((props) => props.map((p) => ({ ...p, disabled: false })));
+    } else if (selectedCount === 1) {
+      const first = this.mergeableProperties().find((p) => p.selected)!;
+      this.mergedName.set(first.name);
+      const label = this.getPropertyTypeLabel(first.type);
+      this.mergeableProperties.update((props) =>
+        props.map((p) => (p.selected ? p : { ...p, disabled: this.getPropertyTypeLabel(p.type) !== label }))
+      );
+    }
   }
 
   getPropertyTypeLabel(type: PropertyType | undefined): string {
@@ -63,6 +85,12 @@ export class MergePropertiesModalComponent implements OnInit {
     this.close.emit();
   }
 
-  // As of now merge button is diabled still selection is not done
-  onMerge(): void {}
+  onMergedNameChange(value: string): void {
+    this.mergedName.set(value);
+  }
+
+  onMerge(): void {
+    //merge button functionality to be implemented in the future ticket
+    this.close.emit();
+  }
 }
