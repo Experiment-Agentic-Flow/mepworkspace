@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyCategory,
+  AssemblyType,
+  CalculationBaseType,
+  Catalog,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItemMapper } from './estimate-line-item.mapper';
@@ -137,6 +143,7 @@ describe('EstimateLineItemMapper', () => {
         calculationBaseType: CalculationBaseType.Count,
         itemFrequency: 5,
         itemQuantity: 10,
+        id: 'line-item-1',
       });
     });
 
@@ -151,6 +158,7 @@ describe('EstimateLineItemMapper', () => {
       expect(result.upc).toBeUndefined();
       expect(result.tsi).toBeUndefined();
       expect(result.calculationBaseType).toBeUndefined();
+      expect(result.id).toBe('line-item-1');
     });
   });
 
@@ -173,6 +181,126 @@ describe('EstimateLineItemMapper', () => {
       expect(result.material).toBeUndefined();
       expect(result.upc).toBeUndefined();
       expect(result.tsi).toBeUndefined();
+    });
+  });
+
+  describe('mapToNewAssemblyHeader', () => {
+    it('should map all properties correctly', () => {
+      const lineItem: EstimateLineItem = { ...estimateLineItem };
+      lineItem.assemblyCount = 5;
+      lineItem.assemblyLength = 12.5;
+
+      const result = service.mapToNewAssemblyHeader(lineItem);
+
+      expect(result).toEqual({
+        annotationGroupId: 'annotation-group-1',
+        assemblyCategory: estimateLineItem.assemblyCategory,
+        assemblyType: estimateLineItem.assemblyType,
+        assemblyCount: 5,
+        assemblyLength: 12.5,
+        catalog: Catalog.Custom,
+        description: 'Test Item',
+        drawingId: 'drawing-1',
+        id: 'line-item-1',
+        itemId: 'item-123',
+        workBreakdown1: 'workBreakdown1',
+        workBreakdown2: 'workBreakdown2',
+        workBreakdown3: 'workBreakdown3',
+        workBreakdown4: 'workBreakdown4',
+        workBreakdown5: 'workBreakdown5',
+        workBreakdown6: 'workBreakdown6',
+        wbsMetadata: {},
+      });
+    });
+
+    it('should use default value 0 when assemblyCount is undefined', () => {
+      const lineItem: EstimateLineItem = {
+        id: 'line-item-id',
+        estimateId: 'estimate-id',
+        annotationGroupId: 'annotation-group-id',
+        assemblyType: AssemblyType.Count,
+        assemblyCategory: AssemblyCategory.Assembly,
+        catalog: Catalog.Custom,
+        itemDescription: 'Assembly description',
+        itemId: 'item-id',
+        assemblyCount: undefined,
+        assemblyLength: 10.5,
+        drawingId: 'drawing-id',
+        workBreakdown1: 'wbs1',
+        workBreakdown2: 'wbs2',
+        workBreakdown3: 'wbs3',
+        workBreakdown4: 'wbs4',
+        workBreakdown5: 'wbs5',
+        workBreakdown6: 'wbs6',
+        wbsMetadata: { key: { nodeId: 'wbs-id', treeId: 'tree-id', forestId: 'forest-id', categoryName: 'WBS Name' } },
+      };
+
+      const result = service.mapToNewAssemblyHeader(lineItem);
+
+      expect(result).toEqual({
+        annotationGroupId: lineItem.annotationGroupId,
+        assemblyCategory: lineItem.assemblyCategory,
+        assemblyType: lineItem.assemblyType,
+        assemblyCount: 0,
+        assemblyLength: 10.5,
+        catalog: lineItem.catalog,
+        description: lineItem.itemDescription,
+        drawingId: lineItem.drawingId,
+        id: lineItem.id,
+        itemId: lineItem.itemId,
+        workBreakdown1: lineItem.workBreakdown1,
+        workBreakdown2: lineItem.workBreakdown2,
+        workBreakdown3: lineItem.workBreakdown3,
+        workBreakdown4: lineItem.workBreakdown4,
+        workBreakdown5: lineItem.workBreakdown5,
+        workBreakdown6: lineItem.workBreakdown6,
+        wbsMetadata: lineItem.wbsMetadata,
+      });
+    });
+
+    it('should use default value 0 when assemblyLength is undefined', () => {
+      const lineItem: EstimateLineItem = {
+        id: 'line-item-id',
+        estimateId: 'estimate-id',
+        annotationGroupId: 'annotation-group-id',
+        assemblyType: AssemblyType.Count,
+        assemblyCategory: AssemblyCategory.Assembly,
+        catalog: Catalog.Custom,
+        itemDescription: 'Assembly description',
+        itemId: 'item-id',
+        assemblyCount: 5,
+        assemblyLength: undefined,
+        drawingId: 'drawing-id',
+        workBreakdown1: 'wbs1',
+        workBreakdown2: 'wbs2',
+        workBreakdown3: 'wbs3',
+        workBreakdown4: 'wbs4',
+        workBreakdown5: 'wbs5',
+        workBreakdown6: 'wbs6',
+        wbsMetadata: { key: { nodeId: 'wbs-id', treeId: 'tree-id', forestId: 'forest-id', categoryName: 'WBS Name' } },
+      };
+
+      const result = service.mapToNewAssemblyHeader(lineItem);
+
+      expect(result).toEqual({
+        annotationGroupId: lineItem.annotationGroupId,
+        assemblyCategory: lineItem.assemblyCategory,
+        assemblyType: lineItem.assemblyType,
+        assemblyCount: 5,
+        assemblyLength: 0,
+        catalog: lineItem.catalog,
+        description: lineItem.itemDescription,
+        drawingId: lineItem.drawingId,
+        id: lineItem.id,
+        itemId: lineItem.itemId,
+        workBreakdown1: lineItem.workBreakdown1,
+        workBreakdown2: lineItem.workBreakdown2,
+        workBreakdown3: lineItem.workBreakdown3,
+        workBreakdown4: lineItem.workBreakdown4,
+        workBreakdown5: lineItem.workBreakdown5,
+        workBreakdown6: lineItem.workBreakdown6,
+        wbsMetadata: lineItem.wbsMetadata,
+      });
     });
   });
 

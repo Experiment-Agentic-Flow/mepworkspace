@@ -110,6 +110,33 @@ function createLoadTypeCustomStore(
 }
 
 /**
+ * Helper function to generate the BulkEditColumnOptions for the "30mA RCD Required" read-only column.
+ *
+ * @param caption The translated caption for the column header.
+ * @param yesText The translated display text for the "Yes" option.
+ * @param noText The translated display text for the "No" option.
+ * @return BulkEditColumnOptions configured for the 30mA RCD Required column.
+ */
+export function getIs30mARcdRequiredColumn(caption: string, yesText: string, noText: string): BulkEditColumnOptions {
+  return {
+    dataField: LOAD_COLUMNS.is30mARcdRequired,
+    caption,
+    cssClass: 'narrow-column-header readonly-column-header',
+    allowEditing: false,
+    width: 110,
+    minWidth: 90,
+    lookup: {
+      dataSource: [
+        { value: true, text: yesText },
+        { value: false, text: noText },
+      ],
+      valueExpr: 'value',
+      displayExpr: 'text',
+    },
+  };
+}
+
+/**
  * Helper function to generate the BulkEditColumnOptions for the "Is Domestic Lighting" column.
  *
  * @param textContent The translated text content for the column header.
@@ -121,7 +148,7 @@ export function getIsDomesticLightingColumn(textContent: string, yesText: string
   return {
     dataField: LOAD_COLUMNS.isDomesticLighting,
     caption: textContent,
-    allowEditing: false,
+    allowEditing: true,
     cssClass: 'narrow-column-header',
     width: 110,
     minWidth: 90,
@@ -154,6 +181,7 @@ export function getSocketUsedByInstructedOrSkilledPersonColumn(textContent: stri
     },
     cssClass: 'narrow-column-header',
     allowEditing: false,
+    visible: false, //This column it is not visible because it is not applicable for VDE, will be handled when we will add the other regulations.
     width: 110,
     minWidth: 90,
     lookup: {
@@ -185,6 +213,7 @@ export function getSocketNotInDwellingColumn(textContent: string, title: string,
     },
     cssClass: 'narrow-column-header',
     allowEditing: false,
+    visible: false, //This column it is not visible because it is not applicable for VDE, will be handled when we will add the other regulations.
     width: 110,
     minWidth: 90,
     lookup: {
@@ -215,7 +244,7 @@ export function getSocketUsedUnderSupervisionColumn(textContent: string, title: 
       container.title = title;
     },
     cssClass: 'narrow-column-header',
-    allowEditing: false,
+    allowEditing: true,
     width: 110,
     minWidth: 90,
     lookup: {
@@ -245,7 +274,7 @@ export function getSocketIsForSpecificEquipmentColumn(textContent: string, title
       container.textContent = textContent;
       container.title = title;
     },
-    allowEditing: false,
+    allowEditing: true,
     cssClass: 'narrow-column-header',
     width: 110,
     minWidth: 90,
@@ -278,6 +307,7 @@ export function getInstalledInLocationWhichRequiresAfddColumn(textContent: strin
     },
     cssClass: 'narrow-column-header',
     allowEditing: false,
+    visible: false, //This column it is not visible because it is not applicable for VDE, will be handled when we will add the other regulations.
     width: 110,
     minWidth: 90,
     lookup: {
