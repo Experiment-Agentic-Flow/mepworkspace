@@ -141,6 +141,9 @@ export class SharedGraphicalTakeoffFacade {
   isMultiPageRunInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsMultiPageRunInProgress);
   isMultiPageRunInProgress = toSignal(this.isMultiPageRunInProgress$);
 
+  autoTakeoffInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getAutoTakeoffInProgress);
+  autoTakeoffInProgress = toSignal(this.autoTakeoffInProgress$, { initialValue: false });
+
   takeoffQtyOrLinkChanged$ = this.annotationsApi.annotationQtyOrLinkChanged$.pipe(
     withLatestFrom(this.annotationsApi.annotationGroups$),
     map(([annotationQtyOrLinkChanged, annotationGroups]) => {
@@ -785,5 +788,13 @@ export class SharedGraphicalTakeoffFacade {
   clearTextSearchHighlights(): void {
     this.textSearchHighlights.set([]);
     this.activeTextHighlightIndex.set(-1);
+  }
+
+  startAutoTakeoff(): void {
+    this.store.dispatch(SharedGraphicalTakeoffActions.autoTakeoffStarted());
+  }
+
+  completeAutoTakeoff(): void {
+    this.store.dispatch(SharedGraphicalTakeoffActions.autoTakeoffCompleted());
   }
 }
