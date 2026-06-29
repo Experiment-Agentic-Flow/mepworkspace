@@ -8,11 +8,10 @@ import {
   input,
   OnChanges,
   Output,
-  QueryList,
   Signal,
   SimpleChanges,
-  ViewChild,
-  ViewChildren,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import {
   ImportItemsFacade,
@@ -36,11 +35,11 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
   importOptionSelected = input.required<ImportOption>();
-  @ViewChildren(NgSelectComponent) private mappingSelects!: QueryList<NgSelectComponent>;
-  @ViewChild('mappingRowsContainer') private mappingRowsContainer: ElementRef<HTMLDivElement>;
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
+  private readonly mappingSelects = viewChildren(NgSelectComponent);
+  private readonly mappingRowsContainer = viewChild<ElementRef<HTMLDivElement>>('mappingRowsContainer');
   private readonly importItemFacade = inject(ImportItemsFacade);
   private readonly exportToolLink = inject(IMPORT_ITEMS_EXPORT_TOOL_LINK);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
@@ -243,18 +242,20 @@ export class ImportItemsComponent implements OnChanges {
   };
 
   onMappingRowsScrolled(): void {
-    const container = this.mappingRowsContainer?.nativeElement;
-    if (!container) return;
+    requestAnimationFrame(() => {
+      const container = this.mappingRowsContainer()?.nativeElement;
+      if (!container) return;
 
-    const { top: containerTop, bottom: containerBottom } = container.getBoundingClientRect();
+      const { top: containerTop, bottom: containerBottom } = container.getBoundingClientRect();
 
-    this.mappingSelects
-      .filter((select) => select.isOpen())
-      .forEach((select) => {
-        const { top, bottom } = select.element.getBoundingClientRect();
-        const isVisible = bottom > containerTop && top < containerBottom;
-        isVisible ? select.dropdownPanel()?.adjustPosition() : select.close();
-      });
+      this.mappingSelects()
+        .filter((select) => select.isOpen())
+        .forEach((select) => {
+          const { top, bottom } = select.element.getBoundingClientRect();
+          const isVisible = bottom > containerTop && top < containerBottom;
+          isVisible ? select.dropdownPanel()?.adjustPosition() : select.close();
+        });
+    });
   }
 
   onCancelClicked() {
