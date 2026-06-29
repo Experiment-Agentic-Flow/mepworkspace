@@ -116,6 +116,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   readonly gridDataSource = computed(() =>
     this.bulkLoadsSignal().map((load) => {
       const displayable = load as DisplayableViewLoad;
+      const maxCableSizeEditable = isMaxCableSizeEditable(displayable.displayableMaxCableSize);
       return {
         id: load.id ?? '',
         name: load.name ?? '',
@@ -174,11 +175,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         diversityFactorValidation: displayable.displayableDiversityFactor?.diversityFactorValidation ?? null,
         isDuty: load.diversity?.isDuty ?? null,
 
-        maxCableSize: isMaxCableSizeEditable(displayable.displayableMaxCableSize)
+        maxCableSize: maxCableSizeEditable
           ? (load.cableSizing?.maxCableSize ?? null)
           : undefined,
         maxCableSizeDisplay: getMaxCableSizeDisplayText(displayable.displayableMaxCableSize),
-        maxCableSizeAvailable: isMaxCableSizeEditable(displayable.displayableMaxCableSize),
+        maxCableSizeAvailable: maxCableSizeEditable,
 
         applyGlobalLimit: load.voltageDrop?.useGlobalLimit ?? null,
         voltageDropLimitPercentage: displayable.displayableVoltageDropPercentage ?? null,
