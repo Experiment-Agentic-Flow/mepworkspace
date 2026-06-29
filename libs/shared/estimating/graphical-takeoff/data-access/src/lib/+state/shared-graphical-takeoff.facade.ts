@@ -86,10 +86,8 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
-  cancelAllSelectionRectangles$ = this.actions$.pipe(
-    ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles)
-  );
-
+  cancelAllSelectionRectangles$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles));
+  searchResultsReadyForDesignation$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.searchResultsReadyForDesignation));
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
 
@@ -266,8 +264,8 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.clearAnnotationGroupHighlight());
   }
 
-  drawSearchResults(resultsToDraw: ResultsToDraw) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.drawSearchResults({ resultsToDraw }));
+  drawAndSaveSearchResults(resultsToDraw: ResultsToDraw) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.drawAndSaveSearchResults({ resultsToDraw }));
   }
 
   getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Promise<Count[]> {

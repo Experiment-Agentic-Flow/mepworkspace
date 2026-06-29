@@ -11,6 +11,7 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
 import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -28,6 +29,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { SpecializedTakeoffSearchComponent } from './container/specialized-takeoff-search/specialized-takeoff-search.component';
 import { SpecializedTakeoffPanelComponent } from './components/specialized-takeoff-panel/specialized-takeoff-panel.component';
 import { AssemblyTotalPricingAndLaborComponent } from './components/assembly-total-pricing-and-labor/assembly-total-pricing-and-labor.component';
+import { AutocountDesignationPanelComponent } from './components/autocount-designation-panel/autocount-designation-panel.component';
 
 @NgModule({
   imports: [
@@ -54,13 +56,15 @@ import { AssemblyTotalPricingAndLaborComponent } from './components/assembly-tot
     AssemblyItemsGridComponent,
     SpecializedTakeoffSearchComponent,
     SpecializedTakeoffPanelComponent,
-    AssemblyTotalPricingAndLaborComponent
+    AssemblyTotalPricingAndLaborComponent,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     AssemblyTakeoffSearchComponent,
     AssemblyTakeoffPanelComponent,
     EditAssemblyPanelComponent,
     DesignationTakeoffSearchComponent,
+    AutocountDesignationPanelComponent,
   ],
   providers: [
     {

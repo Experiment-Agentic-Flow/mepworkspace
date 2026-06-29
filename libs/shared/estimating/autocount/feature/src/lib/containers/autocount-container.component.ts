@@ -118,7 +118,7 @@ export class AutoCountContainerComponent implements OnDestroy {
     private annotationObjectInfo: AnnotationObjectInfo,
   ) {
     this.autocountFacade.drawResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
-      this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
+      this.sharedGraphicalTakeoffApi.drawAndSaveSearchResults(action.resultsToDraw);
     });
 
     this.sharedGraphicalTakeoffApi.takeoffInProgress$.pipe(takeUntilDestroyed()).subscribe((takeoffInProgress) => {
