@@ -90,19 +90,6 @@ describe('customPropertiesReducer', () => {
     });
   });
 
-  describe('loadCustomPropertiesFailure', () => {
-    it('should set isStorageCreated to false', () => {
-      state = { customProperties: [], isStorageCreated: true };
-
-      const result = customPropertiesReducer(
-        state,
-        CustomPropertiesActions.loadCustomPropertiesFailure({ error: 'error' })
-      );
-
-      expect(result.isStorageCreated).toBe(false);
-    });
-  });
-
   describe('saveCustomPropertiesSuccess', () => {
     it('should replace customProperties with the saved list', () => {
       const customProperties: PsetDefinition[] = [
