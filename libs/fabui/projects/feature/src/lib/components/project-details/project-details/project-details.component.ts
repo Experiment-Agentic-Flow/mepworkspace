@@ -4,7 +4,7 @@ import { Router, RouterModule, UrlTree } from '@angular/router';
 import { Project } from '@hcworkspace/fabui/projects/models';
 import { ProjectModelsComponent } from '../project-models/project-models.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { ModusWcButton, ModusWcIcon, ModusWcSkeleton, ModusWcTabs } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcSkeleton, ModusWcTabs, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { buildReturnUrlLink } from '../../../return-url.helper';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -20,6 +20,7 @@ import { featureScopeFactory } from '../../../transloco.scope';
     ModusWcButton,
     ModusWcSkeleton,
     ModusWcTabs,
+    ModusWcBadge,
     FabuiLayoutComponent,
     ProjectModelsComponent,
   ],
@@ -79,5 +80,24 @@ export class ProjectDetailsComponent {
   onTabChange(event: CustomEvent): void {
     const selectedTabIndex = event.detail.newTab;
     this.tabIndexChange.emit(selectedTabIndex);
+  }
+
+  navigate3DViewer(): void {
+    const projectId = this.projectId();
+    if (!projectId) {
+      return;
+    }
+    this.router.navigate(['/projects', projectId, 'viewer-3d'], {
+      queryParams: { returnUrl: '/projects/' + projectId },
+      queryParamsHandling: 'replace',
+    });
+  }
+
+  fetch3DModels(): void {
+    const projectId = this.projectId();
+    if (!projectId) {
+      return;
+    }
+    //--- logic to fetch 3D models for the project ---
   }
 }

@@ -21,7 +21,6 @@
 .project-details__header {
   @extend .gap;
   @extend .pad;
-  padding-bottom: 0;
   & .project-details__header--left {
     height: 100%;
     display: flex;
@@ -52,15 +51,34 @@
 }
 
 .project-details__body {
-  display: flex;
-  @extend .gap;
-  @extend .pad;
+  width: 100%;
+  height: 100%;
+  padding-right: 3px; //accommodate side toolbar shadow
+
+  modus-wc-tabs ::ng-deep {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    & .modus-wc-tabs {
+      padding: 0 1rem;
+      @media (max-width: 768px) {
+        padding: 0 0.5rem;
+      }
+    }
+    & .modus-wc-tab-panel {
+      flex-grow: 1;
+      & .modus-wc-tab-active {
+        height: 100%;
+      }
+    }
+  }
 
   & .project-details__body--tab-panel {
-    padding: 1rem 0;
-    @media (max-width: 768px) {
-      padding: 0.5rem 0;
-    }
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
   }
 
   /* widget stats container */
@@ -68,32 +86,29 @@
     display: grid;
     width: 100%;
     grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
     overflow-x: auto;
-    @media (max-width: 768px) {
-      gap: 0.5rem;
-    }
-  
+    @extend .gap;
+    @extend .pad;
+
     & .project-details__layout--widget {
       padding: 0.5rem;
-      
+
       background-color: var(--fab-color-surface-primary);
       border: 1px solid var(--fab-color-border-default, #b7b9c3);
       border-radius: var(--fab-radius-lg);
       box-shadow: var(--fab-shadow-sm);
       transition: box-shadow 0.2s ease;
-    
+
       display: flex;
       flex-direction: row;
       gap: 0.5rem;
       align-items: center;
-    
+
       &:hover {
         box-shadow: var(--fab-shadow-md);
       }
-    
     }
-  
+
     & .project-details__layout--widget-icon {
       background-color: var(--fab-color-surface-secondary);
       border-radius: var(--fab-radius-lg);
@@ -111,7 +126,7 @@
         background-color: var(--fab-color-status-success-bg);
       }
     }
-    
+
     @media (max-width: 768px) {
       & .project-details__layout--widget-icon {
         display: none;
@@ -124,7 +139,7 @@
         text-align: center;
       }
     }
-    
+
     & .project-details__layout--widget-content {
       display: flex;
       flex-direction: column;
@@ -134,11 +149,11 @@
         font-weight: 700;
         color: var(--fab-color-text-primary);
         line-height: 1.25rem;
-    
+
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
-    
+
         & .wg-content-value-secondary {
           font-size: 0.875rem;
           font-weight: 500;
@@ -150,14 +165,81 @@
         font-weight: 500;
         color: var(--fab-color-text-secondary);
         line-height: 0.875rem;
-    
+
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
       }
     }
-  
   }
-  
+
+  & .project-details__layout--widget-wpmod-container {
+    flex-grow: 1;
+
+    & .wpmod--layout {
+      @extend .gap;
+      @extend .pad;
+      padding-top: 0;
+    }
+
+    & .wpmod--slot {
+      height: 100%;
+      width: 100%;
+
+      & .wpmod--slot-container {
+        height: 100%;
+        width: 100%;
+        box-shadow: var(--fab-shadow-sm);
+        border-radius: var(--fab-radius-lg);
+        border: 1px solid var(--fab-color-border-default, #b7b9c3);
+        transition: box-shadow 0.2s ease;
+        background-color: var(--fab-color-surface-primary);
+        @extend .pad;
+
+        & .wpmod--slot-container-layout {
+          @extend .gap;
+        }
+
+        & .wpmod--slot-header {
+          & .wpmod--slot-header-layout {
+            @extend .gap;
+            & .slot-title {
+              flex-grow: 1;
+              font-size: 0.875rem;
+              font-weight: 600;
+              margin: 0;
+              color: var(--modus-wc-color-base-content, #252a2e);
+              white-space: nowrap;
+            }
+          }
+
+          & .wpmod--slot-header-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding-top: 1rem;
+            @media (max-width: 768px) {
+              padding-top: 0.5rem;
+            }
+            & .wpmod--slot-header-actions-note {
+              font-size: 0.75rem;
+              font-weight: 400;
+              color: var(--fab-color-text-secondary);
+            }
+          }
+        }
+
+        & .wpmod--slot-content {
+          height: 100%;
+          width: 100%;
+          overflow: hidden;
+          overflow-y: auto;
+        }
+
+        /*& .wpmod--slot-footer {}*/
+      }
+    }
+  }
+
   //...
 }

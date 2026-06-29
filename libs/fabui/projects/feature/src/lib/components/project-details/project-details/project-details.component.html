@@ -100,22 +100,76 @@
             </div>
           </div>
 
-          <!-- style containers as needed to accommodate fabui-design -->
-          <fabui-layout [direction]="'row'" [equal]="true">
-            <div fabuiLeft>
-              <div class="pad pad-md">
-                work packages list here...
+          <div class="project-details__layout--widget-wpmod-container">
+            <fabui-layout
+              [direction]="'row'"
+              [equal]="true"
+              [responsive]="{sm: { direction: 'column', layout: 'header-content-footer' }}"
+              class="wpmod--layout"
+            >
+              <div fabuiLeft class="wpmod--slot">
+                <div class="wpmod--slot-container">
+                  work packages list here...
+                </div>
               </div>
-            </div>
-            <div fabuiRight>
-              <div class="pad pad-md">
-                <fabui-project-models [projectId]="projectId()" />
-                <a [routerLink]="['/projects', projectId(), 'viewer-3d']">Open 3D Viewer</a>
+              <div fabuiRight class="wpmod--slot">
+                <div class="wpmod--slot-container">
+                  <fabui-layout [direction]="'column'" [fill]="'content'" class="wpmod--slot-container-layout">
+                    <div fabuiHeader class="wpmod--slot-header">
+                      <fabui-layout [direction]="'row'" [fill]="'content'" class="wpmod--slot-header-layout">
+                        <div fabuiLeft class="slot-title">3D Models</div>
+                        <div fabuiContent>
+                          <modus-wc-badge
+                            [color]="'primary'"
+                            [size]="'md'"
+                            [variant]="'counter'"
+                          >0</modus-wc-badge>
+                        </div>
+                        <div fabuiRight>
+                          <!--/placeholder for right content/-->
+                        </div>
+                      </fabui-layout>
+                      <div class="wpmod--slot-header-actions">
+                        <modus-wc-button
+                          [type]="'button'"
+                          [size]="'md'"
+                          [shape]="'rectangle'"
+                          [variant]="'outlined'"
+                          [color]="'primary'"
+                          [fullWidth]="true"
+                          (buttonClick)="fetch3DModels()"
+                        >
+                          <modus-wc-icon name="cloud_download" size="md"></modus-wc-icon>
+                          Fetch New Models
+                        </modus-wc-button>
+                        <div class="wpmod--slot-header-actions-note">Check Trimble Connect for new models.</div>
+                      </div>
+                    </div>
+                    <div fabuiContent class="wpmod--slot-content">
+                      <fabui-project-models [projectId]="projectId()" />
+                    </div>
+                    <div fabuiFooter class="wpmod--slot-footer">
+                      <!-- TODO: Create FabuiModusWcLink - replicate ModusWcButton styles and replace button - this should be a link to the 3D viewer page -->
+                      <!--
+                      <a [routerLink]="['/projects', projectId(), 'viewer-3d']">Open 3D Viewer</a>
+                      -->
+                      <modus-wc-button
+                        [type]="'button'"
+                        [size]="'md'"
+                        [shape]="'rectangle'"
+                        [variant]="'filled'"
+                        [color]="'primary'"
+                        [fullWidth]="true"
+                        (buttonClick)="navigate3DViewer()"
+                      >
+                        Open 3D Viewer
+                      </modus-wc-button>
+                    </div>
+                  </fabui-layout>
+                </div>
               </div>
-            </div>
-          </fabui-layout>
-
-          <!-- Add additional dashboard content here -->
+            </fabui-layout>
+          </div>
 
         </div>
         <!--/ work packages tab panel /-->
