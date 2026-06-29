@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, input, output, computed } from '@angular/core';
+import { Component, inject, input, output, computed, signal } from '@angular/core';
 import { Router, RouterModule, UrlTree } from '@angular/router';
 import { Project } from '@hcworkspace/fabui/projects/models';
+import { IModel } from '@hcworkspace/fabui/project-models/models';
 import { ProjectModelsComponent } from '../project-models/project-models.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcIcon, ModusWcSkeleton, ModusWcTabs, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
@@ -47,6 +48,11 @@ export class ProjectDetailsComponent {
   readonly activeWorkPackages = input<number>(0);
   readonly activeTabIndex = input<number>(0);
   readonly tabIndexChange = output<number>();
+  protected readonly modelCounts = signal<{ ingested: number; total: number }>({ ingested: 0, total: 0 });
+  protected readonly modelCountsLabel = computed(() => {
+    const { ingested, total } = this.modelCounts();
+    return total > 0 ? `${ingested} / ${total}` : '0';
+  });
   protected readonly progressPercentage = computed(() => {
     const total = this.totalWorkPackages();
     const completed = this.completedWorkPackages();
@@ -91,6 +97,21 @@ export class ProjectDetailsComponent {
       queryParams: { returnUrl: '/projects/' + projectId },
       queryParamsHandling: 'replace',
     });
+  }
+
+  onModelSelected(model: IModel): void {
+    const projectId = this.projectId();
+    if (!projectId) {
+      return;
+    }
+    this.router.navigate(['/projects', projectId, 'viewer-3d'], {
+      queryParams: { modelId: model.id, returnUrl: '/projects/' + projectId },
+      queryParamsHandling: 'replace',
+    });
+  }
+
+  onModelCountsChange(counts: { ingested: number; total: number }): void {
+    this.modelCounts.set(counts);
   }
 
   fetch3DModels(): void {

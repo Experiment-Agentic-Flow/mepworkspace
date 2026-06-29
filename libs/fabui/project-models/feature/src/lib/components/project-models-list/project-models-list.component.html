@@ -1,11 +1,48 @@
 @if (loading()) {
   <p>Loading models...</p>
 } @else if (models().length > 0) {
-  <ul>
-    @for (model of models(); track model.id) {
-      <li>{{ model.name }}</li>
-    }
-  </ul>
+  @if (ingestedModels().length > 0) {
+    <div>Ingested</div>
+    <ul>
+      @for (model of ingestedModels(); track model.id) {
+        <li>
+          <modus-wc-button
+            [type]="'button'"
+            [size]="'md'"
+            [shape]="'rectangle'"
+            [variant]="'borderless'"
+            [color]="'primary'"
+            [fullWidth]="true"
+            (buttonClick)="selectedModel.emit(model)"
+          >
+            {{ model.name }}
+            <modus-wc-icon name="3d_rotation" size="md"></modus-wc-icon>
+          </modus-wc-button>
+        </li>
+      }
+    </ul>
+  }
+  @if (pendingModels().length > 0) {
+    <div>Pending (other models)</div>
+    <ul>
+      @for (model of pendingModels(); track model.id) {
+        <li>
+          <modus-wc-button
+            [type]="'button'"
+            [size]="'md'"
+            [shape]="'rectangle'"
+            [variant]="'borderless'"
+            [color]="'primary'"
+            [fullWidth]="true"
+            (buttonClick)="selectedModel.emit(model)"
+          >
+            {{ model.name }}
+            <modus-wc-icon name="3d_rotation" size="md"></modus-wc-icon>
+          </modus-wc-button>
+        </li>
+      }
+    </ul>
+  }
 } @else {
   <p>No models available.</p>
 }
