@@ -1,7 +1,7 @@
-import { EMPTY } from 'rxjs';
-import { getMaxCableSizeColumn, getMaxCableSizeDisplayText, isMaxCableSizeEditable, setupMaxCableSizeEditorOptions } from './bulkedit-cablesizing-helper';
 import { DisplayableMaxCableSize } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { EMPTY } from 'rxjs';
 import { LOAD_COLUMNS } from '../bulkedit-load.constants';
+import { getMaxCableSizeColumn, getMaxCableSizeDisplayText, isMaxCableSizeEditable, setupMaxCableSizeEditorOptions } from './bulkedit-cablesizing-helper';
 
 describe('bulkedit-cablesizing-helper', () => {
   describe('getMaxCableSizeColumn', () => {
