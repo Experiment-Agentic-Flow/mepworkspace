@@ -1,1 +1,5 @@
-<fabui-project-models-list [projectId]="projectId()" />
+<fabui-project-models-list
+  [projectId]="projectId()"
+  (selectedModel)="selectedModel.emit($event)"
+  (countsChange)="countsChange.emit($event)"
+/>
