@@ -121,7 +121,7 @@
         <!--/ work packages tab panel /-->
         <div slot="tab-1" class="project-details__body--tab-panel">
           @if (workPackagesTabSeen()) {
-            <fabui-work-package-list-page [projectId]="projectId()"></fabui-work-package-list-page>
+            <fabui-work-packages-tab [projectId]="projectId()"></fabui-work-packages-tab>
           }
         </div>
       </modus-wc-tabs>
