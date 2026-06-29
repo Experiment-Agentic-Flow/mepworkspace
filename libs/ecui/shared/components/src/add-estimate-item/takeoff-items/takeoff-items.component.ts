@@ -1,7 +1,8 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, SimpleChanges, OnChanges } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
 
 export const TakeoffItemsComponentConsts = {
   maxLengths: {
@@ -15,7 +16,7 @@ export const TakeoffItemsComponentConsts = {
   styleUrls: ['./takeoff-items.component.scss'],
   standalone: false
 })
-export class TakeoffItemsComponent implements OnInit {
+export class TakeoffItemsComponent implements OnInit, OnChanges {
   @ViewChild('descriptionInput') descriptionInput: TextInputComponent;
 
   @ViewChild('estimateTakeoffItem')
@@ -27,6 +28,7 @@ export class TakeoffItemsComponent implements OnInit {
   @Input() item: AddEstimateTakeoffItem;
   @Input() items: AddEstimateTakeoffItem[];
   @Input() index: number;
+  @Input() disabled = false;
   @Output() TakeoffItemRemoveEvent = new EventEmitter<AddEstimateTakeoffItem>();
   @Output() TakeoffItemSelectedEvent = new EventEmitter<AddEstimateTakeoffItem>();
   @Output() TakeoffItemDuplicateEvent = new EventEmitter<AddEstimateTakeoffItem>();
@@ -36,6 +38,16 @@ export class TakeoffItemsComponent implements OnInit {
   showSpace = false;
   showIcons = false;
   constructor() { }
+
+  defaultTabIndex = "0";
+
+  ngOnChanges(changes: SimpleChanges) {
+    const changeDisabled = changes[FieldPath.nameof<TakeoffItemsComponent>("disabled")];
+
+    if (changeDisabled) {
+      this.defaultTabIndex = this.disabled ? "-1" : "0"; 
+    }
+  }
 
   ngOnInit() {
     this.item.descriptionLogic.validateKey = () => this.validateItemKey();

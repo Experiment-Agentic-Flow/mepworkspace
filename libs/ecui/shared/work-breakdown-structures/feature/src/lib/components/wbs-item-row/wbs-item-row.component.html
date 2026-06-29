@@ -3,7 +3,7 @@
   id="wbs-row"
   [ngStyle]="{ backgroundColor: wbsRow?.isRowSelected ? 'white' : (wbsRow?.isNewWbsRow ? '#f8f4f8' : backgroundColor) }"
   class="wbs-row row align-items-center pl-2 pr-2"
-  [attr.tabindex]="!isDisabled ? -1 : null"
+  [attr.tabindex]="!disabled ? -1 : null"
   (focus)="wbsRowFocus($event, true)"
   (focusout)="wbsRowFocusOut($event)"
   #wbsRowItem
@@ -23,12 +23,12 @@
                 <div
                   class="col-auto text-center"
                   id="wbs-expand-collapse"
-                  [ngClass]="{ 'div-circle': wbsRow?.children?.length > 0, 'div-circle-disable': isDisabled }"
+                  [ngClass]="{ 'div-circle': wbsRow?.children?.length > 0, 'div-circle-disable': disabled }"
                   (click)="onExpandOrCollapseClick()"
                   (keyup)="onKeyupExpandOrCollapse($event)"
                   (keypress)="onKeyPressWbsRowControl($event)"
                   (focus)="wbsRowFocus($event)"
-                  [tabindex]="!isDisabled ? 0 : -1"
+                  [tabindex]="disabled ? '-1' : '0'"
                   >
                   <i
                     id="wbs-expand-collapse-icon"
@@ -44,7 +44,7 @@
             id="wbs-name"
             class="col-auto wbs-text-medium text-truncate"
             [title]="wbsRow?.wbs?.wbsType?.name"
-            [tabindex]="!wbsRow?.isRowSelected && !isDisabled ? 0 : -1"
+            [tabindex]="!wbsRow?.isRowSelected && !disabled ? 0 : -1"
             (mousedown)="wbsHierarchyNameClick($event)"
             (focus)="wbsHierarchyNameFocus($event)"
             [ngStyle]="{ width: 'calc(100% - ' + (getRowPadding(wbsRow) + 38) + 'px)', outline: 'none' }"
@@ -89,7 +89,7 @@
             [textInput]="wbsRow?.nameLogic"
             [id]="generateNameElementId(wbsRow)"
             bind-placeHolder="tl('namePlaceholder')"
-            [disabled]="isDisabled"
+            [disabled]="disabled"
             [maxLength]="wbsNameMaxLength + 1"
             [isCssMedium]="true"
             [title]="wbsRow?.name"
@@ -131,7 +131,7 @@
               [escapeKeyReverts]="true"
               [overrideCss]= "true"
               [isBubbleErrorToolTip]="true"
-              [disabled]="isDisabled"
+              [disabled]="disabled"
               (suggestionSelected)="onUnitSelected($event)"
               (suggestionEntered)="onUnitEntered()"
               >
@@ -166,7 +166,7 @@
               [escapeKeyReverts]="true"
               [overrideCss]= "true"
               [isBubbleErrorToolTip]="true"
-              [disabled]="isDisabled"
+              [disabled]="disabled"
               (suggestionSelected)="onKeyQuantityTypeSelected($event)"
               (suggestionEntered)="onKeyQuantityTypeEntered()"
               >
@@ -188,13 +188,13 @@
         id="add-level-button"
         class="row align-items-center"
         style="flex-wrap: nowrap"
-        [ngClass]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled || isCodeOrDescriptionHasError ? 'disableAddLevel' : 'enableAddLevel'"
+        [ngClass]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || disabled || isCodeOrDescriptionHasError ? 'disableAddLevel' : 'enableAddLevel'"
         (keyup)="onTabAddChildLevel($event)"
-        [attr.disabled]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled"
+        [attr.disabled]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || disabled"
         (keypress)="onKeyPressWbsRowControl($event)"
         (focus)="wbsRowFocus($event)"
         (click)="addChildLevels()"
-        [tabindex]="wbsRow?.wbsHasError || isDisabled ? '-1' : '0'"
+        [tabindex]="wbsRow?.wbsHasError || disabled ? '-1' : '0'"
         id="wbs-child-level-add"
         >
         <div class="col-auto" style="padding-top: 6px" [title]="getAddRowButtonTooltip(wbsRow)">
@@ -211,7 +211,7 @@
       id="Wbs-more-menu"
       [items]="moreMenuItems"
       (onItem)="moreClicked($event)"
-      [disabled]="isDisabled"
+      [disabled]="disabled"
       (focus)="wbsRowFocus($event)"
     ></more-menu>
   </div>

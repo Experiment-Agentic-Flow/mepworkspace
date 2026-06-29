@@ -97,6 +97,18 @@ describe('EstimateWbsItemRowComponent', () => {
       component.rowClicked();
       expect(spy).not.toHaveBeenCalled();
     });
+
+    it('should ignore rowClicked when disabled', () => {
+      const spy = jest.spyOn(component.wbsItemClicked, 'emit');
+      
+      component.disabled = true;
+      component.rowClicked();
+      expect(spy).not.toHaveBeenCalled();
+  
+      component.disabled = false;
+      component.rowClicked();
+      expect(spy).toHaveBeenCalled();
+    });    
   });
 
   describe('onKeyupRowClicked', () => {
@@ -117,6 +129,7 @@ describe('EstimateWbsItemRowComponent', () => {
       component.onKeyupRowClicked({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(spy).toHaveBeenCalledTimes(1);
     });
+    
   });
 
   describe('rowDoubleClicked', () => {
@@ -142,6 +155,19 @@ describe('EstimateWbsItemRowComponent', () => {
       component.rowDoubleClicked();
       expect(spy).not.toHaveBeenCalled();
     });
+
+    it('should ignore rowDoubleClicked when disabled', () => {
+      const spy = jest.spyOn(component.wbsItemDoubleClicked, 'emit');
+      
+      component.disabled = true;
+      component.rowDoubleClicked();
+      expect(spy).not.toHaveBeenCalled();
+  
+      component.disabled = false;
+      component.rowDoubleClicked();
+      expect(spy).toHaveBeenCalled();
+    });
+
   });
 
   describe('setWbs', () => {

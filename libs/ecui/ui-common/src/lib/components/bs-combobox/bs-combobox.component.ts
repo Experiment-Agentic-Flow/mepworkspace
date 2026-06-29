@@ -189,6 +189,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   buttonKeyDown(event: KeyboardEvent) {
+    if (this.disabled) {
+      return;
+    }
+
     switch (event.key) {
       case KeyboardEventKey.Enter:
         event.stopPropagation();
@@ -214,6 +218,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   inputKeyUp(event: KeyboardEvent) {
+    if (this.disabled) {
+      return;
+    }
+
     let cancel = false;
     const input = event.target as HTMLInputElement;
     let focusfirst = false;
@@ -281,6 +289,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   itemClicked(item: any, event: MouseEvent) {
+    if (this.disabled) {
+      return;
+    }
+
     if (this.usedByFlexGrid && event) {
       event.stopPropagation();
     }
@@ -325,6 +337,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   onClickEditableText(event: MouseEvent) {
+    if (this.disabled) {
+      return;
+    }
+        
     this.focused = true;
     if ( ! this.editable) {
       this.expand();
@@ -383,7 +399,11 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   onKeyDownItem(event: KeyboardEvent, item: any) {
-    if (event.key === KeyboardEventKey.ArrowDown) {
+    if (this.disabled) {
+      return;
+    }
+
+    if (event.key === KeyboardEventKey.ArrowDown && this.editable) {
       let index = this.visibleItems.findIndex((suggestion) => suggestion.text === item.text);
       if (index < this.visibleItems.length - 1) {
         //move down
@@ -395,7 +415,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
           this._selectedItem = this.visibleItems[index];
         }
       }
-    } else if (event.key === KeyboardEventKey.ArrowUp) {
+    } else if (event.key === KeyboardEventKey.ArrowUp && this.editable) {
       let index = this.visibleItems.findIndex((suggestion) => suggestion.text === item.text);
       if (index > 0) {
         //move up
@@ -463,6 +483,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   onFocusEditableText(e: FocusEvent) {
+    if (this.disabled) {
+      return;
+    }
+
     this.focused = true;
   }
 

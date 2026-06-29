@@ -110,7 +110,7 @@
             </twineworkspace-estimate-wbs-item-container>
           } @else {
             <twineworkspace-empty-state
-              [id]="'itemscontainer-noWbses'"
+              [id]="id + '-noWbses'"
               [icon]="emptyStateDataForWbsItems.icon"
               iconWidth="154px"
               [isHorizontal]="false"
@@ -217,7 +217,7 @@
       } @else {
         @if (!isLoading) {
           <twineworkspace-empty-state
-            [id]="'itemscontainer-noitems'"
+            [id]="id + '-noitems'"
             [icon]="emptyStateData.icon"
             iconWidth="154px"
             [isHorizontal]="false"
