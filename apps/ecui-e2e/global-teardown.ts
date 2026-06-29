@@ -48,16 +48,16 @@ function readApiBaseUrl(): string | undefined {
 
 export default async function globalTeardown(): Promise<void> {
   const pendingIds = readPendingCostLibraryCleanupIds();
-  if (pendingIds.length === 0) {
-    console.log("[global-teardown] No pending cost library cleanup ids — nothing to do.");
-    return;
-  }
 
   if (!fs.existsSync(AUTH_FILE)) {
-    console.warn(
-      `[global-teardown] Auth file "${AUTH_FILE}" not found — skipping cleanup for ` +
-        `${pendingIds.length} pending cost library id(s).`
-    );
+    if (pendingIds.length > 0) {
+      console.warn(
+        `[global-teardown] Auth file "${AUTH_FILE}" not found — skipping cleanup for ` +
+          `${pendingIds.length} pending cost library id(s).`
+      );
+    } else {
+      console.log("[global-teardown] Auth file not found — skipping cleanup scan.");
+    }
     return;
   }
 
@@ -93,6 +93,11 @@ export default async function globalTeardown(): Promise<void> {
   const ctx = await apiRequest.newContext();
   try {
     const api = new CostLibraries(ctx, token, apiBaseUrl);
+
+    // 1. Delete pending cost libraries from runtime-ids.json (registered failures)
+    console.log(
+      `[global-teardown] Deleting ${pendingIds.length} pending cost library id(s)...`
+    );
     for (const id of pendingIds) {
       await api
         .deleteCostLibrary(id)
@@ -106,9 +111,48 @@ export default async function globalTeardown(): Promise<void> {
           )
         );
     }
+
+    // 2. Scan for leftover automation-created cost libraries (name prefix: "Automation CL Item")
+    console.log("[global-teardown] Scanning for leftover automation cost libraries...");
+    try {
+      const allLibraries = await api.getAllCostLibraries();
+      const automationLibraries = allLibraries.filter((lib) =>
+        lib.name.startsWith("Automation CL Item")
+      );
+
+      if (automationLibraries.length === 0) {
+        console.log(
+          "[global-teardown] No leftover automation cost libraries found."
+        );
+      } else {
+        console.log(
+          `[global-teardown] Found ${automationLibraries.length} leftover automation cost library(ies). Deleting...`
+        );
+        for (const lib of automationLibraries) {
+          await api
+            .deleteCostLibrary(lib.id)
+            .then(() =>
+              console.log(
+                `[global-teardown] Deleted leftover automation cost library: ${lib.name} (${lib.id})`
+              )
+            )
+            .catch((e) =>
+              console.warn(
+                `[global-teardown] Failed to delete leftover library ${lib.id}: ` +
+                  `${e instanceof Error ? e.message : String(e)}`
+              )
+            );
+        }
+      }
+    } catch (e) {
+      console.warn(
+        `[global-teardown] Failed to scan for leftover cost libraries: ` +
+          `${e instanceof Error ? e.message : String(e)}`
+      );
+    }
   } finally {
     await ctx.dispose();
   }
 
-  console.log("[global-teardown] Pending cost library cleanup complete.");
+  console.log("[global-teardown] Cost library cleanup complete.");
 }
