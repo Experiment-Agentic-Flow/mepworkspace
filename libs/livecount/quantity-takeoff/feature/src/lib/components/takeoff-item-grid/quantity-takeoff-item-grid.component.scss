@@ -98,9 +98,16 @@
     border: none;
   }
 
-  .dx-toolbar .dx-toolbar-after {
+  .dx-toolbar .dx-toolbar-item {
+  
+    button#addTakeoffButton,
+    button#cancelAddTakeoffButton,
     button#commitAddTakeoffButton {
-      margin-right: 10px !important;
+      min-width: 0;
+    }
+  
+    button#commitAddTakeoffButton {
+      margin-right: 10px;
     }
   }
 }
