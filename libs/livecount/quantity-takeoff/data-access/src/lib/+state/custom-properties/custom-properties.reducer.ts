@@ -22,7 +22,6 @@ export const customPropertiesReducer = createReducer<CustomPropertiesState>(
   on(CustomPropertiesActions.loadCustomPropertiesFailure, (state) => ({
     ...state,
     customProperties: [],
-    isStorageCreated: false,
   })),
   on(CustomPropertiesActions.saveCustomPropertiesSuccess, (state, { customProperties }) => ({
     ...state,
