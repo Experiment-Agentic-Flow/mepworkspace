@@ -6,6 +6,7 @@ import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
 import { 
   AddComment, 
   AddTransition, 
+  AddTransitionStep, 
   DistributorOnboardingActionTypes, 
   GenerateIntegrationsReport, 
   GenerateIntegrationsReportSuccess, 
@@ -20,6 +21,7 @@ import { map, Observable } from "rxjs";
 import { CreateComment } from "../models/requests/create-comment.model";
 import { PatchOperation } from "../models/requests/patch-operation.model";
 import { CreateTransition } from "../models/requests/create-transition.model";
+import { CreateTransitionStep } from "../models/requests/create-transition-step.model";
 
 @Injectable({
   providedIn: 'root',
@@ -38,6 +40,8 @@ export class DistributorOnboardingFacade {
   isAddCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddCommentFailure)) as Observable<void>;
   isAddTransitionSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionSuccess)) as Observable<void>;
   isAddTransitionFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionFailure)) as Observable<void>;
+  isAddTransitionStepSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionStepSuccess)) as Observable<void>;
+  isAddTransitionStepFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionStepFailure)) as Observable<void>;
   isModifyCommentSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentSuccess)) as Observable<void>;
   isModifyCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentFailure)) as Observable<void>;
   isModifyTransitionSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionSuccess)) as Observable<void>;
@@ -55,6 +59,10 @@ export class DistributorOnboardingFacade {
 
   createTransition(request: CreateTransition) {
     this.store.dispatch(new AddTransition(request));
+  }
+
+  createTransitionStep(request: CreateTransitionStep) {
+    this.store.dispatch(new AddTransitionStep(request));
   }
 
   updateComment(commentId: string, request: Array<PatchOperation>) {

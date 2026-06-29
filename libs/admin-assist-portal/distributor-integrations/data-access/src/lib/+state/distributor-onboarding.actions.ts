@@ -7,6 +7,7 @@ import { CreateComment } from "../models/requests/create-comment.model";
 import { PatchOperation } from "../models/requests/patch-operation.model";
 import { Activity } from "../models/responses/activity.model";
 import { CreateTransition } from "../models/requests/create-transition.model";
+import { CreateTransitionStep } from "../models/requests/create-transition-step.model";
 
 export enum DistributorOnboardingActionTypes {
   LoadIntegrations = '[Distributor Onboarding] Load Integrations',
@@ -28,6 +29,10 @@ export enum DistributorOnboardingActionTypes {
   AddTransition = '[Distributor Onboarding] Add Transition',
   AddTransitionSuccess = '[Distributor Onboarding] Add Transition Success',
   AddTransitionFailure = '[Distributor Onboarding] Add Transition Failure',
+
+  AddTransitionStep = '[Distributor Onboarding] Add Transition Step',
+  AddTransitionStepSuccess = '[Distributor Onboarding] Add Transition Step Success',
+  AddTransitionStepFailure = '[Distributor Onboarding] Add Transition Step Failure',
 
   ModifyComment = '[Distributor Onboarding] Modify Comment',
   ModifyCommentSuccess = '[Distributor Onboarding] Modify Comment Success',
@@ -116,6 +121,21 @@ export class AddTransitionFailure implements Action {
   constructor(public error: any) {}
 }
 
+export class AddTransitionStep implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddTransitionStep;
+  constructor(public request: CreateTransitionStep) {}
+}
+
+export class AddTransitionStepSuccess implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddTransitionStepSuccess;
+  constructor(public transitionStepId: string) {}
+}
+
+export class AddTransitionStepFailure implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddTransitionStepFailure;
+  constructor(public error: any) {}
+}
+
 export class ModifyComment implements Action {
   readonly type = DistributorOnboardingActionTypes.ModifyComment;
   constructor(public commentId: string, public request: Array<PatchOperation>) {}
@@ -175,6 +195,9 @@ export type DistributorOnboardingActionsUnion =
   | AddTransition
   | AddTransitionSuccess
   | AddTransitionFailure
+  | AddTransitionStep
+  | AddTransitionStepSuccess
+  | AddTransitionStepFailure
   | ModifyComment
   | ModifyCommentSuccess
   | ModifyCommentFailure
