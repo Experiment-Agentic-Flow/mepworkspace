@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewChild, Input, OnDestroy, Output, EventEmitter, signal, ElementRef, AfterViewChecked } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Formula, FormulaMetaData, Variable, VariableChoice, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import {
   AssemblyMemberItem,
@@ -9,7 +10,7 @@ import {
   AssemblyMember,
   BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -21,7 +22,7 @@ import { DataType, ColumnInfo, SimpleColumnInfo, ValueToText } from '@hcworkspac
 import { BsConfirmModalComponent, BsSimpleModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
-import { TableComponent } from '@hcworkspace/ecui/ui-common';
+import { TableComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { AssemblyMemberType, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -31,6 +32,11 @@ import { FormulaEngineManager, VariableUtilities } from '@hcworkspace/ecui/share
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy } from '../../../wbs-type.interface';
 import { ButtonTypes } from '@hcworkspace/ecui/ui-common';
+import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+import { AssembliesFormulaCalculatorComponent } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/feature';
+import { EditFormulaDefinitionComponent } from '../edit-formula-definition/edit-formula-definition.component';
+import { EditAssemblyMemberComponent } from '../edit-member/edit-member.component';
+import { EditVariableComponent } from '../edit-variable/edit-variable.component';
 
 // This is a poorly named component.  It should (at minumum) be EditAssemblyContainerComponent and 
 // <edit-assembly-container>, that is to say, not use the plural.  It should be renamed at some point.
@@ -39,7 +45,16 @@ import { ButtonTypes } from '@hcworkspace/ecui/ui-common';
   selector: 'edit-assemblies-container',
   templateUrl: './edit-assemblies-container.component.html',
   styleUrls: ['./edit-assemblies-container.component.scss'],
-  standalone: false
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    UiCommonModule,
+    TwineSharedComponentsModule,
+    AssembliesFormulaCalculatorComponent,
+    EditFormulaDefinitionComponent,
+    EditAssemblyMemberComponent,
+    EditVariableComponent,
+  ],
 })
 export class EditAssembliesContainerComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild(TableComponent) tableComponent: TableComponent;
@@ -115,7 +130,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     }
     return null;
   }
-
 
   private createColumnInfo(
     fieldName: string,
@@ -214,36 +228,28 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       if (this.assembly.formulaDefinition === undefined) {
         this.assembly.formulaDefinition = "";
       }
-      
-      if (this.assembly.formulaMetaData === undefined) {
-        this.assembly.formulaMetaData = new FormulaMetaData();
-      }
 
-      this.assemblyVariable = undefined;    
-      if (this.assembly.variables) {
-        // easier to work with an empty array of choices 
-        this.assembly.variables.forEach(variable => {
-          if ( ! Array.isArray(variable.choices))
-            variable.choices = [];
-        });
+      // easier to work with an empty array of choices 
+      this.assembly.variables.forEach(variable => {
+        if (!variable.choices) {
+          variable.choices = [];
+        }
+      });
 
-        this.assemblyVariables = [...this.assembly.variables].sort((a, b) => a.order - b.order);
+      this.assemblyVariables = [...this.assembly.variables].sort((a, b) => a.order - b.order);
 
-        if (currentVariableId) {
-          const currentVariable = this.assemblyVariables.find(v => v.id === currentVariableId);
-          if (currentVariable) {
-            this.selectVariable(currentVariable);
-          }
-        }         
-      }      
+      if (currentVariableId) {
+        const currentVariable = this.assemblyVariables.find(v => v.id === currentVariableId);
+        if (currentVariable) {
+          this.selectVariable(currentVariable);
+        }
+      }         
 
-      if (this.assembly.members) {
-        this.initializeAssemblyMembers();
-        if (currentMemberId) {
-          const currentMember = this.assemblyMembers.find(m => m.id === currentMemberId);
-          if (currentMember) {
-            this.selectMember(currentMember);
-          }
+      this.initializeAssemblyMembers();
+      if (currentMemberId) {
+        const currentMember = this.assemblyMembers.find(m => m.id === currentMemberId);
+        if (currentMember) {
+          this.selectMember(currentMember);
         }
       }
  
@@ -353,7 +359,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         // TODO when we have patch on the service working
         console.log("EditAssembliesContainerComponent this.assembliesFacade.updateAssemblyError$ called")
       }
-    });    
+    });
   }
 
   ngAfterViewChecked() {
@@ -477,23 +483,43 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   }
 
   onChangedVariableChoice(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }) {
+    const choice = this.assemblyVariable.choices.find((c) => c.code === event.code);
+    if (choice) {
+      choice[event.fieldName] = event.newValue;
+      // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
+      this.patchUpdateVariable(this.assemblyVariable.id);
+    }
+  }
+
+  onReorderedVariableChoice(event: { code: number; order: number }[]) {
+    event.forEach((changedChoice) => {
+      const choice = this.assemblyVariable.choices.find((c) => c.code === changedChoice.code);
+      if (choice) {
+        choice.order = changedChoice.order;
+      }
+    });
+
+    this.assemblyVariable.choices.sort((a,b) => a.order - b.order);
     // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
     this.patchUpdateVariable(this.assemblyVariable.id);
   }
 
-  onReorderedVariableChoice(event: VariableChoice[]) {
-    // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
-    this.patchUpdateVariable(this.assemblyVariable.id);
-  }
-
-  onAddedVariableChoice(event: VariableChoice ) {
+  onAddedVariableChoice(event: VariableChoice) {
+    const choice = new VariableChoice();
+    Object.assign(choice, event);
+    this.assemblyVariable.choices.push(choice);
     // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
     this.patchUpdateVariable(this.assemblyVariable.id);
   }
 
   onDeletedVariableChoice(event: number ) {
-    // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
-    this.patchUpdateVariable(this.assemblyVariable.id);
+    const choice = this.assemblyVariable.choices.find((c) => c.code === event);
+    if (choice) {
+      this.assemblyVariable.choices.remove(choice);
+    
+      // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
+      this.patchUpdateVariable(this.assemblyVariable.id);
+    }
   }
 
   onChangedVariable(event: { id: string, fieldName: string; oldValue: string | number, newValue: string | number }) {
@@ -658,8 +684,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.patchUpdateMember(this.assemblyMember.id);
   }
 
-  onUpdateMemberItem(id: string) {
-    this.patchUpdateMember(id);
+  onUpdateMemberItem(member: AssemblyMember) {
+    Object.assign(this.assemblyMember, member);
+    this.patchUpdateMember(this.assemblyMember.id);
   }
 
   scrollDown(cardName: string) {
@@ -933,10 +960,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       this.deleteDefinedMember = memberWithDetail;
       this.showAssemblyMemberDeleteConfirmModal();
     } else if (newMember) {
-      let member: AssemblyMember;
-      if (this.assembly?.members) {
-        member = this.assembly.members.find(i => i.id === row.id);
-      }
+      let member = this.assemblyMembers.find(i => i.id === row.id);
+
       if (member) {
         const index = this.assemblyMembers.indexOf(member);
         this.assemblyMembers.splice(index, 1);

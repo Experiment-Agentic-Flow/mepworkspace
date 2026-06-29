@@ -937,6 +937,119 @@ describe('AddEstimateItemComponent', () => {
       }
     }
   });
+
+  describe('refreshView and change detection through OnPush hosts', () => {
+    beforeEach(() => {
+      const wbsType = new WbsType();
+      wbsType.id = 'wbs-type-1';
+      wbsType.wbsItems = [];
+
+      const wbsHierarchy = new WbsHierarchy();
+      wbsHierarchy.id = 'wbs-root-id';
+      wbsHierarchy.wbsTypes = [wbsType];
+
+      component.wbsHierarchies = [wbsHierarchy];
+      component.costLibraries = [
+        { id: '2', workBreakdownTypeIds: ['wbs-root-id'], name: 'CL2', isOnline: true } as CostLibraryDto
+      ];
+      component.selectedCostLibraryId = '2';
+    });
+
+    it('should detect changes when the view has not been destroyed', () => {
+      const changeDetectorRef = (component as any).changeDetectorRef;
+      const detectChangesSpy = jest.spyOn(changeDetectorRef, 'detectChanges').mockImplementation(() => undefined);
+
+      (component as any).refreshView();
+
+      expect(detectChangesSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not detect changes once the view has been destroyed', () => {
+      const changeDetectorRef = (component as any).changeDetectorRef;
+      const detectChangesSpy = jest.spyOn(changeDetectorRef, 'detectChanges').mockImplementation(() => undefined);
+
+      component.ngOnDestroy();
+      (component as any).refreshView();
+
+      expect(detectChangesSpy).not.toHaveBeenCalled();
+    });
+
+    it('should refresh the view after cost library items load successfully', () => {
+      jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(of([]));
+      const refreshSpy = jest.spyOn(component as any, 'refreshView').mockImplementation(() => undefined);
+
+      component.selectedCostLibraryChanged(true);
+
+      expect(refreshSpy).toHaveBeenCalled();
+    });
+
+    it('should refresh the view when cost library items fail to load', () => {
+      jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(throwError(() => new Error('error')));
+      const refreshSpy = jest.spyOn(component as any, 'refreshView').mockImplementation(() => undefined);
+
+      component.selectedCostLibraryChanged(true);
+
+      expect(refreshSpy).toHaveBeenCalled();
+    });
+
+    it('should refresh the view after cost library assemblies load successfully', () => {
+      component.browsingForItems = false;
+      jest.spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').mockReturnValue(of([]));
+      const refreshSpy = jest.spyOn(component as any, 'refreshView').mockImplementation(() => undefined);
+
+      component.selectedCostLibraryChanged(true);
+
+      expect(refreshSpy).toHaveBeenCalled();
+    });
+
+    it('should refresh the view when cost library assemblies fail to load', () => {
+      component.browsingForItems = false;
+      jest.spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').mockReturnValue(throwError(() => 'error'));
+      const refreshSpy = jest.spyOn(component as any, 'refreshView').mockImplementation(() => undefined);
+
+      component.selectedCostLibraryChanged(true);
+
+      expect(refreshSpy).toHaveBeenCalled();
+    });
+
+    it('should refresh the view after the initial data load (forkJoin) resolves', () => {
+      const costLibraries = [
+        { id: '1@3', isOnline: true, name: 'CL', isDefault: true, workBreakdownTypeIds: ['1'], costCenters: [] } as CostLibraryDto
+      ];
+      const wbsHierarchy = new WbsHierarchy();
+      wbsHierarchy.id = '1';
+      wbsHierarchy.isOnline = true;
+      wbsHierarchy.wbsTypes = [];
+
+      jest.spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').mockReturnValue(of(costLibraries));
+      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+      jest.spyOn(wbsLoadSave, 'getWbsHierarchies').mockReturnValue(of([wbsHierarchy]));
+      const costTypeService = TestBed.inject(CosttypeService);
+      jest.spyOn(costTypeService, 'getAllCostTypes').mockReturnValue(of([]));
+      const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+      jest.spyOn(userAppSettingManager, 'getSettings').mockReturnValue(of({
+        addItemsToEstimateBrowser: { selectedCostLibraryId: '1@3', browsingForAssemblies: false, search: {} }
+      } as unknown as UserDataModelValue));
+      jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(of([]));
+
+      const refreshSpy = jest.spyOn(component as any, 'refreshView').mockImplementation(() => undefined);
+
+      component.ngOnInit();
+
+      expect(refreshSpy).toHaveBeenCalled();
+    });
+
+    it('should refresh the view and clear loadingObservableData when the initial data load (forkJoin) errors', () => {
+      jest.spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').mockReturnValue(throwError(() => new Error('boom')));
+      const refreshSpy = jest.spyOn(component as any, 'refreshView').mockImplementation(() => undefined);
+
+      component.ngOnInit();
+
+      expect(component.loadingObservableData).toBe(false);
+      expect(refreshSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('initializeFromDtos', () => {
     it('should initializeFromDtos', () => {
       const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('1', 2);

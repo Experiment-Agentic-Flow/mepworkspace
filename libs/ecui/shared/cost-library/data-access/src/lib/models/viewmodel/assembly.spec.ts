@@ -1,5 +1,5 @@
 import { AssemblyDto } from "../assembly";
-import { AssemblyMemberDto } from "../assembly-member";
+import { AssemblyMemberDto } from "../assembly-member-dto";
 import { Assembly } from "./assembly";
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyMember } from "./assembly-member";

@@ -143,6 +143,11 @@ describe(SpreadsheetComponent.name, () => {
       expect(component.selectionMode).toBe(SelectionMode.MultiRange);
       expect(component.insertColumnModalStyle).toBeDefined();
     });
+
+    it('should allow selectionMode to be overridden via input', () => {
+      component.selectionMode = SelectionMode.Row;
+      expect(component.selectionMode).toBe(SelectionMode.Row);
+    });
   });
 
   describe('general', () => {
