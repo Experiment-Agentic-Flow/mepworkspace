@@ -174,7 +174,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         diversityFactorValidation: displayable.displayableDiversityFactor?.diversityFactorValidation ?? null,
         isDuty: load.diversity?.isDuty ?? null,
 
-        maxCableSize: load.cableSizing?.maxCableSize ?? null,
+        maxCableSize: (displayable.displayableMaxCableSize?.available ?? false)
+          ? (load.cableSizing?.maxCableSize ?? null)
+          : undefined,
 
         applyGlobalLimit: load.voltageDrop?.useGlobalLimit ?? null,
         maxCableSizeDisplay: displayable.displayableMaxCableSize?.maxCableSizeDisplayValue ?? '',
@@ -331,6 +333,19 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       and repaint the grid to reflect any changes from the batch apply.
      */
     this.batchApplying$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
+
+    /*
+      Observe the batchUpdatingSignal transition from true → false (e.g. after batchCalculateCurrent completes).
+      repaintChangesOnly can drop selection-column checkboxes during partial row repaints triggered by
+      store-driven data changes, so a full repaint restores them.
+     */
+    this.batchUpdating$
       .pipe(
         pairwise(),
         filter(([prev, curr]) => prev === true && curr === false),
