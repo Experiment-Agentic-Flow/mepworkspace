@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, signal, input } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -54,9 +54,6 @@ export class WorkPackageListPageComponent {
   private readonly syncingFromUrl = signal(false);
   private readonly pickListFacade = inject(PickListFacade);
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
-
-  readonly projectId = input<string | null>(null);
-  readonly showProjectColumn = computed(() => this.projectId() === null);
 
   readonly pickLists = toSignal(this.pickListFacade.picklist$, { initialValue: [] as PickList[] });
   readonly mappedPickLists = computed(() => {

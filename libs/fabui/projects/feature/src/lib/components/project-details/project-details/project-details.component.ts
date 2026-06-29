@@ -7,7 +7,7 @@ import { ModusWcButton, ModusWcIcon, ModusWcSkeleton, ModusWcTabs } from '@trimb
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { buildReturnUrlLink } from '../../../return-url.helper';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { WorkPackageListPageComponent } from '@hcworkspace/fabui/work-packages/feature';
+import { WorkPackagesTabComponent } from './work-packages-tab.component/work-packages-tab.component';
 
 @Component({
   selector: 'fabui-project-details',
@@ -21,7 +21,7 @@ import { WorkPackageListPageComponent } from '@hcworkspace/fabui/work-packages/f
     ModusWcSkeleton,
     ModusWcTabs,
     FabuiLayoutComponent,
-    WorkPackageListPageComponent,
+    WorkPackagesTabComponent,
   ],
   providers: [
     {
