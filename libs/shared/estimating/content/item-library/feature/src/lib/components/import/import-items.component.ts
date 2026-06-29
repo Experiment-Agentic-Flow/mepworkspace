@@ -218,6 +218,15 @@ export class ImportItemsComponent implements OnChanges {
       return;
     }
     this.showColumnsMapping = false;
+    // depending on the region, price code will be stored under tsi field for UK and under upc field for NA
+    if (this.columnMappings['priceCode']) {
+      if (this.featureFlagsApi.isUkLicense()) {
+        this.columnMappings['tsi'] = this.columnMappings['priceCode'];
+      } else {
+        this.columnMappings['upc'] = this.columnMappings['priceCode'];
+      }
+      delete this.columnMappings['priceCode'];
+    }
     this.importItemFacade.startImport(this.pendingFile, this.columnMappings);
   }
 

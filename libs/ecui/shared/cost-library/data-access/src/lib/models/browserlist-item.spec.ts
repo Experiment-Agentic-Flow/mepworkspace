@@ -141,7 +141,21 @@ describe('BrowserListItem', () => {
 
       bliAssembly.costItemsByCode = { test: costDto};
       expect(bliAssembly.costItemsByCode).toEqual({});
+    });
 
+    it('should display title', () => {
+      const bli = new BrowserListItem();
+      
+      expect(bli.title).toBe("");
+
+      bli.code = "code";
+      expect(bli.title).toBe("code");
+
+      bli.description = "descrip";
+      expect(bli.title).toBe("code" + BrowserListItem.itemOrAssemblySeparator + "descrip");
+
+      bli.code = "";
+      expect(bli.title).toBe("descrip");
     });
   });
 });

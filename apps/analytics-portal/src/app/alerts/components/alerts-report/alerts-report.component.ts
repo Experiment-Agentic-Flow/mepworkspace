@@ -9,9 +9,9 @@ import {
   OnInit,
   Output,
   SimpleChanges,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
-import * as moment from 'moment';
+import moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { AlertMonitor } from '../../../models/alert-monitor';
@@ -31,7 +31,7 @@ import { ConfirmDeleteComponent } from './confirm-delete/confirm-delete.componen
   selector: 'app-alerts-report',
   templateUrl: './alerts-report.component.html',
   styleUrls: ['./alerts-report.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, OnChanges {
   @Input() alert: AlertViewModel = null;
@@ -49,29 +49,31 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   public emails: string[];
   private expirationTimers: any[] = [];
 
-  constructor(public modalService: ModalService,
+  constructor(
+    public modalService: ModalService,
     public reportService: ReportsService,
     public stateService: StateService,
-    public logService: LogService ) { }
+    public logService: LogService
+  ) {}
 
   public get triggerType(): string {
     const triggerNum = +this.alert.trigger;
-    if(triggerNum === AlertTrigger.DAILY ||
+    if (
+      triggerNum === AlertTrigger.DAILY ||
       triggerNum === AlertTrigger.MONTHLY ||
-      triggerNum === AlertTrigger.WEEKLY){
+      triggerNum === AlertTrigger.WEEKLY
+    ) {
       return 'frequency';
-    }
-    else if(triggerNum === AlertTrigger.COUNT){
+    } else if (triggerNum === AlertTrigger.COUNT) {
       return 'count';
-    }
-    else{
+    } else {
       return null;
     }
   }
 
   public get trigger(): string {
     const triggerNum = this.alert.trigger;
-    switch(triggerNum){
+    switch (triggerNum) {
       case AlertTrigger.COUNT:
         let counter = this.monitor;
         counter = counter.substring(counter.indexOf(' '));
@@ -88,7 +90,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public get monitor(): string {
-    switch(this.alert.monitor){
+    switch (this.alert.monitor) {
       case AlertMonitor.ADCLICKS:
         return 'Ad Clicks';
       case AlertMonitor.ADIMPRESSIONS:
@@ -105,25 +107,21 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public get dataFilter(): string {
-    if(this.alert.ads.length > 1){
+    if (this.alert.ads.length > 1) {
       return 'Multiple Ads Selected';
-    }
-    else if(this.alert.ads.length === 0){
+    } else if (this.alert.ads.length === 0) {
       return 'No Ads Selected';
-    }
-    else{
+    } else {
       return 'Single Ad Selected';
     }
   }
 
   public get reportLink(): string {
-    if(this.alert.monitor === AlertMonitor.ADCLICKS ||
-      this.alert.monitor === AlertMonitor.ADIMPRESSIONS){
-        return '/reports/ads';
-    } else if(this.alert.monitor === AlertMonitor.SEARCH){
+    if (this.alert.monitor === AlertMonitor.ADCLICKS || this.alert.monitor === AlertMonitor.ADIMPRESSIONS) {
+      return '/reports/ads';
+    } else if (this.alert.monitor === AlertMonitor.SEARCH) {
       return '/reports/itemSearch';
-    }
-    else {
+    } else {
       return '/reports';
     }
   }
@@ -136,74 +134,75 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     return monitor === AlertMonitor.SEARCH;
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   ngAfterViewInit(): void {
     this.initReportsExternal();
   }
   ngOnDestroy(): void {
-    this.expirationTimers.forEach(e => clearInterval(e));
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.expirationTimers.forEach((e) => clearInterval(e));
+    this.subscriptions.forEach((s) => s.unsubscribe());
   }
   ngOnChanges(changes: SimpleChanges): void {
     let diffAlert = true;
-    if(!changes.alert.firstChange &&
-      changes.alert.currentValue.alertDefinitionId
-       === changes.alert.previousValue.alertDefinitionId){
-        diffAlert = false;
-       }
+    if (
+      !changes.alert.firstChange &&
+      changes.alert.currentValue.alertDefinitionId === changes.alert.previousValue.alertDefinitionId
+    ) {
+      diffAlert = false;
+    }
     this.catalogKeys = [];
     this.regions = [];
     this.regionsAll = [];
     this.emails = [];
-    if(this.alert.catalogKeys !== null){
+    if (this.alert.catalogKeys !== null) {
       this.formatRegionsAndCatalogs();
     }
 
-    if(this.alert.emailSharing !== null) {
+    if (this.alert.emailSharing !== null) {
       this.alert.emailSharing.forEach((a) => {
-        if(!a.isDeleted) { this.emails.push(a.email); }
+        if (!a.isDeleted) {
+          this.emails.push(a.email);
+        }
       });
     }
 
-     if(!changes.alert.firstChange && diffAlert){
-      this.expirationTimers.forEach(e => clearInterval(e));
+    if (!changes.alert.firstChange && diffAlert) {
+      this.expirationTimers.forEach((e) => clearInterval(e));
       this.reportService.resetHtmlElement(this.report.nativeElement);
       this.initReportsExternal();
-     }
+    }
   }
   /**
    * Formatting list of search filters for dropdown.
    *
    * @memberof AlertsReportComponent
    */
-  public formatRegionsAndCatalogs(){
+  public formatRegionsAndCatalogs() {
     // Turn Catalog Keys into a string list
-      this.catalogKeys = this.alert.catalogKeys;
+    this.catalogKeys = this.alert.catalogKeys;
 
-
-    for(let i = 0; i < this.alert.regionalFilters.length; i++){
+    for (let i = 0; i < this.alert.regionalFilters.length; i++) {
       //State by state
       const thisState = this.alert.regionalFilters[i];
       // Match state to the one in the complete filter list
-      const detailedState = this.regionFilters.find(a => a.stateCode === thisState.state);
+      const detailedState = this.regionFilters.find((a) => a.stateCode === thisState.state);
       // States where all counties are selected
-      if(detailedState.counties.length === thisState.counties.length){
+      if (detailedState.counties.length === thisState.counties.length) {
         this.regionsAll = [thisState.state + ' - ' + 'All Counties', ...this.regionsAll];
       }
       // States where specific counties are selected
-      else{
-        const detailedCounties = detailedState.counties.filter(a => thisState.counties.indexOf(a.countyId) > -1);
+      else {
+        const detailedCounties = detailedState.counties.filter((a) => thisState.counties.indexOf(a.countyId) > -1);
 
-        detailedCounties.forEach(county => {
+        detailedCounties.forEach((county) => {
           this.regions = [...this.regions, thisState.state + ' - ' + county.countyName];
         });
       }
     }
     // Sort alphabetically
-    this.regionsAll.sort((a, b)=> a > b ? 1 : -1);
-    this.regions.sort((a, b)=> a > b ? 1 : -1);
+    this.regionsAll.sort((a, b) => (a > b ? 1 : -1));
+    this.regions.sort((a, b) => (a > b ? 1 : -1));
   }
 
   public formatDate(inputDate: string) {
@@ -216,19 +215,21 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     const alertId = this.alert.alertDefinitionId;
 
     this.subscriptions.push(
-      this.reportService.getAlertEmbedReport(alertId).subscribe((x: EmbedReportViewModel) => {
-        this.embedReport(x, this.report.nativeElement);
-      },
-      error => {
-        console.error('Get Embed Report Error:', error);
-      })
-      );
+      this.reportService.getAlertEmbedReport(alertId).subscribe(
+        (x: EmbedReportViewModel) => {
+          this.embedReport(x, this.report.nativeElement);
+        },
+        (error) => {
+          console.error('Get Embed Report Error:', error);
+        }
+      )
+    );
   }
 
   public embedReport(embedReport: EmbedReportViewModel, nativeElement: any): void {
     const config = this.reportService.getIEmbedConfigurationBase(embedReport);
     const report = this.reportService.embedPowerBiReport(nativeElement, config);
-    report.on('loaded', event => {
+    report.on('loaded', (event) => {
       this.setTokenExpirationListener(embedReport.embedToken, nativeElement);
     });
   }
@@ -239,10 +240,9 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     const safetyInterval = minutesToRefresh * 60 * 1000;
     const timeout = expiration - currentTime - safetyInterval;
 
-    if(timeout <= 0){
+    if (timeout <= 0) {
       this.initReportsExternal();
-    }
-    else {
+    } else {
       this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds.');
       this.expirationTimers.push(
         setTimeout(() => {
@@ -251,32 +251,33 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
             this.reportService.getAlertEmbedReport(alertId).subscribe((x: EmbedReportViewModel) => {
               this.reportService.resetEmbedToken(element, x);
               this.setTokenExpirationListener(x.embedToken, element);
-            }));
+            })
+          );
           this.logService.writeLine('Token reset');
         }, timeout)
       );
     }
   }
 
-  public deleteAlert(){
+  public deleteAlert() {
     this.bsModalRef = this.modalService.show(ConfirmDeleteComponent, ModalSize.medium);
     this.bsModalRef.content.alertName = this.alert.name;
 
     this.subscriptions.push(
-    this.bsModalRef.content.closeEvent.subscribe(() => {
-      this.modalService.hide(this.bsModalRef);
-    })
+      this.bsModalRef.content.closeEvent.subscribe(() => {
+        this.modalService.hide(this.bsModalRef);
+      })
     );
     this.subscriptions.push(
-    this.bsModalRef.content.confirmEvent.subscribe(() => {
-      this.reportService.resetHtmlElement(this.report.nativeElement);
-      this.deleteEvent.emit();
-      this.modalService.hide(this.bsModalRef);
-    })
+      this.bsModalRef.content.confirmEvent.subscribe(() => {
+        this.reportService.resetHtmlElement(this.report.nativeElement);
+        this.deleteEvent.emit();
+        this.modalService.hide(this.bsModalRef);
+      })
     );
   }
 
-  public editAlert(){
+  public editAlert() {
     this.reportService.resetHtmlElement(this.report.nativeElement);
     this.editEvent.emit();
   }
@@ -284,5 +285,4 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   public closeAlert() {
     this.closeEvent.emit();
   }
-
 }

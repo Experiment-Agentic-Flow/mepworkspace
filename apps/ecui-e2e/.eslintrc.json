@@ -5,7 +5,7 @@
     {
       "files": ["*.ts"],
       "parserOptions": {
-        "project": ["apps/ecui-e2e/tsconfig.*?.json"]
+        "project": ["apps/ecui-e2e/tsconfig.json"]
       },
       "extends": ["plugin:@nx/typescript"],
       "rules": {
@@ -16,15 +16,27 @@
             "accessibility": "explicit"
           }
         ],
+        "@typescript-eslint/explicit-function-return-type": "off",
         "@typescript-eslint/no-shadow": [
           "off",
           {
             "hoist": "all"
           }
         ],
+        "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
         "id-blacklist": "off",
         "id-match": "off",
         "no-underscore-dangle": "off"
+      }
+    },
+    {
+      "files": ["*.spec.ts", "*.seed.spec.ts"],
+      "extends": ["plugin:playwright/recommended"],
+      "rules": {
+        "playwright/no-wait-for-timeout": "error",
+        "playwright/no-element-handle": "error",
+        "playwright/no-force-option": "warn",
+        "playwright/prefer-web-first-assertions": "error"
       }
     }
   ]

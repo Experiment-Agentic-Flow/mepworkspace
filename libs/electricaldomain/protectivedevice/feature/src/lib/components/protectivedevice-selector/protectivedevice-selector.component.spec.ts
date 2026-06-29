@@ -556,10 +556,10 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
     component.currentlySelectedDevice = undefined;
 
-    expect(component.getRatingDisplayValue(-1)).toBe("pd.general.auto");
-    expect(component.getRatingDisplayValue(1)).toBe("pd.general.auto");
-    expect(component.getRatingDisplayValue(2)).toBe("pd.general.auto");
-    expect(component.getRatingDisplayValue(42)).toBe("pd.general.auto");
+    expect(component.getRatingDisplayValue(-1)).toBe("Auto");
+    expect(component.getRatingDisplayValue(1)).toBe("Auto");
+    expect(component.getRatingDisplayValue(2)).toBe("Auto");
+    expect(component.getRatingDisplayValue(42)).toBe("Auto");
 
     component.currentlySelectedDevice = {
       deviceData: { ...baseDeviceData },
@@ -572,9 +572,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
     expect(component.getRatingDisplayValue(15)).toBe("15");
     expect(component.getRatingDisplayValue(42)).toBe("42");
     
-    expect(component.getRatingDisplayValue(-1)).toBe("pd.general.auto");
-    expect(component.getRatingDisplayValue(0)).toBe("pd.general.auto");
-    expect(component.getRatingDisplayValue(43)).toBe("pd.general.auto");
+    expect(component.getRatingDisplayValue(-1)).toBe("Auto");
+    expect(component.getRatingDisplayValue(0)).toBe("Auto");
+    expect(component.getRatingDisplayValue(43)).toBe("Auto");
 
   });
 
