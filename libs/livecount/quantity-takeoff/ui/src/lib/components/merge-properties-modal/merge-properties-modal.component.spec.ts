@@ -4,7 +4,7 @@ import { MergePropertiesModalComponent } from './merge-properties-modal.componen
 import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { MockModule } from 'ng-mocks';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
 
 describe('MergePropertiesModalComponent', () => {
@@ -12,7 +12,14 @@ describe('MergePropertiesModalComponent', () => {
   let fixture: ComponentFixture<MergePropertiesModalComponent>;
 
   const mockActiveProperties: PropertyInfo[] = [
-    { id: 'propLength', name: 'Length Prop', type: PropertyType.LengthMeasure, setName: 'Set A', modelName: 'Model 1', modelId: 'model-1' },
+    {
+      id: 'propLength',
+      name: 'Length Prop',
+      type: PropertyType.LengthMeasure,
+      setName: 'Set A',
+      modelName: 'Model 1',
+      modelId: 'model-1',
+    },
     { id: 'itemDescription', name: 'Item Description', type: PropertyType.StringValue },
     { id: 'itemType', name: 'Item Type', type: PropertyType.StringValue },
     { id: 'origin', name: 'Origin', type: PropertyType.StringValue },
@@ -28,7 +35,8 @@ describe('MergePropertiesModalComponent', () => {
       en: {
         quantityTakeoffUi: {
           mergeProperty: {
-            description: 'Select the properties below that you want to merge. Only matching property types can be merged.',
+            description:
+              'Select the properties below that you want to merge. Only matching property types can be merged.',
             mergedName: 'Merged name',
             cancel: 'Cancel',
             merge: 'Merge',
@@ -54,19 +62,55 @@ describe('MergePropertiesModalComponent', () => {
     })
       .overrideComponent(MergePropertiesModalComponent, {
         set: {
-          imports: [CommonModule, TranslocoModule, MockModule(DxScrollViewModule), MockModule(DxTextBoxModule)],
+          imports: [NgClass, TranslocoModule, MockModule(DxScrollViewModule), MockModule(DxTextBoxModule)],
         },
       })
       .compileComponents();
 
     fixture = TestBed.createComponent(MergePropertiesModalComponent);
     component = fixture.componentInstance;
-    component.activeColumnsList = mockActiveProperties;
+    fixture.componentRef.setInput('activeColumnsList', mockActiveProperties);
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('Initial Template State', () => {
+    it('should render all mergeable properties with checkboxes unchecked and enabled', () => {
+      // Assert via the DOM checkboxes
+      const checkboxes = fixture.debugElement.queryAll(By.css('input[type="checkbox"]'));
+      expect(checkboxes.length).toBeGreaterThan(0);
+      checkboxes.forEach((cb) => {
+        expect(cb.nativeElement.checked).toBe(false);
+        expect(cb.nativeElement.disabled).toBe(false);
+      });
+    });
+
+    it('should exclude default LiveCount properties and only render non-excluded ones in the DOM', () => {
+      // Assert via rendered property names in the DOM
+      const propertyNames = fixture.debugElement
+        .queryAll(By.css('.property-name'))
+        .map((el) => el.nativeElement.textContent.trim());
+
+      expect(propertyNames).not.toContain('Item Description');
+      expect(propertyNames).not.toContain('Item Type');
+      expect(propertyNames).not.toContain('Origin');
+      expect(propertyNames).not.toContain('Document Name');
+
+      expect(propertyNames).toContain('Length Prop');
+      expect(propertyNames).toContain('Area Prop');
+      expect(propertyNames).toContain('Volume Prop');
+      expect(propertyNames).toContain('Count Prop');
+      expect(propertyNames).toContain('Descriptive Prop');
+    });
+
+    it('should have the merged name input disabled and empty by default in the template', () => {
+      const mergedNameInput = fixture.debugElement.query(By.css('dx-text-box.merged-name-input')).componentInstance;
+      expect(mergedNameInput.disabled).toBe(true);
+      expect(mergedNameInput.value).toBe('');
+    });
   });
 
   describe('getPropertyTypeLabel', () => {
@@ -112,7 +156,9 @@ describe('MergePropertiesModalComponent', () => {
 
     it('should render "Descriptive" chip with type-descriptive class when property type is undefined', () => {
       // Arrange
-      component.activeColumnsList = [{ id: 'propUndefined', name: 'Unknown Prop', type: undefined as unknown as PropertyType }];
+      fixture.componentRef.setInput('activeColumnsList', [
+        { id: 'propUndefined', name: 'Unknown Prop', type: undefined as unknown as PropertyType },
+      ]);
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -139,11 +185,10 @@ describe('MergePropertiesModalComponent', () => {
   });
 
   describe('onMerge', () => {
-
-    it('should call onMerge when merge button is clicked and button is enabled', () => {
+    it('should emit close when merge button is clicked and button is enabled', () => {
       // Arrange
-      jest.spyOn(component, 'onMerge');
-      component.isMergeButtonDisabled = false;
+      jest.spyOn(component.close, 'emit');
+      component.isMergeButtonDisabled.set(false);
       fixture.detectChanges();
 
       // Act
@@ -151,19 +196,37 @@ describe('MergePropertiesModalComponent', () => {
       mergeButton.triggerEventHandler('click', null);
 
       // Assert
-      expect(component.onMerge).toHaveBeenCalledTimes(1);
+      expect(component.close.emit).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('isMergeButtonDisabled', () => {
     it('should be true by default', () => {
-      expect(component.isMergeButtonDisabled).toBe(true);
+      expect(component.isMergeButtonDisabled()).toBe(true);
     });
 
     it('should render merge button as disabled', () => {
       // Assert
       const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
       expect(mergeButton.nativeElement.disabled).toBe(true);
+    });
+  });
+
+  describe('Merged Name Input', () => {
+    it('should have the merged name input disabled by default in the template', () => {
+      // Query the DevExtreme text box from the DOM
+      const mergedNameInput = fixture.debugElement.query(By.css('dx-text-box.merged-name-input'));
+
+      // Assert that the disabled binding applied correctly to the component
+      expect(mergedNameInput.componentInstance.disabled).toBe(true);
+    });
+
+    it('should have an empty string as the default value in the template', () => {
+      // Query the DevExtreme text box from the DOM
+      const mergedNameInput = fixture.debugElement.query(By.css('dx-text-box.merged-name-input'));
+
+      // Assert that the value binding applied correctly to the component
+      expect(mergedNameInput.componentInstance.value).toBe('');
     });
   });
 
@@ -198,7 +261,7 @@ describe('MergePropertiesModalComponent', () => {
     });
 
     it('should not render set-chip when setName is absent on a property', () => {
-      // Assert — customProp3 has no setName and maps to the last row
+      // Assert — last row has no setName
       const rows = fixture.debugElement.queryAll(By.css('.property-row'));
       const lastRow = rows[rows.length - 1];
       expect(lastRow.query(By.css('.set-chip'))).toBeNull();
@@ -212,7 +275,7 @@ describe('MergePropertiesModalComponent', () => {
     });
 
     it('should not render model-name when modelName is absent on a property', () => {
-      // Assert — customProp3 has no modelName and maps to the last row
+      // Assert — last row has no modelName
       const rows = fixture.debugElement.queryAll(By.css('.property-row'));
       const lastRow = rows[rows.length - 1];
       expect(lastRow.query(By.css('.model-name'))).toBeNull();
@@ -222,7 +285,7 @@ describe('MergePropertiesModalComponent', () => {
   describe('checkbox interaction', () => {
     it('should toggle property selected state when checkbox change event is triggered', () => {
       // Arrange
-      const property = component.mergeableProperties[0] as PropertyInfo & { selected: boolean };
+      const propertyId = component.mergeableProperties()[0].id;
       const checkbox = fixture.debugElement.query(By.css('#merge-checkbox-propLength'));
 
       // Act
@@ -230,7 +293,7 @@ describe('MergePropertiesModalComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(property.selected).toBe(true);
+      expect(component.mergeableProperties().find((p) => p.id === propertyId)!.selected).toBe(true);
     });
 
     it('should reflect checked state in DOM after property selected is toggled', () => {
@@ -243,6 +306,186 @@ describe('MergePropertiesModalComponent', () => {
 
       // Assert
       expect((checkbox.nativeElement as HTMLInputElement).checked).toBe(true);
+    });
+  });
+
+  describe('onMergedNameChange', () => {
+    it('should update mergedName when valueChange fires on merged name input', () => {
+      const textBox = fixture.debugElement.query(By.css('dx-text-box'));
+      textBox.triggerEventHandler('valueChange', 'Custom Name');
+      expect(component.mergedName()).toBe('Custom Name');
+    });
+  });
+
+  describe('Template Interactions (Property Selection)', () => {
+    describe('when first property is selected', () => {
+      it('should enable the merged name input and set its value to the selected property name', () => {
+        // Arrange
+        const checkbox = fixture.debugElement.query(By.css('#merge-checkbox-propLength'));
+
+        // Act
+        checkbox.triggerEventHandler('change', {});
+        fixture.detectChanges();
+
+        // Assert against the DxTextBox component in the template
+        const mergedNameInput = fixture.debugElement.query(By.css('dx-text-box.merged-name-input')).componentInstance;
+        expect(mergedNameInput.disabled).toBe(false);
+        expect(mergedNameInput.value).toBe('Length Prop');
+      });
+
+      it('should keep the Merge button disabled when only one property is checked', () => {
+        // Arrange
+        const checkbox = fixture.debugElement.query(By.css('#merge-checkbox-propLength'));
+
+        // Act
+        checkbox.triggerEventHandler('change', {});
+        fixture.detectChanges();
+
+        // Assert against the actual DOM button
+        const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
+        expect(mergeButton.nativeElement.disabled).toBe(true);
+      });
+
+      it('should disable checkboxes and apply .disabled-row class for properties with mismatched types', () => {
+        // Arrange
+        const checkbox = fixture.debugElement.query(By.css('#merge-checkbox-propLength'));
+
+        // Act
+        checkbox.triggerEventHandler('change', {});
+        fixture.detectChanges();
+
+        // Assert area and volume checkboxes are disabled in the DOM
+        const areaCheckbox = fixture.debugElement.query(By.css('#merge-checkbox-propArea'));
+        const volumeCheckbox = fixture.debugElement.query(By.css('#merge-checkbox-propVolume'));
+        expect(areaCheckbox.nativeElement.disabled).toBe(true);
+        expect(volumeCheckbox.nativeElement.disabled).toBe(true);
+
+        // Assert visual class is applied to rows
+        const disabledRows = fixture.debugElement.queryAll(By.css('.disabled-row'));
+        expect(disabledRows.length).toBeGreaterThan(0);
+      });
+
+      it('should not disable checkboxes for properties with matching types in the DOM', () => {
+        // Arrange
+        fixture.componentRef.setInput('activeColumnsList', [
+          { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+          { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        ]);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        const firstCheckbox = fixture.debugElement.query(By.css('#merge-checkbox-propLength1'));
+
+        // Act
+        firstCheckbox.triggerEventHandler('change', {});
+        fixture.detectChanges();
+
+        // Assert
+        const secondCheckbox = fixture.debugElement.query(By.css('#merge-checkbox-propLength2'));
+        expect(secondCheckbox.nativeElement.disabled).toBe(false);
+      });
+    });
+
+    describe('when second property of same type is selected', () => {
+      beforeEach(() => {
+        fixture.componentRef.setInput('activeColumnsList', [
+          { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+          { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        ]);
+        component.ngOnInit();
+        fixture.detectChanges();
+      });
+
+      it('should enable the Merge button when two properties are checked', () => {
+        // Act
+        fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+        fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+        fixture.detectChanges();
+
+        // Assert against the actual DOM button
+        const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
+        expect(mergeButton.nativeElement.disabled).toBe(false);
+      });
+
+      it('should not change the merged name input value when selecting additional properties', () => {
+        // Act
+        fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+        fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+        fixture.detectChanges();
+
+        // Assert against the DxTextBox component in the template
+        const mergedNameInput = fixture.debugElement.query(By.css('dx-text-box.merged-name-input')).componentInstance;
+        expect(mergedNameInput.value).toBe('Length Prop 1');
+      });
+    });
+
+    describe('when deselecting from 2+ selections down to 1', () => {
+      beforeEach(() => {
+        fixture.componentRef.setInput('activeColumnsList', [
+          { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+          { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        ]);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        // Check both
+        fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+        fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+        fixture.detectChanges();
+      });
+
+      it('should keep the merged name input unchanged when deselecting leaving one still selected', () => {
+        // Act - Deselect second
+        fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+        fixture.detectChanges();
+
+        // Assert
+        const mergedNameInput = fixture.debugElement.query(By.css('dx-text-box.merged-name-input')).componentInstance;
+        expect(mergedNameInput.value).toBe('Length Prop 1');
+      });
+
+      it('should disable the Merge button in the DOM when selections drop below 2', () => {
+        // Act - Deselect second
+        fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+        fixture.detectChanges();
+
+        // Assert
+        const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
+        expect(mergeButton.nativeElement.disabled).toBe(true);
+      });
+    });
+
+    describe('when all properties are deselected', () => {
+      beforeEach(() => {
+        const checkbox = fixture.debugElement.query(By.css('#merge-checkbox-propLength'));
+        checkbox.triggerEventHandler('change', {}); // Select
+        fixture.detectChanges();
+        checkbox.triggerEventHandler('change', {}); // Deselect
+        fixture.detectChanges();
+      });
+
+      it('should reset and disable the merged name input in the template', () => {
+        const mergedNameInput = fixture.debugElement.query(By.css('dx-text-box.merged-name-input')).componentInstance;
+        expect(mergedNameInput.value).toBe('');
+        expect(mergedNameInput.disabled).toBe(true);
+      });
+
+      it('should ensure the Merge button is disabled in the template', () => {
+        const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
+        expect(mergeButton.nativeElement.disabled).toBe(true);
+      });
+
+      it('should remove .disabled-row classes and enable all DOM checkboxes', () => {
+        // Assert no rows have the disabled class
+        const disabledRows = fixture.debugElement.queryAll(By.css('.disabled-row'));
+        expect(disabledRows.length).toBe(0);
+
+        // Assert all checkboxes are re-enabled
+        const checkboxes = fixture.debugElement.queryAll(By.css('input[type="checkbox"]'));
+        checkboxes.forEach((cb) => {
+          expect(cb.nativeElement.disabled).toBe(false);
+        });
+      });
     });
   });
 });

@@ -18,6 +18,8 @@ import {
   ModusWcNumberInputComponent,
   ModusWcTooltipComponent,
   ModusWcModalComponent,
+  ModusWcDropdownMenuComponent,
+  ModusWcMenuItemComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   ModalComponent,
@@ -44,6 +46,7 @@ import {
   ThemePreference,
   STORAGE_KEYS,
   extractModusValue,
+  PresetShareTarget,
 } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -295,14 +298,19 @@ const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
       'projectsTableView',
       'projectsCardEdit',
       'projectsCardPreview',
-      'projectInfoPanel',
-      'projectDashboardStats',
-      'projectDashboardWorkPackages',
-      'projectDashboard3dModels',
-      'projectCorsaViews',
-      'projectFilesTab',
-      'projectActivityTab',
-      'projectEdit',
+      'projectDetails',
+      'projectDetailsDashboard',
+      'projectDetailsDashboardStatusBanner',
+      'projectDetailsDashboardStats',
+      'projectDetailsDashboardWorkPackages',
+      'projectDetailsDashboard3dModels',
+      'projectDetailsCorsaViews',
+      'projectDetailsFilesTab',
+      'projectDetailsWorkPackages',
+      'projectDetailsBomTab',
+      'projectDetailsActivityTab',
+      'projectDetailsInfoPanel',
+      'projectDetailsEdit',
       'projectSettingsIntegrations',
     ],
   },
@@ -449,6 +457,8 @@ const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(FEATURE_VISIBILITY_GROUPS
     MiniSidenavComponent,
     ModusWcNumberInputComponent,
     ModusWcModalComponent,
+    ModusWcDropdownMenuComponent,
+    ModusWcMenuItemComponent,
     SettingsShopStructureComponent,
     SettingsRoutingRulesComponent,
     SettingsTeamMembersComponent,
@@ -735,6 +745,18 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }))
   );
   readonly selectedFeatureVisibilityPreset = computed(() => this.activeFeatureVisibilityPreset()?.id ?? '');
+  readonly canUseFeatureVisibilityLocalOverrides = this.featureVisibilityService.canUseLocalOverrides;
+
+  getPresetShareMenuLabel(target: PresetShareTarget): string {
+    const labels: Record<PresetShareTarget, string> = {
+      local: 'Copy Local URL',
+      dev: 'Copy for Dev',
+      stg: 'Copy for Stg',
+      prod: 'Copy for Prod',
+    };
+    return labels[target];
+  }
+
   openCreatePresetModal(): void {
     (document.getElementById('create-preset-modal') as HTMLDialogElement | null)?.showModal();
   }
@@ -746,6 +768,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly editingPresetId = signal<string | null>(null);
   readonly editingPresetOverrides = signal<Record<FeatureFlagKey, boolean> | null>(null);
   readonly editingPresetPreferences = signal<DeploymentPreferences>({});
+  readonly editingPresetLabel = signal('');
+  readonly editingPresetDescription = signal('');
   readonly newPresetId = signal('');
   readonly newPresetLabel = signal('');
   readonly newPresetDescription = signal('');
@@ -1943,21 +1967,37 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const preset = this.activeFeatureVisibilityPreset();
     if (!preset) return;
     this.featureVisibilityService.saveCurrentStateToPreset(preset.id);
-    this.toastService.success(`Saved current visibility to "${preset.label}"`);
-    this.syncPresetToDevServer(preset.id, preset.overrides);
+    const updatedPreset = this.featureVisibilityPresets().find((p) => p.id === preset.id);
+    this.toastService.success(`Saved current visibility to "${updatedPreset?.label ?? preset.label}"`);
+    this.syncPresetToDevServer(preset.id, updatedPreset?.overrides ?? preset.overrides, {
+      label: updatedPreset?.label,
+      description: updatedPreset?.description,
+    });
   }
 
-  private syncPresetToDevServer(presetId: string, overrides: Record<FeatureFlagKey, boolean>): void {
+  private syncPresetToDevServer(
+    presetId: string,
+    overrides: Record<FeatureFlagKey, boolean>,
+    metadata?: { label?: string; description?: string },
+  ): void {
     const payloadOverrides = Object.entries(overrides).reduce<Record<string, boolean>>((acc, [key, value]) => {
       acc[key] = value;
       return acc;
     }, {});
 
+    const payload: Record<string, unknown> = { id: presetId, overrides: payloadOverrides };
+    if (metadata?.label !== undefined) {
+      payload['label'] = metadata.label;
+    }
+    if (metadata?.description !== undefined) {
+      payload['description'] = metadata.description;
+    }
+
     const FV_SYNC_SERVER = 'http://localhost:4250/fv/sync-preset';
     fetch(FV_SYNC_SERVER, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: presetId, overrides: payloadOverrides }),
+      body: JSON.stringify(payload),
     })
       .then((res) => {
         if (res.ok) {
@@ -1984,6 +2024,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.editingPresetId.set(preset.id);
     this.editingPresetOverrides.set({ ...preset.overrides });
     this.editingPresetPreferences.set({ ...preset.preferences });
+    this.editingPresetLabel.set(preset.label);
+    this.editingPresetDescription.set(preset.description ?? '');
   }
 
   onCancelEditPreset(): void {
@@ -1996,6 +2038,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.editingPresetId.set(null);
     this.editingPresetOverrides.set(null);
     this.editingPresetPreferences.set({});
+    this.editingPresetLabel.set('');
+    this.editingPresetDescription.set('');
   }
 
   onToggleEditingPresetFlag(flagKey: FeatureFlagKey): void {
@@ -2067,11 +2111,23 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const overrides = this.editingPresetOverrides();
     if (!preset || !overrides) return;
 
+    const label = this.editingPresetLabel().trim() || preset.id;
+    const description = this.editingPresetDescription().trim();
+
+    this.featureVisibilityService.updatePresetMetadata(preset.id, label, description);
     this.featureVisibilityService.updatePresetOverrides(preset.id, overrides);
     this.featureVisibilityService.updatePresetPreferences(preset.id, this.editingPresetPreferences());
-    this.syncPresetToDevServer(preset.id, overrides);
-    this.toastService.success(`Saved "${preset.label}" preset`);
+    this.syncPresetToDevServer(preset.id, overrides, { label, description });
+    this.toastService.success(`Saved "${label}" preset`);
     this.onCancelEditPreset();
+  }
+
+  onEditingPresetLabelChange(event: CustomEvent<string> | Event): void {
+    this.editingPresetLabel.set(extractModusValue(event));
+  }
+
+  onEditingPresetDescriptionChange(event: CustomEvent<string> | Event): void {
+    this.editingPresetDescription.set(extractModusValue(event));
   }
 
   onCreatePresetFromActive(): void {
@@ -2092,7 +2148,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.newPresetDescription().trim() || `Custom preset based on ${sourcePreset?.label ?? 'current visibility'}`,
       overrides
     );
-    this.syncPresetToDevServer(presetId, overrides);
+    const label = this.newPresetLabel().trim() || presetId;
+    const description =
+      this.newPresetDescription().trim() || `Custom preset based on ${sourcePreset?.label ?? 'current visibility'}`;
+    this.syncPresetToDevServer(presetId, overrides, { label, description });
     this.toastService.success(`Created "${this.newPresetLabel().trim() || presetId}" preset`);
     this.newPresetId.set('');
     this.newPresetLabel.set('');
@@ -2132,7 +2191,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
       `Duplicate of ${preset.label}`,
       { ...preset.overrides }
     );
-    this.syncPresetToDevServer(duplicateId, preset.overrides);
+    this.syncPresetToDevServer(duplicateId, preset.overrides, {
+      label: `${preset.label} Copy`,
+      description: `Duplicate of ${preset.label}`,
+    });
     this.toastService.success(`Duplicated "${preset.label}"`);
   }
 
@@ -2176,6 +2238,43 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!preset) return;
     this.featureVisibilityService.resetPresetToDefault(preset.id);
     this.toastService.info(`Reset "${preset.label}" preset to defaults`);
+  }
+
+  onSharePresetUrl(preset: FeatureVisibilityPreset, target: PresetShareTarget): void {
+    if (!this.featureVisibilityService.canUseLocalOverrides) return;
+
+    const url = this.featureVisibilityService.generateShareableUrlForEnv(preset.id, target);
+    const envLabel = target === 'local' ? 'local' : target.charAt(0).toUpperCase() + target.slice(1);
+    void this.copyFeatureVisibilityShareUrl(url, `Copied ${envLabel} URL for "${preset.label}"`);
+  }
+
+  onCopyCurrentFeatureVisibilityStateUrl(): void {
+    if (!this.featureVisibilityService.canUseLocalOverrides) return;
+    const url = this.featureVisibilityService.generateShareableUrl('state');
+    void this.copyFeatureVisibilityShareUrl(url, 'Copied current feature visibility URL');
+  }
+
+  private async copyFeatureVisibilityShareUrl(url: string, successMessage: string): Promise<void> {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else if (typeof document !== 'undefined') {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'absolute';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } else {
+        throw new Error('Clipboard unavailable');
+      }
+      this.toastService.success(successMessage);
+    } catch {
+      this.toastService.info('Could not copy URL to clipboard');
+    }
   }
 
   // Preview mode removed to reduce UX ambiguity; selection now opens editor directly.

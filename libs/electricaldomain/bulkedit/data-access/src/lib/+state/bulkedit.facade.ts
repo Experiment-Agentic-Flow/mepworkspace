@@ -1,9 +1,9 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { select, Store } from '@ngrx/store';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { select, Store } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
+import { BatchCalculateCurrentRequest, BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
 import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
@@ -179,6 +179,13 @@ export class BulkEditFacade {
   }
 
   /**
+   * Calculates the current value for multiple loads in a batch.
+   */
+  batchCalculateCurrent(request: BatchCalculateCurrentRequest): void {
+    this.store.dispatch(BulkEditActions.batchCalculateCurrent({ request }));
+  }
+
+  /**
    * Sends all proposed load states to the batch-apply endpoint.
    */
   batchApplyLoads(projectId: string, proposedStates: ViewLoad[]): void {
@@ -187,5 +194,13 @@ export class BulkEditFacade {
 
   updateExtraInfo(extraInfo: BulkEditExtraInfo): void {
       this.store.dispatch(BulkEditActions.updateExtraInfo({ ExtraInfo: extraInfo }));
+  }
+
+  //Bulk edit Distribution Boards
+  bulkDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoards);
+  bulkDistributionBoardsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoardsLoaded);
+
+  getBulkDistributionBoards(projectId: string, loadIds?: string[] | null): void {
+    this.store.dispatch(BulkEditActions.getBulkDistributionBoards({ projectId, loadIds }));
   }
 }

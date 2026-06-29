@@ -62,4 +62,31 @@ describe('WpFormDatesComponent', () => {
     expect(subject.form.getRawValue().fabricationStartDate).toBeNull();
     expect(validityChangeSpy).toHaveBeenCalled();
   });
+
+  it('should not require dueDate when statusIsReady is false by default', () => {
+    expect(subject.form.controls.dueDate.hasError('required')).toBe(false);
+    expect(subject.form.valid).toBe(true);
+  });
+
+  it('should make dueDate required and emit false validity when statusIsReady becomes true', () => {
+    const validityChangeSpy = jest.spyOn(subject.validityChange, 'emit');
+    (subject as any).statusIsReady = signal(true);
+    TestBed.flushEffects();
+    expect(subject.form.controls.dueDate.hasError('required')).toBe(true);
+    expect(subject.form.valid).toBe(false);
+    expect(validityChangeSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should remove dueDate required when statusIsReady changes back to false', () => {
+    const readySignal = signal(false);
+    (subject as any).statusIsReady = readySignal;
+    TestBed.flushEffects();
+    readySignal.set(true);
+    TestBed.flushEffects();
+    expect(subject.form.controls.dueDate.hasError('required')).toBe(true);
+    readySignal.set(false);
+    TestBed.flushEffects();
+    expect(subject.form.controls.dueDate.hasError('required')).toBe(false);
+    expect(subject.form.valid).toBe(true);
+  });
 });

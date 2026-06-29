@@ -1,0 +1,30 @@
+﻿import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, input, output, viewChild } from '@angular/core';
+
+@Component({
+  selector: 'mep-confirmation-modal',
+  imports: [],
+  templateUrl: './confirmation-modal.component.html',
+  styleUrls: ['./confirmation-modal.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+export class ConfirmationModalComponent {
+  private readonly modalElement = viewChild<ElementRef<HTMLElement>>('modalElement');
+
+  readonly title = input<string>('');
+  readonly message = input<string>('');
+  readonly confirmButtonText = input<string>('OK');
+  readonly cancelButtonText = input<string>('Cancel');
+  readonly confirmButtonColor = input<string>('danger');
+  readonly confirmed = output<boolean>();
+
+  open(): void {
+    const dialog = this.modalElement()?.nativeElement.querySelector<HTMLDialogElement>('dialog');
+    dialog?.showModal();
+  }
+
+  confirm(isConfirmed: boolean): void {
+    const dialog = this.modalElement()?.nativeElement.querySelector<HTMLDialogElement>('dialog');
+    dialog?.close();
+    this.confirmed.emit(isConfirmed);
+  }
+}

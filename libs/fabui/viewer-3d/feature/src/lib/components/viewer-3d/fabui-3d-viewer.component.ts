@@ -5,7 +5,9 @@ import { init, loadRemote } from '@module-federation/runtime';
 
 // Always request the manifest through the same-origin /fabshop3d reverse-proxy.
 // This avoids browser CORS issues in both localhost (proxy.conf.json) and cloud (nginx.conf).
-const remoteEntry = `${window.location.origin}/fabshop3d/mf-manifest.json`;
+//const remoteEntry = `${window.location.origin}/fabshop3d/mf-manifest.json`;
+const remoteEntry = 'https://dev-fabshop3d.mepdevelopment.net/mf-manifest.json';
+//const remoteEntry = `http://localhost:4800/mf-manifest.json`;
 
 const remoteName = 'fab-3d-provider';
 
