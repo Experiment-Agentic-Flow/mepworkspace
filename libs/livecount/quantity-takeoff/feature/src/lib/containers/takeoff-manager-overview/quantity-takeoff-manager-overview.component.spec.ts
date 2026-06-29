@@ -98,6 +98,16 @@ describe('TakeoffManagerOverviewComponent', () => {
 
       expect(updateDimensionsSpy).toHaveBeenCalled();
     });
+
+    it('should not call updateDimensions when resizedGridHeight is not in changes', () => {
+      const updateDimensionsSpy = jest.spyOn(component.takeoffItemGrid.itemsGrid.dxGrid.instance, 'updateDimensions');
+
+      component.ngOnChanges({
+        someOtherInput: new SimpleChange(null, 'value', false),
+      });
+
+      expect(updateDimensionsSpy).not.toHaveBeenCalled();
+    });
   });
 
   it('should emit selected Takeoff Id From Grid', () => {

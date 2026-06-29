@@ -43,7 +43,7 @@ import {
   QTO_HUB_NAME,
 } from '../models/signalr-hub.models';
 
-const ngrxSignalr = {
+export const ngrxSignalr = {
   switchMapHubToAction,
   startSignalRHub,
   createSignalRHub,
@@ -110,6 +110,9 @@ export class QuantityTakeoffSignalREffects {
           actions.push(ngrxSignalr.stopSignalRHub(this.getOrchestratorHub(prevGroupId)));
         }
 
+        // `current` is always truthy here: `startWith(null)` puts null only as the first
+        // element, so `pairwise()` never produces a pair where the second item is null.
+        /* istanbul ignore else */
         if (current) {
           const [customerId, userId, estimateId] = current;
           const groupId = this.getGroupId(customerId, userId, estimateId);
