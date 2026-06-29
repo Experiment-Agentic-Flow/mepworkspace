@@ -311,8 +311,10 @@ export class ConnectFileProcessor {
         return; // No valid children, skip this group entirely
       }
 
-      // Add child items to result
-      result.push(...childItems);
+      // Add child items to result (loop avoids stack overflow with 10K+ items per group)
+      for (let i = 0; i < childItems.length; i++) {
+        result.push(childItems[i]);
+      }
 
       const headerRecord = this.createHeaderRecord(childItems, groupKey, modelId);
       // Add header to headerRecords for later change set application
@@ -323,7 +325,9 @@ export class ConnectFileProcessor {
     headerRecords.forEach((header) => {
       this.applyChangeSetToItem(header, changeSetMap.get(header.id), psetDefMap);
     });
-    result.push(...headerRecords);
+    for (let i = 0; i < headerRecords.length; i++) {
+      result.push(headerRecords[i]);
+    }
     return result;
   }
 

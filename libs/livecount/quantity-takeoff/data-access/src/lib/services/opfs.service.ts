@@ -396,6 +396,10 @@ export class OPFSService {
    * Helper method to write JSON data to a file using a FileSystemFileHandle
    * Uses gzip compression via streaming pipeline to reduce storage requirements
    * and minimize memory pressure for large datasets.
+   *
+   * For arrays, serialization is streamed element-by-element (in batches) to avoid
+   * V8's ~512 MB maximum string length limit on JSON.stringify for large collections.
+   *
    * @param fileHandle The file handle to write to
    * @param data The data to write as JSON
    * @param errorContext Context information for error messages
@@ -406,27 +410,26 @@ export class OPFSService {
       const writableStream = await fileHandle.createWritable();
 
       try {
-        // Serialize JSON to bytes
-        const jsonString = JSON.stringify(data);
-        const jsonBytes = new TextEncoder().encode(jsonString);
+        const encoder = new TextEncoder();
 
-        // Create a readable stream from the JSON bytes
-        const readableStream = new ReadableStream({
-          start(controller) {
-            controller.enqueue(jsonBytes);
-            controller.close();
-          },
-        });
+        // Stream JSON serialization to avoid V8's max string length limit.
+        // Arrays are serialized element-by-element; non-arrays directly.
+        const readableStream = Array.isArray(data)
+          ? this.createArrayJsonStream(data, encoder)
+          : new ReadableStream({
+              start(controller) {
+                controller.enqueue(encoder.encode(JSON.stringify(data)));
+                controller.close();
+              },
+            });
 
         // Pipe through gzip compression directly into the writable file stream
-        // The output starts with gzip magic bytes (0x1f 0x8b) — no text marker needed
         await readableStream
           .pipeThrough(new CompressionStream('gzip'))
           .pipeTo(writableStream);
 
         return true;
       } catch (err) {
-        // Log the error
         console.error(`Error saving ${errorContext}:`, err);
 
         // Attempt to close the stream if pipeTo didn't complete
@@ -436,13 +439,54 @@ export class OPFSService {
           // Stream may already be closed by pipeTo on error
         }
 
-        // Return false to indicate failure
         return false;
       }
     } catch (err) {
       console.error(`Failed to write ${errorContext}:`, err);
-      return false; // Return false to indicate failure
+      return false;
     }
+  }
+
+  /**
+   * Creates a pull-based ReadableStream that emits a JSON array in batches.
+   * Each pull serializes up to BATCH_SIZE elements individually, keeping string
+   * allocations small and avoiding V8's ~512 MB string length limit.
+   *
+   * Pull-based streaming provides back-pressure: the next batch is only serialized
+   * when the compression pipeline is ready to consume it, reducing peak memory.
+   */
+  private createArrayJsonStream(data: unknown[], encoder: TextEncoder): ReadableStream<Uint8Array> {
+    let index = 0;
+    const BATCH_SIZE = 100;
+
+    return new ReadableStream({
+      pull(controller) {
+        if (data.length === 0) {
+          controller.enqueue(encoder.encode('[]'));
+          controller.close();
+          return;
+        }
+
+        const end = Math.min(index + BATCH_SIZE, data.length);
+        let chunk = '';
+
+        for (let i = index; i < end; i++) {
+          chunk += (i === 0 ? '[' : ',') + JSON.stringify(data[i]);
+        }
+
+        index = end;
+
+        if (index >= data.length) {
+          chunk += ']';
+        }
+
+        controller.enqueue(encoder.encode(chunk));
+
+        if (index >= data.length) {
+          controller.close();
+        }
+      },
+    });
   }
 
   /**
