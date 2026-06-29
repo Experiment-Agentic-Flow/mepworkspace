@@ -46,7 +46,7 @@
               </input-label>
             </div>
             <div class="col-10">
-              <bs-check-box-combo-box id="sumto-baseRateList" icon="arrow_drop_down" iconSize="24px" fontSize="14px"
+              <bs-check-box-combo-box id="sumto-baseRateList-{{userRateColumnRow.id}}" icon="arrow_drop_down" iconSize="24px" fontSize="14px"
                 height="37px" width="100%" menuWidth="100%"
                 [placeholder]="tl('labEqRateTable.customRateSidePanelLabels.allBaseRateColumns')"
                 [cssBorderBottom]="'#EAEAEF'" [itemsSource]="allBaseRateColumns" [includeSelectAllOption]="includeSelectAllOption"
@@ -63,7 +63,7 @@
               </input-label>
             </div>
             <div class="col-10">
-              <bs-combo-box #bsComboBoxValueType id="valueType" [itemsSource]="customRateColumnValueType"
+              <bs-combo-box #bsComboBoxValueType id="valueType-{{userRateColumnRow.id}}" [itemsSource]="customRateColumnValueType"
                 [selectedValue]="selectedType ? selectedType.id : undefined" (onItem)="typeChanged($event)" height="37px"
                 width="100%" menuWidth="100%" placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.type') }}"
                 icon="arrow_drop_down" iconColor="#363545" iconSize="24px" fontSize="14px" [cssBorderBottom]="'#EAEAEF'">
@@ -79,7 +79,7 @@
                 </input-label>
               </div>
               <div class="col-10">
-                <bs-combo-box #bsComboBoxRateColumns id="rateColumns" [itemsSource]="allBaseRateAndCustomRateColumns"
+                <bs-combo-box #bsComboBoxRateColumns id="rateColumns-{{userRateColumnRow.id}}" [itemsSource]="allBaseRateAndCustomRateColumns"
                   [selectedValue]="selectedRateColumn? selectedRateColumn.id : undefined"
                   (onItem)="applyToRateColumnChanged($event)" height="37px" width="100%" menuWidth="100%"
                   placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.chooseRateColumns') }}"

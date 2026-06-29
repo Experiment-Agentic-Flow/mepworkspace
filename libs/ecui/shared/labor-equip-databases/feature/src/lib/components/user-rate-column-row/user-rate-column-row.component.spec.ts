@@ -217,6 +217,36 @@ describe('LabEqUserRateColumnRowComponent', () => {
       expect(component.allUserRateColumnRows.length).toBe(1);
       expect(component.allColumns.length).toBe(1);
     });
+
+    it('should preserve isExpanded state when rate table settings update', () => {
+      // Arrange
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.id = '22';
+      userRateColumn.name = 'ExpandedCol';
+      userRateColumn.valueType = LabEqUserRateColumnType.Amount;
+      userRateColumn.sumTo = [];
+      userRateColumn.applyTo = '';
+
+      const existingRow = new UserRateColumnRow(userRateColumn);
+      existingRow.isExpanded = true;
+      component.userRateColumnRow = existingRow;
+
+      const labEqRateTableDto = new LabEqRateTableDto();
+      labEqRateTableDto.id = '1';
+      labEqRateTableDto.name = 'Test';
+      labEqRateTableDto.userRateColumns = [userRateColumn];
+      labEqRateTableDto.baseRateColumns = [];
+
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(labEqDbsFacade, 'getUpdatedRateTable$', 'get').mockReturnValue(of(labEqRateTableDto));
+      jest.spyOn(labEqDbsFacade, 'getUpdatedRateTableSettings$', 'get').mockReturnValue(of(labEqRateTableDto));
+
+      // Act
+      component.ngOnInit();
+
+      // Assert
+      expect(component.userRateColumnRow.isExpanded).toBe(true);
+    });
   });
 
   describe('applyToRateColumnChanged', () => {

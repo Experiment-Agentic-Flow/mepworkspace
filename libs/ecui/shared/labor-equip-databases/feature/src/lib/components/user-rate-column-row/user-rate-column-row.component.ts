@@ -95,8 +95,10 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
           
           if (this.userRateColumnRow?.userRateColumn) {
             const ucr = this.userRateColumnRow.userRateColumn;
+            const wasExpanded = this.userRateColumnRow.isExpanded;
             const col = this.allUserRateColumnRows.find(i => i.userRateColumn.id === ucr.id);
             if (col) {
+              col.isExpanded = wasExpanded;
               this.setUserRateColumnRow = col;
             }
           }
