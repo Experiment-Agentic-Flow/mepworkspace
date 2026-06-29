@@ -40,48 +40,6 @@ import { BasePage } from "./base.page";
  *  - Replace Item button:   `#replaceItemButton`
  */
 
-/**
- * All visible cell values read from the **Selected Replacement** grid row
- * (`#selectedReplacedItemGrid`) before the Replace Item button is clicked.
- *
- * Column order is verified against
- * `takeoff-selected-replacement-item-grid-column-definition.ts`:
- *
- * | aria-colindex | dataField       | type    |
- * |---------------|-----------------|---------|
- * | 1             | catalogNumber   | text    |
- * | 2             | itemDescription | text    |
- * | 3             | sizeString      | text    |
- * | 4             | measureType     | text    |
- * | 5             | itemType        | text    |
- * | 6             | manufacturer    | text    |
- * | 7             | netPrice        | numeric |
- * | 8             | labor           | numeric |
- * | 9             | priceQuantity   | numeric |
- * | 10            | laborQuantity   | numeric |
- *
- * Numeric fields (`netPrice`, `labor`, `priceQuantity`, `laborQuantity`) are
- * returned as raw formatted display strings (e.g. `"1,767.30"`, `"2.531"`).
- * The caller must strip formatting (currency symbols, commas) before comparing
- * against backend numeric values.
- */
-export interface SelectedReplacementCells {
-  /** Catalog number, e.g. `"TP7152"`. */
-  catalogNumber: string;
-  itemDescription: string;
-  sizeString: string;
-  /** Translated measure-type label shown in the grid cell (e.g. `"Count"`). */
-  measureType: string;
-  itemType: string;
-  manufacturer: string;
-  /** Raw formatted price string, e.g. `"1,767.30"` or `"$1,767.30"`. Strip before `Number()`. */
-  netPrice: string;
-  /** Raw formatted labor string, e.g. `"2.531"`. */
-  labor: string;
-  priceQuantity: string;
-  laborQuantity: string;
-}
-
 export class ReplaceItemPanelPage extends BasePage {
   /**
    * The open inner panel div — use this for visibility assertions.
@@ -255,69 +213,6 @@ export class ReplaceItemPanelPage extends BasePage {
         `Selected Replacement grid row must contain catalog number ` +
         `"${expectedCatalogNumber}".`,
     }).toContainText(expectedCatalogNumber, { timeout: 5_000 });
-  }
-
-  /**
-   * Read the text content of **every visible cell** in the Selected Replacement
-   * grid row and return it as a {@link SelectedReplacementCells} object.
-   *
-   * All ten cells are read in parallel via `Promise.all` for speed.
-   * Call this after {@link verifySelectedReplacement} so the row is confirmed
-   * visible before reading.
-   *
-   * Because the replace API (`POST .../components/replace`) returns an empty
-   * body, this method is the **only reliable source** for the replacement
-   * item's catalog attributes before the request fires.
-   */
-  async readSelectedReplacementCells(): Promise<SelectedReplacementCells> {
-    const row = this.selectedReplacementRows.first();
-    await expect(row, {
-      message:
-        "Selected Replacement grid is empty — call verifySelectedReplacement() first.",
-    }).toBeVisible({ timeout: 5_000 });
-
-    const cell = (idx: number): Promise<string> =>
-      row
-        .locator(`td[aria-colindex="${idx}"]`)
-        .innerText()
-        .then((t) => t.trim());
-
-    const [
-      catalogNumber,
-      itemDescription,
-      sizeString,
-      measureType,
-      itemType,
-      manufacturer,
-      netPrice,
-      labor,
-      priceQuantity,
-      laborQuantity,
-    ] = await Promise.all([
-      cell(1),
-      cell(2),
-      cell(3),
-      cell(4),
-      cell(5),
-      cell(6),
-      cell(7),
-      cell(8),
-      cell(9),
-      cell(10),
-    ]);
-
-    return {
-      catalogNumber,
-      itemDescription,
-      sizeString,
-      measureType,
-      itemType,
-      manufacturer,
-      netPrice,
-      labor,
-      priceQuantity,
-      laborQuantity,
-    };
   }
 
   /**

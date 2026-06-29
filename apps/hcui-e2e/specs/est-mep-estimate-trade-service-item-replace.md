@@ -1,6 +1,6 @@
 # EstMep - Trade Service Item Replace (UI) Test Plan
 
-Jira: HON-38717
+Jira: HON-38725
 
 ## Application overview
 

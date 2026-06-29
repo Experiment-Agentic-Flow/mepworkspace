@@ -7,9 +7,20 @@
 
 import { test, expect } from "../../fixtures/index";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
+import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
 
-test.describe("Trade Service Replace Item (UI)", () => {
+/**
+ * Replace a count-based Trade Service item from the audit trail via the
+ * Replace Item slider panel.
+ *
+ * The test creates the line item through the takeoff API first, then opens
+ * the audit-trail replace workflow, verifies the selected replacement row,
+ * and confirms the replace request updates the audit-trail row. Cleanup runs
+ * in afterEach so any created line item is removed even when the test fails.
+ */
+
+test.describe("Audit trail - Trade Service Replace Item (Single instance)", () => {
   test.setTimeout(300_000);
 
   /** Captured from the line-item create POST so afterEach can delete it. */
@@ -18,6 +29,8 @@ test.describe("Trade Service Replace Item (UI)", () => {
   let estimateIdForCleanup: string | undefined;
 
   test.beforeEach(() => {
+    // Reset cleanup state for each test run so afterEach only deletes the
+    // line item created by the current scenario.
     createdLineItemId = undefined;
     estimateIdForCleanup = undefined;
   });
@@ -163,6 +176,10 @@ test.describe("Trade Service Replace Item (UI)", () => {
       rawPayload,
       "Replace request must carry a JSON body with a replacementComponent field"
     ).toBeTruthy();
+    expect(
+      rawPayload?.["isReplaceAllInstances"],
+      "Replace request must target a single instance only"
+    ).toBe(false);
     const rc = rawPayload?.["replacementComponent"];
     expect(rc, "replacementComponent must be present in the replace request payload").toBeTruthy();
     const rcObj = rc as Record<string, unknown>;
@@ -187,7 +204,7 @@ test.describe("Trade Service Replace Item (UI)", () => {
     // POST returns an empty body so the server-assigned id may be unknown).
     try {
       const auditItems = await estimatesApi.getAuditTrailItems(estimateIdForCleanup!);
-      const normalize = (await import("../../pages/audit-trail-grid.page")).AuditTrailGridPage.normalizeCellText;
+      const normalize = AuditTrailGridPage.normalizeCellText;
       const targetDesc = normalize(String(rcObj["itemDescription"]));
       for (const item of auditItems as Record<string, unknown>[]) {
         const apiDesc = typeof item["itemDescription"] === "string" ? normalize(item["itemDescription"]) : "";
