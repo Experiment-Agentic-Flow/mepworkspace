@@ -10,7 +10,7 @@ import {
   CircleStyle,
   DrawingCount,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -49,6 +49,7 @@ import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.tool-handler';
 
 describe('LengthTakeoffAnnotationToolHandler', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationsApi: AnnotationsApi;
   let annotationSaveProcessor: AnnotationSaveProcessor;
@@ -82,6 +83,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         return signal({} as Style);
       },
     });
+
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
@@ -176,6 +180,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
@@ -1707,14 +1712,13 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect(runInfo.isNew).toBe(false);
       });
 
-      it('should add distinct AllCounts on drawingCount from first circle on "Add To Run" for multi page annotations', () => {
+      it('should add distinct AllCounts on drawingCount from circle which contains multi-page information on "Add To Run" for multi page annotations', () => {
         jest
           .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
           .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: 'existing-group-id' }));
         jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(undefined));
 
-        const existFirstCircle = spyResults.Selector.getObjectGroup[0];
-        const existingFirstCircleAllCounts = [
+        const existingAllCounts = [
           {
             revisionId: 'drawing_A-Id',
             linkPointId: 'drawing_B-link-point-Id',
@@ -1735,15 +1739,15 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           },
         ];
 
-        existFirstCircle.multiDrawingLink = {
-          LinkRevisionId: 'drawing_A-Id',
+        (annotationObjectInfo.getNonPendingMultiDrawingLink as jest.Mock).mockReturnValue({
+          linkRevisionId: 'drawing_A-Id',
           linkDrawingName: 'Drawing_A',
           linkPointId: 'drawing_A-link-point-Id',
           linkGroupId: 'drawing_A-group-Id',
           thisRevisionId: 'drawing_B-Id',
           thisDrawingName: 'drawing_B-Id',
-          allCounts: existingFirstCircleAllCounts,
-        };
+          allCounts: existingAllCounts,
+        });
 
         tool.onMouseMove({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
@@ -1753,8 +1757,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           .lastCall[0] as MultiPageRunInfo;
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
-        expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[0])).toEqual(true);
-        expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[1])).toEqual(true);
+        expect(runInfo.drawingCounts.includes(existingAllCounts[0])).toEqual(true);
+        expect(runInfo.drawingCounts.includes(existingAllCounts[1])).toEqual(true);
       });
     });
 
