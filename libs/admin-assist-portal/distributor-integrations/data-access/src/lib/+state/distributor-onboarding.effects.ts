@@ -28,6 +28,9 @@ import {
   ModifyCommentSuccess,
   ModifyTransition,
   ModifyTransitionFailure,
+  ModifyTransitionStep,
+  ModifyTransitionStepFailure,
+  ModifyTransitionStepSuccess,
   ModifyTransitionSuccess
 } from './distributor-onboarding.actions';
 import { catchError, map, of, switchMap } from 'rxjs';
@@ -138,6 +141,26 @@ export class DistributorOnboardingEffects {
           catchError((error) => {
             console.error('Modify Transition Error:', error);
             return of(new ModifyTransitionFailure(error));
+          })
+        );
+      })
+  ));
+
+  modifyTransitionStep$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.ModifyTransitionStep),
+      switchMap((action: ModifyTransitionStep) => {
+        return this.distributorOnboardingService.updateTransitionStep(action.transitionStepId, action.request).pipe(
+          map((response: HttpResponse<void>) => {
+            if(response.status === 204) {
+              return new ModifyTransitionStepSuccess();
+            } else {
+              return new ModifyTransitionStepFailure('Failed to modify transition step.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Modify Transition Step Error:', error);
+            return of(new ModifyTransitionStepFailure(error));
           })
         );
       })

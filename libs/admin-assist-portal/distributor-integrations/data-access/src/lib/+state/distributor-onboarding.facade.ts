@@ -14,7 +14,8 @@ import {
   LoadIntegrationDetails, 
   LoadIntegrations, 
   ModifyComment, 
-  ModifyTransition
+  ModifyTransition,
+  ModifyTransitionStep
 } from "./distributor-onboarding.actions";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { map, Observable } from "rxjs";
@@ -46,6 +47,8 @@ export class DistributorOnboardingFacade {
   isModifyCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentFailure)) as Observable<void>;
   isModifyTransitionSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionSuccess)) as Observable<void>;
   isModifyTransitionFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionFailure)) as Observable<void>;
+  isModifyTransitionStepSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionStepSuccess)) as Observable<void>;
+  isModifyTransitionStepFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionStepFailure)) as Observable<void>;
   isLoadIntegrationsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationsFailure)) as Observable<void>;
   isLoadIntegrationDetailsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure)) as Observable<void>;
   isLoadActivitiesFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadActivitiesFailure)) as Observable<void>;
@@ -71,6 +74,10 @@ export class DistributorOnboardingFacade {
 
   updateTransition(transitionId: string, request: Array<PatchOperation>) {
     this.store.dispatch(new ModifyTransition(transitionId, request));
+  }
+
+  updateTransitionStep(transitionStepId: string, request: Array<PatchOperation>) {
+    this.store.dispatch(new ModifyTransitionStep(transitionStepId, request));
   }
 
   getIntegrations() {

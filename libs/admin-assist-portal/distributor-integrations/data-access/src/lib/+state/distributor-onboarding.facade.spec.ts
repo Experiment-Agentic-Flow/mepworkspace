@@ -13,7 +13,8 @@ import {
   LoadIntegrationDetails, 
   LoadIntegrations, 
   ModifyComment, 
-  ModifyTransition 
+  ModifyTransition, 
+  ModifyTransitionStep
 } from "./distributor-onboarding.actions";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
@@ -159,6 +160,19 @@ describe('Distributor Onboarding Facade', () => {
     getTestScheduler().flush();
 
     expect(dispatchSpy).toHaveBeenCalledWith(new ModifyTransition(transitionId, [updateRequest]));
+  });
+
+  it(`should dispatch 'ModifyTransitionStep' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    const transitionStepId = 'transition-step-123';
+    const updateRequest: PatchOperation = { op: "Add", path: "/transitionStep", value: "updated" };
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    component.updateTransitionStep(transitionStepId, [updateRequest]);
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new ModifyTransitionStep(transitionStepId, [updateRequest]));
   });
 
   it(`should dispatch 'LoadIntegrations' action`, () => {
@@ -354,6 +368,27 @@ describe('Distributor Onboarding Facade', () => {
     actions$.next(new DistributorOnboardingActions.ModifyTransitionFailure({ error: 'error' }));
 
     expect(emits[0]).toEqual(new DistributorOnboardingActions.ModifyTransitionFailure({ error: 'error' }));
+  });
+
+  it('should capture modify transition step success action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+
+    subject.isModifyTransitionStepSuccess$.subscribe((success) => emits.push(success));
+
+    actions$.next(new DistributorOnboardingActions.ModifyTransitionStepSuccess());
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.ModifyTransitionStepSuccess());
+  });
+
+  it('should capture modify transition step failure action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+    subject.isModifyTransitionStepFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new DistributorOnboardingActions.ModifyTransitionStepFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.ModifyTransitionStepFailure({ error: 'error' }));
   });
 
   it('should capture load integrations failure action', () => {
