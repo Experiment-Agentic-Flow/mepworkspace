@@ -3,9 +3,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { filter, skipWhile, take } from 'rxjs/operators';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 
 /**
  * HCUI-specific content for the autocount designation slot in `mep-autocount-review-panel`.
@@ -27,7 +29,7 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
   standalone: false,
 })
 export class AutocountDesignationPanelComponent implements OnInit {
-  private readonly autocountFacade = inject(AutocountFacade);
+  private readonly graphicalTakeoffFacade = inject(GraphicalTakeoffFacade);
   private readonly schedulesApi = inject(SchedulesApi);
   private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
   private readonly estimatesApi = inject(EstimatesApi);
@@ -37,14 +39,14 @@ export class AutocountDesignationPanelComponent implements OnInit {
    * Observable emitted by `mep-autocount-review-panel` when Draw & Close is triggered.
    * Passed via `ngTemplateOutlet` context — see `designationPanelContext` on the review panel.
    */
-  @Input() drawAndCloseTrigger$?: Observable<void>;
+  @Input() drawAndCloseTrigger$?: Observable<ResultsToDraw>;
 
   /** Callback provided by the review panel to close the panel after the commit sequence completes. */
   @Input() onClose?: () => void;
 
   readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
 
-  private readonly selectedSearch = this.autocountFacade.selectedSearch;
+  //private readonly selectedSearch = this.graphicalTakeoffFacade.selectedSearch;
 
   private readonly linkedDesignation = computed(() => {
     const search = this.selectedSearch();
@@ -72,14 +74,15 @@ export class AutocountDesignationPanelComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.drawAndCloseTrigger$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+    this.drawAndCloseTrigger$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((resultsToDraw) => {
       if (this.useTakeoffDesignation()) {
-        this.onClose?.();
-        // this.autocountFacade.designationCommitInProgress$.pipe(
-        //   skipWhile((inProgress) => !inProgress),
-        //   filter((inProgress) => !inProgress),
-        //   take(1)
-        // ).subscribe(() => this.onClose?.());
+        const designation = this.linkedDesignation();       
+        this.graphicalTakeoffFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
+        this.graphicalTakeoffFacade.designationCommitInProgress$.pipe(
+          skipWhile((inProgress) => !inProgress),
+          filter((inProgress) => !inProgress),
+          take(1)
+        ).subscribe(() => this.onClose?.());
       } else {
         this.onClose?.();
       }

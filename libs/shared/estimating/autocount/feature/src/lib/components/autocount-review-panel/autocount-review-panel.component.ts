@@ -36,7 +36,7 @@ export class AutocountReviewPanelComponent {
    * Trigger emitted when Draw & Close is invoked while a designation template is present.
    * The template component subscribes via `drawAndCloseTrigger$` context and calls `onClose` when ready.
    */
-  private readonly _drawAndCloseTrigger = new Subject<void>();
+  private readonly _drawAndCloseTrigger = new Subject<ResultsToDraw>();
   readonly designationPanelContext = {
     drawAndCloseTrigger$: this._drawAndCloseTrigger.asObservable(),
     onClose: () => this.close.emit(),
@@ -181,62 +181,65 @@ export class AutocountReviewPanelComponent {
     }
   }
 
-  private drawSelectedMatches() {
+  private drawSelectedMatches(drawResults = true): ResultsToDraw | undefined {
     if (this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols) {
       // toggle adding missed symbols off to commit any pending symbols before drawing
       this.autocountFacade.toggleAddingMissedSymbols();
     }
 
-    this.autocountFacade.uncountedMatches$.pipe(take(1)).subscribe((uncountedMatches) => {
-      const selectedMatches = uncountedMatches.filter((match) => match.selected);
-      if (!selectedMatches.length) {
-        return;
-      }
+    const selectedMatches = (this.uncountedMatches() ?? []).filter((match) => match.selected);
+    if (!selectedMatches.length) {
+      return undefined;
+    }
 
-      const style = this.getJobStyle(this.selectedAutoCountStyleId());
+    const style = this.getJobStyle(this.selectedAutoCountStyleId());
 
-      const resultsToDraw: ResultsToDraw = {
-        searchId: this.searchResult().searchId,
-        matches: selectedMatches,
-        style: style,
-        layerId: this.selectedAutoCountLayerId(),
-        sourceName: this.searchResult().name,
-        addingMissedSymbols: false,
-        annotationDescription: this.primarySearch().name,
-      };
-      this.autocountFacade.drawResults(resultsToDraw);
+    const resultsToDraw: ResultsToDraw = {
+      searchId: this.searchResult().searchId,
+      matches: selectedMatches,
+      style: style,
+      layerId: this.selectedAutoCountLayerId(),
+      sourceName: this.searchResult().name,
+      addingMissedSymbols: false,
+      annotationDescription: this.primarySearch().name,
+    };
 
-      if (this.aiSymbolLibrary() && this.addToAILibrary) {
-        const createAISymbolsRequest = {
-          className: this.searchResult().name,
-          category: this.searchResult().category,
-          drawingUrl: this.drawingsApi.selectedDrawing()?.pngPath,
-          bBoxes: resultsToDraw.matches.map((match) => ({
-            centerX: match.centerX,
-            centerY: match.centerY,
-            width: match.width,
-            height: match.height,
-          })),
-        };
-        this.autocountFacade.createAISymbols(createAISymbolsRequest);
-      }
+    if (drawResults) {
+      this.autocountFacade.drawAndSaveSearchResults(resultsToDraw);
+    }
 
-      this.logger.track('AutoCountDrawResults', {
-        type: this.searchResult().isAutomated
-          ? this.searchResult().isAutoScheduleDetection
-            ? 'Schedule search (AI)'
-            : 'Generic symbol recognition (AI)'
-          : 'Manual',
+    if (this.aiSymbolLibrary() && this.addToAILibrary) {
+      const createAISymbolsRequest = {
+        className: this.searchResult().name,
         category: this.searchResult().category,
-        searchName: this.searchResult().name,
-        numberOfDrawResults: selectedMatches.length,
-      });
+        drawingUrl: this.drawingsApi.selectedDrawing()?.pngPath,
+        bBoxes: resultsToDraw.matches.map((match) => ({
+          centerX: match.centerX,
+          centerY: match.centerY,
+          width: match.width,
+          height: match.height,
+        })),
+      };
+      this.autocountFacade.createAISymbols(createAISymbolsRequest);
+    }
 
-      this.updateSearchStyleAndLayer(style.id);
-
-      // we make sure that the results are deselected after drawing
-      this.selectAll(false);
+    this.logger.track('AutoCountDrawResults', {
+      type: this.searchResult().isAutomated
+        ? this.searchResult().isAutoScheduleDetection
+          ? 'Schedule search (AI)'
+          : 'Generic symbol recognition (AI)'
+        : 'Manual',
+      category: this.searchResult().category,
+      searchName: this.searchResult().name,
+      numberOfDrawResults: selectedMatches.length,
     });
+
+    this.updateSearchStyleAndLayer(style.id);
+
+    // we make sure that the results are deselected after drawing
+    this.selectAll(false);
+
+    return resultsToDraw;
   }
 
   onReviewInGrid() {
@@ -252,18 +255,28 @@ export class AutocountReviewPanelComponent {
   }
 
   onDrawAndContinue() {
+   if (this.resolvedDesignationTemplate) {
+      // Build the ResultsToDraw without drawing — delegate drawing + close to the template component.
+      const resultsToDraw = this.drawSelectedMatches(false);
+      if (resultsToDraw) {
+        this._drawAndCloseTrigger.next(resultsToDraw);
+      }
+      return;
+    }
     this.drawSelectedMatches();
   }
 
   onDrawAndClose() {
-    this.drawSelectedMatches();
     if (this.resolvedDesignationTemplate) {
-      // Delegate the close sequence to the projected template component via context.
-      this._drawAndCloseTrigger.next();
+      // Build the ResultsToDraw without drawing — delegate drawing + close to the template component.
+      const resultsToDraw = this.drawSelectedMatches(false);
+      if (resultsToDraw) {
+        this._drawAndCloseTrigger.next(resultsToDraw);
+      }
       return;
-    } else {
-      this.close.emit();
     }
+    this.drawSelectedMatches();
+    this.close.emit();
   }
 
   private getJobStyle(activeStyleId: string): Style {
@@ -317,18 +330,11 @@ export class AutocountReviewPanelComponent {
   }
 
   private buildMatchSelections(confidence: number): MatchSelection[] {
-    const matchSelections: MatchSelection[] = [];
-    this.autocountFacade.uncountedMatches$.pipe(take(1)).subscribe((uncountedMatches) => {
-      uncountedMatches.forEach((match) => {
-        const matchConfidence = match.confidence * 100;
-        matchSelections.push({
-          searchId: this.searchResult().searchId,
-          className: match.className,
-          selected: matchConfidence >= confidence,
-        });
-      });
-    });
-    return matchSelections;
+    return (this.uncountedMatches() ?? []).map((match) => ({
+      searchId: this.searchResult().searchId,
+      className: match.className,
+      selected: match.confidence * 100 >= confidence,
+    }));
   }
 
   toggleAddToAILibrary() {
