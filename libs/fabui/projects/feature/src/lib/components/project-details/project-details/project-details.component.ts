@@ -8,7 +8,7 @@ import {
   ModusWcButton,
   ModusWcIcon,
   ModusWcSkeleton,
-  ModusWcTabs,
+  ModusWcTabs
 } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { buildReturnUrlLink } from '../../../return-url.helper';

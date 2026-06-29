@@ -19,7 +19,8 @@ export class ProjectModelsComponent {
   protected readonly modelCounts = signal<{ ingested: number; total: number }>({ ingested: 0, total: 0 });
   protected readonly modelCountsLabel = computed(() => {
     const { ingested, total } = this.modelCounts();
-    return total > 0 ? `${ingested} / ${total}` : '0';
+    //return total > 0 ? `${ingested} / ${total}` : '0';
+    return total > 0 ? `${total}` : '0';
   });
 
   onModelSelected(model: IModel): void {
