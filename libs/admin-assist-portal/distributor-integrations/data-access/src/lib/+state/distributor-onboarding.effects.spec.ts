@@ -16,6 +16,8 @@ import { Activity } from '../models/responses/activity.model';
 import { CreateTransition } from '../models/requests/create-transition.model';
 import { TransitionCreated } from '../models/responses/transition-created.model';
 import { CreateComment } from '../models/requests/create-comment.model';
+import { TransitionStepCreated } from '../models/responses/transition-step-created.model';
+import { CreateTransitionStep } from '../models/requests/create-transition-step.model';
 
 describe('Distributor Onboarding Effects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -108,6 +110,7 @@ describe('Distributor Onboarding Effects', () => {
   const mockDistributorOnboardingService = {
     createComment: jest.fn(),
     createTransition: jest.fn(),
+    createTransitionStep: jest.fn(),
     updateComment: jest.fn(),
     updateTransition: jest.fn(),
     getIntegrations: jest.fn(),
@@ -259,6 +262,71 @@ describe('Distributor Onboarding Effects', () => {
 
       expect(createTransitionSpy).toHaveBeenCalled();
       expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.AddTransitionFailure('Failed to add transition.'));
+    });
+  });
+
+  describe('addTransitionStep$', () => {
+    it('should dispatch the AddTransitionStepSuccess action when add transition step operation succeeds', () => {
+      let request: CreateTransitionStep = { startTransitionStep: true, transitionId: 'transition-123', transitionStepStatus: 'test' };
+      actions$ = of(new DistributorOnboardingActions.AddTransitionStep(request));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createTransitionStepSpy = jest
+        .spyOn(distributorOnboardingService, 'createTransitionStep')
+        .mockReturnValue(of({ transitionStepId: 'transition-step-123' } as TransitionStepCreated));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addTransitionStep$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createTransitionStepSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.AddTransitionStepSuccess('transition-step-123'));
+    });
+
+    it('should dispatch the AddTransitionStepFailure action when add transition step operation fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      let request: CreateTransitionStep = { startTransitionStep: true, transitionId: 'transition-123', transitionStepStatus: 'test' };
+      actions$ = of(new DistributorOnboardingActions.AddTransitionStep(request));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createTransitionStepSpy = jest
+        .spyOn(distributorOnboardingService, 'createTransitionStep')
+        .mockReturnValue(throwError('Fake Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addTransitionStep$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createTransitionStepSpy).toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('Add Transition Step Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.AddTransitionStepFailure('Fake Error')
+      );
+
+      consoleSpy.mockRestore();
+    });
+
+    it('should dispatch the AddTransitionStepFailure action when add transition step operation returns invalid response', () => {
+      let request: CreateTransitionStep = { startTransitionStep: true, transitionId: 'transition-123', transitionStepStatus: 'test' };
+      actions$ = of(new DistributorOnboardingActions.AddTransitionStep(request));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createTransitionStepSpy = jest
+        .spyOn(distributorOnboardingService, 'createTransitionStep')
+        .mockReturnValue(of(undefined as any));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addTransitionStep$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createTransitionStepSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.AddTransitionStepFailure('Failed to add transition step.'));
     });
   });
 

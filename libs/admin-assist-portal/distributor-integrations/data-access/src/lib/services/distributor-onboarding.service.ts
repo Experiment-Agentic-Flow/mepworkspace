@@ -12,6 +12,8 @@ import { PatchOperation } from "../models/requests/patch-operation.model";
 import { Activity } from "../models/responses/activity.model";
 import { CreateTransition } from "../models/requests/create-transition.model";
 import { TransitionCreated } from "../models/responses/transition-created.model";
+import { TransitionStepCreated } from "../models/responses/transition-step-created.model";
+import { CreateTransitionStep } from "../models/requests/create-transition-step.model";
 
 @Injectable({
   providedIn: 'root',
@@ -25,6 +27,10 @@ export class DistributorOnboardingService {
 
   createTransition(request: CreateTransition): Observable<TransitionCreated> {
     return this.httpClient.post<TransitionCreated>(`${this.baseUri}/transitions`, request);
+  }
+
+  createTransitionStep(request: CreateTransitionStep): Observable<TransitionStepCreated> {
+    return this.httpClient.post<TransitionStepCreated>(`${this.baseUri}/transitionSteps`, request);
   }
 
   updateComment(commentId: string, request: Array<PatchOperation>): Observable<HttpResponse<void>> {

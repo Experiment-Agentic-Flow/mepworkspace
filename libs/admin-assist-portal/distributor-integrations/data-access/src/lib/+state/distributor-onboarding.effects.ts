@@ -7,6 +7,9 @@ import {
   AddCommentSuccess,
   AddTransition,
   AddTransitionFailure,
+  AddTransitionStep,
+  AddTransitionStepFailure,
+  AddTransitionStepSuccess,
   AddTransitionSuccess,
   DistributorOnboardingActionTypes, 
   GenerateIntegrationsReport, 
@@ -31,6 +34,7 @@ import { catchError, map, of, switchMap } from 'rxjs';
 import { CommentCreated } from '../models/responses/comment-created.model';
 import { HttpResponse } from '@angular/common/http';
 import { TransitionCreated } from '../models/responses/transition-created.model';
+import { TransitionStepCreated } from '../models/responses/transition-step-created.model';
 
 @Injectable()
 export class DistributorOnboardingEffects {
@@ -74,6 +78,26 @@ export class DistributorOnboardingEffects {
           catchError((error) => {
             console.error('Add Transition Error:', error);
             return of(new AddTransitionFailure(error));
+          })
+        );
+      })
+  ));
+
+  addTransitionStep$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.AddTransitionStep),
+      switchMap((action: AddTransitionStep) => {
+        return this.distributorOnboardingService.createTransitionStep(action.request).pipe(
+          map((transitionStepCreated: TransitionStepCreated) => {
+            if(transitionStepCreated) {
+              return new AddTransitionStepSuccess(transitionStepCreated.transitionStepId);
+            } else {
+              return new AddTransitionStepFailure('Failed to add transition step.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Add Transition Step Error:', error);
+            return of(new AddTransitionStepFailure(error));
           })
         );
       })
