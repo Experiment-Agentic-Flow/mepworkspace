@@ -89,6 +89,9 @@
     "applyChanges": "Appliquer les modifications",
     "warningMessage": "At least one property must be selected"
   },
+  "mergeTakeoff": {
+    "toolbarIconDisabledTooltip": "Sélectionnez au moins deux éléments de métré à fusionner"
+  },
   "deleteTakeoff": {
     "deleteEnabled": "Supprimer les composantes ou éléments",
     "deleteDisabled": "Sélectionnez les composantes ou éléments à supprimer",
