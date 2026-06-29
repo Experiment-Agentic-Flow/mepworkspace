@@ -56,6 +56,8 @@ describe('ContentListItemsGridComponent', () => {
       itemCreatedFailure$: EMPTY,
       itemUpdatedSuccess$: EMPTY,
       itemUpdatedFailure$: EMPTY,
+      itemListIdUpdatedSuccess$: EMPTY,
+      itemListIdUpdatedFailure$: EMPTY,
       itemDeletedFailure$: EMPTY,
       itemDeletedSuccess$: EMPTY,
       itemAddedSuccess$: EMPTY,
@@ -393,10 +395,10 @@ describe('ContentListItemsGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
-    it('should refresh the grid on itemUpdatedSuccess', () => {
+    it('should refresh the grid on itemListIdUpdatedSuccess', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
-      const itemUpdatedSuccessSubject = new Subject<any>();
-      contentListItemFacade.itemUpdatedSuccess$ = itemUpdatedSuccessSubject;
+      const itemListIdUpdatedSuccessSubject = new Subject<any>();
+      contentListItemFacade.itemListIdUpdatedSuccess$ = itemListIdUpdatedSuccessSubject;
 
       initializeComponent();
       component.mepGrid = <any>{
@@ -404,7 +406,7 @@ describe('ContentListItemsGridComponent', () => {
       };
 
       // Act
-      itemUpdatedSuccessSubject.next({});
+      itemListIdUpdatedSuccessSubject.next({});
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
@@ -1039,6 +1041,42 @@ describe('ContentListItemsGridComponent', () => {
 
         // Act
         updateFailureSubject.next({ itemId: 'item-id' });
+
+        // Assert
+        expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
+      });
+
+      it('should show success toast when an item list id has been updated with success', () => {
+        const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+        const updateSuccessSubject = new Subject<any>();
+        contentListItemFacade.itemListIdUpdatedSuccess$ = updateSuccessSubject;
+
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationSuccess');
+
+        initializeComponent();
+        component.mepGrid = <any>{
+          dxGrid: getMockDxDataGrid(),
+        };
+
+        // Act
+        updateSuccessSubject.next({});
+
+        // Assert
+        expect(toastService.toastOnOperationSuccess).toHaveBeenCalled();
+      });
+
+      it('should show error toast when an item list id failed to be updated', () => {
+        const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+        const updateFailureSubject = new Subject<any>();
+        contentListItemFacade.itemListIdUpdatedFailure$ = updateFailureSubject;
+
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationFailure');
+        initializeComponent();
+
+        // Act
+        updateFailureSubject.next({});
 
         // Assert
         expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
