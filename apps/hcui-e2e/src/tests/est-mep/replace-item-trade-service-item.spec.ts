@@ -9,7 +9,7 @@ import { test, expect } from "../../fixtures/index";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { EstimatePage } from "../../pages/estimate.page";
 
-test.describe("Estimate Items Tab — Trade Service Replace Item (UI)", () => {
+test.describe("Trade Service Replace Item (UI)", () => {
   test.setTimeout(300_000);
 
   /** Captured from the line-item create POST so afterEach can delete it. */
