@@ -194,7 +194,7 @@ export class BidBreakdownEffects {
       switchMap((action) =>
         this.bidBreakdownService.getBidBreakdowns(action.bidBreakdownDefinitionId).pipe(
           map((bidBreakdowns) =>
-            BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns, calculationStatus: 'NotFound' })
+            BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns, calculationStatus: 'CompletedCalculation' })
           ),
           catchError((error) => {
             return of(BidBreakdownActions.bidBreakdownsLoadError({ error }));
