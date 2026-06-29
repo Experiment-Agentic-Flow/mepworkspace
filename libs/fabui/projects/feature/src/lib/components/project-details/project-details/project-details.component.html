@@ -109,85 +109,12 @@
             >
               <div fabuiLeft class="wpmod--slot">
                 <div class="wpmod--slot-container">
-                  <fabui-layout [direction]="'column'" [fill]="'content'" class="wpmod--slot-container-layout">
-                    <div fabuiHeader class="wpmod--slot-header">
-                      <fabui-layout [direction]="'row'" [fill]="'content'" class="wpmod--slot-header-layout">
-                        <div fabuiLeft class="slot-title">Work Packages</div>
-                        <div fabuiContent>
-                          <modus-wc-badge
-                            [color]="'primary'"
-                            [size]="'md'"
-                            [variant]="'counter'"
-                          >0</modus-wc-badge>
-                        </div>
-                        <div fabuiRight>
-                          <!--/placeholder for right content/-->
-                        </div>
-                      </fabui-layout>
-                    </div>
-                    <div fabuiContent class="wpmod--slot-content">
-                      wp slot - wp list here...
-                    </div>
-                    <div fabuiFooter class="wpmod--slot-footer">
-                      wp slot - wp footer content here...
-                    </div>
-                  </fabui-layout>
+                  dashboard wplist component here...
                 </div>
               </div>
               <div fabuiRight class="wpmod--slot">
                 <div class="wpmod--slot-container">
-                  <fabui-layout [direction]="'column'" [fill]="'content'" class="wpmod--slot-container-layout">
-                    <div fabuiHeader class="wpmod--slot-header">
-                      <fabui-layout [direction]="'row'" [fill]="'content'" class="wpmod--slot-header-layout">
-                        <div fabuiLeft class="slot-title">3D Models</div>
-                        <div fabuiContent>
-                          <modus-wc-badge
-                            [color]="'primary'"
-                            [size]="'md'"
-                            [variant]="'counter'"
-                          >{{ modelCountsLabel() }}</modus-wc-badge>
-                        </div>
-                        <div fabuiRight>
-                          <!--/placeholder for right content/-->
-                        </div>
-                      </fabui-layout>
-                      <div class="wpmod--slot-header-actions">
-                        <modus-wc-button
-                          [type]="'button'"
-                          [size]="'md'"
-                          [shape]="'rectangle'"
-                          [variant]="'outlined'"
-                          [color]="'primary'"
-                          [fullWidth]="true"
-                          (buttonClick)="fetch3DModels()"
-                        >
-                          <modus-wc-icon name="cloud_download" size="md"></modus-wc-icon>
-                          Fetch New Models
-                        </modus-wc-button>
-                        <div class="wpmod--slot-header-actions-note">Check Trimble Connect for new models.</div>
-                      </div>
-                    </div>
-                    <div fabuiContent class="wpmod--slot-content">
-                      <fabui-project-models [projectId]="projectId()" (selectedModel)="onModelSelected($event)" (countsChange)="onModelCountsChange($event)" />
-                    </div>
-                    <div fabuiFooter class="wpmod--slot-footer">
-                      <!-- TODO: Create FabuiModusWcLink - replicate ModusWcButton styles and replace button - this should be a link to the 3D viewer page -->
-                      <!--
-                      <a [routerLink]="['/projects', projectId(), 'viewer-3d']">Open 3D Viewer</a>
-                      -->
-                      <modus-wc-button
-                        [type]="'button'"
-                        [size]="'md'"
-                        [shape]="'rectangle'"
-                        [variant]="'filled'"
-                        [color]="'primary'"
-                        [fullWidth]="true"
-                        (buttonClick)="navigate3DViewer()"
-                      >
-                        Open 3D Viewer
-                      </modus-wc-button>
-                    </div>
-                  </fabui-layout>
+                  <fabui-project-models [projectId]="projectId()" />
                 </div>
               </div>
             </fabui-layout>

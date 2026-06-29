@@ -59,26 +59,4 @@ describe('ProjectModelsComponent', () => {
     const childEl = fixture.debugElement.query(By.directive(ProjectModelsListComponent));
     expect(childEl.componentInstance.projectId).toBe('project-abc');
   });
-
-  it('should emit selectedModel when child emits selectedModel', () => {
-    const emitSpy = jest.spyOn(component.selectedModel, 'emit');
-    const model = createModel({ id: 'model-42' });
-
-    const childEl = fixture.debugElement.query(By.directive(ProjectModelsListComponent));
-    childEl.componentInstance.selectedModel.emit(model);
-    fixture.detectChanges();
-
-    expect(emitSpy).toHaveBeenCalledWith(model);
-  });
-
-  it('should emit countsChange when child emits countsChange', () => {
-    const emitSpy = jest.spyOn(component.countsChange, 'emit');
-    const counts = { ingested: 3, total: 7 };
-
-    const childEl = fixture.debugElement.query(By.directive(ProjectModelsListComponent));
-    childEl.componentInstance.countsChange.emit(counts);
-    fixture.detectChanges();
-
-    expect(emitSpy).toHaveBeenCalledWith(counts);
-  });
 });

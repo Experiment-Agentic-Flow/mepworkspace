@@ -1,3 +1,46 @@
-:host {
-  display: block;
+.gap {
+  gap: 1rem;
+  @media (max-width: 768px) {
+    gap: 0.5rem;
+  }
+}
+
+.models--layout {
+  @extend .gap;
+
+  & .models--header {
+    & .models--header-layout {
+      @extend .gap;
+      & .slot-title {
+        flex-grow: 1;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin: 0;
+        color: var(--modus-wc-color-base-content, #252a2e);
+        white-space: nowrap;
+      }
+    }
+
+    & .models--header-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: 1rem;
+      @media (max-width: 768px) {
+        padding-top: 0.5rem;
+      }
+      & .models--header-actions-note {
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: var(--fab-color-text-secondary);
+      }
+    }
+  }
+
+  & .models--content {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    overflow-y: auto;
+  }
 }
