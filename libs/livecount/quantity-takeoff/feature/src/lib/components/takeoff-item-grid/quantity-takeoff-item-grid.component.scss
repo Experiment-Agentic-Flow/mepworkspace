@@ -97,6 +97,12 @@
   .dx-datagrid tr.dx-freespace-row > td {
     border: none;
   }
+
+  .dx-toolbar .dx-toolbar-after {
+    button#commitAddTakeoffButton {
+      margin-right: 10px !important;
+    }
+  }
 }
 
 :host ::ng-deep .ng-select.ng-select-single .ng-select-container {
