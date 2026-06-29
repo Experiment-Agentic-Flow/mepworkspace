@@ -148,7 +148,7 @@ export class ContentListItemsGridComponent implements OnInit {
         this.reloadGrid();
       });
 
-      this.contentListItemFacade.itemUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.contentListItemFacade.itemListIdUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
         this.reloadGrid();
       });
 
