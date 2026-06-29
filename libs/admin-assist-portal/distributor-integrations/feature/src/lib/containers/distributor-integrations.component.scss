@@ -205,6 +205,11 @@
 }
 
 :host ::ng-deep {
+  .green-btn {
+    color: #006638 !important;
+    border-color: #006638 !important;
+  }
+
   .grey-btn {
     background-color: #F1F1F6 !important;
     border-color: #E0E1E9 !important;

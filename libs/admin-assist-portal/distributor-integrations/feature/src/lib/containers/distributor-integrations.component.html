@@ -185,10 +185,26 @@
                 <span class="section-title">{{t('integrationProgress')}}</span>
 
                 <div class="d-flex gap-10">
-                  <modus-wc-button color="secondary" variant="outlined" size="md">
-                    <modus-wc-icon name="pause_circle" variant="outlined" size="md"></modus-wc-icon>
-                    {{ t('placeOnHold') }}
-                  </modus-wc-button>
+                  <ng-container *ngIf="integration.currentTransitionStatus !== TransitionStatusEnum.IntegrationStarted">
+                    <modus-wc-button
+                      *ngIf="integration.status !== onHoldStatus; else resumeButton"
+                      color="secondary"
+                      variant="outlined"
+                      size="md">
+                      <modus-wc-icon name="pause_circle" variant="outlined" size="md"></modus-wc-icon>
+                      {{ t('placeOnHold') }}
+                    </modus-wc-button>
+                  
+                    <ng-template #resumeButton>
+                      <modus-wc-button
+                        custom-class="green-btn"
+                        variant="outlined"
+                        size="md">
+                        <modus-wc-icon name="triangle_right" variant="solid" size="xs"></modus-wc-icon>
+                        {{ t('resumeIntegration') }}
+                      </modus-wc-button>
+                    </ng-template>
+                  </ng-container>
 
                   <modus-wc-dropdown-menu button-color="primary" button-size="md" button-variant="filled" menu-offset="14" menu-placement="bottom-start" menu-size="md">
                     <div slot="button" class="d-flex gap-10">
@@ -196,11 +212,26 @@
                       <modus-wc-icon name="expand_more" size="sm"></modus-wc-icon>
                     </div>
                   
-                    <!-- This will be implemented in CONHI-71170 -->
-                    <!-- <div slot="menu"> 
-                      <modus-wc-menu-item [label]="t('start')" value="start"></modus-wc-menu-item>
-                      <modus-wc-menu-item [label]="t('advance')" value="advance"></modus-wc-menu-item>
-                    </div> -->
+                    <div slot="menu"> 
+                      <modus-wc-menu-item 
+                        *ngIf="integration.currentTransitionStatus === TransitionStatusEnum.IntegrationStarted"
+                        [label]="t('start')" 
+                        value="start"
+                        (itemSelect)="onStartNextStep(integrationDetails)">
+                      </modus-wc-menu-item>
+
+                      <modus-wc-menu-item 
+                        *ngIf="integration.currentTransitionStatus !== TransitionStatusEnum.IntegrationStarted" 
+                        [label]="t('complete')" 
+                        value="complete">
+                      </modus-wc-menu-item>
+
+                      <modus-wc-menu-item 
+                        *ngIf="integration.currentTransitionStatus !== TransitionStatusEnum.IntegrationStarted" 
+                        [label]="t('completeAndNext')" 
+                        value="completeAndNext">
+                      </modus-wc-menu-item>
+                    </div>
                   </modus-wc-dropdown-menu>
                 </div>
               </div>

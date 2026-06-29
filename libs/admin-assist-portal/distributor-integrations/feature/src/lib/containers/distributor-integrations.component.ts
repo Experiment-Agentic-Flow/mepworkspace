@@ -8,7 +8,8 @@ import {
   Report, 
   TransitionStatusEnum, 
   PatchOperation, 
-  workflowByIntegrationType
+  workflowByIntegrationType,
+  CreateTransition
 } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { filter, Subject, take, takeUntil } from 'rxjs';
@@ -49,6 +50,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   integrationDetails: IntegrationDetails | null = null;
   progressStages = Object.keys(TransitionStatusEnum);
   integrationTypes = Object.keys(IntegrationTypeEnum);
+  TransitionStatusEnum = TransitionStatusEnum;
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
 
   openUpdateHistoryModalEvent: EventEmitter<string> = new EventEmitter();
@@ -197,6 +199,34 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       }));
       
       this.showInternalSpinner = false;
+    });
+  }
+
+  onStartNextStep(integration: IntegrationDetails) {
+    this.showInternalSpinner = true;
+
+    const currentWorkflow = workflowByIntegrationType[integration.type];
+    const nextStep = currentWorkflow.find((step) => {
+      const transition = integration.transitions.find((t) => t.transitionStatus === step);
+      return !transition || !transition.finishedDateTimeUtc;
+    });
+
+    const request = {
+      integrationId: integration.integrationId,
+      transitionStatus: nextStep,
+      startTransition: true,
+    } as CreateTransition;
+
+    this.distributorOnboardingFacade.createTransition(request);
+
+    this.distributorOnboardingFacade.isAddTransitionSuccess$.pipe(take(1)).subscribe((_) => {
+      this.showInternalSpinner = false;
+      this.loadIntegrationDetails(integration.integrationId);
+    });
+
+    this.distributorOnboardingFacade.isAddTransitionFailure$.pipe(take(1)).subscribe((_) => {
+      this.showInternalSpinner = false;
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to start next step.', 'error'));
     });
   }
 
