@@ -18,6 +18,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import CustomStore from 'devextreme/data/custom_store';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../../tokens';
+import { Observable } from 'rxjs/internal/Observable';
 
 @Component({
   selector: 'mep-distributors-grid',
@@ -37,6 +38,7 @@ export class DistributorsGridComponent implements OnInit {
   displayEditDialog: boolean = false;
   isErpVendorVisible: boolean = false;
   private relationships: RelationshipResponse[] = [];
+  isSendToERPEnabled$: Observable<boolean>;
 
   constructor(
     private router: Router,
@@ -46,7 +48,9 @@ export class DistributorsGridComponent implements OnInit {
     private toastService: ToastService,
     private featureFlagsApi: FeatureFlagsApi,
     @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig,
-  ) {}
+  ) {
+    this.isSendToERPEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
+  }
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
@@ -100,7 +104,7 @@ export class DistributorsGridComponent implements OnInit {
 
     combineLatest([
       of(this.config.showRelationsAdditionalColumns),
-      this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP)),
+      this.isSendToERPEnabled$,
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(async ([areVisible, isSendEnabled]) => {
