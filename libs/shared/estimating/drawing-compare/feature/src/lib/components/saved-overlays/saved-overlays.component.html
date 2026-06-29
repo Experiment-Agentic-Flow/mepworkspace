@@ -16,11 +16,13 @@
       [(selectedItemKeys)]="selectedKeys"
     >
       <div *dxTemplate="let item of 'item'">
-        <div class="saved-overlay"
-        [title]="item.numberText | drawingFullName: item.name">
-          <div 
+        <div class="saved-overlay">
+          <mep-editable-field
             class="overlay-name"
-          >{{ item.numberText | drawingFullName: item.name }}</div>
+            [fieldValue]="item.name"
+            [textStyle]="'h6text'"
+            (onSave)="onSaveOverlayName($event, item)"
+          ></mep-editable-field>
           <div class="toggle-realign-buttons">
             <mep-toggle-button
               id="{{ 'savedOverlayToggle_' + item.id }}"

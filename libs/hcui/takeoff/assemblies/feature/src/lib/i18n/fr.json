@@ -52,6 +52,7 @@
   },
   "specializedTakeoffPanel": {
     "accessoriesTitle": "Accessoires",
+    "wiringTitle": "Câblage",
     "add": "Ajouter",
     "footerLabor": "Main d'œuvre (h)",
     "footerMaterial": "Matériel",

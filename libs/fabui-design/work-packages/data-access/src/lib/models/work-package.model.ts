@@ -240,15 +240,16 @@ export function isWorkPackagePendingModelDefinition(workPackage: WorkPackage): b
   return workPackage.assemblyCount === 0 && workPackage.totalItems === 0;
 }
 
-/** True when the WP has fabrication scope or a known runtime model assignment. */
+/** True when the WP has fabrication scope, a known runtime model assignment, or a static seed entry. */
 export function canOpenWorkPackageFocusView(
   workPackage: WorkPackage,
-  runtimeModelKey?: string | null
+  runtimeModelKey?: string | null,
+  hasSeedModel?: boolean
 ): boolean {
   if (!isWorkPackagePendingModelDefinition(workPackage)) {
     return true;
   }
-  return !!runtimeModelKey;
+  return !!runtimeModelKey || !!hasSeedModel;
 }
 
 /**

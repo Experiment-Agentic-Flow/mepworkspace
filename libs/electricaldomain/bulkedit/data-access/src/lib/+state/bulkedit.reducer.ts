@@ -2,6 +2,7 @@ import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
 import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BulkEditCableRowOptions, BulkEditEntity, BulkEditExtraInfo, BulkEditLoadRowOptions, BulkEditProtectiveDeviceRowOptions, CustomColumn, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from './bulkedit.models';
+import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -60,6 +61,11 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkLoads: DisplayableViewLoad[];
   bulkLoadsLoaded: boolean;
   bulkLoadsError?: string | null;
+
+  // Bulk Distribution Boards
+  bulkDistributionBoards: DisplayableDistributionBoard[];
+  bulkDistributionBoardsLoaded: boolean;
+  bulkDistributionBoardsError?: string | null;
 
   // Per-row cached load options, keyed by load ID
   loadRowOptions: { [loadId: string]: BulkEditLoadRowOptions };
@@ -122,6 +128,8 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   batchApplyResponseProtectiveDevices: null,
   waitForFilter: false,
   waitForExtraInfo: false,
+  bulkDistributionBoards: [],
+  bulkDistributionBoardsLoaded: false,
 });
 
 const reducer = createReducer(
@@ -151,7 +159,7 @@ const reducer = createReducer(
   })),
 
   // Row options with current state
-  on(BulkEditActions.getRowCableOptionsWithCurrentState, (state, { cableId, stateHash }) => ({
+  on(BulkEditActions.getRowCableOptionsWithCurrentState, (state, { cableId }) => ({
     ...state,
     rowOptions: {
       ...state.rowOptions,
@@ -483,7 +491,7 @@ const reducer = createReducer(
   on(BulkEditActions.updateBulkLoadRow, (state, { loadId, changes }) => ({
     ...state,
     bulkLoads: state.bulkLoads.map((load) =>
-      load.id === loadId ? { ...load, ...changes } : load
+      load.id === loadId ? applyLoadRowChanges(load, changes) : load
     ),
     modifiedLoadIds: state.modifiedLoadIds.includes(loadId)
       ? state.modifiedLoadIds // already tracked
@@ -508,7 +516,15 @@ const reducer = createReducer(
     const updatedLoads = state.bulkLoads.map((load) => {
       const result = response.results.find((r) => r.loadId === load.id);
       if (result?.currentState) {
-        return result.currentState;
+        const currentChanged = result.currentState.loading?.current !== load.loading?.current;
+        return {
+          ...result.currentState,
+          displayableLoading: {
+            ...load.displayableLoading,
+            ...result.currentState.displayableLoading,
+            ...(currentChanged && { currentIsCalculated: false }),
+          },
+        };
       }
       return load;
     });
@@ -542,6 +558,53 @@ const reducer = createReducer(
     batchUpdateError: error,
   })),
 
+  // Batch calculate current: lock the grid and track modified IDs
+  on(BulkEditActions.batchCalculateCurrent, (state, { request }) => {
+    const batchIds = request.items
+      .map((item) => item.loadId)
+      .filter((id): id is string => id != null && !state.modifiedLoadIds.includes(id));
+
+    return {
+      ...state,
+      batchUpdatingLoads: true,
+      batchUpdateError: null,
+      modifiedLoadIds: [...state.modifiedLoadIds, ...batchIds],
+    };
+  }),
+
+  // Batch calculate current success: update loading.current and unlock
+  on(BulkEditActions.batchCalculateCurrentSuccess, (state, { response }) => {
+    const updatedLoads = state.bulkLoads.map((load) => {
+      const result = response.results.find((r) => r.loadId === load.id);
+      if (result) {
+        return {
+          ...load,
+          loading: {
+            ...load.loading,
+            current: result.currentValue, // full precision stays here
+          },
+          displayableLoading: {
+            ...load.displayableLoading,
+            currentIsCalculated: true,
+          },
+        } as DisplayableViewLoad;
+      }
+      return load;
+    });
+
+    return {
+      ...state,
+      batchUpdatingLoads: false,
+      bulkLoads: updatedLoads,
+    };
+  }),
+
+  on(BulkEditActions.batchCalculateCurrentFailure, (state, { error }) => ({
+    ...state,
+    batchUpdatingLoads: false,
+    batchUpdateError: error,
+  })),
+
   // Batch apply for loads
   on(BulkEditActions.batchApplyLoads, (state) => ({
     ...state,
@@ -568,6 +631,23 @@ const reducer = createReducer(
       ...ExtraInfo,
     },
   })),
+  // Bulk distribution boards
+  on(BulkEditActions.getBulkDistributionBoards, (state) => ({
+    ...state,
+    bulkDistributionBoardsLoaded: false,
+    bulkDistributionBoardsError: null,
+  })),
+  on(BulkEditActions.getBulkDistributionBoardsSuccess, (state, { distributionBoards }) => ({
+    ...state,
+    bulkDistributionBoards: distributionBoards,
+    bulkDistributionBoardsLoaded: true,
+  })),
+  on(BulkEditActions.getBulkDistributionBoardsFailure, (state, { error }) => ({
+    ...state,
+    bulkDistributionBoardsLoaded: true,
+    bulkDistributionBoardsError: error,
+  })),
+
   on(BulkEditActions.updateExtraColumns, (state, { Columns }) => ({
     ...state,
     extraColumns: Columns,
@@ -582,4 +662,59 @@ const reducer = createReducer(
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {
   return reducer(state, action);
+}
+
+function applyLoadRowChanges(
+  load: DisplayableViewLoad,
+  changes: Record<string, any>
+): DisplayableViewLoad {
+  let updated = { ...load };
+
+  // Direct top-level fields (name, description, etc.)
+
+  // Destructuring with rest syntax: extract the 'truePower', 'currentIsCalculated', and 'designCurrent' properties from 'changes'
+  // into their own variables, and collect ALL remaining properties into 'topLevel' (e.g. name, description).
+  const { truePower, currentIsCalculated, designCurrent,  ...topLevel } = changes;
+
+  // Spread-merge: create a new object starting with all properties of 'updated' (the load),
+  // then overwrite any matching properties with those from 'topLevel'.
+  // This applies all "topLevel" field changes (e.g. name, description ) directly onto the load
+  // without touching the nested 'truePower' handling below.
+  updated = { ...updated, ...topLevel };
+
+  // Nested: truePower → displayableTruePower.calculatedTruePowerDisplayValue
+  if ('truePower' in changes) {
+    updated = {
+      ...updated,
+      displayableTruePower: {
+        ...updated.displayableTruePower,
+        calculatedTruePowerValue: changes['truePower'],
+        calculatedTruePowerDisplayValue: changes['truePower'],
+      },
+    };
+  }
+
+  // Nested: currentIsCalculated → displayableLoading.currentIsCalculated
+  if ('currentIsCalculated' in changes) {
+    updated = {
+      ...updated,
+      displayableLoading: {
+        ...updated.displayableLoading,
+        currentIsCalculated: changes['currentIsCalculated'],
+      },
+    };
+  }
+
+  // Nested: designCurrent → loading.current
+  if ('designCurrent' in changes) {
+    updated = {
+      ...updated,
+      loading: {
+        ...(updated.loading as any),
+        current: changes['designCurrent'],
+      },
+    };
+  }
+
+  return updated;
 }

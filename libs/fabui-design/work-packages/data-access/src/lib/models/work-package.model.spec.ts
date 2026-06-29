@@ -59,4 +59,20 @@ describe('canOpenWorkPackageFocusView', () => {
     // Assert
     expect(result).toBe(false);
   });
+
+  it('should allow focus when seed model exists even if counts are zero', () => {
+    const wp = baseWp({ assemblyCount: 0, totalItems: 0 });
+
+    const result = canOpenWorkPackageFocusView(wp, undefined, true);
+
+    expect(result).toBe(true);
+  });
+
+  it('should block focus when pending model has neither runtime key nor seed model', () => {
+    const wp = baseWp({ assemblyCount: 0, totalItems: 0 });
+
+    const result = canOpenWorkPackageFocusView(wp, null, false);
+
+    expect(result).toBe(false);
+  });
 });

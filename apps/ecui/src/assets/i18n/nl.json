@@ -2376,7 +2376,7 @@
       "allBaseRateColumns": "nl - All Base Rate columns",
       "type": "nl - Type",
       "percentRate": "nl - % Rate",
-      "applyTo": "nl - Apply to",
+      "applyTo": "nl - Percent of",
       "name": "nl - Name",
       "chooseRateColumns": "nl - Choose rate columns"
     },

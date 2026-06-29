@@ -10,6 +10,7 @@ import {
   MappingField,
   FileCalculation,
   GetComparisonResultsResponse,
+  CalculationChangesResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -158,6 +159,19 @@ export const saveAndConfirmCalculationsSuccess = createAction(
 );
 export const saveAndConfirmCalculationsFailure = createAction(
   '[FileProcessing Calculations Step Page] Save And Confirm Calculations Failure',
+  props<{ error: string }>()
+);
+
+export const getCalculationChanges = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculation Changes',
+  props<{ fileId: string }>()
+);
+export const getCalculationChangesSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculation Changes Success',
+  props<{ changes: CalculationChangesResponse }>()
+);
+export const getCalculationChangesFailure = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculation Changes Failure',
   props<{ error: string }>()
 );
 
