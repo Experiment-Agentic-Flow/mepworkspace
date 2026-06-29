@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy, s
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { AssemblyMember, AssemblyDto, Item, BrowserListItem, AssemblyMemberType, AssemblyMemberItem, AssemblyMemberItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMember, AssemblyDto, Item, BrowserListItem, AssemblyMemberType, AssemblyMemberItem, AssemblyMemberItemDto, BrowserSingleSelectData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Variable, FormulaTools, Formula, FormulaMetaData, FormulaDefinitionChanges} from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath, FocusHelper, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
@@ -105,6 +105,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   memberTypeSource: {id: string, name: string }[] = [];
 
   selectedMemberTypeId : string;
+  private browserSingleSelectData = new BrowserSingleSelectData();
 
   private readonly destroyRef = inject(DestroyRef);
 
