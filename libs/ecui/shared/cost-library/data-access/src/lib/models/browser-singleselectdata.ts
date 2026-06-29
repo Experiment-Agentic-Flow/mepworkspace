@@ -19,7 +19,7 @@ export class BrowserSingleSelectData {
   pickChooseButtonLabel: string;
   singleSelectStatusMessage: string;
   searchPlaceholder: string;
-  initializeToItemId: string;
+  initializeToItemId: string | undefined;
   unitTypeName: string;
   costLibraryId: string;  // can be used to decide which WBSes to make available 
   costLibraryItems: { id: string, description: string, takeoffUnit: string}[]; // undefined means use, otherwise load from costLibrary
