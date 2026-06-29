@@ -77,6 +77,7 @@ import { SharedEstimatingContentProviderTrimbleLibraryDataAccessModule } from '@
 import { SharedEstimatingContentProviderTrimbleLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
+import { TRIMBLE_SEARCH_PROVIDER_CONFIGS } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
@@ -223,6 +224,7 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
+import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -232,6 +234,10 @@ const providers: EnvironmentProviders | Provider = [
   {
     provide: ENVIRONMENT_REGION,
     useFactory: () => env.environment.region,
+  },
+  {
+    provide: TRIMBLE_SEARCH_PROVIDER_CONFIGS,
+    useFactory: () => inject(TrimbleContentExplorerSearchConfigFactory).getSearchConfigs(),
   },
   {
     provide: TERMS_CONFIG_COMMON_TAG,

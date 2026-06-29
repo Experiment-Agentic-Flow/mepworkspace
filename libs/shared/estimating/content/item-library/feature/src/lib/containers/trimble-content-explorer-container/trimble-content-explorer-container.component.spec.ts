@@ -5,22 +5,20 @@ import {
   ContentSearchProviderConfig,
   SharedContentUnifiedSearchFeatureModule,
 } from '@hcworkspace/shared/content/unified-search/feature';
-import { MockModule, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { TRIMBLE_SEARCH_PROVIDER_CONFIGS } from '../../tokens/search-provider-configs.token';
+import { MockModule } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
 import { TrimbleContentExplorerGridComponent } from '../../components/trimble-content-explorer-grid/trimble-content-explorer-grid.component';
 import { TrimbleContentExplorerContainerComponent } from './trimble-content-explorer-container.component';
-import { TrimbleContentExplorerSearchConfigFactory } from '../services/factories/trimble-content-explorer-search-config.factory';
 
 describe('TrimbleContentExplorerContainerComponent', () => {
   let component: TrimbleContentExplorerContainerComponent;
   let fixture: ComponentFixture<TrimbleContentExplorerContainerComponent>;
-  let searchConfigFactoryMock: TrimbleContentExplorerSearchConfigFactory;
+  let searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   beforeEach(async () => {
     jest.resetAllMocks();
-    searchConfigFactoryMock = MockService(TrimbleContentExplorerSearchConfigFactory, {
-      getSearchConfigs: jest.fn().mockReturnValue(EMPTY),
-    });
+    searchProviderConfigs$ = EMPTY;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -30,7 +28,7 @@ describe('TrimbleContentExplorerContainerComponent', () => {
         TrimbleContentExplorerGridComponent,
       ],
       providers: [
-        { provide: TrimbleContentExplorerSearchConfigFactory, useValue: searchConfigFactoryMock },
+        { provide: TRIMBLE_SEARCH_PROVIDER_CONFIGS, useFactory: () => searchProviderConfigs$ },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -43,7 +41,7 @@ describe('TrimbleContentExplorerContainerComponent', () => {
   }
 
   it('should create', () => {
-    const subject = TestBed.inject(TrimbleContentExplorerSearchConfigFactory);
+    const subject = TestBed.inject(TRIMBLE_SEARCH_PROVIDER_CONFIGS);
     expect(subject).toBeTruthy();
 
     initComponent();
@@ -70,7 +68,7 @@ describe('TrimbleContentExplorerContainerComponent', () => {
           providerName: 'Trade Service',
         },
       ] as ContentSearchProviderConfig[];
-      searchConfigFactoryMock.getSearchConfigs = jest.fn().mockReturnValue(of(contentConfig));
+      searchProviderConfigs$ = of(contentConfig);
 
       initComponent();
 
@@ -89,7 +87,7 @@ describe('TrimbleContentExplorerContainerComponent', () => {
           },
         },
       ] as ContentSearchProviderConfig[];
-      searchConfigFactoryMock.getSearchConfigs = jest.fn().mockReturnValue(of(contentConfig));
+      searchProviderConfigs$ = of(contentConfig);
 
       initComponent();
 

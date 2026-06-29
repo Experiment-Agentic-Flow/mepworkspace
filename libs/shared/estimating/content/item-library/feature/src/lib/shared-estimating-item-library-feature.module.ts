@@ -13,7 +13,6 @@ import { ItemLibraryToolbarComponent } from './components/item-library-toolbar/i
 import { ItemLibraryContainerComponent } from './containers/item-library/item-library-container.component';
 import { TrimbleContentExplorerContainerComponent } from './containers/trimble-content-explorer-container/trimble-content-explorer-container.component';
 import { ItemLibraryListItemResolver } from './services/item-library-list-item.resolver';
-import { TrimbleContentExplorerSearchConfigFactory } from './containers/services/factories/trimble-content-explorer-search-config.factory';
 import { featureScopeFactory } from './transloco.scope';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -54,7 +53,6 @@ export const itemLibraryRoutes: Route[] = [
   declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
   exports: [ItemLibraryContainerComponent, ImportItemsComponent],
   providers: [
-    TrimbleContentExplorerSearchConfigFactory,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
