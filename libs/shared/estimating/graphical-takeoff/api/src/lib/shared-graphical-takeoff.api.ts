@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, CountTakeoffAnnotation, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -230,10 +230,21 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract setSplitMode(splitMode: boolean): void;
 
   /**
-   * Draws the search results on the canvas.
+   * Draws the search results on the canvas and then saves them to the service.
    * @param resultsToDraw - The results to be drawn on the canvas.
    */
-  abstract drawSearchResults(resultsToDraw: ResultsToDraw): void;
+  abstract drawAndSaveSearchResults(resultsToDraw: ResultsToDraw): void;
+
+   /**
+   * Draws the search results on the canvas but not save them to the service.
+   * @param resultsToDraw - The results to be drawn on the canvas.
+   */
+  abstract drawSearchResults(resultsToDraw: ResultsToDraw): AnnotationGroup[];
+
+   /**
+   * Emits once when search results have been drawn and annotation groups are ready for designation.
+   */
+  abstract readonly searchResultsReadyForDesignation$: Observable<{ annotationGroups: TakeoffAnnotationGroup[] }>;
 
   /**
    * @param countableAnnotations - The countable annotations for which to get the existing counts.
