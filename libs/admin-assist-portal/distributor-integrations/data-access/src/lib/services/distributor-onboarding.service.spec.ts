@@ -207,6 +207,23 @@ describe('DistributorOnboardingService', () => {
     expect(request.request.url).toEqual(`${distributorOnboardingURI}/transitions/${transitionId}`);
   });
 
+  it('should modify a transition step', () => {
+    const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(DistributorOnboardingService);
+    const results = [] as any[];
+    const transitionStepId = 'transition-step-123';
+    const updateRequest: PatchOperation = { op: "Add", path: "/transitionStep", value: "updated" };
+
+    subject.updateTransitionStep(transitionStepId, [updateRequest]).subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(`${distributorOnboardingURI}/transitionSteps/${transitionStepId}`);
+
+    expect(results[0]).toEqual(undefined);
+    expect(request.request.method).toEqual('PATCH');
+    expect(request.request.url).toEqual(`${distributorOnboardingURI}/transitionSteps/${transitionStepId}`);
+  });
+
   it('should get information about integrations', () => {
     const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
     const httpTestingController = TestBed.inject(HttpTestingController);

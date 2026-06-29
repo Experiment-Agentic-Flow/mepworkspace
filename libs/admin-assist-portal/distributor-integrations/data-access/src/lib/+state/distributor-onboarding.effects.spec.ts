@@ -113,6 +113,7 @@ describe('Distributor Onboarding Effects', () => {
     createTransitionStep: jest.fn(),
     updateComment: jest.fn(),
     updateTransition: jest.fn(),
+    updateTransitionStep: jest.fn(),
     getIntegrations: jest.fn(),
     getActivities: jest.fn(),
     getIntegrationDetails: jest.fn(),
@@ -472,6 +473,79 @@ describe('Distributor Onboarding Effects', () => {
 
         expect(updateTransitionSpy).toHaveBeenCalled();
         expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.ModifyTransitionFailure('Failed to modify transition.'));
+      });
+    });
+  });
+
+  describe('modifyTransitionStep$', () => {
+    it('should dispatch the ModifyTransitionStepSuccess action when modify transition step operation succeeds', () => {
+      const transitionStepId = 'transition-step-123';
+      const updateRequest: PatchOperation = { op: "Add", path: "/transitionStep", value: "updated" };
+      
+      actions$ = of(new DistributorOnboardingActions.ModifyTransitionStep(transitionStepId, [updateRequest]));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const updateTransitionStepSpy = jest
+        .spyOn(distributorOnboardingService, 'updateTransitionStep')
+        .mockReturnValue(of(new HttpResponse<void>({ status: 204 })));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.modifyTransitionStep$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(updateTransitionStepSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.ModifyTransitionStepSuccess());
+    });
+
+    it('should dispatch the ModifyTransitionStepFailure action when modify transition step operation fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      const transitionStepId = 'transition-step-123';
+      const updateRequest: PatchOperation = { op: "Add", path: "/transitionStep", value: "updated" };
+      
+      actions$ = of(new DistributorOnboardingActions.ModifyTransitionStep(transitionStepId, [updateRequest]));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const updateTransitionStepSpy = jest
+        .spyOn(distributorOnboardingService, 'updateTransitionStep')
+        .mockReturnValue(throwError('Fake Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.modifyTransitionStep$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(updateTransitionStepSpy).toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('Modify Transition Step Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.ModifyTransitionStepFailure('Fake Error')
+      );
+
+      consoleSpy.mockRestore();
+    });
+
+    [400, 401, 403, 500].forEach((statusCode) => {
+      it(`should dispatch the ModifyTransitionStepFailure action when modify transition step operation returns ${statusCode}`, () => {
+        const transitionStepId = 'transition-step-123';
+        const updateRequest: PatchOperation = { op: "Add", path: "/transitionStep", value: "updated" };
+
+        actions$ = of(new DistributorOnboardingActions.ModifyTransitionStep(transitionStepId, [updateRequest]));
+
+        const emits = [] as any[];
+        const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+        const updateTransitionStepSpy = jest
+          .spyOn(distributorOnboardingService, 'updateTransitionStep')
+          .mockReturnValue(of(new HttpResponse<void>({ status: statusCode })));
+
+        const effect = TestBed.inject(DistributorOnboardingEffects);
+        effect.modifyTransitionStep$.subscribe((result) => {
+          emits.push(result);
+        });
+
+        expect(updateTransitionStepSpy).toHaveBeenCalled();
+        expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.ModifyTransitionStepFailure('Failed to modify transition step.'));
       });
     });
   });

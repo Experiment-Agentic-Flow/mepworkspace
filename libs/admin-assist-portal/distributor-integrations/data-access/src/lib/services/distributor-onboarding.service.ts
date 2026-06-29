@@ -41,6 +41,10 @@ export class DistributorOnboardingService {
     return this.httpClient.patch<void>(`${this.baseUri}/transitions/${transitionId}`, request, { observe: 'response' });
   }
 
+  updateTransitionStep(transitionStepId: string, request: Array<PatchOperation>): Observable<HttpResponse<void>> {
+    return this.httpClient.patch<void>(`${this.baseUri}/transitionSteps/${transitionStepId}`, request, { observe: 'response' });
+  }
+
   getIntegrations(): Observable<Array<Integration>> {
     return this.httpClient.get<Array<Integration>>(`${this.baseUri}/integrations`);
   }

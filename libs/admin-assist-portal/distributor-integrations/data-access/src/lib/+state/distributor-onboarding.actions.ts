@@ -42,6 +42,10 @@ export enum DistributorOnboardingActionTypes {
   ModifyTransitionSuccess = '[Distributor Onboarding] Modify Transition Success',
   ModifyTransitionFailure = '[Distributor Onboarding] Modify Transition Failure',
 
+  ModifyTransitionStep = '[Distributor Onboarding] Modify Transition Step',
+  ModifyTransitionStepSuccess = '[Distributor Onboarding] Modify Transition Step Success',
+  ModifyTransitionStepFailure = '[Distributor Onboarding] Modify Transition Step Failure',
+
   GenerateIntegrationsReport = '[Distributor Onboarding] Generate Integrations Report',
   GenerateIntegrationsReportSuccess = '[Distributor Onboarding] Generate Integrations Report Success',
   GenerateIntegrationsReportFailure = '[Distributor Onboarding] Generate Integrations Report Failure'
@@ -164,6 +168,20 @@ export class ModifyTransitionFailure implements Action {
   constructor(public error: any) {}
 }
 
+export class ModifyTransitionStep implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyTransitionStep;
+  constructor(public transitionStepId: string, public request: Array<PatchOperation>) {}
+}
+
+export class ModifyTransitionStepSuccess implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyTransitionStepSuccess;
+}
+
+export class ModifyTransitionStepFailure implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyTransitionStepFailure;
+  constructor(public error: any) {}
+}
+
 export class GenerateIntegrationsReport implements Action {
   readonly type = DistributorOnboardingActionTypes.GenerateIntegrationsReport;
   constructor(public request: GenerateReport) {}
@@ -204,6 +222,9 @@ export type DistributorOnboardingActionsUnion =
   | ModifyTransition
   | ModifyTransitionSuccess
   | ModifyTransitionFailure
+  | ModifyTransitionStep
+  | ModifyTransitionStepSuccess
+  | ModifyTransitionStepFailure
   | GenerateIntegrationsReport
   | GenerateIntegrationsReportSuccess
   | GenerateIntegrationsReportFailure;
