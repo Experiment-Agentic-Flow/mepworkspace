@@ -2,7 +2,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MatchExtended, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { Calculate, WorkspaceUtil } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -13,8 +13,7 @@ describe('AutocountWorkspaceSelectionComponent', () => {
   let fixture: ComponentFixture<AutocountWorkspaceSelectionComponent>;
 
   let autocountFacade: AutocountFacade;
-  let calculate: Calculate;
-  let workspaceUtil: WorkspaceUtil;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -24,12 +23,8 @@ describe('AutocountWorkspaceSelectionComponent', () => {
       updateSelectedMatches: jest.fn(),
     });
 
-    calculate = MockService(Calculate, {
-      getCanvasCoordsFromPatternCoords: jest.fn((x: number, y: number) => ({ x, y })),
-    });
-
-    workspaceUtil = MockService(WorkspaceUtil, {
-      getWorkspaceForCanvasPoint: jest.fn(() => undefined),
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      getWorkspaceLabelByPatternCoords: jest.fn(() => undefined),
     });
 
     await TestBed.configureTestingModule({
@@ -45,8 +40,7 @@ describe('AutocountWorkspaceSelectionComponent', () => {
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
-        { provide: Calculate, useValue: calculate },
-        { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -84,7 +78,7 @@ describe('AutocountWorkspaceSelectionComponent', () => {
     it('should hide workspace selection section when all matches resolve to unassigned', () => {
       // Arrange
       const matches = [buildMatch({ className: 'm1', centerX: 10 }), buildMatch({ className: 'm2', centerX: 20 })];
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockReturnValue(undefined);
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockReturnValue(undefined);
 
       // Act
       createComponent(matches, 100);
@@ -103,9 +97,9 @@ describe('AutocountWorkspaceSelectionComponent', () => {
         buildMatch({ className: 'm1', centerX: 10, selected: true }),
         buildMatch({ className: 'm2', centerX: 20, selected: true }),
       ];
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockImplementation(({ x }) => {
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockImplementation((x) => {
         if (x === 10) {
-          return { label: 'Workspace A' };
+          return 'Workspace A';
         }
         return undefined;
       });
@@ -129,11 +123,11 @@ describe('AutocountWorkspaceSelectionComponent', () => {
         buildMatch({ className: 'm1', centerX: 10, confidence: 0.8 }),
         buildMatch({ className: 'm2', centerX: 20, confidence: 0.95 }),
       ];
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockImplementation(({ x }) => {
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockImplementation((x) => {
         if (x === 10) {
-          return { label: 'Workspace A' };
+          return 'Workspace A';
         }
-        return { label: 'Workspace B' };
+        return 'Workspace B';
       });
 
       // Act
@@ -153,9 +147,9 @@ describe('AutocountWorkspaceSelectionComponent', () => {
         buildMatch({ className: 'm1', centerX: 10, selected: true }),
         buildMatch({ className: 'm2', centerX: 20, selected: true }),
       ];
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockImplementation(({ x }) => ({
-        label: `Workspace ${x}`,
-      }));
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockImplementation(
+        (x) => `Workspace ${x}`
+      );
 
       // Act
       createComponent(matches, 80);
@@ -175,12 +169,12 @@ describe('AutocountWorkspaceSelectionComponent', () => {
         buildMatch({ className: 'm2', centerX: 20, selected: true }),
         buildMatch({ className: 'm3', centerX: 21, selected: true }),
       ];
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockImplementation(({ x }) => {
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockImplementation((x) => {
         if (x === 10) {
-          return { label: 'Workspace A' };
+          return 'Workspace A';
         }
 
-        return { label: 'Workspace B' };
+        return 'Workspace B';
       });
 
       // Act
@@ -201,12 +195,12 @@ describe('AutocountWorkspaceSelectionComponent', () => {
         buildMatch({ className: 'm1', centerX: 10, selected: false }),
         buildMatch({ className: 'm2', centerX: 20, selected: true }),
       ];
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockImplementation(({ x }) => {
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockImplementation((x) => {
         if (x === 10) {
-          return { label: 'Workspace A' };
+          return 'Workspace A';
         }
 
-        return { label: 'Workspace B' };
+        return 'Workspace B';
       });
 
       // Act
@@ -226,12 +220,12 @@ describe('AutocountWorkspaceSelectionComponent', () => {
         buildMatch({ className: 'm1', centerX: 10, selected: false }),
         buildMatch({ className: 'm2', centerX: 20, selected: false }),
       ];
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockImplementation(({ x }) => {
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockImplementation((x) => {
         if (x === 10) {
-          return { label: 'Workspace A' };
+          return 'Workspace A';
         }
 
-        return { label: 'Workspace B' };
+        return 'Workspace B';
       });
 
       // Act
@@ -250,9 +244,9 @@ describe('AutocountWorkspaceSelectionComponent', () => {
       const matches = Array.from({ length: 7 }).map((_, index) =>
         buildMatch({ className: `m${index + 1}`, centerX: index + 1, centerY: index + 1 })
       );
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockImplementation(({ x }) => ({
-        label: `Workspace ${x}`,
-      }));
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockImplementation(
+        (x) => `Workspace ${x}`
+      );
 
       // Act
       createComponent(matches, 100);
@@ -277,9 +271,9 @@ describe('AutocountWorkspaceSelectionComponent', () => {
     it('should group blank or null workspace labels as unassigned', () => {
       // Arrange
       const matches = [buildMatch({ className: 'm1', centerX: 10 }), buildMatch({ className: 'm2', centerX: 20 })];
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockImplementation(({ x }) => {
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockImplementation((x) => {
         if (x === 10) {
-          return { label: '   ' };
+          return '   ';
         }
 
         return null;
@@ -303,16 +297,16 @@ describe('AutocountWorkspaceSelectionComponent', () => {
         buildMatch({ className: 'm2', centerX: 20 }),
         buildMatch({ className: 'm3', centerX: 30 }),
       ];
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockImplementation(({ x }) => {
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockImplementation((x) => {
         if (x === 10) {
-          return { label: 'Workspace B' };
+          return 'Workspace B';
         }
 
         if (x === 20) {
           return undefined;
         }
 
-        return { label: 'Workspace A' };
+        return 'Workspace A';
       });
 
       // Act
@@ -332,7 +326,7 @@ describe('AutocountWorkspaceSelectionComponent', () => {
         buildMatch({ className: 'm1', centerX: 10, selected: true }),
         buildMatch({ className: 'm2', centerX: 10, counted: true, selected: true }),
       ];
-      (workspaceUtil.getWorkspaceForCanvasPoint as jest.Mock).mockReturnValue({ label: 'Workspace A' });
+      (sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords as jest.Mock).mockReturnValue('Workspace A');
 
       // Act
       createComponent(matches, 100);

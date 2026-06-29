@@ -49,12 +49,13 @@ export default class WorkspaceUtil {
     return workspaces.find((workspace) => this.areAnnotationsInWorkspace([annotation], workspace));
   }
 
-  getWorkspaceForCanvasPoint(point: { x: number; y: number }) {
+  getWorkspaceByPatternPoint(patternX: number, patternY: number) {
+    const canvasCoords = this.calculate.getCanvasCoordsFromPatternCoords(patternX, patternY);
     const workspaces = this.getWorkspaces();
 
     return workspaces.find((workspace) => {
       const workspacePoints = this.getWorkspacePoints(workspace);
-      return workspacePoints.length > 0 && Calculate.isPointInPolygon(point, workspacePoints);
+      return workspacePoints.length > 0 && Calculate.isPointInPolygon(canvasCoords, workspacePoints);
     });
   }
 
