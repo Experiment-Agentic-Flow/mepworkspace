@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { SplitWindowButtonComponent } from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
@@ -25,6 +26,8 @@ import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphi
 import { featureScopeFactory } from './transloco.scope';
 import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { AutocountDesignationPanelComponent } from './components/autocount-designation-panel/autocount-designation-panel.component';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -65,8 +68,10 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     SharedEstimatingGraphicalTakeoffMainFeatureModule,
     HcuiTakeoffCoreFeatureModule,
+    FormsModule,
+    WbsSelectComponent,
   ],
-  declarations: [GraphicalTakeoffComponent],
+  declarations: [GraphicalTakeoffComponent, AutocountDesignationPanelComponent],
   exports: [RouterModule],
   providers: [
     {
