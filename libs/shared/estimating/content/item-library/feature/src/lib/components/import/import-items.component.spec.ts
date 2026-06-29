@@ -1209,13 +1209,18 @@ describe('ImportItemsComponent', () => {
 
       describe('onMappingRowsScrolled', () => {
         const mockContainerRect = { top: 100, bottom: 400 };
+        let rafCallback: FrameRequestCallback;
 
         beforeEach(() => {
-          (component as any).mappingRowsContainer = {
+          jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            rafCallback = cb;
+            return 1;
+          });
+          (component as any).mappingRowsContainer = () => ({
             nativeElement: {
               getBoundingClientRect: () => mockContainerRect,
             },
-          };
+          });
         });
 
         [
@@ -1233,11 +1238,10 @@ describe('ImportItemsComponent', () => {
               dropdownPanel: () => ({ adjustPosition: mockAdjustPosition }),
             };
 
-            (component as any).mappingSelects = {
-              filter: (fn: (item: any) => boolean) => [mockOpenSelect].filter(fn),
-            };
+            (component as any).mappingSelects = () => [mockOpenSelect];
 
             component.onMappingRowsScrolled();
+            rafCallback(0);
 
             expect(mockClose).toHaveBeenCalledTimes(shouldClose ? 1 : 0);
             expect(mockAdjustPosition).toHaveBeenCalledTimes(shouldAdjust ? 1 : 0);
@@ -1254,20 +1258,21 @@ describe('ImportItemsComponent', () => {
             dropdownPanel: () => ({ adjustPosition: mockAdjustPosition }),
           };
 
-          (component as any).mappingSelects = {
-            filter: (fn: (item: any) => boolean) => [mockClosedSelect].filter(fn),
-          };
+          (component as any).mappingSelects = () => [mockClosedSelect];
 
           component.onMappingRowsScrolled();
+          rafCallback(0);
 
           expect(mockAdjustPosition).not.toHaveBeenCalled();
           expect(mockClose).not.toHaveBeenCalled();
         });
 
         it('should not throw when mappingRowsContainer is undefined', () => {
-          (component as any).mappingRowsContainer = undefined;
+          (component as any).mappingRowsContainer = () => undefined;
 
-          expect(() => component.onMappingRowsScrolled()).not.toThrow();
+          component.onMappingRowsScrolled();
+
+          expect(() => rafCallback(0)).not.toThrow();
         });
       });
     });
