@@ -8,7 +8,7 @@ import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "@hcworkspace/ecu
 import { throwError, of } from "rxjs";
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from "./labeqratetable-member-spreadsheetrowcell-commandexecuter";
 import { LabEqRateTable, LabEqRateTableMemberRow } from "./lab-eq-rate-table";
-import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 // TODO: this needs much more work
 
@@ -225,6 +225,171 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
 
       jest.spyOn(subject, 'queryDelete').mockReturnValue(false);
       expect(subject.executeDelete(2)).toBeTruthy();
+    });
+  });
+
+  describe('queryDelete', () => {
+    it('should return false and disable state when selection is not a single cell', () => {
+      // Arrange
+      const state = new CommandState(true);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: false } as any);
+
+      // Act
+      const result = subject.queryDelete(state);
+
+      // Assert
+      expect(result).toBe(false);
+      expect(state.isDisabled).toBe(true);
+    });
+
+    it('should return false early when getSelectedCellIndexes returns null', () => {
+      // Arrange
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue(null as any);
+
+      // Act
+      const result = subject.queryDelete(undefined);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false early when getSelectedCellIndexes returns empty array', () => {
+      // Arrange
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([]);
+
+      // Act
+      const result = subject.queryDelete(undefined);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false early when first cell index is falsy', () => {
+      // Arrange
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([null as any]);
+
+      // Act
+      const result = subject.queryDelete(undefined);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false and disable state when row data item is not a LabEqRateTableMemberRow', () => {
+      // Arrange
+      const state = new CommandState(true);
+      const viewRow = new ViewRow();
+      viewRow.dataItem = {};
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
+      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('name', 'name', DataType.String));
+
+      // Act
+      const result = subject.queryDelete(state);
+
+      // Assert
+      expect(result).toBe(false);
+      expect(state.isDisabled).toBe(true);
+    });
+
+    it('should return false and disable state when fieldChangeAllowed returns false for non-rate field', () => {
+      // Arrange
+      const state = new CommandState(true);
+      const viewRow = new ViewRow();
+      viewRow.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
+      // 'name' is not a base/user rate column field → fieldChangeAllowed returns false
+      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('name', 'name', DataType.String));
+
+      // Act
+      const result = subject.queryDelete(state);
+
+      // Assert
+      expect(result).toBe(false);
+      expect(state.isDisabled).toBe(true);
+    });
+
+    it('should return true and enable state when field is a base rate column', () => {
+      // Arrange
+      const state = new CommandState(true);
+      const viewRow = new ViewRow();
+      viewRow.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
+      // 'memberBaseRates[0].baseRate' → fieldChangeAllowed = true, isUserRateColumnFieldName = false → canDelete = true
+      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('memberBaseRates[0].baseRate', 'Base Rate', DataType.Number));
+
+      // Act
+      const result = subject.queryDelete(state);
+
+      // Assert
+      expect(result).toBe(true);
+      expect(state.isDisabled).toBe(false);
+    });
+
+    it('should return false and disable state when user rate column field name has NaN colIndex', () => {
+      const state = new CommandState(true);
+      const rateTableDto = new LabEqRateTableDto();
+      rateTableDto.userRateColumns = [];
+      const rateTable = new LabEqRateTable(rateTableDto, '', LabEqType.Labor);
+      const viewRow = new ViewRow();
+      viewRow.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto(), false, rateTable);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
+      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('memberUserRates[', 'User Rate', DataType.Number));
+
+      const result = subject.queryDelete(state);
+
+      expect(result).toBe(false);
+      expect(state.isDisabled).toBe(true);
+    });
+
+    it('should return true and enable state when user rate column valueType is Amount', () => {
+      const state = new CommandState(true);
+      const rateTableDto = new LabEqRateTableDto();
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.valueType = LabEqUserRateColumnType.Amount;
+      rateTableDto.userRateColumns = [userRateColumn];
+      const rateTable = new LabEqRateTable(rateTableDto, '', LabEqType.Labor);
+      const viewRow = new ViewRow();
+      viewRow.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto(), false, rateTable);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
+      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('memberUserRates[0].amount', 'User Rate', DataType.Number));
+
+      const result = subject.queryDelete(state);
+
+      expect(result).toBe(true);
+      expect(state.isDisabled).toBe(false);
+    });
+
+    it('should return false and disable state when user rate column valueType is Percent', () => {
+      const state = new CommandState(true);
+      const rateTableDto = new LabEqRateTableDto();
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.valueType = LabEqUserRateColumnType.Percent;
+      rateTableDto.userRateColumns = [userRateColumn];
+      const rateTable = new LabEqRateTable(rateTableDto, '', LabEqType.Labor);
+      const viewRow = new ViewRow();
+      viewRow.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto(), false, rateTable);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
+      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('memberUserRates[0].amount', 'User Rate', DataType.Number));
+
+      const result = subject.queryDelete(state);
+
+      expect(result).toBe(false);
+      expect(state.isDisabled).toBe(true);
     });
   });
 

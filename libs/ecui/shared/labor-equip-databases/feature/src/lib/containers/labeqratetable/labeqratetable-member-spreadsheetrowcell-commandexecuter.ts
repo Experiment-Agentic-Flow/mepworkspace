@@ -105,9 +105,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
         // For user rate columns, only allow delete for Amount type (not Percent)
         if (canDelete && LabEqRateTableMemberRow.isUserRateColumnFieldName(col.fieldName)) {
           const memberRow = row.dataItem;
-          // Derive the userRateColumn directly from the column index encoded in the field name
           // (e.g. "memberUserRates[1].amount" → index 1) so the lookup is not affected by
-          // a sparse or differently-ordered memberUserRates array.
           const fieldParts = col.fieldName.split('[');
           const colIndex = parseInt(fieldParts[1]?.split(']')[0]);
           const userRateColumn = isNaN(colIndex)
