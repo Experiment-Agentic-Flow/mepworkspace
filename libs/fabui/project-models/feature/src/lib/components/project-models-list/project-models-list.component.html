@@ -3,7 +3,7 @@
   <p>Loading models...</p>
 } @else if (models().length > 0) {
   @if (ingestedModels().length > 0) {
-    <div>Ingested</div>
+    <div>Ingested ({{ ingestedModels().length }})</div>
     <ul>
       @for (model of ingestedModels(); track model.id) {
         <li>
@@ -24,7 +24,7 @@
     </ul>
   }
   @if (pendingModels().length > 0) {
-    <div>Pending (other models)</div>
+    <div>Pending ({{ pendingModels().length }})</div>
     <ul>
       @for (model of pendingModels(); track model.id) {
         <li>
