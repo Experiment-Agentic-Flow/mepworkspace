@@ -42,9 +42,9 @@ export class ContentListItemEffects {
       ofType(ListItemActions.itemUpdated),
       switchMap((action) =>
         this.contentListManagementService.updateItem(action.listId, action.itemId, action.updates).pipe(
-          map(() => ListItemActions.itemUpdatedSuccess({ itemId: action.itemId })),
+          map(() => action.updates.listId ? ListItemActions.itemListIdUpdatedSuccess() : ListItemActions.itemUpdatedSuccess({ itemId: action.itemId })),
           catchError(() => {
-            return of(ListItemActions.itemUpdatedFailure({ itemId: action.itemId }));
+            return of(action.updates.listId ? ListItemActions.itemListIdUpdatedFailure() : ListItemActions.itemUpdatedFailure({ itemId: action.itemId }));
           })
         )
       )
