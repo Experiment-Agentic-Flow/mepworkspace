@@ -393,10 +393,10 @@ describe('ContentListItemsGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
-    it('should refresh the grid on itemUpdatedSuccess', () => {
+    it('should refresh the grid on itemListIdUpdatedSuccess', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
-      const itemUpdatedSuccessSubject = new Subject<any>();
-      contentListItemFacade.itemUpdatedSuccess$ = itemUpdatedSuccessSubject;
+      const itemListIdUpdatedSuccessSubject = new Subject<any>();
+      contentListItemFacade.itemListIdUpdatedSuccess$ = itemListIdUpdatedSuccessSubject;
 
       initializeComponent();
       component.mepGrid = <any>{
@@ -404,7 +404,7 @@ describe('ContentListItemsGridComponent', () => {
       };
 
       // Act
-      itemUpdatedSuccessSubject.next({});
+      itemListIdUpdatedSuccessSubject.next({});
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
