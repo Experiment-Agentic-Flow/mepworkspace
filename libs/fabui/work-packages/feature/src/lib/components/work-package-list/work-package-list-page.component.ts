@@ -3,6 +3,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {
+  FilterGroup,
   IWorkPackage,
   KeywordSearchField,
   WorkPackageSortFieldKey,
@@ -12,23 +13,24 @@ import {
   isKeywordSearchField,
   WORKPACKAGE_KEYWORD_SEARCH_FIELDS,
 } from '@hcworkspace/fabui/work-packages/models';
+import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
 import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId, FabuiLayoutComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
-import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 
 import { WorkPackageListControlsComponent } from './work-package-list-controls/work-package-list-controls.component';
 import { WorkPackageListComponent } from './work-package-list/work-package-list.component';
 import { WorkPackageEditorComponent } from './work-package-editor/work-package-editor.component';
+import { WorkPackagesFilterPanelComponent } from '../work-packages-filter-panel/work-packages-filter-panel.component';
 
 @Component({
   selector: 'fabui-work-package-list-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, WorkPackageListControlsComponent, WorkPackageListComponent, WorkPackageEditorComponent, FabuiLayoutComponent, FabuiModusWcModal, ModusWcButton],
+  imports: [CommonModule, RouterModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, WorkPackageListControlsComponent, WorkPackageListComponent, WorkPackageEditorComponent, FabuiLayoutComponent, FabuiModusWcModal, ModusWcButton, WorkPackagesFilterPanelComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -88,9 +90,23 @@ export class WorkPackageListPageComponent {
   readonly paginationLoaded = signal(0);
   readonly paginationTotal = signal(0);
 
-  readonly searchCriteria = computed<SearchCriteria | undefined>(() =>
+  /** Session-only filter group managed by the filter panel. */
+  readonly filterGroup = signal<FilterGroup | undefined>(undefined);
+
+  readonly workPackages = toSignal(this.workPackagesFacade.workPackages$, { initialValue: [] });
+
+  readonly keywordSearchCriteria = computed<SearchCriteria | undefined>(() =>
     this.buildSearch(this.debouncedSearchTerm(), this.searchFields())
   );
+
+  readonly searchCriteria = computed<SearchCriteria | undefined>(() => {
+    const keyword = this.keywordSearchCriteria();
+    const filters = this.filterGroup();
+    if (!keyword && !filters) {
+      return undefined;
+    }
+    return { ...(keyword ?? {}), ...(filters ? { filters } : {}) };
+  });
 
   constructor() {
     this.pickListFacade.getPickList(['workpackageStatus']);
@@ -166,7 +182,7 @@ export class WorkPackageListPageComponent {
 
       const queryParams: Params = {
         view: this.viewMode() !== 'table' ? this.viewMode() : null,
-        q: this.debouncedSearchTerm().trim() ? this.debouncedSearchTerm().trim() : null,
+        q: this.debouncedSearchTerm().trim() ? this.debouncedSearchTerm() : null,
         fields:
           this.searchFields().length === 0 || this.isDefaultSearchFields(this.searchFields())
             ? null

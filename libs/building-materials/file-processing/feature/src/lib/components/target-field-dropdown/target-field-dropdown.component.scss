@@ -4,7 +4,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: $font-size-regular;
+  font-size: $font-size-16;
   font-weight: $font-weight-semi-bold;
   color: $col_trimble_brand_blue;
 }
@@ -68,6 +68,9 @@
       .search-icon {
         color: $col_neutral_gray_6;
         flex-shrink: 0;
+        .modus-wc-icon {
+          font-size: $font-size-16;
+        }
       }
 
       .panel-search-input {
