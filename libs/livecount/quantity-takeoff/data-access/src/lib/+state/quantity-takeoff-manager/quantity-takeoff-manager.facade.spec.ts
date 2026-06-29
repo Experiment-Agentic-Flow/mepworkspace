@@ -534,4 +534,68 @@ describe('QuantityTakeoffManagerFacade', () => {
       actions$.next(action);
     });
   });
+
+  describe('handleDeleteTakeoffEntriesSignalRConnection', () => {
+    describe('handleDeleteTakeoffEntriesSignalRSuccess', () => {
+      it('should dispatch deleteTakeoffEntriesSignalRSuccess action with transactionId', () => {
+        const storeMock = TestBed.inject(MockStore);
+        const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+        const transactionId = 'txn-123';
+
+        const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+        subject.handleDeleteTakeoffEntriesSignalRSuccess(transactionId);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRSuccess({ transactionId })
+        );
+      });
+
+      describe('handleDeleteTakeoffEntriesSignalRFailure', () => {
+        it('should dispatch deleteTakeoffEntriesSignalRFailure action with error', () => {
+          const storeMock = TestBed.inject(MockStore);
+          const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+          const errorMessage = 'SignalR delete failed';
+
+          const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+          subject.handleDeleteTakeoffEntriesSignalRFailure(errorMessage);
+
+          expect(dispatchSpy).toHaveBeenCalledWith(
+            QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRFailure({ error: new Error(errorMessage) })
+          );
+        });
+      });
+    });
+  });
+
+  describe('handleSaveTakeoffWithAnnotationsSignalRConnection', () => {
+    describe('handleSaveTakeoffWithAnnotationsSignalRSuccess', () => {
+      it('should dispatch saveTakeoffWithAnnotationsSignalRSuccess action with takeoffEntryIds', () => {
+        const storeMock = TestBed.inject(MockStore);
+        const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+        const takeoffEntryIds = ['entry-1', 'entry-2', 'entry-3'];
+
+        const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+        subject.handleSaveTakeoffWithAnnotationsSignalRSuccess(takeoffEntryIds);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          QuantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRSuccess({ takeoffEntryIds })
+        );
+      });
+    });
+
+    describe('handleSaveTakeoffWithAnnotationsSignalRFailure', () => {
+      it('should dispatch saveTakeoffWithAnnotationsSignalRFailure action with errorMessage', () => {
+        const storeMock = TestBed.inject(MockStore);
+        const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+        const errorMessage = 'SignalR save failed';
+
+        const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+        subject.handleSaveTakeoffWithAnnotationsSignalRFailure(errorMessage);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          QuantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRFailure({ errorMessage })
+        );
+      });
+    });
+  });
 });
