@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  ElementRef,
   EventEmitter,
   inject,
   Input,
@@ -10,6 +11,7 @@ import {
   QueryList,
   Signal,
   SimpleChanges,
+  ViewChild,
   ViewChildren,
 } from '@angular/core';
 import {
@@ -35,6 +37,7 @@ export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
   importOptionSelected = input.required<ImportOption>();
   @ViewChildren(NgSelectComponent) private mappingSelects!: QueryList<NgSelectComponent>;
+  @ViewChild('mappingRowsContainer') private mappingRowsContainer: ElementRef<HTMLDivElement>;
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
@@ -240,7 +243,18 @@ export class ImportItemsComponent implements OnChanges {
   };
 
   onMappingRowsScrolled(): void {
-    this.mappingSelects.filter((select) => select.isOpen()).forEach((select) => select.close());
+    const container = this.mappingRowsContainer?.nativeElement;
+    if (!container) return;
+
+    const { top: containerTop, bottom: containerBottom } = container.getBoundingClientRect();
+
+    this.mappingSelects
+      .filter((select) => select.isOpen())
+      .forEach((select) => {
+        const { top, bottom } = select.element.getBoundingClientRect();
+        const isVisible = bottom > containerTop && top < containerBottom;
+        isVisible ? select.dropdownPanel()?.adjustPosition() : select.close();
+      });
   }
 
   onCancelClicked() {
