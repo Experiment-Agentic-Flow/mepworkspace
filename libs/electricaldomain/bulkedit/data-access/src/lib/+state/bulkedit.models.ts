@@ -552,7 +552,9 @@ export interface DisplayableViewLoad extends ViewLoad {
 
 export interface DisplayableMaxCableSize {
   maxCableSizeDisplayValue?: string | null;
-  available?: boolean | null;
+  isConnectedToCable?: boolean | null;
+  isAutoCableSize?: boolean | null;
+  fixedCableSizeDisplayValue?: string | null;
 }
 
 export interface BatchCalculateCurrentRequestItem extends CalculateCurrentRequest {

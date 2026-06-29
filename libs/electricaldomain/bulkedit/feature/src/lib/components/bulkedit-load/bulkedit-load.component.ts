@@ -13,7 +13,7 @@ import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component'
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
 import { LOAD_COLUMNS } from './bulkedit-load.constants';
-import { getMaxCableSizeColumn, setupMaxCableSizeEditorOptions } from './cablesizing/bulkedit-cablesizing-helper';
+import { getMaxCableSizeColumn, getMaxCableSizeDisplayText, isMaxCableSizeEditable, setupMaxCableSizeEditorOptions } from './cablesizing/bulkedit-cablesizing-helper';
 import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
 import { getDesignCurrentColumn, getDesignCurrentValue, getPowerFactorColumn, getThirdHarmonicColumn, getTruePowerColumn, getTruePowerDisplayValue } from './loading/bulkedit-loading-helper';
 import { getInstalledInLocationWhichRequiresAfddColumn, getIs30mARcdRequiredColumn, getIsDomesticLightingColumn, getLengthToFirstFittingColumn, getLoadTypeColumn, getSocketIsForSpecificEquipmentColumn, getSocketNotInDwellingColumn, getSocketUsedByInstructedOrSkilledPersonColumn, getSocketUsedUnderSupervisionColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
@@ -174,13 +174,13 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         diversityFactorValidation: displayable.displayableDiversityFactor?.diversityFactorValidation ?? null,
         isDuty: load.diversity?.isDuty ?? null,
 
-        maxCableSize: (displayable.displayableMaxCableSize?.available ?? false)
+        maxCableSize: isMaxCableSizeEditable(displayable.displayableMaxCableSize)
           ? (load.cableSizing?.maxCableSize ?? null)
           : undefined,
+        maxCableSizeDisplay: getMaxCableSizeDisplayText(displayable.displayableMaxCableSize),
+        maxCableSizeAvailable: isMaxCableSizeEditable(displayable.displayableMaxCableSize),
 
         applyGlobalLimit: load.voltageDrop?.useGlobalLimit ?? null,
-        maxCableSizeDisplay: displayable.displayableMaxCableSize?.maxCableSizeDisplayValue ?? '',
-        maxCableSizeAvailable: displayable.displayableMaxCableSize?.available ?? false,
         voltageDropLimitPercentage: displayable.displayableVoltageDropPercentage ?? null,
 
         installedInLocationWhichRequiresAfdd: (displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false)
@@ -466,6 +466,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     const loadId = event.row?.data?.id as string | undefined;
     if (!loadId) return;
 
+    if (event.dataField === LOAD_COLUMNS.lengthToFirstFitting && !event.row?.data?.lengthToFirstFittingAvailable) {
+      event.cancel = true;
+      return;
+    }
+
     setupLoadTypeEditorOptions(
       event, loadId,
       () => this.bulkEditFacade.loadRowOptionsSignal(),
@@ -679,7 +684,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
           // Skip rows where Length To First Fitting, Max Cable Size, Domestic Lighting, or the two new socket fields are not available
           if (LOAD_COLUMNS.lengthToFirstFitting in newData && !otherLoad.displayableLoadType?.lengthToFirstFittingAvailable ||
-            LOAD_COLUMNS.maxCableSize in newData && !(otherLoad as DisplayableViewLoad).displayableMaxCableSize?.available ||
+            LOAD_COLUMNS.maxCableSize in newData && !isMaxCableSizeEditable((otherLoad as DisplayableViewLoad).displayableMaxCableSize) ||
             LOAD_COLUMNS.isDomesticLighting in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.domesticLighting?.available ||
             LOAD_COLUMNS.socketIsForSpecificEquipment in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.socketIsForSpecificEquipment?.available ||
             LOAD_COLUMNS.socketUsedUnderSupervision in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.socketUsedUnderSupervision?.available

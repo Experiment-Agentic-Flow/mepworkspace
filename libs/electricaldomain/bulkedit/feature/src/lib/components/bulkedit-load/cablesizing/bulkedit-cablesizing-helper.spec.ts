@@ -1,5 +1,6 @@
 import { EMPTY } from 'rxjs';
-import { getMaxCableSizeColumn, setupMaxCableSizeEditorOptions } from './bulkedit-cablesizing-helper';
+import { getMaxCableSizeColumn, getMaxCableSizeDisplayText, isMaxCableSizeEditable, setupMaxCableSizeEditorOptions } from './bulkedit-cablesizing-helper';
+import { DisplayableMaxCableSize } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 
 describe('bulkedit-cablesizing-helper', () => {
@@ -79,9 +80,8 @@ describe('bulkedit-cablesizing-helper', () => {
       expect(event.editorOptions.searchEnabled).toBe(false);
     });
 
-    it('should set placeholder to empty string when maxCableSizeAvailable is false', () => {
-      event.row.data.maxCableSizeAvailable = false;
-      event.row.data.maxCableSizeDisplay = 'No Limit';
+    it('should set placeholder to empty string when maxCableSizeDisplay is empty', () => {
+      event.row.data.maxCableSizeDisplay = '';
 
       setupMaxCableSizeEditorOptions(event, 'load-1', () => ({}), EMPTY, () => undefined);
 
@@ -102,6 +102,109 @@ describe('bulkedit-cablesizing-helper', () => {
 
       expect(event.editorOptions.dataSource).toBeDefined();
       expect(event.editorOptions.dataSource.key()).toBe('value');
+    });
+  });
+
+  describe('getMaxCableSizeDisplayText', () => {
+    it('should return empty string when model is null', () => {
+      expect(getMaxCableSizeDisplayText(null)).toBe('');
+    });
+
+    it('should return empty string when model is undefined', () => {
+      expect(getMaxCableSizeDisplayText(undefined)).toBe('');
+    });
+
+    it('should return empty string when not connected to cable', () => {
+      const model: DisplayableMaxCableSize = { isConnectedToCable: false };
+
+      expect(getMaxCableSizeDisplayText(model)).toBe('');
+    });
+
+    it('should return fixedCableSizeDisplayValue when connected but not auto cable size', () => {
+      const model: DisplayableMaxCableSize = {
+        isConnectedToCable: true,
+        isAutoCableSize: false,
+        fixedCableSizeDisplayValue: '16 mm²',
+      };
+
+      expect(getMaxCableSizeDisplayText(model)).toBe('16 mm²');
+    });
+
+    it('should return empty string when connected, fixed size, but no fixedCableSizeDisplayValue', () => {
+      const model: DisplayableMaxCableSize = {
+        isConnectedToCable: true,
+        isAutoCableSize: false,
+      };
+
+      expect(getMaxCableSizeDisplayText(model)).toBe('');
+    });
+
+    it('should return maxCableSizeDisplayValue when connected and auto cable size', () => {
+      const model: DisplayableMaxCableSize = {
+        isConnectedToCable: true,
+        isAutoCableSize: true,
+        maxCableSizeDisplayValue: 'No Limit',
+      };
+
+      expect(getMaxCableSizeDisplayText(model)).toBe('No Limit');
+    });
+
+    it('should return empty string when connected, auto, but no maxCableSizeDisplayValue', () => {
+      const model: DisplayableMaxCableSize = {
+        isConnectedToCable: true,
+        isAutoCableSize: true,
+      };
+
+      expect(getMaxCableSizeDisplayText(model)).toBe('');
+    });
+
+    it('should default isAutoCableSize to true when undefined', () => {
+      const model: DisplayableMaxCableSize = {
+        isConnectedToCable: true,
+        maxCableSizeDisplayValue: '25 mm²',
+      };
+
+      expect(getMaxCableSizeDisplayText(model)).toBe('25 mm²');
+    });
+  });
+
+  describe('isMaxCableSizeEditable', () => {
+    it('should return false when model is null', () => {
+      expect(isMaxCableSizeEditable(null)).toBe(false);
+    });
+
+    it('should return false when model is undefined', () => {
+      expect(isMaxCableSizeEditable(undefined)).toBe(false);
+    });
+
+    it('should return false when not connected to cable', () => {
+      const model: DisplayableMaxCableSize = { isConnectedToCable: false, isAutoCableSize: true };
+
+      expect(isMaxCableSizeEditable(model)).toBe(false);
+    });
+
+    it('should return false when connected but not auto cable size', () => {
+      const model: DisplayableMaxCableSize = { isConnectedToCable: true, isAutoCableSize: false };
+
+      expect(isMaxCableSizeEditable(model)).toBe(false);
+    });
+
+    it('should return true when connected and auto cable size', () => {
+      const model: DisplayableMaxCableSize = { isConnectedToCable: true, isAutoCableSize: true };
+
+      expect(isMaxCableSizeEditable(model)).toBe(true);
+    });
+
+    it('should default isAutoCableSize to true when undefined', () => {
+      const model: DisplayableMaxCableSize = { isConnectedToCable: true };
+
+      expect(isMaxCableSizeEditable(model)).toBe(true);
+    });
+
+    it('should default isConnectedToCable to false when undefined', () => {
+      const model: DisplayableMaxCableSize = { isAutoCableSize: true };
+
+      expect(isMaxCableSizeEditable(model)).toBe(false);
     });
   });
 });
