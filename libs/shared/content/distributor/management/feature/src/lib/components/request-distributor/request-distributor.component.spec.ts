@@ -11,7 +11,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
-import { signal } from '@angular/core';
 import { delay } from 'rxjs/operators';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../../tokens';
@@ -31,7 +30,7 @@ describe('RequestDistributorComponent', () => {
   };
 
   const mockCustomerApi = MockService(CustomerApi, {
-    customer: signal({ accountName: 'test-company' } as any),
+    companyName$: of('test-company'),
   });
 
   const mockMepEmailService = MockService(SharedMepEmailService, {
@@ -151,7 +150,7 @@ describe('RequestDistributorComponent', () => {
     expect(countryName).toEqual('');
   });
 
-  it('should populate company name from CustomerApi', () => {
+  it('should populate company name from CustomerApi.companyName$', () => {
     expect(component.companyName).toEqual('test-company');
   });
 

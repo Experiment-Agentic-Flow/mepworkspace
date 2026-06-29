@@ -1,7 +1,8 @@
-import { Component, Inject, OnInit, effect, inject } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { finalize, takeUntil } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
@@ -16,11 +17,8 @@ import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../.
   styleUrls: ['./request-distributor.component.scss'],
   standalone: false
 })
-export class RequestDistributorComponent implements OnInit {
-  private readonly customerApi = inject(CustomerApi);
-  private readonly companyNameEffect = effect(() => {
-    this.companyName = this.customerApi.customer()?.accountName ?? '';
-  });
+export class RequestDistributorComponent implements OnInit, OnDestroy {
+  private unsubscribe$ = new Subject<void>();
 
   requestDistributor: RequestDistributor = new RequestDistributor();
   formGroup: FormGroup;
@@ -102,9 +100,14 @@ export class RequestDistributorComponent implements OnInit {
     private toastService: ToastService,
     private router: Router,
     private mepEmailService: SharedMepEmailService,
+    private customerApi: CustomerApi,
     @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig,
   ) {
     this.formGroup = this.formBuilder.group({});
+
+    this.customerApi.companyName$.pipe(takeUntil(this.unsubscribe$)).subscribe((companyName) => {
+      this.companyName = companyName ?? '';
+    });
   }
 
   ngOnInit() {
@@ -228,4 +231,8 @@ export class RequestDistributorComponent implements OnInit {
     return '';
   }
 
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
 }
