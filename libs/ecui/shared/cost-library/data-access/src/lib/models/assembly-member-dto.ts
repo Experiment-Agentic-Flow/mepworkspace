@@ -1,12 +1,6 @@
 import { FormulaMetaDataDto } from '@hcworkspace/ecui/shared/formulas/model';
-import { AssemblyMemberItemDto } from './dto/assembly/assembly-member-item';
-
-export enum AssemblyMemberType {
-  Item = 0,
-  PickItem = 1,
-  PickList = 2,
-  Lookup = 3,
-}
+import { AssemblyMemberItemDto } from './dto/assembly/assembly-member-item-dto';
+import { AssemblyMemberType } from './assembly-member-type';
 
 export class AssemblyMemberDto {
   id: string; // This is a guid so that an estimate item can reference back to the cost library assembly member it came from

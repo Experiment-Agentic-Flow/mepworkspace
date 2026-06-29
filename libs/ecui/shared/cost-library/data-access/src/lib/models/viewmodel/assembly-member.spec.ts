@@ -1,6 +1,7 @@
 import { FormulaMetaData, FormulaMetaDataDto } from '@hcworkspace/ecui/shared/formulas/model';
-import { AssemblyMemberDto, AssemblyMemberType } from "../assembly-member";
-import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item";
+import { AssemblyMemberDto } from "../assembly-member-dto";
+import { AssemblyMemberType } from "../assembly-member-type";
+import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item-dto";
 import { AssemblyMember } from "./assembly-member";
 import { AssemblyMemberItem } from './assembly-member-item';
 
@@ -18,6 +19,20 @@ describe('AssemblyMember', () => {
       expect(member.id).toBeUndefined();
       expect(member.order).toBeUndefined();
       expect(member.items).toBeUndefined();
+    });
+
+    it('should default memberType to Item when no dto is provided', () => {
+      const member = new AssemblyMember();
+      expect(member.memberType).toBe(AssemblyMemberType.Item);
+    });
+
+    it('should default memberType to Item when dto.memberType is undefined', () => {
+      const dto = new AssemblyMemberDto();
+      dto.memberType = undefined;
+
+      const member = new AssemblyMember(dto, []);
+
+      expect(member.memberType).toBe(AssemblyMemberType.Item);
     });
 
     it('should construct and populate all fields when dto is provided', () => {
@@ -165,6 +180,15 @@ describe('AssemblyMember', () => {
       subject.loadFromDto(dto, []);
 
       expect(subject.items).toEqual([]);
+    });
+
+    it('should default memberType to Item when dto.memberType is undefined', () => {
+      const dto = new AssemblyMemberDto();
+      dto.memberType = undefined;
+
+      subject.loadFromDto(dto, []);
+
+      expect(subject.memberType).toBe(AssemblyMemberType.Item);
     });
 
     it('should map multiple items from dto when dto has multiple items', () => {

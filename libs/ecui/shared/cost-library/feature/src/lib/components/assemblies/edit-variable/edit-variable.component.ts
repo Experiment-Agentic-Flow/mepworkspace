@@ -1,10 +1,12 @@
 import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, OnDestroy, AfterViewChecked, OnChanges } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
 import { VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FieldPath, FieldUtils, FocusHelper, FormatParse } from '@hcworkspace/ecui/utils-common'
-import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TextInputValidator, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent, ButtonTypes } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic, TextInputLogicMode, UiCommonModule, UnitSearchProvider, SuggestionSelection, TextInputValidator, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent, ButtonTypes } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { VariableChoiceRow } from './variable-choice-row';
@@ -14,7 +16,12 @@ import { cloneDeep } from 'lodash';
   selector: 'edit-variable',
   templateUrl: './edit-variable.component.html',
   styleUrls: ['./edit-variable.component.scss'],
-  standalone: false
+  imports: [
+    CommonModule,
+    FormsModule,
+    TranslocoModule,
+    UiCommonModule,
+  ],
 })
 export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, AfterViewChecked {
   @Input() variableToEdit: Variable;
@@ -407,8 +414,9 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     return columnInfo;
   }
 
-  onChoiceRowClick(event: {row: VariableChoiceRow, textInputFieldName: string} ) {
-    this.selectedVariableChoiceRow = event.row;
+  onChoiceRowClick(event: { row: { id: string }, textInputFieldName: string | undefined} ) {
+    const choiceRow = event.row as VariableChoiceRow;
+    this.selectedVariableChoiceRow = choiceRow;
   }
 
   onNonChoiceRowClick() {
@@ -540,18 +548,15 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.createVariableChoice(dupChoice);
   }
 
-  invokeCommandOnChoice(event: { row: VariableChoiceRow, menuItem: string }) {
-    if (event) {
-      this.selectedVariableChoiceRow = event.row;
+  invokeCommandOnChoice(event: { row: {id: string}, menuItem: string }) {
+    if (event?.row) {
+      const choiceRow =  event.row as VariableChoiceRow;
+      this.selectedVariableChoiceRow = choiceRow;
       const command = event.menuItem;
-      if (event.row) {
-        const choiceRow = event.row;
-
-        if (command === MoreKeys.Duplicate) {
-          this.duplicateChoice(choiceRow);
-        } else if (command === MoreKeys.Delete) {
-          this.deleteChoice(choiceRow);
-        }
+      if (command === MoreKeys.Duplicate) {
+        this.duplicateChoice(choiceRow);
+      } else if (command === MoreKeys.Delete) {
+        this.deleteChoice(choiceRow);
       }
     }
   }

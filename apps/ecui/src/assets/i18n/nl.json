@@ -683,11 +683,11 @@
         "noDialogue": "nl - Details Panel",
         "placeholderForEmptyState": "nl - Detailed information and options related to your card selection will be displayed here"
       },
-      "general": {
+      "member": {
         "normalMemberType": "nl - Normal Item",
         "pickItemMemberType": "nl - Pick Item",
         "pickListMemberType": "nl - Pick List",
-        "lookupMemberType": "nl - Lookup Table Item",        
+        "lookupMemberType": "nl - Lookup Item",        
         "itemLabel": "nl - Item",
         "defaultItemLabel": "nl - Default Item for Pick",
         "chooseMemberItem": "nl - Choose Item for this Member",
@@ -699,7 +699,7 @@
         "clearInitialMemberItemTooltip": "nl - Clear the Default Cost Library Item for this Pick Item",
         "itemPlaceholder": "nl - Choose an Item",
         "itemDescriptionLabel": "nl - Member Description",
-        "itemDescriptionPlaceholder": "nl - Enter a Description for this Member",
+        "itemDescriptionPlaceholder": "nl - Enter a Description for this Item Member",
         "itemDescriptionPickItemLabel": "nl - Pick Item Prompt",
         "itemDescriptionPickItemPlaceholder": "nl - Enter a Prompt for this Pick Item Member",
         "itemDescriptionPickListLabel": "nl - Pick List Prompt",
@@ -2000,7 +2000,7 @@
       "estimate.openDrawings": "nl - Drawings",
       "estimate.settings": "nl - Grid settings",
       "estimate.ManageTotalsPageItems": "nl - Manage",
-      "find.ToggleFind": "nl - Find in estimate",
+      "find.ToggleFind": "nl - Find in spreadsheet",
       "find.FindPrevious": "nl - Previous entry",
       "find.FindNext": "nl - Next entry",
       "find.MatchCase": "nl - Match case",

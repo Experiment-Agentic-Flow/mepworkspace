@@ -3,10 +3,10 @@ import jestConfigBuilder from '../../../../jest.config-builder.mts';
 const baseConfig = jestConfigBuilder('ecui/shared/components', {
   coverageThreshold: {
     global: {
-      statements: 90,
+      statements: 92,
       branches: 82,
-      functions: 90,
-      lines: 90,
+      functions: 92,
+      lines: 93,
     },
   },
 });
