@@ -63,6 +63,15 @@ export class Item {
   set costItemsByCode(value: { [costTypeCode: string]: CostVM }) {
     this.costs = value
   };
+  static cleanupItemDto(item:ItemDto) {
+    // get rid of any "empty" costs
+    const costs = item.costs;
+    item.costs = {};
+    Object.keys(costs).forEach((costTypeCode) => {
+        if (costs[costTypeCode].costTypeId)
+          item.costs[costTypeCode] = costs[costTypeCode];
+    });
+  }
 
   static fromDto(
     dto: ItemDto,
@@ -170,6 +179,51 @@ export class Item {
 
     return vm;
   }
+
+  toDto(): ItemDto {
+    const itemDto = new ItemDto();
+    itemDto.code = this.code;
+    itemDto.description = this.description;
+    itemDto.formulaId = this.formulaId;
+    itemDto.id = this.id;
+    itemDto.isAssemblyHeader = this.isAssemblyHeader;
+    itemDto.libraryId = this.libraryId;
+    itemDto.note = this.note;
+    itemDto.memo = this.memo;
+    itemDto.imageId = this.imageId;
+    itemDto.imageName = this.imageName;
+    itemDto.partNumber = this.partNumber;
+    itemDto.keyQuantityType = this.keyQuantityType;
+    itemDto.priceCode = this.priceCode;
+    itemDto.takeoffUnit = this.takeoffUnit;
+    itemDto.isDeleted = this.isDeleted;
+    itemDto.isTaxable = this.isTaxable;
+
+    itemDto.costs = {};
+    this.costItemsByCode = {};
+    if (this.costItemsByCode) {
+      Object.keys(this.costItemsByCode).forEach(costTypeCode => {
+        const costItem = this.costs[costTypeCode];
+        if (costItem) {
+          const costItemDto = costItem.toDto();
+          itemDto.costs[costTypeCode] = costItemDto;
+        }
+      });
+    }
+
+    itemDto.workBreakDownIds = {};
+    if (this.wbsItemsByCode) {
+      Object.keys(this.wbsItemsByCode).forEach((wbsTypeCode) => {
+        const wbsItem = this.wbsItemsByCode[wbsTypeCode];
+        if (wbsItem && ! wbsItem.isUnassigedWbsItem) {
+          itemDto.workBreakDownIds[wbsTypeCode] = wbsItem.id;
+        }
+      });
+    }
+
+    return itemDto;
+  }
+
 
   // New/duplicated ones have id but no code
   get isNewRow() {

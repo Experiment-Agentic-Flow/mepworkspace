@@ -2,11 +2,20 @@
 export class BrowserSingleSelectData {  
   showBackButton = false;
   showCancelButton = true;  
+  showCloseButton = false;
+  confirmButtonLabel: string;
+  cancelButtonLabel: string;
+  backButtonLabel: string;
+  closeButtonLabel: string;
   noBrowseForWbsItems = false;
+  noSelect = false;
   noSearchBar = false;
   dialogTitle: string;
   dialogMidTitle: string;
   dialogSubTitle: string;
+  dialogTitleArg: string;
+  dialogMidTitleArg: string;
+  dialogSubTitleArg: string;
   pickChooseButtonLabel: string;
   singleSelectStatusMessage: string;
   searchPlaceholder: string;

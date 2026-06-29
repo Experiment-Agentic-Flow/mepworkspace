@@ -245,6 +245,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.browserSingleSelectData = new BrowserSingleSelectData();
     this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items ? this.assemblyMember.items[0]?.itemId : "";
     this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
+    this.browserSingleSelectData.dialogTitle = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
 
     if (this.changeMemberBrowserPopup) {
       this.showingChangeMemberBrowserPopup = true;
@@ -278,6 +279,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.browserSingleSelectData = new BrowserSingleSelectData();
     this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items?.length ? this.assemblyMember.items.last().itemId : undefined;
     this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
+    this.browserSingleSelectData.dialogTitle = this.translation.translate("addFromCostLibraryBrowser.choosePickListItemForAssembly");
 
     if (this.addPickListMemberPopup) {
       this.showingAddPickListBrowserPopup = true;

@@ -90,4 +90,87 @@ describe('EstimateClItemRowComponent', () => {
       expect(component.iconNames.length).toBe(0);
     });
   });
+  
+
+  describe('onClick', () => {
+    it('should onClick', () => {
+      const spy = jest.spyOn(component.itemClicked, "emit");
+    
+      component.disabled = true;
+      component.onClick({} as PointerEvent);
+      expect(spy).not.toHaveBeenCalled();
+
+      component.disabled = false;
+      component.onClick({} as PointerEvent);
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onDblClick', () => {
+    it('should onDblClick', () => {
+      const spy = jest.spyOn(component.itemDblClicked, "emit");
+    
+      component.disabled = true;
+      component.onDblClick();
+      expect(spy).not.toHaveBeenCalled();
+
+      component.disabled = false;
+      component.onDblClick();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onKeyDown', () => {  
+    it('should onKeyDown', () => {
+      const spy = jest.spyOn(component.itemKeyDown, "emit");
+      
+      component.disabled = true;
+      component.onKeyDown({} as KeyboardEvent);
+      expect(spy).not.toHaveBeenCalled();
+
+      component.disabled = false;
+      component.onKeyDown({} as KeyboardEvent);
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onKeyDown', () => {  
+    it('should onKeyPress', () => {
+      const event = { preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
+
+      jest.spyOn(event, "preventDefault");
+      component.onKeyPress(event);
+      expect(event.preventDefault).toHaveBeenCalled();
+    });
+  });
+
+  describe('getCostTypeIcons', () => {  
+    it('should getCostTypeIcons',()=>{
+      let costTypes = CostTypeTemplates.getTemplates();
+      component.iconNames= [];
+      component.costTypeCodeToIcons = {};
+      costTypes.forEach(ct => ct.code = ct.name);
+      costTypes.forEach(ct => component.costTypeCodeToIcons[ct.code] = ct.iconName);
+
+      component.costTypeIconsInUse = [ costTypes[0].iconName, costTypes[0].iconName ];
+
+      const itemDto = new ItemDto();
+      const costDto = new CostDto();
+      costDto.code = costTypes[0].code;
+      const costDto1 = new CostDto();
+      costDto1.code = costTypes[1].code;
+      itemDto.costs = { [costTypes[0].code]: costDto, [costTypes[1].code]: costDto1};
+      const bli = BrowserListItem.createFromItemDto(itemDto, "");
+      component.setData = bli;
+      
+      component.costTypeCodeToIcons = {};
+      component.setData = bli;
+
+      expect(component.iconNames.length).toBe(2);
+
+      component.iconNames= [];
+      component.setData = undefined;
+      expect(component.iconNames.length).toBe(0);
+    });
+  });
 });
