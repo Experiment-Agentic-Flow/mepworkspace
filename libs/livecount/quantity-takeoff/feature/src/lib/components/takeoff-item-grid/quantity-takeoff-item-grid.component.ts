@@ -38,7 +38,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { distinctUntilChanged, filter, map, pairwise, switchMap, take, takeUntil, tap } from 'rxjs/operators';
-import { BehaviorSubject, combineLatest, firstValueFrom, fromEvent, merge, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, firstValueFrom, fromEvent, merge, of, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -63,7 +63,7 @@ import {
   Update3DModelRequest,
 } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { cloneDeep } from 'lodash';
 import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
@@ -125,6 +125,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   groupingDefinitionsChanged: boolean = false;
   minCountValue = 0;
   readonly isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect');
+  private  isMergeTakeoffItemsEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_MergeTakeoffItems');
   readonly isAddTakeoffWorkflowActive = signal(false);
   readonly isTriggeredFromElementGrid = signal(false);
   readonly doNotTriggerSelectionChange = signal(false);
@@ -1293,6 +1294,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         htmlTemplateRef: this.defineTakeoffItemsButtonTemplate,
         tooltipText: this.translocoService.translate(
           featureScopeName + '.defineTakeoffItems.defineTakeoffItemsTooltip'
+        ),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'mergeTakeoffItemsButton',
+        location: 'before',
+        imageSrc: 'assets/images/Merge_Takeoff_Items.svg',
+        disableItem$: of(true),
+        tooltipText: this.translocoService.translate(featureScopeName + '.mergeTakeoff.toolbarIconDisabledTooltip'),
+        hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
+          map((workflow) => !this.isMergeTakeoffItemsEnabled() || workflow !== AddTakeoffWorkflow.None)
         ),
       },
       {
