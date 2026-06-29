@@ -109,7 +109,29 @@
             >
               <div fabuiLeft class="wpmod--slot">
                 <div class="wpmod--slot-container">
-                  work packages list here...
+                  <fabui-layout [direction]="'column'" [fill]="'content'" class="wpmod--slot-container-layout">
+                    <div fabuiHeader class="wpmod--slot-header">
+                      <fabui-layout [direction]="'row'" [fill]="'content'" class="wpmod--slot-header-layout">
+                        <div fabuiLeft class="slot-title">Work Packages</div>
+                        <div fabuiContent>
+                          <modus-wc-badge
+                            [color]="'primary'"
+                            [size]="'md'"
+                            [variant]="'counter'"
+                          >0</modus-wc-badge>
+                        </div>
+                        <div fabuiRight>
+                          <!--/placeholder for right content/-->
+                        </div>
+                      </fabui-layout>
+                    </div>
+                    <div fabuiContent class="wpmod--slot-content">
+                      wp slot - wp list here...
+                    </div>
+                    <div fabuiFooter class="wpmod--slot-footer">
+                      wp slot - wp footer content here...
+                    </div>
+                  </fabui-layout>
                 </div>
               </div>
               <div fabuiRight class="wpmod--slot">
