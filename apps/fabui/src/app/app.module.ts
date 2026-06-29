@@ -159,7 +159,10 @@ import { ProjectModelsDataAccessConfig } from '@hcworkspace/fabui/project-models
     },
     {
       provide: Viewer3DDataAccessConfig,
-      useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({ corsaApiUrl }),
+      useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({
+        corsaApiUrl,
+        remoteEntry: environment.fab3dRemoteEntry,
+      }),
       deps: [API_SERVICE_BASE_URI],
     },
     {
