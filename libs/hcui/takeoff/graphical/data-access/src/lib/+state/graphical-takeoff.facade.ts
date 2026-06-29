@@ -24,8 +24,6 @@ export class GraphicalTakeoffFacade {
     this.store.dispatch(GraphicalTakeoffActions.updateTakeoff({ updateTakeoffInformation }));
   }
 
-  commitDesignationTakeoff(resultsToDraw: ResultsToDraw, itemId: string, name: string) {
-    this.store.dispatch(GraphicalTakeoffActions.designationDrawAndCommit({ resultsToDraw, itemId, name }));
-  }
+ 
  
 }

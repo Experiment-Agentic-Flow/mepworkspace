@@ -2,9 +2,12 @@ import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { map, merge, Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly.actions';
+import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class AssemblyFacade {
@@ -38,7 +41,17 @@ export class AssemblyFacade {
    */
   isAssemblyDefinitionChanged$: Observable<boolean>;
 
-  constructor(private store: Store<any>) {
+  designationDrawAndCommit$ = this.actions$.pipe(ofType(AssemblyAction.designationDrawAndCommit));
+  readonly designationCommitInProgress$ = merge(
+    this.designationDrawAndCommit$.pipe(map(() => true)),
+    this.actions$.pipe(ofType(AssemblyAction.designationDrawAndCommitCompleted), map(() => false))
+  );
+  readonly designationCommitInProgress = toSignal(this.designationCommitInProgress$, { initialValue: false });
+
+  constructor(
+    private store: Store<any>,
+    private readonly actions$: Actions
+  ) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyNumberOfRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyNumberOfRuns);
@@ -124,5 +137,13 @@ export class AssemblyFacade {
 
   stageItemAddedToPreview(itemId: string, totalPrice?: number, totalLabor?: number) {
     this.store.dispatch(AssemblyAction.stageItemAddedToPreview({ itemId, totalPrice, totalLabor }));
+  }
+
+  commitDesignationTakeoff(resultsToDraw: ResultsToDraw, itemId: string, name: string) {
+    this.store.dispatch(AssemblyAction.designationDrawAndCommit({ resultsToDraw, itemId, name }));
+  }
+
+  notifyDesignationCommitCompleted() {
+    this.store.dispatch(AssemblyAction.designationDrawAndCommitCompleted());
   }
 }

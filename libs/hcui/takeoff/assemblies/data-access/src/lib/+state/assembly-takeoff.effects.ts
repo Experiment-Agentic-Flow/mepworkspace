@@ -35,7 +35,7 @@ import {
 } from '@hcworkspace/hcui/content-providers/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { AutocountApi, AutocountEvents  } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AssemblyFacade } from './assembly/assembly.facade';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
@@ -82,7 +82,7 @@ export class AssemblyTakeoffEffects {
 
   designationDrawAndCommit$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AutocountEvents.designationDrawAndCommit),
+      ofType(AssemblyAction.designationDrawAndCommit),
       switchMap(({ resultsToDraw, itemId, name }) => {
         const annotationGroups = this.sharedGraphicalTakeoffApi.drawSearchResults(resultsToDraw);
        
@@ -104,12 +104,12 @@ export class AssemblyTakeoffEffects {
   designationCommitCompleted$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AutocountEvents.designationDrawAndCommit),
+        ofType(AssemblyAction.designationDrawAndCommit),
         switchMap(() =>
           this.actions$.pipe(
             ofType(CoreTakeoffAction.takeoffCommitSuccess),
             take(1),
-            tap(() => this.autocountApi.notifyDesignationCommitCompleted())
+            tap(() => this.assemblyFacade.notifyDesignationCommitCompleted())
           )
         )
       ),

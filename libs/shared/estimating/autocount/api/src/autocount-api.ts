@@ -9,6 +9,7 @@ import {
   AutocountContext,
   MatchSelection,
   PatternSearchArea,
+  SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable } from 'rxjs';
 
@@ -47,6 +48,8 @@ export abstract class AutocountApi {
   readonly doneAIDetections$: Observable<AIDetectionStatus[]>;
 
   readonly pendingAIDetections$: Observable<AIDetectionStatus[]>;
+
+  readonly selectedSearch: Signal<SearchResult | undefined>;
 
   /**
    * Toggles between the AddingMissedSymbols and the ReviewOnDrawing context.
