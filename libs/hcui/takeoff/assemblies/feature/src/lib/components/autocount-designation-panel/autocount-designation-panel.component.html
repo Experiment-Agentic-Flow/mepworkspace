@@ -13,6 +13,9 @@
         <label for="useTakeoffDesignationCheckbox" class="wbs-designation-toggle__label">{{ t('takeoffDesignationLabel') }}</label>
       </div>
       @if (useTakeoffDesignation()) {
+        @if (designationCommitInProgress()) {
+          <span [mepSpinner]="true" [mepSpinnerSize]="'small'"></span>
+        }
         @if (linkedItemLoading()) {
           <span [mepSpinner]="true" [mepSpinnerSize]="'small'"></span>
         } @else {

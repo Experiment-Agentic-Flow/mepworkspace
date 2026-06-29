@@ -2,7 +2,7 @@ import { Component, computed, effect, linkedSignal } from '@angular/core';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { LinkToEstimatingComponent } from '../link-to-estimating/link-to-estimating.component';
 
 export const isLinkToEstimatingStep_settingsKey = 'isLinkToEstimatingStep';
@@ -15,6 +15,7 @@ export const isLinkToEstimatingStep_settingsKey = 'isLinkToEstimatingStep';
 })
 export class TakeoffInProgressComponent {
   readonly takeoffInProgress = this.sharedGraphicalTakeoffApi.takeoffInProgress;
+  readonly autoTakeoffInProgress = this.sharedGraphicalTakeoffApi.autoTakeoffInProgress;
 
   readonly isLinkedToEstimatingStepSetting = this.userSettingsApi.linkedSetting<boolean>(
     isLinkToEstimatingStep_settingsKey,
@@ -23,7 +24,7 @@ export class TakeoffInProgressComponent {
 
   constructor(
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private readonly userSettingsApi: UserSettingsApi
+    private readonly userSettingsApi: UserSettingsApi,
   ) {
     effect(() => {
       const takeoffInProgress = this.takeoffInProgress();

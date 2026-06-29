@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { filter, skipWhile, take } from 'rxjs/operators';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -33,6 +33,7 @@ export class AutocountDesignationPanelComponent implements OnInit {
   private readonly assemblyFacade = inject(AssemblyFacade);
   private readonly schedulesApi = inject(SchedulesApi);
   private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
+  private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly autocountApi = inject(AutocountApi);
@@ -66,6 +67,7 @@ export class AutocountDesignationPanelComponent implements OnInit {
   readonly linkedItemDescription = computed(() => this.linkedDesignation()?.description);
   readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
   readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
+  readonly autoTakeoffInProgress = this.sharedGraphicalTakeoffApi.autoTakeoffInProgress;
 
   constructor() {
     if (this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded()) {
@@ -80,7 +82,7 @@ export class AutocountDesignationPanelComponent implements OnInit {
       if (this.useTakeoffDesignation()) {
         const designation = this.linkedDesignation();       
         this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
-        this.assemblyFacade.designationCommitInProgress$.pipe(
+        this.sharedGraphicalTakeoffApi.autoTakeoffInProgress$.pipe(
           skipWhile((inProgress) => !inProgress),
           filter((inProgress) => !inProgress),
           take(1)

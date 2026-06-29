@@ -2,12 +2,12 @@ import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
-import { map, merge, Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly.actions';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Actions, ofType } from '@ngrx/effects';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Injectable()
 export class AssemblyFacade {
@@ -42,15 +42,11 @@ export class AssemblyFacade {
   isAssemblyDefinitionChanged$: Observable<boolean>;
 
   designationDrawAndCommit$ = this.actions$.pipe(ofType(AssemblyAction.designationDrawAndCommit));
-  readonly designationCommitInProgress$ = merge(
-    this.designationDrawAndCommit$.pipe(map(() => true)),
-    this.actions$.pipe(ofType(AssemblyAction.designationDrawAndCommitCompleted), map(() => false))
-  );
-  readonly designationCommitInProgress = toSignal(this.designationCommitInProgress$, { initialValue: false });
 
   constructor(
     private store: Store<any>,
-    private readonly actions$: Actions
+    private readonly actions$: Actions,
+    private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
@@ -141,9 +137,11 @@ export class AssemblyFacade {
 
   commitDesignationTakeoff(resultsToDraw: ResultsToDraw, itemId: string, name: string) {
     this.store.dispatch(AssemblyAction.designationDrawAndCommit({ resultsToDraw, itemId, name }));
+    this.sharedGraphicalTakeoffFacade.startAutoTakeoff();
   }
 
   notifyDesignationCommitCompleted() {
     this.store.dispatch(AssemblyAction.designationDrawAndCommitCompleted());
+    this.sharedGraphicalTakeoffFacade.completeAutoTakeoff();
   }
 }
