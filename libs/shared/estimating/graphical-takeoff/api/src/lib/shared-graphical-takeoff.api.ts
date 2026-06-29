@@ -359,6 +359,12 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract clearTextSearchHighlights(): void;
 
   /**
+   * Resolves a workspace label from pattern coordinates.
+   * Returns undefined when no workspace contains the point.
+   */
+  abstract getWorkspaceLabelByPatternCoords(patternX: number, patternY: number): string | undefined;
+
+  /**
    * Closes the search text popup if visible, clears all OCR highlights.
    * No-op if search text is not visible.
    */

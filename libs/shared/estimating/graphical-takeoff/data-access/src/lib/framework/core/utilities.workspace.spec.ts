@@ -518,21 +518,25 @@ describe('WorkspaceUtil', () => {
     });
   });
 
-  describe('getWorkspaceForCanvasPoint', () => {
+  describe('getWorkspaceByPatternPoint', () => {
     it('should return undefined if there are no workspaces on active canvas', () => {
-      const foundWorkspace = workspaceUtil.getWorkspaceForCanvasPoint({ x: 10, y: 20 });
+      jest.spyOn(calculate, 'getCanvasCoordsFromPatternCoords').mockReturnValue({ x: 10, y: 20 });
+
+      const foundWorkspace = workspaceUtil.getWorkspaceByPatternPoint(10, 20);
 
       expect(foundWorkspace).toBeUndefined();
     });
 
-    it('should return the polygon workspace when the point is inside it', () => {
+    it('should return the polygon workspace when the converted point is inside it', () => {
       const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
       ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([polygonWorkspace]);
+      jest.spyOn(calculate, 'getCanvasCoordsFromPatternCoords').mockReturnValue({ x: 10, y: 20 });
       jest.spyOn(Calculate, 'isPointInPolygon').mockReturnValue(true);
 
-      const foundWorkspace = workspaceUtil.getWorkspaceForCanvasPoint({ x: 10, y: 20 });
+      const foundWorkspace = workspaceUtil.getWorkspaceByPatternPoint(101, 202);
 
       expect(foundWorkspace).toEqual(polygonWorkspace);
+      expect(calculate.getCanvasCoordsFromPatternCoords).toHaveBeenCalledWith(101, 202);
       expect(Calculate.isPointInPolygon).toHaveBeenCalledWith({ x: 10, y: 20 }, polygonWorkspace.points);
     });
   });

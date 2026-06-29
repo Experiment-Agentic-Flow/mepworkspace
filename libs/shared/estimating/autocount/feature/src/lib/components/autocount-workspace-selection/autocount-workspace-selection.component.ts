@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MatchExtended, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { Calculate, WorkspaceUtil } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoModule } from '@jsverse/transloco';
 
 interface WorkspaceSelectionRow {
@@ -29,8 +29,7 @@ export class AutocountWorkspaceSelectionComponent {
   private static readonly COLLAPSED_WORKSPACE_ROWS = 6;
 
   private readonly autocountFacade = inject(AutocountFacade);
-  private readonly calculate = inject(Calculate);
-  private readonly workspaceUtil = inject(WorkspaceUtil);
+  private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
 
   readonly searchResults = input.required<MatchExtended[]>();
   readonly searchId = input.required<string>();
@@ -174,13 +173,11 @@ export class AutocountWorkspaceSelectionComponent {
   }
 
   private getWorkspaceKey(match: MatchExtended): string {
-    const workspaceLabel = this.getWorkspaceLabel(match)?.trim();
-    return workspaceLabel || this.UNASSIGNED_WORKSPACE_KEY;
-  }
+    const workspaceLabel = this.sharedGraphicalTakeoffApi.getWorkspaceLabelByPatternCoords(
+      match.centerX,
+      match.centerY
+    );
 
-  private getWorkspaceLabel(match: MatchExtended): string {
-    const canvasCoords = this.calculate.getCanvasCoordsFromPatternCoords(match.centerX, match.centerY);
-    const workspace = this.workspaceUtil.getWorkspaceForCanvasPoint(canvasCoords);
-    return workspace?.label;
+    return workspaceLabel?.trim() || this.UNASSIGNED_WORKSPACE_KEY;
   }
 }
