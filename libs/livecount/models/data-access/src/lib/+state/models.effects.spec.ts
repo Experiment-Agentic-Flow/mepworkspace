@@ -60,10 +60,6 @@ describe(ModelsEffects.name, () => {
   beforeEach(() => {
     actions$ = new ReplaySubject<any>(1);
     service = MockService(ModelsService);
-    jest.spyOn(service, 'getDeleteModelsHub').mockReturnValue({
-      url: 'model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=customerId_userId_estimateId_DELETE_MODELS',
-      hubName: 'DeleteModelsHub',
-    });
     applicationSettingsGroupService = MockService(ApplicationSettingsGroupService);
     licenseApi = MockService(LicenseApi, {
       get licenseAccountId$() {
