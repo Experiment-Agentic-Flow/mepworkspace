@@ -31,7 +31,7 @@ import {
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
   drawPrimarySearch,
-  drawResults,
+  drawAndSaveSearchResults,
   drawSecondarySearch,
   editSearch,
   loadAISymbolCategoriesSuccess,
@@ -690,7 +690,7 @@ describe('Autocount Reducer', () => {
 
       const result = autocountReducer(
         state,
-        drawResults({
+        drawAndSaveSearchResults({
           resultsToDraw: {
             searchId: 'search-Id1',
             matches: [
@@ -743,7 +743,7 @@ describe('Autocount Reducer', () => {
 
       const result = autocountReducer(
         state,
-        drawResults({
+        drawAndSaveSearchResults({
           resultsToDraw: {
             searchId: 'sub-search-Id1',
             matches: [

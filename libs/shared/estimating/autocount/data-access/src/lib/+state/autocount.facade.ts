@@ -59,7 +59,7 @@ export class AutocountFacade {
   AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
   AISymbolCategories = this.store.selectSignal(AutocountSelectors.getAISymbolCategories);
 
-  drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
+  drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawAndSaveSearchResults));
 
   constructor(
     private readonly store: Store<AutocountPartialState>,
@@ -238,8 +238,8 @@ export class AutocountFacade {
     });
   }
 
-  drawResults(resultsToDraw: ResultsToDraw) {
-    this.store.dispatch(AutocountActions.drawResults({ resultsToDraw }));
+  drawAndSaveSearchResults(resultsToDraw: ResultsToDraw) {
+    this.store.dispatch(AutocountActions.drawAndSaveSearchResults({ resultsToDraw }));
   }
 
   loadDoneAIDetectionsForEstimate(estimateId: string) {

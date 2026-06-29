@@ -454,7 +454,7 @@ describe('AutocountFacade', () => {
 
       autocountFacade.drawResults(resultsToDraw);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawResults({ resultsToDraw }));
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawAndSaveSearchResults({ resultsToDraw }));
     });
   });
 

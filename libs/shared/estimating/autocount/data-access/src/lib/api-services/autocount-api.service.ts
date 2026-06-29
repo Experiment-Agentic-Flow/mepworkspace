@@ -35,6 +35,8 @@ export class AutocountApiService implements AutocountApi {
 
   readonly AISymbolCategories = this.autocountFacade.AISymbolCategories;
 
+  readonly selectedSearch = this.autocountFacade.selectedSearch;
+
   constructor(private autocountFacade: AutocountFacade) {}
 
   toggleAddingMissedSymbols() {

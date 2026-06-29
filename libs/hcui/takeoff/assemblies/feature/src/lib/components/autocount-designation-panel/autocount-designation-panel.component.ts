@@ -7,7 +7,8 @@ import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 
 /**
  * HCUI-specific content for the autocount designation slot in `mep-autocount-review-panel`.
@@ -29,11 +30,12 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-acce
   standalone: false,
 })
 export class AutocountDesignationPanelComponent implements OnInit {
-  private readonly graphicalTakeoffFacade = inject(GraphicalTakeoffFacade);
+  private readonly assemblyFacade = inject(AssemblyFacade);
   private readonly schedulesApi = inject(SchedulesApi);
   private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly autocountApi = inject(AutocountApi);
 
   /**
    * Observable emitted by `mep-autocount-review-panel` when Draw & Close is triggered.
@@ -46,7 +48,7 @@ export class AutocountDesignationPanelComponent implements OnInit {
 
   readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
 
-  //private readonly selectedSearch = this.graphicalTakeoffFacade.selectedSearch;
+  private readonly selectedSearch = this.autocountApi.selectedSearch;
 
   private readonly linkedDesignation = computed(() => {
     const search = this.selectedSearch();
@@ -77,8 +79,8 @@ export class AutocountDesignationPanelComponent implements OnInit {
     this.drawAndCloseTrigger$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((resultsToDraw) => {
       if (this.useTakeoffDesignation()) {
         const designation = this.linkedDesignation();       
-        this.graphicalTakeoffFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
-        this.graphicalTakeoffFacade.designationCommitInProgress$.pipe(
+        this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
+        this.assemblyFacade.designationCommitInProgress$.pipe(
           skipWhile((inProgress) => !inProgress),
           filter((inProgress) => !inProgress),
           take(1)
