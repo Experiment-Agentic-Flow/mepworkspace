@@ -6,8 +6,7 @@ import {
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { Subject, takeUntil } from 'rxjs';
 import { TrimbleContentExplorerGridComponent } from '../../components/trimble-content-explorer-grid/trimble-content-explorer-grid.component';
-import { TrimbleContentExplorerSearchConfigFactory } from '../services/factories/trimble-content-explorer-search-config.factory';
-import { Observable } from 'rxjs';
+import { TRIMBLE_SEARCH_PROVIDER_CONFIGS } from '../../tokens/search-provider-configs.token';
 
 @Component({
   selector: 'mep-trimble-content-explorer-container',
@@ -17,18 +16,14 @@ import { Observable } from 'rxjs';
   styleUrl: './trimble-content-explorer-container.component.scss',
 })
 export class TrimbleContentExplorerContainerComponent implements OnInit, OnDestroy {
-  private readonly trimbleContentExplorerSearchConfigFactory = inject(
-    TrimbleContentExplorerSearchConfigFactory
-  );
+  private readonly searchProviderConfigs$ = inject(TRIMBLE_SEARCH_PROVIDER_CONFIGS);
 
   contentSearchOptions = new ContentSearchOptions();
   unsubscribe$ = new Subject<void>();
-  searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   constructor() {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.contentSearchOptions.search.hideProviderDropdown = true;
-    this.searchProviderConfigs$ = this.trimbleContentExplorerSearchConfigFactory.getSearchConfigs();
   }
 
   ngOnInit() {
