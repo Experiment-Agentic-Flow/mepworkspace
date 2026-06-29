@@ -1,10 +1,7 @@
-import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { ReplaySubject, Subject, of } from 'rxjs';
 import { signal } from '@angular/core';
-import { QuantityTakeoffSignalREffects } from './quantity-takeoff-signalr.effects';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { TestBed } from '@angular/core/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
@@ -12,515 +9,489 @@ import {
   QUANTITY_TAKEOFF_BASE_URI,
   QUANTITY_TAKEOFF_ORCHESTRATOR_BASE_URI,
 } from '@hcworkspace/livecount/quantity-takeoff/tokens';
-import { QTO_HUB_NAME, ORCHESTRATOR_HUB_NAME } from '../models/signalr-hub.models';
-import { ModelConversionStage, STAGE_PROGRESS_MAP } from '@hcworkspace/livecount/models/model';
-import { HubAction } from 'ngrx-signalr-core';
+import {
+  ModelConversionProgress,
+  ModelConversionResponse,
+  STAGE_PROGRESS_MAP,
+  ModelConversionStage,
+} from '@hcworkspace/livecount/models/model';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of, Subject, switchMap } from 'rxjs';
+import { QuantityTakeoffSignalREffects, ngrxSignalr } from './quantity-takeoff-signalr.effects';
+import {
+  ORCHESTRATOR_HUB_EVENTS,
+  ORCHESTRATOR_HUB_NAME,
+  QTO_HUB_EVENTS,
+  QTO_HUB_NAME,
+} from '../models/signalr-hub.models';
 
-describe('QuantityTakeoffSignalREffects', () => {
-  let effects: QuantityTakeoffSignalREffects;
-  let actions$: ReplaySubject<HubAction>;
-
-  const mockQtoBaseURI = 'https://test-qto';
-  const mockOrchestratorBaseURI = 'https://test-orchestrator';
-
-  const mockCustomerId = signal('customer-1');
-  const mockUserId = signal('user-1');
-  const mockEstimateId$ = new ReplaySubject<string>(1);
-
-  const mockCustomerApi = { selectedCustomerId: mockCustomerId };
-  const mockAuthenticateApi = { userId: mockUserId };
-  const mockEstimatesApi = { selectedEstimateId$: mockEstimateId$.asObservable() };
-
-  let mockModelsApi: jest.Mocked<ModelsApi>;
-  let mockQuantityTakeoffApi: jest.Mocked<QuantityTakeoffApi>;
+describe(QuantityTakeoffSignalREffects.name, () => {
+  let actions$: Observable<any>;
+  let estimatesApi: EstimatesApi;
+  let authenticateApi: AuthenticateApi;
+  let customerApi: CustomerApi;
+  let modelsApi: ModelsApi;
+  let quantityTakeoffApi: QuantityTakeoffApi;
 
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
+    jest.resetAllMocks();
 
-    mockModelsApi = {
-      modelsLoaded$: of(true),
-      models$: of([]),
-      updateModels: jest.fn(),
+    jest.spyOn(ngrxSignalr, 'startSignalRHub');
+    jest.spyOn(ngrxSignalr, 'createSignalRHub');
+    jest.spyOn(ngrxSignalr, 'stopSignalRHub');
+    // Provide a no-op default so the effects class can instantiate in tests that don't test hub events
+    jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockReturnValue(
+      (source: Observable<any>) => source.pipe(switchMap(() => EMPTY))
+    );
+
+    estimatesApi = MockService(EstimatesApi, { selectedEstimateId$: of('estimateId') });
+    authenticateApi = MockService(AuthenticateApi, { userId: signal('userId') });
+    customerApi = MockService(CustomerApi, { selectedCustomerId: signal('customerId') });
+    modelsApi = MockService(ModelsApi, {
       handleDeleteModelsSignalRSuccess: jest.fn(),
       handleDeleteModelsSignalRFailure: jest.fn(),
       handleModelConversionSuccess: jest.fn(),
       handleModelConversionFailure: jest.fn(),
       updateModelConversionInProgress: jest.fn(),
-    } as unknown as jest.Mocked<ModelsApi>;
-
-    mockQuantityTakeoffApi = {
-      objects3DIdentifiers$: of([]),
+    });
+    quantityTakeoffApi = MockService(QuantityTakeoffApi, {
       handleDeleteTakeoffEntriesSignalRSuccess: jest.fn(),
       handleDeleteTakeoffEntriesSignalRFailure: jest.fn(),
       handleSaveTakeoffWithAnnotationsSignalRSuccess: jest.fn(),
       handleSaveTakeoffWithAnnotationsSignalRFailure: jest.fn(),
-    } as unknown as jest.Mocked<QuantityTakeoffApi>;
+    });
 
     TestBed.configureTestingModule({
       providers: [
         QuantityTakeoffSignalREffects,
         provideMockActions(() => actions$),
-        { provide: CustomerApi, useValue: mockCustomerApi },
-        { provide: AuthenticateApi, useValue: mockAuthenticateApi },
-        { provide: EstimatesApi, useValue: mockEstimatesApi },
-        { provide: ModelsApi, useValue: mockModelsApi },
-        { provide: QuantityTakeoffApi, useValue: mockQuantityTakeoffApi },
-        { provide: QUANTITY_TAKEOFF_BASE_URI, useValue: mockQtoBaseURI },
-        { provide: QUANTITY_TAKEOFF_ORCHESTRATOR_BASE_URI, useValue: mockOrchestratorBaseURI },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: CustomerApi, useValue: customerApi },
+        { provide: ModelsApi, useValue: modelsApi },
+        { provide: QuantityTakeoffApi, useValue: quantityTakeoffApi },
+        { provide: QUANTITY_TAKEOFF_BASE_URI, useValue: 'https://test-qto' },
+        { provide: QUANTITY_TAKEOFF_ORCHESTRATOR_BASE_URI, useValue: 'https://test-orchestrator' },
       ],
     });
-
-    effects = TestBed.inject(QuantityTakeoffSignalREffects);
-  });
-
-  it('should be created', () => {
-    expect(effects).toBeTruthy();
   });
 
   describe('manageHubLifecycle$', () => {
-    it('should emit createSignalRHub actions for both hubs when first estimate is selected', (done) => {
-      const emittedActions: any[] = [];
+    it('should dispatch createSignalRHub for both hubs when all context values are present', () => {
+      // Arrange
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+      effects.manageHubLifecycle$.subscribe();
 
-      effects.manageHubLifecycle$.subscribe((action) => {
-        emittedActions.push(action);
-        // First emission creates 2 hubs (no previous to stop)
-        if (emittedActions.length === 2) {
-          expect(emittedActions[0].type).toBe('@ngrx/signalr/create');
-          expect(emittedActions[0].hubName).toBe(QTO_HUB_NAME);
-          expect(emittedActions[0].url).toContain('customer-1_user-1_estimate-1');
+      // Act
+      TestBed.flushEffects();
 
-          expect(emittedActions[1].type).toBe('@ngrx/signalr/create');
-          expect(emittedActions[1].hubName).toBe(ORCHESTRATOR_HUB_NAME);
-          expect(emittedActions[1].url).toContain('customer-1_user-1_estimate-1');
-          done();
-        }
-      });
-
-      mockEstimateId$.next('estimate-1');
+      // Assert
+      expect(ngrxSignalr.createSignalRHub).toHaveBeenCalledWith(
+        expect.objectContaining({ hubName: QTO_HUB_NAME })
+      );
+      expect(ngrxSignalr.createSignalRHub).toHaveBeenCalledWith(
+        expect.objectContaining({ hubName: ORCHESTRATOR_HUB_NAME })
+      );
     });
 
-    it('should emit stop actions for old hubs and create actions for new hubs on estimate change', (done) => {
-      const emittedActions: any[] = [];
-      let firstBatch = true;
+    it('should build QTO hub URL with automaticReconnect using correct groupId', () => {
+      // Arrange
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+      effects.manageHubLifecycle$.subscribe();
 
-      effects.manageHubLifecycle$.subscribe((action) => {
-        emittedActions.push(action);
+      // Act
+      TestBed.flushEffects();
 
-        // Skip first batch (2 creates)
-        if (firstBatch && emittedActions.length === 2) {
-          firstBatch = false;
-          emittedActions.length = 0;
-          mockEstimateId$.next('estimate-2');
-          return;
-        }
-
-        // Second batch: 2 stops + 2 creates = 4
-        if (!firstBatch && emittedActions.length === 4) {
-          expect(emittedActions[0].type).toBe('@ngrx/signalr/stop');
-          expect(emittedActions[0].hubName).toBe(QTO_HUB_NAME);
-          expect(emittedActions[0].url).toContain('customer-1_user-1_estimate-1');
-
-          expect(emittedActions[1].type).toBe('@ngrx/signalr/stop');
-          expect(emittedActions[1].hubName).toBe(ORCHESTRATOR_HUB_NAME);
-
-          expect(emittedActions[2].type).toBe('@ngrx/signalr/create');
-          expect(emittedActions[2].url).toContain('customer-1_user-1_estimate-2');
-
-          expect(emittedActions[3].type).toBe('@ngrx/signalr/create');
-          expect(emittedActions[3].url).toContain('customer-1_user-1_estimate-2');
-          done();
-        }
-      });
-
-      mockEstimateId$.next('estimate-1');
+      // Assert
+      expect(ngrxSignalr.createSignalRHub).toHaveBeenCalledWith(
+        expect.objectContaining({
+          hubName: QTO_HUB_NAME,
+          url: 'https://test-qto/quantitytakeoffhub?groupId=customerId_userId_estimateId',
+          automaticReconnect: true,
+        })
+      );
     });
 
-    it('should not emit when customerId is falsy', (done) => {
-      const emittedActions: any[] = [];
-      mockCustomerId.set('');
+    it('should build Orchestrator hub URL with automaticReconnect and timeout option using correct groupId', () => {
+      // Arrange
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+      effects.manageHubLifecycle$.subscribe();
 
-      effects.manageHubLifecycle$.subscribe((action) => {
-        emittedActions.push(action);
-      });
+      // Act
+      TestBed.flushEffects();
 
-      mockEstimateId$.next('estimate-1');
-
-      setTimeout(() => {
-        expect(emittedActions.length).toBe(0);
-        done();
-      }, 50);
+      // Assert
+      expect(ngrxSignalr.createSignalRHub).toHaveBeenCalledWith(
+        expect.objectContaining({
+          hubName: ORCHESTRATOR_HUB_NAME,
+          url: 'https://test-orchestrator/quantitytakeoffhub?groupId=customerId_userId_estimateId',
+          automaticReconnect: true,
+          options: { timeout: 300000 },
+        })
+      );
     });
 
-    it('should build QTO hub URL with correct groupId format', (done) => {
-      effects.manageHubLifecycle$.subscribe((action) => {
-        if (action.hubName === QTO_HUB_NAME && action.type === '@ngrx/signalr/create') {
-          expect(action.url).toBe(`${mockQtoBaseURI}/quantitytakeoffhub?groupId=customer-1_user-1_est-abc`);
-          done();
-        }
-      });
+    it('should not dispatch any actions when customerId is empty', () => {
+      // Arrange
+      customerApi.selectedCustomerId = signal('');
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+      effects.manageHubLifecycle$.subscribe();
 
-      mockEstimateId$.next('est-abc');
+      // Act
+      TestBed.flushEffects();
+
+      // Assert
+      expect(ngrxSignalr.createSignalRHub).not.toHaveBeenCalled();
     });
 
-    it('should build orchestrator hub URL with correct groupId format', (done) => {
-      effects.manageHubLifecycle$.subscribe((action) => {
-        if (action.hubName === ORCHESTRATOR_HUB_NAME && action.type === '@ngrx/signalr/create') {
-          expect(action.url).toBe(`${mockOrchestratorBaseURI}/quantitytakeoffhub?groupId=customer-1_user-1_est-abc`);
-          done();
-        }
-      });
+    it('should not dispatch any actions when userId is empty', () => {
+      // Arrange
+      authenticateApi.userId = signal('');
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+      effects.manageHubLifecycle$.subscribe();
 
-      mockEstimateId$.next('est-abc');
+      // Act
+      TestBed.flushEffects();
+
+      // Assert
+      expect(ngrxSignalr.createSignalRHub).not.toHaveBeenCalled();
+    });
+
+    it('should not dispatch any actions when estimateId is empty', () => {
+      // Arrange
+      estimatesApi.selectedEstimateId$ = of('');
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+      effects.manageHubLifecycle$.subscribe();
+
+      // Act
+      TestBed.flushEffects();
+
+      // Assert
+      expect(ngrxSignalr.createSignalRHub).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch stopSignalRHub for previous hubs and createSignalRHub for new hubs when estimate changes', () => {
+      // Arrange
+      const estimateId$ = new Subject<string>();
+      estimatesApi.selectedEstimateId$ = estimateId$.asObservable();
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+      effects.manageHubLifecycle$.subscribe();
+      TestBed.flushEffects();
+
+      // Act — first emission creates hubs, second emission stops old and creates new
+      estimateId$.next('estimate-1');
+      TestBed.flushEffects();
+      estimateId$.next('estimate-2');
+
+      // Assert
+      expect(ngrxSignalr.stopSignalRHub).toHaveBeenCalledWith(
+        expect.objectContaining({ hubName: QTO_HUB_NAME })
+      );
+      expect(ngrxSignalr.stopSignalRHub).toHaveBeenCalledWith(
+        expect.objectContaining({ hubName: ORCHESTRATOR_HUB_NAME })
+      );
+      expect(ngrxSignalr.createSignalRHub).toHaveBeenCalledWith(
+        expect.objectContaining({
+          hubName: QTO_HUB_NAME,
+          url: expect.stringContaining('estimate-2'),
+        })
+      );
+      expect(ngrxSignalr.createSignalRHub).toHaveBeenCalledWith(
+        expect.objectContaining({
+          hubName: ORCHESTRATOR_HUB_NAME,
+          url: expect.stringContaining('estimate-2'),
+        })
+      );
     });
   });
 
   describe('listenToQuantityTakeoffHubEvents$', () => {
-    let hubOnSubjects: Record<string, Subject<any>>;
-    let mockHub: any;
+    const buildMockHub = (eventEmissions: Partial<Record<string, Observable<any>>>) => ({
+      on: jest.fn().mockImplementation((eventName: string) => eventEmissions[eventName] ?? EMPTY),
+    });
+
+    const setupSwitchMapMock = (hub: ReturnType<typeof buildMockHub>) => {
+      (ngrxSignalr.switchMapHubToAction as jest.Mock).mockImplementation((callback: any) =>
+        (source: Observable<any>) => source.pipe(switchMap(() => callback({ hub })))
+      );
+    };
 
     beforeEach(() => {
-      hubOnSubjects = {
-        DeleteModelsSuccess: new Subject(),
-        DeleteModelsFailure: new Subject(),
-        DeleteTakeoffEntriesSuccess: new Subject(),
-        DeleteTakeoffEntriesFailure: new Subject(),
-        SaveTakeoffWithAnnotationsSuccess: new Subject(),
-        SaveTakeoffWithAnnotationsFailure: new Subject(),
-      };
-
-      mockHub = {
-        hubName: QTO_HUB_NAME,
-        url: `${mockQtoBaseURI}/quantitytakeoffhub?groupId=test`,
-        on: jest.fn((eventName: string) => hubOnSubjects[eventName]?.asObservable() ?? of()),
-      };
+      (ngrxSignalr.startSignalRHub as jest.Mock).mockReturnValue({ type: '[SignalR] Start Hub' });
     });
 
-    it('should call modelsApi.handleDeleteModelsSignalRSuccess on DeleteModelsSuccess event', (done) => {
+    it('should start the QTO hub when signalrHubUnstarted fires for QTO hub', () => {
+      // Arrange
+      const hub = buildMockHub({});
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: QTO_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+
+      // Act
+      effects.listenToQuantityTakeoffHubEvents$.subscribe();
+
+      // Assert
+      expect(ngrxSignalr.startSignalRHub).toHaveBeenCalledWith(hub);
+    });
+
+    it('should not process hub events when signalrHubUnstarted fires for a different hub', () => {
+      // Arrange
+      const hub = buildMockHub({});
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: ORCHESTRATOR_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+
+      // Act
+      effects.listenToQuantityTakeoffHubEvents$.subscribe();
+
+      // Assert
+      expect(ngrxSignalr.startSignalRHub).not.toHaveBeenCalled();
+    });
+
+    it('should call handleDeleteModelsSignalRSuccess when DeleteModelsSuccess event fires', () => {
+      // Arrange
       const modelIds = ['model-1', 'model-2'];
+      const hub = buildMockHub({ [QTO_HUB_EVENTS.DeleteModelsSuccess]: of(modelIds) });
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: QTO_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
-      effects.listenToQuantityTakeoffHubEvents$.subscribe((action) => {
-        // The first emission is startSignalRHub
-        if (action.type === '@ngrx/signalr/start') {
-          hubOnSubjects['DeleteModelsSuccess'].next(modelIds);
+      // Act
+      effects.listenToQuantityTakeoffHubEvents$.subscribe();
 
-          setTimeout(() => {
-            expect(mockModelsApi.handleDeleteModelsSignalRSuccess).toHaveBeenCalledWith(modelIds);
-            done();
-          }, 10);
-        }
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: QTO_HUB_NAME,
-        url: mockHub.url,
-        hub: mockHub,
-      } as any);
+      // Assert
+      expect(modelsApi.handleDeleteModelsSignalRSuccess).toHaveBeenCalledWith(modelIds);
     });
 
-    it('should call modelsApi.handleDeleteModelsSignalRFailure on DeleteModelsFailure event', (done) => {
-      const error = 'Delete failed';
+    it('should call handleDeleteModelsSignalRFailure when DeleteModelsFailure event fires', () => {
+      // Arrange
+      const error = 'delete models error';
+      const hub = buildMockHub({ [QTO_HUB_EVENTS.DeleteModelsFailure]: of(error) });
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: QTO_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
-      effects.listenToQuantityTakeoffHubEvents$.subscribe((action) => {
-        if (action.type === '@ngrx/signalr/start') {
-          hubOnSubjects['DeleteModelsFailure'].next(error);
+      // Act
+      effects.listenToQuantityTakeoffHubEvents$.subscribe();
 
-          setTimeout(() => {
-            expect(mockModelsApi.handleDeleteModelsSignalRFailure).toHaveBeenCalledWith(error);
-            done();
-          }, 10);
-        }
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: QTO_HUB_NAME,
-        url: mockHub.url,
-        hub: mockHub,
-      } as any);
+      // Assert
+      expect(modelsApi.handleDeleteModelsSignalRFailure).toHaveBeenCalledWith(error);
     });
 
-    it('should call quantityTakeoffApi.handleDeleteTakeoffEntriesSignalRSuccess on DeleteTakeoffEntriesSuccess event', (done) => {
-      const transactionId = 'txn-123';
+    it('should call handleDeleteTakeoffEntriesSignalRSuccess when DeleteTakeoffEntriesSuccess event fires', () => {
+      // Arrange
+      const transactionId = 'txn-abc-123';
+      const hub = buildMockHub({ [QTO_HUB_EVENTS.DeleteTakeoffEntriesSuccess]: of(transactionId) });
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: QTO_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
-      effects.listenToQuantityTakeoffHubEvents$.subscribe((action) => {
-        if (action.type === '@ngrx/signalr/start') {
-          hubOnSubjects['DeleteTakeoffEntriesSuccess'].next(transactionId);
+      // Act
+      effects.listenToQuantityTakeoffHubEvents$.subscribe();
 
-          setTimeout(() => {
-            expect(mockQuantityTakeoffApi.handleDeleteTakeoffEntriesSignalRSuccess).toHaveBeenCalledWith(transactionId);
-            done();
-          }, 10);
-        }
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: QTO_HUB_NAME,
-        url: mockHub.url,
-        hub: mockHub,
-      } as any);
+      // Assert
+      expect(quantityTakeoffApi.handleDeleteTakeoffEntriesSignalRSuccess).toHaveBeenCalledWith(transactionId);
     });
 
-    it('should call quantityTakeoffApi.handleDeleteTakeoffEntriesSignalRFailure on DeleteTakeoffEntriesFailure event', (done) => {
-      const error = 'Delete entries failed';
+    it('should call handleDeleteTakeoffEntriesSignalRFailure when DeleteTakeoffEntriesFailure event fires', () => {
+      // Arrange
+      const error = 'delete takeoff entries error';
+      const hub = buildMockHub({ [QTO_HUB_EVENTS.DeleteTakeoffEntriesFailure]: of(error) });
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: QTO_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
-      effects.listenToQuantityTakeoffHubEvents$.subscribe((action) => {
-        if (action.type === '@ngrx/signalr/start') {
-          hubOnSubjects['DeleteTakeoffEntriesFailure'].next(error);
+      // Act
+      effects.listenToQuantityTakeoffHubEvents$.subscribe();
 
-          setTimeout(() => {
-            expect(mockQuantityTakeoffApi.handleDeleteTakeoffEntriesSignalRFailure).toHaveBeenCalledWith(error);
-            done();
-          }, 10);
-        }
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: QTO_HUB_NAME,
-        url: mockHub.url,
-        hub: mockHub,
-      } as any);
+      // Assert
+      expect(quantityTakeoffApi.handleDeleteTakeoffEntriesSignalRFailure).toHaveBeenCalledWith(error);
     });
 
-    it('should call quantityTakeoffApi.handleSaveTakeoffWithAnnotationsSignalRSuccess on SaveTakeoffWithAnnotationsSuccess event', (done) => {
+    it('should call handleSaveTakeoffWithAnnotationsSignalRSuccess when SaveTakeoffWithAnnotationsSuccess event fires', () => {
+      // Arrange
       const takeoffEntryIds = ['entry-1', 'entry-2'];
+      const hub = buildMockHub({ [QTO_HUB_EVENTS.SaveTakeoffWithAnnotationsSuccess]: of(takeoffEntryIds) });
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: QTO_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
-      effects.listenToQuantityTakeoffHubEvents$.subscribe((action) => {
-        if (action.type === '@ngrx/signalr/start') {
-          hubOnSubjects['SaveTakeoffWithAnnotationsSuccess'].next(takeoffEntryIds);
+      // Act
+      effects.listenToQuantityTakeoffHubEvents$.subscribe();
 
-          setTimeout(() => {
-            expect(mockQuantityTakeoffApi.handleSaveTakeoffWithAnnotationsSignalRSuccess).toHaveBeenCalledWith(takeoffEntryIds);
-            done();
-          }, 10);
-        }
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: QTO_HUB_NAME,
-        url: mockHub.url,
-        hub: mockHub,
-      } as any);
+      // Assert
+      expect(quantityTakeoffApi.handleSaveTakeoffWithAnnotationsSignalRSuccess).toHaveBeenCalledWith(takeoffEntryIds);
     });
 
-    it('should call quantityTakeoffApi.handleSaveTakeoffWithAnnotationsSignalRFailure on SaveTakeoffWithAnnotationsFailure event', (done) => {
-      const error = 'Save failed';
+    it('should call handleSaveTakeoffWithAnnotationsSignalRFailure when SaveTakeoffWithAnnotationsFailure event fires', () => {
+      // Arrange
+      const error = 'save takeoff error';
+      const hub = buildMockHub({ [QTO_HUB_EVENTS.SaveTakeoffWithAnnotationsFailure]: of(error) });
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: QTO_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
-      effects.listenToQuantityTakeoffHubEvents$.subscribe((action) => {
-        if (action.type === '@ngrx/signalr/start') {
-          hubOnSubjects['SaveTakeoffWithAnnotationsFailure'].next(error);
+      // Act
+      effects.listenToQuantityTakeoffHubEvents$.subscribe();
 
-          setTimeout(() => {
-            expect(mockQuantityTakeoffApi.handleSaveTakeoffWithAnnotationsSignalRFailure).toHaveBeenCalledWith(error);
-            done();
-          }, 10);
-        }
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: QTO_HUB_NAME,
-        url: mockHub.url,
-        hub: mockHub,
-      } as any);
-    });
-
-    it('should not trigger for non-QTO hub actions', () => {
-      const emittedActions: any[] = [];
-
-      effects.listenToQuantityTakeoffHubEvents$.subscribe((action) => {
-        emittedActions.push(action);
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: 'SomeOtherHub',
-        url: 'https://other/hub',
-        hub: mockHub,
-      } as any);
-
-      expect(emittedActions.length).toBe(0);
+      // Assert
+      expect(quantityTakeoffApi.handleSaveTakeoffWithAnnotationsSignalRFailure).toHaveBeenCalledWith(error);
     });
   });
 
   describe('listenToOrchestratorHubEvents$', () => {
-    let hubOnSubjects: Record<string, Subject<any>>;
-    let mockHub: any;
+    const buildMockHub = (eventEmissions: Partial<Record<string, Observable<any>>>) => ({
+      on: jest.fn().mockImplementation((eventName: string) => eventEmissions[eventName] ?? EMPTY),
+    });
+
+    const setupSwitchMapMock = (hub: ReturnType<typeof buildMockHub>) => {
+      (ngrxSignalr.switchMapHubToAction as jest.Mock).mockImplementation((callback: any) =>
+        (source: Observable<any>) => source.pipe(switchMap(() => callback({ hub })))
+      );
+    };
 
     beforeEach(() => {
-      hubOnSubjects = {
-        ModelConversionCompleted: new Subject(),
-        ModelConversionFailed: new Subject(),
-        ModelConversionProgressUpdated: new Subject(),
+      (ngrxSignalr.startSignalRHub as jest.Mock).mockReturnValue({ type: '[SignalR] Start Hub' });
+    });
+
+    it('should start the Orchestrator hub when signalrHubUnstarted fires for Orchestrator hub', () => {
+      // Arrange
+      const hub = buildMockHub({});
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: ORCHESTRATOR_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+
+      // Act
+      effects.listenToOrchestratorHubEvents$.subscribe();
+
+      // Assert
+      expect(ngrxSignalr.startSignalRHub).toHaveBeenCalledWith(hub);
+    });
+
+    it('should not process hub events when signalrHubUnstarted fires for a different hub', () => {
+      // Arrange
+      const hub = buildMockHub({});
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: QTO_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+
+      // Act
+      effects.listenToOrchestratorHubEvents$.subscribe();
+
+      // Assert
+      expect(ngrxSignalr.startSignalRHub).not.toHaveBeenCalled();
+    });
+
+    it('should call handleModelConversionSuccess with jobModelId when ModelConversionCompleted event fires', () => {
+      // Arrange
+      const response: ModelConversionResponse = { jobModelId: 'job-model-123' };
+      const hub = buildMockHub({ [ORCHESTRATOR_HUB_EVENTS.ModelConversionCompleted]: of(response) });
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: ORCHESTRATOR_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+
+      // Act
+      effects.listenToOrchestratorHubEvents$.subscribe();
+
+      // Assert
+      expect(modelsApi.handleModelConversionSuccess).toHaveBeenCalledWith(response.jobModelId);
+    });
+
+    it('should call handleModelConversionFailure with jobModelId when ModelConversionFailed event fires', () => {
+      // Arrange
+      const response = { jobModelId: 'job-model-456' };
+      const hub = buildMockHub({ [ORCHESTRATOR_HUB_EVENTS.ModelConversionFailed]: of(response) });
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: ORCHESTRATOR_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+
+      // Act
+      effects.listenToOrchestratorHubEvents$.subscribe();
+
+      // Assert
+      expect(modelsApi.handleModelConversionFailure).toHaveBeenCalledWith(response.jobModelId);
+    });
+
+    it('should call updateModelConversionInProgress with mapped percentage when ModelConversionProgressUpdated event fires', () => {
+      // Arrange
+      const progress: ModelConversionProgress = {
+        jobModelId: 'job-model-789',
+        currentStage: ModelConversionStage.ExtractingElements,
       };
+      const expectedPercentage = STAGE_PROGRESS_MAP[ModelConversionStage.ExtractingElements];
+      const hub = buildMockHub({ [ORCHESTRATOR_HUB_EVENTS.ModelConversionProgressUpdated]: of(progress) });
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: ORCHESTRATOR_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
-      mockHub = {
-        hubName: ORCHESTRATOR_HUB_NAME,
-        url: `${mockOrchestratorBaseURI}/quantitytakeoffhub?groupId=test`,
-        on: jest.fn((eventName: string) => hubOnSubjects[eventName]?.asObservable() ?? of()),
+      // Act
+      effects.listenToOrchestratorHubEvents$.subscribe();
+
+      // Assert
+      expect(modelsApi.updateModelConversionInProgress).toHaveBeenCalledWith(expectedPercentage);
+    });
+
+    it('should call updateModelConversionInProgress with 0 when currentStage is not in STAGE_PROGRESS_MAP', () => {
+      // Arrange
+      const progress: ModelConversionProgress = {
+        jobModelId: 'job-model-000',
+        currentStage: 999,
       };
-    });
+      const hub = buildMockHub({ [ORCHESTRATOR_HUB_EVENTS.ModelConversionProgressUpdated]: of(progress) });
+      setupSwitchMapMock(hub);
+      actions$ = of(ngrxSignalr.signalrHubUnstarted({ hubName: ORCHESTRATOR_HUB_NAME, url: 'test-url' }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
-    it('should call modelsApi.handleModelConversionSuccess on ModelConversionCompleted event', (done) => {
-      effects.listenToOrchestratorHubEvents$.subscribe((action) => {
-        if (action.type === '@ngrx/signalr/start') {
-          hubOnSubjects['ModelConversionCompleted'].next({ jobModelId: 'model-abc' });
+      // Act
+      effects.listenToOrchestratorHubEvents$.subscribe();
 
-          setTimeout(() => {
-            expect(mockModelsApi.handleModelConversionSuccess).toHaveBeenCalledWith('model-abc');
-            done();
-          }, 10);
-        }
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: ORCHESTRATOR_HUB_NAME,
-        url: mockHub.url,
-        hub: mockHub,
-      } as any);
-    });
-
-    it('should call modelsApi.handleModelConversionFailure on ModelConversionFailed event', (done) => {
-      effects.listenToOrchestratorHubEvents$.subscribe((action) => {
-        if (action.type === '@ngrx/signalr/start') {
-          hubOnSubjects['ModelConversionFailed'].next({ jobModelId: 'model-xyz' });
-
-          setTimeout(() => {
-            expect(mockModelsApi.handleModelConversionFailure).toHaveBeenCalledWith('model-xyz');
-            done();
-          }, 10);
-        }
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: ORCHESTRATOR_HUB_NAME,
-        url: mockHub.url,
-        hub: mockHub,
-      } as any);
-    });
-
-    it('should call modelsApi.updateModelConversionInProgress with mapped percentage on progress event', (done) => {
-      effects.listenToOrchestratorHubEvents$.subscribe((action) => {
-        if (action.type === '@ngrx/signalr/start') {
-          hubOnSubjects['ModelConversionProgressUpdated'].next({
-            jobModelId: 'model-1',
-            currentStage: ModelConversionStage.ExtractingElements,
-          });
-
-          setTimeout(() => {
-            expect(mockModelsApi.updateModelConversionInProgress).toHaveBeenCalledWith(50);
-            done();
-          }, 10);
-        }
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: ORCHESTRATOR_HUB_NAME,
-        url: mockHub.url,
-        hub: mockHub,
-      } as any);
-    });
-
-    it('should default to 0% for unknown stage', (done) => {
-      effects.listenToOrchestratorHubEvents$.subscribe((action) => {
-        if (action.type === '@ngrx/signalr/start') {
-          hubOnSubjects['ModelConversionProgressUpdated'].next({
-            jobModelId: 'model-1',
-            currentStage: 99, // unknown stage
-          });
-
-          setTimeout(() => {
-            expect(mockModelsApi.updateModelConversionInProgress).toHaveBeenCalledWith(0);
-            done();
-          }, 10);
-        }
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: ORCHESTRATOR_HUB_NAME,
-        url: mockHub.url,
-        hub: mockHub,
-      } as any);
-    });
-
-    it('should not trigger for non-orchestrator hub actions', () => {
-      const emittedActions: any[] = [];
-
-      effects.listenToOrchestratorHubEvents$.subscribe((action) => {
-        emittedActions.push(action);
-      });
-
-      actions$.next({
-        type: '@ngrx/signalr/hubUnstarted',
-        hubName: 'SomeOtherHub',
-        url: 'https://other/hub',
-        hub: mockHub,
-      } as any);
-
-      expect(emittedActions.length).toBe(0);
+      // Assert
+      expect(modelsApi.updateModelConversionInProgress).toHaveBeenCalledWith(0);
     });
   });
 
   describe('hubError$', () => {
-    it('should log error for QTO hub', () => {
+    it('should log error to console for QTO hub errors', () => {
+      // Arrange
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      const error = new Error('qto signalr error');
+      actions$ = of(ngrxSignalr.signalrError({ hubName: QTO_HUB_NAME, url: 'test-url', error }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
+      // Act
       effects.hubError$.subscribe();
 
-      actions$.next({
-        type: '@ngrx/signalr/error',
-        hubName: QTO_HUB_NAME,
-        url: `${mockQtoBaseURI}/quantitytakeoffhub`,
-        error: 'Connection lost',
-      } as any);
-
-      expect(consoleSpy).toHaveBeenCalledWith(
-        `SignalR Hub Error [${QTO_HUB_NAME}]:`,
-        'Connection lost'
-      );
-      consoleSpy.mockRestore();
+      // Assert
+      expect(consoleSpy).toHaveBeenCalledWith(`SignalR Hub Error [${QTO_HUB_NAME}]:`, error);
     });
 
-    it('should log error for orchestrator hub', () => {
+    it('should log error to console for Orchestrator hub errors', () => {
+      // Arrange
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      const error = new Error('orchestrator signalr error');
+      actions$ = of(ngrxSignalr.signalrError({ hubName: ORCHESTRATOR_HUB_NAME, url: 'test-url', error }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
+      // Act
       effects.hubError$.subscribe();
 
-      actions$.next({
-        type: '@ngrx/signalr/error',
-        hubName: ORCHESTRATOR_HUB_NAME,
-        url: `${mockOrchestratorBaseURI}/quantitytakeoffhub`,
-        error: 'Timeout',
-      } as any);
-
-      expect(consoleSpy).toHaveBeenCalledWith(
-        `SignalR Hub Error [${ORCHESTRATOR_HUB_NAME}]:`,
-        'Timeout'
-      );
-      consoleSpy.mockRestore();
+      // Assert
+      expect(consoleSpy).toHaveBeenCalledWith(`SignalR Hub Error [${ORCHESTRATOR_HUB_NAME}]:`, error);
     });
 
-    it('should not log errors for unrelated hubs', () => {
+    it('should not log error for unrelated hub names', () => {
+      // Arrange
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      const error = new Error('other hub error');
+      actions$ = of(ngrxSignalr.signalrError({ hubName: 'SomeOtherHub', url: 'test-url', error }));
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
 
+      // Act
       effects.hubError$.subscribe();
 
-      actions$.next({
-        type: '@ngrx/signalr/error',
-        hubName: 'UnrelatedHub',
-        url: 'https://other/hub',
-        error: 'Some error',
-      } as any);
-
+      // Assert
       expect(consoleSpy).not.toHaveBeenCalled();
-      consoleSpy.mockRestore();
     });
   });
 });

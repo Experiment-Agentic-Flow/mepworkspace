@@ -19,6 +19,14 @@
           "libs/livecount/quantity-takeoff-signalr/data-access/**/*.html"
         ]
       }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/livecount/quantity-takeoff-signalr/data-access/jest.config.ts",
+        "tsConfig": "libs/livecount/quantity-takeoff-signalr/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/livecount-quantity-takeoff-signalr-data-access"]
     }
   }
 }
