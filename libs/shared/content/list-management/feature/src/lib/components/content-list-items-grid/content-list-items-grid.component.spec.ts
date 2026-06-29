@@ -56,6 +56,8 @@ describe('ContentListItemsGridComponent', () => {
       itemCreatedFailure$: EMPTY,
       itemUpdatedSuccess$: EMPTY,
       itemUpdatedFailure$: EMPTY,
+      itemListIdUpdatedSuccess$: EMPTY,
+      itemListIdUpdatedFailure$: EMPTY,
       itemDeletedFailure$: EMPTY,
       itemDeletedSuccess$: EMPTY,
       itemAddedSuccess$: EMPTY,
