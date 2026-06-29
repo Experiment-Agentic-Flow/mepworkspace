@@ -107,10 +107,7 @@ import {
   StateService as FavoriteListsFeatureStateServiceInterface,
   SharedEstimatingFavoriteListsFeatureModule,
 } from '@hcworkspace/shared/estimating/content/favorites/feature';
-import {
-  StateService as ItemLibraryFeatureStateServiceInterface,
-  SharedEstimatingItemLibraryFeatureModule,
-} from '@hcworkspace/shared/estimating/content/item-library/feature';
+import { SharedEstimatingItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/content/item-library/util';
 import { DrawingsNavigationService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
@@ -199,7 +196,6 @@ import { viewsConfig } from './module-configs/views.config';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
-import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
@@ -411,7 +407,6 @@ const providers: EnvironmentProviders | Provider = [
     provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
     useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
   },
-  { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   provideDrawingsConfig(() => {
     // Presence of `delegateScaleChangeHandling` is used as a boolean flag by DrawingsConfigService.
     // Provide a no-op to indicate delegation is configured without dispatching actions.
