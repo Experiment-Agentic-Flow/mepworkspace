@@ -46,6 +46,7 @@ test.describe("Trade Service Replace Item (UI)", () => {
     page,
     sharedTakeoffEstimate,
     takeoffApi,
+    estimatesApi,
   }) => {
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
@@ -148,11 +149,27 @@ test.describe("Trade Service Replace Item (UI)", () => {
 
     // The request PAYLOAD has catalog fields nested under `replacementComponent`:
     //   { isReplaceAllInstances, estimateLineItemId, replacementComponent: { ... } }
-    const rawPayload = replaceResponse.request().postDataJSON() as Record<string, unknown>;
-    expect(rawPayload, "Replace request must carry a JSON body with a replacementComponent field").toBeTruthy();
-    const rc = rawPayload["replacementComponent"] as Record<string, unknown>;
+    let rawPayload: Record<string, unknown> | undefined;
+    try {
+      rawPayload = replaceResponse.request().postDataJSON() as Record<string, unknown>;
+    } catch (e) {
+      throw new Error(
+        `[ReplaceItemTradeServiceItem] Could not parse replace request body as JSON: ${
+          e instanceof Error ? e.message : String(e)
+        }`
+      );
+    }
+    expect(
+      rawPayload,
+      "Replace request must carry a JSON body with a replacementComponent field"
+    ).toBeTruthy();
+    const rc = rawPayload?.["replacementComponent"];
     expect(rc, "replacementComponent must be present in the replace request payload").toBeTruthy();
-    expect(rc["itemDescription"], "replacementComponent.itemDescription must be a non-empty string").toBeTruthy();
+    const rcObj = rc as Record<string, unknown>;
+    expect(
+      rcObj["itemDescription"],
+      "replacementComponent.itemDescription must be a non-empty string"
+    ).toBeTruthy();
 
     // The replace payload sends installationType/material flat on rc —
     // verifyRowAfterReplace uses BACKEND_TO_GRID_FIELD_AFTER_REPLACE which
@@ -162,8 +179,35 @@ test.describe("Trade Service Replace Item (UI)", () => {
     await expect(replacePanel.openPanel).toBeHidden({ timeout: 15_000 });
 
     // Verify the audit trail row now shows the replacement item.
-    await auditTrail.verifyRowAfterReplace(rc, {
+    await auditTrail.verifyRowAfterReplace(rcObj, {
       extraInvariants: { catalog: "Trade Service" },
     });
+
+    // Resolve replacement line-item id from audit-trail for cleanup (the replace
+    // POST returns an empty body so the server-assigned id may be unknown).
+    try {
+      const auditItems = await estimatesApi.getAuditTrailItems(estimateIdForCleanup!);
+      const normalize = (await import("../../pages/audit-trail-grid.page")).AuditTrailGridPage.normalizeCellText;
+      const targetDesc = normalize(String(rcObj["itemDescription"]));
+      for (const item of auditItems as Record<string, unknown>[]) {
+        const apiDesc = typeof item["itemDescription"] === "string" ? normalize(item["itemDescription"]) : "";
+        if (apiDesc === targetDesc && typeof item["id"] === "string" && item["id"]) {
+          createdLineItemId = item["id"] as string;
+          break;
+        }
+      }
+      if (!createdLineItemId) {
+        console.warn(
+          `[ReplaceItemTradeServiceItem] Could not resolve replacement id from audit-trail for description="${targetDesc}". ` +
+            `Created original id retained for cleanup: ${createdLineItemId ?? "n/a"}`
+        );
+      }
+    } catch (e) {
+      console.warn(
+        `[ReplaceItemTradeServiceItem] Failed to resolve replacement id from audit-trail: ${
+          e instanceof Error ? e.message : String(e)
+        }`
+      );
+    }
   });
 });

@@ -207,6 +207,9 @@ export class ReplaceItemPanelPage extends BasePage {
         // instead of being swallowed and resurfacing as a misleading
         // 30 s "hidden" timeout below.
         if (!(e instanceof errors.TimeoutError)) throw e;
+        // Spinner did not appear — results likely returned instantly.
+        // Log a short debug hint so CI logs show why the visible-wait was skipped.
+        console.debug("[ReplaceItemPanelPage.search] Spinner did not appear before timeout; continuing.");
       });
     await spinner.waitFor({ state: "hidden", timeout: 30_000 });
   }

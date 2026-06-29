@@ -243,6 +243,103 @@ export class AuditTrailGridPage extends BasePage {
     return snapshot;
   }
 
+  private async verifyRowWithFieldMap(
+    description: string,
+    getFieldValue: (backendField: string) => unknown,
+    fieldMap: Readonly<Record<string, string>>,
+    opts?: {
+      timeout?: number;
+      extraInvariants?: Readonly<Record<string, string | number>>;
+    }
+  ): Promise<void> {
+    if (!description || typeof description !== "string") {
+      throw new Error(
+        `verifyRowWithFieldMap: description must be a non-empty string. Received: ${JSON.stringify(
+          description
+        )}`
+      );
+    }
+
+    const expectedTextCells: Record<string, string> = {
+      ...SETUP_INVARIANT_EXPECTATIONS,
+    };
+    const expectedNumericCells: Record<string, number> = {};
+
+    for (const [backendField, gridField] of Object.entries(fieldMap)) {
+      const raw = getFieldValue(backendField);
+      const isNumeric = NUMERIC_GRID_FIELDS.has(gridField);
+      if (raw === undefined || raw === null) {
+        if (isNumeric) continue;
+        expectedTextCells[gridField] = "";
+        continue;
+      }
+      if (isNumeric) {
+        const n = Number(raw);
+        if (!Number.isFinite(n)) {
+          throw new Error(
+            `verifyRowWithFieldMap: field "${backendField}" is numeric but its value ${JSON.stringify(raw)} is not a finite number.`
+          );
+        }
+        expectedNumericCells[gridField] = n;
+      } else {
+        expectedTextCells[gridField] = String(raw);
+      }
+    }
+
+    if (opts?.extraInvariants) {
+      for (const [gridField, value] of Object.entries(opts.extraInvariants)) {
+        if (typeof value === "number") {
+          if (!Number.isFinite(value)) {
+            throw new Error(
+              `verifyRowWithFieldMap: extraInvariants["${gridField}"] is ${JSON.stringify(value)} which is not a finite number.`
+            );
+          }
+          expectedNumericCells[gridField] = value;
+          delete expectedTextCells[gridField];
+        } else {
+          expectedTextCells[gridField] = value as string;
+          delete expectedNumericCells[gridField];
+        }
+      }
+    }
+
+    const timeout = opts?.timeout ?? 30_000;
+
+    await expect
+      .poll(async () => this.rowByDescription(description).count(), {
+        timeout,
+      })
+      .toBeGreaterThan(0);
+
+    const textFields = Object.keys(expectedTextCells);
+    const numericFields = Object.keys(expectedNumericCells);
+    const allFields = [...textFields, ...numericFields];
+    const expected: Record<string, string | number> = {
+      ...expectedTextCells,
+      ...expectedNumericCells,
+    };
+
+    await expect
+      .poll(
+        async () => {
+          const snapshot = await this.getCellValuesForRow(description, allFields);
+          if (snapshot === null) return null;
+          const normalised: Record<string, string | number | null> = {};
+          for (const field of textFields) {
+            normalised[field] = snapshot[field];
+          }
+          for (const field of numericFields) {
+            normalised[field] = parseGridNumber(snapshot[field]);
+          }
+          return normalised;
+        },
+        { timeout }
+      )
+      .toEqual(expected);
+
+    await this.expectExactlyOneRow(description);
+  }
+
   /**
    * Locator for description cells whose text CONTAINS `description`. Used
    * as a row-existence probe — the row is "in the grid" once this locator
@@ -723,141 +820,12 @@ export class AuditTrailGridPage extends BasePage {
       );
     }
 
-    // Build Expected dynamically. Numeric expectations are stored as
-    // numbers; text expectations as strings. Separate maps make the
-    // normalisation step in the poll body easier to read.
-    const expectedTextCells: Record<string, string> = {
-      ...SETUP_INVARIANT_EXPECTATIONS,
-    };
-    const expectedNumericCells: Record<string, number> = {};
-
-    for (const [backendField, gridField] of Object.entries(
-      BACKEND_TO_GRID_FIELD
-    )) {
-      const raw = getDottedField(lineItem, backendField);
-      const isNumeric = NUMERIC_GRID_FIELDS.has(gridField);
-      if (raw === undefined || raw === null) {
-        if (isNumeric) {
-          // Backend null + numeric column: skip. We don't have a
-          // probe-verified contract for how the grid renders null
-          // numerics yet. See rule 2 in the JSDoc.
-          continue;
-        }
-        // Backend null + text column: assert empty. The grid renders
-        // null text-typed backend fields as empty cells; asserting ""
-        // makes that contract a hard assertion rather than a silent
-        // coverage hole. See rule 1.
-        expectedTextCells[gridField] = "";
-        continue;
-      }
-      if (isNumeric) {
-        const n = Number(raw);
-        if (!Number.isFinite(n)) {
-          throw new Error(
-            `verifyRowFromBackend: backend field "${backendField}" is in ` +
-              `NUMERIC_GRID_FIELDS but its value ${JSON.stringify(raw)} ` +
-              `is not a finite number. Either the field is mis-classified ` +
-              `or the backend response shape has changed.`
-          );
-        }
-        expectedNumericCells[gridField] = n;
-      } else {
-        expectedTextCells[gridField] = String(raw);
-      }
-    }
-
-    // Per-call extra invariants — applied LAST so they win over both
-    // the response-derived values and the module-level invariants. A
-    // numeric-typed `extraInvariants` entry routes to
-    // `expectedNumericCells`; everything else routes to text. We also
-    // remove the field from the OPPOSITE map (in case it was added
-    // from the response) so the same column does not appear in both
-    // Expected sub-maps with conflicting types.
-    if (opts?.extraInvariants) {
-      for (const [gridField, value] of Object.entries(opts.extraInvariants)) {
-        if (typeof value === "number") {
-          if (!Number.isFinite(value)) {
-            throw new Error(
-              `verifyRowFromBackend: extraInvariants["${gridField}"] is ` +
-                `${JSON.stringify(value)} which is not a finite number.`
-            );
-          }
-          expectedNumericCells[gridField] = value;
-          delete expectedTextCells[gridField];
-        } else {
-          expectedTextCells[gridField] = value;
-          delete expectedNumericCells[gridField];
-        }
-      }
-    }
-
-    const timeout = opts?.timeout ?? 30_000;
-
-    // Stage 1 — existence gate. Use the substring-matching helper
-    // (`rowByDescription`) so the gate is robust to DevExtreme cells
-    // that inject hidden control text into `textContent`. The
-    // cardinality guard runs in Stage 3 below — see the rationale on
-    // ordering there.
-    await expect
-      .poll(async () => this.rowByDescription(description).count(), {
-        timeout,
-      })
-      .toBeGreaterThan(0);
-
-    // Stage 2 — snapshot + diff. Combined Expected (text + numeric)
-    // is produced once outside the poll to keep the diff stable across
-    // retries.
-    const textFields = Object.keys(expectedTextCells);
-    const numericFields = Object.keys(expectedNumericCells);
-    const allFields = [...textFields, ...numericFields];
-    const expected: Record<string, string | number> = {
-      ...expectedTextCells,
-      ...expectedNumericCells,
-    };
-
-    await expect
-      .poll(
-        async () => {
-          const snapshot = await this.getCellValuesForRow(
-            description,
-            allFields
-          );
-          if (snapshot === null) return null;
-          const normalised: Record<string, string | number | null> = {};
-          for (const field of textFields) {
-            normalised[field] = snapshot[field];
-          }
-          for (const field of numericFields) {
-            normalised[field] = parseGridNumber(snapshot[field]);
-          }
-          return normalised;
-        },
-        { timeout }
-      )
-      .toEqual(expected);
-
-    // Stage 3 — cardinality. Hard-throw on !== 1 so duplicate rows
-    // never silently pass against the first match.
-    //
-    // Why this runs AFTER the value-match poll (was Stage 2 prior to
-    // the May 2026 TOCTOU fix)
-    //   The earlier ordering ran cardinality immediately after the
-    //   existence gate. Between that synchronous snapshot and the
-    //   value-match poll's own `allInnerTexts()` reads, a duplicate
-    //   row appearing in-flight would slip past cardinality (it
-    //   passed when the snapshot saw 1 row) and then be silently
-    //   tolerated by `findRowIndex`, which always returns the FIRST
-    //   match index. Running cardinality after the value-match poll
-    //   guarantees the check runs on the grid's settled state: any
-    //   duplicate that landed during the polling window is caught
-    //   here, not silently absorbed by first-match selection.
-    //
-    //   We deliberately do NOT move the check INSIDE the poll body
-    //   because `expect.poll` catches thrown errors and treats them
-    //   as "keep retrying" — a duplicate detected mid-poll would
-    //   then time out with a generic "did not satisfy" message
-    //   instead of the cardinality helper's descriptive throw.
-    await this.expectExactlyOneRow(description);
+    return this.verifyRowWithFieldMap(
+      description,
+      (backendField) => getDottedField(lineItem, backendField),
+      BACKEND_TO_GRID_FIELD,
+      opts
+    );
   }
 
   /**
@@ -1478,92 +1446,12 @@ export class AuditTrailGridPage extends BasePage {
       );
     }
 
-    const expectedTextCells: Record<string, string> = {
-      ...SETUP_INVARIANT_EXPECTATIONS,
-    };
-    const expectedNumericCells: Record<string, number> = {};
-
-    for (const [backendField, gridField] of Object.entries(
-      BACKEND_TO_GRID_FIELD_AFTER_REPLACE
-    )) {
-      const raw = payload[backendField];
-      const isNumeric = NUMERIC_GRID_FIELDS.has(gridField);
-      if (raw === undefined || raw === null) {
-        if (isNumeric) continue;
-        expectedTextCells[gridField] = "";
-        continue;
-      }
-      if (isNumeric) {
-        const n = Number(raw);
-        if (!Number.isFinite(n)) {
-          throw new Error(
-            `verifyRowAfterReplace: payload field "${backendField}" is in ` +
-              `NUMERIC_GRID_FIELDS but its value ${JSON.stringify(raw)} ` +
-              `is not a finite number.`
-          );
-        }
-        expectedNumericCells[gridField] = n;
-      } else {
-        expectedTextCells[gridField] = String(raw);
-      }
-    }
-
-    if (opts?.extraInvariants) {
-      for (const [gridField, value] of Object.entries(opts.extraInvariants)) {
-        if (typeof value === "number") {
-          if (!Number.isFinite(value)) {
-            throw new Error(
-              `verifyRowAfterReplace: extraInvariants["${gridField}"] is ` +
-                `${JSON.stringify(value)} which is not a finite number.`
-            );
-          }
-          expectedNumericCells[gridField] = value;
-          delete expectedTextCells[gridField];
-        } else {
-          expectedTextCells[gridField] = value;
-          delete expectedNumericCells[gridField];
-        }
-      }
-    }
-
-    const timeout = opts?.timeout ?? 30_000;
-
-    await expect
-      .poll(async () => this.rowByDescription(description).count(), {
-        timeout,
-      })
-      .toBeGreaterThan(0);
-
-    const textFields = Object.keys(expectedTextCells);
-    const numericFields = Object.keys(expectedNumericCells);
-    const allFields = [...textFields, ...numericFields];
-    const expected: Record<string, string | number> = {
-      ...expectedTextCells,
-      ...expectedNumericCells,
-    };
-
-    await expect
-      .poll(
-        async () => {
-          const snapshot = await this.getCellValuesForRow(
-            description,
-            allFields
-          );
-          if (snapshot === null) return null;
-          const normalised: Record<string, string | number | null> = {};
-          for (const field of textFields) {
-            normalised[field] = snapshot[field];
-          }
-          for (const field of numericFields) {
-            normalised[field] = parseGridNumber(snapshot[field]);
-          }
-          return normalised;
-        },
-        { timeout }
-      )
-      .toEqual(expected);
-
-    await this.expectExactlyOneRow(description);
+    return this.verifyRowWithFieldMap(
+      String(description),
+      (backendField) => payload[backendField],
+      BACKEND_TO_GRID_FIELD_AFTER_REPLACE,
+      opts
+    );
   }
 
   async clickReplaceItem(): Promise<ReplaceItemPanelPage> {
