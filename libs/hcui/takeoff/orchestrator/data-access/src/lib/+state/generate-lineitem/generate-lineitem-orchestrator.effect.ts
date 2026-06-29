@@ -9,6 +9,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffAnnotation, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { cloneDeep } from 'lodash';
 import { of, zip } from 'rxjs';
@@ -29,6 +30,7 @@ export class GenerateLineItemOrchestratorEffects {
   private readonly takeoffWbsBuilderService = inject(TakeoffWbsBuilderService);
   private readonly stateService = inject(TakeoffOrchestratorDataAccessStateServiceInterface);
   private readonly takeoffOrchestrator = inject(TakeoffOrchestratorFacade);
+  private readonly estimateLineItemMapper = inject(EstimateLineItemMapper);
 
   constructor() {}
 
@@ -82,7 +84,7 @@ export class GenerateLineItemOrchestratorEffects {
                 annotationProperties: { annotationSourceName },
               };
 
-              if(action.estimateLineItem.itemDescription) {
+              if (action.estimateLineItem.itemDescription) {
                 partialEstimateLineItem.itemDescription = action.estimateLineItem.itemDescription;
               }
 
@@ -157,7 +159,15 @@ export class GenerateLineItemOrchestratorEffects {
               //Dispatch an action to save the takeoff outside of the saga flow (for now).
               else {
                 if (estimateLineItem.isAssembly) {
-                  return EstimateTakeoffAction.createAssembly({ assembly: estimateLineItem });
+                  return EstimateTakeoffAction.createAssembly({
+                    request: {
+                      estimateId: estimateLineItem.estimateId,
+                      header: this.estimateLineItemMapper.mapToNewAssemblyHeader(estimateLineItem),
+                      components: (estimateLineItem.children ?? []).map((child) =>
+                        this.estimateLineItemMapper.mapToNewAssemblyComponent(child)
+                      ),
+                    },
+                  });
                 } else {
                   return EstimateTakeoffAction.createLineItem({ item: estimateLineItem });
                 }

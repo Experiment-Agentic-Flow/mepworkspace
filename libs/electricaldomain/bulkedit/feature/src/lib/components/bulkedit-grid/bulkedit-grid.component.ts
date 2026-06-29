@@ -22,6 +22,7 @@ import {
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
+  CellPreparedEvent,
   ContentReadyEvent,
   EditingStartEvent,
   EditorPreparingEvent,
@@ -61,8 +62,27 @@ export class BulkEditGridComponent implements OnDestroy {
   dataSource = input.required<any[] | DataSource>();
   gridOptions = input.required<BulkEditGridOptions>();
   columns = computed<BulkEditColumnOptions[]>(() =>
-    (this.gridOptions()?.columns || []).map((column) => this.withNormalizedHeaderFilter(column))
+    (this.gridOptions()?.columns || []).map((column) =>
+      this.withReadonlyCellStyle(this.withNormalizedHeaderFilter(column))
+    )
   );
+
+  private withReadonlyCellStyle(column: BulkEditColumnOptions): BulkEditColumnOptions {
+    if (!column.disable) {
+      return column;
+    }
+
+    const readonlyClass = 'readonly-column';
+    const classes = (column.cssClass ?? '').split(' ').filter(Boolean);
+    if (classes.includes(readonlyClass)) {
+      return column;
+    }
+
+    return {
+      ...column,
+      cssClass: [...classes, readonlyClass].join(' '),
+    };
+  }
 
   /**
    * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values,
@@ -250,9 +270,9 @@ private getRawRows(): any[] {
   onEditingStopped = output<{ data: any; column: string }>();
   onSaved = output<SavedEvent>();
   onCellValueChanged = output<any>();
+  onCellPrepared = output<CellPreparedEvent>();
   onEditingStart = output<EditingStartEvent>();
   onEditorPreparing = output<EditorPreparingEvent>();
-  onCellPrepared = output<any>();
   onRowUpdating = output<RowUpdatingEvent>();
   onRowClick = output<RowClickEvent>();
   onCellClick = output<CellClickEvent>();
@@ -298,6 +318,11 @@ private getRawRows(): any[] {
     this.onCellValueChanged.emit(event);
   }
 
+  handleCellPrepared(event: CellPreparedEvent): void {
+    this.gridOptions()?.onCellPrepared?.(event);
+    this.onCellPrepared.emit(event);
+  }
+
   handleEditingStart(event: EditingStartEvent): void {
     this.gridOptions()?.onEditingStart?.(event);
     this.onEditingStart.emit(event);
@@ -340,11 +365,6 @@ private getRawRows(): any[] {
 
     this.gridOptions()?.onEditorPreparing?.(event);
     this.onEditorPreparing.emit(event);
-  }
-
-  handleCellPrepared(event: any): void {
-    this.gridOptions()?.onCellPrepared?.(event);
-    this.onCellPrepared.emit(event);
   }
 
   handleRowUpdating(event: RowUpdatingEvent): void {

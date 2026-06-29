@@ -25,11 +25,12 @@ describe('AssemblyMemberItem', () => {
       spec.variableName = "v1";
       dto.specifications = [spec];
 
-      const constructed = new AssemblyMemberItem(dto, [{ id: "1", description: "desc1", code: "code1" }]);
+      const constructed = new AssemblyMemberItem(dto, [{ id: "1", description: "desc1", code: "code1", takeoffUnit: "ft" }]);
 
       expect(constructed.itemId).toBe("1");
       expect(constructed.costLibraryItemDescription).toBe("desc1");
       expect(constructed.costLibraryItemCode).toBe("code1");
+      expect(constructed.costLibraryItemUnit).toBe("ft");
       expect(constructed.specifications).toEqual([spec]);
     });
 
@@ -38,11 +39,43 @@ describe('AssemblyMemberItem', () => {
       dto.itemId = "99";
       dto.specifications = [];
 
-      const constructed = new AssemblyMemberItem(dto, [{ id: "1", description: "desc1", code: "code1" }]);
+      const constructed = new AssemblyMemberItem(dto, [{ id: "1", description: "desc1", code: "code1", takeoffUnit: "ft" }]);
 
       expect(constructed.itemId).toBe("99");
       expect(constructed.costLibraryItemCode).toBe("");
       expect(constructed.costLibraryItemDescription).toBe("");
+      expect(constructed.costLibraryItemUnit).toBe("");
+    });
+  });
+
+  describe('clone', () => {
+    it('should clone', () => {
+	    let memberItem = new AssemblyMemberItem();
+	    
+	    memberItem.id = 'id1';
+	    memberItem.itemId = 'itemId1';
+	    memberItem.costLibraryItemCode = 'costLibraryItemCode1';
+	    memberItem.costLibraryItemDescription = 'costLibraryItemDescription1';
+	    memberItem.costLibraryItemUnit = 'costLibraryItemUnit1';
+	    memberItem.specifications = [new AssemblyMemberItemSpecification()];
+	
+	    let cloned = memberItem.clone();
+	
+	    expect(cloned.id).toBe(memberItem.id);
+	    expect(cloned.itemId).toBe(memberItem.itemId);
+	    expect(cloned.costLibraryItemCode).toBe(memberItem.costLibraryItemCode);
+	    expect(cloned.costLibraryItemDescription).toBe(memberItem.costLibraryItemDescription);
+	    expect(cloned.costLibraryItemUnit).toBe(memberItem.costLibraryItemUnit);
+	
+	    expect(cloned.specifications.length).toBe(1);
+	  });
+  });
+
+  describe('title', () => {
+    it('should return a title', () => {
+      subject.costLibraryItemCode = "code";
+      subject.costLibraryItemDescription = "desc";
+      expect(subject.title).toBe("code desc");
     });
   });
 
@@ -57,6 +90,7 @@ describe('AssemblyMemberItem', () => {
       expect(subject.itemId).toBe("1");
       expect(subject.costLibraryItemCode).toBe("");
       expect(subject.costLibraryItemDescription).toBe("");
+      expect(subject.costLibraryItemUnit).toBe("");
       expect(subject.specifications).toEqual([]);
     });
 
@@ -68,11 +102,12 @@ describe('AssemblyMemberItem', () => {
       spec.choiceCode = 42;
       dto.specifications = [spec];
 
-      subject.loadFromDto(dto, [{ id: "1", description: "desc1", code: "code1" }]);
+      subject.loadFromDto(dto, [{ id: "1", description: "desc1", code: "code1", takeoffUnit: "ft" }]);
 
       expect(subject.itemId).toBe("1");
       expect(subject.costLibraryItemDescription).toBe("desc1");
       expect(subject.costLibraryItemCode).toBe("code1");
+      expect(subject.costLibraryItemUnit).toBe("ft");
       expect(subject.specifications).toEqual([spec]);
     });
 
