@@ -28,6 +28,7 @@ export class TrimbleContentExplorerContainerComponent implements OnInit, OnDestr
 
   ngOnInit() {
     this.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providerConfig) => {
+      if (!providerConfig?.length) return;
       this.contentSearchOptions.providers = providerConfig;
       this.contentSearchOptions.providers[0].components.resultsComponent.componentOverride =
         TrimbleContentExplorerGridComponent;

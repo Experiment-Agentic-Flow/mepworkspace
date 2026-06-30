@@ -61,6 +61,14 @@ describe('TrimbleContentExplorerContainerComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should not throw when providerConfig is empty', () => {
+      searchProviderConfigs$ = of([]);
+
+      initComponent();
+
+      expect(() => initComponent()).not.toThrow();
+    });
+
     it('should set the content provider config', () => {
       const contentConfig = [
         {
