@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Assembly, Component, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
-  AssembliesContentProvider,
   TopazComponentContentProvider,
+  TrimbleLibraryAssembliesContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -36,14 +36,14 @@ export class FavoriteListsFeatureStateService extends StateService {
     private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
     private topazComponentContentProvider: TopazComponentContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider,
-    private assembliesContentProvider: AssembliesContentProvider,
+    private trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider,
     private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory,
     private featureFlagsApi: FeatureFlagsApi,
     private applicationSettingsApi: ApplicationSettingsApi
   ) {
     super();
-    this.assemblyProviders$ = of([this.assembliesContentProvider, this.workbenchAssembliesContentProvider]);
+    this.assemblyProviders$ = of([this.trimbleLibraryAssembliesContentProvider, this.workbenchAssembliesContentProvider]);
     this.componentProviders$ = of([this.topazComponentContentProvider, this.itemLibraryProvider]);
     this.applicationSettings$ = this.applicationSettingsApi.applicationSettings$;
     this.isUkLicense$ = this.featureFlagsApi.isUkLicenseFlag$;

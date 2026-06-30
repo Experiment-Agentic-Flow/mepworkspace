@@ -773,9 +773,7 @@ export const appRoutes: Routes = [
   {
     path: 'quotation',
     component: ReportsComponent,
-    providers: [
-      { provide: ReportEmbedSetupService, useClass: QuotationReportSetupService },
-    ],
+    providers: [{ provide: ReportEmbedSetupService, useClass: QuotationReportSetupService }],
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
@@ -853,9 +851,7 @@ export const appRoutes: Routes = [
   {
     path: BID_BREAKDOWN_ROUTE_PATHS.REPORT,
     component: ReportsComponent,
-    providers: [
-      { provide: ReportEmbedSetupService, useClass: BidBreakdownReportSetupService },
-    ],
+    providers: [{ provide: ReportEmbedSetupService, useClass: BidBreakdownReportSetupService }],
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
