@@ -146,16 +146,6 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly isMultiPageRunInProgress: Signal<boolean>;
 
   /**
-   * Emits the current value indicating whether an automated takeoff commit is in progress.
-   */
-  abstract readonly autoTakeoffInProgress$: Observable<boolean>;
-
-  /**
-   * The current value indicating whether an automated takeoff commit is in progress.
-   */
-  abstract readonly autoTakeoffInProgress: Signal<boolean>;
-
-  /**
    * The workspace to be created.
    */
   abstract readonly workspaceToCreate: Signal<WorkspaceToCreate>;

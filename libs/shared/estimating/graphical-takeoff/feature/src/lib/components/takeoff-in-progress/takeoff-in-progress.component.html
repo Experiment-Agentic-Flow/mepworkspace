@@ -1,6 +1,6 @@
 <ng-container *transloco="let t; read: 'sharedGraphicalTakeoffFeature.linkTakeoff'">
   @if (takeoffInProgress(); as takeoffInProgress) {
-    @if (!autoTakeoffInProgress()) {
+    @if (takeoffInProgress.presentation !== 'none') {
       <div class="buttons-container">
         <div id="toggle-draw-new-annotation">
           <button [disabled]="!takeoffInProgress.isLinkToEstimatingStep" (click)="setIsLinkToEstimatingStep(false)">

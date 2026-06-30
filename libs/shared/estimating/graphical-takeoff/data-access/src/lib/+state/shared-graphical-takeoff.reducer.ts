@@ -31,7 +31,6 @@ export interface SharedGraphicalTakeoffState {
   mergeMode: boolean;
   splitMode: boolean;
   selectionRectangles: SelectionRectangle[];
-  autoTakeoffInProgress: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -56,7 +55,6 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   mergeMode: false,
   splitMode: false,
   selectionRectangles: [],
-  autoTakeoffInProgress: false,
 };
 
 const reducer = createReducer(
@@ -179,9 +177,7 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.setSplitMode, (state, action) => {
     return { ...state, splitMode: action.isSplit };
-  }),
-  on(SharedGraphicalTakeoffActions.autoTakeoffStarted, (state) => ({ ...state, autoTakeoffInProgress: true })),
-  on(SharedGraphicalTakeoffActions.autoTakeoffCompleted, (state) => ({ ...state, autoTakeoffInProgress: false }))
+  })
 );
 
 export function sharedGraphicalTakeoffReducer(state: SharedGraphicalTakeoffState | undefined, action: Action) {

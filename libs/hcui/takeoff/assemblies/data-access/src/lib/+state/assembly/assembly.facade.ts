@@ -137,7 +137,6 @@ export class AssemblyFacade {
 
   commitDesignationTakeoff(resultsToDraw: ResultsToDraw, itemId: string, name: string) {
     this.store.dispatch(AssemblyAction.designationDrawAndCommit({ resultsToDraw, itemId, name }));
-    this.sharedGraphicalTakeoffFacade.startAutoTakeoff();
   }
 
   notifyDesignationCommitCompleted() {

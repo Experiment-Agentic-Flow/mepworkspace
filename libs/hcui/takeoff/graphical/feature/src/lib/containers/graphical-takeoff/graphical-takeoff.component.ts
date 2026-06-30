@@ -58,6 +58,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skipWhile, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
@@ -154,6 +155,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       .find((d) => d.key === searchName);
   });
 
+  private readonly takeoffInProgressChanges$ = toObservable(this.sharedGraphicalTakeoffApi.takeoffInProgress);
+
   readonly isSpinnerVisible = signal(false);
 
   readonly isChangeScaleInProgress = computed(() => {
@@ -174,9 +177,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
               if (this.autocountFacade.useTakeoffDesignation() ?? !!this.linkedDesignation()) {
                 const designation = this.linkedDesignation();
                 this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
-                this.sharedGraphicalTakeoffApi.autoTakeoffInProgress$.pipe(
-                  skipWhile((inProgress) => !inProgress),
-                  filter((inProgress) => !inProgress),
+                this.takeoffInProgressChanges$.pipe(
+                  skipWhile((tip) => tip?.presentation !== 'none'),
+                  filter((tip) => !tip || tip.presentation !== 'none'),
                   take(1)
                 ).subscribe(() => this.autocountFacade.closeContext());
               } else {
@@ -807,7 +810,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       itemDescription,
       annotationGroupType,
       isLinkToEstimatingStep: false,
-      presentation: 'secondary',
+      presentation: this.linkedDesignation() ? 'none' : 'secondary',
     });
   }
 
