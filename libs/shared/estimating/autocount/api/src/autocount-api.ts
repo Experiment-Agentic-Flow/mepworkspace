@@ -1,4 +1,4 @@
-import { Signal } from '@angular/core';
+import { Signal, TemplateRef } from '@angular/core';
 import {
   AIDetectionStatus,
   AiDrawing,
@@ -93,5 +93,19 @@ export abstract class AutocountApi {
   abstract loadAISymbolCategories(): void;
 
   abstract drawAndSaveSearchResults(resultsToDraw: ResultsToDraw);
+
+  /**
+   * Observable that emits when the review panel's Draw & Close action is triggered while a designation
+   * template is active. The designation panel subscribes to this instead of receiving a callback via `@Input`.
+   */
+  readonly drawAndCloseRequested$: Observable<ResultsToDraw>;
+
+  /**
+   * Template registered by a consumer (e.g. hcui) to render inside the autocount review panel's designation slot.
+   * Set via `registerDesignationTemplate()` after view init, matching the `setRightCanvasPanel` pattern.
+   */
+  readonly designationTemplate: Signal<TemplateRef<any> | null>;
+
+  abstract registerDesignationTemplate(ref: TemplateRef<any>): void;
 
 }

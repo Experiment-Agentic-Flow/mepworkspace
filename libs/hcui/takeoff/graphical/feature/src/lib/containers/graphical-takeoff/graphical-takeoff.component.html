@@ -24,14 +24,6 @@
           [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
           (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
         >
-          <ng-template mepAutocountPanelTemplate="designation"
-                       let-drawAndCloseTrigger$="drawAndCloseTrigger$"
-                       let-onClose="onClose">
-            <mep-autocount-designation-panel
-              [drawAndCloseTrigger$]="drawAndCloseTrigger$"
-              [onClose]="onClose"
-            />
-          </ng-template>
         </mep-main-graphical-takeoff>
       </as-split-area>
       @if (showBottomPanel$ | async) {
@@ -69,3 +61,7 @@
 <div>
   <mep-takeoff-replace-item (replacementSuccess)="onReplacementSuccess()"></mep-takeoff-replace-item>
 </div>
+
+<ng-template #designationPanelTemplate>
+  <mep-autocount-designation-panel />
+</ng-template>

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal, TemplateRef, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   AiDrawing,
@@ -25,7 +25,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
-import { take } from 'rxjs';
+import { Subject, take } from 'rxjs';
 import { AddMatchesRequest } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountPartialState } from './autocount.reducer';
@@ -61,6 +61,12 @@ export class AutocountFacade {
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawAndSaveSearchResults));
 
+  private readonly _drawAndCloseSubject = new Subject<ResultsToDraw>();
+  readonly drawAndCloseRequested$ = this._drawAndCloseSubject.asObservable();
+
+  private readonly _designationTemplate = signal<TemplateRef<any> | null>(null);
+  readonly designationTemplate: Signal<TemplateRef<any> | null> = this._designationTemplate.asReadonly();
+
   constructor(
     private readonly store: Store<AutocountPartialState>,
     private readonly actions$: Actions,
@@ -74,6 +80,14 @@ export class AutocountFacade {
 
   closeContext() {
     this.store.dispatch(AutocountActions.closeContext());
+  }
+
+  triggerDrawAndClose(resultsToDraw: ResultsToDraw): void {
+    this._drawAndCloseSubject.next(resultsToDraw);
+  }
+
+  registerDesignationTemplate(ref: TemplateRef<any>): void {
+    this._designationTemplate.set(ref);
   }
 
   resetContext() {
