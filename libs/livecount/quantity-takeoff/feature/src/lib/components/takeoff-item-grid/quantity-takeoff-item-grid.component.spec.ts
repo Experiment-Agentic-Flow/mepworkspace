@@ -4293,6 +4293,66 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(modelsApi.updateModels).not.toHaveBeenCalled();
       expect(component.areManagePropertyChangesPending).toBe(false);
     });
+
+    it('should remove newly activated properties from inactiveColumnsList to prevent duplicates on next open', () => {
+      // Arrange: parent starts with 3 inactive properties (stale in-memory state from initial load)
+      component.inactiveColumnsList = [
+        { id: 'prop1' },
+        { id: 'prop2' },
+        { id: 'prop3' },
+      ] as PropertyInfo[];
+
+      // previousActiveColumnsList has 1 property; updatedActive has 2 (prop2 was just activated)
+      component.previousActiveColumnsList = [{ id: 'existingProp' }] as PropertyInfo[];
+
+      component.onColumnConfigurationApplied([
+        { id: 'existingProp' },
+        { id: 'prop2' }, // newly activated from inactive list
+      ] as PropertyInfo[]);
+
+      // prop2 must be removed from inactiveColumnsList; prop1 and prop3 remain
+      expect(component.inactiveColumnsList).toEqual([{ id: 'prop1' }, { id: 'prop3' }]);
+    });
+
+    it('should leave inactiveColumnsList unchanged when no activated properties overlap with it', () => {
+      component.inactiveColumnsList = [{ id: 'prop1' }, { id: 'prop2' }] as PropertyInfo[];
+      component.previousActiveColumnsList = [{ id: 'existingProp' }] as PropertyInfo[];
+
+      // updatedActive adds a brand-new column that was never in inactiveColumnsList
+      component.onColumnConfigurationApplied([
+        { id: 'existingProp' },
+        { id: 'brandNewProp' },
+      ] as PropertyInfo[]);
+
+      expect(component.inactiveColumnsList).toEqual([{ id: 'prop1' }, { id: 'prop2' }]);
+    });
+
+    it('should remove all inactive properties when all of them are activated at once', () => {
+      component.inactiveColumnsList = [{ id: 'prop1' }, { id: 'prop2' }] as PropertyInfo[];
+      component.previousActiveColumnsList = [{ id: 'existingProp' }] as PropertyInfo[];
+
+      component.onColumnConfigurationApplied([
+        { id: 'existingProp' },
+        { id: 'prop1' },
+        { id: 'prop2' },
+      ] as PropertyInfo[]);
+
+      expect(component.inactiveColumnsList).toEqual([]);
+    });
+
+    it('should sync previousInactiveColumnsList to match the updated inactiveColumnsList after activation', () => {
+      component.inactiveColumnsList = [{ id: 'prop1' }, { id: 'prop2' }, { id: 'prop3' }] as PropertyInfo[];
+      component.previousActiveColumnsList = [{ id: 'existingProp' }] as PropertyInfo[];
+
+      component.onColumnConfigurationApplied([
+        { id: 'existingProp' },
+        { id: 'prop1' },
+      ] as PropertyInfo[]);
+
+      // previousInactiveColumnsList must reflect the post-activation state so
+      // onManagePropertiesDialogClosed restores to the correct snapshot
+      expect(component.previousInactiveColumnsList).toEqual([{ id: 'prop2' }, { id: 'prop3' }]);
+    });
   });
 
   describe('constructor subscriptions (non-multiselect)', () => {
