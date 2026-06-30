@@ -376,6 +376,41 @@ describe('Estimate Line Item Summary Service', () => {
       expect(sendData.estimateId).toEqual('test-estimate-id');
     });
 
+    it('should add component identifiers when net price and discount multiplier are updated together', () => {
+      // Arrange
+      const options = { data: {} };
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+      const dataSource = estimateLineItemSummaryService.getSummaryDataSource('test-estimate-id', signal(['testKey']));
+
+      jest.spyOn(dataSource, 'items').mockReturnValue([
+        {
+          id: [1, 2],
+          itemId: 'item-id',
+          sizeString: 'size',
+          replacedId: 'replace-id',
+          isDesignation: true,
+        },
+      ]);
+
+      const beforeSendOptions: any = {
+        headers: {},
+        data: {
+          key: JSON.stringify([1, 2]),
+          values: JSON.stringify({ netPrice: 100, discountMultiplier: 2 }),
+        },
+      };
+
+      // Act
+      createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+      // Assert
+      expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
+      expect(beforeSendOptions.data.itemId).toEqual('item-id');
+      expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
+      expect(beforeSendOptions.data.isDesignation).toEqual(true);
+    });
+
     const testCases = [
       { propertyName: 'netPrice' },
       { propertyName: 'labor' },
