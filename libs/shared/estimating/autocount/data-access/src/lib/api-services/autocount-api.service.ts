@@ -8,7 +8,7 @@ import {
   PatternSearchArea,
   PatternSymbolCategory,
   ResultsToDraw,
-  ReviewPanelData,
+  AutocountReviewPanelData,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountFacade } from '../+state/autocount.facade';
 
@@ -104,7 +104,7 @@ export class AutocountApiService implements AutocountApi {
     this.autocountFacade.drawAndSaveSearchResults(resultsToDraw);
   }
 
-  registerReviewPanelTemplate(data: ReviewPanelData): void {
+  registerReviewPanelTemplate(data: AutocountReviewPanelData): void {
     this.autocountFacade.registerReviewPanelTemplate(data);
   }
 }

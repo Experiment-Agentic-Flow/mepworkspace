@@ -96,7 +96,3 @@ export const designationDrawAndCommit = createAction(
   '[Assembly Takeoff] Designation Draw And Commit',
   props<{ resultsToDraw: ResultsToDraw; itemId: string; name: string }>()
 );
-
-export const designationDrawAndCommitCompleted = createAction(
-  '[Assembly Takeoff] Designation Draw And Commit Completed'
-);

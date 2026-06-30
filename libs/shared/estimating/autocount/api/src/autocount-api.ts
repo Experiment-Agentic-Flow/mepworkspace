@@ -11,7 +11,7 @@ import {
   PatternSearchArea,
   SearchResult,
   ResultsToDraw,
-  ReviewPanelData,
+  AutocountReviewPanelData,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable } from 'rxjs';
 
@@ -99,8 +99,8 @@ export abstract class AutocountApi {
    * Data registered by a consumer (e.g. hcui) to render inside the autocount review panel slot.
    * Set via `registerReviewPanelTemplate()` after view init, matching the `setRightCanvasPanel` pattern.
    */
-  readonly reviewPanelData: Signal<ReviewPanelData | null>;
+  readonly reviewPanelData: Signal<AutocountReviewPanelData | null>;
 
-  abstract registerReviewPanelTemplate(data: ReviewPanelData): void;
+  abstract registerReviewPanelTemplate(data: AutocountReviewPanelData): void;
 
 }

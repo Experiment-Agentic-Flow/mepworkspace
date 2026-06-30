@@ -15,7 +15,7 @@ import {
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
-  ReviewPanelData,
+  AutocountReviewPanelData,
   SearchPatch,
   SearchTemplate,
   SecondarySearchArea,
@@ -62,8 +62,8 @@ export class AutocountFacade {
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawAndSaveSearchResults));
 
-  private readonly _reviewPanelData = signal<ReviewPanelData | null>(null);
-  readonly reviewPanelData: Signal<ReviewPanelData | null> = this._reviewPanelData.asReadonly();
+  private readonly _reviewPanelData = signal<AutocountReviewPanelData | null>(null);
+  readonly reviewPanelData: Signal<AutocountReviewPanelData | null> = this._reviewPanelData.asReadonly();
 
   readonly useTakeoffDesignation = signal<boolean | null>(null);
 
@@ -82,7 +82,7 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.closeContext());
   }
 
-  registerReviewPanelTemplate(data: ReviewPanelData): void {
+  registerReviewPanelTemplate(data: AutocountReviewPanelData): void {
     this._reviewPanelData.set(data);
   }
 
