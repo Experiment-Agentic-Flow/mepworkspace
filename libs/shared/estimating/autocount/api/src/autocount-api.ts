@@ -10,6 +10,7 @@ import {
   MatchSelection,
   PatternSearchArea,
   SearchResult,
+  ResultsToDraw,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable } from 'rxjs';
 
@@ -90,4 +91,7 @@ export abstract class AutocountApi {
   abstract patchAISymbols(aiSymbolsPatch: AISymbolsPatch): void;
 
   abstract loadAISymbolCategories(): void;
+
+  abstract drawAndSaveSearchResults(resultsToDraw: ResultsToDraw);
+
 }

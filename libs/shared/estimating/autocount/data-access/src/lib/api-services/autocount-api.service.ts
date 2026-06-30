@@ -7,6 +7,7 @@ import {
   MatchSelection,
   PatternSearchArea,
   PatternSymbolCategory,
+  ResultsToDraw,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountFacade } from '../+state/autocount.facade';
 
@@ -94,5 +95,9 @@ export class AutocountApiService implements AutocountApi {
 
   loadAISymbolCategories(): void {
     this.autocountFacade.loadAISymbolCategories();
+  }
+
+  drawAndSaveSearchResults(resultsToDraw: ResultsToDraw) {
+    this.autocountFacade.drawAndSaveSearchResults(resultsToDraw);
   }
 }
