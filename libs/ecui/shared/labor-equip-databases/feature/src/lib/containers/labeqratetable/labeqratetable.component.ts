@@ -8,6 +8,8 @@ import {
   EventEmitter,
   AfterViewChecked,
   AfterViewInit,
+  signal,
+  computed,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { filter, take, takeUntil } from 'rxjs/operators';
@@ -88,6 +90,7 @@ import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet
 import { LabEqRateTableMemberCommandNames } from './labeqratetable-member-commandnames';
 
 import { HostListener } from '@angular/core';
+import { ShowCustomColumnType } from './show-custom-column-type';
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from './labeqratetable-member-spreadsheetrowcell-commandexecuter';
 import {
   BaseRateColumn,
@@ -192,6 +195,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   public activeGridRow: ViewRow;
 
   public disabled = false;
+  //Toggle between showing percent columns as percent or amount
+  protected readonly showPercentColumnsAs = signal<ShowCustomColumnType>(ShowCustomColumnType.Percent);
+  protected readonly isShowingAsPercent = computed(() => this.showPercentColumnsAs() === ShowCustomColumnType.Percent);
+
   setActiveTabIndex = -1;
   backgroundColor = '#FFFFFF';
   uniqueNames = [];
@@ -749,16 +756,22 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     return rateColumnInfo;
   }
 
-  createUserRateColumnInfo(index: number, userRateColumnName?: string): ViewColumnInfo {
+  createUserRateColumnInfo(index: number, userRateColumnName?: string, userRateColumn?: UserRateColumn): ViewColumnInfo {
+    const isPercent = userRateColumn?.valueType === LabEqUserRateColumnType.Percent;
+    const showAsPercent = isPercent && this.isShowingAsPercent();
+    const format = showAsPercent ? 'N2' : 'C2';
+    const memberField = showAsPercent
+      ? FieldPath.nameof<MemberUserRate>('value')
+      : FieldPath.nameof<MemberUserRate>('amount');
     const fieldName =
       FieldPath.nameof<LabEqRateTableMemberRow>('memberUserRates') +
       '[' +
       index +
       '].' +
-      FieldPath.nameof<MemberUserRate>('amount');
+      memberField;
     const fieldDisplayName = userRateColumnName ?? this.defaultUserRateColumnDisplayName();
 
-    const rateColumnInfo = new ViewColumnInfo(fieldName, fieldDisplayName, DataType.Number, 80, 'right', 'C2');
+    const rateColumnInfo = new ViewColumnInfo(fieldName, fieldDisplayName, DataType.Number, 80, 'right', format);
     rateColumnInfo.dataEntryMode = DataEntryMode.TextInput;
     return rateColumnInfo;
   }
@@ -780,7 +793,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     if (labEqRateTable.userRateColumns.length > 0) {
       labEqRateTable.userRateColumns.forEach((ur, index) => {
-        let colInfoUserRate = this.createUserRateColumnInfo(index, ur.name);
+        let colInfoUserRate = this.createUserRateColumnInfo(index, ur.name, ur);
 
         columns.push(colInfoUserRate);
       });
@@ -1525,13 +1538,30 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     userRate.applyTo = '';
     this.labEqRateTable.userRateColumns.push(userRate);
 
-    let column = this.createUserRateColumnInfo(index);
+    let column = this.createUserRateColumnInfo(index, undefined, userRate);
     this.viewInfo.columns.push(column);
     this.userRateColumnRows.push(new UserRateColumnRow(userRate));
 
     this.viewState.columnsChanged(true);
 
     this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, cloneDeep(userRate));
+  }
+
+  protected onShowAsPercent(): void {
+    this.onShowPercentColumnsAsChanged(ShowCustomColumnType.Percent);
+  }
+
+  protected onShowAsAmount(): void {
+    this.onShowPercentColumnsAsChanged(ShowCustomColumnType.Amount);
+  }
+
+  private onShowPercentColumnsAsChanged(value: ShowCustomColumnType): void {
+    if (!this.labEqRateTable) {
+      return;
+    }
+    this.showPercentColumnsAs.set(value);
+    this.initializeColumnsFromRateTable(this.labEqRateTable);
+    this.viewState.columnsChanged(true);
   }
 
   onTradeChecked(tradesCheckBoxChanged: TradePieceListCheckBox[]) {
@@ -2025,7 +2055,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         }
         if (this.labEqRateTable.userRateColumns) {
           const index = this.userRateColumnRows.indexOf(x);
-          let ciNewName = this.createUserRateColumnInfo(index);
+          let ciNewName = this.createUserRateColumnInfo(index, undefined, this.userRateColumnRows[index]?.userRateColumn);
           let match = this.viewState.columns.find((ci) => ci.fieldName == ciNewName.fieldName);
           if (match) {
             match.fieldDisplayName = x.name;
@@ -2084,6 +2114,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           memberRow.doCalculationForRateTableMembers(this.labEqRateTable.memberRows);
           this.refreshGrid();
         }
+      }
+      if (fieldName === FieldPath.nameof<UserRateColumn>('valueType')) {
+        this.initializeColumnsFromRateTable(this.labEqRateTable);
+        this.viewState.columnsChanged(true);
       }
       this.labEqDbsFacade.updateRateTable(cloneDeep(this.labEqRateTable.labEqRateTableDto));
       this.getSelectedCellValue();
@@ -2161,7 +2195,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       ) {
         x.nameLogic.errorCode = '';
         const index = this.userRateColumnRows.indexOf(x);
-        let ciNewName = this.createUserRateColumnInfo(index);
+        let ciNewName = this.createUserRateColumnInfo(index, undefined, x.userRateColumn);
         let match = this.viewState.columns.find((ci) => ci.fieldName == ciNewName.fieldName);
         if (match) {
           match.fieldDisplayName = x.name;
@@ -2175,7 +2209,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       if (userRateColumnRow.name !== newName) {
         userRateColumnRow.name = newName;
       } else {
-        let ciNewName = this.createUserRateColumnInfo(index);
+        let ciNewName = this.createUserRateColumnInfo(index, undefined, userRateColumnRow.userRateColumn);
         let match = this.viewState.columns.find((ci) => ci.fieldName == ciNewName.fieldName);
         if (match) {
           match.fieldDisplayName = newName;
