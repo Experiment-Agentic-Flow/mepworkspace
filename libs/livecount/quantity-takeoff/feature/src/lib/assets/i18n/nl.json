@@ -129,5 +129,9 @@
     "label": "Takeoff Items"
   },
   "varies": "Varieert",
-  "cancel": "Annuleren"
+  "cancel": "Annuleren",
+  "customProperties": {
+    "saveSuccessful": "Aangepaste eigenschappen succesvol opgeslagen",
+    "saveFailed": "Opslaan van aangepaste eigenschappen mislukt"
+  }
 }

@@ -338,11 +338,11 @@ describe('ManagePropertyContainerComponent', () => {
     });
   });
 
-  it('should update column visibility state when handleColumnVisibilityChange is called', () => {
-    const property = { name: 'Column 1', isHidden: false } as PropertyInfo;
+  it('should update column visibility state when toggleColumnVisibility is called', () => {
+    const property = { id: 'col1', name: 'Column 1', isHidden: false } as PropertyInfo;
     component.activeColumnsList = [property];
 
-    component.toggleColumnVisibility({ name: 'Column 1', isHidden: true } as PropertyInfo);
+    component.toggleColumnVisibility({ id: 'col1', name: 'Column 1', isHidden: true } as PropertyInfo);
 
     expect(component.activeColumnsList[0].isHidden).toEqual(true);
   });
