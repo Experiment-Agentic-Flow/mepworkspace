@@ -40,7 +40,7 @@ export class AutocountApiService implements AutocountApi {
 
   readonly drawAndCloseRequested$ = this.autocountFacade.drawAndCloseRequested$;
 
-  readonly designationTemplate = this.autocountFacade.designationTemplate;
+  readonly reviewPanelTemplate = this.autocountFacade.reviewPanelTemplate;
 
   constructor(private autocountFacade: AutocountFacade) {}
 
@@ -105,7 +105,7 @@ export class AutocountApiService implements AutocountApi {
     this.autocountFacade.drawAndSaveSearchResults(resultsToDraw);
   }
 
-  registerDesignationTemplate(ref: TemplateRef<any>): void {
-    this.autocountFacade.registerDesignationTemplate(ref);
+  registerReviewPanelTemplate(ref: TemplateRef<any>): void {
+    this.autocountFacade.registerReviewPanelTemplate(ref);
   }
 }

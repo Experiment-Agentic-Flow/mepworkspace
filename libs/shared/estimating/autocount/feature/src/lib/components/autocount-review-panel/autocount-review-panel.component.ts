@@ -32,9 +32,9 @@ export class AutocountReviewPanelComponent {
   @ContentChildren(MepAutocountPanelTemplateDirective) panelTemplates: QueryList<MepAutocountPanelTemplateDirective>;
 
   @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
-  get resolvedDesignationTemplate() {
-    return this.autocountFacade.designationTemplate()
-      ?? this.panelTemplates?.find((d) => d.templateName === 'designation')?.tRef;
+  get resolvedReviewPanelTemplate() {
+    return this.autocountFacade.reviewPanelTemplate()
+      ?? this.panelTemplates?.find((d) => d.templateName === 'review')?.tRef;
   }
 
   readonly showMissedSymbolsToggle = input<boolean>(false);
@@ -243,7 +243,7 @@ export class AutocountReviewPanelComponent {
   }
 
   onDrawAndContinue() {
-   if (this.resolvedDesignationTemplate) {
+   if (this.resolvedReviewPanelTemplate) {
       // Build the ResultsToDraw without drawing — delegate drawing + close to the template component.
       const resultsToDraw = this.drawSelectedMatches(false);
       if (resultsToDraw) {
@@ -255,8 +255,8 @@ export class AutocountReviewPanelComponent {
   }
 
   onDrawAndClose() {
-    if (this.resolvedDesignationTemplate) {
-      // Build the ResultsToDraw without drawing — delegate drawing + close to the designation component via facade.
+    if (this.resolvedReviewPanelTemplate) {
+      // Build the ResultsToDraw without drawing — delegate drawing + close to the review panel component via facade.
       const resultsToDraw = this.drawSelectedMatches(false);
       if (resultsToDraw) {
         this.autocountFacade.triggerDrawAndClose(resultsToDraw);

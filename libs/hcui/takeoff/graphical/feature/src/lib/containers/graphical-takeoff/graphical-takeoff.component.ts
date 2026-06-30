@@ -70,7 +70,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   @ViewChild(TakeoffContainerComponent) takeoffContainer: TakeoffContainerComponent;
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
-  @ViewChild('designationPanelTemplate') private readonly designationPanelTemplate: TemplateRef<any>;
+  @ViewChild('reviewPanelTemplate') private readonly reviewPanelTemplate: TemplateRef<any>;
 
   private annotationsApi = inject(AnnotationsApi);
   private annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
@@ -240,7 +240,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   ngAfterViewInit(): void {
     this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
-    this.autocountFacade.registerDesignationTemplate(this.designationPanelTemplate);
+    this.autocountFacade.registerReviewPanelTemplate(this.reviewPanelTemplate);
   }
 
   ngOnInit() {
