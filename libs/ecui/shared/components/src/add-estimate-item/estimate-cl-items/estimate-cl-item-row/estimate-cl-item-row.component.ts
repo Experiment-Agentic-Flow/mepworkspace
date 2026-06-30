@@ -1,7 +1,6 @@
 import { Component, OnInit, Input, ViewChild, ElementRef, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 
 @Component({
