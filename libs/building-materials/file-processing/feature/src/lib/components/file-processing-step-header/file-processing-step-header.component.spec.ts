@@ -155,7 +155,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(component.isFileLoading()).toBe(false);
   });
 
-  it('should navigate to the mapped step when file.activeStep is set', () => {
+  it('should navigate to the mapped step when file.activeStep is set and no child route is active', () => {
     const subject = new BehaviorSubject<FileJob | null>({
       activeStep: FileJobStepName.Mapping,
       steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
@@ -169,6 +169,52 @@ describe('FileProcessingStepHeaderComponent', () => {
       [ProcessingStep.Mapping],
       expect.objectContaining({ relativeTo: expect.anything() })
     );
+  });
+
+  it('should not navigate to activeStep when a child route is already active (dropdown navigation)', async () => {
+    TestBed.resetTestingModule();
+    const routerStub = { navigate: jest.fn() };
+    const fileJob = {
+      activeStep: FileJobStepName.BusinessRulesConfiguration,
+      steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
+    } as FileJob;
+    const facadeStub = {
+      mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
+      unmappedRequiredFields$: of([]),
+      primaryKeyTargetFields$: primaryKeyTargetFieldsSubject.asObservable(),
+      pendingCalculationFields$: pendingCalculationFieldsSubject.asObservable(),
+      fileProcessingJob$: of(fileJob),
+      hasMappingChanged$: EMPTY,
+      comparisonResults$: EMPTY,
+      getFile: jest.fn(),
+    };
+    await TestBed.configureTestingModule({
+      imports: [FileProcessingStepHeaderComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            params: of({ fileId: 'file-123' }),
+            firstChild: { snapshot: {} },
+          },
+        },
+        { provide: Router, useValue: routerStub },
+        { provide: FileProcessingFacade, useValue: facadeStub },
+        StepStrategyRegistryService,
+        FileProcessingToastService,
+        FileProcessingStepLoadingService,
+        {
+          provide: FileProcessingNavigationService,
+          useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
+        },
+      ],
+    }).compileComponents();
+
+    const f = TestBed.createComponent(FileProcessingStepHeaderComponent);
+    f.detectChanges();
+
+    expect(routerStub.navigate).not.toHaveBeenCalled();
   });
 
   it('should not navigate when file.activeStep is null', () => {

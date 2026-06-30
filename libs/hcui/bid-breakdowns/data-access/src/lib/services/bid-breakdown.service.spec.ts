@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdown, BidBreakdownDefinition, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
+import {
+  BidBreakdown,
+  BidBreakdownDefinition,
+  BidBreakdownResponse,
+  CalculationStatus,
+} from '@hcworkspace/hcui/bid-breakdowns/model';
 import { BidBreakdownService } from './bid-breakdown.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockService } from 'ng-mocks';
@@ -17,9 +22,7 @@ describe('BidBreakdownService', () => {
     estimatesApi.selectedEstimateId = signal('estimate1');
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-      ],
+      imports: [HttpClientTestingModule],
       providers: [
         BidBreakdownService,
         { provide: EstimatesApi, useValue: estimatesApi },
@@ -89,7 +92,7 @@ describe('BidBreakdownService', () => {
         {
           id: 'bb-1',
           description: 'Phase A',
-        },
+        } as BidBreakdown,
       ];
 
       service.getBidBreakdowns('def-1').subscribe((data: BidBreakdown[]) => {
@@ -126,6 +129,54 @@ describe('BidBreakdownService', () => {
     });
   });
 
+  describe('getBidBreakdownsWithSagaState()', () => {
+    it('should return an observable of bid breakdown with saga state for a given definition id', () => {
+      let result: BidBreakdownResponse | undefined;
+      const bidBreakdownResponse: BidBreakdownResponse = {
+        items: [
+          {
+            id: 'bb-1',
+            description: 'Phase A',
+          } as BidBreakdown,
+        ],
+        currentState: 'CompletedCalculation',
+      };
+
+      service.getBidBreakdownsWithSagaState('def-1').subscribe((data: BidBreakdownResponse) => {
+        result = data;
+      });
+
+      const req = httpMock.expectOne({
+        url: `http://service/closeout/bidbreakdown/with-saga-state?estimateId=estimate1&bidBreakdownDefinitionId=def-1`,
+        method: 'GET',
+      });
+      req.flush(bidBreakdownResponse);
+
+      expect(result).toBeDefined();
+      expect(result).toEqual(bidBreakdownResponse);
+    });
+
+    it('should return an empty array with saga state when no bid breakdowns exist', () => {
+      let result: BidBreakdownResponse | undefined;
+      const emptyResponse: BidBreakdownResponse = {
+        items: [],
+        currentState: 'PendingCalculation',
+      };
+      service.getBidBreakdownsWithSagaState('def-empty').subscribe((data: BidBreakdownResponse) => {
+        result = data;
+      });
+
+      const req = httpMock.expectOne({
+        url: `http://service/closeout/bidbreakdown/with-saga-state?estimateId=estimate1&bidBreakdownDefinitionId=def-empty`,
+        method: 'GET',
+      });
+      req.flush(emptyResponse);
+
+      expect(result).toBeDefined();
+      expect(result).toEqual(emptyResponse);
+    });
+  });
+
   describe('forceCalculation()', () => {
     it('should POST to force-calculation with the current estimateId', () => {
       let result: BidBreakdown[] | undefined;
@@ -143,25 +194,6 @@ describe('BidBreakdownService', () => {
       req.flush(mockResponse);
 
       expect(result).toEqual(mockResponse);
-    });
-  });
-
-  describe('getCalculationStatus()', () => {
-    it('should GET the saga status for the current estimateId', () => {
-      let result: CalculationStatus | undefined;
-      const mockStatus: CalculationStatus = { estimateId: 'estimate1', currentState: 'Completed' };
-
-      service.getCalculationStatus().subscribe((data) => {
-        result = data;
-      });
-
-      const req = httpMock.expectOne({
-        url: `http://service/closeout/bidbreakdown/estimate1/calculation-status`,
-        method: 'GET',
-      });
-      req.flush(mockStatus);
-
-      expect(result).toEqual(mockStatus);
     });
   });
 });

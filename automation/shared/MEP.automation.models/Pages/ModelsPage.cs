@@ -33,7 +33,7 @@ namespace liveCount_e2e.Pages.Models
     private By _byPropertiesMappingDropdown = By.ClassName("propertyListItems-shared");
     private By _byPropertyStructureDropdown = By.CssSelector("div[class='showPanel'] [class='dx-texteditor-input-container dx-tag-container']");
     private By _byPropertyStructureDropdownItems = By.ClassName("propertyListItems-shared");
-    private By _bySelectModel = By.CssSelector("div[aria-label='Select row'] span[class='dx-checkbox-icon']");
+    private By _bySelectModel = By.CssSelector("[data-test-id='drawing-card-1'] [type='checkbox']");
     private By _byDeleteIcon = By.Id("delete-models-button");
     private By _byModelSubmit = By.Id("modalSubmit");
     private By _byNoModelMessage = By.ClassName("infographic-container");
