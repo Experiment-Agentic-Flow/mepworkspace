@@ -177,15 +177,10 @@
     }
   }
 
-  & .project-details__layout--widget-wpmod-container {
-    flex-grow: 1;
-
-    & .wpmod--layout {
-      @extend .gap;
-      @extend .pad;
-      padding-top: 0;
-    }
-
+  & .wpmod--layout {
+    @extend .gap;
+    @extend .pad;
+    padding-top: 0;
     & .wpmod--slot {
       height: 100%;
       width: 100%;
@@ -193,6 +188,7 @@
       & .wpmod--slot-container {
         height: 100%;
         width: 100%;
+        overflow: hidden;
         box-shadow: var(--fab-shadow-sm);
         border-radius: var(--fab-radius-lg);
         border: 1px solid var(--fab-color-border-default, #b7b9c3);

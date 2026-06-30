@@ -1,6 +1,60 @@
-// TODO: design to accomodate fabui-design
-ul {
+ul.project-models--list {
   list-style: none;
   margin: 0;
   padding: 0;
+  & li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--fab-color-border-default);
+    cursor: pointer;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background-color: var(--fab-color-surface-secondary);
+    }
+
+    & .project-models--list-item-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      & .image-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 1px solid var(--fab-color-border-default);
+        border-radius: var(--fab-radius-sm);
+      }
+    }
+
+    & .project-models--list-item-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+      flex-grow: 1;
+
+      & .project-models--list-item-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--fab-color-text-primary);
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      & .project-models--list-item-description {
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: var(--fab-color-text-secondary);
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+    }
+
+  }
 }
