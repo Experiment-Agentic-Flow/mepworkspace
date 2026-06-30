@@ -26,8 +26,8 @@ import { Guid } from 'guid-typescript';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 import { MockService } from 'ng-mocks';
-import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { ISignalRHub, signalrConnected, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
+import { EMPTY, Observable, Subject, of, throwError } from 'rxjs';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorEffects, ngrxSignalr } from './takeoff-orchestrator.effects';
@@ -1226,6 +1226,58 @@ describe('TakeoffOrchestratorEffects', () => {
     );
   });
 
+  describe('trackHubConnection$', () => {
+    it('should set hub connected to true when signalrConnected fires for the configured hub', () => {
+      actions$ = hot('a', {
+        a: signalrConnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service', connectionId: 'conn-1' }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+      effect.trackHubConnection$.subscribe();
+      getTestScheduler().flush();
+
+      expect(effect['hubConnectedSubject'].value).toBe(true);
+    });
+
+    it('should set hub connected to false when signalrDisconnected fires for the configured hub', () => {
+      actions$ = hot('a', {
+        a: signalrDisconnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service' }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+      effect['hubConnectedSubject'].next(true);
+      effect.trackHubConnection$.subscribe();
+      getTestScheduler().flush();
+
+      expect(effect['hubConnectedSubject'].value).toBe(false);
+    });
+
+    it('should not update hub connected state when signalrConnected fires for a different hub', () => {
+      actions$ = hot('a', {
+        a: signalrConnected({ hubName: 'OtherHub', url: 'http://other.service', connectionId: 'conn-1' }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+      effect.trackHubConnection$.subscribe();
+      getTestScheduler().flush();
+
+      expect(effect['hubConnectedSubject'].value).toBe(false);
+    });
+
+    it('should not update hub connected state when signalrDisconnected fires for a different hub', () => {
+      actions$ = hot('a', {
+        a: signalrDisconnected({ hubName: 'OtherHub', url: 'http://other.service' }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+      effect['hubConnectedSubject'].next(true);
+      effect.trackHubConnection$.subscribe();
+      getTestScheduler().flush();
+
+      expect(effect['hubConnectedSubject'].value).toBe(true);
+    });
+  });
+
   describe('createComponentLineItemsAnnotations$', () => {
     it('should trigger the saga orchestration workflow by performing a request using createComponentLineItemsAnnotations() method', () => {
       const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
@@ -1863,7 +1915,7 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('updateTakeoffByScaleChange$', () => {
-    it('should call updateTakeoffByScaleChange() method', () => {
+    it('should call updateTakeoffByScaleChange() method when hub is already connected', () => {
       const updateByScaleChange = {
         estimateId: 'estimateId',
         newScale: <Scale>{
@@ -1888,11 +1940,11 @@ describe('TakeoffOrchestratorEffects', () => {
       const takeoffOrchastratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest.spyOn(takeoffOrchastratorApi, 'transactionIdSignal').mockReturnValue(transactionId);
       const serviceSpy = jest
-
         .spyOn(takeoffOrchestratorService, 'updateTakeoffByScaleChange')
         .mockReturnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
+      effect['hubConnectedSubject'].next(true);
 
       expect(effect.updateTakeoffByScaleChange$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -1925,6 +1977,7 @@ describe('TakeoffOrchestratorEffects', () => {
         .mockReturnValue(throwError(error));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
+      effect['hubConnectedSubject'].next(true);
 
       expect(effect.updateTakeoffByScaleChange$).toBeObservable(
         hot('a', {
@@ -1933,6 +1986,38 @@ describe('TakeoffOrchestratorEffects', () => {
             drawingId: updateByScaleChange.drawingId,
           }),
         })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should wait until hub connects before calling service when hub is not yet connected', () => {
+      const actionsSubject = new Subject<any>();
+      actions$ = actionsSubject;
+
+      const drawingsEvent = DrawingsEvents.externalScaleChangeRequested({
+        newScale: <Scale>{ id: 'scaleId' },
+        drawing: { id: 'drawingId', estimateId: 'estimateId' } as any,
+        scaleMultiplierRatio: 1,
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'updateTakeoffByScaleChange')
+        .mockReturnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      // Subscribe to both effects to activate them
+      effect.trackHubConnection$.subscribe();
+      effect.updateTakeoffByScaleChange$.subscribe();
+
+      // Scale change fires — hub not yet connected
+      actionsSubject.next(drawingsEvent);
+      expect(serviceSpy).not.toHaveBeenCalled();
+
+      // Hub connects — service should now be called
+      actionsSubject.next(
+        signalrConnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service', connectionId: 'conn-1' })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });

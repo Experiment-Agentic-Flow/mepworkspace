@@ -2,18 +2,19 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
-import { StateService } from '../application-services/state.service';
 import { takeUntil } from 'rxjs/operators';
 import { DetachedMessage } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+
 @Injectable({
   providedIn: 'root',
 })
 export class NotifyDetachedWindowService implements OnDestroy {
   readonly unsubscribe = new Subject<void>();
-  activeDrawing: Drawing;
+  activeDrawing: Drawing | undefined;
 
-  constructor(private multiWindowService: MultiWindowService, private stateService: StateService) {
-    this.stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
+  constructor(private multiWindowService: MultiWindowService, private drawingsApi: DrawingsApi) {
+    this.drawingsApi.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
       this.activeDrawing = drawing;
     });
   }
@@ -22,9 +23,10 @@ export class NotifyDetachedWindowService implements OnDestroy {
   }
 
   notifyActiveAnnotationsUpdated() {
+    if (!this.activeDrawing?.id) return;
     this.notifyAllOtherWindows({
       event: 'annotationsUpdated',
-      data: { drawingId: this.activeDrawing?.id },
+      data: { drawingId: this.activeDrawing.id },
     });
   }
 
