@@ -9,7 +9,7 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { CanvasSettings, KeyboardShortcuts, PointTexts } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
@@ -63,12 +63,6 @@ describe('ToolbarButtonsConfig', () => {
       canvasTool$: EMPTY,
       loadedDrawing$: EMPTY,
       areAnnotationsHidden$: EMPTY,
-      pointText$: EMPTY,
-      pointText: signal('never' as 'always' | 'whenSelected' | 'never'),
-      segmentLength$: EMPTY,
-      segmentLength: signal('whenSelected' as 'always' | 'whenSelected' | 'never'),
-      verticalLength$: EMPTY,
-      verticalLength: signal('always' as 'always' | 'whenSelected' | 'never'),
       isSearchTextVisible: signal(false),
       takeoffEditingDisabled: signal(false),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
@@ -2470,28 +2464,30 @@ describe('ToolbarButtonsConfig', () => {
 
   describe('pointText', () => {
     [
-      { current: 'never' as const, expected: 'always' },
-      { current: 'always' as const, expected: 'never' },
-      { current: 'whenSelected' as const, expected: 'never' },
-    ].forEach(({ current, expected }) => {
-      it(`should toggle pointText from "${current}" to "${expected}" when clicked`, () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockReturnValue(current);
+      { current: PointTexts.showAlways, next: PointTexts.showNever },
+      { current: PointTexts.showWhenSelected, next: PointTexts.showNever },
+      { current: PointTexts.showNever, next: PointTexts.showAlways },
+    ].forEach(({ current, next }) => {
+      it(`should call updateUserSettings with ${next} when current is ${current}`, () => {
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
+          signal({ showPointText: current } as CanvasSettings)
+        );
         const config = TestBed.inject(ToolbarButtonsConfig);
 
         config.pointText.onClick();
 
-        expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(expected);
+        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('canvasSettings.showPointText', next);
       });
     });
 
     [
-      { value: 'always' as const, isActive: true, description: 'always' },
-      { value: 'whenSelected' as const, isActive: true, description: 'whenSelected' },
-      { value: 'never' as const, isActive: false, description: 'never' },
+      { value: PointTexts.showAlways as const, isActive: true, description: 'always' },
+      { value: PointTexts.showWhenSelected as const, isActive: true, description: 'whenSelected' },
+      { value: PointTexts.showNever as const, isActive: false, description: 'never' },
     ].forEach(({ value, isActive, description }) => {
       it(`isActive$ should be ${isActive} when pointText is "${description}"`, async () => {
-        sharedGraphicalTakeoffFacade.pointText$ = of(value);
 
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of({ showPointText: value } as CanvasSettings));
         const config = TestBed.inject(ToolbarButtonsConfig);
 
         expect(await firstValueFrom(config.pointText.isActive$)).toBe(isActive);
@@ -2552,13 +2548,12 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     [
-      { value: 'always' as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
-      { value: 'whenSelected' as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
-      { value: 'never' as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showPointText' },
+      { value: PointTexts.showNever as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showPointText' },
+      { value: PointTexts.showWhenSelected as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
+      { value: PointTexts.showAlways as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
     ].forEach(({ value, tooltip }) => {
       it(`should have the correct tooltip when pointText is "${value}"`, async () => {
-        sharedGraphicalTakeoffFacade.pointText$ = of(value);
-
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of({ showPointText: value } as CanvasSettings));
         const config = TestBed.inject(ToolbarButtonsConfig);
 
         expect(await firstValueFrom(config.pointText.tooltipText$)).toBe(tooltip);
@@ -2577,108 +2572,6 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       expect(config.pointText.dataTestId).toBe('canvasToolPointText');
-    });
-  });
-
-  describe('segmentLength', () => {
-    [
-      { current: 'never' as const, expected: 'always' },
-      { current: 'always' as const, expected: 'whenSelected' },
-      { current: 'whenSelected' as const, expected: 'never' },
-    ].forEach(({ current, expected }) => {
-      it(`should cycle segmentLength from "${current}" to "${expected}" when clicked`, () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'segmentLength').mockReturnValue(current);
-        const config = TestBed.inject(ToolbarButtonsConfig);
-
-        config.segmentLength.onClick();
-
-        expect(sharedGraphicalTakeoffFacade.setSegmentLength).toHaveBeenCalledWith(expected);
-      });
-    });
-
-    [
-      { value: 'always' as const, isActive: true },
-      { value: 'whenSelected' as const, isActive: true },
-      { value: 'never' as const, isActive: false },
-    ].forEach(({ value, isActive }) => {
-      it(`isActive$ should be ${isActive} when segmentLength is "${value}"`, async () => {
-        sharedGraphicalTakeoffFacade.segmentLength$ = of(value);
-
-        const config = TestBed.inject(ToolbarButtonsConfig);
-
-        expect(await firstValueFrom(config.segmentLength.isActive$)).toBe(isActive);
-      });
-    });
-
-    [
-      { value: 'always' as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showSegmentLengthWhenSelected' },
-      { value: 'whenSelected' as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hideSegmentLengths' },
-      { value: 'never' as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showSegmentLengthAlways' },
-    ].forEach(({ value, tooltip }) => {
-      it(`should show tooltip "${tooltip}" when segmentLength is "${value}"`, async () => {
-        sharedGraphicalTakeoffFacade.segmentLength$ = of(value);
-
-        const config = TestBed.inject(ToolbarButtonsConfig);
-
-        expect(await firstValueFrom(config.segmentLength.tooltipText$)).toBe(tooltip);
-      });
-    });
-
-    it('should have correct dataTestId', () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(config.segmentLength.dataTestId).toBe('canvasToolSegmentLength');
-    });
-  });
-
-  describe('verticalLength', () => {
-    [
-      { current: 'never' as const, expected: 'always' },
-      { current: 'always' as const, expected: 'whenSelected' },
-      { current: 'whenSelected' as const, expected: 'never' },
-    ].forEach(({ current, expected }) => {
-      it(`should cycle verticalLength from "${current}" to "${expected}" when clicked`, () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLength').mockReturnValue(current);
-        const config = TestBed.inject(ToolbarButtonsConfig);
-
-        config.verticalLength.onClick();
-
-        expect(sharedGraphicalTakeoffFacade.setVerticalLength).toHaveBeenCalledWith(expected);
-      });
-    });
-
-    [
-      { value: 'always' as const, isActive: true },
-      { value: 'whenSelected' as const, isActive: true },
-      { value: 'never' as const, isActive: false },
-    ].forEach(({ value, isActive }) => {
-      it(`isActive$ should be ${isActive} when verticalLength is "${value}"`, async () => {
-        sharedGraphicalTakeoffFacade.verticalLength$ = of(value);
-
-        const config = TestBed.inject(ToolbarButtonsConfig);
-
-        expect(await firstValueFrom(config.verticalLength.isActive$)).toBe(isActive);
-      });
-    });
-
-    [
-      { value: 'always' as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showVerticalLengthWhenSelected' },
-      { value: 'whenSelected' as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hideVerticalLengths' },
-      { value: 'never' as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showVerticalLengthAlways' },
-    ].forEach(({ value, tooltip }) => {
-      it(`should show tooltip "${tooltip}" when verticalLength is "${value}"`, async () => {
-        sharedGraphicalTakeoffFacade.verticalLength$ = of(value);
-
-        const config = TestBed.inject(ToolbarButtonsConfig);
-
-        expect(await firstValueFrom(config.verticalLength.tooltipText$)).toBe(tooltip);
-      });
-    });
-
-    it('should have correct dataTestId', () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(config.verticalLength.dataTestId).toBe('canvasToolVerticalLength');
     });
   });
 

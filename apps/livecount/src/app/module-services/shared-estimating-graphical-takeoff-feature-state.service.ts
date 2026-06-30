@@ -2,15 +2,12 @@ import { Injectable } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { SegmentLengths } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { combineLatest } from 'rxjs';
-import { map, pluck } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
 @Injectable({
@@ -19,9 +16,13 @@ import { LivecountConnectLicenseService } from './livecount-connect-license.serv
 export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateService {
   activeLayerId$ = this.layersFacade.activeLayerId$;
   activeStyleId$ = this.stylesFacade.activeStyleId$;
+  allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
+  currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
   canvasSettings$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings)
   );
+  drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
+
   enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
 
   keyboardShortcuts$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
@@ -32,10 +33,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
 
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
-  showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
-  showSegmentLength$ = this.canvasSettings$.pipe(pluck('showSegmentLength'));
-  showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-
+ 
   deleteDrawingOverlay = (drawingOverlayId: string) => {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   };

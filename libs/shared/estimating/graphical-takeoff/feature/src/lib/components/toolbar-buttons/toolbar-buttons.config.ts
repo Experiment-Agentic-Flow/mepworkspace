@@ -21,6 +21,7 @@ import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api'
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { PointTexts } from '@hcworkspace/shared/estimating/user-company-settings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -498,74 +499,25 @@ export class ToolbarButtonsConfig {
 
   readonly pointText: ToolbarButtonData = {
     onClick: () => {
-      const pointText = this.sharedGraphicalTakeoffFacade.pointText();
-      this.sharedGraphicalTakeoffFacade.setPointText(pointText === 'never' ? 'always' : 'never');
+      const current = this.sharedUserCompanySettingsApi.canvasSettings().showPointText;
+      const next = current === PointTexts.showNever ? PointTexts.showAlways : PointTexts.showNever;
+      this.userSettingsApi.updateUserSettings('canvasSettings.showPointText', next);
     },
-    isActive$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(map((v) => v !== 'never')),
+    isActive$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
+      map((s) => s.showPointText !== PointTexts.showNever)
+    ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(
-      map((v) => {
-        return this.translocoService.translate(
-          v !== 'never'
-            ? 'sharedGraphicalTakeoffFeature.canvas.hidePointText'
-            : 'sharedGraphicalTakeoffFeature.canvas.showPointText'
-        );
-      })
+    tooltipText$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
+      map((s) => this.translocoService.translate(
+        s.showPointText !== PointTexts.showNever
+          ? 'sharedGraphicalTakeoffFeature.canvas.hidePointText'
+          : 'sharedGraphicalTakeoffFeature.canvas.showPointText'
+      ))
     ),
     icon$: of({ svgSrc: this.assetPath('pointText.svg') }),
     id: 'canvasToolPointText',
     dataTestId: 'canvasToolPointText',
     dataProductId: 'togglePointTextToolbarButton',
-  };
-
-  readonly segmentLength: ToolbarButtonData = {
-    onClick: () => {
-      const current = this.sharedGraphicalTakeoffFacade.segmentLength();
-      const next = current === 'always' ? 'whenSelected' : current === 'whenSelected' ? 'never' : 'always';
-      this.sharedGraphicalTakeoffFacade.setSegmentLength(next);
-    },
-    isActive$: this.sharedGraphicalTakeoffFacade.segmentLength$.pipe(map((v) => v !== 'never')),
-    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.sharedGraphicalTakeoffFacade.segmentLength$.pipe(
-      map((v) => {
-        return this.translocoService.translate(
-          v === 'always'
-            ? 'sharedGraphicalTakeoffFeature.canvas.showSegmentLengthWhenSelected'
-            : v === 'whenSelected'
-              ? 'sharedGraphicalTakeoffFeature.canvas.hideSegmentLengths'
-              : 'sharedGraphicalTakeoffFeature.canvas.showSegmentLengthAlways'
-        );
-      })
-    ),
-    icon$: of({ svgSrc: this.assetPath('length.svg') }),
-    id: 'canvasToolSegmentLength',
-    dataTestId: 'canvasToolSegmentLength',
-    dataProductId: 'toggleSegmentLengthToolbarButton',
-  };
-
-  readonly verticalLength: ToolbarButtonData = {
-    onClick: () => {
-      const current = this.sharedGraphicalTakeoffFacade.verticalLength();
-      const next = current === 'always' ? 'whenSelected' : current === 'whenSelected' ? 'never' : 'always';
-      this.sharedGraphicalTakeoffFacade.setVerticalLength(next);
-    },
-    isActive$: this.sharedGraphicalTakeoffFacade.verticalLength$.pipe(map((v) => v !== 'never')),
-    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.sharedGraphicalTakeoffFacade.verticalLength$.pipe(
-      map((v) => {
-        return this.translocoService.translate(
-          v === 'always'
-            ? 'sharedGraphicalTakeoffFeature.canvas.showVerticalLengthWhenSelected'
-            : v === 'whenSelected'
-              ? 'sharedGraphicalTakeoffFeature.canvas.hideVerticalLengths'
-              : 'sharedGraphicalTakeoffFeature.canvas.showVerticalLengthAlways'
-        );
-      })
-    ),
-    icon$: of({ svgSrc: this.assetPath('measure.svg') }),
-    id: 'canvasToolVerticalLength',
-    dataTestId: 'canvasToolVerticalLength',
-    dataProductId: 'toggleVerticalLengthToolbarButton',
   };
 
   readonly searchText: ToolbarButtonData = {

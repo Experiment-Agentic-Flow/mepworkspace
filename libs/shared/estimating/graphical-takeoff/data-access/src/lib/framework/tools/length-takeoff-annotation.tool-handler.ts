@@ -38,6 +38,8 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
+import { VerticalLengths } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
 @Injectable({
   providedIn: 'root',
@@ -56,7 +58,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
   private readonly workspaceUtil = inject(WorkspaceUtil);
-
+  private readonly sharedUserCompanySettingsApi = inject(SharedUserCompanySettingsApi);
   private additionStarts = 0;
   private checkedDetailScale = false;
   private readonly isoLengthEntries: any[] = [];
@@ -740,7 +742,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     elevationPoint.showDecorations(false);
 
     if (elevationPoint.decorations) {
-      elevationPoint.visibleDecorations = this.decoration.showVerticalLengths === 'always'; // force to display the elevation and cross point
+      elevationPoint.visibleDecorations = this.sharedUserCompanySettingsApi.canvasSettings().showVerticalLength === VerticalLengths.showAlways;
       elevationPoint.showDecorations(true, true);
     }
 

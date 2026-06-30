@@ -23,6 +23,8 @@ import Config from '../config/config';
 import Calculate from './calculate';
 import { LocalizationUtilities } from './localization-utilities';
 import { ObjectUtils } from './utilities.object';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { PointTexts, SegmentLengths, VerticalLengths } from '@hcworkspace/shared/estimating/user-company-settings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -30,12 +32,35 @@ import { ObjectUtils } from './utilities.object';
 export default class Decoration {
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
-    private localizationUtilities: LocalizationUtilities
+    private localizationUtilities: LocalizationUtilities,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi
   ) {}
 
-  showSegmentLengths: 'always' | 'whenSelected' | 'never' = 'whenSelected';
-  showVerticalLengths: 'always' | 'whenSelected' | 'never' = 'always';
-  showPointText: 'always' | 'whenSelected' | 'never' = 'always';
+  private _sessionOverrides?: {
+  showSegmentLengths?: 'always' | 'whenSelected' | 'never';
+  showVerticalLengths?: 'always' | 'whenSelected' | 'never';
+};
+
+  get showSegmentLengths(): 'always' | 'whenSelected' | 'never' {
+    if (this._sessionOverrides?.showSegmentLengths !== undefined) {
+      return this._sessionOverrides.showSegmentLengths;
+    }
+    const v = this.sharedUserCompanySettingsApi.canvasSettings().showSegmentLength;
+    return v === SegmentLengths.showAlways ? 'always' : v === SegmentLengths.showWhenSelected ? 'whenSelected' : 'never';
+  }
+
+  get showVerticalLengths(): 'always' | 'whenSelected' | 'never' {
+    if (this._sessionOverrides?.showVerticalLengths !== undefined) {
+      return this._sessionOverrides.showVerticalLengths;
+    }
+    const v = this.sharedUserCompanySettingsApi.canvasSettings().showVerticalLength;
+    return v === VerticalLengths.showAlways ? 'always' : v === VerticalLengths.showWhenSelected ? 'whenSelected' : 'never';
+  }
+
+  get showPointText(): 'always' | 'whenSelected' | 'never' {
+    const v = this.sharedUserCompanySettingsApi.canvasSettings().showPointText;
+    return v === PointTexts.showAlways ? 'always' : v === PointTexts.showWhenSelected ? 'whenSelected' : 'never';
+  }
 
   static getDefaultOptions() {
     const options: Partial<FabricDecoration> = {
@@ -384,6 +409,22 @@ export default class Decoration {
     });
   }
 
+    bindObjectDecorationsForExport(
+      objects: FabricObject[],
+      scale: Scale,
+      overrides: {
+        showSegmentLengths?: 'always' | 'never';
+        showVerticalLengths?: 'always' | 'whenSelected';
+      }
+    ) {
+      this._sessionOverrides = overrides;
+      try {
+        this.bindObjectDecorations(objects, scale);
+      } finally {
+        this._sessionOverrides = undefined;
+      }
+    }
+    
   private bindElevationIndicator(previousElevation: number, obj: FabricLengthTakeoffCircleAnnotation, scale: Scale) {
     if (this.showVerticalLengths === 'never') {
       return;

@@ -122,7 +122,6 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit() {
     setTimeout(() => {
-      const { showVerticalLength, showSegmentLength } = this.sharedUserCompanySettingsApi.canvasSettings();
 
       this.canvasManager.init({
         canvasId: 'annotationCanvas',
@@ -131,52 +130,10 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         detached: this.detachedMode,
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-        showVerticalLengths:
-          showVerticalLength === VerticalLengths.showAlways
-            ? 'always'
-            : showVerticalLength === VerticalLengths.showWhenSelected
-              ? 'whenSelected'
-              : 'never',
-        showSegmentLengths: 
-          showSegmentLength === SegmentLengths.showWhenSelected
-            ? 'whenSelected'
-            : showSegmentLength === SegmentLengths.showAlways
-              ? 'always'
-              : 'never',
         perimeterText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.perimeter'),
         areaText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.area'),
         stickyNoteText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.stickyNoteText'),
         maxZoomLevel: this.canvasMaxZoomLevel,
-      });
-
-      this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {
-        const showPointText =
-          selectedPointText === PointTexts.showAlways
-            ? 'always'
-            : selectedPointText === PointTexts.showWhenSelected
-              ? 'whenSelected'
-              : 'never';
-        this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
-      });
-
-      this.stateService.showSegmentLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSegmentLength) => {
-        const segmentLength =
-          selectedSegmentLength === SegmentLengths.showWhenSelected
-            ? 'whenSelected'
-            : selectedSegmentLength === SegmentLengths.showAlways
-              ? 'always'
-              : 'never';
-        this.sharedGraphicalTakeoffFacade.setSegmentLength(segmentLength);
-      });
-
-      this.stateService.showVerticalLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedVerticalLength) => {
-        const verticalLength =
-          selectedVerticalLength === VerticalLengths.showAlways
-            ? 'always'
-            : selectedVerticalLength === VerticalLengths.showWhenSelected
-              ? 'whenSelected'
-              : 'never';
-        this.sharedGraphicalTakeoffFacade.setVerticalLength(verticalLength);
       });
 
       combineLatest([

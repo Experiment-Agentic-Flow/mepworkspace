@@ -495,33 +495,6 @@ describe('CanvasManager', () => {
       expect(PolarUtils.polarMode).toEqual(true);
     });
 
-    it('should set point text', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockReturnValue('never');
-
-      const canvasManager = TestBed.inject(CanvasManager);
-
-      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
-      expect(TestBed.inject(Decoration).showPointText).toEqual('never');
-    });
-
-    it('should set segment length', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'segmentLength').mockReturnValue('never');
-
-      TestBed.inject(CanvasManager);
-
-      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
-      expect(TestBed.inject(Decoration).showSegmentLengths).toEqual('never');
-    });
-
-    it('should set vertical length', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLength').mockReturnValue('never');
-
-      TestBed.inject(CanvasManager);
-
-      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
-      expect(TestBed.inject(Decoration).showVerticalLengths).toEqual('never');
-    });
-
     it('should bind object decorations when objects are available', async () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockImplementation(() => [...objects]);
@@ -712,8 +685,6 @@ describe('CanvasManager', () => {
       expect(Config.MAX_ZOOM_LEVEL).toBe(22);
       expect(Config.perimeter).toBe('Perimetru');
       expect(PolarUtils.polarCountEnabled).toBeFalse();
-      expect(decoration.showVerticalLengths).toBe('whenSelected');
-      expect(decoration.showSegmentLengths).toBe('never');
       expect(Config.snapAngles).toEqual([0, 90, 180, 270]);
       expect(ActiveCanvas.stickyNoteText).toBe('Nota');
     });
