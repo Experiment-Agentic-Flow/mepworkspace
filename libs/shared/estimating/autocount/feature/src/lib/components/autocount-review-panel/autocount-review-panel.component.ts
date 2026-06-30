@@ -1,4 +1,4 @@
-import { Component, ContentChildren, Input, QueryList, TemplateRef, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
+import { Component, TemplateRef, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -20,7 +20,6 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { debounceTime, filter, map, skipWhile, take } from 'rxjs/operators';
 import { DxSwitchComponent } from 'devextreme-angular';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { MepAutocountPanelTemplateDirective } from '../../directives/mep-autocount-panel-template.directive';
 
 @Component({
   selector: 'mep-autocount-review-panel',
@@ -29,12 +28,9 @@ import { MepAutocountPanelTemplateDirective } from '../../directives/mep-autocou
   standalone: false,
 })
 export class AutocountReviewPanelComponent {
-  @ContentChildren(MepAutocountPanelTemplateDirective) panelTemplates: QueryList<MepAutocountPanelTemplateDirective>;
-
   @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
   get resolvedReviewPanelTemplate() {
-    return this.autocountFacade.reviewPanelData()?.templateRef
-      ?? this.panelTemplates?.find((d) => d.templateName === 'review')?.tRef;
+    return this.autocountFacade.reviewPanelData()?.templateRef;
   }
 
   readonly showMissedSymbolsToggle = input<boolean>(false);

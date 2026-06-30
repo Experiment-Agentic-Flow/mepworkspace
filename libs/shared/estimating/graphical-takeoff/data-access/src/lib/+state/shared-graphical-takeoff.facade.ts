@@ -87,7 +87,6 @@ export class SharedGraphicalTakeoffFacade {
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
   cancelAllSelectionRectangles$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles));
-  searchResultsReadyForDesignation$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.searchResultsReadyForDesignation));
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
 

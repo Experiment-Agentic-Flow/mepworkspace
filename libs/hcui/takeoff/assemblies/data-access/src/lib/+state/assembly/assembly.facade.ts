@@ -3,10 +3,9 @@ import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimat
 import { AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
-import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly.actions';
+import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { Actions, ofType } from '@ngrx/effects';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Injectable()
@@ -41,11 +40,8 @@ export class AssemblyFacade {
    */
   isAssemblyDefinitionChanged$: Observable<boolean>;
 
-  designationDrawAndCommit$ = this.actions$.pipe(ofType(AssemblyAction.designationDrawAndCommit));
-
   constructor(
     private store: Store<any>,
-    private readonly actions$: Actions,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);

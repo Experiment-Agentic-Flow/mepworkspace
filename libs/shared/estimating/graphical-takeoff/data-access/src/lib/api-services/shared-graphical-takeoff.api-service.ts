@@ -111,8 +111,6 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
   isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;
 
-  readonly searchResultsReadyForDesignation$ = this.sharedGraphicalTakeoffFacade.searchResultsReadyForDesignation$;
-
   pendingGroups = this.annotationsApi.pendingAnnotationGroups;
 
   workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;

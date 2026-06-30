@@ -60,7 +60,7 @@ export class AutocountFacade {
   AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
   AISymbolCategories = this.store.selectSignal(AutocountSelectors.getAISymbolCategories);
 
-  drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawAndSaveSearchResults));
+  drawAndSaveSearchResults$ = this.actions$.pipe(ofType(AutocountActions.drawAndSaveSearchResults));
 
   private readonly _reviewPanelData = signal<AutocountReviewPanelData | null>(null);
   readonly reviewPanelData: Signal<AutocountReviewPanelData | null> = this._reviewPanelData.asReadonly();
