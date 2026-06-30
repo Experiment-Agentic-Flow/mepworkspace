@@ -34,7 +34,6 @@ import { featureScopeName } from '../../transloco.scope';
   standalone: false,
 })
 export class AutoCountSidePanelComponent implements AfterViewInit {
-  @Input() autocountReviewPanelTemplate: TemplateRef<any>;
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();

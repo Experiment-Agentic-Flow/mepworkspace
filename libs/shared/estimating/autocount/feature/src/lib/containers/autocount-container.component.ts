@@ -37,8 +37,6 @@ export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
   standalone: false,
 })
 export class AutoCountContainerComponent implements OnDestroy {
-  @Input() autocountReviewPanelTemplate: TemplateRef<any>;
-
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;

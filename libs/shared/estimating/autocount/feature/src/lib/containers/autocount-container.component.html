@@ -35,7 +35,6 @@
     [primarySearchId]="reviewPanelSearchId"
     [subSearchId]="reviewPanelSubSearchId"
     [drawingRotation]="reviewPanelDrawingRotation"
-    [autocountReviewPanelTemplate]="autocountReviewPanelTemplate"
     (close)="closeContext()"
     (defineSecondarySearchArea)="drawAutocountSearch($event)"
   />
@@ -63,7 +62,6 @@
 
 <ng-template #rightCanvasPanelTemplate>
   <mep-autocount-side-panel
-    [autocountReviewPanelTemplate]="autocountReviewPanelTemplate"
     (autoCountPanelCancelled)="closeContext()"
     (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
     (reviewInGridClicked)="onReviewInGridFromPanel($event)"

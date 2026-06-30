@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, Output, TemplateRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 
@@ -11,7 +11,6 @@ export class AutocountReviewOnDrawingComponent implements OnDestroy {
   @Input() primarySearchId: string;
   @Input() subSearchId: string;
   @Input() drawingRotation: number;
-  @Input() autocountReviewPanelTemplate: TemplateRef<any>;
 
   @Output() reviewInGridClicked = new EventEmitter<{ searchId: string; subSearchId?: string }>();
 
