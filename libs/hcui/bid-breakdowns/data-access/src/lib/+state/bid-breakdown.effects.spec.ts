@@ -211,7 +211,10 @@ describe('BidBreakdownEffects', () => {
       subject.loadBidBreakdowns$.subscribe((action) => {
         // Assert
         expect(action).toEqual(
-          BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdowns, calculationStatus: 'NotFound' })
+          BidBreakdownActions.bidBreakdownsLoaded({
+            bidBreakdowns: mockBidBreakdowns,
+            calculationStatus: 'CompletedCalculation',
+          })
         );
         done();
       });
@@ -685,4 +688,3 @@ describe('BidBreakdownEffects', () => {
     });
   });
 });
-
