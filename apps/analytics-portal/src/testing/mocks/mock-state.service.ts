@@ -1,24 +1,24 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { Injectable } from '@angular/core';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
-import * as moment from 'moment';
+import moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { UserViewModel } from '../../../src/app/models/user-view-model';
@@ -28,7 +28,7 @@ import { MockFactory } from '../mock-factory';
 import { AccountViewModel } from '../../app/models/responses/account-view-model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MockStateService {
   public readonly accessToken$: Observable<string>;
@@ -58,7 +58,6 @@ export class MockStateService {
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
   private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
-
 
   constructor() {
     this.accessToken$ = this.subjectAccessToken.asObservable();
@@ -122,45 +121,39 @@ export class MockStateService {
     return this.subjectSelectedRole.getValue();
   }
 
-  public get effectiveParentCustomer(): CustomerModel{
+  public get effectiveParentCustomer(): CustomerModel {
     const ret = this.subjectSelectedParentCustomer.getValue();
-    if(ret){
+    if (ret) {
       return ret;
-    }
-    else{
+    } else {
       return {
         id: 0,
         name: 'UserCompany',
-        role: CustomerRole.internal
+        role: CustomerRole.internal,
       };
     }
   }
 
-  public get effectiveChildCustomer(): CustomerModel{
+  public get effectiveChildCustomer(): CustomerModel {
     const ret = this.subjectSelectedChildCustomer.getValue();
-    if(ret){
+    if (ret) {
       return ret;
-    }
-    else{
+    } else {
       return {
         id: 0,
         name: 'UserCompany',
-        role: CustomerRole.internal
+        role: CustomerRole.internal,
       };
     }
   }
 
-  public updateConversationReadStatus(): void {
-  }
+  public updateConversationReadStatus(): void {}
 
-  public refreshConversations(): void {
-  }
+  public refreshConversations(): void {}
 
-  public showModalProgress(): void {
-  }
+  public showModalProgress(): void {}
 
-  public hideModalProgress(): void {
-  }
+  public hideModalProgress(): void {}
 
   public setAccessToken(accessToken: string) {
     this.subjectAccessToken.next(accessToken);
@@ -178,15 +171,11 @@ export class MockStateService {
     this.subjectAlerts.next(alerts);
   }
 
-  public deleteAlert() {
-  }
+  public deleteAlert() {}
 
-  public editAlert(){
-  }
+  public editAlert() {}
 
-  public setLicenseAccounts(accounts: AccountViewModel[]) {
-
-  };
+  public setLicenseAccounts(accounts: AccountViewModel[]) {}
 
   public setHasValidToken(hasValidToken: boolean) {
     this.subjectHasValidToken.next(hasValidToken);
@@ -212,15 +201,15 @@ export class MockStateService {
     this.subjectTokenTimeout.next(expires);
   }
 
-  public setEffectiveRole(role: string){
+  public setEffectiveRole(role: string) {
     this.subjectSelectedRole.next(role);
   }
 
-  public setEffectiveParentCustomer(parentCustomer: CustomerModel){
+  public setEffectiveParentCustomer(parentCustomer: CustomerModel) {
     this.subjectSelectedParentCustomer.next(parentCustomer);
   }
 
-  public setEffectiveChildCustomer(childCustomer: CustomerModel){
+  public setEffectiveChildCustomer(childCustomer: CustomerModel) {
     this.subjectSelectedChildCustomer.next(childCustomer);
   }
 

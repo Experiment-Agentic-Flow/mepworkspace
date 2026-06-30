@@ -18,6 +18,7 @@ jest.mock('devextreme/excel_exporter', () => ({
   exportDataGrid: jest.fn(),
 }));
 jest.mock('file-saver', () => ({
+  __esModule: true,
   default: jest.fn(),
 }));
 
@@ -33,7 +34,12 @@ describe('BidBreakdownExportService', () => {
     { dataField: 'description', dataType: 'string', cellTemplate: 'defaultCell' },
     { dataField: 'total', dataType: 'number', cellTemplate: 'precisionTwoCell' },
     { dataField: 'totalLaborHrs', dataType: 'number', cellTemplate: 'precisionThreeCell' },
-    { dataField: 'materialCost', dataType: 'number', cellTemplate: 'precisionTwoCell', headerCellTemplate: 'currencyHeaderCell' },
+    {
+      dataField: 'materialCost',
+      dataType: 'number',
+      cellTemplate: 'precisionTwoCell',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
   ] as MEPColumnOptions[];
 
   beforeEach(() => {
@@ -279,7 +285,9 @@ describe('BidBreakdownExportService', () => {
       it('should translate total footer summary label items', async () => {
         jest
           .spyOn(mockTranslocoService, 'translate')
-          .mockImplementation((key) => (key === 'bidBreakdownFeature.bidBreakdownGrid.totals.revisedTotals' ? 'Revised Totals' : key));
+          .mockImplementation((key) =>
+            key === 'bidBreakdownFeature.bidBreakdownGrid.totals.revisedTotals' ? 'Revised Totals' : key
+          );
 
         await service.exportGrid({
           gridInstance: mockGridInstance,
@@ -377,7 +385,9 @@ describe('BidBreakdownExportService', () => {
       it('should resolve summary label from totalSummaryItem.name when totalSummaryItemName is absent', async () => {
         jest
           .spyOn(mockTranslocoService, 'translate')
-          .mockImplementation((key) => (key === 'bidBreakdownFeature.bidBreakdownGrid.totals.remainder' ? 'Remainder' : key));
+          .mockImplementation((key) =>
+            key === 'bidBreakdownFeature.bidBreakdownGrid.totals.remainder' ? 'Remainder' : key
+          );
 
         await service.exportGrid({
           gridInstance: mockGridInstance,

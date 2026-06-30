@@ -52,6 +52,7 @@
       (onOptionChanged)="onOptionChanged($event)"
       (onRowClick)="onRowClick($event)"
       (onSelectionChanged)="onSelectionChanged($event)"
+      (onCellPrepared)="onCellPrepared($event)"
       [showBorders]="true"
       [hoverStateEnabled]="true"
       [rowAlternationEnabled]="true"
@@ -229,6 +230,7 @@
         [minWidth]="70"
         alignment="right"
         [allowGrouping]="false"
+        [allowSorting]="false"
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -270,6 +272,7 @@
         cellTemplate="totalWeightTemplate"
         alignment="right"
         [allowGrouping]="false"
+        [allowSorting]="false"
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -278,6 +281,7 @@
         [width]="105"
         [minWidth]="75"
         [allowGrouping]="false"
+        [allowSorting]="false"
       ></dxi-data-grid-column>
 
       <div *dxTemplate="let cell of 'lengthTemplate'" class="transparent-background">
