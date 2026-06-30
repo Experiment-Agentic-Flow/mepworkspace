@@ -34,8 +34,9 @@ import { SettingsShopStructureComponent } from './settings-shop-structure.compon
 import { SettingsRoutingRulesComponent } from './settings-routing-rules.component';
 import { SettingsTeamMembersComponent } from './settings-team-members.component';
 import { SettingsTagsComponent } from './settings-tags.component';
-import { SettingsTemplatesComponent } from './settings-templates.component';
 import { SettingsTagStorybookComponent } from './settings-tag-storybook.component';
+import { SettingsTemplatesComponent } from './settings-templates.component';
+import { SettingsWorkflowsComponent } from './settings-workflows.component';
 import {
   FeatureFlagViewModel,
   FeatureFlagKey,
@@ -255,6 +256,11 @@ interface FeatureVisibilityVariantGroupDefinition {
   keys: FeatureFlagKey[];
 }
 
+interface FeatureVisibilityGroupSectionDefinition {
+  label: string;
+  keys: FeatureFlagKey[];
+}
+
 interface FeatureVisibilityGroupDefinition {
   id: string;
   label: string;
@@ -262,11 +268,17 @@ interface FeatureVisibilityGroupDefinition {
   isScenarios?: boolean;
   keys: FeatureFlagKey[];
   variantGroups?: FeatureVisibilityVariantGroupDefinition[];
+  sections?: FeatureVisibilityGroupSectionDefinition[];
 }
 
 interface FeatureVisibilityVariantGroup {
   label: string;
   description?: string;
+  flags: FeatureFlagViewModel[];
+}
+
+interface FeatureVisibilitySection {
+  label: string;
   flags: FeatureFlagViewModel[];
 }
 
@@ -277,6 +289,8 @@ interface FeatureVisibilityGroup {
   isScenarios: boolean;
   flags: FeatureFlagViewModel[];
   variantGroups: FeatureVisibilityVariantGroup[];
+  sections: FeatureVisibilitySection[];
+  totalCount: number;
 }
 
 const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
@@ -376,45 +390,88 @@ const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
     keys: ['shopFloor', 'shopFloorKanban', 'shopFloorFocusView', 'shopFloorFiltersPanel'],
   },
   {
-    id: 'app-settings',
-    label: 'App Settings',
-    keys: [
-      'settingsPage',
-      'settingsProfile',
-      'settingsPreferences',
-      'settingsDevPreferences',
-      'settingsProjectDataSource',
-      'settingsExtraMockProjects',
-      'settingsViewerMode',
-      'settingsShopFloorMode',
-      'settingsNotifications',
-      'settingsSecurity',
-      'settingsStandards',
-      'settingsTags',
-      'settingsTemplates',
-      'settingsTagStorybook',
-      'settingsShopSetup',
-      'settingsShopStructure',
-      'settingsRoutingRules',
-      'settingsTeamMembers',
-      'settingsWorkflows',
-      'settingsUsersRoles',
-      'settingsUsers',
-      'settingsRolesPermissions',
-      'settingsPermissionsMatrix',
-      'settingsLicensing',
-      'settingsAiConfig',
-      'settingsAiFeatures',
-      'settingsAiBehavior',
-      'settingsAiTraining',
-      'settingsAiApi',
-      'settingsIntegrations',
-      'settingsCadBim',
-      'settingsTrimbleConnect',
-      'settingsProjectSight',
-      'settingsBackupRecovery',
-      'featureVisibilityControls',
+    id: 'settings',
+    label: 'Settings',
+    keys: [],
+    sections: [
+      {
+        label: 'General',
+        keys: [
+          'settingsPage',
+          'settingsProfile',
+          'settingsPreferences',
+          'settingsDevPreferences',
+          'settingsProjectDataSource',
+          'settingsExtraMockProjects',
+          'settingsViewerMode',
+          'settingsShopFloorMode',
+          'settingsNotifications',
+          'settingsSecurity',
+        ],
+      },
+      {
+        label: 'Shop Setup',
+        keys: [
+          'settingsShopSetup',
+          'settingsShopStructure',
+          'settingsRoutingRules',
+          'settingsTeamMembers',
+          'settingsWorkflows',
+          'settingsCheckpointPool',
+          'settingsWorkflowBuilder',
+        ],
+      },
+      {
+        label: 'Users & Roles',
+        keys: [
+          'settingsUsersRoles',
+          'settingsUsers',
+          'settingsRolesPermissions',
+          'settingsPermissionsMatrix',
+          'settingsLicensing',
+        ],
+      },
+      {
+        label: 'Standards',
+        keys: [
+          'settingsStandards',
+          'settingsTags',
+          'settingsTagStorybook',
+          'settingsTemplates',
+        ],
+      },
+      {
+        label: 'System Integrations',
+        keys: [
+          'settingsIntegrations',
+          'settingsCadBim',
+          'settingsTrimbleConnect',
+          'settingsProjectSight',
+        ],
+      },
+      {
+        label: 'AI Configuration',
+        keys: [
+          'settingsAiConfig',
+          'settingsAiFeatures',
+          'settingsAiBehavior',
+          'settingsAiTraining',
+          'settingsAiApi',
+        ],
+      },
+      {
+        label: 'Advanced',
+        keys: [
+          'featureVisibilityControls',
+          'settingsBackupRecovery',
+        ],
+      },
     ],
+  },
+  {
+    id: 'workshop-overview',
+    label: 'Workshop Overview',
+    keys: ['workshopOverview', 'workshopOverviewFilters', 'workshopOverviewBottlenecks', 'workshopOverviewDetailPanel'],
   },
   {
     id: 'standalone-routes',
@@ -465,6 +522,7 @@ const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(FEATURE_VISIBILITY_GROUPS
     SettingsTagsComponent,
     SettingsTemplatesComponent,
     SettingsTagStorybookComponent,
+    SettingsWorkflowsComponent,
   ],
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
@@ -635,7 +693,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       ? [{
           id: 'users-roles',
           label: 'Users & Roles',
-          icon: 'user_permissions',
+          icon: 'person_account',
           children: [
             ...(this.showSettingsUsers() ? [{ id: 'users', label: 'Users', icon: '' }] : []),
             ...(this.showSettingsRolesPermissions() ? [{ id: 'roles-permissions', label: 'Roles & Permissions', icon: '' }] : []),
@@ -698,22 +756,34 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly featureVisibilityGroups = computed<FeatureVisibilityGroup[]>(() => {
     const flags = this.featureVisibilityFlags();
     const byKey = new Map(flags.map((flag) => [flag.key, flag]));
-    const grouped = FEATURE_VISIBILITY_GROUPS.map((group) => ({
-      id: group.id,
-      label: group.label,
-      description: group.description,
-      isScenarios: group.isScenarios ?? false,
-      flags: group.keys.map((key) => byKey.get(key)).filter((flag): flag is FeatureFlagViewModel => !!flag),
-      variantGroups: (group.variantGroups ?? []).map((vg) => ({
+    const grouped = FEATURE_VISIBILITY_GROUPS.map((group) => {
+      const directFlags = group.keys.map((key) => byKey.get(key)).filter((flag): flag is FeatureFlagViewModel => !!flag);
+      const variantGroups = (group.variantGroups ?? []).map((vg) => ({
         label: vg.label,
         description: vg.description,
         flags: vg.keys.map((key) => byKey.get(key)).filter((flag): flag is FeatureFlagViewModel => !!flag),
-      })).filter((vg) => vg.flags.length > 0),
-    })).filter((group) => group.flags.length > 0 || (group.variantGroups?.length ?? 0) > 0);
+      })).filter((vg) => vg.flags.length > 0);
+      const sections = (group.sections ?? []).map((s) => ({
+        label: s.label,
+        flags: s.keys.map((key) => byKey.get(key)).filter((flag): flag is FeatureFlagViewModel => !!flag),
+      })).filter((s) => s.flags.length > 0);
+      const totalCount = directFlags.length + variantGroups.length + sections.reduce((sum, s) => sum + s.flags.length, 0);
+      return {
+        id: group.id,
+        label: group.label,
+        description: group.description,
+        isScenarios: group.isScenarios ?? false,
+        flags: directFlags,
+        variantGroups,
+        sections,
+        totalCount,
+      };
+    }).filter((group) => group.totalCount > 0);
 
     const groupedKeys = new Set([
       ...grouped.flatMap((group) => group.flags.map((flag) => flag.key)),
       ...grouped.flatMap((group) => group.variantGroups.flatMap((vg) => vg.flags.map((flag) => flag.key))),
+      ...grouped.flatMap((group) => group.sections.flatMap((s) => s.flags.map((flag) => flag.key))),
     ]);
     const ungrouped = flags.filter((flag) => !groupedKeys.has(flag.key));
     if (ungrouped.length > 0) {
@@ -724,6 +794,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
         isScenarios: false,
         flags: ungrouped,
         variantGroups: [],
+        sections: [],
+        totalCount: ungrouped.length,
       });
     }
 

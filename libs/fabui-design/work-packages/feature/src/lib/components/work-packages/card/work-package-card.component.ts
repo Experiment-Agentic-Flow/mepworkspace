@@ -20,6 +20,7 @@ import {
   Project,
   ShopStructureService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-department-status.component';
 
 @Component({
   selector: 'fabui-work-package-card',
@@ -31,6 +32,7 @@ import {
     ModusWcProgressComponent,
     ModusWcIconComponent,
     ModusWcTooltipComponent,
+    WorkPackageDepartmentStatusComponent,
   ],
   templateUrl: './work-package-card.component.html',
   styleUrls: ['./work-package-card.component.scss'],

@@ -25,11 +25,12 @@ import {
   Material,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop, WorkArea, ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-department-status.component';
 
 @Component({
   selector: 'fabui-work-packages-modus-table',
   standalone: true,
-  imports: [CommonModule, ModusWcCheckboxComponent, ModusWcIconComponent, ModusWcLoaderComponent],
+  imports: [CommonModule, ModusWcCheckboxComponent, ModusWcIconComponent, ModusWcLoaderComponent, WorkPackageDepartmentStatusComponent],
   templateUrl: './work-packages-modus-table.component.html',
   styleUrls: ['./work-packages-modus-table.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

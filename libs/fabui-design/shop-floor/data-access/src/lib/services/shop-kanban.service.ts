@@ -6,6 +6,7 @@ import { CheckpointService } from './checkpoint.service';
 import { ShopSessionService } from './shop-session.service';
 import { ShopKanbanColumn, ShopKanbanTile } from '../models/shop-kanban.model';
 import { Department } from '../models/checkpoint.model';
+import { ShopFilterPreferences } from '../models/shop-session.model';
 
 @Injectable({ providedIn: 'root' })
 export class ShopKanbanService {
@@ -18,7 +19,9 @@ export class ShopKanbanService {
 
   readonly columns = computed<ShopKanbanColumn[]>(() => {
     const filters = this.sessionService.currentFilters();
-    const tiles = this.getFilteredTiles(filters.workshopSlug, filters.workAreaSlug, filters.checkpointId, filters.searchTerm);
+    const checkpointId = this.resolveCheckpointId(filters);
+    const scopedCheckpointIds = this.getScopedCheckpointIds(filters.workAreaSlug, filters.department);
+    const tiles = this.getFilteredTiles(filters, checkpointId, scopedCheckpointIds);
     return [
       { id: 'Queue', label: 'Queue', tiles: tiles.filter((tile) => tile.queuedAssemblies > 0) },
       { id: 'InProgress', label: 'In Progress', tiles: tiles.filter((tile) => tile.inProgressAssemblies > 0) },
@@ -27,27 +30,68 @@ export class ShopKanbanService {
   });
 
   private getFilteredTiles(
-    workshopSlug: string,
-    workAreaSlug: string,
+    filters: ShopFilterPreferences,
     checkpointId: string,
-    searchTerm: string
+    scopedCheckpointIds: string[]
   ): ShopKanbanTile[] {
-    const normalizedTerm = searchTerm.trim().toLowerCase();
+    const normalizedTerm = filters.searchTerm.trim().toLowerCase();
     return this.workPackagesService
       .workPackages()
       .filter((workPackage) => workPackage.isReleasedToShop)
-      .filter((workPackage) => (workshopSlug === 'all' ? true : workPackage.workshopAssignments.some((a) => a.workshopSlug === workshopSlug)))
-      .filter((workPackage) => (workAreaSlug === 'all' ? true : workPackage.workAreaSlugs.includes(workAreaSlug)))
+      .filter((workPackage) =>
+        filters.workshopSlug === 'all' ? true : workPackage.workshopAssignments.some((a) => a.workshopSlug === filters.workshopSlug)
+      )
+      .filter((workPackage) => (filters.workAreaSlug === 'all' ? true : workPackage.workAreaSlugs.includes(filters.workAreaSlug)))
       .filter((workPackage) =>
         normalizedTerm.length === 0
           ? true
           : workPackage.name.toLowerCase().includes(normalizedTerm) || workPackage.packageId.toLowerCase().includes(normalizedTerm)
       )
-      .map((workPackage) => this.buildTile(workPackage, checkpointId))
-      .filter((tile) => tile.queuedAssemblies + tile.inProgressAssemblies + tile.doneAssemblies + tile.holdAssemblies > 0);
+      .map((workPackage) => this.buildTile(workPackage, checkpointId, scopedCheckpointIds, filters.workAreaSlug))
+      .filter((tile) => tile.queuedAssemblies + tile.inProgressAssemblies + tile.doneAssemblies + tile.holdAssemblies > 0)
+      .filter((tile) => this.matchesDepartmentFilter(tile, filters.department, checkpointId));
   }
 
-  private buildTile(workPackage: WorkPackage, checkpointId: string): ShopKanbanTile {
+  private resolveCheckpointId(filters: ShopFilterPreferences): string {
+    if (filters.checkpointId === 'all') return 'all';
+    const options = this.getScopedCheckpointIds(filters.workAreaSlug, filters.department);
+    if (options.includes(filters.checkpointId)) {
+      return filters.checkpointId;
+    }
+    return 'all';
+  }
+
+  private getScopedCheckpoints(workAreaSlug: string, department: ShopFilterPreferences['department']) {
+    let checkpoints =
+      workAreaSlug === 'all'
+        ? this.checkpointService.enabledCheckpoints()
+        : this.checkpointService.getCheckpointListForWorkArea(workAreaSlug);
+    if (department !== 'all') {
+      checkpoints = checkpoints.filter((cp) => cp.department === department);
+    }
+    return checkpoints;
+  }
+
+  private getScopedCheckpointIds(workAreaSlug: string, department: ShopFilterPreferences['department']): string[] {
+    return this.getScopedCheckpoints(workAreaSlug, department).map((cp) => cp.id);
+  }
+
+  private matchesDepartmentFilter(
+    tile: ShopKanbanTile,
+    department: ShopFilterPreferences['department'],
+    checkpointId: string
+  ): boolean {
+    if (department === 'all' || checkpointId === 'all') return true;
+    const checkpoint = this.checkpointService.checkpoints().find((cp) => cp.id === checkpointId);
+    return checkpoint?.department === department;
+  }
+
+  private buildTile(
+    workPackage: WorkPackage,
+    checkpointId: string,
+    scopedCheckpointIds: string[],
+    workAreaSlug: string
+  ): ShopKanbanTile {
     const assemblies = this.allAssemblies().filter((assembly) => assembly.workPackageId === workPackage.id);
     let queuedAssemblies = 0;
     let inProgressAssemblies = 0;
@@ -56,9 +100,14 @@ export class ShopKanbanService {
     let lastCompletedAt: string | undefined;
 
     if (assemblies.length > 0) {
-      // Viewer-linked assemblies: count checkpoint status per assembly
       for (const assembly of assemblies) {
-        const status = this.checkpointService.getAssemblyStatus(assembly.id, checkpointId);
+        const effectiveCheckpointId =
+          checkpointId === 'all'
+            ? this.resolveAssemblyCheckpoint(assembly.id, workPackage, workAreaSlug, scopedCheckpointIds)
+            : checkpointId;
+        if (!effectiveCheckpointId) continue;
+
+        const status = this.checkpointService.getAssemblyStatus(assembly.id, effectiveCheckpointId);
         if (status.status === 'Queued') queuedAssemblies += 1;
         if (status.status === 'InProgress') inProgressAssemblies += 1;
         if (status.status === 'Complete') doneAssemblies += 1;
@@ -106,6 +155,37 @@ export class ShopKanbanService {
     };
   }
 
+  private resolveAssemblyCheckpoint(
+    assemblyId: string,
+    workPackage: WorkPackage,
+    workAreaFilterSlug: string,
+    scopedCheckpointIds: string[]
+  ): string | null {
+    if (scopedCheckpointIds.length === 0) return null;
+
+    const workAreaSlugs = workAreaFilterSlug !== 'all' ? [workAreaFilterSlug] : workPackage.workAreaSlugs;
+
+    for (const slug of workAreaSlugs) {
+      const workArea = this.shopStructure.getWorkAreaBySlug(slug);
+      if (!workArea) continue;
+      const current = this.checkpointService.getCurrentCheckpointForAssembly(assemblyId, workArea.id);
+      if (current && scopedCheckpointIds.includes(current)) {
+        return current;
+      }
+    }
+
+    const statusPriority = ['InProgress', 'Hold', 'Complete', 'Queued'] as const;
+    for (const status of statusPriority) {
+      for (const checkpointId of scopedCheckpointIds) {
+        if (this.checkpointService.getAssemblyStatus(assemblyId, checkpointId).status === status) {
+          return checkpointId;
+        }
+      }
+    }
+
+    return scopedCheckpointIds[0] ?? null;
+  }
+
   private filterDoneByWindow(tiles: ShopKanbanTile[], window: 'today' | '3d' | '7d' | 'all'): ShopKanbanTile[] {
     if (window === 'all') return tiles;
     const maxAgeDays = window === 'today' ? 1 : window === '3d' ? 3 : 7;
@@ -130,4 +210,20 @@ export class ShopKanbanService {
       ...workAreas.map((workArea) => ({ value: workArea.slug, label: workArea.name })),
     ];
   });
+
+  readonly checkpointOptions = computed(() => {
+    const filters = this.sessionService.currentFilters();
+    const checkpoints = this.getScopedCheckpoints(filters.workAreaSlug, filters.department);
+    return [
+      { value: 'all', label: 'All' },
+      ...checkpoints.map((entry) => ({ value: entry.id, label: entry.name })),
+    ];
+  });
+
+  readonly departmentOptions = computed(() => [
+    { value: 'all', label: 'All' },
+    { value: 'Fabrication', label: 'Fabrication' },
+    { value: 'Shipping', label: 'Shipping' },
+    { value: 'Field', label: 'Field' },
+  ]);
 }

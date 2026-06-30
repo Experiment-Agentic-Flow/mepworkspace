@@ -11,10 +11,13 @@ import {
   ModusWcChipComponent,
   ModusWcCardComponent,
   ModusWcSelectComponent,
+  ModusWcSwitchComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
+  RoutingRule,
+  RoutingConditionType,
   Workshop,
   WorkArea,
   WorkshopStatus,
@@ -57,6 +60,11 @@ const STATUS_OPTIONS = [
   { label: 'Inactive', value: 'inactive' },
 ];
 
+const ROUTING_CONDITION_OPTIONS = [
+  { label: 'Material equals', value: 'material' },
+  { label: 'Tag contains', value: 'tag' },
+];
+
 @Component({
   selector: 'fabui-settings-shop-structure',
   standalone: true,
@@ -74,6 +82,7 @@ const STATUS_OPTIONS = [
     ModusWcChipComponent,
     ModusWcCardComponent,
     ModusWcSelectComponent,
+    ModusWcSwitchComponent,
     ModalComponent,
   ],
   templateUrl: './settings-shop-structure.component.html',
@@ -89,6 +98,7 @@ export class SettingsShopStructureComponent {
 
   readonly colorPalette = COLOR_PALETTE;
   readonly statusOptions = STATUS_OPTIONS;
+  readonly routingConditionOptions = ROUTING_CONDITION_OPTIONS;
   expandedWorkshopIds = signal<Set<string>>(
     new Set(this.shopStructure.workshops().length > 0 ? [this.shopStructure.workshops()[0].id] : [])
   );
@@ -113,6 +123,11 @@ export class SettingsShopStructureComponent {
     }
     return counts;
   });
+
+  /** ID of work area with routing rules panel expanded */
+  expandedRoutingWorkAreaId = signal<string | null>(null);
+
+  editingAreaRuleId = signal<string | null>(null);
 
   /** ID of the work area whose color palette is currently open */
   colorPickerOpenFor = signal<string | null>(null);
@@ -236,6 +251,7 @@ export class SettingsShopStructureComponent {
       code: 'NEW',
       color: COLOR_PALETTE[sortOrder % COLOR_PALETTE.length],
       sortOrder,
+      routingRules: [],
     };
     this.shopStructure.addWorkArea(newWorkArea);
     this.expandedWorkshopIds.update((set) => new Set([...set, workshop.id]));
@@ -386,5 +402,58 @@ export class SettingsShopStructureComponent {
 
   getWpCountForWorkArea(slug: string): number {
     return this.workAreaWpCounts().get(slug) ?? 0;
+  }
+
+  toggleRoutingPanel(workAreaId: string, event: Event): void {
+    event.stopPropagation();
+    this.expandedRoutingWorkAreaId.update((current) => (current === workAreaId ? null : workAreaId));
+  }
+
+  isRoutingExpanded(workAreaId: string): boolean {
+    return this.expandedRoutingWorkAreaId() === workAreaId;
+  }
+
+  onAddWorkAreaRoutingRule(workArea: WorkArea, event: Event): void {
+    event.stopPropagation();
+    const rule: RoutingRule = {
+      id: this.shopStructure.generateRuleId(),
+      conditionType: 'material',
+      conditionValue: '',
+      targetWorkAreaSlug: workArea.slug,
+      enabled: true,
+      sortOrder: (workArea.routingRules?.length ?? 0) + 1,
+    };
+    this.shopStructure.addWorkAreaRoutingRule(workArea.id, rule);
+    this.editingAreaRuleId.set(rule.id);
+    this.expandedRoutingWorkAreaId.set(workArea.id);
+  }
+
+  onToggleWorkAreaRule(workAreaId: string, rule: RoutingRule): void {
+    this.shopStructure.updateWorkAreaRoutingRule(workAreaId, rule.id, { enabled: !rule.enabled });
+  }
+
+  onWorkAreaRuleConditionTypeChange(workAreaId: string, ruleId: string, event: Event): void {
+    const value = (event as CustomEvent).detail as string;
+    if (value) {
+      this.shopStructure.updateWorkAreaRoutingRule(workAreaId, ruleId, {
+        conditionType: value as RoutingConditionType,
+      });
+    }
+  }
+
+  onWorkAreaRuleConditionValueChange(workAreaId: string, ruleId: string, event: CustomEvent<string> | Event): void {
+    this.shopStructure.updateWorkAreaRoutingRule(workAreaId, ruleId, {
+      conditionValue: extractModusValue(event),
+    });
+  }
+
+  onDeleteWorkAreaRoutingRule(workAreaId: string, ruleId: string, event: Event): void {
+    event.stopPropagation();
+    this.shopStructure.deleteWorkAreaRoutingRule(workAreaId, ruleId);
+  }
+
+  onEditWorkAreaRule(ruleId: string, event: Event): void {
+    event.stopPropagation();
+    this.editingAreaRuleId.update((current) => (current === ruleId ? null : ruleId));
   }
 }

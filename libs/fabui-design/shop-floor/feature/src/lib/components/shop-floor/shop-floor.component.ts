@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ShopKanbanService, ShopSessionService, CheckpointService } from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { WpFocusContextService } from '@hcworkspace/fabui-design/shared/data-access';
-import { WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackagesService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   ModusWcButtonComponent,
   ModusWcIconComponent,
@@ -36,6 +36,7 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
   readonly kanban = inject(ShopKanbanService);
   readonly checkpointService = inject(CheckpointService);
   private readonly wpFocusContext = inject(WpFocusContextService);
+  private readonly workPackagesService = inject(WorkPackagesService);
   private readonly router = inject(Router);
   private readonly toast = inject(MepToastService);
   private readonly featureVisibility = inject(FeatureVisibilityService);
@@ -43,9 +44,9 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
   readonly showShopFloorFocusView = this.featureVisibility.isVisible('shopFloorFocusView');
   readonly showShopFloorFiltersPanel = this.featureVisibility.isVisible('shopFloorFiltersPanel');
 
-  readonly checkpoints = computed(() =>
-    this.checkpointService.sortedCheckpoints().map((entry) => ({ value: entry.id, label: entry.name }))
-  );
+  readonly checkpoints = computed(() => this.kanban.checkpointOptions());
+
+  readonly departmentOptions = computed(() => this.kanban.departmentOptions());
 
   readonly doneWindowOptions = [
     { value: 'today', label: 'Today' },
@@ -93,6 +94,7 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
 
   readonly activeCheckpointLabel = computed(() => {
     const checkpointId = this.session.currentFilters().checkpointId;
+    if (checkpointId === 'all') return 'All';
     return this.checkpoints().find((entry) => entry.value === checkpointId)?.label ?? checkpointId;
   });
 
@@ -135,7 +137,7 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
   }
 
   onDirectFilterChange(
-    field: 'workshopSlug' | 'workAreaSlug' | 'checkpointId' | 'doneWindow',
+    field: 'workshopSlug' | 'workAreaSlug' | 'checkpointId' | 'doneWindow' | 'department',
     value: string
   ): void {
     this.session.updateFilters({ [field]: value });
@@ -147,7 +149,7 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
 
   onFiltersChanged(
     event: CustomEvent<string> | Event,
-    field: 'workshopSlug' | 'workAreaSlug' | 'checkpointId' | 'doneWindow'
+    field: 'workshopSlug' | 'workAreaSlug' | 'checkpointId' | 'doneWindow' | 'department'
   ): void {
     const value = extractModusValue(event);
     this.session.updateFilters({ [field]: value });
@@ -159,9 +161,17 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
 
   onOpenWorkPackage(workPackage: WorkPackage): void {
     if (!this.showShopFloorFocusView()) return;
+    const project = this.workPackagesService.getProjectById(workPackage.projectId);
     this.wpFocusContext.navigateWorkPackageToFocusPage(
       workPackage,
-      { id: workPackage.projectId },
+      {
+        id: workPackage.projectId,
+        name: project?.name,
+        trimbleConnect: project?.trimbleConnectProjectId
+          ? { projectId: project.trimbleConnectProjectId, projectName: project.trimbleConnectProjectName }
+          : undefined,
+        trimbleConnectProjectName: project?.trimbleConnectProjectName,
+      },
       this.router,
       this.toast,
       { commands: ['/shop'], focusPath: '/shop-focus' }

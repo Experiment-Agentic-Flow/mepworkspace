@@ -37,6 +37,11 @@ export type FabMappedWorkPackage = {
   splitFromId?: undefined;
   groupCount: number;
   groups?: undefined;
+  departmentStatus: {
+    fabrication: 'Not Started' | 'In Progress' | 'Complete';
+    shipping: 'Not Started' | 'In Progress' | 'Complete';
+    field: 'Not Started' | 'In Progress' | 'Complete';
+  };
 };
 
 const WP_PRIORITY_FROM_MODEL = 5;
@@ -152,5 +157,10 @@ export function mapFabItemToCorsaWorkPackage(wp: IFabItem, corsaProjectId: strin
     splitFromId: undefined,
     groupCount: (wp.children ?? []).filter((c) => c.fabItemType === 'group').length,
     groups: undefined,
+    departmentStatus: {
+      fabrication: 'Not Started',
+      shipping: 'Not Started',
+      field: 'Not Started',
+    },
   };
 }

@@ -1,4 +1,4 @@
-import { isWorkPackagePendingModelDefinition, canOpenWorkPackageFocusView, WorkPackage } from './work-package.model';
+import { isWorkPackagePendingModelDefinition, canOpenWorkPackageFocusView, WorkPackage, DEFAULT_DEPARTMENT_STATUS } from './work-package.model';
 
 function baseWp(overrides: Partial<WorkPackage>): WorkPackage {
   return {
@@ -19,6 +19,7 @@ function baseWp(overrides: Partial<WorkPackage>): WorkPackage {
     createdAt: new Date(),
     updatedAt: new Date(),
     isReleasedToShop: false,
+    departmentStatus: DEFAULT_DEPARTMENT_STATUS,
     ...overrides,
   };
 }

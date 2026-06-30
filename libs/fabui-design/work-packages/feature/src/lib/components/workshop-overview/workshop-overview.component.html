@@ -1,0 +1,234 @@
+<div class="page-container">
+  <div class="fixed-header-container">
+    <div class="page-header">
+      <div class="header-content">
+        <div>
+          <h1>Workshop Overview</h1>
+          <p class="subtitle">Track fabrication, shipping, and field progress across released work packages</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="filter-toolbar" aria-label="Workshop overview filters">
+      <div class="filter-toolbar-main">
+      @if (showFilters()) {
+        <div class="filter-field workshop-field">
+          <modus-wc-select
+            aria-label="Workshop"
+            [options]="workshopOptions()"
+            [value]="workshopSlug()"
+            size="md"
+            (inputChange)="onWorkshopChange($event)"
+          ></modus-wc-select>
+        </div>
+        <div class="filter-field search-field">
+          <modus-wc-text-input
+            aria-label="Search work packages"
+            [value]="searchTerm()"
+            [includeSearch]="true"
+            placeholder="Search by name or package ID"
+            size="md"
+            (valueChange)="onSearchChange($event)"
+          ></modus-wc-text-input>
+        </div>
+      }
+
+      <div class="filter-field status-field">
+        <div class="status-chip-group" role="group" aria-label="Filter by status">
+          @for (option of shopStatusOptions; track option.value) {
+            <button
+              type="button"
+              class="status-chip"
+              [class.active]="shopStatusFilter() === option.value"
+              [attr.aria-pressed]="shopStatusFilter() === option.value"
+              (click)="onShopStatusChange(option.value)"
+            >
+              {{ option.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <span class="count-text">
+        {{ rows().length }} work package{{ rows().length === 1 ? '' : 's' }}
+      </span>
+    </div>
+  </section>
+  </div>
+
+  <section class="scrollable-content">
+    <section class="overview-list" aria-label="Released work packages">
+    <div class="list-header" aria-hidden="true">
+      <span class="col-main">Work package</span>
+      <span class="col-status">
+        <span class="status-legend">Fab</span>
+        <span class="status-legend">Ship</span>
+        <span class="status-legend">Field</span>
+      </span>
+    </div>
+
+    @for (row of rows(); track row.workPackage.id) {
+        <article
+          class="wp-card"
+          [class.bottleneck]="showBottlenecks() && row.bottleneck"
+          [class.is-expanded]="isExpanded(row.workPackage.id)"
+        [style.--project-color]="row.projectColor"
+        [style.border-left-color]="row.projectColor"
+      >
+          <div
+            class="wp-card-summary"
+            [attr.role]="showDetailPanel() ? 'button' : null"
+            [attr.tabindex]="showDetailPanel() ? 0 : null"
+            [attr.aria-expanded]="showDetailPanel() ? isExpanded(row.workPackage.id) : null"
+            (click)="onCardClick(row.workPackage)"
+            (keydown.enter)="onCardEnterKey(row.workPackage)"
+            (keydown.space)="onCardSpaceKey($event, row.workPackage)"
+          >
+            <span class="col-main wp-primary">
+              @if (showDetailPanel()) {
+                <modus-wc-icon
+                  class="expand-icon"
+                  [name]="isExpanded(row.workPackage.id) ? 'expand_more' : 'chevron_right'"
+                  size="sm"
+                  decorative
+                ></modus-wc-icon>
+              }
+            <span class="wp-identity">
+              <span class="wp-title-row">
+                @if (canOpenFocus(row.workPackage)) {
+                  <button
+                    type="button"
+                    class="focus-link wp-id"
+                    (click)="openInFocus(row.workPackage, $event)"
+                  >
+                    {{ row.workPackage.packageId }}
+                  </button>
+                } @else {
+                  <strong class="wp-id">{{ row.workPackage.packageId }}</strong>
+                }
+                @if (showBottlenecks() && row.bottleneck) {
+                  <span class="bottleneck-mark" title="Bottleneck">
+                    <modus-wc-icon name="warning" size="sm" decorative></modus-wc-icon>
+                  </span>
+                }
+                <span class="wp-progress-pct">{{ row.workPackage.progress }}%</span>
+              </span>
+              <span class="wp-meta">
+                @if (row.projectName) {
+                  <span class="meta-item">
+                    <span class="meta-dot" [style.background-color]="row.projectColor"></span>
+                    {{ row.projectName }}
+                  </span>
+                }
+                @for (slug of workAreaSlugs(row.workPackage); track slug) {
+                  <span class="meta-item">
+                    <span class="meta-dot" [style.background-color]="getWorkAreaColor(slug)"></span>
+                    {{ getWorkAreaName(slug) }}
+                  </span>
+                }
+                @if (workAreaSlugs(row.workPackage).length === 0) {
+                  <span class="meta-item meta-muted">No work area</span>
+                }
+                @if (row.dueLabel) {
+                  <span
+                    class="meta-item meta-due"
+                    [class.due-overdue]="row.dueUrgency === 'overdue'"
+                    [class.due-urgent]="row.dueUrgency === 'urgent'"
+                  >
+                    {{ row.dueLabel }}
+                  </span>
+                }
+              </span>
+              @if (wpSecondaryLabel(row.workPackage); as secondary) {
+                @if (canOpenFocus(row.workPackage)) {
+                  <button
+                    type="button"
+                    class="focus-link wp-name"
+                    (click)="openInFocus(row.workPackage, $event)"
+                  >
+                    {{ secondary }}
+                  </button>
+                } @else {
+                  <span class="wp-name">{{ secondary }}</span>
+                }
+              }
+            </span>
+          </span>
+
+          <span class="col-status">
+            <fabui-work-package-department-status [status]="row.workPackage.departmentStatus" [minimal]="true" />
+          </span>
+        </div>
+
+        <div class="wp-progress" aria-hidden="true">
+          <div
+            class="wp-progress-fill"
+            [style.width.%]="row.workPackage.progress"
+            [class.complete]="row.workPackage.progress >= 100"
+          ></div>
+        </div>
+
+          @if (showDetailPanel() && isExpanded(row.workPackage.id)) {
+            <div class="wp-card-details">
+            <div class="detail-stats">
+              <div class="stat-item">
+                <span class="stat-label">Assemblies</span>
+                <span class="stat-value">{{ assemblyCountFor(row.workPackage) }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Progress</span>
+                <span class="stat-value">{{ row.workPackage.progress }}%</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Priority</span>
+                <span class="stat-value">P{{ row.workPackage.priority }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Completed</span>
+                <span class="stat-value">{{ row.workPackage.completedItems }}/{{ row.workPackage.totalItems }}</span>
+              </div>
+            </div>
+
+            <fabui-work-package-department-status [status]="row.workPackage.departmentStatus" [compact]="true" />
+
+            @if (getAssemblies(row.workPackage).length > 0) {
+              <div
+                class="assembly-list"
+                role="list"
+                [attr.aria-label]="'Assemblies for ' + row.workPackage.packageId"
+              >
+                @for (assy of getAssemblies(row.workPackage); track assy.id) {
+                  <div class="assembly-row" role="listitem">
+                    @if (canOpenFocus(row.workPackage)) {
+                      <button
+                        type="button"
+                        class="focus-link assy-name"
+                        (click)="openAssemblyInFocus(row.workPackage, assy.id, $event)"
+                      >
+                        {{ assy.name }}
+                      </button>
+                    } @else {
+                      <span class="assy-name">{{ assy.name }}</span>
+                    }
+                    <span class="assy-checkpoint">{{ assy.checkpointName }} · {{ assy.status }}</span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="detail-hint">
+                No linked assemblies yet. Open the work package in focus view to inspect model scope.
+              </p>
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <modus-wc-icon name="inbox" size="lg" decorative></modus-wc-icon>
+        <h2>No work packages to show</h2>
+        <p>Release work packages to the shop or adjust your workshop and status filters.</p>
+      </div>
+    }
+    </section>
+  </section>
+</div>

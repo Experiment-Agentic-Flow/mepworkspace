@@ -3,6 +3,26 @@
  */
 export type WorkPackageStatus = 'Draft' | 'Ready' | 'In Progress' | 'At Risk' | 'Complete' | 'Hold';
 
+export type DepartmentStatus = 'Not Started' | 'In Progress' | 'Complete';
+
+export interface WorkPackageDepartmentStatus {
+  fabrication: DepartmentStatus;
+  shipping: DepartmentStatus;
+  field: DepartmentStatus;
+}
+
+export const DEFAULT_DEPARTMENT_STATUS: WorkPackageDepartmentStatus = {
+  fabrication: 'Not Started',
+  shipping: 'Not Started',
+  field: 'Not Started',
+};
+
+export const DEPARTMENT_STATUS_COLORS: Record<DepartmentStatus, { bg: string; text: string }> = {
+  'Not Started': { bg: '#e0e1e9', text: '#464b52' },
+  'In Progress': { bg: '#fbad26', text: '#171c1e' },
+  Complete: { bg: '#1e8a44', text: '#ffffff' },
+};
+
 /**
  * Material types used in pipe fabrication
  */
@@ -157,6 +177,9 @@ export interface WorkPackage {
 
   /** Optional detail rows for groups (mock / future API). */
   groups?: WorkPackageGroupSummary[];
+
+  /** Multi-track department progress (Fabrication / Shipping / Field). */
+  departmentStatus: WorkPackageDepartmentStatus;
 }
 
 /**
