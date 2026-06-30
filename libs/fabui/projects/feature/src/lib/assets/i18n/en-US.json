@@ -379,5 +379,13 @@
     "title": "Create New Project",
     "unexpectedError": "An unexpected error occurred. Please try again later.",
     "wizardStepsAriaLabel": "Wizard steps"
+  },
+  "workPackages":{
+    "deleteDialog": {
+      "primaryText": "Delete work package {{packageId}}?",
+      "secondaryText": "This action cannot be undone.",
+      "confirmButton": "Delete",
+      "cancelButton": "Cancel"
+    }
   }
 }
