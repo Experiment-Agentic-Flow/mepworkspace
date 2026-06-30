@@ -73,28 +73,22 @@ describe('ProjectModelsListComponent', () => {
     expect(facadeMock.searchModelsByProject).not.toHaveBeenCalled();
   });
 
-  it('should compute ingestedModels as only models with ingested true', () => {
-    modelsSubject.next([
-      createModel({ id: 'a', ingested: true }),
-      createModel({ id: 'b', ingested: false }),
-      createModel({ id: 'c', ingested: true }),
-    ]);
+  it('should compute fabricationModels as all models', () => {
+    const models = [createModel({ id: 'a' }), createModel({ id: 'b' }), createModel({ id: 'c' })];
+    modelsSubject.next(models);
     fixture.detectChanges();
 
-    expect(component.ingestedModels()).toHaveLength(2);
-    expect(component.ingestedModels().map((m) => m.id)).toEqual(['a', 'c']);
+    expect(component.fabricationModels()).toHaveLength(3);
+    expect(component.fabricationModels().map((m) => m.id)).toEqual(['a', 'b', 'c']);
   });
 
-  it('should compute pendingModels as only models with ingested false', () => {
-    modelsSubject.next([
-      createModel({ id: 'a', ingested: true }),
-      createModel({ id: 'b', ingested: false }),
-      createModel({ id: 'c', ingested: false }),
-    ]);
+  it('should compute otherModels as all models', () => {
+    const models = [createModel({ id: 'a' }), createModel({ id: 'b' })];
+    modelsSubject.next(models);
     fixture.detectChanges();
 
-    expect(component.pendingModels()).toHaveLength(2);
-    expect(component.pendingModels().map((m) => m.id)).toEqual(['b', 'c']);
+    expect(component.otherModels()).toHaveLength(2);
+    expect(component.otherModels().map((m) => m.id)).toEqual(['a', 'b']);
   });
 
   it('should emit countsChange with ingested count and total when models change', () => {
@@ -107,7 +101,7 @@ describe('ProjectModelsListComponent', () => {
     ]);
     fixture.detectChanges();
 
-    expect(emitSpy).toHaveBeenCalledWith({ ingested: 2, total: 3 });
+    expect(emitSpy).toHaveBeenCalledWith({ fabrication: 3, other: 3, total: 3 });
   });
 
   it('should emit countsChange with zero counts when models list is empty', () => {
@@ -116,7 +110,7 @@ describe('ProjectModelsListComponent', () => {
     modelsSubject.next([]);
     fixture.detectChanges();
 
-    expect(emitSpy).toHaveBeenCalledWith({ ingested: 0, total: 0 });
+    expect(emitSpy).toHaveBeenCalledWith({ fabrication: 0, other: 0, total: 0 });
   });
 
   it('should reflect loading state from facade', () => {
@@ -124,5 +118,17 @@ describe('ProjectModelsListComponent', () => {
     fixture.detectChanges();
 
     expect(component.loading()).toBe(true);
+  });
+
+  it('should set activeGroup when expandCollapseChange is called with expanded true', () => {
+    component.expandCollapseChange('other', new CustomEvent('modus-collapse', { detail: { expanded: true } }));
+
+    expect(component.activeGroup()).toBe('other');
+  });
+
+  it('should not change activeGroup when expandCollapseChange is called with expanded false', () => {
+    component.expandCollapseChange('other', new CustomEvent('modus-collapse', { detail: { expanded: false } }));
+
+    expect(component.activeGroup()).toBe('fabrication');
   });
 });
