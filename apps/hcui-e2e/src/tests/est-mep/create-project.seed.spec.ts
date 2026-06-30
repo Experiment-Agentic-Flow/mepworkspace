@@ -18,11 +18,11 @@
  * Why this seed lives under est-mep/
  * ---------------------------------
  * The file is matched by the `EstMep-ProjectOwner` Playwright project in
- * `playwright.config.ts`, which:
- *   1. Depends on `global-setup.ts` to produce
- *      `.auth/ProjectOwner.json`.
- *   2. Injects that storageState into every browser context so the user is
- *      already authenticated when the test starts.
+ * `playwright.config.ts`, which runs every test through the worker-scoped
+ * `loggedInContext` fixture (see `src/fixtures/index.ts`). That fixture
+ * reuses the cached `.auth/ProjectOwner.json` session when the token is
+ * still valid, and falls back to a full Cognito UI login only when it has
+ * expired — so the user is always authenticated when the test starts.
  *
  * A seed placed at `src/tests/seed.spec.ts` (project root) would run under
  * the unauthenticated `chromium` project and could not reach `/projects`.

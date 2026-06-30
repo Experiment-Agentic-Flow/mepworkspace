@@ -11,11 +11,13 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { CanvasToolHandler } from './tool.handler';
 
 export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
   protected readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   protected readonly utilities = inject(Utilities);
+  protected readonly workspaceUtil = inject(WorkspaceUtil);
 
   protected endWorkspaceRun(workspace: FabricWorkspaceAnnotation) {
     this.resetToolState();
@@ -45,6 +47,14 @@ export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
       this.annotationSaveProcessor.saveAnnotationObjects([workspace], {
         actionType: ActionType.createGroup,
       });
+
+      const collidingObjects = this.workspaceUtil.getCollidingObjects(workspace);
+      // Filter out the workspace itself from the colliding objects to avoid unnecessary updates
+      const differentCollidingAnnotations = collidingObjects.filter((obj) => obj.id !== workspace.id);
+
+      if (differentCollidingAnnotations.length > 0) {
+        this.annotationSaveProcessor.updateAndSaveCollidingObjects(workspace, ActionType.modifyAnnotations);
+      }
     }
     this.canvas.requestRenderAll();
   }

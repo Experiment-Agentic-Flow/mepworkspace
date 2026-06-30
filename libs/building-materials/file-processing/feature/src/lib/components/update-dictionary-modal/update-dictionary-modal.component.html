@@ -1,0 +1,245 @@
+<modus-wc-modal
+  aria-label="Update Dictionary"
+  backdrop="static"
+  custom-class="update-dictionary-modal"
+  fullscreen="false"
+  [modalId]="'update-dictionary-modal'"
+  [attr.modal-id]="'update-dictionary-modal'"
+  modal-id="update-dictionary-modal"
+  position="center"
+  show-close="false"
+  show-fullscreen-toggle="false"
+>
+  <div slot="header" class="p-0 d-flex justify-content-between w-100">
+    <h3 class="m-0 modal-title">Update Dictionary</h3>
+    <modus-wc-icon name="close" size="md" custom-class="close-modal p-0" (click)="onCancel()"></modus-wc-icon>
+  </div>
+
+  <div slot="content" class="p-0 modal-content">
+    <p class="modal-description">
+      You have manually overridden mappings and business rule configurations that exist in the
+      <strong>Dictionary</strong>.
+      <br />
+      Confirming will update the Dictionary for
+      <strong>all future mappings and configurations, including Primary Key</strong> matching for these <br />
+      source columns within this manufacturer.
+    </p>
+
+    <div class="info-banner">
+      <modus-wc-icon name="info" size="xs"></modus-wc-icon>
+      <span>Future uploads containing these columns will automatically map to the new values.</span>
+    </div>
+
+    <!-- Primary Key Updates -->
+    @if (hasPrimaryKeyChanges()) {
+      <div class="changes-section">
+        <div class="section-header" (click)="pkExpanded.set(!pkExpanded())">
+          <modus-wc-icon [name]="pkExpanded() ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
+          <span class="section-title">Primary Key Updates</span>
+        </div>
+        @if (pkExpanded()) {
+          <dx-data-grid
+            class="bm-grid changes-grid"
+            [dataSource]="changes().primaryKeyChanges"
+            [showBorders]="false"
+            [showRowLines]="true"
+            [showColumnLines]="false"
+            [hoverStateEnabled]="false"
+            [columnAutoWidth]="true"
+          >
+            <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
+            <dxi-data-grid-column
+              dataField="previousPrimaryKeys"
+              caption="Previous PK"
+              cellTemplate="previousPkTemplate"
+              width="468"
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
+              [width]="40"
+              [allowSorting]="false"
+              cellTemplate="arrowPkTemplate"
+              caption=""
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
+              dataField="newPrimaryKeys"
+              caption="New PK"
+              cellTemplate="newPkTemplate"
+              width="468"
+            ></dxi-data-grid-column>
+
+            <div *dxTemplate="let cellData of 'previousPkTemplate'">
+              @if (cellData.data.previousPrimaryKeys) {
+                @for (pk of cellData.data.previousPrimaryKeys; track pk) {
+                  <span class="previous-value-chip"
+                    >{{ pk }} <span class="required-asterisk">{{ isRequired(pk) ? '*' : '' }}</span></span
+                  >
+                }
+              } @else {
+                <span>-</span>
+              }
+            </div>
+            <div *dxTemplate="let cellData of 'arrowPkTemplate'" class="arrow-cell">
+              <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
+            </div>
+            <div *dxTemplate="let cellData of 'newPkTemplate'">
+              @if (cellData.data.newPrimaryKeys) {
+                @for (pk of cellData.data.newPrimaryKeys; track pk) {
+                  <span class="new-value-chip"
+                    >{{ pk }} <span class="required-asterisk">{{ isRequired(pk) ? '*' : '' }}</span></span
+                  >
+                }
+              } @else {
+                <span>-</span>
+              }
+            </div>
+          </dx-data-grid>
+        }
+      </div>
+    }
+
+    <!-- Mapping Updates -->
+    @if (hasMappingChanges()) {
+      <div class="changes-section">
+        <div class="section-header" (click)="mappingExpanded.set(!mappingExpanded())">
+          <modus-wc-icon [name]="mappingExpanded() ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
+          <span class="section-title">Mapping Updates</span>
+        </div>
+        @if (mappingExpanded()) {
+          <dx-data-grid
+            class="bm-grid changes-grid"
+            [dataSource]="changes().mappingChanges"
+            [showBorders]="false"
+            [showRowLines]="true"
+            [showColumnLines]="false"
+            [hoverStateEnabled]="false"
+            [columnAutoWidth]="true"
+          >
+            <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
+            <dxi-data-grid-column
+              dataField="sourceField"
+              caption="Source File Field"
+              width="309"
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
+              dataField="previousTargetFields"
+              caption="Previous EDMS Mapping"
+              cellTemplate="prevMappingTemplate"
+              width="310"
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
+              [width]="40"
+              [allowSorting]="false"
+              cellTemplate="arrowMappingTemplate"
+              caption=""
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
+              dataField="newTargetFields"
+              caption="New EDMS Mapping"
+              cellTemplate="newMappingTemplate"
+              width="310"
+            ></dxi-data-grid-column>
+
+            <div *dxTemplate="let cellData of 'prevMappingTemplate'">
+              @if (cellData.data.previousTargetFields?.length) {
+                @for (mapping of cellData.data.previousTargetFields; track mapping) {
+                  <span class="previous-value-chip"
+                    >{{ mapping }} <span class="required-asterisk">{{ isRequired(mapping) ? '*' : '' }}</span></span
+                  >
+                }
+              } @else {
+                <span>-</span>
+              }
+            </div>
+            <div *dxTemplate="let cellData of 'arrowMappingTemplate'" class="arrow-cell">
+              <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
+            </div>
+            <div *dxTemplate="let cellData of 'newMappingTemplate'">
+              @if (cellData.data.newTargetFields?.length) {
+                @for (mapping of cellData.data.newTargetFields; track mapping) {
+                  <span class="new-value-chip"
+                    >{{ mapping }} <span class="required-asterisk">{{ isRequired(mapping) ? '*' : '' }}</span></span
+                  >
+                }
+              } @else {
+                <span>-</span>
+              }
+            </div>
+          </dx-data-grid>
+        }
+      </div>
+    }
+
+    <!-- Business Rule Updates -->
+    @if (hasBusinessRuleChanges()) {
+      <div class="changes-section">
+        <div class="section-header" (click)="ruleExpanded.set(!ruleExpanded())">
+          <modus-wc-icon [name]="ruleExpanded() ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
+          <span class="section-title">Business Rule Updates</span>
+        </div>
+        @if (ruleExpanded()) {
+          <dx-data-grid
+            class="bm-grid changes-grid"
+            [dataSource]="changes().calculationChanges"
+            [showBorders]="false"
+            [showRowLines]="true"
+            [showColumnLines]="false"
+            [hoverStateEnabled]="false"
+            [columnAutoWidth]="true"
+          >
+            <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
+            <dxi-data-grid-column
+              dataField="targetField"
+              caption="EDMS Target Field"
+              width="208"
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
+              dataField="previousFormula"
+              caption="Previous Business Rule"
+              cellTemplate="prevRuleTemplate"
+              width="360"
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
+              [width]="40"
+              [allowSorting]="false"
+              cellTemplate="arrowRuleTemplate"
+              caption=""
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
+              dataField="newFormula"
+              caption="New Business Rule"
+              cellTemplate="newRuleTemplate"
+              width="360"
+            ></dxi-data-grid-column>
+
+            <div *dxTemplate="let cellData of 'prevRuleTemplate'">
+              @if (cellData.data.previousFormula) {
+                <span class="previous-value-chip">{{ cellData.data.previousFormula }}</span>
+              } @else {
+                <span>-</span>
+              }
+            </div>
+            <div *dxTemplate="let cellData of 'arrowRuleTemplate'" class="arrow-cell">
+              <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
+            </div>
+            <div *dxTemplate="let cellData of 'newRuleTemplate'">
+              @if (cellData.data.newFormula) {
+                <span class="new-value-chip"
+                  >{{ cellData.data.newFormula }}{{ isRequired(cellData.data.targetField) ? '*' : '' }}</span
+                >
+              } @else {
+                <span>-</span>
+              }
+            </div>
+          </dx-data-grid>
+        }
+      </div>
+    }
+  </div>
+
+  <modus-wc-button slot="footer" color="tertiary" id="cancel-modal-btn" (buttonClick)="onCancel()">
+    Cancel
+  </modus-wc-button>
+  <modus-wc-button slot="footer" color="primary" id="confirm-modal-btn" (buttonClick)="onConfirm()">
+    Confirm & Update Dictionary
+  </modus-wc-button>
+</modus-wc-modal>

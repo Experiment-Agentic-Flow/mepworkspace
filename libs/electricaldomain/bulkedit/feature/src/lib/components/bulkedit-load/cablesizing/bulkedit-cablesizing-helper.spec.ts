@@ -79,6 +79,15 @@ describe('bulkedit-cablesizing-helper', () => {
       expect(event.editorOptions.searchEnabled).toBe(false);
     });
 
+    it('should set placeholder to empty string when maxCableSizeAvailable is false', () => {
+      event.row.data.maxCableSizeAvailable = false;
+      event.row.data.maxCableSizeDisplay = 'No Limit';
+
+      setupMaxCableSizeEditorOptions(event, 'load-1', () => ({}), EMPTY, () => undefined);
+
+      expect(event.editorOptions.placeholder).toBe('');
+    });
+
     it('should not modify editorOptions when dataField is not maxCableSize', () => {
       event.dataField = 'someOtherField';
       const originalOptions = { ...event.editorOptions };
