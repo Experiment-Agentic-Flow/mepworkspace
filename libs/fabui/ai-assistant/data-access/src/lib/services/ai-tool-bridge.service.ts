@@ -174,7 +174,19 @@ export class AiToolBridgeService {
             return 'Opened create project dialog.';
           },
         },
-      },      global: {},    };
+      },
+      global: {},
+    };
+  }
+
+  /**
+   * Returns an SDK-typed empty tools object for MCP-only runs.
+   */
+  buildEmptyTools(): LocalTools {
+    return {
+      runTime: {},
+      global: {},
+    };
   }
 
   /**

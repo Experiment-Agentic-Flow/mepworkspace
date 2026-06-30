@@ -179,6 +179,7 @@ import { AiAssistantConfig } from '@hcworkspace/fabui/ai-assistant/model';
       useFactory: (): AiAssistantConfig => ({
         agentId: environment.agenticPlatformAgentId,
         chatUiEnvironment: environment.agenticPlatformEnvironment,
+        enableLocalUiTools: environment.agenticPlatformEnableLocalUiTools,
       }),
     },
   ],
