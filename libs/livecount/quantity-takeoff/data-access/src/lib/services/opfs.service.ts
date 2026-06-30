@@ -342,8 +342,8 @@ export class OPFSService {
       // Create or get the file within the estimate's subfolder
       const fileHandle = await estimateSubDirHandle.getFileHandle('items.json', { create: true });
 
-      // Use the common file writing helper
-      return await this.writeJsonToFile(fileHandle, items, `items for estimate ${estimateId}`);
+      // Use the common file writing helper (uncompressed for fast main-thread reads)
+      return await this.writeJsonToFile(fileHandle, items, `items for estimate ${estimateId}`, false);
     } catch (err) {
       console.error(`Failed to write items for estimate ${estimateId}:`, err);
       return false; // Operation failed
@@ -393,19 +393,17 @@ export class OPFSService {
   }
 
   /**
-   * Helper method to write JSON data to a file using a FileSystemFileHandle
-   * Uses gzip compression via streaming pipeline to reduce storage requirements
-   * and minimize memory pressure for large datasets.
-   *
-   * For arrays, serialization is streamed element-by-element (in batches) to avoid
-   * V8's ~512 MB maximum string length limit on JSON.stringify for large collections.
+   * Write JSON data to a file handle.
+   * Arrays are serialized in batches via streaming to avoid V8's ~512MB string limit.
+   * When compress is true, the output is gzip-compressed to reduce OPFS storage.
    *
    * @param fileHandle The file handle to write to
    * @param data The data to write as JSON
    * @param errorContext Context information for error messages
+   * @param compress Whether to gzip-compress the output (default: true)
    * @returns Promise<boolean> indicating whether the write operation was successful
    */
-  private async writeJsonToFile<T>(fileHandle: FileSystemFileHandle, data: T, errorContext: string): Promise<boolean> {
+  private async writeJsonToFile<T>(fileHandle: FileSystemFileHandle, data: T, errorContext: string, compress = true): Promise<boolean> {
     try {
       const writableStream = await fileHandle.createWritable();
 
@@ -413,7 +411,7 @@ export class OPFSService {
         const encoder = new TextEncoder();
 
         // Stream JSON serialization to avoid V8's max string length limit.
-        // Arrays are serialized element-by-element; non-arrays directly.
+        // Arrays are serialized element-by-element in batches; non-arrays directly.
         const readableStream = Array.isArray(data)
           ? this.createArrayJsonStream(data, encoder)
           : new ReadableStream({
@@ -423,10 +421,12 @@ export class OPFSService {
               },
             });
 
-        // Pipe through gzip compression directly into the writable file stream
-        await readableStream
-          .pipeThrough(new CompressionStream('gzip'))
-          .pipeTo(writableStream);
+        // Conditionally compress to reduce OPFS storage footprint
+        if (compress) {
+          await readableStream.pipeThrough(new CompressionStream('gzip')).pipeTo(writableStream);
+        } else {
+          await readableStream.pipeTo(writableStream);
+        }
 
         return true;
       } catch (err) {
@@ -451,13 +451,10 @@ export class OPFSService {
    * Creates a pull-based ReadableStream that emits a JSON array in batches.
    * Each pull serializes up to BATCH_SIZE elements individually, keeping string
    * allocations small and avoiding V8's ~512 MB string length limit.
-   *
-   * Pull-based streaming provides back-pressure: the next batch is only serialized
-   * when the compression pipeline is ready to consume it, reducing peak memory.
    */
   private createArrayJsonStream(data: unknown[], encoder: TextEncoder): ReadableStream<Uint8Array> {
     let index = 0;
-    const BATCH_SIZE = 100;
+    const BATCH_SIZE = 500;
 
     return new ReadableStream({
       pull(controller) {
@@ -490,12 +487,8 @@ export class OPFSService {
   }
 
   /**
-   * Helper method to read JSON data from a file using a FileSystemFileHandle.
-   * Detects format by inspecting the first bytes:
-   *   - Gzip magic (0x1f 0x8b): stream-decompress via DecompressionStream
-   *   - "COMPRESSED" text header (legacy): skip 10-byte header, decompress remainder
-   *   - "UNCOMPRESSED" text header (legacy): skip 12-byte marker, parse as plain JSON
-   *   - Otherwise: legacy plain JSON
+   * Read and parse plain JSON data from a file handle.
+   *
    * @param fileHandle The file handle to read from
    * @param errorContext Context information for error messages
    * @param defaultValue Default value to return if reading fails
@@ -509,36 +502,16 @@ export class OPFSService {
     try {
       const file = await fileHandle.getFile();
 
-      // Read first 10 bytes to detect format
-      const headerBuffer = await file.slice(0, 10).arrayBuffer();
-      const headerView = new Uint8Array(headerBuffer);
-
-      // Check for gzip magic bytes (new stream-piped format)
-      if (headerView[0] === 0x1f && headerView[1] === 0x8b) {
-        // Stream the entire file through DecompressionStream and parse as JSON
+      // Detect gzip by checking magic bytes (0x1f 0x8b)
+      const headerBytes = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+      if (headerBytes[0] === 0x1f && headerBytes[1] === 0x8b) {
         const decompressedStream = file.stream().pipeThrough(new DecompressionStream('gzip'));
         return await new Response(decompressedStream).json();
       }
 
-      // Decode header as text for legacy format detection
-      const headerString = new TextDecoder().decode(headerView);
-
-      if (headerString.startsWith('COMPRESSED')) {
-        // Legacy format: 10-byte "COMPRESSED" text header followed by gzip binary
-        const compressedData = file.slice(10);
-        const decompressedStream = compressedData.stream().pipeThrough(new DecompressionStream('gzip'));
-        return await new Response(decompressedStream).json();
-      }
-
-      if (headerString.startsWith('UNCOMPRESSE')) {
-        // Legacy "UNCOMPRESSED" marker (12 chars including the 'D')
-        const jsonString = await file.text();
-        return JSON.parse(jsonString.substring(12));
-      }
-
-      // Legacy plain JSON (no markers)
-      const fileContent = await file.text();
-      return JSON.parse(fileContent);
+      // Plain JSON fallback (handles uncompressed data from prior writes)
+      const text = await file.text();
+      return JSON.parse(text);
     } catch (err) {
       console.error(`Failed to read ${errorContext}:`, err);
       return defaultValue;
@@ -791,7 +764,7 @@ export class OPFSService {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
       const fileHandle = await estimateSubDirHandle.getFileHandle('metadata.json', { create: true });
 
-      return this.writeJsonToFile(fileHandle, metadata, `metadata for estimate ${estimateId}`);
+      return this.writeJsonToFile(fileHandle, metadata, `metadata for estimate ${estimateId}`, false);
     } catch (err) {
       console.error(`Failed to save processing metadata for estimate ${estimateId}:`, err);
       return false;
