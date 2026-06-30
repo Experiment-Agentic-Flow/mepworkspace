@@ -32,32 +32,30 @@ export class AssemblyMemberPicker {
 
   // this takes the spec choices and looks up the right item to resolve each relevant lookup member
   static resolveLookupMembers(takeoffItem: AddEstimateTakeoffItem, allCostLibraryItems: ItemDto[]) {
-    if (takeoffItem.assemblyHasLookupMembers) {
-      takeoffItem.assemblyMembers.forEach((member, index) => {
-        if (member.memberType === AssemblyMemberType.Lookup) {
-          for (const item of member.items ?? []) {
-            const specsMatch = item.specifications.filter((spec) => { 
-              const variable = takeoffItem.assemblySpecVariables.find(av => (av.name === spec.variableName));
-              if (variable) {
-                const variableIndex = takeoffItem.assemblySpecVariables.indexOf(variable);
-                const choiceCode = takeoffItem.assemblySpecVariablesResolved[variableIndex];
+    takeoffItem.assemblyMembers.forEach((member, index) => {
+      if (member.memberType === AssemblyMemberType.Lookup) {
+        for (const item of member.items ?? []) {
+          const specsMatch = item.specifications.filter((spec) => { 
+            const variable = takeoffItem.assemblySpecVariables.find(av => (av.name === spec.variableName));
+            if (variable) {
+              const variableIndex = takeoffItem.assemblySpecVariables.indexOf(variable);
+              const choiceCode = takeoffItem.assemblySpecVariablesResolved[variableIndex];
 
-                return choiceCode != undefined && spec.choiceCode === choiceCode;
-              }
-              return undefined;
-            });
+              return choiceCode != undefined && spec.choiceCode === choiceCode;
+            }
+            return undefined;
+          });
 
-            if (specsMatch.length && specsMatch.length === item.specifications.length) {
-              takeoffItem.assemblyMembersResolved[index] = allCostLibraryItems.find((itemDto) => itemDto.id === item.itemId);
-            }
-          
-            if (specsMatch.length === item.specifications.length) {
-              break;
-            }
+          if (specsMatch.length && specsMatch.length === item.specifications.length) {
+            takeoffItem.assemblyMembersResolved[index] = allCostLibraryItems.find((itemDto) => itemDto.id === item.itemId);
+          }
+        
+          if (specsMatch.length === item.specifications.length) {
+            break;
           }
         }
-      });
-    }
+      }
+    });
   }
 
   private translate(key: string, params?: Record<string, unknown>, lang?: string) {
@@ -68,8 +66,7 @@ export class AssemblyMemberPicker {
   public setupPickBrowserSingleSelectData(
     takeoffItem: AddEstimateTakeoffItem, 
     memberIndex: number, 
-    memberType: AssemblyMemberType, 
-    //selectedCostLibraryId: string
+    memberType: AssemblyMemberType
   ) {
     const browserSingleSelectData = new BrowserSingleSelectData();
     
@@ -145,10 +142,10 @@ export class AssemblyMemberPicker {
         const pickCostLibraryItems: (Item | ItemDto)[] = [];
 
         browserSingleSelectData.searchPlaceholder = this.translate("searchBarPlaceholderPickList");
-        member.items.forEach((item) => {
+        (member.items ?? []).forEach((item) => {
           let found = this.allCostLibraryItems.find((costLibraryItem) => item.itemId === costLibraryItem.id);
 
-          if ( ! found) {
+          if (!found) {
             found = this.allCostLibraryItemsWithDeleted.find((costLibraryItem) => item.itemId === costLibraryItem.id);
           }
           
@@ -191,7 +188,6 @@ export class AssemblyMemberPicker {
 
     browserSingleSelectData.singleSelectStatusMessage = "";
 
-    browserSingleSelectData.costLibraryItems = [];
     browserSingleSelectData.noBrowseForWbsItems = true;
     browserSingleSelectData.noSearchBar = true;
     browserSingleSelectData.noSelect = true;

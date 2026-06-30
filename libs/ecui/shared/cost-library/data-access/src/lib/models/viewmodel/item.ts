@@ -200,16 +200,14 @@ export class Item {
     itemDto.isTaxable = this.isTaxable;
 
     itemDto.costs = {};
-    this.costItemsByCode = {};
-    if (this.costItemsByCode) {
-      Object.keys(this.costItemsByCode).forEach(costTypeCode => {
-        const costItem = this.costs[costTypeCode];
-        if (costItem) {
-          const costItemDto = costItem.toDto();
-          itemDto.costs[costTypeCode] = costItemDto;
-        }
-      });
-    }
+    const sourceCosts = this.costItemsByCode ?? {};
+    Object.keys(sourceCosts).forEach(costTypeCode => {
+      const costItem = sourceCosts[costTypeCode];
+      if (costItem) {
+        const costItemDto = costItem.toDto();
+        itemDto.costs[costTypeCode] = costItemDto;
+      }
+    });
 
     itemDto.workBreakDownIds = {};
     if (this.wbsItemsByCode) {

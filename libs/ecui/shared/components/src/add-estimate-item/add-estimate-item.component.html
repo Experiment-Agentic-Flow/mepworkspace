@@ -319,7 +319,7 @@
                   [ngStyle]="{'visibility': showCancelButton ? 'visible' : 'hidden', 'margin-right': '8px'}"
                 ></secondary-button>
                 <primary-button
-                  id="idPrefix + 'confirm-dialog-button'"
+                  [id]="idPrefix + 'confirm-dialog-button'"
                   [text]="singleSelectData.confirmButtonLabel ?? tl('okButton')"
                   [title]="singleSelectData.confirmButtonLabel ?? tl('okButton')"
                   [rightIcon]="false"

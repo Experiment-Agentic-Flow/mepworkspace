@@ -81,6 +81,9 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   onKeyupExpandOrCollapse(event: KeyboardEvent) {
+    if (this.disabled) {
+      return;
+    }
     if (event.key === KeyboardEventKey.Space || event.key === KeyboardEventKey.Enter) {
       this.onExpandOrCollapseClick();
     }

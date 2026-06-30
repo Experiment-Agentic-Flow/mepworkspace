@@ -28,7 +28,7 @@
                   (keyup)="onKeyupExpandOrCollapse($event)"
                   (keypress)="onKeyPressWbsRowControl($event)"
                   (focus)="wbsRowFocus($event)"
-                  [tabindex]="disabled ? '-1' : '0'"
+                  [tabindex]="disabled ? -1 : 0"
                   >
                   <i
                     id="wbs-expand-collapse-icon"
