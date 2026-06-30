@@ -70,6 +70,7 @@ import { SwitchRateComponent } from './components/switch-rate/switch-rate.compon
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
 import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
 import { EquipmentResolverService } from './services/equipment-resolver.service';
+import { FinalPricingResolverService } from './services/final-pricing-resolver.service';
 import { GeneralExpensesResolverService } from './services/general-expenses-resolver.service';
 import { LaborResolverService } from './services/labor-resolver.service';
 import { CostAllocationResolverService } from './services/cost-allocation-resolver.service';
@@ -132,6 +133,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
           EquipmentResolverService,
+          FinalPricingResolverService,
         },
       },
       {
@@ -156,6 +158,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
           GeneralExpensesResolverService,
+          FinalPricingResolverService,
         },
       },
       {
@@ -180,6 +183,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
           SubContractorsResolverService,
+          FinalPricingResolverService,
         },
       },
       {
