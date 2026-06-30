@@ -32,7 +32,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { CellClickEvent, CellPreparedEvent, ContentReadyEvent, EditingStartEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
-import { filter, pairwise } from 'rxjs';
+import { filter, pairwise, take } from 'rxjs';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
@@ -299,14 +299,25 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   });
 
   constructor() {
-    this.filterProvider.requestFilter('pd');
-    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
-      this.bulkEditFilter = filter?.include as DeviceOwnershipFilter[] | undefined;
-      // Only when the filter is received we should call the API to get the protective devices.
-      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal() && this.navigationService.shouldLoadFresh()) {
-        this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, this.bulkEditFilter);
+    // Request filter only on first load of the component
+    if (this.navigationService.shouldLoadFresh()) {
+      if (!this.filterProvider.shouldWaitForFilter) {
+        this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, null);
+      } else {
+        // Request filter and wait for exactly one non-undefined value
+        this.filterProvider.requestFilter('pd');
+        this.filterProvider.filter$
+          .pipe(
+            filter(f => f !== undefined),
+            take(1),
+            takeUntilDestroyed()
+          )
+          .subscribe((f) => {
+            this.bulkEditFilter = f?.include as DeviceOwnershipFilter[] | undefined;
+            this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, this.bulkEditFilter ?? null);
+          });
       }
-     })
+    }
 
     this.navigationService.deviceCallerPath = `/bulkedit/${this.projectId}/pd`;
 
@@ -354,11 +365,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const projectId = this.projectId;
-    if (projectId && this.navigationService.shouldLoadFresh() && !this.filterProvider.shouldWaitForFilter) {
-      this.bulkEditFacade.getBulkProtectiveDevices(projectId, null);
-    }
-
     this.applyService.register(() => this.applyDevicesChanges());
   }
 
@@ -964,3 +970,4 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
 //#endregion
 }
+
