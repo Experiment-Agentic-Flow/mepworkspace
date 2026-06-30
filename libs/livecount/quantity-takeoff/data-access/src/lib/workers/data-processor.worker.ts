@@ -28,6 +28,7 @@ import { ConnectFilePsetDefinition, ConnectFileVersion } from '@hcworkspace/live
 import { ChangeSetDetails } from '../models/change-set-details';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
+import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
 
 /**
  * Worker-local interface for data checksums (mirrors service-side DataChecksums)
@@ -431,35 +432,29 @@ async function saveProcessedData(
   opfsService: OPFSService
 ): Promise<boolean> {
   try {
-    // Save parent items normally
-    const itemsSaved = await opfsService.saveEstimateItems(estimateId, processedData.parentItems);
-    if (!itemsSaved) {
-      console.error('Failed to save parent items to OPFS');
-      return false;
-    }
     // Group child items by parentId
     const childItemsByParentId = groupChildItemsByParentId(processedData.childItems);
-    // Track success of all element saves
-    const elementSaveResults: boolean[] = [];
-    // Save each group of elements to a separate file
-    for (const parentId of Object.keys(childItemsByParentId)) {
-      const childItems = childItemsByParentId[parentId];
-      // Skip if there are no child items for this parentId
-      if (!childItems || childItems.length === 0) continue;
-      // Save elements for this parentId
-      const elementsSaved = await opfsService.saveEstimateElementsForParent(estimateId, parentId, childItems);
-      elementSaveResults.push(elementsSaved);
-      if (!elementsSaved) {
-        console.error(`Failed to save elements for parentId ${parentId}`);
-      }
-    }
-    // If there are no child items to save, consider it successful (nothing to fail)
-    // Otherwise, all saves must have succeeded
-    const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every(result => result === true);
 
+    // Build all element save promises (one per parent)
+    const elementSavePromises = Object.keys(childItemsByParentId)
+      .filter((parentId) => childItemsByParentId[parentId]?.length > 0)
+      .map((parentId) => opfsService.saveEstimateElementsForParent(estimateId, parentId, childItemsByParentId[parentId]));
+
+    // Save parent items AND all element groups in parallel
+    const [itemsSaved, ...elementResults] = await Promise.all([
+      opfsService.saveEstimateItems(estimateId, processedData.parentItems),
+      ...elementSavePromises,
+    ]);
+
+    if (!itemsSaved) {
+      console.error('Failed to save parent items to OPFS');
+    }
+
+    const allElementsSaved = elementResults.length === 0 || elementResults.every((result) => result === true);
     if (!allElementsSaved) {
       console.error('Failed to save all element groups to OPFS');
     }
+
     return itemsSaved && allElementsSaved;
   } catch (error) {
     console.error('Error saving processed data to OPFS:', error);
@@ -533,7 +528,7 @@ async function downloadAndProcessConnectFiles(
       opfsService.loadProcessingMetadata(estimateId),
     ]);
 
-    console.log(`[Worker Timing] Step 1 — API fetch + metadata load: ${(performance.now() - fetchStart).toFixed(1)}ms`);
+    console.log(`[Worker Timing] Step 1 — API fetch + metadata load: ${((performance.now() - fetchStart) / 1000).toFixed(2)}s`);
 
     // Step 2: Compute checksums and check if reprocessing is needed
     const checksumStart = performance.now();
@@ -543,10 +538,10 @@ async function downloadAndProcessConnectFiles(
     );
 
     const needsReprocessing = shouldReprocessInWorker(existingMetadata, currentChecksums);
-    console.log(`[Worker Timing] Step 2 — Checksum computation: ${(performance.now() - checksumStart).toFixed(1)}ms (needsReprocessing=${needsReprocessing})`);
+    console.log(`[Worker Timing] Step 2 — Checksum computation: ${((performance.now() - checksumStart) / 1000).toFixed(2)}s (needsReprocessing=${needsReprocessing})`);
 
     if (!needsReprocessing) {
-      console.log(`[Worker Timing] Total (skipped): ${(performance.now() - totalStart).toFixed(1)}ms`);
+      console.log(`[Worker Timing] Total (skipped): ${((performance.now() - totalStart) / 1000).toFixed(2)}s`);
       return true; // Fast path — nothing changed
     }
 
@@ -557,12 +552,15 @@ async function downloadAndProcessConnectFiles(
     await Promise.all(
       modelsList.map(async (model) => {
         const { connectFileId, connectVersionId, fileDownloadUrl } = model.activeVersion;
+        const modelTimingStart = performance.now();
 
         // Try OPFS cache first (loadConnectFileData throws when the file doesn't exist)
         try {
+          const cacheReadStart = performance.now();
           const cachedData = await opfsService.loadConnectFileData(connectFileId, connectVersionId);
           if (cachedData && cachedData.length > 0) {
             connectFilesData[connectVersionId] = cachedData;
+            console.log(`[Worker Timing] Step 3 — Model ${connectFileId}: OPFS cache hit, read: ${((performance.now() - cacheReadStart) / 1000).toFixed(2)}s`);
             return;
           }
         } catch {
@@ -577,26 +575,35 @@ async function downloadAndProcessConnectFiles(
         }
 
         try {
+          const fetchStart = performance.now();
           const response = await fetch(fileDownloadUrl);
           if (!response.ok) {
             throw new Error(`HTTP ${response.status} downloading ${connectFileId}`);
           }
+          const fetchDuration = (performance.now() - fetchStart) / 1000;
 
           let modelData: ConnectFileItem[];
           const contentType = response.headers.get('content-type') || '';
           const isGzipped = contentType.includes('gzip') || fileDownloadUrl.endsWith('.gz');
 
+          const decompressStart = performance.now();
           if (isGzipped && response.body) {
             const decompressedStream = response.body.pipeThrough(new DecompressionStream('gzip'));
             modelData = await new Response(decompressedStream).json();
           } else {
             modelData = await response.json();
           }
+          const decompressDuration = (performance.now() - decompressStart) / 1000;
 
           connectFilesData[connectVersionId] = modelData;
 
+          console.log(`[Worker Timing] Step 3 — Model ${connectFileId}: fetch: ${fetchDuration.toFixed(2)}s, decompress+parse: ${decompressDuration.toFixed(2)}s, total: ${((performance.now() - modelTimingStart) / 1000).toFixed(2)}s`);
+
           // Fire-and-forget: cache to OPFS for future reloads (processing uses in-memory data)
-          opfsService.saveConnectFileData(connectFileId, connectVersionId, modelData).catch((err) =>
+          const cacheSaveStart = performance.now();
+          opfsService.saveConnectFileData(connectFileId, connectVersionId, modelData).then(() => {
+            console.log(`[Worker Timing] Step 3 — Model ${connectFileId}: OPFS cache save: ${((performance.now() - cacheSaveStart) / 1000).toFixed(2)}s`);
+          }).catch((err) =>
             console.warn(`Background cache save failed for ${connectFileId}:`, err)
           );
         } catch (error) {
@@ -606,7 +613,7 @@ async function downloadAndProcessConnectFiles(
       })
     );
 
-    console.log(`[Worker Timing] Step 3 — Model data load/download (${modelsList.length} models): ${(performance.now() - modelLoadStart).toFixed(1)}ms`);
+    console.log(`[Worker Timing] Step 3 — Model data load/download (${modelsList.length} models): ${((performance.now() - modelLoadStart) / 1000).toFixed(2)}s`);
 
     // Step 4: Process everything in-memory
     const processingStart = performance.now();
@@ -622,7 +629,7 @@ async function downloadAndProcessConnectFiles(
     };
 
     const processedData = processConnectFileDataForModels(dataProcessingRequest);
-    console.log(`[Worker Timing] Step 4 — Processing: ${(performance.now() - processingStart).toFixed(1)}ms`);
+    console.log(`[Worker Timing] Step 4 — Processing: ${((performance.now() - processingStart) / 1000).toFixed(2)}s`);
 
     // Step 5: Save results to OPFS
     const saveStart = performance.now();
@@ -639,8 +646,8 @@ async function downloadAndProcessConnectFiles(
       modelChecksums: currentChecksums.modelChecksums,
     };
     await opfsService.saveProcessingMetadata(estimateId, newMetadata);
-    console.log(`[Worker Timing] Step 5+6 — OPFS save (results + metadata): ${(performance.now() - saveStart).toFixed(1)}ms`);
-    console.log(`[Worker Timing] Total: ${(performance.now() - totalStart).toFixed(1)}ms`);
+    console.log(`[Worker Timing] Step 5+6 — OPFS save (results + metadata): ${((performance.now() - saveStart) / 1000).toFixed(2)}s`);
+    console.log(`[Worker Timing] Total: ${((performance.now() - totalStart) / 1000).toFixed(2)}s`);
 
     return true;
   } catch (error) {
@@ -679,15 +686,15 @@ function buildPsetDefinitionsUrl(baseUrl: string, connectFileVersions: ConnectFi
 }
 
 /**
- * Calculate data checksums in the worker (mirrors main-thread logic)
+ * Calculate data checksums in the worker using shared checksum utilities
  */
 async function calculateDataChecksumsInWorker(
   freshData: { psetDefinitions: ConnectFilePsetDefinition[]; changeSetDetails: ChangeSetDetails[]; manualTakeoffData: ConnectFileItem[] },
   modelsList: Model3D[]
 ): Promise<DataChecksums> {
   const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
-    generateWorkerChecksum(freshData.changeSetDetails),
-    generateWorkerChecksum(freshData.manualTakeoffData),
+    generateChecksum(freshData.changeSetDetails),
+    generateChecksum(freshData.manualTakeoffData),
   ]);
 
   const modelConfigMap: Record<string, unknown> = {};
@@ -699,47 +706,13 @@ async function calculateDataChecksumsInWorker(
       selectedItemTypes: model.selectedItemTypes,
     };
   }
-  const modelChecksums = await generateWorkerModelChecksums(modelConfigMap);
+  const modelChecksums = await generateModelChecksums(modelConfigMap);
 
   return { changeSetChecksum, manualTakeoffChecksum, modelChecksums };
 }
 
 /**
- * SHA-256 checksum generation for use in the worker thread
- */
-async function generateWorkerChecksum(data: unknown): Promise<string> {
-  try {
-    const jsonString = JSON.stringify(data, Object.keys(data as object).sort());
-    const encoder = new TextEncoder();
-    const dataBuffer = encoder.encode(jsonString);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', dataBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
-  } catch {
-    return Date.now().toString(36);
-  }
-}
-
-/**
- * Generate checksums for multiple models' configurations
- */
-async function generateWorkerModelChecksums(modelsData: Record<string, unknown>): Promise<Record<string, string>> {
-  const entries = Object.entries(modelsData);
-  const results = await Promise.all(
-    entries.map(async ([modelId, data]) => ({
-      modelId,
-      checksum: await generateWorkerChecksum(data),
-    }))
-  );
-  const checksums: Record<string, string> = {};
-  for (const { modelId, checksum } of results) {
-    checksums[modelId] = checksum;
-  }
-  return checksums;
-}
-
-/**
- * Determine if reprocessing is needed (mirrors main-thread logic)
+ * Determine if reprocessing is needed by comparing existing metadata with current checksums
  */
 function shouldReprocessInWorker(existingMetadata: ProcessingMetadata | null, currentChecksums: DataChecksums): boolean {
   if (!existingMetadata) {
@@ -748,23 +721,6 @@ function shouldReprocessInWorker(existingMetadata: ProcessingMetadata | null, cu
   return (
     existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum ||
     existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum ||
-    !areWorkerChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)
+    !areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)
   );
-}
-
-/**
- * Compare two checksum records for equality
- */
-function areWorkerChecksumsEqual(
-  checksums1: Record<string, string>,
-  checksums2: Record<string, string>
-): boolean {
-  const keys1 = Object.keys(checksums1).sort();
-  const keys2 = Object.keys(checksums2).sort();
-  if (keys1.length !== keys2.length) return false;
-  for (let i = 0; i < keys1.length; i++) {
-    if (keys1[i] !== keys2[i]) return false;
-    if (checksums1[keys1[i]] !== checksums2[keys2[i]]) return false;
-  }
-  return true;
 }
