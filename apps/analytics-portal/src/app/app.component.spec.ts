@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import * as moment from 'moment';
+import moment from 'moment';
 import { IdentityService } from './services/identity.service';
 import { environment } from '../environments/environment';
 import { MockIdentityService } from '../testing/mocks/mock-identity-service';
@@ -20,19 +20,17 @@ describe('AppComponent', () => {
   let router: Router;
 
   beforeEach(() => {
-    class MockAuthService { };
+    class MockAuthService {}
 
     TestBed.configureTestingModule({
-      declarations: [
-        AppComponent
-      ],
+      declarations: [AppComponent],
       providers: [
         { provide: StateService, asClass: MockStateService },
-        { provide: IdentityService, asClass: MockIdentityService},
+        { provide: IdentityService, asClass: MockIdentityService },
         { provide: ModalService, asClass: MockModalService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      imports: [AppModule, RouterTestingModule.withRoutes([])]
+      imports: [AppModule, RouterTestingModule.withRoutes([])],
     });
     jest.useFakeTimers();
     jest.setSystemTime(new Date());
@@ -124,16 +122,14 @@ describe('AppComponent', () => {
     const now = moment(new Date());
     component.stateService.setTokenTimeout(now);
     component.stateService.setIdToken('test');
-    jest.advanceTimersByTime(2*5000 + 1);
+    jest.advanceTimersByTime(2 * 5000 + 1);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should show the refresh token modal after the warning time', () => {
     const spy = jest.spyOn(component, 'showModalRefreshToken');
     const now = moment(new Date());
-    component.stateService.setTokenTimeout(
-      now.add(environment.warningBeforeLogoutLengthInMilliseconds)
-    );
+    component.stateService.setTokenTimeout(now.add(environment.warningBeforeLogoutLengthInMilliseconds));
     component.isAuthenticated = true;
     component.stateService.refreshModalIsOpen = false;
     jest.advanceTimersByTime(5000 + 1);
