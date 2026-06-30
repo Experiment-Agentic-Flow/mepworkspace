@@ -80,7 +80,8 @@ export class AutocountDesignationPanelComponent implements OnInit {
   ngOnInit(): void {
     this.drawAndCloseTrigger$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((resultsToDraw) => {
       if (this.useTakeoffDesignation()) {
-        const designation = this.linkedDesignation();       
+        const designation = this.linkedDesignation();   
+            
         this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
         this.sharedGraphicalTakeoffApi.autoTakeoffInProgress$.pipe(
           skipWhile((inProgress) => !inProgress),
@@ -88,6 +89,7 @@ export class AutocountDesignationPanelComponent implements OnInit {
           take(1)
         ).subscribe(() => this.onClose?.());
       } else {
+        this.autocountApi.drawAndSaveSearchResults(resultsToDraw);
         this.onClose?.();
       }
     });
