@@ -3,7 +3,7 @@ import { Subject } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditFilterProviderService } from './bulkedit-filter-provider-service';
 import { BulkEditFacade } from '../..';
-import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
+import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
 
 describe('BulkEditFilterProviderService', () => {
   let service: BulkEditFilterProviderService;
