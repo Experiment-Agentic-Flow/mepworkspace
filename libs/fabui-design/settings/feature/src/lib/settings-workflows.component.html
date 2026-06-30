@@ -1,0 +1,163 @@
+<div class="content-section">
+  <div class="section-title">
+    <div>
+      <h2>Workflows & Checkpoints</h2>
+      <p class="section-description">
+        Manage the universal checkpoint pool and build custom workflows per work area.
+      </p>
+    </div>
+  </div>
+
+  @if (showCheckpointPool()) {
+    <section class="settings-panel">
+      <header class="panel-header">
+        <h3>Checkpoint Pool</h3>
+        <p>Turn checkpoints on or off for the whole shop. Only enabled steps can be used in workflows.</p>
+      </header>
+      <fabui-settings-checkpoint-pool />
+    </section>
+  }
+
+  @if (showWorkflowBuilder()) {
+    <section class="settings-panel workflow-builder">
+      <header class="panel-header">
+        <h3>Workflow Builder</h3>
+        <p>Pick a work area and define the checkpoint order assemblies follow on the shop floor.</p>
+      </header>
+
+      <div class="builder-toolbar">
+        <modus-wc-select
+          label="Work area"
+          [options]="workAreaSelectOptions()"
+          [value]="selectedWorkAreaId()"
+          size="md"
+          (inputChange)="onWorkAreaChange($event)"
+        ></modus-wc-select>
+      </div>
+
+      @if (selectedWorkArea(); as workArea) {
+        <div class="workflow-panel">
+          <div class="workflow-panel-header">
+            <div>
+              <span class="workflow-eyebrow">{{ selectedWorkshopName() }}</span>
+              <h4>{{ workArea.name }}</h4>
+              <span class="workflow-meta">
+                {{ workflowSteps().length }} active
+                @if (disabledWorkflowSteps().length > 0) {
+                  · {{ disabledWorkflowSteps().length }} inactive
+                }
+              </span>
+            </div>
+          </div>
+
+          @if (workflowSteps().length === 0) {
+            <div class="workflow-empty-inline">
+              <modus-wc-icon name="route" size="md" decorative></modus-wc-icon>
+              <p>No active checkpoints yet. Add enabled steps from the pool below.</p>
+            </div>
+          } @else {
+            <div class="subsection">
+              <span class="subsection-label">Active sequence</span>
+              <div cdkDropList class="workflow-steps" (cdkDropListDropped)="onWorkflowDrop($event)">
+                @for (step of workflowSteps(); track step.checkpointId; let i = $index; let last = $last) {
+                  <div cdkDrag class="workflow-step" [class.last]="last">
+                    <div class="step-rail">
+                      <span class="step-order">{{ i + 1 }}</span>
+                      @if (!last) {
+                        <span class="step-connector" aria-hidden="true"></span>
+                      }
+                    </div>
+                    <div class="step-body">
+                      <modus-wc-icon cdkDragHandle name="drag_indicator" size="sm" class="drag-handle"></modus-wc-icon>
+                      <span class="step-name">{{ step.checkpoint.name }}</span>
+                      <span
+                        class="dept-pill"
+                        [class.dept-fab]="step.checkpoint.department === 'Fabrication'"
+                        [class.dept-ship]="step.checkpoint.department === 'Shipping'"
+                        [class.dept-field]="step.checkpoint.department === 'Field'"
+                      >
+                        {{ departmentLabels[step.checkpoint.department] }}
+                      </span>
+                      <modus-wc-button
+                        class="step-remove"
+                        variant="borderless"
+                        color="danger"
+                        size="xs"
+                        shape="square"
+                        aria-label="Remove checkpoint"
+                        (buttonClick)="removeCheckpointFromWorkflow(step.checkpointId)"
+                      >
+                        <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                      </modus-wc-button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (disabledWorkflowSteps().length > 0) {
+            <div class="subsection inactive-subsection">
+              <span class="subsection-label">Inactive in pool</span>
+              <p class="subsection-hint">
+                Saved in this workflow but disabled globally — not shown on the shop floor.
+              </p>
+              <div class="inactive-chips">
+                @for (step of disabledWorkflowSteps(); track step.checkpointId) {
+                  <div class="inactive-chip">
+                    <span class="inactive-name">{{ step.checkpoint.name }}</span>
+                    <button type="button" class="text-btn" (click)="enableCheckpointInPool(step.checkpointId)">
+                      Enable
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      aria-label="Remove from workflow"
+                      (click)="removeCheckpointFromWorkflow(step.checkpointId)"
+                    >
+                      <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+              <button type="button" class="text-btn subtle" (click)="removeDisabledFromWorkflow()">
+                Remove all inactive steps
+              </button>
+            </div>
+          }
+
+          @if (availablePoolCheckpoints().length > 0) {
+            <div class="subsection add-subsection">
+              <span class="subsection-label">Add from pool</span>
+              <div class="pool-chips">
+                @for (checkpoint of availablePoolCheckpoints(); track checkpoint.id) {
+                  <button type="button" class="pool-chip" (click)="addCheckpointToWorkflow(checkpoint.id)">
+                    <modus-wc-icon name="add" size="sm" decorative></modus-wc-icon>
+                    {{ checkpoint.name }}
+                  </button>
+                }
+              </div>
+            </div>
+          } @else if (workflowSteps().length > 0) {
+            <p class="pool-exhausted-hint">All enabled checkpoints are in this workflow.</p>
+          }
+        </div>
+      } @else {
+        <div class="workflow-select-prompt">
+          <modus-wc-icon name="route" size="lg" decorative></modus-wc-icon>
+          <h4>Select a work area</h4>
+          <p>Each bay has its own checkpoint sequence. Choose one above to view or edit.</p>
+        </div>
+      }
+    </section>
+  } @else if (!showAnyWorkflowContent()) {
+    <div class="workflow-empty-state">
+      <modus-wc-icon name="tune" size="lg" decorative></modus-wc-icon>
+      <p>
+        Workflow settings are hidden by feature flags. Enable
+        <strong>Settings — Checkpoint Pool</strong> and/or <strong>Settings — Workflow Builder</strong>
+        in Settings → Advanced → Feature Visibility.
+      </p>
+    </div>
+  }
+</div>

@@ -28,3 +28,8 @@ export * from './lib/components/work-packages/toolbar-panel/filter-panel-content
 
 // Work Packages Feature - Modals
 export * from './lib/components/work-packages/modals/release-to-shop-modal.component';
+
+// Department status + workshop overview
+export * from './lib/components/work-packages/shared/work-package-department-status.component';
+export * from './lib/components/workshop-overview/workshop-overview.component';
+export * from './lib/components/workshop-overview/workshop-overview-page.component';

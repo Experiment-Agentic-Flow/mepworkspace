@@ -66,6 +66,10 @@
       <span class="progress-text">{{ workPackage().completedItems }}/{{ workPackage().totalItems }}</span>
     </div>
 
+    <div class="department-tracks-row">
+      <fabui-work-package-department-status [status]="workPackage().departmentStatus" [compact]="true" />
+    </div>
+
     <!-- Work Area Tags -->
     @if (displayWorkshopTags.length > 0) {
       <div class="workshop-tags-row">

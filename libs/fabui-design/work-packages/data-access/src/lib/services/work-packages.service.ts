@@ -10,6 +10,8 @@ import {
   Material,
   WorkshopAssignment,
   WorkPackageGroupSummary,
+  DEFAULT_DEPARTMENT_STATUS,
+  WorkPackageDepartmentStatus,
 } from '../models/work-package.model';
 import { Project } from '../models/project.model';
 import { Workshop } from '../models/workshop.model';
@@ -146,6 +148,7 @@ export class WorkPackagesService {
         list.push({
           ...mapFabItemToWorkPackage(fabWp, seed.projectId),
           priority: priority++,
+          departmentStatus: { ...DEFAULT_DEPARTMENT_STATUS },
         });
       }
     }
@@ -240,8 +243,24 @@ export class WorkPackagesService {
         releasedBy: 'Prototype',
         workAreaSlugs,
         workshopAssignments,
+        departmentStatus: this.seedDemoDepartmentStatus(wp.id),
       };
     });
+  }
+
+  private seedDemoDepartmentStatus(workPackageId: string): WorkPackageDepartmentStatus {
+    const hash = workPackageId.split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+    const variant = hash % 4;
+    switch (variant) {
+      case 0:
+        return { fabrication: 'In Progress', shipping: 'Not Started', field: 'Not Started' };
+      case 1:
+        return { fabrication: 'Complete', shipping: 'In Progress', field: 'Not Started' };
+      case 2:
+        return { fabrication: 'Complete', shipping: 'Complete', field: 'Not Started' };
+      default:
+        return { fabrication: 'Not Started', shipping: 'Not Started', field: 'Not Started' };
+    }
   }
 
   private projectsSignal = signal<Project[]>([]);
@@ -499,6 +518,7 @@ export class WorkPackagesService {
       isReleasedToShop: false,
       groupCount: 0,
       groups: [],
+      departmentStatus: { ...DEFAULT_DEPARTMENT_STATUS },
     };
 
     this.workPackagesSignal.set([newWp, ...packages]);
@@ -1327,14 +1347,18 @@ export class WorkPackagesService {
   }
 
   /**
-   * Calculate work area assignments based on configurable routing rules.
-   * Falls back to a default "carbon-steel" assignment for common metals if no rules match.
+   * Calculate work area assignments based on per-work-area rules first, then global rules.
    */
   calculateAutoWorkAreaAssignments(wp: WorkPackage): string[] {
     const workAreas = new Set<string>();
     const tags = wp.tags.map((t) => t.toLowerCase());
     const materials = wp.materials;
-    const rules = this.shopStructure.enabledRoutingRules();
+
+    const perAreaRules = this.shopStructure.allWorkAreas().flatMap((wa) =>
+      (wa.routingRules ?? []).filter((rule) => rule.enabled)
+    );
+    const globalRules = this.shopStructure.enabledRoutingRules();
+    const rules = perAreaRules.length > 0 ? perAreaRules : globalRules;
 
     for (const rule of rules) {
       if (rule.conditionType === 'material') {
@@ -1356,6 +1380,12 @@ export class WorkPackagesService {
     }
 
     return Array.from(workAreas);
+  }
+
+  updateDepartmentStatus(workPackageId: string, departmentStatus: WorkPackageDepartmentStatus): void {
+    this.workPackagesSignal.update((packages) =>
+      packages.map((wp) => (wp.id === workPackageId ? { ...wp, departmentStatus, updatedAt: new Date() } : wp))
+    );
   }
 
   /**

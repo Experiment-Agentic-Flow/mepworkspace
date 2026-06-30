@@ -37,24 +37,80 @@
       @if (focusType() === 'workPackage') {
         <div class="shop-focus-header">
           <div class="shop-focus-title">
-            <strong>{{ wpName() || focusedWorkPackage()?.name }}</strong>
-            <span>Assembly {{ activeAssemblyIndex() + 1 }} / {{ sortedWpAssemblies().length }}</span>
+            @if (projectName()) {
+              <span class="shop-focus-project-name">{{ projectName() }}</span>
+            }
+            <div class="shop-focus-title-row">
+              <strong>{{ wpName() || focusedWorkPackage()?.name }}</strong>
+              @if (isAssemblyLevel()) {
+                <span class="shop-focus-assembly-counter">
+                  Assembly {{ activeAssemblyIndex() + 1 }} / {{ sortedWpAssemblies().length }}
+                </span>
+              }
+            </div>
           </div>
-          <div class="shop-focus-actions">
-            <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="openPreviousAssembly()">
-              Prev
-            </modus-wc-button>
-            <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="openNextAssembly()">
-              Next
-            </modus-wc-button>
-            <modus-wc-button variant="fill" color="success" size="sm" (buttonClick)="completeActiveAssemblyForCurrentCheckpoint()">
-              Complete
-            </modus-wc-button>
-          </div>
+          @if (isAssemblyLevel()) {
+            @if (activeCheckpoint(); as checkpoint) {
+              <div class="shop-checkpoint-badge">
+                <modus-wc-badge color="primary" size="sm">{{ checkpoint.name }}</modus-wc-badge>
+                <modus-wc-badge color="secondary" size="sm" variant="text">
+                  {{ departmentLabels[checkpoint.department] }}
+                </modus-wc-badge>
+              </div>
+            }
+            @if (workflowProgress().length > 0) {
+              <div class="shop-workflow-progress" aria-label="Workflow progress">
+                @for (step of workflowProgress(); track step.checkpointId) {
+                  <div
+                    class="workflow-step"
+                    [class.complete]="step.status === 'Complete'"
+                    [class.in-progress]="step.status === 'InProgress' || step.isCurrent"
+                    [class.queued]="step.status === 'Queued' && !step.isCurrent"
+                    [title]="step.name"
+                  >
+                    <span class="step-dot"></span>
+                    <span class="step-label">{{ step.name }}</span>
+                  </div>
+                }
+              </div>
+            }
+            <div class="shop-focus-actions">
+              <modus-wc-button
+                variant="outlined"
+                color="primary"
+                size="sm"
+                [disabled]="!canGoPrev()"
+                (buttonClick)="openPreviousAssembly()"
+              >
+                Prev
+              </modus-wc-button>
+              <modus-wc-button
+                variant="outlined"
+                color="primary"
+                size="sm"
+                [disabled]="!canGoNext()"
+                (buttonClick)="openNextAssembly()"
+              >
+                Next
+              </modus-wc-button>
+              <modus-wc-button
+                variant="fill"
+                color="success"
+                size="sm"
+                (buttonClick)="completeActiveAssemblyForCurrentCheckpoint()"
+              >
+                Complete
+              </modus-wc-button>
+            </div>
+          }
         </div>
       }
     }
-    <fabui-viewer-3d [embedded]="true" [focusPage]="true" />
+    <fabui-viewer-3d
+      [embedded]="true"
+      [focusPage]="true"
+      [shopMode]="focusType() === 'workPackage'"
+    />
   </div>
 
   <div
@@ -91,7 +147,14 @@
             [isOpen]="showModeSettings()"
             [currentOverride]="currentModeOverride()"
             [stateDefaults]="currentStateDefaults()"
+            [showShopVisualSettings]="focusType() === 'workPackage'"
+            [shopShowMeasurements]="shopMeasurements.showMeasurements()"
+            [shopShowBoundingBox]="shopMeasurements.showBoundingBox()"
+            [shopShowGhosting]="shopMeasurements.showGhosting()"
             (overrideChanged)="onModeSettingsChanged($event)"
+            (shopMeasurementsToggled)="onShopMeasurementsToggle()"
+            (shopBoundingBoxToggled)="onShopBoundingBoxToggle()"
+            (shopGhostingToggled)="onShopGhostingToggle()"
             (closed)="onModeSettingsClosed()"
           />
         </div>

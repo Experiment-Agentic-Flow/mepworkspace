@@ -1,5 +1,7 @@
 # **1. Initiative Definition**
 
+**Related FRDs:** Hold *application* logic is shared with [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md) (assembly-level hold, checkpoint behavior). Hold *display* on the shop kanban is in [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md). Work area auto-assignment on Ready transition is in [`WORKSHOP_CONFIGURATION_FRD.md`](WORKSHOP_CONFIGURATION_FRD.md).
+
 ### **1a. Overview**
 
 The Work Package Planning & Prioritization feature enables Workshop Superintendents, Production Managers, and Site teams to manage work packages through a structured lifecycle (Draft → Ready for Fabrication → Released to Shop → In Progress → Fabrication Complete), prioritize work by work area, estimate labor hours for capacity guidance, and visualize due dates on a calendar. This transforms work package management from an opaque, unstructured process into a transparent, drag-to-reorder backlog with real-time status tracking driven by shop floor activity.
@@ -97,7 +99,7 @@ Currently, work package prioritization and planning occurs outside the fabricati
 | **Calendar: Edit Due Dates** | Edit existing WP due dates directly from the calendar via drag or click. | P2 |
 | **Calendar: Add Placeholder WPs** | Add new placeholder WPs (without assigned assemblies) from the calendar interface. | P2 |
 | **Cross-Project Calendar** | View WP due dates across multiple projects in a single calendar. | P2 |
-
+| **Manual Work Package Splitting** | Split a work package into multiple child packages when assemblies are destined for different work areas; maintain link to parent for metric tracking. | P1 |
 
 ---
 
@@ -117,6 +119,8 @@ Currently, work package prioritization and planning occurs outside the fabricati
 
 **On-Hold Management (P0)**
 
+> **Hold ownership:** This FRD defines *when and how* hold is applied (WP-level cascade, assembly-level independence, permissions). [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md) defines checkpoint behavior while on hold and multi-track display indicators. [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md) defines shop kanban hold counts in red.
+
 - **REQ-08:** The system shall support an On-Hold status that is independent of the WP lifecycle stage (can be applied at Draft, Ready, Released, In Progress, or Fabrication Complete).
 - **REQ-09:** When On-Hold is applied at the WP level, the hold shall cascade to all assemblies within the WP.
 - **REQ-10:** When On-Hold is applied at the assembly level, only that specific assembly shall be affected; the WP remains in its current lifecycle status.
@@ -125,12 +129,13 @@ Currently, work package prioritization and planning occurs outside the fabricati
 
 **Prioritization View (P0)**
 
-- **REQ-13:** The system shall provide a prioritization view within the work package section (not a separate planner section) that displays work packages grouped by work area.
+- **REQ-13:** The system shall provide a prioritization view (labeled **"Prioritization"**, not "Planner") within the work package section (not a separate planner section) that displays work packages grouped by work area.
 - **REQ-14:** Work packages shall appear in the prioritization view once they leave Draft status (Ready for Fabrication and beyond).
 - **REQ-15:** The system shall allow users to drag-to-reorder work packages within a work area to set priority.
 - **REQ-16:** The system shall display material groups within each work package in the prioritization view.
 - **REQ-17:** The system shall provide a filter toggle to show released WPs only or all WPs (including unreleased).
 - **REQ-18:** Unreleased work packages (Ready for Fabrication but not yet Released to Shop) shall be visually distinguished with a gray appearance when shown alongside released items.
+- **REQ-18a:** The prioritization (board) tab shall **not** expose a filter icon in the toolbar — filtering shall be available only from the table view or a global filter panel, to avoid user confusion on the prioritization board.
 
 **Estimated Hours & Capacity Guidance (P1)**
 
@@ -148,6 +153,16 @@ Currently, work package prioritization and planning occurs outside the fabricati
 - **REQ-27:** The system shall allow users to edit existing WP due dates directly from the calendar (via drag or click interaction).
 - **REQ-28:** The system shall allow users to add new placeholder WPs directly from the calendar interface.
 - **REQ-29:** The calendar shall support viewing WPs across multiple projects simultaneously.
+
+**Manual Work Package Splitting (P1)**
+
+- **REQ-30:** The system shall allow users to manually split a work package when it contains assemblies destined for different work areas, accessible from the prioritization board (context menu or equivalent action on unassigned WPs).
+- **REQ-31:** Splitting shall create two or more child work packages, each inheriting a subset of assemblies grouped by target work area (or user-selected grouping).
+- **REQ-32:** Child work packages shall retain a `splitFromId` (or equivalent) link to the original parent work package for metric tracking and audit purposes.
+- **REQ-33:** Split work packages shall be visually distinguished on the prioritization board (e.g., split badge) and highlight sibling packages from the same split operation.
+- **REQ-34:** Splitting shall only be permitted when the work package is unassigned (not yet placed in a work area column) and has not already been split.
+- **REQ-35:** Merging split siblings back into a single work package shall be supported when all siblings remain unassigned.
+- **REQ-36:** Aggregated metrics (estimated hours, assembly counts, progress) for the original overarching work package shall remain queryable via the parent/split relationship for reporting purposes.
 
 ### **3b. Non-Functional Requirements**
 
@@ -188,6 +203,7 @@ Currently, work package prioritization and planning occurs outside the fabricati
 | **3. Estimated Hours & Capacity Guidance** | Implement optional estimated hours per WP per work area with aggregated capacity indicators. | Capacity Guidance | Estimated Hours |
 | **4. Calendar View** | Build a calendar navigation item with month/week/day views, WP due date plotting, direct editing, and placeholder WP creation. | Date Visibility | Calendar View, Calendar: Edit Due Dates, Calendar: Add Placeholder WPs, Cross-Project Calendar |
 | **5. On-Hold Management** | Implement independent hold status at WP and assembly levels with cascade logic and visual indicators. | Hold Management | On-Hold Management |
+| **6. Manual Work Package Splitting** | Split/merge WPs on the prioritization board when assemblies route to different work areas; parent-child linking for metric tracking. | Transparent Prioritization | Manual Work Package Splitting |
 
 
 ### **3e. High-level acceptance criteria**
@@ -202,6 +218,9 @@ Currently, work package prioritization and planning occurs outside the fabricati
 - Placing a single assembly on hold shows the exclamation mark on the parent WP but does not hold sibling assemblies.
 - The calendar view displays WP due dates across multiple projects in month, week, and day modes.
 - A Production Manager can drag a WP due date on the calendar to reschedule it, and the change propagates to the WP detail.
+- A Workshop Superintendent can split an unassigned work package into two child packages from the prioritization board; both children display a split badge and remain linkable to the parent for reporting.
+- Split siblings can be merged back into a single work package when all remain unassigned.
+- The prioritization tab is labeled "Prioritization" and does not show a filter icon in the board toolbar.
 
 ---
 
@@ -216,7 +235,8 @@ Currently, work package prioritization and planning occurs outside the fabricati
 
 - **Phase 2 — Enhanced Planning (Target: Q4 2026):**
   - Epic 3: Estimated Hours & Capacity Guidance (optional hours input, aggregated capacity barometer)
-  - Epic 2 enhancements: Material group display, filter toggle, gray distinction for unreleased items
+  - Epic 2 enhancements: Material group display, filter toggle, gray distinction for unreleased items, "Prioritization" labeling, hide board filter icon
+  - Epic 6: Manual Work Package Splitting (split/merge on board, parent-child linking)
 
 - **Phase 3 — Calendar (Target: Q1 2027 or late Q4 2026 if resources allow):**
   - Epic 4: Calendar View (month/week/day, due date plotting, direct editing, placeholder WPs)
@@ -269,4 +289,6 @@ Currently, work package prioritization and planning occurs outside the fabricati
 - **Hold Permissions:** Which roles can place a WP on hold? Can a shop floor worker hold an individual assembly, or only supervisors?
 - **Calendar Scope:** Should the calendar default to a single project or all projects? Should it respect project-level filters from the main navigation?
 - **Estimated Hours Aggregation:** Should the prioritization view show a total hours column per work area (sum of all WPs) or only per-WP values?
-- **Placeholder WP Behavior:** Can placeholder WPs (created from calendar) be Released to Shop, or must assemblies be assigned first?
+- **Split metric rollup:** When a WP is split, should parent-level dashboards show combined progress across all children, or only per-child metrics?
+- **Split count:** Should users choose how many child packages to create, or is split always by work-area grouping?
+

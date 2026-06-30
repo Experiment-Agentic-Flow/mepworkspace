@@ -24,6 +24,7 @@
           </th>
         }
         <th class="col-status">STATUS</th>
+        <th class="col-departments">TRACKS</th>
         <th class="col-work-area">WORK AREA</th>
         <th class="col-date sortable" (click)="onSort('dueDate')">
           DUE DATE
@@ -197,6 +198,11 @@
                   </div>
                 }
               </div>
+            </td>
+
+            <!-- Department tracks -->
+            <td class="col-departments">
+              <fabui-work-package-department-status [status]="wp.departmentStatus" [compact]="true" />
             </td>
 
             <!-- Work Area -->

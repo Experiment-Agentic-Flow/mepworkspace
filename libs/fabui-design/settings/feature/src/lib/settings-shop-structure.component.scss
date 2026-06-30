@@ -404,6 +404,55 @@
 }
 
 // ============================================
+.work-area-card {
+  .work-area-routing-panel {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--fab-color-border-default);
+  }
+
+  .routing-panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .routing-hint {
+    flex: 1;
+    font-size: var(--modus-wc-font-size-xs);
+    color: var(--fab-color-text-secondary);
+  }
+
+  .routing-empty {
+    margin: 0;
+    font-size: var(--modus-wc-font-size-sm);
+    color: var(--fab-color-text-secondary);
+  }
+
+  .routing-rule-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+
+    &.rule-disabled {
+      opacity: 0.55;
+    }
+  }
+
+  .routing-rule-summary {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: var(--modus-wc-font-size-sm);
+    text-align: left;
+    padding: 0;
+  }
+}
+
 // Responsive
 // ============================================
 

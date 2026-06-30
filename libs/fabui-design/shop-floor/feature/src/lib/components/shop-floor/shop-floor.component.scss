@@ -33,7 +33,8 @@
   min-width: 0;
 }
 
-/* Chip area: grows to fill available space, scrolls horizontally when chips overflow */
+/* Chip area: grows to fill available space, scrolls horizontally when chips overflow.
+   The mask-image fades the right edge so the user sees there's more content to scroll. */
 .filter-chips-area {
   display: flex;
   align-items: center;
@@ -42,6 +43,9 @@
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent 100%);
 
   &::-webkit-scrollbar {
     display: none;
@@ -81,16 +85,10 @@
   gap: 0.25rem;
 }
 
-.filter-select {
-  display: none;
-  max-width: 9rem;
-  min-width: 0;
-}
-
 .filter-chip {
   display: inline-flex;
   align-items: center;
-  padding: 0.125rem 0.5rem;
+  padding: 0.25rem 0.625rem;
   border-radius: 999px;
   border: 1px solid #d7d8df;
   background: #fff;
@@ -99,11 +97,15 @@
   font-weight: 500;
   cursor: pointer;
   line-height: 1.4;
+  /* Ensure 44px minimum touch target height on mobile via min-height, without inflating desktop */
+  min-height: 1.75rem;
   transition:
     background 140ms ease,
     border-color 140ms ease,
     color 140ms ease;
   white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
 
   &:hover:not(.active) {
     border-color: #9cb8d8;
@@ -573,16 +575,10 @@
 }
 
 @media (max-width: 700px) {
-  .filter-chip-group {
-    display: none;
-  }
-
-  .filter-select {
-    display: block;
-  }
-
-  .filter-divider {
-    display: none;
+  /* Taller chips for comfortable finger tapping on phones */
+  .filter-chip {
+    padding: 0.375rem 0.625rem;
+    min-height: 2rem;
   }
 }
 

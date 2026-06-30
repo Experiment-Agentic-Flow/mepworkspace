@@ -57,20 +57,90 @@
   border-radius: 8px;
   padding: 0.4rem 0.6rem;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
 }
 
 .shop-focus-title {
   display: flex;
   flex-direction: column;
+  gap: 0.125rem;
   font-size: 0.75rem;
+  min-width: 0;
+}
+
+.shop-focus-project-name {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop-focus-title-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.5rem;
+  min-width: 0;
+}
+
+.shop-focus-assembly-counter {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  white-space: nowrap;
 }
 
 .shop-focus-actions {
   display: flex;
+  flex-shrink: 0;
   gap: 0.4rem;
+}
+
+.shop-checkpoint-badge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.shop-workflow-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.workflow-step {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.625rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--modus-wc-color-base-400, #c4c4c4);
+  }
+
+  &.complete .step-dot {
+    background: var(--modus-wc-color-success, #1b7742);
+  }
+
+  &.in-progress .step-dot {
+    background: var(--modus-wc-color-warning, #fbad26);
+  }
+
+  &.queued .step-label {
+    opacity: 0.6;
+  }
 }
 
 .details-column {

@@ -263,6 +263,18 @@
                                 <modus-wc-icon name="close" size="sm"></modus-wc-icon>
                               </modus-wc-button>
                             } @else {
+                              <modus-wc-tooltip content="Routing rules for this work area">
+                                <modus-wc-button
+                                  variant="borderless"
+                                  color="tertiary"
+                                  size="xs"
+                                  shape="square"
+                                  aria-label="Routing rules"
+                                  (buttonClick)="toggleRoutingPanel(waNode.workArea.id, $event)"
+                                >
+                                  <modus-wc-icon name="route" size="sm"></modus-wc-icon>
+                                </modus-wc-button>
+                              </modus-wc-tooltip>
                               <modus-wc-tooltip content="Delete Work Area">
                                 <modus-wc-button
                                   variant="borderless"
@@ -278,6 +290,69 @@
                             }
                           </div>
                         </div>
+
+                        @if (isRoutingExpanded(waNode.workArea.id)) {
+                          <div class="work-area-routing-panel">
+                            <div class="routing-panel-header">
+                              <strong>Routing overrides</strong>
+                              <span class="routing-hint">Applied before global rules for this work area.</span>
+                              <modus-wc-button
+                                variant="outlined"
+                                color="secondary"
+                                size="xs"
+                                (buttonClick)="onAddWorkAreaRoutingRule(waNode.workArea, $event)"
+                              >
+                                Add rule
+                              </modus-wc-button>
+                            </div>
+                            @if ((waNode.workArea.routingRules ?? []).length === 0) {
+                              <p class="routing-empty">No overrides — global routing rules apply.</p>
+                            } @else {
+                              @for (rule of waNode.workArea.routingRules; track rule.id) {
+                                <div class="routing-rule-row" [class.rule-disabled]="!rule.enabled">
+                                  <modus-wc-switch
+                                    [value]="rule.enabled"
+                                    size="sm"
+                                    (inputChange)="onToggleWorkAreaRule(waNode.workArea.id, rule)"
+                                  ></modus-wc-switch>
+                                  @if (editingAreaRuleId() === rule.id) {
+                                    <modus-wc-select
+                                      [value]="rule.conditionType"
+                                      [options]="routingConditionOptions"
+                                      size="sm"
+                                      (inputChange)="onWorkAreaRuleConditionTypeChange(waNode.workArea.id, rule.id, $event)"
+                                    ></modus-wc-select>
+                                    <modus-wc-text-input
+                                      [value]="rule.conditionValue"
+                                      size="sm"
+                                      [placeholder]="rule.conditionType === 'material' ? 'e.g. Copper' : 'e.g. hanger'"
+                                      (valueChange)="onWorkAreaRuleConditionValueChange(waNode.workArea.id, rule.id, $event)"
+                                    ></modus-wc-text-input>
+                                  } @else {
+                                    <button
+                                      type="button"
+                                      class="routing-rule-summary"
+                                      (click)="onEditWorkAreaRule(rule.id, $event)"
+                                    >
+                                      {{ rule.conditionType === 'material' ? 'Material equals' : 'Tag contains' }}
+                                      <strong>"{{ rule.conditionValue }}"</strong>
+                                    </button>
+                                  }
+                                  <modus-wc-button
+                                    variant="borderless"
+                                    color="danger"
+                                    size="xs"
+                                    shape="square"
+                                    aria-label="Delete rule"
+                                    (buttonClick)="onDeleteWorkAreaRoutingRule(waNode.workArea.id, rule.id, $event)"
+                                  >
+                                    <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
+                                </div>
+                              }
+                            }
+                          </div>
+                        }
                       </modus-wc-card>
                     </div>
                   }
