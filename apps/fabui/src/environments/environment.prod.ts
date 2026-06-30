@@ -15,4 +15,5 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   agenticPlatformAgentId: '', // TODO: set prod agent ID from Trimble Agentic Studio
   agenticPlatformEnvironment: 'prod',
+  agenticPlatformEnableLocalUiTools: false,
 };

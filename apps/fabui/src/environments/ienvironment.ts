@@ -15,4 +15,6 @@ export interface IEnvironment {
   agenticPlatformAgentId: string;
   /** Trimble Agentic Platform environment key used for the Chat UI iframe URL. */
   agenticPlatformEnvironment: 'development' | 'stage' | 'prod';
+  /** Enables local UI tools registration for the AI assistant. */
+  agenticPlatformEnableLocalUiTools: boolean;
 }

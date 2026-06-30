@@ -11,4 +11,7 @@ export class AiAssistantConfig {
 
   /** The Trimble Agentic Platform environment. Controls the Chat UI iframe URL. */
   chatUiEnvironment: 'development' | 'stage' | 'prod' = 'development';
+
+  /** Enables registration of local UI-side tools before each agent run. */
+  enableLocalUiTools: boolean = false;
 }

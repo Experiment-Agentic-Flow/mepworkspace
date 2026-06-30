@@ -115,7 +115,9 @@ export class AiAssistantPanelComponent implements OnDestroy {
           ),
         // onBeforeRun — register local tools + route context before each run
         async (_agentId) => ({
-          tools: this.toolBridge.buildLocalTools(),
+          tools: this.config.enableLocalUiTools
+            ? this.toolBridge.buildLocalTools()
+            : this.toolBridge.buildEmptyTools(),
           runContext: this.toolBridge.buildRunContext() as any,
         }),
         // onUnauthorized — nothing to do, the HTTP interceptor handles re-auth
