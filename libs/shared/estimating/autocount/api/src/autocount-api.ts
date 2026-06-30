@@ -1,4 +1,4 @@
-import { Signal, TemplateRef } from '@angular/core';
+import { Signal } from '@angular/core';
 import {
   AIDetectionStatus,
   AiDrawing,
@@ -11,6 +11,7 @@ import {
   PatternSearchArea,
   SearchResult,
   ResultsToDraw,
+  ReviewPanelData,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable } from 'rxjs';
 
@@ -95,17 +96,11 @@ export abstract class AutocountApi {
   abstract drawAndSaveSearchResults(resultsToDraw: ResultsToDraw);
 
   /**
-   * Observable that emits when the review panel's Draw & Close action is triggered while a review
-   * panel template is active. The template component subscribes to this instead of receiving a callback via `@Input`.
-   */
-  readonly drawAndCloseRequested$: Observable<ResultsToDraw>;
-
-  /**
-   * Template registered by a consumer (e.g. hcui) to render inside the autocount review panel slot.
+   * Data registered by a consumer (e.g. hcui) to render inside the autocount review panel slot.
    * Set via `registerReviewPanelTemplate()` after view init, matching the `setRightCanvasPanel` pattern.
    */
-  readonly reviewPanelTemplate: Signal<TemplateRef<any> | null>;
+  readonly reviewPanelData: Signal<ReviewPanelData | null>;
 
-  abstract registerReviewPanelTemplate(ref: TemplateRef<any>): void;
+  abstract registerReviewPanelTemplate(data: ReviewPanelData): void;
 
 }

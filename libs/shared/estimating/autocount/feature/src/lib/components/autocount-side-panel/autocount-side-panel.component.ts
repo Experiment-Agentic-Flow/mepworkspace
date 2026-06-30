@@ -6,11 +6,9 @@ import {
   ElementRef,
   EventEmitter,
   HostBinding,
-  Input,
   Output,
   QueryList,
   signal,
-  TemplateRef,
   ViewChildren,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';

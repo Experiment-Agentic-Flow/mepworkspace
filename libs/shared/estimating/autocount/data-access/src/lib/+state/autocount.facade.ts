@@ -1,4 +1,4 @@
-import { Injectable, Signal, TemplateRef, signal } from '@angular/core';
+import { Injectable, Signal, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   AiDrawing,
@@ -15,6 +15,7 @@ import {
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
+  ReviewPanelData,
   SearchPatch,
   SearchTemplate,
   SecondarySearchArea,
@@ -25,7 +26,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
-import { Subject, take } from 'rxjs';
+import { take } from 'rxjs';
 import { AddMatchesRequest } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountPartialState } from './autocount.reducer';
@@ -61,11 +62,10 @@ export class AutocountFacade {
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawAndSaveSearchResults));
 
-  private readonly _drawAndCloseSubject = new Subject<ResultsToDraw>();
-  readonly drawAndCloseRequested$ = this._drawAndCloseSubject.asObservable();
+  private readonly _reviewPanelData = signal<ReviewPanelData | null>(null);
+  readonly reviewPanelData: Signal<ReviewPanelData | null> = this._reviewPanelData.asReadonly();
 
-  private readonly _reviewPanelTemplate = signal<TemplateRef<any> | null>(null);
-  readonly reviewPanelTemplate: Signal<TemplateRef<any> | null> = this._reviewPanelTemplate.asReadonly();
+  readonly useTakeoffDesignation = signal<boolean | null>(null);
 
   constructor(
     private readonly store: Store<AutocountPartialState>,
@@ -82,12 +82,12 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.closeContext());
   }
 
-  triggerDrawAndClose(resultsToDraw: ResultsToDraw): void {
-    this._drawAndCloseSubject.next(resultsToDraw);
+  registerReviewPanelTemplate(data: ReviewPanelData): void {
+    this._reviewPanelData.set(data);
   }
 
-  registerReviewPanelTemplate(ref: TemplateRef<any>): void {
-    this._reviewPanelTemplate.set(ref);
+  clearReviewPanelTemplate(): void {
+    this._reviewPanelData.set(null);
   }
 
   resetContext() {
