@@ -171,10 +171,12 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       const linkedDesignation = this.linkedDesignation();
       if (linkedDesignation) {
         untracked(() => {
+          const useTakeoffDesignation = signal(true);
           this.autocountFacade.registerReviewPanelTemplate({
             templateRef: this.reviewPanelTemplate,
+            useTakeoffDesignation,
             onDrawAndClose: (resultsToDraw) => {
-              if (this.autocountFacade.useTakeoffDesignation() ?? !!this.linkedDesignation()) {
+              if (useTakeoffDesignation()) {
                 const designation = this.linkedDesignation();
                 this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
                 this.takeoffInProgressChanges$.pipe(
@@ -188,7 +190,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
               }
             },
             onDrawAndContinue: (resultsToDraw) => {
-              if (this.autocountFacade.useTakeoffDesignation() ?? !!this.linkedDesignation()) {
+              if (useTakeoffDesignation()) {
                 const designation = this.linkedDesignation();
                 this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
               } else {

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -7,9 +7,6 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 /**
  * HCUI-specific content rendered inside the autocount review panel slot.
- *
- * Registers its `useTakeoffDesignation` state with `AutocountFacade` so that draw callbacks
- * defined in the parent component can read the current toggle value.
  */
 @Component({
   selector: 'mep-autocount-designation-panel',
@@ -44,14 +41,14 @@ export class AutocountDesignationPanelComponent {
   readonly linkedItemKey = computed(() => this.linkedDesignation()?.key);
   readonly linkedItemDescription = computed(() => this.linkedDesignation()?.description);
   readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
-  readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
+  readonly useTakeoffDesignation = computed(() => this.autocountFacade.reviewPanelData()?.useTakeoffDesignation?.() ?? true);
   readonly autoTakeoffInProgress = computed(() => this.sharedGraphicalTakeoffApi.takeoffInProgress()?.presentation === 'none');
 
-  constructor() {
-    effect(() => {
-      this.autocountFacade.useTakeoffDesignation.set(this.useTakeoffDesignation());
-    });
+  setUseTakeoffDesignation(value: boolean) {
+    this.autocountFacade.reviewPanelData()?.useTakeoffDesignation?.set(value);
+  }
 
+  constructor() {
     if (this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded()) {
       const estimateId = this.estimatesApi.selectedEstimateId();
       const listCategories = [['Estimating:Schedules'], ['Estimating:Designations']];
