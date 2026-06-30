@@ -1,5 +1,4 @@
 import { Component, computed, inject } from '@angular/core';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -20,7 +19,6 @@ export class AutocountDesignationPanelComponent {
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly autocountApi = inject(AutocountApi);
-  private readonly autocountFacade = inject(AutocountFacade);
 
   readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
 
@@ -41,11 +39,11 @@ export class AutocountDesignationPanelComponent {
   readonly linkedItemKey = computed(() => this.linkedDesignation()?.key);
   readonly linkedItemDescription = computed(() => this.linkedDesignation()?.description);
   readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
-  readonly useTakeoffDesignation = computed(() => this.autocountFacade.reviewPanelData()?.useTakeoffDesignation?.() ?? true);
+  readonly useTakeoffDesignation = computed(() => this.autocountApi.reviewPanelData()?.useTakeoffDesignation?.() ?? true);
   readonly autoTakeoffInProgress = computed(() => this.sharedGraphicalTakeoffApi.takeoffInProgress()?.presentation === 'none');
 
   setUseTakeoffDesignation(value: boolean) {
-    this.autocountFacade.reviewPanelData()?.useTakeoffDesignation?.set(value);
+    this.autocountApi.reviewPanelData()?.useTakeoffDesignation?.set(value);
   }
 
   constructor() {

@@ -33,7 +33,6 @@ import { AutocountReviewOnDrawingComponent } from './components/autocount-review
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { AutoCountContainerComponent } from './containers/autocount-container.component';
-import { MepAutocountPanelTemplateDirective } from './directives/mep-autocount-panel-template.directive';
 import { featureScopeFactory } from './transloco.scope';
 import { DxSwitchModule } from 'devextreme-angular';
 
@@ -75,9 +74,8 @@ import { DxSwitchModule } from 'devextreme-angular';
     AutocountReviewOnDrawingComponent,
     AutoCountSearchPopupComponent,
     AutoCountSidePanelComponent,
-    MepAutocountPanelTemplateDirective,
   ],
-  exports: [AutoCountContainerComponent, MepAutocountPanelTemplateDirective],
+  exports: [AutoCountContainerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
