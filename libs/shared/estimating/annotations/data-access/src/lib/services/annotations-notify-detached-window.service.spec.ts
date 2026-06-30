@@ -1,26 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import { StateService } from '../application-services/state.service';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
-import { NotifyDetachedWindowService } from './notify-detached-window.service';
+import { NotifyDetachedWindowService } from './annotations-notify-detached-window.service';
 import { KnownAppWindow, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MockService } from 'ng-mocks';
 
 describe('NotifyDetachedWindowService', () => {
-  let stateService: StateService;
+  let drawingsApi: DrawingsApi;
   let multiWindowService: MultiWindowService;
 
   beforeEach(() => {
     multiWindowService = MockService(MultiWindowService);
 
-    stateService = MockService(StateService);
-    stateService.selectedDrawing$ = EMPTY;
+    drawingsApi = MockService(DrawingsApi);
+    drawingsApi.selectedDrawing$ = EMPTY;
 
     TestBed.configureTestingModule({
       imports: [MultiWindowModule],
       providers: [
         NotifyDetachedWindowService,
-        { provide: StateService, useFactory: () => stateService },
+        { provide: DrawingsApi, useFactory: () => drawingsApi },
         { provide: MultiWindowService, useValue: multiWindowService },
       ],
     });
@@ -32,9 +32,9 @@ describe('NotifyDetachedWindowService', () => {
   });
 
   it('should assign selectedDrawing$ to activeDrawing ', () => {
-    stateService.selectedDrawing$ = of({ id: 'drawingId' } as Drawing);
+    drawingsApi.selectedDrawing$ = of({ id: 'drawingId' } as Drawing);
     const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
-    stateService.selectedDrawing$.subscribe((data) => {
+    drawingsApi.selectedDrawing$.subscribe((data) => {
       expect(notifyDetachedWindowService.activeDrawing).toEqual(data);
     });
   });
@@ -43,7 +43,7 @@ describe('NotifyDetachedWindowService', () => {
     let notifyDetachedWindowService: NotifyDetachedWindowService;
 
     beforeEach(() => {
-      stateService.selectedDrawing$ = of({ id: 'drawingId' } as Drawing);
+      drawingsApi.selectedDrawing$ = of({ id: 'drawingId' } as Drawing);
 
       notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
     });
@@ -100,6 +100,21 @@ describe('NotifyDetachedWindowService', () => {
       expect(multiWindowService.sendMessage).toHaveBeenCalledWith('detached-window-Id2', 'annotationsUpdated', {
         drawingId: 'drawingId',
       });
+    });
+  });
+
+  describe('notifyActiveAnnotationsUpdated when there is no active drawing', () => {
+    it('should not notify windows when there is no active drawing', () => {
+      drawingsApi.selectedDrawing$ = EMPTY;
+      const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
+
+      jest.spyOn(multiWindowService, 'getKnownWindows');
+      jest.spyOn(multiWindowService, 'sendMessage');
+
+      notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
+
+      expect(multiWindowService.getKnownWindows).not.toHaveBeenCalled();
+      expect(multiWindowService.sendMessage).not.toHaveBeenCalled();
     });
   });
 
