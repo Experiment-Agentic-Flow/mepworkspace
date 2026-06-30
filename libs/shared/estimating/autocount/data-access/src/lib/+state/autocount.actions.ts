@@ -4,11 +4,11 @@ import {
   AiScheduleItem,
   AISymbol,
   AISymbolsPatch,
-  PatternSymbolCategory,
   Count,
   CreateAISymbolsRequest,
   MatchSelection,
   PatternSearchArea,
+  PatternSymbolCategory,
   PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
@@ -52,9 +52,12 @@ export const loadSearchesFailure = createAction('[Autocount] Load Searches Failu
 
 export const reloadSearches = createAction('[Autocount] Reload Searches');
 
-export const createPatternSearch = createAction('[Autocount] Create Search', (template: SearchTemplate) => ({
-  template,
-}));
+export const createPatternSearch = createAction(
+  '[Autocount] Create Search',
+  (payload: { template: SearchTemplate; isV2: boolean }) => ({
+    ...payload,
+  })
+);
 export const createPatternSearchFailure = createAction('[Autocount] Create Search Failure', props<{ error: any }>());
 
 export const deletePatternSearch = createAction('[Autocount] Delete Search', (searchId: string) => ({

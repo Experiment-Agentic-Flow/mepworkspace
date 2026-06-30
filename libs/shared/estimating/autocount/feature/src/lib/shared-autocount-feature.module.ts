@@ -28,6 +28,7 @@ import { AutocountRepeatSearchComponent } from './components/autocount-repeat-se
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 import { AutoCountReviewInGridComponent } from './components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutocountReviewPanelComponent } from './components/autocount-review-panel/autocount-review-panel.component';
+import { AutocountWorkspaceSelectionComponent } from './components/autocount-workspace-selection/autocount-workspace-selection.component';
 import { AutocountReviewOnDrawingComponent } from './components/autocount-review-on-drawing/autocount-review-on-drawing.component';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
@@ -37,6 +38,7 @@ import { DxSwitchModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
+    AutocountWorkspaceSelectionComponent,
     CommonModule,
     DxAccordionModule,
     DxListModule,

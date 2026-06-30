@@ -11,12 +11,12 @@ import { AUTH_FILE } from "../../auth/constants";
  *   beforeEach → POST  /projects  (seed a fresh project)
  *   afterEach  → DELETE /projects/{id} (remove it regardless of test outcome)
  *
- * These tests run under the EstMep-ProjectOwner Playwright project, which:
- *   1. Depends on `global-setup.ts` to produce .auth/ProjectOwner.json
- *   2. Injects that storageState into every browser context
- *
- * The `projectsApi` fixture extracts the Bearer token from the same
- * storageState file and wires up the Projects API client automatically.
+ * These tests run under the EstMep-ProjectOwner Playwright project. The
+ * worker-scoped `loggedInContext` fixture (see `src/fixtures/index.ts`)
+ * reuses the cached `.auth/ProjectOwner.json` session when the token is
+ * still valid, and falls back to a full Cognito UI login only when it has
+ * expired. The `projectsApi` fixture extracts the Bearer token from the
+ * same storageState file and wires up the Projects API client automatically.
  */
 
 /**

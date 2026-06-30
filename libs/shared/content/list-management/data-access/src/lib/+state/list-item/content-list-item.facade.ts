@@ -51,6 +51,10 @@ export class ContentListItemFacade {
     map((action) => action.itemId)
   );
 
+  itemListIdUpdatedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemListIdUpdatedSuccess));
+
+  itemListIdUpdatedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemListIdUpdatedFailure));
+
   itemCreated(item: ResolvedListItem) {
     this.store.dispatch(ListItemActions.itemCreated({ item }));
   }

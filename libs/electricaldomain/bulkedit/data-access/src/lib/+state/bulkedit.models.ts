@@ -1,5 +1,6 @@
 import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { CalculateCurrentRequest, LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import {DistributionBoardOptions, ViewDistributionBoard} from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import {
   CellPreparedEvent,
   ContentReadyEvent,
@@ -14,7 +15,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode, Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -492,6 +493,11 @@ export interface DisplayableDeviceCombination extends DeviceCombination {
   rcdOptions?: DeviceOptions | null;
 }
 
+export interface ProtectiveDeviceCombinationBulkResponse {
+  devices: DisplayableDeviceCombination[];
+  regulation: Regulation;
+}
+
 export interface BulkEditProtectiveDeviceRowOptions {
   ownerId: string;
   stateHash: string | null;
@@ -693,4 +699,12 @@ export interface BatchUpdateLoadResult {
 export interface BatchUpdateLoadsResponse {
   results: BatchUpdateLoadResult[];
   activeLoadOptions: LoadOptions | null;
+}
+
+/* Mirrors the backend DisplayableViewDistributionBoard.cs (extends ViewDistributionBoard with display names). */
+export interface DisplaybleDistributionBoard extends ViewDistributionBoard{
+  connectionTypeDisplayName?: string | null;
+  diversityModeDisplayName?: string | null;
+  diversityBreakdownByPhaseDisplayName?: string | null;
+  demandThresholdDisplayName?: string | null;
 }
