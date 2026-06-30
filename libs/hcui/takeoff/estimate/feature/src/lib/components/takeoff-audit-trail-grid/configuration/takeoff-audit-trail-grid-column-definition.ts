@@ -4,7 +4,12 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createColumnOptions,
+  createCustomRule,
+  createRangeRule,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent } from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService } from '@jsverse/transloco';
@@ -19,6 +24,7 @@ import {
   LaborHoursCellTemplateComponent,
   TotalLaborHoursCellTemplateComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
+import { ValidationCallbackData } from 'devextreme-angular/common';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -206,7 +212,16 @@ export class TakeoffAuditTrailGridColumnDefinition {
         min: 0.0,
         message: this.translocoService.translate('estimateTakeoffFeature.netPrice'),
       }),
+      createCustomRule({
+        message: this.translocoService.translate('estimateTakeoffFeature.netPriceDiscountMultiplierRange'),
+        reevaluate: true,
+        validationCallback: this.validateNetPriceWithinDiscountMultiplierRange.bind(this),
+      }),
     ],
+    setCellValue: (newData, value, currentRowData) => {
+      newData.netPrice = value;
+      newData.discountMultiplier = this.getDiscountMultiplierFromNetPrice(value, currentRowData?.unitPrice);
+    },
     width: 50,
     allowSorting: false,
     allowFiltering: true,
@@ -304,6 +319,31 @@ export class TakeoffAuditTrailGridColumnDefinition {
       minimumFractionDigits,
       maximumFractionDigits,
     });
+
+  private getDiscountMultiplierFromNetPrice(netPrice: number, unitPrice: number | null | undefined): number {
+    if (!unitPrice || unitPrice <= 0) {
+      return 1;
+    }
+
+    return Math.floor((netPrice / unitPrice) * 1000) / 1000;
+  }
+
+  private getMaxNetPrice(unitPrice: number | null | undefined): number {
+    return Math.max((unitPrice ?? 0) * 10, 0);
+  }
+
+  private validateNetPriceWithinDiscountMultiplierRange(event: ValidationCallbackData): boolean {
+    if (event.value == null) {
+      return true;
+    }
+
+    const maxNetPrice = this.getMaxNetPrice(event.data?.unitPrice);
+    event.rule.message = this.translocoService.translate('estimateTakeoffFeature.netPriceDiscountMultiplierRange', {
+      maxNetPrice: this.localizeNumber(maxNetPrice, 2, 2),
+    });
+
+    return event.value <= maxNetPrice;
+  }
 
   validateAssemblyQuantity(eventArg) {
     if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {

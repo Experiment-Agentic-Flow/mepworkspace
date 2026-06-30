@@ -273,7 +273,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
               min: 0.0,
               message: 'caption',
             },
+            {
+              type: 'custom',
+              message: 'caption',
+              reevaluate: true,
+              validationCallback: expect.any(Function),
+            },
           ],
+          setCellValue: expect.any(Function),
           width: 50,
           allowSorting: false,
           allowFiltering: true,
@@ -409,6 +416,36 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(columnOptions.alignment).toBe('left');
       expect(columnOptions.cellTemplate).toBe('defaultCell');
       expect(columnOptions.dataField).toBe('drawingId');
+    });
+
+    it('should derive discount multiplier when net price changes', () => {
+      // Arrange
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const newData = {};
+
+      // Act
+      definitions.netPrice.setCellValue(newData, 12, { unitPrice: 4 });
+
+      // Assert
+      expect(newData).toEqual({ netPrice: 12, discountMultiplier: 3 });
+    });
+
+    it('should reject net price values above the derived discount multiplier cap', () => {
+      // Arrange
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const validationRule = definitions.netPrice.validationRules[1];
+      const rule = { message: 'caption' };
+
+      // Act
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { unitPrice: 4 },
+        rule,
+      });
+
+      // Assert
+      expect(isValid).toBe(false);
+      expect(rule.message).toBe('caption');
     });
   });
 

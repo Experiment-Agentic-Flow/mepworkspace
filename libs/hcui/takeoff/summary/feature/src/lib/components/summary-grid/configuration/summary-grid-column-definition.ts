@@ -4,7 +4,12 @@ import {
   NetPriceCellTemplateComponent,
 } from '@hcworkspace/takeoff/shared/ui';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createColumnOptions,
+  createCustomRule,
+  createRangeRule,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
@@ -24,6 +29,7 @@ import {
   LaborHoursCellTemplateComponent,
   TotalLaborHoursCellTemplateComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
+import { ValidationCallbackData } from 'devextreme-angular/common';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
@@ -324,7 +330,16 @@ export class SummaryGridColumnDefinition implements OnDestroy {
           min: 0.0,
           message: this.translocoService.translate('summary.netPrice'),
         }),
+        createCustomRule({
+          message: this.translocoService.translate('summary.netPriceDiscountMultiplierRange'),
+          reevaluate: true,
+          validationCallback: this.validateNetPriceWithinDiscountMultiplierRange.bind(this),
+        }),
       ],
+      setCellValue: (newData, value, currentRowData) => {
+        newData.netPrice = value;
+        newData.discountMultiplier = this.getDiscountMultiplierFromNetPrice(value, currentRowData?.unitPrice);
+      },
       allowFiltering: true,
       minWidth: 80,
     });
@@ -434,6 +449,31 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       minimumFractionDigits,
       maximumFractionDigits,
     });
+
+  private getDiscountMultiplierFromNetPrice(netPrice: number, unitPrice: number | null | undefined): number {
+    if (!unitPrice || unitPrice <= 0) {
+      return 1;
+    }
+
+    return Math.floor((netPrice / unitPrice) * 1000) / 1000;
+  }
+
+  private getMaxNetPrice(unitPrice: number | null | undefined): number {
+    return Math.max((unitPrice ?? 0) * 10, 0);
+  }
+
+  private validateNetPriceWithinDiscountMultiplierRange(event: ValidationCallbackData): boolean {
+    if (event.value == null || (event.data?.isDesignation && !this.isEditableDesignation(event.data))) {
+      return true;
+    }
+
+    const maxNetPrice = this.getMaxNetPrice(event.data?.unitPrice);
+    event.rule.message = this.translocoService.translate('summary.netPriceDiscountMultiplierRange', {
+      maxNetPrice: this.localizeNumber(maxNetPrice, 2, 2),
+    });
+
+    return event.value <= maxNetPrice;
+  }
 
   formatWbsField(defaultTreeName: string) {
     return defaultTreeName === 'Work Breakdown'

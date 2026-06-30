@@ -47,14 +47,12 @@ export class EstimateLineItemSummaryService {
 
           const parsed = JSON.parse(options.data.values);
 
-          const propertyName = Object.keys(parsed)[0];
-          switch (propertyName) {
-            case 'netPrice':
-            case 'labor':
-            case 'discountMultiplier':
-            case 'supplier':
-              this.updateRequestWithComponentIdentifiers(dataSource, options);
-              break;
+          const requiresComponentIdentifiers = Object.keys(parsed).some((propertyName) =>
+            ['netPrice', 'labor', 'discountMultiplier', 'supplier'].includes(propertyName)
+          );
+
+          if (requiresComponentIdentifiers) {
+            this.updateRequestWithComponentIdentifiers(dataSource, options);
           }
         }
 

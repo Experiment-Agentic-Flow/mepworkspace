@@ -806,6 +806,52 @@ describe('EstimateLineItemService', () => {
       expect(beforeSendOptions.data.estimateId).toEqual('123');
     });
 
+    it('should add component identifiers when net price and discount multiplier are updated together', () => {
+      // Arrange
+      const getStore = (options: any) => {
+        const store = new CustomStore(options);
+        store.load = (): any => Promise.resolve([{ id: 123, itemName: 'widget' }]);
+        return store;
+      };
+
+      const options: AspNetData.Options = {
+        key: 'id',
+        onBeforeSend: (method: any, options: any) => {},
+        loadUrl: `auditTrailUri`,
+        errorHandler: (error) => {},
+      };
+
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+      const datasourceConfig = estimateLineItemService.getAuditTrailDataSource('123');
+
+      jest.spyOn(datasourceConfig, 'items').mockReturnValue([
+        {
+          id: '1',
+          itemId: 'item-id',
+          replacedId: 'replace-id',
+          isDesignation: false,
+        },
+      ]);
+
+      const beforeSendOptions: any = {
+        headers: {},
+        data: {
+          key: '1',
+          values: JSON.stringify({ netPrice: 100, discountMultiplier: 2 }),
+        },
+      };
+
+      // Act
+      createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+      // Assert
+      expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
+      expect(beforeSendOptions.data.itemId).toEqual('item-id');
+      expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
+      expect(beforeSendOptions.data.isDesignation).toEqual(false);
+    });
+
     it('should not append estimateId on options data when options data is null before making update request', () => {
       const getStore = (options: any) => {
         const store = new CustomStore(options);

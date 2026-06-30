@@ -279,7 +279,14 @@ describe('SummaryGridColumnDefinition', () => {
               min: 0.0,
               message: 'caption',
             },
+            {
+              type: 'custom',
+              message: 'caption',
+              reevaluate: true,
+              validationCallback: expect.any(Function),
+            },
           ],
+          setCellValue: expect.any(Function),
           allowFiltering: true,
           minWidth: 80,
         },
@@ -454,6 +461,36 @@ describe('SummaryGridColumnDefinition', () => {
       const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
 
       expect(summaryGridColumnDefinition.labor.customizeText({ value: 1.1234 })).toEqual('1.123');
+    });
+
+    it('should derive discount multiplier when net price changes', () => {
+      // Arrange
+      const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const newData = {};
+
+      // Act
+      summaryGridColumnDefinition.netPrice.setCellValue(newData, 12, { unitPrice: 4 });
+
+      // Assert
+      expect(newData).toEqual({ netPrice: 12, discountMultiplier: 3 });
+    });
+
+    it('should reject net price values above the derived discount multiplier cap', () => {
+      // Arrange
+      const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const validationRule = summaryGridColumnDefinition.netPrice.validationRules[1];
+      const rule = { message: 'caption' };
+
+      // Act
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { unitPrice: 4 },
+        rule,
+      });
+
+      // Assert
+      expect(isValid).toBe(false);
+      expect(rule.message).toBe('summary.netPriceDiscountMultiplierRange');
     });
   });
 
