@@ -202,6 +202,32 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     });
   }
 
+  toggleHoldStatus(integration: IntegrationDetails, isOnHold: boolean = true) {
+    this.showInternalSpinner = true;
+
+    const request = {
+      op: "add",
+      path: "/IsPaused",
+      value: isOnHold
+    } as PatchOperation;
+    const lastTransition = integration.transitions[integration.transitions.length - 1];
+
+    this.distributorOnboardingFacade.updateTransition(lastTransition.transitionId, [request]);
+
+    this.distributorOnboardingFacade.isModifyTransitionSuccess$.pipe(take(1)).subscribe((_) => {
+      const message = isOnHold ? 'Integration placed on hold successfully.' : 'Integration resumed successfully.';
+      this.showInternalSpinner = false;
+      this.stateService.showToastMessage(new ToastMessageConfig(message, 'success'));
+      this.loadIntegrationDetails(integration.integrationId);
+    });
+
+    this.distributorOnboardingFacade.isModifyTransitionFailure$.pipe(take(1)).subscribe((_) => {
+      this.showInternalSpinner = false;
+      const errorMessage = isOnHold ? 'Failed to place integration on hold.' : 'Failed to resume integration.';
+      this.stateService.showToastMessage(new ToastMessageConfig(errorMessage, 'error'));
+    });
+  }
+
   onStartNextStep(integration: IntegrationDetails) {
     this.showInternalSpinner = true;
 
@@ -226,8 +252,14 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
 
     this.distributorOnboardingFacade.isAddTransitionFailure$.pipe(take(1)).subscribe((_) => {
       this.showInternalSpinner = false;
-      this.stateService.showToastMessage(new ToastMessageConfig('Failed to start next step.', 'error'));
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to start the step.', 'error'));
     });
+  }
+
+  onCompleteStep(integration: IntegrationDetails) {
+  }
+
+  onCompleteAndStartNext(integration: IntegrationDetails) {
   }
 
   addCommentClick(integrationId: string) {
