@@ -1,0 +1,217 @@
+/**
+ * fab-3d-viewer-contract.ts
+ * -----------------------------------------------------------------------------
+ * Shared control contract between the federated fab-3d-viewer REMOTE and this
+ * host (fabui).
+ *
+ * DUPLICATED FILE (no published package yet). Keep this BYTE-IDENTICAL with the
+ * remote copy in trimble-web-apps:
+ *   clients/libs/fab-3d-viewer/fab-3d-providers/src/controller/fab-3d-viewer-contract.ts
+ *
+ * It is a `.ts` (NOT a `.d.ts`) because it carries runtime constants
+ * (FAB3D_EVENTS, FAB3D_AUTH_EVENTS, CONTRACT_VERSION). A `.d.ts` cannot emit values.
+ *
+ * RULES
+ *   - Any change here is a change to BOTH repos. Update every copy together.
+ *   - Bump CONTRACT_VERSION on every breaking change. The host compares it against
+ *     the `fab3d:ready` event detail and may warn/degrade on mismatch.
+ *   - The boundary is intentionally engine-agnostic: NO `@technology/web3d` types
+ *     leak across it. Hosts depend only on this file.
+ * -----------------------------------------------------------------------------
+ */
+
+/** Semver of this contract. MAJOR = breaking, MINOR = additive, PATCH = docs/clarification. */
+export const CONTRACT_VERSION = '1.0.0';
+
+// ----------------------------- Identity types -------------------------------
+
+/**
+ * External IFC GlobalId of an element.
+ * IMPORTANT: a GUID is unique only WITHIN a model - NOT across models. Therefore
+ * every entity-level reference is scoped by `modelId` (see Fab3DGuidRef).
+ */
+export type Fab3DGuid = string;
+
+/**
+ * A host-known model identifier: the Trimble Connect file id used to load the
+ * model. The remote internally maps this to its `<fileId>.trb` viewer model name;
+ * hosts never see the internal name.
+ */
+export type Fab3DModelId = string;
+
+/** A model-scoped set of entities. The ONLY way the host references entities. */
+export interface Fab3DGuidRef {
+  modelId: Fab3DModelId;
+  /** GUIDs within `modelId`. Unknown GUIDs are silently skipped by the remote. */
+  guids: Fab3DGuid[];
+}
+
+/** Material override applied to entities. */
+export interface Fab3DMaterial {
+  /** Hex color, e.g. '#RRGGBB'. Omit to leave color unchanged. */
+  color?: string;
+  /** Opacity 0..1. Omit to leave opacity unchanged. */
+  opacity?: number;
+}
+
+// --------------------------- Controller interface ---------------------------
+
+/**
+ * The imperative control surface the remote attaches to the custom-element
+ * instance as `element.fab3dApi` once it has initialized (signalled by the
+ * `fab3d:ready` event).
+ *
+ * Hosts NEVER deal in numeric entity ids - the remote owns the per-model
+ * GUID <-> runtimeId mapping. All entity-level methods take/return Fab3DGuidRef[].
+ *
+ * Best-effort semantics: refs whose `modelId` is not loaded, or whose `guids` do
+ * not resolve within that model, are silently ignored (debug-logged), never thrown.
+ */
+export interface Fab3DViewerController {
+  /** Equals CONTRACT_VERSION of the remote's build; use for a host-side handshake. */
+  readonly apiVersion: string;
+  /** True once the underlying viewer is initialized and the controller is usable. */
+  readonly isReady: boolean;
+
+  // -- selection (model-scoped GUIDs) --
+  /** Replace the entire selection with `refs`. */
+  setSelection(refs: Fab3DGuidRef[]): void;
+  /** Add `refs` to the current selection. */
+  addToSelection(refs: Fab3DGuidRef[]): void;
+  /** Clear the entire selection. */
+  clearSelection(): void;
+  /** Current selection, grouped by model. */
+  getSelection(): Fab3DGuidRef[];
+
+  // -- models (host-known modelId) --
+  /** Load a model by Trimble Connect file id. Resolves once the load is enqueued. */
+  loadModel(modelId: Fab3DModelId, opts?: { fitToView?: boolean }): Promise<void>;
+  /** Unload a previously loaded model. */
+  unloadModel(modelId: Fab3DModelId): Promise<void>;
+  /** Ids of currently loaded/visible models. */
+  getLoadedModelIds(): Fab3DModelId[];
+  /** Whether a given model is currently loaded/visible. */
+  isModelVisible(modelId: Fab3DModelId): boolean;
+
+  // -- color / material (model-scoped GUIDs) --
+  /** Apply a material override to the referenced entities. */
+  colorize(refs: Fab3DGuidRef[], material: Fab3DMaterial): Promise<void>;
+  /** Reset material overrides on the referenced entities. */
+  resetColors(refs: Fab3DGuidRef[]): Promise<void>;
+  /** Reset all material overrides across all loaded models. */
+  resetAllColors(): Promise<void>;
+  /** Set whole-model opacity (0..1). */
+  setModelOpacity(modelId: Fab3DModelId, opacity: number): Promise<void>;
+
+  // -- visibility (model-scoped GUIDs) --
+  /** Show/hide the referenced entities. */
+  setVisibility(refs: Fab3DGuidRef[], visible: boolean): Promise<void>;
+
+  // -- camera --
+  /**
+   * Fit the camera to:
+   *   - a whole model     -> pass a modelId string
+   *   - a set of entities -> pass Fab3DGuidRef[]
+   *   - everything loaded -> pass nothing
+   */
+  fitToView(target?: Fab3DModelId | Fab3DGuidRef[]): Promise<void>;
+  /** Fit the camera to the current selection. */
+  fitToSelection(): Promise<void>;
+
+  // -- properties --
+  /**
+   * Properties for a single entity. Returns `unknown` deliberately - the property
+   * shape is engine-specific and intentionally NOT part of this contract, so hosts
+   * stay decoupled from `@technology/web3d`. Resolves `undefined` if unresolved.
+   */
+  getProperties(modelId: Fab3DModelId, guid: Fab3DGuid): Promise<unknown>;
+
+  /** Detach internal listeners and release references. Called by the remote on teardown. */
+  dispose(): void;
+}
+
+// ----------------------- Element events (remote -> host) --------------------
+// Dispatched ON the <trb-fab-3d-viewer> element (scoped, not on `document`).
+
+/** Names of CustomEvents the remote dispatches on the element. */
+export const FAB3D_EVENTS = {
+  ready: 'fab3d:ready',
+  selectionChanged: 'fab3d:selection-changed',
+  modelLoaded: 'fab3d:model-loaded',
+  modelError: 'fab3d:model-error',
+} as const;
+
+export type Fab3DEventName = (typeof FAB3D_EVENTS)[keyof typeof FAB3D_EVENTS];
+
+export interface Fab3DReadyDetail {
+  apiVersion: string;
+}
+export interface Fab3DSelectionChangedDetail {
+  /** Full current selection, grouped by model. */
+  selection: Fab3DGuidRef[];
+}
+export interface Fab3DModelLoadedDetail {
+  modelId: Fab3DModelId;
+}
+export interface Fab3DModelErrorDetail {
+  modelId: Fab3DModelId;
+  error: string;
+}
+
+/** Maps each element event name to its `CustomEvent.detail` payload type. */
+export interface Fab3DEventDetailMap {
+  'fab3d:ready': Fab3DReadyDetail;
+  'fab3d:selection-changed': Fab3DSelectionChangedDetail;
+  'fab3d:model-loaded': Fab3DModelLoadedDetail;
+  'fab3d:model-error': Fab3DModelErrorDetail;
+}
+
+// ------------------- Auth events (cross-cutting, via `document`) -------------
+// Reuses the civil-3d-viewer / shared token-refresh pattern, fab-namespaced.
+
+export const FAB3D_AUTH_EVENTS = {
+  /** remote -> host: a request failed auth; host should refresh and reply with `newAccessToken`. */
+  viewerMessage: 'fab3dviewer:message',
+  /** host -> remote: supplies a refreshed access token. */
+  newAccessToken: 'newAccessToken',
+} as const;
+
+export interface Fab3DViewerMessageDetail {
+  type: 'auth_fail';
+}
+export interface Fab3DNewAccessTokenDetail {
+  // eslint-disable-next-line @typescript-eslint/naming-convention -- wire-compatible with existing civil/shared pattern
+  access_token: string;
+}
+
+// --------------------------- Element typing helper --------------------------
+
+/**
+ * The <trb-fab-3d-viewer> DOM element with the controller and typed event listeners.
+ */
+export interface Fab3DViewerElement extends HTMLElement {
+  /** Present once `fab3d:ready` has fired. Undefined before init and after teardown. */
+  fab3dApi?: Fab3DViewerController;
+
+  addEventListener<K extends Fab3DEventName>(
+    type: K,
+    listener: (this: Fab3DViewerElement, ev: CustomEvent<Fab3DEventDetailMap[K]>) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+
+  removeEventListener<K extends Fab3DEventName>(
+    type: K,
+    listener: (this: Fab3DViewerElement, ev: CustomEvent<Fab3DEventDetailMap[K]>) => void,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ): void;
+}
