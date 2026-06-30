@@ -17,7 +17,6 @@ import {
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditComponent, BulkEditGridComponent, getTranslatedColumnCaption } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
-  DefaultRegulation,
   DeviceCombinationOptions,
   getCircuitProtectionDeviceType,
   getDeviceName,
@@ -27,9 +26,8 @@ import {
   LV_RCD_USE_CASE,
   ProtectiveDevice,
   ProtectivedeviceSelectorNavigationService,
-  Regulation
+  Regulation,
 } from '@hcworkspace/electricaldomain/common/data-access';
-import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { CellClickEvent, CellPreparedEvent, ContentReadyEvent, EditingStartEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
@@ -49,7 +47,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly navigationService = inject(ProtectivedeviceSelectorNavigationService);
   private readonly router = inject(Router);
-  private readonly projectFacade = inject(ProjectFacade);
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase(), 'earthFaultSelectivity'];
@@ -117,8 +114,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
   private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
+  private readonly regulationSignal = this.bulkEditFacade.regulationSignal;
   
-  private regulation: Regulation = DefaultRegulation;
   private pendingBatchUpdate : {
     devices: DisplayableDeviceCombination[],
     perRowAppliedStates: DisplayableDeviceCombination[],
@@ -128,6 +125,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     { value: true, text: 'Yes' },
     { value: false, text: 'No' },
   ];
+  private readonly regulation = computed(() => this.regulationSignal() ?? Regulation.Vde2023);
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
@@ -314,8 +312,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       }
      })
 
-    // Find alternative for getting the regulation
-    this.projectFacade.fetchedProject$.pipe(takeUntilDestroyed()).subscribe(project => {this.regulation = project?.regulation ?? Regulation.Vde2023});
     this.navigationService.deviceCallerPath = `/bulkedit/${this.projectId}/pd`;
 
     if (this.navigationService.isReturningWithSelection()) {
@@ -686,7 +682,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       }
       
       this.router.navigate(['/pd/selector'], {
-        queryParams: { reg: this.regulation },
+        queryParams: { reg: this.regulation() },
         queryParamsHandling: 'merge'
       });
     }
