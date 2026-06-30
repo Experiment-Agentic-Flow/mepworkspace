@@ -1,34 +1,15 @@
-import { Component, DestroyRef, OnInit, computed, inject, linkedSignal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, skipWhile, take } from 'rxjs/operators';
+import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 
 /**
  * HCUI-specific content rendered inside the autocount review panel slot.
  *
- * Usage — declare as a sibling of `mep-main-graphical-takeoff` and register the template
- * reference via `AutocountFacade.registerReviewPanelTemplate()` in `ngAfterViewInit`:
- *
- * ```html
- * <mep-main-graphical-takeoff ...></mep-main-graphical-takeoff>
- *
- * <ng-template #reviewPanelTemplate>
- *   <mep-autocount-designation-panel />
- * </ng-template>
- * ```
- *
- * ```typescript
- * @ViewChild('reviewPanelTemplate') private readonly reviewPanelTemplate: TemplateRef<any>;
- *
- * ngAfterViewInit(): void {
- *   this.autocountFacade.registerReviewPanelTemplate(this.reviewPanelTemplate);
- * }
- * ```
+ * Registers its `useTakeoffDesignation` state with `AutocountFacade` so that draw callbacks
+ * defined in the parent component can read the current toggle value.
  */
 @Component({
   selector: 'mep-autocount-designation-panel',
@@ -36,13 +17,11 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
   styleUrls: ['./autocount-designation-panel.component.scss'],
   standalone: false,
 })
-export class AutocountDesignationPanelComponent implements OnInit {
-  private readonly assemblyFacade = inject(AssemblyFacade);
+export class AutocountDesignationPanelComponent {
   private readonly schedulesApi = inject(SchedulesApi);
   private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
   private readonly estimatesApi = inject(EstimatesApi);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly autocountApi = inject(AutocountApi);
   private readonly autocountFacade = inject(AutocountFacade);
 
@@ -69,28 +48,14 @@ export class AutocountDesignationPanelComponent implements OnInit {
   readonly autoTakeoffInProgress = this.sharedGraphicalTakeoffApi.autoTakeoffInProgress;
 
   constructor() {
+    effect(() => {
+      this.autocountFacade.useTakeoffDesignation.set(this.useTakeoffDesignation());
+    });
+
     if (this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded()) {
       const estimateId = this.estimatesApi.selectedEstimateId();
       const listCategories = [['Estimating:Schedules'], ['Estimating:Designations']];
       this.schedulesApi.loadSchedules(estimateId, listCategories);
     }
-  }
-
-  ngOnInit(): void {
-    this.autocountFacade.drawAndCloseRequested$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((resultsToDraw) => {
-      if (this.useTakeoffDesignation()) {
-        const designation = this.linkedDesignation();   
-            
-        this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
-        this.sharedGraphicalTakeoffApi.autoTakeoffInProgress$.pipe(
-          skipWhile((inProgress) => !inProgress),
-          filter((inProgress) => !inProgress),
-          take(1)
-        ).subscribe(() => this.autocountFacade.closeContext());
-      } else {
-        this.autocountApi.drawAndSaveSearchResults(resultsToDraw);
-        this.autocountFacade.closeContext();
-      }
-    });
   }
 }

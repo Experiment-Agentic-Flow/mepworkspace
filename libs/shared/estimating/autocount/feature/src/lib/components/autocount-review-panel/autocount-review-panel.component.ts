@@ -33,7 +33,7 @@ export class AutocountReviewPanelComponent {
 
   @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
   get resolvedReviewPanelTemplate() {
-    return this.autocountFacade.reviewPanelTemplate()
+    return this.autocountFacade.reviewPanelData()?.templateRef
       ?? this.panelTemplates?.find((d) => d.templateName === 'review')?.tRef;
   }
 
@@ -247,7 +247,7 @@ export class AutocountReviewPanelComponent {
       // Build the ResultsToDraw without drawing — delegate drawing + close to the template component.
       const resultsToDraw = this.drawSelectedMatches(false);
       if (resultsToDraw) {
-        this.autocountFacade.triggerDrawAndClose(resultsToDraw);
+        this.autocountFacade.reviewPanelData()?.onDrawAndContinue(resultsToDraw);
       }
       return;
     }
@@ -259,7 +259,7 @@ export class AutocountReviewPanelComponent {
       // Build the ResultsToDraw without drawing — delegate drawing + close to the review panel component via facade.
       const resultsToDraw = this.drawSelectedMatches(false);
       if (resultsToDraw) {
-        this.autocountFacade.triggerDrawAndClose(resultsToDraw);
+        this.autocountFacade.reviewPanelData()?.onDrawAndClose(resultsToDraw);
       }
       return;
     }

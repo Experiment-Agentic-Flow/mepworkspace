@@ -1,4 +1,4 @@
-import { Injectable, TemplateRef } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AiDrawing,
@@ -8,6 +8,7 @@ import {
   PatternSearchArea,
   PatternSymbolCategory,
   ResultsToDraw,
+  ReviewPanelData,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountFacade } from '../+state/autocount.facade';
 
@@ -38,9 +39,7 @@ export class AutocountApiService implements AutocountApi {
 
   readonly selectedSearch = this.autocountFacade.selectedSearch;
 
-  readonly drawAndCloseRequested$ = this.autocountFacade.drawAndCloseRequested$;
-
-  readonly reviewPanelTemplate = this.autocountFacade.reviewPanelTemplate;
+  readonly reviewPanelData = this.autocountFacade.reviewPanelData;
 
   constructor(private autocountFacade: AutocountFacade) {}
 
@@ -105,7 +104,7 @@ export class AutocountApiService implements AutocountApi {
     this.autocountFacade.drawAndSaveSearchResults(resultsToDraw);
   }
 
-  registerReviewPanelTemplate(ref: TemplateRef<any>): void {
-    this.autocountFacade.registerReviewPanelTemplate(ref);
+  registerReviewPanelTemplate(data: ReviewPanelData): void {
+    this.autocountFacade.registerReviewPanelTemplate(data);
   }
 }

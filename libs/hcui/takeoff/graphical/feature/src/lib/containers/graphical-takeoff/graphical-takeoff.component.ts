@@ -10,6 +10,7 @@ import {
   Signal,
   signal,
   TemplateRef,
+  untracked,
   ViewChild,
   ViewChildren,
 } from '@angular/core';
@@ -33,6 +34,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -40,12 +42,13 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { DrawingsApi, DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffContainersStorage, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -54,8 +57,9 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skipWhile, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -76,6 +80,10 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
   private annotationPersistencePreparationService = inject(AnnotationPersistencePreparationService);
   private autocountFacade = inject(AutocountFacade);
+  private autocountApi = inject(AutocountApi);
+  private assemblyFacade = inject(AssemblyFacade);
+  private schedulesApi = inject(SchedulesApi);
+  private sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
   private autoRenameApi = inject(AutoRenameApi);
   private drawingCompareApi = inject(DrawingCompareApi);
   private estimatesApi = inject(EstimatesApi);
@@ -135,6 +143,17 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     })
   );
 
+  private readonly linkedDesignation = computed(() => {
+    const search = this.autocountApi.selectedSearch();
+    if (!search?.isAutoScheduleDetection) return undefined;
+    const searchName = search.name;
+    return this.schedulesApi
+      .loadedSchedules()
+      .filter((s) => s.listCategories?.includes('Estimating:Designations'))
+      .flatMap((s) => s.designations)
+      .find((d) => d.key === searchName);
+  });
+
   readonly isSpinnerVisible = signal(false);
 
   readonly isChangeScaleInProgress = computed(() => {
@@ -145,6 +164,41 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   isBottomPanelVisible = signal<boolean | undefined>(undefined);
 
   constructor() {
+    effect(() => {
+      const linkedDesignation = this.linkedDesignation();
+      if (linkedDesignation) {
+        untracked(() => {
+          this.autocountFacade.registerReviewPanelTemplate({
+            templateRef: this.reviewPanelTemplate,
+            onDrawAndClose: (resultsToDraw) => {
+              if (this.autocountFacade.useTakeoffDesignation() ?? !!this.linkedDesignation()) {
+                const designation = this.linkedDesignation();
+                this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
+                this.sharedGraphicalTakeoffApi.autoTakeoffInProgress$.pipe(
+                  skipWhile((inProgress) => !inProgress),
+                  filter((inProgress) => !inProgress),
+                  take(1)
+                ).subscribe(() => this.autocountFacade.closeContext());
+              } else {
+                this.autocountApi.drawAndSaveSearchResults(resultsToDraw);
+                this.autocountFacade.closeContext();
+              }
+            },
+            onDrawAndContinue: (resultsToDraw) => {
+              if (this.autocountFacade.useTakeoffDesignation() ?? !!this.linkedDesignation()) {
+                const designation = this.linkedDesignation();
+                this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
+              } else {
+                this.autocountApi.drawAndSaveSearchResults(resultsToDraw);
+              }
+            },
+          });
+        });
+      } else {
+        untracked(() => this.autocountFacade.clearReviewPanelTemplate());
+      }
+    });
+
     this.splitSizeStorageKey = `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${this.mepAuthenticationApi.userId()}`;
     this.bottomContainerConfig = this.localStorageService.get(this.splitSizeStorageKey);
     if (!this.bottomContainerConfig) {
@@ -240,7 +294,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   ngAfterViewInit(): void {
     this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
-    this.autocountFacade.registerReviewPanelTemplate(this.reviewPanelTemplate);
   }
 
   ngOnInit() {
