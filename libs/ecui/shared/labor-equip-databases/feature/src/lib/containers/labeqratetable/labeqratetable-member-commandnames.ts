@@ -1,20 +1,20 @@
 export class LabEqRateTableMemberCommandNames {
-  static get AddNew(): string { return 'labEqRateTableMemberRowCell.AddNew'; }
-  static get Delete(): string { return 'labEqRateTableMemberRowCell.Delete'; }
-  static get ClipboardCut(): string { return 'labEqRateTableMemberRowCell.ClipboardCut'; }
-  static get ClipboardCopy(): string { return 'labEqRateTableMemberRowCell.ClipboardCopy'; }
-  static get ClipboardPaste(): string { return 'labEqRateTableMemberRowCell.ClipboardPaste'; }
-  static get ClipboardPasteInsert(): string { return 'labEqRateTableMemberRowCell.ClipboardPasteInsert'; }
-  static get Filldown(): string { return 'labEqRateTableMemberRowCell.Filldown'; }
-  static get ModifyCells(): string { return 'labEqRateTableMemberRowCell.ModifyCells'; }
-  static get CombineLikeItems(): string { return 'labEqRateTableMemberRowCell.CombineLikeItems'; }
-  static get Refresh(): string { return 'labEqRateTableMemberRowCell.Refresh'; }
-  static get PrintView(): string { return 'labEqRateTableMemberRowCell.PrintView'; }
-  static get ExportView(): string { return 'labEqRateTableMemberRowCell.ExportView'; }
-  static get Undo(): string { return 'labEqRateTableMemberRowCell.Undo'; }
-  static get Redo(): string { return 'labEqRateTableMemberRowCell.Redo'; }
-  static get CollapseAllRows(): string { return 'labEqRateTableMemberRowCell.CollapseAllRows'; }
-  static get ExpandAllRows(): string { return 'labEqRateTableMemberRowCell.ExpandAllRows'; }
-  static get CollapseRow(): string { return 'labEqRateTableMemberRowCell.CollapseRow'; }
-  static get ExpandRow(): string { return 'labEqRateTableMemberRowCell.ExpandRow'; }
+  static readonly AddNew             = 'labEqRateTableMemberRowCell.AddNew';
+  static readonly Delete             = 'labEqRateTableMemberRowCell.Delete';
+  static readonly ClipboardCut       = 'labEqRateTableMemberRowCell.ClipboardCut';
+  static readonly ClipboardCopy      = 'labEqRateTableMemberRowCell.ClipboardCopy';
+  static readonly ClipboardPaste     = 'labEqRateTableMemberRowCell.ClipboardPaste';
+  static readonly ClipboardPasteInsert = 'labEqRateTableMemberRowCell.ClipboardPasteInsert';
+  static readonly Filldown           = 'labEqRateTableMemberRowCell.Filldown';
+  static readonly ModifyCells        = 'labEqRateTableMemberRowCell.ModifyCells';
+  static readonly CombineLikeItems   = 'labEqRateTableMemberRowCell.CombineLikeItems';
+  static readonly Refresh            = 'labEqRateTableMemberRowCell.Refresh';
+  static readonly PrintView          = 'labEqRateTableMemberRowCell.PrintView';
+  static readonly ExportView         = 'labEqRateTableMemberRowCell.ExportView';
+  static readonly Undo               = 'labEqRateTableMemberRowCell.Undo';
+  static readonly Redo               = 'labEqRateTableMemberRowCell.Redo';
+  static readonly CollapseAllRows    = 'labEqRateTableMemberRowCell.CollapseAllRows';
+  static readonly ExpandAllRows      = 'labEqRateTableMemberRowCell.ExpandAllRows';
+  static readonly CollapseRow        = 'labEqRateTableMemberRowCell.CollapseRow';
+  static readonly ExpandRow          = 'labEqRateTableMemberRowCell.ExpandRow';
 }
