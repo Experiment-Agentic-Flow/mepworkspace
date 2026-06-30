@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, TemplateRef } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AiDrawing,
@@ -37,6 +37,10 @@ export class AutocountApiService implements AutocountApi {
   readonly AISymbolCategories = this.autocountFacade.AISymbolCategories;
 
   readonly selectedSearch = this.autocountFacade.selectedSearch;
+
+  readonly drawAndCloseRequested$ = this.autocountFacade.drawAndCloseRequested$;
+
+  readonly designationTemplate = this.autocountFacade.designationTemplate;
 
   constructor(private autocountFacade: AutocountFacade) {}
 
@@ -99,5 +103,9 @@ export class AutocountApiService implements AutocountApi {
 
   drawAndSaveSearchResults(resultsToDraw: ResultsToDraw) {
     this.autocountFacade.drawAndSaveSearchResults(resultsToDraw);
+  }
+
+  registerDesignationTemplate(ref: TemplateRef<any>): void {
+    this.autocountFacade.registerDesignationTemplate(ref);
   }
 }

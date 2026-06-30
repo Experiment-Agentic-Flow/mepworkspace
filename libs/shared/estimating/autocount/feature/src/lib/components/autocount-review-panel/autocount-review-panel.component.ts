@@ -17,7 +17,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { Subject } from 'rxjs';
 import { debounceTime, filter, map, skipWhile, take } from 'rxjs/operators';
 import { DxSwitchComponent } from 'devextreme-angular';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
@@ -32,21 +31,14 @@ import { MepAutocountPanelTemplateDirective } from '../../directives/mep-autocou
 export class AutocountReviewPanelComponent {
   @ContentChildren(MepAutocountPanelTemplateDirective) panelTemplates: QueryList<MepAutocountPanelTemplateDirective>;
 
-  /**
-   * Trigger emitted when Draw & Close is invoked while a designation template is present.
-   * The template component subscribes via `drawAndCloseTrigger$` context and calls `onClose` when ready.
-   */
-  private readonly _drawAndCloseTrigger = new Subject<ResultsToDraw>();
-  readonly designationPanelContext = {
-    drawAndCloseTrigger$: this._drawAndCloseTrigger.asObservable(),
-    onClose: () => this.close.emit(),
-  };
   @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
   /** Propagated from a parent host (e.g. mep-main-graphical-takeoff) via an input binding. Takes precedence over a content-child template. */
   @Input() autocountReviewPanelTemplate: TemplateRef<any>;
 
   get resolvedDesignationTemplate() {
-    return this.autocountReviewPanelTemplate ?? this.panelTemplates?.find((d) => d.templateName === 'designation')?.tRef;
+    return this.autocountReviewPanelTemplate
+      ?? this.autocountFacade.designationTemplate()
+      ?? this.panelTemplates?.find((d) => d.templateName === 'designation')?.tRef;
   }
 
   readonly showMissedSymbolsToggle = input<boolean>(false);
@@ -259,7 +251,7 @@ export class AutocountReviewPanelComponent {
       // Build the ResultsToDraw without drawing — delegate drawing + close to the template component.
       const resultsToDraw = this.drawSelectedMatches(false);
       if (resultsToDraw) {
-        this._drawAndCloseTrigger.next(resultsToDraw);
+        this.autocountFacade.triggerDrawAndClose(resultsToDraw);
       }
       return;
     }
@@ -268,10 +260,10 @@ export class AutocountReviewPanelComponent {
 
   onDrawAndClose() {
     if (this.resolvedDesignationTemplate) {
-      // Build the ResultsToDraw without drawing — delegate drawing + close to the template component.
+      // Build the ResultsToDraw without drawing — delegate drawing + close to the designation component via facade.
       const resultsToDraw = this.drawSelectedMatches(false);
       if (resultsToDraw) {
-        this._drawAndCloseTrigger.next(resultsToDraw);
+        this.autocountFacade.triggerDrawAndClose(resultsToDraw);
       }
       return;
     }

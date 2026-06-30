@@ -1,9 +1,7 @@
-import { Component, DestroyRef, Input, OnInit, computed, inject, linkedSignal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, linkedSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable } from 'rxjs';
 import { filter, skipWhile, take } from 'rxjs/operators';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
@@ -37,15 +35,7 @@ export class AutocountDesignationPanelComponent implements OnInit {
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly autocountApi = inject(AutocountApi);
-
-  /**
-   * Observable emitted by `mep-autocount-review-panel` when Draw & Close is triggered.
-   * Passed via `ngTemplateOutlet` context — see `designationPanelContext` on the review panel.
-   */
-  @Input() drawAndCloseTrigger$?: Observable<ResultsToDraw>;
-
-  /** Callback provided by the review panel to close the panel after the commit sequence completes. */
-  @Input() onClose?: () => void;
+  private readonly autocountFacade = inject(AutocountFacade);
 
   readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
 
@@ -78,7 +68,7 @@ export class AutocountDesignationPanelComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.drawAndCloseTrigger$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((resultsToDraw) => {
+    this.autocountFacade.drawAndCloseRequested$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((resultsToDraw) => {
       if (this.useTakeoffDesignation()) {
         const designation = this.linkedDesignation();   
             
@@ -87,10 +77,10 @@ export class AutocountDesignationPanelComponent implements OnInit {
           skipWhile((inProgress) => !inProgress),
           filter((inProgress) => !inProgress),
           take(1)
-        ).subscribe(() => this.onClose?.());
+        ).subscribe(() => this.autocountFacade.closeContext());
       } else {
         this.autocountApi.drawAndSaveSearchResults(resultsToDraw);
-        this.onClose?.();
+        this.autocountFacade.closeContext();
       }
     });
   }
