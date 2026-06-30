@@ -79,6 +79,15 @@ describe('ProjectsFilterPanelContentComponent', () => {
       getPickList: jest.fn(),
       picklist$: of([
         {
+          name: 'status',
+          items: [
+            { value: 'pending', label: 'Pending' },
+            { value: 'in-progress', label: 'In Progress' },
+            { value: 'on-hold', label: 'On Hold' },
+            { value: 'completed', label: 'Completed' },
+          ],
+        },
+        {
           name: 'projectType',
           items: [
             { value: 'commercial', label: 'Commercial' },
@@ -145,7 +154,8 @@ describe('ProjectsFilterPanelContentComponent', () => {
     it('should load picklists from PickListFacade', () => {
       fixture.detectChanges();
 
-      expect(mockPickListFacade.getPickList).toHaveBeenCalledWith(['projectType']);
+      expect(mockPickListFacade.getPickList).toHaveBeenCalledWith(['Status', 'projectType']);
+      expect(component.statusPicklist().length).toBe(4);
       expect(component.projectTypePicklist().length).toBe(3);
     });
 

@@ -70,8 +70,10 @@
     },
     "status": {
       "planning": "Pending",
-      "active": "In Progress",
+      "active": "Active",
       "onHold": "On Hold",
+      "on-hold": "On Hold",
+      "in-progress": "In Progress",
       "completed": "Completed"
     },
     "sortOptions": {
