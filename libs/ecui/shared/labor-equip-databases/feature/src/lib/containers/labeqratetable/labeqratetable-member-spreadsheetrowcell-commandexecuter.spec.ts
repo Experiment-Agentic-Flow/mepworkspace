@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { CommandState, ModalAdapter, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
+import { CommandState, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
@@ -16,7 +16,6 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   let subject: LabEqRateTableMemberSpreadsheetRowCellCommandExecuter;
   let translation: TranslocoService;
   let viewState: ViewState;
-  let adapter: ModalAdapter[];
   let undoRedoStack: UndoRedoStack;
   let snackbarService: SnackbarService;
   let spreadsheetClipboard: SpreadsheetClipboard;
@@ -55,13 +54,12 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     viewState.columns[0].hidden = true;
     viewState.columns[1] = new ViewColumnInfo("", "", DataType.Boolean);
 
-    adapter = [];
     undoRedoStack = new UndoRedoStack();
     snackbarService = TestBed.inject(SnackbarService);
     translation = TestBed.inject(TranslocoService);
     userAppSettingManager = TestBed.inject(UserAppSettingManager);
     spreadsheetClipboard = new SpreadsheetClipboard();
-    subject = new LabEqRateTableMemberSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter, userAppSettingManager);
+    subject = new LabEqRateTableMemberSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, userAppSettingManager);
   });
 
   describe('executeFilldown', () => {

@@ -5,10 +5,10 @@ import { LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { LabEqRateTableMemberCommandNames } from './labeqratetable-member-commandnames';
-import { CommandState, ModalAdapter, SnackbarService, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
+import { CommandState, SnackbarService, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { FormatParse, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { ColumnInfo, DataType, ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
-import { ViewSelection } from "@hcworkspace/ecui/ui-common";;
+import { ViewSelection } from "@hcworkspace/ecui/ui-common";
 
 export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
 
@@ -18,7 +18,6 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     undoRedoStack: UndoRedoStack,
     snackbarService: SnackbarService,
     translation: TranslocoService,
-    modalAdapters: ModalAdapter[],
     userAppSettingManager: UserAppSettingManager
   ) {
     super(
@@ -105,7 +104,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
         // For user rate columns, only allow delete for Amount type (not Percent)
         if (canDelete && LabEqRateTableMemberRow.isUserRateColumnFieldName(col.fieldName)) {
           const memberRow = row.dataItem;
-          // (e.g. "memberUserRates[1].amount" → index 1) so the lookup is not affected by
+          // Parse the array index from field names like "memberUserRates[1].amount" → 1
           const fieldParts = col.fieldName.split('[');
           const colIndex = parseInt(fieldParts[1]?.split(']')[0]);
           const userRateColumn = isNaN(colIndex)
