@@ -172,9 +172,11 @@ describe('ExportProcessor', () => {
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects, true);
-      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
-        id: 'test-drawing-scale-id',
-      } as Scale);
+      expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
+        loadedObjects,
+        { id: 'test-drawing-scale-id' } as Scale,
+        { showSegmentLengths: undefined, showVerticalLengths: 'always' }
+      );
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
       expect(loadedObjects[1].top).toBe(-10);
@@ -266,9 +268,11 @@ describe('ExportProcessor', () => {
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects, true);
-      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
-        id: 'test-drawing-scale-id',
-      } as Scale);
+      expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
+        loadedObjects,
+        { id: 'test-drawing-scale-id' } as Scale,
+        { showSegmentLengths: undefined, showVerticalLengths: 'always' }
+      );
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
       expect(loadedObjects[1].top).toBe(-10);
@@ -366,9 +370,11 @@ describe('ExportProcessor', () => {
       );
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects, true);
-      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
-        id: 'test-drawing-scale-id',
-      } as Scale);
+      expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
+        loadedObjects,
+        { id: 'test-drawing-scale-id' } as Scale,
+        { showSegmentLengths: undefined, showVerticalLengths: 'always' }
+      );
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
       expect(loadedObjects[1].top).toBe(-10);
@@ -640,8 +646,10 @@ describe('ExportProcessor', () => {
         [],
         { includeHorizontalLengths: true }
       );
-      expect(decoration.showSegmentLengths).toEqual('always');
-
+      expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
+        expect.anything(), undefined,
+        expect.objectContaining({ showSegmentLengths: 'always' })
+      );
       await exportProcessor.createCanvasForExport(
         {
           imagePath: 'test-image-path',
@@ -649,8 +657,10 @@ describe('ExportProcessor', () => {
         [],
         { includeHorizontalLengths: false }
       );
-      expect(decoration.showSegmentLengths).not.toEqual('always');
-
+      expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
+        expect.anything(), undefined,
+        expect.objectContaining({ showSegmentLengths: 'never' })
+      );
       await exportProcessor.createCanvasForExport(
         {
           imagePath: 'test-image-path',
@@ -660,7 +670,10 @@ describe('ExportProcessor', () => {
           // not specifying the option should retain the last value
         }
       );
-      expect(decoration.showSegmentLengths).not.toEqual('always');
+      expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
+        expect.anything(), undefined,
+        expect.objectContaining({ showSegmentLengths: undefined })
+      );
     });
 
     it('should set apply vertical lengths option when specified', async () => {
@@ -716,8 +729,10 @@ describe('ExportProcessor', () => {
         [],
         { includeVerticalLengths: true }
       );
-      expect(decoration.showVerticalLengths).toEqual('always');
-
+      expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
+        expect.anything(), undefined,
+        expect.objectContaining({ showVerticalLengths: 'always' })
+      );
       await exportProcessor.createCanvasForExport(
         {
           imagePath: 'test-image-path',
@@ -725,7 +740,10 @@ describe('ExportProcessor', () => {
         [],
         { includeVerticalLengths: false }
       );
-      expect(decoration.showVerticalLengths).not.toEqual('always');
+      expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
+        expect.anything(), undefined,
+        expect.objectContaining({ showVerticalLengths: 'whenSelected' })
+      );
 
       await exportProcessor.createCanvasForExport(
         {
@@ -736,7 +754,10 @@ describe('ExportProcessor', () => {
           // not specifying the option should retain the last value
         }
       );
-      expect(decoration.showVerticalLengths).not.toEqual('always');
+      expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
+        expect.anything(), undefined,
+        expect.objectContaining({ showVerticalLengths: undefined })
+      );
     });
   });
 
@@ -1154,7 +1175,11 @@ describe('ExportProcessor', () => {
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects, true);
-      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, drawing.scale);
+      expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
+        loadedObjects,
+        { id: 'drawing-scale' } as Scale,
+        { showSegmentLengths: undefined, showVerticalLengths: 'always' }
+      );
       expect(imageService.loadImage).toHaveBeenCalledWith(dataUrl);
       expect(annotationsImage.src).toEqual('html-image');
     });

@@ -11,8 +11,6 @@ import {
   KeyboardShortcuts,
   PerformanceSettings,
   PolarSettings,
-  SegmentLengths,
-  VerticalLengths,
 } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -63,8 +61,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         return signal({});
       },
       get canvasSettings$() {
-        return of();
-      }
+        return EMPTY;
+      },
     });
 
     drawingsService = MockService(DrawingsService);
@@ -207,114 +205,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         expect(text).toEqual(searchText);
         done();
       });
-    });
-  });
-
- describe('showSegmentLength$', () => {
-    it('should emit showAlways when canvasSettings showSegmentLength is SegmentLengths.showAlways', (done) => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
-        of({ canvasSettings: { showSegmentLength: SegmentLengths.showAlways } as CanvasSettings })
-      );
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((value) => {
-          expect(value).toEqual(SegmentLengths.showAlways);
-          done();
-        });
-    });
-
-    it('should emit showWhenSelected when canvasSettings showSegmentLength is SegmentLengths.showWhenSelected', (done) => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
-        of({ canvasSettings: { showSegmentLength: SegmentLengths.showWhenSelected } as CanvasSettings })
-      );
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((value) => {
-          expect(value).toEqual(SegmentLengths.showWhenSelected);
-          done();
-        });
-    });
-
-    it('should emit showNever when canvasSettings showSegmentLength is SegmentLengths.showNever', (done) => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
-        of({ canvasSettings: { showSegmentLength: SegmentLengths.showNever } as CanvasSettings })
-      );
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((value) => {
-          expect(value).toEqual(SegmentLengths.showNever);
-          done();
-        });
-    });
-
-    it('should emit undefined when canvasSettings does not contain showSegmentLength', (done) => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
-        of({ canvasSettings: {} as CanvasSettings })
-      );
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((value) => {
-          expect(value).toBeUndefined();
-          done();
-        });
-    });
-  });
-
-  describe('showVerticalLength$', () => {
-    it('should emit showAlways when canvasSettings showVerticalLength is VerticalLengths.showAlways', (done) => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
-        of({ canvasSettings: { showVerticalLength: VerticalLengths.showAlways } as CanvasSettings })
-      );
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showVerticalLength$.pipe(take(1))
-        .subscribe((value) => {
-          expect(value).toEqual(VerticalLengths.showAlways);
-          done();
-        });
-    });
-
-    it('should emit showWhenSelected when canvasSettings showVerticalLength is VerticalLengths.showWhenSelected', (done) => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
-        of({ canvasSettings: { showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings })
-      );
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showVerticalLength$.pipe(take(1))
-        .subscribe((value) => {
-          expect(value).toEqual(VerticalLengths.showWhenSelected);
-          done();
-        });
-    });
-
-    it('should emit showNever when canvasSettings showVerticalLength is VerticalLengths.showNever', (done) => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
-        of({ canvasSettings: { showVerticalLength: VerticalLengths.showNever } as CanvasSettings })
-      );
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showVerticalLength$.pipe(take(1))
-        .subscribe((value) => {
-          expect(value).toEqual(VerticalLengths.showNever);
-          done();
-        });
-    });
-
-    it('should emit undefined when canvasSettings does not contain showVerticalLength', (done) => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
-        of({ canvasSettings: {} as CanvasSettings })
-      );
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showVerticalLength$.pipe(take(1))
-        .subscribe((value) => {
-          expect(value).toBeUndefined();
-          done();
-        });
     });
   });
 

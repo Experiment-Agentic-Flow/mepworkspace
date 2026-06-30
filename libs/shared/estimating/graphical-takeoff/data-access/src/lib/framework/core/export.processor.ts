@@ -193,13 +193,14 @@ export class ExportProcessor {
 
     this.connection.bindConnectedObjects(annotationObjects, true);
 
-    if ('includeHorizontalLengths' in options) {
-      this.decoration.showSegmentLengths = options.includeHorizontalLengths ? 'always' : 'never';
-    }
-    if ('includeVerticalLengths' in options) {
-      this.decoration.showVerticalLengths = options.includeVerticalLengths ? 'always' : 'whenSelected';
-    }
-    this.decoration.bindObjectDecorations(annotationObjects, drawing.scale);
+    this.decoration.bindObjectDecorationsForExport(annotationObjects, drawing.scale, {
+      showSegmentLengths: 'includeHorizontalLengths' in options
+        ? (options.includeHorizontalLengths ? 'always' : 'never')
+        : undefined,
+      showVerticalLengths: 'includeVerticalLengths' in options
+        ? (options.includeVerticalLengths ? 'always' : 'whenSelected')
+        : undefined,
+    });
 
     const allObjects: FabricObject[] = annotationObjects;
 

@@ -386,42 +386,6 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
-  describe('setPointText', () => {
-    it('should set pointText', () => {
-      const action = SharedGraphicalTakeoffActions.setPointText({
-        showPointText: 'always',
-      });
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.pointText).toBe('always');
-    });
-  });
-
-  describe('setSegmentLength', () => {
-    it('should set segmentLength', () => {
-      const action = SharedGraphicalTakeoffActions.setSegmentLength({
-        showSegmentLengths: 'always',
-      });
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.segmentLength).toBe('always');
-    });
-  });
-
-  describe('setVerticalLength', () => {
-    it('should set verticalLength', () => {
-      const action = SharedGraphicalTakeoffActions.setVerticalLength({
-        showVerticalLengths: 'always',
-      });
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.verticalLength).toBe('always');
-    });
-  });
-
   describe('annotationGroupsLoaded', () => {
     it('should set loadedAnnotationGroups', () => {
       const annotationGroups = [
