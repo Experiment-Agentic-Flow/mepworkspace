@@ -180,9 +180,8 @@ export const appRoutes: Route[] = [
     path: 'projects/:projectId',
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectDetailsPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
-    providers: [provideProjectModelsState()],
+    providers: [provideWorkPackagesState(), provideProjectModelsState()],
     resolve: { modusReady: modusPreloadResolver },
-    providers: [provideWorkPackagesState()],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
