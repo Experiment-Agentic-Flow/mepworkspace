@@ -629,7 +629,7 @@ describe('MEPGridComponent', () => {
         component.ngOnInit();
 
         component.gridOptions.extensionMethods = createExtensionMethods();
-        component.ngDoCheck(); // first call — sets lastExtensionMethods
+        component.ngDoCheck();
         mockComponentRef.setInput.mockClear();
 
         component.ngDoCheck();
