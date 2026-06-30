@@ -130,9 +130,25 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *
    * Uses `page.mouse` directly — Fabric.js renders a transparent upper-canvas
    * overlay that blocks `element.click()`. Each annotation is placed at a
-   * unique coordinate (+100 + i*50 px from the canvas origin) so that a second
-   * click never lands on an existing annotation circle and is never interpreted
-   * by Fabric.js as a selection/deselection rather than a new annotation.
+   * unique coordinate (+40 + i*50 px from the upper-canvas origin) so that a
+   * second click never lands on an existing annotation circle and is never
+   * interpreted by Fabric.js as a selection/deselection rather than a new
+   * annotation.
+   *
+   * ### Why `canvas.upper-canvas` instead of `#canvasContainer`
+   *
+   * `#canvasContainer` wraps BOTH the canvas toolbar AND the Fabric.js
+   * drawing surface. Using its bounding-box with a fixed y-offset of +100
+   * worked on dev (toolbar ~80 px) but fails on stage where the toolbar is
+   * slightly taller or a drawing-load indicator adds height, causing every
+   * click to land inside the toolbar instead of the drawing area. Fabric
+   * never receives the events and no annotation circles are created.
+   *
+   * `canvas.upper-canvas` is the Fabric.js transparent pointer-events layer.
+   * Its bounding-box starts at the TOP of the drawable area (i.e. immediately
+   * below the toolbar) regardless of the toolbar height. Using it as the
+   * coordinate origin guarantees clicks land on the drawing surface in all
+   * environments.
    *
    * Also records the last click position so that `commitViaContextMenu()` can
    * right-click at the exact same coordinate, matching the current canvas
@@ -142,22 +158,39 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    * Each left-click produces one annotation → one unit of count.
    */
   async placeCountAnnotations(count: number): Promise<void> {
-    const bbox = await this.page
-      .locator("#canvasContainer")
-      .boundingBox();
+    // The upper-canvas is Fabric.js's transparent pointer-events layer.
+    // Its bounding-box starts exactly at the top of the drawable area —
+    // below the toolbar — making it environment-agnostic (toolbar height
+    // varies between dev and stage builds).
+    // Stage can retain multiple Fabric.js canvas stacks in the DOM while
+    // transitioning views; `#canvasContainer canvas.upper-canvas` then matches
+    // several nodes and triggers Playwright strict-mode errors.
+    //
+    // `#foreground-canvas-container` hosts the currently interactive drawing
+    // surface. Anchoring to it yields a single upper-canvas target.
+    const upperCanvas = this.page
+      .locator("#foreground-canvas-container canvas.upper-canvas")
+      .first();
+    await upperCanvas.waitFor({ state: "attached", timeout: 15_000 });
+
+    const bbox = await upperCanvas.boundingBox();
     if (!bbox) {
       throw new Error(
-        "[GraphicalTakeoffCanvasPage] #canvasContainer bounding box not found"
+        "[GraphicalTakeoffCanvasPage] canvas.upper-canvas bounding box not found"
       );
     }
 
-    // Each call occupies its own horizontal row (60 px apart) so that
-    // re-takeoff clicks never coincide with seed annotation circles from
-    // a prior call on the same canvas instance. A 50 px x-step keeps all
-    // annotations inside the drawing area for any reasonable count value.
-    const yBase = bbox.y + 100 + this._callCount * 60;
+    // Annotations are placed in the CENTER of the upper-canvas so they land
+    // in the drawable drawing area regardless of which side panels (Favorites
+    // tab on the left, Library Takeoff Panel on the right) are open.
+    // Starting at (width/2 - 50) and stepping 50 px rightward keeps COUNT_PLACED
+    // annotations close to the center and well clear of either side panel.
+    // Each call occupies its own horizontal row (60 px apart) so re-takeoff
+    // clicks never coincide with seed annotation circles from a prior call.
+    const xStart = bbox.x + Math.floor(bbox.width / 2) - 50;
+    const yBase = bbox.y + Math.floor(bbox.height / 2) + this._callCount * 60;
     const offsets = Array.from({ length: count }, (_, i) => ({
-      x: bbox.x + 100 + i * 50,
+      x: xStart + i * 50,
       y: yBase,
     }));
 
