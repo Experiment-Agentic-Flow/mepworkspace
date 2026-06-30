@@ -15,7 +15,6 @@ export const isLinkToEstimatingStep_settingsKey = 'isLinkToEstimatingStep';
 })
 export class TakeoffInProgressComponent {
   readonly takeoffInProgress = this.sharedGraphicalTakeoffApi.takeoffInProgress;
-  readonly autoTakeoffInProgress = this.sharedGraphicalTakeoffApi.autoTakeoffInProgress;
 
   readonly isLinkedToEstimatingStepSetting = this.userSettingsApi.linkedSetting<boolean>(
     isLinkToEstimatingStep_settingsKey,

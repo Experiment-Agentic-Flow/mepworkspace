@@ -45,7 +45,7 @@ export class AutocountDesignationPanelComponent {
   readonly linkedItemDescription = computed(() => this.linkedDesignation()?.description);
   readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
   readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
-  readonly autoTakeoffInProgress = this.sharedGraphicalTakeoffApi.autoTakeoffInProgress;
+  readonly autoTakeoffInProgress = computed(() => this.sharedGraphicalTakeoffApi.takeoffInProgress()?.presentation === 'none');
 
   constructor() {
     effect(() => {

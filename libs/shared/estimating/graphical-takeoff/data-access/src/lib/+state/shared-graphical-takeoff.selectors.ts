@@ -41,10 +41,6 @@ export const getSelectionRectangles = createSelector(
   getSharedGraphicalTakeoffState,
   (state) => state.selectionRectangles
 );
-export const getAutoTakeoffInProgress = createSelector(
-  getSharedGraphicalTakeoffState,
-  (state) => state.autoTakeoffInProgress
-);
 export const getSelectionRectangleInProgress = createSelector(
   getSharedGraphicalTakeoffState,
   (state) => state.selectionRectangles.find((r) => r.status === SelectionRectangleStatus.InProgress || r.status === SelectionRectangleStatus.NoResultsFound) || null

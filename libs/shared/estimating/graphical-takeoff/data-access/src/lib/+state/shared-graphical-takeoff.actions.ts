@@ -99,7 +99,5 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Highlight Annotation Group On Hover': props<{ id: string }>(),
     'Clear Annotation Group Highlight': emptyProps(),
     'Search Results Ready For Designation': props<{ annotationGroups: TakeoffAnnotationGroup[] }>(),
-    'Auto Takeoff Started': emptyProps(),
-    'Auto Takeoff Completed': emptyProps(),
   },
 });
