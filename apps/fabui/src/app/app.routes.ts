@@ -182,6 +182,7 @@ export const appRoutes: Route[] = [
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     providers: [provideProjectModelsState()],
     resolve: { modusReady: modusPreloadResolver },
+    providers: [provideWorkPackagesState()],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
