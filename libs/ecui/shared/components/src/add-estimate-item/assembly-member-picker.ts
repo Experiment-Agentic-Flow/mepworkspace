@@ -32,14 +32,16 @@ export class AssemblyMemberPicker {
 
   // this takes the spec choices and looks up the right item to resolve each relevant lookup member
   static resolveLookupMembers(takeoffItem: AddEstimateTakeoffItem, allCostLibraryItems: ItemDto[]) {
-    if (takeoffItem.assemblyHasLookupMembers) {
-      takeoffItem.assemblyMembers.forEach((member, index) => {
+    if (takeoffItem.isAssembly) {
+      const members = takeoffItem.getAssemblyMembers();
+      const specVariables = takeoffItem.getAssemblySpecVariables();
+      members.forEach((member, index) => {
         if (member.memberType === AssemblyMemberType.Lookup) {
           for (const item of member.items ?? []) {
             const specsMatch = item.specifications.filter((spec) => { 
-              const variable = takeoffItem.assemblySpecVariables.find(av => (av.name === spec.variableName));
+              const variable = specVariables.find(av => (av.name === spec.variableName));
               if (variable) {
-                const variableIndex = takeoffItem.assemblySpecVariables.indexOf(variable);
+                const variableIndex = specVariables.indexOf(variable);
                 const choiceCode = takeoffItem.assemblySpecVariablesResolved[variableIndex];
 
                 return choiceCode != undefined && spec.choiceCode === choiceCode;
@@ -88,9 +90,10 @@ export class AssemblyMemberPicker {
     browserSingleSelectData.singleSelectStatusMessage = "";
 
     if (memberType === AssemblyMemberType.Lookup) {
-      const variable = takeoffItem.assemblySpecVariables[memberIndex];
+      const specVariables = takeoffItem.getAssemblySpecVariables();
+      const variable = specVariables[memberIndex];
       const pickCostLibraryItems: (Item | ItemDto)[] = [];
-      const memberCount = takeoffItem.assemblySpecVariables.length;
+      const memberCount = specVariables.length;
       const messageArgs = { memberIndex: memberIndex+1, memberCount: memberCount, memberDescription: variable.name, assemblyDescription: takeoffItem.description };
 
       variable.choices.forEach((choice) => {
@@ -122,7 +125,8 @@ export class AssemblyMemberPicker {
       browserSingleSelectData.dialogSubTitle = this.translate("chooseSpecVarDialogSubTitle", messageArgs);      
       browserSingleSelectData.dialogSubTitleArg = this.translate("chooseSpecVarDialogSubTitleArg", messageArgs);
     } else {
-      const member = takeoffItem.assemblyMembers[memberIndex];
+      const members = takeoffItem.getAssemblyMembers();
+      const member = members[memberIndex];
       const memberUnit = this.units.find(unit => unit.code === member.unit);
       const messageArgs = { memberIndex: memberIndex+1, memberDescription: member.description, assemblyDescription: takeoffItem.description };
 

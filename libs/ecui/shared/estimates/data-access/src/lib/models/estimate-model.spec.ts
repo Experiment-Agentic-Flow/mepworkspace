@@ -1,5 +1,6 @@
 import {
   AssemblyMemberItem,
+  AssemblyMemberType,
   BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
@@ -11,7 +12,7 @@ import { BrowserListWbsItem, WbsItem, WbsItemDto} from '@hcworkspace/ecui/shared
 import {
   AddEstimateTakeoffItem,
 } from './estimate-model';
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
 import { EstimateItem, EstimateDataSource, Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('AddEstimateTakeoffItem', () => {
@@ -61,6 +62,10 @@ describe('AddEstimateTakeoffItem', () => {
       addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ""));
       addEstimateTakeoffItem.assemblyMembersResolved = [itemDto];
 
+      expect(addEstimateTakeoffItem.isAssembly).toBe(true);
+      expect(addEstimateTakeoffItem.getAssemblyMembers().length).toBe(1);
+      expect(addEstimateTakeoffItem.getAssemblySpecVariables().length).toBe(0);
+
       expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBeDefined();
 
       const estItem = addEstimateTakeoffItem.toEstimateItem(estimate);
@@ -101,6 +106,10 @@ describe('AddEstimateTakeoffItem', () => {
       addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromItemDto(new ItemDto(), ""));
 
       const estItem = addEstimateTakeoffItem.toEstimateItem(estimate);
+
+      expect(addEstimateTakeoffItem.isAssembly).toBe(false);
+      expect(addEstimateTakeoffItem.getAssemblyMembers().length).toBe(0);
+      expect(addEstimateTakeoffItem.getAssemblySpecVariables().length).toBe(0);
 
       expect(estItem instanceof EstimateItem).toBe(true);
       expect(estItem.estimateId).toEqual(estimate.id);
@@ -331,5 +340,113 @@ describe('AddEstimateTakeoffItem', () => {
       expect(bli.code).toBe("");
       expect(bli.partNumber).toBeFalsy();
     });
+
+    it('should getAssemblyMembers', () => {
+      const itemDto = new ItemDto();
+      itemDto.id = 'a';
+
+      const assemblyDto = new AssemblyDto();
+      assemblyDto.code = 'cab';
+      assemblyDto.description = 'assembly';
+      assemblyDto.id = 'b';
+      assemblyDto.unit = 'm2';
+      assemblyDto.workBreakDownIds = {};
+      assemblyDto.members = [];
+
+      const member = new AssemblyMember();
+      member.description = 'test 1';
+      member.items = [];
+      assemblyDto.members.push(member);
+      const member2 = new AssemblyMember();
+      member2.description = 'test 2';
+      member2.items = [];
+      assemblyDto.members.push(member2);
+
+      const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
+      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, 'center'));
+
+      const members = addEstimateTakeoffItem.getAssemblyMembers();
+
+      expect(members.length).toBe(2);
+      expect(members[0]).toBe(member);
+      expect(members[1]).toBe(member2);
+      expect(addEstimateTakeoffItem.assemblyHasLookupMembers).toBe(false);
+    });
+
+    it('should getAssemblySpecificationVariables', () => {
+      const itemDto = new ItemDto();
+      itemDto.id = 'a';
+
+      const assemblyDto = new AssemblyDto();
+      assemblyDto.code = 'cab';
+      assemblyDto.description = 'assembly';
+      assemblyDto.id = 'b';
+      assemblyDto.unit = 'm2';
+      assemblyDto.workBreakDownIds = {};
+      assemblyDto.members = [];
+      const choice11 = new VariableChoice();
+      const choice12 = new VariableChoice();
+      choice11.code = 11;
+      choice12.code = 12;
+      const variable1 = new Variable('id1', 'Length');
+      variable1.choices = [choice11, choice12];
+
+      const choice21 = new VariableChoice();
+      const choice22 = new VariableChoice();
+      choice21.code = 21;
+      choice22.code = 22;
+      const variable2 = new Variable('id2', 'Width');
+      variable2.choices = [choice21, choice22];
+
+      const variable3 = new Variable('id3', 'Count');
+
+      assemblyDto.variables = [variable1, variable2, variable3];
+
+      const member = new AssemblyMember();
+      member.id = '1';
+      member.description = 'test 1';
+      member.memberType = AssemblyMemberType.Lookup;
+      member.items = [];
+      member.lookupVariables = [variable1.name];
+
+      const member2 = new AssemblyMember();
+      member2.id = '2';
+      member2.description = 'test 2';
+      member2.memberType = AssemblyMemberType.Lookup;      
+      member2.items = [];
+      member2.lookupVariables = [variable1.name, variable2.name];
+
+      assemblyDto.members = [member, member2];
+
+      const costLibraryId = '';
+      const costLibraryItemLookup = (id: string, itemGotDeleted?: boolean): ItemDto => {
+        const item1 = new ItemDto();
+        item1.id = '1';
+        const item2 = new ItemDto();
+        item2.id = '2';
+        const items = [item1, item2];
+
+        return items.find((item) => item.id == id);
+      }
+
+      const bli = BrowserListItem.createFromAssemblyDto(assemblyDto, 'center');
+      const addEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(bli, costLibraryId, costLibraryItemLookup);
+
+      //addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, 'center'));
+
+      const specVars = addEstimateTakeoffItem.getAssemblySpecVariables();
+      const members = addEstimateTakeoffItem.getAssemblyMembers();
+
+      expect(members.length).toBe(2);
+      expect(members[0].id).toBe(member.id);
+      expect(members[1].id).toBe(member2.id);
+
+      expect(specVars.length).toBe(2);
+      expect(specVars[0].name).toBe(variable1.name);
+      expect(specVars[1].name).toBe(variable2.name);
+
+      expect(addEstimateTakeoffItem.assemblyHasLookupMembers).toBe(true);
+
+    });    
   });
 });

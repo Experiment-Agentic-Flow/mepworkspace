@@ -3,7 +3,7 @@
 <div class="row">
   <div class="col">
     <div [id]="id" class="dropdown" [style.backgroundColor]="backgroundColor">
-      <button id="{{id}}Button" class="dropdown-toggle bs-combo" [tabindex]="(editable || disabled) ? -1 : 0"
+      <button id="{{id}}Button" class="dropdown-toggle bs-combo" [tabindex]="disabled ? -1 : 0"
         [attr.data-test-field]="dataTestField + '-button'"
         [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
         [style.border-bottom]="borderBottom" 
