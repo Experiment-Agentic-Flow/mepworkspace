@@ -107,7 +107,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private isRowOrderingActive = signal(false);
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
-  private lastExtensionMethods: MEPGridOptions['extensionMethods'];
+  private extensionMethods: MEPGridOptions['extensionMethods'];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
   private resizeObserver: ResizeObserver;
@@ -207,8 +207,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.gridOptionsDataSource.set(this.gridOptions?.dataSource);
     }
 
-    if (this.gridOptions?.extensionMethods !== this.lastExtensionMethods) {
-      this.lastExtensionMethods = this.gridOptions.extensionMethods;
+    if (this.gridOptions?.extensionMethods !== this.extensionMethods) {
+      this.extensionMethods = this.gridOptions.extensionMethods;
       this.customCellTemplateComponents.forEach((component) => {
         component.setInput('extensionMethods', this.gridOptions.extensionMethods);
       });
