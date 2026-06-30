@@ -36,7 +36,7 @@ export default defineConfig({
   // valid storageState. The EstMep-ProjectOwner project additionally re-logs
   // in per worker via the `loggedInContext` worker fixture in src/fixtures
   // (preserves the in-memory NgRx state the takeoff route resolver needs).
-  globalSetup: require.resolve('./global-setup'),
+  globalSetup: './global-setup.ts',
 
   /**
    * Global teardown — runs ONCE in the main process after all workers finish
@@ -54,7 +54,7 @@ export default defineConfig({
    * idempotency guard (GET the stale id → 404 → provision fresh) ensures
    * the NEXT seed run self-heals without operator intervention.
    */
-  globalTeardown: require.resolve('./global-teardown'),
+  globalTeardown: './global-teardown.ts',
 
   /**
    * Global per-test timeout (ms). Individual specs may override with test.setTimeout().
@@ -151,19 +151,21 @@ export default defineConfig({
       testIgnore: /est-mep[\\/]/,
     },
 
-    // EstMep tests — each worker drives a fresh Cognito UI login on
-    // first use (see the `loggedInContext` worker fixture in
-    // `src/fixtures/index.ts`) and reuses the resulting BrowserContext
-    // + Page for every test in the worker. We deliberately do NOT set
-    // `storageState` here: the previous `storageState`-replay design
-    // restored cookies + localStorage but lost the in-memory NgRx
-    // state populated by the login bootstrap chain, which the takeoff
-    // route resolver depends on. Keeping the live login context alive
-    // for the worker's lifetime is what the legacy Selenium suite does
-    // and is what makes the dblclick → takeoff navigation reliable.
+    // EstMep tests — each worker uses the `loggedInContext` worker fixture
+    // (see `src/fixtures/index.ts`) which reuses the cached
+    // `.auth/ProjectOwner.json` session when the token is still valid, and
+    // falls back to a full Cognito UI login only when it has expired. The
+    // resulting BrowserContext + Page are kept alive for the worker's
+    // lifetime and reused by every test in the worker, preserving the
+    // in-memory NgRx state that the takeoff route resolver depends on.
+    // We deliberately do NOT set `storageState` here: the project-level
+    // storageState option would create a new context per test (losing the
+    // in-memory NgRx state); session management is handled entirely by the
+    // `loggedInContext` fixture instead.
     {
       name: 'EstMep-ProjectOwner',
       testMatch: /est-mep[\\/].*\.spec\.ts/,
+      testIgnore: /est-mep[\\/].*\.seed\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chrome',

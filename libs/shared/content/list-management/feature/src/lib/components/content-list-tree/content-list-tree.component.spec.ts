@@ -7,7 +7,12 @@ import {
   ContextFacade,
   ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, ImportOption, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import {
+  ContentList,
+  ImportOption,
+  listAddedEvent,
+  listEditedEvent,
+} from '@hcworkspace/shared/content/list-management/model';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -1335,10 +1340,7 @@ describe('ContentListTreeComponent', () => {
 
       const componentStub = {
         getVisibleRows() {
-          return [
-            { data: { id: 'root', parentId: null } },
-            { data: { id: 'root1', parentId: null } },
-          ];
+          return [{ data: { id: 'root', parentId: null } }, { data: { id: 'root1', parentId: null } }];
         },
         getNodeByKey() {
           return false;
@@ -1407,6 +1409,38 @@ describe('ContentListTreeComponent', () => {
       expect(contentListItemFacade.itemUpdated).not.toHaveBeenCalled();
       expect(noDestinationEvent.cancel).toBeTruthy();
       expect(sameDestinationEvent.cancel).toBeTruthy();
+    });
+
+    it('should cancel movement when dropped item has seeded destination list', () => {
+      initComponent();
+      fixture.componentRef.setInput('enableCustomMovement', false);
+      fixture.detectChanges();
+      jest.spyOn(contentListItemFacade, 'itemUpdated');
+
+      const componentStub = {
+        getVisibleRows() {
+          return [{ data: { id: 'root1', isSeeded: true, parentId: null } }, { data: { id: 'root2', parentId: null } }];
+        },
+        getNodeByKey() {
+          return false;
+        },
+      };
+
+      const seededDestinationEvent = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'item1',
+          listId: 'root2',
+        },
+        component: componentStub,
+        toIndex: 0,
+      };
+
+      component.onAdd(seededDestinationEvent as any);
+
+      expect(contentListItemFacade.itemUpdated).not.toHaveBeenCalled();
+      expect(seededDestinationEvent.cancel).toBeTruthy();
     });
   });
 

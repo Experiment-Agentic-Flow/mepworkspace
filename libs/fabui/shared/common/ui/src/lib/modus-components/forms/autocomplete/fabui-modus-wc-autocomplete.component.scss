@@ -1,0 +1,23 @@
+:host ::ng-deep {
+  .modus-wc-menu {
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-md);
+    box-shadow: var(--fab-shadow-md);
+
+    .modus-wc-menu-item-labels {
+      color: var(--fab-color-text-primary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .modus-wc-menu-item:hover {
+    background-color: var(--fab-color-interactive-hover) !important;
+
+    .modus-wc-menu-item-labels {
+      color: var(--fab-color-text-inverse) !important;
+    }
+  }
+}

@@ -72,25 +72,29 @@
       >
         <modus-wc-menu size="md">
           @for (item of flattenedTopMenuItems(); track item.id) {
-            <modus-wc-menu-item
-              [label]="item.label"
-              [value]="item.id"
-              [selected]="isLinkActive(item.href)"
-              (click)="onMenuItemClick($event, item)"
-            >
-              <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
-            </modus-wc-menu-item>
+            <modus-wc-tooltip [content]="item.label" position="right">
+              <modus-wc-menu-item
+                [label]="item.label"
+                [value]="item.id"
+                [selected]="isLinkActive(item.href)"
+                (click)="onMenuItemClick($event, item)"
+              >
+                <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+              </modus-wc-menu-item>
+            </modus-wc-tooltip>
           }
 
           @for (item of flattenedBottomMenuItems(); track item.id) {
-            <modus-wc-menu-item
-              [label]="item.label"
-              [value]="item.id"
-              [selected]="isLinkActive(item.href)"
-              (click)="onMenuItemClick($event, item)"
-            >
-              <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
-            </modus-wc-menu-item>
+            <modus-wc-tooltip [content]="item.label" position="right">
+              <modus-wc-menu-item
+                [label]="item.label"
+                [value]="item.id"
+                [selected]="isLinkActive(item.href)"
+                (click)="onMenuItemClick($event, item)"
+              >
+                <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+              </modus-wc-menu-item>
+            </modus-wc-tooltip>
           }
         </modus-wc-menu>
       </modus-wc-side-navigation>

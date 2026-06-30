@@ -1,9 +1,4 @@
 {
-  "home": {
-    "title": "Welcome to Corsa",
-    "subtitle": "Your fabrication management solution",
-    "welcomeMessage": "Get started by exploring the navigation menu or selecting a project."
-  },
   "menu": {
     "projects": "Projects",
     "workPackages": "Work Packages",

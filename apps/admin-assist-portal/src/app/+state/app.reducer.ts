@@ -35,6 +35,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       MEP_AUTHENTICATE_FEATURE_KEY,
       AdminAssistPortalConstants.ADMIN_ASSIST_FEATURE_KEY,
       AdminAssistPortalConstants.LOGIN_ORCHESTRATION_FEATURE_KEY,
+      AdminAssistPortalConstants.SHARED_FEATURE_KEY,
       AdminAssistPortalConstants.SPINNER_FEATURE_KEY,
       AdminAssistPortalConstants.TOAST_MESSAGE_FEATURE_KEY,
       AdminAssistPortalConstants.ERP_REGISTRATION_FEATURE_KEY,

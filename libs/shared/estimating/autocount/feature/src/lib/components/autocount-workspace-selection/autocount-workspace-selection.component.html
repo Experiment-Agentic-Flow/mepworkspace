@@ -1,0 +1,42 @@
+<ng-container *transloco="let t; read: 'autoCount.reviewPanel'">
+  @if (showWorkspaceSelectionSection()) {
+    <div class="workspace-selection-header">
+      <label class="workspace-selection-label">{{ t('workspaceSelectionLabel') }}</label>
+      <button
+        type="button"
+        class="workspace-selection-action"
+        (click)="toggleAllWorkspaceSelections(!hasAnyWorkspaceSelection())"
+      >
+        {{ t(hasAnyWorkspaceSelection() ? 'clearAll' : 'selectAll') }}
+      </button>
+    </div>
+    <div class="workspace-selection-container" [class.workspace-selection-container-expanded]="workspaceListExpanded()">
+      <div [class.workspace-selection-list-expanded]="workspaceListExpanded()">
+        @for (workspaceRow of visibleWorkspaceRows(); track workspaceRow.key) {
+          @let isUnassignedWorkspace = workspaceRow.key === UNASSIGNED_WORKSPACE_KEY;
+          <label class="workspace-selection-row">
+            <span class="workspace-selection-row-label">
+              <input
+                type="checkbox"
+                [checked]="workspaceRow.selected"
+                (change)="toggleWorkspaceSelection(workspaceRow.key, $event.target['checked'])"
+              />
+              <span class="workspace-selection-row-text">
+                {{ isUnassignedWorkspace ? t('unassignedLabel') : workspaceRow.key }}
+              </span>
+            </span>
+            <span class="workspace-selection-row-count">{{ workspaceRow.uncountedCount }}</span>
+          </label>
+          @if (isUnassignedWorkspace) {
+            <hr class="workspace-selection-divider" />
+          }
+        }
+      </div>
+      @if (shouldShowWorkspaceListToggle()) {
+        <button type="button" class="workspace-toggle-link" (click)="toggleWorkspaceListExpanded()">
+          {{ workspaceListExpanded() ? t('showLess') : t('showMoreWithCount', { count: hiddenWorkspaceCount() }) }}
+        </button>
+      }
+    </div>
+  }
+</ng-container>
