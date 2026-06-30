@@ -141,7 +141,6 @@ export class AssemblyFacade {
   }
 
   notifyDesignationCommitCompleted() {
-    this.store.dispatch(AssemblyAction.designationDrawAndCommitCompleted());
     this.sharedGraphicalTakeoffFacade.completeAutoTakeoff();
   }
 }

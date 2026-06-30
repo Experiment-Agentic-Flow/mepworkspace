@@ -447,7 +447,7 @@ export interface TakeoffInProgress {
    * | primary      | yes                                         | no                                         |
    * | secondary    | no                                          | yes                                        |
    */
-  presentation: 'primary' | 'secondary';
+  presentation: 'primary' | 'secondary' | 'none';
 }
 
 export interface CancelRunData {

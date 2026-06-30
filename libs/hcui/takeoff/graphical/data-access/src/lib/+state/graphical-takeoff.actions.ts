@@ -24,7 +24,3 @@ export const designationDrawAndCommit = createAction(
   '[AutoCount] Designation Draw And Commit',
   props<{ resultsToDraw: ResultsToDraw; itemId: string; name: string }>()
 );
-
-export const designationDrawAndCommitCompleted = createAction(
-  '[AutoCount] Designation Draw And Commit Completed'
-);
