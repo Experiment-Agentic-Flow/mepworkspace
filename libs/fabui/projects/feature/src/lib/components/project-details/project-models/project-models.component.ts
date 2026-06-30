@@ -16,10 +16,10 @@ export class ProjectModelsComponent {
   private readonly router = inject(Router);
   readonly projectId = input<string | null>(null);
 
-  protected readonly modelCounts = signal<{ ingested: number; total: number }>({ ingested: 0, total: 0 });
+  protected readonly modelCounts = signal<{ fabrication: number; other: number; total: number }>({ fabrication: 0, other: 0, total: 0 });
   protected readonly modelCountsLabel = computed(() => {
-    const { ingested, total } = this.modelCounts();
-    //return total > 0 ? `${ingested} / ${total}` : '0';
+    const { fabrication, other, total } = this.modelCounts();
+    //return total > 0 ? `${fabrication} / ${total}` : '0';
     return total > 0 ? `${total}` : '0';
   });
 
@@ -34,7 +34,7 @@ export class ProjectModelsComponent {
     });
   }
 
-  onModelCountsChange(counts: { ingested: number; total: number }): void {
+  onModelCountsChange(counts: { fabrication: number; other: number; total: number }): void {
     this.modelCounts.set(counts);
   }
 
