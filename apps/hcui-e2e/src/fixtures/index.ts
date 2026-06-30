@@ -19,6 +19,7 @@ import { Layers } from "../apis/layers/layers";
 import { CustomLibraries } from "../apis/custom-libraries/custom-libraries";
 import { Drawings } from "../apis/drawings/drawings";
 import { Favorites } from "../apis/favorites/favorites";
+import { Takeoff } from "../apis/takeoff/takeoff";
 import type { IDrawing, IScale } from "../core/configuration/types";
 import { SCALE_TYPE_IMPERIAL } from "../core/configuration/types";
 import { AllEstimatesPage } from "../pages/all-estimates.page";
@@ -60,6 +61,21 @@ const DEFAULT_LAYERS_API_BASE_URL =
  */
 const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
   "https://stg-topaz.mepdevelopment.net/assembly";
+
+/**
+ * Default Topaz Discovery API host (Trade Service / BuildingData catalog)
+ * used by the estimates fixture when the active environment JSON does not
+ * specify a `topazDiscoveryApiBaseUrl`.
+ *
+ * Derived from `TRIMBLE_CLOUD_API_URI_FACTORY('stg') + '/topaz/discovery'`
+ * in `libs/shared/platform/tokens.ts:122` —
+ * the factory resolves to `https://cloud.stage.api.trimblecloud.com` for
+ * both `dev` and `stg` (the two share the stage Trimble Cloud instance).
+ * Environments whose Trimble Cloud host differs should set
+ * `topazDiscoveryApiBaseUrl` in their environment JSON to override.
+ */
+const DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL =
+  "https://cloud.stage.api.trimblecloud.com/topaz/discovery";
 
 /**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
@@ -173,6 +189,13 @@ export type AppFixtures = {
    * guard.
    */
   estimatesApi: Estimates;
+  /**
+   * Pre-configured Takeoff API client for Trade Service (TopazComponent)
+   * item creation via the Topaz Discovery + Estimate Line Item services.
+   * Use this fixture when a test needs to seed an audit-trail row via API
+   * without driving the Library tab UI flow.
+   */
+  takeoffApi: Takeoff;
   /**
    * Pre-configured Custom Libraries API client (List Management service)
    * authenticated with the current session's Bearer token.
@@ -706,6 +729,20 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     await use(api);
   },
 
+  takeoffApi: async ({ request, envConfig }, use) => {
+    const token = extractBearerToken(AUTH_FILE);
+    const apiBaseUrl =
+      envConfig.estimatesApiBaseUrl ??
+      envConfig.projectsApiBaseUrl ??
+      envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, "takeoffApi");
+    const topazDiscoveryBaseUrl =
+      envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL;
+    assertNonProdHost(topazDiscoveryBaseUrl, "takeoffApi (topaz discovery)");
+    const api = new Takeoff(request, token, apiBaseUrl, topazDiscoveryBaseUrl);
+    await use(api);
+  },
+
   customLibrariesApi: async ({ request, envConfig }, use) => {
     const token = extractBearerToken(AUTH_FILE);
     // Reuses the Platform Services origin (same host as Estimates). The
@@ -1196,7 +1233,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // present. The whole foundation hinges on this — fail loudly
         // at fixture setup rather than a "canvas not visible" timeout
         // 60 seconds into a test.
-        const drawings = await drawingsApi.listDrawingsForEstimate(estimateId);
+        const drawings = await drawingsApi.listDrawingsForEstimate(estimateId!);
         if (drawings.length === 0) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] Estimate ${estimateId} has zero drawings. ` +
@@ -1219,7 +1256,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         }
 
         await use({
-          projectId,
+          projectId: projectId!,
           estimateId: estimate.id,
           estimateName: estimate.name,
           drawingId: drawing.id,
