@@ -380,8 +380,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
       // multiple picks for an assembly are implemented as a single window, we will get multiple calls here as we move through 
       if (select && select.initializeToItemId && wbsHierarchies && items && viewInitialized) {
         this.initializeSelectionToItemId(select.initializeToItemId);
-        }
-      });
+      }
+    });
   }
 
   ngOnInit() {
@@ -1227,6 +1227,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.initializeEmptyState();
     this.formatItemOrAssemblyListLabels();
+    this.refreshWbsItemsForCurrentOrganizeBy();
   }
 
   //Don't delete it useful for responsive design
@@ -1461,31 +1462,29 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
     for (const item of items) {
       const takeoffItem: AddEstimateTakeoffItem = this.createFromBrowserListItem(item, costLibraryId);
       const resolveEntry = { takeoffItem: takeoffItem, pickAssemblyMembers: []};
+      const specVariables = takeoffItem.getAssemblySpecVariables();
+      const members = takeoffItem.getAssemblyMembers();
       takeoffItem.code = item.code;
       takeoffItem.descriptionLogic.setInitialValue(takeoffItem.description);
       
-      if (takeoffItem.assemblyHasLookupMembers) {
-        takeoffItem.assemblySpecVariables.forEach((v, index) => {
-          takeoffItem.assemblySpecVariablesResolved[index] = undefined;
-          resolveEntry.pickAssemblyMembers.push({takeoffItem: takeoffItem, memberIndex: index, memberType: AssemblyMemberType.Lookup});
-          const choice = v.choices.find((c) => c.code === v.initialValue);
-          if (choice) {
-            takeoffItem.assemblySpecVariablesResolved[index] = choice.code;
-          }
-        });
-      }
+      specVariables.forEach((v, index) => {
+        takeoffItem.assemblySpecVariablesResolved[index] = undefined;
+        resolveEntry.pickAssemblyMembers.push({takeoffItem: takeoffItem, memberIndex: index, memberType: AssemblyMemberType.Lookup});
+        const choice = v.choices.find((c) => c.code === v.initialValue);
+        if (choice) {
+          takeoffItem.assemblySpecVariablesResolved[index] = choice.code;
+        }
+      });
 
-      if (takeoffItem.assemblyHasPickMembers) {
-        takeoffItem.assemblyMembers.forEach((member, index) => {
-          if (member.memberType === AssemblyMemberType.PickItem) {
+      members.forEach((member, index) => {
+        if (member.memberType === AssemblyMemberType.PickItem) {
+          resolveEntry.pickAssemblyMembers.push({takeoffItem: takeoffItem, memberIndex: index, memberType: member.memberType});
+        } else if (member.memberType === AssemblyMemberType.PickList) {
+          // if there isn't more than one item in the picklist, then there is nothing to pick
+          if (member.items.length > 1)
             resolveEntry.pickAssemblyMembers.push({takeoffItem: takeoffItem, memberIndex: index, memberType: member.memberType});
-          } else if (member.memberType === AssemblyMemberType.PickList) {
-            // if there isn't more than one item in the picklist, then there is nothing to pick
-            if (member.items.length > 1)
-              resolveEntry.pickAssemblyMembers.push({takeoffItem: takeoffItem, memberIndex: index, memberType: member.memberType});
-          }          
-        });
-      }
+        }          
+      });
 
       this.takeoffResolveList.push(resolveEntry);
     }
@@ -2309,7 +2308,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   private applyChangeBrowsingFor() {
     this.initializeEmptyState();
     this.formatItemOrAssemblyListLabels();
-
+    this.displayedItemsOrAssemblies = [];
+    
     if (this.searchText) {
       this.onSearchItemsOrAssemblies();
     } else {
@@ -2323,6 +2323,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
         this.displayedItemsOrAssemblies = [];
         this.filterCostLibraryItemsOrAssemblies();
       }
+
+      this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
+      this.formatItemOrAssemblyListLabels();      
     }
   }
 
@@ -2575,7 +2578,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
 
     takeoffItem.costLibraryId = costLibraryId;
     if (takeoffItem.isAssembly) {
-      const members = takeoffItem.assemblyMembers;
+      const members = takeoffItem.getAssemblyMembers();
       takeoffItem.assemblyMembersResolved =[...members.map((member) => undefined)];
       members.forEach((member, index) => {
         if (member.items && member.items.length > 0) {
