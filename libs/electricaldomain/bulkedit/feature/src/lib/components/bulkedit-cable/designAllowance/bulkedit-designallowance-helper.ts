@@ -1,6 +1,7 @@
 import { BulkEditColumnOptions, DesignAllowance } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { AllowanceType } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoService } from '@jsverse/transloco';
+import { createCalculatedNumericFilterExpression } from '../../common/helper';
 
 export function getDesignAllowanceColumn(translocoService: TranslocoService): BulkEditColumnOptions {
   return {
@@ -24,28 +25,7 @@ export function getTotalLengthColumn(translocoService: TranslocoService): BulkEd
     dataType: 'number',
     width: 100,
     minWidth: 70,
-    calculateFilterExpression: (filterValue: any, selectedFilterOperation: string | null): any => {
-      if (filterValue == null || filterValue === '') return null;
-      if (selectedFilterOperation === 'between') {
-        const [from, to] = Array.isArray(filterValue) ? filterValue : [filterValue, filterValue];
-        return (rowData: any) => {
-          const v = parseTotalLength(rowData);
-          return v != null && v >= from && v <= to;
-        };
-      }
-      return (rowData: any) => {
-        const v = parseTotalLength(rowData);
-        if (v == null) return false;
-        switch (selectedFilterOperation) {
-          case '<': return v < filterValue;
-          case '<=': return v <= filterValue;
-          case '>': return v > filterValue;
-          case '>=': return v >= filterValue;
-          case '<>': return v !== filterValue;
-          default: return v === filterValue;
-        }
-      };
-    },
+    calculateFilterExpression: createCalculatedNumericFilterExpression((rowData: any) => parseTotalLength(rowData)),
     calculateDisplayValue: (rowData: any) => resolveTotalLengthDisplayText(rowData),
   };
 }
