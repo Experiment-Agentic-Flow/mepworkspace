@@ -372,6 +372,90 @@ export class Favorites {
   }
 
   /**
+   * Add a Custom Library (ItemLibrary) item to an existing Favourites list.
+   *
+   * Custom Library items differ from assembly favourites in two key ways:
+   *   1. No Topaz catalog search is needed — the item already exists in the
+   *      List Management service with a known id from
+   *      `CustomLibraries.createCountBasedCustomLibrary` (or `.addItem`).
+   *   2. The `source` field is `"ItemLibrary"` (not `"Assemblies"`), which
+   *      causes the HCUI Favourites tab to route the Takeoff click into
+   *      `<mep-library-takeoff-panel>` via
+   *      `FavoritesTabPage.clickTakeoffAsLibraryItem()` rather than the
+   *      assembly panel.
+   *
+   * The `itemProps` payload mirrors the resolver default shape used by the
+   * Item Library feature
+   * (`libs/shared/estimating/content/item-library/feature/src/lib/services/`
+   * `item-library-list-item.resolver.ts`). Only `measureType` is sent —
+   * the remaining pricing / labor fields are resolved by the takeoff
+   * orchestrator from the source catalog item at commit time.
+   *
+   * @param favoriteListId - ID of the favourites list to add the item to
+   *   (from {@link createList}).
+   * @param customLibraryItemId - ID of the Custom Library item in the List
+   *   Management service (the `item.id` returned by
+   *   `CustomLibraries.createCountBasedCustomLibrary`).
+   * @param description - Human-readable item description. Should match
+   *   the Custom Library item's `description` so the results grid in the
+   *   Favourites tab and the audit-trail row display consistent text.
+   * @param measureType - `"count"` (default) or `"length"`. Determines
+   *   which input the Library Takeoff Panel exposes after the user clicks
+   *   Takeoff in the Favourites tab.
+   * @returns The created `IFavoriteListItem` from the content-list-manager
+   *   POST response.
+   */
+  async addCustomLibraryItemById(
+    favoriteListId: string,
+    customLibraryItemId: string,
+    description: string,
+    measureType: "count" | "length" = "count"
+  ): Promise<IFavoriteListItem> {
+    if (!favoriteListId) {
+      throw new Error(
+        "[Favorites API] addCustomLibraryItemById requires a non-empty favoriteListId."
+      );
+    }
+    if (!customLibraryItemId) {
+      throw new Error(
+        "[Favorites API] addCustomLibraryItemById requires a non-empty customLibraryItemId."
+      );
+    }
+    const body = {
+      description,
+      sourceIdentifier: customLibraryItemId,
+      // "ItemLibrary" is the Catalog.ItemLibrary enum value — mirrors the
+      // CustomLibraries.ITEM_SOURCE constant. The string literal is used
+      // here deliberately rather than importing from CustomLibraries so the
+      // two API clients remain independent at the module level; the value
+      // is a stable protocol constant (verified against
+      // `libs/data-models/estimate-models/src/lib/models/catalog.ts`).
+      source: "ItemLibrary" as const,
+      itemProps: { measureType },
+    };
+    const url = this.listUrl(
+      `/contentlist/lists/${encodeURIComponent(favoriteListId)}/items`
+    );
+    const response = await this.request.post(url, {
+      headers: this.authHeaders,
+      data: body,
+    });
+    await this.assertOk(
+      response,
+      `POST /contentlist/lists/${favoriteListId}/items (Custom Library item)`
+    );
+    const created = (await response.json()) as IFavoriteListItem;
+    if (!created || typeof created.id !== "string" || created.id.length === 0) {
+      throw new Error(
+        `[Favorites API] POST /contentlist/lists/${favoriteListId}/items succeeded ` +
+          `but returned no item id for Custom Library item "${description}". ` +
+          `Response body: ${JSON.stringify(created)}`
+      );
+    }
+    return created;
+  }
+
+  /**
    * Search the Topaz Trimble Assemblies catalog for an exact-name
    * assembly. Returns the matching `ITopazAssembly` (the full row,
    * including `group` for the downstream `itemType` enrichment) or
