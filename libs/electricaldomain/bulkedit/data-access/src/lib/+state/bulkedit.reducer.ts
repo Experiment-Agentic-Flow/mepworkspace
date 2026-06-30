@@ -2,6 +2,7 @@ import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
 import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BulkEditCableRowOptions, BulkEditEntity, BulkEditExtraInfo, BulkEditLoadRowOptions, BulkEditProtectiveDeviceRowOptions, CustomColumn, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from './bulkedit.models';
+import { Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
@@ -56,6 +57,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkProtectiveDevicesLoaded: boolean;
   bulkProtectiveDevicesError?: string | null;
   protectiveDeviceRowOptions: { [ownerId: string]: BulkEditProtectiveDeviceRowOptions };
+  regulation: Regulation | null;
 
   // Bulk loads
   bulkLoads: DisplayableViewLoad[];
@@ -128,6 +130,7 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   batchApplyResponseProtectiveDevices: null,
   waitForFilter: false,
   waitForExtraInfo: false,
+  regulation: null,
   bulkDistributionBoards: [],
   bulkDistributionBoardsLoaded: false,
 });
@@ -311,11 +314,13 @@ const reducer = createReducer(
   on(BulkEditActions.getBulkProtectiveDevices, (state) => ({
     ...state,
     bulkProtectiveDevicesLoaded: false,
-    bulkProtectiveDevicesError: null
+    bulkProtectiveDevicesError: null,
+    regulation: null,
   })),
-  on(BulkEditActions.getBulkProtectiveDevicesSuccess, (state, { devices }) => ({
+  on(BulkEditActions.getBulkProtectiveDevicesSuccess, (state, { response }) => ({
     ...state,
-    bulkProtectiveDevices: devices,
+    bulkProtectiveDevices: response.devices,
+    regulation: response.regulation,
     bulkProtectiveDevicesLoaded: true,
     modifiedProtectiveDeviceKeys: []
   })),
