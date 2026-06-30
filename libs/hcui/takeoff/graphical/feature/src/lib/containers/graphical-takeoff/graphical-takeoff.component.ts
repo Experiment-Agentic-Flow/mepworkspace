@@ -74,7 +74,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   @ViewChild(TakeoffContainerComponent) takeoffContainer: TakeoffContainerComponent;
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
-  @ViewChild('reviewPanelTemplate') private readonly reviewPanelTemplate: TemplateRef<any>;
+  @ViewChild('reviewPanelTemplate', { static: true }) private readonly reviewPanelTemplate: TemplateRef<any>;
 
   private annotationsApi = inject(AnnotationsApi);
   private annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
