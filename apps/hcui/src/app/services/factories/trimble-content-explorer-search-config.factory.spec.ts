@@ -76,4 +76,21 @@ describe('TrimbleContentExplorerSearchConfigFactory', () => {
     expect(actualConfigs.length).toEqual(1);
     expect(actualConfigs).toEqual([componentConfig]);
   });
+
+  it('should cache and return the exact same observable instance on subsequent calls', () => {
+    featureFlagsApi.isUkLicenseFlag$ = of(false);
+    const subject = TestBed.inject(TrimbleContentExplorerSearchConfigFactory);
+    const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
+    
+    const spy = jest.spyOn(componentSearchConfigFactory, 'getSearchConfig').mockReturnValue(of({} as any));
+
+    const firstObservable$ = subject.getSearchConfigs();
+    
+    const secondObservable$ = subject.getSearchConfigs();
+
+    expect(firstObservable$).toBe(secondObservable$);
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
 });
