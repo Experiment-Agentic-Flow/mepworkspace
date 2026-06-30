@@ -309,8 +309,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         this.filterProvider.filter$
           .pipe(
             filter(f => f !== undefined),
-            take(1),
-            takeUntilDestroyed()
+            takeUntilDestroyed(),
+            take(1)
           )
           .subscribe((f) => {
             this.bulkEditFilter = f?.include as DeviceOwnershipFilter[] | undefined;
