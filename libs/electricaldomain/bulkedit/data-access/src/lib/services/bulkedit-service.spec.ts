@@ -9,8 +9,9 @@ import {
 	ApplyResponseForMultipleProtectiveDevices,
 	DeviceOwnershipFilter,
 	DisplayableDeviceCombination,
+	ProtectiveDeviceCombinationBulkResponse,
 } from '../+state/bulkedit.models';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 
 describe('BulkEditService', () => {
 	let service: BulkEditService;
@@ -24,6 +25,7 @@ describe('BulkEditService', () => {
 		loadLogic_URI: 'http://load-api',
 		distributionBoardLogic_URI: 'http://distributionboard-api',
 		protectiveDeviceLogic_URI: 'http://protective-device-api',
+    loadLogic_URI: 'http://load-api',
 	};
 
 	const createProtectiveDeviceCombination = (
@@ -126,27 +128,23 @@ describe('BulkEditService', () => {
 				{ headers: { 'Accept-Language': 'de' } }
 			);
 		});
-	});
-
-	describe('getCombinationOptionsWithCurrentState', () => {
-		it('should post the current state to the row options endpoint', () => {
-			// Arrange
-			const currentState = createProtectiveDeviceCombination({ ownerId: 'owner-7', locationId: 'loc-9' });
-			const response: DeviceCombinationEntity = {
-				currentState,
-				options: { ocpd: { hasRcd: true, hasAfdd: false } } as DeviceCombinationEntity['options'],
-			};
-			(httpClientMock.post as jest.Mock).mockReturnValue(of(response));
-
-			// Act
-			service.getCombinationOptionsWithCurrentState('proj-1', 'owner-7', 'loc-9', currentState).subscribe();
-
-			// Assert
-			expect(httpClientMock.post).toHaveBeenCalledWith(
-				'http://protective-device-api/DeviceCombination/proj-1/owner-7/loc-9',
-				currentState
-			);
-		});
+    it('should return a ProtectiveDeviceCombinationBulkResponse with devices and regulation', () => {
+      // Arrange
+      const response: ProtectiveDeviceCombinationBulkResponse = {
+        devices: [createProtectiveDeviceCombination()],
+        regulation: Regulation.Nen,
+      };
+      (httpClientMock.post as jest.Mock).mockReturnValue(of(response));
+      let result: ProtectiveDeviceCombinationBulkResponse | undefined;
+    
+      // Act
+      service.getBulkProtectiveDevices('proj-1', null).subscribe(r => (result = r));
+    
+      // Assert
+      expect(result?.devices).toHaveLength(1);
+      expect(result?.devices[0].ownerId).toBe('owner-1');
+      expect(result?.regulation).toBe(Regulation.Nen);
+    });
 	});
 
 	describe('batchApplyProtectiveDevices', () => {
