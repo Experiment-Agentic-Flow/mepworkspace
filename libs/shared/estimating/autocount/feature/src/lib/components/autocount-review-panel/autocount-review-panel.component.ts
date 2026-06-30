@@ -32,12 +32,8 @@ export class AutocountReviewPanelComponent {
   @ContentChildren(MepAutocountPanelTemplateDirective) panelTemplates: QueryList<MepAutocountPanelTemplateDirective>;
 
   @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
-  /** Propagated from a parent host (e.g. mep-main-graphical-takeoff) via an input binding. Takes precedence over a content-child template. */
-  @Input() autocountReviewPanelTemplate: TemplateRef<any>;
-
   get resolvedDesignationTemplate() {
-    return this.autocountReviewPanelTemplate
-      ?? this.autocountFacade.designationTemplate()
+    return this.autocountFacade.designationTemplate()
       ?? this.panelTemplates?.find((d) => d.templateName === 'designation')?.tRef;
   }
 
