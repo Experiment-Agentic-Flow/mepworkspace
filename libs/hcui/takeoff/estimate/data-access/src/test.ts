@@ -1,3 +1,3 @@
-import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+import '@hcworkspace/shared/testing/utilities/jest-extensions';
 
-setupZoneTestEnv();
+jest.mock('devextreme-aspnet-data-nojquery', () => ({ createStore: jest.fn() }));

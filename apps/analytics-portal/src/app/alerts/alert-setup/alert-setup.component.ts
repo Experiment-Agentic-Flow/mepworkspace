@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { AlertsService } from '../../services/alerts.service';
 import { ErrorService } from '../../services/error.service';
-import * as moment from 'moment';
+import moment from 'moment';
 import { AdViewModel } from '../../models/ad-view-model';
 import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
@@ -24,7 +24,7 @@ import { RegionalViewModel } from '../../models/regional-view-model';
   selector: 'app-alert-setup',
   templateUrl: './alert-setup.component.html',
   styleUrls: ['./alert-setup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AlertSetupComponent implements OnInit, OnDestroy {
   @Input() alert = new AlertViewModel();
@@ -66,14 +66,13 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public maxCatalogKeys = 30000;
   public maxCatalogKeysMessage = false;
 
-
   constructor(
     public stateService: StateService,
     public alertsService: AlertsService,
     public errorService: ErrorService,
     public filtersService: FiltersService,
-    public lifeCycleService: LifeCycleService)
-  {
+    public lifeCycleService: LifeCycleService
+  ) {
     this.maxDate.setDate(this.maxDate.getDate() + 7);
     this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
   }
@@ -84,8 +83,10 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @memberof AlertSetupComponent
    */
   public get adSelection(): boolean {
-    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ADCLICKS] ||
-    this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ADIMPRESSIONS];
+    return (
+      this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ADCLICKS] ||
+      this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ADIMPRESSIONS]
+    );
   }
 
   /**
@@ -115,10 +116,9 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @memberof AlertSetupComponent
    */
   public get catalogsSelected() {
-    if(this.alertForm.value.catalogNumbers.length === this.catalogNumberSelect.length){
+    if (this.alertForm.value.catalogNumbers.length === this.catalogNumberSelect.length) {
       return 'All';
-    }
-    else{
+    } else {
       return this.alertForm.value.catalogNumbers.length;
     }
   }
@@ -132,23 +132,22 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public get statesSelected(): string {
     let states = '';
     const stateCount = this.selectedStates.length;
-    if (this.regionalSelectAll || stateCount === this.regionSelect.length){
+    if (this.regionalSelectAll || stateCount === this.regionSelect.length) {
       return 'All';
     }
     let i = 0;
     //list first 5
-    for(; i < 4; i++){
-      if(i < stateCount - 1){
-         states += this.selectedStates[i].stateName + ', ';
-      }
-      else{
+    for (; i < 4; i++) {
+      if (i < stateCount - 1) {
+        states += this.selectedStates[i].stateName + ', ';
+      } else {
         break;
       }
     }
     states += this.selectedStates[i].stateName;
     // Count of states not listed
-    if(stateCount > 5){
-      states += (', ' + (stateCount - 5).toString() + ' more');
+    if (stateCount > 5) {
+      states += ', ' + (stateCount - 5).toString() + ' more';
     }
     return states;
   }
@@ -160,13 +159,13 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @memberof AlertSetupComponent
    */
   public get countiesSelected() {
-    if (this.regionalSelectAll){
+    if (this.regionalSelectAll) {
       return 'All';
     }
     const selectedCounties = this.alertForm.value.counties;
     let count = selectedCounties.length;
-    selectedCounties.forEach(element => {
-      if(element.counties !== undefined){
+    selectedCounties.forEach((element) => {
+      if (element.counties !== undefined) {
         count += element.counties.length - 1;
       }
     });
@@ -179,16 +178,15 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @param item
    * @memberof AlertSetupComponent
    */
-  public formatCountyCard(item): string{
-    if(item.counties !== undefined){
+  public formatCountyCard(item): string {
+    if (item.counties !== undefined) {
       return item.stateName + ' - All Counties';
-    }
-    else{
+    } else {
       return item.stateCode + ' - ' + item.countyName;
     }
   }
 
-  public formatDate(inputDate: string){
+  public formatDate(inputDate: string) {
     const date = moment(inputDate).utcOffset(0);
     const local = date.local();
     return local.format('MM/DD/yyyy');
@@ -200,9 +198,9 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.emails = [this.userEmail];
     let emailSharing;
     // FOR EDITING
-    if(this.alert.emailSharing !== undefined){
+    if (this.alert.emailSharing !== undefined) {
       emailSharing = [];
-      if(this.alert.emailSharing !== null) {
+      if (this.alert.emailSharing !== null) {
         this.alert.emailSharing.forEach((email) => {
           emailSharing.push(email.email);
         });
@@ -210,40 +208,50 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
     //create form
     this.alertForm = new FormGroup({
-      monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
-      triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
+      monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [
+        Validators.required,
+      ]),
+      triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [
+        Validators.required,
+      ]),
       triggerCount: new FormControl(this.alert.count, [Validators.min(1), Validators.max(9999)]),
-      start: new FormControl(this.alert.dataStartDate !== undefined ?
-        [new Date(moment(this.alert.dataStartDate).format('YYYY-MM-DD z')), new Date(moment(this.alert.dataEndDate).format('YYYY-MM-DD z'))] :
-        [new Date(moment().format('YYYY-MM-DD z')), new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]),
+      start: new FormControl(
+        this.alert.dataStartDate !== undefined
+          ? [
+              new Date(moment(this.alert.dataStartDate).format('YYYY-MM-DD z')),
+              new Date(moment(this.alert.dataEndDate).format('YYYY-MM-DD z')),
+            ]
+          : [new Date(moment().format('YYYY-MM-DD z')), new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]
+      ),
       end: new FormControl(this.alert.dataEndDate),
-      selectedAds: new FormControl((this.alert.ads !== undefined && this.alert.ads !== null)
-       ? this.alert.ads : []),
+      selectedAds: new FormControl(this.alert.ads !== undefined && this.alert.ads !== null ? this.alert.ads : []),
       catalogNumbers: new FormControl([]),
       states: new FormControl([]),
       counties: new FormControl([]),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
-      notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
-        new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))
-        : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),[Validators.required, this.dateValidator(1)]),
-      alertsEmailSharing: new FormControl(emailSharing !== undefined?  emailSharing: [this.userEmail])
+      notificationEndDate: new FormControl(
+        this.alert.notificationEndDate !== undefined
+          ? new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))
+          : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
+        [Validators.required, this.dateValidator(1)]
+      ),
+      alertsEmailSharing: new FormControl(emailSharing !== undefined ? emailSharing : [this.userEmail]),
     });
     //initial population of existing trigger selection and date range
-    if (this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
+    if (this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]) {
       this.alertForm.controls['start'].disable();
       //this.alertForm.get('start').patchValue(['', '']);
       this.dateRangeRequired = false;
       this.alertForm.controls['start'].disable();
-    }
-    else{
+    } else {
       this.dateRangeRequired = true;
       this.alertForm.controls['start'].enable();
     }
     // FOR EDITING
-    if (this.alert.trigger !== AlertTrigger.COUNT){
+    if (this.alert.trigger !== AlertTrigger.COUNT) {
       this.alertForm.controls['triggerCount'].disable();
     }
-    if(this.alert.trigger !== undefined){
+    if (this.alert.trigger !== undefined) {
       //setting date values based on existing trigger
       this.onTriggerFreqChange(AlertTrigger[this.alert.trigger]);
     }
@@ -257,16 +265,17 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
 
-  onChanges(){
-    this.subscriptions.push(this.alertForm.get('triggerSelection').valueChanges.subscribe(() => {
-      if(this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
-        this.alertForm.controls['triggerCount'].disable();
-        this.alertForm.get('triggerCount').patchValue(null);
-      }
-      else{
-        this.alertForm.controls['triggerCount'].enable();
-      }
-    }));
+  onChanges() {
+    this.subscriptions.push(
+      this.alertForm.get('triggerSelection').valueChanges.subscribe(() => {
+        if (this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]) {
+          this.alertForm.controls['triggerCount'].disable();
+          this.alertForm.get('triggerCount').patchValue(null);
+        } else {
+          this.alertForm.controls['triggerCount'].enable();
+        }
+      })
+    );
   }
 
   /**
@@ -275,9 +284,9 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    *
    * @memberof AlertSetupComponent
    */
-  commoditiesToCatalogs(): CatalogViewModel[]{
+  commoditiesToCatalogs(): CatalogViewModel[] {
     let selectedCatalogs: CatalogViewModel[] = [];
-    selectedCatalogs = this.hideCatalogs.filter(x => this.alert.catalogKeys.indexOf(x.catalogKey) !== -1);
+    selectedCatalogs = this.hideCatalogs.filter((x) => this.alert.catalogKeys.indexOf(x.catalogKey) !== -1);
 
     return selectedCatalogs;
   }
@@ -288,129 +297,139 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    *
    * @memberof AlertSetupComponent
    */
-  regionalFiltersForForm(){
+  regionalFiltersForForm() {
     let existingCounties = [];
     // setting to empty strings allows "All Selected" card to show without any selection.
     this.alertForm.patchValue({
       states: [''],
-      counties: ['']
+      counties: [''],
     });
 
-    this.alert.regionalFilters.forEach(state => {
+    this.alert.regionalFilters.forEach((state) => {
       // find the state that matches the one given
-      let stateMatch = this.regionSelect.find(x => x.stateCode === state.state);
+      let stateMatch = this.regionSelect.find((x) => x.stateCode === state.state);
       // add it to selected states
       stateMatch = this.selectState(stateMatch);
       // if all counties are selected
-      if(stateMatch.counties.length === state.counties.length){
+      if (stateMatch.counties.length === state.counties.length) {
         existingCounties.push(stateMatch);
       }
       // else filter for selected counties by ids
-      else{
-        existingCounties = existingCounties.concat(stateMatch.counties.filter(item => state.counties
-          .indexOf(item.countyId) !== -1));
+      else {
+        existingCounties = existingCounties.concat(
+          stateMatch.counties.filter((item) => state.counties.indexOf(item.countyId) !== -1)
+        );
       }
     });
     this.alertForm.patchValue({
       states: this.selectedStates,
-      counties: existingCounties
+      counties: existingCounties,
     });
   }
 
   proceedToNextStep(nextstep: number) {
-    if(nextstep === 4){
+    if (nextstep === 4) {
       // summary step
       this.alertForm.disable();
-    }
-    else{
+    } else {
       this.alertForm.enable();
     }
     // setting trigger and monitor
-    if(nextstep === 1){
+    if (nextstep === 1) {
       //non-count
-      if(this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
+      if (this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]) {
         this.alertForm.controls['triggerCount'].disable();
         this.alertForm.get('triggerCount').patchValue(null);
       }
-      if(!this.dateRangeRequired) {
+      if (!this.dateRangeRequired) {
         this.alertForm.controls['start'].disable();
       }
     }
     //setting filters
-    if(nextstep === 2){
+    if (nextstep === 2) {
       const monitor = this.alertForm.get('monitorSelection').value;
       // Load ad list
-      if(monitor === AlertMonitor[AlertMonitor.ADCLICKS] || monitor === AlertMonitor[AlertMonitor.ADIMPRESSIONS]){
-        if(this.adList === undefined){
-          this.subscriptions.push(this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
-            this.adList = response? response.data : [];
-            this.noAds = response? false : true;
-          },
-          (err) => this.errorService.navigateToErrorPage()));
+      if (monitor === AlertMonitor[AlertMonitor.ADCLICKS] || monitor === AlertMonitor[AlertMonitor.ADIMPRESSIONS]) {
+        if (this.adList === undefined) {
+          this.subscriptions.push(
+            this.filtersService.getAds().subscribe(
+              (response: ResponseModel<AdViewModel[]>) => {
+                this.adList = response ? response.data : [];
+                this.noAds = response ? false : true;
+              },
+              (err) => this.errorService.navigateToErrorPage()
+            )
+          );
         }
       }
       // or load search filters.
-      else if(monitor === AlertMonitor[AlertMonitor.SEARCH]){
-        if(!this.filtersLoaded){
+      else if (monitor === AlertMonitor[AlertMonitor.SEARCH]) {
+        if (!this.filtersLoaded) {
           this.stateService.showModalProgress('Getting Filters...');
           // Commodities, catalogs
-          this.subscriptions.push(this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
-            //this.companySelect = response.data.companies;
-            this.catalogNumberSelect = (response && response.data)? response.data.catalogs : [];
-            // Need to sort so that all values of a commodity are loaded into the buffer
-            this.catalogNumberSelect.forEach((a) => {
-              if(!a.commodity){
-                a.commodity = 'No Commodity';
-              }
-            });
-            this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
-            this.filtersLoaded = true;
-            // hideCatalogs is the full list, won't be shown
-            this.hideCatalogs = this.catalogNumberSelect;
-            this.loadInitialCatalogBuffer();
-            this.stateService.hideModalProgress();
-            // FOR EDITING
-            if(this.alert.catalogKeys && this.alertForm.value.catalogNumbers.length === 0){
-              if(this.alert.catalogKeys.length === 0){
-                this.selectAllCatalogs();
-              }
-              else{
-                this.alertForm.patchValue({
-                  catalogNumbers: this.commoditiesToCatalogs()
+          this.subscriptions.push(
+            this.filtersService.getSearch().subscribe(
+              (response: ResponseModel<SearchFiltersViewModel>) => {
+                //this.companySelect = response.data.companies;
+                this.catalogNumberSelect = response && response.data ? response.data.catalogs : [];
+                // Need to sort so that all values of a commodity are loaded into the buffer
+                this.catalogNumberSelect.forEach((a) => {
+                  if (!a.commodity) {
+                    a.commodity = 'No Commodity';
+                  }
                 });
-              }
-            }
-            // Regions
-            this.subscriptions.push(this.filtersService.getRegions().subscribe(
-              (regionResponse: ResponseModel<RegionalFiltersViewModel[]>) => {
-              this.regionSelect = (regionResponse && regionResponse.data)? regionResponse.data : [];
-              // Sort alphabetical
-              this.regionSelect.sort((a, b) => a.stateName > b.stateName ? 1 : -1);
-              this.regionSelect.forEach(element => {
-                element.counties.sort((a, b) => a.countyName > b.countyName ? 1 : -1);
-              });
-              // FOR EDITING
-              if(this.alert.regionalFilters && this.alertForm.value.states.length === 0){
-                if(this.alert.regionalFilters.length === 0){
-                  this.selectAllStates();
+                this.catalogNumberSelect.sort((a, b) =>
+                  a.commodity > b.commodity ? 1 : a.commodity === b.commodity ? 0 : -1
+                );
+                this.filtersLoaded = true;
+                // hideCatalogs is the full list, won't be shown
+                this.hideCatalogs = this.catalogNumberSelect;
+                this.loadInitialCatalogBuffer();
+                this.stateService.hideModalProgress();
+                // FOR EDITING
+                if (this.alert.catalogKeys && this.alertForm.value.catalogNumbers.length === 0) {
+                  if (this.alert.catalogKeys.length === 0) {
+                    this.selectAllCatalogs();
+                  } else {
+                    this.alertForm.patchValue({
+                      catalogNumbers: this.commoditiesToCatalogs(),
+                    });
+                  }
                 }
-                else{
-                  this.regionalFiltersForForm();
-                }
+                // Regions
+                this.subscriptions.push(
+                  this.filtersService
+                    .getRegions()
+                    .subscribe((regionResponse: ResponseModel<RegionalFiltersViewModel[]>) => {
+                      this.regionSelect = regionResponse && regionResponse.data ? regionResponse.data : [];
+                      // Sort alphabetical
+                      this.regionSelect.sort((a, b) => (a.stateName > b.stateName ? 1 : -1));
+                      this.regionSelect.forEach((element) => {
+                        element.counties.sort((a, b) => (a.countyName > b.countyName ? 1 : -1));
+                      });
+                      // FOR EDITING
+                      if (this.alert.regionalFilters && this.alertForm.value.states.length === 0) {
+                        if (this.alert.regionalFilters.length === 0) {
+                          this.selectAllStates();
+                        } else {
+                          this.regionalFiltersForForm();
+                        }
+                      } else {
+                        this.selectAllStates();
+                      }
+                      this.stateService.hideModalProgress();
+                    })
+                );
+              },
+              (err) => {
+                this.stateService.hideModalProgress();
+                this.errorService.navigateToErrorPage();
               }
-              else{
-                this.selectAllStates();
-              }
-              this.stateService.hideModalProgress();
-            }));
-        },
-        (err) => {
-          this.stateService.hideModalProgress();
-          this.errorService.navigateToErrorPage();
-        }));
+            )
+          );
         }
       }
-    };
+    }
     this.step = nextstep;
   }
 
@@ -424,42 +443,45 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.loadMore();
   }
 
-  submit(){
+  submit() {
     this.stateService.showModalProgress('Submitting Alert...');
     const editing = this.alert.name !== undefined;
 
-    if(editing){
+    if (editing) {
       // format for endpoint
       const alert = this.processOldAlert();
       this.subscriptions.push(
-      this.alertsService.editAlert(alert).subscribe(() => {
-        this.stateService.hideModalProgress();
-        // format to show on close
-        alert.trigger = AlertTrigger[alert.trigger.toString()];
-        alert.monitor = AlertMonitor[alert.monitor.toString()];
-        alert.alertDefinitionId = this.alert.alertDefinitionId;
+        this.alertsService.editAlert(alert).subscribe(
+          () => {
+            this.stateService.hideModalProgress();
+            // format to show on close
+            alert.trigger = AlertTrigger[alert.trigger.toString()];
+            alert.monitor = AlertMonitor[alert.monitor.toString()];
+            alert.alertDefinitionId = this.alert.alertDefinitionId;
 
-        this.setDateRange(alert);
-        this.returnEvent.emit(alert);
-      },
-      (err) => this.errorService.navigateToErrorPage())
+            this.setDateRange(alert);
+            this.returnEvent.emit(alert);
+          },
+          (err) => this.errorService.navigateToErrorPage()
+        )
       );
-    }
-    else{
+    } else {
       // format for endpoint
       const alert = this.processNewAlert();
       this.subscriptions.push(
-      this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
-        this.stateService.hideModalProgress();
-        //format to show on close
-        const newAlert = this.processOldAlert();
-        newAlert.alertDefinitionId = response.data;
-        newAlert.trigger = AlertTrigger[alert.trigger.toString()];
-        newAlert.monitor = AlertMonitor[alert.monitor.toString()];
-        this.setDateRange(newAlert);
-        this.returnEvent.emit(newAlert);
-      },
-      (err) => this.errorService.navigateToErrorPage())
+        this.alertsService.createAlert(alert).subscribe(
+          (response: ResponseModel<string>) => {
+            this.stateService.hideModalProgress();
+            //format to show on close
+            const newAlert = this.processOldAlert();
+            newAlert.alertDefinitionId = response.data;
+            newAlert.trigger = AlertTrigger[alert.trigger.toString()];
+            newAlert.monitor = AlertMonitor[alert.monitor.toString()];
+            this.setDateRange(newAlert);
+            this.returnEvent.emit(newAlert);
+          },
+          (err) => this.errorService.navigateToErrorPage()
+        )
       );
     }
   }
@@ -470,18 +492,22 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @param alert
    * @memberof AlertSetupComponent
    */
-  setDateRange(alert){
+  setDateRange(alert) {
     switch (alert.trigger) {
       case AlertTrigger.DAILY:
         alert.dataStartDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
         alert.dataEndDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
         break;
       case AlertTrigger.WEEKLY:
-        alert.dataStartDate = new Date(moment().add(-1, 'weeks').startOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
+        alert.dataStartDate = new Date(
+          moment().add(-1, 'weeks').startOf('isoWeek').format('YYYY-MM-DD z')
+        ).toDateString();
         alert.dataEndDate = new Date(moment().add(-1, 'weeks').endOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
         break;
       case AlertTrigger.MONTHLY:
-        alert.dataStartDate = new Date(moment().add(-1, 'months').startOf('month').format('YYYY-MM-DD z')).toDateString();
+        alert.dataStartDate = new Date(
+          moment().add(-1, 'months').startOf('month').format('YYYY-MM-DD z')
+        ).toDateString();
         alert.dataEndDate = new Date(moment().add(-1, 'months').endOf('month').format('YYYY-MM-DD z')).toDateString();
         break;
       default:
@@ -489,7 +515,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
   }
 
-  cancel(){
+  cancel() {
     console.log('canceled');
     this.returnEvent.emit(null);
   }
@@ -503,7 +529,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   onTriggerFreqChange(trigFreq) {
     this.alertForm.get('triggerCount').setValidators([Validators.min(1), Validators.max(9999)]);
 
-    switch(+AlertTrigger[trigFreq]) {
+    switch (+AlertTrigger[trigFreq]) {
       case AlertTrigger.DAILY:
         // notificationDateValidation parameters:
         // Count boolean, min date for validator, min date for date picker, default date
@@ -535,10 +561,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @param minDate
    * @memberof AlertSetupComponent
    */
-  notificationDateValidation(count: boolean, futureDays: number, minDate: number){
-    if(this.adjustedDate){
+  notificationDateValidation(count: boolean, futureDays: number, minDate: number) {
+    if (this.adjustedDate) {
       // setting date in datepicker to existing end date
-      this.alertForm.get('notificationEndDate').patchValue(new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z')));
+      this.alertForm
+        .get('notificationEndDate')
+        .patchValue(new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z')));
     }
     //to prevent that exisitng date from overriding ones that are set
     this.adjustedDate = false;
@@ -548,33 +576,37 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.minDate = new Date(moment().add(minDate, 'days').format('YYYY-MM-DD z'));
 
     //data start date and end date
-    if(count){
+    if (count) {
       this.alertForm.controls['start'].enable();
-      if(this.alert.dataStartDate === undefined || this.alert.trigger !== AlertTrigger.COUNT){
-        this.alertForm.get('start').patchValue([new Date(moment()
-         .format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]);
-         this.alertForm.get('start').updateValueAndValidity();
+      if (this.alert.dataStartDate === undefined || this.alert.trigger !== AlertTrigger.COUNT) {
+        this.alertForm
+          .get('start')
+          .patchValue([
+            new Date(moment().format('YYYY-MM-DD z')),
+            new Date(moment().add(1, 'years').format('YYYY-MM-DD z')),
+          ]);
+        this.alertForm.get('start').updateValueAndValidity();
       }
       this.dateRangeRequired = true;
-
-    }
-    else{
+    } else {
       this.alertForm.controls['start'].disable();
       //this.alertForm.get('start').patchValue(['', '']);
       this.dateRangeRequired = false;
     }
 
     //if the end date was set before but it is too far back
-    if(this.alert.notificationEndDate !== undefined &&
-       (new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))) < this.minDate){
-        this.adjustedDate = true;
+    if (
+      this.alert.notificationEndDate !== undefined &&
+      new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z')) < this.minDate
+    ) {
+      this.adjustedDate = true;
     }
     // if this is a new alert or the end date needed to be moved forward
-    if(this.alert.notificationEndDate === undefined || this.adjustedDate){
+    if (this.alert.notificationEndDate === undefined || this.adjustedDate) {
       // most alert types are 6 month out
       let defaultDate = new Date(moment().add(6, 'months').format('YYYY-MM-DD z'));
       //daily is only one month out
-      if(futureDays === 1 && !count){
+      if (futureDays === 1 && !count) {
         defaultDate = new Date(moment().add(1, 'months').format('YYYY-MM-DD z'));
       }
 
@@ -582,18 +614,16 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
   }
   dateValidator(daysInFuture: number): ValidatorFn {
-    return (control: AbstractControl): {[key: string]: any} | null => {
+    return (control: AbstractControl): { [key: string]: any } | null => {
       const oneDay = 24 * 60 * 60 * 1000;
-      const checkDate = new Date().getUTCMilliseconds() + (oneDay * daysInFuture);
+      const checkDate = new Date().getUTCMilliseconds() + oneDay * daysInFuture;
 
-      if(!(control && control.value)) {
+      if (!(control && control.value)) {
         return null;
       }
 
       const chosenDate = new Date(control.value).getUTCMilliseconds();
-      return chosenDate < checkDate
-        ? {invalidDate: 'Date not allowed' }
-        : null;
+      return chosenDate < checkDate ? { invalidDate: 'Date not allowed' } : null;
     };
   }
   convertToUtc(localDate: string) {
@@ -607,12 +637,14 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @param event
    * @memberof AlertSetupComponent
    */
-  validateDateRange(event: Date[]){
-    if(this.dateRangeRequired && this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]
-      && event[1] <= new Date(moment().add(1, 'days').format('YYYY-MM-DD'))){
+  validateDateRange(event: Date[]) {
+    if (
+      this.dateRangeRequired &&
+      this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT] &&
+      event[1] <= new Date(moment().add(1, 'days').format('YYYY-MM-DD'))
+    ) {
       this.validDateRange = false;
-    }
-    else{
+    } else {
       this.validDateRange = true;
     }
   }
@@ -624,8 +656,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    */
   disableFilterSelection() {
     const vals = this.alertForm.value;
-    if((vals.selectedAds === null) ||
-    (vals.catalogNumbers === null)){
+    if (vals.selectedAds === null || vals.catalogNumbers === null) {
       return false;
     }
 
@@ -633,9 +664,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       return true;
     }
 
-    return ((vals.selectedAds.length < 1) &&
-            (vals.catalogNumbers.length < 1)) ||
-            this.missingCountyMessage;
+    return (vals.selectedAds.length < 1 && vals.catalogNumbers.length < 1) || this.missingCountyMessage;
   }
 
   /**
@@ -644,39 +673,34 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @param added
    * @memberof AlertSetupComponent
    */
-  invalidRegions(added: boolean){
-    if(added){
+  invalidRegions(added: boolean) {
+    if (added) {
       this.missingCountyMessage = false;
     }
     this.selectedStates.forEach((e) => {
-      if(this.alertForm.value.counties.find(
-        c =>  c.stateName === e.stateName) === undefined){
-          this.missingCountyMessage = true;
-        }
+      if (this.alertForm.value.counties.find((c) => c.stateName === e.stateName) === undefined) {
+        this.missingCountyMessage = true;
+      }
     });
   }
 
-
-/**
- * check for catalog items > 30,000
- *
- * @param maxed
- * @memberof AlertSetupComponent
- */
+  /**
+   * check for catalog items > 30,000
+   *
+   * @param maxed
+   * @memberof AlertSetupComponent
+   */
   maxedCatalogKeys() {
     if (this.catalogsSelected === 'All') {
       this.maxCatalogKeysMessage = false;
-    }
-    else if(this.alertForm.value.catalogNumbers.length > this.maxCatalogKeys){
+    } else if (this.alertForm.value.catalogNumbers.length > this.maxCatalogKeys) {
       this.maxCatalogKeysMessage = true;
-    }
-    else {
+    } else {
       this.maxCatalogKeysMessage = false;
     }
   }
 
-
-  processNewAlert(): CreateAlertViewModel{
+  processNewAlert(): CreateAlertViewModel {
     const ret: CreateAlertViewModel = {
       name: this.alertForm.value.alertName,
       trigger: this.alertForm.value.triggerSelection as AlertTrigger,
@@ -688,13 +712,13 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
-      alertsEmailSharing: this.alertForm.value.alertsEmailSharing
+      alertsEmailSharing: this.alertForm.value.alertsEmailSharing,
     };
 
     return ret;
   }
 
-  processOldAlert(): AlertViewModel{
+  processOldAlert(): AlertViewModel {
     const emailSharingList = this.processEmails();
     const ret: AlertViewModel = {
       name: this.alertForm.value.alertName,
@@ -708,12 +732,11 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
-      emailSharing: emailSharingList
+      emailSharing: emailSharingList,
     };
 
     return ret;
   }
-
 
   /**
    * Format list of emails to with the additional information required.
@@ -731,23 +754,20 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     const deletedEmails: EmailSharingModel[] = [];
     const keptEmails: EmailSharingModel[] = [];
 
-    if(enteredEmails.length !== 0) {
-      enteredEmails = enteredEmails.map(addr => addr.toLowerCase());
+    if (enteredEmails.length !== 0) {
+      enteredEmails = enteredEmails.map((addr) => addr.toLowerCase());
       enteredEmails = [...new Set(enteredEmails)];
-    }
-    else{
+    } else {
       enteredEmails = [];
     }
 
     const newEmails: string[] = enteredEmails;
-    if(this.alert.emailSharing !== undefined &&
-        this.alert.emailSharing !== null){
+    if (this.alert.emailSharing !== undefined && this.alert.emailSharing !== null) {
       //sort emails into 3 groups
       existingEmails.forEach((email) => {
-        if(enteredEmails.indexOf(email.email.toLowerCase()) === -1){
+        if (enteredEmails.indexOf(email.email.toLowerCase()) === -1) {
           deletedEmails.push(email);
-        }
-        else{
+        } else {
           newEmails.splice(newEmails.indexOf(email.email.toLowerCase()), 1);
           keptEmails.push(email);
         }
@@ -758,7 +778,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
           email: email.email,
           alertSharingGuid: email.alertSharingGuid,
           sendWelcomeNotification: false,
-          isDeleted: true
+          isDeleted: true,
         });
       });
     }
@@ -768,7 +788,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
         email: email.email,
         alertSharingGuid: email.alertSharingGuid,
         sendWelcomeNotification: email.sendWelcomeNotification,
-        isDeleted: false
+        isDeleted: false,
       });
     });
 
@@ -777,7 +797,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
         email: emailAddress,
         alertSharingGuid: null,
         sendWelcomeNotification: true,
-        isDeleted: false
+        isDeleted: false,
       });
     });
 
@@ -789,48 +809,46 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    *
    * @memberof AlertSetupComponent
    */
-  validateEmailList(){
-    if (this.emails.length <= 0){
+  validateEmailList() {
+    if (this.emails.length <= 0) {
       this.validEmailList = true;
       return;
     }
     let invalidEntry = false;
 
-    this.emails.forEach(element => {
-
+    this.emails.forEach((element) => {
       element = element.toLowerCase();
-      if((element.match(this.emailRegex) ? element.match(this.emailRegex).length : 0) <= 0){
+      if ((element.match(this.emailRegex) ? element.match(this.emailRegex).length : 0) <= 0) {
         this.validEmailList = false;
         invalidEntry = true;
       }
     });
-    if (!invalidEntry){
+    if (!invalidEntry) {
       this.validEmailList = true;
     }
   }
 
-  newEmail(address){
+  newEmail(address) {
     return address;
   }
 
-  onAdd(event: string){
+  onAdd(event: string) {
     this.emails.push(event.toLowerCase());
     this.validateEmailList();
   }
 
-  onRemove(event){
-    this.emails = this.emails.filter(e => e !== event.value);
+  onRemove(event) {
+    this.emails = this.emails.filter((e) => e !== event.value);
     this.validateEmailList();
   }
 
   onCheckChange(event) {
     /* Selected */
-    if(event.target.checked){
+    if (event.target.checked) {
       // Add a new control in the arrayForm
       this.alertForm.value.selectedAds.push(+event.target.value);
-    }
+    } else {
     /* unselected */
-    else{
       this.alertForm.value.selectedAds.splice(this.alertForm.value.selectedAds.indexOf(+event.target.value), 1);
     }
   }
@@ -844,7 +862,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   searchCommodities(term) {
     let searchTerm: string = term.term;
     // To return to the buffered scroll
-    if(searchTerm === ''){
+    if (searchTerm === '') {
       this.catalogSearching = false;
       this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
       return;
@@ -852,48 +870,39 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.catalogSearching = true;
     // Filter catalog numbers and show ALL matches
     searchTerm = searchTerm.toLowerCase();
-    const filteredArray = this.catalogNumberSelect.filter(
-      (it) => {
-        const commodity = it.commodity ? it.commodity : '';
-        return commodity.toLowerCase().indexOf(searchTerm) > -1
-      || it.catalogKey.toLowerCase().indexOf(searchTerm) > -1;
-    }
-    );
+    const filteredArray = this.catalogNumberSelect.filter((it) => {
+      const commodity = it.commodity ? it.commodity : '';
+      return commodity.toLowerCase().indexOf(searchTerm) > -1 || it.catalogKey.toLowerCase().indexOf(searchTerm) > -1;
+    });
     this.catalogNumberBuffer = filteredArray;
   }
 
-  searchFn(term: string, item: CatalogViewModel){
+  searchFn(term: string, item: CatalogViewModel) {
     // This only applies to the filtered array but is needed for ng-select
     term = term.toLowerCase();
     const commodity = item.commodity ? item.commodity : '';
-    return commodity.toLowerCase().indexOf(term) > -1
-    || item.catalogKey.toLowerCase().indexOf(term) > -1;
+    return commodity.toLowerCase().indexOf(term) > -1 || item.catalogKey.toLowerCase().indexOf(term) > -1;
   }
 
-  searchStates(term: string, item: RegionalFiltersViewModel){
+  searchStates(term: string, item: RegionalFiltersViewModel) {
     term = term.toLowerCase();
     const code = item.stateCode.toLowerCase();
     const name = item.stateName.toLowerCase();
-    return code.indexOf(term) > - 1 ||
-      name.indexOf(term) > -1;
+    return code.indexOf(term) > -1 || name.indexOf(term) > -1;
   }
 
-  searchCounties(term: string, item: CountyViewModel){
+  searchCounties(term: string, item: CountyViewModel) {
     term = term.toLowerCase();
     const code = item.countyId.toString();
     const name = item.countyName.toLowerCase();
-    const state = item.stateName.toLowerCase() + ' ' +
-    item.stateCode.toLowerCase();
-    return (code.indexOf(term) > - 1
-    || name.indexOf(term) > -1
-    || state.indexOf(term) > -1);
+    const state = item.stateName.toLowerCase() + ' ' + item.stateCode.toLowerCase();
+    return code.indexOf(term) > -1 || name.indexOf(term) > -1 || state.indexOf(term) > -1;
   }
 
   checkCompanies() {
-    if(!this.searchSelection){
+    if (!this.searchSelection) {
       return null;
-    }
-    else{
+    } else {
       return [];
     }
   }
@@ -904,16 +913,16 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @memberof AlertSetupComponent
    */
   sortCommodities() {
-    if(!this.searchSelection){
+    if (!this.searchSelection) {
       return null;
     }
     // All selected to empty array
     const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
-    if(selectedCatalogs.length === this.catalogNumberSelect.length || this.largeSelectAll){
+    if (selectedCatalogs.length === this.catalogNumberSelect.length || this.largeSelectAll) {
       return [];
     }
     // Catalog numbers into lists under commodity names
-    return selectedCatalogs.map(x => x.catalogKey);
+    return selectedCatalogs.map((x) => x.catalogKey);
   }
 
   /**
@@ -924,31 +933,31 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    *
    * @memberof AlertSetupComponent
    */
-  sortRegions(){
-    if(!this.searchSelection){
+  sortRegions() {
+    if (!this.searchSelection) {
       return null;
     }
-    if(this.regionalSelectAll){
+    if (this.regionalSelectAll) {
       return [];
     }
     const regionsCreate = [];
     const counties = this.alertForm.value.counties;
 
-    this.selectedStates.forEach(element => {
+    this.selectedStates.forEach((element) => {
       // find the selected counties for the state
-      const stateCounties = counties.filter(county => county.stateName === element.stateName);
-      const currentCounty= {
+      const stateCounties = counties.filter((county) => county.stateName === element.stateName);
+      const currentCounty = {
         state: element.stateCode,
-        counties: []
+        counties: [],
       } as RegionalViewModel;
 
-      stateCounties.forEach(county => {
+      stateCounties.forEach((county) => {
         //if a whole state is selected, map its county list into just uds
-        if(county.counties !== undefined){
-          currentCounty.counties = county.counties.map(x => x.countyId);
+        if (county.counties !== undefined) {
+          currentCounty.counties = county.counties.map((x) => x.countyId);
         }
         // or push ids back one by one if individual counties are selected.
-        else{
+        else {
           currentCounty.counties.push(county.countyId);
         }
       });
@@ -960,30 +969,29 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   selectAllCatalogs() {
     const largeListThreshhold = 100000;
     // Showing large selections in the dropdown causes lag and crashes.
-    if(this.catalogNumberSelect.length > largeListThreshhold){
+    if (this.catalogNumberSelect.length > largeListThreshhold) {
       this.largeSelectAll = true;
       this.catalogNumberBuffer = [];
       this.catalogNumberSelect = [];
       // setting to empty strings allows "All Selected" card to show without any selection.
       this.alertForm.patchValue({
-        catalogNumbers: ['']
+        catalogNumbers: [''],
       });
-    }
-    else{
+    } else {
       console.log(this.catalogNumberSelect);
       this.alertForm.patchValue({
-          catalogNumbers: this.catalogNumberSelect
-        });
+        catalogNumbers: this.catalogNumberSelect,
+      });
     }
   }
 
   removeCatalog() {
     this.maxedCatalogKeys();
 
-    if(this.largeSelectAll){
+    if (this.largeSelectAll) {
       // setting to empty strings allows "All Selected" card to show without any selection.
       this.alertForm.patchValue({
-        catalogNumbers: ['']
+        catalogNumbers: [''],
       });
     }
   }
@@ -1002,60 +1010,52 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    */
   selectState(selection: RegionalFiltersViewModel) {
     // need to clear away the empty strings used for the "select all" label
-    if(this.regionalSelectAll){
-      this.alertForm.patchValue(
-        {
-          states: [selection],
-          counties: []
-        }
-      );
+    if (this.regionalSelectAll) {
+      this.alertForm.patchValue({
+        states: [selection],
+        counties: [],
+      });
     }
     // Populate state name and code  to each county for searching
-    selection.counties.forEach(element => {
+    selection.counties.forEach((element) => {
       element.stateName = selection.stateName;
       element.stateCode = selection.stateCode;
     });
     // add state to the list
     this.selectedStates = [...this.selectedStates, selection];
     this.alertForm.patchValue({
-      counties: [...this.alertForm.value.counties,selection]
+      counties: [...this.alertForm.value.counties, selection],
     });
-   this.regionalSelectAll = false;
-   return selection;
+    this.regionalSelectAll = false;
+    return selection;
   }
 
-  selectAllStates(){
+  selectAllStates() {
     this.regionalSelectAll = true;
     this.selectedStates = [];
     // setting to empty strings allows "All Selected" card to show without any selection.
-    this.alertForm.patchValue(
-      {
-        states: [''],
-        counties: ['']
-      }
-    );
+    this.alertForm.patchValue({
+      states: [''],
+      counties: [''],
+    });
   }
 
-  selectAllCounties(){
+  selectAllCounties() {
     this.alertForm.patchValue({
-      counties: this.selectedStates
+      counties: this.selectedStates,
     });
     this.missingCountyMessage = false;
   }
 
-  removeState(selection){
-    this.selectedStates = this.selectedStates.filter(
-      s => s.stateCode !== selection.value.stateCode
-    );
-    const remainingCounties = this.alertForm.value.counties.filter(
-      s => s.stateCode !== selection.value.stateCode
-    );
+  removeState(selection) {
+    this.selectedStates = this.selectedStates.filter((s) => s.stateCode !== selection.value.stateCode);
+    const remainingCounties = this.alertForm.value.counties.filter((s) => s.stateCode !== selection.value.stateCode);
     this.alertForm.patchValue({
-      counties: remainingCounties
+      counties: remainingCounties,
     });
   }
 
-  onScrollToEnd(){
+  onScrollToEnd() {
     this.loadMore();
   }
 
@@ -1066,10 +1066,10 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @memberof AlertSetupComponent
    */
   onScroll({ end }) {
-    if(this.catalogNumberSelect.length <= this.catalogNumberBuffer.length){
+    if (this.catalogNumberSelect.length <= this.catalogNumberBuffer.length) {
       return;
     }
-    if(end + this.fetchMore >= this.catalogNumberBuffer.length) {
+    if (end + this.fetchMore >= this.catalogNumberBuffer.length) {
       this.loadMore();
     }
   }
@@ -1079,14 +1079,14 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    *
    * @memberof AlertSetupComponent
    */
-  loadMore(){
-    if(this.catalogSearching) {
+  loadMore() {
+    if (this.catalogSearching) {
       return;
     }
     const next = this.catalogNumberSelect[this.catalogNumberBuffer.length];
-    const more = this.catalogNumberSelect.slice(this.catalogNumberBuffer.length)
+    const more = this.catalogNumberSelect
+      .slice(this.catalogNumberBuffer.length)
       .filter((x) => x.commodity === next.commodity);
     this.catalogNumberBuffer = this.catalogNumberBuffer.concat(more);
   }
-
 }

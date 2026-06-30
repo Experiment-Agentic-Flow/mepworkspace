@@ -135,6 +135,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
   externalFilterState = input<ModelFilterState | undefined>(undefined);
   loading = input(false);
   autoSelectEnabled = input(true);
+  showLinkTo3DToggle = input(true);
   itemCount = input(1000);
 
   // External selection input (from parent component - for viewer selection sync)

@@ -109,9 +109,12 @@ describe('BomGridComponent', () => {
     });
 
     it('should call setBomGroupColumns with default visible DX fields on init', () => {
-      expect(bomDataSourceServiceMock.setBomGroupColumns).toHaveBeenCalledWith(
-        ['productName', 'domain', 'category', 'size']
-      );
+      expect(bomDataSourceServiceMock.setBomGroupColumns).toHaveBeenCalledWith([
+        'productName',
+        'domain',
+        'category',
+        'size',
+      ]);
     });
   });
 
@@ -256,7 +259,9 @@ describe('BomGridComponent', () => {
 
       it('should not throw when localStorage.setItem throws', () => {
         // Arrange
-        jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
+        jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+          throw new Error('QuotaExceededError');
+        });
 
         // Act & Assert
         expect(() => component.stateStoring.customSave!({ columns: [] })).not.toThrow();
@@ -344,9 +349,7 @@ describe('BomGridComponent', () => {
       const gridInstance = createGridInstance();
       // Simulate individual-row path in onSelectionChanged being triggered after selectRows
       gridInstance.option.mockReturnValue(['id', '=', sampleItems[0].id]);
-      gridInstance.getVisibleRows.mockReturnValue([
-        { rowType: 'data', key: sampleItems[0].id, data: sampleItems[0] },
-      ]);
+      gridInstance.getVisibleRows.mockReturnValue([{ rowType: 'data', key: sampleItems[0].id, data: sampleItems[0] }]);
       gridInstance.isRowSelected.mockReturnValue(true);
       component.dataGrid = { instance: gridInstance } as any;
       const emitSpy = jest.spyOn(component.itemsSelected, 'emit');
@@ -785,6 +788,76 @@ describe('BomGridComponent', () => {
       // Assert � service not called (guard in syncBomGroupFieldsWithGrid)
       expect(bomDataSourceServiceMock.setBomGroupColumns).not.toHaveBeenCalled();
     }));
+  });
+
+  describe('onCellPrepared', () => {
+    it('should set cursor to default when rowType is header, column exists, and allowSorting is false', () => {
+      // Arrange
+      const cellElement = document.createElement('th');
+      const event = { rowType: 'header', column: { allowSorting: false }, cellElement };
+
+      // Act
+      component.onCellPrepared(event);
+
+      // Assert
+      expect(cellElement.style.cursor).toBe('default');
+    });
+
+    it('should not modify cursor when rowType is not header', () => {
+      // Arrange
+      const cellElement = document.createElement('td');
+      const event = { rowType: 'data', column: { allowSorting: false }, cellElement };
+
+      // Act
+      component.onCellPrepared(event);
+
+      // Assert
+      expect(cellElement.style.cursor).toBe('');
+    });
+
+    it('should not modify cursor when column is null', () => {
+      // Arrange
+      const cellElement = document.createElement('th');
+      const event = { rowType: 'header', column: null, cellElement };
+
+      // Act
+      component.onCellPrepared(event);
+
+      // Assert
+      expect(cellElement.style.cursor).toBe('');
+    });
+
+    it('should not modify cursor when allowSorting is true', () => {
+      // Arrange
+      const cellElement = document.createElement('th');
+      const event = { rowType: 'header', column: { allowSorting: true }, cellElement };
+
+      // Act
+      component.onCellPrepared(event);
+
+      // Assert
+      expect(cellElement.style.cursor).toBe('');
+    });
+
+    it('should not modify cursor when allowSorting is undefined', () => {
+      // Arrange
+      const cellElement = document.createElement('th');
+      const event = { rowType: 'header', column: {}, cellElement };
+
+      // Act
+      component.onCellPrepared(event);
+
+      // Assert
+      expect(cellElement.style.cursor).toBe('');
+    });
+
+    it('should not throw when cellElement is null', () => {
+      // Arrange
+      const event = { rowType: 'header', column: { allowSorting: false }, cellElement: null };
+
+      // Act & Assert
+      expect(() => component.onCellPrepared(event)).not.toThrow();
+    });
   });
 
   describe('destroy cleanup', () => {

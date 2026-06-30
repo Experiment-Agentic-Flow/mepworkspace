@@ -22,12 +22,17 @@ export class TargetFieldDropdownComponent {
     onHidden: () => this.searchText.set(''),
   };
   protected readonly filteredOptions = computed(() => {
-    const q = this.searchText().toLowerCase();
+    const q = this.searchText().trim().toLowerCase();
     return q ? this.options().filter((o) => o.toLowerCase().includes(q)) : this.options();
   });
 
   protected onSearchChange(value: string): void {
     this.searchText.set(value);
+    // Reposition dropdown after content size changes
+    setTimeout(() => {
+      this.dropDownBtn?.instance.getDataSource()?.reload();
+      (this.dropDownBtn?.instance as any)._popup?.repaint();
+    });
   }
 
   protected selectItem(option: string): void {
