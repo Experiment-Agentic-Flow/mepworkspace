@@ -95,17 +95,17 @@ export abstract class AutocountApi {
   abstract drawAndSaveSearchResults(resultsToDraw: ResultsToDraw);
 
   /**
-   * Observable that emits when the review panel's Draw & Close action is triggered while a designation
-   * template is active. The designation panel subscribes to this instead of receiving a callback via `@Input`.
+   * Observable that emits when the review panel's Draw & Close action is triggered while a review
+   * panel template is active. The template component subscribes to this instead of receiving a callback via `@Input`.
    */
   readonly drawAndCloseRequested$: Observable<ResultsToDraw>;
 
   /**
-   * Template registered by a consumer (e.g. hcui) to render inside the autocount review panel's designation slot.
-   * Set via `registerDesignationTemplate()` after view init, matching the `setRightCanvasPanel` pattern.
+   * Template registered by a consumer (e.g. hcui) to render inside the autocount review panel slot.
+   * Set via `registerReviewPanelTemplate()` after view init, matching the `setRightCanvasPanel` pattern.
    */
-  readonly designationTemplate: Signal<TemplateRef<any> | null>;
+  readonly reviewPanelTemplate: Signal<TemplateRef<any> | null>;
 
-  abstract registerDesignationTemplate(ref: TemplateRef<any>): void;
+  abstract registerReviewPanelTemplate(ref: TemplateRef<any>): void;
 
 }

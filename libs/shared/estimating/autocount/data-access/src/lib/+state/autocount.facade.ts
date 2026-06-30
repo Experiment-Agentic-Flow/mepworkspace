@@ -64,8 +64,8 @@ export class AutocountFacade {
   private readonly _drawAndCloseSubject = new Subject<ResultsToDraw>();
   readonly drawAndCloseRequested$ = this._drawAndCloseSubject.asObservable();
 
-  private readonly _designationTemplate = signal<TemplateRef<any> | null>(null);
-  readonly designationTemplate: Signal<TemplateRef<any> | null> = this._designationTemplate.asReadonly();
+  private readonly _reviewPanelTemplate = signal<TemplateRef<any> | null>(null);
+  readonly reviewPanelTemplate: Signal<TemplateRef<any> | null> = this._reviewPanelTemplate.asReadonly();
 
   constructor(
     private readonly store: Store<AutocountPartialState>,
@@ -86,8 +86,8 @@ export class AutocountFacade {
     this._drawAndCloseSubject.next(resultsToDraw);
   }
 
-  registerDesignationTemplate(ref: TemplateRef<any>): void {
-    this._designationTemplate.set(ref);
+  registerReviewPanelTemplate(ref: TemplateRef<any>): void {
+    this._reviewPanelTemplate.set(ref);
   }
 
   resetContext() {

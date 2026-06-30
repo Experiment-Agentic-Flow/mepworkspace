@@ -6,22 +6,21 @@ import { Directive, Input, TemplateRef } from '@angular/core';
  * Usage:
  * ```html
  * <mep-autocount-review-panel ...>
- *   <ng-template mepAutocountPanelTemplate="designation">
- *     <!-- custom designation content provided from outside the autocount domain -->
+ *   <ng-template mepAutocountReviewPanelTemplate="review">
+ *     <!-- custom review panel content provided from outside the autocount domain -->
  *   </ng-template>
  * </mep-autocount-review-panel>
  * ```
  *
  * Supported slot names:
- *  - `"designation"` — replaces the annotation-options designation card rendered when
- *    `designationLinkAutocount() && isLinkedItem()` is true.
+ *  - `"review"` — replaces the annotation-options card rendered inside the review panel.
  */
 @Directive({
-  selector: '[mepAutocountPanelTemplate]',
+  selector: '[mepAutocountReviewPanelTemplate]',
   standalone: false,
 })
 export class MepAutocountPanelTemplateDirective {
-  @Input('mepAutocountPanelTemplate') templateName: string;
+  @Input('mepAutocountReviewPanelTemplate') templateName: string;
 
   constructor(public tRef: TemplateRef<any>) {}
 }

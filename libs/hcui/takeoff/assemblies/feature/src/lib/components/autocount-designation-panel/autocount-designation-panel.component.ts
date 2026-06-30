@@ -9,16 +9,25 @@ import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 
 /**
- * HCUI-specific content for the autocount designation slot in `mep-autocount-review-panel`.
+ * HCUI-specific content rendered inside the autocount review panel slot.
  *
- * Usage — place this inside `mep-main-graphical-takeoff` wrapped in the designation template slot:
+ * Usage — declare as a sibling of `mep-main-graphical-takeoff` and register the template
+ * reference via `AutocountFacade.registerReviewPanelTemplate()` in `ngAfterViewInit`:
  *
  * ```html
- * <mep-main-graphical-takeoff ...>
- *   <ng-template mepAutocountPanelTemplate="designation">
- *     <mep-autocount-designation-panel />
- *   </ng-template>
- * </mep-main-graphical-takeoff>
+ * <mep-main-graphical-takeoff ...></mep-main-graphical-takeoff>
+ *
+ * <ng-template #reviewPanelTemplate>
+ *   <mep-autocount-designation-panel />
+ * </ng-template>
+ * ```
+ *
+ * ```typescript
+ * @ViewChild('reviewPanelTemplate') private readonly reviewPanelTemplate: TemplateRef<any>;
+ *
+ * ngAfterViewInit(): void {
+ *   this.autocountFacade.registerReviewPanelTemplate(this.reviewPanelTemplate);
+ * }
  * ```
  */
 @Component({
