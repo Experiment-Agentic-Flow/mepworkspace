@@ -127,7 +127,7 @@ export class ProjectsFilterPanelContentComponent {
   readonly projectTypePicklist = signal<Array<{ value: string; label: string }>>([]);
 
   constructor() {
-    this.pickListFacade.getPickList(['Status', 'projectType']);
+    this.pickListFacade.getPickList(['status', 'projectType']);
 
     this.pickListFacade.picklist$
       .pipe(takeUntilDestroyed())
