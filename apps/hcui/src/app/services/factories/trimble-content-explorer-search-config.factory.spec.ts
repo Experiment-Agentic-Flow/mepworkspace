@@ -81,14 +81,16 @@ describe('TrimbleContentExplorerSearchConfigFactory', () => {
     featureFlagsApi.isUkLicenseFlag$ = of(false);
     const subject = TestBed.inject(TrimbleContentExplorerSearchConfigFactory);
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
-    
+
     const spy = jest.spyOn(componentSearchConfigFactory, 'getSearchConfig').mockReturnValue(of({} as any));
 
     const firstObservable$ = subject.getSearchConfigs();
-    
     const secondObservable$ = subject.getSearchConfigs();
 
     expect(firstObservable$).toBe(secondObservable$);
+
+    firstObservable$.subscribe();
+    secondObservable$.subscribe();
 
     expect(spy).toHaveBeenCalledTimes(1);
   });
