@@ -65,8 +65,6 @@ export class AutocountFacade {
   private readonly _reviewPanelData = signal<AutocountReviewPanelData | null>(null);
   readonly reviewPanelData: Signal<AutocountReviewPanelData | null> = this._reviewPanelData.asReadonly();
 
-  readonly useTakeoffDesignation = signal<boolean | null>(null);
-
   constructor(
     private readonly store: Store<AutocountPartialState>,
     private readonly actions$: Actions,

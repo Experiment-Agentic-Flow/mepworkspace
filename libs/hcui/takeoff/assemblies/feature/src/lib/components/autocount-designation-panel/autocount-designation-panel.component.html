@@ -8,7 +8,7 @@
           type="checkbox"
           id="useTakeoffDesignationCheckbox"
           [ngModel]="useTakeoffDesignation()"
-          (ngModelChange)="useTakeoffDesignation.set($event)"
+          (ngModelChange)="setUseTakeoffDesignation($event)"
         />
         <label for="useTakeoffDesignationCheckbox" class="wbs-designation-toggle__label">{{ t('takeoffDesignationLabel') }}</label>
       </div>

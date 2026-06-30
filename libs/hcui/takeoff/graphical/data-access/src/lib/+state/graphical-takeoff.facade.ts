@@ -5,7 +5,6 @@ import { Observable } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffPartialState } from './graphical-takeoff.reducer';
 import * as GraphicalTakeoffSelectors from './graphical-takeoff.selectors';
-import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +22,4 @@ export class GraphicalTakeoffFacade {
   updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
     this.store.dispatch(GraphicalTakeoffActions.updateTakeoff({ updateTakeoffInformation }));
   }
-
- 
- 
 }

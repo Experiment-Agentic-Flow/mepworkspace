@@ -23,8 +23,7 @@
           [hasBottomPanel]="true"
           [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
           (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
-        >
-        </mep-main-graphical-takeoff>
+        />
       </as-split-area>
       @if (showBottomPanel$ | async) {
         <as-split-area
