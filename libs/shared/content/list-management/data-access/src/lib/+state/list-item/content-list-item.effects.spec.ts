@@ -109,13 +109,11 @@ describe('ContentListItemEffects', () => {
       };
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ContentListSelectors.getSelectedList, { id: '' } as any);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
     });
 
     it('should make a request to save the updated item', () => {
       const selectedListId = 'selected-list-id';
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
-
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
       const subject = TestBed.inject(ContentListItemEffects);
@@ -129,8 +127,6 @@ describe('ContentListItemEffects', () => {
     });
 
     it('should dispatch a failure action when the item failed to be updated', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(throwError(() => 'failed'));
       const subject = TestBed.inject(ContentListItemEffects);
@@ -145,8 +141,6 @@ describe('ContentListItemEffects', () => {
     });
 
     it('should dispatch a success action with the id of the item that was successfully updated', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
       const subject = TestBed.inject(ContentListItemEffects);
@@ -158,6 +152,40 @@ describe('ContentListItemEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(ListItemActions.itemUpdatedSuccess({ itemId: 'item-id' }));
+    });
+
+    it('should dispatch a failure action when the item list id failed to be updated', () => {
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(listManagementService, 'updateItem').mockReturnValue(throwError(() => 'failed'));
+      const subject = TestBed.inject(ContentListItemEffects);
+      subject.itemUpdated$.subscribe((action) => emits.push(action));
+      const emits = [];
+      const updatesInludingListId = {
+        listId: 'new list id'
+      };
+
+      // Act
+      actions$.next(ListItemActions.itemUpdated({ listId: 'list-id-1', itemId: 'item-id', updates: updatesInludingListId }));
+
+      // Assert
+      expect(emits[0]).toEqual(ListItemActions.itemListIdUpdatedFailure());
+    });
+
+    it('should dispatch a success action when item list id that was successfully updated', () => {
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
+      const subject = TestBed.inject(ContentListItemEffects);
+      const emits = [];
+      subject.itemUpdated$.subscribe((action) => emits.push(action));
+      const updatesInludingListId = {
+        listId: 'new list id'
+      };
+
+      // Act
+      actions$.next(ListItemActions.itemUpdated({ listId: 'list-id-1', itemId: 'item-id', updates: updatesInludingListId }));
+
+      // Assert
+      expect(emits[0]).toEqual(ListItemActions.itemListIdUpdatedSuccess());
     });
   });
 
@@ -460,7 +488,7 @@ describe('ContentListItemEffects', () => {
 
       const emits = [];
       subject.sanitizedItemsCount$.subscribe((action) => emits.push(action));
-      
+
       // Act
       actions$.next(ListsActions.loadLists({ categories: [], entityId: undefined }));
 
@@ -475,13 +503,13 @@ describe('ContentListItemEffects', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ContentListSelectors.getCategories, ['Category1', 'Category2']);
       jest.spyOn(serviceStub, 'sanitizedItemsCount').mockReturnValue(throwError(() => new Error('error')));
-      
+
       const emits = [];
       subject.sanitizedItemsCount$.subscribe((action) => emits.push(action));
 
       // Act
       actions$.next(ListsActions.loadLists({ categories: [], entityId: undefined }));
-      
+
       // Asert
       expect(emits[0]).toEqual(ListItemActions.sanitizedItemsCountFailure());
     });

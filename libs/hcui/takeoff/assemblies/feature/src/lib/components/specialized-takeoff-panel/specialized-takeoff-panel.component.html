@@ -51,6 +51,12 @@
                         [stageType]="SpecializedTakeoffStages.Accessories"
                       ></mep-specialized-stage-items>
                     }
+                    <!-- Wiring Stage -->
+                    @else if (item.key === SpecializedTakeoffStages.Wiring) {
+                      <mep-specialized-stage-items
+                        [stageType]="SpecializedTakeoffStages.Wiring"
+                      ></mep-specialized-stage-items>
+                    }
                   </div>
                 </dx-accordion>
               </div>

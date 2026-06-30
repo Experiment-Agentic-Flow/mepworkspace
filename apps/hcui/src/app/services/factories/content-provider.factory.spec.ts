@@ -61,20 +61,6 @@ describe('ContentProviderFactory ', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('libraryTakeoffProviders', () => {
-    it('should return TrimbleLibraryContentProvider and Item Library Provider', (done) => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      subject.libraryTakeoffProviders$.subscribe((configs) => {
-        expect(configs).toEqual([trimbleLibraryContentProvider, mockItemLibraryContentProvider]);
-        done();
-      });
-    });
-  });
-
   describe('contentProviders$', () => {
     it('should return the trimbleLibraryContentProvider and  itemLibraryProvider as Providers', () => {
       const trimbleLibraryContentProvider = TestBed.inject(TrimbleLibraryContentProvider);

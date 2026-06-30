@@ -254,8 +254,8 @@ export class AnnotationObjectInfo {
     ];
     return Boolean(
       annotation &&
-        annotation.type !== AnnotationType.line &&
-        allowedTypes.includes(annotation.groupType?.toLowerCase())
+      annotation.type !== AnnotationType.line &&
+      allowedTypes.includes(annotation.groupType?.toLowerCase())
     );
   }
 
@@ -289,7 +289,7 @@ export class AnnotationObjectInfo {
     return Boolean(this.getNonPendingMultiDrawingLink(annotations));
   }
 
-  private getNonPendingMultiDrawingLink(annotations: Annotation[]) {
+  getNonPendingMultiDrawingLink(annotations: Annotation[]) {
     if (!Array.isArray(annotations)) {
       return undefined;
     }

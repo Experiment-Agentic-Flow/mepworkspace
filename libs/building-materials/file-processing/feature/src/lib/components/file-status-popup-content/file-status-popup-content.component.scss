@@ -1,13 +1,14 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-
 .step-row {
   font-weight: $font_weight_semi_bold;
   line-height: 24px;
   font-size: $font-size-14;
+  cursor: pointer;
 
   &.notstarted {
     color: $col_neutral_gray_6;
+    cursor: not-allowed;
   }
 
   &.processing,

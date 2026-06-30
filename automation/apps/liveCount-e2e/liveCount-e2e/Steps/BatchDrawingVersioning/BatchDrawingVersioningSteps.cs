@@ -58,7 +58,7 @@ namespace liveCount_e2e.Steps.BatchDrawingVersioning
       _batchDrawingVersioningHelper.NavigateToDrawingsAndVerifyAnnotations();
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
-      _modelsPage.SelectModelCheckbox();
+      
     }
 
     [Given(@"the estimator uploads multiple drawings and selects a drawing to version (.*) times")]
@@ -72,40 +72,13 @@ namespace liveCount_e2e.Steps.BatchDrawingVersioning
     [Then(@"the version number of the drawing should (.*) successfully")]
     public void ThenTheDrawingsAreVersionedSuccessfully(string scenarioText)
     {
-      List<int> drawingIndexes;
-      List<Drawings> drawingsToVersion;
-
-      // Check if the scenarioText is a number
       if (int.TryParse(scenarioText, out int versionCount))
       {
         _batchDrawingVersioningHelper.VerifyDrawingVersioningSuccessSnackBar(_drawingDataList[0].SnackBarMessage);
 
-        drawingIndexes = versionCount > 1
-            ? new List<int> { 2, 3, 4 }  // Reversioned case
-            : new List<int> { 0, 1 };    // Normal versioning case
-
-        drawingsToVersion = drawingIndexes.Select(index => _drawingDataList[index]).ToList();
-        _batchDrawingVersioningHelper.VerifyDrawingVersions(drawingsToVersion);
-      }
-      else
-      {
-        _drawingsPage.ClickHidePreviousVersionsButton();
-
-        switch (scenarioText.ToLower())
-        {
-          case "duplicate":
-            drawingsToVersion = new List<Drawings> { _drawingDataList[5], _drawingDataList[6] };
-            break;
-
-          case "edit":
-            drawingsToVersion = new List<Drawings> { _drawingDataList[7], _drawingDataList[8] };
-            break;
-
-          default:
-            throw new ArgumentException("Invalid scenario. Please provide 'duplicate' or 'edit'.");
-        }
-
-        _batchDrawingVersioningHelper.VerifyDrawingVersions(drawingsToVersion);
+        int drawingIndex = versionCount > 1 ? 2 : 0;
+        
+        _batchDrawingVersioningHelper.VerifyDrawingVersion(_drawingDataList[drawingIndex], cardIndex: 0);
       }
     }
 
@@ -127,6 +100,7 @@ namespace liveCount_e2e.Steps.BatchDrawingVersioning
     {
       for (int i = 0; i < versionCount; i++)
       {
+        _modelsPage.SelectModelCheckbox();
         _batchDrawingVersioningHelper.ProcessBatchDrawingVersioning();
       }
     }

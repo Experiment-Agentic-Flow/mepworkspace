@@ -89,6 +89,9 @@
     "applyChanges": "Wijzigingen toepassen",
     "warningMessage": "At least one property must be selected"
   },
+  "mergeTakeoff": {
+    "toolbarIconDisabledTooltip": "Selecteer twee of meer items om samen te voegen"
+  },
   "deleteTakeoff": {
     "deleteEnabled": "Item(s) of element(en) verwijderen",
     "deleteDisabled": "Selecteer item(s) of element(en) om te verwijderen",
