@@ -55,9 +55,9 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
       const variables = assemblyDto.variables ?? [];       
       const usedVariableNames: string[] = [];
       
-      assemblyDto.members.forEach((member) => {
+      (assemblyDto.members ?? []).forEach((member) => {
         if (member.memberType === AssemblyMemberType.Lookup) {
-          member.lookupVariables.forEach((variableName) => {
+          (member.lookupVariables ?? []).forEach((variableName) => {
             if (!usedVariableNames.includes(variableName)) {
               usedVariableNames.push(variableName);
             }

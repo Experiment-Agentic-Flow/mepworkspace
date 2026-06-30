@@ -67,8 +67,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
 
   showingChangeMemberBrowserPopup: boolean;
   showingAddPickListBrowserPopup: boolean;
-  chooseItemDialogLabel = "";
-  choosePickListDialogLabel = "";
   memberItemsUnitErrorText = "";
   pickListColumnInfos: SimpleColumnInfo[] = [];
   pickListRowMoreMenuItems: DropdownItem[] = [];
@@ -195,8 +193,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
     this.loadPickListMoreMenu();
     this.initializeEmptyStates();    
     this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
-    this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
-    this.choosePickListDialogLabel = this.translation.translate("addFromCostLibraryBrowser.choosePickListItemForAssembly");
     this.initLabelsFromMemberType(this.assemblyMember.memberType);
   }
 
@@ -265,7 +261,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
 
   showChangeMemberBrowserPopup() {
     this.browserSingleSelectData = new BrowserSingleSelectData();
-    this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items ? this.assemblyMember.items[0]?.itemId : "";
+    this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items?.length ? this.assemblyMember.items[0]?.itemId : undefined;
     this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
     this.browserSingleSelectData.dialogTitle = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
 

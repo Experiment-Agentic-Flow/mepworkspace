@@ -68,6 +68,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   selectedWbsItem: WbsItem
 
   @Input() tabResize: boolean
+  // Prefix for the empty-state element ids; defaults to the original hardcoded value so existing
+  // selectors keep working, and can be overridden to keep ids unique when reused per instance.
+  @Input() emptyStatePrefixId = 'itemscontainer';
   @Input("wbsHierarchies") set set_wbsHierarchies(value: WbsHierarchy[]) {
 
     this.wbsHierarchies = value;

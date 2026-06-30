@@ -11,7 +11,7 @@
       <div class="col-auto pl-2 pr-3">
         <div class="row align-items-end">
           @if (wbs?.children?.length > 0) {
-            <div tabindex="0" class="col-auto text-center"
+            <div [tabindex]="disabled ? -1 : 0" class="col-auto text-center"
               id="ExpandCollapseIcon" [ngClass]="{ 'div-circle': (wbs?.children?.length > 0)  }"
               (keyup)="onKeyupExpandOrCollapse($event)" (keypress)="onKeyPressWbsRowControl($event)">
               <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"

@@ -9,7 +9,6 @@
   (keydown)="onKeyDown($event)"
   (keypress)="onKeyPress($event)"
   #estimateCLItem
-  [ngClass]="{ highlight: isSelected }"
   >
   @for (icon of iconNames; track $index) {
     <div class="col-auto" style="height: 16px;">
@@ -43,23 +42,12 @@
         >
         {{ itemOrAssembly?.description }}
       </div>
-      <!-- <div
-      *ngIf="!isAssembly"
-      id="estimate-item-row-unit"
-      class="col-auto pl-2 pr-3 text-truncate"
-      [title]="itemOrAssembly?.takeoffUnit ? itemOrAssembly?.takeoffUnit : '' "
-      style="width:70px; text-align: end;"
-      >
-      {{ itemOrAssembly?.takeoffUnit }}
-    </div> -->
-    <!-- *ngIf="isAssembly" -->
     <div
       id="estimate-item-row-unit"
       class="col-auto pl-2 pr-3 text-truncate"
       [title]="itemOrAssembly?.unit ? itemOrAssembly?.unit : ''"
       style="width:70px; text-align: end;"
       >
-      {{ itemOrAssembly?.unit }}
     </div>
   </div>
 </div>

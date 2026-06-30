@@ -13,7 +13,7 @@
       <a class="attribute-breadcrumb row" [tabIndex]="defaultTabIndex" (click)="clickBreadcrumb(i)" (keydown)="keyDownBreadCrumb($event, i)">{{breadcrumb.text}}</a>
     }
     <div class="row"[ngClass]="dropdownVisible ? '' : 'text-input'">
-      <input #wbsAttributeDropdown type="text" class="text col-11" placeholder="{{tl('addFromCostLibraryBrowser.attributeWbsPlaceholder')}}" name="'wbsAttribute" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit($event)" [value]="filterText" (focus)="dropdownVisible = true" (click)="dropdownVisible = true" [id]="attribute.wbsHierarchy.name + 'FilterText'" autocomplete="off"/>
+      <input #wbsAttributeDropdown type="text" class="text col-11" placeholder="{{tl('addFromCostLibraryBrowser.attributeWbsPlaceholder')}}" name="'wbsAttribute" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit($event)" [value]="filterText" (focus)="dropdownVisible = true" (click)="dropdownVisible = true" [id]="attribute.wbsHierarchy.name + 'FilterText'" [tabIndex]="defaultTabIndex" [disabled]="disabled" autocomplete="off"/>
       <div class="col-1 wbs-dropdown-icon" [tabIndex]="defaultTabIndex" (click)="dropdownVisible = !dropdownVisible" (keyup)="keyUpDropdownExpandCollapse($event)"><i [ngClass]="dropdownVisible ? 'ticons ticons-arrow_drop_up' : 'ticons ticons-arrow_drop_down'"></i></div>
     </div>
     @if (dropdownVisible) {

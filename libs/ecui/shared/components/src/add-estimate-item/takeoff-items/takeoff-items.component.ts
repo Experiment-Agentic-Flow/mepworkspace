@@ -54,6 +54,9 @@ export class TakeoffItemsComponent implements OnInit, OnChanges {
   }
 
   removeTakeoffItem(item: AddEstimateTakeoffItem) {
+    if (this.disabled) {
+      return;
+    }
     this.TakeoffItemRemoveEvent.emit(item);
   }
 
@@ -66,6 +69,9 @@ export class TakeoffItemsComponent implements OnInit, OnChanges {
   }
 
   onKeyupDeleteTakeoffItems(event: KeyboardEvent, item: AddEstimateTakeoffItem) {
+    if (this.disabled) {
+      return;
+    }
     if (event.key === KeyboardEventKey.Delete) {
       this.showSpace = false;
       if (!this.item.descriptionLogic.focused) {
@@ -151,6 +157,9 @@ export class TakeoffItemsComponent implements OnInit, OnChanges {
 
   // Duplicate
   duplicateTakeoffItem(item: AddEstimateTakeoffItem) {
+    if (this.disabled) {
+      return;
+    }
     this.TakeoffItemDuplicateEvent.emit(item);
   }
 
@@ -163,6 +172,9 @@ export class TakeoffItemsComponent implements OnInit, OnChanges {
   }
 
   focusDescription() {
+    if (this.disabled) {
+      return;
+    }
     this.item.onEditDesc = true;
     setTimeout(() => {
       if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
