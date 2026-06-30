@@ -37,7 +37,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     Object.assign(this, browserListItem);
   }
 
-  get assemblyMembers(): AssemblyMemberDto[] {
+  getAssemblyMembers(): AssemblyMemberDto[] {
     let members: AssemblyMemberDto[] = [];
     if (this.isAssembly) {
       const assemblyDto = this.dto as AssemblyDto;
@@ -47,7 +47,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     return members;
   }
 
-  get assemblySpecVariables(): Variable[] {
+  getAssemblySpecVariables(): Variable[] {
     let specVariables: Variable[] = [];
 
     if (this.isAssembly) {
@@ -75,20 +75,9 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     return specVariables;
   }
 
-  get assemblyHasPickMembers(): boolean {
-    return this.assemblyMembers.some(member => member.memberType === AssemblyMemberType.PickItem || member.memberType === AssemblyMemberType.PickList);     
-  }
-
-  get assemblyHasPickItemMembers(): boolean {
-    return this.assemblyMembers.some(member => member.memberType === AssemblyMemberType.PickItem);     
-  }
-
-  get assemblyHasPickListMembers(): boolean {
-    return this.assemblyMembers.some(member => member.memberType === AssemblyMemberType.PickList);     
-  } 
-
   get assemblyHasLookupMembers(): boolean {
-    return this.assemblyMembers.some(member => member.memberType === AssemblyMemberType.Lookup);     
+    const members = this.getAssemblyMembers();
+    return members.find((member) => member.memberType === AssemblyMemberType.Lookup) != undefined;     
   }  
 
   toEstimateItem(estimate: Estimate): EstimateItem {
@@ -219,13 +208,12 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
       const members = assemblyDto.members ?? [];
       members.forEach((member) => {
         if (member.items && member.items.length > 0) {
-          const itemDto = costLibraryItemLookup(member.items[0].itemId);
-          if (itemDto) {
-            estimateTakeoffItem.assemblyMembersResolved.push(itemDto);
-          } else {
-            const itemDto = costLibraryItemLookup(member.items[0].itemId, true); // true - cost library item got deleted in CL items page (source)
-            estimateTakeoffItem.assemblyMembersResolved.push(itemDto);
-          }
+          let itemDto = costLibraryItemLookup(member.items[0].itemId);
+          if (!itemDto) {
+            itemDto = costLibraryItemLookup(member.items[0].itemId, true); // true - cost library item got deleted in CL items page (source)
+          } 
+
+          estimateTakeoffItem.assemblyMembersResolved.push(itemDto);
         }
       });
     }

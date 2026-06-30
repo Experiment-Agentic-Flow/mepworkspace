@@ -403,7 +403,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
       return;
     }
 
-    if (event.key === KeyboardEventKey.ArrowDown && this.editable) {
+    if (event.key === KeyboardEventKey.ArrowDown) {
       let index = this.visibleItems.findIndex((suggestion) => suggestion.text === item.text);
       if (index < this.visibleItems.length - 1) {
         //move down
@@ -415,7 +415,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
           this._selectedItem = this.visibleItems[index];
         }
       }
-    } else if (event.key === KeyboardEventKey.ArrowUp && this.editable) {
+    } else if (event.key === KeyboardEventKey.ArrowUp) {
       let index = this.visibleItems.findIndex((suggestion) => suggestion.text === item.text);
       if (index > 0) {
         //move up
