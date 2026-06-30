@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
@@ -22,6 +22,18 @@ export class SpecializedStageService {
     return this.httpClient
       .get<{ data: ContentListItem[] }>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items`)
       .pipe(map((response) => response.data));
+  }
+
+  getHotlists(parentListId?: string): Observable<ContentList[]> {
+    const queryParams = new URLSearchParams();
+    queryParams.append('categories', 'Estimating:Hotlists');
+    if (parentListId) {
+      queryParams.append('parentId', parentListId);
+    }
+
+    return this.httpClient.get<ContentList[]>(
+      `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
+    );
   }
 
   getSeededAssemblies(

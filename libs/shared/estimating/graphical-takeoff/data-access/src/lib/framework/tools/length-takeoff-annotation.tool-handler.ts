@@ -8,7 +8,7 @@ import {
   LengthTakeoffAnnotationGroup,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricLengthTakeoffAnnotation,
@@ -46,6 +46,7 @@ import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/use
 })
 export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly annotationsApi = inject(AnnotationsApi);
+  private readonly annotationObjectInfo = inject(AnnotationObjectInfo);
   private readonly annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   private readonly annotationStylesApi = inject(AnnotationStylesApi);
@@ -398,13 +399,14 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       drawingCounts.push(drawingCount2);
 
       if (tool.addToGroupId) {
-        const firstPointAllCounts = firstCircle.multiDrawingLink?.allCounts;
-        if (firstPointAllCounts) {
-          firstPointAllCounts.forEach((firstPointCount: DrawingCount) => {
-            const addedCount = drawingCounts.find((dc) => dc.linkPointId === firstPointCount.linkPointId);
+        const objectsBeforeAddition = this.objectsToSave.slice(0, this.additionStarts);
+        const multiDrawingLink = this.annotationObjectInfo.getNonPendingMultiDrawingLink(objectsBeforeAddition);
 
-            if (!addedCount) {
-              drawingCounts.push(firstPointCount);
+        if (multiDrawingLink) {
+          multiDrawingLink.allCounts.forEach((existingCount) => {
+            const alreadyAdded = drawingCounts.find((dc) => dc.linkPointId === existingCount.linkPointId);
+            if (!alreadyAdded) {
+              drawingCounts.push(existingCount);
             }
           });
         }

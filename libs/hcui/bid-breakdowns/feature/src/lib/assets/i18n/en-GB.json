@@ -57,7 +57,7 @@
       "subContractors": "Sub-contractors",
       "quotes": "Quotes",
       "adjustments": "Adjustments",
-      "overhead": "Overheads",
+      "overhead": "Overhead",
       "markup": "Markup",
       "materialQty": "Material / Qty",
       "totalLaborQty": "Total Labour / Qty",
@@ -65,7 +65,7 @@
       "genExpQty": "Overheads / Qty",
       "subContractorsQty": "Sub-contractors / Qty",
       "quotesQty": "Quotes / Qty",
-      "overheadQty": "Overheads / Qty",
+      "overheadQty": "Overhead / Qty",
       "markupQty": "Markup / Qty",
       "adjustmentsQty": "Adjustments / Qty"
     },
