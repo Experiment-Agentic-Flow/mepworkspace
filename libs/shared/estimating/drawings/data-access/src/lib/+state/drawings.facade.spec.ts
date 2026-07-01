@@ -705,6 +705,7 @@ describe('DrawingsFacade', () => {
         autoRenamePrefix: 'REV-A ',
         autoRenameSuffix: undefined,
         storeFileTextData: undefined,
+        runClassifyDrawing: false,
       });
     });
 
@@ -738,6 +739,7 @@ describe('DrawingsFacade', () => {
         autoRenamePrefix: undefined,
         autoRenameSuffix: ' -DRAFT',
         storeFileTextData: undefined,
+        runClassifyDrawing: false,
       });
     });
 
@@ -772,6 +774,7 @@ describe('DrawingsFacade', () => {
         autoRenamePrefix: 'PROJECT_',
         autoRenameSuffix: '_V2',
         storeFileTextData: undefined,
+        runClassifyDrawing: false,
       });
     });
 
@@ -805,6 +808,7 @@ describe('DrawingsFacade', () => {
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
         storeFileTextData: true,
+        runClassifyDrawing: false,
       });
     });
 
@@ -839,6 +843,7 @@ describe('DrawingsFacade', () => {
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
         storeFileTextData: undefined,
+        runClassifyDrawing: false,
       });
     });
   });
@@ -1738,6 +1743,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: 'REV-A ',
         autoRenameSuffix: ' -DRAFT',
+        runClassifyDrawing: false,
       });
     });
 
@@ -1775,6 +1781,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: false,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
+        runClassifyDrawing: false,
       });
     });
   });
