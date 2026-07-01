@@ -55,6 +55,16 @@ $panel-grid-height-offset: 310px;
   flex: 1;
   min-height: 0;
 
+  .pk-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    .pk-icon {
+      font-size: $font-size-16;
+      color: $col_neutral_gray_10;
+    }
+  }
+
   .status-cell {
     display: flex;
     align-items: center;
@@ -73,6 +83,13 @@ $panel-grid-height-offset: 310px;
 
   ::ng-deep .dx-datagrid.dx-gridbase-container .dx-datagrid-content tr.dx-data-row {
     height: 48px;
+  }
+
+  ::ng-deep .dx-datagrid {
+    td.pk-column-last,
+    th.pk-column-last {
+      border-right: 1px solid #e9eaf0 !important;
+    }
   }
 
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row {
