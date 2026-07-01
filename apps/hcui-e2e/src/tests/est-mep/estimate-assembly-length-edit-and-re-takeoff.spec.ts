@@ -185,6 +185,30 @@ test.describe("Estimate Assembly Length Edit + Re-Takeoff (UI)", () => {
     }
   }
 
+  /**
+   * Map a v1 `/assemblies/create` response body to `IEstimateLineItem`.
+   * v1 shape: `{ header: { id, itemDescription, ... }, components: [...] }`.
+   * Used for both seed and re-takeoff responses to keep the two call sites
+   * in sync.
+   */
+  function normaliseLineItemResponse(
+    raw: {
+      header?: { id?: string; itemDescription?: string };
+      components?: readonly { id?: string }[];
+    },
+    estimateId: string
+  ): IEstimateLineItem {
+    return {
+      id: raw.header?.id ?? "",
+      estimateId,
+      itemDescription: raw.header?.itemDescription,
+      children: (raw.components ?? []).map((c) => ({
+        id: c.id ?? "",
+        estimateId,
+      })),
+    };
+  }
+
   test("edit a length assembly takeoff and re-take it off from Estimate Assemblies tab", async ({
     page,
     sharedTakeoffEstimate,
@@ -279,21 +303,12 @@ test.describe("Estimate Assembly Length Edit + Re-Takeoff (UI)", () => {
     }
 
     // v1 response shape: { header: { id, itemDescription, ... }, components: [...] }
-    // Map to IEstimateLineItem so stashIdsForCleanup can iterate children
-    // with the same typed contract HON-38421 uses.
-    const seedRaw = (await seedRawResponse.json()) as {
-      header?: { id?: string; itemDescription?: string };
-      components?: readonly { id?: string }[];
-    };
-    const seedLineItem: IEstimateLineItem = {
-      id: seedRaw.header?.id ?? "",
-      estimateId: sharedTakeoffEstimate.estimateId,
-      itemDescription: seedRaw.header?.itemDescription,
-      children: (seedRaw.components ?? []).map((c) => ({
-        id: c.id ?? "",
-        estimateId: sharedTakeoffEstimate.estimateId,
-      })),
-    };
+    // normaliseLineItemResponse maps both seed and re-takeoff to IEstimateLineItem.
+    const seedRaw = await seedRawResponse.json();
+    const seedLineItem = normaliseLineItemResponse(
+      seedRaw,
+      sharedTakeoffEstimate.estimateId
+    );
 
     expect(
       seedLineItem.id,
@@ -404,25 +419,18 @@ test.describe("Estimate Assembly Length Edit + Re-Takeoff (UI)", () => {
       );
     }
 
-    // Same v1 response shape as seed — map to IEstimateLineItem for stash.
-    const reTakeoffRaw = (await reTakeoffRawResponse.json()) as {
-      header?: { id?: string };
-      components?: readonly { id?: string }[];
-    };
-    const reTakeoffLineItem: IEstimateLineItem = {
-      id: reTakeoffRaw.header?.id ?? "",
-      estimateId: sharedTakeoffEstimate.estimateId,
-      children: (reTakeoffRaw.components ?? []).map((c) => ({
-        id: c.id ?? "",
-        estimateId: sharedTakeoffEstimate.estimateId,
-      })),
-    };
+    // Same v1 response shape as seed — normaliseLineItemResponse maps both.
+    const reTakeoffLineItem = normaliseLineItemResponse(
+      await reTakeoffRawResponse.json(),
+      sharedTakeoffEstimate.estimateId
+    );
 
     expect(
       reTakeoffLineItem.id,
       "Re-takeoff POST must return a new parent id distinct from the seed."
     ).toBeTruthy();
     expect(reTakeoffLineItem.id).not.toBe(seedLineItem.id);
+    expect(reTakeoffLineItem.itemDescription).toBe(editedDescription);
 
     stashIdsForCleanup(reTakeoffLineItem);
 
