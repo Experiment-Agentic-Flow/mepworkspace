@@ -134,4 +134,42 @@ describe('FileJobStatusTooltipPipe', () => {
 
     expect(result).toBe('');
   });
+
+  it('should return empty string when input is null', () => {
+    expect(pipe.transform(null)).toBe('');
+  });
+
+  it('should return empty string when input is undefined', () => {
+    expect(pipe.transform(undefined)).toBe('');
+  });
+
+  describe('when passed a FileJobStep directly', () => {
+    it('should return step name and status label', () => {
+      const step = { name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed };
+
+      const result = pipe.transform(step);
+
+      const expected = `${FILE_JOB_STEP_NAME_LABEL[FileJobStepName.Ingestion]} ${FILE_JOB_STEP_STATUS_LABEL[FileJobStepStatus.Completed]}`;
+      expect(result).toBe(expected);
+    });
+
+    it('should append statusDetail when present', () => {
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.Failed, statusDetail: 'Missing columns' };
+
+      const result = pipe.transform(step);
+
+      const base = `${FILE_JOB_STEP_NAME_LABEL[FileJobStepName.Mapping]} ${FILE_JOB_STEP_STATUS_LABEL[FileJobStepStatus.Failed]}`;
+      expect(result).toBe(`${base}. Missing columns`);
+    });
+
+    it('should return base label when statusDetail is empty string', () => {
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress, statusDetail: '' };
+
+      const result = pipe.transform(step);
+
+      expect(result).toBe(
+        `${FILE_JOB_STEP_NAME_LABEL[FileJobStepName.Mapping]} ${FILE_JOB_STEP_STATUS_LABEL[FileJobStepStatus.InProgress]}`
+      );
+    });
+  });
 });
