@@ -48,7 +48,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
-import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AutocountDesignationPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffContainersStorage, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -58,9 +58,8 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { toObservable } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, skipWhile, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -76,13 +75,13 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
   @ViewChild('reviewPanelTemplate', { static: true }) private readonly reviewPanelTemplate: TemplateRef<any>;
+  @ViewChild(AutocountDesignationPanelComponent) private designationPanel: AutocountDesignationPanelComponent;
 
   private annotationsApi = inject(AnnotationsApi);
   private annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
   private annotationPersistencePreparationService = inject(AnnotationPersistencePreparationService);
   private autocountFacade = inject(AutocountFacade);
   private autocountApi = inject(AutocountApi);
-  private assemblyFacade = inject(AssemblyFacade);
   private schedulesApi = inject(SchedulesApi);
   private sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
   private autoRenameApi = inject(AutoRenameApi);
@@ -155,8 +154,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       .find((d) => d.key === searchName);
   });
 
-  private readonly takeoffInProgressChanges$ = toObservable(this.sharedGraphicalTakeoffApi.takeoffInProgress);
-
   readonly isSpinnerVisible = signal(false);
 
   readonly isChangeScaleInProgress = computed(() => {
@@ -171,32 +168,10 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       const linkedDesignation = this.linkedDesignation();
       if (linkedDesignation) {
         untracked(() => {
-          const useTakeoffDesignation = signal(true);
           this.autocountFacade.registerReviewPanelTemplate({
             templateRef: this.reviewPanelTemplate,
-            useTakeoffDesignation,
-            onDrawAndClose: (resultsToDraw) => {
-              if (useTakeoffDesignation()) {
-                const designation = this.linkedDesignation();
-                this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
-                this.takeoffInProgressChanges$.pipe(
-                  skipWhile((tip) => tip?.presentation !== 'none'),
-                  filter((tip) => !tip || tip.presentation !== 'none'),
-                  take(1)
-                ).subscribe(() => this.autocountFacade.closeContext());
-              } else {
-                this.autocountApi.drawAndSaveSearchResults(resultsToDraw);
-                this.autocountFacade.closeContext();
-              }
-            },
-            onDrawAndContinue: (resultsToDraw) => {
-              if (useTakeoffDesignation()) {
-                const designation = this.linkedDesignation();
-                this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
-              } else {
-                this.autocountApi.drawAndSaveSearchResults(resultsToDraw);
-              }
-            },
+            onDrawAndClose: (resultsToDraw) => this.designationPanel?.onDrawAndClose(resultsToDraw),
+            onDrawAndContinue: (resultsToDraw) => this.designationPanel?.onDrawAndContinue(resultsToDraw),
           });
         });
       } else {

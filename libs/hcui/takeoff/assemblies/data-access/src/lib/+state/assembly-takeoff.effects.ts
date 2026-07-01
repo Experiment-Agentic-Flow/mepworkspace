@@ -6,7 +6,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { EMPTY, forkJoin, Observable, of, throwError } from 'rxjs';
+import { forkJoin, Observable, of, throwError } from 'rxjs';
 import { catchError, concatMap, debounceTime, filter, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
 import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
@@ -16,7 +16,6 @@ import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import {
-  SpecializedCategory,
   SpecializedStageItem,
   SpecializedItemContentType,
   UpdateAssemblyLineItemRequest,
@@ -35,7 +34,6 @@ import {
 } from '@hcworkspace/hcui/content-providers/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AssemblyFacade } from './assembly/assembly.facade';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
@@ -44,7 +42,6 @@ import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotatio
 @Injectable()
 export class AssemblyTakeoffEffects {
   private wsbUpdateGenerator = inject(WbsUpdateGeneratorService);
-  private autocountApi = inject(AutocountApi);
   private sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
 
   constructor(
@@ -316,7 +313,7 @@ export class AssemblyTakeoffEffects {
         this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState),
         this.store.select(CoreTakeoffQuery.getTakeoff)
       ),
-      map(([action, assemblyTakeoff, coreTakeoff]) => {
+      map(([, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
         const line: Partial<EstimateLineItem> = {
           itemDescription: assemblyTakeoff.key
@@ -479,7 +476,7 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyFavoriteItemAdded,
         AssemblyItemAction.assemblyLibraryItemAdded
       ),
-      map((action) => CoreTakeoffAction.generateNewItemId())
+      map(() => CoreTakeoffAction.generateNewItemId())
     )
   );
 

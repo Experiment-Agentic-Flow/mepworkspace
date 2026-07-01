@@ -40,6 +40,11 @@ import {
   TrimbleLibraryContentProvider,
   TrimbleLibrarySeededWorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { AssemblyFacade } from './assembly/assembly.facade';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
   let assemblyTakeoffService: AssemblyTakeoffService;
@@ -49,6 +54,10 @@ describe('AssemblyTakeoffEffects', () => {
   let mockSpecializedStageService: SpecializedStageService;
   let mockTrimbleLibraryContentProvider: TrimbleLibraryContentProvider;
   let mockSeededWorkbenchAssembliesProvider: TrimbleLibrarySeededWorkbenchAssembliesContentProvider;
+  let mockSharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let mockTakeoffOrchestratorApi: TakeoffOrchestratorApi;
+  let mockAssemblyFacade: AssemblyFacade;
+  let mockCoreTakeoffApi: CoreTakeoffApi;
   let storeMock: MockStore;
   beforeEach(() => {
     actions$ = new Subject();
@@ -82,6 +91,12 @@ describe('AssemblyTakeoffEffects', () => {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
       getAssembly: (estimateId, lineId) => of({} as AssemblyView),
     });
+    mockSharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      drawSearchResults: () => [],
+    });
+    mockTakeoffOrchestratorApi = MockService(TakeoffOrchestratorApi);
+    mockAssemblyFacade = MockService(AssemblyFacade);
+    mockCoreTakeoffApi = MockService(CoreTakeoffApi);
 
     TestBed.configureTestingModule({
       imports: [
@@ -107,6 +122,10 @@ describe('AssemblyTakeoffEffects', () => {
           provide: TrimbleLibrarySeededWorkbenchAssembliesContentProvider,
           useFactory: () => mockSeededWorkbenchAssembliesProvider,
         },
+        { provide: SharedGraphicalTakeoffApi, useFactory: () => mockSharedGraphicalTakeoffApi },
+        { provide: TakeoffOrchestratorApi, useFactory: () => mockTakeoffOrchestratorApi },
+        { provide: AssemblyFacade, useFactory: () => mockAssemblyFacade },
+        { provide: CoreTakeoffApi, useFactory: () => mockCoreTakeoffApi },
         provideMockActions(() => actions$.asObservable()),
         provideMockStore({ initialState: { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: cloneDeep(initialState) } }),
       ],
@@ -2267,6 +2286,99 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Assert
       expect(mockSeededWorkbenchAssembliesProvider.getContentDetails).toHaveBeenCalledWith('assembly-789');
+    }));
+  });
+
+  describe('designationDrawAndCommit$', () => {
+    it('should draw search results, set annotation groups, select assembly for takeoff, and dispatch takeoffCommitted when assemblyLoaded fires', fakeAsync(() => {
+      const resultsToDraw: ResultsToDraw = { matches: [{ id: 'match-1' }, { id: 'match-2' }] } as any;
+      const annotationGroups = [{ id: 'group-1' }] as any[];
+      mockSharedGraphicalTakeoffApi.drawSearchResults = jest.fn().mockReturnValue(annotationGroups);
+      mockTakeoffOrchestratorApi.setTakeoffAnnotationGroups = jest.fn();
+      mockAssemblyFacade.assemblySelectedForTakeoff = jest.fn();
+      mockCoreTakeoffApi.updateTakeoffCount = jest.fn();
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.designationDrawAndCommit$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.designationDrawAndCommit({ resultsToDraw, itemId: 'item-1', name: 'my-assembly' }));
+      actions$.next(AssemblyAction.assemblyLoaded({ assembly: {} as any }));
+
+      tick();
+
+      // Assert
+      expect(mockSharedGraphicalTakeoffApi.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
+      expect(mockTakeoffOrchestratorApi.setTakeoffAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
+      expect(mockAssemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith(
+        expect.any(String),
+        'item-1',
+        'my-assembly',
+        AssemblyCategory.Designation
+      );
+      expect(mockCoreTakeoffApi.updateTakeoffCount).toHaveBeenCalledWith(2);
+      expect(emits[0]).toEqual(AssemblyAction.takeoffCommitted());
+    }));
+
+    it('should not emit until assemblyLoaded fires', fakeAsync(() => {
+      const resultsToDraw: ResultsToDraw = { matches: [] } as any;
+      mockSharedGraphicalTakeoffApi.drawSearchResults = jest.fn().mockReturnValue([]);
+      mockTakeoffOrchestratorApi.setTakeoffAnnotationGroups = jest.fn();
+      mockAssemblyFacade.assemblySelectedForTakeoff = jest.fn();
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.designationDrawAndCommit$.subscribe((action) => emits.push(action));
+
+      // Act — dispatch trigger but not assemblyLoaded
+      actions$.next(AssemblyAction.designationDrawAndCommit({ resultsToDraw, itemId: 'item-1', name: 'my-assembly' }));
+
+      tick();
+
+      // Assert
+      expect(emits).toHaveLength(0);
+    }));
+  });
+
+  describe('designationCommitCompleted$', () => {
+    it('should call notifyDesignationCommitCompleted on the facade when takeoffCommitSuccess fires after designationDrawAndCommit', fakeAsync(() => {
+      mockAssemblyFacade.notifyDesignationCommitCompleted = jest.fn();
+      mockSharedGraphicalTakeoffApi.drawSearchResults = jest.fn().mockReturnValue([]);
+      mockTakeoffOrchestratorApi.setTakeoffAnnotationGroups = jest.fn();
+      mockAssemblyFacade.assemblySelectedForTakeoff = jest.fn();
+      const resultsToDraw: ResultsToDraw = { matches: [] } as any;
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      effect.designationCommitCompleted$.subscribe();
+
+      // Act
+      actions$.next(AssemblyAction.designationDrawAndCommit({ resultsToDraw, itemId: 'item-1', name: 'my-assembly' }));
+      actions$.next(CoreTakeoffAction.takeoffCommitSuccess());
+
+      tick();
+
+      // Assert
+      expect(mockAssemblyFacade.notifyDesignationCommitCompleted).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should not call notifyDesignationCommitCompleted before takeoffCommitSuccess fires', fakeAsync(() => {
+      mockAssemblyFacade.notifyDesignationCommitCompleted = jest.fn();
+      mockSharedGraphicalTakeoffApi.drawSearchResults = jest.fn().mockReturnValue([]);
+      mockTakeoffOrchestratorApi.setTakeoffAnnotationGroups = jest.fn();
+      mockAssemblyFacade.assemblySelectedForTakeoff = jest.fn();
+      const resultsToDraw: ResultsToDraw = { matches: [] } as any;
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      effect.designationCommitCompleted$.subscribe();
+
+      // Act — trigger without commit success
+      actions$.next(AssemblyAction.designationDrawAndCommit({ resultsToDraw, itemId: 'item-1', name: 'my-assembly' }));
+
+      tick();
+
+      // Assert
+      expect(mockAssemblyFacade.notifyDesignationCommitCompleted).not.toHaveBeenCalled();
     }));
   });
 });
