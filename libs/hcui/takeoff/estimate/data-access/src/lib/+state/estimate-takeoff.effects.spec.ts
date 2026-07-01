@@ -703,6 +703,57 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(EstimateTakeoffActions.typicalItemsLoadedSuccess());
     });
 
+    it('should preserve labor from in-memory annotated items and only add new server items not already in memory', () => {
+      const annotatedItemInMemory: EstimateLineItem = <any>{
+        id: 'annotated-item-1',
+        itemDescription: 'annotated pipe',
+        estimateId: '1',
+        annotationGroupId: 'group1',
+        labor: 5,
+        laborTotal: 50,
+        laborQuantity: 2,
+      };
+      const serverReturnedExistingItem: EstimateLineItem = <any>{
+        id: 'annotated-item-1',
+        itemDescription: 'annotated pipe',
+        estimateId: '1',
+        annotationGroupId: 'group1',
+        labor: 0,
+        laborTotal: 0,
+        laborQuantity: 0,
+      };
+      const newServerItem: EstimateLineItem = <any>{
+        id: 'new-server-item',
+        itemDescription: 'fitting',
+        estimateId: '1',
+        annotationGroupId: 'group1',
+        labor: 3,
+        laborTotal: 30,
+        laborQuantity: 1,
+      };
+      const lineItemsServerResponse = [serverReturnedExistingItem, newServerItem];
+      const annotationGroupIds = ['group1'];
+
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds, estimateId: '1' }));
+
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue([annotatedItemInMemory]);
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      estimateItemService.getItemsByAnnotationGroupIds = jest.fn().mockReturnValue(of(lineItemsServerResponse));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.getItemsByAnnotationGroupIds$.subscribe((action) => emits.push(action));
+
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
+        annotatedItemInMemory,
+        newServerItem,
+      ]);
+      expect(emits[0]).toEqual(EstimateTakeoffActions.typicalItemsLoadedSuccess());
+    });
+
     it('should dispatch estimateTakeoffError action and show error message on getItemsByAnnotationGroupIds when there is an error thrown by estimateItemService.getItemsByAnnotationGroupIds()', () => {
       const annotationGroupIds = ['annotationGroup1'];
       const estimateId = 'estimate-id-1';
@@ -777,6 +828,7 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
         <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
+        { id: '485', itemDescription: 'item2', estimateId: '1', annotationGroupId: 'annotationGroup1' },
       ]);
       expect(emits[0]).toEqual(
         EstimateTakeoffActions.getItemsByAnnotationGroupIds({

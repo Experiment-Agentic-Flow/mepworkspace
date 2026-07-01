@@ -10,7 +10,7 @@ import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { EMPTY, of, zip } from 'rxjs';
+import { EMPTY, defer, of, zip } from 'rxjs';
 import { catchError, concatMap, filter, map, switchMap, tap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
@@ -317,7 +317,9 @@ export class EstimateTakeoffEffects {
         this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds, action.estimateId).pipe(
           map((lineItemsFromServer) => {
             const selectedItemsFromMemory = this.selectedItemsSignalService.getSelectedItems();
-            const allSelectedItems = selectedItemsFromMemory.concat(lineItemsFromServer);
+            const memoryItemIds = new Set(selectedItemsFromMemory.map((item) => item.id));
+            const newServerItems = lineItemsFromServer.filter((item) => !memoryItemIds.has(item.id));
+            const allSelectedItems = selectedItemsFromMemory.concat(newServerItems);
             this.selectedItemsSignalService.setSelectedItems(allSelectedItems);
             return EstimateTakeoffActions.typicalItemsLoadedSuccess();
           }),
@@ -335,29 +337,31 @@ export class EstimateTakeoffEffects {
   loadItemsForTypicalDialog$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.loadItemsForTypicalDialog),
-      map((action) => {
-        const selectedItemsWithoutAnnotation = action.selectedItems.filter((item) => !item.annotationGroupId);
-        this.selectedItemsSignalService.setSelectedItems(selectedItemsWithoutAnnotation);
+      concatMap((action) =>
+        defer(() => {
+          this.selectedItemsSignalService.setSelectedItems(action.selectedItems);
 
-        const validAnnotationGroupIds = Array.from(
-          new Set(action.selectedItems.filter((item) => item.annotationGroupId).map((item) => item.annotationGroupId))
-        );
+          const validAnnotationGroupIds = Array.from(
+            new Set(action.selectedItems.filter((item) => item.annotationGroupId).map((item) => item.annotationGroupId))
+          );
 
-        if (validAnnotationGroupIds.length > 0) {
-          const estimateId = action.selectedItems[0].estimateId;
-          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({
-            annotationGroupIds: validAnnotationGroupIds,
-            estimateId,
-          });
-        }
-        return EstimateTakeoffActions.typicalItemsLoadedSuccess();
-      }),
-      catchError(() => {
-        this.toastService.error(
-          this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical')
-        );
-        return of(EstimateTakeoffActions.estimateTakeoffError());
-      })
+          if (validAnnotationGroupIds.length > 0) {
+            const estimateId = action.selectedItems[0].estimateId;
+            return of(EstimateTakeoffActions.getItemsByAnnotationGroupIds({
+              annotationGroupIds: validAnnotationGroupIds,
+              estimateId,
+            }));
+          }
+          return of(EstimateTakeoffActions.typicalItemsLoadedSuccess());
+        }).pipe(
+          catchError(() => {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical')
+            );
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
     )
   );
 
