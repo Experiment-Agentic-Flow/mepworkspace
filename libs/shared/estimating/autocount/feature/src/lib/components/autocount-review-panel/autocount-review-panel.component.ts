@@ -29,9 +29,7 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 })
 export class AutocountReviewPanelComponent {
   @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
-  get resolvedReviewPanelTemplate() {
-    return this.autocountFacade.reviewPanelData()?.templateRef;
-  }
+  readonly resolvedReviewPanelTemplate = computed(() => this.autocountFacade.reviewPanelData()?.templateRef);
 
   readonly showMissedSymbolsToggle = input<boolean>(false);
   readonly showCloseButton = input<boolean>(false);
@@ -238,7 +236,7 @@ export class AutocountReviewPanelComponent {
   }
 
   onDrawAndContinue() {
-   if (this.resolvedReviewPanelTemplate) {
+   if (this.resolvedReviewPanelTemplate()) {
       // Build the ResultsToDraw without drawing — delegate drawing + close to the template component.
       const resultsToDraw = this.drawSelectedMatches(false);
       if (resultsToDraw) {
@@ -250,7 +248,7 @@ export class AutocountReviewPanelComponent {
   }
 
   onDrawAndClose() {
-    if (this.resolvedReviewPanelTemplate) {
+    if (this.resolvedReviewPanelTemplate()) {
       // Build the ResultsToDraw without drawing — delegate drawing + close to the review panel component via facade.
       const resultsToDraw = this.drawSelectedMatches(false);
       if (resultsToDraw) {

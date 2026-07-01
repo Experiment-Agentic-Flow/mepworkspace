@@ -1,3 +1,9 @@
+jest.mock('@hcworkspace/shared/estimating/graphical-takeoff/data-access', () => ({
+  SharedGraphicalTakeoffFacade: class SharedGraphicalTakeoffFacade {
+    completeAutoTakeoff() {}
+  },
+}));
+
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
