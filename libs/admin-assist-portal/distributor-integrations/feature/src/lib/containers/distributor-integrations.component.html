@@ -256,7 +256,7 @@
                       variant="filled"
                       size="md"
                       (buttonClick)="integrationDetails.isPending
-                        ? toggleHoldStatus(integrationDetails)
+                        ? togglePendingStatus(integrationDetails)
                         : completeCurrentStep(integrationDetails)">
                       {{
                         integrationDetails.isPending
@@ -346,8 +346,14 @@
                         <span class="normal-text long-text">{{ comment.commentText }}</span>
                       </div>
 
-                      <div class="d-flex flex-column gap-25 align-items-center min-w-80">
-                        <span class="normal-text">{{ comment.addedDateTimeUtc | date:'MMM d, yyyy':'UTC':'en-US' }}</span>
+                      <div class="d-flex flex-column gap-25 min-w-80">
+                        <div class="d-flex flex-row gap-10">
+                          <modus-wc-badge *ngIf="comment.integrationStatus" [color]="comment.integrationStatus | integrationStatusBadge" size="md" variant="outlined">
+                            {{ comment.integrationStatus | workflow }}: {{ comment.transitionStatus | workflow }}
+                          </modus-wc-badge>
+
+                          <span class="normal-text">{{ comment.addedDateTimeUtc | date:'MMM d, yyyy':'UTC':'en-US' }}</span>
+                        </div>
 
                         <div *ngIf="comment.allowActions" class="d-flex flex-row justify-content-end">
                           <modus-wc-tooltip [content]="t('editComment')" position="bottom">
@@ -387,10 +393,10 @@
       </div>
     </ng-template>
 
+    <mep-workflow-transition [openModalEvent]="openWorkflowTransitionModalEvent" (operationCompleted)="onOperationCompleted()"></mep-workflow-transition>
+
     <mep-manage-comment [openModalEvent]="openManageCommentModalEvent" (operationCompleted)="onOperationCompleted()"></mep-manage-comment>
 
     <mep-update-history [openModalEvent]="openUpdateHistoryModalEvent"></mep-update-history>
-
-    <mep-workflow-transition [openModalEvent]="openWorkflowTransitionModalEvent"></mep-workflow-transition>
   </div>
 </div>

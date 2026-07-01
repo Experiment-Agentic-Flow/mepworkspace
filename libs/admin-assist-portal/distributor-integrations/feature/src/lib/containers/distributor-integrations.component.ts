@@ -56,7 +56,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   pendingStatus: string = IntegrationStatusEnum.Pending.toString();
 
   openUpdateHistoryModalEvent: EventEmitter<string> = new EventEmitter();
-  openWorkflowTransitionModalEvent: EventEmitter<any> = new EventEmitter();
+  openWorkflowTransitionModalEvent: EventEmitter<{ operation: OperationEnum, integration: IntegrationDetails }> = new EventEmitter();
   openManageCommentModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
 
   constructor(
@@ -226,57 +226,67 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   }
 
   toggleHoldStatus(integration: IntegrationDetails, isOnHold: boolean = true) {
+    const operation = isOnHold ? OperationEnum.PlaceOnHold : OperationEnum.Resume;
+    const event = { operation: operation, integration: integration };
+    
+    this.openWorkflowTransitionModalEvent.emit(event);
+  }
+
+  togglePendingStatus(integration: IntegrationDetails) {
     this.showInternalSpinner = true;
 
     const request = {
       op: "add",
-      path: "/IsPaused",
-      value: isOnHold
+      path: "/IsPending",
+      value: false
     } as PatchOperation;
     const lastTransition = integration.transitions[integration.transitions.length - 1];
 
     this.distributorOnboardingFacade.updateTransition(lastTransition.transitionId, [request]);
 
     this.distributorOnboardingFacade.isModifyTransitionSuccess$.pipe(take(1)).subscribe((_) => {
-      const message = isOnHold ? 'Integration placed on hold successfully.' : 'Integration resumed successfully.';
       this.showInternalSpinner = false;
-      this.stateService.showToastMessage(new ToastMessageConfig(message, 'success'));
+      this.stateService.showToastMessage(new ToastMessageConfig('Integration moved in progress successfully.', 'success'));
       this.loadIntegrationDetails(integration.integrationId);
     });
 
     this.distributorOnboardingFacade.isModifyTransitionFailure$.pipe(take(1)).subscribe((_) => {
       this.showInternalSpinner = false;
-      const errorMessage = isOnHold ? 'Failed to place integration on hold.' : 'Failed to resume integration.';
+      const errorMessage = 'Failed to move integration in progress.';
       this.stateService.showToastMessage(new ToastMessageConfig(errorMessage, 'error'));
     });
   }
 
   completeCurrentStep(integration: IntegrationDetails, startNextStep: boolean = true) {
-    this.showInternalSpinner = true;
+    if(startNextStep) {
+      this.showInternalSpinner = true;
 
-    const currentWorkflow = workflowByIntegrationType[integration.type];
-    const nextStep = currentWorkflow.find((step) => {
-      const transition = integration.transitions.find((t) => t.transitionStatus === step);
-      return !transition || (!transition.finishedDateTimeUtc && transition.totalPausedTimeSec === 0);
-    });
+      const currentWorkflow = workflowByIntegrationType[integration.type];
+      const index = currentWorkflow.indexOf(integration.currentTransitionStatus as TransitionStatusEnum);
+      const nextStep = currentWorkflow[index + 1];
 
-    const request = {
-      integrationId: integration.integrationId,
-      transitionStatus: nextStep,
-      startTransition: startNextStep,
-    } as CreateTransition;
+      const request = {
+        integrationId: integration.integrationId,
+        transitionStatus: nextStep,
+        startTransition: startNextStep,
+      } as CreateTransition;
 
-    this.distributorOnboardingFacade.createTransition(request);
+      this.distributorOnboardingFacade.createTransition(request);
 
-    this.distributorOnboardingFacade.isAddTransitionSuccess$.pipe(take(1)).subscribe((_) => {
-      this.showInternalSpinner = false;
-      this.loadIntegrationDetails(integration.integrationId);
-    });
+      this.distributorOnboardingFacade.isAddTransitionSuccess$.pipe(take(1)).subscribe((_) => {
+        this.showInternalSpinner = false;
+        this.stateService.showToastMessage(new ToastMessageConfig('Next step started successfully.', 'success'));
+        this.loadIntegrationDetails(integration.integrationId);
+      });
 
-    this.distributorOnboardingFacade.isAddTransitionFailure$.pipe(take(1)).subscribe((_) => {
-      this.showInternalSpinner = false;
-      this.stateService.showToastMessage(new ToastMessageConfig('Failed to start the step.', 'error'));
-    });
+      this.distributorOnboardingFacade.isAddTransitionFailure$.pipe(take(1)).subscribe((_) => {
+        this.showInternalSpinner = false;
+        this.stateService.showToastMessage(new ToastMessageConfig('Failed to start the step.', 'error'));
+      });
+    } else {
+      const event = { operation: OperationEnum.Advance, integration: integration };
+      this.openWorkflowTransitionModalEvent.emit(event);
+    }
   }
 
   addCommentClick(integrationId: string) {
