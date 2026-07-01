@@ -2169,7 +2169,6 @@ describe('QuantityTakeoffOPFSService', () => {
           connectVersionId: 'version-model-1',
         },
         groupingDefinition: ['Product Name,Product'],
-        selectedItemTypes: ['Type1'],
       } as Model3D,
     ];
 

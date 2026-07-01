@@ -19,7 +19,8 @@ export class Viewer3DComponent {
   readonly #config = inject(Viewer3DDataAccessConfig);
 
   constructor() {
-    const remoteEntry = this.#config.remoteEntry;
+    const remoteEntry = this.#config.remoteEntry;  // Deployed/non-local use
+    // const remoteEntry = `http://localhost:4800/mf-manifest.json`; // Local dev points directly at locally-served remote (nx serve fab-3d-viewer -> :4800)
 
     try {
       init({ name: 'mf-host', remotes: [{ name: remoteName, entry: remoteEntry, type: 'esm' }], shared: {} });
