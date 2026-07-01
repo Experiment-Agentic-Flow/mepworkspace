@@ -3,25 +3,26 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ProjectModelsFacade } from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
-import { ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse, ModusWcDropdownMenu, ModusWcMenuItem } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcAccordion, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { ProjectModelsListItemComponent } from './project-models-list-item/project-models-list-item.component';
 
 @Component({
   selector: 'fabui-project-models-list',
   standalone: true,
-  imports: [ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse, ModusWcDropdownMenu, ModusWcMenuItem, FabuiLayoutComponent, RouterLink],
+  imports: [ModusWcAccordion, ModusWcCollapse, FabuiLayoutComponent, ProjectModelsListItemComponent],
   templateUrl: './project-models-list.component.html',
-  styleUrl: './project-models-list.component.scss',
+  styleUrls: ['./project-models-list.component.scss'],
 })
 export class ProjectModelsListComponent {
-  private readonly facade = inject(ProjectModelsFacade);
+  private readonly projectModelsFacade = inject(ProjectModelsFacade);
 
   readonly projectId = input<string | null>(null);
   readonly selectedModel = output<IModel>();
   readonly countsChange = output<{ fabrication: number; other: number; total: number }>();
 
-  readonly models = toSignal(this.facade.models$, { initialValue: [] as IModel[] });
-  readonly loading = toSignal(this.facade.loading$, { initialValue: false });
+  readonly models = toSignal(this.projectModelsFacade.models$, { initialValue: [] as IModel[] });
+  readonly loading = toSignal(this.projectModelsFacade.loading$, { initialValue: false });
 
   readonly fabricationModels = computed(() => this.models());
   readonly otherModels = computed(() => this.models());
@@ -32,7 +33,7 @@ export class ProjectModelsListComponent {
     effect(() => {
       const id = this.projectId();
       if (id) {
-        this.facade.searchModelsByProject(id, { pagination: { pageIndex: 0, pageSize: 100 } }, 'project-models-list');
+        this.projectModelsFacade.searchModelsByProject(id, { pagination: { pageIndex: 0, pageSize: 100 } }, 'project-models-list');
       }
     });
     effect(() => {
