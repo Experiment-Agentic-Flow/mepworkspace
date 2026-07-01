@@ -1,0 +1,184 @@
+import { inject, Injectable } from '@angular/core';
+import { Observable, from, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { PsetServiceClient } from './pset-service.client';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { ServiceError } from 'trimble-connect-sdk';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class CustomPropertiesService {
+  /** Sentinel i18n key used to store custom property activation dates in the PSet definition. */
+  private readonly ACTIVATED_DATE_I18N_KEY = '___custom_properties_activated_date____' as const;
+
+  private readonly psetServiceClient = inject(PsetServiceClient);
+  private readonly projectsApi = inject(ProjectsApi);
+  private readonly estimatesApi = inject(EstimatesApi);
+
+  loadCustomProperties(): Observable<{ customProperties: PsetDefinition[]; isStorageCreated: boolean }> {
+    // selectedProject is guaranteed non-null here: loadCustomProperties is only dispatched
+    // via CustomPropertiesResolver which runs after project selection (route guards ensure
+    // a project is selected before the resolver chain executes).
+    const selectedProject = this.projectsApi.selectedProject();
+    const selectedEstimateId = this.estimatesApi.selectedEstimateId();
+
+    const libId = `lib:${selectedProject.id}`;
+    const defId = `def:${selectedEstimateId}`;
+
+    return from(this.psetServiceClient.getDefinition(libId, defId)).pipe(
+      map((response) => ({
+        customProperties: this.mapDefinitionToCustomProperties(response.data),
+        isStorageCreated: true,
+      })),
+      catchError((error: ServiceError) => {
+        if (error?.response?.status === 404) {
+          return of({ customProperties: [], isStorageCreated: false });
+        }
+        throw error;
+      })
+    );
+  }
+
+  private mapDefinitionToCustomProperties(definition: any): PsetDefinition[] {
+    const schema = definition.schema;
+    const i18n = definition.i18n;
+
+    if (!schema?.props) {
+      return [];
+    }
+
+    const enUsTranslations: Record<string, string> = i18n?.['en-US']?.props ?? {};
+    const activatedDates: Record<string, string> = i18n?.[this.ACTIVATED_DATE_I18N_KEY]?.props ?? {};
+
+    return Object.entries(schema.props).map(([propertyId, propertyDef]: [string, any]) => ({
+      id: propertyId,
+      propertyName: enUsTranslations[propertyId] ?? propertyId,
+      pSetName: '',
+      propertyType: this.mapSchemaTypeToPropertyType(propertyDef?.type),
+      activatedDate: activatedDates[propertyId] ?? undefined,
+    }));
+  }
+
+  private mapSchemaTypeToPropertyType(schemaType: string): PropertyType {
+    switch (schemaType) {
+      case 'number':
+        return PropertyType.Count;
+      case 'lengthMeasure':
+        return PropertyType.LengthMeasure;
+      case 'areaMeasure':
+        return PropertyType.AreaMeasure;
+      case 'volumeMeasure':
+        return PropertyType.VolumeMeasure;
+      case 'string':
+        return PropertyType.StringValue;
+      default:
+        return PropertyType.StringValue;
+    }
+  }
+
+  saveCustomProperties(customProperties: PsetDefinition[], isStorageCreated: boolean): Observable<PsetDefinition[]> {
+    // selectedProject is guaranteed non-null here: saveCustomProperties is only dispatched
+    // after the route resolves (CustomPropertiesResolver + QuantityTakeoffResolver both run
+    // after project selection), so the project signal is always populated at this point.
+    const selectedProject = this.projectsApi.selectedProject();
+    const selectedEstimate = this.estimatesApi.selectedEstimate();
+    const selectedEstimateId = this.estimatesApi.selectedEstimateId();
+
+    const libId = `lib:${selectedProject.id}`;
+    const defId = `def:${selectedEstimateId}`;
+    const projectName = selectedProject.name;
+    const estimateName = selectedEstimate?.name ?? '';
+
+    const { schema, i18n } = this.buildDefinitionPayload(customProperties);
+
+    if (isStorageCreated) {
+      return from(this.psetServiceClient.updateDefinition(libId, defId, { schema, i18n })).pipe(
+        map(() => customProperties)
+      );
+    }
+
+    // Storage doesn't exist yet: create library then definition
+    return from(
+      this.psetServiceClient.createLibrary({
+        id: libId,
+        name: `${projectName} Custom Properties Library`,
+        description: `Library for storing livecount custom properties for jobs under ${projectName}`,
+        policy: {
+          id: `${libId}_policy`,
+          version: '2020-04-06',
+          statements: [
+            {
+              id: 'admin',
+              effect: 'Allow',
+              resource: '*',
+              action: '*',
+              principal: { any: [`project:${selectedProject.id}`] },
+            },
+          ],
+        },
+      })
+    ).pipe(
+      catchError((error: ServiceError) => {
+        // Library already exists — treat as success and proceed to create definition
+        if (error?.response?.status === 409) {
+          return of(null);
+        }
+        throw error;
+      }),
+      switchMap(() =>
+        from(
+          this.psetServiceClient.createDefinition(libId, {
+            id: defId,
+            name: `${estimateName} Custom Properties`,
+            description: `List of custom properties for Livecount job ${estimateName}`,
+            schema,
+            i18n,
+          })
+        )
+      ),
+      map(() => customProperties)
+    );
+  }
+
+  private buildDefinitionPayload(customProperties: PsetDefinition[]): { schema: object; i18n: object } {
+    const schemaProps: Record<string, { type: string }> = {};
+    const enUsTranslations: Record<string, string> = {};
+    const activatedDatesProps: Record<string, string> = {};
+
+    for (const cp of customProperties) {
+      schemaProps[cp.id!] = { type: this.mapPropertyTypeToSchemaType(cp.propertyType) };
+      enUsTranslations[cp.id!] = cp.propertyName;
+      if (cp.activatedDate) {
+        activatedDatesProps[cp.id!] =
+          typeof cp.activatedDate === 'string' ? cp.activatedDate : (cp.activatedDate as Date).toISOString();
+      }
+    }
+
+    return {
+      schema: { props: schemaProps },
+      i18n: {
+        'en-US': { props: enUsTranslations },
+        [this.ACTIVATED_DATE_I18N_KEY]: { props: activatedDatesProps },
+      },
+    };
+  }
+
+  private mapPropertyTypeToSchemaType(propertyType: PropertyType): string {
+    switch (propertyType) {
+      case PropertyType.Count:
+        return 'number';
+      case PropertyType.LengthMeasure:
+        return 'lengthMeasure';
+      case PropertyType.AreaMeasure:
+        return 'areaMeasure';
+      case PropertyType.VolumeMeasure:
+        return 'volumeMeasure';
+      default:
+        return 'string';
+    }
+  }
+}
