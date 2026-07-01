@@ -694,6 +694,87 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(optionSpy).toHaveBeenCalledWith('value', previousValue);
       expect(emitSpy).not.toHaveBeenCalled();
     });
+
+    it('should not emit metadataChange when e.value contains the same countries as e.previousValue', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: ['US', 'CA'],
+        previousValue: ['CA', 'US'],
+        component: { option: jest.fn() },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit metadataChange when e.value is identical to e.previousValue', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: ['US'],
+        previousValue: ['US'],
+        component: { option: jest.fn() },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit when the re-entry guard flag is true', () => {
+      const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-xyz' });
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      (component as any).resettingCountries = true;
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: ['US'],
+        previousValue: [],
+        component: { option: jest.fn() },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit on the spurious re-entrant call triggered by programmatic value reset', () => {
+      const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-xyz' });
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const previousValue = ['US'];
+
+      const optionMock = jest.fn().mockImplementation((_key: string, val: unknown) => {
+        component.onCountriesChange(file, {
+          event: new Event('change'),
+          value: val,
+          previousValue: [],
+          component: { option: jest.fn() },
+        } as any);
+      });
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: [],
+        previousValue,
+        component: { option: optionMock },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should emit metadataChange when e.previousValue is null', () => {
+      const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-xyz' });
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: ['US'],
+        previousValue: null,
+        component: { option: jest.fn() },
+      } as any);
+
+      expect(emitSpy).toHaveBeenCalledWith({ fileId: 'file-xyz', changes: { countries: ['US'] } });
+    });
   });
 
   describe('getCountryLabels()', () => {
