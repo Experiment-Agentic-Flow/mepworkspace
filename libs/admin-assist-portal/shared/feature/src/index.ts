@@ -14,3 +14,5 @@ export * from './lib/pipes/short-name-format.pipe';
 export * from './lib/models/stepper-item.model';
 export * from './lib/containers/info-modal/info-modal.component';
 export * from './lib/containers/stepper/stepper.component';
+export * from './lib/enums/stepper-item-status.enum';
+export * from './lib/pipes/date-time.pipe';

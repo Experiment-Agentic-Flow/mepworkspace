@@ -23,6 +23,7 @@ import { FilterLabelPipe } from './pipes/filter-label.pipe';
 import { StepperComponent } from './containers/stepper/stepper.component';
 import { ShortNameFormatPipe } from './pipes/short-name-format.pipe';
 import { AdminAssistPortalSharedDataAccessModule } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { CustomTimeFormatPipe } from './pipes/date-time.pipe';
 
 @NgModule({
   imports: [
@@ -51,7 +52,8 @@ import { AdminAssistPortalSharedDataAccessModule } from '@hcworkspace/admin-assi
     UserRoleTypeDisplayPipe,
     AvailableFiltersPipe,
     FilterTypePipe,
-    FilterLabelPipe
+    FilterLabelPipe,
+    CustomTimeFormatPipe
   ],
   exports: [
     StepperComponent,
@@ -70,7 +72,8 @@ import { AdminAssistPortalSharedDataAccessModule } from '@hcworkspace/admin-assi
     UserRoleTypeDisplayPipe,
     AvailableFiltersPipe,
     FilterTypePipe,
-    FilterLabelPipe
+    FilterLabelPipe,
+    CustomTimeFormatPipe
   ],
   providers: [
     {

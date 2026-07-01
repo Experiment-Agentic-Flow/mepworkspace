@@ -1,7 +1,7 @@
 export interface StepperItem {
   label: string;
   status: string;
-  activeTime?: string;  
-  holdTime?: string;
+  activeTime?: number;  
+  holdTime?: number;
   children?: { status: string }[];
 }
