@@ -39,24 +39,41 @@
         cellTemplate="statusCellTemplate"
       ></dxi-data-grid-column>
 
-      @for (col of visibleColumns(); track col.dataField) {
-        <dxi-data-grid-column
-          [caption]="col.caption"
-          [dataField]="col.dataField"
-          [fixed]="pkColumns().some(pk => pk.dataField === col.dataField)"
-          fixedPosition="left"
-          cellTemplate="changedCellTemplate"
-        ></dxi-data-grid-column>
+      @for (col of visibleColumns(); track col.dataField; let idx = $index) {
+        @if (pkColumns().some((pk) => pk.dataField === col.dataField)) {
+          <dxi-data-grid-column
+            [caption]="col.caption"
+            [dataField]="col.dataField"
+            [fixed]="true"
+            fixedPosition="left"
+            cellTemplate="changedCellTemplate"
+            headerCellTemplate="pkHeaderTemplate"
+            [cssClass]="'pk-column' + (idx === pkColumns().length - 1 ? ' pk-column-last' : '')"
+          ></dxi-data-grid-column>
+        } @else {
+          <dxi-data-grid-column
+            [caption]="col.caption"
+            [dataField]="col.dataField"
+            cellTemplate="changedCellTemplate"
+          ></dxi-data-grid-column>
+        }
       }
+
+      <div *dxTemplate="let column of 'pkHeaderTemplate'" class="pk-header">
+        <span>{{ column.column.caption }}</span>
+        <modus-wc-icon name="key" size="xs" class="pk-icon" variant="solid"></modus-wc-icon>
+      </div>
 
       <div *dxTemplate="let cell of 'changedCellTemplate'" class="changed-cell-template">
         @if (
           cell.data.status === ComparisonProductStatus.Updated && cell.data.changedFields.has(cell.column.dataField)
         ) {
-          <span #cellRef class="changed-cell-value">{{ cell.value === '' || cell.value === null || cell.value === undefined ? '-' : cell.value }}</span>
+          <span #cellRef class="changed-cell-value">{{
+            cell.value === '' || cell.value === null || cell.value === undefined ? '-' : cell.value
+          }}</span>
           <dx-tooltip [target]="cellRef" showEvent="mouseover" hideEvent="mouseleave" position="bottom">
             <div *dxTemplate="let data of 'content'">
-              Changed: {{ cell.data.beforeValues[cell.column.dataField] === '' || cell.data.beforeValues[cell.column.dataField] === null || cell.data.beforeValues[cell.column.dataField] === undefined ? '-' : cell.data.beforeValues[cell.column.dataField] }} &rarr; {{ cell.value === '' || cell.value === null || cell.value === undefined ? '-' : cell.value }}
+              {{ formatChangedTooltip(cell.data.beforeValues[cell.column.dataField], cell.value) }}
             </div>
           </dx-tooltip>
         } @else {
@@ -146,8 +163,7 @@
                 }}</span></span
               >
             </modus-wc-tooltip>
-          } 
-          @else {
+          } @else {
             <span class="value-tag"><span class="value-tag-text">-</span></span>
           }
           <modus-wc-icon name="arrow_next" size="xs" class="ml-auto" custom-class="arrow-icon"></modus-wc-icon>
@@ -162,8 +178,7 @@
                 }}</span></span
               >
             </modus-wc-tooltip>
-          }
-          @else {
+          } @else {
             <span class="value-tag"><span class="value-tag-text">-</span></span>
           }
         </div>
