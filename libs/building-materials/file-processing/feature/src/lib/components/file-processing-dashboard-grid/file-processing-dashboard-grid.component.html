@@ -57,15 +57,18 @@
     <dxi-data-grid-column alignment="left" caption="UCC" dataField="manufacturerUccNumber" />
     <dxi-data-grid-column caption="Status" cellTemplate="statusTemplate" dataField="status" [minWidth]="250" />
     <div *dxTemplate="let cell of 'statusTemplate'">
-      <div [class]="'status-cell ' + (cell.data | fileJobStatusClass)" [id]="'file-name-' + cell.data.fileId">
-        <modus-wc-icon
-          custom-class="status-icon mr-1"
-          size="xs"
-          [name]="cell.data | fileJobStatusIcon"
-          [variant]="cell.data | fileJobStatusVariant"
-        ></modus-wc-icon>
-        <span class="status-label">{{ cell.data | fileJobStatusLabel }}</span>
-      </div>
+      @let tooltip = cell.data | fileJobStatusTooltip;
+      <modus-wc-tooltip position="right" [content]="tooltip" [disabled]="!tooltip">
+        <div [class]="'status-cell ' + (cell.data | fileJobStatusClass)" [id]="'file-name-' + cell.data.fileId">
+          <modus-wc-icon
+            custom-class="status-icon mr-1"
+            size="xs"
+            [name]="cell.data | fileJobStatusIcon"
+            [variant]="cell.data | fileJobStatusVariant"
+          ></modus-wc-icon>
+          <span class="status-label">{{ cell.data | fileJobStatusLabel }}</span>
+        </div>
+      </modus-wc-tooltip>
       <dx-tooltip
         class="active-step-tooltip"
         showEvent="click"

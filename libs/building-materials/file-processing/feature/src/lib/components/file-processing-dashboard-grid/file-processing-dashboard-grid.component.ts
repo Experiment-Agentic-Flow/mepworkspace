@@ -27,8 +27,9 @@ import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
 import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
 import { FileJobStatusVariantPipe } from '../../pipes/file-job-status-variant.pipe';
 import { FileJobStatusLabelPipe } from '../../pipes/file-job-status-label.pipe';
+import { FileJobStatusTooltipPipe } from '../../pipes/file-job-status-tooltip.pipe';
 import { FileStatusPopupContentComponent } from '../file-status-popup-content/file-status-popup-content.component';
-import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcIcon, ModusWcTooltip, ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-file-processing-dashboard-grid',
@@ -41,9 +42,11 @@ import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-ang
     FileJobStatusClassPipe,
     FileJobStatusVariantPipe,
     FileJobStatusLabelPipe,
+    FileJobStatusTooltipPipe,
     FileStatusPopupContentComponent,
     ModusWcIcon,
     ModusWcTooltip,
+    ModusWcButton,
   ],
   templateUrl: './file-processing-dashboard-grid.component.html',
   styleUrls: ['./file-processing-dashboard-grid.component.scss'],
