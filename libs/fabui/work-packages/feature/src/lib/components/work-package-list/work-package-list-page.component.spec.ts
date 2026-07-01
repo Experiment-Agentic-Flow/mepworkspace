@@ -14,6 +14,7 @@ describe('WorkPackageListPageComponent', () => {
   let pickListFacadeMock: PickListFacade;
   let workPackagesFacadeMock: WorkPackagesFacade;
   let picklistSubject: Subject<any[]>;
+  let workPackagesSubject: Subject<IWorkPackage[]>;
   let mockWp: IWorkPackage;
 
   beforeEach(() => {
@@ -38,12 +39,14 @@ describe('WorkPackageListPageComponent', () => {
       updateInfo: null,
     } as unknown as IWorkPackage;
     picklistSubject = new Subject<any[]>();
+    workPackagesSubject = new Subject<IWorkPackage[]>();
     pickListFacadeMock = MockService(PickListFacade, {
       picklist$: picklistSubject.asObservable(),
       getPickList: jest.fn(),
     });
     workPackagesFacadeMock = MockService(WorkPackagesFacade, {
       deleteWorkPackage: jest.fn(),
+      workPackages$: workPackagesSubject.asObservable(),
     });
     TestBed.configureTestingModule({
       providers: [
@@ -127,6 +130,36 @@ describe('WorkPackageListPageComponent', () => {
     expect(criteria).toBeDefined();
     expect(criteria?.keyword?.value).toBe('pipe');
     expect(criteria?.keyword?.fields).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+  });
+
+  it('searchCriteria should contain filters when filterGroup is set', () => {
+    subject.filterGroup.set({
+      group: 'AND',
+      conditions: [{ field: 'project.id', operator: 'eq', values: ['proj-1'] }],
+    });
+
+    const criteria = subject.searchCriteria();
+
+    expect(criteria?.filters).toEqual({
+      group: 'AND',
+      conditions: [{ field: 'project.id', operator: 'eq', values: ['proj-1'] }],
+    });
+  });
+
+  it('searchCriteria should merge keyword and filters when both are set', () => {
+    subject.debouncedSearchTerm.set('pipe');
+    subject.filterGroup.set({
+      group: 'AND',
+      conditions: [{ field: 'tags', operator: 'eq', values: ['tag-1'] }],
+    });
+
+    const criteria = subject.searchCriteria();
+
+    expect(criteria?.keyword?.value).toBe('pipe');
+    expect(criteria?.filters).toEqual({
+      group: 'AND',
+      conditions: [{ field: 'tags', operator: 'eq', values: ['tag-1'] }],
+    });
   });
 
   it('resetControls should restore all signals to defaults', () => {
@@ -224,7 +257,7 @@ describe('WorkPackageListPageComponent', () => {
       expect.objectContaining({
         queryParams: expect.objectContaining({
           view: 'group',
-          q: 'pipe',
+          q: '  pipe  ',
           sort: 'status',
           order: 'desc',
         }),
@@ -374,6 +407,8 @@ describe('WorkPackageListPageComponent', () => {
     let queryParamMapSubject: Subject<any>;
     let pickListFacadeMockInner: PickListFacade;
     let picklistSubjectInner: Subject<any[]>;
+    let workPackagesFacadeMockInner: WorkPackagesFacade;
+    let workPackagesSubjectInner: Subject<IWorkPackage[]>;
     let routerNavigateSpy: jest.Mock;
 
     beforeEach(() => {
@@ -383,6 +418,7 @@ describe('WorkPackageListPageComponent', () => {
       // keeping syncingFromUrl=false so the URL effect can run in effect tests.
       queryParamMapSubject = new Subject<any>();
       picklistSubjectInner = new Subject<any[]>();
+      workPackagesSubjectInner = new Subject<IWorkPackage[]>();
       pickListFacadeMockInner = MockService(PickListFacade, {
         picklist$: picklistSubjectInner.asObservable(),
         getPickList: jest.fn(),
@@ -394,7 +430,7 @@ describe('WorkPackageListPageComponent', () => {
           { provide: ActivatedRoute, useValue: { queryParamMap: queryParamMapSubject.asObservable() } },
           { provide: Router, useValue: { navigate: routerNavigateSpy, createUrlTree: jest.fn(), serializeUrl: jest.fn() } },
           { provide: PickListFacade, useValue: pickListFacadeMockInner },
-          { provide: WorkPackagesFacade, useValue: MockService(WorkPackagesFacade, { deleteWorkPackage: jest.fn() }) },
+          { provide: WorkPackagesFacade, useValue: MockService(WorkPackagesFacade, { deleteWorkPackage: jest.fn(), workPackages$: workPackagesSubjectInner.asObservable() }) },
         ],
       });
     });

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
 import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -35,6 +35,7 @@ type DatesFormGroup = FormGroup<{
 })
 export class WpFormDatesComponent {
   readonly workPackage = input<IWorkPackage | null>(null);
+  readonly statusIsReady = input<boolean>(false);
 
   readonly valueChange = output<DatesFormValue>();
   readonly validityChange = output<boolean>();
@@ -68,6 +69,18 @@ export class WpFormDatesComponent {
         vdcDueDate: value.vdcDueDate ?? null,
         fabricationStartDate: value.fabricationStartDate ?? null,
       });
+      this.validityChange.emit(this.form.valid);
+    });
+
+    effect(() => {
+      const isReady = this.statusIsReady();
+      const dueDateControl = this.form.controls.dueDate;
+      if (isReady) {
+        dueDateControl.addValidators(Validators.required);
+      } else {
+        dueDateControl.removeValidators(Validators.required);
+      }
+      dueDateControl.updateValueAndValidity({ emitEvent: false });
       this.validityChange.emit(this.form.valid);
     });
   }
