@@ -69,9 +69,8 @@
       "infrastructure": "Infrastructure"
     },
     "status": {
-      "planning": "Pending",
-      "active": "In Progress",
-      "onHold": "On Hold",
+      "active": "Active",
+      "on-hold": "On Hold",
       "completed": "Completed"
     },
     "sortOptions": {
