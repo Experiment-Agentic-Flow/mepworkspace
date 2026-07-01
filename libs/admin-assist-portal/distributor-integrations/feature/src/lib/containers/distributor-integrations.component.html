@@ -224,14 +224,14 @@
                       
                         <div slot="menu">
                           <modus-wc-menu-item
-                            [label]="t('complete')"
-                            value="complete"
+                            [label]="t('markAsComplete')"
+                            value="markAsComplete"
                             (itemSelect)="completeCurrentStep(integrationDetails, false)">
                           </modus-wc-menu-item>
                         
                           <modus-wc-menu-item
-                            [label]="t('completeAndNext')"
-                            value="completeAndNext"
+                            [label]="t('completeAndStartNext')"
+                            value="completeAndStartNext"
                             (itemSelect)="completeCurrentStep(integrationDetails)">
                           </modus-wc-menu-item>
                         </div>
@@ -270,7 +270,55 @@
 
               <mep-stepper [stepperItems]="stepperItems"></mep-stepper>
 
-              <div class="d-flex flex-space-between">
+              <div *ngIf="integrationDetails.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation" class="d-flex flex-column gap-10">
+                <span class="section-title">{{t('testingAndValidation')}}</span>
+
+                <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
+                  <div class="d-flex flex-space-between align-items-center">
+                    <div class="d-flex flex-row align-items-center gap-10">
+                      <modus-wc-button color="primary" shape="circle" size="xs" variant="filled">1</modus-wc-button>
+
+                      <div class="d-flex flex-column">
+                        <span class="bold-text">Product File Validation</span>
+
+                        <div class="d-flex flex-row gap-5">
+                          <modus-wc-icon name="timer_countdown" size="xs"></modus-wc-icon>
+                          <span>1h 10m</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <modus-wc-button color="primary" variant="outlined" size="sm">
+                      {{ t('markComplete') }}
+                      <modus-wc-icon name="check_circle" variant="outlined" size="xs"></modus-wc-icon>
+                    </modus-wc-button>
+                  </div>
+                </modus-wc-card>
+
+                <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
+                  <div class="d-flex flex-space-between align-items-center">
+                    <div class="d-flex flex-row align-items-center gap-10">
+                      <modus-wc-button color="primary" shape="circle" size="xs" variant="filled">2</modus-wc-button>
+
+                      <div class="d-flex flex-column">
+                        <span class="bold-text">Boomi Connection Testing</span>
+
+                        <div class="d-flex flex-row gap-5">
+                          <modus-wc-icon name="timer_countdown" size="xs"></modus-wc-icon>
+                          <span>2h 10m</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <modus-wc-button color="primary" variant="outlined" size="sm">
+                      {{ t('markComplete') }}
+                      <modus-wc-icon name="check_circle" variant="outlined" size="xs"></modus-wc-icon>
+                    </modus-wc-button>
+                  </div>
+                </modus-wc-card>
+              </div>
+
+              <div class="d-flex flex-space-between margin-top-20">
                 <div class="d-flex flex-column gap-20">
                   <div class="d-flex flex-column gap-5">
                     <span class="bold-text">{{ t('lastUpdate') }}</span>

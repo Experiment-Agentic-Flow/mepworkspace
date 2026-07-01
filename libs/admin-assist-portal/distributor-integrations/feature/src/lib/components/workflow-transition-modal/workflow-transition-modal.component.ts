@@ -99,7 +99,7 @@ export class WorkflowTransitionModalComponent implements OnInit {
       const request = {
         comment: this.commentControl?.value.trim(),
         integrationId: this.integration.integrationId,
-        integrationStatus: this.getIntegrationStatus(),
+        integrationStatus: this.getStatus(),
       } as CreateComment;
     
       this.distributorOnboardingFacade.createComment(request);
@@ -120,7 +120,7 @@ export class WorkflowTransitionModalComponent implements OnInit {
     }
   }
 
-  private getIntegrationStatus() {
+  private getStatus() {
     let status = IntegrationStatusEnum.Completed;
 
     switch(this.operation) {
@@ -138,8 +138,8 @@ export class WorkflowTransitionModalComponent implements OnInit {
 
   private markStepCompleted() {
     const currentWorkflow = workflowByIntegrationType[this.integration.type];
-    const index = currentWorkflow.indexOf(this.integration.currentTransitionStatus as TransitionStatusEnum);
-    const nextStep = currentWorkflow[index + 1];
+    const index = currentWorkflow.findIndex((step) => step.status === this.integration.currentTransitionStatus);
+    const nextStep = currentWorkflow[index + 1].status;
 
     const request = {
       integrationId: this.integration.integrationId,

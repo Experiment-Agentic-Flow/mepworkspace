@@ -10,12 +10,7 @@ import { StepperItemStatus } from '../../enums/stepper-item-status.enum';
 })
 export class StepperComponent {
   @Input() stepperItems: StepperItem[] = [];
-
-  completedStatus = StepperItemStatus.Completed;
-  currentStatus = StepperItemStatus.Current;
-  pendingStatus = StepperItemStatus.Pending;
-  todoStatus = StepperItemStatus.ToDo;
-  onHoldStatus = StepperItemStatus.OnHold;
+  StepperItemStatus = StepperItemStatus
 
   get progressOffset(): number {
     return 100 / ((this.stepperItems.length - 1) * 2);
@@ -28,10 +23,10 @@ export class StepperComponent {
   calculateProgressWidth(): number {
     const offset = this.progressOffset;
     const usableWidth = 100 - offset * 2;
-    const currentIndex = this.stepperItems.findIndex(s => s.status === this.currentStatus);
+    const currentIndex = this.stepperItems.findIndex(s => s.status === this.StepperItemStatus.Current);
 
     if (currentIndex === -1) {
-      const allCompleted = this.stepperItems.every(s => s.status === this.completedStatus);
+      const allCompleted = this.stepperItems.every(s => s.status === this.StepperItemStatus.Completed);
 
       return allCompleted ? usableWidth : 0;
     }

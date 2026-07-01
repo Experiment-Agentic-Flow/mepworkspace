@@ -106,10 +106,13 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       const workflow = workflowByIntegrationType[integration.type];
 
       this.stepperItems = workflow.map((stage) => ({
-        label: new WorkflowPipe().transform(stage),
-        status: this.getStepperStatus(integration.transitions.find((t) => t.transitionStatus === stage)),
-        holdTime: integration.transitions.find((t) => t.transitionStatus === stage)?.totalPausedTimeSec,
-        activeTime: this.getStepperActiveTime(integration.transitions.find((t) => t.transitionStatus === stage))
+        label: new WorkflowPipe().transform(stage.status),
+        status: this.getStepperStatus(integration.transitions.find((t) => t.transitionStatus === stage.status)),
+        holdTime: integration.transitions.find((t) => t.transitionStatus === stage.status)?.totalPausedTimeSec,
+        activeTime: this.getStepperActiveTime(integration.transitions.find((t) => t.transitionStatus === stage.status)),
+        children: stage.children?.map((_) => ({
+          status: StepperItemStatus.ToDo
+        }))
       })) as Array<StepperItem>;
       
       this.showInternalSpinner = false;
@@ -262,8 +265,8 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       this.showInternalSpinner = true;
 
       const currentWorkflow = workflowByIntegrationType[integration.type];
-      const index = currentWorkflow.indexOf(integration.currentTransitionStatus as TransitionStatusEnum);
-      const nextStep = currentWorkflow[index + 1];
+      const index = currentWorkflow.findIndex((step) => step.status === integration.currentTransitionStatus);
+      const nextStep = currentWorkflow[index + 1].status;
 
       const request = {
         integrationId: integration.integrationId,
