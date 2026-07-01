@@ -40,16 +40,6 @@ export class AppComponent implements OnInit, OnDestroy {
   importInProgress$ = this.companySetupFacade.selectShowSpinner$;
   isCustomersPage = false;
 
-  startupLoading$ = combineLatest([
-    this.importInProgress$,
-    this.customerLoaded$,
-    this.authSessionAcquired$,
-  ]).pipe(
-    map(([importInProgress, customerLoaded, sessionAcquired]) =>
-      importInProgress || !customerLoaded || !sessionAcquired
-    )
-  );
-
   alive = true;
   private unsubscribe = new Subject<void>();
 
