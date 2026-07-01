@@ -36,8 +36,15 @@ stateDiagram-v2
         InvokeTechResearcher --> ReceiveContext
         ReceiveContext --> ApplyValidationGates
         ApplyValidationGates --> CheckBackendDecision
-        CheckBackendDecision --> [*]: Decision resolved
+        CheckBackendDecision --> CheckAmbiguityGate: backend resolved
         CheckBackendDecision --> TERMINATE: User stop
+        CheckAmbiguityGate --> CheckReviewContext: no blocking assumptions
+        CheckAmbiguityGate --> PAUSED_AMBIGUITY: blocking assumptions
+        PAUSED_AMBIGUITY --> CheckAmbiguityGate: resolved / accepted
+        PAUSED_AMBIGUITY --> aborted: abort
+        CheckReviewContext --> [*]: gate skipped or approved
+        CheckReviewContext --> PAUSED_REVIEW: feedback provided
+        PAUSED_REVIEW --> CheckReviewContext: after revision
     }
 
     RESEARCH --> GENERATE: Context accepted
@@ -69,10 +76,18 @@ stateDiagram-v2
     }
 
     VALIDATE --> COMPLETE: proceed
-    VALIDATE --> GENERATE: iterate (within limit)
+    VALIDATE --> GENERATE: iterate (iterationCount < 2)
+    VALIDATE --> COMPLETE: iterate (iterationCount >= 2, warn)
     VALIDATE --> ERROR_VALIDATE: abort
 
+    ERROR_ANALYZE --> terminated
+    ERROR_RESEARCH --> terminated
+    ERROR_GENERATE --> terminated
+    ERROR_VALIDATE --> terminated
+
     COMPLETE --> [*]: Success
+    terminated --> [*]: Terminated
+    aborted --> [*]: Aborted
 ```
 
 ## Notes
@@ -80,6 +95,49 @@ stateDiagram-v2
 - Numeric scoring thresholds are intentionally not defined in this skill.
 - Agent IO contracts are intentionally not defined in this skill.
 - If control flow conflicts with canonical sources, canonical sources win.
+- `ERROR_*` nodes map to `currentStep: error` with `errorType` from `.github/skills/specs-error-handling/SKILL.md`. See that skill for the error-code→errorType mapping table.
+- `TERMINATE` maps to `currentStep: terminated` (user-requested stop, e.g. backend validation decision = stop).
+- `PAUSED_AMBIGUITY` and `PAUSED_REVIEW` both map to `currentStep: paused` with their respective `pauseReason` values.
+
+---
+
+## Session Resume
+
+### State Files
+
+Each orchestrator writes its own state file to prevent collision when both run against the same Jira key:
+- Specs orchestrator: `docs/specs/{KEY}/specs-workflow-state.yml`
+- Implementation orchestrator: `docs/specs/{KEY}/implementation-workflow-state.yml`
+
+State is written at every step transition. On completion, the state file is archived to `docs/specs/{KEY}/archive/{filename}-{timestamp}.yml`. BRIEF, CONTEXT, SPEC, and `audit.log` are never moved — commands such as `/accept-spec`, `/reject-spec`, `/start-implementation` resolve these paths from their canonical locations.
+
+### Resume Decision Table
+
+At orchestrator startup, check for an existing state file before running Step 2 (Initialize).
+
+| Interrupted at step | Checkpoint reached | Resume action |
+|---|---|---|
+| ANALYZE / ROUTE | BRIEF present | Skip Jira Analyst; proceed to Step 4 (Route Validation) |
+| ANALYZE / ROUTE | BRIEF absent | Re-run from Step 2 (Initialize) |
+| RESEARCH | none / `contextWritten` incomplete | Re-run RESEARCH from start |
+| RESEARCH | `contextWritten` complete, further checkpoints incomplete | Resume from first incomplete checkpoint |
+| RESEARCH | all checkpoints complete | Proceed directly to GENERATE |
+| GENERATE | SPEC draft present | Offer: skip to REVIEW or re-run GENERATE |
+| GENERATE | SPEC draft absent | Re-run GENERATE |
+| VALIDATE | SPEC present | Re-run Spec Reviewer only |
+| VALIDATE | SPEC absent | Re-run GENERATE then VALIDATE |
+| PAUSED | `pauseReason` set | Re-display the pending decision UI from `pendingDecision` payload |
+
+**Terminal states** (`complete`, `error`, `terminated`, `aborted`): do not offer resume. Display run history and offer "Start fresh?". On "Start fresh?" after `aborted` or `error`: keep `BRIEF-{KEY}.md` in place (still valid input), delete any stale CONTEXT or SPEC draft created by the interrupted run.
+
+### Checkpoint Invalidation Rule
+
+Checkpoints are bound to `contextVersion` (the last-modified timestamp of `CONTEXT-{KEY}.md`). On resume, compare the stored `contextVersion` against the current file modification time:
+- If they match: checkpoints are valid; resume from the first incomplete checkpoint.
+- If they differ (CONTEXT was rewritten by a fresh research run or localised revision): treat `researchCheckpoints` as `[]` and resume from `contextWritten`.
+
+When the orchestrator triggers a **full research refresh** (E gate — scope/backend/shared-lib change): reset `researchCheckpoints: []` before invoking the Tech Researcher.
+When the orchestrator triggers a **localised revision** (E gate — section-only update): reset checkpoints at and after the revised stage only.
 
 ---
 
@@ -92,9 +150,15 @@ The complete YAML schema for workflow state objects maintained by the orchestrat
 ```yaml
 ---
 # Workflow Metadata
-workflowId: specs-{JIRA_KEY}-{timestamp}
+# workflowId format: wf-{JIRA_KEY}-{YYYYMMDDTHHmmssZ}  e.g. wf-HC-1234-20260617T103400Z
+# This format is canonical — used by audit.log entries and METRICS.md rows to trace a run end-to-end.
+workflowId: wf-{JIRA_KEY}-{YYYYMMDDTHHmmssZ}
 workflowType: specs-generation
-currentStep: analyze | route | research | generate | validate | complete
+currentStep: analyze | route | research | generate | validate | complete | error | terminated | aborted | paused
+# Resumable states: analyze | route | research | generate | validate | paused
+# Terminal states (not resumable): complete | error | terminated | aborted
+# Note: 'terminated' is an existing state written on user-initiated stops at the backend validation gate.
+# It is treated identically to 'aborted' in all resume logic. Future cleanup option: rename 'terminated' → 'aborted' throughout.
 previousStep: {completed-step-name | null}
 startedAt: {ISO-8601-timestamp}
 updatedAt: {ISO-8601-timestamp}
@@ -131,9 +195,9 @@ validation:
 
   # Tiered Quality Gates (from RESEARCH step)
   qualityGates: PASSED | PASSED_WITH_WARNINGS | REJECTED | null
-  criticalGatesPassed: {0-4 | null}  # Count of critical gates that passed
-  importantGatesPassed: {0-7 | null}  # Count of important gates that passed
-  optionalGatesPassed: {0-4 | null}  # Count of optional gates that passed
+  criticalGatesPassed: {0-5 | null}  # Count of critical gates that passed (Technical Context gates, RESEARCH step)
+  importantGatesPassed: {0-5 | null}  # Count of important gates that passed (Technical Context gates, RESEARCH step)
+  optionalGatesPassed: {0-6 | null}  # Count of optional gates that passed (Technical Context gates, RESEARCH step)
   failedCriticalGates: [list-of-gate-names | null]  # Which critical gates failed
   failedImportantGates: [list-of-gate-names | null]  # Which important gates failed
   warnings: [list-of-quality-warnings | null]  # Quality warnings if PASSED_WITH_WARNINGS
@@ -151,6 +215,27 @@ errors:
   errorType: null | hard-stop | recoverable | validation-failure
   errorMessage: {message | null}
   remediationSteps: [list-of-steps | null]
+
+# Session Continuity (populated for resume support)
+resumable: true | false
+interruptedAt: {ISO-8601 | null}
+completedSteps: []  # e.g. [analyze, route, research]
+options:
+  reviewContext: false  # mirrors --review-context flag; persisted so it survives interruption
+
+# RESEARCH checkpoint tracking (bound to contextVersion to prevent stale resume)
+# Checkpoints in order: contextWritten → researchValidationComplete → backendGateResolved → ambiguityGateResolved → reviewContextGateResolved
+# reviewContextGateResolved only applies when options.reviewContext: true
+researchCheckpoints: []  # list of completed checkpoint names
+contextVersion: null     # last-modified timestamp of CONTEXT-{KEY}.md; checkpoints are invalidated if this changes
+
+# Active pause state (set when currentStep: paused)
+pauseReason: null  # backend-validation-approval | ambiguity-gate | review-context-approval
+pendingDecision: null
+# pendingDecision shape per pauseReason:
+#   backend-validation-approval:   { validationFailureSummary, affectedServices, notes }
+#   ambiguity-gate:                { assumptions: [{id, type, blocking, confidence, text}] }
+#   review-context-approval:       { summary: [string], lastContextPath: string }
 ---
 ```
 
@@ -279,9 +364,9 @@ validation:
   backendServicesRequired: true
   backendValidationPassed: true
   qualityGates: PASSED
-  criticalGatesPassed: 4
-  importantGatesPassed: 7
-  optionalGatesPassed: 4
+  criticalGatesPassed: 5
+  importantGatesPassed: 5
+  optionalGatesPassed: 6
   failedCriticalGates: []
   failedImportantGates: []
   warnings: null
@@ -299,15 +384,15 @@ validation:
   backendServicesRequired: true
   backendValidationPassed: true
   qualityGates: PASSED_WITH_WARNINGS
-  criticalGatesPassed: 4
-  importantGatesPassed: 3  # Only 3 of 7 important gates passed
+  criticalGatesPassed: 5
+  importantGatesPassed: 3  # Only 3 of 5 important gates passed (Technical Context gates, RESEARCH step)
   optionalGatesPassed: 2
   failedCriticalGates: []
   failedImportantGates:
     - "Backend service dependencies incomplete"
     - "Missing before/after code snippets for 1 change"
   warnings:
-    - "⚠️ QUALITY WARNING: Only 3 of 7 important validation gates passed"
+    - "⚠️ QUALITY WARNING: Only 3 of 5 important validation gates passed (Technical Context gates, RESEARCH step)"
     - "Backend service dependencies section lacks detail"
     - "Code snippets are incomplete for some file modifications"
   qualityScore: null
@@ -323,7 +408,7 @@ artifacts:
   technicalContext: present  # Present but rejected
 validation:
   qualityGates: REJECTED
-  criticalGatesPassed: 2  # Only 2 of 4 critical gates passed
+  criticalGatesPassed: 2  # Only 2 of 5 critical gates passed (Technical Context gates, RESEARCH step)
   importantGatesPassed: 3
   failedCriticalGates:
     - "File path paths missing concrete examples (uses {placeholder})"
@@ -357,9 +442,9 @@ validation:
   backendValidationDecision: continue
   backendValidationNotes: null
   qualityGates: PASSED
-  criticalGatesPassed: 4
-  importantGatesPassed: 7
-  optionalGatesPassed: 4
+  criticalGatesPassed: 5
+  importantGatesPassed: 5
+  optionalGatesPassed: 6
   failedCriticalGates: []
   failedImportantGates: []
   warnings: null

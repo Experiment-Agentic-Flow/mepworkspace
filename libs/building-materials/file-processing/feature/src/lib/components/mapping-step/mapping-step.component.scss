@@ -199,6 +199,11 @@
           &:hover {
             background-color: $col_neutral_gray_0;
           }
+
+          &.dx-state-focused {
+            background-color: transparent;
+            color: #333;
+          }
         }
       }
     }

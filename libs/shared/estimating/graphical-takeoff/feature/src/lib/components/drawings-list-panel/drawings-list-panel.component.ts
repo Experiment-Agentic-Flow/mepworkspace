@@ -1,65 +1,34 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { AfterViewInit, Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AfterViewInit, Component, computed, effect, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { combineLatest } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
+// TODO: move to drawings feature
 @Component({
   selector: 'mep-drawings-list-panel',
   templateUrl: './drawings-list-panel.component.html',
   styleUrls: ['./drawings-list-panel.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
   @Input() detachedMode: boolean = false;
   @Input() activeDrawing: Drawing = null;
 
-  allDrawingsCount = 0;
-  filteredDrawings: Drawing[];
-  drawingSearchText = '';
+  readonly allDrawingsCount = computed(() => this.drawingsFacade.allActiveDrawings().length);
+  readonly filteredDrawings = this.drawingsFacade.filteredActiveDrawings;
 
   @ViewChild(CdkVirtualScrollViewport) cdkVirtualScrollViewport: CdkVirtualScrollViewport;
 
   constructor(
-    private stateService: StateService,
     private router: Router,
+    private drawingsFacade: DrawingsFacade,
     private drawingsApi: DrawingsApi
   ) {
-    combineLatest([
-      this.stateService.currentActiveDrawings$,
-      this.stateService.allActiveDrawings$,
-      this.stateService.drawingsListFilterText$,
-    ])
-      .pipe(
-        takeUntilDestroyed(),
-        map(([currentActiveDrawings, allActiveDrawings, filterText]) => {
-          this.allDrawingsCount = allActiveDrawings.length;
-          this.drawingSearchText = filterText;
-          let filtered: Drawing[] = [];
-
-          if (currentActiveDrawings && currentActiveDrawings.length > 0) {
-            if (!filterText) {
-              filtered = currentActiveDrawings;
-            } else {
-                filtered = currentActiveDrawings.filter((drawing) =>
-                  drawing.name.toLowerCase().includes(filterText.toLowerCase())
-                  || drawing.numberText?.toLowerCase().includes(filterText.toLowerCase())
-                );
-            }
-          }
-
-          return filtered;
-        })
-      )
-      .subscribe((filteredDrawings) => {
-        this.filteredDrawings = [...filteredDrawings];
-
-        this.scrollToActiveDrawing();
-      });
+    effect(() => {
+      this.scrollToActiveDrawing();
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -85,10 +54,6 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
     detachedWindow['stateOptions'] = { isDetached: true, activeDrawingId: drawingId };
   }
 
-  handleDrawingSearch(searchText: string) {
-    this.stateService.setDrawingsListFilterText(searchText);
-  }
-
   setActiveDrawing(drawingId: string) {
     if (this.activeDrawing?.id === drawingId) {
       return;
@@ -107,15 +72,11 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
     }
 
     setTimeout(() => {
-      const index = this.filteredDrawings.findIndex((d) => this.activeDrawing?.id === d.id);
+      const index = this.filteredDrawings().findIndex((d) => this.activeDrawing?.id === d.id);
 
       if (index > -1) {
         this.cdkVirtualScrollViewport.scrollToIndex(index, 'smooth');
       }
     }, 100);
-  }
-
-  onDrawingStatusChanged(event) {
-    this.drawingsApi.editDrawingStatus(event.drawing.id, event.newStatus, event.drawing.status);
   }
 }

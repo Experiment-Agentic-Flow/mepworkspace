@@ -8,7 +8,7 @@ import {
   SearchProjectsRequest,
   SearchProjectsResponse,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects/models';
 import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
 import { map, Observable } from 'rxjs';
 import { ProjectsDataAccessConfig } from '../config/projects.config';

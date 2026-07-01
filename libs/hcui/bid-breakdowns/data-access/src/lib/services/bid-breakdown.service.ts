@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition, BidBreakdownResponse } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { Observable } from 'rxjs';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
 import { HttpClient } from '@angular/common/http';
@@ -23,5 +23,17 @@ export class BidBreakdownService {
     return this.httpClient.get<BidBreakdown[]>(
       `${this.closeoutBaseUri}/bidbreakdown?estimateId=${this.estimatesApi.selectedEstimateId()}&bidBreakdownDefinitionId=${bidBreakdownDefinitionId}`
     );
+  }
+
+  getBidBreakdownsWithSagaState(bidBreakdownDefinitionId: string): Observable<BidBreakdownResponse> {
+    return this.httpClient.get<BidBreakdownResponse>(
+      `${this.closeoutBaseUri}/bidbreakdown/with-saga-state?estimateId=${this.estimatesApi.selectedEstimateId()}&bidBreakdownDefinitionId=${bidBreakdownDefinitionId}`
+    );
+  }
+
+  forceCalculation(): Observable<void[]> {
+    return this.httpClient.post<void[]>(`${this.closeoutBaseUri}/bidbreakdown/force-calculation`, {
+      estimateId: this.estimatesApi.selectedEstimateId(),
+    });
   }
 }

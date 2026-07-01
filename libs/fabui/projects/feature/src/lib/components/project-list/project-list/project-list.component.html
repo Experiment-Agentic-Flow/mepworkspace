@@ -1,6 +1,6 @@
 @if (viewMode() === 'table') {
   <dx-data-grid
-    class="PROJECTS__PROJECT-LIST--TABLE"
+    class="fabui-data-grid-primary vmode--table"
     [dataSource]="projectsDataSource()"
     [showBorders]="true"
     [rowAlternationEnabled]="true"
@@ -132,7 +132,7 @@
 @if (viewMode() === 'list') {
 
   @if (loading() && loadingPageIndex() === 0) {
-    <div class="PROJECTS__PROJECT-LIST--LIST">
+    <div class="fabui-data-grid-primary vmode--list">
       <div class="dx-list-items">
       @for (skeleton of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]; track skeleton) {
       <div class="dx-item dx-list-item">
@@ -162,7 +162,7 @@
   }
 
   <dx-list
-    class="PROJECTS__PROJECT-LIST--LIST"
+    class="fabui-data-grid-primary vmode--list"
     [dataSource]="projectsDataSource()"
     [pageLoadMode]="'scrollBottom'"
     [selectionMode]="'none'"
@@ -260,7 +260,7 @@
 @if (viewMode() === 'grid') {
 
   @if (loading() && loadingPageIndex() === 0) {
-    <div class="PROJECTS__PROJECT-LIST--GRID">
+    <div class="fabui-data-grid-primary vmode--grid">
       <div class="dx-list-items">
       @for (skeleton of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]; track skeleton) {
       <div class="dx-item dx-list-item">
@@ -309,7 +309,7 @@
   }
 
   <dx-list
-    class="PROJECTS__PROJECT-LIST--GRID"
+    class="fabui-data-grid-primary vmode--grid"
     [pageLoadMode]="'scrollBottom'"
     [activeStateEnabled]="false"
     [focusStateEnabled]="false"
@@ -375,15 +375,15 @@
             <div class="project-list__card-summary">
               <div class="project-list__card-summary--summary-item">
                 <modus-wc-icon name="map_marker" size="sm" class="summary-item-icon"></modus-wc-icon>
-                @if (item.jobsiteAddress?.city || item.jobsiteAddress?.state || item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) {
+                @if (item.jobsiteAddress?.city || item.jobsiteAddress?.stateProvince || item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) {
                   <span class="pn-txt-ellipsis">
                     {{ item.jobsiteAddress?.addressLine1 }}
                     {{ item.jobsiteAddress?.addressLine1 && item.jobsiteAddress?.addressLine2 ? ', ' : '' }}
                     {{ item.jobsiteAddress?.addressLine2 }}
-                    {{ (item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) && (item.jobsiteAddress?.city || item.jobsiteAddress?.state) ? ', ' : '' }}
+                    {{ (item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) && (item.jobsiteAddress?.city || item.jobsiteAddress?.stateProvince) ? ', ' : '' }}
                     {{ item.jobsiteAddress?.city }}
-                    {{ item.jobsiteAddress?.city && item.jobsiteAddress?.state ? ', ' : '' }}
-                    {{ item.jobsiteAddress?.state }}
+                    {{ item.jobsiteAddress?.city && item.jobsiteAddress?.stateProvince ? ', ' : '' }}
+                    {{ item.jobsiteAddress?.stateProvince }}
                   </span>
                 } @else {
                   <span>Location not specified</span>

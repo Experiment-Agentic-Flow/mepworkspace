@@ -11,11 +11,14 @@ import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 export class BidBreakdownFacade {
   private readonly store = inject(Store<BidBreakdownPartialState>);
 
-  bidBreakdownDefinitionsLoaded = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitionsLoaded);
-  bidBreakdownDefinitions = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitions);
-  selectedBidBreakdownDefinition = this.store.selectSignal(bidBreakdownQuery.getSelectedBidBreakdownDefinition);
-  bidBreakdownsLoaded = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownsLoaded);
-  bidBreakdowns = this.store.selectSignal(bidBreakdownQuery.getBidBreakdowns);
+  readonly bidBreakdownDefinitionsLoaded = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitionsLoaded);
+  readonly bidBreakdownDefinitions = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitions);
+  readonly selectedBidBreakdownDefinition = this.store.selectSignal(
+    bidBreakdownQuery.getSelectedBidBreakdownDefinition
+  );
+  readonly bidBreakdowns = this.store.selectSignal(bidBreakdownQuery.getBidBreakdowns);
+  readonly calculationStatus = this.store.selectSignal(bidBreakdownQuery.getCalculationStatus);
+  readonly loadBidBreakdownState = this.store.selectSignal(bidBreakdownQuery.getLoadBidBreakdownState);
 
   loadBidBreakdownDefinitions(): void {
     this.store.dispatch(BidBreakdownActions.loadBidBreakdownDefinitions());
@@ -25,7 +28,11 @@ export class BidBreakdownFacade {
     this.store.dispatch(BidBreakdownActions.selectBidBreakdownDefinition({ bidBreakdownDefinition }));
   }
 
-  loadBidBreakdowns(bidBreakdownDefinitionId: string): void {
-    this.store.dispatch(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
+  stopBidBreakdownCalculationHub(): void {
+    this.store.dispatch(BidBreakdownActions.stopBidBreakdownCalculationHub());
+  }
+
+  initBidBreakdownView(): void {
+    this.store.dispatch(BidBreakdownActions.initBidBreakdownView());
   }
 }

@@ -24,9 +24,9 @@ describe('LocaleService', () => {
   });
 
   it('should register all locales on construction', () => {
-    expect(registerLocaleData).toHaveBeenCalledWith(undefined, languageEnglishGB);
-    expect(registerLocaleData).toHaveBeenCalledWith(undefined, languageGerman);
-    expect(registerLocaleData).toHaveBeenCalledWith(undefined, languageDutch);
+    expect(registerLocaleData).toHaveBeenCalledWith({}, languageEnglishGB);
+    expect(registerLocaleData).toHaveBeenCalledWith({}, languageGerman);
+    expect(registerLocaleData).toHaveBeenCalledWith({}, languageDutch);
   });
 
   it('should return nl for nl browser language', () => {

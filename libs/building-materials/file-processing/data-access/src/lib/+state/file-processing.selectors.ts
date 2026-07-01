@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { FILE_PROCESSING_FEATURE_KEY, FileProcessingState, fileProcessingAdapter } from './file-processing.reducer';
-import { IGNORE_TARGET_FIELD } from '@hcworkspace/building-materials/file-processing/model';
+import { FileCalculation, IGNORE_TARGET_FIELD } from '@hcworkspace/building-materials/file-processing/model';
 
 export const selectFileProcessingState = createFeatureSelector<FileProcessingState>(FILE_PROCESSING_FEATURE_KEY);
 
@@ -118,7 +118,24 @@ export const selectCalculations = createSelector(
   (state: FileProcessingState) => state.calculations ?? []
 );
 
+export const selectPrimaryKeyTargetFields = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.primaryKeyTargetFields
+);
+
+export const selectCalculationsWithPk = createSelector(
+  selectCalculations,
+  selectPrimaryKeyTargetFields,
+  (calculations: FileCalculation[], pkFields: string[]) =>
+    calculations.map((c) => ({ ...c, isPrimaryKey: pkFields.includes(c.targetField) }))
+);
+
 export const selectComparisonResults = createSelector(
   selectFileProcessingState,
   (state: FileProcessingState) => state.comparisonResults
+);
+
+export const selectCalculationChanges = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.calculationChanges
 );

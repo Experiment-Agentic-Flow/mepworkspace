@@ -101,6 +101,30 @@ describe('ContentListItemFacade', () => {
       // Assert
       expect(emits[0]).toEqual('failed-item-id');
     });
+
+    it('should expose a success stream for the item that was successfully updated with new list id', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      subject.itemListIdUpdatedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.itemListIdUpdatedSuccess());
+
+      // Assert
+      expect(emits.length).toEqual(1);
+    });
+
+    it('should expose a failure stream for the item that failed to be updated with new list id', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      subject.itemListIdUpdatedFailure$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.itemListIdUpdatedFailure());
+
+      // Assert
+      expect(emits.length).toEqual(1);
+    });
   });
 
   describe('addItemSuccess$', () => {

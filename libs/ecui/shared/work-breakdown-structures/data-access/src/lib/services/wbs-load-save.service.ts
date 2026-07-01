@@ -854,8 +854,12 @@ export class WbsLoadSaveService {
     this.wbsItemsImportFailed$.next(null);
   }
 
-  clearLoadHierarchyFailed() {
+  clearLoadHierarchiesFailed() {
     this.wbsHierarchiesLoadFailed$.next(null);
+  }
+
+  clearLoadIntersectsFailed() {
+    this.wbsItemIntersectsLoadFailed$.next(null);
   }
 
   clearUpdatedWbsItemIntersects() {

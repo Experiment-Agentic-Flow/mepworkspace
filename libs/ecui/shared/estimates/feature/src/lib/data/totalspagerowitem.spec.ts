@@ -6,8 +6,37 @@ import { EstimateDataSource } from "./estimate-data-source";
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
 describe('TotalsPageRowItem', () => {
-  describe('general', () => {
-    it('Coverage', () => { // COVERAGE_ONLY
+    describe('clone', () => {
+        it('should clone', () => {
+            let estimate = new Estimate('eid');
+            let subject = new TotalsPageRowItem(estimate, 'id');
+            subject.type = TotalsPageRowItemType.NetCosts;
+            subject.totalsPageItem = new TotalsPageItem(estimate, 'id');
+            subject.totalsPageItem.type = TotalsPageItemType.NetCosts;
+            let clone = subject.clone();
+            expect(clone.isNetCosts).toBeTruthy();
+            expect(clone.totalsPageItem.isNetCosts).toBeTruthy();
+            expect(clone.estimate).toBe(estimate);
+        });
+    });
+
+    describe('toJSON', () => {
+        it('should toJSON', () => {
+            let estimate = new Estimate('eid');
+            let subject = new TotalsPageRowItem(estimate, 'id');
+            subject.type = TotalsPageRowItemType.NetCosts;
+            subject.totalsPageItem = new TotalsPageItem(estimate, 'id');
+            subject.totalsPageItem.type = TotalsPageItemType.NetCosts;
+            let json = subject.toJSON();
+
+            expect(json['type']).toBe(subject.type);
+            expect(json['estimate']).toBeUndefined();
+            expect(json['totalsPageItem']).toBeDefined();
+            expect(json['totalsPageItem']['type']).toBe(subject.type);            
+        });
+    });    
+
+    it('Coverage', () => {
       let subject = new TotalsPageRowItem('eid', 'id');
 
       subject.type = TotalsPageRowItemType.NetCosts;
@@ -38,15 +67,14 @@ describe('TotalsPageRowItem', () => {
       estimate.totalsPageItems.add(item);
 
       item.type = TotalsPageItemType.Subtotal;
-      expect(TotalsPageRowItem.generateFromEstimate(estimate, false)).toBeDefined();
+      expect(TotalsPageRowItem.generateFromEstimate(estimate)).toBeDefined();
 
       item.type = TotalsPageItemType.Markup;
       item.calcType = MarkupCalcType.Percent;
-      expect(TotalsPageRowItem.generateFromEstimate(estimate, false)).toBeDefined();
+      expect(TotalsPageRowItem.generateFromEstimate(estimate)).toBeDefined();
 
       item.active = false;
-      expect(TotalsPageRowItem.generateFromEstimate(estimate, false)).toBeDefined();
-      expect(TotalsPageRowItem.generateFromEstimate(estimate, true)).toBeDefined();
+      expect(TotalsPageRowItem.generateFromEstimate(estimate)).toBeDefined();
       expect(TotalsPageRowItemGroupRow.factory(true, estimate, undefined)).toBeDefined();
 
       let totalsPageRowItem = new TotalsPageRowItem('', '');
@@ -124,7 +152,7 @@ describe('TotalsPageRowItem', () => {
     });
 
     it('should return true for isCostTypeTotal when type is CostType', () => {
-      subject.type = TotalsPageRowItemType.CostType;
+      subject.type = TotalsPageRowItemType.LedgerCostType;
 
       expect(subject.isCostTypeTotal).toBe(true);
       expect(subject.isMarkup).toBe(false);
@@ -348,8 +376,8 @@ describe('TotalsPageRowItem', () => {
       expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBe(false);
     });
 
-    it('should return false when type is CostType', () => {
-      subject.type = TotalsPageRowItemType.CostType;
+    it('should return false when type is LedgerCostType', () => {
+      subject.type = TotalsPageRowItemType.LedgerCostType;
 
       expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBe(false);
     });
@@ -588,23 +616,16 @@ describe('TotalsPageRowItem', () => {
       EstimateDataSource.buildMockEstimate(estimate);
     });
 
-    it('should include CostType rows and a Spacer when horizontal is false', () => {
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, false);
+    it('should include CostType rows and a Spacer', () => {
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
 
-      const costTypeRows = result.filter(r => r.type === TotalsPageRowItemType.CostType);
-      const spacerRows = result.filter(r => r.type === TotalsPageRowItemType.Spacer);
+      const costTypeRows = result.filter(r => r.type === TotalsPageRowItemType.LedgerCostType);
+      const spacerRows = result.filter(r => r.type === TotalsPageRowItemType.LedgerSpacer);
       expect(costTypeRows.length).toBeGreaterThan(0);
       expect(spacerRows.length).toBeGreaterThan(0);
       costTypeRows.forEach(row => {
         expect(row.costTypeCode).toBeTruthy();
       });
-    });
-
-    it('should not include CostType rows when horizontal is true', () => {
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, true);
-
-      const costTypeRows = result.filter(r => r.type === TotalsPageRowItemType.CostType);
-      expect(costTypeRows.length).toBe(0);
     });
 
     it('should include Subtotal row for active Subtotal item', () => {
@@ -613,7 +634,7 @@ describe('TotalsPageRowItem', () => {
       item.active = true;
       estimate.totalsPageItems.add(item);
 
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, false);
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
 
       const subtotalRow = result.find(r => r.type === TotalsPageRowItemType.Subtotal && r.id === 'sub-1');
       expect(subtotalRow).toBeDefined();
@@ -629,7 +650,7 @@ describe('TotalsPageRowItem', () => {
       item.active = true;
       estimate.totalsPageItems.add(item);
 
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, false);
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
 
       const markupRow = result.find(r => r.type === TotalsPageRowItemType.Markup && r.id === 'markup-1');
       expect(markupRow).toBeDefined();
@@ -645,18 +666,146 @@ describe('TotalsPageRowItem', () => {
       item.active = false;
       estimate.totalsPageItems.add(item);
 
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, false);
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
 
       const inactiveRow = result.find(r => r.id === 'inactive-sub');
       expect(inactiveRow).toBeUndefined();
     });
 
     it('should assign incrementing order values to generated rows', () => {
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, false);
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
 
       for (let i = 1; i < result.length; i++) {
         expect(result[i].order).toBeGreaterThan(result[i - 1].order);
       }
+    });
+  });
+
+  describe('getFieldValue (tabular row types)', () => {
+    const totalFieldPath = TotalsPageRowItem.totalFieldPath;
+    let estimate: Estimate;
+    let subject: TotalsPageRowItem;
+
+    beforeEach(() => {
+      estimate = new Estimate('', '');
+      EstimateDataSource.buildMockEstimate(estimate);
+      estimate.estimateInfo.sections.jobEstimate.jobSize = 100;
+      estimate.estimateInfo.sections.jobEstimate.jobUnit = 'sqft';
+      estimate.netCosts = { total: 1000, quantity: 40 };
+      estimate.total = 2000;
+
+      subject = new TotalsPageRowItem(estimate, 'id');
+      subject.calculatedTotals.total = 500;
+      subject.calculatedTotals.quantity = 25;
+    });
+
+    it('should return net cost per unit (total / jobSize) when type is TabularNetCostsPerUnit', () => {
+      subject.type = TotalsPageRowItemType.TabularNetCostsPerUnit;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(5); // 500 / 100
+    });
+
+    it('should return grand cost per unit (total / jobSize) when type is TabularGrandCostsPerUnit', () => {
+      subject.type = TotalsPageRowItemType.TabularGrandCostsPerUnit;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(5); // 500 / 100
+    });
+
+    it('should return 0 for per-unit rows when jobSize is 0', () => {
+      subject.type = TotalsPageRowItemType.TabularNetCostsPerUnit;
+      estimate.estimateInfo.sections.jobEstimate.jobSize = 0;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(0);
+    });
+
+    it('should return percent of net costs (100 * total / netCosts) when type is TabularPercentOfNetCosts', () => {
+      subject.type = TotalsPageRowItemType.TabularPercentOfNetCosts;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(50); // 100 * 500 / 1000
+    });
+
+    it('should return 0 for percent of net costs when netCosts total is 0', () => {
+      subject.type = TotalsPageRowItemType.TabularPercentOfNetCosts;
+      estimate.netCosts = { total: 0, quantity: 0 };
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(0);
+    });
+
+    it('should return percent of grand costs (100 * total / grandTotal) when type is TabularPercentOfGrandCosts', () => {
+      subject.type = TotalsPageRowItemType.TabularPercentOfGrandCosts;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(25); // 100 * 500 / 2000
+    });
+
+    it('should return 0 for percent of grand costs when grand total is 0', () => {
+      subject.type = TotalsPageRowItemType.TabularPercentOfGrandCosts;
+      estimate.total = 0;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(0);
+    });
+
+    it('should return the quantity value when type is TabularHours', () => {
+      subject.type = TotalsPageRowItemType.TabularHours;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(25); // calculatedTotals.quantity
+    });
+
+    it('should return the raw value when the field is not a cost-type or total path', () => {
+      subject.type = TotalsPageRowItemType.TabularPercentOfNetCosts;
+      subject.name = 'Percent of Net Costs';
+
+      expect(subject.getFieldValue(TotalsPageRowItem.nameof('name'))).toBe('Percent of Net Costs');
+    });
+
+    it('should return the raw value for non-tabular types', () => {
+      subject.type = TotalsPageRowItemType.NetCosts;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(500);
+    });
+  });
+
+  describe('createTablularRowItem', () => {
+    it('should create a row item that copies calculated totals and sets the requested type', () => {
+      const estimate = new Estimate('', '');
+      EstimateDataSource.buildMockEstimate(estimate);
+      const source = new TotalsPageRowItem(estimate, 'src');
+      source.calculatedTotals.total = 123;
+      source.calculatedTotalsByCostTypeCode = { LAB: { total: 50, quantity: 5 } };
+
+      const result = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularHours, source);
+
+      expect(result.type).toBe(TotalsPageRowItemType.TabularHours);
+      expect(result.calculatedTotals).toBe(source.calculatedTotals);
+      expect(result.calculatedTotalsByCostTypeCode).toBe(source.calculatedTotalsByCostTypeCode);
+      expect(result.totalsPageItem).toBeDefined();
+      expect(result.estimate).toBe(estimate);
+      expect(result.id).toBeTruthy();
+    });
+  });
+
+  describe('generateFromEstimate (tabular summary rows)', () => {
+    it('should append tabular rows after the NetCosts and GrandTotal rows', () => {
+      const estimate = new Estimate('', '');
+      EstimateDataSource.buildMockEstimate(estimate);
+
+      const netCosts = new TotalsPageItem(estimate, 'net-1');
+      netCosts.type = TotalsPageItemType.NetCosts;
+      estimate.totalsPageItems.add(netCosts);
+
+      const grandTotal = new TotalsPageItem(estimate, 'grand-1');
+      grandTotal.type = TotalsPageItemType.GrandTotal;
+      estimate.totalsPageItems.add(grandTotal);
+
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
+
+      expect(result.some(r => r.type === TotalsPageRowItemType.NetCosts)).toBe(true);
+      expect(result.some(r => r.type === TotalsPageRowItemType.TabularPercentOfNetCosts)).toBe(true);
+      expect(result.some(r => r.type === TotalsPageRowItemType.TabularNetCostsPerUnit)).toBe(true);
+      expect(result.some(r => r.type === TotalsPageRowItemType.TabularHours)).toBe(true);
+
+      expect(result.some(r => r.type === TotalsPageRowItemType.GrandTotal)).toBe(true);
+      expect(result.some(r => r.type === TotalsPageRowItemType.TabularPercentOfGrandCosts)).toBe(true);
+      expect(result.some(r => r.type === TotalsPageRowItemType.TabularGrandCostsPerUnit)).toBe(true);
     });
   });
 

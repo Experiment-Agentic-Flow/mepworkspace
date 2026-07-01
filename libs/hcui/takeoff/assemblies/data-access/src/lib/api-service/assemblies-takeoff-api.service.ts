@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
-import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyPriceLabor, AssemblyView } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Observable } from 'rxjs';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 
@@ -16,8 +15,8 @@ import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 export class AssembliesTakeoffApiService implements AssembliesTakeoffApi {
   constructor(private assemblyTakeoffService: AssemblyTakeoffService) {}
 
-  getAssemblyContents(estimateId: string, assemblyLineItemId: string): Observable<EstimateLineItem[]> {
-    return this.assemblyTakeoffService.getAssemblyContents(estimateId, assemblyLineItemId);
+  getAssembly(estimateId: string, lineId: string): Observable<AssemblyView> {
+    return this.assemblyTakeoffService.getAssembly(estimateId, lineId);
   }
 
   calculateLengthCountAssemblyPriceLabor(

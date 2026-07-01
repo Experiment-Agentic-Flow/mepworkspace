@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AIDetectionStatus,
@@ -16,6 +17,7 @@ import {
   SearchResult,
   SearchTemplate,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -26,7 +28,7 @@ import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { AISymbolService } from '../services/ai-symbol.service';
 import { AddMatchesRequest, AutocountService, RunAiForDrawingsRequest } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
-import { AutocountEffects } from './autocount.effects';
+import { AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS, AutocountEffects } from './autocount.effects';
 import { AutocountFacade } from './autocount.facade';
 
 describe('AutocountEffects', () => {
@@ -36,6 +38,7 @@ describe('AutocountEffects', () => {
   let autocountFacade: AutocountFacade;
   let mepToastService: MepToastService;
   let aiSymbolService: AISymbolService;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     aiSymbolService = MockService(AISymbolService);
@@ -46,10 +49,18 @@ describe('AutocountEffects', () => {
 
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: EMPTY,
+      matchSelections$: of([]),
+      uncountedMatches$: of([]),
+      pendingAIDetections: signal([]),
     });
+    autocountFacade.pendingAIDetections = signal([]);
 
     mepToastService = MockService(MepToastService);
     spyOnAllFunctions(mepToastService);
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal('estimate-id'),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -67,6 +78,7 @@ describe('AutocountEffects', () => {
         { provide: AISymbolService, useValue: aiSymbolService },
         { provide: AutocountService, useValue: autocountService },
         { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MepToastService, useValue: mepToastService },
       ],
     });
@@ -141,13 +153,16 @@ describe('AutocountEffects', () => {
 
   describe('createSearch$', () => {
     it('should dispatch loadSearches on success', () => {
-      const template = {
-        url: 'test-url',
-      } as SearchTemplate;
+      const payload = {
+        template: {
+          url: 'test-url',
+        } as SearchTemplate,
+        isV2: false,
+      };
       (autocountService.createPatternSearch as jest.Mock).mockImplementation(() => {
         return of(true);
       });
-      actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(template) });
+      actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(payload) });
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
@@ -157,13 +172,43 @@ describe('AutocountEffects', () => {
         })
       );
       expect(autocountEffects.createSearch$).toSatisfyOnFlush(() => {
+        expect(autocountService.createPatternSearch).toHaveBeenCalledWith(payload.template, payload.isV2);
         expect(mepToastService.success).toHaveBeenCalledWith('autoCount.action.createSearchSuccess');
+      });
+    });
+
+    it('should call createPatternSearch with isV2 set to true', () => {
+      const payload = {
+        template: {
+          url: 'test-url-v2',
+        } as SearchTemplate,
+        isV2: true,
+      };
+      (autocountService.createPatternSearch as jest.Mock).mockImplementation(() => {
+        return of(true);
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(payload) });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.createSearch$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadSearches('test-url-v2'),
+        })
+      );
+      expect(autocountEffects.createSearch$).toSatisfyOnFlush(() => {
+        expect(autocountService.createPatternSearch).toHaveBeenCalledWith(payload.template, payload.isV2);
       });
     });
 
     it('should dispatch loadSearchesFailure on error', () => {
       (autocountService.createPatternSearch as jest.Mock).mockReturnValue(cold('#', {}, 'sad thing'));
-      actions$ = hot('-a', { a: AutocountActions.createPatternSearch({} as SearchTemplate) });
+      actions$ = hot('-a', {
+        a: AutocountActions.createPatternSearch({
+          template: {} as SearchTemplate,
+          isV2: false,
+        }),
+      });
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
@@ -355,7 +400,12 @@ describe('AutocountEffects', () => {
         { searchId: 's1', className: 'c3', selected: true },
         { searchId: 's1', className: 'c4', selected: false },
       ];
+      const uncountedMatches: Match[] = [
+        { className: 'c1', counted: false } as Match,
+        { className: 'c3', counted: false } as Match,
+      ];
       autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -372,7 +422,12 @@ describe('AutocountEffects', () => {
         { searchId: 's1', className: 'c3', selected: false },
         { searchId: 's1', className: 'c4', selected: false },
       ];
+      const uncountedMatches: Match[] = [
+        { className: 'c1', counted: false } as Match,
+        { className: 'c2', counted: false } as Match,
+      ];
       autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches as any);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -385,6 +440,43 @@ describe('AutocountEffects', () => {
     it('should dispatch noSelectedMatchesToDelete, if there is no selected search', () => {
       const selectedMatches: MatchSelection[] = [];
       autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of([] as any);
+      actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSelectedMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.noSelectedMatchesToDelete() })
+      );
+    });
+
+    it('should exclude selected matches that are no longer uncounted', () => {
+      const selectedMatches: MatchSelection[] = [
+        { searchId: 's1', className: 'c1', selected: true },
+        { searchId: 's1', className: 'c3', selected: true },
+      ];
+      const uncountedMatches: Match[] = [{ className: 'c3', counted: false } as Match];
+
+      autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches as any);
+      actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSelectedMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.deletePatternSearchMatches('s1', ['c3']) })
+      );
+    });
+
+    it('should dispatch noSelectedMatchesToDelete when selected matches are all counted/stale', () => {
+      const selectedMatches: MatchSelection[] = [
+        { searchId: 's1', className: 'c1', selected: true },
+        { searchId: 's1', className: 'c2', selected: true },
+      ];
+      const uncountedMatches: Match[] = [];
+
+      autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches as any);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -1749,6 +1841,41 @@ describe('AutocountEffects', () => {
       autocountEffects = TestBed.inject(AutocountEffects);
 
       expect(autocountFacade.commitPendingMissedSymbols).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('pollIfPendingAiDetectionsExist', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should poll for done detections when pending detections exist', () => {
+      autocountFacade.pendingAIDetections = signal([
+        { drawingUrl: 'drawing1', symbolCategories: [], otherCategories: [] } as any,
+      ]);
+      autocountFacade.loadDoneAIDetectionsForEstimate = jest.fn();
+      estimatesApi.selectedEstimateId = signal('estimate-id-123');
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      jest.advanceTimersByTime(AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
+
+      expect(autocountFacade.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith('estimate-id-123');
+    });
+
+    it('should not poll when there are no pending detections', () => {
+      autocountFacade.pendingAIDetections = signal([]);
+      autocountFacade.loadDoneAIDetectionsForEstimate = jest.fn();
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      jest.advanceTimersByTime(AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
+
+      expect(autocountFacade.loadDoneAIDetectionsForEstimate).not.toHaveBeenCalled();
     });
   });
 

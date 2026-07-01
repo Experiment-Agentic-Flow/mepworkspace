@@ -6,7 +6,7 @@ export const environment = {
   applicationId: 'EstimationConstruct',
   production: true,
   tpassUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_stg_v4:all+openid&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_stg_v4%20iam+openid&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-ecui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '82651a5a-a733-4047-a889-afe79f58a72e',
@@ -35,7 +35,7 @@ export const environment = {
   logRocketProjectId: 'nrtgow/estimationconstructstg',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
   applicationHome: 'estimates',
-  regionLocales: { US: 'en-US', CH: 'nl' },
+  regionLocales: { US: 'en-US', CA: 'en-US' },
   termsCommonTag: 'MEP-COMMON',
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
   features: {

@@ -28,6 +28,8 @@
   },
   "columnChooser": "Column Chooser",
   "export": "Export to CSV",
+  "noData": "No parts",
+  "searchPlaceholder": "Search...",
   "summary": {
     "selected": "{{count}} selected",
     "count": "Count: {{count}}"

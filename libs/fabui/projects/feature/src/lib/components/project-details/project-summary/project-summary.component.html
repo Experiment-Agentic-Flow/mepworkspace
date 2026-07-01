@@ -1,0 +1,125 @@
+<fabui-layout [direction]="'column'" [fill]="'content'">
+  <div fabuiHeader>
+    <div class="project-details__summary--header">
+      <div class="project-details__summary--title">Project Info</div>
+    </div>
+  </div>
+  <div fabuiContent class="project-details__summary--content">
+
+    <div class="project-details__summary--project">
+      <div class="project-details__summary--project-name">{{ project()?.name }}</div>
+      <div class="project-details__summary--project-description">{{ project()?.description }}</div>
+    </div>
+
+
+    <div class="project-details__summary--widget-stats-container">
+      <div class="project-details__summary--widget">
+        <div class="project-details__summary--widget-icon wg-icon-c1">
+          <modus-wc-icon [name]="'bar_graph_line'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+        </div>
+        <div class="project-details__summary--widget-content">
+          <div class="project-details__summary--widget-content-value">{{ progressPercentage() }}%</div>
+          <div class="project-details__summary--widget-content-label">Progress</div>
+        </div>
+      </div>
+      <div class="project-details__summary--widget">
+        <div class="project-details__summary--widget-icon wg-icon-c1">
+          <modus-wc-icon [name]="'clipboard_actions'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+        </div>
+        <div class="project-details__summary--widget-content">
+          <div class="project-details__summary--widget-content-value">{{ totalWorkPackages() }}</div>
+          <div class="project-details__summary--widget-content-label">Work Packages</div>
+        </div>
+      </div>
+      <div class="project-details__summary--widget">
+        <div class="project-details__summary--widget-icon wg-icon-c3">
+          <modus-wc-icon [name]="'check_circle'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+        </div>
+        <div class="project-details__summary--widget-content">
+          <div class="project-details__summary--widget-content-value">{{ completedWorkPackages() }}</div>
+          <div class="project-details__summary--widget-content-label">Completed</div>
+        </div>
+      </div>
+      <div class="project-details__summary--widget">
+        <div class="project-details__summary--widget-icon wg-icon-c2">
+          <modus-wc-icon [name]="'people_group'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+        </div>
+        <div class="project-details__summary--widget-content">
+          <div class="project-details__summary--widget-content-value">1</div>
+          <div class="project-details__summary--widget-content-label">Members</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-details__summary--widget-list-container">
+      <div class="project-details__summary--widget-list">
+        <div class="project-details__summary--widget-list-icon">
+          <modus-wc-icon [name]="'location_on'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+        </div>
+        <div class="project-details__summary--widget-list-content">
+          <div class="project-details__summary--widget-list-content-label">Location</div>
+          <div class="project-details__summary--widget-list-content-value">
+            {{ project()?.jobsiteAddress?.addressLine1 }}
+            {{ project()?.jobsiteAddress?.addressLine1 && project()?.jobsiteAddress?.addressLine2 ? ', ' : '' }}
+            {{ project()?.jobsiteAddress?.addressLine2 }}
+            {{ (project()?.jobsiteAddress?.addressLine1 || project()?.jobsiteAddress?.addressLine2) && (project()?.jobsiteAddress?.city || project()?.jobsiteAddress?.stateProvince) ? ', ' : '' }}
+            {{ project()?.jobsiteAddress?.city }}
+            {{ project()?.jobsiteAddress?.city && project()?.jobsiteAddress?.stateProvince ? ', ' : '' }}
+            {{ project()?.jobsiteAddress?.stateProvince }}
+          </div>
+        </div>
+      </div>
+      <div class="project-details__summary--widget-list">
+        <div class="project-details__summary--widget-list-icon">
+          <modus-wc-icon [name]="'calendar_today'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+        </div>
+        <div class="project-details__summary--widget-list-content">
+          <div class="project-details__summary--widget-list-content-label">Due Date</div>
+          <div class="project-details__summary--widget-list-content-value">{{ project()?.estimatedCompletion | formatDateTime:'date' }}</div>
+        </div>
+      </div>
+      <div class="project-details__summary--widget-list">
+        <div class="project-details__summary--widget-list-icon">
+          <modus-wc-icon [name]="'check_circle'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+        </div>
+        <div class="project-details__summary--widget-list-content">
+          <div class="project-details__summary--widget-list-content-label">Status</div>
+          <div class="project-details__summary--widget-list-content-value" [attr.data-color]="project()?.status ? getStatusColor(project()?.status) : ''">
+            @if (project()?.status) {
+                {{ getStatusLabel(project()?.status) }}
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-details__summary--tag-list-container">
+      @for (tag of project()?.tags || []; track tag) {
+        <span class="project-details__summary--tag">{{ tag }}</span>
+      }
+    </div>
+
+    <div class="project-details__summary--widget-list-container">
+      <div>Metadata</div>
+      <div class="project-details__summary--widget-list">
+        <div class="project-details__summary--widget-list-icon">
+          <modus-wc-icon [name]="'calendar_event'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+        </div>
+        <div class="project-details__summary--widget-list-content">
+          <div class="project-details__summary--widget-list-content-label">Created</div>
+          <div class="project-details__summary--widget-list-content-value">{{ project()?.createInfo?.timestamp | formatDateTime:'date' }}</div>
+        </div>
+      </div>
+      <div class="project-details__summary--widget-list">
+        <div class="project-details__summary--widget-list-icon">
+          <modus-wc-icon [name]="'update'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+        </div>
+        <div class="project-details__summary--widget-list-content">
+          <div class="project-details__summary--widget-list-content-label">Last Modified</div>
+          <div class="project-details__summary--widget-list-content-value">{{ project()?.updateInfo?.timestamp | formatDateTime:'date' }}</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</fabui-layout>

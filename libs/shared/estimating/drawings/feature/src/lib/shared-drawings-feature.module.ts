@@ -5,11 +5,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import {
-  DrawingFullNameCellTemplateComponent,
-  DrawingFullNamePipe,
-  SharedDrawingsUiModule,
-} from '@hcworkspace/shared/estimating/drawings/ui';
+import { DrawingFullNamePipe, SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -31,87 +27,49 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import {
   DxButtonModule,
-  DxCheckBoxModule,
-  DxContextMenuModule,
-  DxDataGridModule,
-  DxDropDownBoxModule,
-  DxFileUploaderModule,
-  DxListModule,
-  DxLoadIndicatorModule,
   DxPopoverModule,
   DxPopupModule,
   DxScrollViewModule,
   DxSelectBoxModule,
   DxTemplateModule,
-  DxTextBoxModule,
   DxTooltipModule,
   DxTreeViewModule,
 } from 'devextreme-angular';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { AddDrawingsAutoRenameCheckboxComponent } from './components/add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
-import { AddDrawingsWithoutConnectComponent } from './components/add-drawings-without-connect/add-drawings-without-connect.component';
-import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
-import { AiSchedulesListComponent } from './components/ai-schedules-list/ai-schedules-list.component';
-import { AutomateSearchCategoryComponent } from './components/automate-search-category/automate-search-category.component';
-import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
-import { ConnectDrawingsSyncMenuComponent } from './components/connect-drawings-sync-menu/connect-drawings-sync-menu.component';
-import { DrawingFileUploaderComponent } from './components/drawing-file-uploader/drawing-file-uploader.component';
-import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
-import { ScaleSelectCellTemplateComponent } from './components/drawing-grid/templates/scale-select-template/scale-select-cell-template.component';
-import { ScaleSelectComponent } from './components/drawing-grid/templates/scale-select/scale-select.component';
+import { DrawingsPageToolbarConnectComponent } from './components/drawings-page/toolbar/connect/drawings-page-toolbar.connect.component';
+import { DrawingFilterTextComponent } from './components/drawing-filter-text/drawing-filter-text.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
-import { DrawingConversionSummaryComponent } from './components/drawings-conversion-summary/drawing-conversion-summary.component';
-import { DrawingsConvertedProgressComponent } from './components/drawings-converted-progress/drawings-converted-progress.component';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
+import { DrawingsPageComponent } from './components/drawings-page/drawings-page.component';
 import { ExportDrawingsComponent } from './components/export-drawings/export-drawings.component';
 import { FoundScaleAiNotificationComponent } from './components/found-ai-scale/found-scale-ai-notification.component';
-import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
 import { LinkDrawingsCellTemplateComponent } from './components/new-version-drawings/templates/link-drawings-cell-template/link-drawings-cell-template.component';
-import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
 import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
 import { RenameDrawingPopupComponent } from './components/rename-drawing-popup/rename-drawing-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
-import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
+import { RestoreDrawingComponent } from './components/restore-drawing/restore-drawing.component';
 import { SearchTextPopupComponent } from './components/search-text-popup/search-text-popup.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
-import { VersionDrawingsFailuresDialogComponent } from './components/version-drawings-failures-dialog/version-drawings-failures-dialog.component';
-import { VersionDrawingsLinkComponent } from './components/version-drawings-link/version-drawings-link.component';
 import { LinkedDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/linked-drawings-cell-template/linked-drawings-cell-template.component';
 import { UnlinkDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/unlink-drawings-cell-template/unlink-drawings-cell-template.component';
-import { VersionDrawingsLinkedGridComponent } from './components/version-drawings-linked-grid/version-drawings-linked-grid.component';
-import { VersionDrawingsProgressDialogComponent } from './components/version-drawings-progress-dialog/version-drawings-progress-dialog.component';
-import { VersionDrawingsSelectionGridComponent } from './components/version-drawings-selection-grid/version-drawings-selection-grid.component';
-import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
-import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
-import { RestoreDrawingComponent } from './components/restore-drawing/restore-drawing.component';
 
 export const drawingRoutes: Route[] = [
-  { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
+  { path: '', component: DrawingsPageComponent, canActivate: [canActivateWithValidAuthentication] },
 ];
 @NgModule({
   imports: [
     RouterModule,
-    FeatureToggleModule,
     CommonModule,
     TranslocoModule,
     FormsModule,
     ReactiveFormsModule,
     ScrollingModule,
     DxButtonModule,
-    DxCheckBoxModule,
-    DxContextMenuModule,
-    DxDataGridModule,
-    DxDropDownBoxModule,
-    DxFileUploaderModule,
-    DxListModule,
-    DxLoadIndicatorModule,
     DxPopupModule,
     DxScrollViewModule,
     DxSelectBoxModule,
     DxTemplateModule,
-    DxTextBoxModule,
     DxTooltipModule,
     DxPopoverModule,
     DxTreeViewModule,
@@ -128,77 +86,44 @@ export const drawingRoutes: Route[] = [
     SharedPlatformProjectsFeatureModule,
     SharedEstimatingEstimatesFeatureModule,
     AngularSvgIconModule.forRoot({
-        loader: {
-            provide: SvgLoader,
-            useClass: SvgCustomLoader,
-            deps: [HttpClient],
-        },
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
     }),
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
     SharedUserInterfaceToggleButtonModule,
     SharedMepLicenseDataAccessModule,
     SharedUserInterfaceMepSnackbarModule,
-    AiSchedulesListComponent,
-    AddDrawingsAutoRenameCheckboxComponent,
-    ConnectDrawingsSyncMenuComponent,
+    DrawingsPageToolbarConnectComponent,
     ExportDrawingsComponent,
-    DrawingFullNameCellTemplateComponent,
+    DrawingFilterTextComponent,
+    DrawingFolderOptionsComponent,
     DrawingFullNamePipe,
-    ScaleSelectComponent,
     SearchTextPopupComponent,
     RestoreDrawingComponent,
-],
+  ],
   declarations: [
-    AddDrawingsComponent,
-    AddDrawingsWithoutConnectComponent,
-    AutomateSearchCategoryComponent,
-    ConnectDrawingsDropdownFoldersComponent,
-    DrawingComponent,
-    DrawingFileUploaderComponent,
-    DrawingFolderOptionsComponent,
-    DrawingGridComponent,
     DrawingSelectionComponent,
     DrawingTabComponent,
     LinkDrawingsCellTemplateComponent,
     LinkedDrawingsCellTemplateComponent,
-    NewVersionDrawingsGridComponent,
-    PreviousDrawingsComponent,
     RenameDrawingComponent,
     RenameDrawingMenuComponent,
     RenameDrawingPopupComponent,
-    RequestConnectAccessComponent,
     TakeoffOptionsComponent,
     UnlinkDrawingsCellTemplateComponent,
-    VersionDrawingsComponent,
-    VersionDrawingsLinkComponent,
-    VersionDrawingsLinkedGridComponent,
-    VersionDrawingsSelectionGridComponent,
-    VersionDrawingsProgressDialogComponent,
-    VersionDrawingsFailuresDialogComponent,
     FoundScaleAiNotificationComponent,
-    ScaleSelectCellTemplateComponent,
-    DrawingsConvertedProgressComponent,
-    DrawingConversionSummaryComponent,
   ],
   exports: [
-    AddDrawingsComponent,
-    AddDrawingsWithoutConnectComponent,
-    ConnectDrawingsDropdownFoldersComponent,
-    DrawingComponent,
-    DrawingFileUploaderComponent,
-    DrawingGridComponent,
     DrawingSelectionComponent,
     DrawingTabComponent,
-    NewVersionDrawingsGridComponent,
     RenameDrawingComponent,
     RenameDrawingPopupComponent,
     SearchTextPopupComponent,
     TakeoffOptionsComponent,
-    VersionDrawingsComponent,
-    VersionDrawingsLinkComponent,
-    VersionDrawingsLinkedGridComponent,
-    VersionDrawingsSelectionGridComponent,
     FoundScaleAiNotificationComponent,
   ],
   providers: [

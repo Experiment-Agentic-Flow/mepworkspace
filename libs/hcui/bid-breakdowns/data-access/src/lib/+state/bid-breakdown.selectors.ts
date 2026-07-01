@@ -21,18 +21,22 @@ const getSelectedBidBreakdownDefinition = createSelector(
   (state: BidBreakdownState) => state.selectedBidBreakdownDefinition
 );
 
-const getBidBreakdownsLoaded = createSelector(
+const getLoadBidBreakdownState = createSelector(
   getBidBreakdownState,
-  (state: BidBreakdownState) => state.bidBreakdownsLoaded
+  (state: BidBreakdownState) => state.loadBidBreakdownState
 );
-
 
 const getBidBreakdowns = createSelector(
   getBidBreakdownState,
-  getBidBreakdownsLoaded,
-  (state: BidBreakdownState, isLoaded) => {
-    return isLoaded ? state.bidBreakdowns : [];
+  getLoadBidBreakdownState,
+  (state: BidBreakdownState, loadState) => {
+    return loadState === 'Success' ? state.bidBreakdowns : [];
   }
+);
+
+const getCalculationStatus = createSelector(
+  getBidBreakdownState,
+  (state: BidBreakdownState) => state.calculationSagaState
 );
 
 export const bidBreakdownQuery = {
@@ -40,6 +44,7 @@ export const bidBreakdownQuery = {
   getBidBreakdownDefinitionsLoaded,
   getBidBreakdownDefinitions,
   getSelectedBidBreakdownDefinition,
-  getBidBreakdownsLoaded,
   getBidBreakdowns,
+  getCalculationStatus,
+  getLoadBidBreakdownState,
 };

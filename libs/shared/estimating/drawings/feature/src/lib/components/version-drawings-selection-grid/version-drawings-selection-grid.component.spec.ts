@@ -1,11 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MEPGridComponent, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { MockComponent } from 'ng-mocks';
+import { MockModule } from 'ng-mocks';
 import { VersionDrawingsSelectionGridConfig } from './configuration/version-drawings-selection-grid.config';
 import { VersionDrawingsSelectionGridComponent } from './version-drawings-selection-grid.component';
 
@@ -28,6 +28,7 @@ describe('VersionDrawingsSelectionGridComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        VersionDrawingsSelectionGridComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -36,17 +37,17 @@ describe('VersionDrawingsSelectionGridComponent', () => {
           },
         }),
       ],
-      declarations: [VersionDrawingsSelectionGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         {
           provide: VersionDrawingsSelectionGridConfig,
           useFactory: () => gridConfigMock,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(VersionDrawingsSelectionGridComponent, {
         set: {
+          imports: [MockModule(SharedUserInterfaceMepGridModule), TranslocoDirective],
           providers: [
             {
               provide: VersionDrawingsSelectionGridConfig,

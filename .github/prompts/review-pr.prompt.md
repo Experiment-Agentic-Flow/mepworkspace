@@ -103,7 +103,7 @@ Examine the actual code modifications in detail:
 - Check proper TypeScript types and strict null checks
 
 **Security Review** (See [security-practices](../instructions/security.instructions.md)):
-- XSS vulnerabilities (unsafe innerHTML, dangerouslySetInnerHTML, bypassSecurityTrustHtml)
+- XSS vulnerabilities (unsafe innerHTML, [innerHTML] binding, bypassSecurityTrustHtml)
 - CSRF token handling and validation
 - Authentication/authorization logic correctness
 - Sensitive data exposure (logs, error messages, local storage)
@@ -232,7 +232,7 @@ Use this checklist to ensure comprehensive review:
 - [ ] Tests are meaningful and maintainable
 - [ ] Edge cases and error paths covered
 - [ ] E2E tests for user-facing features
-- [ ] Coverage at acceptable levels (>70% target)
+- [ ] Coverage meets the enforced workspace threshold (100% per jest.config.mts)
 
 ### Performance
 - [ ] No obvious performance regressions

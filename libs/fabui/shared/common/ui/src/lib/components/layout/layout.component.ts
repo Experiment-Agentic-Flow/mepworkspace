@@ -2,13 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
-import { toSignal, toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BreakpointObserver } from '@angular/cdk/layout';
-import { switchMap, of, skip } from 'rxjs';
+import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { skip } from 'rxjs';
 
 export type LayoutItemConfig = {
   flexGrow?: number;
@@ -95,7 +97,8 @@ function toStyleRecord(config: LayoutItemConfig): Record<string, string> {
   },
 })
 export class FabuiLayoutComponent {
-  private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly hostEl = inject(ElementRef<HTMLElement>);
+  private readonly destroyRef = inject(DestroyRef);
 
   // --- Base inputs ---
   readonly direction = input<'row' | 'column'>('column');
@@ -116,7 +119,17 @@ export class FabuiLayoutComponent {
   // --- Output ---
   readonly layoutChange = output<void>();
 
+  // --- Host element width signal (element-relative, not viewport, zoneless-safe) ---
+  private readonly hostWidth = signal(0);
+
   constructor() {
+    const ro = new ResizeObserver(entries => {
+      const rect = entries[0]?.contentRect;
+      if (rect) this.hostWidth.set(rect.width);
+    });
+    ro.observe(this.hostEl.nativeElement);
+    this.destroyRef.onDestroy(() => ro.disconnect());
+
     // Emit layoutChange whenever the active responsive config transitions,
     // skipping the initial synchronous emission on construction.
     toObservable(this.activeResponsiveConfig)
@@ -124,32 +137,20 @@ export class FabuiLayoutComponent {
       .subscribe(() => this.layoutChange.emit());
   }
 
-  // --- Reactive breakpoint observation, re-subscribes when responsive config changes ---
-  private readonly breakpointState = toSignal(
-    toObservable(this.responsive).pipe(
-      switchMap((responsiveConfig) => {
-        const keys = Object.keys(responsiveConfig ?? {}) as Breakpoint[];
-        if (keys.length === 0) return of(null);
-        const queries = keys.map((bp) => BREAKPOINT_QUERIES[bp]);
-        return this.breakpointObserver.observe(queries);
-      })
-    ),
-    { initialValue: null }
-  );
+  // --- Active breakpoint derived from host element width ---
+  private readonly activeBreakpoint = computed<Breakpoint>(() => {
+    const w = this.hostWidth();
+    if (w <= 768) return 'sm';
+    if (w <= 992) return 'md';
+    if (w <= 1200) return 'lg';
+    return 'xl';
+  });
 
-  // --- Active responsive config derived from current breakpoint state ---
+  // --- Active responsive config derived from current breakpoint ---
   private readonly activeResponsiveConfig = computed<LayoutResponsiveConfig | null>(() => {
-    const state = this.breakpointState();
-    if (!state) return null;
-
     const responsiveConfig = this.responsive();
-    for (const bp of BREAKPOINT_PRIORITY) {
-      const query = BREAKPOINT_QUERIES[bp];
-      if (query && state.breakpoints[query] && responsiveConfig[bp]) {
-        return responsiveConfig[bp]!;
-      }
-    }
-    return null;
+    if (Object.keys(responsiveConfig).length === 0) return null;
+    return responsiveConfig[this.activeBreakpoint()] ?? null;
   });
 
   // --- Resolved direction (priority: responsive > shorthand > base input) ---
@@ -180,7 +181,7 @@ export class FabuiLayoutComponent {
     const activeEqual = responsive?.equal ?? this.equal();
 
     if (activeEqual) {
-      resolved = { ...resolved, flexGrow: 1 };
+      resolved = { ...resolved, flexGrow: 1, flexShrink: 1 };
     } else if (activeFill === slot) {
       resolved = { ...resolved, flexGrow: 1 };
     }

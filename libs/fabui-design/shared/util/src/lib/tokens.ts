@@ -17,3 +17,4 @@ export const FABUI_DESIGN_3D_VIEWER_REMOTE_URL = new InjectionToken<string>('FAB
   providedIn: 'root',
   factory: () => 'http://localhost:4202',
 });
+

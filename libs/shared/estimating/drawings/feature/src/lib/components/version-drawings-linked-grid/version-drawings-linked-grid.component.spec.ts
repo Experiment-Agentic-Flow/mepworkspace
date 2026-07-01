@@ -2,10 +2,10 @@ import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angula
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MEPGridComponent, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
-import { MockComponent } from 'ng-mocks';
+import { MockModule } from 'ng-mocks';
 import { VersionDrawingsLinkedGridConfig } from './configuration/version-drawings-linked-grid.config';
 import { VersionDrawingsLinkedGridComponent } from './version-drawings-linked-grid.component';
 
@@ -43,6 +43,7 @@ describe('VersionDrawingsLinkedGridComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        VersionDrawingsLinkedGridComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -51,17 +52,17 @@ describe('VersionDrawingsLinkedGridComponent', () => {
           },
         }),
       ],
-      declarations: [VersionDrawingsLinkedGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         {
           provide: VersionDrawingsLinkedGridConfig,
           useFactory: () => gridConfigMock,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(VersionDrawingsLinkedGridComponent, {
         set: {
+          imports: [MockModule(SharedUserInterfaceMepGridModule), TranslocoDirective],
           providers: [
             {
               provide: VersionDrawingsLinkedGridConfig,

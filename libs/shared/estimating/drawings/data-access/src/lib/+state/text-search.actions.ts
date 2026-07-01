@@ -1,4 +1,4 @@
-import { FileBoundingBoxResult, FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
+import { FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
 export const TextSearchActions = createActionGroup({
@@ -17,11 +17,9 @@ export const TextSearchActions = createActionGroup({
 });
 
 /**
- * Actions for OCR search across all drawings in an estimate.
+ * Actions for OCR count search across all drawings in an estimate.
  *
- * Endpoints:
- *  - Count:  GET /text-lines/count?estimateId=...&query=...  → FileCountResult[]
- *  - Search: GET /text-lines/bboxes?estimateId=...&query=... → FileBoundingBoxResult[]
+ * Endpoint: GET /text-lines/count?estimateId=...&query=... → FileCountResult[]
  */
 export const AllDrawingsTextSearchActions = createActionGroup({
   source: 'allDrawingsTextSearch',
@@ -29,9 +27,6 @@ export const AllDrawingsTextSearchActions = createActionGroup({
     'Count All Drawings': props<{ estimateId: string; query: string }>(),
     'Count All Drawings Success': props<{ counts: FileCountResult[] }>(),
     'Count All Drawings Failure': props<{ error: unknown }>(),
-    'Search All Drawings': props<{ estimateId: string; query: string }>(),
-    'Search All Drawings Success': props<{ results: FileBoundingBoxResult[] }>(),
-    'Search All Drawings Failure': props<{ error: unknown }>(),
     'Clear All Drawings Text Search': emptyProps(),
   },
 });
