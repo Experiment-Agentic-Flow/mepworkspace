@@ -333,8 +333,8 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   }
 
   formatChangedTooltip(beforeValue: string | null | undefined, afterValue: string | null | undefined): string {
-    const before = beforeValue === '' || beforeValue === null || beforeValue === undefined ? '-' : String(beforeValue);
-    const after = afterValue === '' || afterValue === null || afterValue === undefined ? '-' : String(afterValue);
+    const before = !!beforeValue ? String(beforeValue) : '-';
+    const after = !!afterValue ? String(afterValue) : '-';
     return `Changed: ${before} → ${after}`;
   }
 }
