@@ -36,6 +36,6 @@
 
   <div slot="footer" class="buttons-container">
     <modus-wc-button id="cancelBtn" (click)="cancelBtnClick()" color="tertiary" shape="rectangle" size="md" variant="outlined">{{ t('cancel') }}</modus-wc-button>
-    <modus-wc-button id="submitBtn" (click)="submitBtnClick()" color="primary" shape="rectangle" size="md" variant="filled">{{ submitBtnText }}</modus-wc-button>
+    <modus-wc-button id="submitBtn" (click)="submitBtnClick()" [color]="btnColor" shape="rectangle" size="md" variant="filled">{{ submitBtnText }}</modus-wc-button>
   </div>
 </modus-wc-modal>
