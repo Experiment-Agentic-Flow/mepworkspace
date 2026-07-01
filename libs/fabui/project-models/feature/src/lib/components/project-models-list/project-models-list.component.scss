@@ -16,6 +16,12 @@ ul.project-models--list {
 
     &:hover {
       background-color: var(--fab-color-surface-secondary);
+
+      & .project-models--list-item-actions {
+        & .project-models--list-item-action-link {
+          visibility: visible;
+        }
+      }
     }
 
     & .project-models--list-item-icon {
@@ -53,8 +59,25 @@ ul.project-models--list {
         overflow: hidden;
         white-space: nowrap;
       }
-
     }
 
+    & .project-models--list-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      & modus-wc-dropdown-menu.modus-wc-dropdown-menu.project-models--list-item-action-menu {
+        background-color: transparent;
+      }
+
+      & .project-models--list-item-action-link {
+        color: var(--fab-color-text-primary);
+        visibility: hidden;
+        cursor: pointer;
+        &:hover {
+          color: var(--fab-color-interactive-primary);
+        }
+      }
+    }
   }
 }

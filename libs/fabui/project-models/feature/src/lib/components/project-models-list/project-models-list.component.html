@@ -33,11 +33,40 @@
                         {{ model.size / 1024 }} KB, Rev. {{ model.revision }}
                       </div>
                     </div>
-                    <!-- if we want links...
-                      <a [routerLink]="['/projects', projectId(), 'models', model.id]">
-                        {{ model.name }}
+                    <div class="project-models--list-item-actions">
+                      <a
+                        class="project-models--list-item-action-link"
+                        [routerLink]="['/projects', projectId(), 'viewer-3d']"
+                        [queryParams]="{ modelId: model.id }"
+                        [target]="'_blank'"
+                        (click)="$event.stopPropagation()"
+                      >
+                        <modus-wc-icon [name]="'launch'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
                       </a>
-                      -->
+
+                      <modus-wc-dropdown-menu
+                        class="project-models--list-item-action-menu"
+                        [buttonColor]="'tertiary'"
+                        [buttonShape]="'square'"
+                        [buttonSize]="'sm'"
+                        [buttonVariant]="'borderless'"
+                        [menuBordered]="true"
+                        [menuOffset]="2"
+                        [menuPlacement]="'bottom-end'"
+                        [menuSize]="'sm'"
+                        (click)="$event.stopPropagation()"
+                      >
+                        <div slot="button">
+                          <modus-wc-icon [name]="'more_vertical'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+                        </div>
+
+                        <div slot="menu">
+                          <modus-wc-menu-item label="Item One" value="1"></modus-wc-menu-item>
+                          <modus-wc-menu-item label="Item Two" value="2"></modus-wc-menu-item>
+                          <modus-wc-menu-item label="Item Three" value="3"></modus-wc-menu-item>
+                        </div>
+                      </modus-wc-dropdown-menu>
+                    </div>
                   </li>
                 }
               </ul>
@@ -71,11 +100,40 @@
                         {{ model.size / 1024 }} KB, Rev. {{ model.revision }}
                       </div>
                     </div>
-                    <!-- if we want links...
-                      <a [routerLink]="['/projects', projectId(), 'models', model.id]">
-                        {{ model.name }}
+                    <div class="project-models--list-item-actions">
+                      <a
+                        class="project-models--list-item-action-link"
+                        [routerLink]="['/projects', projectId(), 'viewer-3d']"
+                        [queryParams]="{ modelId: model.id }"
+                        [target]="'_blank'"
+                        (click)="$event.stopPropagation()"
+                      >
+                        <modus-wc-icon [name]="'launch'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
                       </a>
-                      -->
+
+                      <modus-wc-dropdown-menu
+                        class="project-models--list-item-action-menu"
+                        [buttonColor]="'tertiary'"
+                        [buttonShape]="'square'"
+                        [buttonSize]="'sm'"
+                        [buttonVariant]="'borderless'"
+                        [menuBordered]="true"
+                        [menuOffset]="2"
+                        [menuPlacement]="'bottom-end'"
+                        [menuSize]="'sm'"
+                        (click)="$event.stopPropagation()"
+                      >
+                        <div slot="button">
+                          <modus-wc-icon [name]="'more_vertical'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+                        </div>
+
+                        <div slot="menu">
+                          <modus-wc-menu-item label="Item One" value="1"></modus-wc-menu-item>
+                          <modus-wc-menu-item label="Item Two" value="2"></modus-wc-menu-item>
+                          <modus-wc-menu-item label="Item Three" value="3"></modus-wc-menu-item>
+                        </div>
+                      </modus-wc-dropdown-menu>
+                    </div>
                   </li>
                 }
               </ul>
