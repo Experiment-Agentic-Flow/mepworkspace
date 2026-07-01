@@ -160,11 +160,13 @@
     </div>
 
     <div *dxTemplate="let cellData of 'formulaCellTemplate'">
-      @if (cellData.data.isPending || cellData.data.isRequiredRule) {
+      @if (cellData.data.isPending || cellData.data.needsBusinessRule) {
         <modus-wc-button color="primary" size="sm" variant="borderless">
           <modus-wc-icon name="add" size="xs"></modus-wc-icon>
           Create New Business Rule
-          <span class="required-asterisk">*</span>
+          @if (cellData.data.isRequiredRule) {
+            <span class="required-asterisk">*</span>
+          }
         </modus-wc-button>
       } @else {
         <div class="formula-readonly-box">
