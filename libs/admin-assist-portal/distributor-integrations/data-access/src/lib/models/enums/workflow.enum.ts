@@ -7,19 +7,23 @@ type WorkflowStep = {
   children?: TransitionStepStatusEnum[];
 };
 
-const CommonWorkflow: WorkflowStep[] = [
+const createCommonWorkflow = (withChildren = true): WorkflowStep[] => [
   { status: TransitionStatusEnum.IntegrationStarted },
   { status: TransitionStatusEnum.ProofOfDelivery },
   { status: TransitionStatusEnum.KickoffCall },
   { status: TransitionStatusEnum.Discovery },
   { status: TransitionStatusEnum.BuildAndConfigure },
-  {
-    status: TransitionStatusEnum.TestingAndValidation,
-    children: [
-      TransitionStepStatusEnum.ProductFileValidation,
-      TransitionStepStatusEnum.BoomiConnectionTesting,
-    ],
-  },
+  withChildren
+    ? {
+        status: TransitionStatusEnum.TestingAndValidation,
+        children: [
+          TransitionStepStatusEnum.ProductFileValidation,
+          TransitionStepStatusEnum.BoomiConnectionTesting,
+        ],
+      }
+    : {
+        status: TransitionStatusEnum.TestingAndValidation,
+      },
   { status: TransitionStatusEnum.GoLive },
   { status: TransitionStatusEnum.AddToNetwork },
   { status: TransitionStatusEnum.TransitionToSupport },
@@ -31,13 +35,7 @@ const ManualWorkflow: WorkflowStep[] = [
   { status: TransitionStatusEnum.ProofOfDelivery },
   { status: TransitionStatusEnum.KickoffCall },
   { status: TransitionStatusEnum.FileLoad },
-  {
-    status: TransitionStatusEnum.TestingAndValidation,
-    children: [
-      TransitionStepStatusEnum.ProductFileValidation,
-      TransitionStepStatusEnum.BoomiConnectionTesting,
-    ],
-  },
+  { status: TransitionStatusEnum.TestingAndValidation },
   { status: TransitionStatusEnum.GoLive },
   { status: TransitionStatusEnum.AddToNetwork },
   { status: TransitionStatusEnum.TransitionToSupport },
@@ -46,6 +44,6 @@ const ManualWorkflow: WorkflowStep[] = [
 
 export const workflowByIntegrationType: Record<string, WorkflowStep[]> = {
   [IntegrationTypeEnum.Manual]: ManualWorkflow,
-  [IntegrationTypeEnum.Pricing]: CommonWorkflow,
-  [IntegrationTypeEnum.Procurement]: CommonWorkflow,
+  [IntegrationTypeEnum.Pricing]: createCommonWorkflow(),
+  [IntegrationTypeEnum.Procurement]: createCommonWorkflow(false),
 };

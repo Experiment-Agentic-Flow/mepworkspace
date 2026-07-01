@@ -197,7 +197,7 @@
               <div class="d-flex flex-space-between">
                 <span class="section-title">{{t('integrationProgress')}}</span>
 
-                <div class="d-flex gap-10">
+                <div *ngIf="integrationDetails.currentTransitionStatus !== TransitionStatusEnum.IntegrationCompleted" class="d-flex gap-10">
                   <ng-container *ngIf="integrationDetails.currentTransitionStatus !== TransitionStatusEnum.IntegrationStarted && !integrationDetails.isPending; else startButton">
                     <ng-container *ngIf="integrationDetails.status !== onHoldStatus; else resumeButton">
                       <modus-wc-button
@@ -270,7 +270,7 @@
 
               <mep-stepper [stepperItems]="stepperItems"></mep-stepper>
 
-              <div *ngIf="integrationDetails.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation" class="d-flex flex-column gap-10">
+              <div *ngIf="integrationDetails.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation && integrationDetails.type === IntegrationTypeEnum.Pricing" class="d-flex flex-column gap-10">
                 <span class="section-title">{{t('testingAndValidation')}}</span>
 
                 <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
