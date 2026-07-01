@@ -36,13 +36,13 @@
           (filterChange)="filterChange.emit($event)"
           (closeRequested)="onCloseRequested()"
         />
-      } @else if (activeView() === 'settings') {
+      } @else if (activeView() === 'settings' && showSettings()) {
         <div class="coming-soon-content">
           <div class="coming-soon-icon">
             <modus-wc-icon name="tune" decorative size="lg"></modus-wc-icon>
           </div>
           <h3>Coming Soon</h3>
-          <p>Project settings and configuration options will be available in a future update.</p>
+          <p>Project settings panel and configuration options will be available in a future update.</p>
         </div>
       }
     </fabui-side-panel>
@@ -103,13 +103,13 @@
                 (filterChange)="filterChange.emit($event)"
                 (closeRequested)="onCloseRequested()"
               />
-            } @else if (activeView() === 'settings') {
+            } @else if (activeView() === 'settings' && showSettings()) {
               <div class="coming-soon-content">
                 <div class="coming-soon-icon">
                   <modus-wc-icon name="tune" decorative size="lg"></modus-wc-icon>
                 </div>
                 <h3>Coming Soon</h3>
-                <p>Project settings and configuration options will be available in a future update.</p>
+                <p>Project settings panel and configuration options will be available in a future update.</p>
               </div>
             }
           </fabui-side-panel>

@@ -1,0 +1,91 @@
+<fabui-layout [direction]="'column'" [fill]="'content'">
+  <div fabuiHeader>
+    @if (loading()) {
+      <p>Loading models...</p>
+    }
+  </div>
+  <div fabuiContent>
+    <div class="accordion-container">
+      <modus-wc-accordion [customClass]="'project-models--accordion'">
+        <modus-wc-collapse
+          [options]="{
+            title:
+              'Fabrication Models' + (fabricationModels().length > 0 ? ' (' + fabricationModels().length + ')' : ''),
+            description: '',
+            icon: '',
+          }"
+          [expanded]="activeGroup() === 'fabrication'"
+          (expandedChange)="expandCollapseChange('fabrication', $event)"
+        >
+          <div slot="content">
+            @if (fabricationModels().length > 0) {
+              <ul class="project-models--list">
+                @for (model of fabricationModels(); track model.id) {
+                  <li (click)="selectedModel.emit(model)">
+                    <div class="project-models--list-item-icon">
+                      <div class="image-icon"></div>
+                    </div>
+                    <div class="project-models--list-item-body">
+                      <div class="project-models--list-item-name">
+                        {{ model.name }}
+                      </div>
+                      <div class="project-models--list-item-description">
+                        {{ model.size / 1024 }} KB, Rev. {{ model.revision }}
+                      </div>
+                    </div>
+                    <!-- if we want links...
+                      <a [routerLink]="['/projects', projectId(), 'models', model.id]">
+                        {{ model.name }}
+                      </a>
+                      -->
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p>No fabrication models available.</p>
+            }
+          </div>
+        </modus-wc-collapse>
+        <modus-wc-collapse
+          [options]="{
+            title: 'Other Models' + (otherModels().length > 0 ? ' (' + otherModels().length + ')' : ''),
+            description: '',
+            icon: '',
+          }"
+          [expanded]="activeGroup() === 'other'"
+          (expandedChange)="expandCollapseChange('other', $event)"
+        >
+          <div slot="content">
+            @if (otherModels().length > 0) {
+              <ul class="project-models--list">
+                @for (model of otherModels(); track model.id) {
+                  <li (click)="selectedModel.emit(model)">
+                    <div class="project-models--list-item-icon">
+                      <div class="image-icon"></div>
+                    </div>
+                    <div class="project-models--list-item-body">
+                      <div class="project-models--list-item-name">
+                        {{ model.name }}
+                      </div>
+                      <div class="project-models--list-item-description">
+                        {{ model.size / 1024 }} KB, Rev. {{ model.revision }}
+                      </div>
+                    </div>
+                    <!-- if we want links...
+                      <a [routerLink]="['/projects', projectId(), 'models', model.id]">
+                        {{ model.name }}
+                      </a>
+                      -->
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p>No other models available.</p>
+            }
+          </div>
+        </modus-wc-collapse>
+      </modus-wc-accordion>
+    </div>
+  </div>
+  <div fabuiFooter></div>
+</fabui-layout>

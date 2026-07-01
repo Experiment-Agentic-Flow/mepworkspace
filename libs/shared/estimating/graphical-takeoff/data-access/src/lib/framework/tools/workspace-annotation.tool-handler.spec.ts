@@ -9,6 +9,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-handler';
 
 describe('WorkspaceAnnotationToolHandler', () => {
@@ -27,12 +28,10 @@ describe('WorkspaceAnnotationToolHandler', () => {
   let canvas: fabric.Canvas;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
+  let workspaceUtil: WorkspaceUtil;
   let annotationSaveProcessor: AnnotationSaveProcessor;
 
   beforeEach(() => {
-    utilities = MockService(Utilities);
-    spyOnAllFunctions(utilities);
-
     annotationSaveProcessor = MockService(AnnotationSaveProcessor);
     spyOnAllFunctions(annotationSaveProcessor);
 
@@ -43,6 +42,13 @@ describe('WorkspaceAnnotationToolHandler', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
+    workspaceUtil = MockService(WorkspaceUtil, {
+      getCollidingObjects: jest.fn().mockReturnValue([]),
+    });
+
     canvas = FabricCanvasMock.getCanvas();
 
     TestBed.configureTestingModule({
@@ -50,6 +56,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     });
   });
@@ -101,6 +108,23 @@ describe('WorkspaceAnnotationToolHandler', () => {
             expect.objectContaining({
               actionType: ActionType.createGroup,
             })
+          );
+        });
+
+        it('should update colliding objects', () => {
+          const workspace = { id: 'workspaceId' };
+          jest.spyOn(workspaceUtil, 'getCollidingObjects').mockReturnValue([workspace, { id: 'collidingId' }]);
+
+          subject.testEndRun(workspace);
+
+          const data = jest.spyOn(sharedGraphicalTakeoffFacade, 'setWorkspaceToCreate').mock
+            .lastCall[0] as WorkspaceToCreate;
+
+          data.saveCallback();
+
+          expect(annotationSaveProcessor.updateAndSaveCollidingObjects).toHaveBeenCalledExactlyOnceWith(
+            workspace,
+            ActionType.modifyAnnotations
           );
         });
 

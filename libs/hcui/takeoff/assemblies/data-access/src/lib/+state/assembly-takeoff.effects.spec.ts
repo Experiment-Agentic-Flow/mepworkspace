@@ -4,7 +4,9 @@ import {
   Assembly,
   AssemblyItem,
   AssemblyPriceLabor,
+  AssemblyView,
   SpecializedItemContentType,
+  SpecializedStageItem,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -16,7 +18,7 @@ import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
-import { Subject, of, throwError } from 'rxjs';
+import { EMPTY, Subject, of, throwError } from 'rxjs';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
 import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
@@ -78,9 +80,7 @@ describe('AssemblyTakeoffEffects', () => {
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
-      getAssemblyContents: (estimateId, assemblyLineItemId) => {
-        return of([{}] as EstimateLineItem[]);
-      },
+      getAssembly: (estimateId, lineId) => of({} as AssemblyView),
     });
 
     TestBed.configureTestingModule({
@@ -419,6 +419,239 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
+  describe('requestSpecializedStageItemsFromBaseAssemblySelection$', () => {
+    it('should dispatch specializedStageItemsRequested when assemblySelected with SpecializedBase category and listId', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+          listId: 'list-123',
+        })
+      );
+
+      expect(emits[0]).toEqual(
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'list-123',
+          listId: undefined,
+          append: false,
+        })
+      );
+    });
+
+    it('should not emit when assemblyCategory is not SpecializedBase', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Assembly,
+          listId: 'list-123',
+        })
+      );
+
+      expect(emits).toEqual([]);
+    });
+
+    it('should not emit when listId is not provided', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+        })
+      );
+
+      expect(emits).toEqual([]);
+    });
+
+    it('should dispatch specializedStageItemsRequested when assembly selected with listId', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+          listId: 'list-123',
+        })
+      );
+
+      // Assert
+      expect(emits[0]).toEqual(
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'list-123',
+          listId: undefined,
+          append: false,
+        })
+      );
+    });
+
+    it('should NOT dispatch when listId is not provided', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+        })
+      );
+
+      // Assert
+      expect(emits.length).toBe(0);
+    });
+
+    it('should NOT dispatch when assemblyCategory is not SpecializedBase', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromBaseAssemblySelection$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Assembly,
+          listId: 'list-123',
+        })
+      );
+
+      // Assert
+      expect(emits.length).toBe(0);
+    });
+  });
+
+  describe('requestSpecializedStageItemsFromStageItemsSelection$', () => {
+    it('should dispatch specializedStageItemsRequested when selecting a List item', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromStageItemsSelection$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.specializedStageItemSelected({
+          item: {
+            id: 'list-id-1',
+            contentType: SpecializedItemContentType.List,
+            description: 'Test List',
+          } as any,
+        })
+      );
+
+      expect(emits[0]).toEqual(
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'list-id-1',
+          listId: 'list-id-1',
+          append: true,
+        })
+      );
+    });
+
+    it('should not emit when contentType is not List', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromStageItemsSelection$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.specializedStageItemSelected({
+          item: {
+            id: 'item-id-1',
+            contentType: SpecializedItemContentType.Item,
+            description: 'Test Item',
+          } as any,
+        })
+      );
+
+      expect(emits).toEqual([]);
+    });
+
+    it('should not emit when contentType is Assembly', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromStageItemsSelection$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.specializedStageItemSelected({
+          item: {
+            id: 'assembly-id-1',
+            contentType: SpecializedItemContentType.Assembly,
+            description: 'Test Assembly',
+          } as any,
+        })
+      );
+
+      expect(emits).toEqual([]);
+    });
+
+    it('should dispatch specializedStageItemsRequested when a list item is selected', () => {
+      const listItem: SpecializedStageItem = {
+        id: 'list-456',
+        contentType: SpecializedItemContentType.List,
+        description: 'Child List',
+        category: AssemblyCategory.SpecializedWiring as any,
+      };
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromStageItemsSelection$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.specializedStageItemSelected({ item: listItem }));
+
+      // Assert
+      expect(emits[0]).toEqual(
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'list-456',
+          listId: 'list-456',
+          append: true,
+        })
+      );
+    });
+
+    it('should NOT dispatch when selected item is not a List', () => {
+      const itemToSelect: SpecializedStageItem = {
+        id: 'item-789',
+        contentType: SpecializedItemContentType.Item,
+        description: 'Some Item',
+        category: AssemblyCategory.SpecializedWiring as any,
+        itemId: 'source-id',
+      };
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.requestSpecializedStageItemsFromStageItemsSelection$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.specializedStageItemSelected({ item: itemToSelect }));
+
+      // Assert
+      expect(emits.length).toBe(0);
+    });
+  });
+
   describe('loadSpecializedStageItems$', () => {
     it('should load and map specialized stage items when specialized assembly with listId is selected', () => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -430,11 +663,13 @@ describe('AssemblyTakeoffEffects', () => {
             id: 'list-item-1',
             description: 'Accessory item',
             itemProps: { itemCategory: AssemblyCategory.SpecializedAccessories },
+            sourceIdentifier: 'source-1',
           },
           {
             id: 'list-item-2',
             description: 'Wiring item',
             itemProps: { itemCategory: AssemblyCategory.SpecializedWiring },
+            sourceIdentifier: 'source-2',
           },
         ] as any)
       );
@@ -455,22 +690,22 @@ describe('AssemblyTakeoffEffects', () => {
           ],
         } as any)
       );
+      jest.spyOn(specializedStageService, 'getHotlists').mockReturnValue(of([] as any));
 
       const emits = [];
       effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
 
       actions$.next(
-        AssemblyAction.assemblySelected({
-          catalog: 'catalog',
-          itemId: 'item-id',
-          assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.SpecializedBase,
-          listId: 'list-123',
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'list-123',
+          listId: undefined,
+          append: false,
         })
       );
 
       expect(specializedStageService.getListItems).toHaveBeenCalledWith('list-123');
       expect(specializedStageService.getSeededAssemblies).toHaveBeenCalledWith('list-123', 1, 100);
+      // For base lists (listId undefined), only SpecializedAccessories category items are returned
       expect(emits[0]).toEqual(
         AssemblyAction.specializedStageItemsLoaded({
           items: [
@@ -479,28 +714,105 @@ describe('AssemblyTakeoffEffects', () => {
               contentType: SpecializedItemContentType.Item,
               description: 'Accessory item',
               category: AssemblyCategory.SpecializedAccessories,
-            },
-            {
-              id: 'list-item-2',
-              contentType: SpecializedItemContentType.Item,
-              description: 'Wiring item',
-              category: AssemblyCategory.SpecializedWiring,
-            },
-            {
-              id: 'assembly-1',
-              contentType: SpecializedItemContentType.Assembly,
-              description: 'Wiring assembly',
-              category: AssemblyCategory.SpecializedWiring,
+              itemId: 'source-1',
+              listId: undefined,
             },
             {
               id: 'assembly-2',
               contentType: SpecializedItemContentType.Assembly,
               description: 'Accessory assembly',
               category: AssemblyCategory.SpecializedAccessories,
+              listId: undefined,
             },
           ],
+          listId: undefined,
+          append: false,
         })
       );
+    });
+
+    it('should load child list items when listId is provided', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const specializedStageService = TestBed.inject(SpecializedStageService);
+
+      jest.spyOn(specializedStageService, 'getListItems').mockReturnValue(of([] as any));
+      jest
+        .spyOn(specializedStageService, 'getSeededAssemblies')
+        .mockReturnValue(of({ totalItems: 0, items: [] } as any));
+      jest
+        .spyOn(specializedStageService, 'getHotlists')
+        .mockReturnValue(of([{ id: 'list-1', description: 'Child List' }] as any));
+
+      const emits = [];
+      effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'list-123',
+          listId: 'parent-list-1',
+          append: true,
+        })
+      );
+
+      expect(specializedStageService.getHotlists).toHaveBeenCalledWith('parent-list-1');
+      expect(emits[0].items).toContainEqual(
+        expect.objectContaining({
+          id: 'list-1',
+          contentType: SpecializedItemContentType.List,
+          description: 'Child List',
+          category: AssemblyCategory.SpecializedWiring,
+          listId: 'parent-list-1',
+        })
+      );
+    });
+
+    it('should return cached items when append is true and parentListId matches cached items', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const specializedStageService = TestBed.inject(SpecializedStageService);
+
+      const cachedItems = [
+        {
+          id: 'cached-item-1',
+          contentType: SpecializedItemContentType.Item,
+          description: 'Cached item',
+          category: AssemblyCategory.SpecializedWiring,
+          listId: 'parent-list-1',
+          itemId: 'source-1',
+        },
+      ];
+
+      storeMock.setState({
+        [ASSEMBLY_TAKEOFF_FEATURE_KEY]: {
+          ...initialState,
+          specializedItems: cachedItems as any,
+        },
+      });
+
+      const getListItemsSpy = jest.spyOn(specializedStageService, 'getListItems').mockReturnValue(of([] as any));
+      jest
+        .spyOn(specializedStageService, 'getSeededAssemblies')
+        .mockReturnValue(of({ totalItems: 0, items: [] } as any));
+      jest.spyOn(specializedStageService, 'getHotlists').mockReturnValue(of([] as any));
+
+      const emits = [];
+      effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'list-123',
+          listId: 'parent-list-1',
+          append: true,
+        })
+      );
+
+      expect(emits[0]).toEqual(
+        AssemblyAction.specializedStageItemsLoaded({
+          items: cachedItems,
+          listId: 'parent-list-1',
+          append: true,
+        })
+      );
+      expect(getListItemsSpy).not.toHaveBeenCalled();
     });
 
     it('should dispatch failure when loading specialized stage items fails', () => {
@@ -513,114 +825,14 @@ describe('AssemblyTakeoffEffects', () => {
       effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
 
       actions$.next(
-        AssemblyAction.assemblySelected({
-          catalog: 'catalog',
-          itemId: 'item-id',
-          assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.SpecializedBase,
-          listId: 'list-123',
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'list-123',
+          listId: undefined,
+          append: false,
         })
       );
 
       expect(emits[0]).toEqual(AssemblyAction.specializedStageItemsLoadFailure());
-    });
-
-    it('should NOT emit when assembly category is not specialized', () => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
-
-      actions$.next(
-        AssemblyAction.assemblySelected({
-          catalog: 'catalog',
-          itemId: 'item-id',
-          assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.Assembly,
-          listId: 'list-123',
-        })
-      );
-
-      expect(emits).toEqual([]);
-    });
-
-    it('should NOT emit when listId is missing or undefined on a Specialized assembly', () => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
-
-      actions$.next(
-        AssemblyAction.assemblySelected({
-          catalog: 'catalog',
-          itemId: 'item-id',
-          assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.SpecializedBase,
-          listId: undefined,
-        })
-      );
-
-      expect(emits).toEqual([]);
-    });
-
-    it('should NOT emit when listId is null on a Specialized assembly', () => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
-
-      actions$.next(
-        AssemblyAction.assemblySelected({
-          catalog: 'catalog',
-          itemId: 'item-id',
-          assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.SpecializedBase,
-          listId: null as any,
-        })
-      );
-
-      expect(emits).toEqual([]);
-    });
-
-    it('should convert numeric calculationBase to enum string value', () => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const specializedStageService = TestBed.inject(SpecializedStageService);
-
-      jest.spyOn(specializedStageService, 'getListItems').mockReturnValue(
-        of([
-          {
-            id: 'list-item-numeric',
-            description: 'Numeric calc base item',
-            sourceIdentifier: 'src-1',
-            itemProps: { itemCategory: AssemblyCategory.SpecializedAccessories, calculationBase: 1 },
-          },
-        ] as any)
-      );
-      jest
-        .spyOn(specializedStageService, 'getSeededAssemblies')
-        .mockReturnValue(of({ totalItems: 0, items: [] } as any));
-
-      const emits = [];
-      effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
-
-      actions$.next(
-        AssemblyAction.assemblySelected({
-          catalog: 'catalog',
-          itemId: 'item-id',
-          assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.SpecializedBase,
-          listId: 'list-numeric',
-        })
-      );
-
-      expect(emits[0]).toEqual(
-        AssemblyAction.specializedStageItemsLoaded({
-          items: [
-            expect.objectContaining({
-              id: 'list-item-numeric',
-              contentType: SpecializedItemContentType.Item,
-              calculationBase: 'Length',
-            }),
-          ],
-        })
-      );
     });
   });
 
@@ -693,6 +905,52 @@ describe('AssemblyTakeoffEffects', () => {
         CoreTakeoffAction.contentLoadingFailure({ error: new Error(`No provider found for catalog: test-catalog`) })
       );
     });
+
+    it('should dispatch addedStageItemDetailsLoaded when assemblyCategory is SpecializedAccessories', () => {
+      const assemblyItem = mockAssemblyItem();
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
+      };
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.libraryContentProviders$ = of(<any>[expectedProvider]);
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.SpecializedAccessories);
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAssemblyItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyItemsAction.addedStageItemDetailsLoaded({ items: [assemblyItem] }));
+    });
+
+    it('should dispatch addedStageItemDetailsLoaded when assemblyCategory is SpecializedWiring', () => {
+      const assemblyItem = mockAssemblyItem();
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
+      };
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.libraryContentProviders$ = of(<any>[expectedProvider]);
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.SpecializedWiring);
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAssemblyItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyItemsAction.addedStageItemDetailsLoaded({ items: [assemblyItem] }));
+    });
   });
 
   describe('loadAddedAssemblyComponents$', () => {
@@ -764,6 +1022,32 @@ describe('AssemblyTakeoffEffects', () => {
       expect(emits[0]).toEqual(
         CoreTakeoffAction.contentLoadingFailure({ error: new Error(`No provider found for catalog: test-catalog`) })
       );
+    });
+
+    it('should dispatch addedStageItemDetailsLoaded when assemblyCategory is SpecializedAccessories', () => {
+      const assemblyItem = mockAssemblyItem();
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jest
+          .fn()
+          .mockName('getContentDetails')
+          .mockReturnValue(of({ children: [assemblyItem] as any })),
+      };
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.SpecializedAccessories);
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAddedAssemblyComponents$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyItemsAction.assemblyAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyItemsAction.addedStageItemDetailsLoaded({ items: [assemblyItem] }));
     });
   });
 
@@ -971,6 +1255,38 @@ describe('AssemblyTakeoffEffects', () => {
 
   describe('loadAssemblyForEdit$', () => {
     it('should dispatch AssemblyAction.assemblyLoaded action', fakeAsync(() => {
+      const mockAssemblyView: AssemblyView = {
+        header: {
+          id: '123',
+          estimateId: 'abc',
+          itemId: 'assembly-id',
+          catalog: 'catalog',
+          itemDescription: 'description',
+          assemblyType: AssemblyType.Count,
+          measureType: ItemMeasureType.Count,
+          annotationGroupId: 'annotation-group-id',
+        },
+        components: [
+          {
+            id: 'component-id',
+            catalog: 'catalog',
+            itemDescription: 'component-description',
+            itemId: 'component-item-id',
+            itemType: 'component-item-type',
+            measureType: ItemMeasureType.Count,
+            quantity: 2,
+            unitPrice: 10,
+            netPrice: 20,
+            discountMultiplier: 1,
+            priceQuantity: 1,
+            labor: 3,
+            laborQuantity: 1,
+          },
+        ],
+      };
+
+      const getAssemblySpy = jest.spyOn(assemblyTakeoffService, 'getAssembly').mockReturnValue(of(mockAssemblyView));
+
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.loadAssemblyForEdit$.subscribe((action) => emits.push(action));
@@ -981,61 +1297,37 @@ describe('AssemblyTakeoffEffects', () => {
       );
       tick(100);
 
-      const item = emits[0].assembly.items[0];
       // Assert
+      expect(getAssemblySpy).toHaveBeenCalledWith('abc', '123');
       expect(emits[0]).toEqual(
-        expect.objectContaining(
-          AssemblyAction.assemblyLoaded({
-            assembly: {
-              id: '123',
-              assemblyType: undefined,
-              catalog: undefined,
-              description: undefined,
-              itemId: undefined,
-              annotationGroupId: undefined,
-              items: [
-                {
-                  assemblyItemId: item.assemblyItemId,
-                  catalog: undefined,
-                  calculationBase: undefined,
-                  catalogNumber: undefined,
-                  componentProperties: undefined,
-                  frequency: undefined,
-                  frequencyManuallyChanged: false,
-                  itemDescription: undefined,
-                  itemId: undefined,
-                  itemType: undefined,
-                  laborHours: undefined,
-                  laborQuantity: undefined,
-                  manufacturer: undefined,
-                  material: undefined,
-                  measureType: undefined,
-                  priceQuantity: undefined,
-                  quantity: undefined,
-                  quantityManuallyChanged: false,
-                  size: undefined,
-                  totalQuantity: undefined,
-                  unitPrice: undefined,
-                  laborValues: undefined,
-                  discountMultiplier: item.discountMultiplier,
-                  netPrice: item.netPrice,
-                  priceOrigin: item.priceOrigin,
-                  laborOrigin: item.laborOrigin,
-                  laborType: item.laborType,
-                },
-              ],
-              measureType: undefined,
-              length: undefined,
-              count: undefined,
-              estimateLineItemId: '123',
-            },
-          } as any)
-        )
+        expect.objectContaining({
+          type: AssemblyAction.assemblyLoaded.type,
+          assembly: expect.objectContaining({
+            id: '123',
+            itemId: 'assembly-id',
+            catalog: 'catalog',
+            description: 'description',
+            annotationGroupId: 'annotation-group-id',
+            estimateLineItemId: '123',
+            items: expect.arrayContaining([
+              expect.objectContaining({
+                assemblyItemId: 'component-id',
+                catalog: 'catalog',
+                itemId: 'component-item-id',
+                itemType: 'component-item-type',
+                laborHours: 3,
+                priceQuantity: 1,
+                discountMultiplier: 1,
+                totalQuantity: 2,
+              }),
+            ]),
+          }),
+        })
       );
     }));
 
-    it('should return an error when getAssemblyContents fails', fakeAsync(() => {
-      jest.spyOn(assemblyTakeoffService, 'getAssemblyContents').mockReturnValue(throwError('an error happened'));
+    it('should return an error when getAssembly fails', fakeAsync(() => {
+      jest.spyOn(assemblyTakeoffService, 'getAssembly').mockReturnValue(throwError('an error happened'));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
@@ -1662,12 +1954,12 @@ describe('AssemblyTakeoffEffects', () => {
       expect(mockTrimbleLibraryContentProvider.getContentDetails).toHaveBeenCalledWith('library-item-id');
       expect(emits[0]).toEqual(
         AssemblyAction.specializedStageItemDetailsLoaded({
-          items: [expect.objectContaining({ quantity: 1, frequency: 1 })],
+          items: [assemblyItem],
         })
       );
     });
 
-    it('should set quantity to 1, frequency to 1 and calculationBase from action.item when contentType is Item', () => {
+    it('should pass through mapped item values unchanged when contentType is Item', () => {
       const assemblyItem: AssemblyItem = { ...mockAssemblyItem(), quantity: 5, frequency: 3 };
       const mockMapper = TestBed.inject(AssemblyMapperService);
       jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
@@ -1689,9 +1981,8 @@ describe('AssemblyTakeoffEffects', () => {
       );
 
       const loadedAction = emits[0] as ReturnType<typeof AssemblyAction.specializedStageItemDetailsLoaded>;
-      expect(loadedAction.items[0].quantity).toBe(1);
-      expect(loadedAction.items[0].frequency).toBe(1);
-      expect(loadedAction.items[0].calculationBase).toBe('Count');
+      expect(loadedAction.items[0].quantity).toBe(5);
+      expect(loadedAction.items[0].frequency).toBe(3);
     });
 
     it('should dispatch specializedStageItemDetailsLoaded with children when contentType is Assembly', () => {
@@ -1835,6 +2126,147 @@ describe('AssemblyTakeoffEffects', () => {
 
       expect(emits.length).toBe(1);
       expect(emits[0].type).toBe(CoreTakeoffAction.priceAndLaborCalculated.type);
+    }));
+  });
+
+  describe('loadSpecializedStageItems$', () => {
+    it('should return cached list items when available', fakeAsync(() => {
+      const cachedItems: SpecializedStageItem[] = [
+        {
+          id: 'item-1',
+          contentType: SpecializedItemContentType.Item,
+          description: 'Cached Item',
+          category: AssemblyCategory.SpecializedWiring as any,
+          listId: 'parent-list',
+        },
+      ];
+
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSpecializedItems, cachedItems);
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'some-list',
+          listId: 'parent-list',
+          append: true,
+        })
+      );
+
+      tick();
+
+      // Assert
+      expect(emits[0]).toEqual(
+        AssemblyAction.specializedStageItemsLoaded({
+          items: cachedItems,
+          listId: 'parent-list',
+          append: true,
+        })
+      );
+    }));
+
+    it('should load specialized content when cache is empty', fakeAsync(() => {
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSpecializedItems, []);
+      mockSpecializedStageService.getListItems = jest.fn().mockReturnValue(of([] as any));
+      mockSpecializedStageService.getSeededAssemblies = jest
+        .fn()
+        .mockReturnValue(of({ totalItems: 0, items: [] } as any));
+      mockSpecializedStageService.getHotlists = jest.fn().mockReturnValue(of([] as any));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(
+        AssemblyAction.specializedStageItemsRequested({
+          id: 'new-list',
+          listId: undefined,
+          append: false,
+        })
+      );
+
+      tick();
+
+      // Assert
+      expect(emits.length).toBeGreaterThan(0);
+      expect(mockSpecializedStageService.getListItems).toHaveBeenCalledWith('new-list');
+    }));
+  });
+
+  describe('loadSpecializedStageItemDetails$', () => {
+    it('should NOT dispatch when selected item is a List', fakeAsync(() => {
+      const listItem: SpecializedStageItem = {
+        id: 'list-123',
+        contentType: SpecializedItemContentType.List,
+        description: 'List Item',
+        category: AssemblyCategory.SpecializedWiring as any,
+      };
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.loadSpecializedStageItemDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.specializedStageItemSelected({ item: listItem }));
+
+      tick();
+
+      // Assert
+      expect(emits.length).toBe(0);
+    }));
+
+    it('should load details for Item content type', fakeAsync(() => {
+      const itemToLoad: SpecializedStageItem = {
+        id: 'item-456',
+        contentType: SpecializedItemContentType.Item,
+        description: 'Test Item',
+        category: AssemblyCategory.SpecializedWiring as any,
+        itemId: 'source-id',
+      };
+
+      const mockContentItem = { id: 'source-id', description: 'Test Item' };
+      mockTrimbleLibraryContentProvider.getContentDetails = jest.fn().mockReturnValue(of(mockContentItem));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.loadSpecializedStageItemDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.specializedStageItemSelected({ item: itemToLoad }));
+
+      tick();
+
+      // Assert
+      expect(mockTrimbleLibraryContentProvider.getContentDetails).toHaveBeenCalledWith('source-id');
+      expect(emits.length).toBeGreaterThan(0);
+    }));
+
+    it('should use seeded workbench provider for Assembly content type', fakeAsync(() => {
+      const assemblyItem: SpecializedStageItem = {
+        id: 'assembly-789',
+        contentType: SpecializedItemContentType.Assembly,
+        description: 'Test Assembly',
+        category: AssemblyCategory.SpecializedWiring as any,
+      };
+
+      const mockContentItem = { id: 'assembly-789', children: [] };
+      mockSeededWorkbenchAssembliesProvider.getContentDetails = jest.fn().mockReturnValue(of(mockContentItem));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.loadSpecializedStageItemDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.specializedStageItemSelected({ item: assemblyItem }));
+
+      tick();
+
+      // Assert
+      expect(mockSeededWorkbenchAssembliesProvider.getContentDetails).toHaveBeenCalledWith('assembly-789');
     }));
   });
 });

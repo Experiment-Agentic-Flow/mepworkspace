@@ -188,6 +188,15 @@ namespace MEP.automation.core.Helpers
       });
     }
 
+    public IWebElement WaitUntilElementValueWithEqualTextIsClickable(By locator, string exactText, double maxWaitMs = Times.MINUTE)
+    {
+      return WaitUntil(driver =>
+      {
+        var elements = driver.FindElements(locator);
+        return elements.FirstOrDefault(el => IsElementClickable(el) && exactText.Equals(el.GetAttribute("value")));
+      }, maxWaitMs);
+    }
+
     public void WaitUntilTextIsPresentInElementLocated(By locator, string text, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);

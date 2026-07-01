@@ -556,7 +556,7 @@ namespace MEP.automation.core.Helpers
       _waitHelper.WaitUntil(driver =>
       {
         var elements = ExpectedConditions.PresenceOfAllElementsLocatedBy(locator)(driver);
-        var element = elements.ElementAtOrDefault(index ?? 0);
+        var element = elements?.ElementAtOrDefault(index ?? 0);
         if (element == null)
         {
           return false;

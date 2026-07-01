@@ -33,10 +33,12 @@
       [selectedElementIds]="selectedElementIds()"
       [loosePartToWpMap]="loosePartToWpMap()"
       [workshops]="availableWorkshops()"
+      [interceptSaveAll]="!!editingUnassignedWorkPackageId()"
       (formCreated)="onFormCreated($event)"
       (detailsSubmitted)="onDetailsSubmitted($event)"
       (assembliesSubmitted)="onAssembliesSubmitted($event)"
       (looseElementsSubmitted)="onLooseElementsSubmitted($event)"
+      (saveAllRequested)="onUnassignedSaveAllRequested()"
       (cancelRequested)="onCancelForm()"
       (clearSelectionRequested)="onClearSelection()"
       (removeElementRequested)="onRemoveElement($event)"
@@ -140,7 +142,33 @@
     (groupLooseComponentsClicked)="onGroupLooseComponentsClicked($event)"
   >
   </fabui-work-package-list>
+  @if (unassignedWorkPackages().length > 0 && !showForm() && !showGroupForm()) {
+    <fabui-unassigned-wp-list
+      [workPackages]="unassignedWorkPackages()"
+      [disabled]="!allowFabricationCreate()"
+      (editRequested)="onEditUnassignedWorkPackage($event)"
+    />
   }
+  }
+
+  <modus-wc-modal [attr.modal-id]="assignConfirmModalId" (close)="onAssignConfirmModalClose()">
+    <span slot="header">Assign to Model</span>
+    <div slot="content">
+      <p>
+        Assign <strong>{{ assignConfirmWorkPackageName() }}</strong> to
+        <strong>{{ assignConfirmModelName() }}</strong>?
+      </p>
+      <p class="assign-confirm-hint">Saving will link this work package to the current model.</p>
+    </div>
+    <div slot="footer" class="modal-footer">
+      <modus-wc-button color="secondary" variant="outlined" size="md" (buttonClick)="onAssignConfirmCancel()">
+        Cancel
+      </modus-wc-button>
+      <modus-wc-button color="primary" variant="filled" size="md" (buttonClick)="onAssignConfirmAccepted()">
+        Assign &amp; Save
+      </modus-wc-button>
+    </div>
+  </modus-wc-modal>
 
   @if (devMode()) {
     <div class="dev-seed-export">

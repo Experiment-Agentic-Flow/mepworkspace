@@ -33,11 +33,27 @@
                   .open-btn {
                     display: none;
                   }
+                  .download-btn {
+                    display: none;
+                  }
                 }
               }
 
               &.dx-data-row {
                 .dx-command-edit {
+                  .download-btn {
+                    display: flex;
+                    align-self: center;
+                    padding: 0;
+
+                    &:hover {
+                      background-color: transparent;
+                    }
+
+                    .modus-wc-icon {
+                      font-size: $font-size-18;
+                    }
+                  }
                   .open-btn {
                     display: flex;
                     flex-direction: row-reverse;
@@ -94,6 +110,10 @@
     .priority-cell {
       display: flex;
       align-items: center;
+
+      .modus-wc-icon {
+        font-size: $font-size-18;
+      }
 
       &.urgent,
       &.high {
@@ -206,6 +226,10 @@
     .priority-cell {
       display: flex;
       align-items: center;
+
+      .modus-wc-icon {
+        font-size: $font-size-18;
+      }
 
       &.urgent,
       &.high {

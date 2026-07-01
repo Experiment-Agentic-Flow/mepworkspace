@@ -21,7 +21,12 @@ import {
   ContextFacade,
   ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, ImportOption, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import {
+  ContentList,
+  ImportOption,
+  listAddedEvent,
+  listEditedEvent,
+} from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
@@ -57,11 +62,11 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   // This input was added to avoid duplicated data field attributes for multiple components in E2E tests.
   // For example, the content list tree and the mep grid have the same data field 'description', which causes issues in E2E tests.
   @Input() customDataTestField: string = undefined;
-  isImportAccubidClassicEnabled = input(false);
-  isImportCsvFileEnabled = input(false);
+  isImportAccubidClassicEnabled = input<boolean>(false);
+  isImportCsvFileEnabled = input<boolean>(false);
   entityId = input<string | undefined>(undefined);
   categories = input<string[]>([]);
-
+  enableCustomMovement = input<boolean>(false); // This input was added for component consumers which want to handle the movement of lists themselves instead of the component handling it.
   @Output() importItemsClicked: EventEmitter<ImportOption> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
   @Output() customAddActionClicked: EventEmitter<MEPToolbarItem> = new EventEmitter();
@@ -264,7 +269,11 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     }
 
     if (!e.component.getNodeByKey(e.itemData.id)) {
-      this.dropElementToList.emit({ event: e, destinationList: destinationList });
+      if (this.enableCustomMovement()) {
+        this.dropElementToList.emit({ event: e, destinationList: destinationList });
+      } else {
+        this.moveListItemToAnotherList(e, destinationList);
+      }
       return;
     }
 
@@ -336,6 +345,22 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         lowerBoundList?.data.parentId
       );
     }
+  }
+
+  private moveListItemToAnotherList(e: DxTreeListTypes.RowDraggingChangeEvent, destinationList: ContentList) {
+    //Moving the item to the same list or to a seeded list is not allowed
+    if (!Boolean(destinationList) || destinationList.id === e.itemData.listId || destinationList?.isSeeded) {
+      if (destinationList?.isSeeded) {
+        this.toastService.error(
+          this.translocoService.translate(`${featureScopeName}.contentListsTree.listItemToSeededListMoveError`)
+        );
+      }
+
+      e.cancel = true;
+      return;
+    }
+
+    this.contentListItemFacade.itemUpdated(e.itemData.listId, e.itemData.id, { listId: destinationList.id });
   }
 
   private showErrorToast(movedSeededList: boolean, movedIntoSeededList: boolean, movedAboveSeededList: boolean) {

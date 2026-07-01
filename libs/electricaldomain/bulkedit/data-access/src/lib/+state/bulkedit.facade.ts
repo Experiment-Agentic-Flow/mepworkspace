@@ -1,10 +1,10 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { select, Store } from '@ngrx/store';
-
-import * as BulkEditActions from './bulkedit.actions';
-import * as BulkEditSelectors from './bulkedit.selectors';
-import { BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
+import { inject, Injectable, Signal, signal } from '@angular/core';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { select, Store } from '@ngrx/store';
+import * as BulkEditActions from './bulkedit.actions';
+import { BatchCalculateCurrentRequest, BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
+import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
 export class BulkEditFacade {
@@ -29,6 +29,7 @@ export class BulkEditFacade {
 
   // Batch update
   batchUpdatingSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdating);
+  batchUpdateErrorSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdateError);
 
   // Batch apply
   batchApplyingSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplying);
@@ -37,7 +38,7 @@ export class BulkEditFacade {
   modifiedCableIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedCableIds);
 
   // Bulk protective devices
-  bulkProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
+  bulkProtectiveDevicesSignal: Signal< readonly DisplayableDeviceCombination[]> = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
   bulkProtectiveDevicesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevicesLoaded);
   protectiveDeviceRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectProtectiveDeviceRowOptions);
 
@@ -47,6 +48,9 @@ export class BulkEditFacade {
   batchApplyResponseProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyResponseProtectiveDevices);
   batchApplyErrorProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyErrorProtectiveDevices);
   modifiedProtectiveDeviceKeysSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedProtectiveDeviceKeys);
+
+  // Regulation signal( used for protective device ONLY for now - ELCAP-664)
+  regulationSignal = this.store.selectSignal(BulkEditSelectors.selectRegulation);
 
   /**
    * Use the initialization action to perform one
@@ -142,6 +146,13 @@ export class BulkEditFacade {
   bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
   loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
 
+  // Batch update/apply state for loads
+  batchUpdatingLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdatingLoads);
+  batchApplyingLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyingLoads);
+  modifiedLoadIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedLoadIds);
+  batchApplyLoadsErrorSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyLoadsError);
+  batchApplyLoadsResponseSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyLoadsResponse);
+
   // Extra columns
   extraColumnsSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumns);
   extraColumnsValuesSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumnsValues);
@@ -158,7 +169,41 @@ export class BulkEditFacade {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForLoad(loadId));
   }
 
+  updateBulkLoadRow(loadId: string, changes: Partial<DisplayableViewLoad>): void {
+    this.store.dispatch(BulkEditActions.updateBulkLoadRow({ loadId, changes }));
+  }
+
+  /**
+   * Sends a batch-update PATCH for the given loads with the specified patch.
+   * @param loads The pre-edit ViewLoad bodies (before the user's change).
+   */
+  batchUpdateLoads(projectId: string, loads: ViewLoad[], patch: ViewLoadPatch): void {
+    this.store.dispatch(BulkEditActions.batchUpdateLoads({ projectId, loads, patch }));
+  }
+
+  /**
+   * Calculates the current value for multiple loads in a batch.
+   */
+  batchCalculateCurrent(request: BatchCalculateCurrentRequest): void {
+    this.store.dispatch(BulkEditActions.batchCalculateCurrent({ request }));
+  }
+
+  /**
+   * Sends all proposed load states to the batch-apply endpoint.
+   */
+  batchApplyLoads(projectId: string, proposedStates: ViewLoad[]): void {
+    this.store.dispatch(BulkEditActions.batchApplyLoads({ projectId, proposedStates }));
+  }
+
   updateExtraInfo(extraInfo: BulkEditExtraInfo): void {
       this.store.dispatch(BulkEditActions.updateExtraInfo({ ExtraInfo: extraInfo }));
+  }
+
+  //Bulk edit Distribution Boards
+  bulkDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoards);
+  bulkDistributionBoardsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoardsLoaded);
+
+  getBulkDistributionBoards(projectId: string, loadIds?: string[] | null): void {
+    this.store.dispatch(BulkEditActions.getBulkDistributionBoards({ projectId, loadIds }));
   }
 }

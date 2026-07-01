@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
@@ -34,6 +35,8 @@ describe('CloseoutEffects', () => {
   let effects: CloseoutEffects;
   let closeoutService: CloseoutService;
   let closeoutFacade: CloseoutFacade;
+  let mepToastService: MepToastService;
+  let mepToastErrorSpy: jest.SpyInstance;
 
   beforeEach(() => {
     const fp: FinalPricingPayloadModel = <any>{
@@ -79,7 +82,6 @@ describe('CloseoutEffects', () => {
 
     const closeoutFacadeStub: CloseoutFacade = <any>{
       closeoutState$: of(<any>{}),
-      raiseApiError: jest.fn(),
       breakdown$: of(<any>{}),
       finalPricing$: of(<any>{}),
       labor$: of(<any>{}),
@@ -112,6 +114,9 @@ describe('CloseoutEffects', () => {
 
     effects = TestBed.inject(CloseoutEffects);
     closeoutFacade = TestBed.inject(CloseoutFacade);
+    mepToastService = (effects as any)['mepToastService'] as MepToastService;
+    mepToastService.error = jest.fn() as any;
+    mepToastErrorSpy = mepToastService.error as jest.Mock;
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -1692,7 +1697,7 @@ describe('CloseoutEffects', () => {
     });
   });
 
-  it('should log error in apiErrorRaise method for HttpErrorResponse instance', () => {
+  it('should show error toast when a non-validation HttpErrorResponse occurs', () => {
     const errorResponse = new HttpErrorResponse({
       error: '404 error',
       status: 404,
@@ -1705,18 +1710,16 @@ describe('CloseoutEffects', () => {
     expect(effects.startReview$).toBeObservable(
       hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
     );
-    setTimeout(() => {
-      expect(effects.errorMessage.error).toBe('"Http failure response for (unknown url): 404 Not Found"');
-      expect(effects.errorMessage.customText).toBe('Backend returned error message in action: StartLabor.');
-      expect(closeoutFacade.raiseApiError).toHaveBeenCalled();
-    }, 0);
+    expect(cold('|')).toSatisfyOnFlush(() => {
+      expect(mepToastErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
+    });
   });
 
   [
     { status: 400, statusText: 'Bad Request' },
     { status: 422, statusText: 'Unprocessable Entity' },
   ].forEach(({ status, statusText }) => {
-    it(`should not raise global api error for validation HttpErrorResponse status ${status}`, () => {
+    it(`should not show error toast for validation HttpErrorResponse status ${status}`, () => {
       const errorResponse = new HttpErrorResponse({
         error: 'validation error',
         status,
@@ -1730,13 +1733,13 @@ describe('CloseoutEffects', () => {
         hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
       );
 
-      setTimeout(() => {
-        expect(closeoutFacade.raiseApiError).not.toHaveBeenCalled();
-      }, 0);
+      expect(cold('|')).toSatisfyOnFlush(() => {
+        expect(mepToastErrorSpy).not.toHaveBeenCalled();
+      });
     });
   });
 
-  it('should log error in apiErrorRaise method for NOT HttpErrorResponse instance', () => {
+  it('should show error toast when a non-HttpErrorResponse error occurs', () => {
     const errorResponse = new ErrorEvent('ERROR', { error: 400, message: 'error message' });
     closeoutService.saveLabor = () => throwError(() => errorResponse);
 
@@ -1745,10 +1748,9 @@ describe('CloseoutEffects', () => {
     expect(effects.startReview$).toBeObservable(
       hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
     );
-    setTimeout(() => {
-      expect(effects.errorMessage.error).toBe('"error message"');
-      expect(effects.errorMessage.customText).toBe('A client-side or network error occurred in action: StartLabor.');
-    }, 0);
+    expect(cold('|')).toSatisfyOnFlush(() => {
+      expect(mepToastErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
+    });
   });
 
   describe('loadCostAllocation$', () => {
@@ -1805,7 +1807,7 @@ describe('CloseoutEffects', () => {
       expect(effects.loadCostAllocation$).toBeObservable(
         hot('-a-|', { a: CloseoutActions.costAllocationLoaded({ payload: costAllocations as any }) })
       );
-      
+
       setTimeout(() => {
         expect(facadeSetSpy).toHaveBeenCalledWith(takeoffTagIds);
       }, 0);
@@ -1832,7 +1834,7 @@ describe('CloseoutEffects', () => {
       expect(effects.loadCostAllocation$).toBeObservable(
         hot('-a-|', { a: CloseoutActions.costAllocationLoadError({ error }) })
       );
-      
+
       setTimeout(() => {
         expect(facadeSetSpy).toHaveBeenCalledWith([]);
       }, 0);
@@ -1900,7 +1902,7 @@ describe('CloseoutEffects', () => {
       );
     });
 
-    it('should dispatch deleteWbsCostAllocationFailure and raise api error on service error', () => {
+    it('should dispatch deleteWbsCostAllocationFailure and show error toast on service error', () => {
       const request: DeleteWbsCostAllocationRequest = {
         estimateId: 'est-1',
         costAllocationIds: ['ca-1'],
@@ -1908,8 +1910,6 @@ describe('CloseoutEffects', () => {
       };
       const error = new Error('delete error');
       jest.spyOn(closeoutService, 'deleteCostAllocation').mockReturnValue(throwError(() => error));
-      const facade = TestBed.inject(CloseoutFacade) as any;
-      const raiseSpy = jest.spyOn(facade, 'raiseApiError');
 
       actions = hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocation({ request }) });
 
@@ -1917,9 +1917,34 @@ describe('CloseoutEffects', () => {
         hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocationFailure({ error }) })
       );
 
-      setTimeout(() => {
-        expect(raiseSpy).toHaveBeenCalled();
-      }, 0);
+      expect(cold('|')).toSatisfyOnFlush(() => {
+        expect(mepToastErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
+      });
+    });
+
+    [
+      { status: 400, statusText: 'Bad Request' },
+      { status: 422, statusText: 'Unprocessable Entity' },
+    ].forEach(({ status, statusText }) => {
+      it(`should not show error toast for validation HttpErrorResponse status ${status} from deleteWbsCostAllocation$`, () => {
+        const request: DeleteWbsCostAllocationRequest = {
+          estimateId: 'est-1',
+          costAllocationIds: ['ca-1'],
+          tagIds: ['t1'],
+        };
+        const errorResponse = new HttpErrorResponse({ error: 'validation error', status, statusText });
+        jest.spyOn(closeoutService, 'deleteCostAllocation').mockReturnValue(throwError(() => errorResponse));
+
+        actions = hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocation({ request }) });
+
+        expect(effects.deleteWbsCostAllocation$).toBeObservable(
+          hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocationFailure({ error: errorResponse }) })
+        );
+
+        expect(cold('|')).toSatisfyOnFlush(() => {
+          expect(mepToastErrorSpy).not.toHaveBeenCalled();
+        });
+      });
     });
   });
 });

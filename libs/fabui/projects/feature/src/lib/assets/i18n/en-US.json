@@ -69,9 +69,8 @@
       "infrastructure": "Infrastructure"
     },
     "status": {
-      "planning": "Pending",
-      "active": "In Progress",
-      "onHold": "On Hold",
+      "active": "Active",
+      "on-hold": "On Hold",
       "completed": "Completed"
     },
     "sortOptions": {
@@ -174,7 +173,11 @@
     "edit": "Edit settings",
     "workPackages": "Work Packages",
     "loading": "Loading project details...",
-    "loadError": "Unable to load project details"
+    "loadError": "Unable to load project details",
+    "tabs": {
+      "dashboard": "Dashboard",
+      "workPackages": "Work Packages"
+    }
   },
   "editor": {
     "title": "Project Details",
@@ -375,5 +378,13 @@
     "title": "Create New Project",
     "unexpectedError": "An unexpected error occurred. Please try again later.",
     "wizardStepsAriaLabel": "Wizard steps"
+  },
+  "workPackages":{
+    "deleteDialog": {
+      "primaryText": "Delete work package {{packageId}}?",
+      "secondaryText": "This action cannot be undone.",
+      "confirmButton": "Delete",
+      "cancelButton": "Cancel"
+    }
   }
 }

@@ -1,15 +1,4 @@
-import {
-  Component,
-  computed,
-  CUSTOM_ELEMENTS_SCHEMA,
-  DestroyRef,
-  effect,
-  inject,
-  Injector,
-  OnDestroy,
-  OnInit,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, Injector, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -22,6 +11,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { FileJob, FileMetadata, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingStatusPollingService } from '../../services/file-processing-status-polling.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { ModusWcAlert, ModusWcButton, ModusWcIcon, ModusWcToast } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-file-processing-dashboard',
@@ -33,14 +23,17 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
     EmptyFileProcessingScreenComponent,
     FileProcessingDashboardGridComponent,
     SharedUserInterfaceMepSpinnerModule,
+    ModusWcAlert,
+    ModusWcButton,
+    ModusWcIcon,
+    ModusWcToast,
   ],
   providers: [FileProcessingStatusPollingService],
   templateUrl: './file-processing-dashboard.component.html',
   styleUrls: ['./file-processing-dashboard.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
-  readonly fileProcessingFacade = inject(FileProcessingFacade);
+  private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly statusPollingService = inject(FileProcessingStatusPollingService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -80,6 +73,13 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
       });
     });
 
+    this.fileProcessingFacade.downloadRawFileFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.toastService.show({
+        message: 'Download unavailable. This file is no longer available.',
+        type: ToastNotificationType.Error,
+      });
+    });
+
     this.fileProcessingFacade.getFiles();
   }
 
@@ -101,5 +101,9 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
 
   onMetadataChange(event: { fileId: string; changes: Partial<FileMetadata> }): void {
     this.fileProcessingFacade.saveFileMetadata(event.fileId, event.changes);
+  }
+
+  onDownloadFile(fileId: string): void {
+    this.fileProcessingFacade.downloadRawFile(fileId);
   }
 }

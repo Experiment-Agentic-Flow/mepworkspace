@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
+  AuthenticatedLogin,
   GetSession,
   MepAuthenticateEffects,
   MepAuthenticateFacade,
@@ -12,6 +13,7 @@ import {
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { UserProfileCommands } from '@hcworkspace/shared/user-profile/api';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
@@ -33,6 +35,7 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
+
   beforeEach(() => {
     const router: Router = {
       navigate: () => {},
@@ -191,11 +194,27 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
+  describe('loadProfileAfterAuthentication$', () => {
+    it('should dispatch loadUserProfile on AuthenticatedLogin action', () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: new AuthenticatedLogin({} as any) });
+
+      expect(subject.loadProfileAfterAuthentication$).toBeObservable(
+        hot('a', { a: UserProfileCommands.loadUserProfile() })
+      );
+    });
+  });
+
   describe('loadSettings$', () => {
-    it('should dispatch RequestLoadUserSettings on loadInitialFeatureFlagsSuccess action', () => {
+    it('should dispatch RequestLoadUserSettings', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess });
-      expect(subject.loadSettings$).toBeObservable(hot('a', { a: new RequestLoadUserSettings() }));
+      expect(subject.loadSettings$).toBeObservable(
+        hot('a', {
+          a: new RequestLoadUserSettings(),
+        })
+      );
     });
   });
 

@@ -20,7 +20,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCanvasPanButton = By.CssSelector("#canvasNavigationToolbar button[data-test-id='canvasToolPan']");
     private By _byCanvasSelectButton = By.CssSelector("#canvasNavigationToolbar button[data-test-id='canvasToolSelect']");
     private By _byCloseLeftHandPanelButton = By.Id("closeLeftCanvasPanelBtn");
-    private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/images/has_annotations.svg']");
+    private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/estimation/images/has-annotations.svg']");
     private By _byDrawingRotationButtonRight = By.CssSelector("[data-test-id=\"rotateDrawingRight\"]");
     private By _byDrawingStatusDropdown = By.Id("status-selector");
     private By _byDrawingStatusDropdownOptions = By.CssSelector("[class=\"drawing-status-badge-drop-down-option\"]");

@@ -33,7 +33,7 @@ namespace MEP.automation.drawingCompare.Pages
     private By _byExitButton = By.Id("exitButton");
     private By _byExportOverlayButton = By.Id("drawingComparePanelExportOverlayButton");
     private By _byExportOverlayConfirmButton = By.Id("exportOverlayPopupExportButton");
-    private By _byExportSavedOverlayCancelButton = By.CssSelector("[class=\"theme-button-secondary\"]");
+    private By _byExportSavedOverlayCancelButton = By.CssSelector("#buttonCancel");
     private By _byManualAlignmentButton = By.Id("manualAlignButton");
     private By _byManualAlignmentNextButton = By.Id("nextButton");
     private By _byModalCompareDrawingButton = By.Id("compareDrawingButton");
@@ -42,13 +42,13 @@ namespace MEP.automation.drawingCompare.Pages
     private By _byRedBlueChannelTransparencyValue = By.CssSelector("[class=\"col-md-1 transparency-value label-font\"]");
     private By _bySavedOverlayHeaderText = By.Id("drawingComparePanelHeaderSubtitle");
     private By _bySavedOverlayInSidePanel = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-list-item-content\"]");
-    private By _bySavedOverlayName = By.CssSelector(".saved-overlay > div:nth-of-type(1)");
+    private By _bySavedOverlayName = By.CssSelector(".saved-overlay .field-value");
     private By _bySavedOverlayNameOverwriteOKButton = By.Id("modalSubmit");
     private By _bySavedOverlayNameValidation = By.CssSelector("[data-test=\"name-unique-error\"]");
     private By _bySavedOverlaySaveButton = By.Id("modalSubmit");
     private By _bySavedOverlayTextField = By.Id("overlayName");
     private By _bySavedOverlayWarningText = By.CssSelector("[class=\"canvas-alert-text\"]");
-    private By _byViewSavedOverlayButton = By.CssSelector("[class=\"dx-switch-handle\"]");
+    private By _byViewSavedOverlayButton = By.Id("toggle");
     private By _byOverlayDialog = By.CssSelector("[class=\"overlay-list\"]");
 
     #endregion By Locators
@@ -77,7 +77,7 @@ namespace MEP.automation.drawingCompare.Pages
 
     public void ClickExportOverlayConfirmButton() => ActionsHelper.Click(_byExportOverlayConfirmButton);
 
-    public void ClickExportSavedOverlayCancelButton() => ActionsHelper.Click(_byExportSavedOverlayCancelButton, 1);
+    public void ClickExportSavedOverlayCancelButton() => ActionsHelper.Click(_byExportSavedOverlayCancelButton);
 
     public void ClickManualAlignmentButton() => ActionsHelper.Click(_byManualAlignmentButton);
 

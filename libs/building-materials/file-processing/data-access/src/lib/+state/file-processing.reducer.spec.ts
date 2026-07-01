@@ -117,6 +117,7 @@ describe('FileProcessing Reducer', () => {
         fileMapping: null,
         originalFileMapping: null,
         calculations: null,
+        primaryKeyTargetFields: [],
       };
       const action = FileProcessingActions.updateFileProcessingState({ restoredState });
 
@@ -664,12 +665,18 @@ describe('FileProcessing Reducer', () => {
   });
 
   describe('getCalculations', () => {
-    it('should not change any state values', () => {
+    it('should reset calculations to null and primaryKeyTargetFields to empty array', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [{ targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] }],
+        primaryKeyTargetFields: ['UPC'],
+      };
       const action = FileProcessingActions.getCalculations({ fileId: 'test-123' });
 
-      const result = fileProcessingReducer(initialFileProcessingState, action);
+      const result = fileProcessingReducer(previousState, action);
 
-      expect(result).toEqual(initialFileProcessingState);
+      expect(result.calculations).toBeNull();
+      expect(result.primaryKeyTargetFields).toEqual([]);
     });
   });
 
@@ -688,11 +695,12 @@ describe('FileProcessing Reducer', () => {
           ],
         },
       ];
-      const action = FileProcessingActions.getCalculationsSuccess({ calculations });
+      const action = FileProcessingActions.getCalculationsSuccess({ calculations, primaryKeyTargetFields: ['UPC'] });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
       expect(result.calculations).toEqual(calculations);
+      expect(result.primaryKeyTargetFields).toEqual(['UPC']);
     });
 
     it('should replace existing calculations with new ones', () => {
@@ -707,6 +715,7 @@ describe('FileProcessing Reducer', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         calculations: oldCalculations,
+        primaryKeyTargetFields: ['OldField'],
       };
       const newCalculations = [
         {
@@ -725,12 +734,50 @@ describe('FileProcessing Reducer', () => {
           ],
         },
       ];
-      const action = FileProcessingActions.getCalculationsSuccess({ calculations: newCalculations });
+      const action = FileProcessingActions.getCalculationsSuccess({
+        calculations: newCalculations,
+        primaryKeyTargetFields: ['Price'],
+      });
 
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.calculations).toEqual(newCalculations);
       expect(result.calculations).toHaveLength(1);
+      expect(result.primaryKeyTargetFields).toEqual(['Price']);
+    });
+  });
+
+  describe('togglePrimaryKeyTargetField', () => {
+    it('should add a targetField to primaryKeyTargetFields when it is not present', () => {
+      const action = FileProcessingActions.togglePrimaryKeyTargetField({ targetField: 'UPC' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.primaryKeyTargetFields).toEqual(['UPC']);
+    });
+
+    it('should remove a targetField from primaryKeyTargetFields when it is already present', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        primaryKeyTargetFields: ['UPC', 'GTIN'],
+      };
+      const action = FileProcessingActions.togglePrimaryKeyTargetField({ targetField: 'UPC' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.primaryKeyTargetFields).toEqual(['GTIN']);
+    });
+
+    it('should keep other primaryKeyTargetFields unchanged when adding a new one', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        primaryKeyTargetFields: ['GTIN'],
+      };
+      const action = FileProcessingActions.togglePrimaryKeyTargetField({ targetField: 'UPC' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.primaryKeyTargetFields).toEqual(['GTIN', 'UPC']);
     });
   });
 
@@ -771,8 +818,8 @@ describe('FileProcessing Reducer', () => {
     });
   });
 
-  describe('confirmCalculations', () => {
-    it('should not change state when confirmCalculations is dispatched', () => {
+  describe('saveAndConfirmCalculations', () => {
+    it('should not change state when saveAndConfirmCalculations is dispatched', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         calculations: [
@@ -789,7 +836,11 @@ describe('FileProcessing Reducer', () => {
           },
         ],
       };
-      const action = FileProcessingActions.confirmCalculations({ fileId: 'test-file-123' });
+      const action = FileProcessingActions.saveAndConfirmCalculations({
+        fileId: 'test-file-123',
+        calculations: [],
+        primaryKeyTargetFields: [],
+      });
 
       const result = fileProcessingReducer(previousState, action);
 
@@ -797,8 +848,8 @@ describe('FileProcessing Reducer', () => {
     });
   });
 
-  describe('confirmCalculationsSuccess', () => {
-    it('should not change state when confirmCalculationsSuccess is dispatched', () => {
+  describe('saveAndConfirmCalculationsSuccess', () => {
+    it('should not change state when saveAndConfirmCalculationsSuccess is dispatched', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         calculations: [
@@ -815,7 +866,7 @@ describe('FileProcessing Reducer', () => {
           },
         ],
       };
-      const action = FileProcessingActions.confirmCalculationsSuccess();
+      const action = FileProcessingActions.saveAndConfirmCalculationsSuccess();
 
       const result = fileProcessingReducer(previousState, action);
 
@@ -823,8 +874,8 @@ describe('FileProcessing Reducer', () => {
     });
   });
 
-  describe('confirmCalculationsFailure', () => {
-    it('should set error when confirmCalculationsFailure is dispatched', () => {
+  describe('saveAndConfirmCalculationsFailure', () => {
+    it('should set error when saveAndConfirmCalculationsFailure is dispatched', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         calculations: [
@@ -841,7 +892,7 @@ describe('FileProcessing Reducer', () => {
           },
         ],
       };
-      const action = FileProcessingActions.confirmCalculationsFailure({ error: 'Confirmation failed' });
+      const action = FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Confirmation failed' });
 
       const result = fileProcessingReducer(previousState, action);
 
@@ -1152,6 +1203,155 @@ describe('FileProcessing Reducer', () => {
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.fileProcessingJobs).toEqual(previousState.fileProcessingJobs);
+    });
+  });
+
+  describe('getCalculationChanges', () => {
+    it('should set calculationChanges to null when getCalculationChanges is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculationChanges: {
+          hasChanges: true,
+          fileId: 'old-file',
+          primaryKeyChanges: [],
+          mappingChanges: [],
+          calculationChanges: [],
+        },
+      };
+      const action = FileProcessingActions.getCalculationChanges({ fileId: 'new-file' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculationChanges).toBeNull();
+    });
+
+    it('should not modify other state properties when getCalculationChanges is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [{ targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] }],
+        primaryKeyTargetFields: ['UPC'],
+      };
+      const action = FileProcessingActions.getCalculationChanges({ fileId: 'test-file' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations).toEqual(previousState.calculations);
+      expect(result.primaryKeyTargetFields).toEqual(previousState.primaryKeyTargetFields);
+    });
+  });
+
+  describe('getCalculationChangesSuccess', () => {
+    it('should set calculationChanges when getCalculationChangesSuccess is dispatched', () => {
+      const changes = {
+        hasChanges: true,
+        fileId: 'file-123',
+        primaryKeyChanges: [{ previousPrimaryKeys: ['OldPK'], newPrimaryKey: ['NewPK'] }],
+        mappingChanges: [{ sourceField: 'Source', previousTargetFields: ['Old'], newTargetFields: ['New'] }],
+        calculationChanges: [{ targetField: 'Field', previousFormula: 'OldFormula', newFormula: 'NewFormula' }],
+      };
+      const action = FileProcessingActions.getCalculationChangesSuccess({ changes });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.calculationChanges).toEqual(changes);
+    });
+
+    it('should set calculationChanges with hasChanges false when no changes exist', () => {
+      const changes = {
+        hasChanges: false,
+        fileId: 'file-456',
+        primaryKeyChanges: [],
+        mappingChanges: [],
+        calculationChanges: [],
+      };
+      const action = FileProcessingActions.getCalculationChangesSuccess({ changes });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.calculationChanges).toEqual(changes);
+      expect(result.calculationChanges?.hasChanges).toBe(false);
+    });
+
+    it('should replace existing calculationChanges with new ones', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculationChanges: {
+          hasChanges: true,
+          fileId: 'old-file',
+          primaryKeyChanges: [{ previousPrimaryKeys: ['A'], newPrimaryKey: ['B'] }],
+          mappingChanges: [],
+          calculationChanges: [],
+        },
+      };
+      const newChanges = {
+        hasChanges: false,
+        fileId: 'new-file',
+        primaryKeyChanges: [],
+        mappingChanges: [],
+        calculationChanges: [],
+      };
+      const action = FileProcessingActions.getCalculationChangesSuccess({ changes: newChanges });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculationChanges).toEqual(newChanges);
+      expect(result.calculationChanges?.fileId).toBe('new-file');
+    });
+
+    it('should not modify other state properties when getCalculationChangesSuccess is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [{ targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] }],
+        primaryKeyTargetFields: ['UPC'],
+      };
+      const changes = {
+        hasChanges: true,
+        fileId: 'file-789',
+        primaryKeyChanges: [],
+        mappingChanges: [],
+        calculationChanges: [],
+      };
+      const action = FileProcessingActions.getCalculationChangesSuccess({ changes });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations).toEqual(previousState.calculations);
+      expect(result.primaryKeyTargetFields).toEqual(previousState.primaryKeyTargetFields);
+    });
+  });
+
+  describe('getCalculationChangesFailure', () => {
+    it('should set error and calculationChanges to null when getCalculationChangesFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculationChanges: {
+          hasChanges: true,
+          fileId: 'file-123',
+          primaryKeyChanges: [],
+          mappingChanges: [],
+          calculationChanges: [],
+        },
+      };
+      const action = FileProcessingActions.getCalculationChangesFailure({ error: 'Failed to load changes' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.error).toBe('Failed to load changes');
+      expect(result.calculationChanges).toBeNull();
+    });
+
+    it('should not modify other state properties when getCalculationChangesFailure is dispatched', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [{ targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] }],
+        primaryKeyTargetFields: ['UPC'],
+      };
+      const action = FileProcessingActions.getCalculationChangesFailure({ error: 'Network error' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations).toEqual(previousState.calculations);
+      expect(result.primaryKeyTargetFields).toEqual(previousState.primaryKeyTargetFields);
     });
   });
 });

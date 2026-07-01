@@ -47,7 +47,7 @@
 
   @if (showColumnsMapping) {
     <div class="columns-mapping-area" data-test-area="columns-mapping">
-      <div class="description-area">{{ t('columnsMapping.description') }}</div>
+      <div class="description-area">{{ t('columnsMapping.descriptionMapping') }}</div>
       <div class="mapping-level-folders">
         @for (column of levelFolderColumns; track column.key) {
           <div class="mapping-level-folder">
@@ -58,8 +58,8 @@
           </div>
         }
       </div>
-      <div class="mapping-column-rows">
-        @for (column of regularColumns; track column.key) {
+      <div class="mapping-column-rows" #mappingRowsContainer (scroll)="onMappingRowsScrolled()">
+        @for (column of regularColumns(); track column.key) {
           <div class="mapping-column-row">
             <ng-container
               [ngTemplateOutlet]="mappingRow"
@@ -84,14 +84,27 @@
     </div>
 
     <ng-template #mappingRow let-column>
+      @let columnHasHelperText = !!column.hasHelperText;
+
       <label
         [ngClass]="{
           'theme-input-label': column.levelFolder,
           'filled-label': !column.levelFolder,
           'theme-input-required-asterisk': column.required,
+          'label-with-tooltip': columnHasHelperText,
         }"
       >
         {{ t('columnsMapping.' + column.key) }}
+
+        @if (columnHasHelperText) {
+          <span
+            [id]="'icon-target-' + column.key"
+            class="helper-tooltip-trigger"
+            [attr.aria-label]="t('columnsMapping.tooltip.' + column.key)"
+          >
+            <i class="ticons ticons-help_outline"></i>
+          </span>
+        }
       </label>
 
       <div
@@ -100,6 +113,21 @@
           error: invalidMappingKeys.has(column.key),
         }"
       >
+        @if (columnHasHelperText) {
+          <dx-tooltip
+            [target]="'#icon-target-' + column.key"
+            position="top"
+            container=".import-items-dialog"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data of 'content'">
+              {{ t('columnsMapping.tooltip.' + column.key) }}
+            </div>
+          </dx-tooltip>
+        }
+
         <ng-select
           class="mapping"
           [items]="csvFileHeaderOptions"
@@ -118,6 +146,7 @@
             }
           </ng-template>
         </ng-select>
+
         @if (invalidMappingKeys.has(column.key)) {
           <div class="theme-input-error-message" data-test-text="mappingErrorMessage">
             <i class="ticons ticons-info_outline small-icon"></i>
@@ -148,8 +177,8 @@
             >
               <i class="modus-icons">refresh</i>
             </button>
-          }
-          <dx-tooltip
+
+            <dx-tooltip
             [target]="retryImportButton"
             position="top"
             showEvent="dxhoverstart"
@@ -160,6 +189,7 @@
               <p>{{ t('retryImport') }}</p>
             </div>
           </dx-tooltip>
+          }
 
           <button
             #deleteButton
@@ -225,13 +255,13 @@
         @switch (importOptionSelected()) {
           @case (ImportOptions.csvImport) {
             <button
-              id="downloadCsvTemplateButton"
-              data-test-button="download-csv-template-button"
+              id="downloadCsvGuideButton"
+              data-test-button="download-csv-guide-button"
               class="theme-button-primary-outline"
-              (click)="onDownloadCsvTemplateClicked()"
+              (click)="onCsvGuideDownloadClicked()"
             >
-              <i class="ticons ticons-content_export download-csv-template-icon"></i>
-              {{ t('csvImport.downloadCsvTemplate') }}
+              <i class="ticons ticons-content_export download-csv-guide-icon"></i>
+              {{ t('csvImport.downloadCsvGuide') }}
             </button>
           }
           @case (ImportOptions.accubidClassicImport) {

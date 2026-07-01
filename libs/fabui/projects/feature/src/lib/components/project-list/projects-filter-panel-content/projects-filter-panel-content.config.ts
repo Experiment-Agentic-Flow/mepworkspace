@@ -1,17 +1,10 @@
-import { ProjectsFilterState, ProjectStatus } from '@hcworkspace/fabui/projects/model';
+import { ProjectsFilterState } from '@hcworkspace/fabui/projects/models';
 
 export type FilterAccessorKey = 'status' | 'projectType' | 'assignedShop' | 'generalContractor' | 'tags';
 
-export type PicklistKey = 'projectTypePicklist';
+export type PicklistKey = 'statusPicklist' | 'projectTypePicklist';
 
 export type SelectionMode = 'single' | 'multi';
-
-export const STATUS_OPTION_CONFIG = [
-  { value: ProjectStatus.Planning, labelKey: 'projects.picklists.status.planning' },
-  { value: ProjectStatus.Active, labelKey: 'projects.picklists.status.active' },
-  { value: ProjectStatus.OnHold, labelKey: 'projects.picklists.status.onHold' },
-  { value: ProjectStatus.Completed, labelKey: 'projects.picklists.status.completed' },
-] as const;
 
 export const PICKLIST_SECTION_CONFIG: Array<{
   id: string;
@@ -24,6 +17,16 @@ export const PICKLIST_SECTION_CONFIG: Array<{
   selectedKey: keyof ProjectsFilterState;
   mode: SelectionMode;
 }> = [
+  {
+    id: 'status',
+    titleKey: 'projects.sidebar.status',
+    accessorKey: 'status',
+    apiField: 'status',
+    picklistKey: 'statusPicklist',
+    labelPrefix: 'projects.picklists.status',
+    selectedKey: 'selectedStatus',
+    mode: 'multi',
+  },
   {
     id: 'projectType',
     titleKey: 'projects.filter.projectType',

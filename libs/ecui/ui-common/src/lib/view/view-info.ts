@@ -4,6 +4,7 @@ import { ViewSortInfo } from './view-sort-info';
 import { ViewConditionInfo } from './view-condition-info';
 import { GrandTotalRowInfo } from './grand-total-row-info';
 import { GroupMode } from './group-mode';
+import { ViewInfoRowFormattingRule } from './view-info-row-formatting-rule';
 
 // ViewInfo is like a WInEst Filter
 
@@ -12,6 +13,7 @@ export enum ViewInfoKeys {
   TotalsPage = "TotalsPage",
   WbsItems = "WbsItems",
   ItemTotalsByWbs = "ItemTotalsByWbs",
+  TotalsPageLedger = "TotalsPageLedger",
 }
 
 export enum ViewInfoOperations {
@@ -83,6 +85,7 @@ export class ViewInfo {
   descriptionOrNameFieldName: string; // This is whatever the user decides.  It is the field that gets indented for nested sorts, also the field where "Grand Total" goes on grand total rows
   viewRecTypeId: string;
   defaultNumberFormat: string;
+  rowFormattingRules: ViewInfoRowFormattingRule[];
 
   constructor(
     viewRecTypeId?: string,

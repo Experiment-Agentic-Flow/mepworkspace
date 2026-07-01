@@ -1,6 +1,39 @@
 <div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl;">
   <div [ngClass]="[true ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
-    <div class="row p-2 row p-2 d-flex justify-content-end" style="border: 0.5px solid #E2E2E7;">
+    <div class="row p-2 row p-2 d-flex justify-content-end align-items-center toolbar-row">
+      <div class="percent-toggle" role="group">
+        <span class="percent-toggle-label">
+          {{ tl('labEqRateTable.showPercentColumnsAs.label') }}
+        </span>
+        <div class="percent-toggle-option">
+          <input
+            id="show-percent-as-percent"
+            type="radio"
+            name="showPercentColumnsAs"
+            class="cursor-pointer"
+            [checked]="isShowingAsPercent()"
+            (change)="onShowAsPercent()"
+            tabindex="0"
+          />
+          <label for="show-percent-as-percent">
+            {{ tl('labEqRateTable.showPercentColumnsAs.percent') }}
+          </label>
+        </div>
+        <div class="percent-toggle-option">
+          <input
+            id="show-percent-as-amount"
+            type="radio"
+            name="showPercentColumnsAs"
+            class="cursor-pointer"
+            [checked]="!isShowingAsPercent()"
+            (change)="onShowAsAmount()"
+            tabindex="0"
+          />
+          <label for="show-percent-as-amount">
+            {{ tl('labEqRateTable.showPercentColumnsAs.amount') }}
+          </label>
+        </div>
+      </div>
       <!-- Button is 2/3 of menu width -->
       <div id="add-baserate-button" class="col-auto pl-3 pr-4">
         <primary-button
@@ -65,13 +98,6 @@
           </icon-button>
         }
       }
-      <div class="row" style="position: absolute; right: 5px;">
-        <icon-button
-          [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.optionsToolTip" [disabled]="disabled"
-          (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed">
-        </icon-button>
-      </div>
-
     </div>
 
     <!-- calculateHeight sets grid height -->
@@ -108,7 +134,7 @@
               #sidePanel
               id="sidePanel"
               class="drop-shadow-left"
-              width="400"
+              width="450"
               [title]="sidePanelTitle"
               style="top: 0px; right: 0;"
               backgroundColor="#FFFFFF"
@@ -150,7 +176,6 @@
                           <twineworkspace-labeq-base-rate-column-row
                             [row]="baseRateColumnRow"
                             [allRows]="baseRateColumnRows"
-                            [isDisabled]="isDisabledBaseRateRow(indexOfRow)"
                             (rowUpdated)="updateBaseRateColumnRow($event)"
                             (rowDeleted)="deleteBaseRateColumnRow($event)"
                           ></twineworkspace-labeq-base-rate-column-row>
@@ -189,7 +214,6 @@
                           <twineworkspace-labeq-user-rate-column-row
                             [allRows]="userRateColumnRows"
                             [allBaseRateRows]="baseRateColumnRows"
-                            [isDisabled]="isDisabledUserRateRow(indexOfRow)"
                             (rowUpdated)="updateUserRateColumnRow($event)"
                             (rowDeleted)="deleteUserRateColumnRow($event)"
                             [row]="userRateColumnRow"

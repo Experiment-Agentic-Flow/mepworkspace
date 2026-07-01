@@ -1,0 +1,21 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+input {
+  width: 100%;
+  height: 32px;
+  padding: 6px 8px 6px 32px;
+  color: $col_neutral_gray_8;
+  border: 1px solid $col_neutral_gray_6;
+  border-radius: 4px;
+  outline: none;
+  background-color: $col_neutral_white;
+  background-image: url('/assets/estimation/images/search.svg');
+  background-repeat: no-repeat;
+  background-position: 10px center;
+  background-size: 16px 16px;
+
+  &:focus {
+    border-color: $col_blue_light;
+    box-shadow: 0 0 0 1px $col_blue_light;
+  }
+}

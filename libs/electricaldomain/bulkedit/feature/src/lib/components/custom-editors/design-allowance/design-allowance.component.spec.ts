@@ -34,7 +34,7 @@ describe('CustomDesignAllowanceEditorComponent', () => {
   let fixture: ComponentFixture<CustomDesignAllowanceEditorComponent>;
   let mockBulkEditFacade: { rowOptionsSignal: jest.Mock };
   let rowOptionsByCable: Record<string, unknown>;
-  let mockCellInfo: { displayValue: string; setValue: jest.Mock; component: { closeEditCell: jest.Mock; cancelEditData: jest.Mock } };
+  let mockCellInfo: { displayValue: string; setValue: jest.Mock; component: { closeEditCell: jest.Mock; cancelEditData: jest.Mock, cancelEditCell: jest.Mock } };
   let originalStructuredClone: ((value: unknown) => unknown) | undefined;
 
   beforeAll(() => {
@@ -130,6 +130,12 @@ describe('CustomDesignAllowanceEditorComponent', () => {
 
       expect(component.showPopup).toBe(false);
       expect(mockCellInfo.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('onCancel should call cancelEditCell', () => {
+      component.onCancel();
+      expect(component.showPopup).toBe(false);
+      expect(mockCellInfo.component.cancelEditData).not.toHaveBeenCalled();
     });
   });
 

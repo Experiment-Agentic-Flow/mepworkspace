@@ -1,5 +1,5 @@
 {
-  "bidBreakdowns": "Bid Breakdowns",
+  "bidBreakdowns": "Bid Breakdowns",  
   "bidBreakdownDefinitionsGrid": {
     "columns": {
       "name": "Name",
@@ -61,7 +61,6 @@
       "markup": "Markup",
       "materialQty": "Material / Qty",
       "totalLaborQty": "Total Labor / Qty",
-      "totalMaterialLaborQty": "Total Material & Labor / Qty",
       "equipmentQty": "Equipment / Qty",
       "genExpQty": "Gen. Exp. / Qty",
       "subContractorsQty": "Sub-contractors / Qty",

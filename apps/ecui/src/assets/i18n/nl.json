@@ -17,6 +17,7 @@
   "cancel": "Annuleren",
   "cancelButton": "Annuleren",
   "continueButton": "nl - Continue",
+  "backButton": "nl - Back",  
   "online": "nl - Active",
   "offline": "nl - Inactive",
   "ok": "nl - OK",
@@ -70,6 +71,23 @@
     "expandNav": "Het deelvenster Navigatie uitvouwen",
     "drawingsAlreadyOpened": "nl - Drawings/Graphical Takeoff is already opened in another tab. Only one tab is currently supported.",
     "alertMessage": "nl - The Parent Tab has been closed or the estimate was closed. Please close this tab and reopen it from the estimate to use drawings again!"
+  },
+  "settingsMenu": {
+    "termsOfService": "nl - Terms of Service",
+    "signOut": "nl - Sign Out",
+    "signOutConfirm": "nl - Are you sure you want to sign out?",
+    "signOutCancel": "nl - Cancel",
+    "amp": "nl - Account Management",
+    "myContent": "nl - My Content",
+    "companySettings": "nl - Company Settings",
+    "contacts": "nl - Contacts",
+    "manageAccount": "nl - Manage Account",
+    "tooltip": {
+      "mainMenu": "nl - Main menu",
+      "home": "nl - Home",
+      "help": "nl - Help",
+      "profile": "nl - Profile"
+    }
   },
   "licenseError": {
     "notAcceptable": "nl - License - Access Denied! You don't have permission to access Twine application.",
@@ -456,7 +474,6 @@
     "errorLinePrefix": "nl - Error at Line [[lineNumber]]:",
     "errorLineColumnPrefix": "nl - Error at Line [[lineNumber]], Column [[columnNumber]]:"
   },
-
   "formulas": {
     "title": "nl - Formulas System-level Table",
     "breadcrumbTitle": "nl - System-level Tables",
@@ -485,12 +502,12 @@
     "breadcrumbFormula": "nl - Formula",
     "formulaName": "nl - Formula Name",
     "formulaNamePlaceHolder": "nl - Enter a unique formula name",
-    "toggleCards": "nl - Toggle Cards:",
+    "toggleCards": "nl - Show",
     "variables": "nl - Variables",
     "addVariable": "nl - Add Variable",
     "formula": "nl - Formula",
     "unit": "nl - Unit",
-    "testCalculation": "nl - Test Calculation",
+    "testCalculation": "nl - Enter values to test calculation",
     "emptyCard": {
       "noVariable1": "nl - Add Variables",
       "noVariable2": "nl - Click the Add Variable button at the top right of this card to start adding to your formula."
@@ -620,12 +637,14 @@
       "assemblyFormulaCardTitle": "nl - Assembly Formula",
       "wbsCardTitle": "nl - Work Breakdown Structures (WBS)",
       "createAssemblyBreadCrumb": "nl - Create Assembly",
-      "toggleCards": "nl - Toggle Cards",
+      "createAssemblyButtonText": "nl - Create Assembly",
+      "toggleCards": "nl - Show",
       "item": "nl - Item",
       "chooseItemButton": "nl - Choose...",
       "lookup": "nl - Lookup",
       "typeColumnLabel": "nl - Type",
       "itemCodeColumnLabel": "nl - Item Code",
+      "descriptionColumnLabel": "nl - Description",
       "nameColumnLabel": "nl - Name",
       "unitColumnLabel": "nl - Unit",
       "formulaUnitColumnLabel": "nl - Formula Unit",
@@ -650,7 +669,7 @@
       "generalTab": "nl - General",
       "formulaTab": "nl - Formula",
       "formulaTestTab": "nl - Test Calculation",
-      "dimensional": "nl - Dimensional",
+      "itemLookupTableTab": "nl - Lookup",
       "emptyCard": {
         "noWbs1": "nl - No WBS Assigned",
         "noWbs2": "nl - WBS assigned to this cost library will appear here. Return to the Cost Library to assign WBS.",
@@ -658,20 +677,31 @@
         "noVariable2": "nl - Click the Add Variable button at the top right of this card to start adding to your assembly.",
         "noMembers1": "nl - Add Members",
         "noMembers2": "nl - Click the Add Member button at the top right of this card to start adding to your assembly.",
+        "noPickListMembers": "nl - There are no Pick List members",
+        "noPickListMembersGuide": "nl - Click the Add to List button to add Cost Library Items to your Pick List.", 
         "noDialogue": "nl - Details Panel",
         "placeholderForEmptyState": "nl - Detailed information and options related to your card selection will be displayed here"
       },
       "general": {
-        "normal": "nl - Normal",
-        "pick": "nl - Pick",
-        "item": "nl - Item",
-        "chooseMemberItem": "nl - Choose the Item for this Member...",
+        "normalMemberType": "nl - Normal Item",
+        "pickItemMemberType": "nl - Pick Item",
+        "pickListMemberType": "nl - Pick List",
+        "lookupMemberType": "nl - Lookup Table Item",        
+        "itemLabel": "nl - Item",
+        "defaultItemLabel": "nl - Default Item for Pick",
+        "chooseMemberItem": "nl - Choose Item for this Member...",
+        "chooseInitialMemberItem": "nl - Choose Default Item for Pick...",
+        "clearInitialMemberItem": "nl - Clear Default Item",
         "itemPlaceholder": "nl - Choose an Item",
-        "itemDescPlaceholder": "nl - Enter a Description",
-        "itemDescription": "nl - Member Description",
-        "countTitle": "nl - Number of this Member to add (Count)",
-        "countType": "nl - Count Type",
-        "count": "nl - Count",
+        "itemDescriptionLabel": "nl - Member Description",
+        "itemDescriptionPlaceholder": "nl - Enter a Description for this Member",
+        "itemDescriptionPickItemLabel": "nl - Pick Item Prompt",
+        "itemDescriptionPickItemPlaceholder": "nl - Enter a Prompt for this Pick Item Member",
+        "itemDescriptionPickListLabel": "nl - Pick List Prompt",
+        "itemDescriptionPickListPlaceholder": "nl - Enter a Prompt for this Pick List Member",
+        "itemDescriptionLookupLabel": "nl - Lookup Description",
+        "itemDescriptionLookupPlaceholder": "nl - Enter a Description for this Lookup Member",
+        "pickListDifferentUnitType": "nl - Warning: The Pick List items do not all have the same Unit Type",        
         "variableName": "nl - Variable Name",
         "variableNamePlaceHolder": "nl - Enter a name (required)",
         "note": "nl - Note",
@@ -680,12 +710,20 @@
       },
       "formulaHeader": {
         "definitionLabel": "nl - Formula Definition",
-        "definitionPlaceholder": "nl - Enter an expression or procedure. You can enter $ followed by a Variable row number to auto-fill variable names.",
+        "definitionPlaceholder": "nl - Enter an expression or procedure. You can enter $ followed by a Variable row number followed by a space to auto-expand to a variable name.",
         "unit": "nl - Unit",
         "unitSelect": "nl - Choose",
         "definitionErrorLabel": "nl - Error in Formula",
         "formula": "nl - Formula"
       },
+      "itemLookupTable": {
+        "variablesLabel" : "nl - Variables to use as Specifications:",
+        "variablesPlaceholder" : "nl - Choose from the Variables with Choices",
+        "chooseItemButtonLabel": "nl - Choose Item...",
+        "chooseItemButtonTooltip": "nl - Open the Item Chooser for curent row",
+        "itemColumnName": "nl - Item",
+        "chooseItemToUpdateForSpecTable": "nl - Choose Cost Library Item"
+      },      
       "assemblyEditVariable": "nl - Edit Formula Variable",
       "detailsTab": "nl - Details",
       "unitsSettings": {
@@ -1018,6 +1056,9 @@
   },
   "sortingPanel": {
     "chipPanelTitle": "nl - Sorting and Grouping:",
+    "disabledText": "nl - Adding Sorts to this View is disabled",
+    "disabledTakeoffViewGuide": "nl - A Takeoff View has a fixed sort.  Select a different View that you can sort.",
+    "disabledTotalsPageViewGuide": "nl - A Totals Page View does not support sorting.  Select a different View that you can sort.",
     "addSort": "nl - Add Sort",
     "noSortApplied": "nl - No Sorts applied",
     "messageToAddSort": "nl - Click 'Add Sort' to select the field you want to sort this View by.",
@@ -1032,14 +1073,14 @@
   "filteringPanel": {
     "chipPanelTitle": "nl - Filtering:",
     "disabledText": "nl - Adding Filters is disabled",
+    "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered.  Select a different View that you can filter.",
+    "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered.  Select a different View that you can filter.",
     "addFilter": "nl - Add Filter",
     "noFiltersApplied": "nl - No Filters applied",
     "messageToAddFilter": "nl - Click 'Add Filter' to create a filter.",
     "placeholderToSelectField": "nl - Select a field to filter",
     "and": "nl - AND",
-    "or": "nl - OR",
-    "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered",
-    "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered"
+    "or": "nl - OR"
   },
   "printOptions": {
     "title": "nl - Print Options",
@@ -1084,7 +1125,6 @@
     "passReviewPrefix": "nl - Pass Review",
     "header": "nl - Passes - {{value}}"
   },
-
   "addFromCostLibraryBrowser": {
     "addItemToEstimate": "nl - Add to Estimate",
     "takeoffItemsTitle": "nl - Takeoff Items ({{count}})",
@@ -1095,6 +1135,7 @@
     "duplicateAssemblyTitle": "nl - Duplicate Assembly",
     "duplicateItemCount": "nl - How many times would you like to duplicate this Item?",
     "duplicateAssemblyCount": "nl - How many times would you like to duplicate this Assembly?",
+    "searchBarPlaceholderPickList": "nl - Search in Item Description or Code or Part Number",
     "searchBarPlaceholderItems": "nl - Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "nl - Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
     "assembliesRadioButton": "nl - Assemblies",
@@ -1103,16 +1144,25 @@
     "chooseItemToAddForAssembly": "nl - Choose Item to add as an Assembly Member",
     "browseForLabel": "nl - Browse for:",
     "costLibraryLabel": "nl - Cost Library:",
-    "browseByWbsLabel": "nl - Browse By WBS:"
+    "pickButton": "nl - Pick this item",
+    "skipButton": "nl - Skip",
+    "chooseButton": "nl - Choose",    
+    "assemblyPickChooseDialogTitle": "nl - Adding Assembly:  {{assemblyDescription}}",
+    "pickItemDialogSubTitle": "nl - Browse and pick an Item",
+    "pickListDialogSubTitle": "nl - Pick an Item from this Pick List",
+    "pickDialogMidTitle": "nl - Member #{{memberIndex}}:  {{memberDescription}}",
+    "chooseSpecVarDialogMidTitle": "nl - Choosing from Specification Variables: {{memberIndex}} of {{memberCount}}",
+    "chooseSpecVarDialogSubTitle": "nl - Choose \"{{memberDescription}}\"",
+    "pickUnitMismatch": "nl - Warning: The selected Item has a unit of type \"{{unitTypeItem}}\" but the Assembly Member expects a unit of type \"{{unitTypeMember}}\".",    
+    "pickListIsEmpty": "nl - Warning: This Pick List has no existing members, so you will have to skip this item.",    
+    "searchLabel": "nl - Search:"
   },
-
   "chooseWbsItemBrowser": {
     "chooseWbsItem": "nl - Choose WBS Item",
     "failedToLoadWbsHierarchy": "nl - Failed to load WBS Hierarchy",
     "searchBarPlaceholder": "nl - Search in Code or Name",
     "searchLabel": "nl - Search:"
   },
-
   "itemsOrAssembliesBrowser": {
     "noItemsSelected": "nl - No Items selected by WBS",
     "noItemsSelectedGuide": "nl - Navigate through the Work Breakdown Structure to locate the desired Items",
@@ -1131,7 +1181,6 @@
     "noWbsItemsMatchSearch": "nl - No WBS Items match the search text",
     "noWbsItemsMatchSearchGuide": "nl - To find some Wbs Items by Code or Name, change your search text and click the Start Search button.",
     "noWbsItemsAvailable": "nl - No WBS Items",
-
     "searchResultsLabel": "nl - Search Results",
     "itemCountLabel": "nl - Item count: {{count}}",
     "itemCountOfLabel": "nl - Item count: {{count}} of {{ofCount}}",
@@ -1143,7 +1192,6 @@
     "noneWbsItem": "nl - (None)",
     "noneWbsHierarchy": "nl - (No WBS)"
   },
-
   "estimates": {
     "estimate": {
       "newItemDefaultDescription": "nl - (New Item)",
@@ -1283,7 +1331,6 @@
         "para": "nl - The estimate you are looking for has been deleted."
       },
       "endAssembly": "nl - End Assembly",
-
       "alternate": {
         "chooseWbs": "nl - Choose an existing Work Breakdown Structure that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "nl - Base Estimate",
@@ -1382,7 +1429,10 @@
       "okButton": "OK",
       "cancelButton": "nl - Cancel"
     },
-
+    "duplicateEstimateFailed": {
+      "title": "nl - Duplicate Estimate Failed",
+      "message": "nl - The estimate was not duplicated because of one or more errors:"
+    },
     "createEstimate": {
       "title": "nl - Create New Estimate",
       "estimateName": "nl - Estimate name",
@@ -1408,7 +1458,8 @@
       "twineViews": {
         "itemTotalsByWbsNameTemplate": "nl - Item Totals by {{wbsName}}",
         "wbsItem": "nl - WBS Item Quantities",
-        "totalsPage": "nl - Totals",
+        "totalsPageTabular": "nl - Totals - Tabular",
+        "totalsPageLedger": "nl - Totals - Ledger",
         "takeoff": "nl - Takeoff",
         "allDetails": "nl - All Details",
         "labor": "nl - Labor",
@@ -1420,7 +1471,6 @@
         "other": "nl - Other"
       }
     },
-
     "viewManager": {
       "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
@@ -1441,7 +1491,6 @@
       "costLibraryItemsBatchUpdateCompleteFailure": "nl - Failed to update any cost library items. Error message {{errorMessage}}"
     }
   },
-
   "estimateInfo": {
     "dropList": {
       "bidStatus": {
@@ -1475,7 +1524,6 @@
       "updateFailedSectionFieldName": "nl - Update to \"{{section}} {{fieldName}}\" failed."
     }
   },
-
   "fieldDisplayNames": {
     "rowNumber": "nl - Row Number",
     "labEqRateTable": {
@@ -1501,13 +1549,19 @@
       "isAlternateActive": "nl - TODO: Is Alternate Active"
     },
     "totalsPageRowItem": {
+      "percentOfNetCostsRowName": "nl - Percent of Net Costs",
+      "netCostsPerUnitRowName": "nl - Net Costs per Project Unit",
+      "hoursRowName": "nl - Hours",
+      "percentOfGrandCostsRowName": "nl - Percent of Grand Total",
+      "grandCostsPerUnitRowName": "nl - Grand Total per Project Unit",
       "id": "nl - Id",
-      "value": "nl - Value",
       "name": "nl - Name",
+      "value": "nl - Markup Value",
       "calculated_total": "nl - Total",
       "percent": "nl - Percent",
       "calculated_quantity": "nl - Hours",
       "tag": "nl - Tag",
+      "calcType": "nl - Markup Type",      
       "calculatedByCostTypeCode_total": "nl - [[costTypeName]] [[displayNameTotal]]",
       "calculatedByCostTypeCode_quantity": "nl - [[costTypeName]] [[displayNameQuantity]]"
     },
@@ -1669,7 +1723,6 @@
       "laborUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "laborTotalAdjusted": "nl - Total - Adjusted",
       "laborSelectCrew": "nl - Select Crew",
-
       "materialCode": "nl - Price Link",
       "materialConversion": "nl - Conversion",
       "materialQuantity": "nl - Quantity",
@@ -1687,7 +1740,6 @@
       "materialRateAdjusted": "nl - Price - Adjusted",
       "materialUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "materialTotalAdjusted": "nl - Total - Adjusted",
-
       "equipmentCode": "nl - Fleet",
       "equipmentRateTableDatabaseName": "nl - Rate Table Database Name",
       "equipmentRateTableName": "nl - Rate Table Name",
@@ -1708,7 +1760,6 @@
       "equipmentRateAdjusted": "nl - Rate - Adjusted",
       "equipmentUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "equipmentTotalAdjusted": "nl - Total - Adjusted",
-
       "subcontractorConversion": "nl - Productivity",
       "subcontractorQuantity": "nl - Hours",
       "subcontractorUnitCost": "nl - Unit Cost",
@@ -1723,7 +1774,6 @@
       "subcontractorQuantityAdjusted": "nl - Hours - Factored",
       "subcontractorUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "subcontractorTotalAdjusted": "nl - Total - Adjusted",
-
       "otherUnitCost": "nl - Unit Cost",
       "otherTotal": "nl - Total",
       "otherGrossUnitCost": "nl - Gross Unit Cost",
@@ -1828,8 +1878,6 @@
   "drawings": {
     "title": "nl - Drawings",
     "convertDrawing": "nl - Failed to process drawing",
-    "physicalDrawing": "nl - Physical Drawing",
-    "physicalDrawingPlaceholder": "nl- You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "nl - The drawing could not be downloaded. Please try again.",
     "drawingExportSuccess": "nl - The drawing has been successfully downloaded."
   },
@@ -1936,6 +1984,7 @@
       "spreadsheetRowCell.ExpandRow": "nl - Expand Row",
       "spreadsheetRowCell.CollapseRow": "nl - Collapse Row",
       "estimate.AddEstimateItems": "nl - Add items",
+      "estimate.openDrawings": "nl - Drawings",
       "estimate.settings": "nl - Grid settings",
       "estimate.ManageTotalsPageItems": "nl - Manage",
       "find.ToggleFind": "nl - Find in estimate",
@@ -1995,7 +2044,6 @@
       "formatLongDate": "nl - Long Date",
       "formatFullDate": "nl - Full Date",
       "formatISODate": "nl - ISO 8601 Date",
-
       "formatShortTime": "nl - Short Time",
       "formatMediumTime": "nl - Medium Time",
       "formatLongTime": "nl - Long Time",
@@ -2022,7 +2070,6 @@
       "alignCenter": "nl - Center",
       "alignRight": "nl - Right"
     },
-
     "footerText": {
       "totals_for_this_view": "nl - Totals for this View"
     },
@@ -2070,7 +2117,6 @@
       "pin": "nl - Pin this view",
       "unPin": "nl - Unpin this view"
     },
-
     "viewPopup": {
       "titleRename": "nl - Change Current View Name",
       "titleSaveAs": "nl - Save Current View As",
@@ -2088,6 +2134,18 @@
       "viewUpdateSuccess": "nl - View successfully updated.",
       "viewDeleteSuccess": "nl - View successfully deleted."
     }
+  },
+  "typeName": {
+    "estimateItem": "nl - Estimate Item",
+    "estimateItems": "nl - Estimate Items",
+    "totalsPageItem": "nl - Totals Page Item",
+    "totalsPageItems": "nl - Totals Page Items",
+    "wbsHierarchy": "nl - WBS Hierarchy",
+    "wbsHierarchies": "nl - WBS Hierarchies",
+    "wbsItem": "nl - WBS Item",
+    "wbsItems": "nl - WBS Items",
+    "wbsEstimateIntersect": "nl - WBS Estimate Intersect",
+    "wbsEstimateIntersects": "nl - WBS Estimate Intersects"
   },
   "errorMessageForServiceFailures": {
     "loadingData": "nl - Failed to load data",
@@ -2109,9 +2167,9 @@
     "deletingImage": "nl - Failed to delete image",
     "uploadingImage": "nl - Failed to upload image",
     "downloadingImage": "nl - Failed to download image",
-    "deletingAssembly": "nl - Failed to delete assembly data",
-    "creatingAssembly": "nl - Failed to create/update/delete assembly data",
-    "updatingAssembly": "nl - Failed to update assembly data",
+    "deletingAssembly": "nl - Failed to delete assembly",
+    "creatingAssembly": "nl - Failed to create assembly",
+    "updatingAssembly": "nl - Failed to update assembly",
     "updatingItem": "nl - Failed to update item",
     "updatingByMethod": "nl - Updates ({{count}}) made {{method}} were not successfully saved",
     "creatingItem": "nl - Failed to create item",
@@ -2119,6 +2177,7 @@
     "updatingItems": "nl - Failed to update items",
     "creatingItems": "nl - Failed to create items",
     "deletingItems": "nl - Failed to delete items",
+    "loadingItems": "nl - Failed to load items",
     "creatingWbsItems": "nl - Failed to create {{count}} WBS items",
     "creatingWbsHierarchies": "nl - Failed to create {{count}} WBS Hierarchies",
     "createUpdateDeleteItems": "nl - Failed to create, update, and or delete items",
@@ -2169,14 +2228,12 @@
       "failureDelete": "nl - Failed to delete from Estimate"
     }
   },
-
   "labeq": {
     "databases": {
       "title": "nl - Databases",
       "labor": {
         "emptyStateNoRowsTitle": "nl - No Labor Databases to display",
         "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Labor Database.",
-
         "title": "nl - Labor Databases",
         "titleForCreate": "nl - Create new Labor Database",
         "titleForEdit": "nl - Edit Labor Database"
@@ -2184,7 +2241,6 @@
       "equipment": {
         "emptyStateNoRowsTitle": "nl - No Equipment Databases to display",
         "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Equipment Database.",
-
         "title": "nl - Equipment Databases",
         "titleForCreate": "nl - Create new Equipment Database",
         "titleForEdit": "nl - Edit Equipment Database"
@@ -2193,7 +2249,6 @@
     "rateTables": {
       "emptyStateNoRowsTitle": "nl - No Rate Tables to display",
       "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Rate Table.",
-
       "title": "nl - Rate Tables",
       "titleForCreate": "nl - Create New Rate Table",
       "titleForEdit": "nl - Edit Rate Table",
@@ -2202,7 +2257,6 @@
     "blends": {
       "emptyStateNoRowsTitle": "nl - No Blended Rate Tables to display",
       "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Blended Rate Table.",
-
       "title": "nl - Blends",
       "titleForCreate": "nl - Create New Blend",
       "titleForEdit": "nl - Edit Blend"
@@ -2210,7 +2264,6 @@
     "crews": {
       "emptyStateNoRowsTitle": "nl - No Crews to display",
       "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Crew.",
-
       "title": "nl - Crews",
       "titleForCreate": "nl - Create New Crew",
       "titleForEdit": "nl - Edit Crew",
@@ -2219,7 +2272,6 @@
     "trades": {
       "emptyStateNoRowsTitle": "nl - No Trades to display",
       "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Trade.",
-
       "title": "nl - Trades",
       "titleForCreate": "nl - Create New Trade",
       "titleForEdit": "nl - Edit Trade"
@@ -2276,7 +2328,6 @@
       }
     }
   },
-
   "labEqRateTable": {
     "loadFailed": "nl - Unable to load a Rate Table with this ID",
     "defaultUserRateColumnName": "nl - Custom Rate",
@@ -2322,12 +2373,17 @@
       "allBaseRateColumns": "nl - All Base Rate columns",
       "type": "nl - Type",
       "percentRate": "nl - % Rate",
-      "applyTo": "nl - Apply to",
+      "applyTo": "nl - Percent of",
       "name": "nl - Name",
       "chooseRateColumns": "nl - Choose rate columns"
     },
     "addBaseRateColumnButton": "nl - Add Base Rate",
     "addUserRateColumnButton": "nl - Add Custom Rate",
+    "showPercentColumnsAs": {
+      "label": "nl - Show Percent Columns As",
+      "percent": "nl - Percent",
+      "amount": "nl - Amount"
+    },
     "enterNamePlaceholder": "nl - Enter a Rate Table name",
     "rateTableNameLabel": "nl -Name",
     "multiplierLabel": "nl - Multiplier",
@@ -2351,7 +2407,6 @@
       "changeItem": "nl - Switch Rate Table"
     }
   },
-
   "canvasSidePanel": {
     "itemCalculator": "nl - Item Takeoff Calculator",
     "noItemSelectedMessage": "nl - No Estimate Item is selected in the Estimate spreadsheet",
@@ -2364,9 +2419,9 @@
     "noLinkedItemsInView": "nl - None of the linked Estimate Items are included in the current Estimate Item View.",
     "cantLinkAnnotationTitle": "nl - Cannot link an annotation",
     "cantLinkAnnotationDescription": "nl - The selected annotation cannot be linked to the selected variable.",
-    "cantLinkAnnotationDescriptionUnitMismatch": "nl - The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."
+    "cantLinkAnnotationDescriptionUnitMismatch": "nl - The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\".",
+    "autoOpen": "nl - Auto-open"
   },
-
   "httpStatus": {
     "400": "nl - Bad Request",
     "401": "nl - Unauthorized",

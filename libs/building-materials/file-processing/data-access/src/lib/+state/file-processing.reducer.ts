@@ -11,6 +11,7 @@ import {
   FileMapping,
   FileCalculation,
   GetComparisonResultsResponse,
+  CalculationChangesResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const FILE_PROCESSING_FEATURE_KEY = 'fileProcessing';
@@ -30,7 +31,9 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   fileMapping: FileMapping | null;
   originalFileMapping: FileMapping | null;
   calculations: FileCalculation[] | null;
+  primaryKeyTargetFields: string[];
   comparisonResults: GetComparisonResultsResponse | null;
+  calculationChanges: CalculationChangesResponse | null;
 }
 
 export interface FileProcessingPartialState {
@@ -52,7 +55,9 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   fileMapping: null,
   originalFileMapping: null,
   calculations: null,
+  primaryKeyTargetFields: [],
   comparisonResults: null,
+  calculationChanges: null,
 });
 
 const reducer = createReducer(
@@ -181,23 +186,31 @@ const reducer = createReducer(
   on(FileProcessingActions.getCalculations, (state) => ({
     ...state,
     calculations: null,
+    primaryKeyTargetFields: [],
   })),
-  on(FileProcessingActions.getCalculationsSuccess, (state, { calculations }) => ({
+  on(FileProcessingActions.getCalculationsSuccess, (state, { calculations, primaryKeyTargetFields }) => ({
     ...state,
     calculations,
+    primaryKeyTargetFields,
+  })),
+  on(FileProcessingActions.togglePrimaryKeyTargetField, (state, { targetField }) => ({
+    ...state,
+    primaryKeyTargetFields: state.primaryKeyTargetFields.includes(targetField)
+      ? state.primaryKeyTargetFields.filter((f) => f !== targetField)
+      : [...state.primaryKeyTargetFields, targetField],
   })),
   on(FileProcessingActions.getCalculationsFailure, (state, { error }) => ({
     ...state,
     calculations: null,
     error,
   })),
-  on(FileProcessingActions.confirmCalculations, (state) => ({
+  on(FileProcessingActions.saveAndConfirmCalculations, (state) => ({
     ...state,
   })),
-  on(FileProcessingActions.confirmCalculationsSuccess, (state) => ({
+  on(FileProcessingActions.saveAndConfirmCalculationsSuccess, (state) => ({
     ...state,
   })),
-  on(FileProcessingActions.confirmCalculationsFailure, (state, { error }) => ({
+  on(FileProcessingActions.saveAndConfirmCalculationsFailure, (state, { error }) => ({
     ...state,
     error,
   })),
@@ -239,6 +252,27 @@ const reducer = createReducer(
   on(FileProcessingActions.downloadTransformationErrorReportFailure, (state, { error }) => ({
     ...state,
     error,
+  })),
+  on(FileProcessingActions.downloadRawFile, (state) => ({ ...state })),
+  on(FileProcessingActions.downloadRawFileSuccess, (state) => ({ ...state })),
+  on(FileProcessingActions.downloadRawFileFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+
+  on(FileProcessingActions.getCalculationChanges, (state) => ({
+    ...state,
+    calculationChanges: null,
+  })),
+
+  on(FileProcessingActions.getCalculationChangesSuccess, (state, { changes }) => ({
+    ...state,
+    calculationChanges: changes,
+  })),
+  on(FileProcessingActions.getCalculationChangesFailure, (state, { error }) => ({
+    ...state,
+    error,
+    calculationChanges: null,
   }))
 );
 

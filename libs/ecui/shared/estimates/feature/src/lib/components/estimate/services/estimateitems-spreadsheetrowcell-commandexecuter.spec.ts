@@ -85,6 +85,15 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     deleteEstimateTotalsById(id: string) {
       return of(true);
     },
+    batchUpdateTotalsPageItems(items: object[]) {
+      return of(items?.length ?? 0);
+    },
+    batchAddTotalsPageItems(items: object[]) {
+      return of(items?.length ?? 0);
+    },
+    batchDeleteTotalsPageItemsByIds(ids: string[]) {
+      return of(ids?.length ?? 0);
+    }
   };
   const wbsLoadSave = <any>{
     updateWbsEstimateIntersects(item: any) {

@@ -21,12 +21,23 @@ export const assemblyParallelRunsChanged = createAction(
 
 export const assemblySelected = createAction(
   '[Assembly Takeoff] Assembly Selected',
-  props<{ catalog: string; itemId: string; assemblyName: string; assemblyCategory: AssemblyCategory; listId?: string }>()
+  props<{
+    catalog: string;
+    itemId: string;
+    assemblyName: string;
+    assemblyCategory: AssemblyCategory;
+    listId?: string;
+  }>()
 );
 
 export const specializedStageItemsLoaded = createAction(
   '[Assembly Takeoff] Specialized Stage Items Loaded',
-  props<{ items: SpecializedStageItem[] }>()
+  props<{ items: SpecializedStageItem[]; listId?: string; append: boolean }>()
+);
+
+export const specializedStageItemsRequested = createAction(
+  '[Assembly Takeoff] Specialized Stage Items Requested',
+  props<{ id: string; listId?: string; append: boolean }>()
 );
 
 export const specializedStageItemsLoadFailure = createAction('[Assembly Takeoff] Specialized Stage Items Load Failure');
@@ -54,19 +65,13 @@ export const specializedStageItemDetailsLoadFailure = createAction(
   '[Assembly Takeoff] Specialized Stage Item Details Load Failure'
 );
 
-export const stageCountChanged = createAction(
-  '[Assembly Takeoff] Stage Count Changed',
-  props<{ count: number }>()
-);
+export const stageCountChanged = createAction('[Assembly Takeoff] Stage Count Changed', props<{ count: number }>());
 
-export const stageLengthChanged = createAction(
-  '[Assembly Takeoff] Stage Length Changed',
-  props<{ length: number }>()
-);
+export const stageLengthChanged = createAction('[Assembly Takeoff] Stage Length Changed', props<{ length: number }>());
 
-export const stageRunsToFillChanged = createAction(
-  '[Assembly Takeoff] Stage Runs To Fill Changed',
-  props<{ runsToFill: number }>()
+export const numberOfRunsChanged = createAction(
+  '[Assembly Takeoff] Number Of Runs Changed',
+  props<{ numberOfRuns: number }>()
 );
 
 export const stageItemAddedToPreview = createAction(
@@ -79,9 +84,7 @@ export const stagePriceAndLaborCalculated = createAction(
   props<{ totalPrice: number; totalLabor: number }>()
 );
 
-export const specializedStageItemDeselected = createAction(
-  '[Assembly Takeoff] Specialized Stage Item Deselected'
-);
+export const specializedStageItemDeselected = createAction('[Assembly Takeoff] Specialized Stage Item Deselected');
 
 export const assemblyCategoryChanged = createAction(
   '[Assembly Takeoff] Assembly Category Changed',

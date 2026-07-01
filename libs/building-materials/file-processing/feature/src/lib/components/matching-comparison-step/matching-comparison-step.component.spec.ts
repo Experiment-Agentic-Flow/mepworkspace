@@ -18,6 +18,7 @@ const singleUpdatedResponse: GetComparisonResultsResponse = {
   fileId: 'test-file-id',
   summary: { totalProducts: 3, newProducts: 1, updatedProducts: 1, unchangedProducts: 1 },
   columns: ['fieldA', 'fieldB'],
+  primaryKeyColumns: ['GTIN'],
   products: {
     items: [
       {
@@ -54,6 +55,7 @@ const multipleUpdatedResponse: GetComparisonResultsResponse = {
   fileId: 'test-file-id',
   summary: { totalProducts: 3, newProducts: 0, updatedProducts: 3, unchangedProducts: 0 },
   columns: ['fieldA'],
+  primaryKeyColumns: ['GTIN'],
   products: {
     items: [
       {
@@ -228,6 +230,7 @@ describe('MatchingComparisonStepComponent', () => {
       await loadPromise;
 
       expect(component.dynamicColumns()).toEqual([
+        { caption: 'GTIN', dataField: 'GTIN' },
         { caption: 'fieldA', dataField: 'fieldA' },
         { caption: 'fieldB', dataField: 'fieldB' },
       ]);
@@ -578,6 +581,7 @@ describe('MatchingComparisonStepComponent', () => {
       component.showChangedOnly.set(false);
 
       expect(component.visibleColumns()).toEqual([
+        { caption: 'GTIN', dataField: 'GTIN' },
         { caption: 'fieldA', dataField: 'fieldA' },
         { caption: 'fieldB', dataField: 'fieldB' },
       ]);
@@ -588,7 +592,10 @@ describe('MatchingComparisonStepComponent', () => {
       component.showChangedOnly.set(true);
 
       // singleUpdatedResponse: only fieldA is changed (Updated row has fieldA changed)
-      expect(component.visibleColumns()).toEqual([{ caption: 'fieldA', dataField: 'fieldA' }]);
+      expect(component.visibleColumns()).toEqual([
+        { caption: 'GTIN', dataField: 'GTIN' },
+        { caption: 'fieldA', dataField: 'fieldA' },
+      ]);
     });
 
     it('should return empty array when showChangedOnly is true and no rows are updated', async () => {
@@ -606,7 +613,7 @@ describe('MatchingComparisonStepComponent', () => {
 
       component.showChangedOnly.set(true);
 
-      expect(component.visibleColumns()).toEqual([]);
+      expect(component.visibleColumns()).toEqual([{ caption: 'GTIN', dataField: 'GTIN' }]);
     });
   });
 
@@ -1064,6 +1071,58 @@ describe('MatchingComparisonStepComponent', () => {
       expect(component.selectedRowIndex()).toBeNull();
       expect(component.selectedRow()).toBeNull();
       expect(component.panelOpen()).toBe(false);
+    });
+  });
+
+  describe('formatChangedTooltip', () => {
+    it('should format tooltip with both values present', () => {
+      const result = component.formatChangedTooltip('oldValue', 'newValue');
+      expect(result).toBe('Changed: oldValue → newValue');
+    });
+
+    it('should show dash for null before value', () => {
+      const result = component.formatChangedTooltip(null, 'newValue');
+      expect(result).toBe('Changed: - → newValue');
+    });
+
+    it('should show dash for undefined before value', () => {
+      const result = component.formatChangedTooltip(undefined, 'newValue');
+      expect(result).toBe('Changed: - → newValue');
+    });
+
+    it('should show dash for empty string before value', () => {
+      const result = component.formatChangedTooltip('', 'newValue');
+      expect(result).toBe('Changed: - → newValue');
+    });
+
+    it('should show dash for null after value', () => {
+      const result = component.formatChangedTooltip('oldValue', null);
+      expect(result).toBe('Changed: oldValue → -');
+    });
+
+    it('should show dash for undefined after value', () => {
+      const result = component.formatChangedTooltip('oldValue', undefined);
+      expect(result).toBe('Changed: oldValue → -');
+    });
+
+    it('should show dash for empty string after value', () => {
+      const result = component.formatChangedTooltip('oldValue', '');
+      expect(result).toBe('Changed: oldValue → -');
+    });
+
+    it('should show dashes for both null values', () => {
+      const result = component.formatChangedTooltip(null, null);
+      expect(result).toBe('Changed: - → -');
+    });
+
+    it('should show dashes for both undefined values', () => {
+      const result = component.formatChangedTooltip(undefined, undefined);
+      expect(result).toBe('Changed: - → -');
+    });
+
+    it('should show dashes for both empty string values', () => {
+      const result = component.formatChangedTooltip('', '');
+      expect(result).toBe('Changed: - → -');
     });
   });
 });

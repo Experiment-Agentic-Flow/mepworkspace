@@ -162,11 +162,11 @@
   margin-right: auto;
 }
 
-#downloadCsvTemplateButton {
+#downloadCsvGuideButton {
   margin-right: auto;
 }
 
-.download-csv-template-icon {
+.download-csv-guide-icon {
   font-size: 18px;
   margin: 0px 0px 0 -2px;
   vertical-align: -1px;
@@ -195,6 +195,33 @@
     display: grid;
     grid-template-columns: 160px 1fr;
     gap: 12px;
+  }
+
+  .helper-tooltip-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    margin-left: auto;
+    order: 2;
+    color: $col_neutral_gray_6;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .label-with-tooltip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .label-with-tooltip.theme-input-required-asterisk:after {
+    order: 1;
+  }
+
+  .helper-tooltip-trigger i.ticons-help_outline {
+    font-size: 16px;
+    vertical-align: middle;
   }
 
   .mapping-default-option {
