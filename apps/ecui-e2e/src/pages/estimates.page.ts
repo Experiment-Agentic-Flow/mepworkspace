@@ -4,6 +4,13 @@
 
 import { type Page, type Locator } from '@playwright/test';
 import { BasePage } from './base.page';
+import { generateRunId } from '../utils/run-id';
+
+/** Static routes, labels, and patterns for the Estimates feature. */
+export const ESTIMATES = {
+  path: '/estimates',
+  namePrefix: 'Automation Est',
+} as const;
 
 /**
  * Page Object Model for the Estimates grid page (/estimates).
@@ -24,6 +31,11 @@ export class EstimatesPage extends BasePage {
     super(page);
     this.content = page.locator('#content');
     this.createEstimateButton = page.getByRole('button', { name: 'Create Estimate' });
+  }
+
+  /** Generates a unique estimate name for the current test run. */
+  static generateUniqueName(): string {
+    return `${ESTIMATES.namePrefix} ${generateRunId()}`;
   }
 
   async goto(): Promise<void> {
