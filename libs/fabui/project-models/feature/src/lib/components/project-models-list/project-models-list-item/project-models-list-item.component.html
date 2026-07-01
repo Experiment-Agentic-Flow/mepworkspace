@@ -1,0 +1,74 @@
+<fabui-layout
+  class="project-models--list-item"
+  [direction]="'row'"
+  [fill]="'content'"
+  (click)="selected.emit(model() ?? null)"
+>
+  <div fabuiLeft>
+    <div class="project-models--list-item-icon">
+      <div class="image-icon"></div>
+    </div>
+  </div>
+  <div fabuiContent>
+    <div class="project-models--list-item-body">
+      <div class="project-models--list-item-name">
+        {{ model()?.name }}
+      </div>
+      <div class="project-models--list-item-description">{{ model()?.size }} KB, Rev. {{ model()?.revision }}</div>
+    </div>
+  </div>
+  <div fabuiRight>
+    <div class="project-models--list-item-actions">
+      <a
+        class="project-models--list-item-action-link"
+        [routerLink]="['/projects', projectId(), 'viewer-3d']"
+        [queryParams]="{ modelId: model()?.id }"
+        [target]="'_blank'"
+        (click)="$event.stopPropagation()"
+      >
+        <modus-wc-icon [name]="'launch'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+      </a>
+
+      <modus-wc-button
+        [customClass]="'project-models--list-item-action-load'"
+        [color]="'tertiary'"
+        [size]="'sm'"
+        [variant]="'borderless'"
+        [shape]="'square'"
+        (buttonClick)="$event.stopPropagation()"
+      >
+        <modus-wc-icon [name]="'visibility_off'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+      </modus-wc-button>
+
+      <modus-wc-dropdown-menu
+        class="project-models--list-item-action-menu"
+        [buttonColor]="'tertiary'"
+        [buttonShape]="'square'"
+        [buttonSize]="'sm'"
+        [buttonVariant]="'borderless'"
+        [menuBordered]="true"
+        [menuOffset]="2"
+        [menuPlacement]="'bottom-end'"
+        [menuSize]="'sm'"
+        (click)="$event.stopPropagation()"
+      >
+        <div slot="button">
+          <modus-wc-icon [name]="'more_vertical'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+        </div>
+
+        <div slot="menu">
+          <modus-wc-menu-item label="Ingest as Fabrication Model" value="1"></modus-wc-menu-item>
+          <modus-wc-divider
+            [color]="'tertiary'"
+            [content]="'Divider'"
+            [customClass]=""
+            [orientation]="'vertical'"
+            [position]="'center'"
+            [responsive]="true"
+          ></modus-wc-divider>
+          <modus-wc-menu-item label="Delete" value="3"></modus-wc-menu-item>
+        </div>
+      </modus-wc-dropdown-menu>
+    </div>
+  </div>
+</fabui-layout>
