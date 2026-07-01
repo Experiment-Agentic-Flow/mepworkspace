@@ -1,12 +1,22 @@
 @use '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
 @use '@trimble-oss/moduswebcomponents/modus-icons.css';
 
-@use './styles/theme.scss' as *;
-@use './styles/viewer3d-side-panel-overrides.scss' as *;
-
-/*--- overrides (use strong encapsulation) ---*/
 @use './styles/_global-variables.scss' as *;
 @use './styles/_global-mixins.scss' as *;
-@use './styles/_page-header.scss' as *;
-@use './styles/projects-overrides.scss' as *;
-@use './styles/shared-components-overrides.scss' as *;
+
+@use './styles/fabui-data-grid.scss' as *;
+
+// CRITICAL FIX: DevExtreme icons are broken by modus-wc-styles.css, this is a global fix to reset the font-family for all DevExtreme icons back to inherit so that they can work correctly, this should be kept in this global styles file since it needs to be applied globally and cannot be scoped to a specific component stylesheet
+// Fix: modus-wc-styles.css has `*, :after, :before { font-family: var(--modus-wc-font-family) }`
+// That direct pseudo-element rule (specificity 0,0,1) overrides CSS inheritance and breaks
+// DevExtreme icon glyphs. DX sets `font: DXIcons` on the element (e.g. `.dx-checkbox-icon`,
+// `.dx-icon-add`) and relies on ::before/::after inheriting font-family.
+// [class*='dx-icon'] only matches `dx-icon-*` but NOT `dx-checkbox-icon` (no "dx-icon" substring).
+// Using the dx- prefix selectors should cover all DevExtreme elements correctly.
+// Match any element with a class that starts with "dx-" and contains "icon" (e.g. dx-icon-*, dx-checkbox-icon, etc.), hopefully it would cover all DevExtreme icon classes
+[class^='dx-'][class*='icon'] {
+  &::before,
+  &::after {
+    font-family: inherit;
+  }
+}

@@ -10,7 +10,8 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SpreadsheetClipboard, } from '@hcworkspace/ecui/ui-common';
 import { of, throwError } from 'rxjs';
 import { Estimate } from '../../../data/estimate';
-import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/estimate-item';
+import { EstimateItem } from '../../../data/estimate-item';
+import { TotalsPageRowItem } from '../../../data/totals-page-row-item';
 import { TotalsPageItemsSpreadsheetRowCellCommandExecuter } from "./totalspageitems-spreadsheetrowcell-commandexecuter";
 
 describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
@@ -146,6 +147,32 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
       const exportState = new CommandState(true);
       expect(subject.queryExportView(exportState)).toBeTruthy();
       expect(subject.executeExportView()).toBeFalsy();
+    });
+  });
+
+  describe('queryClipboardPaste (raw text, missing column)', () => {
+    it('should not throw and should leave paste disabled when the clicked cell has no column', () => {
+      // Arrange: raw text on the clipboard, single cell selected on a TotalsPageRowItem row,
+      // but the column to the right of the last column resolves to undefined.
+      const estimate = new Estimate('eid');
+      const row = new ViewRow(new TotalsPageRowItem(estimate, 'id'));
+
+      jest.spyOn(spreadsheetClipboard, 'isEmpty', 'get').mockReturnValue(false);
+      jest.spyOn(spreadsheetClipboard, 'containsRowData', 'get').mockReturnValue(false);
+      jest.spyOn(spreadsheetClipboard, 'containsCellData', 'get').mockReturnValue(false);
+      jest.spyOn(spreadsheetClipboard, 'containsRawText', 'get').mockReturnValue(true);
+
+      jest.spyOn(viewState, 'getSelection').mockReturnValue({ isSingleCell: true, ranges: [{ row1: 0, column1: 99 }] } as any);
+      jest.spyOn(viewState, 'getColumnAtIndex').mockReturnValue(undefined);
+      jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(row);
+
+      const state = new CommandState(true);
+
+      // Act / Assert
+      let result: boolean;
+      expect(() => { result = subject.queryClipboardPaste(state); }).not.toThrow();
+      expect(result).toBe(false);
+      expect(state.isDisabled).toBe(true);
     });
   });
 

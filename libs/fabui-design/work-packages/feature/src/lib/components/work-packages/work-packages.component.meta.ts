@@ -6,7 +6,7 @@ export const meta: ComponentMeta = {
   pattern: 'list-detail',
   intent: 'Manage work packages via table and board views with filtering, search, selection, bulk actions, and release to shop',
   personas: ['Workshop Superintendent', 'Project Manager', 'Material Manager'],
-  states: ['loading', 'loading-more', 'empty', 'populated', 'filtered', 'selected', 'view-table', 'view-board', 'release-modal', 'create-dropdown'],
+  states: ['loading', 'loading-more', 'empty', 'populated', 'filtered', 'selected', 'view-table', 'view-board', 'release-modal', 'create-panel'],
   primaryAction: 'New Work Package',
   misuse: ['Do not use for viewing a single work package detail — use FocusComponent for drill-down'],
   accessibility: [

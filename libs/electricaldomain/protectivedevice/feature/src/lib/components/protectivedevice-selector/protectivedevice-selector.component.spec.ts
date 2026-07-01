@@ -4,9 +4,11 @@ import { NgModel } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
+import { DxLoadPanelComponent } from 'devextreme-angular/ui/load-panel';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { EVENT_ED_PD_SELECTOR, languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
 import { DeviceDataId, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
@@ -56,6 +58,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = MockService(ProtectivedeviceFacade);
+    protectivedeviceFacadeStub.getFilteredResponse$ = EMPTY;
+    protectivedeviceFacadeStub.getCurrentlySelectedDevice$ = EMPTY;
+    protectivedeviceFacadeStub.inputEnabledSignal = signal(false);
     aptrinsicService = {
         aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
@@ -64,7 +69,7 @@ describe('ProtectivedeviceSelectorComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: [languageEnglish], defaultLang: languageEnglish }
         })],
-      providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub },
+      providers: [{ provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
       provideMockStore(),
         ProtectivedeviceSelectorNavigationService,
         { provide: LocaleService, useValue: mockLocaleService },
@@ -82,6 +87,43 @@ describe('ProtectivedeviceSelectorComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
+  });
+
+  it('should set loading false when facade emits filtered response', () => {
+    // Arrange
+    const filteredResponse$ = new BehaviorSubject<any>(null);
+    protectivedeviceFacadeStub.getFiltered = jest.fn();
+    protectivedeviceFacadeStub.getFilteredResponse$ = filteredResponse$.asObservable();
+    protectivedeviceFacadeStub.getCurrentlySelectedDevice$ = EMPTY;
+    protectivedeviceFacadeStub.inputEnabledSignal = signal(true);
+
+    createComponent();
+
+    // Act
+    filteredResponse$.next({
+      pageIndex: 0,
+      totalItems: 0,
+      items: [],
+      options: { categories: [], manufacturers: [], families: [], types: [], protections: [] }
+    });
+    fixture.detectChanges();
+
+    // Assert
+    expect(protectivedeviceFacadeStub.getFiltered).toHaveBeenCalled();
+    expect(component.isLoadingSignal()).toBe(false);
+  });
+
+  it('should render dx-load-panel with visible input bound to true while loading', () => {
+    // Arrange
+    component.isLoadingSignal.set(true);
+
+    // Act
+    fixture.detectChanges();
+    const loadPanel = fixture.debugElement.query(By.directive(DxLoadPanelComponent));
+
+    // Assert
+    expect(loadPanel).toBeTruthy();
+    expect(loadPanel.componentInstance.visible).toBe(true);
   });
 
   it('should updateFilters', () => {
@@ -514,10 +556,10 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
     component.currentlySelectedDevice = undefined;
 
-    expect(component.getRatingDisplayValue(-1)).toBe("pd.general.auto");
-    expect(component.getRatingDisplayValue(1)).toBe("pd.general.auto");
-    expect(component.getRatingDisplayValue(2)).toBe("pd.general.auto");
-    expect(component.getRatingDisplayValue(42)).toBe("pd.general.auto");
+    expect(component.getRatingDisplayValue(-1)).toBe("Auto");
+    expect(component.getRatingDisplayValue(1)).toBe("Auto");
+    expect(component.getRatingDisplayValue(2)).toBe("Auto");
+    expect(component.getRatingDisplayValue(42)).toBe("Auto");
 
     component.currentlySelectedDevice = {
       deviceData: { ...baseDeviceData },
@@ -530,9 +572,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
     expect(component.getRatingDisplayValue(15)).toBe("15");
     expect(component.getRatingDisplayValue(42)).toBe("42");
     
-    expect(component.getRatingDisplayValue(-1)).toBe("pd.general.auto");
-    expect(component.getRatingDisplayValue(0)).toBe("pd.general.auto");
-    expect(component.getRatingDisplayValue(43)).toBe("pd.general.auto");
+    expect(component.getRatingDisplayValue(-1)).toBe("Auto");
+    expect(component.getRatingDisplayValue(0)).toBe("Auto");
+    expect(component.getRatingDisplayValue(43)).toBe("Auto");
 
   });
 

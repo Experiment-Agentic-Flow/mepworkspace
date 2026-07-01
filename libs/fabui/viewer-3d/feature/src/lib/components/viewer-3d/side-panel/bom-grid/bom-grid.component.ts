@@ -11,18 +11,24 @@ import {
   Renderer2,
   ViewChild,
 } from '@angular/core';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import DevExpress from 'devextreme';
 import { DxDataGridModule } from 'devextreme-angular';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 // @ts-ignore - exceljs doesn't provide type definitions
+import {
+  formatLength as formatLengthUtil,
+  formatWeight as formatWeightUtil,
+} from '@hcworkspace/fabui/shared/common/util';
 import { BomPartsDataSourceBuilderService } from '@hcworkspace/fabui/viewer3D/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 
 import StateStoring = DevExpress.common.grids.StateStoring;
 
@@ -31,17 +37,25 @@ const STORAGE_KEYS = {
   GRID_STATE: 'dataGridStorage',
 } as const;
 
-const MEASUREMENT_FORMAT_OPTIONS: Intl.NumberFormatOptions = {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-};
+/**
+ * The DX `dataField` names that map to Corsa groupBy fields. Only columns with these
+ * dataFields will be considered when computing the dynamic BOM group field list.
+ */
+const BOM_GROUPABLE_DX_FIELDS = new Set(['productName', 'domain', 'category', 'partType', 'size']);
+
+/**
+ * Default BOM group columns (DX camelCase names) matching the template's initial
+ * visible state: productName always shown, domain/category/size visible, partType hidden.
+ * familyName has no grid column and is therefore never included.
+ */
+const DEFAULT_BOM_GROUP_DX_FIELDS = ['productName', 'domain', 'category', 'size'];
 
 type GroupSummaryEvent = { value: string | number | Date; valueText: string };
 
 @Component({
   selector: 'fabui-bom-grid',
   standalone: true,
-  imports: [DxDataGridModule, ModusWcButton, ModusWcIcon, TranslocoModule],
+  imports: [DxDataGridModule, ModusWcButton, ModusWcIcon, ModusWcTextInput, TranslocoModule],
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,7 +69,17 @@ export class BomGridComponent implements OnInit {
 
   private closeButtonWiringTimeoutId: number | null = null;
   private closeButtonUnlistenFn: (() => void) | null = null;
+  private readonly bomGroupFieldsUpdate$ = new Subject<void>();
+  private readonly bomSearchUpdate$ = new Subject<string>();
+  bomSearchTerm = '';
   selectedItemsCount = 0;
+  /**
+   * Client-side map of selected BOMItem data keyed by row key.
+   * Used to avoid calling getSelectedRowsData() for individual row selections, which
+   * would send an id-based filter to the Corsa API and cause a 400 error.
+   * Populated eagerly in onRowClick; rebuilt from the server only on Select All.
+   */
+  private readonly selectedRowsMap = new Map<unknown, BOMItem>();
 
   dataSource!: DataSource;
 
@@ -75,12 +99,28 @@ export class BomGridComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid!: DxDataGridComponent;
   @ViewChild('gridContainer', { static: false }) gridContainer?: ElementRef<HTMLElement>;
 
-  // TODO: Re-implement state storage (poss. w/o item selection persistence)
-  // readonly stateStoring: StateStoring = {
-  //   type: 'localStorage',
-  //   enabled: true,
-  //   storageKey: STORAGE_KEYS.GRID_STATE,
-  // };
+  readonly stateStoring: StateStoring = {
+    type: 'custom',
+    enabled: true,
+    customSave: (state: object): void => {
+      const stateToSave = { ...(state as Record<string, unknown>) };
+      delete stateToSave['selectedRowKeys'];
+      delete stateToSave['selectionFilter'];
+      try {
+        localStorage.setItem(STORAGE_KEYS.GRID_STATE, JSON.stringify(stateToSave));
+      } catch {
+        // Quota exceeded or private-browsing restriction � silently ignore
+      }
+    },
+    customLoad: (): Promise<object | null> => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.GRID_STATE);
+        return Promise.resolve(raw ? (JSON.parse(raw) as object) : null);
+      } catch {
+        return Promise.resolve(null);
+      }
+    },
+  };
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -89,29 +129,71 @@ export class BomGridComponent implements OnInit {
       }
       this.closeButtonUnlistenFn?.();
     });
+
+    // Debounce column visibility/grouping changes and re-sync BOM group fields.
+    this.bomGroupFieldsUpdate$
+      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.syncBomGroupFieldsWithGrid());
+
+    // Debounce search input to avoid reloading the datasource on every keystroke.
+    this.bomSearchUpdate$
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        this.bomPartsDataSourceBuilderService.setSearchPattern(value);
+      });
   }
 
   ngOnInit(): void {
-    this.dataSource = this.bomPartsDataSourceBuilderService.getDataSource(undefined, undefined); // No particular projectId or modelId for now
+    // Set initial BOM group fields based on template defaults before building the datasource,
+    // so the first Corsa request uses the correct fields.
+    this.bomPartsDataSourceBuilderService.setBomGroupColumns(DEFAULT_BOM_GROUP_DX_FIELDS);
+    this.dataSource = this.bomPartsDataSourceBuilderService.getDataSource(undefined, undefined, this.bomSearchTerm); // No particular projectId or modelId for now
+  }
+
+  refreshData(): void {
+    this.dataSource.reload();
+  }
+
+  onOptionChanged(event: DxDataGridTypes.OptionChangedEvent): void {
+    this.gridOptionChanged.emit(event);
+    // Trigger BOM group field re-sync when column visibility or grouping changes.
+    if (event.fullName.includes('.visible') || event.fullName.includes('.groupIndex')) {
+      this.bomGroupFieldsUpdate$.next();
+    }
+  }
+
+  private syncBomGroupFieldsWithGrid(): void {
+    const instance = this.dataGrid?.instance;
+    if (!instance) return;
+
+    const count = instance.columnCount();
+    const activeDxFields: string[] = [];
+    for (let i = 0; i < count; i++) {
+      const dataField = instance.columnOption(i, 'dataField') as string | undefined;
+      if (!dataField || !BOM_GROUPABLE_DX_FIELDS.has(dataField)) continue;
+      const visible = instance.columnOption(i, 'visible') as boolean | undefined;
+      const groupIndex = instance.columnOption(i, 'groupIndex') as number | undefined;
+      if (visible === true || (typeof groupIndex === 'number' && groupIndex >= 0)) {
+        activeDxFields.push(dataField);
+      }
+    }
+    this.bomPartsDataSourceBuilderService.setBomGroupColumns(activeDxFields);
   }
 
   /**
-   * Format weight value with proper localization
+   * Format length value from mm input.
+   * Displays fractional feet/inches for en-US, or mm/m for all other locales.
    */
-  formatWeight(value: number | undefined): string {
-    return this.formatMeasurement(value, 'lb');
+  formatLength(mm: number | undefined | null): string {
+    return formatLengthUtil(mm === 0 ? undefined : mm);
   }
 
   /**
-   * Format length value with proper localization
+   * Format weight value from kg input.
+   * Displays lb for en-US, or kg for all other locales.
    */
-  formatLength(value: number | undefined): string {
-    return this.formatMeasurement(value, 'ft');
-  }
-
-  private formatMeasurement(value: number | undefined, unit: 'lb' | 'ft'): string {
-    if (value === undefined || value === null) return '-';
-    return `${value.toLocaleString('en-US', MEASUREMENT_FORMAT_OPTIONS)} ${unit}`;
+  formatWeight(kg: number | undefined | null): string {
+    return formatWeightUtil(kg === 0 ? undefined : kg);
   }
 
   /**
@@ -123,6 +205,11 @@ export class BomGridComponent implements OnInit {
     this.dataGrid.instance.showColumnChooser();
 
     this.ensureColumnChooserCloseButton();
+  }
+
+  onBomSearchTermChange(value: string): void {
+    this.bomSearchTerm = value;
+    this.bomSearchUpdate$.next(value);
   }
 
   /**
@@ -181,7 +268,31 @@ export class BomGridComponent implements OnInit {
 
   applyGridState(state: unknown): void {
     if (this.dataGrid?.instance && state) {
-      this.dataGrid.instance.state(state as object);
+      const sanitized = { ...(state as Record<string, unknown>) };
+      delete sanitized['selectedRowKeys'];
+      delete sanitized['selectionFilter'];
+      this.dataGrid.instance.state(sanitized as object);
+    }
+  }
+
+  /**
+   * Apply a selection received from an external source (e.g. detached BOM window)
+   * without triggering a server-side filter call.
+   * Pre-populates selectedRowsMap, then calls the DX API to update visual state.
+   * onSelectionChanged fires synchronously for the individual-row path, reading from the map.
+   */
+  applyExternalSelection(items: BOMItem[]): void {
+    if (!this.dataGrid?.instance) return;
+
+    this.selectedRowsMap.clear();
+    items.forEach((item) => this.selectedRowsMap.set(item.id, item));
+
+    const grid = this.dataGrid.instance;
+    if (items.length === 0) {
+      grid.clearSelection();
+    } else {
+      const keys = items.map((item) => item.id);
+      grid.selectRows(keys, false);
     }
   }
 
@@ -199,26 +310,67 @@ export class BomGridComponent implements OnInit {
       return;
     }
 
-    // TODO: Reinstate row click selecting (disabled for Remote Ops change)
-    // if (event.rowType === 'data') {
-    //   const rowKey = event.key;
-    //   if (this.dataGrid.instance.isRowSelected(rowKey)) {
-    //     this.dataGrid.instance.deselectRows([rowKey]);
-    //   } else {
-    //     this.dataGrid.instance.selectRows([rowKey], true);
-    //   }
-    // }
+    // Clicking row toggles selection.
+    // In deferred mode, isRowSelected() requires the data object (not just the key).
+    // Update selectedRowsMap BEFORE calling selectRows/deselectRows because those fire
+    // onSelectionChanged synchronously and the map must already reflect the new state.
+    if (event.rowType === 'data' && this.dataGrid?.instance) {
+      const grid = this.dataGrid.instance;
+      if (grid.isRowSelected(event.data)) {
+        this.selectedRowsMap.delete(event.key);
+        grid.deselectRows([event.key]);
+      } else {
+        this.selectedRowsMap.set(event.key, event.data as BOMItem);
+        grid.selectRows([event.key], true);
+      }
+    }
   }
 
-  onSelectionChanged(event: DxDataGridTypes.SelectionChangedEvent): void {
+  onSelectionChanged(_event: DxDataGridTypes.SelectionChangedEvent): void {
     if (!this.dataGrid?.instance) {
       return;
     }
 
     const grid = this.dataGrid.instance;
+    // selectionFilter: null = Select All, [] / non-array = none, array = specific rows.
+    const selectionFilter = grid.option('selectionFilter') as unknown[] | null;
 
-    const emittedSelectedItems = (grid.getSelectedRowsData() || event.selectedRowsData || []) as BOMItem[];
-    this.emitSelectedItems(emittedSelectedItems);
+    if (selectionFilter === null) {
+      // Select All path: getSelectedRowsData() sends no id filter to Corsa � safe to call.
+      const result = grid.getSelectedRowsData() as Promise<BOMItem[]>;
+      result.then((items) => {
+        const selected = items ?? [];
+        this.selectedRowsMap.clear();
+        selected.forEach((item) => this.selectedRowsMap.set(item.id, item));
+        this.emitSelectedItems(selected);
+      });
+    } else if (!Array.isArray(selectionFilter) || selectionFilter.length === 0) {
+      // Deselect All path.
+      this.selectedRowsMap.clear();
+      this.emitSelectedItems([]);
+    } else {
+      // Individual row selection/deselection path.
+      // Sync currently visible rows into the map using in-memory isRowSelected(data) �
+      // this avoids calling getSelectedRowsData() which would send an id-based filter
+      // to the Corsa API and cause a 400 error.
+      // Rows pre-populated via onRowClick (row-click path) are already in the map.
+      const visibleRows = grid.getVisibleRows();
+      for (const row of visibleRows) {
+        if (row.rowType !== 'data') continue;
+        if (grid.isRowSelected(row.data)) {
+          this.selectedRowsMap.set(row.key, row.data as BOMItem);
+        } else {
+          this.selectedRowsMap.delete(row.key);
+        }
+      }
+      this.emitSelectedItems(Array.from(this.selectedRowsMap.values()));
+    }
+  }
+
+  onCellPrepared(e: any): void {
+    if (e.rowType === 'header' && e.column && e.column.allowSorting === false && e.cellElement) {
+      e.cellElement.style.cursor = 'default';
+    }
   }
 
   private emitSelectedItems(items: BOMItem[]): void {

@@ -101,9 +101,11 @@ export class ViewConditionInfo implements ConditionInfo {
     if (cond1.fieldDisplayName !== cond2.fieldDisplayName) {
       return false;
     }
+
     if (cond1.dataType !== cond2.dataType) {
       return false;
     }
+
     if (cond1.criteria !== cond2.criteria) {
       return false;
     }
@@ -126,6 +128,26 @@ export class ViewConditionInfo implements ConditionInfo {
 
     if (cond1.not !== cond2.not) {
       return false;
+    }
+
+    if (cond1.criteria === ConditionCriteria.InSetOfValues) {
+      if (cond1.setOfValues == undefined && cond2.setOfValues == undefined) {
+        return true;
+      }
+
+      if (cond1.setOfValues == undefined || cond2.setOfValues == undefined) {
+        return false;
+      }
+
+      if (cond1.setOfValues.length !== cond2.setOfValues.length) {
+        return false;
+      }
+
+      for (let index = 0; index < cond1.setOfValues.length; ++index) {
+        if (cond2.setOfValues.indexOf(cond1.setOfValues[index]) === -1) {
+          return false;
+        }
+      }
     }
 
     return true;

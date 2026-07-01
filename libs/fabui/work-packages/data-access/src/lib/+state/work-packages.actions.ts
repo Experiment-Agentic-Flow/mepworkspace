@@ -3,16 +3,16 @@ import {
   IWorkPackage,
   ICreateWorkPackageRequest,
   IUpdateWorkPackageRequest,
-  ISearchWorkPackagesRequest,
+  SearchWorkPackagesRequest,
   WorkPackageCreationDefaults,
   PaginationMetadata,
-} from '@hcworkspace/fabui/work-packages/model';
+} from '@hcworkspace/fabui/work-packages/models';
 
-// ─── Query — by project ───────────────────────────────────────────────────────
+// --- Query � by project -------------------------------------------------------
 
 export const getWorkPackagesByProject = createAction(
   '[FabWorkPackages] Get Work Packages By Project',
-  props<{ projectId: string; request: ISearchWorkPackagesRequest; apiMessagesContext?: string }>()
+  props<{ projectId: string; request: SearchWorkPackagesRequest; apiMessagesContext?: string }>()
 );
 export const getWorkPackagesByProjectSuccess = createAction(
   '[FabWorkPackages] Get Work Packages By Project Success',
@@ -23,11 +23,11 @@ export const getWorkPackagesByProjectFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── Query — all ─────────────────────────────────────────────────────────────
+// --- Query � all -------------------------------------------------------------
 
 export const getAllWorkPackages = createAction(
   '[FabWorkPackages] Get All Work Packages',
-  props<{ request: ISearchWorkPackagesRequest; apiMessagesContext?: string }>()
+  props<{ request: SearchWorkPackagesRequest; apiMessagesContext?: string }>()
 );
 export const getAllWorkPackagesSuccess = createAction(
   '[FabWorkPackages] Get All Work Packages Success',
@@ -64,7 +64,7 @@ export const getCreationDefaultsFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── CRUD ────────────────────────────────────────────────────────────────────
+// --- CRUD --------------------------------------------------------------------
 
 export const createWorkPackage = createAction(
   '[FabWorkPackages] Create Work Package',
@@ -105,7 +105,7 @@ export const deleteWorkPackageFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── Lifecycle ───────────────────────────────────────────────────────────────
+// --- Lifecycle ---------------------------------------------------------------
 
 export const resetWorkPackageMutationState = createAction(
   '[FabWorkPackages] Reset Work Package Mutation State'

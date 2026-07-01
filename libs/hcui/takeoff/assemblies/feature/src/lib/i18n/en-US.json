@@ -53,6 +53,7 @@
   },
   "specializedTakeoffPanel": {
     "accessoriesTitle": "Accessories",
+    "wiringTitle": "Wiring",
     "add": "Add",
     "footerLabor": "Labour (Hrs)",
     "footerMaterial": "Material",
@@ -61,13 +62,16 @@
     "workBreakdownTitle": "Work Breakdowns"
   },
   "stageItemDetailStage": {
+    "accessoriesTitle": "Accessories",
+    "wiringTitle": "Wiring",
     "back": "Back",
     "count": "Count",
     "length": "Length",
     "countPlaceholder": "Enter Count",
     "lengthPlaceholder": "Enter Length",
     "runsToFill": "Number of runs to fill",
-    "add": "Add"
+    "add": "Add",
+    "addFromLibrary": "Add from Library"
   },
   "assemblyTotalPricingAndLabor": {
     "title": "Pricing and Labor",

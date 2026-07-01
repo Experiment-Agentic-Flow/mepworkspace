@@ -152,13 +152,7 @@ export class BomQueryWorkerService {
     })) as { type: string; json: string; totalCount: number };
     bomPerfMark('worker-queryAll-transfer');
     bomPerfMeasure('worker.queryAll.transfer', 'worker-queryAll-start', 'worker-queryAll-transfer');
-    // #region agent log
-    const _parseT0 = performance.now();
-    // #endregion
     const data = JSON.parse(raw.json) as BOMItem[];
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-query-worker.service.ts:queryAllFiltered',message:'JSON.parse completed',data:{jsonLen:raw.json.length,rowCount:data.length,elapsedMs:performance.now()-_parseT0},timestamp:Date.now(),hypothesisId:'B3'})}).catch(()=>{});
-    // #endregion
     bomPerfMark('worker-queryAll-end');
     bomPerfMeasure('worker.queryAll.parse', 'worker-queryAll-transfer', 'worker-queryAll-end');
     return { data, totalCount: raw.totalCount };

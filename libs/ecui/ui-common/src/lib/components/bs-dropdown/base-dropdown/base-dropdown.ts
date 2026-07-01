@@ -12,7 +12,7 @@ export class BaseDropdown {
   // Optional
   @Input() id: string;
   @Input() isSvgIcon = false;
-  @Input() disabled: boolean;
+  @Input() disabled = false;
   @Input() itemTextAlign: string;
   @Input() itemFontSize = '14px';
   @Input() itemFontIcon = false;

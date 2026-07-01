@@ -110,3 +110,40 @@
   }
 }
 
+:host ::ng-deep {
+
+  .fabui-side-panel-resizable {
+    background: var(--fab-color-surface-primary);
+  
+    .fabui-panel-shell,
+    .fabui-panel-chrome,
+    .fabui-panel-header,
+    .fabui-panel-body {
+      background: var(--fab-color-surface-primary);
+    }
+  
+    .dx-popup-wrapper {
+      .dx-popup-title {
+        border-bottom: 2px solid var(--fab-color-border-default, #e0e1e9);
+        padding-bottom: 2px;
+        padding-top: 0;
+        margin-bottom: 8px;
+      }
+  
+      .dx-popup-title-close,
+      .dx-closebutton {
+        margin-right: 4px;
+        right: 0;
+        justify-content: center;
+        color: var(--fab-color-text-secondary, #6a6e79);
+        padding: 4px 8px;
+  
+        &:hover {
+          background-color: var(--fab-color-surface-secondary, #f1f1f6);
+        }
+      }
+    }
+  
+  }
+
+}

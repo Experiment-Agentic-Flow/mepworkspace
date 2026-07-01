@@ -83,12 +83,6 @@ export class CustomItemGridColumnDefinition {
           validationCallback: this.validateSize.bind(this),
           reevaluate: true,
         }),
-        createAsyncRule({
-          type: 'async',
-          message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
-          validationCallback: this.validateItemUnique.bind(this),
-          reevaluate: true,
-        }),
       ],
     });
   }
@@ -151,24 +145,17 @@ export class CustomItemGridColumnDefinition {
     const originalDescription = event.data[`${this.itemDescription.dataField}Original`];
     const currentDescription = event.data[`${this.itemDescription.dataField}`];
 
-    const originalSizes = event.data[`${this.size.dataField}Original`];
-    const currentSizes = event.data[`${this.size.dataField}`];
-    
     // We want to skip the API call if the description has not changed from the original (un-edited) value or it is empty (required validator covers this case),
     // as well as when sizes have not changed from original value, to avoid unnecessary validation calls.
     if (event.column.dataField === this.itemDescription.dataField && (currentDescription === originalDescription || currentDescription === '')) {
       return Promise.resolve(true);
     }
-    if (event.column.dataField === this.size.dataField && 
-        currentSizes.length === originalSizes.length && currentSizes.every((value: string, i: number) => value == originalSizes[i])) {
-      return Promise.resolve(true);
-    }
-    
-    // Call API to check if item with same description and size already exists for the estimate. 
+
+    // Call API to check if item with same description and size already exists for the estimate.
     // Validation should fail if it does exist, and pass if it does not exist.
     return lastValueFrom(
       this.customItemValidationService
-        .customItemExists(event.data.estimateId, event.data.itemDescription, event.data.sizeString)
+        .customItemExists(event.data.estimateId, event.data.itemDescription)
         .pipe(map((exists) => !exists))
     );
   }

@@ -21,12 +21,14 @@ import {
   DxSliderModule,
   DxTooltipModule,
 } from 'devextreme-angular';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { AutoCountEditableCategoryComponent } from './components/autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from './components/autocount-editable-name/autocount-editable-name.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 import { AutoCountReviewInGridComponent } from './components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutocountReviewPanelComponent } from './components/autocount-review-panel/autocount-review-panel.component';
+import { AutocountWorkspaceSelectionComponent } from './components/autocount-workspace-selection/autocount-workspace-selection.component';
 import { AutocountReviewOnDrawingComponent } from './components/autocount-review-on-drawing/autocount-review-on-drawing.component';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
@@ -36,6 +38,7 @@ import { DxSwitchModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
+    AutocountWorkspaceSelectionComponent,
     CommonModule,
     DxAccordionModule,
     DxListModule,
@@ -60,6 +63,7 @@ import { DxSwitchModule } from 'devextreme-angular';
     AutoCountEditableCategoryComponent,
     AutoCountEditableNameComponent,
     DrawingFullNamePipe,
+    WbsSelectComponent,
   ],
   declarations: [
     AutoCountContainerComponent,

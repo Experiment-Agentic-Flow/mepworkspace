@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AISymbolsPatch,
@@ -18,9 +19,13 @@ import {
   SecondarySearchArea,
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
@@ -30,10 +35,21 @@ describe('AutocountFacade', () => {
   let autocountFacade: AutocountFacade;
   let actions$: Observable<Action>;
   let store: MockStore<AutocountPartialState>;
+  let drawingsApi: DrawingsApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
+    drawingsApi = MockService(DrawingsApi, { selectedDrawing: signal(undefined) });
+    featureFlagsApi = MockService(FeatureFlagsApi, { getFlagStatus: jest.fn().mockReturnValue(signal(false)) });
+
     TestBed.configureTestingModule({
-      providers: [AutocountFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+      providers: [
+        AutocountFacade,
+        provideMockStore({ initialState }),
+        provideMockActions(() => actions$),
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+      ],
     });
 
     store = TestBed.inject(Store) as MockStore<AutocountPartialState>;
@@ -57,7 +73,7 @@ describe('AutocountFacade', () => {
     });
   });
 
-   describe('closeContext', () => {
+  describe('closeContext', () => {
     it('should dispatch closeContext', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.closeContext();
@@ -74,13 +90,101 @@ describe('AutocountFacade', () => {
   });
 
   describe('definePrimarySearch', () => {
-    it('should dispatch definePrimarySearch', () => {
+    it('should dispatch definePrimarySearch when autocountAI flag is off', () => {
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(false));
       autocountFacade = TestBed.inject(AutocountFacade);
 
       const area = { patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4 } as PatternSearchArea;
       autocountFacade.definePrimarySearch(area);
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.definePrimarySearch(area));
+    });
+
+    it('should dispatch createPatternSearch when autocountAI flag is on', () => {
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-url' } as Drawing);
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const area = { patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4 } as PatternSearchArea;
+      autocountFacade.definePrimarySearch(area);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.createPatternSearch({
+          template: {
+            x: 3,
+            y: 4,
+            height: 1,
+            width: 2,
+            confidence: 0.01,
+            rotations: [0],
+            url: 'test-png-url',
+            name: '',
+            points: undefined,
+            delta: 0,
+          } as SearchTemplate,
+          isV2: true,
+        })
+      );
+    });
+
+    it('should call createPatternSearch with isV2 true when autocountAI flag is on', () => {
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-url' } as Drawing);
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const createPatternSearchSpy = jest
+        .spyOn(autocountFacade, 'createPatternSearch')
+        .mockImplementation(() => undefined);
+
+      const area = { patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4 } as PatternSearchArea;
+
+      autocountFacade.definePrimarySearch(area);
+
+      expect(createPatternSearchSpy).toHaveBeenCalledWith(
+        {
+          x: 3,
+          y: 4,
+          height: 1,
+          width: 2,
+          confidence: 0.01,
+          rotations: [0],
+          url: 'test-png-url',
+          name: '',
+          points: undefined,
+          delta: 0,
+        } as SearchTemplate,
+        true
+      );
+    });
+
+    it('should include points in the template when area has points and autocountAI flag is on', () => {
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-url' } as Drawing);
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const points = [
+        { x: 10, y: 20 },
+        { x: 30, y: 40 },
+      ];
+      const area = { patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4, points } as PatternSearchArea;
+      autocountFacade.definePrimarySearch(area);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.createPatternSearch({
+          template: {
+            x: 3,
+            y: 4,
+            height: 1,
+            width: 2,
+            confidence: 0.01,
+            rotations: [0],
+            url: 'test-png-url',
+            name: '',
+            points,
+            delta: 0,
+          } as SearchTemplate,
+          isV2: true,
+        })
+      );
     });
   });
 
@@ -137,15 +241,28 @@ describe('AutocountFacade', () => {
   });
 
   describe('createPatternSearch', () => {
-    it('should dispatch create action', () => {
+    it('should dispatch create action with isV2 true', () => {
       const template = {
         name: 'template',
       } as SearchTemplate;
+      const isV2 = true;
       autocountFacade = TestBed.inject(AutocountFacade);
 
-      autocountFacade.createPatternSearch(template);
+      autocountFacade.createPatternSearch(template, isV2);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.createPatternSearch(template));
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.createPatternSearch({ template, isV2 }));
+    });
+
+    it('should dispatch create action with isV2 false', () => {
+      const template = {
+        name: 'template',
+      } as SearchTemplate;
+      const isV2 = false;
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.createPatternSearch(template, isV2);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.createPatternSearch({ template, isV2 }));
     });
   });
 
@@ -382,7 +499,7 @@ describe('AutocountFacade', () => {
             pdfDrawingUrl: 'pdfDrawingUrl1',
           },
         ],
-        ['category1', 'category2'],
+        [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
         [{ key: 'scheduleItem1', category: PatternSymbolCategory.LightingFixtures }]
       );
       expect(store.dispatch).toHaveBeenCalledWith(
@@ -394,7 +511,7 @@ describe('AutocountFacade', () => {
               pdfDrawingUrl: 'pdfDrawingUrl1',
             },
           ],
-          categories: ['category1', 'category2'],
+          categories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
           scheduleItems: [{ key: 'scheduleItem1', category: PatternSymbolCategory.LightingFixtures }],
         })
       );

@@ -11,14 +11,21 @@ import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/est
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import {
+  ConnectDrawingsDropdownFoldersComponent,
+  DrawingFilterTextComponent,
   DrawingScaleSelectComponent,
+  DrawingStatusSelectComponent,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
-import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
+import {
+  LinkEstimateWithoutProjectComponent,
+  SharedEstimatingEstimatesFeatureModule,
+} from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
@@ -61,7 +68,6 @@ import { SelectionRectangleButtonsManagerComponent } from './components/selectio
 import { SelectionRectangleButtonsComponent } from './components/selection-rectangle-buttons/selection-rectangle-buttons.component';
 import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-buttons.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
-import { UpperCaseKeyboardShortcutPipe } from './pipes/upperCaseKeyboardShortcutPipe';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -108,10 +114,15 @@ import { featureScopeFactory } from './transloco.scope';
     SharedEstimatingAutoRenameFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
+    ConnectDrawingsDropdownFoldersComponent,
+    DrawingFilterTextComponent,
     DrawingScaleSelectComponent,
+    DrawingStatusSelectComponent,
     DrawingFullNamePipe,
+    LinkEstimateWithoutProjectComponent,
     LinkToEstimatingComponent,
     AutoBranchingRouteSelectorComponent,
+    IconButtonComponent,
   ],
   declarations: [
     AddImageComponent,
@@ -133,7 +144,6 @@ import { featureScopeFactory } from './transloco.scope';
     KeyboardShortcutsComponent,
     ToolbarButtonsComponent,
     IsoQuantityPopupComponent,
-    UpperCaseKeyboardShortcutPipe,
     CanvasLassoToolbarComponent,
   ],
   exports: [

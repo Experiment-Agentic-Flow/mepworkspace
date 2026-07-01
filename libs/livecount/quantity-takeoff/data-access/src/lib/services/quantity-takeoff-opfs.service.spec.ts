@@ -133,7 +133,6 @@ describe('QuantityTakeoffOPFSService', () => {
     // Add mock for feature flags API
     featureFlagsApiMock = {
       featureFlagData$: of({ LC_3dQuantityTakeoff: true }),
-      getFlagStatus: jest.fn().mockReturnValue(() => signal(true)),
     } as unknown as jest.Mocked<FeatureFlagsApi>;
 
     TestBed.configureTestingModule({
@@ -2170,7 +2169,6 @@ describe('QuantityTakeoffOPFSService', () => {
           connectVersionId: 'version-model-1',
         },
         groupingDefinition: ['Product Name,Product'],
-        selectedItemTypes: ['Type1'],
       } as Model3D,
     ];
 

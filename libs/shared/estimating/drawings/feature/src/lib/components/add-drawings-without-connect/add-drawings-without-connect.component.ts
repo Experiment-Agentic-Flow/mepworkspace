@@ -1,15 +1,26 @@
-import { Component, signal } from '@angular/core';
+import { Component, output, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { take } from 'rxjs/operators';
+import { AddDrawingsAutoRenameCheckboxComponent } from '../add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
+import { DrawingFileUploaderComponent } from '../drawing-file-uploader/drawing-file-uploader.component';
 
 @Component({
   selector: 'mep-add-drawings-without-connect',
+  imports: [
+    AddDrawingsAutoRenameCheckboxComponent,
+    DrawingFileUploaderComponent,
+    LinkEstimateWithoutProjectComponent,
+    TranslocoDirective,
+  ],
   templateUrl: './add-drawings-without-connect.component.html',
   styleUrls: ['./add-drawings-without-connect.component.scss'],
-  standalone: false,
 })
 export class AddDrawingsWithoutConnectComponent {
+  readonly close = output<void>();
+
   readonly autoRenamePrefix = signal('');
   readonly autoRenameSuffix = signal('');
   readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
@@ -35,6 +46,8 @@ export class AddDrawingsWithoutConnectComponent {
   }
 
   onFileUploaded = async (file: File) => {
+    this.close.emit();
+
     this.isDropZoneActive = false;
     this.uploadInProgress = true;
 
@@ -44,16 +57,13 @@ export class AddDrawingsWithoutConnectComponent {
     try {
       const isAutoRenameEnabled = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
 
-      await this.drawingsFacade.uploadDrawings(
-        [{ blob: file, fileName: file.name, connectFileId: null }],
-        {
-          estimateId: this.selectedEstimateId,
-          autoRenameDrawings: isAutoRenameEnabled,
-          autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
-          autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
-          storeFileTextData: this.drawingsFacade.isTextSearchEnabled()
-        }
-      );
+      await this.drawingsFacade.uploadDrawings([{ blob: file, fileName: file.name, connectFileId: null }], {
+        estimateId: this.selectedEstimateId,
+        autoRenameDrawings: isAutoRenameEnabled,
+        autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
+        autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
+        storeFileTextData: this.drawingsFacade.isTextSearchEnabled(),
+      });
 
       fileToUpload.uploadInProgress = false;
     } catch (error) {

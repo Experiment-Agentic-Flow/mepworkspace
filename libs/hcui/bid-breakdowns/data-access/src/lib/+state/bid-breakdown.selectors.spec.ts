@@ -1,4 +1,10 @@
-import { AllocationMethod, BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import {
+  AllocationMethod,
+  BidBreakdown,
+  BidBreakdownDefinition,
+  BidBreakdownGroupBy,
+  LoadBidBreakdownState,
+} from '@hcworkspace/hcui/bid-breakdowns/model';
 import { cloneDeep } from 'lodash';
 import {
   BID_BREAKDOWN_FEATURE_KEY,
@@ -44,7 +50,7 @@ describe('BidBreakdown Selectors', () => {
           name: 'System',
           id: '1',
           estimateId: 'est-1',
-          groupedBy: ['System'],
+          groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
           roundTotal: 10,
           autoAllocationMethod: 'Material' as AllocationMethod,
         },
@@ -62,7 +68,7 @@ describe('BidBreakdown Selectors', () => {
         name: 'Selected System',
         id: 'selected-id',
         estimateId: 'est-1',
-        groupedBy: ['Category'],
+        groupedBy: [{ fieldName: 'Category' }] as BidBreakdownGroupBy[],
         roundTotal: 5,
         autoAllocationMethod: 'Labour' as AllocationMethod,
       };
@@ -75,36 +81,49 @@ describe('BidBreakdown Selectors', () => {
     });
   });
 
-  describe('getBidBreakdownsLoaded', () => {
-    it('should return false when not loaded', () => {
-      const result = bidBreakdownQuery.getBidBreakdownsLoaded(storeState);
-      expect(result).toBe(false);
-    });
-
-    it('should return true when loaded', () => {
-      initialState.bidBreakdownsLoaded = true;
-      const result = bidBreakdownQuery.getBidBreakdownsLoaded(storeState);
-      expect(result).toBe(true);
-    });
-  });
-
   describe('getBidBreakdowns', () => {
-    it('should return empty array when not loaded', () => {
-      const result = bidBreakdownQuery.getBidBreakdowns(storeState);
-      expect(result).toEqual([]);
+    ['Loading', 'Calculating', 'Error', 'Init'].forEach((loadState) => {
+      it(`should return empty array when load state is ${loadState}`, () => {
+        const mockBidBreakdowns: BidBreakdown[] = [
+          {
+            id: 'bd-1',
+            description: 'Test Breakdown',
+          } as BidBreakdown,
+        ];
+        initialState.bidBreakdowns = mockBidBreakdowns;
+        initialState.loadBidBreakdownState = loadState as LoadBidBreakdownState;
+        const result = bidBreakdownQuery.getBidBreakdowns(storeState);
+        expect(result).toEqual([]);
+      });
     });
 
-    it('should return bid breakdowns when loaded', () => {
+    it('should return bid breakdowns when load state is success', () => {
       const mockBidBreakdowns: BidBreakdown[] = [
         {
           id: 'bd-1',
           description: 'Test Breakdown',
-        },
+        } as BidBreakdown,
       ];
       initialState.bidBreakdowns = mockBidBreakdowns;
-      initialState.bidBreakdownsLoaded = true;
+      initialState.loadBidBreakdownState = 'Success';
       const result = bidBreakdownQuery.getBidBreakdowns(storeState);
       expect(result).toEqual(mockBidBreakdowns);
+    });
+  });
+
+  describe('getCalculationStatus', () => {
+    it('should return the calculation status', () => {
+      initialState.calculationSagaState = 'PendingCalculation';
+      const result = bidBreakdownQuery.getCalculationStatus(storeState);
+      expect(result).toBe('PendingCalculation');
+    });
+  });
+
+  describe('getLoadBidBreakdownState', () => {
+    it('should return the load bid breakdown state', () => {
+      initialState.loadBidBreakdownState = 'Loading';
+      const result = bidBreakdownQuery.getLoadBidBreakdownState(storeState);
+      expect(result).toBe('Loading');
     });
   });
 });

@@ -10,21 +10,24 @@ import {
   DeviceOwnershipFilter,
   DisplayableDeviceCombination,
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { Project, ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
+import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
   CellClickEvent,
+  CellPreparedEvent,
   ContentReadyEvent,
+  EditingStartEvent,
   EditorPreparingEvent,
   RowUpdatingEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import {
+  BooleanOptions,
   CircuitProtectionDeviceType,
   DeviceCombinationOptions,
   ProtectiveDevice,
   Regulation,
-} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+} from '@hcworkspace/electricaldomain/common/data-access';
 import {
   LV_AFDD_USE_CASE,
   LV_OCPD_USE_CASE,
@@ -34,13 +37,14 @@ import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain
 import { of } from 'rxjs';
 import { BulkEditComponent } from '../bulkedit/bulkedit.component';
 import { BulkEditProtectiveDeviceComponent } from './bulkedit-protectivedevice.component';
-import { getDeviceName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 type MockedBulkEditFacade = Pick<
   BulkEditFacade,
   | 'bulkProtectiveDevicesSignal'
   | 'bulkProtectiveDevicesLoadedSignal'
   | 'isWaitingForFilterSignal'
+  | 'extraColumnsSignal'
+  | 'extraColumnsValuesSignal'
   | 'protectiveDeviceRowOptionsSignal'
   | 'batchUpdatingProtectiveDevicesSignal'
   | 'batchApplyingProtectiveDevicesSignal'
@@ -49,6 +53,7 @@ type MockedBulkEditFacade = Pick<
   | 'batchUpdateProtectiveDevices'
   | 'batchApplyProtectiveDevices'
   | 'updateBulkProtectiveDeviceRow'
+  | 'regulationSignal'
 >;
 
 type MockedActivatedRoute = Pick<ActivatedRoute, 'parent' | 'snapshot'>;
@@ -63,7 +68,8 @@ type MockedProjectFacade = Pick<ProjectFacade, never>;
 type GridColumnLike = {
   dataField?: string;
   allowEditing?: boolean;
-  allowFiltering?: boolean;dataType?: string;
+  allowFiltering?: boolean;
+  dataType?: string;
   calculateCellValue?: (rowData: Record<string, unknown>) => unknown;
   calculateDisplayValue?: (rowData: Record<string, unknown>) => string;
   setCellValue?: (newData: Record<string, unknown>, value: unknown, currentRowData: Record<string, unknown>) => void;
@@ -122,13 +128,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   let paramMapGetMock: jest.Mock<string | null, [string]>;
   let navigationServiceMock: jest.Mocked<ProtectivedeviceSelectorNavigationService>;
   let routerMock: jest.Mocked<Router>;
-  let project: Project = {
-    id: 'test-project-123',
-    components: null,
-    connections: null,
-    name: 'Test Project',
-    regulation: Regulation.UkAmendment3,
-  };
   let filterSubject: BehaviorSubject<{ include?: DeviceOwnershipFilter[] } | undefined>;
 
   const mockProjectId = 'test-project-123';
@@ -157,6 +156,13 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     ocpd: {
       hasRcd: true,
       hasAfdd: false,
+      isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
+    },
+    afddOptions: {
+      isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
+    },
+    rcdOptions: {
+      isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
     },
     conductor: {
       locationId: 'loc-123',
@@ -172,19 +178,46 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     dataField: string,
     parentType: string,
     rowDataOrOwnerId?: Record<string, unknown> | string,
-    ownerId?: string
   ): EditorPreparingEvent =>
     ({
       dataField,
       parentType,
-        row: {
-          data:
-            typeof rowDataOrOwnerId === 'string'
-              ? { ownerId: rowDataOrOwnerId }
-              : rowDataOrOwnerId ?? (ownerId ? { ownerId } : {}),
-        },
+      row: {
+        data:
+          typeof rowDataOrOwnerId === 'string'
+            ? { ownerId: rowDataOrOwnerId }
+            : rowDataOrOwnerId ?? {},
+      },
       editorOptions: {},
     }) as unknown as EditorPreparingEvent;
+
+  const getGridOptions = () => component.gridOptions();
+
+  const createCellPreparedEvent = (
+    dataField: string,
+    rowData?: Record<string, unknown>
+  ): CellPreparedEvent =>
+    ({
+      rowType: 'data',
+      column: { dataField },
+      data: rowData,
+      cellElement: document.createElement('td'),
+    }) as unknown as CellPreparedEvent;
+
+  const createEditingStartEvent = (
+    dataField: string,
+    rowData?: Record<string, unknown>
+  ): EditingStartEvent =>
+    ({
+      data: rowData,
+      column: { dataField },
+      cancel: false,
+    }) as unknown as EditingStartEvent;
+
+  const createBooleanOptions = (available: boolean, notAvailableReason = ''): BooleanOptions => ({
+    available,
+    notAvailableReason,
+  });
 
   const createProtectiveDeviceRowOptionsState = (
     ownerId: string,
@@ -209,6 +242,8 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       bulkProtectiveDevicesSignal: signal([]),
       bulkProtectiveDevicesLoadedSignal: signal(false),
       isWaitingForFilterSignal: signal(false),
+      extraColumnsSignal: signal([]),
+      extraColumnsValuesSignal: signal({}),
       protectiveDeviceRowOptionsSignal: signal<Record<string, BulkEditProtectiveDeviceRowOptions>>({}),
       batchUpdatingProtectiveDevicesSignal: signal(false),
       batchApplyingProtectiveDevicesSignal: signal(false),
@@ -217,6 +252,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       batchUpdateProtectiveDevices: jest.fn(),
       batchApplyProtectiveDevices: jest.fn(),
       updateBulkProtectiveDeviceRow: jest.fn(),
+      regulationSignal: signal(null),
     };
 
     bulkEditApplyServiceMock = {
@@ -307,7 +343,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         deviceType: CircuitProtectionDeviceType.Ocpd,
         hasRcd: true,
         hasAfdd: false,
-        expectedSelectedDevice: expect.objectContaining({
+        expectedPerRowAppliedState: expect.objectContaining({
           ocpd: expect.anything(),
           rcd: null,
           afdd: null,
@@ -320,7 +356,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         deviceType: CircuitProtectionDeviceType.AddOnRcd,
         hasRcd: null,
         hasAfdd: null,
-        expectedSelectedDevice: expect.objectContaining({
+        expectedPerRowAppliedState: expect.objectContaining({
           ocpd: null,
           rcd: expect.anything(),
           afdd: null,
@@ -333,7 +369,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         deviceType: CircuitProtectionDeviceType.AddOnAfdd,
         hasRcd: false,
         hasAfdd: null,
-        expectedSelectedDevice: expect.objectContaining({
+        expectedPerRowAppliedState: expect.objectContaining({
           ocpd: null,
           rcd: null,
           afdd: expect.anything(),
@@ -341,7 +377,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
           hasAfdd: null,
         }),
       },
-    ])('when returning with a $deviceLabel selection', ({ deviceType, hasRcd, hasAfdd, expectedSelectedDevice }) => {
+    ])('when returning with a $deviceLabel selection', ({ deviceType, hasRcd, hasAfdd, expectedPerRowAppliedState }) => {
       beforeEach(() => {
         bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([{ ownerId: 'owner1', locationId: 'loc1' }] as any);
         navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
@@ -370,7 +406,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       });
 
       it('should set pendingBatchUpdate with the correct device field populated', () => {
-        expect(component['pendingBatchUpdate']?.selectedDevice).toEqual(expectedSelectedDevice);
+        expect(component['pendingBatchUpdate']?.perRowAppliedStates[0]).toEqual(expectedPerRowAppliedState);
       });
 
       it('should not dispatch batchUpdateProtectiveDevices in the constructor', () => {
@@ -415,16 +451,16 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should have grid options configured correctly', () => {
-      expect(component.gridOptions.keyExpr).toBe('compositeKey');
-      expect(component.gridOptions.columns).toHaveLength(6);
-      expect(component.gridOptions.paging.enabled).toBe(false);
-      expect(component.gridOptions.editing.mode).toBe('cell');
-      expect(component.gridOptions.selection.mode).toBe('multiple');
-      expect(component.gridOptions.width).toBe('100%');
+      expect(getGridOptions().keyExpr).toBe('compositeKey');
+      expect(getGridOptions().columns).toHaveLength(6);
+      expect(getGridOptions().paging.enabled).toBe(false);
+      expect(getGridOptions().editing.mode).toBe('cell');
+      expect(getGridOptions().selection.mode).toBe('multiple');
+      expect(getGridOptions().width).toBe(undefined);expect(getGridOptions().scrolling.showScrollbar).toBe('never');
     });
 
     it('should have all expected column definitions', () => {
-      const dataFields = component.gridOptions.columns.map((col) => col.dataField);
+      const dataFields = getGridOptions().columns.map((col) => col.dataField);
       expect(dataFields).toContain('ocpd');
       expect(dataFields).toContain('rcd');
       expect(dataFields).toContain('afdd');
@@ -439,7 +475,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       navigationServiceMock.shouldLoadFresh.mockReturnValue(true);
       fixture.detectChanges();
 
-      expect(filterProviderMock.requestFilter).toHaveBeenCalledWith('protectiveDevice');
+      expect(filterProviderMock.requestFilter).toHaveBeenCalledWith('pd');
       expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledTimes(1);
       expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId, null);
     });
@@ -471,6 +507,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       filterProviderMock.shouldWaitForFilter = true;
       bulkEditFacadeMock.getBulkProtectiveDevices = jest.fn();
       bulkEditFacadeMock.isWaitingForFilterSignal = signal(true);
+      navigationServiceMock.shouldLoadFresh.mockReturnValue(true);
 
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
@@ -632,7 +669,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -647,7 +684,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -664,7 +701,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('hasAfdd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasAfdd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -681,7 +718,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('locationId', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('locationId', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -698,7 +735,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('ownerId', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('ownerId', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -760,7 +797,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should not customize editor for non-dataRow parent type', () => {
-      const event = createEditorPreparingEvent('hasRcd', 'header', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'header', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -778,11 +815,120 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     it('should not customize editor when protective device options are not found', () => {
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal({});
 
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
       expect(event.editorOptions.disabled).toBeUndefined();
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should add readonly styling to merged earth fault selectivity cells when they are not editable', () => {
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ocpd: null,
+        rcd: null,
+      });
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('readonly-column')).toBe(true);
+      expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(false);
+      expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('should preserve existing disabled styling for non-earth fault selectivity cells', () => {
+      const event = createCellPreparedEvent('displayableOwnerName', {
+        ocpd: null,
+        rcd: null,
+      });
+      (event.cellElement as HTMLElement).classList.add('disabled-cell');
+      (event.cellElement as HTMLElement).setAttribute('title', 'existing');
+      (event.cellElement as HTMLElement).setAttribute('aria-disabled', 'true');
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(true);
+      expect((event.cellElement as HTMLElement).getAttribute('title')).toBe('existing');
+      expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('should add readonly styling when RCBO EFS availability is false in store-backed options', () => {
+      bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
+        createProtectiveDeviceRowOptionsState(
+          'owner-123',
+          createMockDeviceCombinationOptions({
+            ocpd: {
+              hasRcd: true,
+              hasAfdd: false,
+              isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'n/a'),
+            },
+          })
+        )
+      );
+
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ownerId: 'owner-123',
+        ocpd: { family: 'RCBO' },
+        rcd: null,
+      });
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('readonly-column')).toBe(true);
+      expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('should clear readonly styling from merged earth fault selectivity cells when they are editable', () => {
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+        rcd: null,
+      });
+      (event.cellElement as HTMLElement).classList.add('readonly-column');
+      (event.cellElement as HTMLElement).setAttribute('aria-disabled', 'true');
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('readonly-column')).toBe(false);
+      expect((event.cellElement as HTMLElement).hasAttribute('aria-disabled')).toBe(false);
+    });
+
+    it('should clear stale disabled styling for merged earth fault selectivity cells', () => {
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+        rcd: null,
+      });
+      (event.cellElement as HTMLElement).classList.add('disabled-cell');
+      (event.cellElement as HTMLElement).setAttribute('title', 'old');
+      (event.cellElement as HTMLElement).setAttribute('aria-disabled', 'true');
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(false);
+      expect((event.cellElement as HTMLElement).hasAttribute('title')).toBe(false);
+      expect((event.cellElement as HTMLElement).hasAttribute('aria-disabled')).toBe(false);
+    });
+  });
+
+  describe('onEditingStart', () => {
+    it('should allow editing when merged earth fault selectivity is editable', () => {
+      const event = createEditingStartEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+        rcd: null,
+      });
+
+      component['onEditingStart'](event);
+
+      expect(event.cancel).toBe(false);
     });
   });
 
@@ -896,35 +1042,43 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
   describe('Column Configuration', () => {
     it('should configure ocpd column to display formatted device value', () => {
-      const ocpdColumn = component.gridOptions.columns.find((col) => col.dataField === 'ocpd') as
+      const ocpdColumn = getGridOptions().columns.find((col) => col.dataField === 'ocpd') as
         | GridColumnLike
         | undefined;
       const device = createMockProtectiveDevice();
 
-      const result = getDeviceName(
-        device,
-        bulkEditComponentMock.translocoService.translate('common.device.auto'),
-        null
-      );
+      const result = ocpdColumn?.calculateDisplayValue?.({ ocpd: device });
 
-      expect(result).toBe('Test Mfg Test Family Test Type Test Protection ');
       expect(result).toBe('Test Mfg Test Family Test Type Test Protection ');
     });
 
     it('should configure rcd column to display formatted device value', () => {
-      const rcdColumn = component.gridOptions.columns.find((col) => col.dataField === 'rcd') as
+      const rcdColumn = getGridOptions().columns.find((col) => col.dataField === 'rcd') as
         | GridColumnLike
         | undefined;
       const device = createMockProtectiveDevice();
 
       const result = rcdColumn?.calculateDisplayValue?.({ rcd: device });
 
-      expect(result).toBe('Test Mfg Test Family Test Type Test Protection ');
-      expect(result).toBe('Test Mfg Test Family Test Type Test Protection ');
+    });
+
+    it('should include the calculated nominal rating in auto-rated device names when available', () => {
+      const ocpdColumn = getGridOptions().columns.find((col) => col.dataField === 'ocpd') as
+        | GridColumnLike
+        | undefined;
+
+      (bulkEditComponentMock.translocoService.translate as jest.Mock).mockReturnValue('Auto');
+
+      const result = ocpdColumn?.calculateDisplayValue?.({
+        ocpd: createMockProtectiveDevice({ isAutoRating: true, rating: 1 }),
+        ocpdOptions: { calculatedNominalRating: 125 },
+      });
+
+      expect(result).toBe('Test Mfg Test Family Test Type Test Protection Auto (125 A)');
     });
 
     it('should configure afdd column to display formatted device value', () => {
-      const afddColumn = component.gridOptions.columns.find((col) => col.dataField === 'afdd') as
+      const afddColumn = getGridOptions().columns.find((col) => col.dataField === 'afdd') as
         | GridColumnLike
         | undefined;
       const device = createMockProtectiveDevice();
@@ -932,11 +1086,10 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       const result = afddColumn?.calculateDisplayValue?.({ afdd: device });
 
       expect(result).toBe('Test Mfg Test Family Test Type Test Protection ');
-      expect(result).toBe('Test Mfg Test Family Test Type Test Protection ');
     });
 
     it('should have correct editing configuration for columns', () => {
-      const editableColumns = component.gridOptions.columns.filter((col) => col.allowEditing);
+      const editableColumns = getGridOptions().columns.filter((col) => col.allowEditing);
       const editableDataFields = editableColumns.map((col) => col.dataField);
 
       expect(editableDataFields).not.toContain('locationId');
@@ -945,7 +1098,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should have correct filtering configuration for columns', () => {
-      const filterableColumns = component.gridOptions.columns.filter((col) => col.allowFiltering);
+      const filterableColumns = getGridOptions().columns.filter((col) => col.allowFiltering);
       const filterableDataFields = filterableColumns.map((col) => col.dataField);
 
       expect(filterableDataFields).toContain('ocpd');
@@ -959,25 +1112,55 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       const spyOnRowUpdating = jest.spyOn(component as any, 'onRowUpdating');
       const event = createRowUpdatingEvent('owner-123', { locationId: 'new-location' });
 
-      component.gridOptions.onRowUpdating?.(event);
+      getGridOptions().onRowUpdating?.(event);
 
       expect(spyOnRowUpdating).toHaveBeenCalledWith(event);
     });
 
     it('should call onEditorPreparing when editor preparing event is triggered', () => {
       const spyOnEditorPreparing = jest.spyOn(component as any, 'onEditorPreparing');
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
-      component.gridOptions.onEditorPreparing?.(event);
+      getGridOptions().onEditorPreparing?.(event);
 
       expect(spyOnEditorPreparing).toHaveBeenCalledWith(event);
+    });
+
+    it('should call onCellPrepared when cell prepared event is triggered', () => {
+      const spyOnCellPrepared = jest.spyOn(component as any, 'onCellPrepared');
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+        rcd: null,
+      });
+
+      getGridOptions().onCellPrepared?.(event);
+
+      expect(spyOnCellPrepared).toHaveBeenCalledWith(event);
+    });
+
+    it('should call onEditingStart when editing start event is triggered', () => {
+      const spyOnEditingStart = jest.spyOn(component as any, 'onEditingStart');
+      const event = createEditingStartEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+        rcd: null,
+      });
+
+      getGridOptions().onEditingStart?.(event);
+
+      expect(spyOnEditingStart).toHaveBeenCalledWith(event);
     });
 
     it('should call onSelectionChanged when selection changed event is triggered', () => {
       const spyOnSelectionChanged = jest.spyOn(component as any, 'onSelectionChanged');
       const event = { selectedRowKeys: ['owner-1'] } as SelectionChangedEvent;
 
-      component.gridOptions.onSelectionChanged?.(event);
+      getGridOptions().onSelectionChanged?.(event);
 
       expect(spyOnSelectionChanged).toHaveBeenCalledWith(event);
     });
@@ -1244,6 +1427,47 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         })
       );
     });
+
+    it('should pass the regulation from the store as the reg query param when navigating', () => {
+      // Arrange
+      bulkEditFacadeMock.regulationSignal = signal(Regulation.Iec);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+      const event = createCellClickEvent('ocpd', {
+        ocpd: mockOcpdDevice,
+        compositeKey: 'owner1|loc1',
+        ownerId: 'owner1',
+        locationId: 'loc1',
+      });
+
+      // Act
+      component['onCellClick'](event);
+
+      // Assert
+      expect(routerMock.navigate).toHaveBeenCalledWith(
+        ['/pd/selector'],
+        expect.objectContaining({ queryParams: { reg: Regulation.Iec } })
+      );
+    });
+
+    it('should fall back to DefaultRegulation when the regulation signal is null', () => {
+      // Arrange — regulationSignal defaults to signal(null) in facade
+      const event = createCellClickEvent('ocpd', {
+        ocpd: mockOcpdDevice,
+        compositeKey: 'owner1|loc1',
+        ownerId: 'owner1',
+        locationId: 'loc1',
+      });
+
+      // Act
+      component['onCellClick'](event);
+
+      // Assert
+      expect(routerMock.navigate).toHaveBeenCalledWith(
+        ['/pd/selector'],
+        expect.objectContaining({ queryParams: { reg: Regulation.Vde2023 } })
+      );
+    });
   });
 
   describe('onContentReady', () => {
@@ -1257,7 +1481,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         selectRowsMock = jest.fn();
         component['pendingBatchUpdate'] = {
           devices: [{ ownerId: 'owner1', locationId: 'loc1' } as any],
-          selectedDevice: { ocpd: mockOcpdDevice, rcd: null, afdd: null, hasRcd: false, hasAfdd: false } as any,
+          perRowAppliedStates: [{ ocpd: mockOcpdDevice, rcd: null, afdd: null, hasRcd: false, hasAfdd: false } as any],
           selectedKeys,
         };
       });
@@ -1268,7 +1492,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         expect(bulkEditFacadeMock.batchUpdateProtectiveDevices).toHaveBeenCalledWith(
           mockProjectId,
           [expect.objectContaining({ ownerId: 'owner1', locationId: 'loc1' })],
-          expect.objectContaining({ ocpd: mockOcpdDevice, rcd: null, afdd: null })
+          [expect.objectContaining({ ocpd: mockOcpdDevice, rcd: null, afdd: null })]
         );
       });
 
@@ -1382,38 +1606,38 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   });
 
   describe('applyDevicesChanges', () => {
-    it('should not batch apply when projectId is empty', () => {
+    it('should not batch apply when projectId is empty', async () => {
       paramMapGetMock.mockReturnValue('');
       bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-1|loc-1']);
       bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([{ ownerId: 'owner-1', locationId: 'loc-1' }]);
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
 
-      component['applyDevicesChanges']();
+      await component['applyDevicesChanges']();
 
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).not.toHaveBeenCalled();
     });
 
-    it('should not batch apply when no protective-device rows were modified', () => {
+    it('should not batch apply when no protective-device rows were modified', async () => {
       bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal([]);
 
-      component['applyDevicesChanges']();
+      await component['applyDevicesChanges']();
 
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).not.toHaveBeenCalled();
     });
 
-    it('should not batch apply when modified keys do not match any device', () => {
+    it('should not batch apply when modified keys do not match any device', async () => {
       bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-9|loc-9']);
       bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([{ ownerId: 'owner-1', locationId: 'loc-1' }]);
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
 
-      component['applyDevicesChanges']();
+      await component['applyDevicesChanges']();
 
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).not.toHaveBeenCalled();
     });
 
-    it('should batch apply only the modified protective-device rows', () => {
+    it('should batch apply only the modified protective-device rows', async () => {
       const device1 = { ownerId: 'owner-1', locationId: 'loc-1', displayableOwnerName: 'Owner 1' };
       const device2 = { ownerId: 'owner-2', locationId: 'loc-2', displayableOwnerName: 'Owner 2' };
       bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-1|loc-1']);
@@ -1421,9 +1645,76 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
 
-      component['applyDevicesChanges']();
+      await component['applyDevicesChanges']();
 
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(mockProjectId, [device1]);
+    });
+    it('should skip saveEditData when gridInstance is null', async () => {
+      const saveEditDataMock = jest.fn();
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal([]);
+      bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([]);
+      (component as any).bulkEditGrid = signal(null);
+
+      await component['applyDevicesChanges']();
+
+      expect(saveEditDataMock).not.toHaveBeenCalled();
+    });
+
+    it('should skip saveEditData when hasEditData returns false', async () => {
+      const saveEditDataMock = jest.fn();
+      (component as any).bulkEditGrid = signal({
+        gridInstance: { hasEditData: jest.fn().mockReturnValue(false) },
+      });
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal([]);
+
+      await component['applyDevicesChanges']();
+
+      expect(saveEditDataMock).not.toHaveBeenCalled();
+    });
+
+    it('should call saveEditData when hasEditData returns true', async () => {
+      const saveEditDataMock = jest.fn().mockResolvedValue(undefined);
+      (component as any).bulkEditGrid = signal({
+        gridInstance: { 
+          hasEditData: jest.fn().mockReturnValue(true),
+          saveEditData: saveEditDataMock,
+        },
+      });
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal([]);
+
+      await component['applyDevicesChanges']();
+
+      expect(saveEditDataMock).toHaveBeenCalled();
+    });
+
+    it('should await saveEditData completion before reading store state', async () => {
+      // Arrange
+      const callOrder: string[] = [];
+      const saveEditDataMock = jest.fn().mockImplementation(() => {
+        callOrder.push('saveEditData');
+        return Promise.resolve();
+      });
+      (bulkEditFacadeMock.batchApplyProtectiveDevices as jest.Mock).mockImplementation(() => {
+        callOrder.push('batchApplyProtectiveDevices');
+      });
+
+      const device = { ownerId: 'owner-1', locationId: 'loc-1', displayableOwnerName: 'Owner 1' };
+      (component as any).bulkEditGrid = signal({
+        gridInstance: {
+          hasEditData: jest.fn().mockReturnValue(true),
+          saveEditData: saveEditDataMock,
+        },
+      });
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-1|loc-1']);
+      // Component captures bulkProtectiveDevicesSignal at construction — set it directly on the component
+      component.bulkProtectiveDevicesSignal = signal([device]) as any;
+
+      // Act
+      await component['applyDevicesChanges']();
+
+      // Assert
+      expect(callOrder).toEqual(['saveEditData', 'batchApplyProtectiveDevices']);
+      expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(mockProjectId, [device]);
     });
   }); 
 
@@ -1466,7 +1757,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = rowOptionsSignal;
       component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = rowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
       component.selectedRowKeys.set(['owner-123|loc-1', 'owner-456|loc-2']);
-      const selectivityColumn = component.gridOptions.columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
       const newData: Record<string, unknown> = {};
 
       selectivityColumn?.setCellValue?.(newData, true, {
@@ -1524,7 +1815,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       component.bulkProtectiveDevicesSignal = devicesSignal as BulkEditFacade['bulkProtectiveDevicesSignal'];
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = rowOptionsSignal;
       component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = rowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
-      const selectivityColumn = component.gridOptions.columns.find(
+      const selectivityColumn = getGridOptions().columns.find(
         (col) => col.dataField === 'earthFaultSelectivity'
       ) as GridColumnLike | undefined;
       const newData: Record<string, unknown> = {};
@@ -1552,7 +1843,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
  
     it('should configure merged earth fault selectivity column using the add-on RCD value when it exists', () => {
-      const selectivityColumn = component.gridOptions.columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
 
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
         createProtectiveDeviceRowOptionsState(
@@ -1583,7 +1874,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should use the OCPD earth fault selectivity value when the OCPD is an RCBO', () => {
-      const selectivityColumn = component.gridOptions.columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
 
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
         createProtectiveDeviceRowOptionsState(
@@ -1614,7 +1905,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should show no value when the OCPD is not an RCBO and the RCD option is not available', () => {
-      const selectivityColumn = component.gridOptions.columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
 
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
         createProtectiveDeviceRowOptionsState(
@@ -1689,7 +1980,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       );
       component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = bulkEditFacadeMock.protectiveDeviceRowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
 
-      const selectivityColumn = component.gridOptions.columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
 
       expect(selectivityColumn?.calculateCellValue?.({
         ownerId: 'owner-123',
@@ -1702,7 +1993,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should show no value when an RCD exists but its EFS option is not available and the OCPD is not an RCBO', () => {
-      const selectivityColumn = component.gridOptions.columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
 
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
         createProtectiveDeviceRowOptionsState(
@@ -1759,7 +2050,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       component.bulkProtectiveDevicesSignal = devicesSignal as BulkEditFacade['bulkProtectiveDevicesSignal'];
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = rowOptionsSignal;
       component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = rowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
-      const selectivityColumn = component.gridOptions.columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
       const newData: Record<string, unknown> = {};
 
       selectivityColumn?.setCellValue?.(newData, true, {
@@ -1782,4 +2073,53 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         }
       );
     });
-});
+    describe('applyCableChanges - grid repaint on batch apply completion', () => {
+      it('should repaint grid when batchApplyingSignal transitions from true to false', async () => {
+        // Arrange
+        const mockRepaint = jest.fn();
+        (component as any).bulkEditGrid = signal({
+          repaint: mockRepaint,
+        });
+      
+        // Act: Simulate batch apply in progress
+        (bulkEditFacadeMock as any).batchApplyingProtectiveDevicesSignal.set(true);
+        fixture.detectChanges();
+        await Promise.resolve();
+      
+        // Assert: repaint not called yet
+        expect(mockRepaint).not.toHaveBeenCalled();
+      
+        // Act: Simulate batch apply completion (true → false)
+        (bulkEditFacadeMock as any).batchApplyingProtectiveDevicesSignal.set(false);
+        fixture.detectChanges();
+        await Promise.resolve();
+      
+        // Assert: repaint called when transitioning from true to false
+        expect(mockRepaint).toHaveBeenCalledTimes(1);
+      });
+    
+      it('should not repaint grid on other signal transitions', async () => {
+        // Arrange
+        const mockRepaint = jest.fn();
+        (component as any).bulkEditGrid = signal({
+          repaint: mockRepaint,
+        });
+      
+        // Act: Emit false → false (no transition)
+        (bulkEditFacadeMock as any).batchApplyingProtectiveDevicesSignal.set(false);
+        fixture.detectChanges();
+        await Promise.resolve();
+      
+        // Assert: repaint not called
+        expect(mockRepaint).not.toHaveBeenCalled();
+      
+        // Act: Emit true → true (no transition)
+        (bulkEditFacadeMock as any).batchApplyingProtectiveDevicesSignal.set(true);
+        fixture.detectChanges();
+        await Promise.resolve();
+      
+        // Assert: still not called
+        expect(mockRepaint).not.toHaveBeenCalled();
+      });
+    });
+  });

@@ -1,3 +1,5 @@
+import { CalculationStatusState } from './bid-breakdown-states.model';
+
 export interface BidBreakdown {
   id: string;
   description: string;
@@ -18,4 +20,10 @@ export interface BidBreakdown {
   overheadCost: number;
   markupCost: number;
   totalCost: number;
+  quantity: number;
+}
+
+export interface BidBreakdownResponse {
+  items: BidBreakdown[];
+  currentState: CalculationStatusState;
 }

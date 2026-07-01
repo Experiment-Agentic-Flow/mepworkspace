@@ -85,6 +85,14 @@
   }
 }
 
+.wp-row--static {
+  cursor: default;
+}
+
+.wp-package-id--static {
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
 .wp-color-bar-trigger {
   display: flex;
   align-items: center;

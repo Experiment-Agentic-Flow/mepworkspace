@@ -1,19 +1,35 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterModule, UrlTree } from '@angular/router';
-import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { Component, inject, input, output, computed, signal, effect } from '@angular/core';
+import { Router, RouterModule, UrlTree } from '@angular/router';
+import { Project } from '@hcworkspace/fabui/projects/models';
+import { ProjectModelsComponent } from '../project-models/project-models.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { ModusWcButton, ModusWcIcon, ModusWcSkeleton } from '@trimble-oss/moduswebcomponents-angular';
+import {
+  ModusWcButton,
+  ModusWcIcon,
+  ModusWcSkeleton,
+  ModusWcTabs
+} from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
-import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
+import { buildReturnUrlLink } from '../../../return-url.helper';
 import { featureScopeFactory } from '../../../transloco.scope';
+import { WorkPackagesTabComponent } from './work-packages-tab.component/work-packages-tab.component';
 
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, RouterModule, ModusWcIcon, ModusWcButton, ModusWcSkeleton, FabuiLayoutComponent],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    RouterModule,
+    ModusWcIcon,
+    ModusWcButton,
+    ModusWcSkeleton,
+    ModusWcTabs,
+    FabuiLayoutComponent,
+    ProjectModelsComponent,
+    WorkPackagesTabComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -25,53 +41,37 @@ import { featureScopeFactory } from '../../../transloco.scope';
   styleUrls: ['./project-details.component.scss'],
 })
 export class ProjectDetailsComponent {
-  private readonly projectsFacade = inject(ProjectsFacade);
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
 
-  readonly projectId = signal<string | null>(null);
-  readonly project = signal<Project | null>(null);
-  readonly loading = signal(false);
-  readonly error = signal<unknown | null>(null);
-  readonly returnUrl = signal<string | null>(null);
-  readonly returnUrlEdit = signal<string | null>(null);
+  readonly projectId = input<string | null>(null);
+  readonly project = input<Project | null>(null);
+  readonly loading = input<boolean>(false);
+  readonly error = input<unknown | null>(null);
+  readonly returnUrl = input<string | null>(null);
+  readonly totalWorkPackages = input<number>(0);
+  readonly completedWorkPackages = input<number>(0);
+  readonly activeWorkPackages = input<number>(0);
+  readonly activeTabIndex = input<number>(0);
+  readonly tabIndexChange = output<number>();
+
+  //--- Once the work-packages tab is activated for the first time, keep the grid mounted
+  //--- so it doesn't re-initialize inside a hidden container on subsequent tab switches.
+  private readonly _workPackagesTabSeen = signal(false);
+  protected readonly workPackagesTabSeen = this._workPackagesTabSeen.asReadonly();
 
   constructor() {
-    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const id = params.get('projectId');
-      if (!id || id === this.projectId()) {
-        return;
+    effect(() => {
+      if (this.activeTabIndex() === 1) {
+        this._workPackagesTabSeen.set(true);
       }
-      this.projectId.set(id);
-      this.projectsFacade.getProjectById(id, 'project-details');
-    });
-
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const returnUrl = getReturnUrlParam(params);
-      if (returnUrl !== this.returnUrl()) {
-        this.returnUrl.set(returnUrl);
-      }
-    });
-
-    this.projectsFacade.selectedProjectLoading$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((loading) => this.loading.set(loading));
-
-    this.projectsFacade.error$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((error) => this.error.set(error ?? null));
-
-    this.projectsFacade.selectedProject$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((project) => {
-      const currentId = this.projectId();
-      if (!project || !currentId || project.id !== currentId) {
-        return;
-      }
-      this.project.set(project);
-
-      this.returnUrlEdit.set('/projects/' + project.id);
     });
   }
+
+  protected readonly progressPercentage = computed(() => {
+    const total = this.totalWorkPackages();
+    const completed = this.completedWorkPackages();
+    return total > 0 ? Math.round((completed / total) * 100) : 0;
+  });
 
   backLink(): UrlTree | string[] {
     return buildReturnUrlLink(this.router, this.returnUrl());
@@ -91,7 +91,14 @@ export class ProjectDetailsComponent {
     if (!projectId) {
       return;
     }
-    this.router.navigate(['/projects', projectId, 'editor'], { queryParams: { tab: 'basics', returnUrl: this.returnUrlEdit() }, queryParamsHandling: 'merge' });
+    this.router.navigate(['/projects', projectId, 'editor'], {
+      queryParams: { tab: 'basics', returnUrl: '/projects/' + projectId },
+      queryParamsHandling: 'merge',
+    });
   }
 
+  onTabChange(event: CustomEvent): void {
+    const selectedTabIndex = event.detail.newTab;
+    this.tabIndexChange.emit(selectedTabIndex);
+  }
 }

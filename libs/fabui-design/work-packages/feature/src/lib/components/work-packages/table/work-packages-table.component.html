@@ -6,6 +6,7 @@
   [showRowLines]="false"
   [showColumnLines]="false"
   [allowColumnResizing]="true"
+  columnResizingMode="widget"
   [allowColumnReordering]="true"
   [columnAutoWidth]="false"
   [rowAlternationEnabled]="false"
@@ -224,7 +225,7 @@
 
   <!-- Package ID -->
   <div *dxTemplate="let data of 'nameTemplate'">
-    <span class="package-id-link">{{ data.data.packageId }}</span>
+    <span [class]="canOpenFocusView(data.data) ? 'package-id-link' : 'package-id-text'">{{ data.data.packageId }}</span>
   </div>
 
   <!-- Description -->
@@ -307,6 +308,7 @@
 
   <!-- Actions -->
   <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">
+    @if (showEditAction()) {
     <button
       class="action-icon-btn edit"
       (click)="onEditClick(cell.data); $event.stopPropagation()"
@@ -314,6 +316,8 @@
     >
       <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
     </button>
+    }
+    @if (showDeleteAction()) {
     <button
       class="action-icon-btn delete"
       (click)="onDeleteClick(cell.data); $event.stopPropagation()"
@@ -321,6 +325,7 @@
     >
       <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
     </button>
+    }
   </div>
 </dx-data-grid>
 
@@ -331,10 +336,12 @@
   <div
     class="floating-actions"
     [style.top.px]="hoveredRowTop()"
+    [style.right.px]="hoveredRowRight()"
     [style.height.px]="hoveredRowHeight()"
     (mouseleave)="onFloatingActionsLeave()"
     (mouseenter)="onFloatingActionsEnter()"
   >
+    @if (showEditAction()) {
     <button
       class="action-icon-btn edit"
       (click)="onEditClick(hoveredRow()!); $event.stopPropagation()"
@@ -342,6 +349,8 @@
     >
       <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
     </button>
+    }
+    @if (showDeleteAction()) {
     <button
       class="action-icon-btn delete"
       (click)="onDeleteClick(hoveredRow()!); $event.stopPropagation()"
@@ -349,6 +358,7 @@
     >
       <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
     </button>
+    }
   </div>
 }
 
@@ -400,9 +410,11 @@
     <modus-wc-icon name="clipboard_empty" decorative size="lg" class="notranslate empty-icon"></modus-wc-icon>
     <h3>No work packages found</h3>
     <p>Create a new work package to get started.</p>
-    <modus-wc-button color="primary" (buttonClick)="onCreateClick()">
-      <modus-wc-icon name="add" decorative></modus-wc-icon>
-      New Work Package
-    </modus-wc-button>
+      @if (showCreateAction()) {
+        <modus-wc-button color="primary" (buttonClick)="onCreateClick()">
+          <modus-wc-icon name="add" decorative></modus-wc-icon>
+          New Work Package
+        </modus-wc-button>
+      }
   </div>
 }

@@ -14,7 +14,7 @@ import {
 import { Project, ProjectStatus } from '../models/project.model';
 import { buildProjectListSearchRequest } from '../mappers/project.mapper';
 import { DataAccessFacade } from './facade';
-import { DataAccessService } from './service';
+import { DataAccessService, ProjectSearchContractError } from './service';
 
 describe('filterMockProjectsByAccessibleTrimbleProjects', () => {
   it('should retain only mocks with no Trimble Connect id when accessible TC projects is empty', () => {
@@ -120,6 +120,7 @@ describe('DataAccessService', () => {
     const facadeMock = {
       mockDataMode: jest.fn().mockReturnValue(false),
       sandboxMode: jest.fn().mockReturnValue(false),
+      extraMockProjectsMode: jest.fn().mockReturnValue(false),
     };
 
     const projectsFacadeMock: Pick<ProjectsFacade, 'loadCustomerProjects' | 'allUserProjects$' | 'isLoaded$'> = {
@@ -369,6 +370,43 @@ describe('DataAccessService', () => {
         next: () => fail('should have errored'),
         error: (error) => {
           expect(error).toBe(mockError);
+          done();
+        },
+      });
+    });
+
+    it('should normalize array-only project search responses', (done) => {
+      facade.mockDataMode.mockReturnValue(false);
+      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      httpClient.post.mockReturnValue(
+        of([
+          { id: '1', name: 'Array Project 1', status: 'pending' },
+          { id: '2', name: 'Array Project 2', status: 'in-progress' },
+        ] as any)
+      );
+
+      service.getProjects(1, 100).subscribe((result) => {
+        expect(result.data).toHaveLength(2);
+        expect(result.pagination.totalItems).toBe(2);
+        expect(consoleWarnSpy).toHaveBeenCalled();
+        consoleWarnSpy.mockRestore();
+        done();
+      });
+    });
+
+    it('should throw a contract error when search data is malformed', (done) => {
+      facade.mockDataMode.mockReturnValue(false);
+      httpClient.post.mockReturnValue(
+        of({
+          data: 'not-an-array',
+          pagination: { totalItems: 1 },
+        } as any)
+      );
+
+      service.getProjects(1, 100).subscribe({
+        next: () => fail('should have errored'),
+        error: (error) => {
+          expect(error).toBeInstanceOf(ProjectSearchContractError);
           done();
         },
       });

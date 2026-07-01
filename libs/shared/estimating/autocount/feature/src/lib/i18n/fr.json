@@ -28,8 +28,8 @@
     "repeatSearch": "Répéter la recherche",
     "automateTakeoffCannotBeDeleted": "Les recherches trouvées à l'aide du processus Automate Takeoff ne peuvent pas être supprimées"
   },
-   "reviewPanel": {
-    "autoCountReviewLabel": "Examen du comptage automatique",    
+  "reviewPanel": {
+    "autoCountReviewLabel": "Examen du comptage automatique",
     "styleLabel": "Style",
     "layerLabel": "Calque",
     "selectionLabel": "Sélection",
@@ -44,7 +44,17 @@
     "addClassToAILibraryTooltip": "Ajoutez cette classe de symboles à la bibliothèque de symboles d'IA de votre entreprise dans la section Comptage automatique de la page Dessins. Vous pouvez gérer les classes de symboles dans les Paramètres.",
     "deleteSelectedResults": "Supprimer les résultats sélectionnés",
     "reviewInGridButtonTootltip": "Revue dans le tableau",
-    "reviewOnDrawingButtonTooltip": "Révision du dessin"
+    "reviewOnDrawingButtonTooltip": "Révision du dessin",
+    "workspaceSelectionLabel": "Sélection de l'espace de travail",
+    "unassignedLabel": "Non assigné",
+    "clearAll": "Tout effacer",
+    "selectAll": "Tout sélectionner",
+    "showMoreWithCount": "Afficher plus ({{ count }})",
+    "showLess": "Afficher moins",
+    "takeoffDesignationLabel": "Effectuer le métré et l'ajouter au journal d'audit",
+    "designationLabel": "Designation",
+    "designationKeyHeader": "Identifiant",
+    "designationDescriptionHeader": "Description"
   },
   "search": {
     "cancelButton": "Annuler",

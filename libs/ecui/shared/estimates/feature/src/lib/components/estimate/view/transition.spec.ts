@@ -22,6 +22,8 @@ import { StoreModule } from "@ngrx/store";
 import { EffectsModule } from "@ngrx/effects";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { DataType } from "@hcworkspace/ecui/utils-common-model";
+import { TotalsPageItemValueToTextMaps } from "../../../data/totals-page-row-item";
+import { CostItemValueToTextMaps } from "../../../data/cost-item-value-to-text-maps";
 
 describe('Transition', () => {
   let estimate: Estimate;
@@ -45,6 +47,15 @@ describe('Transition', () => {
     },
     deleteEstimateTotalsById(id: string) {
       return of(true);
+    },
+    batchUpdateTotalsPageItems(items: object[]) {
+      return of(items?.length ?? 0);
+    },
+    batchAddTotalsPageItems(items: object[]) {
+      return of(items?.length ?? 0);
+    },
+    batchDeleteTotalsPageItemsByIds(ids: string[]) {
+      return of(ids?.length ?? 0);
     }
   };
   const wbsLoadSave = <any>{
@@ -241,9 +252,8 @@ describe('Transition', () => {
   ];
 
 
-  const createEstimateWithLaborCostType = (enableRateTables: boolean) => {
+  const createEstimateWithLaborCostType = () => {
     const localEstimate = new Estimate("unit-test", "Unit Test Estimate");
-    localEstimate.enableRateTables = enableRateTables;
 
     const laborCostType = new CostType(localEstimate, localEstimate.getNewRecordId(), "Labor", "LAB");
     laborCostType.costCategory = CostCategory.Labor;
@@ -254,6 +264,21 @@ describe('Transition', () => {
     localEstimate.costTypes.add(laborCostType);
 
     return { estimate: localEstimate, laborCostType };
+  };
+
+  const createEstimateWithEquipmentCostType = (enableEquipmentFleetTables: boolean) => {
+    const localEstimate = new Estimate("unit-test", "Unit Test Estimate");
+    localEstimate.enableEquipmentFleetTables = enableEquipmentFleetTables;
+
+    const equipmentCostType = new CostType(localEstimate, localEstimate.getNewRecordId(), "Equipment", "Equipment");
+    equipmentCostType.costCategory = CostCategory.Equipment;
+    equipmentCostType.displayNameCode = "Fleet";
+    equipmentCostType.displayNameRateTableDatabaseName = "Rate Table Database";
+    equipmentCostType.displayNameRateTableName = "Rate Table Name";
+    equipmentCostType.displayNameRateTableColumnName = "Rate Column Name";
+    localEstimate.costTypes.add(equipmentCostType);
+
+    return { estimate: localEstimate, equipmentCostType };
   };
 
   beforeEach(async() => {
@@ -354,38 +379,12 @@ describe('Transition', () => {
       }
     });
 
-    it('should check all labEq-rate-table fields to be missing when feature turned off', () => {
+    it('should check all labEq-rate-table fields to be present', () => {
       EstimateDataSource.buildMockEstimate(estimate);
       transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
       const costTypes = CostTypeTemplates.getMockCostTypes();
       transition.setCostTypes(costTypes);
 
-      estimate.enableRateTables = false;
-      transition.setupFieldInfos(estimate);
-      const allEstimateItemFields = estimate.getFieldInfosByTypeId(EstimateItem.typeId);
-
-      for (let entry of expectedLaborRateTableFieldInfos) {
-        const [fieldDisplayName, fieldName, dataType] = entry;
-
-        const fieldInfo = allEstimateItemFields.find((f) => f.fieldName === fieldName);
-        expect(fieldInfo).toBeFalsy();
-      }
-
-      for (let entry of expectedEquipmentRateTableFieldInfos) {
-        const [fieldDisplayName, fieldName, dataType] = entry;
-
-        const fieldInfo = allEstimateItemFields.find((f) => f.fieldName === fieldName);
-        expect(fieldInfo).toBeFalsy();
-      }
-    });
-
-    it('should check all labEq-rate-table fields to be present when feature turned on', () => {
-      EstimateDataSource.buildMockEstimate(estimate);
-      transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
-      const costTypes = CostTypeTemplates.getMockCostTypes();
-      transition.setCostTypes(costTypes);
-
-      estimate.enableRateTables = true;
       transition.setupFieldInfos(estimate);
       const allEstimateItemFields = estimate.getFieldInfosByTypeId(EstimateItem.typeId);
 
@@ -408,8 +407,8 @@ describe('Transition', () => {
       }
     });
 
-    it('should include labor rate table fields when rate tables are enabled', () => {
-      const { estimate: localEstimate, laborCostType } = createEstimateWithLaborCostType(true);
+    it('should include labor rate table fields', () => {
+      const { estimate: localEstimate, laborCostType } = createEstimateWithLaborCostType();
 
       transition.setupFieldInfos(localEstimate);
 
@@ -421,23 +420,38 @@ describe('Transition', () => {
       expect(fieldNames).toContain(rateTableColumnField);
     });
 
-    it('should omit labor rate table fields when rate tables are disabled', () => {
-      const { estimate: localEstimate, laborCostType } = createEstimateWithLaborCostType(false);
+    it('should exclude equipment fleet table fields when the feature flag is disabled', () => {
+      const { estimate: localEstimate, equipmentCostType } = createEstimateWithEquipmentCostType(false);
 
       transition.setupFieldInfos(localEstimate);
 
       const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
-      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableName"));
-      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableColumnName"));
-      const costCodeField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("code"));
+      const fleetNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("nameFromCode"));
+      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("rateTableName"));
 
+      expect(fieldNames).not.toContain(fleetNameField);
       expect(fieldNames).not.toContain(rateTableNameField);
-      expect(fieldNames).not.toContain(rateTableColumnField);
-      expect(fieldNames).toContain(costCodeField);
+    });
+
+    it('should include equipment fleet table fields when the feature flag is enabled', () => {
+      const { estimate: localEstimate, equipmentCostType } = createEstimateWithEquipmentCostType(true);
+
+      transition.setupFieldInfos(localEstimate);
+
+      const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
+      const fleetNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("nameFromCode"));
+      const rateTableDatabaseField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("rateTableDatabaseName"));
+      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("rateTableName"));
+      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("rateTableColumnName"));
+
+      expect(fieldNames).toContain(fleetNameField);
+      expect(fieldNames).toContain(rateTableDatabaseField);
+      expect(fieldNames).toContain(rateTableNameField);
+      expect(fieldNames).toContain(rateTableColumnField);
     });
 
     it('should include isActive field when alternates are enabled', () => {
-      const { estimate: localEstimate } = createEstimateWithLaborCostType(false);
+      const { estimate: localEstimate } = createEstimateWithLaborCostType();
       localEstimate.enableAlternates = true;
 
       transition.setupFieldInfos(localEstimate);
@@ -449,7 +463,7 @@ describe('Transition', () => {
     });
 
     it('should not include isActive field when alternates are disabled', () => {
-      const { estimate: localEstimate } = createEstimateWithLaborCostType(false);
+      const { estimate: localEstimate } = createEstimateWithLaborCostType();
       localEstimate.enableAlternates = false;
 
       transition.setupFieldInfos(localEstimate);
@@ -460,19 +474,28 @@ describe('Transition', () => {
       expect(isActiveField).toBe(undefined);
     });
 
-    it('should omit labor rate table fields when rate tables are disabled', () => {
-      const { estimate: localEstimate, laborCostType } = createEstimateWithLaborCostType(false);
+  });
 
-      transition.setupFieldInfos(localEstimate);
+  describe('languageChanged', () => {
+    it('should translate the calcType and adjustmentMethod value-to-text maps', () => {
+      EstimateDataSource.buildMockEstimate(estimate);
+      transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
+      transition.setCostTypes(CostTypeTemplates.getMockCostTypes());
 
-      const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
-      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableName"));
-      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableColumnName"));
-      const costCodeField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("code"));
+      const trans = TestBed.inject(TranslocoService);
+      jest.spyOn(trans, 'translate').mockImplementation(((key: string) => 'T:' + key) as any);
 
-      expect(fieldNames).not.toContain(rateTableNameField);
-      expect(fieldNames).not.toContain(rateTableColumnField);
-      expect(fieldNames).toContain(costCodeField);
+      (transition as any).languageChanged();
+
+      expect(TotalsPageItemValueToTextMaps.calcType.length).toBeGreaterThan(0);
+      TotalsPageItemValueToTextMaps.calcType.forEach(vtt => {
+        expect(vtt.text).toBe('T:' + vtt.translationKey);
+      });
+
+      expect(CostItemValueToTextMaps.adjustmentMethod.length).toBeGreaterThan(0);
+      CostItemValueToTextMaps.adjustmentMethod.forEach(vtt => {
+        expect(vtt.text).toBe('T:' + vtt.translationKey);
+      });
     });
   });
 

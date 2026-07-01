@@ -1,4 +1,4 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   DxDataGridComponent,
@@ -28,6 +28,7 @@ import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
 import { FileJobStatusVariantPipe } from '../../pipes/file-job-status-variant.pipe';
 import { FileJobStatusLabelPipe } from '../../pipes/file-job-status-label.pipe';
 import { FileStatusPopupContentComponent } from '../file-status-popup-content/file-status-popup-content.component';
+import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-file-processing-dashboard-grid',
@@ -41,10 +42,11 @@ import { FileStatusPopupContentComponent } from '../file-status-popup-content/fi
     FileJobStatusVariantPipe,
     FileJobStatusLabelPipe,
     FileStatusPopupContentComponent,
+    ModusWcIcon,
+    ModusWcTooltip,
   ],
   templateUrl: './file-processing-dashboard-grid.component.html',
   styleUrls: ['./file-processing-dashboard-grid.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileProcessingDashboardGridComponent {
   readonly fileJobStatusLabel = FILE_JOB_STATUS_LABEL;
@@ -52,6 +54,7 @@ export class FileProcessingDashboardGridComponent {
   readonly FileJobStatus = FileJobStatus;
 
   readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
+  readonly FileJobPriority = FileJobPriority;
   readonly priorities = Object.values(FileJobPriority);
   readonly priorityDropDownOptions = { width: 130, maxHeight: 175 };
 
@@ -65,9 +68,11 @@ export class FileProcessingDashboardGridComponent {
 
   readonly files = input<FileJob[]>([]);
   readonly metadataChange = output<{ fileId: string; changes: Partial<FileMetadata> }>();
+  readonly downloadFile = output<string>();
 
   private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
   private readonly router = inject(Router);
+  private resettingCountries = false;
 
   private readonly allGroupKeys = computed(() => [...new Set(this.files().map((f) => f.manufacturerName))]);
 
@@ -121,13 +126,27 @@ export class FileProcessingDashboardGridComponent {
   }
 
   onCountriesChange(file: FileJob, e: TagBoxValueChangedEvent): void {
+    if (this.resettingCountries) {
+      return;
+    }
+
     if (!e.event) {
       return;
     }
+
     if (!e.value?.length) {
+      this.resettingCountries = true;
       e.component.option('value', e.previousValue);
+      this.resettingCountries = false;
       return;
     }
+
+    const curr: string[] = e.value;
+    const prev: string[] = e.previousValue ?? [];
+    if (curr.length === prev.length && curr.every((v) => prev.includes(v))) {
+      return;
+    }
+
     this.metadataChange.emit({ fileId: file.fileId, changes: { countries: e.value } });
   }
 
@@ -135,6 +154,10 @@ export class FileProcessingDashboardGridComponent {
     if (this.activeTooltipId() === fileId) {
       this.activeTooltipId.set(null);
     }
+  }
+
+  downloadRawFile(fileId: string): void {
+    this.downloadFile.emit(fileId);
   }
 
   isOpenDisabled(file: FileJob): boolean {

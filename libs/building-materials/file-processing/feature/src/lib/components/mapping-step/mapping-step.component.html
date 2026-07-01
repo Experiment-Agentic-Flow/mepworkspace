@@ -62,14 +62,14 @@
               tagTemplate="customTagTemplate"
               valueExpr="name"
               [grouped]="true"
-              [dataSource]="rowDropdownItems()[cellData.rowIndex]"
+              [dataSource]="rowDropdownItemsMap().get(cellData.data.sourceField)"
               [multiline]="true"
               [showDropDownButton]="true"
               [searchEnabled]="true"
               [showSelectionControls]="false"
               [value]="cellData.data.targetFields"
               [dropDownOptions]="{ showScrollbar: 'always' }"
-              (onValueChanged)="onTargetFieldsChanged(cellData.rowIndex, $event.value)"
+              (onValueChanged)="onTargetFieldsChanged(cellData.data.sourceField, $event.value)"
             >
               <div *dxTemplate="let group of 'customGroupTemplate'">
                 @if (group.key) {
@@ -108,7 +108,7 @@
                   class="tag-close-icon"
                   name="close"
                   size="xs"
-                  (click)="removeTag(cellData.rowIndex, tag.name, $event)"
+                  (click)="removeTag(cellData.data.sourceField, tag.name, $event)"
                 ></modus-wc-icon>
               </div>
             </dx-tag-box>

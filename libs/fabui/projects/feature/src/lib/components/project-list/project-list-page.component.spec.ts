@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
 import { ProjectsFacade, ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
-import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
+import { ProjectsFilterState } from '@hcworkspace/fabui/projects/models';
 describe('ProjectListPageComponent', () => {
 	let component: ProjectListPageComponent;
 	let fixture: ComponentFixture<ProjectListPageComponent>;

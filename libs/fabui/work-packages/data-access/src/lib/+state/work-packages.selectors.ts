@@ -27,12 +27,12 @@ const selectTotalWorkPackagesForProject = (projectId: string) =>
 
 const selectCompletedWorkPackagesForProject = (projectId: string) =>
   createSelector(getWorkPackages, (workPackages) =>
-    workPackages.filter((wp) => wp.project.id === projectId && wp.status === 'Complete').length
+    workPackages.filter((wp) => wp.project.id === projectId && wp.status === 'complete').length
   );
 
 const selectInProgressWorkPackagesForProject = (projectId: string) =>
   createSelector(getWorkPackages, (workPackages) =>
-    workPackages.filter((wp) => wp.project.id === projectId && wp.status === 'In Progress').length
+    workPackages.filter((wp) => wp.project.id === projectId && wp.status === 'in-progress').length
   );
 
 export const workPackagesQuery = {

@@ -48,7 +48,7 @@ import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { MultiWindowMessage, MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { ChangeMethod, ChangeType, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod, ChangeType, ConditionCriteria, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsHierarchy as WbsHierarchyVM,
@@ -83,6 +83,7 @@ import {
   ChooseBoxComponent,
   KeyboardEventKey,
   UserAppSettingManager,
+  ViewConditionInfo,
 } from '@hcworkspace/ecui/ui-common';
 
 import {
@@ -179,7 +180,7 @@ let messageSubject : Subject<MultiWindowMessage>;
 export async function estCompBeforeEachAsync() {
   const featureFlagsApiStub = {
     get featureFlagData$() {
-      return of({ Twine_LaborRateTables: true });
+      return of({});
     },
     get flagsLoaded$() {
       return of(true);
@@ -1542,7 +1543,6 @@ describe('EstimateComponent', () => {
     });
 
     it('should return true for item with labor cost ', () => {
-      component.featureEnableRateTables = true;
       const estimate = new Estimate('labor-estimate');
       const costType = new CostType(estimate, 'labor-type', 'Labor Type', 'LAB');
       costType.costCategory = CostCategory.Labor;
@@ -1564,31 +1564,6 @@ describe('EstimateComponent', () => {
 
       expect(result.isChoosableColumn).toBe(true);
       expect(result.canOpenChooser).toBe(true);
-      expect(result.isReadOnly).toBe(false);
-    });
-
-    it('should return false for labor cost when rate tables disabled', () => {
-      component.featureEnableRateTables = false;
-      const estimate = new Estimate('labor-disabled-estimate');
-      const costType = new CostType(estimate, 'labor-type-disabled', 'Labor Type', 'LAB', CostCategory.Labor);
-      estimate.costTypes.add(costType);
-
-      const estimateItem = new EstimateItem(estimate, 'labor-disabled-item');
-      const costItem = new CostItem(estimate, 'labor-disabled-cost');
-      costItem.costType = costType;
-      costItem.costTypeId = costType.id;
-      costItem.costCategory = costType.costCategory;
-      costItem.code = 'LABOR-DISABLED-CODE';
-      costItem.estimateItem = estimateItem;
-      costItem.itemId = estimateItem.id;
-      costType.costItems.add(costItem);
-      estimateItem.costItemsByCode[costType.code] = costItem;
-
-      const fieldName = EstimateItem.composeCostItemFieldName(costType, CostItem.nameof('code'));
-      const result = component.isChoosable(estimateItem, fieldName);
-
-      expect(result.isChoosableColumn).toBe(false);
-      expect(result.canOpenChooser).toBe(false);
       expect(result.isReadOnly).toBe(false);
     });
   });
@@ -1767,7 +1742,7 @@ describe('EstimateComponent', () => {
       const viewRow1 = new ViewRow(entity1);
       component.spreadSheetSelectedItemChanged(viewRow1);
 
-      entity1.type = TotalsPageRowItemType.CostType;
+      entity1.type = TotalsPageRowItemType.LedgerCostType;
       entity1.estimate = <any>{ totalsPageItemNetCostId: '1' };
       component.spreadSheetSelectedItemChanged(viewRow1);
 
@@ -1998,7 +1973,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('gotEstimateData', () => {
-    it('should load labor equipment data only when rate tables are enabled', () => {
+    it('should always load labor equipment data', () => {
       component.estimateStatusBar = {} as any;
       (component as any).customAutoCompleteEditor = {
         setCostTypes: jest.fn(),
@@ -2018,32 +1993,17 @@ describe('EstimateComponent', () => {
       } as any;
       const loadLabEqSpy = jest.spyOn(component as any, 'loadLabEqIntoEstimate').mockImplementation(() => {});
 
-      component.featureEnableRateTables = true;
       (component as any).gotEstimateData([], [], [], [], undefined, [], [], labEqAllData);
       expect(loadLabEqSpy).toHaveBeenCalledTimes(1);
-
-      loadLabEqSpy.mockClear();
-      component.featureEnableRateTables = false;
-      (component as any).gotEstimateData([], [], [], [], undefined, [], [], labEqAllData);
-      expect(loadLabEqSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('ngAfterViewInit', () => {
-    it('should include chooseCrew modal when rate tables are enabled', () => {
+    it('should include chooseCrew modal', () => {
       component.modalAdapters = [];
-      component.featureEnableRateTables = true;
       component.ngAfterViewInit();
       const chooseCrewAdapter = component.modalAdapters.find((adapter) => adapter.id === 'chooseCrew');
       expect(chooseCrewAdapter).toBeDefined();
-    });
-
-    it('should skip chooseCrew modal when rate tables are disabled', () => {
-      component.modalAdapters = [];
-      component.featureEnableRateTables = false;
-      component.ngAfterViewInit();
-      const chooseCrewAdapter = component.modalAdapters.find((adapter) => adapter.id === 'chooseCrew');
-      expect(chooseCrewAdapter).toBeUndefined();
     });
   });
 
@@ -2932,6 +2892,58 @@ describe('EstimateComponent', () => {
       expect(spySave).toHaveBeenCalledWith([{ id: "id", name: "already", type: "type"}]);
     });
 
+  });
+
+  describe('totals page view helpers', () => {
+    it('should build tabular conditions that exclude the ledger row types (InSetOfValues + not)', () => {
+      const conditions = EstimateComponent.getTabularTotalsPageConditions();
+
+      expect(conditions.length).toBe(1);
+      const cond = conditions[0];
+      expect(cond instanceof ViewConditionInfo).toBe(true);
+      expect(cond.fieldName).toBe(TotalsPageRowItem.nameof('type'));
+      expect(cond.criteria).toBe(ConditionCriteria.InSetOfValues);
+      expect(cond.not).toBe(true);
+      expect(cond.setOfValues).toContain(TotalsPageRowItemType.LedgerCostType);
+      expect(cond.setOfValues).toContain(TotalsPageRowItemType.LedgerSpacer);
+    });
+
+    it('should build ledger conditions that exclude the tabular row types (InSetOfValues + not)', () => {
+      const conditions = EstimateComponent.getLedgerTotalsPageConditions();
+
+      expect(conditions.length).toBe(1);
+      const cond = conditions[0];
+      expect(cond.criteria).toBe(ConditionCriteria.InSetOfValues);
+      expect(cond.not).toBe(true);
+      expect(cond.setOfValues).toEqual(
+        expect.arrayContaining([
+          TotalsPageRowItemType.TabularPercentOfNetCosts,
+          TotalsPageRowItemType.TabularPercentOfGrandCosts,
+          TotalsPageRowItemType.TabularNetCostsPerUnit,
+          TotalsPageRowItemType.TabularGrandCostsPerUnit,
+          TotalsPageRowItemType.TabularHours,
+          TotalsPageRowItemType.TabularSpacer,
+        ])
+      );
+    });
+
+    it('should hide the calculated hours column from the tabular insert-column chooser', () => {
+      const names = component.getTabularTotalsPageNonInsertableFieldInfoNames();
+
+      expect(names).toEqual([
+        TotalsPageRowItem.nameof('calculatedTotals') + '.quantity',
+        TotalsPageRowItem.nameof('percent'),
+      ]);
+    });
+
+    it('should hide the per-cost-type total columns from the ledger insert-column chooser', () => {
+      const costType = new CostType(component.estimate, 'ctMatId', 'Material', 'MAT', CostCategory.Material);
+      component.estimate.costTypes.add(costType);
+
+      const names = component.getLedgerTotalsPageNonInsertableFieldInfoNames();
+
+      expect(names).toContain(TotalsPageRowItem.nameof('calculatedTotalsByCostTypeCode') + '.MAT.total');
+    });
   });
 
   afterEach(() => {

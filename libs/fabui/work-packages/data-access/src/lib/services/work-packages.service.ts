@@ -2,13 +2,19 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
 import {
+  FilterElement,
+  FilterGroup,
+  GroupedSearchWorkPackagesRequest,
+  GroupedSearchWorkPackagesResponse,
   ICreateWorkPackageRequest,
-  ISearchWorkPackagesRequest,
   IUpdateWorkPackageRequest,
   IWorkPackage,
   PaginationMetadata,
+  SearchCriteria,
+  SearchWorkPackagesRequest,
+  SearchWorkPackagesResponse,
   WorkPackageCreationDefaults,
-} from '@hcworkspace/fabui/work-packages/model';
+} from '@hcworkspace/fabui/work-packages/models';
 import { map, Observable } from 'rxjs';
 import { WorkPackagesDataAccessConfig } from '../config/work-packages.config';
 
@@ -54,25 +60,47 @@ interface PatchWorkPackageRequest {
   operations: PatchOperation[];
 }
 
-type SearchWorkshopsResponse = PaginatedResponse<WorkshopResponse>;
-
-export type SearchWorkPackagesResponse = PaginatedResponse<IWorkPackage>;
-
 @Injectable({ providedIn: 'root' })
 export class WorkPackagesService {
   private readonly httpClient = inject(HttpClient);
   private readonly dataAccessConfig = inject(WorkPackagesDataAccessConfig);
 
   searchWorkPackages(
-    request: ISearchWorkPackagesRequest,
+    request: SearchWorkPackagesRequest,
     apiMessagesContext?: string
-  ): Observable<PaginatedResponse<IWorkPackage>> {
+  ): Observable<SearchWorkPackagesResponse> {
     const options = this.buildContextOptions(apiMessagesContext);
-    return this.httpClient.post<PaginatedResponse<IWorkPackage>>(
-      `${this.dataAccessConfig.corsaApiUrl}/workpackage/search`,
-      request,
-      options
-    );
+
+    return this.httpClient
+      .post<SearchWorkPackagesResponse>(`${this.dataAccessConfig.corsaApiUrl}/workpackage/search`, request, options)
+      .pipe(
+        map((result) => ({
+          ...result,
+          data: result.data ?? [],
+          pagination: result.pagination ?? {},
+        }))
+      );
+  }
+
+  getWorkPackageGrouping(
+    request: GroupedSearchWorkPackagesRequest,
+    apiMessagesContext?: string
+  ): Observable<GroupedSearchWorkPackagesResponse> {
+    const options = this.buildContextOptions(apiMessagesContext);
+
+    return this.httpClient
+      .post<GroupedSearchWorkPackagesResponse>(
+        `${this.dataAccessConfig.corsaApiUrl}/workpackage/search/grouped`,
+        request,
+        options
+      )
+      .pipe(
+        map((result) => ({
+          ...result,
+          data: result.data ?? [],
+          pagination: result.pagination ?? {},
+        }))
+      );
   }
 
   getWorkPackage(id: string, apiMessagesContext?: string): Observable<IWorkPackage> {
@@ -101,18 +129,55 @@ export class WorkPackagesService {
     );
   }
 
-  // Backward-compatible wrappers used by the current NgRx effects
+  /**
+   * Search work packages filtered by project ID.
+   * @param projectId - The project ID to filter by
+   * @param request - The search request (additional filters are merged via AND)
+   * @param apiMessagesContext - Optional API messages context
+   */
   getWorkPackagesByProject(
     projectId: string,
-    request: ISearchWorkPackagesRequest,
+    request: SearchWorkPackagesRequest,
     apiMessagesContext?: string
   ): Observable<SearchWorkPackagesResponse> {
-    return this.searchWorkPackages({ ...request, projectId }, apiMessagesContext);
+    // Build project ID filter condition
+    const projectIdCondition = {
+      field: 'project.id',
+      operator: 'eq',
+      values: [projectId],
+    };
+
+    // Merge with existing filters using AND logic
+    const existingProjectFilters: FilterElement[] = request.search?.filters
+      ? [
+          {
+            group: request.search.filters.group,
+            conditions: request.search.filters.conditions,
+          },
+        ]
+      : [];
+
+    const mergedFilters: FilterGroup = {
+      group: 'AND',
+      conditions: [projectIdCondition, ...existingProjectFilters],
+    };
+
+    const updatedSearch: SearchCriteria = {
+      ...(request.search ?? {}),
+      filters: mergedFilters,
+    };
+
+    const updatedRequest: SearchWorkPackagesRequest = {
+      ...request,
+      search: updatedSearch,
+    };
+
+    return this.searchWorkPackages(updatedRequest, apiMessagesContext);
   }
 
   // Backward-compatible wrappers used by the current NgRx effects
   getAllWorkPackages(
-    request: ISearchWorkPackagesRequest,
+    request: SearchWorkPackagesRequest,
     apiMessagesContext?: string
   ): Observable<SearchWorkPackagesResponse> {
     return this.searchWorkPackages(request, apiMessagesContext);
@@ -160,9 +225,9 @@ export class WorkPackagesService {
     );
   }
 
-  searchWorkshops(request: SearchWorkshopsRequest = {}, apiMessagesContext?: string): Observable<SearchWorkshopsResponse> {
+  searchWorkshops(request: SearchWorkshopsRequest = {}, apiMessagesContext?: string): Observable<PaginatedResponse<WorkshopResponse>> {
     const options = this.buildContextOptions(apiMessagesContext);
-    return this.httpClient.post<SearchWorkshopsResponse>(`${this.dataAccessConfig.corsaApiUrl}/workshop/search`, request, options);
+    return this.httpClient.post<PaginatedResponse<WorkshopResponse>>(`${this.dataAccessConfig.corsaApiUrl}/workshop/search`, request, options);
   }
 
   private toPatchWorkPackageRequest(request: IUpdateWorkPackageRequest): PatchWorkPackageRequest {
