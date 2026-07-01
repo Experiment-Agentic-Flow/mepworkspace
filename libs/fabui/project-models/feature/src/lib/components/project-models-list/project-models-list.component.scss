@@ -1,13 +1,18 @@
-ul.project-models--list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  & li {
+:host ::ng-deep .project-models--accordion {
+  .modus-wc-collapse {
+    background-color: transparent;
+  }
+  ul.project-models--list {
+    list-style: none;
     margin: 0;
     padding: 0;
-    border-bottom: 1px solid var(--fab-color-border-default);
-    &:last-child {
-      border-bottom: none;
+    & li {
+      margin: 0;
+      padding: 0;
+      border-bottom: 1px solid var(--fab-color-border-default);
+      &:last-child {
+        border-bottom: none;
+      }
     }
   }
 }

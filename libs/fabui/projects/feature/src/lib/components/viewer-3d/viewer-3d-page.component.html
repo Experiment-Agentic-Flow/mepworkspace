@@ -11,7 +11,7 @@
 
   <ng-container fabuiPageSplitPanel>
     @if (activeTool() === 'project-models') {
-      handle project models...
+      <fabui-project-models [projectId]="projectId()" [context]="'project-viewer-3d'"></fabui-project-models>
     }
     @if (activeTool() === 'assemblies') {
       handle assemblies...
