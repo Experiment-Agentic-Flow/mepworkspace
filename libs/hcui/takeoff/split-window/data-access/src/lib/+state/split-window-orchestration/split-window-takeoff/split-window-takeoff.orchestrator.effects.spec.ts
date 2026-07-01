@@ -348,6 +348,24 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
     });
 
+    it('should publish broadcastTakeoffSuccess via broadcastService when isWindowDrawingDetached is true and createAssemblySuccess action is dispatched', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      const assemblyView = {
+        header: { itemDescription: 'assembly_description' },
+        components: [],
+      } as any;
+      actions$ = hot('a', {
+        a: EstimateTakeoffActions.createAssemblySuccess({ assemblyView }),
+      });
+
+      effects.takeoffLineItemSuccess$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastTakeoffSuccess({ description: assemblyView.header.itemDescription })
+        );
+      });
+    });
+
     it('should not publish broadcastTakeoffSuccess via broadcastService when isWindowDrawingDetached is false', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const selectedLineItemId = { itemDescription: 'line_item_id' } as EstimateLineItem;

@@ -39,7 +39,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLineHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasHighlighterLine']");
     private By _byLinkedView = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLinkedView']");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
-    private By _byMeasurementSummaryDownloadButton = By.CssSelector("[title=\"Download Measurement Summary\"]");
+    private By _byMeasurementSummaryDownloadButton = By.CssSelector("[data-test-id=\"download-measurement-summary\"]");
     private By _byMeasurementSummaryToolbarButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
     private By _byNoteAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolNote']");
     private By _byPenAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPen']");

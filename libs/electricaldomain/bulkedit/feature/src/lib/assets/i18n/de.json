@@ -135,6 +135,7 @@
             "description": "Beschreibung",
             "loadType": "Lasttyp",
             "isDomesticLighting": "Haushaltsbeleuchtung Stromkreis",
+            "is30mARcdRequired": "30mA RCD Erforderlich",
             "socketUsedByInstructedOrSkilledPerson": "Steckdose — Geschultes/Qualifiziertes Personal",
             "socketNotInDwelling": "Steckdose nicht in Wohngebäude",
             "socketUsedUnderSupervision": "Steckdose unter Aufsicht",
@@ -164,6 +165,19 @@
         "dutyOrStandby": {
             "duty": "Betrieb",
             "standby": "Bereitschaft"
+        }
+    },
+    "distributionBoard": {
+        "emptyState": "Keine Verteilungen für dieses Projekt gefunden.",
+        "loadingState": "Verteilungen werden geladen...",
+        "columns": {
+            "ConnectionTypeDisplayName": "Verbindungsname",
+            "DiversityModeDisplayName": "Diversitätsmodus",
+            "DescriptionDisplayName": "Beschreibung",
+            "name": "Name",
+            "description": "Beschreibung",
+            "discriminator": "Typ",
+            "id": "ID"
         }
     }
 }

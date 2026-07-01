@@ -75,6 +75,7 @@ import { API_SERVICE_BASE_URI } from './tokens';
 import {
   WorkPackagesDataAccessConfig,
 } from '@hcworkspace/fabui/work-packages/data-access';
+import { ProjectModelsDataAccessConfig } from '@hcworkspace/fabui/project-models/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -158,12 +159,20 @@ import {
     },
     {
       provide: Viewer3DDataAccessConfig,
-      useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({ corsaApiUrl }),
+      useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({
+        corsaApiUrl,
+        remoteEntry: environment.fab3dRemoteEntry,
+      }),
       deps: [API_SERVICE_BASE_URI],
     },
     {
       provide: WorkPackagesDataAccessConfig,
       useFactory: (corsaApiUrl: string): WorkPackagesDataAccessConfig => ({ corsaApiUrl }),
+      deps: [API_SERVICE_BASE_URI],
+    },
+    {
+      provide: ProjectModelsDataAccessConfig,
+      useFactory: (corsaApiUrl: string): ProjectModelsDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
     provideWebStorage(webStorageConfig),

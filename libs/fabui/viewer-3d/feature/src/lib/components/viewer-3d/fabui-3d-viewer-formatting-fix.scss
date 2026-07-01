@@ -6,7 +6,7 @@
 
 :host ::ng-deep {
   /* Main container: vertical flex layout */
-  tc-fab-viewer-3d [data-testid="formatting-settings"] {
+  tc-fab-viewer-3d [data-testid='formatting-settings'] {
     display: flex !important;
     flex-direction: column !important;
     gap: 0.5rem !important; /* gap-y-2 */
@@ -36,7 +36,7 @@
   }
 
   /* Two-column layout: w-1/2 */
-  tc-fab-viewer-3d .input-group > div.flex > div[class*="w-1/2"] {
+  tc-fab-viewer-3d .input-group > div.flex > div[class*='w-1/2'] {
     width: 50% !important;
     flex: 0 0 50% !important;
   }
@@ -56,14 +56,14 @@
   }
 
   /* Unit System selector (first dropdown) */
-  tc-fab-viewer-3d [data-testid="formatting-settings"] > fieldset {
+  tc-fab-viewer-3d [data-testid='formatting-settings'] > fieldset {
     display: block !important;
     border: none !important;
     padding: 0 !important;
     margin: 0 0 0.5rem 0 !important;
   }
 
-  tc-fab-viewer-3d [data-testid="formatting-settings"] > fieldset legend {
+  tc-fab-viewer-3d [data-testid='formatting-settings'] > fieldset legend {
     display: block !important;
     font-size: 13px !important;
     font-weight: 500 !important;
@@ -72,13 +72,13 @@
   }
 
   /* Same Measurement Unit toggle row */
-  tc-fab-viewer-3d [data-testid="formatting-settings"] > div.flex.gap-2 {
+  tc-fab-viewer-3d [data-testid='formatting-settings'] > div.flex.gap-2 {
     display: flex !important;
     gap: 0.5rem !important;
     align-items: center !important;
   }
 
-  tc-fab-viewer-3d [data-testid="formatting-settings"] > div.flex.gap-2 label {
+  tc-fab-viewer-3d [data-testid='formatting-settings'] > div.flex.gap-2 label {
     font-size: 13px !important;
     font-weight: 400 !important;
     color: #252a2e !important;
@@ -86,7 +86,7 @@
   }
 
   /* Column headers */
-  tc-fab-viewer-3d [data-testid="formatting-settings"] > div.flex.w-full.pt-2 {
+  tc-fab-viewer-3d [data-testid='formatting-settings'] > div.flex.w-full.pt-2 {
     display: flex !important;
     gap: 1rem !important; /* gap-4 */
     padding-top: 0.5rem !important; /* pt-2 */
@@ -96,9 +96,8 @@
     margin-bottom: 0.5rem !important;
   }
 
-  tc-fab-viewer-3d [data-testid="formatting-settings"] > div.flex.w-full.pt-2 span[class*="w-1/2"] {
+  tc-fab-viewer-3d [data-testid='formatting-settings'] > div.flex.w-full.pt-2 span[class*='w-1/2'] {
     width: 50% !important;
     flex: 0 0 50% !important;
   }
 }
-

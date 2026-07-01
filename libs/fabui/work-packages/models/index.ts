@@ -8,3 +8,6 @@ export * from './filter-group.model';
 export * from './search-criteria.model';
 export * from './search-workpackages-request.model';
 export * from './search-workpackages-response.model';
+export * from './grouped-workpackages-data.model';
+export * from './grouped-search-workpackages-request.model';
+export * from './grouped-search-workpackages-response.model';

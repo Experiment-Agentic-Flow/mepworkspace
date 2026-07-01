@@ -1,0 +1,29 @@
+{
+  "name": "fabui-project-models-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/project-models/data-access/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["domain:fabui", "type:data-access", "scope:fabui-project-models"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/project-models/data-access/**/*.ts", "libs/fabui/project-models/data-access/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/project-models/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-project-models-data-access"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  }
+}

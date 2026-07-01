@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { type Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { LayoutMenuFacade } from './layout-menu.facade';
@@ -12,6 +13,7 @@ describe('FabuiDesignLoginLicenseOrchestrationEffects', () => {
   let actions$: Observable<any>;
   let mockRouter: jest.Mocked<Router>;
   let mockLayoutMenuFacade: jest.Mocked<LayoutMenuFacade>;
+  let mockMepToastService: jest.Mocked<MepToastService>;
 
   const createCustomer = (overrides: Partial<Customer> = {}): Customer => ({
     accountId: 'ACC-1',
@@ -33,12 +35,17 @@ describe('FabuiDesignLoginLicenseOrchestrationEffects', () => {
       setLayoutMenuVisibility: jest.fn(),
     } as any;
 
+    mockMepToastService = {
+      error: jest.fn(),
+    } as any;
+
     TestBed.configureTestingModule({
       providers: [
         FabuiDesignLoginLicenseOrchestrationEffects,
         provideMockActions(() => actions$),
         { provide: Router, useValue: mockRouter },
         { provide: LayoutMenuFacade, useValue: mockLayoutMenuFacade },
+        { provide: MepToastService, useValue: mockMepToastService },
       ],
     });
 
@@ -83,25 +90,40 @@ describe('FabuiDesignLoginLicenseOrchestrationEffects', () => {
     );
   });
 
-  it('should navigate to apiError on LoadCustomersToSelectFailure', async () => {
+  it('should show toast and navigate to login on LoadCustomersToSelectFailure', async () => {
     actions$ = of(CustomerActions.LoadCustomersToSelectFailure({ error: new Error('customers failed') }));
 
     await firstValueFrom(effects.loginLicenseFailure$);
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['apiError']);
+    expect(mockMepToastService.error).toHaveBeenCalledWith(
+      'Failed to load customer or license information. Please try again.',
+      'loginLicenseFailure',
+      10000
+    );
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['login']);
   });
 
-  it('should navigate to apiError on NoCustomerAvailable', async () => {
+  it('should show toast and navigate to login on NoCustomerAvailable', async () => {
     actions$ = of(CustomerActions.NoCustomerAvailable());
 
     await firstValueFrom(effects.loginLicenseFailure$);
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['apiError']);
+    expect(mockMepToastService.error).toHaveBeenCalledWith(
+      'No customer accounts available for this user.',
+      'loginLicenseFailure',
+      10000
+    );
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['login']);
   });
 
-  it('should navigate to apiError on loadLicenseFailure', async () => {
+  it('should show toast and navigate to login on loadLicenseFailure', async () => {
     actions$ = of(LicenseActions.loadLicenseFailure({ error: new Error('license failed') }));
 
     await firstValueFrom(effects.loginLicenseFailure$);
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['apiError']);
+    expect(mockMepToastService.error).toHaveBeenCalledWith(
+      'Failed to load customer or license information. Please try again.',
+      'loginLicenseFailure',
+      10000
+    );
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['login']);
   });
 
   it('should set layout menu visibility when AutoSelectCustomer flow ends with loadLicenseSuccess', () => {
