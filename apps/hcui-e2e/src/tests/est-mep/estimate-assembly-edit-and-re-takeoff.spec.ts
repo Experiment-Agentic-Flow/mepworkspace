@@ -10,6 +10,12 @@ import type { IEstimateLineItem } from "../../core/configuration/types";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
+import {
+  assertRowFieldValuesForDescription,
+  assertSingleAuditRowMatches,
+  type AuditTrailRowExpectation,
+  stashIdsForCleanup,
+} from "../../utils/audit-trail-assertions";
 
 /**
  * HON-38421 — Edit a count-based Trimble assembly takeoff and re-take it off
@@ -118,64 +124,6 @@ import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
  */
 
 /**
- * Cell expectations for a single audit-trail row, split by type so the
- * normalisation logic mirrors `verifyRowFromBackend`'s shape (numeric
- * cells normalise empty → 0 + currency stripping; text cells compare
- * verbatim).
- */
-interface AuditTrailRowExpectation {
-  readonly text: Readonly<Record<string, string>>;
-  readonly numeric: Readonly<Record<string, number>>;
-}
-
-/**
- * Assert that the **single** audit-trail row matching `description`
- * carries the expected cell values. Polls until the snapshot matches
- * within the timeout; mirrors HON-38340's inline check but factored out
- * so the three audit-trail checks in this spec stay readable.
- *
- * Caller contract: the description must match **exactly one** row at
- * call time. The internal poll uses `getCellValuesForRow` which returns
- * the FIRST match, so callers must not invoke this helper when the
- * audit trail carries duplicate rows (use
- * {@link assertRowCountsForDescription} for the 2-row case after
- * re-takeoff).
- */
-async function assertSingleAuditRowMatches(
-  auditTrail: AuditTrailGridPage,
-  description: string,
-  expected: AuditTrailRowExpectation
-): Promise<void> {
-  const textFields = Object.keys(expected.text);
-  const numericFields = Object.keys(expected.numeric);
-  const allFields = [...textFields, ...numericFields];
-
-  await expect
-    .poll(
-      async () => {
-        const snapshot = await auditTrail.getCellValuesForRow(
-          description,
-          allFields
-        );
-        if (snapshot === null) return null;
-        const normalised: Record<string, string | number> = {};
-        for (const field of textFields) {
-          normalised[field] = snapshot[field];
-        }
-        for (const field of numericFields) {
-          // Empty cell normalises to 0 (mirrors the contract HON-38253 /
-          // HON-38322 / HON-38340 use).
-          normalised[field] =
-            snapshot[field] === "" ? 0 : Number(snapshot[field]);
-        }
-        return normalised;
-      },
-      { timeout: 60_000 }
-    )
-    .toEqual({ ...expected.text, ...expected.numeric });
-}
-
-/**
  * Assert that the set of `count` values across every audit-trail row
  * matching `description` equals `expectedCounts` (compared
  * order-independently). Used after the re-takeoff commit, when the
@@ -220,35 +168,12 @@ async function assertRowCountsForDescription(
   description: string,
   expectedCounts: readonly number[]
 ): Promise<void> {
-  const sortedExpected = [...expectedCounts].sort((a, b) => a - b);
-  await expect
-    .poll(
-      async () => {
-        const rows = await auditTrail.grid
-          .locator(".dx-data-row")
-          .evaluateAll((rowEls) =>
-            rowEls.map((row) => ({
-              description: (
-                row.querySelector('[data-test-field="itemDescription"]')
-                  ?.textContent ?? ""
-              ).trim(),
-              count: (
-                row.querySelector('[data-test-field="count"]')?.textContent ??
-                ""
-              ).trim(),
-            }))
-          );
-        const matchingCounts: number[] = [];
-        for (const row of rows) {
-          if (row.description === description) {
-            matchingCounts.push(row.count === "" ? 0 : Number(row.count));
-          }
-        }
-        return matchingCounts.sort((a, b) => a - b);
-      },
-      { timeout: 60_000 }
-    )
-    .toEqual(sortedExpected);
+  await assertRowFieldValuesForDescription(
+    auditTrail,
+    description,
+    "count",
+    expectedCounts
+  );
 }
 
 test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
@@ -311,30 +236,12 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
    * dedupes already-deleted ids) and is more robust against future
    * changes to the cascade contract.
    */
-  function stashIdsForCleanup(lineItem: IEstimateLineItem): void {
-    if (!lineItemIdsForCleanup) {
-      throw new Error(
-        "[EstimateAssemblyEditAndReTakeoff] stashIdsForCleanup() called " +
-          "before beforeEach initialised the cleanup Set. Did a test " +
-          "skip beforeEach?"
-      );
-    }
-    lineItemIdsForCleanup.add(lineItem.id);
-    // `children` is now typed on `IEstimateLineItem` as
-    // `readonly IEstimateLineItem[] | undefined`, so the loop iterates
-    // typed `IEstimateLineItem` values directly — no per-call cast or
-    // ad-hoc `{ id?: unknown }` narrowing. The `child.id` guard stays
-    // because the interface lists `id` as a required string while
-    // orchestrator responses have historically returned empty-string
-    // ids on partially-failed sagas (truthy check excludes both empty
-    // strings and the impossible-but-cheap-to-check missing case).
-    if (lineItem.children) {
-      for (const child of lineItem.children) {
-        if (child.id) {
-          lineItemIdsForCleanup.add(child.id);
-        }
-      }
-    }
+  function stashIdsForCleanupLocal(lineItem: IEstimateLineItem): void {
+    stashIdsForCleanup(
+      lineItemIdsForCleanup,
+      lineItem,
+      "EstimateAssemblyEditAndReTakeoff"
+    );
   }
 
   test("edit a count assembly takeoff and re-take it off from Estimate Assemblies tab", async ({
@@ -410,25 +317,21 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // pick the matching result, click Takeoff, fill Count, Commit.
     //
     // Endpoint
-    //   The Commit click dispatches the unified
-    //   `assemblySelectedForTakeoff` action which eventually fires
-    //   `POST .../v2/assemblylineitem` (the same endpoint the
-    //   audit-trail Re-takeoff in Step 8 uses). We capture the
-    //   response body so cleanup has the parent + child ids.
-    //
-    // Anchor
-    //   `(?:\?|$)` keeps the regex from matching the
-    //   `/v2/assemblylineitem/update` or `/calculate-pricelabor`
-    //   siblings.
+    //   dev:   POST /estimatelineitem/v1/{estimateId}/assemblies/create
+    //   stage: POST /estimatelineitem/v2/assemblylineitem
+    //   Both environments supported via OR predicate; response shape
+    //   normalised to IEstimateLineItem inline below.
     const assembliesTab = await estimatePage.openAssembliesTab();
     await assembliesTab.ensureTrimbleAssembliesProvider();
     await assembliesTab.search(assemblyDescription);
     await assembliesTab.selectResultByDescription(assemblyDescription);
 
     const seedResponsePromise = page.waitForResponse(
-      (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) &&
-        resp.request().method() === "POST",
+      (resp: any) =>
+        (
+          /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) ||
+          /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url())
+        ) && resp.request().method() === "POST",
       { timeout: 60_000 }
     );
 
@@ -446,9 +349,19 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
           `${seedRawResponse.status()} ${seedRawResponse.statusText()} — ${body}`
       );
     }
-    const seedLineItem =
-      (await seedRawResponse.json()) as IEstimateLineItem;
-    stashIdsForCleanup(seedLineItem);
+    const seedJson = await seedRawResponse.json();
+    const seedLineItem: IEstimateLineItem = seedJson?.header
+      ? {
+          id: seedJson.header?.id ?? "",
+          estimateId: sharedTakeoffEstimate.estimateId,
+          itemDescription: seedJson.header?.itemDescription,
+          children: (seedJson.components ?? []).map((c: { id?: string }) => ({
+            id: c.id ?? "",
+            estimateId: sharedTakeoffEstimate.estimateId,
+          })),
+        }
+      : (seedJson as IEstimateLineItem);
+    stashIdsForCleanupLocal(seedLineItem);
 
     expect(
       seedLineItem.id,
@@ -520,7 +433,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // `await` so a 4xx surfaces the server's actual body instead of
     // a generic listener timeout.
     const editResponse = page.waitForResponse(
-      (resp) =>
+      (resp: any) =>
         /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(
           resp.url()
         ) && resp.request().method() === "POST",
@@ -611,13 +524,14 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
       await estimatePage.openEstimateAssembliesTab();
     await estimateAssembliesTab.selectRowByDescription(editedDescription);
 
-    // Register the create-POST listener for the re-takeoff. Same
-    // end-of-path anchor we use everywhere else (`(?:\?|$)`) so the
-    // price-labor and replace siblings do not match.
+    // Register the create-POST listener for the re-takeoff.
+    // Same OR predicate as the seed — supports both v1 (dev) and v2 (stage).
     const reTakeoffResponse = page.waitForResponse(
-      (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) &&
-        resp.request().method() === "POST",
+      (resp: any) =>
+        (
+          /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) ||
+          /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url())
+        ) && resp.request().method() === "POST",
       { timeout: 60_000 }
     );
 
@@ -644,8 +558,18 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
           `${reTakeoffRawResponse.status()} ${reTakeoffRawResponse.statusText()} — ${body}`
       );
     }
-    const reTakeoffLineItem =
-      (await reTakeoffRawResponse.json()) as IEstimateLineItem;
+    const reTakeoffJson = await reTakeoffRawResponse.json();
+    const reTakeoffLineItem: IEstimateLineItem = reTakeoffJson?.header
+      ? {
+          id: reTakeoffJson.header?.id ?? "",
+          estimateId: sharedTakeoffEstimate.estimateId,
+          itemDescription: reTakeoffJson.header?.itemDescription,
+          children: (reTakeoffJson.components ?? []).map((c: { id?: string }) => ({
+            id: c.id ?? "",
+            estimateId: sharedTakeoffEstimate.estimateId,
+          })),
+        }
+      : (reTakeoffJson as IEstimateLineItem);
     expect(
       reTakeoffLineItem.id,
       "Re-takeoff POST must return a parent line item id distinct from " +
@@ -654,7 +578,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
         "estimate."
     ).toBeTruthy();
     expect(reTakeoffLineItem.id).not.toBe(seedLineItem.id);
-    stashIdsForCleanup(reTakeoffLineItem);
+    stashIdsForCleanupLocal(reTakeoffLineItem);
 
     // Panel auto-closes once the create succeeds.
     await expect(reTakeoffPanel.panel).toBeHidden({ timeout: 30_000 });
