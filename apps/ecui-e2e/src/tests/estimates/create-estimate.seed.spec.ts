@@ -22,22 +22,14 @@
  * deletes Estimates via the UI.
  */
 
-import { test, expect } from "../../core/configuration/fixtures";
-import { loginToSite } from "../../auth/login-helper";
+import { test, expect } from "../../fixtures/index";
 import { EstimatesPage } from "../../pages/estimates.page";
 
 test.setTimeout(90_000);
 
 test.describe("Estimate seed", () => {
-  test("lands on the authenticated Estimates page", async ({
-    page,
-    getLogin,
-    envConfig,
-  }) => {
-    const login = getLogin("ProjectOwner");
-    await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
-
-    const estimates = new EstimatesPage(page);
+  test("lands on the authenticated Estimates page", async ({ loggedInPage }) => {
+    const estimates = new EstimatesPage(loggedInPage);
     await estimates.goto();
 
     // Verify we are on the Estimates page
