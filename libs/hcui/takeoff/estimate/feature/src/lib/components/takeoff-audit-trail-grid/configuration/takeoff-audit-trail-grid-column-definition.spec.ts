@@ -27,9 +27,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let hcuiWbsApi: HcuiWbsApi;
   let hcuiEstimatesApi: HcuiEstimatesApi;
   let drawingsApi: DrawingsApi;
-  const translocoLocaleServiceStub = <any>{
-    localizeNumber() {},
-  };
+  let translocoLocaleServiceStub: TranslocoLocaleService;
 
   beforeEach(() => {
     translocoService = MockService(TranslocoService, {
@@ -49,6 +47,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       allActiveDrawings: signal([]),
+    });
+    translocoLocaleServiceStub = MockService(TranslocoLocaleService, {
+      localizeNumber: jest.fn(),
     });
     const wbsColumnFactory = MockService(WbsColumnFactory, {
       createColumns: () => [],
@@ -451,6 +452,34 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       // Assert
       expect(isValid).toBe(true);
       expect(rule.message).toBe('caption');
+    });
+  });
+
+  describe('customize text', () => {
+    it('should format net price with two decimal places', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const localizeNumberSpy = jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('1.12');
+
+      const result = definitions.netPrice.customizeText({ value: 1.1234 });
+
+      expect(localizeNumberSpy).toHaveBeenCalledWith(1.1234, 'decimal', undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      expect(result).toBe('1.12');
+    });
+
+    it('should format labor with three decimal places', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const localizeNumberSpy = jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('1.123');
+
+      const result = definitions.labor.customizeText({ value: 1.1234 });
+
+      expect(localizeNumberSpy).toHaveBeenCalledWith(1.1234, 'decimal', undefined, {
+        minimumFractionDigits: 3,
+        maximumFractionDigits: 3,
+      });
+      expect(result).toBe('1.123');
     });
   });
 
