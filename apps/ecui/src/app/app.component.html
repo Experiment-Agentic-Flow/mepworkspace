@@ -6,10 +6,3 @@
   <snackbar></snackbar>
 </div>
 
-<twineworkspace-spinner
-  [loading]="
-    !isCustomersPage &&
-    ((importInProgress$ | async) || ((customerLoaded$ | async) === false && (authSessionAcquired$ | async) === false))
-  "
-></twineworkspace-spinner>
-
