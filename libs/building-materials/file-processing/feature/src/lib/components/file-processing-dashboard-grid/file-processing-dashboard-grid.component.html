@@ -12,6 +12,7 @@
     [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
     [showRowLines]="true"
     [showColumnLines]="false"
+    [repaintChangesOnly]="true"
     (onCellPrepared)="onGroupCellPrepared($event)"
     (onRowExpanded)="onRowExpanded($event)"
     (onRowCollapsed)="onRowCollapsed($event)"
