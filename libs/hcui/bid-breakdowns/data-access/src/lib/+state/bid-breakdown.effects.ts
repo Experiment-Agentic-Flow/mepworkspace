@@ -100,7 +100,7 @@ export class BidBreakdownEffects {
   createBidBreakdownCalculationHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BidBreakdownActions.createBidBreakdownCalculationHub),
-      map(() => {
+      switchMap(() => {
         const hubConfig = {
           url: `${this.bidBreakdownCalculationHub.url}?estimateId=${this.estimatesApi.selectedEstimateId()}`,
           hubName: this.bidBreakdownCalculationHub.hubName,
@@ -108,14 +108,11 @@ export class BidBreakdownEffects {
         };
 
         const existingHub = ngrxSignalr.findHub(hubConfig);
-        if (existingHub) {
-          return ngrxSignalr.startSignalRHub({ url: hubConfig.url, hubName: hubConfig.hubName });
-        }
-
-        return ngrxSignalr.createSignalRHub({
-          ...hubConfig,
-          automaticReconnect: true,
-        });
+        return of(
+          existingHub
+            ? ngrxSignalr.startSignalRHub({ url: hubConfig.url, hubName: hubConfig.hubName })
+            : ngrxSignalr.createSignalRHub(hubConfig)
+        );
       })
     )
   );
