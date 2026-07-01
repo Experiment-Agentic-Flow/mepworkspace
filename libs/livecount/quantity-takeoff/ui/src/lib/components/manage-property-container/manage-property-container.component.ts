@@ -193,7 +193,8 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
       isCustomProperty: true,
       activatedDate: new Date(),
     };
-    this.draggableActiveColumnsList = [...this.draggableActiveColumnsList, customProperty];
+    this.activeColumnsList = [...this.activeColumnsList, customProperty];
+    this.categorizeActiveColumn(customProperty.id);
     this.isInlineEditInProgress.set(false);
     this.draggableActiveList?.scrollToBottom();
   }
