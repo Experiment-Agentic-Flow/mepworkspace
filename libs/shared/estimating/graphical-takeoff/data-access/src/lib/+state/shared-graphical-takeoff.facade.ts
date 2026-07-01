@@ -366,7 +366,7 @@ export class SharedGraphicalTakeoffFacade {
   setRightCanvasPanel(rightCanvasPanelData: RightCanvasPanelData) {
     this.rightCanvasPanelData.update((existingNav) => {
       if (existingNav && existingNav.id !== rightCanvasPanelData.id) {
-        existingNav.onClose();
+        existingNav.onClose?.(true);
       }
 
       return rightCanvasPanelData;
