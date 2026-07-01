@@ -98,6 +98,7 @@ import { ProcurementProjectsStateService } from './module-services/procurement-p
 import { SearchFeatureStateService } from './module-services/search-feature-state.service';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
+import { of } from 'rxjs';
 
 @NgModule({
   declarations: [AppComponent],
@@ -109,7 +110,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     {
       provide: DISTRIBUTOR_MANAGEMENT_CONFIG,
       useFactory: () => ({
-        showRelationsAdditionalColumns: env.environment.features.showRelationsAdditionalColumns,
+        showRelationsAdditionalColumns$: of(env.environment.features.showRelationsAdditionalColumns),
         requestSupplierFromAddress: env.environment.requestSupplierFromAddress,
         requestSupplierFromName: env.environment.requestSupplierFromName,
         requestSupplierToAddress: env.environment.requestSupplierToAddress,

@@ -22,7 +22,7 @@ describe('RequestDistributorComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   const distributorConfig: DistributorManagementConfig = {
-    showRelationsAdditionalColumns: false,
+    showRelationsAdditionalColumns$: of(false),
     requestSupplierFromAddress: 'noreply@trimble.com',
     requestSupplierFromName: 'Trade Service',
     requestSupplierToAddress: 'supplier-pricing-new-distributor-requests-test-ug@trimble.com',

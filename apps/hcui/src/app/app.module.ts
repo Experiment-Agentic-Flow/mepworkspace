@@ -224,6 +224,7 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
+import { of } from 'rxjs';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -233,7 +234,7 @@ const providers: EnvironmentProviders | Provider = [
   {
     provide: DISTRIBUTOR_MANAGEMENT_CONFIG,
     useFactory: () => ({
-      showRelationsAdditionalColumns: env.environment.features.showRelationsAdditionalColumns,
+      showRelationsAdditionalColumns$: of(env.environment.features.showRelationsAdditionalColumns),
       requestSupplierFromAddress: env.environment.requestSupplierFromAddress,
       requestSupplierFromName: env.environment.requestSupplierFromName,
       requestSupplierToAddress: env.environment.requestSupplierToAddress,
