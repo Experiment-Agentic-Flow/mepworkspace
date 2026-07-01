@@ -3,13 +3,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ProjectModelsFacade } from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
-import { ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse, ModusWcDropdownMenu, ModusWcMenuItem } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({
   selector: 'fabui-project-models-list',
   standalone: true,
-  imports: [ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse, FabuiLayoutComponent, RouterLink],
+  imports: [ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse, ModusWcDropdownMenu, ModusWcMenuItem, FabuiLayoutComponent, RouterLink],
   templateUrl: './project-models-list.component.html',
   styleUrl: './project-models-list.component.scss',
 })
@@ -23,7 +23,6 @@ export class ProjectModelsListComponent {
   readonly models = toSignal(this.facade.models$, { initialValue: [] as IModel[] });
   readonly loading = toSignal(this.facade.loading$, { initialValue: false });
 
-  // TODO: fetch fabrication and other models separately so we can handle pagination and filtering for each group (when api is ready)
   readonly fabricationModels = computed(() => this.models());
   readonly otherModels = computed(() => this.models());
 
