@@ -52,6 +52,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   progressStages = Object.keys(TransitionStatusEnum);
   integrationTypes = Object.keys(IntegrationTypeEnum);
   TransitionStatusEnum = TransitionStatusEnum;
+  IntegrationTypeEnum = IntegrationTypeEnum;
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
   pendingStatus: string = IntegrationStatusEnum.Pending.toString();
 

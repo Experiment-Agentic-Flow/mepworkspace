@@ -37,7 +37,7 @@
           </div>
 
           <modus-wc-badge
-            *ngIf="step.status === onHoldStatus"
+            *ngIf="step.status === StepperItemStatus.OnHold"
             color="warning"
             size="md"
             variant="outlined">
@@ -45,7 +45,7 @@
           </modus-wc-badge>
         </div>
 
-        <div *ngIf="hasChildren(step) && step.status === currentStatus" class="sub-stepper-container">
+        <div *ngIf="hasChildren(step) && step.status === StepperItemStatus.Current" class="sub-stepper-container">
           <span class="progress-line-vertical"></span>
           
           <div *ngFor="let childStep of step.children" class="sub-step-row">
@@ -57,7 +57,7 @@
               <modus-wc-icon custom-class="custom-icon-size" name="hail" size="sm"></modus-wc-icon>
             </modus-wc-button>
 
-            <modus-wc-button *ngIf="childStep.status === todoStatus" color="tertiary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled"></modus-wc-button>
+            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.ToDo" color="tertiary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled"></modus-wc-button>
           </div>
         </div>
       </div>
