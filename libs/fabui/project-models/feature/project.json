@@ -1,0 +1,34 @@
+{
+  "name": "fabui-project-models-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/project-models/feature/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["domain:fabui", "type:feature", "scope:fabui-project-models"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/project-models/feature/jest.config.ts",
+        "tsConfig": "libs/fabui/project-models/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-project-models-feature"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/fabui/project-models/feature/**/*.ts",
+          "libs/fabui/project-models/feature/**/*.html"
+        ]
+      }
+    }
+  }
+}
+
