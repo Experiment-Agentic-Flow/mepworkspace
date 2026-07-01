@@ -627,6 +627,34 @@ describe('EditVariableComponent', () => {
       expect(spy).not.toHaveBeenCalled();
     });
 
+    it('should not flag the variable\'s own unchanged name as a duplicate (variableToEdit is cloned via ngOnChanges)', () => {
+      // Reproduces a bug where clicking into and then out of the Variable Name field
+      // (blur, with no actual name change) incorrectly showed "Duplicate Variable names
+      // are not permitted", because component.variable is a cloneDeep of variableToEdit,
+      // so it no longer matches (by reference) the same variable within allVariables.
+      const editedVariable = new Variable('variable_id');
+      editedVariable.name = 'V1';
+      const otherVariable = new Variable('other_id');
+      otherVariable.name = 'V2';
+
+      // Angular sets @Input properties before invoking ngOnChanges; replicate that here since
+      // calling ngOnChanges directly (without going through a template binding) does not.
+      component.variableToEdit = editedVariable;
+      component.allVariables = [editedVariable, otherVariable];
+      component.ngOnChanges({
+        variableToEdit: new SimpleChange(null, editedVariable, true),
+        allVariables: new SimpleChange(null, [editedVariable, otherVariable], true),
+      });
+
+      component.variableNameLogic.value = 'V1';
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+
+      component.onNameChange();
+
+      expect(component.variableNameLogic.errorCode).toBeFalsy();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
     it('should not emit when name validation reports an error code', () => {
       component.variable = new Variable('variable_id');
       component.variable.name = 'old';
