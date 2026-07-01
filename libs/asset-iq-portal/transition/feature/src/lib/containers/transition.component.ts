@@ -32,7 +32,7 @@ export class TransitionComponent {
               this.router.navigate([`/${AssetIQPortalRoutes.Home}`]);
             });          
           }
-          else{
+          else {
             this.router.navigate([`/${AssetIQPortalRoutes.Home}`]);
           }
         });
@@ -55,11 +55,12 @@ export class TransitionComponent {
               break;
 
             case code === undefined && prevUrl === undefined:
-              this.router.navigate([`/login`]);
+              this.router.navigate([`/${AssetIQPortalRoutes.Login}`]);
               break;
 
             default:
               this.mepAuthenticateFacade.login(code, productId);
+              this.router.navigate([`/${AssetIQPortalRoutes.Home}`]);
               break;
           }
         });

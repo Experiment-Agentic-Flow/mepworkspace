@@ -22,6 +22,7 @@ import { FilterTypePipe } from './pipes/filter-type.pipe';
 import { FilterLabelPipe } from './pipes/filter-label.pipe';
 import { StepperComponent } from './containers/stepper/stepper.component';
 import { ShortNameFormatPipe } from './pipes/short-name-format.pipe';
+import { AdminAssistPortalSharedDataAccessModule } from '@hcworkspace/admin-assist-portal/shared/data-access';
 
 @NgModule({
   imports: [
@@ -30,7 +31,8 @@ import { ShortNameFormatPipe } from './pipes/short-name-format.pipe';
     TranslocoLocaleModule,
     DragDropModule,
     MatExpansionModule,
-    SharedUserInterfaceMepSliderPanelModule
+    SharedUserInterfaceMepSliderPanelModule,
+    AdminAssistPortalSharedDataAccessModule
   ],
   declarations: [
     StepperComponent,

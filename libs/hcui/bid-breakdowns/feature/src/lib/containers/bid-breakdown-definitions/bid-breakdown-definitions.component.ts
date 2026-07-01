@@ -19,6 +19,5 @@ export class BidBreakdownDefinitionsComponent implements OnInit {
 
   ngOnInit(): void {
     this.bidBreakdownFacade.loadBidBreakdownDefinitions();
-    this.bidBreakdownFacade.getCalculationStatus();
   }
 }

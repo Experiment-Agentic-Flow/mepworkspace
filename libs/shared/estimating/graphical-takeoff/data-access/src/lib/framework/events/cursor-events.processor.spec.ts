@@ -148,9 +148,7 @@ describe('CursorEventsProcessor', () => {
 
       expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith({
         display: true,
-        groupType: target.groupType,
         coords,
-        linkedView: 'linkedView' in target ? target.linkedView : undefined,
         multiDrawingLink: undefined,
       });
     });
@@ -177,8 +175,6 @@ describe('CursorEventsProcessor', () => {
       expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith({
         coords,
         display: true,
-        groupType: 'group-type',
-        linkedView: undefined,
         multiDrawingLink: target.multiDrawingLink,
       });
     });

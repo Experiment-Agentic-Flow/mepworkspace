@@ -57,9 +57,7 @@ export class CursorEventsProcessor {
         const coords = new fabric.Point(e.offsetX, e.offsetY);
         tooltipInfo = {
           display: true,
-          groupType: target.groupType,
           coords,
-          linkedView: target.linkedView,
           multiDrawingLink: target.multiDrawingLink,
         };
       }

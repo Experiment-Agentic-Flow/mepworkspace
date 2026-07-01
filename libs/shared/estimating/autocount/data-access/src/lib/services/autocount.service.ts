@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
   AIDetectionStatus,
-  AiScheduleItem,
   Count,
   Match,
   PatternSymbolCategory,
@@ -13,7 +12,6 @@ import {
   SearchResult,
   SearchTemplate,
   SubSearchPatch,
-  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { Observable, of, throwError } from 'rxjs';
@@ -31,7 +29,7 @@ export class AutocountService {
     private httpClient: HttpClient
   ) {}
 
-  createPatternSearch(template: SearchTemplate) {
+  createPatternSearch(template: SearchTemplate, isV2: boolean) {
     const data = {
       searchId: template.searchId,
       centerx: template.x,
@@ -49,6 +47,10 @@ export class AutocountService {
 
     if (data.height < 0 || data.width < 0) {
       return throwError(() => 'Error invalid template height or width');
+    }
+
+    if (isV2) {
+      return this.httpClient.post(`${this.patternBaseUri}/v2/pattern`, data);
     }
 
     return this.httpClient.post(`${this.patternBaseUri}/pattern`, data);

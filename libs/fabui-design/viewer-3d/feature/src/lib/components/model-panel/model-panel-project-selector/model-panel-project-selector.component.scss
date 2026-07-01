@@ -23,3 +23,12 @@
   font-size: 0.875rem;
   color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 }
+
+.empty-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}

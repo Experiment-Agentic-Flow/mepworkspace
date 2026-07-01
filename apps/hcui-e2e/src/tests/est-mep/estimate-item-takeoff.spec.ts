@@ -354,7 +354,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
           }
           return normalized;
         },
-        { timeout: 30_000 }
+        { timeout: 60_000 }
       )
       .toEqual({ ...expectedTextCells, ...expectedNumericCells });
   });

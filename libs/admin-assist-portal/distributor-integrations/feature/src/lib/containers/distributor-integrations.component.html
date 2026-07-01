@@ -327,16 +327,5 @@
     <mep-manage-comment [openModalEvent]="openManageCommentModalEvent" (operationCompleted)="onOperationCompleted()"></mep-manage-comment>
 
     <mep-update-history [openModalEvent]="openUpdateHistoryModalEvent"></mep-update-history>
-  
-    <mep-info-modal
-      modalId="infoModal"
-      [title]="t('infoModal.title')"
-      [subtitle]="t('infoModal.message')"
-      [primaryBtnText]="t('infoModal.delete')"
-      [secondaryBtnText]="t('infoModal.cancel')"
-      [openModalEvent]="openInfoModalEvent"
-      (submitEvent)="onSubmitEvent()"
-      (cancelEvent)="onCancelEvent()">
-    </mep-info-modal>
   </div>
 </div>
