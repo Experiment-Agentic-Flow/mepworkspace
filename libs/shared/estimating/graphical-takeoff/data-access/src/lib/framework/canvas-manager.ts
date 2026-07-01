@@ -913,7 +913,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
   }
 
-  drawSearchResults(results: ResultsToDraw): AnnotationGroup[] {
+  drawSearchResultObjects(results: ResultsToDraw): any[] {
     const matches = results.matches;
 
     const style = results.style;
@@ -963,74 +963,25 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    let groups: AnnotationGroup[] = [];
-    if (resultsToSave.length > 0) {
-        groups = this.fabricAnnotationConverter.toAnnotationGroups(resultsToSave);
-        resultsToSave.length = 0;
-    }
 
-    resultsToSave.length = 0;
+    return resultsToSave;
+  }
+
+
+  drawSearchResults(results: ResultsToDraw): AnnotationGroup[] {
+    const resultsToSave = this.drawSearchResultObjects(results);
+    const groups = this.fabricAnnotationConverter.toAnnotationGroups(resultsToSave);
+
     return groups;
   }
 
   drawAndSaveSearchResults(results: ResultsToDraw) {
-    const matches = results.matches;
-
-    const style = results.style;
-    const options: Partial<FabricAutoCountTakeoffAnnotation> = {
-      baseFill: style.fillColor,
-      baseStroke: style.lineColor,
-      strokeWidth: style.strokeWidth,
-      baseVertexStroke: style.pointColor,
-      styleId: style.id,
-      circleStyle: style.pointStyle as CircleStyle,
-      radius: style.pointSize,
-      pointText: style.pointText,
-      opacity: getStyleOpacity(style),
-      symbolPointId: style.symbolPointId,
-      groupId: ObjectUtils.generateGuid(),
-      groupType: AnnotationGroupType.autoCountTakeoff,
-      ordinal: 0,
-      version: LATEST_ANNOTATION_VERSION,
-      layerId: results.layerId,
-      customDescription: results.annotationDescription,
-    };
-
-    if (this.sharedGraphicalTakeoffFacade.takeoffInProgress()) {
-      options.takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress().takeoffId;
-    }
-    const resultsToSave = [];
-
-    for (const obj in matches) {
-      if (matches.hasOwnProperty(obj)) {
-        const coords = this.matchToCanvasCoords(matches[obj]);
-        options.left = coords.x;
-        options.top = coords.y;
-
-        options.ordinal += 1;
-        options.sourceName = results.sourceName;
-        // build a new shape and add to canvas for each object in results
-        const newShape = this.objectFactory.buildCircle(options, options.left, options.top) as any;
-        this.utilities.setObjectSpecialStyle(newShape);
-
-        ActiveCanvas.canvas.add(newShape);
-
-        const { workspaceId } = this.workspaceUtil.getDetailScale(newShape);
-        newShape.workspaceId = workspaceId;
-
-        resultsToSave.push(newShape);
-      }
-    }
-
-    ActiveCanvas.canvas.requestRenderAll();
-
+    const resultsToSave = this.drawSearchResultObjects(results);
     if (resultsToSave.length > 0) {
       this.annotationSaveProcessor.saveAnnotationObjects(resultsToSave, {
         actionType: ActionType.createGroup,
       });
     }
-
-    resultsToSave.length = 0;
   }
 
   drawReviewResults(results: ResultsToDraw) {

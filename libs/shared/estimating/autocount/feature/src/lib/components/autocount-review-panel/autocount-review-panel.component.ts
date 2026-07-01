@@ -107,7 +107,6 @@ export class AutocountReviewPanelComponent {
   readonly linkedItemKey = computed(() => this.linkedDesignation()?.key);
   readonly linkedItemDescription = computed(() => this.linkedDesignation()?.description);
   readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
-  readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
 
   constructor(
     private autocountFacade: AutocountFacade,
