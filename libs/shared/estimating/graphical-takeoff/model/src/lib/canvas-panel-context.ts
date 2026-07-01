@@ -17,5 +17,5 @@ export type RightCanvasPanelData = {
   /** Optional template reference for additional content in the right panel header. (for e.g. a button that needs to be added in and is not in the `templateRef`) */
   headerTemplateRef?: TemplateRef<any>;
 
-  onClose: () => void;
+  onClose: (isReplaced? : boolean) => void;
 };

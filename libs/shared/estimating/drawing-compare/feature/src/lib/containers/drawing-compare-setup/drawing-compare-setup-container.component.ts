@@ -68,28 +68,26 @@ export class DrawingCompareSetupContainerComponent {
       this.selectedEstimateId = selectedEstimateId;
     });
 
-    effect(
-      () => {
-        const drawingCompareCanvasPanelId = 'drawingCompare';
+    effect(() => {
+      const drawingCompareCanvasPanelId = 'drawingCompare';
 
-        const showDrawingCompareSidePanel = this.showDrawingCompareSidePanel();
-        if (showDrawingCompareSidePanel && this.rightCanvasPanelTemplate) {
-          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
-            id: drawingCompareCanvasPanelId,
-            title: this.translocoService.translate('sharedDrawingCompareFeature.compareDrawingsSidePanel.title'),
-            templateRef: this.rightCanvasPanelTemplate,
-            onClose: () => {
-              if (this.showDrawingCompareSidePanel()) {
-                this.drawingCompareFacade.setDrawingCompareMode(false);
-              }
+      const showDrawingCompareSidePanel = this.showDrawingCompareSidePanel();
+      if (showDrawingCompareSidePanel && this.rightCanvasPanelTemplate) {
+        this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+          id: drawingCompareCanvasPanelId,
+          title: this.translocoService.translate('sharedDrawingCompareFeature.compareDrawingsSidePanel.title'),
+          templateRef: this.rightCanvasPanelTemplate,
+          onClose: (isReplaced?: boolean) => {
+            if (!isReplaced) {
+              this.drawingCompareFacade.setDrawingCompareMode(false);
               this.sharedGraphicalTakeoffApi.removeOverlayImage();
-            },
-          });
-        } else {
-          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(drawingCompareCanvasPanelId);
-        }
-      },
-    );
+            }
+          },
+        });
+      } else {
+        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(drawingCompareCanvasPanelId);
+      }
+    });
   }
 
   cancelDrawingCompareDialog() {

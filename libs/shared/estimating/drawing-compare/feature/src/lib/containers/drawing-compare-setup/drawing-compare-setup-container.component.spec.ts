@@ -173,6 +173,21 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       expect(sharedGraphicalTakeoffApi.removeOverlayImage).toHaveBeenCalled();
     });
 
+    it('should not disable drawing compare mode or remove overlay when panel is replaced by another panel', () => {
+      const drawingCompareMode = signal(false);
+      jest.spyOn(drawingCompareFacade, 'drawingCompareMode').mockImplementation(drawingCompareMode);
+
+      createComponent();
+      drawingCompareMode.set(true);
+      fixture.detectChanges();
+
+      const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
+      onClose(true);
+
+      expect(drawingCompareFacade.setDrawingCompareMode).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.removeOverlayImage).not.toHaveBeenCalled();
+    });
+
     it('should close the right canvas panel', () => {
       jest.spyOn(drawingCompareFacade, 'drawingCompareMode').mockImplementation(signal(false));
 
