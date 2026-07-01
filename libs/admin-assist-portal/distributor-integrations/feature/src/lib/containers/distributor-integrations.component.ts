@@ -9,7 +9,8 @@ import {
   TransitionStatusEnum, 
   PatchOperation, 
   workflowByIntegrationType,
-  CreateTransition
+  CreateTransition,
+  Transition
 } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { filter, Subject, take, takeUntil } from 'rxjs';
@@ -19,10 +20,10 @@ import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assi
 import { OperationEnum } from '../assets/enums/operation.enum';
 import { Comment } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access'
 import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
-import { CustomTimeFormatPipe } from '../assets/pipes/date-time.pipe';
-import { StepperItem } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { CustomTimeFormatPipe, StepperItem, StepperItemStatus } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { TranslocoService } from '@jsverse/transloco';
 import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { isValid, parse } from 'date-fns';
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -52,6 +53,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   integrationTypes = Object.keys(IntegrationTypeEnum);
   TransitionStatusEnum = TransitionStatusEnum;
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
+  pendingStatus: string = IntegrationStatusEnum.Pending.toString();
 
   openUpdateHistoryModalEvent: EventEmitter<string> = new EventEmitter();
   openWorkflowTransitionModalEvent: EventEmitter<any> = new EventEmitter();
@@ -81,32 +83,36 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     this.browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     
     this.loadIntegrations();
+    this.deleteComment();
 
-    this.sharedApi.onSubmit$.pipe(takeUntil(this.destroy$)).subscribe((_) => {
-      this.showInternalSpinner = true;
-
-      const request = {
-        op: "add",
-        path: "/IsDeleted",
-        value: true
-      } as PatchOperation;
-
-      this.distributorOnboardingFacade.updateComment(this.commentId, [request]);
-
-      this.distributorOnboardingFacade.isModifyCommentSuccess$.pipe(take(1)).subscribe((_) => {
-        this.stateService.showToastMessage(new ToastMessageConfig('Comment deleted successfully.', 'success'));
-
-        this.loadIntegrationDetails(this.integrationDetails.integrationId);
-      });
-
-      this.distributorOnboardingFacade.isModifyCommentFailure$.pipe(take(1)).subscribe((_) => {
-        this.showInternalSpinner = false;
-        this.stateService.showToastMessage(new ToastMessageConfig('Failed to delete comment.', 'error'));
-      });
+    this.distributorOnboardingFacade.integrations$
+      .pipe(filter((integrations): integrations is Array<Integration> => !!integrations), takeUntil(this.destroy$)).subscribe((integrations) => {
+        
+      this.isLoading = false;
+      this.stateService.hideSpinner();
+      
+      this.allIntegrations = integrations;
+      this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
+      
+      this.totalOfIntegrations = integrations.length;
+      this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
+      this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
     });
 
-    this.sharedApi.onCancel$.pipe(takeUntil(this.destroy$)).subscribe((_) => {
-      this.commentId = '';
+    this.distributorOnboardingFacade.integrationDetails$
+      .pipe(filter((integration): integration is IntegrationDetails => !!integration), takeUntil(this.destroy$)).subscribe((integration) => {
+      
+      this.integrationDetails = integration;
+      const workflow = workflowByIntegrationType[integration.type];
+
+      this.stepperItems = workflow.map((stage) => ({
+        label: new WorkflowPipe().transform(stage),
+        status: this.getStepperStatus(integration.transitions.find((t) => t.transitionStatus === stage)),
+        holdTime: integration.transitions.find((t) => t.transitionStatus === stage)?.totalPausedTimeSec,
+        activeTime: this.getStepperActiveTime(integration.transitions.find((t) => t.transitionStatus === stage))
+      })) as Array<StepperItem>;
+      
+      this.showInternalSpinner = false;
     });
   }
   
@@ -186,20 +192,37 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
 
       this.loadIntegrationDetails(integrationId);
     }
+  }
 
-    this.distributorOnboardingFacade.integrationDetails$
-      .pipe(filter((integration): integration is IntegrationDetails => !!integration), takeUntil(this.destroy$)).subscribe((integration) => {
-      
-      this.integrationDetails = integration;
-      const workflow = workflowByIntegrationType[integration.type];
+  getStepperStatus(transition: Transition | undefined): StepperItemStatus {
+    if(transition?.isPaused) {
+      return StepperItemStatus.OnHold;
+    }
 
-      this.stepperItems = workflow.map((stage) => ({
-        label: new WorkflowPipe().transform(stage),
-        status: integration.transitions.find((t) => t.transitionStatus === stage)?.finishedDateTimeUtc ? 'Completed' : 'Pending',
-      }));
-      
-      this.showInternalSpinner = false;
-    });
+    if(transition?.isPending) {
+      return StepperItemStatus.Pending;
+    }
+
+    if(transition?.finishedDateTimeUtc) {
+      return StepperItemStatus.Completed;
+    }
+
+    if(transition?.createdDateTimeUtc) {
+      return StepperItemStatus.Current;
+    }
+
+    return StepperItemStatus.ToDo;
+  }
+
+  getStepperActiveTime(transition: Transition | undefined): number {
+    let finishedDateTimeUtc = parse(transition?.finishedDateTimeUtc, "MM/dd/yyyy HH:mm:ss", new Date());
+    let createdDateTimeUtc = parse(transition?.createdDateTimeUtc, "MM/dd/yyyy HH:mm:ss", new Date());
+
+    if (!isValid(createdDateTimeUtc) || !isValid(finishedDateTimeUtc)) {
+      return 0;
+    }
+
+    return (finishedDateTimeUtc.getTime() - createdDateTimeUtc.getTime()) / 1000;
   }
 
   toggleHoldStatus(integration: IntegrationDetails, isOnHold: boolean = true) {
@@ -228,19 +251,19 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     });
   }
 
-  onStartNextStep(integration: IntegrationDetails) {
+  completeCurrentStep(integration: IntegrationDetails, startNextStep: boolean = true) {
     this.showInternalSpinner = true;
 
     const currentWorkflow = workflowByIntegrationType[integration.type];
     const nextStep = currentWorkflow.find((step) => {
       const transition = integration.transitions.find((t) => t.transitionStatus === step);
-      return !transition || !transition.finishedDateTimeUtc;
+      return !transition || (!transition.finishedDateTimeUtc && transition.totalPausedTimeSec === 0);
     });
 
     const request = {
       integrationId: integration.integrationId,
       transitionStatus: nextStep,
-      startTransition: true,
+      startTransition: startNextStep,
     } as CreateTransition;
 
     this.distributorOnboardingFacade.createTransition(request);
@@ -254,12 +277,6 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       this.showInternalSpinner = false;
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to start the step.', 'error'));
     });
-  }
-
-  onCompleteStep(integration: IntegrationDetails) {
-  }
-
-  onCompleteAndStartNext(integration: IntegrationDetails) {
   }
 
   addCommentClick(integrationId: string) {
@@ -393,19 +410,6 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       this.stateService.hideSpinner();
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integrations.', 'error'));
     });
-
-    this.distributorOnboardingFacade.integrations$
-      .pipe(filter((integrations): integrations is Array<Integration> => !!integrations), takeUntil(this.destroy$)).subscribe((integrations) => {
-        this.isLoading = false;
-        this.stateService.hideSpinner();
-        
-        this.allIntegrations = integrations;
-        this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
-        
-        this.totalOfIntegrations = integrations.length;
-        this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
-        this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
-      });
   }
 
   private loadIntegrationDetails(integrationId: string) {
@@ -415,6 +419,35 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     this.distributorOnboardingFacade.isLoadIntegrationDetailsFailure$.pipe(take(1)).subscribe((_) => {
       this.showInternalSpinner = false;
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integration details.', 'error'));
+    });
+  }
+
+  private deleteComment() {
+    this.sharedApi.onSubmit$.pipe(takeUntil(this.destroy$)).subscribe((_) => {
+      this.showInternalSpinner = true;
+
+      const request = {
+        op: "add",
+        path: "/IsDeleted",
+        value: true
+      } as PatchOperation;
+
+      this.distributorOnboardingFacade.updateComment(this.commentId, [request]);
+
+      this.distributorOnboardingFacade.isModifyCommentSuccess$.pipe(take(1)).subscribe((_) => {
+        this.stateService.showToastMessage(new ToastMessageConfig('Comment deleted successfully.', 'success'));
+
+        this.loadIntegrationDetails(this.integrationDetails.integrationId);
+      });
+
+      this.distributorOnboardingFacade.isModifyCommentFailure$.pipe(take(1)).subscribe((_) => {
+        this.showInternalSpinner = false;
+        this.stateService.showToastMessage(new ToastMessageConfig('Failed to delete comment.', 'error'));
+      });
+    });
+
+    this.sharedApi.onCancel$.pipe(takeUntil(this.destroy$)).subscribe((_) => {
+      this.commentId = '';
     });
   }
 

@@ -14,6 +14,8 @@ export class StepperComponent {
   completedStatus = StepperItemStatus.Completed;
   currentStatus = StepperItemStatus.Current;
   pendingStatus = StepperItemStatus.Pending;
+  todoStatus = StepperItemStatus.ToDo;
+  onHoldStatus = StepperItemStatus.OnHold;
 
   get progressOffset(): number {
     return 100 / ((this.stepperItems.length - 1) * 2);

@@ -16,6 +16,7 @@
   "progressStarted": "Progress Started",
   "integrationType": "Integration Type",
   "onHold": "On Hold",
+  "pending": "Pending",
   "clearAllBtn": "Clear All",
   "integrationProgress": "Integration Progress",
   "placeOnHold": "Place On Hold",

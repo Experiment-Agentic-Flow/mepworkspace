@@ -142,26 +142,39 @@
 
     <div class="integrations-container" *ngIf="integrations.length > 0; else noIntegrations">
       <div *ngFor="let integration of integrations">
-        <mat-expansion-panel [expanded]="false" [togglePosition]="'after'" (opened)="onPanelOpened(integration.integrationId)">
+        <mat-expansion-panel [expanded]="'false'" [togglePosition]="'after'" (opened)="onPanelOpened(integration.integrationId)">
           <mat-expansion-panel-header>
             <mat-panel-title>
               <div class="d-flex flex-space-between">
                 <div class="d-flex flex-column">
                   <div class="d-flex flex-row align-items-center gap-15">
                     <span class="integration-name">{{ integration.distributorName }}</span>
-                    <modus-wc-badge 
-                      *ngIf="integration.status !== onHoldStatus; else onHoldBadge" 
-                      color="primary" 
-                      size="md" 
-                      variant="outlined">
-                        {{ integrationDetails?.currentTransitionStatus ?? integration.currentTransitionStatus | workflow }}
-                    </modus-wc-badge>
 
-                    <ng-template #onHoldBadge>
-                      <modus-wc-badge color="warning" size="md" variant="outlined">
-                        {{ t('onHold') }}: {{ integrationDetails?.currentTransitionStatus ?? integration.currentTransitionStatus | workflow }}
+                    <ng-container [ngSwitch]="integration.status">
+                      <modus-wc-badge
+                        *ngSwitchCase="onHoldStatus"
+                        color="warning"
+                        size="md"
+                        variant="outlined">
+                          {{ t('onHold') }}: {{ integration.currentTransitionStatus | workflow }}
                       </modus-wc-badge>
-                    </ng-template>
+                    
+                      <modus-wc-badge
+                        *ngSwitchCase="pendingStatus"
+                        custom-class="purple-badge"
+                        size="md"
+                        variant="outlined">
+                          {{ t('pending') }}: {{ integration.currentTransitionStatus | workflow }}
+                      </modus-wc-badge>
+                    
+                      <modus-wc-badge
+                        *ngSwitchDefault
+                        color="primary"
+                        size="md"
+                        variant="outlined">
+                          {{ integration.currentTransitionStatus | workflow }}
+                      </modus-wc-badge>
+                    </ng-container>
                   </div>
 
                   <div class="d-flex flex-row align-items-center gap-5">
@@ -185,65 +198,71 @@
                 <span class="section-title">{{t('integrationProgress')}}</span>
 
                 <div class="d-flex gap-10">
-                  <ng-container *ngIf="integration.currentTransitionStatus !== TransitionStatusEnum.IntegrationStarted; else startButton">
-                    <modus-wc-button
-                      *ngIf="integration.status !== onHoldStatus; else resumeButton"
-                      color="secondary"
-                      variant="outlined"
-                      size="md"
-                      (buttonClick)="toggleHoldStatus(integrationDetails)">
-                      <modus-wc-icon name="pause_circle" variant="outlined" size="md"></modus-wc-icon>
-                      {{ t('placeOnHold') }}
-                    </modus-wc-button>
-                  
-                    <ng-template #resumeButton>
+                  <ng-container *ngIf="integrationDetails.currentTransitionStatus !== TransitionStatusEnum.IntegrationStarted && !integrationDetails.isPending; else startButton">
+                    <ng-container *ngIf="integrationDetails.status !== onHoldStatus; else resumeButton">
                       <modus-wc-button
-                        custom-class="green-btn"
+                        color="secondary"
                         variant="outlined"
                         size="md"
-                        (buttonClick)="toggleHoldStatus(integrationDetails, false)">
-                        <modus-wc-icon name="triangle_right" variant="solid" size="xs"></modus-wc-icon>
-                        {{ t('resumeIntegration') }}
+                        (buttonClick)="toggleHoldStatus(integrationDetails)">
+                        <modus-wc-icon name="pause_circle" variant="outlined" size="md"></modus-wc-icon>
+                        {{ t('placeOnHold') }}
                       </modus-wc-button>
-                    </ng-template>
 
-                    <modus-wc-dropdown-menu
-                      *ngIf="integration.status !== onHoldStatus"
-                      button-color="primary"
-                      button-size="md"
-                      button-variant="filled"
-                      menu-offset="14"
-                      menu-placement="bottom-start"
-                      menu-size="md">
+                      <modus-wc-dropdown-menu
+                        button-color="primary"
+                        button-size="md"
+                        button-variant="filled"
+                        menu-offset="14"
+                        menu-placement="bottom-start"
+                        menu-size="md">
 
-                      <div slot="button" class="d-flex gap-10">
-                        {{ t('actions') }}
-                        <modus-wc-icon name="expand_more" size="sm"></modus-wc-icon>
-                      </div>
-                    
-                      <div slot="menu">
-                        <modus-wc-menu-item
-                          [label]="t('complete')"
-                          value="complete"
-                          (itemSelect)="onCompleteStep(integrationDetails)">
-                        </modus-wc-menu-item>
+                        <div slot="button" class="d-flex gap-10">
+                          {{ t('actions') }}
+                          <modus-wc-icon name="expand_more" size="sm"></modus-wc-icon>
+                        </div>
                       
-                        <modus-wc-menu-item
-                          [label]="t('completeAndNext')"
-                          value="completeAndNext"
-                          (itemSelect)="onCompleteAndStartNext(integrationDetails)">
-                        </modus-wc-menu-item>
-                      </div>
-                    </modus-wc-dropdown-menu>
+                        <div slot="menu">
+                          <modus-wc-menu-item
+                            [label]="t('complete')"
+                            value="complete"
+                            (itemSelect)="completeCurrentStep(integrationDetails, false)">
+                          </modus-wc-menu-item>
+                        
+                          <modus-wc-menu-item
+                            [label]="t('completeAndNext')"
+                            value="completeAndNext"
+                            (itemSelect)="completeCurrentStep(integrationDetails)">
+                          </modus-wc-menu-item>
+                        </div>
+                      </modus-wc-dropdown-menu>
+                    </ng-container>
                   </ng-container>
+
+                  <ng-template #resumeButton>
+                    <modus-wc-button
+                      custom-class="green-btn"
+                      variant="outlined"
+                      size="md"
+                      (buttonClick)="toggleHoldStatus(integrationDetails, false)">
+                      <modus-wc-icon name="triangle_right" variant="solid" size="xs"></modus-wc-icon>
+                      {{ t('resumeIntegration') }}
+                    </modus-wc-button>
+                  </ng-template>
 
                   <ng-template #startButton>
                     <modus-wc-button
                       color="primary"
                       variant="filled"
-                      size="md" 
-                      (buttonClick)="onStartNextStep(integrationDetails)">
-                      {{ t('startProofOfDelivery') }}
+                      size="md"
+                      (buttonClick)="integrationDetails.isPending
+                        ? toggleHoldStatus(integrationDetails)
+                        : completeCurrentStep(integrationDetails)">
+                      {{
+                        integrationDetails.isPending
+                          ? 'Start ' + (integrationDetails.currentTransitionStatus | workflow)
+                          : t('startProofOfDelivery')
+                      }}
                     </modus-wc-button>
                   </ng-template>
                 </div>
