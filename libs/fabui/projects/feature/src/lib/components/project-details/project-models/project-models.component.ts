@@ -23,6 +23,29 @@ export class ProjectModelsComponent {
     return total > 0 ? `${total}` : '0';
   });
 
+
+  //--- TODO: config by context
+  //--- handle this for both tab/sidebar or split this in two components
+
+  protected readonly groupActions = [
+    {
+      groupId: 'fabrication' as const,
+      actions: [
+        { id: 'link', display: true },
+        { id: 'load', display: true },
+        { id: 'menu', display: false, menuItems: [{ id: 'ingest', display: false }] },
+      ],
+    },
+    {
+      groupId: 'other' as const,
+      actions: [
+        { id: 'link', display: false },
+        { id: 'load', display: true },
+        { id: 'menu', display: true, menuItems: [{ id: 'ingest', display: true }] },
+      ],
+    },
+  ];
+
   onModelSelected(model: IModel): void {
     const projectId = this.projectId();
     if (!projectId) {

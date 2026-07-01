@@ -29,6 +29,11 @@ export class ProjectModelsListComponent {
 
   readonly activeGroup = signal<'fabrication' | 'other'>('fabrication');
 
+  readonly groupActions = input<{ groupId: 'fabrication' | 'other'; actions: { id: string; display: boolean; menuItems?: { id: string; display: boolean }[] }[] }[]>([]);
+
+  readonly fabricationGroupActions = computed(() => this.groupActions().find(g => g.groupId === 'fabrication')?.actions ?? []);
+  readonly otherGroupActions = computed(() => this.groupActions().find(g => g.groupId === 'other')?.actions ?? []);
+
   constructor() {
     effect(() => {
       const id = this.projectId();

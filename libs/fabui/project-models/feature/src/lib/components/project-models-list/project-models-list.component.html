@@ -25,6 +25,7 @@
                     <fabui-project-models-list-item
                       [projectId]="projectId()"
                       [model]="model"
+                      [configActions]="fabricationGroupActions()"
                       (selected)="selectedModel.emit(model)"
                     ></fabui-project-models-list-item>
                   </li>
@@ -52,6 +53,7 @@
                     <fabui-project-models-list-item
                       [projectId]="projectId()"
                       [model]="model"
+                      [configActions]="otherGroupActions()"
                       (selected)="selectedModel.emit(model)"
                     ></fabui-project-models-list-item>
                   </li>
