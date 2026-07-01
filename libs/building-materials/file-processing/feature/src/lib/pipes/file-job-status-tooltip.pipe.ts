@@ -13,13 +13,21 @@ import {
   standalone: true,
 })
 export class FileJobStatusTooltipPipe implements PipeTransform {
-  transform(file: FileJob): string {
+  transform(input: FileJob | FileJobStep | null | undefined): string {
+    if (!input) {
+      return '';
+    }
+
     let step: FileJobStep | undefined;
 
-    if (file.status === FileJobStatus.InProgress && file.activeStep) {
-      step = file.steps.find((s) => s.name === file.activeStep);
-    } else if (file.status === FileJobStatus.Failed) {
-      step = file.steps.find((s) => s.status === FileJobStepStatus.Failed);
+    if ('steps' in input) {
+      if (input.status === FileJobStatus.InProgress && input.activeStep) {
+        step = input.steps.find((s) => s.name === input.activeStep);
+      } else if (input.status === FileJobStatus.Failed) {
+        step = input.steps.find((s) => s.status === FileJobStepStatus.Failed);
+      }
+    } else {
+      step = input;
     }
 
     if (!step) {
