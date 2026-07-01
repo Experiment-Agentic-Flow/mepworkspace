@@ -189,12 +189,6 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
   }
 
   private checkName(logic: TextInputLogic): boolean {
-    // Due to bug 2709 commented this
-    // const error = this.variableUtilities.validateName(this.variable, this.variableNameLogic.value, this.allVariables);
-    // this.variableNameLogic.errorCode = error.errorCode;
-    // this.variableNameLogic.errorArgs = error.errorArgs;
-
-    // restoring error checking
     const error = this.variableUtilities.validateName(this.variable, this.variableNameLogic.value, this.allVariables);
     this.variableNameLogic.errorCode = error.errorCode;
     this.variableNameLogic.errorArgs = error.errorArgs;
