@@ -336,10 +336,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
           validationCallback: this.validateNetPriceWithinDiscountMultiplierRange.bind(this),
         }),
       ],
-      setCellValue: (newData, value, currentRowData) => {
-        newData.netPrice = value;
-        newData.discountMultiplier = this.getDiscountMultiplierFromNetPrice(value, currentRowData?.unitPrice);
-      },
       allowFiltering: true,
       minWidth: 80,
     });
@@ -450,20 +446,16 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       maximumFractionDigits,
     });
 
-  private getDiscountMultiplierFromNetPrice(netPrice: number, unitPrice: number | null | undefined): number {
-    if (!unitPrice || unitPrice <= 0) {
-      return 1;
-    }
-
-    return Math.floor((netPrice / unitPrice) * 1000) / 1000;
-  }
-
   private getMaxNetPrice(unitPrice: number | null | undefined): number {
     return Math.max((unitPrice ?? 0) * 10, 0);
   }
 
   private validateNetPriceWithinDiscountMultiplierRange(event: ValidationCallbackData): boolean {
-    if (event.value == null || (event.data?.isDesignation && !this.isEditableDesignation(event.data))) {
+    if (
+      event.value == null ||
+      (event.data?.isDesignation && !this.isEditableDesignation(event.data)) ||
+      (event.data?.unitPrice ?? 0) <= 0
+    ) {
       return true;
     }
 

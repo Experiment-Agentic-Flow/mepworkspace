@@ -218,10 +218,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
         validationCallback: this.validateNetPriceWithinDiscountMultiplierRange.bind(this),
       }),
     ],
-    setCellValue: (newData, value, currentRowData) => {
-      newData.netPrice = value;
-      newData.discountMultiplier = this.getDiscountMultiplierFromNetPrice(value, currentRowData?.unitPrice);
-    },
     width: 50,
     allowSorting: false,
     allowFiltering: true,
@@ -320,20 +316,12 @@ export class TakeoffAuditTrailGridColumnDefinition {
       maximumFractionDigits,
     });
 
-  private getDiscountMultiplierFromNetPrice(netPrice: number, unitPrice: number | null | undefined): number {
-    if (!unitPrice || unitPrice <= 0) {
-      return 1;
-    }
-
-    return Math.floor((netPrice / unitPrice) * 1000) / 1000;
-  }
-
   private getMaxNetPrice(unitPrice: number | null | undefined): number {
     return Math.max((unitPrice ?? 0) * 10, 0);
   }
 
   private validateNetPriceWithinDiscountMultiplierRange(event: ValidationCallbackData): boolean {
-    if (event.value == null) {
+    if (event.value == null || (event.data?.unitPrice ?? 0) <= 0) {
       return true;
     }
 
