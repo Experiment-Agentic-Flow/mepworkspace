@@ -151,6 +151,67 @@ describe('EditAssemblyMemberComponent', () => {
       expect(component.assemblyMember).toBeInstanceOf(AssemblyMember);
       expect(component.assemblyMember.description).toBeUndefined();
     });
+
+    it('should keep the unit mismatch warning when re-initialized with a member whose unit still mismatches its item', () => {
+      // Simulates the store round-trip re-feeding the member after a unit change is saved:
+      // the warning must survive re-initialization instead of being cleared moments after it appears.
+      const item = new Item();
+      item.id = "1";
+      item.takeoffUnit = "ft";
+      item.description = "widget";
+      component.library = new LibraryData();
+      component.library.items = [item];
+      (component as any).costLibraryItems = component.library.items;
+
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.unit = "cuyd";
+      const assemblyMemberItem = new AssemblyMemberItem();
+      assemblyMemberItem.itemId = "1";
+      assemblyMember.items = [assemblyMemberItem];
+
+      component.initializeFromAssemblyMember(assemblyMember);
+
+      expect(component.warningMessage).toBe("costLibrary.createAssembly.unitTypeMisMatchErrorMessage");
+    });
+
+    it('should not warn on re-init when the formula unit is empty even if the item has a takeoff unit', () => {
+      // Clearing the formula leaves an empty unit; an unset unit is not a mismatch and must not warn.
+      const item = new Item();
+      item.id = "1";
+      item.takeoffUnit = "sqft";
+      component.library = new LibraryData();
+      component.library.items = [item];
+      (component as any).costLibraryItems = component.library.items;
+
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.unit = "";
+      const assemblyMemberItem = new AssemblyMemberItem();
+      assemblyMemberItem.itemId = "1";
+      assemblyMember.items = [assemblyMemberItem];
+
+      component.initializeFromAssemblyMember(assemblyMember);
+
+      expect(component.warningMessage).toBe("");
+    });
+
+    it('should clear the warning when re-initialized with a member whose unit matches its item', () => {
+      const item = new Item();
+      item.id = "1";
+      item.takeoffUnit = "sqft";
+      component.library = new LibraryData();
+      component.library.items = [item];
+      (component as any).costLibraryItems = component.library.items;
+
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.unit = "sqft";
+      const assemblyMemberItem = new AssemblyMemberItem();
+      assemblyMemberItem.itemId = "1";
+      assemblyMember.items = [assemblyMemberItem];
+
+      component.initializeFromAssemblyMember(assemblyMember);
+
+      expect(component.warningMessage).toBe("");
+    });
   });
 
   describe('ngOnChanges', () => {
@@ -177,6 +238,50 @@ describe('EditAssemblyMemberComponent', () => {
       const library = { id: 'x', name: 'n', items: undefined } as unknown as LibraryData;
       component.ngOnChanges({ library: new SimpleChange(undefined, library, false) });
       expect((component as any).costLibraryItems).toEqual([]);
+    });
+
+    it('should surface the unit mismatch warning once the library arrives after the member (initial open)', () => {
+      // On initial open the assemblyMember setter runs before ngOnChanges populates costLibraryItems,
+      // so the item cannot be resolved yet and no warning shows. Once the library arrives the warning
+      // must be recomputed and appear.
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.unit = "cuyd";
+      const assemblyMemberItem = new AssemblyMemberItem();
+      assemblyMemberItem.itemId = "1";
+      assemblyMember.items = [assemblyMemberItem];
+
+      (component as any).costLibraryItems = [];
+      component.initializeFromAssemblyMember(assemblyMember);
+      expect(component.warningMessage).toBe("");
+
+      const item = new Item();
+      item.id = "1";
+      item.takeoffUnit = "ft";
+      item.description = "widget";
+      const library = { id: 'x', name: 'n', items: [item] } as unknown as LibraryData;
+      component.ngOnChanges({ library: new SimpleChange(undefined, library, false) });
+
+      expect(component.warningMessage).toBe("costLibrary.createAssembly.unitTypeMisMatchErrorMessage");
+    });
+
+    it('should not warn on library arrival while units have not loaded yet', () => {
+      // The recompute is guarded on units being present, so it stays quiet until units are available.
+      component.units = undefined as any;
+
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.unit = "cuyd";
+      const assemblyMemberItem = new AssemblyMemberItem();
+      assemblyMemberItem.itemId = "1";
+      assemblyMember.items = [assemblyMemberItem];
+      component.initializeFromAssemblyMember(assemblyMember);
+
+      const item = new Item();
+      item.id = "1";
+      item.takeoffUnit = "ft";
+      const library = { id: 'x', name: 'n', items: [item] } as unknown as LibraryData;
+      component.ngOnChanges({ library: new SimpleChange(undefined, library, false) });
+
+      expect(component.warningMessage).toBe("");
     });
   });
 
@@ -727,6 +832,32 @@ describe('EditAssemblyMemberComponent', () => {
 
       expect(component.units).toBe(unitsFromUnitRepository);
       expect(setupSpy).toHaveBeenCalled();
+    });
+
+    it('should surface the unit mismatch warning once units load after the member (initial open)', () => {
+      // Member and cost-library items are already resolvable, but units load asynchronously in ngOnInit;
+      // the warning cannot be computed until they arrive, then must appear.
+      component['unitRepository'].getRepositoryByKey = jest.fn().mockReturnValue({} as any);
+
+      const item = new Item();
+      item.id = "1";
+      item.takeoffUnit = "ft";
+      item.description = "widget";
+      (component as any).costLibraryItems = [item];
+
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.unit = "cuyd";
+      const assemblyMemberItem = new AssemblyMemberItem();
+      assemblyMemberItem.itemId = "1";
+      assemblyMember.items = [assemblyMemberItem];
+
+      component.units = undefined as any;
+      component.initializeFromAssemblyMember(assemblyMember);
+      expect(component.warningMessage).toBe("");
+
+      component.ngOnInit();
+
+      expect(component.warningMessage).toBe("costLibrary.createAssembly.unitTypeMisMatchErrorMessage");
     });
   });
 
