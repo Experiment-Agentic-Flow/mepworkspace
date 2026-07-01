@@ -19,56 +19,62 @@
   </div>
   <div fabuiRight>
     <div class="project-models--list-item-actions">
-      <a
-        class="project-models--list-item-action-link"
-        [routerLink]="['/projects', projectId(), 'viewer-3d']"
-        [queryParams]="{ modelId: model()?.id }"
-        [target]="'_blank'"
-        (click)="$event.stopPropagation()"
-      >
-        <modus-wc-icon [name]="'launch'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
-      </a>
+      @if (configActions().find((action) => action.id === 'link')?.display) {
+        <a
+          class="project-models--list-item-action-link"
+          [routerLink]="['/projects', projectId(), 'viewer-3d']"
+          [queryParams]="{ modelId: model()?.id }"
+          [target]="'_blank'"
+          (click)="$event.stopPropagation()"
+        >
+          <modus-wc-icon [name]="'launch'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+        </a>
+      }
 
-      <modus-wc-button
-        [customClass]="'project-models--list-item-action-load'"
-        [color]="'tertiary'"
-        [size]="'sm'"
-        [variant]="'borderless'"
-        [shape]="'square'"
-        (buttonClick)="$event.stopPropagation()"
-      >
-        <modus-wc-icon [name]="'visibility_off'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
-      </modus-wc-button>
-
-      <modus-wc-dropdown-menu
-        class="project-models--list-item-action-menu"
-        [buttonColor]="'tertiary'"
-        [buttonShape]="'square'"
-        [buttonSize]="'sm'"
-        [buttonVariant]="'borderless'"
-        [menuBordered]="true"
-        [menuOffset]="2"
-        [menuPlacement]="'bottom-end'"
-        [menuSize]="'sm'"
-        (click)="$event.stopPropagation()"
-      >
-        <div slot="button">
-          <modus-wc-icon [name]="'more_vertical'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
-        </div>
-
-        <div slot="menu">
-          <modus-wc-menu-item label="Ingest as Fabrication Model" value="1"></modus-wc-menu-item>
-          <modus-wc-divider
+      @if (configActions().find((action) => action.id === 'load')?.display) {
+        <div class="project-models--list-item-action-load">
+          <modus-wc-button
             [color]="'tertiary'"
-            [content]="'Divider'"
-            [customClass]=""
-            [orientation]="'vertical'"
-            [position]="'center'"
-            [responsive]="true"
-          ></modus-wc-divider>
-          <modus-wc-menu-item label="Delete" value="3"></modus-wc-menu-item>
+            [size]="'sm'"
+            [variant]="'borderless'"
+            [shape]="'square'"
+            (buttonClick)="$event.stopPropagation()"
+          >
+            <modus-wc-icon [name]="'visibility_off'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+          </modus-wc-button>
         </div>
-      </modus-wc-dropdown-menu>
+      }
+
+      @if (configActions().find((action) => action.id === 'menu')?.display) {
+        <modus-wc-dropdown-menu
+          class="project-models--list-item-action-menu"
+          [buttonColor]="'tertiary'"
+          [buttonShape]="'square'"
+          [buttonSize]="'sm'"
+          [buttonVariant]="'borderless'"
+          [menuBordered]="true"
+          [menuOffset]="2"
+          [menuPlacement]="'bottom-end'"
+          [menuSize]="'sm'"
+          [menuVisible]="false"
+          (click)="$event.stopPropagation()"
+        >
+          <div slot="button">
+            <modus-wc-icon [name]="'more_vertical'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+          </div>
+
+          <div slot="menu">
+            @if (
+              configActions()
+                .find((action) => action.id === 'menu')
+                ?.menuItems?.find((menuItem) => menuItem.id === 'ingest')?.display
+            ) {
+              <modus-wc-menu-item label="Ingest as Fabrication Model" value="ingest"></modus-wc-menu-item>
+            }
+            <!-- / handle other menu items / -->
+          </div>
+        </modus-wc-dropdown-menu>
+      }
     </div>
   </div>
 </fabui-layout>

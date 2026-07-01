@@ -30,6 +30,7 @@
   <div fabuiContent class="models--content">
     <fabui-project-models-list
       [projectId]="projectId()"
+      [groupActions]="groupActions"
       (selectedModel)="onModelSelected($event)"
       (countsChange)="onModelCountsChange($event)"
     />
