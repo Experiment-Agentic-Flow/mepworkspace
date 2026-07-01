@@ -28,6 +28,7 @@ import {
   ModusWcMenuComponent,
   ModusWcMenuItemComponent,
   ModusWcIconComponent,
+  ModusWcTooltipComponent,
   ModusWcSelectComponent,
   ModusWcButtonComponent,
 } from '@hcworkspace/fabui-design/ui-components';
@@ -56,6 +57,7 @@ interface MenuItem {
     ModusWcMenuComponent,
     ModusWcMenuItemComponent,
     ModusWcIconComponent,
+    ModusWcTooltipComponent,
     ModusWcSelectComponent,
     ModusWcButtonComponent,
   ],

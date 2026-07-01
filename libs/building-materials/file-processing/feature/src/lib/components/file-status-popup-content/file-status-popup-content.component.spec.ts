@@ -8,12 +8,20 @@ import {
   FileJobStatus,
   FileJobStepName,
   FileJobStepStatus,
+  ProcessingStep,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileStatusPopupContentComponent } from './file-status-popup-content.component';
+import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
+import { Router } from '@angular/router';
 
 describe('FileStatusPopupContentComponent', () => {
   let component: FileStatusPopupContentComponent;
   let fixture: ComponentFixture<FileStatusPopupContentComponent>;
+
+  const routerMock: Partial<Router> = {
+    navigateByUrl: jest.fn(),
+    url: '/file-processing/file-1/mapping',
+  };
 
   const makeFile = (overrides: Partial<FileJob> = {}): FileJob =>
     ({
@@ -40,6 +48,13 @@ describe('FileStatusPopupContentComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [FileStatusPopupContentComponent],
+      providers: [
+        {
+          provide: FileProcessingNavigationService,
+          useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
+        },
+        { provide: Router, useValue: routerMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FileStatusPopupContentComponent);
@@ -104,6 +119,94 @@ describe('FileStatusPopupContentComponent', () => {
       const result = component.getStepTooltip(step as any);
 
       expect(result).toBe(`${FILE_JOB_STEP_NAME_LABEL[step.name]} ${FILE_JOB_STEP_STATUS_LABEL[step.status]}`);
+    });
+  });
+
+  describe('onStepClick()', () => {
+    it('should return if step is Not Started', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted };
+
+      const result = component.onStepClick(step as any);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should trigger discard changes modal', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.componentRef.setInput('hasUnsavedChanges', true);
+      const confirmationModal = (component as any).confirmationModalComponent() as any;
+      const openSpy = jest.spyOn(confirmationModal, 'open').mockImplementation(() => {});
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+
+      const result = component.onStepClick(step as any);
+
+      expect(openSpy).toHaveBeenCalled();
+      expect(result).toBeUndefined();
+    });
+
+    it('should redirect to step', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      const redirectToStepSpy = jest.spyOn(component as any, 'redirectToStep').mockImplementation(() => {});
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+
+      const result = component.onStepClick(step as any);
+
+      expect((component as any).selectedStep()).toEqual(step);
+      expect(redirectToStepSpy).toHaveBeenCalledWith(step);
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('onDiscardConfirmed()', () => {
+    it('should return if isContinue is false', () => {
+      const result = component.onDiscardConfirmed(false);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should navigate to step', () => {
+      const redirectToStepSpy = jest.spyOn(component as any, 'redirectToStep').mockImplementation(() => {});
+      const setSkipGuardSpy = jest
+        .spyOn((component as any).navigationService, 'setSkipGuard')
+        .mockImplementation(() => {});
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+      (component as any).selectedStep.set(step);
+
+      const result = component.onDiscardConfirmed(true);
+
+      expect(redirectToStepSpy).toHaveBeenCalledWith(step);
+      expect(setSkipGuardSpy).toHaveBeenCalled();
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('redirectToStep()', () => {
+    it('should emit the mapped ProcessingStep and not navigate when already on the target url', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const emitSpy = jest.spyOn(component.stepSelected, 'emit');
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+
+      (component as any).redirectToStep(step as any);
+
+      expect(emitSpy).toHaveBeenCalledWith(ProcessingStep.Mapping);
+      expect((component as any).router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('should emit the mapped ProcessingStep and navigate when on a different url', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const emitSpy = jest.spyOn(component.stepSelected, 'emit');
+      const step = { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress };
+
+      (component as any).redirectToStep(step as any);
+
+      expect(emitSpy).toHaveBeenCalledWith(ProcessingStep.BusinessRules);
+      expect((component as any).router.navigateByUrl).toHaveBeenCalled();
     });
   });
 });

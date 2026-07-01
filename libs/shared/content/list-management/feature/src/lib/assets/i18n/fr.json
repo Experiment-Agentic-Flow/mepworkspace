@@ -27,6 +27,7 @@
     "listMovedDuplicateNameFailure": "La liste n'a pas été déplacée. Deux listes de niveau supérieur ou listes enfants sous le même parent ne sont pas autorisées à porter le même nom.",
     "listRenamedSuccess": "La liste a été renommée avec succès",
     "listRenamedFailure": "Impossible de renommer la liste",
+    "listItemToSeededListMoveError": "Cet élément ne peut pas être déplacé dans les recommandations Trimble",
     "seededListMoveError": "Les listes de recommandations Trimble ne peuvent pas être déplacées",
     "listToSeededListMoveError": "Les listes ne peuvent pas être déplacées dans Trimble Recommendations",
     "listAboveSeededListMoveError": "Les listes ne peuvent pas être déplacées au-dessus de Trimble Recommendations"
@@ -57,6 +58,8 @@
     "itemDeletedFailure": "Échec de la suppression de l'élément de la liste",
     "itemUpdatedSuccess": "L'élément a été sauvegardé avec succès",
     "itemUpdatedFailure": "L'élément n'a pas été sauvegardé avec succès",
+    "itemListIdUpdatedSuccess": "Article déplacé avec succès",
+    "itemListIdUpdatedFailure": "Erreur lors du déplacement de l'article",
     "sanitizedTooltip": "La valeur importée était {{sanitizedValue}}, ce qui est en dehors de la plage"
   },
   "contentListManagement": {

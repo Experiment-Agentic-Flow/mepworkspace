@@ -8,6 +8,7 @@ import {
 import {
   AssemblyChangeTracking,
   AssemblyItem,
+  SpecializedItemContentType,
   SpecializedStageItem,
   StageHeader,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
@@ -98,20 +99,20 @@ export const assemblyTakeoffReducer = createReducer(
   })),
   on(AssemblyAction.specializedStageItemsLoaded, (state, action) => ({
     ...state,
-    specializedItems: action.items,
+    specializedItems: action.append
+      ? mergeSpecializedItems(state.specializedItems, action.items)
+      : mergeSpecializedItems([], action.items),
   })),
   on(AssemblyAction.specializedStageItemsLoadFailure, (state) => ({
     ...state,
     specializedItems: [],
   })),
-  on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state, action) => {
-    return {
-      ...state,
-      contentCatalog: action.assembly.catalog,
-      isExistingAssembly: true,
-      originalAssembly: action.assembly,
-    };
-  }),
+  on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state, action) => ({
+    ...state,
+    contentCatalog: action.assembly.catalog,
+    isExistingAssembly: true,
+    originalAssembly: action.assembly,
+  })),
   on(AssemblyAction.assemblyLoaded, (state, action) => ({
     ...state,
     assemblyChanges: { headerUpdates: {}, newComponents: {}, componentUpdates: {}, deletedComponentIds: [] },
@@ -142,7 +143,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyCategory: action.category,
     numberOfRuns:
       action.category === AssemblyCategory.SpecializedBase
-        ? getLatestHeaderNumberOfRuns(state, AssemblyCategory.SpecializedBase) ?? state.numberOfRuns
+        ? (getLatestHeaderNumberOfRuns(state, AssemblyCategory.SpecializedBase) ?? state.numberOfRuns)
         : state.numberOfRuns,
   })),
   on(AssemblyAction.assemblyCountChanged, (state, action) => {
@@ -201,21 +202,19 @@ export const assemblyTakeoffReducer = createReducer(
       }),
     };
   }),
-  on(AssemblyAction.assemblyParallelRunsChanged, (state, action) => {
-    return {
-      ...state,
-      numberOfRuns: action.parallelRuns,
-      assemblyItems: (state.assemblyItems ?? []).map((item) => ({
-        ...item,
-        totalQuantity: calculateAssemblyItemTotalQuantity(
-          item,
-          state.assemblyCount,
-          state.assemblyLength,
-          action.parallelRuns
-        ),
-      })),
-    };
-  }),
+  on(AssemblyAction.assemblyParallelRunsChanged, (state, action) => ({
+    ...state,
+    numberOfRuns: action.parallelRuns,
+    assemblyItems: (state.assemblyItems ?? []).map((item) => ({
+      ...item,
+      totalQuantity: calculateAssemblyItemTotalQuantity(
+        item,
+        state.assemblyCount,
+        state.assemblyLength,
+        action.parallelRuns
+      ),
+    })),
+  })),
   on(AssemblyItemsAction.assemblyItemHowManyChanged, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
@@ -487,14 +486,12 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     specializedAssemblyDescription: action.description,
   })),
-  on(AssemblyAction.specializedStageItemSelected, (state, action) => {
-    return {
-      ...state,
-      selectedStageItem: action.item,
-      assemblyItems: [],
-      selectedStageHeaderKey: undefined,
-    };
-  }),
+  on(AssemblyAction.specializedStageItemSelected, (state, action) => ({
+    ...state,
+    selectedStageItem: action.item,
+    assemblyItems: [],
+    selectedStageHeaderKey: undefined,
+  })),
   on(AssemblyAction.specializedStageItemDetailsLoaded, (state, action) => {
     if (!state.selectedStageItem) return state;
     const items: AssemblyItem[] = action.items.map((item) => {
@@ -651,17 +648,26 @@ export const assemblyTakeoffReducer = createReducer(
         })
       : state.stageHeaders,
   })),
-  on(AssemblyAction.specializedStageItemDeselected, (state) => ({
-    ...state,
-    selectedStageItem: undefined,
-    assemblyCount: undefined,
-    assemblyLength: undefined,
-    assemblyItems: [],
-    stageHeaders: state.selectedStageHeaderKey
-      ? removeStageHeader(state.stageHeaders, state.selectedStageHeaderKey)
-      : state.stageHeaders,
-    selectedStageHeaderKey: undefined,
-  })),
+  on(AssemblyAction.specializedStageItemDeselected, (state) => {
+    const listId = state.selectedStageItem?.listId;
+    const listItem = listId
+      ? state.specializedItems.find(
+          (item) => item.id === listId && item.contentType === SpecializedItemContentType.List
+        )
+      : undefined;
+
+    return {
+      ...state,
+      selectedStageItem: listItem,
+      assemblyCount: undefined,
+      assemblyLength: undefined,
+      assemblyItems: [],
+      stageHeaders: state.selectedStageHeaderKey
+        ? removeStageHeader(state.stageHeaders, state.selectedStageHeaderKey)
+        : state.stageHeaders,
+      selectedStageHeaderKey: undefined,
+    };
+  }),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => {
     const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { description: action.description });
     return {
@@ -800,4 +806,17 @@ const getLatestHeaderNumberOfRuns = (state: AssemblyTakeoffState, category: Asse
   const headers = state.stageHeaders[category] ?? [];
   if (headers.length === 0) return undefined;
   return headers[headers.length - 1]?.numberOfRuns;
+};
+
+const mergeSpecializedItems = (
+  currentItems: SpecializedStageItem[],
+  incomingItems: SpecializedStageItem[]
+): SpecializedStageItem[] => {
+  const itemKey = (item: SpecializedStageItem) => `${item.id}::${item.listId ?? ''}`;
+  const mergedByKey = new Map<string, SpecializedStageItem>();
+
+  currentItems.forEach((item) => mergedByKey.set(itemKey(item), item));
+  incomingItems.forEach((item) => mergedByKey.set(itemKey(item), item));
+
+  return Array.from(mergedByKey.values());
 };

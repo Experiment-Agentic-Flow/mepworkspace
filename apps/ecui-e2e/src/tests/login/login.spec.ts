@@ -1,39 +1,25 @@
-import { test, expect } from "../../core/configuration/fixtures";
-import { HomePage } from "../../pages/home.page";
-import { loginToSite } from "../../auth/login-helper";
-
-/**
- * Credential resolution priority (controlled by app-execution-env.json):
- *
- * 1. Azure Key Vault (default — useAzureAppConfig: true):
- *    UserName / CredentialsKey in DevEnv.json are Azure App Config keys.
- *    global-setup.ts resolves them to real values before any test runs.
- *
- * 2. Direct override (useAzureAppConfig: false, or credentials pre-filled):
- *    Set real values for UserName + Password directly in the env JSON
- *    (e.g. DevEnv.json).  If Password is non-empty the vault lookup is
- *    skipped automatically; UserName is used as-is if the key lookup returns
- *    nothing.  Useful for local runs without Azure access.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// The login flow navigates to Cognito, fills credentials, and waits for
-// post-redirect landing. Allow 90 s to cover slow network + Cognito latency.
-test.setTimeout(90000);
+import { test, expect } from "../../fixtures/index";
+import { HomePage } from "../../pages/home.page";
 
-// Close the page only when the test passed or was skipped. Being explicit avoids
-// the ambiguity of `status === expectedStatus`, which would also match timedOut
-// tests (both status and expectedStatus would be 'timedOut') and inadvertently
-// close the page before Playwright's trace/screenshot teardown runs.
-test.afterEach(async ({ page }, testInfo) => {
-  if (testInfo.status === "passed" || testInfo.status === "skipped") {
-    await page.close();
-  }
-});
+/**
+ * Verifies the authenticated session established by the worker-scoped
+ * loggedInContext fixture is valid and the app shell is accessible.
+ *
+ * The actual login flow (Cognito credential form, submit, redirect, and
+ * storageState capture) is exercised once per worker by loggedInContext.
+ * Re-running a full Cognito login from the same browser process conflicts
+ * with the active session and causes the second attempt to hang. This test
+ * re-uses the existing session to confirm the authenticated user can reach
+ * the app — which is the observable outcome of a successful login.
+ */
+test.setTimeout(60_000);
 
-test("Login Test", async ({ page, getLogin, envConfig }) => {
+test("Login Test", async ({ page }) => {
   const homePage = new HomePage(page);
-  const login = getLogin("ProjectOwner");
-
-  await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
-  await expect(homePage.content).toBeVisible({ timeout: 30000 });
+  // loggedInPage is already on an authenticated route — #content must be visible.
+  await expect(homePage.content).toBeVisible({ timeout: 30_000 });
 });

@@ -4,8 +4,16 @@ import {
   FLAG_DEFS,
   FeatureFlagKey,
   EXTERNAL_PRESET_ID,
+  FEATURE_VISIBILITY_URL_PARAMS,
+  FEATURE_VISIBILITY_ENV_TYPE,
+  EXTERNAL_SHARE_BASE_URLS,
+  decodeFeatureVisibilityPreferences,
+  decodeFeatureVisibilityState,
+  encodeFeatureVisibilityPreferences,
+  encodeFeatureVisibilityState,
   generatePresetSummary,
   getParentFlag,
+  hasFeatureVisibilityUrlParams,
 } from './feature-visibility.service';
 import { resolveEnvironmentMode, resolvePlatformEnvironmentType } from '../helpers/environment-mode.helper';
 
@@ -34,14 +42,19 @@ describe('FeatureVisibilityService', () => {
     'projectWizardContacts',
     'projectWizardDecisionPage',
     'projectWizardConnectExisting',
-    'projectCorsaViews',
-    'projectFilesTab',
-    'projectActivityTab',
-    'projectInfoPanel',
-    'projectDashboardStats',
-    'projectDashboardWorkPackages',
-    'projectDashboard3dModels',
-    'projectEdit',
+    'projectDetails',
+    'projectDetailsDashboard',
+    'projectDetailsCorsaViews',
+    'projectDetailsFilesTab',
+    'projectDetailsWorkPackages',
+    'projectDetailsBomTab',
+    'projectDetailsActivityTab',
+    'projectDetailsInfoPanel',
+    'projectDetailsDashboardStatusBanner',
+    'projectDetailsDashboardStats',
+    'projectDetailsDashboardWorkPackages',
+    'projectDetailsDashboard3dModels',
+    'projectDetailsEdit',
     'projectSettings',
     'projectSettingsGeneral',
     'projectSettingsLocation',
@@ -109,6 +122,14 @@ describe('FeatureVisibilityService', () => {
   const createService = (): FeatureVisibilityService => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
+    return TestBed.inject(FeatureVisibilityService);
+  };
+
+  const createExternalService = (): FeatureVisibilityService => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: FEATURE_VISIBILITY_ENV_TYPE, useValue: 'prod' }],
+    });
     return TestBed.inject(FeatureVisibilityService);
   };
 
@@ -188,8 +209,8 @@ describe('FeatureVisibilityService', () => {
 
   it('should expose available presets', () => {
     const presetIds = service.getPresets().map((preset) => preset.id);
-    expect(presetIds).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
-    expect(service.presets().map((preset) => preset.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
+    expect(presetIds).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
+    expect(service.presets().map((preset) => preset.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
   });
 
   it('should apply preset overrides deterministically', () => {
@@ -337,11 +358,11 @@ describe('FeatureVisibilityService', () => {
     if (!service.canUseLocalOverrides) return;
     localStorage.setItem('fabui_feature_visibility_preset_definitions', '{bad-json');
     service = createService();
-    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
+    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
 
     localStorage.setItem('fabui_feature_visibility_preset_definitions', JSON.stringify({ nope: true }));
     service = createService();
-    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
+    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
   });
 
   it('should ignore preset definitions containing unknown override keys', () => {
@@ -855,6 +876,35 @@ describe('FeatureVisibilityService', () => {
       expect(() => service.updatePresetPreferences('nonexistent', { projectDataSource: 'live' })).not.toThrow();
     });
 
+    it('should update preset label and description via updatePresetMetadata', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      service.updatePresetMetadata('developer-default', 'Renamed Dev Default', 'Updated description');
+      const preset = service.presets().find((p) => p.id === 'developer-default');
+      expect(preset?.label).toBe('Renamed Dev Default');
+      expect(preset?.description).toBe('Updated description');
+    });
+
+    it('should fall back to preset id when updatePresetMetadata label is blank', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      service.updatePresetMetadata('developer-default', '   ', 'desc');
+      const preset = service.presets().find((p) => p.id === 'developer-default');
+      expect(preset?.label).toBe('developer-default');
+    });
+
+    it('should no-op updatePresetMetadata when overrides disabled', () => {
+      service = createService();
+      (service as any).canUseLocalOverrides = false;
+      expect(() => service.updatePresetMetadata('developer-default', 'X', 'Y')).not.toThrow();
+    });
+
+    it('should no-op updatePresetMetadata for unknown preset', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      expect(() => service.updatePresetMetadata('nonexistent', 'X', 'Y')).not.toThrow();
+    });
+
     it('should persist only defined preference fields', () => {
       service = createService();
       if (!service.canUseLocalOverrides) return;
@@ -904,6 +954,237 @@ describe('FeatureVisibilityService', () => {
       localStorage.clear();
       service.updatePresetPreferences('internal-all', { viewerMode: 'iframe' });
       expect(localStorage.getItem('fabui-viewer-mode')).toBeNull();
+    });
+  });
+
+  describe('shareable URL encoding', () => {
+    it('should round-trip enabled flag keys through state encoding', () => {
+      const enabledKeys: FeatureFlagKey[] = ['homePage', 'homeStats', 'projectsPage'];
+      const encoded = encodeFeatureVisibilityState(enabledKeys);
+      const decoded = decodeFeatureVisibilityState(encoded);
+
+      expect(decoded).not.toBeNull();
+      for (const key of enabledKeys) {
+        expect(decoded?.[key]).toBe(true);
+      }
+      expect(decoded?.viewer3d).toBe(false);
+    });
+
+    it('should round-trip deployment preferences through encoding', () => {
+      const preferences = { projectDataSource: 'live' as const, extraMockProjects: true, viewerMode: 'iframe' as const };
+      const encoded = encodeFeatureVisibilityPreferences(preferences);
+      expect(encoded).toBeTruthy();
+      expect(decodeFeatureVisibilityPreferences(encoded!)).toEqual(preferences);
+    });
+
+    it('should detect feature visibility URL params', () => {
+      expect(hasFeatureVisibilityUrlParams('?fv-preset=may26-shareout')).toBe(true);
+      expect(hasFeatureVisibilityUrlParams('?fv-state=abc')).toBe(true);
+      expect(hasFeatureVisibilityUrlParams('?fv-prefs=abc')).toBe(true);
+      expect(hasFeatureVisibilityUrlParams('?returnUrl=%2Fhome')).toBe(false);
+    });
+
+    it('should generate preset share URLs with preferences', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const url = service.generateShareableUrl('preset', 'may26-shareout', { baseUrl: 'http://localhost/home' });
+      const parsed = new URL(url);
+
+      expect(parsed.searchParams.get(FEATURE_VISIBILITY_URL_PARAMS.preset)).toBe('may26-shareout');
+      expect(parsed.searchParams.get(FEATURE_VISIBILITY_URL_PARAMS.prefs)).toBeTruthy();
+    });
+
+    it('should generate state share URLs from resolved visibility', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      service.setOverride('viewer3d', false);
+      const url = service.generateShareableUrl('state', { baseUrl: 'http://localhost/settings' });
+      const parsed = new URL(url);
+      const stateParam = parsed.searchParams.get(FEATURE_VISIBILITY_URL_PARAMS.state);
+
+      expect(stateParam).toBeTruthy();
+      const decoded = decodeFeatureVisibilityState(stateParam!);
+      expect(decoded?.viewer3d).toBe(false);
+    });
+
+    it('should apply preset params from URL and strip fv params', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const replaceState = jest.spyOn(window.history, 'replaceState').mockImplementation(() => undefined);
+      window.history.pushState({}, '', '/home?fv-preset=may26-shareout&returnUrl=%2Fprojects');
+
+      const applied = service.applyFromUrlParams(window.location.search);
+
+      expect(applied).toBe(true);
+      expect(service.activePreset()?.id).toBe('may26-shareout');
+      expect(replaceState).toHaveBeenCalledWith({}, '', '/home?returnUrl=%2Fprojects');
+      replaceState.mockRestore();
+    });
+
+    it('should apply state params from URL when preset is absent', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const overrides = FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
+        acc[def.key] = def.key === 'homePage' || def.key === 'projectsPage';
+        return acc;
+      }, {} as Record<FeatureFlagKey, boolean>);
+      const encoded = encodeFeatureVisibilityState(
+        FLAG_DEFS.filter((def) => overrides[def.key]).map((def) => def.key)
+      );
+
+      jest.spyOn(window.history, 'replaceState').mockImplementation(() => undefined);
+      window.history.pushState({}, '', `/home?${FEATURE_VISIBILITY_URL_PARAMS.state}=${encoded}`);
+
+      service.applyFromUrlParams(window.location.search);
+
+      expect(service.isVisible('homePage')()).toBe(true);
+      expect(service.isVisible('projectsPage')()).toBe(true);
+      expect(service.isVisible('viewer3d')()).toBe(false);
+    });
+
+    it('should prefer preset params over state params', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const encodedState = encodeFeatureVisibilityState(['viewer3d']);
+      jest.spyOn(window.history, 'replaceState').mockImplementation(() => undefined);
+      window.history.pushState(
+        {},
+        '',
+        `/home?${FEATURE_VISIBILITY_URL_PARAMS.preset}=may26-shareout&${FEATURE_VISIBILITY_URL_PARAMS.state}=${encodedState}`
+      );
+
+      service.applyFromUrlParams(window.location.search);
+
+      expect(service.activePreset()?.id).toBe('may26-shareout');
+      expect(service.isVisible('viewer3d')()).toBe(
+        service.presets().find((preset) => preset.id === 'may26-shareout')?.overrides.viewer3d
+      );
+    });
+  });
+
+  describe('external preset sharing', () => {
+    it('should generate self-contained state URLs for external targets via generateShareableUrlForEnv', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const prodUrl = service.generateShareableUrlForEnv('may26-shareout', 'prod');
+      expect(prodUrl).toContain(EXTERNAL_SHARE_BASE_URLS.prod);
+      expect(prodUrl).toContain(`${FEATURE_VISIBILITY_URL_PARAMS.state}=`);
+      expect(prodUrl).not.toContain(`${FEATURE_VISIBILITY_URL_PARAMS.preset}=`);
+
+      const stgUrl = service.generateShareableUrlForEnv('may26-shareout', 'stg');
+      expect(stgUrl).toContain(EXTERNAL_SHARE_BASE_URLS.stg);
+      expect(stgUrl).toContain(`${FEATURE_VISIBILITY_URL_PARAMS.state}=`);
+
+      const devUrl = service.generateShareableUrlForEnv('may26-shareout', 'dev');
+      expect(devUrl).toContain(EXTERNAL_SHARE_BASE_URLS.dev);
+      expect(devUrl).toContain(`${FEATURE_VISIBILITY_URL_PARAMS.state}=`);
+    });
+
+    it('should encode preset flag overrides into external share URLs', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const url = service.generateShareableUrlForEnv('may26-shareout', 'prod');
+      const parsed = new URL(url);
+      const stateParam = parsed.searchParams.get(FEATURE_VISIBILITY_URL_PARAMS.state);
+      expect(stateParam).toBeTruthy();
+
+      const decoded = decodeFeatureVisibilityState(stateParam!);
+      const may26Preset = service.presets().find((preset) => preset.id === 'may26-shareout');
+      expect(decoded?.viewer3d).toBe(may26Preset?.overrides.viewer3d);
+      expect(decoded?.homePage).toBe(may26Preset?.overrides.homePage);
+    });
+
+    it('should generate local preset URL via generateShareableUrlForEnv', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const url = service.generateShareableUrlForEnv('may26-shareout', 'local');
+      expect(url).toContain(window.location.origin);
+      expect(url).toContain('fv-preset=may26-shareout');
+    });
+
+    it('should not use external base URL when baseUrl is explicitly provided', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const url = service.generateShareableUrl('preset', 'may26-shareout', { baseUrl: 'http://localhost/home' });
+      expect(url).toContain('http://localhost/home');
+      expect(url).not.toContain(EXTERNAL_SHARE_BASE_URLS.prod);
+    });
+
+    it('should clear external preset override', () => {
+      service = createService();
+      window.localStorage.setItem('fabui_feature_visibility_external_preset_override', 'may26-shareout');
+      window.localStorage.setItem('fabui_feature_visibility_overrides', JSON.stringify({ homePage: true }));
+
+      service.clearExternalPresetOverride();
+
+      expect(window.localStorage.getItem('fabui_feature_visibility_external_preset_override')).toBeNull();
+      expect(window.localStorage.getItem('fabui_feature_visibility_overrides')).toBeNull();
+    });
+
+    it('should apply fv-state from URL on external environments', () => {
+      service = createExternalService();
+      expect(service.canUseLocalOverrides).toBe(false);
+      expect(service.baseMode).toBe('external');
+
+      const overrides = FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
+        acc[def.key] = def.key === 'homePage' || def.key === 'projectsPage';
+        return acc;
+      }, {} as Record<FeatureFlagKey, boolean>);
+      const encoded = encodeFeatureVisibilityState(
+        FLAG_DEFS.filter((def) => overrides[def.key]).map((def) => def.key)
+      );
+
+      jest.spyOn(window.history, 'replaceState').mockImplementation(() => undefined);
+      window.history.pushState({}, '', `/home?${FEATURE_VISIBILITY_URL_PARAMS.state}=${encoded}`);
+
+      service.applyFromUrlParams(window.location.search);
+
+      expect(service.isVisible('homePage')()).toBe(true);
+      expect(service.isVisible('projectsPage')()).toBe(true);
+      expect(service.isVisible('viewer3d')()).toBe(false);
+      expect(window.localStorage.getItem('fabui_feature_visibility_overrides')).toBeTruthy();
+      expect(window.localStorage.getItem('fabui_feature_visibility_external_preset_override')).toBeNull();
+    });
+
+    it('should persist external fv-state overrides across reload', () => {
+      const overrides = FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
+        acc[def.key] = def.key === 'homePage';
+        return acc;
+      }, {} as Record<FeatureFlagKey, boolean>);
+      window.localStorage.setItem('fabui_feature_visibility_overrides', JSON.stringify(overrides));
+
+      service = createExternalService();
+
+      expect(service.isVisible('homePage')()).toBe(true);
+      expect(service.isVisible('viewer3d')()).toBe(false);
+    });
+
+    it('should apply fv-prefs from URL on external environments', () => {
+      service = createExternalService();
+      const encodedPrefs = encodeFeatureVisibilityPreferences({
+        projectDataSource: 'live',
+        extraMockProjects: true,
+        viewerMode: 'iframe',
+      });
+      expect(encodedPrefs).toBeTruthy();
+
+      jest.spyOn(window.history, 'replaceState').mockImplementation(() => undefined);
+      window.history.pushState({}, '', `/home?${FEATURE_VISIBILITY_URL_PARAMS.prefs}=${encodedPrefs}`);
+
+      service.applyFromUrlParams(window.location.search);
+
+      expect(window.localStorage.getItem('fabui-sandbox-mock-data-mode')).toBe('false');
+      expect(window.localStorage.getItem('fabui-extra-mock-projects')).toBe('true');
+      expect(window.localStorage.getItem('fabui-viewer-mode')).toBe('iframe');
     });
   });
 });

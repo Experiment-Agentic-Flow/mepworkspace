@@ -17,6 +17,8 @@ import { BranchSearchGridComponent } from '../components/branch-search-grid/bran
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
 import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-branch-search',
@@ -26,8 +28,6 @@ import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared
 })
 export class BranchSearchComponent implements OnInit {
   @ViewChild('branchSearchGrid') branchSearchGrid: BranchSearchGridComponent;
-
-  openAccessDeclinedModalEvent: EventEmitter<void> = new EventEmitter();
 
   previousUrl: string | undefined;
   searchFormGroup: FormGroup;
@@ -63,7 +63,14 @@ export class BranchSearchComponent implements OnInit {
     return this.searchFormGroup?.get("email");
   }
 
-  constructor(private formBuilder: FormBuilder, private stateService: StateService, private router: Router, private userRoleTypeDisplayPipe: UserRoleTypeDisplayPipe) {
+  constructor(
+    private formBuilder: FormBuilder, 
+    private stateService: StateService, 
+    private router: Router, 
+    private sharedApiService: SharedApiService,
+    private translocoService: TranslocoService,
+    private userRoleTypeDisplayPipe: UserRoleTypeDisplayPipe
+  ) {
     this.previousUrl = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString();
   }
 
@@ -85,7 +92,18 @@ export class BranchSearchComponent implements OnInit {
     const isNotInternalDeveloper = JSON.parse(localStorage.getItem('isNotInternalDeveloper')!);
     if (isNotInternalDeveloper) {
       localStorage.removeItem('isNotInternalDeveloper');
-      this.openAccessDeclinedModalEvent.emit();
+
+      let infoModal = new InfoModal();
+      infoModal = {
+        ...infoModal,
+        title: this.translocoService.translate('branchSearch.accessDeniedModal.title'),
+        subtitle: this.translocoService.translate('branchSearch.accessDeniedModal.message', { role: this.requiredRole }),
+        primaryBtnText: this.translocoService.translate('branchSearch.accessDeniedModal.closeBtn'),
+        secondaryBtnText: undefined,
+        useEvents: false
+      } as InfoModal;
+
+      this.sharedApiService.showModal(infoModal);
     }
   }
 
