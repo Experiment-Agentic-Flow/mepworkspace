@@ -27,6 +27,7 @@ import { Observable } from 'rxjs/internal/Observable';
   providers: [DistributorsGridConfig, DistributorsGridColumnDefinition],
   standalone: false,
 })
+
 export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
@@ -38,7 +39,6 @@ export class DistributorsGridComponent implements OnInit {
   displayEditDialog: boolean = false;
   isErpVendorVisible: boolean = false;
   private relationships: RelationshipResponse[] = [];
-  isSendToERPEnabled$: Observable<boolean>;
 
   constructor(
     private router: Router,
@@ -48,9 +48,7 @@ export class DistributorsGridComponent implements OnInit {
     private toastService: ToastService,
     private featureFlagsApi: FeatureFlagsApi,
     @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig,
-  ) {
-    this.isSendToERPEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
-  }
+  ) {}
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
@@ -103,8 +101,8 @@ export class DistributorsGridComponent implements OnInit {
     ];
 
     combineLatest([
-      of(this.config.showRelationsAdditionalColumns),
-      this.isSendToERPEnabled$,
+      this.config.showRelationsAdditionalColumns$,
+      this.featureFlagsApi.isSendToERPEnabled$,
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(async ([areVisible, isSendEnabled]) => {

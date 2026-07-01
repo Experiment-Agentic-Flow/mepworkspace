@@ -1,7 +1,8 @@
 import { InjectionToken } from '@angular/core';
+import { Observable } from 'rxjs';
 
 export interface DistributorManagementConfig {
-  showRelationsAdditionalColumns: boolean;
+  showRelationsAdditionalColumns$: Observable<boolean>;
   requestSupplierFromAddress: string;
   requestSupplierFromName: string;
   requestSupplierToAddress: string;

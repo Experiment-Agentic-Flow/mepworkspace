@@ -32,15 +32,15 @@ describe('DistributorsGridComponent', () => {
   let mockContacts: Paginated<ContactResponse>;
   let mockErpVendorsResponse: Paginated<ErpVendorResponse>;
   let distributorConfig: DistributorManagementConfig;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const setShowRelationsAdditionalColumns = (showRelationsAdditionalColumns: boolean) => {
-    distributorConfig.showRelationsAdditionalColumns = showRelationsAdditionalColumns;
+    distributorConfig.showRelationsAdditionalColumns$ = of(showRelationsAdditionalColumns);
   };
 
   const setIsSendToERPEnabled = (isSendToERPEnabled: boolean) => {
-    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureFlagData$ = of({ SX_DEV_SendERP: isSendToERPEnabled } as any);
-  };
+    featureFlagsApi.isSendToERPEnabled$ = of(isSendToERPEnabled);
+  };  
 
   const mockRelationships = [
     {
@@ -72,7 +72,7 @@ describe('DistributorsGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     distributorConfig = {
-      showRelationsAdditionalColumns: false,
+      showRelationsAdditionalColumns$: of(false),
       requestSupplierFromAddress: 'noreply@trimble.com',
       requestSupplierFromName: 'Trade Service',
       requestSupplierToAddress: 'supplier-pricing-new-distributor-requests-test-ug@trimble.com',
@@ -146,9 +146,10 @@ describe('DistributorsGridComponent', () => {
       success: () => {},
       error: () => {},
     });
-
-    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
+    
+    featureFlagsApi = MockService(FeatureFlagsApi, {
       featureFlagData$: EMPTY,
+      isSendToERPEnabled$: of(false),
     });
 
     TestBed.configureTestingModule({
@@ -173,7 +174,7 @@ describe('DistributorsGridComponent', () => {
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationServiceStub },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DISTRIBUTOR_MANAGEMENT_CONFIG, useValue: distributorConfig },
         provideZoneChangeDetection()
       ],
