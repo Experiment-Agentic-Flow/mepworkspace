@@ -12,7 +12,7 @@ export interface WbsCostAllocation {
   categoryId: string;
 
   /** Percentage of the cost allocated to this WBS (0-100) */
-  allocatedPercentage: number;
+  allocatedPercentage: number | null;
 
   /** Dollar amount allocated to this WBS */
   allocatedCost: number;

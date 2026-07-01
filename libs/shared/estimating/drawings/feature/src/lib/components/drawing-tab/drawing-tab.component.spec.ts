@@ -1,11 +1,11 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectFileOrFolderItem, Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -14,6 +14,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
+import { DrawingFilterTextComponent } from '../drawing-filter-text/drawing-filter-text.component';
 import { DrawingFolderOptionsComponent } from '../drawings-folder-options/drawings-folder-options.component';
 import { DrawingTabComponent } from './drawing-tab.component';
 import { OutsideClickService } from '@hcworkspace/shared/utilities/outside-click';
@@ -28,11 +29,15 @@ describe('DrawingTabComponent', () => {
   let outsideClickService: OutsideClickService;
   let router: Router;
   let projectsApi: ProjectsApi;
+  let filteredActiveDrawings: WritableSignal<Drawing[]>;
 
   beforeEach(async () => {
+    filteredActiveDrawings = signal<Drawing[]>([]);
+
     drawingsFacade = MockService(DrawingsFacade, {
       currentActiveDrawings$: of([] as Drawing[]),
-      drawingsListFilterText$: of(''),
+      activeDrawingsFilesAndFolders$: of([]),
+      filteredActiveDrawings,
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -64,6 +69,7 @@ describe('DrawingTabComponent', () => {
         DevextremeTestDoublesModule,
         FormsModule,
         DrawingFullNamePipe,
+        MockComponent(DrawingFilterTextComponent),
       ],
       declarations: [DrawingTabComponent, MockComponent(DrawingFolderOptionsComponent)],
       providers: [
@@ -72,7 +78,7 @@ describe('DrawingTabComponent', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ToastService, useValue: toastService },
         { provide: OutsideClickService, useValue: outsideClickService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -84,160 +90,6 @@ describe('DrawingTabComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-  });
-
-  describe('currentFilteredDrawingsWithScale$', () => {
-    it('should return unfiltered list with drawings', (done) => {
-      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
-        { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: '' },
-        { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
-      ]);
-      drawingsFacade.drawingsListFilterText$ = of('');
-
-      createComponent();
-      component.selectedDrawing = {} as Drawing;
-      fixture.detectChanges();
-
-      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(3);
-        expect(drawings[0].name).toBe('Drawing1');
-        expect(drawings[1].name).toBe('Drawing2');
-        expect(drawings[2].name).toBe('Drawing3');
-        done();
-      });
-    });
-
-    it('should return filtered list with drawings', (done) => {
-      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
-        { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: '' },
-        { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
-        { name: 'Drawing4', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: '123' },
-      ]);
-      drawingsFacade.drawingsListFilterText$ = of('2');
-
-      createComponent();
-      component.selectedDrawing = {} as Drawing;
-      fixture.detectChanges();
-
-      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(2);
-        expect(drawings[0].name).toBe('Drawing2');
-        expect(drawings[1].name).toBe('Drawing4');
-        done();
-      });
-    });
-
-    it('should return filtered list with drawings when search key are found on number text', (done) => {
-      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
-        { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: '' },
-        { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
-        { name: 'Drawing4', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: '123' },
-      ]);
-      drawingsFacade.drawingsListFilterText$ = of('23');
-
-      createComponent();
-      component.selectedDrawing = {} as Drawing;
-      fixture.detectChanges();
-
-      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(1);
-        expect(drawings[0].name).toBe('Drawing4');
-        done();
-      });
-    });
-
-    it('should find drawings when searching with number-name pattern (E1.1 - Floor)', (done) => {
-      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
-        { name: 'Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
-        { name: 'Ceiling Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
-        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
-      ]);
-      drawingsFacade.drawingsListFilterText$ = of('E1.1 - Floor');
-      createComponent();
-
-      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(1);
-        expect(drawings[0].id).toBe('drawing-id-2');
-        expect(drawings[0].name).toBe('Floor Plan');
-        expect(drawings[0].numberText).toBe('E1.1');
-        done();
-      });
-    });
-
-    it('should find drawings when searching with partial number-name pattern (E1 - Plan)', (done) => {
-      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
-        { name: 'Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
-        { name: 'Ceiling Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
-        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
-      ]);
-      drawingsFacade.drawingsListFilterText$ = of('E1 - Plan');
-      createComponent();
-
-      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(2);
-        expect(drawings[0].id).toBe('drawing-id-2');
-        expect(drawings[1].id).toBe('drawing-id-3');
-        done();
-      });
-    });
-
-    it('should handle searches with multiple hyphens in the search text', (done) => {
-      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
-        { name: 'First-Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
-        { name: 'Second-Floor Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
-        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
-      ]);
-      drawingsFacade.drawingsListFilterText$ = of('E1.1 - First-Floor');
-      createComponent();
-
-      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(1);
-        expect(drawings[0].id).toBe('drawing-id-2');
-        expect(drawings[0].name).toBe('First-Floor Plan');
-        expect(drawings[0].numberText).toBe('E1.1');
-        done();
-      });
-    });
-
-    it('should not find drawings when pattern matches but drawing has no numberText', (done) => {
-      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
-        { name: 'First Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } }, // No numberText
-        { name: 'Second Floor Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } }, // No numberText
-        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
-      ]);
-      drawingsFacade.drawingsListFilterText$ = of('ANY - First Floor');
-      createComponent();
-
-      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(0);
-        done();
-      });
-    });
-
-    it('should handle search with extra spaces around the hyphen separator', (done) => {
-      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
-        { name: 'Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
-        { name: 'Ceiling Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
-      ]);
-      drawingsFacade.drawingsListFilterText$ = of('E1.1    -    Floor');
-      createComponent();
-
-      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(1);
-        expect(drawings[0].id).toBe('drawing-id-2');
-        expect(drawings[0].name).toBe('Floor Plan');
-        expect(drawings[0].numberText).toBe('E1.1');
-        done();
-      });
-    });
   });
 
   describe('toggleMenu', () => {
@@ -300,10 +152,7 @@ describe('DrawingTabComponent', () => {
 
     it('should scroll to selected drawing if it exists among filtered drawings', fakeAsync(() => {
       const selectedDrawing = { id: 'test-drawing-id', numberText: '' } as Drawing;
-      drawingsFacade.currentActiveDrawings$ = of([
-        { id: 'another-drawing-id', numberText: '' },
-        selectedDrawing,
-      ] as Drawing[]);
+      filteredActiveDrawings.set([{ id: 'another-drawing-id', numberText: '' }, selectedDrawing] as Drawing[]);
 
       createComponent();
       component.selectedDrawing = selectedDrawing;
@@ -325,6 +174,7 @@ describe('DrawingTabComponent', () => {
         { id: 'some-drawing-id', numberText: '' },
       ] as Drawing[]);
       drawingsFacade.currentActiveDrawings$ = currentActiveDrawings$;
+      filteredActiveDrawings.set([{ id: 'some-drawing-id', numberText: '' }] as Drawing[]);
       createComponent();
       component.selectedDrawing = selectedDrawing;
 
@@ -338,6 +188,11 @@ describe('DrawingTabComponent', () => {
       tick();
       (cdkVirtualScrollViewport.scrollToIndex as jest.Mock).mockClear();
 
+      filteredActiveDrawings.set([
+        { id: 'another-drawing-id1', numberText: '' },
+        { id: 'another-drawing-id-2', numberText: '' },
+        selectedDrawing,
+      ] as Drawing[]);
       currentActiveDrawings$.next([
         { id: 'another-drawing-id1', numberText: '' },
         { id: 'another-drawing-id-2', numberText: '' },
@@ -349,7 +204,7 @@ describe('DrawingTabComponent', () => {
 
     it('should not scroll if selected drawing is not among filtered drawings', fakeAsync(() => {
       const selectedDrawing = { id: 'test-drawing-id', numberText: '' } as Drawing;
-      drawingsFacade.currentActiveDrawings$ = of([{ id: 'another-drawing-id', numberText: '' }] as Drawing[]);
+      filteredActiveDrawings.set([{ id: 'another-drawing-id', numberText: '' }] as Drawing[]);
       createComponent();
       component.selectedDrawing = selectedDrawing;
 
@@ -436,41 +291,6 @@ describe('DrawingTabComponent', () => {
 
     expect(openSpy).toHaveBeenCalled();
     expect(detachedWindow['stateOptions']).toEqual({ isDetached: true, activeDrawingId: 'test' });
-  });
-
-  describe('handleDrawingSearch', () => {
-    it('should call setDrawingsListFilterText from DrawingFacade with the inserted text', () => {
-      createComponent();
-      const text = 'testText';
-
-      component.handleDrawingSearch(text);
-
-      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledExactlyOnceWith('testText');
-    });
-  });
-
-  describe('clearDrawingSearch', () => {
-    it('should display tooltip on the clear drawing search button', fakeAsync(() => {
-      drawingsFacade.drawingsListFilterText$ = of('testText');
-      drawingsFacade.activeDrawingsFilesAndFolders$ = of([{ id: 'drawing1' } as ConnectFileOrFolderItem]);
-      createComponent();
-      component.selectedDrawing = {} as Drawing;
-      component.isDropdownOpen = true;
-      fixture.detectChanges();
-      tick(100);
-
-      const btnClearTooltip = fixture.debugElement.nativeElement.querySelector('#btnClearTooltip') as HTMLElement;
-
-      expect(btnClearTooltip).not.toBeNull();
-    }));
-
-    it('should call setDrawingsListFilterText from DrawingFacade with empty string for text', () => {
-      createComponent();
-
-      component.clearDrawingSearch();
-
-      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledExactlyOnceWith('');
-    });
   });
 
   it('should call showIsometricWarningToast, show warning and open drawing dropdown', () => {

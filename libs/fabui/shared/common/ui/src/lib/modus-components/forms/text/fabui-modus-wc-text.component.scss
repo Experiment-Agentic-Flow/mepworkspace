@@ -23,9 +23,21 @@
 //   }
 // }
 
-:host {
+:host ::ng-deep {
   //--- fix input width bug
-  modus-wc-text-input ::ng-deep .modus-wc-text-input input {
-    width: 100%;
+  modus-wc-text-input {
+    & .modus-wc-text-input {
+      & input {
+        width: 100%;
+        background-color: transparent;
+        &[type='search']::-webkit-search-cancel-button {
+          -webkit-appearance: none;
+          appearance: none;
+        }
+      }
+      &.modus-wc-text-input--readonly {
+        background-color: var(--fab-color-surface-secondary);
+      }
+    }
   }
 }

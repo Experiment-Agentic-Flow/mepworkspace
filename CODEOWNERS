@@ -15,7 +15,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_runceanu@trimble.com andrew_rutter@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
-@@@BlackPanthers          gayathri_manivannan@trimble.com vijayabaskar_e@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
+@@@BlackPanthers          gayathri_manivannan@trimble.com vijayabaskar_e@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com mohamed_haaris@trimble.com sreevarshine_b@trimble.com
 @@@SysQue                 mallikarjuna_dronadula@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
 @@@Fireflies              marius_golea@trimble.com stefania_bariz@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com stefan_cristea@trimble.com
 @@@SoftServe              anastasiia_derkach@trimble.com vitalii_politylo@trimble.com rostyslav_kurylo@trimble.com
@@ -23,6 +23,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@CoreOwnersGroup        marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com satbir_bains@trimble.com
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
+@@@Archers                florin_minecuta@trimble.com ana_pantelemon@trimble.com daniel_stutz@trimble.com nolan_brown@trimble.com
 
 CODEOWNERS                                          @@CoreOwnersGroup
 *                                                   @@IncompleteCodeowners
@@ -58,6 +59,7 @@ apps/materials-gpt/                                 @@Fireflies
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 apps/admin-assist-portal/                           @@ConArtist
+apps/asset-iq-portal/                               @@Archers
 
 automation/                                         @@EstimationQAGroup
 automation/apps/liveCount-e2e/                      @@EstimationQAGroup @@PinkPanther
@@ -68,6 +70,7 @@ automation/apps/ecui-e2e                            @@Atom
 assets/estimation/                                  @@EstimationMepGroup
 
 libs/admin-assist-portal/                           @@ConArtist
+libs/asset-iq-portal/                               @@Archers
 libs/analytics-portal/data-sharing/                 @@Analytics
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa

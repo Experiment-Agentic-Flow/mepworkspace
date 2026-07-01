@@ -7,7 +7,12 @@ import {
   ContextFacade,
   ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, ImportOption, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import {
+  ContentList,
+  ImportOption,
+  listAddedEvent,
+  listEditedEvent,
+} from '@hcworkspace/shared/content/list-management/model';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -1286,9 +1291,13 @@ describe('ContentListTreeComponent', () => {
       expect(contentListFacade.listMoved).toHaveBeenCalledWith('root', 'root1', 'root2', null);
     });
 
-    it('should allow to drop element into another list', () => {
+    it('should emit dropElementToList when dropped item is not a tree node and custom movement is enabled', () => {
       initComponent();
+      fixture.componentRef.setInput('enableCustomMovement', true);
+      fixture.detectChanges();
       jest.spyOn(component.dropElementToList, 'emit');
+      jest.spyOn(contentListItemFacade, 'itemUpdated');
+
       const componentStub = {
         getVisibleRows() {
           return [
@@ -1301,14 +1310,13 @@ describe('ContentListTreeComponent', () => {
           return false;
         },
       };
-      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const eventObject = {
         dropInsideItem: true,
         cancel: false,
         itemData: {
-          id: 'child1',
-          parentId: 'root',
-        } as ContentList,
+          id: 'item1',
+          listId: 'child1',
+        },
         component: componentStub,
         toIndex: 2,
       };
@@ -1320,7 +1328,119 @@ describe('ContentListTreeComponent', () => {
         event: eventObject,
         destinationList: { id: 'root1', parentId: null },
       });
-      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+      expect(contentListItemFacade.itemUpdated).not.toHaveBeenCalled();
+    });
+
+    it('should move item to destination list when dropped item is not a tree node and custom movement is disabled', () => {
+      initComponent();
+      fixture.componentRef.setInput('enableCustomMovement', false);
+      fixture.detectChanges();
+      jest.spyOn(component.dropElementToList, 'emit');
+      jest.spyOn(contentListItemFacade, 'itemUpdated');
+
+      const componentStub = {
+        getVisibleRows() {
+          return [{ data: { id: 'root', parentId: null } }, { data: { id: 'root1', parentId: null } }];
+        },
+        getNodeByKey() {
+          return false;
+        },
+      };
+      const eventObject = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'item1',
+          listId: 'root',
+        },
+        component: componentStub,
+        toIndex: 1,
+      };
+
+      component.onAdd(eventObject as any);
+
+      expect(component.dropElementToList.emit).not.toHaveBeenCalled();
+      expect(contentListItemFacade.itemUpdated).toHaveBeenCalledTimes(1);
+      expect(contentListItemFacade.itemUpdated).toHaveBeenCalledWith('root', 'item1', { listId: 'root1' });
+      expect(eventObject.cancel).toBeFalsy();
+    });
+
+    it('should cancel movement when dropped item has no destination list or same destination list', () => {
+      initComponent();
+      fixture.componentRef.setInput('enableCustomMovement', false);
+      fixture.detectChanges();
+      jest.spyOn(contentListItemFacade, 'itemUpdated');
+
+      const componentStub = {
+        getVisibleRows() {
+          return [{ data: { id: 'root', parentId: null } }];
+        },
+        getNodeByKey() {
+          return false;
+        },
+      };
+
+      const noDestinationEvent = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'item1',
+          listId: 'root',
+        },
+        component: componentStub,
+        toIndex: 10,
+      };
+
+      component.onAdd(noDestinationEvent as any);
+
+      const sameDestinationEvent = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'item1',
+          listId: 'root',
+        },
+        component: componentStub,
+        toIndex: 0,
+      };
+
+      component.onAdd(sameDestinationEvent as any);
+
+      expect(contentListItemFacade.itemUpdated).not.toHaveBeenCalled();
+      expect(noDestinationEvent.cancel).toBeTruthy();
+      expect(sameDestinationEvent.cancel).toBeTruthy();
+    });
+
+    it('should cancel movement when dropped item has seeded destination list', () => {
+      initComponent();
+      fixture.componentRef.setInput('enableCustomMovement', false);
+      fixture.detectChanges();
+      jest.spyOn(contentListItemFacade, 'itemUpdated');
+
+      const componentStub = {
+        getVisibleRows() {
+          return [{ data: { id: 'root1', isSeeded: true, parentId: null } }, { data: { id: 'root2', parentId: null } }];
+        },
+        getNodeByKey() {
+          return false;
+        },
+      };
+
+      const seededDestinationEvent = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'item1',
+          listId: 'root2',
+        },
+        component: componentStub,
+        toIndex: 0,
+      };
+
+      component.onAdd(seededDestinationEvent as any);
+
+      expect(contentListItemFacade.itemUpdated).not.toHaveBeenCalled();
+      expect(seededDestinationEvent.cancel).toBeTruthy();
     });
   });
 

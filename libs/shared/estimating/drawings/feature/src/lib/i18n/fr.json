@@ -3,6 +3,8 @@
   "create": "Créer",
   "cancel": "Annuler",
   "drawings": {
+    "noDrawingsAdded": "Aucun dessin n'a été ajouté",
+    "selected": "sélectionnés",
     "deleteDrawing": "Supprimer le dessin",
     "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
     "cannotDeleteHeader": "Impossible de supprimer le dessin",
@@ -21,7 +23,8 @@
     "scaleNotDetected": "L'échelle n'a pas pu être détectée automatiquement",
     "calibrateDrawing": "Calibrer le dessin",
     "drawingsConvertedProgressText": "{{drawingsConverted}} de {{totalDrawingToConvert}} converti",
-    "drawingsText": "dessins",
+    "drawings": "dessins",
+    "displayingXOfYDrawings": "Affichage de {{x}} dessins sur {{y}}",
     "drawingsConverted": "dessins convertis",
     "drawingsSuccessfullyConverted": "dessins convertis avec succès.",
     "conversionsFailed": "conversions échouées",
@@ -123,6 +126,8 @@
     "status": "Statut",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
+    "uploadedOldestFirst": "Téléchargés (du plus ancien au plus récent)",
+    "uploadedMostRecentFirst": "Téléchargés (du plus récent au plus ancien)",
     "showPreviousVersions": "Afficher les versions précédentes",
     "hidePreviousVersions": "Masquer les versions précédentes",
     "uploadDrawing": "Télécharger un dessin",
@@ -157,7 +162,6 @@
     "drawingsSelected": "dessins sélectionnés",
     "cancel": "Annuler",
     "dateFormat": "dd/MM/yyyy",
-    "search": "Rechercher",
     "drawingNameRequired": "Le nom du dessin est requis",
     "noScaleSelected": "Aucune échelle sélectionnée",
     "uniqueNameValidation": "La combinaison numéro de dessin et nom doit être unique",
@@ -210,7 +214,6 @@
   },
   "graphicalTakeoff": {
     "filterList": "Filtrer la liste",
-    "searchDrawings": "Rechercher des dessins",
     "footer": {
       "scale": "Échelle"
     },

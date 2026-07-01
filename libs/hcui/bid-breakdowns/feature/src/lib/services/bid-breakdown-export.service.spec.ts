@@ -18,6 +18,7 @@ jest.mock('devextreme/excel_exporter', () => ({
   exportDataGrid: jest.fn(),
 }));
 jest.mock('file-saver', () => ({
+  __esModule: true,
   default: jest.fn(),
 }));
 
@@ -33,7 +34,12 @@ describe('BidBreakdownExportService', () => {
     { dataField: 'description', dataType: 'string', cellTemplate: 'defaultCell' },
     { dataField: 'total', dataType: 'number', cellTemplate: 'precisionTwoCell' },
     { dataField: 'totalLaborHrs', dataType: 'number', cellTemplate: 'precisionThreeCell' },
-    { dataField: 'materialCost', dataType: 'number', cellTemplate: 'precisionTwoCell', headerCellTemplate: 'currencyHeaderCell' },
+    {
+      dataField: 'materialCost',
+      dataType: 'number',
+      cellTemplate: 'precisionTwoCell',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
   ] as MEPColumnOptions[];
 
   beforeEach(() => {
@@ -279,7 +285,9 @@ describe('BidBreakdownExportService', () => {
       it('should translate total footer summary label items', async () => {
         jest
           .spyOn(mockTranslocoService, 'translate')
-          .mockImplementation((key) => (key === 'bidBreakdownFeature.bidBreakdownGrid.totals.revisedTotals' ? 'Revised Totals' : key));
+          .mockImplementation((key) =>
+            key === 'bidBreakdownFeature.bidBreakdownGrid.totals.revisedTotals' ? 'Revised Totals' : key
+          );
 
         await service.exportGrid({
           gridInstance: mockGridInstance,
@@ -316,7 +324,7 @@ describe('BidBreakdownExportService', () => {
         expect(excelCell.value).toBe('123.45');
       });
 
-      it('should format total footer money columns with 0.00', async () => {
+      it('should format total footer money columns with thousand separator format', async () => {
         await service.exportGrid({
           gridInstance: mockGridInstance,
           estimateName: 'Test',
@@ -332,10 +340,10 @@ describe('BidBreakdownExportService', () => {
         });
 
         expect(excelCell.value).toBe(1234.56);
-        expect(excelCell.numFmt).toBe('0.00');
+        expect(excelCell.numFmt).toBe('#,##0.00');
       });
 
-      it('should format total footer columns with currency symbol when currencySymbol is provided', async () => {
+      it('should format total footer columns with currency symbol and thousand separator when currencySymbol is provided', async () => {
         await service.exportGrid({
           gridInstance: mockGridInstance,
           estimateName: 'Test',
@@ -352,10 +360,10 @@ describe('BidBreakdownExportService', () => {
         });
 
         expect(excelCell.value).toBe(1234.56);
-        expect(excelCell.numFmt).toBe('"£"0.00');
+        expect(excelCell.numFmt).toBe('"£"#,##0.00');
       });
 
-      it('should format total footer hours columns with 0.000', async () => {
+      it('should format total footer hours columns with thousand separator and three decimals', async () => {
         await service.exportGrid({
           gridInstance: mockGridInstance,
           estimateName: 'Test',
@@ -371,13 +379,15 @@ describe('BidBreakdownExportService', () => {
         });
 
         expect(excelCell.value).toBe(42.5);
-        expect(excelCell.numFmt).toBe('0.000');
+        expect(excelCell.numFmt).toBe('#,##0.000');
       });
 
       it('should resolve summary label from totalSummaryItem.name when totalSummaryItemName is absent', async () => {
         jest
           .spyOn(mockTranslocoService, 'translate')
-          .mockImplementation((key) => (key === 'bidBreakdownFeature.bidBreakdownGrid.totals.remainder' ? 'Remainder' : key));
+          .mockImplementation((key) =>
+            key === 'bidBreakdownFeature.bidBreakdownGrid.totals.remainder' ? 'Remainder' : key
+          );
 
         await service.exportGrid({
           gridInstance: mockGridInstance,
@@ -617,7 +627,7 @@ describe('BidBreakdownExportService', () => {
           gridCell: { rowType: 'totalFooter', value: 42.5, column: { dataField: 'laborHrs' } },
           excelCell: excelCellHrs,
         });
-        expect(excelCellHrs.numFmt).toBe('0.000');
+        expect(excelCellHrs.numFmt).toBe('#,##0.000');
       });
     });
 

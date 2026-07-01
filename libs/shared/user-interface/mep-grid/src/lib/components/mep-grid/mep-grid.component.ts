@@ -107,6 +107,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private isRowOrderingActive = signal(false);
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
+  private extensionMethods: MEPGridOptions['extensionMethods'];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
   private resizeObserver: ResizeObserver;
@@ -117,7 +118,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly FILTERS_COUNT_ID = 'filtersCount';
   private readonly FILTERS_SEPARATOR_ID = 'filtersSeparator';
   private readonly gridOptionsDataSource = signal<MEPGridOptions['dataSource']>(undefined);
-  
+
   resolvedDataSource = computed(() => {
     const inputDataSource = this.dataSource();
     const gridOptionsDataSource = this.gridOptionsDataSource();
@@ -204,6 +205,13 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngDoCheck() {
     if (this.gridOptions?.dataSource !== this.gridOptionsDataSource()) {
       this.gridOptionsDataSource.set(this.gridOptions?.dataSource);
+    }
+
+    if (this.gridOptions?.extensionMethods !== this.extensionMethods) {
+      this.extensionMethods = this.gridOptions.extensionMethods;
+      this.customCellTemplateComponents.forEach((component) => {
+        component.setInput('extensionMethods', this.gridOptions.extensionMethods);
+      });
     }
   }
 

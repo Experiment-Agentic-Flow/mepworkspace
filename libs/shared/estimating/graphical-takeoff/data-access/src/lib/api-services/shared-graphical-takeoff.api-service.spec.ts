@@ -20,11 +20,12 @@ import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
-import { ExportService } from '../services/export.service';
-import { TextSearchHighlightService } from '../services/text-search-highlight.service';
-import { SelectionRectangleService } from '../services/selection-rectangle.service';
-import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
+import WorkspaceUtil from '../framework/core/utilities.workspace';
 import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
+import { ExportService } from '../services/export.service';
+import { SelectionRectangleService } from '../services/selection-rectangle.service';
+import { TextSearchHighlightService } from '../services/text-search-highlight.service';
+import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 
 describe('SharedGraphicalTakeoffApiService', () => {
   let annotationsApi: AnnotationsApi;
@@ -34,6 +35,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
   let selectionRectangleService: SelectionRectangleService;
   let textSearchHighlightService: TextSearchHighlightService;
   let drawingCompareManager: DrawingCompareManager;
+  let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -95,6 +97,10 @@ describe('SharedGraphicalTakeoffApiService', () => {
       removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
     });
 
+    workspaceUtil = MockService(WorkspaceUtil, {
+      getWorkspaceByPatternPoint: jest.fn(),
+    });
+
     exportService = MockService(ExportService, {
       exportDrawings() {
         return Promise.resolve();
@@ -116,6 +122,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
         { provide: TextSearchHighlightService, useValue: textSearchHighlightService },
         { provide: DrawingCompareManager, useValue: drawingCompareManager },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     });
   });
@@ -800,6 +807,28 @@ describe('SharedGraphicalTakeoffApiService', () => {
       api.removeOverlayImage();
 
       expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
+    });
+  });
+
+  describe('getWorkspaceLabelByPatternCoords()', () => {
+    it('should resolve workspace label using workspace util pattern-point lookup', () => {
+      (workspaceUtil.getWorkspaceByPatternPoint as jest.Mock).mockReturnValue({ label: 'Workspace A' });
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+      const label = api.getWorkspaceLabelByPatternCoords(10, 20);
+
+      expect(label).toBe('Workspace A');
+      expect(workspaceUtil.getWorkspaceByPatternPoint).toHaveBeenCalledWith(10, 20);
+    });
+
+    it('should return undefined when no workspace is found', () => {
+      (workspaceUtil.getWorkspaceByPatternPoint as jest.Mock).mockReturnValue(undefined);
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+      const label = api.getWorkspaceLabelByPatternCoords(10, 20);
+
+      expect(label).toBeUndefined();
+      expect(workspaceUtil.getWorkspaceByPatternPoint).toHaveBeenCalledWith(10, 20);
     });
   });
 

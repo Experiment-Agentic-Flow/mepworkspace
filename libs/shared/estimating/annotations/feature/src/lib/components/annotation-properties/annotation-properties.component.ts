@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   effect,
+  inject,
   Input,
   OnDestroy,
   signal,
@@ -17,7 +18,7 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
@@ -55,6 +56,8 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showPointText = false;
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
+
+  private readonly graphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
   @ViewChild('rightCanvasPanelHeaderTemplate') rightCanvasPanelHeaderTemplate: TemplateRef<any>;
@@ -143,7 +146,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
 
     effect(() => {
       const groupSupported = this.selectedAnnotationGroupSupported();
-      if (this.autoOpenEnabled() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
+      if (this.graphicalTakeoffFeatures.showAutoOpenAnnotationDetails() && this.autoOpenEnabled() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
         this.setAnnotationDetailsRightCanvasPanel(groupSupported);
       }
     });

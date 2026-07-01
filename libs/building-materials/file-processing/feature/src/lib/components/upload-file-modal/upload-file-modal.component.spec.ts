@@ -267,14 +267,14 @@ describe('UploadFileModalComponent', () => {
   });
 
   describe('closeModal()', () => {
-    it('should show the discard modal when a file is selected and status is not Done', () => {
-      const mockDiscardModal = { showModal: jest.fn() };
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockDiscardModal as any);
+    it('should call open on the discard confirmation modal when a file is selected and status is not Done', () => {
+      const confirmationModal = (component as any).confirmationModalComponent() as any;
+      jest.spyOn(confirmationModal, 'open').mockImplementation(() => {});
       component.selectedFile.set(createFile('test.xlsx'));
 
       component.closeModal();
 
-      expect(mockDiscardModal.showModal).toHaveBeenCalled();
+      expect(confirmationModal.open).toHaveBeenCalled();
     });
 
     it('should close the upload modal when file is selected and status is Done', () => {
@@ -346,35 +346,34 @@ describe('UploadFileModalComponent', () => {
     });
   });
 
-  describe('closeDiscardModal()', () => {
-    it('should close the discard modal', () => {
-      const mockDiscardModal = { close: jest.fn() };
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockDiscardModal as any);
-
-      component.closeDiscardModal();
-
-      expect(mockDiscardModal.close).toHaveBeenCalled();
-    });
-  });
-
-  describe('discardChanges()', () => {
-    it('should reset showMetadata, clear selectedFile, close the discard modal and close the upload modal', () => {
-      const mockDiscardModal = { close: jest.fn() };
+  describe('onDiscardConfirmed()', () => {
+    it('should reset showMetadata, clear selectedFile and close the upload modal when confirmed', () => {
       const mockUploadModal = { close: jest.fn() };
       jest.spyOn(document, 'querySelector').mockImplementation((selector: string) => {
-        if (selector === '#discard-upload-modal') return mockDiscardModal as any;
         if (selector === '#upload-file-modal') return mockUploadModal as any;
         return null;
       });
       component.selectedFile.set(createFile('test.xlsx'));
       component.showMetadata.set(true);
 
-      component.discardChanges();
+      component.onDiscardConfirmed(true);
 
       expect(component.showMetadata()).toBe(false);
       expect(component.selectedFile()).toBeNull();
-      expect(mockDiscardModal.close).toHaveBeenCalled();
       expect(mockUploadModal.close).toHaveBeenCalled();
+    });
+
+    it('should do nothing when isConfirmed is false', () => {
+      const mockUploadModal = { close: jest.fn() };
+      jest.spyOn(document, 'querySelector').mockReturnValue(mockUploadModal as any);
+      component.selectedFile.set(createFile('test.xlsx'));
+      component.showMetadata.set(true);
+
+      component.onDiscardConfirmed(false);
+
+      expect(component.showMetadata()).toBe(true);
+      expect(component.selectedFile()).not.toBeNull();
+      expect(mockUploadModal.close).not.toHaveBeenCalled();
     });
   });
 
@@ -417,7 +416,7 @@ describe('UploadFileModalComponent', () => {
     it('should call uploadFile with the selected file and formatted metadata when form is valid', () => {
       const file = createFile('report.xlsx');
       component.selectedFile.set(file);
-      const formValue = { manufacturerId: 'Acme', countries: ['US'], priceEffectiveAt: '01/15/2026', currency: 'USD' };
+      const formValue = { manufacturerId: 'Acme', countries: ['US'], priceEffectiveAt: '2026-01-15', currency: 'USD' };
       const mockForm = {
         markAllAsTouched: jest.fn(),
         valid: true,

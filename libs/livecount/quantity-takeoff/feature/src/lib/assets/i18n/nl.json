@@ -89,6 +89,9 @@
     "applyChanges": "Wijzigingen toepassen",
     "warningMessage": "At least one property must be selected"
   },
+  "mergeTakeoff": {
+    "toolbarIconDisabledTooltip": "Selecteer twee of meer items om samen te voegen"
+  },
   "deleteTakeoff": {
     "deleteEnabled": "Item(s) of element(en) verwijderen",
     "deleteDisabled": "Selecteer item(s) of element(en) om te verwijderen",
@@ -125,11 +128,10 @@
     "tooltip": "Gegevens downloaden",
     "label": "Takeoff Items"
   },
-  "publishTakeoffData": {
-    "tooltip": "Gegevens synchroniseren voor WinEst",
-    "successMessage": "Gegevens succesvol gesynchroniseerd",
-    "failureMessage": "Gegevens konden niet worden gesynchroniseerd"
-  },
   "varies": "Varieert",
-  "cancel": "Annuleren"
+  "cancel": "Annuleren",
+  "customProperties": {
+    "saveSuccessful": "Aangepaste eigenschappen succesvol opgeslagen",
+    "saveFailed": "Opslaan van aangepaste eigenschappen mislukt"
+  }
 }

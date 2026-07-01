@@ -1,10 +1,9 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/model';
-import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
+import { Project, ProjectPriority } from '@hcworkspace/fabui/projects/models';
+import { ProjectsFilterState } from '@hcworkspace/fabui/projects/models';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
-// eslint-disable-next-line @nx/enforce-module-boundaries
-import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EMPTY, of } from 'rxjs';
 import enGB from '../../../assets/i18n/en-GB.json';
@@ -20,7 +19,7 @@ type TestFilterState = ProjectsFilterState & {
 describe('ProjectsFilterPanelContentComponent', () => {
   let component: ProjectsFilterPanelContentComponent;
   let fixture: ComponentFixture<ProjectsFilterPanelContentComponent>;
-  let mockDataAccessFacade: jest.Mocked<DataAccessFacade>;
+  let mockPickListFacade: jest.Mocked<PickListFacade>;
   let mockProjectsService: jest.Mocked<ProjectsService>;
 
   const mockProjects: Project[] = [
@@ -28,7 +27,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       id: '1',
       name: 'Project Alpha',
       number: 'P001',
-      status: ProjectStatus.Active,
+      status: 'active',
       projectType: 'commercial',
       tags: ['urgent', 'commercial'],
       assignedShop: 'Shop A',
@@ -40,7 +39,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       id: '2',
       name: 'Project Beta',
       number: 'P002',
-      status: ProjectStatus.Planning,
+      status: 'on-hold',
       projectType: 'residential',
       tags: [],
       assignedShop: 'Shop B',
@@ -52,7 +51,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       id: '3',
       name: 'Project Gamma',
       number: 'P003',
-      status: ProjectStatus.Completed,
+      status: 'completed',
       projectType: 'industrial',
       tags: null,
       assignedShop: 'Shop A',
@@ -76,15 +75,27 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
-    mockDataAccessFacade = {
-      picklistsRead: signal(false),
-      getPicklists: jest.fn(),
-      projectTypePicklist$: of([
-        { key: 'commercial', value: 'Commercial' },
-        { key: 'residential', value: 'Residential' },
-        { key: 'industrial', value: 'Industrial' },
+    mockPickListFacade = {
+      getPickList: jest.fn(),
+      picklist$: of([
+        {
+          name: 'status',
+          items: [
+            { value: 'active', label: 'Active' },
+            { value: 'on-hold', label: 'On Hold' },
+            { value: 'completed', label: 'Completed' },
+          ],
+        },
+        {
+          name: 'projectType',
+          items: [
+            { value: 'commercial', label: 'Commercial' },
+            { value: 'residential', label: 'Residential' },
+            { value: 'industrial', label: 'Industrial' },
+          ],
+        },
       ]),
-    } as unknown as jest.Mocked<DataAccessFacade>;
+    } as unknown as jest.Mocked<PickListFacade>;
 
     mockProjectsService = {
       getProjectGrouping: jest.fn(() => EMPTY),
@@ -112,7 +123,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
         }),
       ],
       providers: [
-        { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+        { provide: PickListFacade, useValue: mockPickListFacade },
         { provide: ProjectsService, useValue: mockProjectsService },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -139,13 +150,12 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(component.currentFilterState()).toEqual(mockInitialFilterState);
     });
 
-    it('should load picklists from DataAccessFacade', (done) => {
+    it('should load picklists from PickListFacade', () => {
       fixture.detectChanges();
 
-      setTimeout(() => {
-        expect(component.projectTypePicklist().length).toBe(3);
-        done();
-      }, 100);
+      expect(mockPickListFacade.getPickList).toHaveBeenCalledWith(['status', 'projectType']);
+      expect(component.statusPicklist().length).toBe(3);
+      expect(component.projectTypePicklist().length).toBe(3);
     });
 
     it('should initialize date range from filter state', () => {
@@ -174,7 +184,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     it('should initialize filter state from string values', () => {
       const filterState: TestFilterState = {
         ...mockInitialFilterState,
-        selectedStatus: ProjectStatus.Active,
+        selectedStatus: 'active',
       };
       fixture.componentRef.setInput('currentFilterState', filterState);
       fixture.componentRef.setInput('projects', mockProjects);
@@ -182,7 +192,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       const config = component.filterConfig();
       const statusSection = config.sections.find((s) => s.id === 'status');
-      expect(statusSection?.selectedValues).toContain(ProjectStatus.Active);
+      expect(statusSection?.selectedValues).toContain('active');
     });
 
     // Assigned Shop filter temporarily removed; this will be re-enabled in a future update.
@@ -222,7 +232,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(statusSection).toBeDefined();
       expect(statusSection?.options.length).toBeGreaterThan(0);
 
-      const activeOption = statusSection?.options.find((opt) => opt.value === ProjectStatus.Active);
+      const activeOption = statusSection?.options.find((opt) => opt.value === 'active');
       expect(activeOption?.count).toBe(1);
     });
 
@@ -257,7 +267,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
 
     it('should include general contractor options and undefined option after API options are loaded', () => {
-      // Arrange — simulate API response with two named contractors and one empty entry (no GC assigned)
+      // Arrange � simulate API response with two named contractors and one empty entry (no GC assigned)
       mockProjectsService.getProjectGrouping = jest.fn(() =>
         of({
           data: [
@@ -268,7 +278,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
         })
       );
 
-      // Act — expand the accordion to trigger fetchUniqueOptions
+      // Act � expand the accordion to trigger fetchUniqueOptions
       component.onSectionExpandedChanged({ sectionId: 'generalContractor', expanded: true });
       fixture.detectChanges();
 
@@ -336,12 +346,12 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const config = component.filterConfig();
       const statusSection = config.sections.find((s) => s.id === 'status');
 
-      const activeOption = statusSection?.options.find((opt) => opt.value === ProjectStatus.Active);
-      const planningOption = statusSection?.options.find((opt) => opt.value === ProjectStatus.Planning);
-      const completedOption = statusSection?.options.find((opt) => opt.value === ProjectStatus.Completed);
+      const activeOption = statusSection?.options.find((opt) => opt.value === 'active');
+      const onHoldOption = statusSection?.options.find((opt) => opt.value === 'on-hold');
+      const completedOption = statusSection?.options.find((opt) => opt.value === 'completed');
 
       expect(activeOption?.count).toBe(1);
-      expect(planningOption?.count).toBe(0);
+      expect(onHoldOption?.count).toBe(0);
       expect(completedOption?.count).toBe(0);
     });
 
@@ -361,7 +371,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       // Select a filter value
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
       fixture.detectChanges();
@@ -393,20 +403,20 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
 
       expect(emitSpy).toHaveBeenCalled();
       const emittedState = emitSpy.mock.calls[0][0];
-      expect(emittedState.selectedStatus).toContain(ProjectStatus.Active);
+      expect(emittedState.selectedStatus).toContain('active');
     });
 
     it('should handle filter deselection', () => {
       // First select
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
 
@@ -415,7 +425,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       // Then deselect
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: false,
       });
 
@@ -426,7 +436,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     it('should handle multiple selections in same section', () => {
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
 
@@ -434,31 +444,31 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Planning,
+        value: 'on-hold',
         selected: true,
       });
 
       const emittedState = emitSpy.mock.calls[0][0];
       expect(Array.isArray(emittedState.selectedStatus)).toBe(true);
-      expect(emittedState.selectedStatus).toEqual([ProjectStatus.Active, ProjectStatus.Planning]);
+      expect(emittedState.selectedStatus).toEqual(['active', 'on-hold']);
     });
 
     it('should not add duplicate values', () => {
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
 
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
 
       const config = component.filterConfig();
       const statusSection = config.sections.find((s) => s.id === 'status');
-      const activeCount = statusSection?.selectedValues.filter((v) => v === ProjectStatus.Active).length;
+      const activeCount = statusSection?.selectedValues.filter((v) => v === 'active').length;
       expect(activeCount).toBe(1);
     });
 
@@ -494,17 +504,16 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(emitSpy).toHaveBeenCalledTimes(1);
       const emittedState = emitSpy.mock.calls[0][0];
       expect(emittedState.selectedStatus).toEqual([
-        ProjectStatus.Planning,
-        ProjectStatus.Active,
-        ProjectStatus.OnHold,
-        ProjectStatus.Completed,
+        'active',
+        'on-hold',
+        'completed',
       ]);
     });
 
     it('should deselect all options in a section', () => {
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
 
@@ -592,14 +601,14 @@ describe('ProjectsFilterPanelContentComponent', () => {
     it('should generate chips for selected filters', () => {
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
       fixture.detectChanges();
 
       const chips = component.allActiveChips();
       expect(chips.length).toBeGreaterThan(0);
-      expect(chips.some((chip) => chip.sectionId === 'status' && chip.value === ProjectStatus.Active)).toBe(true);
+      expect(chips.some((chip) => chip.sectionId === 'status' && chip.value === 'active')).toBe(true);
     });
 
     it('should generate chips for date range', () => {
@@ -631,7 +640,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     it('should remove chip on chip removal', () => {
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
       fixture.detectChanges();
@@ -641,7 +650,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       component.onChipRemovedCustom({
         id: 'status-active',
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         displayLabel: 'Active',
         color: 'primary',
       });
@@ -679,7 +688,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     it('should clear all filters', () => {
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
       component.onDueDateChanged({
@@ -710,9 +719,9 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
     it('should count projects by field correctly', () => {
       const counts = component['countByAccessor'](mockProjects, (project) => project.status);
-      expect(counts[ProjectStatus.Active]).toBe(1);
-      expect(counts[ProjectStatus.Planning]).toBe(1);
-      expect(counts[ProjectStatus.Completed]).toBe(1);
+      expect(counts['active']).toBe(1);
+      expect(counts['on-hold']).toBe(1);
+      expect(counts['completed']).toBe(1);
     });
 
     it('should count values for a field', () => {
@@ -728,8 +737,8 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const getMulti = component['getMultiSelectedValues'].bind(component);
 
       expect(getSingle('status', 'all')).toEqual([]);
-      expect(getSingle('status', ['active', 'planning'])).toEqual(['active']);
-      expect(getMulti('status', ['active', 'planning'])).toEqual(['active', 'planning']);
+      expect(getSingle('status', ['active', 'on-hold'])).toEqual(['active']);
+      expect(getMulti('status', ['active', 'on-hold'])).toEqual(['active', 'on-hold']);
       expect(getMulti('status', 'all')).toEqual([]);
     });
 
@@ -768,7 +777,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
           id: '1',
           name: 'Minimal Project',
           number: 'P001',
-          status: ProjectStatus.Active,
+          status: 'active',
         } as unknown as Project,
       ];
 
@@ -805,7 +814,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
 
@@ -827,7 +836,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       component.onFilterChange({
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         selected: true,
       });
 
@@ -860,10 +869,10 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const projects = [
         { id: '1', status: undefined } as unknown as Project,
         { id: '2', status: null } as unknown as Project,
-        { id: '3', status: ProjectStatus.Active } as unknown as Project,
+        { id: '3', status: 'active' } as unknown as Project,
       ];
       const counts = component['countByAccessor'](projects, (project) => project.status);
-      expect(counts[ProjectStatus.Active]).toBe(1);
+      expect(counts['active']).toBe(1);
     });
 
     it('should handle section mode resolution for known and unknown sections', () => {
@@ -964,12 +973,12 @@ describe('ProjectsFilterPanelContentComponent', () => {
     it('should handle onFilterChange for all event branches', () => {
       const emitSpy = jest.spyOn(component.filterChange, 'emit');
       // Add value
-      component.onFilterChange({ sectionId: 'status', value: ProjectStatus.Active, selected: true });
+      component.onFilterChange({ sectionId: 'status', value: 'active', selected: true });
       // Remove value
-      component.onFilterChange({ sectionId: 'status', value: ProjectStatus.Active, selected: false });
+      component.onFilterChange({ sectionId: 'status', value: 'active', selected: false });
       // Add duplicate
-      component.onFilterChange({ sectionId: 'status', value: ProjectStatus.Active, selected: true });
-      component.onFilterChange({ sectionId: 'status', value: ProjectStatus.Active, selected: true });
+      component.onFilterChange({ sectionId: 'status', value: 'active', selected: true });
+      component.onFilterChange({ sectionId: 'status', value: 'active', selected: true });
       expect(emitSpy).toHaveBeenCalled();
     });
 
@@ -982,11 +991,11 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
     it('should handle onChipRemoved for all chip branches', () => {
       const emitSpy = jest.spyOn(component.filterChange, 'emit');
-      component.onFilterChange({ sectionId: 'status', value: ProjectStatus.Active, selected: true });
+      component.onFilterChange({ sectionId: 'status', value: 'active', selected: true });
       component.onChipRemoved({
         id: 'status-active',
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         displayLabel: 'Active',
         color: 'primary',
       });
@@ -1011,7 +1020,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
 
     it('should handle computed chips for all branches', () => {
-      component.onFilterChange({ sectionId: 'status', value: ProjectStatus.Active, selected: true });
+      component.onFilterChange({ sectionId: 'status', value: 'active', selected: true });
       component.onDueDateChanged({ dateFrom: '2026-03-01', dateTo: '2026-03-31' });
       const chips = component.allActiveChips();
       expect(chips.some((chip) => chip.sectionId === 'status')).toBe(true);
@@ -1038,7 +1047,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
 
     it('should handle filterConfig with undefined, "all", and array values for each section', () => {
-      const filterStateVariants = [undefined, 'all', ['active', 'planning'], ProjectStatus.Active, []];
+      const filterStateVariants = [undefined, 'all', ['active', 'on-hold'], 'active', []];
       filterStateVariants.forEach((variant) => {
         const customState = { ...mockInitialFilterState, selectedStatus: variant };
         fixture.componentRef.setInput('currentFilterState', customState);
@@ -1049,7 +1058,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
 
     it('should handle filterConfig with no matching projects for a section', () => {
-      const projects = [{ id: '1', status: ProjectStatus.Completed } as unknown as Project];
+      const projects = [{ id: '1', status: 'completed' } as unknown as Project];
       fixture.componentRef.setInput('projects', projects);
       fixture.detectChanges();
       const config = component.filterConfig();
@@ -1058,7 +1067,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const statusSection = config.sections.find((s) => s.id === 'status');
       const matchingOptions = statusSection?.options.filter((option) => (option.count ?? 0) > 0) ?? [];
       expect(matchingOptions.length).toBe(1);
-      expect(matchingOptions[0].value).toBe(ProjectStatus.Completed);
+      expect(matchingOptions[0].value).toBe('completed');
     });
 
     it('should handle chips with custom labelFormatters and missing option', () => {
@@ -1098,11 +1107,11 @@ describe('ProjectsFilterPanelContentComponent', () => {
       });
       expect(component.dueDateFrom()).toBeNull();
       // Regular chip removal
-      component.onFilterChange({ sectionId: 'status', value: ProjectStatus.Active, selected: true });
+      component.onFilterChange({ sectionId: 'status', value: 'active', selected: true });
       component.onChipRemovedCustom({
         id: 'status-active',
         sectionId: 'status',
-        value: ProjectStatus.Active,
+        value: 'active',
         displayLabel: 'Active',
         color: 'primary',
       });

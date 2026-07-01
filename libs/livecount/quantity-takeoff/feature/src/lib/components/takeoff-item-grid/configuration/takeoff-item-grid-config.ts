@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
@@ -19,6 +19,7 @@ import DataSource from 'devextreme/data/data_source';
 import {
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
+  CustomPropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -26,9 +27,8 @@ import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/mo
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
-import { ActivePropertiesInfo, Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { ActivePropertiesInfo, Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { cloneDeep } from 'lodash';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
@@ -53,6 +53,8 @@ export class TakeoffItemGridConfig {
   private unsubscribe$ = new Subject<void>();
   is3DViewerVisible: boolean = true;
 
+  private readonly customPropertiesFacade = inject(CustomPropertiesFacade);
+
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
@@ -60,8 +62,7 @@ export class TakeoffItemGridConfig {
     private translocoService: TranslocoService,
     private takeoffItemDataSourceConfig: TakeoffItemDataSourceConfig,
     private modelsApi: ModelsApi,
-    private estimatesApi: EstimatesApi,
-    private featureFlagsApi: FeatureFlagsApi
+    private estimatesApi: EstimatesApi
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -75,10 +76,8 @@ export class TakeoffItemGridConfig {
     };
 
     this.estimatesApi.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => {
-      const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
-
       // Initialize item types with translated display names for dropdown
-      this.itemTypes = getItemTypesByIndustry(hasExtendedItemTypesEnabled ? estimate.industry : undefined, true).map(
+      this.itemTypes = getItemTypesByIndustry(estimate.industry, true).map(
         (itemType) => ({
           id: itemType,
           name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${itemType}`),
@@ -223,6 +222,15 @@ export class TakeoffItemGridConfig {
     return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(columnName, unitSuffix);
   }
 
+  getCustomPropertyColumnConfig(column: PropertyInfo): MEPColumnOptions {
+    const unitSymbol = getUnitForPropertyType(
+      column.type,
+      this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
+    );
+    const unitSuffix = unitSymbol ? ` (${unitSymbol})` : '';
+    return this.takeoffItemGridColumnDefinition.getCustomPropertyColumnConfiguration(column.id, column.name, unitSuffix);
+  }
+
   getUnitFor3DPropertyColumn(columnName: string): string {
     const propertyInfo = this.findPropertyInfoByColumnName(columnName);
     if (!propertyInfo || propertyInfo?.propertyType === undefined) {
@@ -275,21 +283,32 @@ export class TakeoffItemGridConfig {
   }
 
   getAllApplicableColumns(): MEPColumnOptions[] {
-    const active3DProperties = this.modelsList?.reduce((result, model) => {
+    const activatedColumns: { columnOption: MEPColumnOptions; activatedDate: Date }[] = [];
+
+    // Collect 3D property columns
+    this.modelsList?.forEach((model) => {
       if (model?.activeProperties?.length) {
         const cloneActiveProperties = cloneDeep(model.activeProperties);
-        return [
-          ...result,
-          ...cloneActiveProperties.map((prop) => ({
+        cloneActiveProperties.forEach((prop) => {
+          activatedColumns.push({
             columnOption: this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}_${model.id}`),
             activatedDate: new Date(prop.activatedDate),
-          })),
-        ];
+          });
+        });
       }
-      return result;
-    }, []);
+    });
 
-    active3DProperties.sort((a, b) => a.activatedDate.getTime() - b.activatedDate.getTime());
+    // Collect custom property columns
+    const customProperties = this.customPropertiesFacade.customProperties();
+    customProperties.forEach((cp) => {
+      activatedColumns.push({
+        columnOption: this.getCustomPropertyColumnConfig({ id: cp.id!, name: cp.propertyName, type: cp.propertyType } as PropertyInfo),
+        activatedDate: new Date(cp.activatedDate),
+      });
+    });
+
+    // Sort all activated columns (3D + custom) together by activated date
+    activatedColumns.sort((a, b) => a.activatedDate.getTime() - b.activatedDate.getTime());
 
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
@@ -297,7 +316,7 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
       this.takeoffItemGridColumnDefinition.count,
-      ...active3DProperties.map((prop) => prop.columnOption),
+      ...activatedColumns.map((col) => col.columnOption),
     ];
   }
 

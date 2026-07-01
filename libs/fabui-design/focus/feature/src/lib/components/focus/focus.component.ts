@@ -45,6 +45,8 @@ import {
   ModusWcIconComponent,
   ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { CheckpointService, ShopSessionService } from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { firstValueFrom } from 'rxjs';
 
 type SplitAxis = 'x' | 'y' | 'both';
@@ -78,6 +80,9 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerStateMachine = inject(ViewerStateMachineService);
   private viewerIntegration = inject(ViewerIntegrationService);
   private assemblyFacade = inject(AssemblyFacade);
+  private checkpointService = inject(CheckpointService);
+  private shopSession = inject(ShopSessionService);
+  private toastService = inject(MepToastService);
 
   readonly horizontalSplit = signal(60);
   readonly verticalSplit = signal(50);
@@ -120,6 +125,19 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   readonly wpAssemblyCount = computed(() => this.wpContainedAssemblies().length);
+  readonly sortedWpAssemblies = computed(() =>
+    [...this.wpContainedAssemblies()].sort((a, b) => a.name.localeCompare(b.name))
+  );
+  readonly activeAssemblyForShopActions = computed(() => {
+    const drilled = this.drilledAssemblyId();
+    if (drilled) {
+      return this.sortedWpAssemblies().find((assembly) => assembly.id === drilled) ?? null;
+    }
+    return this.focusedAssembly();
+  });
+  readonly activeAssemblyIndex = computed(() =>
+    this.sortedWpAssemblies().findIndex((assembly) => assembly.id === this.activeAssemblyForShopActions()?.id)
+  );
 
   /** Group name for the drilled assembly row breadcrumb (WP › Group › Assembly). */
   readonly drilledAssemblyGroupName = computed(() => {
@@ -285,7 +303,11 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
       this.applyContext(ctx);
       if (ctx.focusType === 'workPackage' && ctx.models?.length) {
         for (const m of ctx.models) {
-          this.assemblyFacade.mergeRegistrySeedForModel(m.modelId, m.modelName);
+          this.assemblyFacade.mergeRegistrySeedForModel(
+            m.modelId,
+            m.modelName,
+            ctx.trimbleConnectProjectId
+          );
         }
       }
     }
@@ -297,6 +319,34 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
 
   navigateBack(): void {
     this.navigationOrigin.navigateBackFromFocus(this.router);
+  }
+
+  async openPreviousAssembly(): Promise<void> {
+    const index = this.activeAssemblyIndex();
+    if (index <= 0) return;
+    const previous = this.sortedWpAssemblies()[index - 1];
+    if (previous) {
+      await this.drillIntoAssembly(previous);
+    }
+  }
+
+  async openNextAssembly(): Promise<void> {
+    const index = this.activeAssemblyIndex();
+    const list = this.sortedWpAssemblies();
+    if (index < 0 || index >= list.length - 1) return;
+    const next = list[index + 1];
+    if (next) {
+      await this.drillIntoAssembly(next);
+    }
+  }
+
+  completeActiveAssemblyForCurrentCheckpoint(): void {
+    const assembly = this.activeAssemblyForShopActions();
+    if (!assembly) return;
+    const checkpointId = this.shopSession.currentFilters().checkpointId;
+    const workerId = this.shopSession.activeSession()?.workerId;
+    this.checkpointService.completeCheckpoint(assembly.id, checkpointId, workerId);
+    this.toastService.success(`Assembly "${assembly.name}" marked complete`);
   }
 
   // --- Drill-down navigation ---

@@ -52,6 +52,7 @@
   },
   "specializedTakeoffPanel": {
     "accessoriesTitle": "Accessoires",
+    "wiringTitle": "Câblage",
     "add": "Ajouter",
     "footerLabor": "Main d'œuvre (h)",
     "footerMaterial": "Matériel",
@@ -60,13 +61,16 @@
     "workBreakdownTitle": "Subdivisions"
   },
   "stageItemDetailStage": {
+    "accessoriesTitle": "Accessoires",
+    "wiringTitle": "Câblage",
     "back": "Retour",
     "count": "Nombre",
     "length": "Longueur",
     "countPlaceholder": "Entrer un nombre",
     "lengthPlaceholder": "Entrer une longueur",
     "runsToFill": "Nombre de runs à remplir",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "addFromLibrary": "Ajouter depuis la bibliothèque"
   },
   "assemblyTotalPricingAndLabor": {
     "title": "Prix et Main-d'œuvre",

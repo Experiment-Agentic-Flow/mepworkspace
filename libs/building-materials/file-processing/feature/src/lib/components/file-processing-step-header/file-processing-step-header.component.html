@@ -30,29 +30,75 @@
 
           <div slot="menu">
             @if (file()) {
-              <mep-file-status-popup-content [file]="file()!"></mep-file-status-popup-content>
+              <mep-file-status-popup-content
+                [hasUnsavedChanges]="hasMappingChanged()"
+                [file]="file()!"
+                (stepSelected)="currentStep.set($event)"
+              ></mep-file-status-popup-content>
             }
           </div>
         </modus-wc-dropdown-menu>
 
+        @if (isBusinessRulesStep() && businessRulesPendingCount() > 0) {
+          <div class="status-buttons">
+            <div
+              class="required-fields-wrapper business-rules-pending"
+              (mouseenter)="showPendingFieldsPopup()"
+              (mouseleave)="hidePendingFieldsPopup()"
+            >
+              <button class="status-btn status-warning">
+                <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
+                <span
+                  >{{ businessRulesPendingCount() }} business rule{{
+                    businessRulesPendingCount() === 1 ? '' : 's'
+                  }}
+                  required</span
+                >
+              </button>
+              @if (isPendingFieldsPopupOpen()) {
+                <div class="popup-content">
+                  <div class="popup-body">
+                    <div class="popup-title">Required EDMS Field Business Rule:</div>
+                    @for (field of businessRulesPendingFields(); track field) {
+                      <div class="popup-subtitle">{{ field }}</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
         @if (showStatusButtons()) {
           <div class="status-buttons">
             <modus-wc-tooltip content="Mapped Source Fields" position="bottom">
-              <button class="status-btn status-success" [class.active]="isMappedFilterActive()" (click)="onMappingFilterClick(MappingStepStatus.Mapped)">
+              <button
+                class="status-btn status-success"
+                [class.active]="isMappedFilterActive()"
+                (click)="onMappingFilterClick(MappingStepStatus.Mapped)"
+              >
                 <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
                 <span>{{ mappingStatusCounts()?.mapped }}</span>
               </button>
             </modus-wc-tooltip>
 
             <modus-wc-tooltip content="Unmapped Source Fields" position="bottom">
-              <button class="status-btn status-danger" [class.active]="isUnmappedFilterActive()" (click)="onMappingFilterClick(MappingStepStatus.Unmapped)">
+              <button
+                class="status-btn status-danger"
+                [class.active]="isUnmappedFilterActive()"
+                (click)="onMappingFilterClick(MappingStepStatus.Unmapped)"
+              >
                 <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
                 <span>{{ mappingStatusCounts()?.unmapped }}</span>
               </button>
             </modus-wc-tooltip>
 
             <modus-wc-tooltip content="Ignored Source Fields" position="bottom">
-              <button class="status-btn status-ignored" [class.active]="isIgnoredFilterActive()" (click)="onMappingFilterClick(MappingStepStatus.Ignored)">
+              <button
+                class="status-btn status-ignored"
+                [class.active]="isIgnoredFilterActive()"
+                (click)="onMappingFilterClick(MappingStepStatus.Ignored)"
+              >
                 <img
                   src="/assets/images/icons/circle-ignore-outline-icon.svg"
                   alt="Ignored"
@@ -93,19 +139,40 @@
           </div>
         }
 
+        @if (isBusinessRulesStep() && isPrimaryKeyMissing()) {
+          <div class="status-buttons">
+            <button class="status-btn status-warning">
+              <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
+              <span>Primary key required</span>
+            </button>
+          </div>
+        }
+
         @if (isComparisonStep()) {
           <div class="status-buttons">
             <button class="summary-tag total-tag" [class.active]="isTotalFilterActive()" (click)="onTotalFilterClick()">
-              Total: {{ comparisonSummary()?.summary?.totalProducts | number:'1.0-0' }}
+              Total: {{ comparisonSummary()?.summary?.totalProducts | number: '1.0-0' }}
             </button>
-            <button class="summary-tag new-tag" [class.active]="isNewFilterActive()" (click)="onStatusFilterClick(ComparisonProductStatus.New)">
-              New: {{ comparisonSummary()?.summary?.newProducts | number:'1.0-0' }}
+            <button
+              class="summary-tag new-tag"
+              [class.active]="isNewFilterActive()"
+              (click)="onStatusFilterClick(ComparisonProductStatus.New)"
+            >
+              New: {{ comparisonSummary()?.summary?.newProducts | number: '1.0-0' }}
             </button>
-            <button class="summary-tag updated-tag" [class.active]="isUpdatedFilterActive()" (click)="onStatusFilterClick(ComparisonProductStatus.Updated)">
-              Updated: {{ comparisonSummary()?.summary?.updatedProducts | number:'1.0-0' }}
+            <button
+              class="summary-tag updated-tag"
+              [class.active]="isUpdatedFilterActive()"
+              (click)="onStatusFilterClick(ComparisonProductStatus.Updated)"
+            >
+              Updated: {{ comparisonSummary()?.summary?.updatedProducts | number: '1.0-0' }}
             </button>
-            <button class="summary-tag unchanged-tag" [class.active]="isUnchangedFilterActive()" (click)="onStatusFilterClick(ComparisonProductStatus.Unchanged)">
-              Unchanged: {{ comparisonSummary()?.summary?.unchangedProducts | number:'1.0-0' }}
+            <button
+              class="summary-tag unchanged-tag"
+              [class.active]="isUnchangedFilterActive()"
+              (click)="onStatusFilterClick(ComparisonProductStatus.Unchanged)"
+            >
+              Unchanged: {{ comparisonSummary()?.summary?.unchangedProducts | number: '1.0-0' }}
             </button>
           </div>
         }
@@ -168,7 +235,7 @@
                   } @else {
                     <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
                   }
-                   {{ continueButton().text }}
+                  {{ continueButton().text }}
                 } @else {
                   {{ continueButton().text }}
                   @if (isSaving()) {
@@ -253,12 +320,26 @@
 
 @if (toastService.isVisible()) {
   <modus-wc-toast position="bottom-center" custom-class="bm-toast" [delay]="toastService.DISMISS_DELAY">
-    <modus-wc-alert
-      [alertTitle]="toastService.toast()?.message"
-      custom-class="bm-alert"
-      [variant]="toastService.toast()?.type"
-      dismissible="true"
-      (dismissClick)="toastService.dismiss()"
-    ></modus-wc-alert>
+    @if (toastService.toast()?.fieldName; as fieldName) {
+      <modus-wc-alert
+        custom-class="bm-alert"
+        [variant]="toastService.toast()?.type"
+        dismissible="true"
+        (dismissClick)="toastService.dismiss()"
+      >
+        <span slot="content"
+          ><strong>{{ fieldName }}</strong
+          >{{ toastService.toast()?.message }}</span
+        >
+      </modus-wc-alert>
+    } @else {
+      <modus-wc-alert
+        [alertTitle]="toastService.toast()?.message"
+        custom-class="bm-alert"
+        [variant]="toastService.toast()?.type"
+        dismissible="true"
+        (dismissClick)="toastService.dismiss()"
+      ></modus-wc-alert>
+    }
   </modus-wc-toast>
 }

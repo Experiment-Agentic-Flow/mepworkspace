@@ -14,7 +14,7 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 │   ├── testing.instructions.md                       # Jest conventions & 100% coverage mandate
 │   └── fabui.instructions.md                         # FabUI app/lib rules (scoped to apps/fabui, libs/fabui)
 ├── prompts/                                          # Entry prompts / slash commands (12 commands)
-└── skills/                                           # Domain-specific knowledge modules (20 skills)
+└── skills/                                           # Domain-specific knowledge modules (22 skills)
 ```
 
 ## 🤖 AI-Powered Workflows
@@ -23,9 +23,9 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 | --------- | --------- | --------- |
 | **Impact Map** | `/create-impact-map <JIRA-EPIC-KEY>` | Generate architecture impact map from Jira Epic requirements and child issues |
 | **HLD + ADRs** | `/create-high-level-design <JIRA-EPIC-KEY>` | Produce high-level design and ADRs aligned to the existing impact map |
-| **Specs Gen** | `/create-specs <JIRA-KEY>` | Run multi-agent Jira → Spec workflow |
+| **Specs Gen** | `/create-specs <JIRA-KEY> [--review-context]` | Run multi-agent Jira → Spec workflow; `--review-context` triggers a full context refresh or targeted revision of an existing spec |
 | **Unit Tests** | `/create-unit-tests [base-branch]` | Generate/update/delete unit tests from branch changes and validate via Nx tests |
-| **Implementation** | `/start-implementation [JIRA_KEY]` | Orchestrate PREFLIGHT → IMPLEMENT → REVIEW → COMMIT from a validated Spec document |
+| **Implementation** | `/start-implementation [JIRA_KEY]` | Orchestrate PREFLIGHT → IMPLEMENT → REVIEW → COMMIT from a validated Spec document; surfaces relevant lessons from the lessons system at PREFLIGHT and captures new lessons after confirmed corrections |
 | **Accept Spec** | `/accept-spec <JIRA_KEY>` | Mark a validated Spec as accepted; logs signal to `docs/specs/METRICS.md` |
 | **Reject Spec** | `/reject-spec <JIRA_KEY> --reason <code> [--section <N>]` | Mark a Spec as rejected with categorized reason and optional section pin; logs to METRICS.md |
 | **Feedback Spec** | `/feedback-spec <JIRA_KEY> --accuracy <level>` | Record developer implementation feedback (accurate/partially-accurate/inaccurate); logs to METRICS.md |
@@ -90,6 +90,8 @@ Skills are domain knowledge modules loaded on demand by agents.
 
 - [specs-workflow-state-machine](skills/specs-workflow-state-machine/) — State transitions and control flow
 - [specs-workflow-routing](skills/specs-workflow-routing/) — Routing matrix, filename mapping, artifact naming
+- [specs-complexity-assessment](skills/specs-complexity-assessment/) — Two-stage complexity classifier (BRIEF signals → project.json escalation) producing minimal/standard/comprehensive depth
+- [specs-ambiguity-detection](skills/specs-ambiguity-detection/) — Assumption registry schema, blocking/non-blocking behavior matrix, and pre/post-analysis checklists
 - [specs-validation](skills/specs-validation/) — Quality gates and scoring rules
 - [specs-quality-review](skills/specs-quality-review/) — Gate scoring formula and output format
 - [specs-error-handling](skills/specs-error-handling/) — Error taxonomy and escalation patterns
@@ -104,7 +106,7 @@ Skills are domain knowledge modules loaded on demand by agents.
 
 - [adr](skills/adr/) — Architecture Decision Record creation
 - [c4-diagrams](skills/c4-diagrams/) — C4 model diagram generation
-- [mermaid](skills/mermaid/) — Mermaid diagram generation from architecture docs
+- [mermaid](skills/mermaid/) — Mermaid diagram generation from architecture docs; includes pre-write validation (bracket closure, arrow syntax, subgraph closure, complexity fallback)
 - [angular-review-output](skills/angular-review-output/) — Mandatory output template for review reports
 - [google-docs-extraction](skills/google-docs-extraction/) — Extract content from Google Docs via Jira ticket references
 
@@ -121,9 +123,10 @@ Skills are domain knowledge modules loaded on demand by agents.
 - **[prompts/start-implementation.prompt.md](prompts/start-implementation.prompt.md)** — Implementation workflow entry point.
 - **[prompts/accept-spec.prompt.md](prompts/accept-spec.prompt.md)** — Accept a Spec and log to METRICS.md.
 - **[prompts/reject-spec.prompt.md](prompts/reject-spec.prompt.md)** — Reject a Spec with a categorized reason.
+- **[prompts/feedback-spec.prompt.md](prompts/feedback-spec.prompt.md)** — Record developer implementation feedback; logs to METRICS.md.
 - **[prompts/review-harness-health.prompt.md](prompts/review-harness-health.prompt.md)** — Analyze spec quality metrics and propose improvements.
 
 ---
 
-**Last Updated**: May 2026
+**Last Updated**: June 2026
 **Maintainer**: MEP Workspace Team

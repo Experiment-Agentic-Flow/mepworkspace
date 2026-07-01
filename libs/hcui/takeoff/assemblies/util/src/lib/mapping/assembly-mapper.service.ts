@@ -1,13 +1,23 @@
 import { Injectable } from '@angular/core';
-import { CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import {
   Assembly,
-  AssemblyItem,
-  NewAssemblyComponent,
-  AssemblyDefinition,
   AssemblyComponentDefinition,
+  AssemblyDefinition,
+  AssemblyItem,
+  AssemblyView,
+  AssemblyViewComponent,
+  SpecializedCategory,
+  SpecializedStageItem,
+  SpecializedItemContentType,
+  NewAssemblyComponent,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import {
+  ContentList,
+  ContentListItem,
+  MeasureType,
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
 
@@ -89,7 +99,7 @@ export class AssemblyMapperService {
       size: lineItem.sizeString,
       totalQuantity: lineItem.quantity,
       unitPrice: lineItem.unitPrice,
-      netPrice: lineItem.netPrice
+      netPrice: lineItem.netPrice,
     };
 
     return assemblyItem;
@@ -232,23 +242,6 @@ export class AssemblyMapperService {
     return lineItem;
   }
 
-  mapEstimateLineItemToAssembly(item: Partial<EstimateLineItem>, content: EstimateLineItem[]): Assembly {
-    return {
-      id: item.id,
-      assemblyType: item.assemblyType,
-      assemblyCategory: item.assemblyCategory,
-      catalog: item.catalog,
-      description: item.itemDescription,
-      itemId: item.itemId,
-      items: this.mapEstimateLineItemsToAssemblyContentItems(content, item.assemblyCount, item.assemblyLength),
-      measureType: item.measureType,
-      length: item.assemblyLength,
-      count: item.assemblyCount,
-      annotationGroupId: item.annotationGroupId,
-      estimateLineItemId: item.id,
-    } as Assembly;
-  }
-
   mapAssemblyItemToNewAssemblyComponent(item: AssemblyItem): NewAssemblyComponent {
     return {
       calculationBaseType: item.calculationBase,
@@ -319,15 +312,151 @@ export class AssemblyMapperService {
     } as AssemblyItem;
   }
 
-  private mapEstimateLineItemsToAssemblyContentItems(
-    content: EstimateLineItem[],
-    assemblyCount: number,
-    assemblyLength: number
-  ): AssemblyItem[] {
-    const assemblyItems: AssemblyItem[] = content.map((item) => {
-      return this.mapEstimateLineItemToAssemblyItem(item, assemblyCount, assemblyLength);
-    });
+  mapAssemblyViewToAssembly(assemblyView: AssemblyView): Assembly {
+    return {
+      id: assemblyView.header.id,
+      assemblyType: assemblyView.header.assemblyType,
+      assemblyCategory: assemblyView.header.assemblyCategory,
+      catalog: assemblyView.header.catalog,
+      description: assemblyView.header.itemDescription,
+      itemId: assemblyView.header.itemId,
+      items: this.mapAssemblyViewToAssemblyItems(assemblyView.components),
+      measureType: assemblyView.header.measureType,
+      length: assemblyView.header.length,
+      count: assemblyView.header.count,
+      annotationGroupId: assemblyView.header.annotationGroupId,
+      estimateLineItemId: assemblyView.header.id,
+    } as Assembly;
+  }
 
-    return assemblyItems;
+  private mapAssemblyViewToAssemblyItems(components: AssemblyViewComponent[]): AssemblyItem[] {
+    return components.map((component) => this.mapAssemblyViewComponentToAssemblyItem(component));
+  }
+
+  private mapAssemblyViewComponentToAssemblyItem(component: AssemblyViewComponent): AssemblyItem {
+    return {
+      assemblyItemId: component.id,
+      catalog: component.catalog,
+      catalogNumber: component.catalogNumber,
+      calculationBase: component.calculationBase,
+      componentProperties: {
+        color: component.color,
+        finish: component.finish,
+        installationType: component.installationType,
+        material: component.material,
+        upc: component.upc,
+        tsi: component.tsi,
+      },
+      frequency: component.itemFrequency,
+      itemDescription: component.itemDescription,
+      itemId: component.itemId,
+      itemType: component.itemType,
+      laborHours: component.labor,
+      laborQuantity: component.laborQuantity,
+      laborValues: component.laborValues,
+      manufacturer: component.manufacturer,
+      measureType: component.measureType,
+      priceQuantity: component.priceQuantity,
+      quantity: component.quantity,
+      size: component.sizeString,
+      totalQuantity: component.quantity,
+      unitPrice: component.unitPrice,
+      discountMultiplier: component.discountMultiplier,
+      netPrice: component.netPrice,
+      priceOrigin: component.priceOrigin,
+      laborOrigin: component.laborOrigin,
+      laborType: component.laborType,
+    } as AssemblyItem;
+  }
+
+  private mapAssemblyViewComponentToEstimateLineItem(
+    assemblyView: AssemblyView,
+    component: AssemblyViewComponent
+  ): EstimateLineItem {
+    return {
+      id: component.id,
+      estimateId: assemblyView.header.estimateId,
+      annotationGroupId: assemblyView.header.annotationGroupId,
+      assemblyProperties: {
+        itemFrequency: component.itemFrequency,
+        itemQuantity: component.itemQuantity,
+        calculationBase: component.calculationBase,
+      },
+      assemblyCount: assemblyView.header.count,
+      assemblyLength: assemblyView.header.length,
+      assemblyType: assemblyView.header.assemblyType,
+      assemblyCategory: assemblyView.header.assemblyCategory,
+      catalog: component.catalog as Catalog,
+      catalogNumber: component.catalogNumber,
+      componentProperties: {
+        color: component.color,
+        finish: component.finish,
+        installationType: component.installationType,
+        material: component.material,
+        upc: component.upc,
+        tsi: component.tsi,
+      },
+      discountMultiplier: component.discountMultiplier,
+      isAssembly: false,
+      itemDescription: component.itemDescription,
+      itemId: component.itemId,
+      itemType: component.itemType,
+      labor: component.labor,
+      laborTotal: component.labor,
+      laborQuantity: component.laborQuantity,
+      laborValues: component.laborValues,
+      manufacturer: component.manufacturer,
+      material: component.material,
+      measureType: component.measureType,
+      netPrice: component.netPrice,
+      origin: Origin.Manual,
+      priceOrigin: component.priceOrigin,
+      priceQuantity: component.priceQuantity,
+      priceTotal: component.netPrice,
+      quantity: component.quantity,
+      sizeString: component.sizeString,
+      sizes: [],
+      unitPrice: component.unitPrice,
+      wbsMetadata: {},
+      laborOrigin: component.laborOrigin,
+      laborType: component.laborType,
+    } as EstimateLineItem;
+  }
+
+  mapAssemblyViewToEstimateLineItem(assemblyView: AssemblyView): EstimateLineItem[] {
+    return assemblyView.components.map((component) =>
+      this.mapAssemblyViewComponentToEstimateLineItem(assemblyView, component)
+    );
+  }
+
+  mapContentListItemToSpecializedStageItem(item: ContentListItem, listId?: string): SpecializedStageItem {
+    return {
+      id: item.id,
+      contentType: SpecializedItemContentType.Item,
+      description: item.description,
+      category: item.itemProps?.itemCategory as SpecializedCategory,
+      itemId: item.sourceIdentifier,
+      listId: listId,
+    };
+  }
+
+  mapLengthCountAssemblyDetailToSpecializedStageAssembly(assembly: LengthCountAssemblyDetail, listId?: string): SpecializedStageItem {
+    return {
+      id: assembly.assemblyId,
+      contentType: SpecializedItemContentType.Assembly,
+      description: assembly.name,
+      category: assembly.assemblyCategory as SpecializedCategory,
+      listId: listId,
+    };
+  }
+
+  mapContentListToSpecializedStageList(list: ContentList, listId?: string): SpecializedStageItem {
+    return {
+      id: list.id,
+      contentType: SpecializedItemContentType.List,
+      description: list.description,
+      category: AssemblyCategory.SpecializedWiring as SpecializedCategory,
+      listId: listId,
+    };
   }
 }

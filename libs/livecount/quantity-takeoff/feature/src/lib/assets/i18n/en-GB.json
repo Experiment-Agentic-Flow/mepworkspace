@@ -89,6 +89,9 @@
     "applyChanges": "Apply Changes",
     "warningMessage": "At least one property must be selected"
   },
+  "mergeTakeoff": {
+    "toolbarIconDisabledTooltip": "Select two or more takeoff items to merge"
+  },
   "deleteTakeoff": {
     "deleteEnabled": "Delete item(s) or element(s)",
     "deleteDisabled": "Select item(s) or element(s) to delete",
@@ -125,11 +128,10 @@
     "tooltip": "Download Takeoff Data",
     "label": "Takeoff Items"
   },
-  "publishTakeoffData": {
-    "tooltip": "Sync data for WinEst",
-    "successMessage": "Data successfully synced",
-    "failureMessage": "Failed to sync data"
-  },
   "varies": "Varies",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "customProperties": {
+    "saveSuccessful": "Custom properties saved successfully",
+    "saveFailed": "Failed to save custom properties"
+  }
 }

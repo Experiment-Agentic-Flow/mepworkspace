@@ -165,7 +165,6 @@
     }
   },
   "drawingsPanel": {
-    "findPlaceholder": "Zoeken",
     "drawings": "Tekeningen",
     "scale": "Schaal",
     "status": "Status",

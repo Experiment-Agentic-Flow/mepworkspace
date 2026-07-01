@@ -1,9 +1,9 @@
-<div class="project-list__layout--widget-controls-container PROJECTS__PROJECT-LIST--TOOLBAR">
+<div class="project-list__layout--widget-controls-container">
   <div class="project-list__layout--widget">
     <div class="project-list__controls">
 
       <div class="project-list__control-group view-mode-group">
-        <modus-wc-button-group [color]="'primary'" [variant]="'outlined'" selection-type="'single'">
+        <modus-wc-button-group [color]="'primary'" [variant]="'outlined'" [selectionType]="'single'">
           <modus-wc-button [size]="'md'" [color]="'primary'" [variant]="'outlined'" (click)="onViewModeChange('grid')" [pressed]="viewMode() === 'grid'">
             <modus-wc-icon name="view_grid"></modus-wc-icon>
           </modus-wc-button>
@@ -32,11 +32,13 @@
             </option>
           }
         </select>
-        <modus-wc-text-input
+        <fabui-modus-wc-text
           [size]="'md'"
           [includeSearch]="true"
           [includeClear]="true"
           [bordered]="true"
+          [autoComplete]="'off'"
+          [autoCorrect]="'off'"
           id="projectSearch"
           [style.width.%]="100"
           type="search"
@@ -45,13 +47,13 @@
           [value]="searchTerm()"
           (inputChange)="onSearchTermChange($any($event.target).value)"
           (clearClick)="onSearchTermChange('')"
-        ></modus-wc-text-input>
+        ></fabui-modus-wc-text>
       </div>
 
       <!-- this input allows us to specify the search tags for the project list,
        keep hidden until we decide how we want to handle tag-based searches -->
       <div class="project-list__control-group" [style.display]="'none'">
-        <modus-wc-text-input
+        <fabui-modus-wc-text
           [size]="'md'"
           [includeSearch]="false"
           [includeClear]="true"
@@ -65,7 +67,7 @@
           [value]="searchTags().join(', ')"
           (inputChange)="onSearchTagsChange($any($event.target).value)"
           (clearClick)="onSearchTagsChange('')"
-        ></modus-wc-text-input>
+        ></fabui-modus-wc-text>
       </div>
 
       <div class="project-list__control-group sort-group">
@@ -77,7 +79,7 @@
           (click)="onSortOrderChange(sortOrder() === 'desc' ? 'asc' : 'desc')">
           <modus-wc-icon [name]="sortOrder() === 'desc' ? 'sort_down' : 'sort_up'"></modus-wc-icon>
         </modus-wc-button>
-        <modus-wc-select
+        <fabui-modus-wc-select
           [style.fontWeight]="'500'"
           [style.width.%]="100"
           [style.maxWidth.rem]="12"
@@ -89,7 +91,7 @@
           [value]="sortField()"
           (change)="onSortFieldChange($any($event.target).value)"
         >
-        </modus-wc-select>
+        </fabui-modus-wc-select>
       </div>
 
       <!-- these buttons allow us to clear/default the project list controls and refresh list, keep hidden - pm/ux request -->

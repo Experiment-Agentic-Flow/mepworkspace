@@ -1,39 +1,44 @@
 <div class="dashboard-container">
   <!-- Status Banner -->
-  <div class="status-banner" [class]="projectStatusClass()">
-    <div class="status-content">
-      <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
-      <span class="status-text">Project Status: <strong>{{ projectStatusLabel() }}</strong></span>
+  @if (showDashboardStatusBanner()) {
+    <div class="status-banner" [class]="projectStatusClass()">
+      <div class="status-content">
+        <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
+        <span class="status-text">Project Status: <strong>{{ projectStatusLabel() }}</strong></span>
+      </div>
+      <div class="status-summary">
+        {{ completedWorkPackages() }} of {{ totalWorkPackages() }} Work Packages Completed
+      </div>
     </div>
-    <div class="status-summary">
-      {{ completedWorkPackages() }} of {{ totalWorkPackages() }} Work Packages Completed
-    </div>
-  </div>
+  }
 
   <!-- KPI Metrics Row -->
-  <div class="metrics-grid">
-    @for (tile of metricTiles; track tile.label; let i = $index) {
-      <div class="metric-card" [class]="tile.colorClass + '-card'">
-        <div class="metric-icon" [class]="tile.colorClass">
-          <modus-wc-icon [name]="tile.icon" decorative size="md"></modus-wc-icon>
+  @if (showProjectDashboardStats()) {
+    <div class="metrics-grid">
+      @for (tile of metricTiles; track tile.label; let i = $index) {
+        <div class="metric-card" [class]="tile.colorClass + '-card'">
+          <div class="metric-icon" [class]="tile.colorClass">
+            <modus-wc-icon [name]="tile.icon" decorative size="md"></modus-wc-icon>
+          </div>
+          <div class="metric-content">
+            <div class="metric-value">{{ getMetricValue(i) }}</div>
+            <div class="metric-label">{{ tile.label }}</div>
+            @if (i === 0) {
+              <div class="metric-progress-bar">
+                <div class="metric-progress-fill" [style.width.%]="progressPercentage()"></div>
+              </div>
+            }
+          </div>
         </div>
-        <div class="metric-content">
-          <div class="metric-value">{{ getMetricValue(i) }}</div>
-          <div class="metric-label">{{ tile.label }}</div>
-          @if (i === 0) {
-            <div class="metric-progress-bar">
-              <div class="metric-progress-fill" [style.width.%]="progressPercentage()"></div>
-            </div>
-          }
-        </div>
-      </div>
-    }
-  </div>
+      }
+    </div>
+  }
 
   <!-- Main Content Grid -->
   <div class="content-grid">
     <!-- Work Package Overview Tile -->
-    <div class="section-card wp-overview-card">
+    @if (showProjectDashboardWorkPackages()) {
+      <div class="section-card wp-overview-card">
       <div class="section-header">
         <div class="section-title-group">
           <h2 class="section-title">Work Packages</h2>
@@ -49,23 +54,43 @@
       <div class="wp-list">
         @for (wp of recentWorkPackages(); track wp.id) {
           <div class="wp-block">
-            <button type="button" class="wp-row wp-row--action" (click)="onOpenWorkPackageInViewer(wp)">
-              <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
-              <div class="wp-id-group">
-                <div class="wp-package-id">{{ wp.packageId }}</div>
-                <div class="wp-name">{{ wp.name }}</div>
+            @if (canOpenFocusView(wp)) {
+              <button type="button" class="wp-row wp-row--action" (click)="onOpenWorkPackageInViewer(wp)">
+                <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
+                <div class="wp-id-group">
+                  <div class="wp-package-id">{{ wp.packageId }}</div>
+                  <div class="wp-name">{{ wp.name }}</div>
+                </div>
+                <div class="wp-date" [class.overdue]="isOverdue(wp)">
+                  <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+                  </modus-wc-icon>
+                  {{ wp.needByDate | date: 'MMM d' }}
+                </div>
+                <span
+                  class="wp-status-badge"
+                  [style.background-color]="statusConfig[wp.status].bgColor"
+                  [style.color]="statusConfig[wp.status].textColor"
+                >{{ statusConfig[wp.status].label }}</span>
+              </button>
+            } @else {
+              <div class="wp-row wp-row--static">
+                <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
+                <div class="wp-id-group">
+                  <div class="wp-package-id wp-package-id--static">{{ wp.packageId }}</div>
+                  <div class="wp-name">{{ wp.name }}</div>
+                </div>
+                <div class="wp-date" [class.overdue]="isOverdue(wp)">
+                  <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+                  </modus-wc-icon>
+                  {{ wp.needByDate | date: 'MMM d' }}
+                </div>
+                <span
+                  class="wp-status-badge"
+                  [style.background-color]="statusConfig[wp.status].bgColor"
+                  [style.color]="statusConfig[wp.status].textColor"
+                >{{ statusConfig[wp.status].label }}</span>
               </div>
-              <div class="wp-date" [class.overdue]="isOverdue(wp)">
-                <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
-                </modus-wc-icon>
-                {{ wp.needByDate | date: 'MMM d' }}
-              </div>
-              <span
-                class="wp-status-badge"
-                [style.background-color]="statusConfig[wp.status].bgColor"
-                [style.color]="statusConfig[wp.status].textColor"
-              >{{ statusConfig[wp.status].label }}</span>
-            </button>
+            }
             @if ((wp.groups?.length ?? 0) > 0) {
               <div class="wp-groups-nested">
                 @for (g of wp.groups!; track g.id) {
@@ -110,10 +135,12 @@
           </div>
         </div>
       }
-    </div>
+      </div>
+    }
 
     <!-- 3D Viewer Launch Tile -->
-    <div class="section-card viewer-card">
+    @if (showProjectDashboard3dModels()) {
+      <div class="section-card viewer-card">
       <div class="section-header">
         <div class="section-title-group">
           <h2 class="section-title">3D Models</h2>
@@ -135,7 +162,39 @@
             <p>No models in this project</p>
           </div>
         } @else {
-          @if (newSectionModels().length > 0) {
+          @if (simplifiedIngestion()) {
+            <div class="new-model-scan-panel">
+              <modus-wc-button
+                variant="outlined"
+                color="primary"
+                size="md"
+                full-width
+                [disabled]="newModelScanState() === 'scanning'"
+                (buttonClick)="onFetchNewModels()"
+              >
+                @if (newModelScanState() === 'scanning') {
+                  <modus-wc-loader variant="ring" color="primary" size="xs" ariaLabel="Scanning for new models"></modus-wc-loader>
+                } @else {
+                  <modus-wc-icon name="cloud_download" decorative size="sm"></modus-wc-icon>
+                }
+                Fetch New Models
+              </modus-wc-button>
+              <p class="new-model-scan-hint">Check Trimble Connect for new models.</p>
+            </div>
+
+            @if (newModelScanState() === 'scanned' && newSectionModels().length > 0) {
+              <div class="model-section model-section--new">
+                <div class="model-section-header">
+                  <span class="model-section-title">New model ({{ newSectionModels().length }})</span>
+                </div>
+                @for (model of newSectionModels(); track model.id) {
+                  <ng-container
+                    *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
+                  ></ng-container>
+                }
+              </div>
+            }
+          } @else if (newSectionModels().length > 0) {
             <div class="model-section model-section--new">
               @switch (newModelScanState()) {
                 @case ('idle') {
@@ -198,9 +257,27 @@
           @if (corsaSectionModels().length > 0) {
             <div class="model-section model-section--corsa">
               <div class="model-section-header">
-                <span class="model-section-title">Corsa models ({{ corsaSectionModels().length }})</span>
+                <span class="model-section-title">
+                  {{ simplifiedIngestion() ? 'Fabrication models' : 'Corsa models' }} ({{ corsaSectionModels().length }})
+                </span>
+                @if (outdatedCorsaModels().length > 0) {
+                  <span class="model-section-outdated-badge" title="New version available in Trimble Connect">
+                    <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+                    {{ outdatedCorsaModels().length }}
+                  </span>
+                }
               </div>
-              @for (model of corsaSectionModels(); track model.id) {
+              @if (outdatedCorsaModels().length > 0) {
+                <div class="models-subsection-updates">
+                  <div class="models-subsection-label">New version available ({{ outdatedCorsaModels().length }})</div>
+                  @for (model of outdatedCorsaModels(); track model.id) {
+                    <ng-container
+                      *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: true }"
+                    ></ng-container>
+                  }
+                </div>
+              }
+              @for (model of regularCorsaModels(); track model.id) {
                 <ng-container
                   *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: true }"
                 ></ng-container>
@@ -221,6 +298,12 @@
                   class="collapse-chevron"
                 ></modus-wc-icon>
                 <span class="model-section-title">Other models ({{ otherSectionModels().length }})</span>
+                @if (outdatedOtherModels().length > 0) {
+                  <span class="model-section-outdated-badge" title="New version available in Trimble Connect">
+                    <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+                    {{ outdatedOtherModels().length }}
+                  </span>
+                }
               </div>
               @if (!otherSectionCollapsed()) {
                 @for (model of otherSectionModels(); track model.id) {
@@ -235,7 +318,7 @@
       </div>
 
       <ng-template #modelRow let-model let-showBadge="showBadge">
-        <div class="model-row clickable" (click)="onOpenModel(model)">
+        <div class="model-row" [class.clickable]="showViewer3d()" (click)="onOpenModel(model)">
           <div class="model-icon" [class.has-thumbnail]="model.thumbnailUrl">
             @if (model.thumbnailUrl) {
               <img [src]="model.thumbnailUrl" [alt]="model.name" class="thumbnail-image" />
@@ -257,22 +340,22 @@
             </div>
             <div class="model-meta">{{ formatFileSize(model.size) }} &bull; Trimble Connect</div>
           </div>
-          <modus-wc-icon name="launch" decorative size="sm" class="model-open-icon"></modus-wc-icon>
+          @if (showViewer3d()) {
+            <modus-wc-icon name="launch" decorative size="sm" class="model-open-icon"></modus-wc-icon>
+          }
         </div>
       </ng-template>
 
       <!-- Launch Button -->
-      <div class="viewer-launch">
-        <modus-wc-button
-          variant="filled"
-          color="primary"
-          size="lg"
-          full-width
-          (buttonClick)="onOpenViewer()">
-          <modus-wc-icon name="view_in_ar" decorative size="sm"></modus-wc-icon>
-          Open 3D Viewer
-        </modus-wc-button>
+      @if (showViewer3d()) {
+        <div class="viewer-launch">
+          <modus-wc-button variant="filled" color="primary" size="lg" full-width (buttonClick)="onOpenViewer()">
+            <modus-wc-icon name="view_in_ar" decorative size="sm"></modus-wc-icon>
+            Open 3D Viewer
+          </modus-wc-button>
+        </div>
+      }
       </div>
-    </div>
+    }
   </div>
 </div>

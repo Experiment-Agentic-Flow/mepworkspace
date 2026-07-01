@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { effect, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AiDrawing,
@@ -7,6 +7,7 @@ import {
   PatternSymbolCategory,
   RepeatSearchSource,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -17,6 +18,8 @@ import { AutocountService, RunAiForDrawingsRequest } from '../services/autocount
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
 
+export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
+
 @Injectable()
 export class AutocountEffects {
   constructor(
@@ -24,10 +27,12 @@ export class AutocountEffects {
     private AISymbolService: AISymbolService,
     private autoCountFacade: AutocountFacade,
     private autocountService: AutocountService,
+    private estimatesApi: EstimatesApi,
     private mepToastService: MepToastService,
     private translocoService: TranslocoService
   ) {
     this.savePendingMissedSymbolsOnContextChange();
+    this.pollIfPendingAiDetectionsExist();
   }
 
   loadSearches$ = createEffect(() =>
@@ -63,7 +68,7 @@ export class AutocountEffects {
       ofType(AutocountActions.createPatternSearch),
       concatMap((action) => {
         const drawingUrl = action.template.url;
-        return this.autocountService.createPatternSearch(action.template).pipe(
+        return this.autocountService.createPatternSearch(action.template, action.isV2).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
             this.mepToastService.success(message);
@@ -180,20 +185,19 @@ export class AutocountEffects {
   deleteSelectedMatches$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountActions.deleteSelectedMatches),
-      concatMap(() => {
-        return this.autoCountFacade.matchSelections$.pipe(
-          take(1),
-          map((matchSelections) => {
-            const matchesToDelete = matchSelections.filter((match) => match.selected);
-            if (matchesToDelete.length < 1) {
-              return AutocountActions.noSelectedMatchesToDelete();
-            }
-
-            const searchId = matchesToDelete[0].searchId;
-            const matchClassNames = matchesToDelete.map((match) => match.className);
-            return AutocountActions.deletePatternSearchMatches(searchId, matchClassNames);
-          })
+      withLatestFrom(this.autoCountFacade.matchSelections$, this.autoCountFacade.uncountedMatches$),
+      map(([_, matchSelections, uncountedMatches]) => {
+        const uncountedMatchClassNames = new Set(uncountedMatches.map((match) => match.className));
+        const matchesToDelete = matchSelections.filter(
+          (match) => match.selected && uncountedMatchClassNames.has(match.className)
         );
+        if (matchesToDelete.length < 1) {
+          return AutocountActions.noSelectedMatchesToDelete();
+        }
+
+        const searchId = matchesToDelete[0].searchId;
+        const matchClassNames = [...new Set(matchesToDelete.map((match) => match.className))];
+        return AutocountActions.deletePatternSearchMatches(searchId, matchClassNames);
       })
     )
   );
@@ -363,6 +367,20 @@ export class AutocountEffects {
       .subscribe(() => {
         this.autoCountFacade.commitPendingMissedSymbols();
       });
+  }
+
+  private aiDetectionsPollTimeoutId: ReturnType<typeof setTimeout>;
+
+  private pollIfPendingAiDetectionsExist() {
+    effect(() => {
+      const pending = this.autoCountFacade.pendingAIDetections();
+      if (pending.length > 0) {
+        clearTimeout(this.aiDetectionsPollTimeoutId);
+        this.aiDetectionsPollTimeoutId = setTimeout(() => {
+          this.autoCountFacade.loadDoneAIDetectionsForEstimate(this.estimatesApi.selectedEstimateId());
+        }, AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
+      }
+    });
   }
 
   runAIForSelectedDrawingsV2$ = createEffect(() =>

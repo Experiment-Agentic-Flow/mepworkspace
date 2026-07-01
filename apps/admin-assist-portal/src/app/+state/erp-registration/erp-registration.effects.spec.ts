@@ -88,13 +88,14 @@ describe('ErpRegistrationEffects', () => {
     });
   
     it('should dispatch the LoadDistributorErpRegistrationFailure action when load fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new ErpRegistrationActions.LoadDistributorErpRegistration(undefined));
 
       const emits = [];
       const erpRegistrationService = TestBed.inject(ErpRegistrationService);
       const loadDistributorErpRegistrationSpy = jest
         .spyOn(erpRegistrationService, 'getDistributorErpRegistration')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(ErpRegistrationEffects);
       effect.loadDistributorErpRegistration$.subscribe((result) => {
@@ -102,10 +103,14 @@ describe('ErpRegistrationEffects', () => {
       });
 
       expect(loadDistributorErpRegistrationSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new ErpRegistrationActions.LoadDistributorErpRegistrationFailure('Error'));
+      expect(consoleSpy).toHaveBeenCalledWith('Load Distributor ERP Registration Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(new ErpRegistrationActions.LoadDistributorErpRegistrationFailure('Fake Error'));
+
+      consoleSpy.mockRestore();
     });
 
     it('should dispatch the LoadDistributorErpRegistrationNotFound action when the distributor ERP registration is not found', () => {
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
       actions$ = of(new ErpRegistrationActions.LoadDistributorErpRegistration(undefined));
 
       const errorResponse = new HttpErrorResponse({
@@ -125,7 +130,10 @@ describe('ErpRegistrationEffects', () => {
       });
 
       expect(loadDistributorErpRegistrationSpy).toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('Distributor ERP Registration was not found:', errorResponse);
       expect(emits[0]).toStrictEqual(new ErpRegistrationActions.LoadDistributorErpRegistrationNotFound(errorResponse));
+
+      consoleSpy.mockRestore();
     });
   });
 });

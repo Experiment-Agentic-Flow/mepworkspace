@@ -10,6 +10,7 @@ import {
   MappingField,
   FileCalculation,
   GetComparisonResultsResponse,
+  CalculationChangesResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -137,22 +138,40 @@ export const getCalculations = createAction(
 );
 export const getCalculationsSuccess = createAction(
   '[FileProcessing Calculations Step Page] Get Calculations Success',
-  props<{ calculations: FileCalculation[] }>()
+  props<{ calculations: FileCalculation[]; primaryKeyTargetFields: string[] }>()
 );
 export const getCalculationsFailure = createAction(
   '[FileProcessing Calculations Step Page] Get Calculations Failure',
   props<{ error: string }>()
 );
 
-export const confirmCalculations = createAction(
-  '[FileProcessing Calculations Step Page] Confirm Calculations',
+export const togglePrimaryKeyTargetField = createAction(
+  '[FileProcessing Calculations Step] Toggle Primary Key Target Field',
+  props<{ targetField: string }>()
+);
+
+export const saveAndConfirmCalculations = createAction(
+  '[FileProcessing Calculations Step] Save And Confirm Calculations',
+  props<{ fileId: string; calculations: FileCalculation[]; primaryKeyTargetFields: string[] }>()
+);
+export const saveAndConfirmCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Save And Confirm Calculations Success'
+);
+export const saveAndConfirmCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Save And Confirm Calculations Failure',
+  props<{ error: string }>()
+);
+
+export const getCalculationChanges = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculation Changes',
   props<{ fileId: string }>()
 );
-export const confirmCalculationsSuccess = createAction(
-  '[FileProcessing Calculations Step Page] Confirm Calculations Success'
+export const getCalculationChangesSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculation Changes Success',
+  props<{ changes: CalculationChangesResponse }>()
 );
-export const confirmCalculationsFailure = createAction(
-  '[FileProcessing Calculations Step Page] Confirm Calculations Failure',
+export const getCalculationChangesFailure = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculation Changes Failure',
   props<{ error: string }>()
 );
 
@@ -203,5 +222,15 @@ export const downloadTransformationErrorReportSuccess = createAction(
 );
 export const downloadTransformationErrorReportFailure = createAction(
   '[FileProcessing Transformation Step Page] Download Transformation Error Report Failure',
+  props<{ error: string }>()
+);
+
+export const downloadRawFile = createAction(
+  '[FileProcessing Dashboard] Download Raw File',
+  props<{ fileId: string }>()
+);
+export const downloadRawFileSuccess = createAction('[FileProcessing Dashboard] Download Raw File Success');
+export const downloadRawFileFailure = createAction(
+  '[FileProcessing Dashboard] Download Raw File Failure',
   props<{ error: string }>()
 );

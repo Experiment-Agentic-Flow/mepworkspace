@@ -8,6 +8,9 @@ import jwt_decode from 'jwt-decode';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
 import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { TranslocoService } from '@jsverse/transloco';
 
 jest.mock('jwt-decode', () => ({
   __esModule: true,
@@ -51,6 +54,15 @@ describe('AppComponent', () => {
     resetToastMessageConfig: jest.fn()
   };
 
+  const sharedApiServiceStub = {
+    showModal: jest.fn(),
+    infoModal$: of(undefined),
+  };
+
+  const translocoServiceStub = {
+    translate: jest.fn()
+  };
+
   //#endregion
 
   beforeEach(async () => {
@@ -60,6 +72,8 @@ describe('AppComponent', () => {
         { provide: Router, useFactory: () => routerStub },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: SpinnerFacade, useValue: spinnerFacadeStub },
+        { provide: SharedApiService, useValue: sharedApiServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: ToastMessageFacade, useValue: toastMessageFacadeStub },
         { provide: LoginOrchestrationStateService, useValue: stateServiceStub },
         provideZoneChangeDetection()
@@ -84,6 +98,34 @@ describe('AppComponent', () => {
     expect(component.title).toEqual('Admin Assist Portal');
   });
 
+  it('should open the info modal with the right configuration', () => {
+    let sharedApiService = TestBed.inject(SharedApiService);
+    let translocoService = TestBed.inject(TranslocoService);
+    let showModalSpy = jest.spyOn(sharedApiService, 'showModal');
+
+    const translations: Record<string, string> = {
+      'infoModal.title': 'Fake Title',
+      'infoModal.subtitle': 'Fake Message',
+      'infoModal.confirmBtn': 'Confirm'
+    };
+
+    jest.spyOn(translocoService, 'translate').mockImplementation(
+      (key: string) => translations[key] ?? key
+    );
+
+    component.comingSoonWarning();
+
+    expect(showModalSpy).toHaveBeenCalledWith({
+      id: 'infoModal',
+      title: 'Fake Title',
+      subtitle: 'Fake Message',
+      primaryBtnText: 'Confirm',
+      secondaryBtnText: undefined,
+      useEvents: false,
+      width: "475"
+    });
+  });
+
   [true, false].forEach((showSpinnerValue) => {
     it(`should set showSpinner property based on SpinnerFacade observable: ${showSpinnerValue}`, () => {
       const spinnerFacade = TestBed.inject(SpinnerFacade) as any;
@@ -97,15 +139,43 @@ describe('AppComponent', () => {
     });
   });
 
-  it('should display toastMessages based on ToastMessageFacade observable', () => {
-    const toastMessageFacade = TestBed.inject(ToastMessageFacade) as any;
-    toastMessageFacade.toastMessage$ = of([{ message: 'Test message', type: 'info' }]);
+  it('should set infoModal property based on infoModal$ observable ', () => {
+    const sharedApiService = TestBed.inject(SharedApiService) as any;
+    const testInfoModal = { id: 'test-modal', primaryBtnText: 'OK', secondaryBtnText: 'Cancel' } as InfoModal;
+    sharedApiService.infoModal$ = of(testInfoModal);
 
     const fixture = TestBed.createComponent(AppComponent);
     const component = fixture.componentInstance;
-    fixture.detectChanges()
+    fixture.detectChanges();
 
-    expect(component.toastMessageConfig).toEqual([{ message: 'Test message', type: 'info' }]);
+    expect(component.infoModal).toEqual(testInfoModal);
+  });
+
+  it('should display toastMessages based on ToastMessageFacade observable', () => {
+    jest.useFakeTimers();
+    const toastMessageFacade = TestBed.inject(ToastMessageFacade) as any;
+
+    jest.spyOn(toastMessageFacade, 'resetToastMessageConfig');
+
+    toastMessageFacade.toastMessage$ = of({
+      message: 'Test message',
+      type: 'info',
+      delay: 3000
+    });
+
+    const fixture = TestBed.createComponent(AppComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(component.toastMessageConfig).toEqual({
+      message: 'Test message',
+      type: 'info',
+      delay: 3000
+    });
+
+    jest.advanceTimersByTime(3000);
+
     expect(toastMessageFacade.resetToastMessageConfig).toHaveBeenCalled();
   });
 

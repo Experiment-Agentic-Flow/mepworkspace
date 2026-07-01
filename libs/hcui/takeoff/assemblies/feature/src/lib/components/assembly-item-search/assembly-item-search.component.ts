@@ -1,15 +1,19 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, OnDestroy, OnInit, Output, computed} from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, computed } from '@angular/core';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions, ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import {
+  ContentSearchOptions,
+  ContentSearchProviderConfig,
+  SharedContentUnifiedSearchFeatureModule,
+} from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService } from '@jsverse/transloco';
 import { TranslocoModule } from '@jsverse/transloco';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
@@ -23,7 +27,7 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
   selector: 'mep-assembly-item-search',
   templateUrl: './assembly-item-search.component.html',
   styleUrls: ['./assembly-item-search.component.scss'],
-  providers: [AssemblyItemsFacade],
+  providers: [AssemblyItemsFacade, AssemblyFacade],
   imports: [
     CommonModule,
     TranslocoModule,
@@ -49,13 +53,19 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   favoritesContentSearchOptions = new ContentSearchOptions();
   assembliesContentSearchOptions = new ContentSearchOptions();
   private assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
-  isSpecializedTakeoff = computed(() => this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.SpecializedBase);
+  isSpecializedTakeoff = computed(
+    () =>
+      this.assemblyFacade.assemblyCategory() === AssemblyCategory.SpecializedBase ||
+      this.assemblyFacade.assemblyCategory() === AssemblyCategory.SpecializedAccessories ||
+      this.assemblyFacade.assemblyCategory() === AssemblyCategory.SpecializedWiring
+  );
 
   get toolbarOptions() {
     return ToolbarOptions;
   }
 
   constructor(
+    private assemblyFacade: AssemblyFacade,
     private assemblyItemsFacade: AssemblyItemsFacade,
     private libraryTakeoffSearchConfigFactoryService: LibraryTakeoffSearchConfigFactoryService,
     private favoriteListsSearchConfigFactoryService: FavoriteListsSearchConfigFactoryService,

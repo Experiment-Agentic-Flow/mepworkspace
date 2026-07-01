@@ -89,6 +89,9 @@
     "applyChanges": "Appliquer les modifications",
     "warningMessage": "At least one property must be selected"
   },
+  "mergeTakeoff": {
+    "toolbarIconDisabledTooltip": "Sélectionnez au moins deux éléments de métré à fusionner"
+  },
   "deleteTakeoff": {
     "deleteEnabled": "Supprimer les composantes ou éléments",
     "deleteDisabled": "Sélectionnez les composantes ou éléments à supprimer",
@@ -126,11 +129,10 @@
     "tooltip": "Télécharger les données de relevé de quantité",
     "label": "Takeoff Items"
   },
-  "publishTakeoffData": {
-    "tooltip": "Synchroniser les données pour WinEst",
-    "successMessage": "Données synchronisées avec succès",
-    "failureMessage": "Échec de la synchronisation des données"
-  },
   "varies": "Varie",
-  "cancel": "Annuler"
+  "cancel": "Annuler",
+  "customProperties": {
+    "saveSuccessful": "Propriétés personnalisées enregistrées avec succès",
+    "saveFailed": "Échec de l'enregistrement des propriétés personnalisées"
+  }
 }

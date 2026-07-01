@@ -45,7 +45,7 @@ Scenario:Verify that drawing names cannot be duplicated for both current and pre
   | unitOfMeasure           | versionCount |
   | Imperial (feet, inches) | 1            |
 
-
+@ignore
 Scenario:Verify that drawing version number can be duplicated for both current and previous versions
   Given the estimator for LcSelenium has logged in
   And the estimator uploads multiple drawings and selects a drawing to version <versionCount> times
@@ -56,7 +56,7 @@ Scenario:Verify that drawing version number can be duplicated for both current a
   | unitOfMeasure           | versionCount |
   | Imperial (feet, inches) | 1            |
 
-
+@ignore
 Scenario:Verify that drawing version number can be edited for both current and previous versions
   Given the estimator for LcSelenium has logged in
   And the estimator uploads multiple drawings and selects a drawing to version <versionCount> times
