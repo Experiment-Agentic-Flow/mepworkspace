@@ -30,16 +30,12 @@
   <div fabuiContent class="models--content">
     <fabui-project-models-list
       [projectId]="projectId()"
-      [groupActions]="groupActions"
+      [groupActions]="groupActions()"
       (selectedModel)="onModelSelected($event)"
       (countsChange)="onModelCountsChange($event)"
     />
   </div>
   <div fabuiFooter class="models--footer">
-    <!-- TODO: Create FabuiModusWcLink - replicate ModusWcButton styles and replace button - this should be a link to the 3D viewer page -->
-    <!--
-    <a [routerLink]="['/projects', projectId(), 'viewer-3d']">Open 3D Viewer</a>
-    -->
     <modus-wc-button
       [type]="'button'"
       [size]="'md'"

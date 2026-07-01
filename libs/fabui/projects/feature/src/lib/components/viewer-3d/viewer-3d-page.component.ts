@@ -1,8 +1,12 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
+import { ProjectModelsComponent } from '../project-models/project-models.component';
 
 //--- TODO: move 3d viewer component into a shared library,
 //--- we're not supposed to import from other feature libs - circular dependency,
@@ -17,7 +21,7 @@ import { Viewer3DComponent } from '@hcworkspace/fabui/viewer3D/feature';
 @Component({
   selector: 'fabui-viewer-3d-page',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, Viewer3DComponent],
+  imports: [CommonModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, Viewer3DComponent, ProjectModelsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -29,6 +33,9 @@ import { Viewer3DComponent } from '@hcworkspace/fabui/viewer3D/feature';
   styleUrls: ['./viewer-3d-page.component.scss'],
 })
 export class Viewer3DPageComponent {
+
+  private readonly route = inject(ActivatedRoute);
+  readonly projectId = toSignal(this.route.params.pipe(map(p => p['projectId'] ?? null)), { initialValue: null });
 
   toolbarTools = computed((): readonly ToolbarToolId[] =>
     //--- add all necessary tools here

@@ -23,28 +23,52 @@ export class ProjectModelsComponent {
     return total > 0 ? `${total}` : '0';
   });
 
+  protected readonly context = input<'project-dashboard' | 'project-viewer-3d'>();
 
-  //--- TODO: config by context
-  //--- handle this for both tab/sidebar or split this in two components
-
-  protected readonly groupActions = [
-    {
-      groupId: 'fabrication' as const,
-      actions: [
-        { id: 'link', display: true },
-        { id: 'load', display: true },
-        { id: 'menu', display: false, menuItems: [{ id: 'ingest', display: false }] },
-      ],
-    },
-    {
-      groupId: 'other' as const,
-      actions: [
-        { id: 'link', display: false },
-        { id: 'load', display: true },
-        { id: 'menu', display: true, menuItems: [{ id: 'ingest', display: true }] },
-      ],
-    },
-  ];
+  //--- setup as needed...
+  protected readonly groupActions = computed(() => {
+    switch (this.context()) {
+      case 'project-viewer-3d':
+        return [
+          {
+            groupId: 'fabrication' as const,
+            actions: [
+              { id: 'link', display: false },
+              { id: 'load', display: true },
+              { id: 'menu', display: false, menuItems: [{ id: 'ingest', display: false }] },
+            ],
+          },
+          {
+            groupId: 'other' as const,
+            actions: [
+              { id: 'link', display: false },
+              { id: 'load', display: true },
+              { id: 'menu', display: true, menuItems: [{ id: 'ingest', display: true }] },
+            ],
+          },
+        ];
+      case 'project-dashboard':
+      default:
+        return [
+          {
+            groupId: 'fabrication' as const,
+            actions: [
+              { id: 'link', display: true },
+              { id: 'load', display: false },
+              { id: 'menu', display: false, menuItems: [{ id: 'ingest', display: false }] },
+            ],
+          },
+          {
+            groupId: 'other' as const,
+            actions: [
+              { id: 'link', display: true },
+              { id: 'load', display: false },
+              { id: 'menu', display: false, menuItems: [{ id: 'ingest', display: false }] },
+            ],
+          },
+        ];
+    }
+  });
 
   onModelSelected(model: IModel): void {
     const projectId = this.projectId();
