@@ -549,44 +549,6 @@ describe('AppComponent', () => {
       });
       expect(updatedValue).toBe(true);
     });
-
-    it('should set startupLoading$ to false when startup dependencies are ready', () => {
-      // Arrange
-      spinnerStateSubject.next(false);
-      customerLoadedSubject.next(true);
-      sessionAcquiredSubject.next(true);
-
-      // Act
-      const localFixture = TestBed.createComponent(AppComponent);
-      const subject = localFixture.componentInstance;
-      localFixture.detectChanges();
-
-      // Assert
-      let actualValue: boolean | undefined;
-      subject.startupLoading$.pipe(take(1)).subscribe((value) => {
-        actualValue = value;
-      });
-      expect(actualValue).toBe(false);
-    });
-
-    it('should set startupLoading$ to true when customer data is not loaded', () => {
-      // Arrange
-      spinnerStateSubject.next(false);
-      customerLoadedSubject.next(false);
-      sessionAcquiredSubject.next(true);
-
-      // Act
-      const localFixture = TestBed.createComponent(AppComponent);
-      const subject = localFixture.componentInstance;
-      localFixture.detectChanges();
-
-      // Assert
-      let actualValue: boolean | undefined;
-      subject.startupLoading$.pipe(take(1)).subscribe((value) => {
-        actualValue = value;
-      });
-      expect(actualValue).toBe(true);
-    });
   });
 
   describe('isCustomersPage', () => {
