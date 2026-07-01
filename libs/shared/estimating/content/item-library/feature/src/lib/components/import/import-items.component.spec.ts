@@ -8,7 +8,7 @@ import {
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
-import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
+import { IMPORT_ITEMS_CSV_GUIDE_LINK, IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { SvgIconComponent } from 'angular-svg-icon';
@@ -61,6 +61,10 @@ describe('ImportItemsComponent', () => {
         {
           provide: IMPORT_ITEMS_EXPORT_TOOL_LINK,
           useValue: 'importItemsExportToolLink',
+        },
+        {
+          provide: IMPORT_ITEMS_CSV_GUIDE_LINK,
+          useValue: 'importItemsCsvGuideLink',
         },
         {
           provide: FeatureFlagsApi,
@@ -940,21 +944,21 @@ describe('ImportItemsComponent', () => {
     });
   });
 
-  describe('Download Csv Template Button', () => {
-    const queryDownloadCsvTemplateButton = () =>
-      fixture.debugElement.query(By.css(`[data-test-button='download-csv-template-button']`))
+  describe('Download Csv Guide Button', () => {
+    const queryDownloadCsvGuideButton = () =>
+      fixture.debugElement.query(By.css(`[data-test-button='download-csv-guide-button']`))
         .nativeElement as HTMLButtonElement;
 
-    it('should download csv template', () => {
+    it('should download csv guide', () => {
       initComponent();
 
       fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
       fixture.detectChanges();
 
-      const downloadFunctionSpy = jest.spyOn(component, 'onDownloadCsvTemplateClicked');
+      const downloadFunctionSpy = jest.spyOn(component, 'onCsvGuideDownloadClicked');
 
-      const downloadCsvTemplateButton = queryDownloadCsvTemplateButton();
-      downloadCsvTemplateButton.click();
+      const downloadCsvGuideButton = queryDownloadCsvGuideButton();
+      downloadCsvGuideButton.click();
 
       expect(downloadFunctionSpy).toHaveBeenCalled();
     });
@@ -967,9 +971,9 @@ describe('ImportItemsComponent', () => {
       fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
       fixture.detectChanges();
 
-      const downloadCsvTemplateButton = queryDownloadCsvTemplateButton();
+      const downloadCsvGuideButton = queryDownloadCsvGuideButton();
 
-      expect(downloadCsvTemplateButton).not.toBeNull();
+      expect(downloadCsvGuideButton).not.toBeNull();
     });
   });
 
