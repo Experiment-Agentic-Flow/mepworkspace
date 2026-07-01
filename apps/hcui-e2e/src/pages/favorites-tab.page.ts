@@ -405,8 +405,51 @@ export class FavoritesTabPage extends BasePage {
    * the panel-type is hard-coded to the assembly panel.
    */
   async clickTakeoff(): Promise<AssemblyTakeoffPanelPage> {
-    await this.takeoffButton.click();
     const panel = new AssemblyTakeoffPanelPage(this.page);
+
+    // On the graphical-takeoff route, selecting a result row can trigger
+    // <mep-assembly-takeoff-panel> (the HOST element) to mount and display a
+    // full-screen spinner BEFORE #assemblyTakeoffPanel (the inner container)
+    // is in the DOM. Checking panel.panel.isVisible() returns false in that
+    // state — the inner container is absent — yet the spinner is already
+    // intercepting pointer events on the Takeoff button.
+    //
+    // Detection strategy (two-phase):
+    //   1. Give the host's spinner a short window to appear.  If it appears
+    //      the panel was auto-opened; wait for the spinner to retract, then
+    //      fall through to expectVisible() — do NOT click the Takeoff button
+    //      (that would re-trigger and restart the in-flight content-details
+    //      load).
+    //   2. If no spinner appeared, also check the host element directly for
+    //      visibility (handles the edge case where the panel was auto-opened
+    //      with cached content and emitted no spinner).
+    //   3. If neither test fires, the panel was not auto-opened: click the
+    //      Takeoff button normally.
+    const panelSpinner = this.page.locator(
+      'mep-assembly-takeoff-panel [data-test="mep-spinner-background"]'
+    );
+
+    const spinnerAppeared = await panelSpinner
+      .waitFor({ state: "visible", timeout: 2_000 })
+      .then(() => true)
+      .catch(() => false);
+
+    if (spinnerAppeared) {
+      await panelSpinner.waitFor({ state: "hidden", timeout: 30_000 });
+      await panel.expectVisible();
+      return panel;
+    }
+
+    // No spinner seen within 2 s — check whether the host itself is already
+    // visible (auto-opened with cached content, no spinner cycle).
+    const panelHost = this.page.locator("mep-assembly-takeoff-panel");
+    if (await panelHost.isVisible()) {
+      await panel.expectVisible();
+      return panel;
+    }
+
+    // Normal path: panel was not auto-opened — click the Takeoff button.
+    await this.takeoffButton.click();
     await panel.expectVisible();
     return panel;
   }
@@ -461,7 +504,7 @@ export class FavoritesTabPage extends BasePage {
    *   at depth 1 (no children, `aria-expanded` absent) while the
    *   seeded recommendations roots are CONTAINERS at depth 1
    *   (`aria-expanded` present, children load lazily on expand).
-   *   A na�ve `cursor=0` walker on an account with user-owned lists
+   *   A na�ve `cursor=0` walker on an account with user-owned lists
    *   above the seeded roots would click the wrong row entirely.
    *   Anchoring on the exact root name removes that ambiguity.
    *
