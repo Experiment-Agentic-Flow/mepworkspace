@@ -234,7 +234,9 @@
                         <text-input [id]="" [textInput]="valueAmountLogic" [isCssMedium]="true"
                           label="{{ tl('estimates.createEstimate.jobSize') }}" placeHolder="" [isBubbleErrorToolTip]="true"
                           [alwaysShowLabel]="true" placeHolder="" [escapeKeyReverts]="true" [restoreFocusOnError]="false"
-                          [simulateNextInputControlOnEnter]="false" (editingComplete)="changedValueOrAmount()">
+                          [simulateNextInputControlOnEnter]="false" (editingComplete)="changedValueOrAmount()"
+                          [isReadOnly]="isCellTabReadOnly()"
+                          [attr.aria-readonly]="isCellTabReadOnly() || null">
                       </text-input>
                     </div>
                   </div>

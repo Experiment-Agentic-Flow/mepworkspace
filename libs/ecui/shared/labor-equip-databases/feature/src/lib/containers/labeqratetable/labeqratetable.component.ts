@@ -198,6 +198,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   //Toggle between showing percent columns as percent or amount
   protected readonly showPercentColumnsAs = signal<ShowCustomColumnType>(ShowCustomColumnType.Percent);
   protected readonly isShowingAsPercent = computed(() => this.showPercentColumnsAs() === ShowCustomColumnType.Percent);
+  protected readonly isCellTabReadOnly = signal<boolean>(false);
 
   setActiveTabIndex = -1;
   backgroundColor = '#FFFFFF';
@@ -758,11 +759,16 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   createUserRateColumnInfo(index: number, userRateColumnName?: string, userRateColumn?: UserRateColumn): ViewColumnInfo {
     const isPercent = userRateColumn?.valueType === LabEqUserRateColumnType.Percent;
-    const showAsPercent = isPercent && this.isShowingAsPercent();
-    const format = showAsPercent ? 'N2' : 'C2';
-    const memberField = showAsPercent
+    // For percent-type columns, ALWAYS bind to `value` regardless of radio-button state.
+    // formatFieldValue in the ViewRecManager handles display-mode switching.
+    const memberField = isPercent
       ? FieldPath.nameof<MemberUserRate>('value')
-      : FieldPath.nameof<MemberUserRate>('amount');
+      : (this.isShowingAsPercent()
+          ? FieldPath.nameof<MemberUserRate>('value')
+          : FieldPath.nameof<MemberUserRate>('amount'));
+    const format = isPercent
+      ? 'N2'   // % symbol is appended by formatFieldValue; raw number stored
+      : (this.isShowingAsPercent() ? 'N2' : 'C2');
     const fieldName =
       FieldPath.nameof<LabEqRateTableMemberRow>('memberUserRates') +
       '[' +
@@ -771,8 +777,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       memberField;
     const fieldDisplayName = userRateColumnName ?? this.defaultUserRateColumnDisplayName();
 
+    const isColumnPercentNonZero =
+      isPercent && userRateColumn?.applyToEntireColumn && (userRateColumn?.value ?? 0) !== 0;
+
     const rateColumnInfo = new ViewColumnInfo(fieldName, fieldDisplayName, DataType.Number, 80, 'right', format);
-    rateColumnInfo.dataEntryMode = DataEntryMode.TextInput;
+    rateColumnInfo.dataEntryMode = isColumnPercentNonZero ? DataEntryMode.None : DataEntryMode.TextInput;
+    rateColumnInfo.nonEditable = isColumnPercentNonZero;
     return rateColumnInfo;
   }
 
@@ -1560,6 +1570,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       return;
     }
     this.showPercentColumnsAs.set(value);
+    this.viewRecManager.showCustomColumnType = value;
     this.initializeColumnsFromRateTable(this.labEqRateTable);
     this.viewState.columnsChanged(true);
   }
@@ -1632,11 +1643,19 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       if (memberItem && memberItem.memberUserRates && selectedCellIsUserRateColumn) {
         memberUserRate = memberItem.memberUserRates.find((i) => i.userRateColumnId === selectedCellIsUserRateColumn.id);
       }
+      // Determine if Cell tab should be read-only (block when Column Percent ≠ 0)
+      const urCol = selectedCellIsUserRateColumn?.userRateColumn;
+      const columnPercentNonZero =
+        urCol?.valueType === LabEqUserRateColumnType.Percent &&
+        urCol?.applyToEntireColumn === true &&
+        (urCol?.value ?? 0) !== 0;
+      this.isCellTabReadOnly.set(!!columnPercentNonZero);
+
       if (selection.isSingleCell && selectedCellIsUserRateColumn) {
         this.selectPanelTooblarItem(PtbItemNames.UserRates);
         this.setActiveTabIndex = 1;
         if (memberUserRate) {
-          let value = memberUserRate.value;
+          const value = memberUserRate.value;
           this.valueAmountLogic.setInitialValue(value ? value : '');
         } else {
           this.valueAmountLogic.setInitialValue('');
