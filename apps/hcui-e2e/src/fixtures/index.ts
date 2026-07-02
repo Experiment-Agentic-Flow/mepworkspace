@@ -177,6 +177,9 @@ export interface LineItemCleanupFixture {
   /**
    * Drain a parent line item (parent id + every child id) into the
    * cleanup Set. Safe to call multiple times with different line items.
+   *
+   * @throws if {@link setEstimateId} has not been called first — misuse
+   * is surfaced immediately rather than silently skipping cleanup.
    */
   stashIds(lineItem: { id: string; children?: readonly { id: string }[] }): void;
   /**
@@ -767,13 +770,17 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         }
       },
       stashIds(lineItem: { id: string; children?: readonly { id: string }[] }): void {
-        if (!lineItemIds) {
-          lineItemIds = new Set();
+        if (!estimateId) {
+          throw new Error(
+            "[lineItemCleanup] stashIds() called before setEstimateId(). " +
+              "Call lineItemCleanup.setEstimateId(estimateId) before any " +
+              "side-effecting step so teardown knows which estimate to clean up."
+          );
         }
-        if (lineItem.id) lineItemIds.add(lineItem.id);
+        if (lineItem.id) lineItemIds!.add(lineItem.id);
         if (lineItem.children) {
           for (const child of lineItem.children) {
-            if (child.id) lineItemIds.add(child.id);
+            if (child.id) lineItemIds!.add(child.id);
           }
         }
       },
