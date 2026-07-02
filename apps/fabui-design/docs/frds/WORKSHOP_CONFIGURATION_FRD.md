@@ -1,6 +1,10 @@
 **Note:** Focus is strictly on the Workshop Configuration feature for the Corsa fabrication platform (fabui-design).
 
-**Related FRDs:** Prioritization board and WP lifecycle are in [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md). Multi-track status display after routing is in [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md).
+**Related docs:**
+
+- **Architecture (how shop structure, workflows, and checkpoints relate in code):** [`../architecture/SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md`](../architecture/SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md)
+- **Prioritization board and WP lifecycle:** [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md)
+- **Multi-track status display after routing:** [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md)
 
 # **1. Initiative Definition**
 

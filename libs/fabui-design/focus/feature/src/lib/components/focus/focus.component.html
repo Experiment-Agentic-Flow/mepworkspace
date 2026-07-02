@@ -5,80 +5,59 @@
 
   <div class="viewer-panel" [style.width.%]="horizontalSplit()">
     @if (hasContext()) {
-      <div class="focus-viewer-back-toolbar">
-        @if (focusType() === 'workPackage' && focusLevel() === 'assembly') {
-          <modus-wc-button
-            type="button"
-            variant="outlined"
-            color="primary"
-            shape="square"
-            size="sm"
-            icon-only
-            aria-label="Back to Work Package"
-            (buttonClick)="backToWpLevel()"
-          >
-            <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
-          </modus-wc-button>
-        } @else {
-          <modus-wc-button
-            type="button"
-            variant="outlined"
-            color="primary"
-            shape="square"
-            size="sm"
-            icon-only
-            aria-label="Back to previous page"
-            (buttonClick)="navigateBack()"
-          >
-            <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
-          </modus-wc-button>
-        }
-      </div>
-      @if (focusType() === 'workPackage') {
-        <div class="shop-focus-header">
-          <div class="shop-focus-title">
+      <div class="panel-header viewer-panel-header">
+        <div class="viewer-panel-header-leading">
+          @if (focusType() === 'workPackage' && focusLevel() === 'assembly') {
+            <modus-wc-button
+              class="viewer-panel-back-button"
+              type="button"
+              variant="outlined"
+              color="primary"
+              shape="square"
+              size="xs"
+              icon-only
+              aria-label="Back to Work Package"
+              (buttonClick)="backToWpLevel()"
+            >
+              <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
+            </modus-wc-button>
+          } @else {
+            <modus-wc-button
+              class="viewer-panel-back-button"
+              type="button"
+              variant="outlined"
+              color="primary"
+              shape="square"
+              size="xs"
+              icon-only
+              aria-label="Back to previous page"
+              (buttonClick)="navigateBack()"
+            >
+              <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
+            </modus-wc-button>
+          }
+        </div>
+
+        @if (focusType() === 'workPackage') {
+          <div class="viewer-panel-header-title">
             @if (projectName()) {
-              <span class="shop-focus-project-name">{{ projectName() }}</span>
+              <span class="viewer-panel-project-name">{{ projectName() }}</span>
+              <span class="viewer-panel-title-sep" aria-hidden="true">·</span>
             }
-            <div class="shop-focus-title-row">
-              <strong>{{ wpName() || focusedWorkPackage()?.name }}</strong>
-              @if (isAssemblyLevel()) {
-                <span class="shop-focus-assembly-counter">
-                  Assembly {{ activeAssemblyIndex() + 1 }} / {{ sortedWpAssemblies().length }}
-                </span>
-              }
-            </div>
+            <span class="panel-title viewer-panel-wp-name">{{ wpName() || focusedWorkPackage()?.name }}</span>
+            @if (isAssemblyLevel()) {
+              <span class="viewer-panel-assembly-counter">
+                Assembly {{ activeAssemblyIndex() + 1 }} / {{ sortedWpAssemblies().length }}
+              </span>
+            }
           </div>
+
           @if (isAssemblyLevel()) {
-            @if (activeCheckpoint(); as checkpoint) {
-              <div class="shop-checkpoint-badge">
-                <modus-wc-badge color="primary" size="sm">{{ checkpoint.name }}</modus-wc-badge>
-                <modus-wc-badge color="secondary" size="sm" variant="text">
-                  {{ departmentLabels[checkpoint.department] }}
-                </modus-wc-badge>
-              </div>
-            }
-            @if (workflowProgress().length > 0) {
-              <div class="shop-workflow-progress" aria-label="Workflow progress">
-                @for (step of workflowProgress(); track step.checkpointId) {
-                  <div
-                    class="workflow-step"
-                    [class.complete]="step.status === 'Complete'"
-                    [class.in-progress]="step.status === 'InProgress' || step.isCurrent"
-                    [class.queued]="step.status === 'Queued' && !step.isCurrent"
-                    [title]="step.name"
-                  >
-                    <span class="step-dot"></span>
-                    <span class="step-label">{{ step.name }}</span>
-                  </div>
-                }
-              </div>
-            }
-            <div class="shop-focus-actions">
+            <div class="viewer-panel-header-actions">
               <modus-wc-button
                 variant="outlined"
                 color="primary"
-                size="sm"
+                size="xs"
                 [disabled]="!canGoPrev()"
                 (buttonClick)="openPreviousAssembly()"
               >
@@ -87,7 +66,7 @@
               <modus-wc-button
                 variant="outlined"
                 color="primary"
-                size="sm"
+                size="xs"
                 [disabled]="!canGoNext()"
                 (buttonClick)="openNextAssembly()"
               >
@@ -96,21 +75,28 @@
               <modus-wc-button
                 variant="fill"
                 color="success"
-                size="sm"
+                size="xs"
                 (buttonClick)="completeActiveAssemblyForCurrentCheckpoint()"
               >
                 Complete
               </modus-wc-button>
             </div>
           }
-        </div>
-      }
+        } @else {
+          <div class="viewer-panel-header-title">
+            <span class="panel-title">{{ focusedAssembly()?.name ?? 'Assembly Focus' }}</span>
+          </div>
+        }
+      </div>
     }
-    <fabui-viewer-3d
-      [embedded]="true"
-      [focusPage]="true"
-      [shopMode]="focusType() === 'workPackage'"
-    />
+
+    <div class="viewer-panel-body">
+      <fabui-viewer-3d
+        [embedded]="true"
+        [focusPage]="true"
+        [shopMode]="focusType() === 'workPackage'"
+      />
+    </div>
   </div>
 
   <div

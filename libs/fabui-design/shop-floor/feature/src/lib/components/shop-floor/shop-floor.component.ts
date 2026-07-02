@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
-import { ShopKanbanTile } from '@hcworkspace/fabui-design/shop-floor/data-access';
+import { ShopKanbanTile, ShopKanbanColumn } from '@hcworkspace/fabui-design/shop-floor/data-access';
 
 @Component({
   selector: 'fabui-shop-floor',
@@ -94,8 +94,34 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
 
   readonly activeCheckpointLabel = computed(() => {
     const checkpointId = this.session.currentFilters().checkpointId;
-    if (checkpointId === 'all') return 'All';
+    if (checkpointId === 'all') return 'All checkpoints';
     return this.checkpoints().find((entry) => entry.value === checkpointId)?.label ?? checkpointId;
+  });
+
+  readonly activeWorkAreaLabel = computed(() => {
+    const workAreaSlug = this.session.currentFilters().workAreaSlug;
+    if (workAreaSlug === 'all') return 'All work areas';
+    return this.kanban.workAreaOptions().find((entry) => entry.value === workAreaSlug)?.label ?? workAreaSlug;
+  });
+
+  readonly activeWorkshopLabel = computed(() => {
+    const workshopSlug = this.session.currentFilters().workshopSlug;
+    if (workshopSlug === 'all') return null;
+    return this.kanban.workshopOptions().find((entry) => entry.value === workshopSlug)?.label ?? workshopSlug;
+  });
+
+  readonly boardContextTitle = computed(() => {
+    const parts: string[] = [];
+    const workshop = this.activeWorkshopLabel();
+    if (workshop) {
+      parts.push(workshop);
+    }
+    parts.push(this.activeWorkAreaLabel());
+    const checkpoint = this.activeCheckpointLabel();
+    if (checkpoint !== 'All checkpoints') {
+      parts.push(checkpoint);
+    }
+    return parts.join(' · ');
   });
 
   toggleMoreFilters(): void {
@@ -188,6 +214,14 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
     if (columnId === 'InProgress') return tile.inProgressAssemblies;
     if (columnId === 'Done') return tile.doneAssemblies;
     return tile.queuedAssemblies + tile.inProgressAssemblies + tile.doneAssemblies;
+  }
+
+  columnDisplayLabel(column: ShopKanbanColumn): string {
+    const workAreaSlug = this.session.currentFilters().workAreaSlug;
+    if (workAreaSlug === 'all') {
+      return column.label;
+    }
+    return `${this.activeWorkAreaLabel()} — ${column.label}`;
   }
 
   isDateUrgent(date: Date | undefined): boolean {

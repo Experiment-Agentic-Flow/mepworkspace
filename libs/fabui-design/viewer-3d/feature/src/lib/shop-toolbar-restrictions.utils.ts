@@ -24,7 +24,7 @@ const SHOP_HIDDEN_LABEL_SNIPPETS = [
   'single view',
 ];
 
-const SHOP_ALLOWED_ICON_NAMES = new Set(['cursor', 'polygon_drag_rectangle', 'box_select', 'orbit', 'pan', 'window_fit', 'ruler']);
+const SHOP_ALLOWED_ICON_NAMES = new Set(['cursor', 'polygon_drag_rectangle', 'box_select', 'object_rotate', 'orbit', 'pan', 'window_fit', 'ruler']);
 
 export function collectToolbarSearchRoots(viewer: HTMLElement): ParentNode[] {
   const roots: ParentNode[] = [viewer];

@@ -97,7 +97,10 @@
   <div class="scrollable-content">
     <div class="main-content-wrapper">
       <!-- Main Content Area -->
-      <div class="main-content">
+      <div
+        class="main-content"
+        [class.board-view]="viewMode() === 'board' && showWorkPackagesBoardView()"
+      >
         <!-- Table View (DevExtreme DataGrid) -->
         @if (viewMode() === 'table' && showWorkPackagesTableView()) {
           @if (isLoading() && workPackages().length === 0) {

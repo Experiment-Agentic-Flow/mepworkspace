@@ -10,7 +10,9 @@ import {
 import {
   formatDateCompact as formatDateCompactHelper,
   isPastDue as isPastDueHelper,
+  FeatureVisibilityService,
 } from '@hcworkspace/fabui-design/shared/util';
+import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   WorkPackage,
   WorkPackageStatus,
@@ -19,6 +21,7 @@ import {
   Material,
   Project,
   ShopStructureService,
+  canOpenWorkPackageFocusView,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-department-status.component';
 
@@ -40,11 +43,14 @@ import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-dep
 })
 export class WorkPackageCardComponent {
   private shopStructure = inject(ShopStructureService);
+  private readonly featureVisibility = inject(FeatureVisibilityService);
 
   workPackage = input.required<WorkPackage>();
   project = input<Project | undefined>(undefined);
   isSelected = input(false);
   showCheckbox = input(true); // Set to false in Prioritize view
+  /** Lighter, denser layout for prioritization board (matches workshop overview cards). */
+  compact = input(false);
 
   // Multi-workshop support: indicates which instance this is (e.g., 1 of 2)
   instanceIndex = input(0); // 0-based index of this instance
@@ -62,6 +68,7 @@ export class WorkPackageCardComponent {
   selectChange = output<void>();
   statusChange = output<WorkPackageStatus>();
   cardClick = output<{ shiftKey: boolean; ctrlKey: boolean }>();
+  focusActivate = output<void>();
   highlightSiblings = output<string>(); // Emits work package ID to highlight siblings
   splitRequested = output<string>(); // Emits work package ID to split
   mergeRequested = output<string>(); // Emits work package ID to start merge
@@ -77,6 +84,10 @@ export class WorkPackageCardComponent {
     const wp = this.workPackage();
     if (!wp?.totalItems) return 0;
     return Math.round((wp.completedItems / wp.totalItems) * 100);
+  }
+
+  get primaryMaterial(): Material | undefined {
+    return this.workPackage()?.materials?.[0];
   }
 
   get displayMaterials(): Material[] {
@@ -187,11 +198,27 @@ export class WorkPackageCardComponent {
   }
 
   onCardClick(event?: MouseEvent): void {
-    // Emit click event with modifier key info for multi-selection
+    // Focus opens from WP id link only in compact (board) mode.
     this.cardClick.emit({
       shiftKey: event?.shiftKey ?? false,
       ctrlKey: (event?.ctrlKey || event?.metaKey) ?? false,
     });
+  }
+
+  canOpenFocus(): boolean {
+    if (!this.compact() || !this.featureVisibility.isVisible('focus')()) {
+      return false;
+    }
+    const wp = this.workPackage();
+    return canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id));
+  }
+
+  onFocusClick(event: Event): void {
+    event.stopPropagation();
+    if (!this.canOpenFocus()) {
+      return;
+    }
+    this.focusActivate.emit();
   }
 
   formatDate = formatDateCompactHelper;

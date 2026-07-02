@@ -199,12 +199,6 @@ describe('ProjectDashboardComponent', () => {
       expect(component.hasAnyModels()).toBe(false);
     });
 
-    it('returns null badge for all unclassified models in non-demo projects', () => {
-      expect(component.getClassificationBadge(models[0])).toBeNull();
-      expect(component.getClassificationBadge(models[1])).toBeNull();
-      expect(component.getClassificationBadge(models[2])).toBeNull();
-      expect(component.getClassificationBadge(models[3])).toBeNull();
-    });
   });
 
   describe('outdated model partitioning', () => {

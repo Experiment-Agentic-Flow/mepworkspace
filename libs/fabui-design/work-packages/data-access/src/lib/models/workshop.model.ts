@@ -1,7 +1,7 @@
 /**
  * Workshop status lifecycle
  */
-export type WorkshopStatus = 'planning' | 'active' | 'maintenance' | 'inactive';
+export type WorkshopStatus = 'active' | 'inactive';
 
 /**
  * Workshop - A top-level fabrication area/team that contains work areas.

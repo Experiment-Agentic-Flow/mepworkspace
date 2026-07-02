@@ -12,7 +12,7 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  background: #f3f5f9;
+  background: var(--fab-color-surface-page, #f9fafb);
 }
 
 .shop-topbar {
@@ -159,6 +159,33 @@
 
 /* ─── BOARD: 3 horizontal columns, cards stack vertically inside each ─── */
 
+.board-context-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0;
+  min-width: 0;
+}
+
+.board-context-label {
+  flex-shrink: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #9ea3ad;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.board-context-title {
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #252a2e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .board-wrapper {
   position: relative;
   display: flex;
@@ -260,9 +287,9 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;
-  border: 1px solid #d7d8df;
+  border: 1px solid var(--fab-color-border-default, #e0e1e9);
   border-radius: 12px;
-  background: #f7f8fb;
+  background: var(--modus-wc-color-base-100, #fafbfc);
   overflow: hidden;
 }
 
@@ -272,8 +299,8 @@
   align-items: center;
   flex-shrink: 0;
   padding: 0.75rem 0.875rem;
-  background: #f7f8fb;
-  border-bottom: 1px solid #e4e7ef;
+  background: var(--fab-color-surface-primary, #fff);
+  border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
 }
 
 .lane-heading {

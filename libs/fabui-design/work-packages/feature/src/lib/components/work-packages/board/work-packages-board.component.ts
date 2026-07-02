@@ -271,7 +271,6 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
       newSet.add(workPackage.id);
       this.selectionChange.emit(newSet);
       this.lastClickedId = workPackage.id;
-      this.primaryActivate.emit(workPackage);
     }
   }
 

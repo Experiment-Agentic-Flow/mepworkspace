@@ -157,6 +157,14 @@
   border: 1px solid var(--fab-color-border-default);
   overflow: hidden;
 
+  &.board-view {
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+    background-color: transparent;
+  }
+
   .page-container.embedded & {
     flex: 1;
     height: auto;

@@ -4,6 +4,7 @@ import { ShopStructureService, WorkPackage, WorkPackagesService } from '@hcworks
 import { AssemblyFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { CheckpointService } from './checkpoint.service';
 import { ShopSessionService } from './shop-session.service';
+import { getWorkPackageUnitCheckpoint } from '../mock-data/shop-status-seed';
 import { ShopKanbanColumn, ShopKanbanTile } from '../models/shop-kanban.model';
 import { Department } from '../models/checkpoint.model';
 import { ShopFilterPreferences } from '../models/shop-session.model';
@@ -117,28 +118,59 @@ export class ShopKanbanService {
         }
       }
     } else {
-      // No viewer assemblies — treat the WP itself as a single work unit.
-      // Map WP status to kanban column so released packages are always visible.
-      const s = workPackage.status;
-      if (s === 'Complete') {
-        doneAssemblies = 1;
-        lastCompletedAt = workPackage.releasedAt?.toISOString();
-      } else if (s === 'In Progress' || s === 'At Risk') {
-        inProgressAssemblies = 1;
-      } else if (s === 'Hold') {
-        holdAssemblies = 1;
+      const unitCheckpoint = getWorkPackageUnitCheckpoint(workPackage.id);
+      if (unitCheckpoint) {
+        const currentCheckpointId = unitCheckpoint.checkpointId;
+        const inScope =
+          scopedCheckpointIds.length === 0 || scopedCheckpointIds.includes(currentCheckpointId);
+        const effectiveCheckpointId =
+          checkpointId === 'all' ? (inScope ? currentCheckpointId : null) : checkpointId;
+        const matchesUnit =
+          effectiveCheckpointId === currentCheckpointId &&
+          inScope &&
+          (checkpointId === 'all' || checkpointId === currentCheckpointId);
+
+        if (matchesUnit) {
+          const status = unitCheckpoint.status;
+          if (status === 'Queued') queuedAssemblies = 1;
+          if (status === 'InProgress') inProgressAssemblies = 1;
+          if (status === 'Complete') {
+            doneAssemblies = 1;
+            lastCompletedAt = unitCheckpoint.completedAt;
+          }
+          if (status === 'Hold') holdAssemblies = 1;
+        }
       } else {
-        // Draft, Ready, or any other status → Queue
-        queuedAssemblies = 1;
+        const s = workPackage.status;
+        if (s === 'Complete') {
+          doneAssemblies = 1;
+          lastCompletedAt = workPackage.releasedAt?.toISOString();
+        } else if (s === 'In Progress' || s === 'At Risk') {
+          inProgressAssemblies = 1;
+        } else if (s === 'Hold') {
+          holdAssemblies = 1;
+        } else {
+          queuedAssemblies = 1;
+        }
       }
     }
 
-    const departments: Department[] = this.checkpointService
-      .checkpoints()
-      .filter((checkpoint) =>
-        assemblies.some((assembly) => this.checkpointService.getAssemblyStatus(assembly.id, checkpoint.id).status !== 'Queued')
-      )
-      .map((checkpoint) => checkpoint.department);
+    const departments: Department[] =
+      assemblies.length > 0
+        ? this.checkpointService
+            .checkpoints()
+            .filter((checkpoint) =>
+              assemblies.some(
+                (assembly) => this.checkpointService.getAssemblyStatus(assembly.id, checkpoint.id).status !== 'Queued'
+              )
+            )
+            .map((checkpoint) => checkpoint.department)
+        : (() => {
+            const unit = getWorkPackageUnitCheckpoint(workPackage.id);
+            if (!unit) return [];
+            const checkpoint = this.checkpointService.checkpoints().find((cp) => cp.id === unit.checkpointId);
+            return checkpoint ? [checkpoint.department] : [];
+          })();
 
     const project = this.workPackagesService.getProjectById(workPackage.projectId);
 
