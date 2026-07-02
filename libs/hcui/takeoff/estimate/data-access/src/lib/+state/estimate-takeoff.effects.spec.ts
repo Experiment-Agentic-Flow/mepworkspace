@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
@@ -911,6 +911,7 @@ describe('EstimateTakeoffEffects', () => {
         itemDescription: 'Old Assembly',
         catalog: Catalog.Custom,
         isAssembly: true,
+        assemblyType: AssemblyType.Count,
       };
       const childItem1: EstimateLineItem = {
         ...mockLineItem,
@@ -930,6 +931,7 @@ describe('EstimateTakeoffEffects', () => {
         itemId: 'new-item-id',
         itemDescription: 'New Assembly',
         catalog: Catalog.Assemblies,
+        assemblyType: AssemblyType.Count,
         isAssembly: true,
         children: [childItem1, childItem2],
       };
@@ -978,10 +980,7 @@ describe('EstimateTakeoffEffects', () => {
 
       const serviceSpy = jest.spyOn(estimateItemService, 'replaceAssembly').mockReturnValue(
         of({
-          message: {
-            assemblyHeaderIds: ['assembly-id-1'],
-            newDescription: selectedReplacementAssembly.itemDescription,
-          },
+          assemblyHeaderIds: ['assembly-id-1'],
         })
       );
 
@@ -1016,12 +1015,17 @@ describe('EstimateTakeoffEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(serviceSpy).toHaveBeenCalledWith({
         estimateId: estimateId,
-        estimateLineItemId: 'assembly-id-1',
-        newDescription: 'New Assembly',
-        newItemId: 'new-item-id',
-        catalog: Catalog.Assemblies,
-        replaceAll: false,
-        components: [mappedComponent1, mappedComponent2],
+        body: {
+          lineItemId: 'assembly-id-1',
+          replaceAll: false,
+          replacementAssembly: {
+            description: 'New Assembly',
+            itemId: 'new-item-id',
+            catalog: Catalog.Assemblies,
+            assemblyType: AssemblyType.Count,
+            components: [mappedComponent1, mappedComponent2],
+          },
+        },
       });
 
       expect(toastSuccessSpy).toHaveBeenCalledTimes(1);
@@ -1036,6 +1040,7 @@ describe('EstimateTakeoffEffects', () => {
         itemId: 'old-item-id-3',
         itemDescription: 'Old Assembly 3',
         isAssembly: true,
+        assemblyType: AssemblyType.Length,
       };
       const childItem: EstimateLineItem = {
         ...mockLineItem,
@@ -1048,6 +1053,7 @@ describe('EstimateTakeoffEffects', () => {
         id: 'new-assembly-id-3',
         itemId: 'new-item-id-3',
         itemDescription: 'New Assembly 3',
+        assemblyType: AssemblyType.Length,
         isAssembly: true,
         children: [childItem],
       };
