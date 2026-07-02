@@ -6,7 +6,7 @@ import { map, Observable } from 'rxjs';
 import * as AssemblyAction from './assembly.actions';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Injectable()
 export class AssemblyFacade {
@@ -42,7 +42,7 @@ export class AssemblyFacade {
 
   constructor(
     private store: Store<any>,
-    private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
   ) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
@@ -136,6 +136,6 @@ export class AssemblyFacade {
   }
 
   notifyDesignationCommitCompleted() {
-    this.sharedGraphicalTakeoffFacade.completeAutoTakeoff();
+    this.sharedGraphicalTakeoffApi.completeAutoTakeoff();
   }
 }

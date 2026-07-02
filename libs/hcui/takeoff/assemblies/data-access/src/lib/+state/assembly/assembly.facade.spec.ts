@@ -1,12 +1,6 @@
-jest.mock('@hcworkspace/shared/estimating/graphical-takeoff/data-access', () => ({
-  SharedGraphicalTakeoffFacade: class SharedGraphicalTakeoffFacade {
-    completeAutoTakeoff() {}
-  },
-}));
-
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
@@ -14,17 +8,17 @@ import * as AssemblyAction from './assembly.actions';
 import { AssemblyFacade } from './assembly.facade';
 
 describe('AssemblyFacade', () => {
-  let sharedGraphicalTakeoffFacadeMock: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffApiMock: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
     jest.resetAllMocks();
-    sharedGraphicalTakeoffFacadeMock = MockService(SharedGraphicalTakeoffFacade);
+    sharedGraphicalTakeoffApiMock = MockService(SharedGraphicalTakeoffApi);
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         AssemblyFacade,
         provideMockStore({}),
-        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacadeMock },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApiMock },
       ],
     });
   });
@@ -442,8 +436,8 @@ describe('AssemblyFacade', () => {
   });
 
   describe('notifyDesignationCommitCompleted', () => {
-    it('should call completeAutoTakeoff on the shared graphical takeoff facade', () => {
-      const completeAutoTakeoffSpy = jest.spyOn(sharedGraphicalTakeoffFacadeMock, 'completeAutoTakeoff').mockImplementation();
+    it('should call completeAutoTakeoff on the shared graphical takeoff api', () => {
+      const completeAutoTakeoffSpy = jest.spyOn(sharedGraphicalTakeoffApiMock, 'completeAutoTakeoff').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
       subject.notifyDesignationCommitCompleted();

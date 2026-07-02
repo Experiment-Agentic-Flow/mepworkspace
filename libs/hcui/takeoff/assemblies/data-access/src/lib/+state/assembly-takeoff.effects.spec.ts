@@ -1,8 +1,3 @@
-jest.mock('@hcworkspace/shared/estimating/graphical-takeoff/data-access', () => ({
-  SharedGraphicalTakeoffFacade: class SharedGraphicalTakeoffFacade {},
-  LinkedViewService: class LinkedViewService {},
-}));
-
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AssemblyCategory, AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {

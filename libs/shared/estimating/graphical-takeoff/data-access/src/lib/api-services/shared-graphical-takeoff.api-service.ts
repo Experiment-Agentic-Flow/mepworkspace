@@ -294,4 +294,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     return this.canvasManager.drawSearchResults(resultsToDraw);
   }
 
+  completeAutoTakeoff(): void {
+    this.sharedGraphicalTakeoffFacade.completeAutoTakeoff();
+  }
+
 }

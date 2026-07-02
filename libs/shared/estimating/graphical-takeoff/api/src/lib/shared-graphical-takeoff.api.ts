@@ -380,6 +380,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * Removes the overlay image from the canvas, if it exists.
    */
   abstract removeOverlayImage(): void;
+
+  /**
+   * Completes the auto takeoff process by dispatching clearTakeoffInProgress.
+   */
+  abstract completeAutoTakeoff(): void
 }
 
 /**
