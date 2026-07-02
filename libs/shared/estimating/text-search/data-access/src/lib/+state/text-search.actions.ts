@@ -1,4 +1,4 @@
-import { FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
+import { FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/text-search/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
 export const TextSearchActions = createActionGroup({

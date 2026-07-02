@@ -16,10 +16,10 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CancelRunData,
-  TextSearchHighlight,
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TextSearchHighlight } from '@hcworkspace/shared/estimating/text-search/model';
 import {
   CanvasTool,
   CanvasTooltipInfo,

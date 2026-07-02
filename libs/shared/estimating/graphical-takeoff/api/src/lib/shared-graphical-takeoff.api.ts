@@ -13,6 +13,7 @@ import {
   SelectionRectangleStatus,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TextSearchHighlight } from '@hcworkspace/shared/estimating/text-search/model';
 import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
@@ -374,16 +375,6 @@ export abstract class SharedGraphicalTakeoffApi {
    * Removes the overlay image from the canvas, if it exists.
    */
   abstract removeOverlayImage(): void;
-}
-
-/**
- * Represents the screen coordinates of a single OCR text match to be highlighted on the canvas.
- */
-export interface TextSearchHighlight {
-  /** [x1, y1, x2, y2, x3, y3, x4, y4] bounding box of the matched OCR element. */
-  boundingBox: [number, number, number, number, number, number, number, number];
-  /** Page number within the drawing on which the element appears. */
-  pageNumber: number;
 }
 
 /**
