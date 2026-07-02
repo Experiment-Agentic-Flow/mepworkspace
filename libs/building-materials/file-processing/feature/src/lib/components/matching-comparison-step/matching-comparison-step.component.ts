@@ -160,31 +160,37 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
     return [...this.pkColumns(), ...this.columns().filter((col) => changed.has(col.dataField))];
   });
 
-  readonly changedRowIndexes = computed(() =>
-    this.currentPageRows().flatMap((row, index) => (row.status === ComparisonProductStatus.Updated ? [index] : []))
+  readonly navigableRowIndexes = computed(() =>
+    this.currentPageRows().flatMap((row, index) =>
+      row.status === ComparisonProductStatus.Updated || row.status === ComparisonProductStatus.New ? [index] : []
+    )
   );
-
   readonly selectedRow = signal<ComparisonGridRow | null>(null);
-  readonly panelChangeRows = computed(() =>
-    (this.selectedRow()?.attributes ?? [])
-      .filter((a) => a.changed)
+  readonly panelChangeRows = computed(() => {
+    const row = this.selectedRow();
+    if (!row) {
+      return [];
+    }
+
+    return row.attributes
+      .filter((a) => row.status === ComparisonProductStatus.New || a.changed)
       .map((a) => ({
         column: a.name,
         before: a.beforeValue,
         after: a.afterValue,
-      }))
-  );
+      }));
+  });
   private readonly currentChangedPosition = computed(() => {
     const index = this.selectedRowIndex();
     if (index === null) {
       return -1;
     }
-    return this.changedRowIndexes().indexOf(index);
+    return this.navigableRowIndexes().indexOf(index);
   });
   readonly isPrevDisabled = computed(() => this.currentChangedPosition() <= 0);
   readonly isNextDisabled = computed(() => {
     const pos = this.currentChangedPosition();
-    return pos < 0 || pos >= this.changedRowIndexes().length - 1;
+    return pos < 0 || pos >= this.navigableRowIndexes().length - 1;
   });
 
   readonly dataSource = new CustomStore({
@@ -283,7 +289,10 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   }
 
   onRowClick(event: RowClickEvent<ComparisonGridRow>): void {
-    if (event.rowType === 'data' && event.data.status === ComparisonProductStatus.Updated) {
+    if (
+      event.rowType === 'data' &&
+      (event.data.status === ComparisonProductStatus.Updated || event.data.status === ComparisonProductStatus.New)
+    ) {
       this.selectedRowIndex.set(event.rowIndex);
       this.selectedRow.set(event.data);
       this.panelOpen.set(true);
@@ -298,7 +307,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
 
   onPanelNavigate(isNext: boolean): void {
     const offset = isNext ? 1 : -1;
-    const target = this.changedRowIndexes()[this.currentChangedPosition() + offset];
+    const target = this.navigableRowIndexes()[this.currentChangedPosition() + offset];
     if (target !== undefined) {
       this.selectedRowIndex.set(target);
       this.selectedRow.set(this.currentPageRows()[target]);
