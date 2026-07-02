@@ -21,6 +21,7 @@ export class ProjectModelsListComponent {
 
   readonly projectId = input<string | null>(null);
   readonly selectedModel = output<IModel>();
+  readonly modelActionTriggered = output<{ model: IModel | undefined; action: string }>();
   readonly countsChange = output<{ fabrication: number; other: number; total: number }>();
 
   readonly fabricationModels = computed(() => this.fabricationStore.models());
@@ -30,6 +31,7 @@ export class ProjectModelsListComponent {
   readonly activeGroup = signal<'fabrication' | 'other'>('fabrication');
 
   readonly groupActions = input<{ groupId: 'fabrication' | 'other'; actions: { id: string; display: boolean; menuItems?: { id: string; display: boolean }[] }[] }[]>([]);
+  readonly loadedModelIds = input<string[]>([]);
 
   readonly fabricationGroupActions = computed(() => this.groupActions().find(g => g.groupId === 'fabrication')?.actions ?? []);
   readonly otherGroupActions = computed(() => this.groupActions().find(g => g.groupId === 'other')?.actions ?? []);
@@ -58,5 +60,16 @@ export class ProjectModelsListComponent {
     if (event.detail.expanded) {
       this.activeGroup.set(groupId);
     }
+  }
+
+  getItemActions(modelId: string, groupActions: { id: string; display: boolean; menuItems?: { id: string; display: boolean }[] }[]): { id: string; display: boolean; menuItems?: { id: string; display: boolean }[] }[] {
+    if (!this.loadedModelIds().includes(modelId)) {
+      return groupActions;
+    }
+    return groupActions.map(action => {
+      if (action.id === 'load') return { ...action, display: false };
+      if (action.id === 'unload') return { ...action, display: true };
+      return action;
+    });
   }
 }

@@ -22,7 +22,11 @@ export class ProjectModelsListItemComponent {
   readonly configActions = input<{id: string, display: boolean, menuItems?: {id: string, display: boolean}[]}[]>([]);
 
   readonly selected = output<IModel | null>();
+  readonly actionTriggered = output<{ model: IModel | undefined; action: string }>();
 
-  constructor() {}
+  onAction(action: string, event: Event): void {
+    event.stopPropagation();
+    this.actionTriggered.emit({ model: this.model(), action });
+  }
 
 }

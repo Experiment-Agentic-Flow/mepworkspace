@@ -24,8 +24,9 @@
                     <fabui-project-models-list-item
                       [projectId]="projectId()"
                       [model]="model"
-                      [configActions]="fabricationGroupActions()"
+                      [configActions]="getItemActions(model.id ?? '', fabricationGroupActions())"
                       (selected)="selectedModel.emit(model)"
+                      (actionTriggered)="modelActionTriggered.emit($event)"
                     ></fabui-project-models-list-item>
                   </li>
                 }
@@ -65,8 +66,9 @@
                     <fabui-project-models-list-item
                       [projectId]="projectId()"
                       [model]="model"
-                      [configActions]="otherGroupActions()"
+                      [configActions]="getItemActions(model.id ?? '', otherGroupActions())"
                       (selected)="selectedModel.emit(model)"
+                      (actionTriggered)="modelActionTriggered.emit($event)"
                     ></fabui-project-models-list-item>
                   </li>
                 }

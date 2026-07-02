@@ -39,7 +39,21 @@
             [size]="'sm'"
             [variant]="'borderless'"
             [shape]="'square'"
-            (buttonClick)="$event.stopPropagation()"
+            (buttonClick)="onAction('load', $event)"
+          >
+            <modus-wc-icon [name]="'visibility_off'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
+          </modus-wc-button>
+        </div>
+      }
+
+      @if (configActions().find((action) => action.id === 'unload')?.display) {
+        <div class="project-models--list-item-action-unload">
+          <modus-wc-button
+            [color]="'tertiary'"
+            [size]="'sm'"
+            [variant]="'borderless'"
+            [shape]="'square'"
+            (buttonClick)="onAction('unload', $event)"
           >
             <modus-wc-icon [name]="'visibility_on'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
           </modus-wc-button>
@@ -70,7 +84,11 @@
                 .find((action) => action.id === 'menu')
                 ?.menuItems?.find((menuItem) => menuItem.id === 'ingest')?.display
             ) {
-              <modus-wc-menu-item [label]="t('list.item.menu.ingest')" value="ingest"></modus-wc-menu-item>
+              <modus-wc-menu-item
+                [label]="t('list.item.menu.ingest')"
+                [value]="'ingest'"
+                (itemSelect)="onAction('ingest', $event)"
+              ></modus-wc-menu-item>
             }
             <!-- / handle other menu items / -->
           </div>
