@@ -34,7 +34,7 @@ fixtures are required.
 | 7 | Open Audit Trail tab → assert edited row has `length=10`, `count=0`, `origin=Manual`, `drawingId=No drawing` | Same stable-subset check; description cell now shows `editedDescription` |
 | 8 | Open Estimate Assemblies tab → select edited row → click Takeoff → fill **length = 20** → click Commit | `POST /estimatelineitem/v1/{estimateId}/assemblies/create` returns new parent id ≠ seed id |
 | 9 | Open Audit Trail tab → assert row count for `editedDescription` = 2; lengths across both rows = `[10, 20]` (order-independent) | `assertRowLengthsForDescription` passes |
-| 10 | `afterEach` bulk-deletes all created line item ids via `estimatesApi.deleteLineItems` | Estimate left in its original state |
+| 10 | Explicit in-test delete of all created line item ids via `estimatesApi.deleteLineItems` (happy path); `lineItemCleanup` fixture teardown repeats this if the test fails before Step 10 | Estimate left in its original state |
 
 ---
 
@@ -108,7 +108,9 @@ and the audit-trail polling gates.
 
 ## Cleanup
 
-`afterEach` drains a `Set<string>` of all created line-item ids
-(seed parent + children, re-takeoff parent + children) into
-`estimatesApi.deleteLineItems`. The edit POST is an in-place mutation
-so it adds no new ids to the set.
+Step 10 of the test body explicitly calls `estimatesApi.deleteLineItems` with
+all created ids (seed parent + children, re-takeoff parent + children) on the
+happy path. The `lineItemCleanup` Playwright fixture repeats this automatically
+in teardown if the test fails before reaching Step 10, ensuring no stale
+line items are left in the shared estimate. The edit POST is an in-place
+mutation so it adds no new ids to the set.

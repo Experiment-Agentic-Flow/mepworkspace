@@ -770,7 +770,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         if (!lineItemIds) {
           lineItemIds = new Set();
         }
-        lineItemIds.add(lineItem.id);
+        if (lineItem.id) lineItemIds.add(lineItem.id);
         if (lineItem.children) {
           for (const child of lineItem.children) {
             if (child.id) lineItemIds.add(child.id);
