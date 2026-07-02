@@ -6,7 +6,7 @@ import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model
 import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
+import { ReplaceAssemblyRequest, ReplaceAssemblyResponse } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -238,27 +238,26 @@ export class EstimateTakeoffEffects {
 
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
           estimateId: originalAssembly.estimateId,
-
-          estimateLineItemId: originalAssembly.id, //only to replace the original assembly
-
-          newDescription: selectedAssemblyUpdate.itemDescription, //the new description of the assembly from the replacing assembly
-
-          newItemId: selectedAssemblyUpdate.itemId, //the new item line item id created from the replacing assembly
-
-          catalog: selectedAssemblyUpdate.catalog, //from the replacing assembly
-
-          replaceAll: action.isReplaceAllEnabled,
-
-          components: replaceAssemblyComponents, // create a new model that is the same with AssemblyReplaceComponent from the ELI Service
+          body: {
+            lineItemId: originalAssembly.id,
+            replaceAll: action.isReplaceAllEnabled,
+            replacementAssembly: {
+              description: selectedAssemblyUpdate.itemDescription,
+              itemId: selectedAssemblyUpdate.itemId,
+              catalog: selectedAssemblyUpdate.catalog,
+              assemblyType: selectedAssemblyUpdate.assemblyType,
+              components: replaceAssemblyComponents,
+            },
+          },
         };
 
         return this.estimateItemService.replaceAssembly(replaceAssemblyRequest).pipe(
-          map((response: any) => {
+          map((response: ReplaceAssemblyResponse) => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.replaceAssembly.successReplace')
             );
             return EstimateTakeoffActions.replaceAssemblySuccess({
-              takeoffIds: response.message.assemblyHeaderIds,
+              takeoffIds: response.assemblyHeaderIds,
               newDescription: selectedAssemblyUpdate.itemDescription,
             });
           }),
