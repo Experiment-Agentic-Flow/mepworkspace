@@ -37,7 +37,7 @@ import {
 import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
 import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
 import { CustomDesignAllowanceEditorComponent } from '../custom-editors/design-allowance/design-allowance.component';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 
 
@@ -59,6 +59,8 @@ import DataSource from 'devextreme/data/data_source';
   standalone: true,
 })
 export class BulkEditGridComponent implements OnDestroy {
+  private readonly translocoService = inject(TranslocoService);
+
   dataSource = input.required<any[] | DataSource>();
   gridOptions = input.required<BulkEditGridOptions>();
   columns = computed<BulkEditColumnOptions[]>(() =>
@@ -144,7 +146,7 @@ export class BulkEditGridComponent implements OnDestroy {
           const previousPostProcess = source.postProcess;
           source.postProcess = (results: any[]) => {
             const processed = typeof previousPostProcess === 'function' ? previousPostProcess(results) : results;
-            const normalizedItems = processed ?? [];
+            const normalizedItems = this.normalizeBlankHeaderFilterItems(processed ?? [], column);
 
             // Check if any item represents a blank value (null/undefined) and is labeled as '(Blanks)'
             const hasDescribedNullItem = normalizedItems.some(
@@ -189,6 +191,7 @@ private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array
   const displayField = typeof column.lookup?.displayExpr === 'string'
     ? column.lookup.displayExpr
     : 'text';
+  const blankLabel = this.getBlankHeaderFilterLabel();
 
   // Handle both plain array and DevExtreme DataSource
   const rows = this.getRawRows();
@@ -214,9 +217,9 @@ private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array
 
   if (hasBlank) {
     items.push({
-      text: '(Blanks)',
+      text: blankLabel,
       [valueField]: null,
-      [displayField]: '(Blanks)',
+      [displayField]: blankLabel,
     });
   }
 
@@ -246,6 +249,30 @@ private getRawRows(): any[] {
     return value == null || String(value).trim() === '';
   }
 
+  private getBlankHeaderFilterLabel(): string {
+    return this.translocoService.translate('bulkedit.common.blanks');
+  }
+
+  private normalizeBlankHeaderFilterItems(items: any[], column: BulkEditColumnOptions): any[] {
+    return items.map((item) => {
+      if (!this.isBlankHeaderFilterItem(item, column)) {
+        return item;
+      }
+
+      const displayField = typeof column.lookup?.displayExpr === 'string'
+        ? column.lookup.displayExpr
+        : 'text';
+      const blankLabel = this.getBlankHeaderFilterLabel();
+
+      return {
+        ...item,
+        value: null,
+        text: blankLabel,
+        [displayField]: blankLabel,
+      };
+    });
+  }
+
   private isBlankHeaderFilterItem(item: any, column: BulkEditColumnOptions): boolean {
     if (!item || typeof item !== 'object') {
       return false;
@@ -254,13 +281,36 @@ private getRawRows(): any[] {
     const displayField = typeof column.lookup?.displayExpr === 'string'
       ? column.lookup.displayExpr
       : 'text';
-    const itemText = item.text ?? item[displayField] ?? item.description ?? '';
+    const itemText = String(item.text ?? item[displayField] ?? item.description ?? '').trim();
 
-    if (itemText === '(Blanks)') {
+    if (!this.isBlankValue(item.value)) {
+      return false;
+    }
+
+    if (this.isBlankValue(itemText)) {
       return true;
     }
 
-    return this.isBlankValue(itemText) && this.isBlankValue(item.value);
+    return this.isKnownBlankHeaderFilterLabel(itemText);
+  }
+
+  private isKnownBlankHeaderFilterLabel(label: string): boolean {
+    const normalizedLabel = this.normalizeBlankHeaderFilterLabel(label);
+    const knownBlankLabels = [
+      this.getBlankHeaderFilterLabel(),
+      '(Blanks)',
+      '(Leeg)',
+      '(Leer)',
+      '(Leerwerte)',
+    ];
+
+    return knownBlankLabels.some(
+      (knownLabel) => this.normalizeBlankHeaderFilterLabel(knownLabel) === normalizedLabel
+    );
+  }
+
+  private normalizeBlankHeaderFilterLabel(label: string): string {
+    return label.replace(/[()]/g, '').trim().toLowerCase();
   }
 
   onBulkValueChanged = output<BulkEditChangeEvent>();
