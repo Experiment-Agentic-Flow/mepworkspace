@@ -337,7 +337,7 @@ export class EstimateTakeoffEffects {
   loadItemsForTypicalDialog$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.loadItemsForTypicalDialog),
-      concatMap((action) => {
+      map((action) => {
         this.selectedItemsSignalService.setSelectedItems(action.selectedItems);
 
         const validAnnotationGroupIds = Array.from(
@@ -346,12 +346,12 @@ export class EstimateTakeoffEffects {
 
         if (validAnnotationGroupIds.length > 0 && action.selectedItems.length > 0) {
           const estimateId = action.selectedItems[0].estimateId;
-          return of(EstimateTakeoffActions.getItemsByAnnotationGroupIds({
+          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({
             annotationGroupIds: validAnnotationGroupIds,
             estimateId,
-          }));
+          });
         }
-        return of(EstimateTakeoffActions.typicalItemsLoadedSuccess());
+        return EstimateTakeoffActions.typicalItemsLoadedSuccess();
       }),
       catchError(() => {
         this.toastService.error(
