@@ -93,7 +93,22 @@
     </dx-data-grid>
   </div>
 
-  <modus-wc-utility-panel [expanded]="panelOpen()" push-content="false">
+  @if (panelOpen()) {
+    <div
+      class="panel-resize-handle"
+      mepPanelResize
+      [startWidth]="panelWidth()"
+      [minWidth]="576"
+      [maxWidth]="960"
+      [style.right]="panelWidth() + 'px'"
+      (widthChange)="panelWidth.set($event)"
+    ></div>
+  }
+  <modus-wc-utility-panel
+    [expanded]="panelOpen()"
+    push-content="false"
+    [style.--modus-wc-utility-panel-width]="panelWidth() + 'px'"
+  >
     <div slot="header" class="panel-header">
       @let row = selectedRow();
       <span [class]="'panel-status ' + (row?.status ?? '' | lowercase)">
@@ -132,6 +147,7 @@
       </div>
 
       <dx-data-grid
+        #panelGrid
         class="bm-grid panel-changes-grid"
         [dataSource]="panelChangeRows()"
         [showBorders]="false"
@@ -140,19 +156,27 @@
         [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
       >
         <dxo-data-grid-sorting mode="none" />
-        <dxi-data-grid-column caption="Column" dataField="column" [width]="130"></dxi-data-grid-column>
+        <dxi-data-grid-column
+          caption="Column"
+          dataField="column"
+          cellTemplate="columnCellTemplate"
+        ></dxi-data-grid-column>
         <dxi-data-grid-column
           caption="Before"
           dataField="before"
-          [width]="200"
           cellTemplate="beforeCellTemplate"
         ></dxi-data-grid-column>
-        <dxi-data-grid-column
-          caption="After"
-          dataField="after"
-          [width]="200"
-          cellTemplate="afterCellTemplate"
-        ></dxi-data-grid-column>
+        <dxi-data-grid-column caption="After" dataField="after" cellTemplate="afterCellTemplate"></dxi-data-grid-column>
+
+        <div *dxTemplate="let cell of 'columnCellTemplate'">
+          @if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
+            <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!columnOverflow.isOverflowing()">
+              <span class="value-tag-text" mepTextOverflow #columnOverflow="textOverflow">{{ cell.value }}</span>
+            </modus-wc-tooltip>
+          } @else {
+            <span class="value-tag-text">-</span>
+          }
+        </div>
 
         <div *dxTemplate="let cell of 'beforeCellTemplate'" class="before-cell">
           @if (cell.value !== null && cell.value !== undefined && cell.value !== '') {

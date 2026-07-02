@@ -179,7 +179,7 @@ $panel-grid-height-offset: 310px;
 }
 
 modus-wc-utility-panel {
-  --modus-wc-utility-panel-width: 580px;
+  /* --modus-wc-utility-panel-width controlled by component signal */
 
   ::ng-deep .modus-wc-utility-panel {
     background-color: $col_neutral_white;
@@ -204,6 +204,15 @@ modus-wc-utility-panel {
       }
     }
   }
+}
+
+.panel-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  z-index: 200;
 }
 
 .before-cell {

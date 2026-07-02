@@ -397,6 +397,29 @@ describe('MatchingComparisonStepComponent', () => {
     });
   });
 
+  describe('panelWidth', () => {
+    it('should initialize to 580', () => {
+      expect(component.panelWidth()).toBe(580);
+    });
+
+    it('should call updateDimensions on the panel grid when panelWidth changes', () => {
+      // Arrange
+      const mockUpdateDimensions = jest.fn();
+      Object.defineProperty(component, 'panelGrid', {
+        value: () => ({ instance: { updateDimensions: mockUpdateDimensions } }),
+        configurable: true,
+        writable: true,
+      });
+
+      // Act
+      component.panelWidth.set(700);
+      fixture.detectChanges();
+
+      // Assert
+      expect(mockUpdateDimensions).toHaveBeenCalled();
+    });
+  });
+
   describe('onGridOptionChanged()', () => {
     it('should not reset state when option name is not paging', () => {
       // Arrange
