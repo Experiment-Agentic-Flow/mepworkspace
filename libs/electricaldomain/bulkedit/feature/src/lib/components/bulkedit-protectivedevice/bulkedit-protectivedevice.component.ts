@@ -91,6 +91,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     )
   );
 
+  private readonly blankHeaderFilterLabel = computed(() => this.translocoService.translate('bulkedit.common.blanks'));
+
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
   }
@@ -117,10 +119,12 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     perRowAppliedStates: DisplayableDeviceCombination[],
     selectedKeys: string[],
   } | null = null; 
-  private readonly yesNoLookup = [
-    { value: true, text: 'Yes' },
-    { value: false, text: 'No' },
-  ];
+  private get yesNoLookup() {
+    return [
+      { value: true, text: this.translocoService.translate('bulkedit.common.yes') },
+      { value: false, text: this.translocoService.translate('bulkedit.common.no') },
+    ];
+  }
   private readonly regulation = computed(() => this.regulationSignal() ?? Regulation.Vde2023);
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
@@ -824,10 +828,10 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     };
   }
 
-  private buildDeviceFilterDataSource(displayResolver: (rowData: any) => string | null | undefined) : { text: string; value: string }[] {
+  private buildDeviceFilterDataSource(displayResolver: (rowData: any) => string | null | undefined) : { text: string; value: string | null }[] {
     const rows = this.gridDataSource();
     const seen = new Set<string>();
-    const items: { text: string; value: string }[] = [];
+    const items: { text: string; value: string | null }[] = [];
     let hasBlank = false;
     
     for (const row of rows) {
@@ -841,7 +845,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     }
     items.sort((a, b) => a.text.localeCompare(b.text));
     if (hasBlank) {
-      items.push({ text: '(Blanks)', value: null});
+      items.push({ text: this.blankHeaderFilterLabel(), value: null});
     }
     return items;
   }
