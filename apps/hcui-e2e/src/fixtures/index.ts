@@ -731,15 +731,25 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
   takeoffApi: async ({ request, envConfig }, use) => {
     const token = extractBearerToken(AUTH_FILE);
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "takeoffApi");
+    const estimatesApiBaseUrl = envConfig.estimatesApiBaseUrl;
+    if (!estimatesApiBaseUrl) {
+      throw new Error(
+        "[takeoffApi fixture] Missing envConfig.estimatesApiBaseUrl. " +
+          "The takeoff API client must target the estimates backend that serves " +
+          "/estimatelineitem. Set estimatesApiBaseUrl in the active environment JSON; " +
+          "falling back to projectsApiBaseUrl/baseUrl is intentionally disabled."
+      );
+    }
+    assertNonProdHost(estimatesApiBaseUrl, "takeoffApi");
     const topazDiscoveryBaseUrl =
       envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL;
     assertNonProdHost(topazDiscoveryBaseUrl, "takeoffApi (topaz discovery)");
-    const api = new Takeoff(request, token, apiBaseUrl, topazDiscoveryBaseUrl);
+    const api = new Takeoff(
+      request,
+      token,
+      estimatesApiBaseUrl,
+      topazDiscoveryBaseUrl
+    );
     await use(api);
   },
 
@@ -1196,9 +1206,9 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         const needsProvision = !estimateId || !projectId;
         let estimate: Awaited<ReturnType<typeof estimatesApi.getEstimate>> | undefined;
 
-        if (!needsProvision) {
+        if (!needsProvision && estimateId) {
           try {
-            estimate = await estimatesApi.getEstimate(estimateId!);
+            estimate = await estimatesApi.getEstimate(estimateId);
           } catch {
             console.warn(
               `[sharedDrawingTakeoffEstimate] Stored estimateId="${estimateId}" is stale (404). ` +
@@ -1219,13 +1229,18 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
+          if (!estimateId) {
+            throw new Error(
+              "[sharedDrawingTakeoffEstimate] Auto-provision returned no estimateId."
+            );
+          }
           estimate = await estimatesApi.getEstimate(estimateId);
         }
 
-        if (!estimate?.id) {
+        if (!estimate?.id || !estimateId || !projectId) {
           throw new Error(
-            `[sharedDrawingTakeoffEstimate] GET /estimate/${estimateId} returned no ` +
-              `usable estimate after auto-provision attempt.`
+            `[sharedDrawingTakeoffEstimate] Missing estimateId/projectId after provisioning. ` +
+              `estimateId="${estimateId}" projectId="${projectId}"`
           );
         }
 
@@ -1233,7 +1248,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // present. The whole foundation hinges on this — fail loudly
         // at fixture setup rather than a "canvas not visible" timeout
         // 60 seconds into a test.
-        const drawings = await drawingsApi.listDrawingsForEstimate(estimateId!);
+        const drawings = await drawingsApi.listDrawingsForEstimate(estimateId);
         if (drawings.length === 0) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] Estimate ${estimateId} has zero drawings. ` +
@@ -1256,7 +1271,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         }
 
         await use({
-          projectId: projectId!,
+          projectId,
           estimateId: estimate.id,
           estimateName: estimate.name,
           drawingId: drawing.id,

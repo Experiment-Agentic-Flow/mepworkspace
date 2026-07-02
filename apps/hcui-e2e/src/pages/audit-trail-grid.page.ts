@@ -1434,6 +1434,7 @@ export class AuditTrailGridPage extends BasePage {
     payload: Record<string, unknown>,
     opts?: {
       timeout?: number;
+      expectedCount?: number;
       extraInvariants?: Readonly<Record<string, string | number>>;
     }
   ): Promise<void> {
@@ -1446,11 +1447,21 @@ export class AuditTrailGridPage extends BasePage {
       );
     }
 
+    const mergedExtraInvariants = {
+      ...(opts?.extraInvariants ?? {}),
+      ...(opts?.expectedCount !== undefined
+        ? { count: opts.expectedCount }
+        : {}),
+    };
+
     return this.verifyRowWithFieldMap(
       String(description),
       (backendField) => payload[backendField],
       BACKEND_TO_GRID_FIELD_AFTER_REPLACE,
-      opts
+      {
+        timeout: opts?.timeout,
+        extraInvariants: mergedExtraInvariants,
+      }
     );
   }
 

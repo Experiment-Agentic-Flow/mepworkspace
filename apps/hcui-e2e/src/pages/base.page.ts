@@ -50,6 +50,49 @@ export abstract class BasePage {
   }
 
   /**
+   * Open an ng-select dropdown and choose the option whose visible text
+   * matches `optionText`.
+   *
+   * This centralizes the repeated provider-selection pattern used across
+   * the hcui-e2e page objects so the same interaction semantics are shared.
+   */
+  async selectDropdownOption(
+    dropdown: Locator,
+    optionText: string,
+    options?: {
+      timeoutMs?: number;
+      optionNotFoundMessage?: string;
+      message?: string;
+    }
+  ): Promise<void> {
+    const currentValue = await dropdown
+      .locator('.ng-value-container .ng-value')
+      .first()
+      .innerText()
+      .catch(() => '');
+
+    if (currentValue.trim() === optionText) return;
+
+    await dropdown.locator('.ng-select-container').click();
+    const option = this.page.getByRole('listbox').getByText(optionText, {
+      exact: true,
+    });
+    await expect(option, {
+      message:
+        options?.optionNotFoundMessage ??
+        `"${optionText}" option not found in the dropdown.`,
+    }).toBeVisible({ timeout: options?.timeoutMs ?? 10_000 });
+    await option.click();
+    await expect(
+      dropdown.locator('.ng-value-container .ng-value').first(),
+      {
+        message:
+          options?.message ?? `Dropdown did not switch to "${optionText}".`,
+      }
+    ).toHaveText(optionText, { timeout: 5_000 });
+  }
+
+  /**
    * Resilient dblclick → navigation gesture for DevExtreme grids.
    *
    * Use instead of a raw `row.dblclick()` whenever the gesture needs to

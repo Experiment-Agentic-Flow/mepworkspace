@@ -51,6 +51,9 @@ export class ReplaceItemPanelPage extends BasePage {
   /** Provider dropdown (`ng-select#content-sources`) scoped to this panel. */
   readonly providerDropdown: Locator;
 
+  /** Items tab inside the Replace Item panel. */
+  readonly itemsTab: Locator;
+
   /** Free-text search input scoped to this panel. */
   readonly searchInput: Locator;
 
@@ -82,6 +85,7 @@ export class ReplaceItemPanelPage extends BasePage {
 
     this.openPanel = host.locator("#sidePanel");
     this.providerDropdown = host.locator("ng-select#content-sources");
+    this.itemsTab = host.getByRole("tab", { name: "Items" });
     this.searchInput = host.locator("#contentSearchInput");
     this.searchButton = host.locator("#btnSearch");
     this.resultRows = host.locator("#results-panel-view .dx-data-row");
@@ -120,27 +124,22 @@ export class ReplaceItemPanelPage extends BasePage {
    *
    * Uses the same pattern as `LibraryTabPage.ensureProvider()`.
    */
-  async ensureProvider(providerName: string): Promise<void> {
-    const currentValue = await this.providerDropdown
-      .locator(".ng-value-container .ng-value")
-      .first()
-      .innerText()
-      .catch(() => "");
-
-    if (currentValue.trim() === providerName) return;
-
-    await this.providerDropdown.locator(".ng-select-container").click();
-    const option = this.page
-      .getByRole("listbox")
-      .getByText(providerName, { exact: true });
-    await expect(option, {
-      message: `"${providerName}" provider option not found in the Replace panel's #content-sources dropdown.`,
+  async ensureItemsTab(): Promise<void> {
+    await expect(this.itemsTab, {
+      message:
+        "Replace Item panel did not render an Items tab. " +
+        "The panel's tab strip must include the Items view before a " +
+        "search can be performed.",
     }).toBeVisible({ timeout: 10_000 });
-    await option.click();
-    await expect(
-      this.providerDropdown.locator(".ng-value-container .ng-value").first(),
-      { message: `Provider dropdown did not switch to "${providerName}".` }
-    ).toHaveText(providerName, { timeout: 5_000 });
+    await this.itemsTab.click();
+  }
+
+  async ensureProvider(providerName: string): Promise<void> {
+    await this.ensureItemsTab();
+    await this.selectDropdownOption(this.providerDropdown, providerName, {
+      optionNotFoundMessage: `"${providerName}" provider option not found in the Replace panel's #content-sources dropdown.`,
+      message: `Provider dropdown did not switch to "${providerName}".`,
+    });
   }
 
   /**

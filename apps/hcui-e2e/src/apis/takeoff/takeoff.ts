@@ -168,32 +168,12 @@ export class Takeoff {
   }
 
   /**
-   * Maps a raw Topaz Discovery item to the `CreateComponentLineItemRequest`
-   * payload shape the estimate line-item service expects. Replicates the
-   * logic in `discoveryItemMapper.determinePriceLaborDetail` +
-   * `TakeoffContentService.mapToEstimateLine` so the API-created line item
-   * carries the same field values as one committed through the UI.
+   * Maps a raw Topaz Discovery item to the minimal `CreateComponentLineItemRequest`
+   * payload shape required to seed a valid Trade Service row in the audit trail.
    *
-   * Pricing precedence (mirrors `discovery-item.mapper.ts`):
-   *   1. Traser contributor → `unitPrice`, `priceQuantity`
-   *   2. Luckins contributor → `unitPrice` (overridden by Traser when present),
-   *      `priceQuantity`, `laborHours`, `laborQuantity`, `laborValues`
-   *   3. Accubid contributor → `laborHours`, `laborQuantity` (fallback when no
-   *      Luckins labor data is available)
-   *
-   * ⚠ Drift risk — this mapper duplicates production logic. Re-validate
-   * against the sources below whenever either file changes:
-   *
-   *   - `libs/shared/estimating/content-provider/topaz-component/data-access/
-   *      src/lib/mappers/discovery-item.mapper.ts`
-   *      (pricing/labor contributor precedence, contributor key names,
-   *      `laborValues` key — currently `"Trimble Labor"`)
-   *
-   *   - `libs/hcui/takeoff/estimate/feature/src/lib/services/
-   *      takeoff-content.service.ts`
-   *      (field names in `CreateComponentLineItemRequest`, payload shape)
-   *
-   * Last verified: May 2026 (HON-38344 implementation probe run).
+   * The replace workflow only needs the seeded row to exist and render in the
+   * audit trail, so this mapper intentionally omits pricing/labor detail that
+   * was previously used for richer setup assertions.
    */
   private mapDiscoveryItemToCreatePayload(
     item: Record<string, unknown>,
@@ -203,70 +183,17 @@ export class Takeoff {
     const product = (item["product"] ?? {}) as Record<string, unknown>;
     const references = (item["references"] ?? {}) as Record<string, unknown>;
     const attributes = (item["attributes"] ?? {}) as Record<string, unknown>;
-    const contributors = Array.isArray(item["contributors"])
-      ? (item["contributors"] as Array<Record<string, unknown>>)
-      : [];
-
-    const traser = contributors.find((c) => c["provider"] === "traser");
-    const traserPricing = traser
-      ? (traser["pricing"] as Record<string, unknown> | undefined)
-      : undefined;
-
-    const luckins = contributors.find((c) => c["provider"] === "luckins");
-    const luckinsPricing = luckins
-      ? (luckins["pricing"] as Record<string, unknown> | undefined)
-      : undefined;
-    const luckinsLabor = luckins
-      ? (luckins["labor"] as Record<string, unknown> | undefined)
-      : undefined;
-
-    const accubid = contributors.find((c) => c["provider"] === "accubid");
-    const accubidData = accubid
-      ? (accubid["data"] as Record<string, unknown> | undefined)
-      : undefined;
-
-    // Traser takes pricing precedence over Luckins (mirrors discovery-item.mapper.ts).
-    const unitPrice = Number(
-      traserPricing?.["list"] ?? luckinsPricing?.["list"] ?? 0
-    );
-    const priceQuantity = Number(
-      traserPricing?.["uomQuantity"] ?? luckinsPricing?.["uomQuantity"] ?? 1
-    );
-
-    let laborHours = 0;
-    let laborQuantity = 1;
-    const laborValues: Record<string, number> = {};
-
-    if (luckinsLabor) {
-      const rates = Array.isArray(luckinsLabor["rates"])
-        ? (luckinsLabor["rates"] as Array<Record<string, unknown>>)
-        : [];
-      const luckinsRate = rates.find((r) => r["type"] === "Luckins");
-      if (luckinsRate) {
-        const parsed = Number(luckinsRate["value"]);
-        if (!isNaN(parsed)) {
-          laborHours = parsed;
-          // Key must be "Trimble Labor" — mirrors LaborUnits.TrimbleLabor from
-          // `libs/shared/estimating/estimates/model/src/lib/models/labor-units.ts:2`.
-          laborValues["Trimble Labor"] = laborHours;
-        }
-      }
-      laborQuantity = Number(luckinsLabor["uomQuantity"] ?? 1);
-    } else if (accubidData) {
-      laborHours = Number(accubidData["accubidLabor"] ?? 0);
-      laborQuantity = Number(accubidData["uomQuantity"] ?? 1);
-    }
 
     return {
       estimateId,
-      id: randomUUID(), // Idempotency key — server may assign its own id; use response .id for all downstream operations.
+      id: randomUUID(), // Idempotency key — server may assign its own id; use response .id for downstream operations.
       quantity: count,
       wbsMetadata: {},
       catalog: "TopazComponent",
       catalogNumber:
         references["catalogNumber"] != null
           ? String(references["catalogNumber"])
-          : undefined,
+          : "",
       itemDescription: String(product["name"] ?? ""),
       itemId: String(item["componentId"] ?? ""),
       itemType:
@@ -291,12 +218,6 @@ export class Takeoff {
         product["manufacturerName"] != null
           ? String(product["manufacturerName"])
           : undefined,
-      unitPrice,
-      netPrice: unitPrice, // netPrice = unitPrice × discountMultiplier(1)
-      priceQuantity,
-      labor: laborHours,
-      laborQuantity,
-      laborValues,
       discountMultiplier: 1,
       origin: "Manual",
     };
