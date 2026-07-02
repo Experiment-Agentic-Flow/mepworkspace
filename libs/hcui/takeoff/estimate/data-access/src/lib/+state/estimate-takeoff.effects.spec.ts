@@ -734,8 +734,6 @@ describe('EstimateTakeoffEffects', () => {
       const lineItemsServerResponse = [serverReturnedExistingItem, newServerItem];
       const annotationGroupIds = ['group1'];
 
-      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds, estimateId: '1' }));
-
       const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
       selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue([annotatedItemInMemory]);
 
@@ -746,6 +744,8 @@ describe('EstimateTakeoffEffects', () => {
 
       const emits = [];
       effect.getItemsByAnnotationGroupIds$.subscribe((action) => emits.push(action));
+
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds, estimateId: '1' }));
 
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
         annotatedItemInMemory,
