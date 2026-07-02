@@ -30,7 +30,7 @@ export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
 
   private handle401Error(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     if (this.isRefreshingToken) {
-      // Another concurrent request already triggered a refresh — wait for its result
+      // Another request already triggered a refresh and wait for its result
       return this.authService.tokenRefreshed$.pipe(
         take(1),
         timeout(this.TOKEN_REQUEST_TIMEOUT_MS),
