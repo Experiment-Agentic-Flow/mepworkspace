@@ -11,41 +11,15 @@
           textStyle="h3text"
         ></mep-autocount-editable-name>
 
-        <div class="view-toggle">
-          <button
-            #reviewButton
-            type="button"
-            class="view-toggle-btn"
-            [class.active]="isReviewingOnDrawing()"
-            (click)="onReviewOnDrawing(); onReviewInGrid()"
-          >
-            <span #reviewGridButton class="view-toggle-btn__side view-toggle-btn__side--grid">
-              <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
-            </span>
-
-            <span #reviewDrawingButton class="view-toggle-btn__side view-toggle-btn__side--drawing">
-              <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
-            </span>
-          </button>
-
-          <dx-tooltip
-            [target]="reviewGridButton"
-            position="bottom"
-            showEvent="dxhoverstart"
-            hideEvent="dxhoverend"
-          >
-            <div>{{ t('reviewInGridButtonTootltip') }}</div>
-          </dx-tooltip>
-
-          <dx-tooltip
-            [target]="reviewDrawingButton"
-            position="bottom"
-            showEvent="dxhoverstart"
-            hideEvent="dxhoverend"
-          >
-            <div>{{ t('reviewOnDrawingButtonTooltip') }}</div>
-          </dx-tooltip>
-        </div>
+        <app-view-toggle
+          class = "view-toggle"
+          [isActive]="isReviewingOnDrawing()"
+          [leftIcon]="'assets/estimation/images/grid-view.svg'"
+          [leftTooltip]="t('reviewInGridButtonTootltip')"
+          [rightIcon]="'assets/estimation/images/drawings.svg'"
+          [rightTooltip]="t('reviewOnDrawingButtonTooltip')"
+          (toggleChange)="onViewToggleChanged($event)"
+        ></app-view-toggle>
 
         @if (showCloseButton()) {
           <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="close.emit()">close</i>

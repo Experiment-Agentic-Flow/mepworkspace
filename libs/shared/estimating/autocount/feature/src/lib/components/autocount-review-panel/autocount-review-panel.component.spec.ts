@@ -39,6 +39,7 @@ import { AutoCountEditableCategoryComponent } from '../autocount-editable-catego
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountWorkspaceSelectionComponent } from '../autocount-workspace-selection/autocount-workspace-selection.component';
 import { AutocountReviewPanelComponent } from './autocount-review-panel.component';
+import { ViewToggleComponent } from '../../../../../../../user-interface/segmented-toggle-button/src/lib/components/view-toggle/segmented-toggle-buttoncomponent';
 
 describe('AutocountReviewPanelComponent', () => {
   let component: AutocountReviewPanelComponent;
@@ -128,6 +129,7 @@ describe('AutocountReviewPanelComponent', () => {
         MockComponent(AutoCountEditableCategoryComponent),
         MockComponent(AutoCountEditableNameComponent),
         MockComponent(AutocountWorkspaceSelectionComponent),
+        MockComponent(ViewToggleComponent),
         MockComponent(DxSwitchComponent),
         DxSliderTestDoubleComponent,
         DxTooltipTestDoubleComponent,
