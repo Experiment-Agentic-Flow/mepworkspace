@@ -55,7 +55,6 @@ import {
 } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { NavigationFacade, SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
@@ -157,7 +156,6 @@ import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-e
 import { EcuiSharedTakeoffCalculatorStateService } from './module-services/ecui-shared-takeoff-calculator-state.service';
 import { EcuiUiCommonStateService } from './module-services/ecui-shared-ui-common-state.service';
 import { EcuiUtilsCommonStateService } from './module-services/ecui-shared-utils-common-state.service';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
@@ -173,6 +171,7 @@ import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 import { map } from 'rxjs/operators';
 import { menuType } from './menu/menu-type';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -240,8 +239,6 @@ const env = browserWindow['__environment'] || {};
     { provide: EcuiSharedEstimatesStateServiceInterface, useExisting: EcuiSharedEstimatesStateService },
     { provide: EcuiUiCommonStateServiceInterface, useExisting: EcuiUiCommonStateService },
     { provide: EcuiUtilsCommonStateServiceInterface, useExisting: EcuiUtilsCommonStateService },
-
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: EcuiGraphicalTakeoffStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
@@ -272,6 +269,10 @@ const env = browserWindow['__environment'] || {};
     {
       provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
       useValue: sharedEstimatingDrawingsConfig,
+    },
+    { 
+      provide: LOGIN_ORCHESTRATION_SKU, 
+      useValue: 'estimationconstructSku' 
     },
     BnNgIdleService,
     {
