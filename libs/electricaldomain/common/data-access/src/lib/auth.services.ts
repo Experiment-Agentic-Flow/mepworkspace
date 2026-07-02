@@ -30,30 +30,21 @@ export class ElectricalDomainAuthService {
         .pipe(takeUntilDestroyed())
         .subscribe((message: WebViewMessage) => {
           const type = message.type.toLowerCase();
-          console.log('[AUTH-SERVICE] Received WebView message:', { type, hasData: !!message.data });
           if (type === 'provideaccesstoken') {
-            const tokenLength = message.data?.accessToken?.length || 0;
-            console.log('[AUTH-SERVICE] ✅ New access token received from CEF', { tokenLength });
             this.injectedAccessToken = message.data.accessToken;
             this._tokenRefreshed$.next(message.data.accessToken);
           } 
           else if (type === 'provideclientappinfo') {
-            console.log('[AUTH-SERVICE] Client app info received');
             this._clientAppInfoReceived.next(message.data as ClientAppInfo);
-          }
-          else {
-            console.warn('[AUTH-SERVICE] Unknown message type:', type);
           }
         });
     }
 
     getAccessMode(): string {
-        console.log('[AUTH-SERVICE] getAccessMode():', this.accessMode);
         return this.accessMode;
     }
 
     setExternalMode() {
-        console.log('[AUTH-SERVICE] 🔧 Setting external mode and starting proactive refresh (every 45 min)');
         this.accessMode = accessModeExternal;
         this.requestExternalAccessToken();
         this.requestClientAppInfo();
@@ -61,13 +52,11 @@ export class ElectricalDomainAuthService {
         interval(this.TOKEN_REFRESH_INTERVAL_MS)
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
-                console.log('[AUTH-SERVICE] ⏰ Proactive refresh timer fired - requesting new token...');
                 this.requestExternalAccessToken();
             });
     }
 
     requestExternalAccessToken() {
-        console.log('[AUTH-SERVICE] 📤 Requesting new access token from CEF browser...');
         this.webViewService.postMessage({ type: "getAccessToken", data: null });
     }
 
@@ -84,11 +73,6 @@ export class ElectricalDomainAuthService {
         const token = this.accessMode === accessModeExternal 
             ? this.injectedAccessToken 
             : this.getMepAuthToken();
-        console.log('[AUTH-SERVICE] getAccessToken() called', { 
-            accessMode: this.accessMode, 
-            hasToken: !!token,
-            tokenLength: token?.length || 0 
-        });
         return token;
     }
 
