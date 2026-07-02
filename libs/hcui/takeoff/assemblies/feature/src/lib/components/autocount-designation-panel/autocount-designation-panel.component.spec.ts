@@ -1,8 +1,3 @@
-jest.mock('@hcworkspace/shared/estimating/graphical-takeoff/data-access', () => ({
-  SharedGraphicalTakeoffFacade: class SharedGraphicalTakeoffFacade {},
-  LinkedViewService: class LinkedViewService {},
-}));
-
 import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +5,6 @@ import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { ResultsToDraw, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
@@ -38,7 +32,6 @@ describe('AutocountDesignationPanelComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let estimatesApi: EstimatesApi;
   let autocountApi: AutocountApi;
-  let autocountFacade: AutocountFacade;
   let assemblyFacade: AssemblyFacade;
 
   const testDesignation: Designation = {
@@ -105,11 +98,9 @@ describe('AutocountDesignationPanelComponent', () => {
         return selectedSearchSignal;
       },
       drawAndSaveSearchResults: jest.fn(),
-    });
-
-    autocountFacade = MockService(AutocountFacade, {
       closeContext: jest.fn(),
     });
+  
     assemblyFacade = MockService(AssemblyFacade, {
       commitDesignationTakeoff: jest.fn(),
     });
@@ -131,7 +122,6 @@ describe('AutocountDesignationPanelComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: AutocountApi, useFactory: () => autocountApi },
-        { provide: AutocountFacade, useFactory: () => autocountFacade },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
         provideZoneChangeDetection(),
       ],
@@ -295,15 +285,15 @@ describe('AutocountDesignationPanelComponent', () => {
       TestBed.flushEffects();
 
       fixture.componentInstance.onDrawAndClose(resultsToDraw);
-      expect(autocountFacade.closeContext).not.toHaveBeenCalled();
+      expect(autocountApi.closeContext).not.toHaveBeenCalled();
 
       takeoffInProgressSignal.set({ presentation: 'none' } as TakeoffInProgress);
       TestBed.flushEffects();
-      expect(autocountFacade.closeContext).not.toHaveBeenCalled();
+      expect(autocountApi.closeContext).not.toHaveBeenCalled();
 
       takeoffInProgressSignal.set(undefined as TakeoffInProgress);
       TestBed.flushEffects();
-      expect(autocountFacade.closeContext).toHaveBeenCalledTimes(1);
+      expect(autocountApi.closeContext).toHaveBeenCalledTimes(1);
     }));
 
     it('should call drawAndSaveSearchResults and closeContext when useTakeoffDesignation is false', () => {
@@ -311,7 +301,7 @@ describe('AutocountDesignationPanelComponent', () => {
       fixture.componentInstance.onDrawAndClose(resultsToDraw);
 
       expect(autocountApi.drawAndSaveSearchResults).toHaveBeenCalledWith(resultsToDraw);
-      expect(autocountFacade.closeContext).toHaveBeenCalledTimes(1);
+      expect(autocountApi.closeContext).toHaveBeenCalledTimes(1);
     });
   });
 

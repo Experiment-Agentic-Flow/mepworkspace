@@ -1,8 +1,3 @@
-jest.mock('@hcworkspace/shared/estimating/graphical-takeoff/data-access', () => ({
-  SharedGraphicalTakeoffFacade: class SharedGraphicalTakeoffFacade {},
-  LinkedViewService: class LinkedViewService {},
-}));
-
 import { TestBed } from '@angular/core/testing';
 import { HcuiTakeoffAssembliesDataAccessModule } from './hcui-takeoff-assemblies-data-access.module';
 

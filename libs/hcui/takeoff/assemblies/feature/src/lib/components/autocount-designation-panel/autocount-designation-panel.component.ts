@@ -2,7 +2,6 @@ import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -24,7 +23,6 @@ export class AutocountDesignationPanelComponent {
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly autocountApi = inject(AutocountApi);
-  private readonly autocountFacade = inject(AutocountFacade);
   private readonly assemblyFacade = inject(AssemblyFacade);
   private readonly takeoffInProgressChanges$ = toObservable(this.sharedGraphicalTakeoffApi.takeoffInProgress);
 
@@ -62,10 +60,10 @@ export class AutocountDesignationPanelComponent {
         skipWhile((tip) => tip?.presentation !== 'none'),
         filter((tip) => !tip || tip.presentation !== 'none'),
         take(1)
-      ).subscribe(() => this.autocountFacade.closeContext());
+      ).subscribe(() => this.autocountApi.closeContext());
     } else {
       this.autocountApi.drawAndSaveSearchResults(resultsToDraw);
-      this.autocountFacade.closeContext();
+      this.autocountApi.closeContext();
     }
   }
 
