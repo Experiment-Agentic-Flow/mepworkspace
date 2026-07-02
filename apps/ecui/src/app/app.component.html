@@ -1,15 +1,8 @@
-<div class="h-100" [ngClass]="disableApplication ? 'disable-app' : ''" [hidden]="startupLoading$ | async">
+<div class="h-100" [ngClass]="disableApplication ? 'disable-app' : ''">
   <mep-layout></mep-layout>
 </div>
 
 <div id="content" class="col">
   <snackbar></snackbar>
 </div>
-
-<twineworkspace-spinner
-  [loading]="
-    !isCustomersPage &&
-    ((importInProgress$ | async) || ((customerLoaded$ | async) === false && (authSessionAcquired$ | async) === false))
-  "
-></twineworkspace-spinner>
 
