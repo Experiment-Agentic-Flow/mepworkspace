@@ -478,6 +478,44 @@ describe('CanvasComponent', () => {
       expect(canvasSpy).not.toHaveBeenCalled();
       expect(drawImageSpy).not.toHaveBeenCalled();
     });
+
+    it('should not call drawImage when the background canvas has zero width', () => {
+      // Arrange
+      const zeroWidthCanvas = document.createElement('canvas');
+      zeroWidthCanvas.width = 0;
+      zeroWidthCanvas.height = 100;
+      component.backgroundCanvasElementRef = { nativeElement: zeroWidthCanvas };
+      component.annotationCanvasElementRef = { nativeElement: document.createElement('canvas') };
+      component.foregroundCanvasElementRef = { nativeElement: document.createElement('canvas') };
+
+      const drawImageSpy = jest.spyOn(CanvasRenderingContext2D.prototype, 'drawImage').mockClear();
+
+      // Act
+      const captureLogRocketCanvas = getIntervalUntilDestroyedCallback();
+      captureLogRocketCanvas();
+
+      // Assert
+      expect(drawImageSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not call drawImage when the background canvas has zero height', () => {
+      // Arrange
+      const zeroHeightCanvas = document.createElement('canvas');
+      zeroHeightCanvas.width = 100;
+      zeroHeightCanvas.height = 0;
+      component.backgroundCanvasElementRef = { nativeElement: zeroHeightCanvas };
+      component.annotationCanvasElementRef = { nativeElement: document.createElement('canvas') };
+      component.foregroundCanvasElementRef = { nativeElement: document.createElement('canvas') };
+
+      const drawImageSpy = jest.spyOn(CanvasRenderingContext2D.prototype, 'drawImage').mockClear();
+
+      // Act
+      const captureLogRocketCanvas = getIntervalUntilDestroyedCallback();
+      captureLogRocketCanvas();
+
+      // Assert
+      expect(drawImageSpy).not.toHaveBeenCalled();
+    });
   });
 
   it('should set canvas view port when the calculateCanvasViewPort$ emits', () => {

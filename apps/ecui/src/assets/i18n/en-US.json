@@ -2411,6 +2411,11 @@
     },
     "addBaseRateColumnButton": "Add Base Rate",
     "addUserRateColumnButton": "Add Custom Rate",
+    "showPercentColumnsAs": {
+      "label": "Show Percent Columns As",
+      "percent": "Percent",
+      "amount": "Amount"
+    },
     "enterNamePlaceholder": "Enter a Rate Table name",
     "rateTableNameLabel": "Name",
     "multiplierLabel": "Multiplier",
