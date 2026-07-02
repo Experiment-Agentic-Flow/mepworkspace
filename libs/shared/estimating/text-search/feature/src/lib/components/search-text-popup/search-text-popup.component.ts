@@ -14,13 +14,19 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffApi, TextSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TextSearchFacade } from '@hcworkspace/shared/estimating/text-search/data-access';
+import {
+  DrawingSearchResult,
+  FileCountResult,
+  FileSearchMatch,
+  TextSearchHighlight,
+} from '@hcworkspace/shared/estimating/text-search/model';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { EMPTY, Subject } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
-import { DrawingSearchResult } from '../../models/drawing-search-result';
 
 @Component({
   selector: 'mep-search-text-popup',
@@ -29,6 +35,16 @@ import { DrawingSearchResult } from '../../models/drawing-search-result';
   imports: [AngularSvgIconModule, FormsModule, TranslocoModule],
 })
 export class SearchTextPopupComponent {
+  private readonly injector = inject(Injector);
+  private readonly drawingsFacade = inject(DrawingsFacade);
+  private readonly textSearchFacade = inject(TextSearchFacade);
+  private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
+  private readonly allActiveDrawings = toSignal(this.drawingsFacade.allActiveDrawings$, {
+    initialValue: [] as Drawing[],
+  });
+  private readonly currentDrawingId = toSignal(this.sharedGraphicalTakeoffApi.loadedDrawingId$);
+  private readonly previousDrawingId = signal<string | undefined>(undefined);
+
   readonly isSearchTextVisible = this.sharedGraphicalTakeoffApi.isSearchTextVisible;
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   readonly filterInput = viewChild<ElementRef<HTMLInputElement>>('filterInput');
@@ -61,10 +77,6 @@ export class SearchTextPopupComponent {
     return this.allDrawingsResults().filter((r) => r.drawing.name.toLowerCase().includes(filter));
   });
 
-  private readonly currentDrawingId!: Signal<string | undefined>;
-  private readonly previousDrawingId = signal<string | undefined>(undefined);
-
-  /** The pngPath of the current drawing — used as the fileKey for OCR search queries. */
   private readonly currentDrawingFileKey = computed(
     () => this.allActiveDrawings().find((d) => d.id === this.currentDrawingId())?.pngPath ?? null
   );
@@ -78,12 +90,6 @@ export class SearchTextPopupComponent {
   private searchAborted = false;
   /** Set to true when a drawing navigation was initiated from within the search popup (all-drawings dropdown). */
   private isNavigatingFromSearch = false;
-
-  private readonly injector = inject(Injector);
-  private readonly drawingsFacade = inject(DrawingsFacade);
-  private readonly allActiveDrawings = toSignal(this.drawingsFacade.allActiveDrawings$, {
-    initialValue: [] as Drawing[],
-  });
 
   private readonly currentDrawingMatches = computed(() =>
     this.searchResultMatches().filter((m) => m.drawingId === this.currentDrawingId())
@@ -99,9 +105,7 @@ export class SearchTextPopupComponent {
     return matches.findIndex((m) => m === activeGlobal);
   });
 
-  constructor(private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi) {
-    this.currentDrawingId = toSignal(sharedGraphicalTakeoffApi.loadedDrawingId$);
-
+  constructor() {
     effect(() => {
       const curr = this.currentDrawingId();
       const prev = this.previousDrawingId();
@@ -133,8 +137,8 @@ export class SearchTextPopupComponent {
         this.currentFileSearchResultIndex.set(1);
         this.searchResultMatches.set([]);
         this.resetAllDrawingsSearch();
-        this.drawingsFacade.clearTextSearch();
-        this.drawingsFacade.clearAllDrawingsTextSearch();
+        this.textSearchFacade.clearTextSearch();
+        this.textSearchFacade.clearAllDrawingsTextSearch();
         if (hadSearch) {
           this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
         }
@@ -144,7 +148,7 @@ export class SearchTextPopupComponent {
     this.searchTrigger$
       .pipe(
         switchMap(({ drawingId, fileKey, query }) =>
-          this.drawingsFacade.searchDrawing(drawingId, fileKey, query).pipe(
+          this.textSearchFacade.searchDrawing(drawingId, fileKey, query).pipe(
             catchError(() => {
               this.isTextSearchInProgress.set(false);
               this.allFilesSearchResult.set(0);
@@ -167,7 +171,7 @@ export class SearchTextPopupComponent {
     this.allDrawingsSearchTrigger$
       .pipe(
         switchMap((query) =>
-          this.drawingsFacade.countAllDrawings(query).pipe(
+          this.textSearchFacade.countAllDrawings(query).pipe(
             catchError(() => {
               this.isSearchingAllDrawings.set(false);
               return EMPTY;
@@ -226,8 +230,8 @@ export class SearchTextPopupComponent {
     this.currentFileSearchResultIndex.set(1);
     this.searchResultMatches.set([]);
     this.resetAllDrawingsSearch();
-    this.drawingsFacade.clearTextSearch();
-    this.drawingsFacade.clearAllDrawingsTextSearch();
+    this.textSearchFacade.clearTextSearch();
+    this.textSearchFacade.clearAllDrawingsTextSearch();
     this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
     this.focusInput();
   }

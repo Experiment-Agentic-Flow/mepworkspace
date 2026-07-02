@@ -1,5 +1,5 @@
 import { effect, inject, Injectable, Injector } from '@angular/core';
-import { TextSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TextSearchHighlight } from '@hcworkspace/shared/estimating/text-search/model';
 import { FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';

@@ -8,8 +8,8 @@ import {
   ExportDrawingOptions,
   SharedGraphicalTakeoffApi,
   TakeoffInProgress,
-  TextSearchHighlight,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TextSearchHighlight } from '@hcworkspace/shared/estimating/text-search/model';
 import {
   CanvasTool,
   DrawingViewport,
