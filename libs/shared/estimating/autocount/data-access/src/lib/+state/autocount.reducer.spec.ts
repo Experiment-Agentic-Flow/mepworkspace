@@ -670,7 +670,7 @@ describe('Autocount Reducer', () => {
     });
   });
 
-  describe('on drawResults', () => {
+  describe('on drawAndSaveSearchResults', () => {
     it('should optimistically mark the drawn matches as counted so that they are removed from UI and primary search is selected', () => {
       const state = {
         activeDrawingSearches: [

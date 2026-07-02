@@ -168,14 +168,14 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       const linkedDesignation = this.linkedDesignation();
       if (linkedDesignation) {
         untracked(() => {
-          this.autocountFacade.registerReviewPanelTemplate({
+          this.autocountApi.registerReviewPanelTemplate({
             templateRef: this.reviewPanelTemplate,
             onDrawAndClose: (resultsToDraw) => this.designationPanel?.onDrawAndClose(resultsToDraw),
             onDrawAndContinue: (resultsToDraw) => this.designationPanel?.onDrawAndContinue(resultsToDraw),
           });
         });
       } else {
-        untracked(() => this.autocountFacade.clearReviewPanelTemplate());
+        untracked(() => this.autocountApi.clearReviewPanelTemplate());
       }
     });
 
