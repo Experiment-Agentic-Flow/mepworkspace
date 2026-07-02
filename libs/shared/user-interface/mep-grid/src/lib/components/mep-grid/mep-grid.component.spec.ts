@@ -607,6 +607,35 @@ describe('MEPGridComponent', () => {
           component.templateHost
         );
       });
+
+      it('should update extensionMethods on custom cell template components when extensionMethods changes', () => {
+        const customCellTemplateLoaderService = TestBed.inject(CustomCellTemplateLoaderService);
+        const mockComponentRef = { setInput: jest.fn() };
+        jest.spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates').mockReturnValue([mockComponentRef]);
+        component.ngOnInit();
+
+        const newExtensionMethods = createExtensionMethods();
+        component.gridOptions.extensionMethods = newExtensionMethods;
+
+        component.ngDoCheck();
+
+        expect(mockComponentRef.setInput).toHaveBeenCalledWith('extensionMethods', newExtensionMethods);
+      });
+
+      it('should not update extensionMethods on custom cell template components when extensionMethods has not changed', () => {
+        const customCellTemplateLoaderService = TestBed.inject(CustomCellTemplateLoaderService);
+        const mockComponentRef = { setInput: jest.fn() };
+        jest.spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates').mockReturnValue([mockComponentRef]);
+        component.ngOnInit();
+
+        component.gridOptions.extensionMethods = createExtensionMethods();
+        component.ngDoCheck();
+        mockComponentRef.setInput.mockClear();
+
+        component.ngDoCheck();
+
+        expect(mockComponentRef.setInput).not.toHaveBeenCalled();
+      });
     });
   });
 

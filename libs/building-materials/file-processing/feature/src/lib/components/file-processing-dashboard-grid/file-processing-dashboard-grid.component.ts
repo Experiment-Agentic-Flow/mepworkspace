@@ -54,6 +54,7 @@ export class FileProcessingDashboardGridComponent {
   readonly FileJobStatus = FileJobStatus;
 
   readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
+  readonly FileJobPriority = FileJobPriority;
   readonly priorities = Object.values(FileJobPriority);
   readonly priorityDropDownOptions = { width: 130, maxHeight: 175 };
 
@@ -71,6 +72,7 @@ export class FileProcessingDashboardGridComponent {
 
   private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
   private readonly router = inject(Router);
+  private resettingCountries = false;
 
   private readonly allGroupKeys = computed(() => [...new Set(this.files().map((f) => f.manufacturerName))]);
 
@@ -124,13 +126,27 @@ export class FileProcessingDashboardGridComponent {
   }
 
   onCountriesChange(file: FileJob, e: TagBoxValueChangedEvent): void {
+    if (this.resettingCountries) {
+      return;
+    }
+
     if (!e.event) {
       return;
     }
+
     if (!e.value?.length) {
+      this.resettingCountries = true;
       e.component.option('value', e.previousValue);
+      this.resettingCountries = false;
       return;
     }
+
+    const curr: string[] = e.value;
+    const prev: string[] = e.previousValue ?? [];
+    if (curr.length === prev.length && curr.every((v) => prev.includes(v))) {
+      return;
+    }
+
     this.metadataChange.emit({ fileId: file.fileId, changes: { countries: e.value } });
   }
 

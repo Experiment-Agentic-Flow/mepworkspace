@@ -11,7 +11,7 @@ import {
   DisplayableViewLoad,
 } from './bulkedit.models';
 import { BulkEditState, initialBulkEditState, bulkEditReducer } from './bulkedit.reducer';
-import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombinationEntity, Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 
 describe('BulkEdit Reducer', () => {
   const createBulkEditEntity = (id: string, name = ''): BulkEditEntity => ({
@@ -123,6 +123,7 @@ describe('BulkEdit Reducer', () => {
 
       expect(result.bulkProtectiveDevicesLoaded).toBe(false);
       expect(result.bulkProtectiveDevicesError).toBeNull();
+      expect(result.regulation).toBeNull();
     });
 
     it('should store protective devices and reset modified keys on getBulkProtectiveDevicesSuccess', () => {
@@ -131,10 +132,12 @@ describe('BulkEdit Reducer', () => {
         ...initialBulkEditState,
         modifiedProtectiveDeviceKeys: ['owner-1|loc-1'],
       };
+      const response = { devices, regulation: Regulation.Vde2023 };
 
-      const result = bulkEditReducer(state, BulkEditActions.getBulkProtectiveDevicesSuccess({ devices }));
+      const result = bulkEditReducer(state, BulkEditActions.getBulkProtectiveDevicesSuccess({ response }));
 
-      expect(result.bulkProtectiveDevices).toEqual(devices);
+      expect(result.bulkProtectiveDevices).toEqual(response.devices);
+      expect(result.regulation).toEqual(response.regulation);
       expect(result.bulkProtectiveDevicesLoaded).toBe(true);
       expect(result.modifiedProtectiveDeviceKeys).toEqual([]);
     });

@@ -23,6 +23,7 @@ import {
   DashboardModelContextService,
   NavigationOriginService,
   Project,
+  WpFocusContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
@@ -40,6 +41,7 @@ import {
 import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/project-dashboard.component';
+import { resolveProjectDashboardWpFocusAction } from './project-details-wp-focus.util';
 import { WorkPackagesComponent, CreateWorkPackageFormData, CreatedFor3DEvent } from '@hcworkspace/fabui-design/work-packages/feature';
 import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload, WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
@@ -519,6 +521,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private tcProjectsService = inject(ProjectsService);
   private dashboardModelContext = inject(DashboardModelContextService);
   private navigationOrigin = inject(NavigationOriginService);
+  private wpFocusContext = inject(WpFocusContextService);
 
   /** The real Trimble Connect project UUID resolved during model loading */
   resolvedTcProjectId = signal<string | null>(null);
@@ -672,6 +675,29 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
   onNoNewModelsFound(): void {
     this.toastService.info('No new models found — Corsa is up to date.');
+  }
+
+  onOpenWorkPackageInViewerFromDashboard(wp: WpWorkPackage): void {
+    const action = resolveProjectDashboardWpFocusAction(
+      this.featureVisibility.isVisible('focus')(),
+      this.project()
+    );
+
+    if (action.type === 'hidden') {
+      this.toastService.info('Focus workflow is hidden in the current visibility profile');
+      return;
+    }
+    if (action.type === 'no-project') {
+      return;
+    }
+
+    this.wpFocusContext.navigateWorkPackageToFocusPage(
+      wp,
+      action.parentRef,
+      this.router,
+      this.toastService,
+      action.returnTarget
+    );
   }
 
   onOpenViewerFromDashboard(): void {
