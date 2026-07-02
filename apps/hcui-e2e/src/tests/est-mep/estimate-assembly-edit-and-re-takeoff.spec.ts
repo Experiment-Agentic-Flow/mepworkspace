@@ -183,15 +183,23 @@ async function assertRowCountsForDescription(
  * stage endpoint (`/v2/assemblylineitem`) returns the flat
  * `IEstimateLineItem` shape directly.  This helper normalises both so
  * the seed and re-takeoff call sites stay in sync.
+ *
+ * NOTE: intentionally NOT shared with the length spec
+ * (`estimate-assembly-length-edit-and-re-takeoff.spec.ts`), which uses
+ * the v1-only endpoint exclusively. That spec's simpler version handles
+ * only `{ header, components }`. This version must also handle the flat
+ * v2 shape returned on stage via the fallback branch.
  */
 function normaliseLineItemResponse(
-  raw: Record<string, unknown>,
+  raw:
+    | { header?: { id?: string; itemDescription?: string }; components?: readonly { id?: string }[] }
+    | IEstimateLineItem,
   estimateId: string
 ): IEstimateLineItem {
-  if (raw?.header && typeof raw.header === "object") {
+  if (raw && "header" in raw && raw.header && typeof raw.header === "object") {
     const h = raw.header as { id?: string; itemDescription?: string };
-    const components = Array.isArray(raw.components)
-      ? (raw.components as readonly { id?: string }[])
+    const components = Array.isArray((raw as { components?: unknown }).components)
+      ? ((raw as { components: readonly { id?: string }[] }).components)
       : [];
     return {
       id: h.id ?? "",
@@ -200,7 +208,8 @@ function normaliseLineItemResponse(
       children: components.map((c) => ({ id: c.id ?? "", estimateId })),
     };
   }
-  return raw as unknown as IEstimateLineItem;
+  // Flat v2 shape (stage): response body is already IEstimateLineItem.
+  return raw as IEstimateLineItem;
 }
 
 test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
@@ -294,7 +303,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     await assembliesTab.selectResultByDescription(assemblyDescription);
 
     const seedResponsePromise = page.waitForResponse(
-      (resp: any) =>
+      (resp) =>
         (
           /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) ||
           /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url())
@@ -392,7 +401,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // `await` so a 4xx surfaces the server's actual body instead of
     // a generic listener timeout.
     const editResponse = page.waitForResponse(
-      (resp: any) =>
+      (resp) =>
         /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(
           resp.url()
         ) && resp.request().method() === "POST",
@@ -486,7 +495,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // Register the create-POST listener for the re-takeoff.
     // Same OR predicate as the seed — supports both v1 (dev) and v2 (stage).
     const reTakeoffResponse = page.waitForResponse(
-      (resp: any) =>
+      (resp) =>
         (
           /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) ||
           /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url())
