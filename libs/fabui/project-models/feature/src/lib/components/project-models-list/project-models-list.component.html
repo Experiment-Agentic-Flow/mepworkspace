@@ -30,7 +30,16 @@
                   </li>
                 }
               </ul>
-            } @else {
+              @if (fabricationStore.hasMore()) {
+                <button
+                  class="project-models--load-more"
+                  [disabled]="fabricationStore.loading()"
+                  (click)="fabricationStore.loadMore()"
+                >
+                  {{ fabricationStore.loading() ? 'Loading...' : 'Load more' }}
+                </button>
+              }
+            } @else if (!fabricationStore.loading()) {
               <p>No fabrication models available.</p>
             }
           </div>
@@ -58,7 +67,16 @@
                   </li>
                 }
               </ul>
-            } @else {
+              @if (otherStore.hasMore()) {
+                <button
+                  class="project-models--load-more"
+                  [disabled]="otherStore.loading()"
+                  (click)="otherStore.loadMore()"
+                >
+                  {{ otherStore.loading() ? 'Loading...' : 'Load more' }}
+                </button>
+              }
+            } @else if (!otherStore.loading()) {
               <p>No other models available.</p>
             }
           </div>
