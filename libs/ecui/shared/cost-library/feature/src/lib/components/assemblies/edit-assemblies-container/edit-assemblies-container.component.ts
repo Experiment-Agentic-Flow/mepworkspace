@@ -681,27 +681,29 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const changedMembers: AssemblyMember[] = [];
 
     members?.forEach((member) => {
+      let changed = false;
+
       member.items?.forEach((item) => {
-        let changed = false;
         item.specifications?.forEach((spec) => {
           if (spec.variableName === oldName) {
             spec.variableName = newName;
             changed = true;
           }
         });
-
-        const index = member.lookupVariables.indexOf(oldName);
-        if (index >= 0) {
-          member.lookupVariables[index] = newName;
-          changed = true;
-        }
-
-        if (changed) {
-          changedMembers.push(member);
-        }
       });
+
+      // outside the items loop - a lookup member with variables assigned but no items yet still needs its lookupVariables renamed
+      const index = member.lookupVariables ? member.lookupVariables.indexOf(oldName) : -1;
+      if (index >= 0) {
+        member.lookupVariables[index] = newName;
+        changed = true;
+      }
+
+      if (changed) {
+        changedMembers.push(member);
+      }
     });
-  
+
     return changedMembers;
   }
 
@@ -709,74 +711,77 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const changedMembers: AssemblyMember[] = [];
 
     members?.forEach((member) => {
+      let changed = false;
+
       member.items?.forEach((item) => {
-        let changed = false;
         item.specifications?.forEach((spec) => {
           if (spec.variableName === variableName && spec.choiceCode === code) {
             spec.choiceName = newName;
             changed = true;
           }
         });
-
-        if (changed) {
-          changedMembers.push(member);
-        }
       });
+
+      if (changed) {
+        changedMembers.push(member);
+      }
     });
-  
+
     return changedMembers;
   }
 
-  updateMemberLookupTablesOnVariableChoiceCodeChange(members: AssemblyMember[], variableName: string, code: number, newCode: number): AssemblyMember[] {
+  private updateMemberLookupTablesOnVariableChoiceCodeChange(members: AssemblyMember[], variableName: string, code: number, newCode: number): AssemblyMember[] {
     const changedMembers: AssemblyMember[] = [];
 
     members?.forEach((member) => {
+      let changed = false;
+
       member.items?.forEach((item) => {
-        let changed = false;
         item.specifications?.forEach((spec) => {
           if (spec.variableName === variableName && spec.choiceCode === code) {
             spec.choiceCode = newCode;
             changed = true;
           }
         });
-
-        if (changed) {
-          changedMembers.push(member);
-        }
       });
+
+      if (changed) {
+        changedMembers.push(member);
+      }
     });
-  
+
     return changedMembers;
   }
 
   updateMemberLookupTablesOnVariableChoiceDelete(members: AssemblyMember[], variable: Variable, code: number): AssemblyMember[] {
     const changedMembers: AssemblyMember[] = [];
 
-    members.forEach((member) => {
-      member.items?.forEach((item) => {
-        let changed = false;
-        if (item.specifications) {
-          let specifications = item.specifications.filter((spec) => !(spec.variableName === variable.name && spec.choiceCode === code));
-          if (specifications.length !== item.specifications.length) {
-            item.specifications = specifications;
-            changed = true;
-          }
-        }
+    members?.forEach((member) => {
+      let changed = false;
 
-        if (variable.choices.length === 0 || (variable.choices.length === 1 && variable.choices[0].code === code)) {
-          // we are deleting the last choice for this variable, so we need to remove the variable name from lookupVariables
-          if (member.lookupVariables.includes(variable.name)) {
-            member.lookupVariables.remove(variable.name);
-            changed = true;
-          }
+      if (member.items) {
+        // an item with a specification for the deleted choice belongs to a lookup cell that no longer exists,
+        // so remove the whole item - stripping just the specification would leave the item matching other cells
+        const items = member.items.filter((item) => !item.specifications?.some((spec) => spec.variableName === variable.name && spec.choiceCode === code));
+        if (items.length !== member.items.length) {
+          member.items = items;
+          changed = true;
         }
+      }
 
-        if (changed) {
-          changedMembers.push(member);
-        }        
-      });
+      if (variable.choices.length === 0 || (variable.choices.length === 1 && variable.choices[0].code === code)) {
+        // we are deleting the last choice for this variable, so we need to remove the variable name from lookupVariables
+        if (member.lookupVariables?.includes(variable.name)) {
+          member.lookupVariables.remove(variable.name);
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        changedMembers.push(member);
+      }
     });
-  
+
     return changedMembers;
   }
 
@@ -1245,7 +1250,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
           break;
         }
 
-        if (member.memberType === AssemblyMemberType.Lookup && member.lookupVariables.includes(row.name)) {
+        if (member.memberType === AssemblyMemberType.Lookup && member.lookupVariables?.includes(variable.name)) {
           variableInUseAsSpecification = true;
           break;
         }

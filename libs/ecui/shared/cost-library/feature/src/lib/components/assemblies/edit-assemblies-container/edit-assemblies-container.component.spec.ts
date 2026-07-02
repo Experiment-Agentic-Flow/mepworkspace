@@ -1010,132 +1010,312 @@ describe(EditAssembliesContainerComponent.name, () => {
     });
   });
 
+  // Shared fixture for the variable/choice change handlers: a lookup member on two variables
+  // (size x color) with one item per cell, a lookup member with a variable assigned but no items
+  // placed yet, and a regular item member that must never be touched by lookup fix-ups.
+  function createLookupMembersFixture() {
+    const sizeVariable = new Variable("size-id", "size", "ft", [
+      { code: 11, name: "small", order: 1 } as VariableChoice,
+      { code: 12, name: "large", order: 2 } as VariableChoice
+    ]);
+    const colorVariable = new Variable("color-id", "color", "ea", [
+      { code: 21, name: "red", order: 1 } as VariableChoice,
+      { code: 22, name: "blue", order: 2 } as VariableChoice
+    ]);
+
+    const createItem = (id: string, itemId: string, specifications: AssemblyMemberItemSpecification[]) => {
+      const item = new AssemblyMemberItem();
+      item.id = id;
+      item.itemId = itemId;
+      item.specifications = specifications;
+      return item;
+    };
+
+    const lookupMember = new AssemblyMember();
+    lookupMember.id = 'member-lookup';
+    lookupMember.description = 'lookup on size and color';
+    lookupMember.memberType = AssemblyMemberType.Lookup;
+    lookupMember.lookupVariables = ['size', 'color'];
+    lookupMember.items = [
+      createItem('a', 'costItemA', [new AssemblyMemberItemSpecification('size', 11, 'small'), new AssemblyMemberItemSpecification('color', 21, 'red')]),
+      createItem('b', 'costItemB', [new AssemblyMemberItemSpecification('size', 11, 'small'), new AssemblyMemberItemSpecification('color', 22, 'blue')]),
+      createItem('c', 'costItemC', [new AssemblyMemberItemSpecification('size', 12, 'large'), new AssemblyMemberItemSpecification('color', 21, 'red')]),
+      createItem('d', 'costItemD', [new AssemblyMemberItemSpecification('size', 12, 'large'), new AssemblyMemberItemSpecification('color', 22, 'blue')]),
+    ];
+
+    const emptyLookupMember = new AssemblyMember();
+    emptyLookupMember.id = 'member-empty-lookup';
+    emptyLookupMember.description = 'lookup on size with no items yet';
+    emptyLookupMember.memberType = AssemblyMemberType.Lookup;
+    emptyLookupMember.lookupVariables = ['size'];
+    emptyLookupMember.items = [];
+
+    const itemMember = new AssemblyMember();
+    itemMember.id = 'member-item';
+    itemMember.description = 'regular item member';
+    itemMember.memberType = AssemblyMemberType.Item;
+    itemMember.lookupVariables = undefined; // a locally added member has no lookupVariables yet
+    itemMember.items = [createItem('x', 'costItemX', [])];
+
+    return { sizeVariable, colorVariable, lookupMember, emptyLookupMember, itemMember };
+  }
+
+  const expectedSpec = (variableName: string, choiceCode: number, choiceName: string) => ({ variableName, choiceCode, choiceName });
+
+  const expectedEmptyLookupMember = (lookupVariables: string[] = ['size']) => ({
+    id: 'member-empty-lookup',
+    description: 'lookup on size with no items yet',
+    memberType: AssemblyMemberType.Lookup,
+    lookupVariables,
+    items: [],
+  });
+
+  const expectedItemMember = () => ({
+    id: 'member-item',
+    description: 'regular item member',
+    memberType: AssemblyMemberType.Item,
+    items: [{ id: 'x', itemId: 'costItemX', specifications: [] }],
+  });
+
   describe('onChangedVariable', () => {
-    let variable1: Variable;
-    let assemblyMember: AssemblyMember;
-    let item: AssemblyMemberItem;
+    let sizeVariable: Variable;
+    let colorVariable: Variable;
+    let lookupMember: AssemblyMember;
+    let emptyLookupMember: AssemblyMember;
+    let itemMember: AssemblyMember;
 
     beforeEach(() => {
-      variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
-      component.assemblyVariable = variable1;
-      component.assemblyVariables = [component.assemblyVariable];
-
-      assemblyMember = new AssemblyMember();
-      item = new AssemblyMemberItem();
-  
-      assemblyMember.id = '2';
-      assemblyMember.description = 'desc';
-      assemblyMember.memberType = AssemblyMemberType.Lookup;
-      
-      item.id = '1';
-      item.itemId = 'itemId1';
-  
-      item.specifications = [
-        new AssemblyMemberItemSpecification(variable1.name, 11, 'one 1'),
-        new AssemblyMemberItemSpecification(variable1.name, 12, 'one 2')
-      ];
-      
-      assemblyMember.lookupVariables = [variable1.name];
-      assemblyMember.items = [item]
-  
-      component.assemblyMembers = [assemblyMember];
+      ({ sizeVariable, colorVariable, lookupMember, emptyLookupMember, itemMember } = createLookupMembersFixture());
+      component.assemblyVariable = sizeVariable;
+      component.assemblyVariables = [sizeVariable, colorVariable];
+      component.assemblyMembers = [lookupMember, emptyLookupMember, itemMember];
     });
 
-    it('should change variable name and member lookupVariables should get fixed up ', () => {
+    // a variable name change sets updateVariable, so saveAssembly rebuilds assemblyMembers from
+    // the assembly dto: item ids become fresh guids and missing string fields are normalized to ""
+    const rebuiltItem = (itemId: string, specifications: object[]) => ({
+      id: expect.any(String),
+      itemId,
+      costLibraryItemCode: '',
+      costLibraryItemDescription: '',
+      costLibraryItemUnit: '',
+      specifications,
+    });
+
+    const expectedRebuiltMembers = (sizeName: string) => [
+      {
+        id: 'member-lookup',
+        description: 'lookup on size and color',
+        unit: '',
+        memberType: AssemblyMemberType.Lookup,
+        lookupVariables: [sizeName, 'color'],
+        formulaDefinition: '',
+        formulaMetaData: new FormulaMetaData(),
+        items: [
+          rebuiltItem('costItemA', [expectedSpec(sizeName, 11, 'small'), expectedSpec('color', 21, 'red')]),
+          rebuiltItem('costItemB', [expectedSpec(sizeName, 11, 'small'), expectedSpec('color', 22, 'blue')]),
+          rebuiltItem('costItemC', [expectedSpec(sizeName, 12, 'large'), expectedSpec('color', 21, 'red')]),
+          rebuiltItem('costItemD', [expectedSpec(sizeName, 12, 'large'), expectedSpec('color', 22, 'blue')]),
+        ],
+      },
+      {
+        id: 'member-empty-lookup',
+        description: 'lookup on size with no items yet',
+        unit: '',
+        memberType: AssemblyMemberType.Lookup,
+        lookupVariables: [sizeName],
+        formulaDefinition: '',
+        formulaMetaData: new FormulaMetaData(),
+        items: [],
+      },
+      {
+        id: 'member-item',
+        description: 'regular item member',
+        unit: '',
+        memberType: AssemblyMemberType.Item,
+        lookupVariables: [],
+        formulaDefinition: '',
+        formulaMetaData: new FormulaMetaData(),
+        costLibraryItemCode: '',
+        costLibraryItemDescription: '',
+        items: [rebuiltItem('costItemX', [])],
+      },
+    ];
+
+    it('should rename the variable in specifications and lookupVariables of every member that uses it, leaving everything else untouched', () => {
       const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyPatch = jest.spyOn(component, 'patchUpdateToAssembly');
       const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
-      const newName = variable1.name + '_2'
-      component.onChangedVariable({ id: variable1.id,  fieldName: 'name',  oldValue: variable1.name, newValue: newName });
-      expect(component.assemblyMembers[0].items[0].specifications[0].variableName).toBe(newName);
-      expect(component.assemblyMembers[0].items[0].specifications[1].variableName).toBe(newName);
-      expect(component.assemblyMembers[0].lookupVariables[0]).toBe(newName);
-      expect(spyVar).toHaveBeenCalledTimes(0);
+
+      component.onChangedVariable({ id: sizeVariable.id, fieldName: 'name', oldValue: 'size', newValue: 'size_2' });
+
+      expect(component.assemblyVariables[0]).toEqual({
+        id: 'size-id',
+        name: 'size_2',
+        unit: 'ft',
+        choices: [
+          { code: 11, name: 'small', order: 1 },
+          { code: 12, name: 'large', order: 2 },
+        ],
+      });
+
+      expect(component.assemblyMembers).toEqual(expectedRebuiltMembers('size_2'));
+
       expect(spyMembers).toHaveBeenCalledTimes(1);
+      expect(spyMembers).toHaveBeenCalledWith([lookupMember, emptyLookupMember], sizeVariable);
+      expect(spyVar).toHaveBeenCalledTimes(0);
+      expect(spyPatch).toHaveBeenCalledTimes(0);
     });
 
-    it('should change variable2 name and for the member lookupVariables that do not use variable2, they should not get fixed up ', () => {
-      const spyVar = jest.spyOn(component, 'patchUpdateToAssembly');
+    it('should not touch any member when the renamed variable is not referenced by any lookup table', () => {
+      const spyPatch = jest.spyOn(component, 'patchUpdateToAssembly');
       const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
-      const variable2 = new Variable("id2", "threeChoices", "ft", [{ code: 21, name: "two 1"} as VariableChoice, { code: 22, name: "two 2"} as VariableChoice, {code: 23, name: "two 3"} as VariableChoice]);
-      component.assemblyVariables.push(variable2);
-      component.assemblyVariable = variable2;
+      const unusedVariable = new Variable('unused-id', 'unused', 'ft', [{ code: 31, name: 'u 1', order: 1 } as VariableChoice]);
+      component.assemblyVariables.push(unusedVariable);
+      component.assemblyVariable = unusedVariable;
 
-      const newName = variable2.name + '_2'
-      component.onChangedVariable({ id: variable2.id,  fieldName: 'name',  oldValue: variable2.name, newValue: newName });
-      expect(component.assemblyMembers[0].items[0].specifications[0].variableName).toBe(variable1.name);
-      expect(component.assemblyMembers[0].items[0].specifications[1].variableName).toBe(variable1.name);
-      expect(component.assemblyMembers[0].lookupVariables[0]).toBe(variable1.name);
-      expect(spyVar).toHaveBeenCalledTimes(1);
+      component.onChangedVariable({ id: unusedVariable.id, fieldName: 'name', oldValue: 'unused', newValue: 'unused_2' });
+
+      expect(component.assemblyVariables[2]).toEqual({
+        id: 'unused-id',
+        name: 'unused_2',
+        unit: 'ft',
+        choices: [{ code: 31, name: 'u 1', order: 1 }],
+      });
+      expect(component.assemblyMembers).toEqual(expectedRebuiltMembers('size'));
       expect(spyMembers).toHaveBeenCalledTimes(0);
-    });    
+      expect(spyPatch).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('onChangedVariableChoice', () => {
-    let variable1: Variable;
-    let assemblyMember: AssemblyMember;
-    let item: AssemblyMemberItem;
+    let sizeVariable: Variable;
+    let colorVariable: Variable;
+    let lookupMember: AssemblyMember;
+    let emptyLookupMember: AssemblyMember;
+    let itemMember: AssemblyMember;
 
     beforeEach(() => {
-      variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
-      component.assemblyVariable = variable1;
-      component.assemblyVariables = [component.assemblyVariable];
-
-      assemblyMember = new AssemblyMember();
-      item = new AssemblyMemberItem();
-  
-      assemblyMember.id = '2';
-      assemblyMember.description = 'desc';
-      assemblyMember.memberType = AssemblyMemberType.Lookup;
-      
-      item.id = '1';
-      item.itemId = 'itemId1';
-  
-      item.specifications = [
-        new AssemblyMemberItemSpecification(variable1.name, 11, 'one 1'),
-        new AssemblyMemberItemSpecification(variable1.name, 12, 'one 2')
-      ];
-      
-      assemblyMember.lookupVariables = [variable1.name];
-      assemblyMember.items = [item]
-  
-      component.assemblyMembers = [assemblyMember];
+      ({ sizeVariable, colorVariable, lookupMember, emptyLookupMember, itemMember } = createLookupMembersFixture());
+      component.assemblyVariable = sizeVariable;
+      component.assemblyVariables = [sizeVariable, colorVariable];
+      component.assemblyMembers = [lookupMember, emptyLookupMember, itemMember];
     });
 
-    it('should change code', () => {
-      component.onChangedVariableChoice({ code: 11, fieldName: 'code',  oldValue: 11, newValue: 111 });
-      expect(component.assemblyVariable.choices[0].code).toBe(111);
-      expect(component.assemblyMembers[0].items[0].specifications[0].choiceCode).toBe(111);
+    it('should change the choice code and update every specification that references it, leaving everything else untouched', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+
+      component.onChangedVariableChoice({ code: 11, fieldName: 'code', oldValue: 11, newValue: 111 });
+
+      expect(component.assemblyVariable.choices).toEqual([
+        { code: 111, name: 'small', order: 1 },
+        { code: 12, name: 'large', order: 2 },
+      ]);
+
+      expect(component.assemblyMembers).toEqual([
+        {
+          id: 'member-lookup',
+          description: 'lookup on size and color',
+          memberType: AssemblyMemberType.Lookup,
+          lookupVariables: ['size', 'color'],
+          items: [
+            { id: 'a', itemId: 'costItemA', specifications: [expectedSpec('size', 111, 'small'), expectedSpec('color', 21, 'red')] },
+            { id: 'b', itemId: 'costItemB', specifications: [expectedSpec('size', 111, 'small'), expectedSpec('color', 22, 'blue')] },
+            { id: 'c', itemId: 'costItemC', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 21, 'red')] },
+            { id: 'd', itemId: 'costItemD', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')] },
+          ],
+        },
+        expectedEmptyLookupMember(),
+        expectedItemMember(),
+      ]);
+
+      expect(spyMembers).toHaveBeenCalledTimes(1);
+      expect(spyMembers).toHaveBeenCalledWith([lookupMember], sizeVariable);
+      expect(spyVar).toHaveBeenCalledTimes(0);
     });
 
-    it('should change name', () => {
-      component.onChangedVariableChoice({ code: 11, fieldName: 'name',  oldValue: "one 1", newValue: "oneone 11" });
-      expect(component.assemblyVariable.choices[0].name).toBe("oneone 11");
-      expect(component.assemblyMembers[0].items[0].specifications[0].choiceName).toBe("oneone 11");
+    it('should change the choice name and update every specification that references it, leaving everything else untouched', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+
+      component.onChangedVariableChoice({ code: 11, fieldName: 'name', oldValue: 'small', newValue: 'tiny' });
+
+      expect(component.assemblyVariable.choices).toEqual([
+        { code: 11, name: 'tiny', order: 1 },
+        { code: 12, name: 'large', order: 2 },
+      ]);
+
+      expect(component.assemblyMembers).toEqual([
+        {
+          id: 'member-lookup',
+          description: 'lookup on size and color',
+          memberType: AssemblyMemberType.Lookup,
+          lookupVariables: ['size', 'color'],
+          items: [
+            { id: 'a', itemId: 'costItemA', specifications: [expectedSpec('size', 11, 'tiny'), expectedSpec('color', 21, 'red')] },
+            { id: 'b', itemId: 'costItemB', specifications: [expectedSpec('size', 11, 'tiny'), expectedSpec('color', 22, 'blue')] },
+            { id: 'c', itemId: 'costItemC', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 21, 'red')] },
+            { id: 'd', itemId: 'costItemD', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')] },
+          ],
+        },
+        expectedEmptyLookupMember(),
+        expectedItemMember(),
+      ]);
+
+      expect(spyMembers).toHaveBeenCalledTimes(1);
+      expect(spyMembers).toHaveBeenCalledWith([lookupMember], sizeVariable);
+      expect(spyVar).toHaveBeenCalledTimes(0);
     });
 
-    it('should change name but not fix member if not used', () => {
-      component.assemblyMembers[0].items[0].specifications[0].choiceCode = 999;      
-      component.assemblyMembers[0].items[0].specifications[0].choiceName = "keep";      
-      component.onChangedVariableChoice({ code: 11, fieldName: 'name',  oldValue: "one 1", newValue: "oneone 11" });
-      expect(component.assemblyVariable.choices[0].name).toBe("oneone 11");
-      expect(component.assemblyMembers[0].items[0].specifications[0].choiceCode).toBe(999);
-      expect(component.assemblyMembers[0].items[0].specifications[0].choiceName).toBe("keep");
+    it('should update only the variable when the changed choice is not referenced by any specification', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+      const finishVariable = new Variable('finish-id', 'finish', 'ea', [{ code: 41, name: 'matte', order: 1 } as VariableChoice]);
+      component.assemblyVariables.push(finishVariable);
+      component.assemblyVariable = finishVariable;
+      itemMember.items[0].specifications = undefined; // items without specifications must be skipped, not crash
+      const membersBefore = JSON.parse(JSON.stringify(component.assemblyMembers));
+
+      component.onChangedVariableChoice({ code: 41, fieldName: 'code', oldValue: 41, newValue: 42 });
+
+      expect(component.assemblyVariable.choices).toEqual([{ code: 42, name: 'matte', order: 1 }]);
+      expect(component.assemblyMembers).toEqual(membersBefore);
+      expect(spyVar).toHaveBeenCalledTimes(1);
+      expect(spyVar).toHaveBeenCalledWith('finish-id');
+      expect(spyMembers).toHaveBeenCalledTimes(0);
     });
 
-    it('should change code but not fix member if not used', () => {
-      component.assemblyMembers[0].items[0].specifications[0].choiceCode = 999;      
-      component.assemblyMembers[0].items[0].specifications[0].choiceName = "keep";      
-      component.onChangedVariableChoice({ code: 11, fieldName: 'code',  oldValue: 11, newValue: 22 });
-      expect(component.assemblyVariable.choices[0].code).toBe(22);
-      expect(component.assemblyMembers[0].items[0].specifications[0].choiceCode).toBe(999);
-      expect(component.assemblyMembers[0].items[0].specifications[0].choiceName).toBe("keep");
+    it('should update only the variable when the renamed choice is not referenced by any specification', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+      const finishVariable = new Variable('finish-id', 'finish', 'ea', [{ code: 41, name: 'matte', order: 1 } as VariableChoice]);
+      component.assemblyVariables.push(finishVariable);
+      component.assemblyVariable = finishVariable;
+      const membersBefore = JSON.parse(JSON.stringify(component.assemblyMembers));
+
+      component.onChangedVariableChoice({ code: 41, fieldName: 'name', oldValue: 'matte', newValue: 'gloss' });
+
+      expect(component.assemblyVariable.choices).toEqual([{ code: 41, name: 'gloss', order: 1 }]);
+      expect(component.assemblyMembers).toEqual(membersBefore);
+      expect(spyVar).toHaveBeenCalledTimes(1);
+      expect(spyVar).toHaveBeenCalledWith('finish-id');
+      expect(spyMembers).toHaveBeenCalledTimes(0);
     });
 
-    it('should not change with no matching code', () => {
-      component.onChangedVariableChoice({ code: 11111, fieldName: 'code',  oldValue: 11, newValue: 111 });
-      expect(component.assemblyVariable.choices[0].code).toBe(11);
-      expect(component.assemblyMembers[0].items[0].specifications[0].choiceCode).toBe(11);
-    });    
+    it('should change nothing when no choice matches the code', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+      const membersBefore = JSON.parse(JSON.stringify(component.assemblyMembers));
+      const choicesBefore = JSON.parse(JSON.stringify(component.assemblyVariable.choices));
+
+      component.onChangedVariableChoice({ code: 11111, fieldName: 'code', oldValue: 11, newValue: 111 });
+
+      expect(component.assemblyVariable.choices).toEqual(choicesBefore);
+      expect(component.assemblyMembers).toEqual(membersBefore);
+      expect(spyVar).toHaveBeenCalledTimes(0);
+      expect(spyMembers).toHaveBeenCalledTimes(0);
+    });
   });
 
   describe('onReorderedVariableChoice', () => {
@@ -1172,85 +1352,139 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   describe('onDeletedVariableChoice', () => {
-    let variable1: Variable;
-    let assemblyMember: AssemblyMember;
-    let item: AssemblyMemberItem;
+    let sizeVariable: Variable;
+    let colorVariable: Variable;
+    let lookupMember: AssemblyMember;
+    let emptyLookupMember: AssemblyMember;
+    let itemMember: AssemblyMember;
 
     beforeEach(() => {
-      variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
-      component.assemblyVariable = variable1;
-      component.assemblyVariables = [component.assemblyVariable];
-
-      assemblyMember = new AssemblyMember();
-      item = new AssemblyMemberItem();
-  
-      assemblyMember.id = '2';
-      assemblyMember.description = 'desc';
-      assemblyMember.memberType = AssemblyMemberType.Lookup;
-      
-      item.id = '1';
-      item.itemId = 'itemId1';
-  
-      item.specifications = [
-        new AssemblyMemberItemSpecification(variable1.name, 11, 'one 1'),
-        new AssemblyMemberItemSpecification(variable1.name, 12, 'one 2')
-      ];
-      
-      assemblyMember.lookupVariables = [variable1.name];
-      assemblyMember.items = [item]
-  
-      component.assemblyMembers = [assemblyMember];
+      ({ sizeVariable, colorVariable, lookupMember, emptyLookupMember, itemMember } = createLookupMembersFixture());
+      component.assemblyVariable = sizeVariable;
+      component.assemblyVariables = [sizeVariable, colorVariable];
+      component.assemblyMembers = [lookupMember, emptyLookupMember, itemMember];
     });
 
-    it('should delete choice and cleanup member by removing one specification', () => {
+    it('should delete the choice and remove the items assigned to its lookup cells, keeping all other cells intact', () => {
       const spyVar = jest.spyOn(component, 'patchUpdateVariable');
       const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+
       component.onDeletedVariableChoice(11);
-      expect(component.assemblyVariable.choices.length).toBe(1);
-      expect(component.assemblyVariable.choices[0].code).toBe(12);
 
-      expect(component.assemblyMembers[0].items[0].specifications.length).toBe(1);
-      expect(component.assemblyMembers[0].items[0].specifications[0].choiceCode).toBe(12);
-      expect(component.assemblyMembers[0].lookupVariables.length).toBe(1);
-      expect(spyVar).toHaveBeenCalledTimes(0);
+      expect(component.assemblyVariable.choices).toEqual([{ code: 12, name: 'large', order: 2 }]);
+
+      expect(component.assemblyMembers).toEqual([
+        {
+          id: 'member-lookup',
+          description: 'lookup on size and color',
+          memberType: AssemblyMemberType.Lookup,
+          lookupVariables: ['size', 'color'],
+          items: [
+            { id: 'c', itemId: 'costItemC', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 21, 'red')] },
+            { id: 'd', itemId: 'costItemD', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')] },
+          ],
+        },
+        expectedEmptyLookupMember(),
+        expectedItemMember(),
+      ]);
+
       expect(spyMembers).toHaveBeenCalledTimes(1);
+      expect(spyMembers).toHaveBeenCalledWith([lookupMember], sizeVariable);
+      expect(spyVar).toHaveBeenCalledTimes(0);
     });
 
-    it('should not call patchUpdateMembersAndVariableToAssembly if no members were updated', () => {
-      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
-      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
-      const variable2 = new Variable("id2", "threeChoices", "ft", [{ code: 21, name: "two 1"} as VariableChoice, { code: 22, name: "two 2"} as VariableChoice, {code: 23, name: "two 3"} as VariableChoice]);
-      component.assemblyVariables.push(variable2);
-      component.assemblyVariable = variable2;
+    it('should remove the items of the deleted cells when the choice belongs to the second lookup variable', () => {
+      component.assemblyVariable = colorVariable;
 
       component.onDeletedVariableChoice(21);
+
+      expect(component.assemblyVariable.choices).toEqual([{ code: 22, name: 'blue', order: 2 }]);
+
+      expect(component.assemblyMembers).toEqual([
+        {
+          id: 'member-lookup',
+          description: 'lookup on size and color',
+          memberType: AssemblyMemberType.Lookup,
+          lookupVariables: ['size', 'color'],
+          items: [
+            { id: 'b', itemId: 'costItemB', specifications: [expectedSpec('size', 11, 'small'), expectedSpec('color', 22, 'blue')] },
+            { id: 'd', itemId: 'costItemD', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')] },
+          ],
+        },
+        expectedEmptyLookupMember(),
+        expectedItemMember(),
+      ]);
+    });
+
+    it('should remove the variable from lookupVariables of every member that lists it when its last choice is deleted', () => {
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+
+      component.onDeletedVariableChoice(11);
+      component.onDeletedVariableChoice(12);
+
+      expect(component.assemblyVariable.choices).toEqual([]);
+
+      expect(component.assemblyMembers).toEqual([
+        {
+          id: 'member-lookup',
+          description: 'lookup on size and color',
+          memberType: AssemblyMemberType.Lookup,
+          lookupVariables: ['color'],
+          items: [],
+        },
+        expectedEmptyLookupMember([]),
+        expectedItemMember(),
+      ]);
+
+      expect(spyMembers).toHaveBeenCalledTimes(2);
+      expect(spyMembers).toHaveBeenNthCalledWith(1, [lookupMember], sizeVariable);
+      expect(spyMembers).toHaveBeenNthCalledWith(2, [lookupMember, emptyLookupMember], sizeVariable);
+    });
+
+    it('should not touch items that have no specifications', () => {
+      itemMember.items[0].specifications = undefined;
+
+      component.onDeletedVariableChoice(11);
+
+      expect(component.assemblyMembers[2]).toEqual({
+        id: 'member-item',
+        description: 'regular item member',
+        memberType: AssemblyMemberType.Item,
+        items: [{ id: 'x', itemId: 'costItemX' }],
+      });
+    });
+
+    it('should update only the variable when the deleted choice is not referenced by any member', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+      const finishVariable = new Variable('finish-id', 'finish', 'ea', [{ code: 41, name: 'matte', order: 1 } as VariableChoice, { code: 42, name: 'gloss', order: 2 } as VariableChoice]);
+      component.assemblyVariables.push(finishVariable);
+      component.assemblyVariable = finishVariable;
+      const membersBefore = JSON.parse(JSON.stringify(component.assemblyMembers));
+
+      component.onDeletedVariableChoice(41);
+
+      expect(component.assemblyVariable.choices).toEqual([{ code: 42, name: 'gloss', order: 2 }]);
+      expect(component.assemblyMembers).toEqual(membersBefore);
       expect(spyVar).toHaveBeenCalledTimes(1);
+      expect(spyVar).toHaveBeenCalledWith('finish-id');
       expect(spyMembers).toHaveBeenCalledTimes(0);
     });
 
+    it('should change nothing when no choice matches the code', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+      const membersBefore = JSON.parse(JSON.stringify(component.assemblyMembers));
 
-    it('should cleanup member by removing a lookupVariable entry if all choices deleted', () => {
-      component.onDeletedVariableChoice(11);
-      component.onDeletedVariableChoice(12);
-      expect(component.assemblyVariable.choices.length).toBe(0);
-
-      expect(component.assemblyMembers[0].items[0].specifications.length).toBe(0);
-      expect(component.assemblyMembers[0].lookupVariables.length).toBe(0);
-    });
-
-    it('should not cleanup member if all choices deleted but member it does not have specifications nor ref in lookupVariables', () => {
-      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');      
-      component.assemblyMembers[0].lookupVariables[0] = component.assemblyMembers[0].lookupVariables[0] + '_2';
-      component.assemblyMembers[0].items[0].specifications = undefined;
-      component.onDeletedVariableChoice(11);
-      component.onDeletedVariableChoice(12);
-      expect(component.assemblyVariable.choices.length).toBe(0);
-      expect(spyMembers).toHaveBeenCalledTimes(0);
-    });
-
-    it('should not change with no matching code', () => {
       component.onDeletedVariableChoice(1111);
-      expect(component.assemblyVariable.choices.length).toBe(2);
+
+      expect(component.assemblyVariable.choices).toEqual([
+        { code: 11, name: 'small', order: 1 },
+        { code: 12, name: 'large', order: 2 },
+      ]);
+      expect(component.assemblyMembers).toEqual(membersBefore);
+      expect(spyVar).toHaveBeenCalledTimes(0);
+      expect(spyMembers).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -2098,6 +2332,33 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(notAllowedSpy).toHaveBeenCalledWith(1);
     });
 
+    it('should not block or throw for a lookup member whose lookupVariables is still undefined', () => {
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData.variablesUsed = [];
+
+      // a locally added member switched to Lookup before any variable checkbox was ticked:
+      // lookupVariables is undefined until the assembly reloads from the service
+      const member = new AssemblyMember();
+      member.id = 'm-new-lookup';
+      member.memberType = AssemblyMemberType.Lookup;
+      member.lookupVariables = undefined;
+      component.assemblyMembers = [member];
+
+      const variable = new Variable();
+      variable.id = 'free-1';
+      variable.name = 'freeVar';
+      variable.note = 'has-detail'; // route to the confirm modal rather than an immediate delete
+      component.assemblyVariables = [variable];
+
+      const lookupNotAllowedSpy = jest.spyOn(component, 'showVariableUsedByLookupDeleteNotAllowedModal');
+      const confirmSpy = jest.spyOn(component, 'showAssemblyVariableDeleteConfirmModal');
+
+      expect(() => component.deleteAssemblyVariable(variable)).not.toThrow();
+
+      expect(lookupNotAllowedSpy).toHaveBeenCalledTimes(0);
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(component.deleteDefinedVariable).toBe(variable);
+    });
 
     it('should fall through when there are no assembly members (line 1147 false)', () => {
       component.assembly.formulaMetaData = new FormulaMetaData();
