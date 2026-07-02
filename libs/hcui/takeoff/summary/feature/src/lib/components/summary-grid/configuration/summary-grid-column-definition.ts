@@ -10,6 +10,7 @@ import {
   createRangeRule,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createNetPriceRangeValidator } from '@hcworkspace/hcui/takeoff/shared/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
@@ -29,7 +30,6 @@ import {
   LaborHoursCellTemplateComponent,
   TotalLaborHoursCellTemplateComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
-import { ValidationCallbackData } from 'devextreme-angular/common';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
@@ -333,7 +333,12 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         createCustomRule({
           message: this.translocoService.translate('summary.netPriceDiscountMultiplierRange'),
           reevaluate: true,
-          validationCallback: this.validateNetPriceWithinDiscountMultiplierRange.bind(this),
+          validationCallback: createNetPriceRangeValidator({
+            translocoService: this.translocoService,
+            translocoLocaleService: this.translocoLocaleService,
+            translationKey: 'summary.netPriceDiscountMultiplierRange',
+            shouldSkip: (data: any) => data?.isDesignation && !this.isEditableDesignation(data),
+          }),
         }),
       ],
       allowFiltering: true,
@@ -446,26 +451,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       maximumFractionDigits,
     });
 
-  private getMaxNetPrice(unitPrice: number | null | undefined): number {
-    return Math.max((unitPrice ?? 0) * 10, 0);
-  }
-
-  private validateNetPriceWithinDiscountMultiplierRange(event: ValidationCallbackData): boolean {
-    if (
-      event.value == null ||
-      (event.data?.isDesignation && !this.isEditableDesignation(event.data)) ||
-      (event.data?.unitPrice ?? 0) <= 0
-    ) {
-      return true;
-    }
-
-    const maxNetPrice = this.getMaxNetPrice(event.data?.unitPrice);
-    event.rule.message = this.translocoService.translate('summary.netPriceDiscountMultiplierRange', {
-      maxNetPrice: this.localizeNumber(maxNetPrice, 2, 2),
-    });
-
-    return event.value <= maxNetPrice;
-  }
 
   formatWbsField(defaultTreeName: string) {
     return defaultTreeName === 'Work Breakdown'

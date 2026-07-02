@@ -10,6 +10,7 @@ import {
   createRangeRule,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createNetPriceRangeValidator } from '@hcworkspace/hcui/takeoff/shared/util';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent } from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService } from '@jsverse/transloco';
@@ -24,7 +25,6 @@ import {
   LaborHoursCellTemplateComponent,
   TotalLaborHoursCellTemplateComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
-import { ValidationCallbackData } from 'devextreme-angular/common';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -215,7 +215,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
       createCustomRule({
         message: this.translocoService.translate('estimateTakeoffFeature.netPriceDiscountMultiplierRange'),
         reevaluate: true,
-        validationCallback: this.validateNetPriceWithinDiscountMultiplierRange.bind(this),
+        validationCallback: createNetPriceRangeValidator({
+          translocoService: this.translocoService,
+          translocoLocaleService: this.translocoLocaleService,
+          translationKey: 'estimateTakeoffFeature.netPriceDiscountMultiplierRange',
+        }),
       }),
     ],
     width: 50,
@@ -316,22 +320,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       maximumFractionDigits,
     });
 
-  private getMaxNetPrice(unitPrice: number | null | undefined): number {
-    return Math.max((unitPrice ?? 0) * 10, 0);
-  }
-
-  private validateNetPriceWithinDiscountMultiplierRange(event: ValidationCallbackData): boolean {
-    if (event.value == null || (event.data?.unitPrice ?? 0) <= 0) {
-      return true;
-    }
-
-    const maxNetPrice = this.getMaxNetPrice(event.data?.unitPrice);
-    event.rule.message = this.translocoService.translate('estimateTakeoffFeature.netPriceDiscountMultiplierRange', {
-      maxNetPrice: this.localizeNumber(maxNetPrice, 2, 2),
-    });
-
-    return event.value <= maxNetPrice;
-  }
 
   validateAssemblyQuantity(eventArg) {
     if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {
