@@ -330,4 +330,13 @@ export class AutocountReviewPanelComponent {
     const currentState = this.addingMissedSymbolsSwitch.value;
     this.onToggleAddingMissedSymbols({ value: !currentState });
   }
+
+  onViewToggleChanged(isDrawingActive: boolean): void {
+    if (isDrawingActive) {
+      this.onReviewOnDrawing();
+    } else {
+      this.onReviewInGrid();
+    }
+  }
 }
+

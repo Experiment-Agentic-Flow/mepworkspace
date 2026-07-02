@@ -80,64 +80,11 @@ i[role='button'] {
   margin-left: 8px;
 }
 
-  .view-toggle {
-    display: flex;
-    margin-left: auto;
-    border: 1px solid var(--modus-border-color, #d0d0d0);
-    border-radius: 6px;
-    overflow: hidden;
-    align-self: center;
-    flex-shrink: 0;
-
-  }
-
-  .view-toggle-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 32px;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    box-shadow: inset 0 0 3.8px 0 0.16;
-    background: $col_neutral_gray_1;
-
-    &__side {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 24px;
-      width: 24px;
-      border-radius: 4px;
-      transition: background 0.2s ease;
-
-      img {
-        width: 16px;
-        height: 16px;
-        display: block;
-      }
-    }
-
-    .view-toggle-btn__side--drawing:hover {
-      background: $col_neutral_gray_0;
-    }
-    .view-toggle-btn__side--grid:hover {
-      background: $col_neutral_gray_0;
-    }
-
-    &.active {
-      .view-toggle-btn__side--drawing {
-        background: $col_neutral_white;
-      }
-    }
-
-    &:not(.active) {
-      .view-toggle-btn__side--grid {
-        background: $col_neutral_white;
-      }
-    }
-  }
+.view-toggle {
+  margin-left: auto;
+  align-self: center;
+  flex-shrink: 0;
+}
 
 hr {
   border: none;
