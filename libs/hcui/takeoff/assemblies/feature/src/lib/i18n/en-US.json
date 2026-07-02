@@ -27,7 +27,14 @@
       "howMany": "How Many",
       "howOften": "How Often",
       "quantity": "Quantity",
-      "price": "Price"
+      "price": "Price",
+      "labor": "Labor (hrs)",
+      "wireAllowance": "Wire Allowance (ft)",
+      "runsToFill": "# runs to Fill",
+      "lengthMultiplier": "# conductors",
+      "parallelRuns": "Parallel Runs",
+      "count": "Count",
+      "lengthAddition": "Length"
     },
     "gridColumnTooltips": {
       "base": "Which takeoff value (Length or Count) will the \"Quantity\" calculation be based on for each item",
