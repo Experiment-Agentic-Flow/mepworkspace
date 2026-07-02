@@ -3,7 +3,7 @@
     "csvImport": {
       "title": "Fichier d'importation",
       "description": "Importer des éléments externes dans la bibliothèque d'éléments.",
-      "downloadCsvTemplate": "Télécharger le modèle CSV"
+      "downloadCsvGuide": "Télécharger le guide CSV"
     },
     "accubidClassicImport": {
       "title": "Fichier d'importation",
