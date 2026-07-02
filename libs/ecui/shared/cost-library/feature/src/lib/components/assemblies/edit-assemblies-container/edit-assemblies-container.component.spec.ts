@@ -16,6 +16,8 @@ import {
   AssembliesFacade,
   AssemblyToggleItem,
   BrowserListItem,
+  AssemblyMemberItem,
+  AssemblyMemberItemSpecification,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -1008,28 +1010,131 @@ describe(EditAssembliesContainerComponent.name, () => {
     });
   });
 
-  describe('onChangedVariableChoice', () => {
+  describe('onChangedVariable', () => {
     let variable1: Variable;
+    let assemblyMember: AssemblyMember;
+    let item: AssemblyMemberItem;
 
     beforeEach(() => {
       variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
       component.assemblyVariable = variable1;
       component.assemblyVariables = [component.assemblyVariable];
+
+      assemblyMember = new AssemblyMember();
+      item = new AssemblyMemberItem();
+  
+      assemblyMember.id = '2';
+      assemblyMember.description = 'desc';
+      assemblyMember.memberType = AssemblyMemberType.Lookup;
+      
+      item.id = '1';
+      item.itemId = 'itemId1';
+  
+      item.specifications = [
+        new AssemblyMemberItemSpecification(variable1.name, 11, 'one 1'),
+        new AssemblyMemberItemSpecification(variable1.name, 12, 'one 2')
+      ];
+      
+      assemblyMember.lookupVariables = [variable1.name];
+      assemblyMember.items = [item]
+  
+      component.assemblyMembers = [assemblyMember];
+    });
+
+    it('should change variable name and member lookupVariables should get fixed up ', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+      const newName = variable1.name + '_2'
+      component.onChangedVariable({ id: variable1.id,  fieldName: 'name',  oldValue: variable1.name, newValue: newName });
+      expect(component.assemblyMembers[0].items[0].specifications[0].variableName).toBe(newName);
+      expect(component.assemblyMembers[0].items[0].specifications[1].variableName).toBe(newName);
+      expect(component.assemblyMembers[0].lookupVariables[0]).toBe(newName);
+      expect(spyVar).toHaveBeenCalledTimes(0);
+      expect(spyMembers).toHaveBeenCalledTimes(1);
+    });
+
+    it('should change variable2 name and for the member lookupVariables that do not use variable2, they should not get fixed up ', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateToAssembly');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+      const variable2 = new Variable("id2", "threeChoices", "ft", [{ code: 21, name: "two 1"} as VariableChoice, { code: 22, name: "two 2"} as VariableChoice, {code: 23, name: "two 3"} as VariableChoice]);
+      component.assemblyVariables.push(variable2);
+      component.assemblyVariable = variable2;
+
+      const newName = variable2.name + '_2'
+      component.onChangedVariable({ id: variable2.id,  fieldName: 'name',  oldValue: variable2.name, newValue: newName });
+      expect(component.assemblyMembers[0].items[0].specifications[0].variableName).toBe(variable1.name);
+      expect(component.assemblyMembers[0].items[0].specifications[1].variableName).toBe(variable1.name);
+      expect(component.assemblyMembers[0].lookupVariables[0]).toBe(variable1.name);
+      expect(spyVar).toHaveBeenCalledTimes(1);
+      expect(spyMembers).toHaveBeenCalledTimes(0);
+    });    
+  });
+
+  describe('onChangedVariableChoice', () => {
+    let variable1: Variable;
+    let assemblyMember: AssemblyMember;
+    let item: AssemblyMemberItem;
+
+    beforeEach(() => {
+      variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
+      component.assemblyVariable = variable1;
+      component.assemblyVariables = [component.assemblyVariable];
+
+      assemblyMember = new AssemblyMember();
+      item = new AssemblyMemberItem();
+  
+      assemblyMember.id = '2';
+      assemblyMember.description = 'desc';
+      assemblyMember.memberType = AssemblyMemberType.Lookup;
+      
+      item.id = '1';
+      item.itemId = 'itemId1';
+  
+      item.specifications = [
+        new AssemblyMemberItemSpecification(variable1.name, 11, 'one 1'),
+        new AssemblyMemberItemSpecification(variable1.name, 12, 'one 2')
+      ];
+      
+      assemblyMember.lookupVariables = [variable1.name];
+      assemblyMember.items = [item]
+  
+      component.assemblyMembers = [assemblyMember];
     });
 
     it('should change code', () => {
       component.onChangedVariableChoice({ code: 11, fieldName: 'code',  oldValue: 11, newValue: 111 });
       expect(component.assemblyVariable.choices[0].code).toBe(111);
+      expect(component.assemblyMembers[0].items[0].specifications[0].choiceCode).toBe(111);
     });
 
     it('should change name', () => {
       component.onChangedVariableChoice({ code: 11, fieldName: 'name',  oldValue: "one 1", newValue: "oneone 11" });
       expect(component.assemblyVariable.choices[0].name).toBe("oneone 11");
+      expect(component.assemblyMembers[0].items[0].specifications[0].choiceName).toBe("oneone 11");
+    });
+
+    it('should change name but not fix member if not used', () => {
+      component.assemblyMembers[0].items[0].specifications[0].choiceCode = 999;      
+      component.assemblyMembers[0].items[0].specifications[0].choiceName = "keep";      
+      component.onChangedVariableChoice({ code: 11, fieldName: 'name',  oldValue: "one 1", newValue: "oneone 11" });
+      expect(component.assemblyVariable.choices[0].name).toBe("oneone 11");
+      expect(component.assemblyMembers[0].items[0].specifications[0].choiceCode).toBe(999);
+      expect(component.assemblyMembers[0].items[0].specifications[0].choiceName).toBe("keep");
+    });
+
+    it('should change code but not fix member if not used', () => {
+      component.assemblyMembers[0].items[0].specifications[0].choiceCode = 999;      
+      component.assemblyMembers[0].items[0].specifications[0].choiceName = "keep";      
+      component.onChangedVariableChoice({ code: 11, fieldName: 'code',  oldValue: 11, newValue: 22 });
+      expect(component.assemblyVariable.choices[0].code).toBe(22);
+      expect(component.assemblyMembers[0].items[0].specifications[0].choiceCode).toBe(999);
+      expect(component.assemblyMembers[0].items[0].specifications[0].choiceName).toBe("keep");
     });
 
     it('should not change with no matching code', () => {
       component.onChangedVariableChoice({ code: 11111, fieldName: 'code',  oldValue: 11, newValue: 111 });
       expect(component.assemblyVariable.choices[0].code).toBe(11);
+      expect(component.assemblyMembers[0].items[0].specifications[0].choiceCode).toBe(11);
     });    
   });
 
@@ -1068,17 +1173,79 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   describe('onDeletedVariableChoice', () => {
     let variable1: Variable;
+    let assemblyMember: AssemblyMember;
+    let item: AssemblyMemberItem;
 
     beforeEach(() => {
       variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
       component.assemblyVariable = variable1;
       component.assemblyVariables = [component.assemblyVariable];
+
+      assemblyMember = new AssemblyMember();
+      item = new AssemblyMemberItem();
+  
+      assemblyMember.id = '2';
+      assemblyMember.description = 'desc';
+      assemblyMember.memberType = AssemblyMemberType.Lookup;
+      
+      item.id = '1';
+      item.itemId = 'itemId1';
+  
+      item.specifications = [
+        new AssemblyMemberItemSpecification(variable1.name, 11, 'one 1'),
+        new AssemblyMemberItemSpecification(variable1.name, 12, 'one 2')
+      ];
+      
+      assemblyMember.lookupVariables = [variable1.name];
+      assemblyMember.items = [item]
+  
+      component.assemblyMembers = [assemblyMember];
     });
 
-    it('should delete', () => {
+    it('should delete choice and cleanup member by removing one specification', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
       component.onDeletedVariableChoice(11);
       expect(component.assemblyVariable.choices.length).toBe(1);
       expect(component.assemblyVariable.choices[0].code).toBe(12);
+
+      expect(component.assemblyMembers[0].items[0].specifications.length).toBe(1);
+      expect(component.assemblyMembers[0].items[0].specifications[0].choiceCode).toBe(12);
+      expect(component.assemblyMembers[0].lookupVariables.length).toBe(1);
+      expect(spyVar).toHaveBeenCalledTimes(0);
+      expect(spyMembers).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call patchUpdateMembersAndVariableToAssembly if no members were updated', () => {
+      const spyVar = jest.spyOn(component, 'patchUpdateVariable');
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');
+      const variable2 = new Variable("id2", "threeChoices", "ft", [{ code: 21, name: "two 1"} as VariableChoice, { code: 22, name: "two 2"} as VariableChoice, {code: 23, name: "two 3"} as VariableChoice]);
+      component.assemblyVariables.push(variable2);
+      component.assemblyVariable = variable2;
+
+      component.onDeletedVariableChoice(21);
+      expect(spyVar).toHaveBeenCalledTimes(1);
+      expect(spyMembers).toHaveBeenCalledTimes(0);
+    });
+
+
+    it('should cleanup member by removing a lookupVariable entry if all choices deleted', () => {
+      component.onDeletedVariableChoice(11);
+      component.onDeletedVariableChoice(12);
+      expect(component.assemblyVariable.choices.length).toBe(0);
+
+      expect(component.assemblyMembers[0].items[0].specifications.length).toBe(0);
+      expect(component.assemblyMembers[0].lookupVariables.length).toBe(0);
+    });
+
+    it('should not cleanup member if all choices deleted but member it does not have specifications nor ref in lookupVariables', () => {
+      const spyMembers = jest.spyOn(component, 'patchUpdateMembersAndVariableToAssembly');      
+      component.assemblyMembers[0].lookupVariables[0] = component.assemblyMembers[0].lookupVariables[0] + '_2';
+      component.assemblyMembers[0].items[0].specifications = undefined;
+      component.onDeletedVariableChoice(11);
+      component.onDeletedVariableChoice(12);
+      expect(component.assemblyVariable.choices.length).toBe(0);
+      expect(spyMembers).toHaveBeenCalledTimes(0);
     });
 
     it('should not change with no matching code', () => {
@@ -1795,21 +1962,45 @@ describe(EditAssembliesContainerComponent.name, () => {
     });
   });
 
-  describe('showAssemblyVariableDeleteNotAllowedModal', () => {
+  describe('showVariableUsedByFormulaDeleteNotAllowedModal', () => {
     it('should show the modal with member-index message', () => {
       component.assemblyVariableDeleteNotAllowedModal = new BsSimpleModalComponent();
-      const showSpy = jest.spyOn(component.assemblyVariableDeleteNotAllowedModal, 'show');
+      const spyInit = jest.spyOn(component.assemblyVariableDeleteNotAllowedModal, 'init');
 
-      component.showAssemblyVariableDeleteNotAllowedModal(2);
+      component.showVariableUsedByFormulaDeleteNotAllowedModal(2);
 
-      expect(showSpy).toHaveBeenCalled();
-      // ok click handler is a no-op
-      expect(() => component.assemblyVariableDeleteNotAllowedOkClick()).not.toThrow();
+      expect(spyInit).toHaveBeenCalledWith(expect.objectContaining({ paragraphs: expect.arrayContaining(["costLibrary.deleteVariableModalPopup.deleteConfirmationDescriptionInUseAssemblyMember"])}));
+    });
+
+    it('should show the modal with member-index 0 (assembly, not member) message', () => {
+      component.assemblyVariableDeleteNotAllowedModal = new BsSimpleModalComponent();
+      const spyInit = jest.spyOn(component.assemblyVariableDeleteNotAllowedModal, 'init');
+
+      component.showVariableUsedByFormulaDeleteNotAllowedModal(0);
+
+      expect(spyInit).toHaveBeenCalledWith(expect.objectContaining({ paragraphs: expect.arrayContaining(["costLibrary.deleteVariableModalPopup.deleteConfirmationDescriptionInUseAssembly"])}));
     });
 
     it('should skip when the modal is missing (line 1043 false)', () => {
       component.assemblyVariableDeleteNotAllowedModal = undefined as any;
-      expect(() => component.showAssemblyVariableDeleteNotAllowedModal(0)).not.toThrow();
+      expect(() => component.showVariableUsedByFormulaDeleteNotAllowedModal(0)).not.toThrow();
+      expect(component.assemblyVariableDeleteNotAllowedModal).toBeUndefined();
+    });
+  });
+
+  describe('showVariableUsedByLookupDeleteNotAllowedModal', () => {
+    it('should show the modal with member-index message', () => {
+      component.assemblyVariableDeleteNotAllowedModal = new BsSimpleModalComponent();
+      const spyInit = jest.spyOn(component.assemblyVariableDeleteNotAllowedModal, 'init');
+
+      component.showVariableUsedByLookupDeleteNotAllowedModal(2);
+
+      expect(spyInit).toHaveBeenCalledWith(expect.objectContaining({ paragraphs: expect.arrayContaining(["costLibrary.deleteVariableModalPopup.deleteConfirmationDescriptionInUseLookupAssemblyMember"])}));
+    });
+
+    it('should skip when the modal is missing (line 1043 false)', () => {
+      component.assemblyVariableDeleteNotAllowedModal = undefined as any;
+      expect(() => component.showVariableUsedByLookupDeleteNotAllowedModal(0)).not.toThrow();
       expect(component.assemblyVariableDeleteNotAllowedModal).toBeUndefined();
     });
   });
@@ -1878,12 +2069,35 @@ describe(EditAssembliesContainerComponent.name, () => {
       variable.name = 'usedVar';
       component.assemblyVariables = [variable];
 
-      const notAllowedSpy = jest.spyOn(component, 'showAssemblyVariableDeleteNotAllowedModal');
+      const notAllowedSpy = jest.spyOn(component, 'showVariableUsedByFormulaDeleteNotAllowedModal');
 
       component.deleteAssemblyVariable(variable);
 
       expect(notAllowedSpy).toHaveBeenCalledWith(1);
     });
+
+    it('should detect a variable used by a member lookup table and show the not-allowed modal', () => {
+      component.assembly.formulaMetaData = new FormulaMetaData();
+      component.assembly.formulaMetaData.variablesUsed = [];
+
+      const member = new AssemblyMember();
+      member.id = 'm-uses';
+      member.lookupVariables = ['usedVar'];
+      member.memberType = AssemblyMemberType.Lookup;
+      component.assemblyMembers = [member];
+
+      const variable = new Variable();
+      variable.id = 'used-1';
+      variable.name = 'usedVar';
+      component.assemblyVariables = [variable];
+
+      const notAllowedSpy = jest.spyOn(component, 'showVariableUsedByLookupDeleteNotAllowedModal');
+
+      component.deleteAssemblyVariable(variable);
+
+      expect(notAllowedSpy).toHaveBeenCalledWith(1);
+    });
+
 
     it('should fall through when there are no assembly members (line 1147 false)', () => {
       component.assembly.formulaMetaData = new FormulaMetaData();
