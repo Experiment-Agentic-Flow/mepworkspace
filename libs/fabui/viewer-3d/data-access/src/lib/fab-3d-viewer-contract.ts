@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /**
  * fab-3d-viewer-contract.ts
  * -----------------------------------------------------------------------------
