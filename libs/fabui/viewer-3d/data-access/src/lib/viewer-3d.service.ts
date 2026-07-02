@@ -1,20 +1,21 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ReplaySubject, firstValueFrom } from 'rxjs';
+import { Viewer3DActions } from './+state/viewer-3d.actions';
 import {
   CONTRACT_VERSION,
   FAB3D_EVENTS,
   Fab3DGuid,
   Fab3DGuidRef,
+  Fab3DInitParams,
   Fab3DMaterial,
-  Fab3DModelId,
-  Fab3DSelectionChangedDetail,
-  Fab3DModelLoadedDetail,
   Fab3DModelErrorDetail,
+  Fab3DModelId,
+  Fab3DModelLoadedDetail,
+  Fab3DSelectionChangedDetail,
   Fab3DViewerController,
   Fab3DViewerElement,
 } from './fab-3d-viewer-contract';
-import { Viewer3DActions } from './+state/viewer-3d.actions';
 
 /**
  * Runtime bridge between fabui and the federated fab-3d-viewer remote.
@@ -49,14 +50,12 @@ export class Viewer3DService {
       this.controller = controller;
       if (controller.apiVersion !== CONTRACT_VERSION) {
         console.warn(
-          `[Viewer3D] contract version mismatch - host ${CONTRACT_VERSION}, remote ${controller.apiVersion}`,
+          `[Viewer3D] contract version mismatch - host ${CONTRACT_VERSION}, remote ${controller.apiVersion}`
         );
       }
       this.logEvent('ready', { apiVersion: controller.apiVersion });
       this.ready$.next(controller);
-      this.store.dispatch(
-        Viewer3DActions.viewerReady({ apiVersion: controller.apiVersion }),
-      );
+      this.store.dispatch(Viewer3DActions.viewerReady({ apiVersion: controller.apiVersion }));
     };
 
     // The controller may already be attached if `fab3d:ready` fired before attach().
@@ -67,15 +66,12 @@ export class Viewer3DService {
     }
 
     this.addListener(FAB3D_EVENTS.selectionChanged, (event) => {
-      const { selection } = (event as CustomEvent<Fab3DSelectionChangedDetail>)
-        .detail;
+      const { selection } = (event as CustomEvent<Fab3DSelectionChangedDetail>).detail;
       this.logEvent('selection-changed', {
         guids: selection.flatMap((ref) => ref.guids),
         selection,
       });
-      this.store.dispatch(
-        Viewer3DActions.viewerSelectionChanged({ refs: selection }),
-      );
+      this.store.dispatch(Viewer3DActions.viewerSelectionChanged({ refs: selection }));
     });
     this.addListener(FAB3D_EVENTS.modelLoaded, (event) => {
       const { modelId } = (event as CustomEvent<Fab3DModelLoadedDetail>).detail;
@@ -83,8 +79,7 @@ export class Viewer3DService {
       this.store.dispatch(Viewer3DActions.modelLoaded({ modelId }));
     });
     this.addListener(FAB3D_EVENTS.modelError, (event) => {
-      const { modelId, error } = (event as CustomEvent<Fab3DModelErrorDetail>)
-        .detail;
+      const { modelId, error } = (event as CustomEvent<Fab3DModelErrorDetail>).detail;
       this.logEvent('model-error', { modelId, error });
       this.store.dispatch(Viewer3DActions.modelError({ modelId, error }));
     });
@@ -109,6 +104,11 @@ export class Viewer3DService {
   }
 
   // -- command pass-throughs (no-op until ready); each logs the send --
+  initialize(params: Fab3DInitParams): void {
+    this.logCmd('initialize', params);
+    this.controller?.initialize(params);
+  }
+
   setSelection(refs: Fab3DGuidRef[]): void {
     this.logCmd('setSelection', refs);
     this.controller?.setSelection(refs);
@@ -157,10 +157,7 @@ export class Viewer3DService {
     this.logCmd('fitToSelection');
     void this.controller?.fitToSelection();
   }
-  getProperties(
-    modelId: Fab3DModelId,
-    guid: Fab3DGuid,
-  ): Promise<unknown> | undefined {
+  getProperties(modelId: Fab3DModelId, guid: Fab3DGuid): Promise<unknown> | undefined {
     this.logCmd('getProperties', modelId, guid);
     return this.controller?.getProperties(modelId, guid);
   }
