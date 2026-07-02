@@ -2,17 +2,20 @@ import { createNetPriceRangeValidator } from './cell-validator.util';
 
 describe('cell-validator.util', () => {
   describe('createNetPriceRangeValidator', () => {
-    const setupValidator = () => {
-      const translocoService = { translate: jest.fn().mockReturnValue('translated message') } as any;
-      const translocoLocaleService = { localizeNumber: jest.fn().mockReturnValue('40.00') } as any;
+    let messageMock: jest.Mock;
 
+    beforeEach(() => {
+      jest.resetAllMocks();
+      messageMock = jest.fn().mockReturnValue('translated message');
+    });
+
+    const setupValidator = (shouldSkip?: (data: unknown) => boolean) => {
       const validator = createNetPriceRangeValidator({
-        translocoService,
-        translocoLocaleService,
-        translationKey: 'test.netPriceDiscountMultiplierRange',
+        message: messageMock,
+        shouldSkip,
       });
 
-      return { validator, translocoService, translocoLocaleService };
+      return { validator };
     };
 
     it('should return true when value is null', () => {
@@ -64,36 +67,23 @@ describe('cell-validator.util', () => {
     });
 
     it('should return false when value exceeds the discount multiplier range', () => {
-      const { validator, translocoService, translocoLocaleService } = setupValidator();
+      const { validator } = setupValidator();
       const rule = { message: '' };
 
       const result = validator({ value: 41, data: { unitPrice: 4 }, rule } as any);
 
       expect(result).toBe(false);
-      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(40, 'decimal', undefined, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
-      expect(translocoService.translate).toHaveBeenCalledWith('test.netPriceDiscountMultiplierRange', {
-        maxNetPrice: '40.00',
-      });
+      expect(messageMock).toHaveBeenCalledWith([40]);
       expect(rule.message).toBe('translated message');
     });
 
     it('should return true when shouldSkip returns true', () => {
-      const translocoService = { translate: jest.fn() } as any;
-      const translocoLocaleService = { localizeNumber: jest.fn() } as any;
-
-      const validator = createNetPriceRangeValidator({
-        translocoService,
-        translocoLocaleService,
-        translationKey: 'test.key',
-        shouldSkip: (data) => data?.isDesignation === true,
-      });
+      const { validator } = setupValidator((data) => (data as { isDesignation?: boolean })?.isDesignation === true);
 
       const result = validator({ value: 100, data: { unitPrice: 4, isDesignation: true }, rule: { message: '' } } as any);
 
       expect(result).toBe(true);
+      expect(messageMock).not.toHaveBeenCalled();
     });
   });
 });

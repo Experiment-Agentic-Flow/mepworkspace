@@ -281,7 +281,6 @@ describe('SummaryGridColumnDefinition', () => {
             },
             {
               type: 'custom',
-              message: 'caption',
               reevaluate: true,
               validationCallback: expect.any(Function),
             },
