@@ -10,7 +10,7 @@ import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { EMPTY, defer, of, zip } from 'rxjs';
+import { EMPTY, of, zip } from 'rxjs';
 import { catchError, concatMap, filter, map, switchMap, tap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
@@ -337,31 +337,28 @@ export class EstimateTakeoffEffects {
   loadItemsForTypicalDialog$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.loadItemsForTypicalDialog),
-      concatMap((action) =>
-        defer(() => {
-          this.selectedItemsSignalService.setSelectedItems(action.selectedItems);
+      concatMap((action) => {
+        this.selectedItemsSignalService.setSelectedItems(action.selectedItems);
 
-          const validAnnotationGroupIds = Array.from(
-            new Set(action.selectedItems.filter((item) => item.annotationGroupId).map((item) => item.annotationGroupId))
-          );
+        const validAnnotationGroupIds = Array.from(
+          new Set(action.selectedItems.filter((item) => item.annotationGroupId).map((item) => item.annotationGroupId))
+        );
 
-          if (validAnnotationGroupIds.length > 0) {
-            const estimateId = action.selectedItems[0].estimateId;
-            return of(EstimateTakeoffActions.getItemsByAnnotationGroupIds({
-              annotationGroupIds: validAnnotationGroupIds,
-              estimateId,
-            }));
-          }
-          return of(EstimateTakeoffActions.typicalItemsLoadedSuccess());
-        }).pipe(
-          catchError(() => {
-            this.toastService.error(
-              this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical')
-            );
-            return of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
+        if (validAnnotationGroupIds.length > 0 && action.selectedItems.length > 0) {
+          const estimateId = action.selectedItems[0].estimateId;
+          return of(EstimateTakeoffActions.getItemsByAnnotationGroupIds({
+            annotationGroupIds: validAnnotationGroupIds,
+            estimateId,
+          }));
+        }
+        return of(EstimateTakeoffActions.typicalItemsLoadedSuccess());
+      }),
+      catchError(() => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical')
+        );
+        return of(EstimateTakeoffActions.estimateTakeoffError());
+      })
     )
   );
 
