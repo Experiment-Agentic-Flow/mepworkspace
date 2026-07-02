@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { TextOverflowDirective } from '../../directives/text-overflow.directive';
+import { PanelResizeDirective } from '../../directives/panel-resize.directive';
 import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
@@ -53,6 +54,7 @@ interface ComparisonGridRow {
     DxDataGridModule,
     DxTooltipModule,
     LowerCasePipe,
+    PanelResizeDirective,
     TextOverflowDirective,
     ModusWcButton,
     ModusWcIcon,
@@ -75,6 +77,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   private readonly previousSelectedRowIndex = signal<number | null>(null);
 
   readonly dataGrid = viewChild.required<DxDataGridComponent>('dataGrid');
+  private readonly panelGrid = viewChild<DxDataGridComponent>('panelGrid');
 
   readonly statusLabels = COMPARISON_PRODUCT_STATUS_LABEL;
   protected readonly ComparisonProductStatus = ComparisonProductStatus;
@@ -135,6 +138,10 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   }
 
   readonly panelOpen = signal(false);
+
+  /** Pixel width of the side panel — persisted for the component lifetime (AC-5). */
+  readonly panelWidth = signal(580);
+
   readonly selectedRowIndex = signal<number | null>(null);
   readonly pkColumns = signal<{ caption: string; dataField: string }[]>([]);
   readonly columns = signal<{ caption: string; dataField: string }[]>([]);
@@ -264,6 +271,11 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
         this.panelOpen.set(false);
         this.dataGrid()?.instance?.refresh();
       }
+    });
+
+    effect(() => {
+      this.panelWidth();
+      untracked(this.panelGrid)?.instance?.updateDimensions?.();
     });
   }
 
