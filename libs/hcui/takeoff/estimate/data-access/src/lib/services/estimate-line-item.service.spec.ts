@@ -623,9 +623,6 @@ describe('EstimateLineItemService', () => {
 
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual(requestData.body);
-      expect(request.request.body.lineItemId).toEqual(requestData.body.lineItemId);
-      expect(request.request.body.replaceAll).toEqual(requestData.body.replaceAll);
-      expect(request.request.body.replacementAssembly).toEqual(requestData.body.replacementAssembly);
     });
 
     it('should replace the Assembly with replaceAll flag set to true', () => {

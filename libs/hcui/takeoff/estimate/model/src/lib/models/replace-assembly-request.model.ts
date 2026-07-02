@@ -1,4 +1,4 @@
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 export interface ReplaceAssemblyRequest {
@@ -15,7 +15,7 @@ export interface ReplaceAssemblyBody {
 export interface ReplacementAssembly {
   description: string;
   itemId: string;
-  catalog: string;
+  catalog: Catalog;
   assemblyType: AssemblyType;
   components: NewAssemblyComponent[];
 }
