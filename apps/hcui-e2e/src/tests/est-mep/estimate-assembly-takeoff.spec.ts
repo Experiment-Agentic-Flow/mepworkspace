@@ -236,7 +236,7 @@ test.describe("Estimate Assembly Takeoff (UI)", () => {
         .text()
         .catch(() => "<unreadable body>");
       throw new Error(
-        `[EstimateAssemblyTakeoff] POST /estimatelineitem/v2/assemblylineitem returned ` +
+        `[EstimateAssemblyTakeoff] POST /estimatelineitem/v1/<estimateId>/assemblies/create returned ` +
           `${createResponse.status()} ${createResponse.statusText()} — ${body}`
       );
     }
