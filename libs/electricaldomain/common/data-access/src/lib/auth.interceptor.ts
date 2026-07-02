@@ -1,138 +1,88 @@
 import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from "@angular/common/http";
 import { Injectable } from "@angular/core";
-import { Observable, timer, throwError, Subject } from "rxjs";
-import { RetryConfig, retry, tap, catchError, switchMap, take, timeout } from 'rxjs/operators';
+import { Observable, throwError } from "rxjs";
+import { catchError, switchMap, take, tap, timeout } from 'rxjs/operators';
 import { ElectricalDomainAuthService } from "./auth.services";
-import { WebViewService } from "./web-view-service";
 
 @Injectable()
 export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
-  private readonly TOKEN_REQUEST_TIMEOUT_MS = 10000; // 10 seconds to wait for new token
-  private tokenRefreshInProgress$ = new Subject<string>();
+  private readonly TOKEN_REQUEST_TIMEOUT_MS = 10000; // 10 seconds to wait for CEF response
   private isRefreshingToken = false;
 
-  constructor(
-    private readonly authService: ElectricalDomainAuthService,
-    private readonly webViewService: WebViewService
-  ) {
-    // Listen for new tokens provided by the CEF browser
-    this.webViewService.webViewMessage.subscribe((message) => {
-      if (message.type.toLowerCase() === 'provideaccesstoken') {
-        this.tokenRefreshInProgress$.next(message.data.accessToken);
-      }
-    });
-  }
+  constructor(private readonly authService: ElectricalDomainAuthService) { }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    console.log('[AUTH-INTERCEPTOR] Intercepted Incoming Request', req.url);
+    const token = this.authService.getAccessToken();
+    console.log('[AUTH-INTERCEPTOR] Intercepting request:', { url: req.url, hasToken: !!token });
 
-    let token = this.authService.getAccessToken();
+    const authReq = token
+      ? req.clone({ setHeaders: { 'Authorization': `Bearer ${token}` } })
+      : req;
 
-    if (token !== null) {
-      const authreq = req.clone({
-        setHeaders: { 'Authorization': `Bearer ${token}` }
-      });
-
-      return next.handle(authreq).pipe(
-        tap((httpEvent) => console.log("[AUTH-INTERCEPTOR] HttpEvent", httpEvent)),
-        catchError((error: HttpErrorResponse) => {
-          // Handle 401 Unauthorized - token expired
-          if (error.status === 401) {
-            console.warn('[AUTH-INTERCEPTOR] Received 401 Unauthorized. Attempting token refresh...', error);
-            return this.handle401Error(req, next);
-          }
-          
-          // For other errors, retry normally
-          return this.retryOtherErrors(error);
-        })
-      );
-    } else {
-      return next.handle(req).pipe(
-        tap((nullAccessTokenHttpEvent) => console.log("[AUTH-INTERCEPTOR] NullAccessToken HttpEvent", nullAccessTokenHttpEvent)),
-        catchError((error: HttpErrorResponse) => {
-          if (error.status === 401) {
-            console.warn('[AUTH-INTERCEPTOR] Received 401 with null token. Attempting token refresh...', error);
-            return this.handle401Error(req, next);
-          }
-          return this.retryOtherErrors(error);
-        })
-      );
-    }
-  }
-
-  /**
-   * Handles 401 errors by requesting a new token from the CEF browser and retrying the request
-   */
-  private handle401Error(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    // If a token refresh is already in progress, wait for it instead of requesting another one
-    if (this.isRefreshingToken) {
-      console.log('[AUTH-INTERCEPTOR] Token refresh already in progress, waiting for new token...');
-      return this.tokenRefreshInProgress$.pipe(
-        take(1),
-        timeout(this.TOKEN_REQUEST_TIMEOUT_MS),
-        switchMap((newToken) => {
-          console.log('[AUTH-INTERCEPTOR] New token received, retrying original request');
-          return this.retryRequestWithToken(req, next, newToken);
-        }),
-        catchError((err) => {
-          console.error('[AUTH-INTERCEPTOR] Timeout waiting for token refresh', err);
-          return throwError(() => new Error('Token refresh timeout'));
-        })
-      );
-    }
-
-    // Start token refresh
-    this.isRefreshingToken = true;
-    console.log('[AUTH-INTERCEPTOR] Requesting new token from CEF browser...');
-    this.authService.requestExternalAccessToken();
-
-    return this.tokenRefreshInProgress$.pipe(
-      take(1),
-      timeout(this.TOKEN_REQUEST_TIMEOUT_MS),
-      tap(() => {
-        this.isRefreshingToken = false;
-      }),
-      switchMap((newToken) => {
-        console.log('[AUTH-INTERCEPTOR] New token received, retrying original request');
-        return this.retryRequestWithToken(req, next, newToken);
-      }),
-      catchError((err) => {
-        this.isRefreshingToken = false;
-        console.error('[AUTH-INTERCEPTOR] Failed to refresh token. Error:', err);
-        return throwError(() => new Error('Token refresh failed'));
-      })
-    );
-  }
-
-  /**
-   * Retries the original request with a new token
-   */
-  private retryRequestWithToken(
-    req: HttpRequest<any>,
-    next: HttpHandler,
-    newToken: string
-  ): Observable<HttpEvent<any>> {
-    const authreq = req.clone({
-      setHeaders: { 'Authorization': `Bearer ${newToken}` }
-    });
-
-    console.log('[AUTH-INTERCEPTOR] Retrying request with new token for URL:', authreq.url);
-    
-    return next.handle(authreq).pipe(
-      tap(() => console.log('[AUTH-INTERCEPTOR] Retry successful')),
-      catchError((error) => {
-        console.error('[AUTH-INTERCEPTOR] Retry failed:', error);
-        // Don't retry again to avoid infinite loops
+    return next.handle(authReq).pipe(
+      catchError((error: HttpErrorResponse) => {
+        console.log('[AUTH-INTERCEPTOR] HTTP error received:', { status: error.status, url: req.url });
+        if (error.status === 401) {
+          console.warn('[AUTH-INTERCEPTOR] ❌ 401 Unauthorized — requesting new token from CEF browser...', req.url);
+          return this.handle401Error(req, next);
+        }
+        console.log('[AUTH-INTERCEPTOR] Non-401 error, passing through:', error.status);
         return throwError(() => error);
       })
     );
   }
 
-  /**
-   * Retries other (non-401) errors with the standard retry logic
-   */
-  private retryOtherErrors(error: HttpErrorResponse): Observable<never> {
-    console.log("[AUTH-INTERCEPTOR] Retrying due to non-401 error", error.status);
-    return throwError(() => error);
+  private handle401Error(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    if (this.isRefreshingToken) {
+      // Another concurrent request already triggered a refresh — wait for its result
+      console.log('[AUTH-INTERCEPTOR] ⏳ Refresh already in progress, waiting for new token...');
+      return this.authService.tokenRefreshed$.pipe(
+        take(1),
+        timeout(this.TOKEN_REQUEST_TIMEOUT_MS),
+        switchMap((newToken) => {
+          console.log('[AUTH-INTERCEPTOR] ✅ Received new token from concurrent refresh, retrying...');
+          return this.retryWithToken(req, next, newToken);
+        }),
+        catchError((err) => {
+          console.error('[AUTH-INTERCEPTOR] ⏱️ Timed out waiting for in-progress token refresh', err);
+          return throwError(() => err);
+        })
+      );
+    }
+
+    this.isRefreshingToken = true;
+    console.log('[AUTH-INTERCEPTOR] 📤 Triggering token refresh...');
+    this.authService.requestExternalAccessToken();
+
+    return this.authService.tokenRefreshed$.pipe(
+      take(1),
+      timeout(this.TOKEN_REQUEST_TIMEOUT_MS),
+      tap((token) => { 
+        console.log('[AUTH-INTERCEPTOR] ✅ New token received, resetting refresh flag');
+        this.isRefreshingToken = false; 
+      }),
+      switchMap((newToken) => {
+        console.log('[AUTH-INTERCEPTOR] Retrying original request with fresh token...');
+        return this.retryWithToken(req, next, newToken);
+      }),
+      catchError((err) => {
+        this.isRefreshingToken = false;
+        console.error('[AUTH-INTERCEPTOR] ❌ Token refresh failed or timed out after 10 seconds', err);
+        return throwError(() => err);
+      })
+    );
+  }
+
+  private retryWithToken(req: HttpRequest<any>, next: HttpHandler, token: string): Observable<HttpEvent<any>> {
+    console.log('[AUTH-INTERCEPTOR] 🔄 Retrying request with refreshed token:', req.url);
+    const retryReq = req.clone({ setHeaders: { 'Authorization': `Bearer ${token}` } });
+    return next.handle(retryReq).pipe(
+      tap((event) => console.log('[AUTH-INTERCEPTOR] ✨ Retry successful!')),
+      catchError((err) => {
+        console.error('[AUTH-INTERCEPTOR] Retry failed:', err.status);
+        return throwError(() => err);
+      })
+    );
   }
 }
+
