@@ -750,9 +750,12 @@
       "deleteConfirmationDescription": "nl - Deleting the selected member will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "deleteVariableModalPopup": {
+      "deleteNotAllowedTitle": "nl - Cannot Delete Variable",      
       "deleteConfirmationTitle": "nl - Confirm Delete Variable",
       "deleteConfirmationDescriptionInUse": "nl - The selected Variable is in use by the Formula Definition. Deleting the selected variable will put that Formula Definition into an error state.",
-      "deleteConfirmationDescriptionInUseMulti": "nl - The selected Variable is in use by one or more Formula Definitions. Deleting the selected variable will put those Formula Definitions into an error state.",
+      "deleteConfirmationDescriptionInUseAssembly": "nl - The selected Variable is in use by the Formula Definition for the Assembly.  You must remove the reference to this variable before you can delete this variable.",
+      "deleteConfirmationDescriptionInUseAssemblyMember": "nl - The selected Variable is in use by the Formula Definition for the Assembly Member #{{memberIndex}}.  You must remove the reference to this variable before you can delete this variable.",
+      "deleteConfirmationDescriptionInUseLookupAssemblyMember": "nl - The selected Variable is in use by the Lookup Table for the Assembly Member #{{memberIndex}}.  You must remove the reference to this variable before you can delete this variable.",
       "deleteConfirmationDescription": "nl - Deleting the selected variable will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "assembliesContainer": {
