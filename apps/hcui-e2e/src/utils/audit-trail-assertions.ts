@@ -23,11 +23,6 @@ type AuditTrailGridLike = {
   ) => Promise<Record<string, string> | null>;
 };
 
-type LineItemLike = {
-  readonly id: string;
-  readonly children?: readonly { readonly id: string }[];
-};
-
 /**
  * Cell expectations for a single audit-trail row, split by type so the
  * normalisation logic mirrors `verifyRowFromBackend`'s shape (numeric
@@ -135,29 +130,3 @@ export async function assertRowFieldValuesForDescription(
     .toEqual(sortedExpected);
 }
 
-/**
- * Drain a parent line item (parent id + every child id) into the
- * cleanup Set so the `afterEach` delete covers it. Throws if called
- * before `beforeEach` initialised the Set.
- */
-export function stashIdsForCleanup(
-  lineItemIdsForCleanup: Set<string> | undefined,
-  lineItem: LineItemLike,
-  logPrefix: string
-): void {
-  if (!lineItemIdsForCleanup) {
-    throw new Error(
-      `[${logPrefix}] stashIdsForCleanup() called before beforeEach ` +
-        "initialised the cleanup Set. Did a test skip beforeEach?"
-    );
-  }
-
-  lineItemIdsForCleanup.add(lineItem.id);
-  if (lineItem.children) {
-    for (const child of lineItem.children) {
-      if (child.id) {
-        lineItemIdsForCleanup.add(child.id);
-      }
-    }
-  }
-}
