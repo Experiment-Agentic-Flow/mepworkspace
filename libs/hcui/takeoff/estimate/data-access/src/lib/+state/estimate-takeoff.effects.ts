@@ -344,7 +344,7 @@ export class EstimateTakeoffEffects {
           new Set(action.selectedItems.filter((item) => item.annotationGroupId).map((item) => item.annotationGroupId))
         );
 
-        if (validAnnotationGroupIds.length > 0 && action.selectedItems.length > 0) {
+        if (validAnnotationGroupIds.length > 0) {
           const estimateId = action.selectedItems[0].estimateId;
           return EstimateTakeoffActions.getItemsByAnnotationGroupIds({
             annotationGroupIds: validAnnotationGroupIds,
