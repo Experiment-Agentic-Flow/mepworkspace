@@ -107,4 +107,8 @@ export class AutocountApiService implements AutocountApi {
   registerReviewPanelTemplate(data: AutocountReviewPanelData): void {
     this.autocountFacade.registerReviewPanelTemplate(data);
   }
+
+  closeContext() {
+    this.autocountFacade.closeContext();
+  }
 }

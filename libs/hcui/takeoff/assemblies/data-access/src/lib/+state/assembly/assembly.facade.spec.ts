@@ -11,8 +11,12 @@ describe('AssemblyFacade', () => {
   let sharedGraphicalTakeoffApiMock: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
+
+    sharedGraphicalTakeoffApiMock = MockService(SharedGraphicalTakeoffApi,{
+      completeAutoTakeoff: jest.fn(),
+    });
+
     jest.resetAllMocks();
-    sharedGraphicalTakeoffApiMock = MockService(SharedGraphicalTakeoffApi);
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -437,12 +441,10 @@ describe('AssemblyFacade', () => {
 
   describe('notifyDesignationCommitCompleted', () => {
     it('should call completeAutoTakeoff on the shared graphical takeoff api', () => {
-      const completeAutoTakeoffSpy = jest.spyOn(sharedGraphicalTakeoffApiMock, 'completeAutoTakeoff').mockImplementation();
-
       const subject = TestBed.inject(AssemblyFacade);
       subject.notifyDesignationCommitCompleted();
 
-      expect(completeAutoTakeoffSpy).toHaveBeenCalledTimes(1);
+      expect(sharedGraphicalTakeoffApiMock.completeAutoTakeoff).toHaveBeenCalledTimes(1);
     });
   });
 

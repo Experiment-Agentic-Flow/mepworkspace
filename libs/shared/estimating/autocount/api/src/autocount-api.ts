@@ -103,4 +103,5 @@ export abstract class AutocountApi {
 
   abstract registerReviewPanelTemplate(data: AutocountReviewPanelData): void;
 
+  abstract closeContext(): void;
 }
