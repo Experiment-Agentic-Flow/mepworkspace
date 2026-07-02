@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AISymbolsPatch,
+  AutocountReviewPanelData,
   Count,
   CreateAISymbolsRequest,
   Match,
@@ -441,7 +442,7 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('drawResults', () => {
+  describe('drawAndSaveSearchResults', () => {
     it('should dispatch draw result action', () => {
       const resultsToDraw = {
         searchId: 'results-to-draw-id',
@@ -452,7 +453,7 @@ describe('AutocountFacade', () => {
       } as ResultsToDraw;
       autocountFacade = TestBed.inject(AutocountFacade);
 
-      autocountFacade.drawResults(resultsToDraw);
+      autocountFacade.drawAndSaveSearchResults(resultsToDraw);
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawAndSaveSearchResults({ resultsToDraw }));
     });
@@ -677,6 +678,37 @@ describe('AutocountFacade', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.loadAISymbolCategories();
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadAISymbolCategories());
+    });
+  });
+
+  describe('registerReviewPanelTemplate', () => {
+    it('should set reviewPanelData to the provided data', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const data: AutocountReviewPanelData = {
+        templateRef: null,
+        onDrawAndClose: jest.fn(),
+        onDrawAndContinue: jest.fn(),
+      };
+
+      autocountFacade.registerReviewPanelTemplate(data);
+
+      expect(autocountFacade.reviewPanelData()).toBe(data);
+    });
+  });
+
+  describe('clearReviewPanelTemplate', () => {
+    it('should set reviewPanelData to null', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const data: AutocountReviewPanelData = {
+        templateRef: null,
+        onDrawAndClose: jest.fn(),
+        onDrawAndContinue: jest.fn(),
+      };
+      autocountFacade.registerReviewPanelTemplate(data);
+
+      autocountFacade.clearReviewPanelTemplate();
+
+      expect(autocountFacade.reviewPanelData()).toBeNull();
     });
   });
 });

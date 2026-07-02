@@ -111,4 +111,8 @@ export class AutocountApiService implements AutocountApi {
   closeContext() {
     this.autocountFacade.closeContext();
   }
+
+  clearReviewPanelTemplate() {
+    this.autocountFacade.clearReviewPanelTemplate();
+  }
 }
