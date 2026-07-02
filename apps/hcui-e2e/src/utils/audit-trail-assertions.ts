@@ -123,10 +123,18 @@ export async function assertRowFieldValuesForDescription(
             matchingValues.push(row.value === "" ? 0 : Number(row.value));
           }
         }
-        return matchingValues.sort((a, b) => a - b);
+        // Return a sentinel that carries both the row count and the
+        // sorted values.  If fieldName is a typo the querySelector finds
+        // nothing, all values normalise to 0, and the assertion fails
+        // with a clear message showing found=N / values=[0…] vs the
+        // expected count and values — rather than a cryptic [0,0]≠[10,20].
+        return {
+          found: matchingValues.length,
+          values: matchingValues.sort((a, b) => a - b),
+        };
       },
       { timeout: 60_000 }
     )
-    .toEqual(sortedExpected);
+    .toEqual({ found: sortedExpected.length, values: sortedExpected });
 }
 
