@@ -331,12 +331,15 @@ export class SummaryGridColumnDefinition implements OnDestroy {
           message: this.translocoService.translate('summary.netPrice'),
         }),
         createCustomRule({
-          message: this.translocoService.translate('summary.netPriceDiscountMultiplierRange'),
           reevaluate: true,
           validationCallback: createNetPriceRangeValidator({
-            translocoService: this.translocoService,
-            translocoLocaleService: this.translocoLocaleService,
-            translationKey: 'summary.netPriceDiscountMultiplierRange',
+            message: (args) =>
+              this.translocoService.translate('summary.netPriceDiscountMultiplierRange', {
+                maxNetPrice: this.translocoLocaleService.localizeNumber(args[0], 'decimal', undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }),
+              }),
             shouldSkip: (data: any) => data?.isDesignation && !this.isEditableDesignation(data),
           }),
         }),

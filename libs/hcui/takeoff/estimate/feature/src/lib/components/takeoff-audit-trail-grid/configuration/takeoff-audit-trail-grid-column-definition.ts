@@ -213,12 +213,15 @@ export class TakeoffAuditTrailGridColumnDefinition {
         message: this.translocoService.translate('estimateTakeoffFeature.netPrice'),
       }),
       createCustomRule({
-        message: this.translocoService.translate('estimateTakeoffFeature.netPriceDiscountMultiplierRange'),
         reevaluate: true,
         validationCallback: createNetPriceRangeValidator({
-          translocoService: this.translocoService,
-          translocoLocaleService: this.translocoLocaleService,
-          translationKey: 'estimateTakeoffFeature.netPriceDiscountMultiplierRange',
+          message: (args) =>
+            this.translocoService.translate('estimateTakeoffFeature.netPriceDiscountMultiplierRange', {
+              maxNetPrice: this.translocoLocaleService.localizeNumber(args[0], 'decimal', undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }),
+            }),
         }),
       }),
     ],
