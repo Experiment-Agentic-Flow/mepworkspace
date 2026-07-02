@@ -419,6 +419,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
     it('should reject net price values above the derived discount multiplier cap', () => {
       // Arrange
+      jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('40.00' as any);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((key: string, params: any) => {
+        if (key === 'estimateTakeoffFeature.netPriceDiscountMultiplierRange') {
+          return `max=${params?.maxNetPrice}` as any;
+        }
+        return key as any;
+      });
+
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const validationRule = definitions.netPrice.validationRules[1];
       const rule = { message: 'caption' };
@@ -432,7 +440,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
       // Assert
       expect(isValid).toBe(false);
-      expect(rule.message).toBe('caption');
+      expect(translocoLocaleServiceStub.localizeNumber).toHaveBeenCalledWith(40, 'decimal', undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.netPriceDiscountMultiplierRange', {
+        maxNetPrice: '40.00',
+      });
+      expect(rule.message).toBe('max=40.00');
     });
 
     it('should skip the discount multiplier range validation when unit price is zero', () => {
