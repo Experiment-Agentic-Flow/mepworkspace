@@ -1,5 +1,8 @@
 import { Guid } from 'guid-typescript';
 import { EstimateItem } from '../../data/estimate-item';
+// The WbsItem class that EstimateItem.wbsItemsByCode holds (distinct from the data-access
+// WbsItem imported below); aliased to avoid a name clash.
+import { WbsItem as EstimateWbsItem } from '../../data/WbsItem';
 import {
   EstimateItemService, MEPEstimateDto, MEPEstimateCustomPayload,
   EstimateTotalsService,
@@ -28,17 +31,6 @@ import { TypeId } from '../../data/TypeId';
 class WtInfo {
   newId: string;
   constructor(public readonly id: string, public readonly type: WbsTypeClients) {}
-}
-
-// This is a minimal implementation of WbsItem to satisfy the type requirements of EstimateItem.wbsItemsByCode
-class MinimalWbsItem {
-  constructor(public readonly id: string) {
-    this.id = id;
-  }
-
-  toJSON(): object {
-    return { id: this.id, isDeleted: false };
-  }
 }
 
 export class EstDataCloner {
@@ -153,7 +145,7 @@ export class EstDataCloner {
   private cloneEstimateItems(data: EstimateItemDto[]): EstimateItem[]  {
     const estimateItems: EstimateItem[] = [];
     EstimateItemHelper.parseEstimateItems(this.oldEst.id, data, estimateItems);
-    
+
     if (this.clearQuantities) {
       estimateItems.forEach(ei => {
         if (ei.takeoffQuantity) {
@@ -164,39 +156,44 @@ export class EstDataCloner {
       });
     }
 
+    // Cloned est WBS item DTOs (new ids + copied code/name) keyed by new id, so a remapped
+    // assignment can be turned into a real WbsItem carrying the correct metadata.
+    const clonedWbsItemDtosById = new Map<string, WbsItemDto>(
+      this.clonedEstWbsItemDtos.map(dto => [dto.id, dto])
+    );
+
     estimateItems.forEach(ei => {
-      // Replace
-      ei.estimateId = this.newMepEstimateDto.id;
       // ei is source estimate's, so replace
+      ei.estimateId = this.newMepEstimateDto.id;
       ei.id = Guid.create().toString();
 
       if (!ei.wbsItemsByCode) {
         ei.wbsItemsByCode = {};
       }
 
-      // Populate wbsItemsByCode from the source workBreakDownIds:
+      // Rebuild wbsItemsByCode from the source workBreakDownIds using real WbsItem instances
+      // (the type EstimateItem.wbsItemsByCode expects, whose toDto()/toJSON() serialise correctly).
       // - Est-type WBS ids are remapped to the cloned item ids (when includeWbses is true).
-      // - System WBS ids and est-type ids when not cloning WBS are copied verbatim.
-      // toDto() will later serialise wbsItemsByCode back into the workBreakDownIds DTO field.
+      // - System WBS ids, and est-type ids when not cloning WBS, are copied verbatim.
+      // toDto() later serialises wbsItemsByCode back into the workBreakDownIds DTO field.
       if (ei.workBreakDownIds) {
-        const oldCodes = Object.keys(ei.workBreakDownIds);
-        if (oldCodes.length) {
-          oldCodes.forEach(oldCode => {
-            const key = `${oldCode}:${ei.workBreakDownIds[oldCode]}`;
-            if (this.clonedEstWbsHierarchyDtos.length > 0 && this.wtMap.hasOwnProperty(key)) {
-              // Est Wbs, replace if includeWbses
-              if (this.includeWbses) {
-                const value = this.wtMap[key];
-                const tokens = value.split(':');
+        Object.keys(ei.workBreakDownIds).forEach(oldCode => {
+          const oldId = ei.workBreakDownIds[oldCode];
+          const key = `${oldCode}:${oldId}`;
 
-                ei.wbsItemsByCode[tokens[0]] = new MinimalWbsItem(tokens[1]) as any;
-              }
-            } else {
-              // System Wbs, or no WBS cloning: copy verbatim
-              ei.wbsItemsByCode[oldCode] = new MinimalWbsItem(ei.workBreakDownIds[oldCode]) as any;
+          if (this.clonedEstWbsHierarchyDtos.length > 0 && this.wtMap.hasOwnProperty(key)) {
+            // Est Wbs: remap to the cloned item when cloning WBS
+            if (this.includeWbses) {
+              const [newCode, newId] = this.wtMap[key].split(':');
+              const clonedDto = clonedWbsItemDtosById.get(newId);
+              ei.wbsItemsByCode[newCode] = new EstimateWbsItem(
+                this.newMepEstimateDto.id, newId, clonedDto?.code, clonedDto?.name);
             }
-          });
-        }
+          } else {
+            // System Wbs, or no WBS cloning: copy the id verbatim
+            ei.wbsItemsByCode[oldCode] = new EstimateWbsItem(this.newMepEstimateDto.id, oldId);
+          }
+        });
       }
     });
 
@@ -305,7 +302,7 @@ export class EstDataCloner {
       }
       clones.push(clone);
     });
-    
+
     return clones;
   }
 
@@ -372,8 +369,8 @@ export class EstDataCloner {
           for (let index = 0; index < wbsHierarchyDto.wbsTypes.length; ++index) {
             const newWbsTypeId = Guid.create().toString();
             const oldWbsTypeId = wbsHierarchy.wbsTypes[index].id;
-            this.wtOldNewMap[oldWbsTypeId] = newWbsTypeId;        
-            wbsHierarchyDto.wbsTypes[index].id = newWbsTypeId; 
+            this.wtOldNewMap[oldWbsTypeId] = newWbsTypeId;
+            wbsHierarchyDto.wbsTypes[index].id = newWbsTypeId;
           }
 
           this.clonedEstWbsHierarchyDtos.push(wbsHierarchyDto);
@@ -392,7 +389,7 @@ export class EstDataCloner {
               wbsItemDto.workBreakDownTypeId = this.wtOldNewMap[wi.wbsTypeId];
               wbsItemDto.parentWorkBreakDownId = this.wbsOldNewMap[wi.parentWbsItemId];
               wbsItemDto.rootWorkBreakDownTypeId = this.whOldNewMap[wi.rootWorkBreakDownTypeId];
-              this.clonedEstWbsItemDtos.push(wbsItemDto);          
+              this.clonedEstWbsItemDtos.push(wbsItemDto);
             });
           });
         }
