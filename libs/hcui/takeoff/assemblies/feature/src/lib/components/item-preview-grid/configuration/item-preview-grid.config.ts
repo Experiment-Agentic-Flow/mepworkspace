@@ -30,9 +30,17 @@ export class ItemPreviewGridConfig {
     return [
       this.columnDefinitions.description,
       this.columnDefinitions.size,
-      this.columnDefinitions.base,
+      this.columnDefinitions.count,
+      this.columnDefinitions.lengthAddition,
+      this.columnDefinitions.parallelRuns,
+      this.columnDefinitions.runsToFill,
+      this.columnDefinitions.lengthMultiplier,
+      this.columnDefinitions.wireAllowance,
       this.columnDefinitions.quantity,
+      this.columnDefinitions.labor,
       this.columnDefinitions.price,
+      this.columnDefinitions.howMany,
+      this.columnDefinitions.howOften,
     ];
   }
 }

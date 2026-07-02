@@ -22,7 +22,14 @@
       "howMany": "Wie viele",
       "howOften": "Wie oft",
       "quantity": "Menge",
-      "price": "Preis"
+      "price": "Preis",
+      "labor": "Labor (hrs)",
+      "wireAllowance": "Wire Allowance (ft)",
+      "runsToFill": "# runs to Fill",
+      "lengthMultiplier": "# conductors",
+      "parallelRuns": "Parallel Runs",
+      "count": "Count",
+      "lengthAddition": "Length"
     },
     "gridColumnTooltips": {
       "base": "Auf welcher Mengenermittlung (Länge oder Anzahl) basiert die Berechnung der „Menge“ für jeden Artikel",
