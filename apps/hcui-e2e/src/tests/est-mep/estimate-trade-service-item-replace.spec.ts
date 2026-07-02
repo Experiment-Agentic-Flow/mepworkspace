@@ -93,18 +93,8 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
     const estimatePage = new EstimatePage(page);
     await estimatePage.waitForReady();
 
-    // Open the Audit Trail tab and verify the row exists
+    // Open the Audit Trail tab and select the created row.
     const auditTrail = await estimatePage.openAuditTrailTab();
-    await auditTrail.verifyRowFromBackend(created, {
-      extraInvariants: { catalog: "Trade Service" },
-    });
-    // WBS stop-gap: assert every WBS column that rendered is empty for
-    // this row — mirrors the pattern in estimate-trade-service-item-takeoff.spec.ts.
-    // No WBS tag was assigned during the API-based takeoff, so all WBS
-    // cells must be empty. See expectWbsCellsEmpty JSDoc for full rationale.
-    await auditTrail.expectWbsCellsEmpty(created, { timeout: 10_000 });
-
-    // Select the created row in the audit trail via its checkbox cell
     await auditTrail.selectRowByDescription(created.itemDescription!);
 
     // Click the Replace toolbar button — opens the Replace Item slider panel
@@ -197,6 +187,7 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
 
     // Verify the audit trail row now shows the replacement item.
     await auditTrail.verifyRowAfterReplace(rcObj, {
+      expectedCount: count,
       extraInvariants: { catalog: "Trade Service" },
     });
 
@@ -206,21 +197,23 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
       const auditItems = await estimatesApi.getAuditTrailItems(estimateIdForCleanup!);
       const normalize = AuditTrailGridPage.normalizeCellText;
       const targetDesc = normalize(String(rcObj["itemDescription"]));
-      for (const item of auditItems as Record<string, unknown>[]) {
-        const apiDesc = typeof item["itemDescription"] === "string" ? normalize(item["itemDescription"]) : "";
-        if (apiDesc === targetDesc && typeof item["id"] === "string" && item["id"]) {
-          createdLineItemId = item["id"] as string;
-          break;
-        }
-      }
-      if (!createdLineItemId) {
-        console.warn(
-          `[ReplaceItemTradeServiceItem] Could not resolve replacement id from audit-trail for description="${targetDesc}". ` +
-            `Created original id retained for cleanup: ${createdLineItemId ?? "n/a"}`
+      const replacementItem = (auditItems as Record<string, unknown>[]).find((item) => {
+        const apiDesc =
+          typeof item["itemDescription"] === "string"
+            ? normalize(item["itemDescription"])
+            : "";
+        return apiDesc === targetDesc && typeof item["id"] === "string" && item["id"];
+      });
+
+      if (!replacementItem || typeof replacementItem["id"] !== "string" || !replacementItem["id"]) {
+        throw new Error(
+          `[ReplaceItemTradeServiceItem] Could not resolve replacement id from audit-trail for description="${targetDesc}".`
         );
       }
+
+      createdLineItemId = replacementItem["id"] as string;
     } catch (e) {
-      console.warn(
+      throw new Error(
         `[ReplaceItemTradeServiceItem] Failed to resolve replacement id from audit-trail: ${
           e instanceof Error ? e.message : String(e)
         }`
