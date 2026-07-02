@@ -185,23 +185,18 @@ test.describe("Estimate Assembly Takeoff (UI)", () => {
     // `estimate-item-takeoff-length.spec.ts`.
     //
     // URL anchor — the create endpoint is the bare path
-    // `…/v2/assemblylineitem` (POST). The `assembly-takeoff.service.ts`
-    // surfaces several SIBLING POSTs under the same base path
-    // (`…/assemblylineitem/calculate-pricelabor`,
-    // `…/assemblylineitem/update`, `…/assemblylineitem/replace`,
-    // `…/assemblylineitem/replaceAssembly`), and the calculate-pricelabor
+    // `…/v1/<estimateId>/assemblies/create` (POST). The `assembly-takeoff.service.ts`
+    // surfaces several SIBLING POSTs (e.g. `calculate-pricelabor`,
+    // `update`, `replace`, `replaceAssembly`), and the calculate-pricelabor
     // POST in particular fires from the fillLength/fillCount debounced
-    // effect BEFORE the commit click — so a lax `\bassemblylineitem\b`
-    // anchor matches that first and resolves the listener with a
-    // price-labor body (`{ unitPrice, unitLabor, ... }`) that lacks
-    // an `id`. Anchor explicitly to end-of-path (`?` for query string,
-    // or `$` for bare URL) to ensure ONLY the create endpoint
-    // satisfies the predicate. See
-    // `libs/hcui/takeoff/estimate/data-access/src/lib/services/`
-    // `estimate-line-item.service.ts:36` for the canonical URL.
+    // effect BEFORE the commit click — so a lax anchor could resolve
+    // the listener with a price-labor body (`{ unitPrice, unitLabor, ... }`)
+    // that lacks an `id`. Anchor explicitly to end-of-path (`?` for query
+    // string, or `$` for bare URL) to ensure ONLY the create endpoint
+    // satisfies the predicate.
     const commitResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) &&
+        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
         resp.request().method() === "POST",
       { timeout: 60_000 }
     );
@@ -245,11 +240,17 @@ test.describe("Estimate Assembly Takeoff (UI)", () => {
           `${createResponse.status()} ${createResponse.statusText()} — ${body}`
       );
     }
-    const created = (await createResponse.json()) as IEstimateLineItem;
+    const createdRawBody = await createResponse.json();
+    // v1 endpoint returns { header: {...}, components: [...] }; normalise to flat shape.
+    const created = (
+      createdRawBody?.header != null
+        ? { ...createdRawBody.header, children: createdRawBody.components ?? [] }
+        : createdRawBody
+    ) as IEstimateLineItem;
     expect(
       created.id,
-      `POST /estimatelineitem/v2/assemblylineitem must return a parent line item id for cleanup. Actual body: ${JSON.stringify(
-        created
+      `POST /estimatelineitem/v1/<estimateId>/assemblies/create must return a parent line item id for cleanup. Actual body: ${JSON.stringify(
+        createdRawBody
       ).slice(0, 2000)}`
     ).toBeTruthy();
 
