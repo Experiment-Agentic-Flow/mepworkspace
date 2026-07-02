@@ -501,8 +501,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private patchToolbarIcons(viewer: HTMLElement): void {
     const ICON_REPLACEMENTS: Record<string, string> = {
       box_select: 'polygon_drag_rectangle',
-      tc_icon_orbit: 'orbit',
-      'tc-icon-orbit': 'orbit',
+      tc_icon_orbit: 'object_rotate',
+      'tc-icon-orbit': 'object_rotate',
+      orbit: 'object_rotate',
     };
 
     const patchIcons = (root: ParentNode): boolean => {

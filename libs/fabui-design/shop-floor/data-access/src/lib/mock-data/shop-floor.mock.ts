@@ -1,8 +1,8 @@
 import { Checkpoint } from '../models/checkpoint.model';
 import { Workflow } from '../models/workflow.model';
-import { SHOP_STATUS_SEED } from './shop-status-seed';
+import { SHOP_STATUS_SEED, WORK_PACKAGE_UNIT_CHECKPOINT_SEED, getWorkPackageUnitCheckpoint } from './shop-status-seed';
 
-export { SHOP_STATUS_SEED };
+export { SHOP_STATUS_SEED, WORK_PACKAGE_UNIT_CHECKPOINT_SEED, getWorkPackageUnitCheckpoint };
 
 export const SHOP_CHECKPOINTS: Checkpoint[] = [
   { id: 'cp-cutting', name: 'Cutting', department: 'Fabrication', sortOrder: 1, isDefault: true, isEnabled: true },

@@ -5,6 +5,7 @@ export * from './lib/helpers/environment-mode.helper';
 export * from './lib/services/theme.service';
 export * from './lib/services/icon-mode.service';
 export * from './lib/services/feature-visibility.service';
+export * from './lib/feature-visibility-groups';
 export * from './lib/directives/icon-mode.directive';
 export * from './lib/constants/storage-keys.constants';
 export * from './lib/constants/timing.constants';

@@ -105,6 +105,10 @@
   }
 
   @if (showShopFloorKanban()) {
+  <header class="board-context-header" aria-live="polite">
+    <span class="board-context-label">Viewing</span>
+    <span class="board-context-title">{{ boardContextTitle() }}</span>
+  </header>
   <div class="board-wrapper">
     <div class="board" #boardRef (scroll)="onBoardScroll($event)">
       @for (column of kanban.columns(); track column.id; let i = $index) {
@@ -117,7 +121,7 @@
         <div class="lane-header">
           <div class="lane-heading">
             <span class="lane-dot"></span>
-            <h2>{{ column.label }}</h2>
+            <h2>{{ columnDisplayLabel(column) }}</h2>
           </div>
           <span class="lane-count">{{ column.tiles.length }}</span>
         </div>
@@ -197,7 +201,7 @@
           type="button"
           class="indicator-dot"
           [class.active]="i === activeColumnIndex()"
-          [attr.aria-label]="'Show ' + column.label + ' column'"
+          [attr.aria-label]="'Show ' + columnDisplayLabel(column) + ' column'"
           (click)="selectColumn(i)"
         ></button>
       }

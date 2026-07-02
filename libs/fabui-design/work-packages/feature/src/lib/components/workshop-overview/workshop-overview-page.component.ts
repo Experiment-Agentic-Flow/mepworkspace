@@ -5,22 +5,13 @@ import { WorkshopOverviewComponent } from './workshop-overview.component';
   selector: 'fabui-workshop-overview-page',
   standalone: true,
   imports: [WorkshopOverviewComponent],
-  template: `<div class="page-shell"><fabui-workshop-overview /></div>`,
+  template: `<fabui-workshop-overview />`,
   styles: [
     `
       :host {
         display: block;
-        flex: 1;
-        min-height: 0;
-      }
-
-      .page-shell {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        min-height: 0;
-        overflow: auto;
-        background: var(--fab-color-surface-page, #f4f5f8);
+        height: 100%;
+        width: 100%;
       }
     `,
   ],

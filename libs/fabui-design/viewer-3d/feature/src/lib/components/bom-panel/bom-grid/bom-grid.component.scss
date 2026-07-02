@@ -693,14 +693,36 @@
 
       .dx-datagrid-headers {
         flex-shrink: 0 !important;
-        background: var(--fab-color-surface-secondary) !important;
-        border-bottom: 1px solid var(--fab-color-border-default) !important;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+        background-color: var(--fab-color-surface-secondary) !important;
+        border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9) !important;
+        position: -webkit-sticky !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 2 !important;
         overflow-x: auto !important;
         overflow-y: hidden !important;
-        max-height: 36px !important;
+        max-height: none !important;
+
+        .dx-datagrid-table {
+          border: none !important;
+        }
+
+        .dx-row {
+          border-left: none !important;
+          border-right: none !important;
+          background-color: var(--fab-color-surface-secondary) !important;
+        }
 
         .dx-header-row td {
-          border-right: 1px solid var(--fab-color-border-default) !important;
+          border-right: 1px solid var(--fab-color-border-default, #e0e1e9) !important;
+
+          &.dx-command-select,
+          &[data-field='_selection'] {
+            border-right: none !important;
+          }
         }
 
         .dx-datagrid-scroll-container {
@@ -713,29 +735,29 @@
 
         .dx-header-row {
           td {
-            padding: 4px 8px !important;
-            height: 28px !important;
-            max-height: 28px !important;
-            min-height: 28px !important;
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
+            padding: 0.5rem 0.75rem !important;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--fab-color-text-secondary);
             background-color: var(--fab-color-surface-secondary) !important;
-            position: relative; // For absolute positioning of indicators
+            border-bottom: none !important;
+            white-space: nowrap !important;
+            overflow: visible !important;
+            height: auto !important;
+            max-height: none !important;
+            min-height: auto !important;
+            line-height: 1.5;
             vertical-align: middle !important;
             display: table-cell !important;
 
-            // Selection column header
             &.dx-command-select,
             &[data-field='_selection'] {
-              padding: 6px !important;
+              padding: 0.5rem !important;
               text-align: center !important;
-              vertical-align: middle !important;
               width: 50px !important;
               min-width: 50px !important;
               max-width: 50px !important;
 
-              // Target nested divs in header
               > div,
               div {
                 width: auto !important;
@@ -746,31 +768,81 @@
           }
 
           .dx-datagrid-text-content {
-            font-size: 11px;
+            font-size: 0.875rem;
             font-weight: 600;
             color: var(--fab-color-text-secondary) !important;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            line-height: 28px !important;
-            height: 28px !important;
+            text-transform: none;
+            letter-spacing: normal;
+            line-height: 1.5 !important;
+            height: auto !important;
             white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
+            overflow: visible !important;
             background-color: transparent !important;
             display: inline-flex !important;
             align-items: center !important;
             vertical-align: middle;
           }
 
-          // Ensure all text elements in header cells are theme-aware
           * {
             color: var(--fab-color-text-secondary) !important;
           }
 
-          // Hide column indicators (sort icons, filter icons) in header
           .dx-column-indicators {
+            height: auto !important;
+            min-height: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            padding-left: 0.25rem;
+            vertical-align: middle;
+
+            .dx-sort {
+              color: var(--modus-wc-color-primary, #0063a3);
+              opacity: 1;
+              font-size: 0.875rem;
+            }
+          }
+        }
+
+        .dx-sort,
+        .dx-sort-up,
+        .dx-sort-down {
+          color: transparent !important;
+          opacity: 1 !important;
+          visibility: visible !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          font-size: 0 !important;
+          margin-left: 0.25rem !important;
+          width: 1rem !important;
+          height: 1rem !important;
+
+          &::before {
             display: none !important;
           }
+        }
+
+        .dx-sort-up::after {
+          content: 'arrow_upward';
+          font-family: 'modus-icons';
+          font-size: 1rem;
+          color: var(--modus-wc-color-primary, #0063a3);
+          display: inline-block;
+        }
+
+        .dx-sort-down::after {
+          content: 'arrow_downward';
+          font-family: 'modus-icons';
+          font-size: 1rem;
+          color: var(--modus-wc-color-primary, #0063a3);
+          display: inline-block;
+        }
+
+        .dx-sort-indicator {
+          color: var(--modus-wc-color-primary, #0063a3) !important;
+          opacity: 1 !important;
+          visibility: visible !important;
+          display: inline-flex !important;
         }
       }
 

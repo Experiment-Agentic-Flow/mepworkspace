@@ -1,9 +1,31 @@
-import { AssemblyCheckpointStatus } from '../models/checkpoint.model';
+import { AssemblyCheckpointStatus, CheckpointStatus } from '../models/checkpoint.model';
+
+/** Auto-released Pipe Shop work packages from Westminster seed. */
+export const PIPE_SHOP_RELEASED_WORK_PACKAGE_IDS = [
+  'wp-1779181704021-bfsgz0', // HWS-L4-001
+  'wp-1779182010299-g3shdk', // HWR-L4-001
+  'wp-1779183131761-a5la0w', // GAS-L4-001
+  'wp-1779185468557-yuyt80', // HWR-L4-002
+  'wp-1779186075419-a790nu', // HWS-L4-002
+  'wp-1779187282100-ne5so6', // RFS-L4-001
+  'wp-1779187392539-zd4um9', // RFL-L4-001
+  'wp-1779187767707-0mqt1a', // HNG-L4-001
+  'wp-1779187887409-7fpsmt', // HNG-L4-002
+] as const;
 
 /**
- * Real assembly IDs from Westminster seed (`model-work-packages.mock.ts`).
- * Grouped by owning work package for logical checkpoint progression.
+ * Checkpoint status for released WPs without viewer assemblies.
+ * Treated as a single work unit on the kanban board.
  */
+export interface WorkPackageUnitCheckpointStatus {
+  workPackageId: string;
+  checkpointId: string;
+  status: CheckpointStatus;
+  startedAt?: string;
+  completedAt?: string;
+  workerId?: string;
+}
+
 const HWS_L4_001_ASSEMBLIES = [
   '1779200636463-xobpss4u5',
   '1779200673870-upi6e1ge0',
@@ -17,9 +39,6 @@ const HWS_L4_001_ASSEMBLIES = [
   '1779200926307-ruvm01js5',
   '1779200943243-mqlw5uul2',
   '1779200957375-qw7lm5m0m',
-  '1779200980254-0pnhcvdjr',
-  '1779201005498-towj8nrk4',
-  '1779201010798-lrma0qxan',
   '1779201013870-l64g4y1ky',
   '1779201018462-3xfywl142',
   '1779201047022-4rxfopy9o',
@@ -28,13 +47,6 @@ const HWS_L4_001_ASSEMBLIES = [
   '1779201180845-8rb2ezwzg',
   '1779201196429-8gfx24n1s',
   '1779201203597-q1z83oo5s',
-  '1779201226292-nbswt5ulw',
-  '1779201233460-887ja3zvl',
-  '1779201248548-w4r7j5f2c',
-  '1779201255776-97kip9ttj',
-  '1779201264304-nrhwsfzjp',
-  '1779201278880-zsqepl99u',
-  '1779201303496-8cxe7nsds',
 ] as const;
 
 const HWR_L4_001_ASSEMBLIES = [
@@ -46,6 +58,13 @@ const HWR_L4_001_ASSEMBLIES = [
   '1779203692906-mysvlmkul',
   '1779203716149-6hphio1n2',
   '1779203729353-hv491x4j2',
+  '1779203743349-slq1tjpjq',
+  '1779203755398-5jbctff88',
+  '1779203766417-2wnmmhvmr',
+  '1779203775457-dhsh3x0qf',
+  '1779203784261-re5qn2afl',
+  '1779203793761-301pd2cy1',
+  '1779203810658-bgdsjtl77',
 ] as const;
 
 const GAS_L4_001_ASSEMBLIES = [
@@ -60,6 +79,15 @@ const GAS_L4_001_ASSEMBLIES = [
 ] as const;
 
 const HNG_L4_001_ASSEMBLIES = ['1779201439295-xj4pnlgup'] as const;
+
+const DWS_A_001_ASSEMBLIES = [
+  '1779269483965-1x1hyc60a',
+  '1779269502360-j5q4xti8h',
+  '1779269547883-1ynlyl0nh',
+  '1779269615976-r7gjp63tw',
+  '1779269629775-d28l0tzv5',
+  '1779269674635-j1m517j15',
+] as const;
 
 const WORKERS = ['WRK-001', 'WRK-002', 'WRK-003', 'WRK-004'] as const;
 
@@ -153,6 +181,147 @@ function carbonSteelComplete(assemblyId: string, index: number): AssemblyCheckpo
   }));
 }
 
+function carbonSteelAtCutting(assemblyId: string, index: number): AssemblyCheckpointStatus[] {
+  const modes: AssemblyCheckpointStatus['status'][] = ['Queued', 'InProgress'];
+  const status = modes[index % modes.length];
+  const entry: AssemblyCheckpointStatus = { assemblyId, checkpointId: 'cp-cutting', status };
+  if (status === 'InProgress') {
+    entry.startedAt = daysAgo(0, 3 + (index % 4));
+    entry.workerId = WORKERS[index % WORKERS.length];
+  }
+  return [entry];
+}
+
+function carbonSteelAtFitting(assemblyId: string, index: number): AssemblyCheckpointStatus[] {
+  const modes: AssemblyCheckpointStatus['status'][] = ['Queued', 'InProgress'];
+  const status = modes[index % modes.length];
+  return [
+    {
+      assemblyId,
+      checkpointId: 'cp-cutting',
+      status: 'Complete',
+      completedAt: daysAgo(4 + (index % 2), index % 6),
+      workerId: WORKERS[index % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-fitting',
+      status,
+      ...(status === 'InProgress'
+        ? { startedAt: daysAgo(0, 2 + (index % 3)), workerId: WORKERS[(index + 1) % WORKERS.length] }
+        : {}),
+    },
+  ];
+}
+
+function carbonSteelAtWelding(assemblyId: string, index: number): AssemblyCheckpointStatus[] {
+  const modes: AssemblyCheckpointStatus['status'][] = ['Queued', 'InProgress'];
+  const status = modes[index % modes.length];
+  return [
+    {
+      assemblyId,
+      checkpointId: 'cp-cutting',
+      status: 'Complete',
+      completedAt: daysAgo(6, 2),
+      workerId: WORKERS[index % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-fitting',
+      status: 'Complete',
+      completedAt: daysAgo(4, 4),
+      workerId: WORKERS[(index + 1) % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-welding',
+      status,
+      ...(status === 'InProgress'
+        ? { startedAt: daysAgo(0, 1 + (index % 4)), workerId: WORKERS[(index + 2) % WORKERS.length] }
+        : {}),
+    },
+  ];
+}
+
+function carbonSteelAtQa(assemblyId: string, index: number): AssemblyCheckpointStatus[] {
+  const modes: AssemblyCheckpointStatus['status'][] = ['Queued', 'InProgress'];
+  const status = modes[index % modes.length];
+  return [
+    {
+      assemblyId,
+      checkpointId: 'cp-cutting',
+      status: 'Complete',
+      completedAt: daysAgo(8, 1),
+      workerId: WORKERS[index % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-fitting',
+      status: 'Complete',
+      completedAt: daysAgo(6, 3),
+      workerId: WORKERS[(index + 1) % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-welding',
+      status: 'Complete',
+      completedAt: daysAgo(4, 5),
+      workerId: WORKERS[(index + 2) % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-qa',
+      status,
+      ...(status === 'InProgress'
+        ? { startedAt: daysAgo(0, 2), workerId: WORKERS[(index + 3) % WORKERS.length] }
+        : {}),
+    },
+  ];
+}
+
+function carbonSteelAtShipping(assemblyId: string, index: number): AssemblyCheckpointStatus[] {
+  const modes: AssemblyCheckpointStatus['status'][] = ['Queued', 'InProgress'];
+  const status = modes[index % modes.length];
+  return [
+    {
+      assemblyId,
+      checkpointId: 'cp-cutting',
+      status: 'Complete',
+      completedAt: daysAgo(10, 2),
+      workerId: WORKERS[index % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-fitting',
+      status: 'Complete',
+      completedAt: daysAgo(8, 4),
+      workerId: WORKERS[(index + 1) % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-welding',
+      status: 'Complete',
+      completedAt: daysAgo(6, 1),
+      workerId: WORKERS[(index + 2) % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-qa',
+      status: 'Complete',
+      completedAt: daysAgo(3, 3),
+      workerId: WORKERS[(index + 3) % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-shipping',
+      status,
+      ...(status === 'InProgress'
+        ? { startedAt: daysAgo(0, 1), workerId: WORKERS[index % WORKERS.length] }
+        : {}),
+    },
+  ];
+}
+
 function hangersAtShipping(assemblyId: string): AssemblyCheckpointStatus[] {
   return [
     {
@@ -172,21 +341,89 @@ function hangersAtShipping(assemblyId: string): AssemblyCheckpointStatus[] {
   ];
 }
 
+function buildWorkPackageUnitCheckpointSeed(): WorkPackageUnitCheckpointStatus[] {
+  return [
+    { workPackageId: 'wp-1779185468557-yuyt80', checkpointId: 'cp-cutting', status: 'Queued' },
+    { workPackageId: 'wp-1779186075419-a790nu', checkpointId: 'cp-cutting', status: 'Queued' },
+    {
+      workPackageId: 'wp-1779187282100-ne5so6',
+      checkpointId: 'cp-cutting',
+      status: 'InProgress',
+      startedAt: daysAgo(0, 3),
+      workerId: WORKERS[0],
+    },
+    {
+      workPackageId: 'wp-1779187392539-zd4um9',
+      checkpointId: 'cp-shipping',
+      status: 'Queued',
+    },
+    { workPackageId: 'wp-1779187887409-7fpsmt', checkpointId: 'cp-assembling', status: 'Queued' },
+    {
+      workPackageId: 'wp-1779266168830-kx5slm',
+      checkpointId: 'cp-fitting',
+      status: 'InProgress',
+      startedAt: daysAgo(0, 2),
+      workerId: WORKERS[2],
+    },
+    {
+      workPackageId: 'wp-1779267238720-bu70dc',
+      checkpointId: 'cp-assembling',
+      status: 'InProgress',
+      startedAt: daysAgo(0, 1),
+      workerId: WORKERS[3],
+    },
+  ];
+}
+
 function buildShopStatusSeed(): AssemblyCheckpointStatus[] {
   const seed: AssemblyCheckpointStatus[] = [];
 
+  // HWS-L4-001 (In Progress): spread across copper workflow
   HWS_L4_001_ASSEMBLIES.slice(0, 5).forEach((id, index) => seed.push(...copperAtShipping(id, index)));
-  HWS_L4_001_ASSEMBLIES.slice(5, 15).forEach((id, index) => seed.push(...copperAtAssembling(id, index)));
-  HWS_L4_001_ASSEMBLIES.slice(15, 30).forEach((id, index) => seed.push(...copperAtCutting(id, index)));
+  HWS_L4_001_ASSEMBLIES.slice(5, 13).forEach((id, index) => seed.push(...copperAtAssembling(id, index)));
+  HWS_L4_001_ASSEMBLIES.slice(13, 20).forEach((id, index) => seed.push(...copperAtCutting(id, index)));
 
-  HWR_L4_001_ASSEMBLIES.forEach((id, index) => seed.push(...copperAtCutting(id, index + 10)));
+  // HWR-L4-001 (Ready): mostly early cutting, a few at assembling
+  HWR_L4_001_ASSEMBLIES.slice(0, 12).forEach((id, index) => seed.push(...copperAtCutting(id, index)));
+  HWR_L4_001_ASSEMBLIES.slice(12, 15).forEach((id, index) => seed.push(...copperAtAssembling(id, index)));
 
-  GAS_L4_001_ASSEMBLIES.forEach((id, index) => seed.push(...carbonSteelComplete(id, index)));
+  // GAS-L4-001 (carbon steel): spread across fitting, welding, QA, and shipping
+  GAS_L4_001_ASSEMBLIES.slice(0, 1).forEach((id, index) => seed.push(...carbonSteelAtCutting(id, index)));
+  GAS_L4_001_ASSEMBLIES.slice(1, 2).forEach((id, index) => seed.push(...carbonSteelAtFitting(id, index)));
+  GAS_L4_001_ASSEMBLIES.slice(2, 3).forEach((id, index) => seed.push(...carbonSteelAtWelding(id, index)));
+  GAS_L4_001_ASSEMBLIES.slice(3, 4).forEach((id, index) => seed.push(...carbonSteelAtQa(id, index)));
+  GAS_L4_001_ASSEMBLIES.slice(4, 6).forEach((id, index) => seed.push(...carbonSteelAtShipping(id, index)));
+  GAS_L4_001_ASSEMBLIES.slice(6, 8).forEach((id, index) => seed.push(...carbonSteelComplete(id, index)));
 
+  // HNG-L4-001 (In Progress): hangers workflow at shipping
   HNG_L4_001_ASSEMBLIES.forEach((id) => seed.push(...hangersAtShipping(id)));
+
+  // DWS-A-001 (University Science): copper workflow across cutting, assembling, shipping
+  DWS_A_001_ASSEMBLIES.slice(0, 2).forEach((id, index) => seed.push(...copperAtCutting(id, index)));
+  DWS_A_001_ASSEMBLIES.slice(2, 4).forEach((id, index) => seed.push(...copperAtAssembling(id, index)));
+  DWS_A_001_ASSEMBLIES.slice(4, 6).forEach((id, index) => seed.push(...copperAtShipping(id, index)));
 
   return seed;
 }
 
 /** Assembly checkpoint statuses keyed to real Westminster assembly IDs. */
 export const SHOP_STATUS_SEED: AssemblyCheckpointStatus[] = buildShopStatusSeed();
+
+/** Single-unit checkpoint status for assembly-less released work packages. */
+export const WORK_PACKAGE_UNIT_CHECKPOINT_SEED: WorkPackageUnitCheckpointStatus[] =
+  buildWorkPackageUnitCheckpointSeed();
+
+const unitCheckpointByWorkPackageId = new Map(
+  WORK_PACKAGE_UNIT_CHECKPOINT_SEED.map((entry) => [entry.workPackageId, entry])
+);
+
+export function getWorkPackageUnitCheckpoint(
+  workPackageId: string
+): WorkPackageUnitCheckpointStatus | undefined {
+  return unitCheckpointByWorkPackageId.get(workPackageId);
+}
+
+/** Work package IDs covered by assembly-level or unit-level checkpoint seed. */
+export function getSeededWorkPackageIds(): string[] {
+  return [...PIPE_SHOP_RELEASED_WORK_PACKAGE_IDS];
+}
