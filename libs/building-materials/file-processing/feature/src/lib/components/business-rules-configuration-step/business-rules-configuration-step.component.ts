@@ -80,20 +80,23 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
     const serverRows = (this.calculations() ?? [])
       .filter((r) => !dismissed.has(r.targetField))
       .map((r) => {
-        const hasNoSource = !r.sourceFields?.length;
+        const hasSource = !!r.sourceFields?.length;
         const hasFormula = !!r.formula;
+        const hasMultipleSources = (r.sourceFields?.length ?? 0) > 1;
         return {
           ...r,
           isPending: false,
-          isRequiredRule: !!r.sourceFields?.length && !hasFormula,
-          canDelete: hasNoSource,
-          requiresDeleteConfirmation: hasNoSource && hasFormula,
+          needsBusinessRule: hasSource && !hasFormula,
+          isRequiredRule: hasMultipleSources && !hasFormula,
+          canDelete: !hasSource,
+          requiresDeleteConfirmation: !hasSource && hasFormula,
         };
       });
     const added = this.addedRows().map((r) => ({
       ...r,
       isPending: true,
-      isRequiredRule: false,
+      needsBusinessRule: false,
+      isRequiredRule: true,
       isPrimaryKey: false,
       canDelete: true,
       requiresDeleteConfirmation: false,
