@@ -337,7 +337,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
         .text()
         .catch(() => "<unreadable body>");
       throw new Error(
-        `[FavoritesAssemblyTakeoff] POST /estimatelineitem/v2/assemblylineitem ` +
+        `[FavoritesAssemblyTakeoff] POST /estimatelineitem/v1/<estimateId>/assemblies/create ` +
           `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
       );
     }

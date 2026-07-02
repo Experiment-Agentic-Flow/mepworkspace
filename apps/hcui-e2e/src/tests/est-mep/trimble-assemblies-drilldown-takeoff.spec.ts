@@ -786,7 +786,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
         .text()
         .catch(() => "<unreadable body>");
       throw new Error(
-        `[TrimbleAssembliesDrilldownTakeoff] POST /estimatelineitem/v2/assemblylineitem returned ` +
+        `[TrimbleAssembliesDrilldownTakeoff] POST /estimatelineitem/v1/<estimateId>/assemblies/create returned ` +
           `${createResponse.status()} ${createResponse.statusText()} — ${body}`
       );
     }
