@@ -169,7 +169,7 @@
         <dxi-data-grid-column caption="After" dataField="after" cellTemplate="afterCellTemplate"></dxi-data-grid-column>
 
         <div *dxTemplate="let cell of 'columnCellTemplate'">
-          @if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
+          @if (!!cell.value) {
             <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!columnOverflow.isOverflowing()">
               <span class="value-tag-text" mepTextOverflow #columnOverflow="textOverflow">{{ cell.value }}</span>
             </modus-wc-tooltip>
@@ -179,7 +179,7 @@
         </div>
 
         <div *dxTemplate="let cell of 'beforeCellTemplate'" class="before-cell">
-          @if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
+          @if (!!cell.value) {
             <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!beforeOverflow.isOverflowing()">
               <span class="value-tag before-tag"
                 ><span class="value-tag-text" mepTextOverflow #beforeOverflow="textOverflow">{{
@@ -194,7 +194,7 @@
         </div>
 
         <div *dxTemplate="let cell of 'afterCellTemplate'">
-          @if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
+          @if (!!cell.value) {
             <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!afterOverflow.isOverflowing()">
               <span class="value-tag after-tag"
                 ><span class="value-tag-text" mepTextOverflow #afterOverflow="textOverflow">{{
