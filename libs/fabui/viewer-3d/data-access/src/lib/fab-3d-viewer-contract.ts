@@ -1,12 +1,12 @@
 /**
  * fab-3d-viewer-contract.ts
  * -----------------------------------------------------------------------------
- * Shared control contract between the federated fab-3d-viewer REMOTE and this
- * host (fabui).
+ * Shared control contract between the federated fab-3d-viewer REMOTE and its
+ * host applications (fabui, fs-web3d-viewer).
  *
  * DUPLICATED FILE (no published package yet). Keep this BYTE-IDENTICAL with the
- * remote copy in trimble-web-apps:
- *   clients/libs/fab-3d-viewer/fab-3d-providers/src/controller/fab-3d-viewer-contract.ts
+ * host copy in the fabui repo:
+ *   mepworkspace/libs/fabui/viewer-3d/data-access/src/lib/fab-3d-viewer-contract.ts
  *
  * It is a `.ts` (NOT a `.d.ts`) because it carries runtime constants
  * (FAB3D_EVENTS, FAB3D_AUTH_EVENTS, CONTRACT_VERSION). A `.d.ts` cannot emit values.
@@ -21,7 +21,7 @@
  */
 
 /** Semver of this contract. MAJOR = breaking, MINOR = additive, PATCH = docs/clarification. */
-export const CONTRACT_VERSION = '1.0.0';
+export const CONTRACT_VERSION = '1.1.0';
 
 // ----------------------------- Identity types -------------------------------
 
@@ -44,6 +44,23 @@ export interface Fab3DGuidRef {
   modelId: Fab3DModelId;
   /** GUIDs within `modelId`. Unknown GUIDs are silently skipped by the remote. */
   guids: Fab3DGuid[];
+}
+
+/**
+ * Project context supplied by the host once it has an auth token and knows which
+ * project to open. Must be called before any model-loading methods.
+ * Calling it again with different values switches project context.
+ */
+export interface Fab3DInitParams {
+  /** Trimble Connect project id. */
+  projectId: string;
+  /** Trimble Connect account id. */
+  accountId: string;
+  /**
+   * Trimble Connect region key (e.g. `'us'`, `'eu'`, `'ap'`).
+   * Typed as `string` to keep this contract engine-agnostic.
+   */
+  region: string;
 }
 
 /** Material override applied to entities. */
@@ -72,6 +89,14 @@ export interface Fab3DViewerController {
   readonly apiVersion: string;
   /** True once the underlying viewer is initialized and the controller is usable. */
   readonly isReady: boolean;
+
+  // -- initialization --
+  /**
+   * Supply the project context required for data loading. Must be called before
+   * `loadModel()` or point-cloud operations. Safe to call again to switch projects
+   * (resets data state and re-fetches the project file listing).
+   */
+  initialize(params: Fab3DInitParams): void;
 
   // -- selection (model-scoped GUIDs) --
   /** Replace the entire selection with `refs`. */
@@ -188,6 +213,11 @@ export interface Fab3DNewAccessTokenDetail {
 
 /**
  * The <trb-fab-3d-viewer> DOM element with the controller and typed event listeners.
+ * Host usage (e.g. fabui @ViewChild):
+ *
+ *   const el = this.viewerRef.nativeElement as Fab3DViewerElement;
+ *   if (el.fab3dApi) bind(el.fab3dApi);
+ *   else el.addEventListener('fab3d:ready', () => bind(el.fab3dApi!));
  */
 export interface Fab3DViewerElement extends HTMLElement {
   /** Present once `fab3d:ready` has fired. Undefined before init and after teardown. */
@@ -196,22 +226,22 @@ export interface Fab3DViewerElement extends HTMLElement {
   addEventListener<K extends Fab3DEventName>(
     type: K,
     listener: (this: Fab3DViewerElement, ev: CustomEvent<Fab3DEventDetailMap[K]>) => void,
-    options?: boolean | AddEventListenerOptions,
+    options?: boolean | AddEventListenerOptions
   ): void;
   addEventListener(
     type: string,
     listener: EventListenerOrEventListenerObject,
-    options?: boolean | AddEventListenerOptions,
+    options?: boolean | AddEventListenerOptions
   ): void;
 
   removeEventListener<K extends Fab3DEventName>(
     type: K,
     listener: (this: Fab3DViewerElement, ev: CustomEvent<Fab3DEventDetailMap[K]>) => void,
-    options?: boolean | EventListenerOptions,
+    options?: boolean | EventListenerOptions
   ): void;
   removeEventListener(
     type: string,
     listener: EventListenerOrEventListenerObject,
-    options?: boolean | EventListenerOptions,
+    options?: boolean | EventListenerOptions
   ): void;
 }

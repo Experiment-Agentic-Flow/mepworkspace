@@ -39,13 +39,19 @@ export class Viewer3DComponent {
   }
 
   async load(): Promise<void> {
-    // const remoteEntry = this.#config.remoteEntry;  // Deployed/non-local use
-    const remoteEntry = `http://localhost:4800/mf-manifest.json`; // Local dev points directly at locally-served remote (nx serve fab-3d-viewer -> :4800)
+    const remoteEntry = this.#config.remoteEntry;  // Deployed/non-local use
+    // const remoteEntry = `http://localhost:4800/mf-manifest.json`; // Local dev points directly at locally-served remote (nx serve fab-3d-viewer -> :4800)
 
     this.status.set('loading');
     try {
       await loadFab3DRemote(remoteEntry);
       this.status.set('ready');
+      await this.viewerService.whenReady();
+
+      // Test 3D viewer using hardcoded params for now
+      this.viewerService.initialize({ projectId: '15dyEcZrScs', accountId: '', region: 'us' });
+      this.viewerService.loadModel('Qmb6_PsR2PM');
+      this.viewerService.loadModel('QvnKt7Ps8xY');
     } catch (error) {
       console.error('Fab 3D Viewer remote failed to load', error);
       this.status.set('error');
