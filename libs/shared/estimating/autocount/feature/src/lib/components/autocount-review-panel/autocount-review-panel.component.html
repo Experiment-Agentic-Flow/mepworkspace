@@ -10,28 +10,35 @@
           [primarySearchId]="primarySearchId()"
           textStyle="h3text"
         ></mep-autocount-editable-name>
+
         <div class="view-toggle">
           <button
-            #reviewInGridButton
-            class="view-toggle-btn"
-            [class.active]="!isReviewingOnDrawing()"
-            (click)="onReviewInGrid()"
-          >
-            <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
-          </button>
-          <dx-tooltip [target]="reviewInGridButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            <div>{{ t('reviewInGridButtonTootltip') }}</div>
-          </dx-tooltip>
-          <button
-            #reviewOnDrawingButton
+            #reviewButton
+            type="button"
             class="view-toggle-btn"
             [class.active]="isReviewingOnDrawing()"
-            (click)="onReviewOnDrawing()"
+            (click)="onReviewOnDrawing(); onReviewInGrid()"
           >
-            <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
+            <span #reviewGridButton class="view-toggle-btn__side view-toggle-btn__side--grid">
+              <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
+            </span>
+
+            <span #reviewDrawingButton class="view-toggle-btn__side view-toggle-btn__side--drawing">
+              <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
+            </span>
           </button>
+
           <dx-tooltip
-            [target]="reviewOnDrawingButton"
+            [target]="reviewGridButton"
+            position="bottom"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+            <div>{{ t('reviewInGridButtonTootltip') }}</div>
+          </dx-tooltip>
+
+          <dx-tooltip
+            [target]="reviewDrawingButton"
             position="bottom"
             showEvent="dxhoverstart"
             hideEvent="dxhoverend"
@@ -39,6 +46,7 @@
             <div>{{ t('reviewOnDrawingButtonTooltip') }}</div>
           </dx-tooltip>
         </div>
+
         @if (showCloseButton()) {
           <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="close.emit()">close</i>
         }
@@ -63,7 +71,7 @@
               (onValueChanged)="onToggleAddingMissedSymbols($event)"
             >
             </dx-switch>
-
+            
             <span class="switch-label">{{ t('addMissedSymbols') }}</span>
           </div>
         }
@@ -101,7 +109,7 @@
             [min]="currentSearchConfidence()"
             [max]="100"
             [(ngModel)]="currentConfidence"
-            (change)="onChangedSearchConfidence($event.target['value'])"
+            (change)="onChangedSearchConfidence(+$any($event.target).value)"
           />
           <div class="label-font">{{ currentConfidence }}%</div>
         </div>
