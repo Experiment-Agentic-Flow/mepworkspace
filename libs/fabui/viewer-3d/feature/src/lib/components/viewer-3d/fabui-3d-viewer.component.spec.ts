@@ -85,7 +85,7 @@ describe('Viewer3DComponent', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       // Assert
-      expect(mockLoadFab3DRemote).toHaveBeenCalledWith('http://localhost:4800/mf-manifest.json');
+      expect(mockLoadFab3DRemote).toHaveBeenCalledWith('https://test.example.com/mf-manifest.json');
     });
 
     it('should set status to ready when loadFab3DRemote resolves', async () => {
