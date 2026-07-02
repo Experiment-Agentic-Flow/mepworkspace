@@ -69,9 +69,8 @@
       "infrastructure": "Infrastructure"
     },
     "status": {
-      "planning": "Pending",
-      "active": "In Progress",
-      "onHold": "On Hold",
+      "active": "Active",
+      "on-hold": "On Hold",
       "completed": "Completed"
     },
     "sortOptions": {
@@ -379,5 +378,13 @@
     "title": "Create New Project",
     "unexpectedError": "An unexpected error occurred. Please try again later.",
     "wizardStepsAriaLabel": "Wizard steps"
+  },
+  "workPackages":{
+    "deleteDialog": {
+      "primaryText": "Delete work package {{packageId}}?",
+      "secondaryText": "This action cannot be undone.",
+      "confirmButton": "Delete",
+      "cancelButton": "Cancel"
+    }
   }
 }

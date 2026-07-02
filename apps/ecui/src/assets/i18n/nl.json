@@ -2385,6 +2385,11 @@
     },
     "addBaseRateColumnButton": "nl - Add Base Rate",
     "addUserRateColumnButton": "nl - Add Custom Rate",
+    "showPercentColumnsAs": {
+      "label": "nl - Show Percent Columns As",
+      "percent": "nl - Percent",
+      "amount": "nl - Amount"
+    },
     "enterNamePlaceholder": "nl - Enter a Rate Table name",
     "rateTableNameLabel": "nl -Name",
     "multiplierLabel": "nl - Multiplier",

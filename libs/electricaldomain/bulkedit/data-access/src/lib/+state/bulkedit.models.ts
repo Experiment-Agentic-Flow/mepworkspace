@@ -15,7 +15,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode, Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -491,6 +491,11 @@ export interface DisplayableDeviceCombination extends DeviceCombination {
   ocpdOptions?: DeviceOptions | null;
   afddOptions?: DeviceOptions | null;
   rcdOptions?: DeviceOptions | null;
+}
+
+export interface ProtectiveDeviceCombinationBulkResponse {
+  devices: DisplayableDeviceCombination[];
+  regulation: Regulation;
 }
 
 export interface BulkEditProtectiveDeviceRowOptions {
