@@ -295,7 +295,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     // full rationale on the anchor.
     const commitResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) &&
+        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
         resp.request().method() === "POST",
       { timeout: 60_000 }
     );
@@ -341,11 +341,17 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
           `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
       );
     }
-    const created = (await createResponse.json()) as IEstimateLineItem;
+    const createdRawBody = await createResponse.json();
+    // v1 endpoint returns { header: {...}, components: [...] }; normalise to flat shape.
+    const created = (
+      createdRawBody?.header != null
+        ? { ...createdRawBody.header, children: createdRawBody.components ?? [] }
+        : createdRawBody
+    ) as IEstimateLineItem;
     expect(
       created.id,
-      `POST /estimatelineitem/v2/assemblylineitem must return a parent line item id for cleanup. Actual body: ${JSON.stringify(
-        created
+      `POST /estimatelineitem/v1/<estimateId>/assemblies/create must return a parent line item id for cleanup. Actual body: ${JSON.stringify(
+        createdRawBody
       ).slice(0, 2000)}`
     ).toBeTruthy();
 
