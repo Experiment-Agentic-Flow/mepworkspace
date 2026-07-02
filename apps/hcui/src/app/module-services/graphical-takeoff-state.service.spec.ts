@@ -4,7 +4,7 @@ import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
   AnnotationGroupType,

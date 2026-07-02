@@ -49,6 +49,8 @@ describe('AutocountEffects', () => {
 
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: EMPTY,
+      matchSelections$: of([]),
+      uncountedMatches$: of([]),
       pendingAIDetections: signal([]),
     });
     autocountFacade.pendingAIDetections = signal([]);
@@ -398,7 +400,12 @@ describe('AutocountEffects', () => {
         { searchId: 's1', className: 'c3', selected: true },
         { searchId: 's1', className: 'c4', selected: false },
       ];
+      const uncountedMatches: Match[] = [
+        { className: 'c1', counted: false } as Match,
+        { className: 'c3', counted: false } as Match,
+      ];
       autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -415,7 +422,12 @@ describe('AutocountEffects', () => {
         { searchId: 's1', className: 'c3', selected: false },
         { searchId: 's1', className: 'c4', selected: false },
       ];
+      const uncountedMatches: Match[] = [
+        { className: 'c1', counted: false } as Match,
+        { className: 'c2', counted: false } as Match,
+      ];
       autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches as any);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -428,6 +440,43 @@ describe('AutocountEffects', () => {
     it('should dispatch noSelectedMatchesToDelete, if there is no selected search', () => {
       const selectedMatches: MatchSelection[] = [];
       autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of([] as any);
+      actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSelectedMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.noSelectedMatchesToDelete() })
+      );
+    });
+
+    it('should exclude selected matches that are no longer uncounted', () => {
+      const selectedMatches: MatchSelection[] = [
+        { searchId: 's1', className: 'c1', selected: true },
+        { searchId: 's1', className: 'c3', selected: true },
+      ];
+      const uncountedMatches: Match[] = [{ className: 'c3', counted: false } as Match];
+
+      autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches as any);
+      actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSelectedMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.deletePatternSearchMatches('s1', ['c3']) })
+      );
+    });
+
+    it('should dispatch noSelectedMatchesToDelete when selected matches are all counted/stale', () => {
+      const selectedMatches: MatchSelection[] = [
+        { searchId: 's1', className: 'c1', selected: true },
+        { searchId: 's1', className: 'c2', selected: true },
+      ];
+      const uncountedMatches: Match[] = [];
+
+      autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches as any);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);
