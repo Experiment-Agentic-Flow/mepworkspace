@@ -1,7 +1,6 @@
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { FilterSelectionState } from '@hcworkspace/fabui/shared/filter-panel';
 import { ProjectsFilterState } from '@hcworkspace/fabui/projects/models';
-import { ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import {
   buildDateRangeFromProjectsFilterState,
   buildProjectsFilterStateFromSelection,
@@ -23,7 +22,7 @@ describe('projects-filter-state.adapter', () => {
   it('builds selection state from projects filter state', () => {
     const state: ProjectsFilterState = {
       ...baseState,
-      selectedStatus: ProjectStatus.Active,
+      selectedStatus: 'active',
       selectedProjectType: ['commercial', 'industrial'],
       selectedAssignedShop: 'Shop A',
       selectedGeneralContractor: ['GC One', 'GC Two'],
@@ -31,7 +30,7 @@ describe('projects-filter-state.adapter', () => {
 
     const selectionState = buildSelectionStateFromProjectsFilterState(state);
 
-    expect(selectionState['status']).toEqual([ProjectStatus.Active]);
+    expect(selectionState['status']).toEqual(['active']);
     expect(selectionState['projectType']).toEqual(['commercial', 'industrial']);
     expect(selectionState['assignedShop']).toEqual(['Shop A']);
     expect(selectionState['generalContractor']).toEqual(['GC One', 'GC Two']);

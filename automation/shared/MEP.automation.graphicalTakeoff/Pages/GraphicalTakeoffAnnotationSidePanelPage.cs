@@ -414,6 +414,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byCanvasCreateStylePopup, name);
     } 
 
+    public void WaitForExpectedAreaText(string areaText) => WaitHelper.WaitUntilInnerTextToBePresentInElementIndex(_byAreaQuantity, areaText, 10000, 1);
+
+    public void WaitForExpectedPerimeterText(string perimeterText) => WaitHelper.WaitUntilInnerTextToBePresentInElementIndex(_byAreaQuantity, perimeterText, 10000, 2);
     #endregion Wait Methods
   }
 }

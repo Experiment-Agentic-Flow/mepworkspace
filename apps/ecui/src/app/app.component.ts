@@ -12,12 +12,9 @@ import {
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
 import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { ROUTE_PATHS } from './app.constants';
 import { environment } from '../environments/environment';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { validateWijmoLicense } from 'wijmo-validator';
@@ -35,21 +32,6 @@ validateWijmoLicense();
   standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
-  authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
-  customerLoaded$ = this.customerFacade.loaded$;
-  importInProgress$ = this.companySetupFacade.selectShowSpinner$;
-  isCustomersPage = false;
-
-  startupLoading$ = combineLatest([
-    this.importInProgress$,
-    this.customerLoaded$,
-    this.authSessionAcquired$,
-  ]).pipe(
-    map(([importInProgress, customerLoaded, sessionAcquired]) =>
-      importInProgress || !customerLoaded || !sessionAcquired
-    )
-  );
-
   alive = true;
   private unsubscribe = new Subject<void>();
 
@@ -64,8 +46,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private translation: TranslocoService,
-    private customerFacade: CustomerFacade,
-    private companySetupFacade: CompanySetupFacade,
     private aptrinsicService: AptrinsicService,
     private logRocketService: LogRocketService,
     private estimatesFacade: EstimatesFacade,
@@ -78,8 +58,6 @@ export class AppComponent implements OnInit, OnDestroy {
       filter((event) => event instanceof NavigationEnd),
       takeUntil(this.unsubscribe)
     ).subscribe((event: NavigationEnd) => {
-      this.isCustomersPage = event.url.includes(`/${ROUTE_PATHS.CUSTOMERS}`);
-
       if (event.url.includes('/drawings')) {
         const estimateId = new URLSearchParams(event.url.split('?')[1]).get('estimateId');
         if (estimateId) {

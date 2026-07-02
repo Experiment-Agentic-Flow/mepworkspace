@@ -181,7 +181,7 @@ export class FabuiLayoutComponent {
     const activeEqual = responsive?.equal ?? this.equal();
 
     if (activeEqual) {
-      resolved = { ...resolved, flexGrow: 1 };
+      resolved = { ...resolved, flexGrow: 1, flexShrink: 1 };
     } else if (activeFill === slot) {
       resolved = { ...resolved, flexGrow: 1 };
     }
