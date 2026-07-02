@@ -18,6 +18,9 @@
         & .project-models--list-item-action-load {
           visibility: visible;
         }
+        & .project-models--list-item-action-unload {
+          visibility: visible;
+        }
       }
     }
 
@@ -93,6 +96,15 @@
 
       & .project-models--list-item-action-load {
         visibility: hidden;
+        @media (hover: none) {
+          visibility: visible;
+        }
+      }
+      
+      & .project-models--list-item-action-unload {
+        //visibility: hidden;
+        //--- for now, we will keep the unload button visible, we don't have a "loaded" visual state just yet
+        visibility: visible;
         @media (hover: none) {
           visibility: visible;
         }

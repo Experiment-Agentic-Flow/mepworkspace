@@ -165,6 +165,12 @@
     "sequenceRequired": "Sequence is required",
     "requiredFieldsIncomplete": "Please complete all required fields"
   },
+  "models": {
+    "title": "3D Models",
+    "fetchNewModels": "Fetch New Models",
+    "fetchNewModelsNote": "Check Trimble Connect for new models.",
+    "open3DViewer": "Open 3D Viewer"
+  },
   "service": {
     "noDescription": "No description"
   },
