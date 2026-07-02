@@ -1717,8 +1717,9 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       expect(callOrder).toEqual(['saveEditData', 'batchApplyProtectiveDevices']);
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(mockProjectId, [device]);
     });
-  }); 
+  });
 
+  describe('earth fault selectivity', () => {
     it('should update earth fault selectivity for each selected row using that row\'s own device state', () => {
       const firstRcd = createMockProtectiveDevice({ id: 'rcd-1', isExemptFromEarthFaultSelectivityChecks: false });
       const secondRcd = createMockProtectiveDevice({ id: 'rcd-2', isExemptFromEarthFaultSelectivityChecks: false });
@@ -1754,37 +1755,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       });
 
       bulkEditFacadeMock.bulkProtectiveDevicesSignal = devicesSignal;
-  });
-
-  describe('Tooltip Binding', () => {
-    it('should set title when text is truncated', () => {
-      const element = document.createElement('div');
-      element.textContent = 'Truncated Text';
-      Object.defineProperty(element, 'clientWidth', { value: 50, configurable: true });
-      Object.defineProperty(element, 'scrollWidth', { value: 100, configurable: true });
-
-      component['setTooltip'](element);
-
-      expect(element.getAttribute('title')).toBe('Truncated Text');
-    });
-
-    it('should disconnect all ResizeObservers on destroy', () => {
-      const observer1 = { disconnect: jest.fn() } as any;
-      const observer2 = { disconnect: jest.fn() } as any;
-      const element1 = document.createElement('div');
-      const element2 = document.createElement('div');
-
-      component['tooltipResizeObservers'].set(element1, observer1);
-      component['tooltipResizeObservers'].set(element2, observer2);
-
-      component.ngOnDestroy();
-
-      expect(observer1.disconnect).toHaveBeenCalled();
-      expect(observer2.disconnect).toHaveBeenCalled();
-      expect(component['tooltipResizeObservers'].size).toBe(0);
-    });
-  });
-});
       component.bulkProtectiveDevicesSignal = devicesSignal as BulkEditFacade['bulkProtectiveDevicesSignal'];
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = rowOptionsSignal;
       component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = rowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
@@ -2152,6 +2122,35 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       
         // Assert: still not called
         expect(mockRepaint).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('Tooltip Binding', () => {
+      it('should set title when text is truncated', () => {
+        const element = document.createElement('div');
+        element.textContent = 'Truncated Text';
+        Object.defineProperty(element, 'clientWidth', { value: 50, configurable: true });
+        Object.defineProperty(element, 'scrollWidth', { value: 100, configurable: true });
+
+        component['setTooltip'](element);
+
+        expect(element.getAttribute('title')).toBe('Truncated Text');
+      });
+
+      it('should disconnect all ResizeObservers on destroy', () => {
+        const observer1 = { disconnect: jest.fn() } as any;
+        const observer2 = { disconnect: jest.fn() } as any;
+        const element1 = document.createElement('div');
+        const element2 = document.createElement('div');
+
+        component['tooltipResizeObservers'].set(element1, observer1);
+        component['tooltipResizeObservers'].set(element2, observer2);
+
+        component.ngOnDestroy();
+
+        expect(observer1.disconnect).toHaveBeenCalled();
+        expect(observer2.disconnect).toHaveBeenCalled();
+        expect(component['tooltipResizeObservers'].size).toBe(0);
       });
     });
   });
