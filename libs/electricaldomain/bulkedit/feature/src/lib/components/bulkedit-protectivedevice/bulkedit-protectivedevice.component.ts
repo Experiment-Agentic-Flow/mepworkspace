@@ -51,7 +51,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly applyService = inject(BulkEditApplyService);
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase(), 'earthFaultSelectivity'];
   private readonly tooltipTextColumns = ['displayableOwnerName', 'protectedComponentName'] as const;
-  private readonly tooltipDeviceColumns = [OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase()] as const;
   private readonly tooltipResizeObservers = new Map<HTMLElement, ResizeObserver>();
   private readonly ngZone = inject(NgZone);
   private readonly translocoService = this.bulkEditComponent.translocoService;
@@ -209,7 +208,20 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         // OCPD's raw field value is an object(ProtectiveDevice), since DevExtreme sees objects it does not know how to render a text input(magnifiying glass filter)
         // Thefore, I force it the datatype to be string and use calculateDisplayValue to show the correct text in the cell, and calculateFilterExpression to enable filtering based on the display value. 
         dataType: 'string', 
-        cellTemplate: this.createProtectiveDeviceCellTemplate(OCPD.toLowerCase() as 'ocpd'),
+        cellTemplate: ((container: HTMLElement, cellInfo: { data?: DisplayableDeviceCombination | null | undefined }): void => {
+          const value = this.getProtectiveDeviceDisplayValue(cellInfo?.data, OCPD.toLowerCase() as 'ocpd');
+          const hasDevice = Boolean(cellInfo?.data?.ocpd);
+
+          container.textContent = '';
+
+          const span = document.createElement('span');
+          span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
+          span.textContent = value;
+          container.addEventListener('mouseenter', () => {
+            container.title = span.scrollWidth > container.clientWidth ? value : '';
+          });
+          container.appendChild(span);
+        }) as BulkEditColumnOptions['cellTemplate'],
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ocpd', this.defaultColumnCaptions.ocpd),
         allowEditing: false,
         allowFiltering: true,
@@ -231,7 +243,20 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       {
         dataField: RCD.toLowerCase(),
         dataType: 'string',
-        cellTemplate: this.createProtectiveDeviceCellTemplate(RCD.toLowerCase() as 'rcd'),
+        cellTemplate: ((container: HTMLElement, cellInfo: { data?: DisplayableDeviceCombination | null | undefined }): void => {
+          const value = this.getProtectiveDeviceDisplayValue(cellInfo?.data, RCD.toLowerCase() as 'rcd');
+          const hasDevice = Boolean(cellInfo?.data?.rcd);
+
+          container.textContent = '';
+
+          const span = document.createElement('span');
+          span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
+          span.textContent = value;
+          container.addEventListener('mouseenter', () => {
+            container.title = span.scrollWidth > container.clientWidth ? value : '';
+          });
+          container.appendChild(span);
+        }) as BulkEditColumnOptions['cellTemplate'],
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.rcd', this.defaultColumnCaptions.rcd),
         allowEditing: false,
         allowFiltering: true,
@@ -249,7 +274,20 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       {
         dataField: AFDD.toLowerCase(),
         dataType: 'string',
-        cellTemplate: this.createProtectiveDeviceCellTemplate(AFDD.toLowerCase() as 'afdd'),
+        cellTemplate: ((container: HTMLElement, cellInfo: { data?: DisplayableDeviceCombination | null | undefined }): void => {
+          const value = this.getProtectiveDeviceDisplayValue(cellInfo?.data, AFDD.toLowerCase() as 'afdd');
+          const hasDevice = Boolean(cellInfo?.data?.afdd);
+
+          container.textContent = '';
+
+          const span = document.createElement('span');
+          span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
+          span.textContent = value;
+          container.addEventListener('mouseenter', () => {
+            container.title = span.scrollWidth > container.clientWidth ? value : '';
+          });
+          container.appendChild(span);
+        }) as BulkEditColumnOptions['cellTemplate'],
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.afdd', this.defaultColumnCaptions.afdd),
         allowEditing: false,
         allowFiltering: true,
@@ -556,13 +594,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       this.bindTooltipToElement(cellElement, cellElement);
     }
 
-    if (dataField && this.tooltipDeviceColumns.includes(dataField as (typeof this.tooltipDeviceColumns)[number])) {
-      const textElement = cellElement.querySelector('.protective-device-selector') as HTMLElement | null;
-      if (textElement) {
-        this.bindTooltipToElement(cellElement, textElement);
-      }
-    }
-
     if (event.column?.dataField === 'earthFaultSelectivity') {
       const isEditable = this.isEarthFaultSelectivityEditable(
         event.data as EarthFaultSelectivityRowData | undefined,
@@ -740,20 +771,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       default:
         return null;
     }
-  }
-
-  private createProtectiveDeviceCellTemplate(deviceField: 'ocpd' | 'rcd' | 'afdd'): BulkEditColumnOptions['cellTemplate'] {
-    return ((container: HTMLElement, cellInfo: { data?: DisplayableDeviceCombination | null | undefined }): void => {
-      const value = this.getProtectiveDeviceDisplayValue(cellInfo?.data, deviceField);
-      const hasDevice = Boolean(cellInfo?.data?.[deviceField]);
-
-      container.textContent = '';
-
-      const span = document.createElement('span');
-      span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
-      span.textContent = value;
-      container.appendChild(span);
-    }) as BulkEditColumnOptions['cellTemplate'];
   }
 
   private bindTooltipToElement(cellElement: HTMLElement, textElement: HTMLElement): void {
