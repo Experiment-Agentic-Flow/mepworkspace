@@ -1,3 +1,20 @@
 {
-
+  "list": {
+    "loading": "Loading models...",
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "fabrication": {
+      "title": "Fabrication Models",
+      "empty": "No fabrication models available."
+    },
+    "other": {
+      "title": "Other Models",
+      "empty": "No other models available."
+    },
+    "item": {
+      "menu": {
+        "ingest": "Ingest as Fabrication Model"
+      }
+    }
+  }
 }

@@ -1,13 +1,16 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
 import { ModusWcButton, ModusWcIcon, ModusWcDropdownMenu, ModusWcMenuItem } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 @Component({
   selector: 'fabui-project-models-list-item',
   standalone: true,
-  imports: [ModusWcButton, ModusWcIcon, ModusWcDropdownMenu, ModusWcMenuItem, FabuiLayoutComponent, RouterLink],
+  imports: [TranslocoModule, ModusWcButton, ModusWcIcon, ModusWcDropdownMenu, ModusWcMenuItem, FabuiLayoutComponent, RouterLink],
+  providers: [{ provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true }],
   templateUrl: './project-models-list-item.component.html',
   styleUrls: ['./project-models-list-item.component.scss'],
 })

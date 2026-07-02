@@ -1,4 +1,5 @@
 <fabui-layout
+  *transloco="let t; prefix: 'projectModels'"
   class="project-models--list-item"
   [direction]="'row'"
   [fill]="'content'"
@@ -69,7 +70,7 @@
                 .find((action) => action.id === 'menu')
                 ?.menuItems?.find((menuItem) => menuItem.id === 'ingest')?.display
             ) {
-              <modus-wc-menu-item label="Ingest as Fabrication Model" value="ingest"></modus-wc-menu-item>
+              <modus-wc-menu-item [label]="t('list.item.menu.ingest')" value="ingest"></modus-wc-menu-item>
             }
             <!-- / handle other menu items / -->
           </div>

@@ -23,7 +23,7 @@ export class ProjectModelsComponent {
     return total > 0 ? `${total}` : '0';
   });
 
-  protected readonly context = input<'project-dashboard' | 'project-viewer-3d'>();
+  public readonly context = input<'project-dashboard' | 'project-viewer-3d'>();
 
   //--- setup as needed...
   protected readonly groupActions = computed(() => {

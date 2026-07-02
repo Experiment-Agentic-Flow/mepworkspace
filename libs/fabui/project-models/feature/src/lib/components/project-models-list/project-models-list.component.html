@@ -1,7 +1,7 @@
-<fabui-layout [direction]="'column'" [fill]="'content'">
+<fabui-layout *transloco="let t; prefix: 'projectModels'" [direction]="'column'" [fill]="'content'">
   <div fabuiHeader>
     @if (loading()) {
-      <p>Loading models...</p>
+      <p>{{ t('list.loading') }}</p>
     }
   </div>
   <div fabuiContent>
@@ -9,7 +9,7 @@
         <modus-wc-collapse
           [options]="{
             title:
-              'Fabrication Models' + (fabricationModels().length > 0 ? ' (' + fabricationModels().length + ')' : ''),
+              t('list.fabrication.title') + (fabricationModels().length > 0 ? ' (' + fabricationModels().length + ')' : ''),
             description: '',
             icon: '',
           }"
@@ -31,22 +31,26 @@
                 }
               </ul>
               @if (fabricationStore.hasMore()) {
-                <button
-                  class="project-models--load-more"
+                <modus-wc-button
+                  [customClass]="'project-models--load-more'"
+                  [color]="'tertiary'"
+                  [size]="'sm'"
+                  [variant]="'filled'"
+                  [fullWidth]="true"
                   [disabled]="fabricationStore.loading()"
-                  (click)="fabricationStore.loadMore()"
+                  (buttonClick)="fabricationStore.loadMore()"
                 >
-                  {{ fabricationStore.loading() ? 'Loading...' : 'Load more' }}
-                </button>
+                  {{ fabricationStore.loading() ? t('list.loadingMore') : t('list.loadMore') }}
+                </modus-wc-button>
               }
             } @else if (!fabricationStore.loading()) {
-              <p>No fabrication models available.</p>
+              <p>{{ t('list.fabrication.empty') }}</p>
             }
           </div>
         </modus-wc-collapse>
         <modus-wc-collapse
           [options]="{
-            title: 'Other Models' + (otherModels().length > 0 ? ' (' + otherModels().length + ')' : ''),
+            title: t('list.other.title') + (otherModels().length > 0 ? ' (' + otherModels().length + ')' : ''),
             description: '',
             icon: '',
           }"
@@ -68,16 +72,20 @@
                 }
               </ul>
               @if (otherStore.hasMore()) {
-                <button
-                  class="project-models--load-more"
+                <modus-wc-button
+                  [customClass]="'project-models--load-more'"
+                  [color]="'tertiary'"
+                  [size]="'sm'"
+                  [variant]="'filled'"
+                  [fullWidth]="true"
                   [disabled]="otherStore.loading()"
-                  (click)="otherStore.loadMore()"
+                  (buttonClick)="otherStore.loadMore()"
                 >
-                  {{ otherStore.loading() ? 'Loading...' : 'Load more' }}
-                </button>
+                  {{ otherStore.loading() ? t('list.loadingMore') : t('list.loadMore') }}
+                </modus-wc-button>
               }
             } @else if (!otherStore.loading()) {
-              <p>No other models available.</p>
+              <p>{{ t('list.other.empty') }}</p>
             }
           </div>
         </modus-wc-collapse>

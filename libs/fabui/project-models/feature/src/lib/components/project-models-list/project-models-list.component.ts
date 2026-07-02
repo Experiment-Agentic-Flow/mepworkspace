@@ -1,15 +1,17 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { FabricationModelsStore, OtherModelsStore } from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
-import { ModusWcAccordion, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcAccordion, ModusWcCollapse, ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectModelsListItemComponent } from './project-models-list-item/project-models-list-item.component';
 
 @Component({
   selector: 'fabui-project-models-list',
   standalone: true,
-  imports: [ModusWcAccordion, ModusWcCollapse, FabuiLayoutComponent, ProjectModelsListItemComponent],
-  providers: [FabricationModelsStore, OtherModelsStore],
+  imports: [TranslocoModule, ModusWcAccordion, ModusWcCollapse, ModusWcButton, FabuiLayoutComponent, ProjectModelsListItemComponent],
+  providers: [FabricationModelsStore, OtherModelsStore, { provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true }],
   templateUrl: './project-models-list.component.html',
   styleUrls: ['./project-models-list.component.scss'],
 })
