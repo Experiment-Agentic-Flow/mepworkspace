@@ -1,10 +1,10 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
-import { Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import { Fab3DViewerElement, Viewer3DDataAccessConfig, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { init, loadRemote } from '@module-federation/runtime';
+import { loadFab3DRemote } from './fab-3d-remote-loader';
 
-const remoteName = 'fab-3d-provider';
+type RemoteStatus = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'fabui-3d-viewer',
@@ -17,23 +17,48 @@ const remoteName = 'fab-3d-provider';
 export class Viewer3DComponent {
   readonly authFacade = inject(MepAuthenticateFacade);
   readonly #config = inject(Viewer3DDataAccessConfig);
+  private readonly viewerService = inject(Viewer3DService);
+
+  /** Drives the federation load lifecycle (replaces the old module-scope init). */
+  readonly status = signal<RemoteStatus>('loading');
+
+  /**
+   * Fires when the <trb-fab-3d-viewer> element enters the DOM (i.e. once `status`
+   * flips to 'ready' and the @case renders it). Using a setter sidesteps the
+   * @ViewChild + control-flow chicken-and-egg.
+   */
+  @ViewChild('viewer')
+  set viewer(ref: ElementRef<Fab3DViewerElement> | undefined) {
+    if (ref?.nativeElement) {
+      this.viewerService.attach(ref.nativeElement);
+    }
+  }
 
   constructor() {
-    const remoteEntry = this.#config.remoteEntry;
+    this.load();
+  }
 
+  async load(): Promise<void> {
+    const remoteEntry = this.#config.remoteEntry;  // Deployed/non-local use
+    // const remoteEntry = `http://localhost:4800/mf-manifest.json`; // Local dev points directly at locally-served remote (nx serve fab-3d-viewer -> :4800)
+
+    this.status.set('loading');
     try {
-      init({ name: 'mf-host', remotes: [{ name: remoteName, entry: remoteEntry, type: 'esm' }], shared: {} });
-    } catch (e) {
-      console.error('Error initializing Fab 3D Viewer Module Federation', e);
-    }
+      await loadFab3DRemote(remoteEntry);
+      this.status.set('ready');
+      await this.viewerService.whenReady();
 
-    loadRemote(`${remoteName}/fab-3d-wc`, { from: 'runtime' })
-      .then((moduleDefaultExport) => {
-        console.log('Module Federation loaded successfully', moduleDefaultExport);
-        (moduleDefaultExport as any).default();
-      })
-      .catch((e: unknown) => {
-        console.log('Module Federation failed', e);
-      });
+      // Test 3D viewer using hardcoded params for now
+      this.viewerService.initialize({ projectId: '15dyEcZrScs', accountId: '', region: 'us' });
+      this.viewerService.loadModel('Qmb6_PsR2PM');
+      this.viewerService.loadModel('QvnKt7Ps8xY');
+    } catch (error) {
+      console.error('Fab 3D Viewer remote failed to load', error);
+      this.status.set('error');
+    }
+  }
+
+  retry(): void {
+    void this.load();
   }
 }

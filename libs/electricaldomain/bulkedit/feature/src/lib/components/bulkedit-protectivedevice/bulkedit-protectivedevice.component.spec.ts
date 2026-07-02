@@ -80,6 +80,7 @@ const createCellClickEvent = (dataField: string | undefined, rowData: Record<str
     column: dataField != null ? { dataField } : undefined,
     data: rowData,
   }) as unknown as CellClickEvent;
+  
 const createContentReadyEvent = (selectRowsMock = jest.fn()): ContentReadyEvent =>
   ({
     component: {

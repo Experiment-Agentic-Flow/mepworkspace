@@ -417,6 +417,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Update the active columns list with the new active columns
     this.activeColumnsList = updatedActiveColumns.slice();
 
+    // inactiveColumnsList is only populated once on initial load and is never updated by the child container
+    // (which only emits activeColumnsList on Apply). Remove newly activated properties from it to keep in sync.
+    const activeIds = new Set(this.activeColumnsList.map((col) => col.id));
+    this.inactiveColumnsList = this.inactiveColumnsList.filter((col) => !activeIds.has(col.id));
+
     // Handle 3D properties: dispatch model update
     const active3DProperties = this.activeColumnsList.filter((column) => is3DProperty(column.id));
 
