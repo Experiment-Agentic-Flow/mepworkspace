@@ -461,7 +461,9 @@ describe('SummaryGridColumnDefinition', () => {
 
       expect(summaryGridColumnDefinition.labor.customizeText({ value: 1.1234 })).toEqual('1.123');
     });
+  });
 
+  describe('net price Range validation', () => {
     it('should reject net price values above the derived discount multiplier cap', () => {
       // Arrange
       const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
@@ -490,6 +492,24 @@ describe('SummaryGridColumnDefinition', () => {
       const isValid = validationRule.validationCallback({
         value: 41,
         data: { unitPrice: 0 },
+        rule,
+      });
+
+      // Assert
+      expect(isValid).toBe(true);
+      expect(rule.message).toBe('caption');
+    });
+
+    it('should skip the discount multiplier range validation when row is a non-editable designation', () => {
+      // Arrange
+      const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const validationRule = summaryGridColumnDefinition.netPrice.validationRules[1];
+      const rule = { message: 'caption' };
+
+      // Act
+      const isValid = validationRule.validationCallback({
+        value: 100,
+        data: { unitPrice: 4, isDesignation: true, assemblyType: AssemblyType.Length },
         rule,
       });
 
