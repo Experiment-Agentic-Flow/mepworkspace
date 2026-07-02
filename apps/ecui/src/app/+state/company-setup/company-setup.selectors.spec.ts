@@ -31,27 +31,6 @@ describe('CompanySetupSelectors', () => {
     });
   });
 
-  describe('selectShowSpinner', () => {
-    it('should return false when showSpinner is false in state', () => {
-      const result = CompanySetupSelectors.selectShowSpinner(state);
-
-      expect(result).toBe(false);
-    });
-
-    it('should return true when showSpinner is true in state', () => {
-      state = {
-        [COMPANY_SETUP_FEATURE_KEY]: {
-          ...state[COMPANY_SETUP_FEATURE_KEY],
-          showSpinner: true
-        }
-      };
-
-      const result = CompanySetupSelectors.selectShowSpinner(state);
-
-      expect(result).toBe(true);
-    });
-  });
-
   describe('selectImportCompleted', () => {
     it('should return true when importCompleted is true in state', () => {
       const result = CompanySetupSelectors.selectImportCompleted(state);
