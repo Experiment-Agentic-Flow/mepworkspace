@@ -49,6 +49,8 @@ describe('AutocountEffects', () => {
 
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: EMPTY,
+      matchSelections$: of([]),
+      uncountedMatches$: of([]),
       pendingAIDetections: signal([]),
     });
     autocountFacade.pendingAIDetections = signal([]);
@@ -151,13 +153,16 @@ describe('AutocountEffects', () => {
 
   describe('createSearch$', () => {
     it('should dispatch loadSearches on success', () => {
-      const template = {
-        url: 'test-url',
-      } as SearchTemplate;
+      const payload = {
+        template: {
+          url: 'test-url',
+        } as SearchTemplate,
+        isV2: false,
+      };
       (autocountService.createPatternSearch as jest.Mock).mockImplementation(() => {
         return of(true);
       });
-      actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(template) });
+      actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(payload) });
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
@@ -167,13 +172,43 @@ describe('AutocountEffects', () => {
         })
       );
       expect(autocountEffects.createSearch$).toSatisfyOnFlush(() => {
+        expect(autocountService.createPatternSearch).toHaveBeenCalledWith(payload.template, payload.isV2);
         expect(mepToastService.success).toHaveBeenCalledWith('autoCount.action.createSearchSuccess');
+      });
+    });
+
+    it('should call createPatternSearch with isV2 set to true', () => {
+      const payload = {
+        template: {
+          url: 'test-url-v2',
+        } as SearchTemplate,
+        isV2: true,
+      };
+      (autocountService.createPatternSearch as jest.Mock).mockImplementation(() => {
+        return of(true);
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(payload) });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.createSearch$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadSearches('test-url-v2'),
+        })
+      );
+      expect(autocountEffects.createSearch$).toSatisfyOnFlush(() => {
+        expect(autocountService.createPatternSearch).toHaveBeenCalledWith(payload.template, payload.isV2);
       });
     });
 
     it('should dispatch loadSearchesFailure on error', () => {
       (autocountService.createPatternSearch as jest.Mock).mockReturnValue(cold('#', {}, 'sad thing'));
-      actions$ = hot('-a', { a: AutocountActions.createPatternSearch({} as SearchTemplate) });
+      actions$ = hot('-a', {
+        a: AutocountActions.createPatternSearch({
+          template: {} as SearchTemplate,
+          isV2: false,
+        }),
+      });
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
@@ -365,7 +400,12 @@ describe('AutocountEffects', () => {
         { searchId: 's1', className: 'c3', selected: true },
         { searchId: 's1', className: 'c4', selected: false },
       ];
+      const uncountedMatches: Match[] = [
+        { className: 'c1', counted: false } as Match,
+        { className: 'c3', counted: false } as Match,
+      ];
       autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -382,7 +422,12 @@ describe('AutocountEffects', () => {
         { searchId: 's1', className: 'c3', selected: false },
         { searchId: 's1', className: 'c4', selected: false },
       ];
+      const uncountedMatches: Match[] = [
+        { className: 'c1', counted: false } as Match,
+        { className: 'c2', counted: false } as Match,
+      ];
       autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches as any);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -395,6 +440,43 @@ describe('AutocountEffects', () => {
     it('should dispatch noSelectedMatchesToDelete, if there is no selected search', () => {
       const selectedMatches: MatchSelection[] = [];
       autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of([] as any);
+      actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSelectedMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.noSelectedMatchesToDelete() })
+      );
+    });
+
+    it('should exclude selected matches that are no longer uncounted', () => {
+      const selectedMatches: MatchSelection[] = [
+        { searchId: 's1', className: 'c1', selected: true },
+        { searchId: 's1', className: 'c3', selected: true },
+      ];
+      const uncountedMatches: Match[] = [{ className: 'c3', counted: false } as Match];
+
+      autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches as any);
+      actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSelectedMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.deletePatternSearchMatches('s1', ['c3']) })
+      );
+    });
+
+    it('should dispatch noSelectedMatchesToDelete when selected matches are all counted/stale', () => {
+      const selectedMatches: MatchSelection[] = [
+        { searchId: 's1', className: 'c1', selected: true },
+        { searchId: 's1', className: 'c2', selected: true },
+      ];
+      const uncountedMatches: Match[] = [];
+
+      autocountFacade.matchSelections$ = of(selectedMatches);
+      autocountFacade.uncountedMatches$ = of(uncountedMatches as any);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);

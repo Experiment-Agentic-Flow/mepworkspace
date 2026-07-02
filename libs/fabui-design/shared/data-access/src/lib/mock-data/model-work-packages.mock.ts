@@ -5310,23 +5310,68 @@ export function finalizeModelWpSeedForPanel(seed: ModelWpSeed, panelModelId: str
   return cloned;
 }
 
-/** Resolve seed row by Trimble file id and/or file name (including after dashboard open). */
-export function resolveModelWpSeed(panelModelId: string, fileName?: string): ModelWpSeed | undefined {
+function cloneSeedForPanel(hit: ModelWpSeed, panelModelId: string): ModelWpSeed {
+  const clone: ModelWpSeed = {
+    ...hit,
+    workPackages: hit.workPackages.map((w) => ({ ...w, children: w.children ? [...w.children] : [] })),
+    assemblies: hit.assemblies.map((a) => ({ ...a })),
+  };
+  return mergeRuntime(panelModelId, clone);
+}
+
+function seedMatchesPanelFile(s: ModelWpSeed, panelModelId: string, fileKey: string): boolean {
+  if (s.modelId === panelModelId) return true;
+  if (s.trimbleFileId && s.trimbleFileId === panelModelId) return true;
+  if (fileKey && normalizeFileKey(s.modelFileName) === fileKey) return true;
+  if (fileKey && fileKey.endsWith(normalizeFileKey(s.modelFileName))) return true;
+  return false;
+}
+
+function isCompanyVariantProjectId(projectId: string): boolean {
+  return projectId.split('-').length >= 3;
+}
+
+function pickBestSeedMatch(candidates: ModelWpSeed[], trimbleConnectProjectId?: string): ModelWpSeed | undefined {
+  if (!candidates.length) return undefined;
+
+  const preferCompanyVariant = (items: ModelWpSeed[]): ModelWpSeed => {
+    const variants = items.filter((s) => isCompanyVariantProjectId(s.projectId));
+    const pool = variants.length ? variants : items;
+    return [...pool].sort((a, b) => b.projectId.length - a.projectId.length)[0];
+  };
+
+  const tcProjectId = trimbleConnectProjectId?.trim();
+  if (tcProjectId) {
+    const tcMatch = candidates.find((s) => s.trimbleConnectProjectId === tcProjectId);
+    if (tcMatch) {
+      return preferCompanyVariant(candidates.filter((s) => s.trimbleConnectProjectId === tcProjectId));
+    }
+  }
+  if (candidates.length === 1) return candidates[0];
+  return preferCompanyVariant(candidates);
+}
+
+/** Resolve seed row by Trimble file id, file name, and/or TC project UUID (including after dashboard open). */
+export function resolveModelWpSeed(
+  panelModelId: string,
+  fileName?: string,
+  trimbleConnectProjectId?: string
+): ModelWpSeed | undefined {
   const fileKey = fileName ? normalizeFileKey(fileName) : '';
-  const hit = MODEL_WP_SEED.find((s) => {
-    if (s.modelId === panelModelId) return true;
-    if (s.trimbleFileId && s.trimbleFileId === panelModelId) return true;
-    if (fileKey && normalizeFileKey(s.modelFileName) === fileKey) return true;
-    if (fileKey && fileKey.endsWith(normalizeFileKey(s.modelFileName))) return true;
-    return false;
-  });
+  const tcProjectId = trimbleConnectProjectId?.trim();
+
+  const fileMatches = MODEL_WP_SEED.filter((s) => seedMatchesPanelFile(s, panelModelId, fileKey));
+  const hit = pickBestSeedMatch(fileMatches, tcProjectId);
   if (hit) {
-    const clone: ModelWpSeed = {
-      ...hit,
-      workPackages: hit.workPackages.map((w) => ({ ...w, children: w.children ? [...w.children] : [] })),
-      assemblies: hit.assemblies.map((a) => ({ ...a })),
-    };
-    return mergeRuntime(panelModelId, clone);
+    return cloneSeedForPanel(hit, panelModelId);
+  }
+
+  if (tcProjectId) {
+    const tcHits = MODEL_WP_SEED.filter((s) => s.trimbleConnectProjectId === tcProjectId);
+    const tcHit = pickBestSeedMatch(tcHits, tcProjectId);
+    if (tcHit) {
+      return cloneSeedForPanel(tcHit, panelModelId);
+    }
   }
 
   if (runtimeExtraByModelKey.has(panelModelId)) {
@@ -5605,7 +5650,18 @@ export function getSeedsForTrimbleProject(tcProjectId: string): ModelWpSeed[] {
 }
 
 /** Find static seed entry that defines this work package id (for focus navigation). */
-export function findSeedForWorkPackageId(workPackageId: string): ModelWpSeed | undefined {
+export function findSeedForWorkPackageId(
+  workPackageId: string,
+  trimbleConnectProjectId?: string
+): ModelWpSeed | undefined {
+  const tcProjectId = trimbleConnectProjectId?.trim();
+  if (tcProjectId) {
+    const tcMatches = MODEL_WP_SEED.filter(
+      (s) => s.trimbleConnectProjectId === tcProjectId && s.workPackages.some((wp) => wp.id === workPackageId)
+    );
+    const tcMatch = pickBestSeedMatch(tcMatches, tcProjectId);
+    if (tcMatch) return tcMatch;
+  }
   return MODEL_WP_SEED.find((s) => s.workPackages.some((wp) => wp.id === workPackageId));
 }
 

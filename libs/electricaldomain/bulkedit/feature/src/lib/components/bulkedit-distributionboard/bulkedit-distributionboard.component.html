@@ -1,1 +1,22 @@
-<p>bulkedit-distributionboard works!</p>
+<div *transloco="let t; scope: 'bulkedit'">
+  @if (isWaitingForFilterSignal()) {
+    <p>{{ t('bulkedit.window.waitingState') }}</p>
+  } @else {
+      @defer (when bulkDistributionBoardsLoadedSignal()) {
+        @if (bulkDistributionBoardsSignal().length === 0) {
+        <p>{{ t('bulkedit.distributionBoard.emptyState') }}</p>
+      } @else {
+    <bulkedit-grid
+        [gridOptions]="gridOptions()"
+        [dataSource]="gridDataSource()"
+    ></bulkedit-grid>
+     }
+      } @loading {
+        <div>
+          <p>{{ t('bulkedit.distributionBoard.loadingState') }}</p>
+        </div>
+      } @placeholder {
+        <p>{{ t('bulkedit.window.fetchingState') }}</p>
+      }
+  }
+</div>

@@ -132,6 +132,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
           EquipmentResolverService,
+          LaborResolverService,
         },
       },
       {
@@ -156,6 +157,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
           GeneralExpensesResolverService,
+          LaborResolverService,
         },
       },
       {
@@ -180,6 +182,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
           SubContractorsResolverService,
+          LaborResolverService,
         },
       },
       {

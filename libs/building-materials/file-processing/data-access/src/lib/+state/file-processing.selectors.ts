@@ -134,3 +134,8 @@ export const selectComparisonResults = createSelector(
   selectFileProcessingState,
   (state: FileProcessingState) => state.comparisonResults
 );
+
+export const selectCalculationChanges = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.calculationChanges
+);

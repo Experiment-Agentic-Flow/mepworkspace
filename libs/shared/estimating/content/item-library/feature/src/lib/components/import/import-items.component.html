@@ -58,7 +58,7 @@
           </div>
         }
       </div>
-      <div class="mapping-column-rows">
+      <div class="mapping-column-rows" #mappingRowsContainer (scroll)="onMappingRowsScrolled()">
         @for (column of regularColumns(); track column.key) {
           <div class="mapping-column-row">
             <ng-container
@@ -177,8 +177,8 @@
             >
               <i class="modus-icons">refresh</i>
             </button>
-          }
-          <dx-tooltip
+
+            <dx-tooltip
             [target]="retryImportButton"
             position="top"
             showEvent="dxhoverstart"
@@ -189,6 +189,7 @@
               <p>{{ t('retryImport') }}</p>
             </div>
           </dx-tooltip>
+          }
 
           <button
             #deleteButton
@@ -254,13 +255,13 @@
         @switch (importOptionSelected()) {
           @case (ImportOptions.csvImport) {
             <button
-              id="downloadCsvTemplateButton"
-              data-test-button="download-csv-template-button"
+              id="downloadCsvGuideButton"
+              data-test-button="download-csv-guide-button"
               class="theme-button-primary-outline"
-              (click)="onDownloadCsvTemplateClicked()"
+              (click)="onCsvGuideDownloadClicked()"
             >
-              <i class="ticons ticons-content_export download-csv-template-icon"></i>
-              {{ t('csvImport.downloadCsvTemplate') }}
+              <i class="ticons ticons-content_export download-csv-guide-icon"></i>
+              {{ t('csvImport.downloadCsvGuide') }}
             </button>
           }
           @case (ImportOptions.accubidClassicImport) {
