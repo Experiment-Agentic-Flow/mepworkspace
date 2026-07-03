@@ -202,7 +202,7 @@
     >
       @if (cellData.data.canTogglePk) {
         <div class="pk-icon-wrapper">
-          <modus-wc-icon name="key" size="xs" class="pk-icon"> </modus-wc-icon>
+          <modus-wc-icon name="key" size="xs" class="pk-icon" [attr.variant]="cellData.data.isPrimaryKey ? 'solid' : 'outlined'"> </modus-wc-icon>
         </div>
       } @else {
         <modus-wc-tooltip
