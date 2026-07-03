@@ -14,8 +14,10 @@ export function createNetPriceRangeValidator(options: ValidatorOptions) {
     }
 
     const maxNetPrice = getMaxNetPrice(event.data?.unitPrice);
-    event.rule.message = options.message([maxNetPrice]);
-
-    return event.value <= maxNetPrice;
+    if (event.value > maxNetPrice) {
+      event.rule.message = options.message([maxNetPrice]);
+      return false;
+    }
+    return true;
   };
 }
