@@ -738,26 +738,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       container.appendChild(span);
     }) as BulkEditColumnOptions['cellTemplate'];
   }
-
-  private setTooltip(element: HTMLElement | null): void {
-    if (!element) {
-      return;
-    }
-
-    const text = element.textContent?.trim() ?? '';
-    if (!text) {
-      element.removeAttribute('title');
-      return;
-    }
-
-    const elementWidth = element.clientWidth;
-    if (elementWidth > 0 && element.scrollWidth > elementWidth) {
-      element.title = text;
-      return;
-    }
-
-    element.removeAttribute('title');
-  }
   
   // The whole object needs to be built to avoid the coercions in the backend
   private buildSelectedDevice(existingDeviceId: string | undefined) : ProtectiveDevice {
