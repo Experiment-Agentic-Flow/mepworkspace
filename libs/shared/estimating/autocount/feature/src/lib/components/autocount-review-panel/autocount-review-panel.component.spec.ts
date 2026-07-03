@@ -1,6 +1,7 @@
 ﻿import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { DxSwitchComponent } from 'devextreme-angular';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -36,6 +37,7 @@ import { EMPTY, NEVER, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
+import { AutocountWorkspaceSelectionComponent } from '../autocount-workspace-selection/autocount-workspace-selection.component';
 import { AutocountReviewPanelComponent } from './autocount-review-panel.component';
 
 describe('AutocountReviewPanelComponent', () => {
@@ -125,6 +127,8 @@ describe('AutocountReviewPanelComponent', () => {
         MockComponent(LayerSelectorComponent),
         MockComponent(AutoCountEditableCategoryComponent),
         MockComponent(AutoCountEditableNameComponent),
+        MockComponent(AutocountWorkspaceSelectionComponent),
+        MockComponent(DxSwitchComponent),
         DxSliderTestDoubleComponent,
         DxTooltipTestDoubleComponent,
       ],

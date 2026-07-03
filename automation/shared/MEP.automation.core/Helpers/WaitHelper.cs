@@ -250,5 +250,33 @@ namespace MEP.automation.core.Helpers
     {
       return el.Displayed && el.Enabled;
     }
+
+    public void WaitUntilInnerTextToBePresentInElementIndex(By locator, string expectedText, double maxWaitMs = Times.MINUTE, int? index = null)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+
+      _wait.Until(driver =>
+      {
+        try
+        {
+          var elements = driver.FindElements(locator);
+          int targetIndex = index ?? 0;
+
+          if (elements == null || elements.Count == 0 || targetIndex >= elements.Count)
+          {
+            return false;
+          }
+
+          var targetElement = elements[targetIndex];
+
+          // Check inner text (not HTML value attribute) 
+          return string.Equals(targetElement.Text.Trim(), expectedText.Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+        catch (StaleElementReferenceException)
+        {
+          return false;
+        }
+      });
+    }
   }
 }

@@ -811,16 +811,16 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       generateChecksum(freshData.manualTakeoffData),
     ]);
 
-    // Checksums for each model's configuration (grouping, selected types, etc.)
+    // Checksums for each model's mutable configuration only.
+    // Only properties that can change between processing runs belong here.
+    // Immutable properties (e.g. selectedItemTypes) are excluded since they
+    // cannot differ between runs and add unnecessary hashing overhead.
     const modelConfigMap: Record<string, unknown> = {};
     for (const model of jobModelsList) {
-      // Include model configuration that affects processing
       modelConfigMap[model.id] = {
         connectFileId: model.activeVersion.connectFileId,
         connectVersionId: model.activeVersion.connectVersionId,
         groupingDefinition: model.groupingDefinition,
-        selectedItemTypes: model.selectedItemTypes,
-        // Add other model properties that affect processing
       };
     }
     const modelChecksums = await generateModelChecksums(modelConfigMap);

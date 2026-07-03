@@ -1,0 +1,57 @@
+<fabui-layout [direction]="'column'" [fill]="'content'" class="gap gap-md">
+  <div fabuiHeader class="work-packages-page__body--controls">
+    <fabui-work-package-list-controls
+      [viewMode]="'table'"
+      [showViewMode]="false"
+      [searchTerm]="searchTerm()"
+      [paginationLoaded]="paginationLoaded()"
+      [paginationTotal]="paginationTotal()"
+      (showColumnChooser)="showColumnChooser.set($event)"
+      (searchTermChange)="searchTerm.set($event)"
+    ></fabui-work-package-list-controls>
+  </div>
+  <div fabuiContent class="work-packages-page__body--content">
+    <fabui-work-package-list
+      [showColumnChooser]="showColumnChooser()"
+      [showProjectColumn]="false"
+      [projectId]="projectId()"
+      [viewMode]="'table'"
+      [searchCriteria]="searchCriteria()"
+      [mappedPickLists]="mappedPickLists()"
+      (createClick)="onCreateClick()"
+      (editClick)="onEditClick($event)"
+      (deleteClick)="onDeleteClick($event)"
+      (paginationLoadedChange)="paginationLoaded.set($event)"
+      (paginationTotalChange)="paginationTotal.set($event)"
+    ></fabui-work-package-list>
+  </div>
+</fabui-layout>
+
+<fabui-modus-wc-modal
+  *transloco="let t; prefix: 'projects.workPackages'"
+  position="center"
+  [modalId]="'WPDeleteConfirmModal'"
+  [fullscreen]="false"
+  [visible]="deleteConfirmOpen()"
+  (modalClose)="onDeleteCancel()"
+  backdrop="static"
+>
+  <div slot="header">
+    <h1 class="modal-title">
+      {{ t('deleteDialog.primaryText', { packageId: getPendingDeletePackageDisplayId() }) }}
+    </h1>
+  </div>
+
+  <div slot="content" class="modal-body">
+    {{ t('deleteDialog.secondaryText') }}
+  </div>
+
+  <div slot="footer" class="modal-actions">
+    <modus-wc-button [size]="'md'" [variant]="'outlined'" [color]="'secondary'" (buttonClick)="onDeleteCancel()">
+      <span>{{ t('deleteDialog.cancelButton') }}</span>
+    </modus-wc-button>
+    <modus-wc-button [size]="'md'" [variant]="'filled'" [color]="'danger'" (buttonClick)="onDeleteConfirm()">
+      <span>{{ t('deleteDialog.confirmButton') }}</span>
+    </modus-wc-button>
+  </div>
+</fabui-modus-wc-modal>
