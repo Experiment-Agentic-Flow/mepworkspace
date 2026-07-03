@@ -1,0 +1,61 @@
+{
+  "tab": {
+    "title": "Assemblies",
+    "createButton": "+ Assembly"
+  },
+  "creation": {
+    "formTitle": "Create New Assembly",
+    "editTitle": "Edit Assembly",
+    "prefixLabel": "Prefix",
+    "prefixPlaceholder": "e.g. L7A2HW",
+    "numberLabel": "Number",
+    "numberPlaceholder": "001",
+    "statusLabel": "Status",
+    "domainLabel": "Domain",
+    "domainPlaceholder": "e.g. pipe",
+    "createButton": "Create & Continue",
+    "saveButton": "Save Changes",
+    "cancelButton": "Cancel",
+    "boundingBoxLabel": "Show Bounding Box",
+    "emptySelection": {
+      "message": "Select parts in the 3D viewer to create an assembly"
+    },
+    "toast": {
+      "created": "{{name}} created"
+    }
+  },
+  "list": {
+    "searchPlaceholder": "Search assemblies...",
+    "noResults": "No results found",
+    "noResultsHint": "Try a different search term",
+    "zoomToFit": "Zoom to fit",
+    "empty": {
+      "message": "No assemblies created",
+      "hint": "Select parts in the 3D viewer and create an assembly"
+    },
+    "item": {
+      "partCount": "{{count}} parts",
+      "editAction": "Edit assembly",
+      "deleteAction": "Delete assembly"
+    }
+  },
+  "settings": {
+    "cog": "Settings",
+    "colorize": "Colorize",
+    "tags": "Assembly Tags",
+    "selectionMode": "Selection Mode",
+    "selectionModeAssemblies": "Assemblies",
+    "selectionModeParts": "Parts"
+  },
+  "delete": {
+    "modalTitle": "Delete Assembly",
+    "confirmMessage": "Are you sure you want to delete {{name}}? This action cannot be undone. All {{count}} parts will be returned to the unassembled state.",
+    "cancelButton": "Cancel",
+    "deleteButton": "Delete"
+  },
+  "validation": {
+    "nameTooLong": "Assembly name is too long (max 100 characters)",
+    "nameDuplicate": "An assembly named '{{name}}' already exists",
+    "noParts": "At least one part must be selected"
+  }
+}
