@@ -160,6 +160,41 @@ export interface ISharedDrawingTakeoffEstimate {
 }
 
 /**
+ * Handle returned by the `lineItemCleanup` fixture.
+ *
+ * Call `setEstimateId` before any side-effecting step so the teardown
+ * knows which estimate to delete from. Call `stashIds` after each
+ * successful POST to register the created ids. On the happy path call
+ * `deleteAll` at the end of the test body — teardown then becomes a
+ * no-op. On the failure path the fixture's own teardown drains any
+ * remaining ids automatically.
+ */
+export interface LineItemCleanupFixture {
+  /**
+   * Record the estimate id that owns all line items created in this
+   * test. Must be called before any side-effecting step.
+   */
+  setEstimateId(id: string): void;
+  /**
+   * Drain a parent line item (parent id + every child id) into the
+   * cleanup Set. Safe to call multiple times with different line items.
+   *
+   * @throws if {@link setEstimateId} has not been called first — misuse
+   * is surfaced immediately rather than silently skipping cleanup.
+   */
+  stashIds(lineItem: { id: string; children?: readonly { id: string }[] }): void;
+  /**
+   * Explicitly delete all stashed ids. Call at the end of the test
+   * body on the happy path — proves the delete API works and clears
+   * the Set so the fixture teardown becomes a no-op.
+   *
+   * Unlike the fixture teardown this call is NOT wrapped in try/catch:
+   * a delete failure on the happy path should fail the test.
+   */
+  deleteAll(estimatesApi: Estimates): Promise<void>;
+}
+
+/**
  * Type declaration for all custom page-object fixtures available in tests.
  * Add new page objects here as the test suite grows.
  */
@@ -223,6 +258,17 @@ export type AppFixtures = {
    * mutate production data.
    */
   favoritesApi: Favorites;
+  /**
+   * Per-test line-item cleanup scaffold.
+   *
+   * Owns the `Set<string>` of created ids and the target `estimateId`.
+   * Automatically calls `deleteLineItems` in teardown if the test did
+   * not already call `deleteAll()` explicitly on the happy path.
+   * The only difference between the two specs that use this fixture
+   * is the log prefix string, which is supplied via `setEstimateId`
+   * and stashed internally.
+   */
+  lineItemCleanup: LineItemCleanupFixture;
 };
 
 export type AppWorkerFixtures = {
@@ -777,6 +823,57 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       userSettings.region
     );
     await use(api);
+  },
+
+  lineItemCleanup: async ({ estimatesApi }, use) => {
+    let lineItemIds: Set<string> | undefined;
+    let estimateId: string | undefined;
+
+    const fixture: LineItemCleanupFixture = {
+      setEstimateId(id: string): void {
+        estimateId = id;
+        if (!lineItemIds) {
+          lineItemIds = new Set();
+        }
+      },
+      stashIds(lineItem: { id: string; children?: readonly { id: string }[] }): void {
+        if (!estimateId) {
+          throw new Error(
+            "[lineItemCleanup] stashIds() called before setEstimateId(). " +
+              "Call lineItemCleanup.setEstimateId(estimateId) before any " +
+              "side-effecting step so teardown knows which estimate to clean up."
+          );
+        }
+        if (lineItem.id) lineItemIds!.add(lineItem.id);
+        if (lineItem.children) {
+          for (const child of lineItem.children) {
+            if (child.id) lineItemIds!.add(child.id);
+          }
+        }
+      },
+      async deleteAll(api: Estimates): Promise<void> {
+        if (!estimateId || !lineItemIds || lineItemIds.size === 0) return;
+        await api.deleteLineItems(estimateId, Array.from(lineItemIds));
+        lineItemIds.clear();
+      },
+    };
+
+    await use(fixture);
+
+    // Fallback teardown: runs only if the test did not call deleteAll()
+    // on the happy path (i.e. the test failed before reaching Step 9).
+    if (estimateId && lineItemIds && lineItemIds.size > 0) {
+      const ids = Array.from(lineItemIds);
+      try {
+        await estimatesApi.deleteLineItems(estimateId, ids);
+      } catch (e) {
+        console.error(
+          `[lineItemCleanup] Teardown failed to delete ${JSON.stringify(ids)} ` +
+            `from estimate ${estimateId}: ` +
+            `${e instanceof Error ? e.message : String(e)}`
+        );
+      }
+    }
   },
 
   sharedTakeoffEstimate: [

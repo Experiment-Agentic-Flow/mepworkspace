@@ -35,3 +35,9 @@ export const IMPORT_ITEMS_EXPORT_TOOL_LINK = new InjectionToken<string>('IMPORT_
     return 'https://s3.us-east-1.amazonaws.com/mepdownloads-na.trimble.com/client-downloads/Accubid/Downloads/Accubid+Classic/TrimbleAccubidClassicDatabaseExportTool.msi';
   },
 });
+
+export const IMPORT_ITEMS_CSV_GUIDE_LINK = new InjectionToken<string>('IMPORT_ITEMS_CSV_GUIDE_LINK', {
+  providedIn: 'root',
+  factory: () =>
+    'https://s3.us-east-1.amazonaws.com/mepdownloads-na.trimble.com/client-downloads/CSV/Downloads/Estimation+MEP+item+csv+import+guide.pdf',
+});

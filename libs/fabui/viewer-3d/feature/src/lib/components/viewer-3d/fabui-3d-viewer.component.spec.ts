@@ -1,23 +1,23 @@
-jest.mock('@module-federation/runtime', () => ({
-  init: jest.fn(),
-  loadRemote: jest.fn(),
+jest.mock('./fab-3d-remote-loader', () => ({
+  loadFab3DRemote: jest.fn(),
 }));
 
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
+import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
+import { Viewer3DDataAccessConfig, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { init, loadRemote } from '@module-federation/runtime';
+import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';
+import { loadFab3DRemote } from './fab-3d-remote-loader';
 import { Viewer3DComponent } from './fabui-3d-viewer.component';
 
-const mockInit = init as jest.Mock;
-const mockLoadRemote = loadRemote as jest.Mock;
+const mockLoadFab3DRemote = loadFab3DRemote as jest.Mock;
 
 describe('Viewer3DComponent', () => {
   let fixture: ComponentFixture<Viewer3DComponent>;
   let component: Viewer3DComponent;
-  let mockAuthFacade: Partial<MepAuthenticateFacade>;
-  let mockConfig: Partial<Viewer3DDataAccessConfig>;
+  let mockAuthFacade: MepAuthenticateFacade;
+  let mockViewerService: Viewer3DService;
+  let mockConfig: Viewer3DDataAccessConfig;
 
   const initComponent = () => {
     fixture = TestBed.createComponent(Viewer3DComponent);
@@ -27,22 +27,31 @@ describe('Viewer3DComponent', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
 
-    mockAuthFacade = { token$: EMPTY };
-    mockConfig = { corsaApiUrl: '', remoteEntry: 'https://test.example.com/mf-manifest.json' };
+    mockAuthFacade = MockService(MepAuthenticateFacade, { token$: EMPTY });
+    mockViewerService = MockService(Viewer3DService, {
+      attach: jest.fn(),
+      whenReady: jest.fn().mockResolvedValue(undefined),
+      initialize: jest.fn(),
+      loadModel: jest.fn(),
+    });
+    mockConfig = MockService(Viewer3DDataAccessConfig, {
+      corsaApiUrl: '',
+      remoteEntry: 'https://test.example.com/mf-manifest.json',
+    });
 
-    mockLoadRemote.mockResolvedValue({ default: jest.fn() });
+    mockLoadFab3DRemote.mockResolvedValue(undefined);
 
     await TestBed.configureTestingModule({
       imports: [Viewer3DComponent],
       providers: [
         { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
         { provide: Viewer3DDataAccessConfig, useValue: mockConfig },
+        { provide: Viewer3DService, useValue: mockViewerService },
       ],
     }).compileComponents();
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
     fixture?.destroy();
   });
 
@@ -58,114 +67,169 @@ describe('Viewer3DComponent', () => {
     });
   });
 
-  describe('Module Federation initialization', () => {
-    it('should call init with the remote entry from Viewer3DDataAccessConfig', () => {
+  describe('load()', () => {
+    it('should set status to loading immediately when load is called', () => {
       // Arrange
-      mockConfig.remoteEntry = 'https://custom.example.com/mf-manifest.json';
+      mockLoadFab3DRemote.mockReturnValue(new Promise(() => undefined));
 
       // Act
       initComponent();
 
       // Assert
-      expect(mockInit).toHaveBeenCalledWith({
-        name: 'mf-host',
-        remotes: [{ name: 'fab-3d-provider', entry: 'https://custom.example.com/mf-manifest.json', type: 'esm' }],
-        shared: {},
+      expect(component.status()).toBe('loading');
+    });
+
+    it('should call loadFab3DRemote with the local dev remote entry', async () => {
+      // Act
+      initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Assert
+      expect(mockLoadFab3DRemote).toHaveBeenCalledWith('https://test.example.com/mf-manifest.json');
+    });
+
+    it('should set status to ready when loadFab3DRemote resolves', async () => {
+      // Act
+      initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Assert
+      expect(component.status()).toBe('ready');
+    });
+
+    it('should call viewerService.whenReady after loadFab3DRemote resolves', async () => {
+      // Act
+      initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Assert
+      expect(mockViewerService.whenReady).toHaveBeenCalled();
+    });
+
+    it('should call viewerService.initialize with hardcoded project params', async () => {
+      // Act
+      initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Assert
+      expect(mockViewerService.initialize).toHaveBeenCalledWith({
+        projectId: '15dyEcZrScs',
+        accountId: '',
+        region: 'us',
       });
     });
 
-    it('should call loadRemote with the correct remote module path', () => {
+    it('should call viewerService.loadModel with hardcoded model id', async () => {
       // Act
       initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
 
       // Assert
-      expect(mockLoadRemote).toHaveBeenCalledWith('fab-3d-provider/fab-3d-wc', { from: 'runtime' });
+      expect(mockViewerService.loadModel).toHaveBeenCalledWith('QvnKt7Ps8xY');
     });
 
-    it('should invoke the default export when loadRemote resolves', fakeAsync(() => {
-      // Arrange
-      const mockDefault = jest.fn();
-      mockLoadRemote.mockResolvedValue({ default: mockDefault });
-
-      // Act
+    it('should set status to error when loadFab3DRemote rejects', async () => {
+      // Arrange — let constructor's load() succeed, then test the error path directly
+      jest.spyOn(console, 'error').mockImplementation(() => undefined);
       initComponent();
-      tick();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Act — call load() directly with a rejecting mock
+      mockLoadFab3DRemote.mockRejectedValue(new Error('load failed'));
+      await component.load();
 
       // Assert
-      expect(mockDefault).toHaveBeenCalled();
-    }));
-
-    it('should log a success message when loadRemote resolves', fakeAsync(() => {
-      // Arrange
-      jest.spyOn(console, 'log').mockImplementation(() => {});
-
-      // Act
-      initComponent();
-      tick();
-
-      // Assert
-      expect(console.log).toHaveBeenCalledWith('Module Federation loaded successfully', expect.anything());
-    }));
-
-    it('should log an error message when init throws', () => {
-      // Arrange
-      jest.spyOn(console, 'error').mockImplementation(() => {});
-      const initError = new Error('init failed');
-      mockInit.mockImplementation(() => { throw initError; });
-
-      // Act
-      initComponent();
-
-      // Assert
-      expect(console.error).toHaveBeenCalledWith(
-        'Error initializing Fab 3D Viewer Module Federation',
-        initError,
-      );
+      expect(component.status()).toBe('error');
     });
 
-    it('should still create the component when init throws', () => {
+    it('should log an error when loadFab3DRemote rejects', async () => {
       // Arrange
-      jest.spyOn(console, 'error').mockImplementation(() => {});
-      mockInit.mockImplementation(() => { throw new Error('init failed'); });
+      const error = new Error('load failed');
+      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
 
       // Act
+      mockLoadFab3DRemote.mockRejectedValue(error);
+      await component.load();
+
+      // Assert
+      expect(console.error).toHaveBeenCalledWith('Fab 3D Viewer remote failed to load', error);
+    });
+
+    it('should still create the component when loadFab3DRemote rejects', async () => {
+      // Arrange
+      jest.spyOn(console, 'error').mockImplementation(() => undefined);
       initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Act
+      mockLoadFab3DRemote.mockRejectedValue(new Error('load failed'));
+      await component.load();
 
       // Assert
       expect(component).toBeTruthy();
     });
+  });
 
-    it('should log a failure message when loadRemote rejects', fakeAsync(() => {
-      // Arrange
-      jest.spyOn(console, 'log').mockImplementation(() => {});
-      mockLoadRemote.mockRejectedValue(new Error('load failed'));
-
-      // Act
+  describe('retry()', () => {
+    it('should call load again and set status to ready on success', async () => {
+      // Arrange — first load fails (called directly after construction)
+      jest.spyOn(console, 'error').mockImplementation(() => undefined);
       initComponent();
-      tick();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      mockLoadFab3DRemote.mockRejectedValue(new Error('first fail'));
+      await component.load();
+      expect(component.status()).toBe('error');
+
+      // Act — retry with success mock
+      mockLoadFab3DRemote.mockResolvedValue(undefined);
+      component.retry();
+      await new Promise((resolve) => setTimeout(resolve, 0));
 
       // Assert
-      expect(console.log).toHaveBeenCalledWith('Module Federation failed', expect.any(Error));
-    }));
-
-    it('should still create the component when loadRemote rejects', fakeAsync(() => {
-      // Arrange
-      jest.spyOn(console, 'log').mockImplementation(() => {});
-      mockLoadRemote.mockRejectedValue(new Error('load failed'));
-
-      // Act
-      initComponent();
-      tick();
-
-      // Assert
-      expect(component).toBeTruthy();
-    }));
+      expect(component.status()).toBe('ready');
+    });
   });
 
   describe('Template rendering', () => {
-    it('should render the trb-fab-3d-viewer custom element', () => {
+    it('should show a loading message when status is loading', () => {
+      // Act — set signal directly so no async is needed
+      initComponent();
+      component.status.set('loading');
+      fixture.detectChanges();
+
+      // Assert
+      const statusEl = fixture.nativeElement.querySelector('.viewer-status');
+      expect(statusEl?.textContent).toContain('Loading 3D viewer');
+    });
+
+    it('should show an error message when status is error', () => {
       // Act
       initComponent();
+      component.status.set('error');
+      fixture.detectChanges();
+
+      // Assert
+      const statusEl = fixture.nativeElement.querySelector('.viewer-status');
+      expect(statusEl?.textContent).toContain('3D viewer failed to load');
+    });
+
+    it('should show a retry button when status is error', () => {
+      // Act
+      initComponent();
+      component.status.set('error');
+      fixture.detectChanges();
+
+      // Assert
+      const retryBtn = fixture.nativeElement.querySelector('button[type="button"]');
+      expect(retryBtn?.textContent?.trim()).toBe('Retry');
+    });
+
+    it('should render the trb-fab-3d-viewer element when status is ready', () => {
+      // Act
+      initComponent();
+      component.status.set('ready');
       fixture.detectChanges();
 
       // Assert
@@ -178,15 +242,16 @@ describe('Viewer3DComponent', () => {
       const tokenSubject = new BehaviorSubject<string | undefined>('test-token');
       mockAuthFacade.token$ = tokenSubject.asObservable();
       initComponent();
+      component.status.set('ready');
+      fixture.detectChanges();
 
       // Act
-      fixture.detectChanges();
-      tick();
+      flushMicrotasks();
       fixture.detectChanges();
 
       // Assert
       const viewer = fixture.nativeElement.querySelector('trb-fab-3d-viewer');
-      expect(viewer.authToken).toBe('test-token');
+      expect(viewer?.authToken).toBe('test-token');
     }));
 
     it('should update authToken when token$ emits a new value', fakeAsync(() => {
@@ -194,19 +259,19 @@ describe('Viewer3DComponent', () => {
       const tokenSubject = new BehaviorSubject<string | undefined>('initial-token');
       mockAuthFacade.token$ = tokenSubject.asObservable();
       initComponent();
+      component.status.set('ready');
       fixture.detectChanges();
-      tick();
+      flushMicrotasks();
       fixture.detectChanges();
 
       // Act
       tokenSubject.next('updated-token');
-      fixture.detectChanges();
-      tick();
+      flushMicrotasks();
       fixture.detectChanges();
 
       // Assert
       const viewer = fixture.nativeElement.querySelector('trb-fab-3d-viewer');
-      expect(viewer.authToken).toBe('updated-token');
+      expect(viewer?.authToken).toBe('updated-token');
     }));
   });
 
