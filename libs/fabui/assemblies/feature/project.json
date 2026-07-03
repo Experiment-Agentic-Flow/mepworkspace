@@ -10,7 +10,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/fabui/assemblies/feature/jest.config.ts",
-        "tsConfig": "libs/fabui/assemblies/feature/tsconfig.spec.json"
+        "tsConfig": "libs/fabui/assemblies/feature/tsconfig.spec.json",
+        "passWithNoTests": true
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-assemblies-feature"]
     },
