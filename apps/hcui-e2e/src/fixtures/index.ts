@@ -27,6 +27,7 @@ import {
   extractUserId,
   readConnectLicenseId,
   readUserApplicationSettings,
+  readTokenExpiry,
 } from "../auth/token-helper";
 import { AUTH_FILE } from "../auth/constants";
 import { loginToSite } from "../auth/login-helper";
@@ -364,11 +365,22 @@ export type AppWorkerFixtures = {
  */
 export const test = base.extend<AppFixtures, AppWorkerFixtures>({
   /**
-   * Drive a fresh Cognito UI login once per worker and keep the
-   * resulting BrowserContext alive for the worker's lifetime. See the
-   * detailed rationale on {@link AppWorkerFixtures.loggedInContext}.
+   * Establish an authenticated BrowserContext once per worker and keep it
+   * alive for the worker's lifetime. See the detailed rationale on
+   * {@link AppWorkerFixtures.loggedInContext}.
    *
-   * Steps mirror the legacy Selenium `EstimationMEPSupporter.Login()`:
+   * **Fast path — cached auth (token still valid):**
+   *   1. Create a context pre-seeded with `storageState: AUTH_FILE`
+   *      (written by the previous run's live login or by global-setup.ts).
+   *   2. Navigate to `envConfig.baseUrl` so Angular bootstraps and the
+   *      `ngrx-store-localstorage` meta-reducer re-hydrates the NgRx store
+   *      from the restored localStorage (including `customerForest`).
+   *   3. Verify `workBreakdownStructures.customerForest` and
+   *      `applicationSettings` are present in localStorage.
+   *
+   * **Slow path — fresh Cognito UI login (token expired/missing or
+   * `PLAYWRIGHT_FORCE_REAUTH=1`):**
+   *   Mirrors the legacy Selenium `EstimationMEPSupporter.Login()`:
    *   1. Open a fresh context + page.
    *   2. Submit Cognito credentials and wait for the post-login landing.
    *   3. Block on the toolbar "Create Estimate" button being ENABLED
@@ -380,12 +392,10 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    *   4. Wait for `workBreakdownStructures.customerForest` to land in
    *      localStorage — the real bootstrap-complete signal the takeoff
    *      route resolver depends on.
-   *   5. Persist storageState to AUTH_FILE so
-   *      `extractBearerToken` / `readConnectLicenseId` /
-   *      `readUserApplicationSettings` keep working without change.
-   *      (global-setup.ts also writes this file with an initial login
-   *      snapshot; this overwrite is the authoritative version used by
-   *      every API helper for the worker's lifetime.)
+   *
+   * Both paths persist storageState to AUTH_FILE so
+   * `extractBearerToken` / `readConnectLicenseId` /
+   * `readUserApplicationSettings` continue to work unchanged.
    */
   loggedInContext: [
     async ({ browser, getLogin, envConfig }, use, workerInfo) => {
@@ -424,39 +434,92 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         );
       }
 
-      const context = await browser.newContext({
-        viewport: { width: 1920, height: 1080 },
-      });
-      const page = await context.newPage();
-      const login = getLogin("ProjectOwner");
+      // Same 5-minute buffer used by global-setup.ts — tokens within this
+      // window of expiry are treated as expired to avoid a token expiring
+      // mid-suite.
+      const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
+      const FORCE_REAUTH = process.env["PLAYWRIGHT_FORCE_REAUTH"] === "1";
 
-      await loginToSite(
-        page,
-        login,
-        envConfig.baseUrl,
-        envConfig.automationLogin ?? true
-      );
+      const tokenExpiry = FORCE_REAUTH ? null : readTokenExpiry(AUTH_FILE);
+      const canUseCache =
+        !FORCE_REAUTH &&
+        tokenExpiry !== null &&
+        tokenExpiry.getTime() - Date.now() >= TOKEN_EXPIRY_BUFFER_MS;
 
-      // Selenium-equivalent bootstrap-complete gate (step 1): the
-      // toolbar "Create Estimate" button is ENABLED only after the
-      // post-login NgRx chain has wired up auth/identity/permissions/
-      // license and the customer-forest binding. This alone is NOT
-      // sufficient — see step 2 below.
-      const createEstimateButton = page.getByRole("button", {
-        name: "Create Estimate",
-        exact: true,
-      });
-      await baseExpect(createEstimateButton).toBeEnabled({
-        timeout: 60_000,
-      });
+      let context: BrowserContext;
+      let page: Page;
 
-      // Bootstrap-complete gate (step 2 — the *real* one): wait for the
-      // WBS bootstrap chain to write `customerForest` into the
-      // `workBreakdownStructures` localStorage slice. This is what
+      if (canUseCache) {
+        // ── Fast path: restore the saved session ──────────────────────────
+        // Create the context with the storageState written by the previous
+        // loggedInContext run (or by global-setup.ts). Angular will bootstrap
+        // once and the ngrx-store-localstorage meta-reducer will re-hydrate
+        // the NgRx store from the restored localStorage (including
+        // workBreakdownStructures.customerForest), so the WbsNodesResolver
+        // will find customerForestId on first navigation — no Cognito
+        // round-trip required.
+        console.log(
+          `[loggedInContext] Reusing cached auth state (token valid until ` +
+            `${tokenExpiry!.toISOString()}).`
+        );
+        context = await browser.newContext({
+          viewport: { width: 1920, height: 1080 },
+          storageState: AUTH_FILE,
+        });
+        page = await context.newPage();
+        // Navigate to the app so Angular bootstraps and the meta-reducer
+        // re-hydrates. domcontentloaded is sufficient — we gate on the
+        // localStorage checks below rather than networkidle.
+        await page.goto(envConfig.baseUrl, { waitUntil: "domcontentloaded" });
+      } else {
+        // ── Slow path: full Cognito UI login ──────────────────────────────
+        if (FORCE_REAUTH) {
+          console.log(
+            "[loggedInContext] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login."
+          );
+        } else {
+          console.log(
+            "[loggedInContext] Cached token expired or missing — performing fresh login."
+          );
+        }
+        context = await browser.newContext({
+          viewport: { width: 1920, height: 1080 },
+        });
+        page = await context.newPage();
+        const login = getLogin("ProjectOwner");
+
+        await loginToSite(
+          page,
+          login,
+          envConfig.baseUrl,
+          envConfig.automationLogin ?? true
+        );
+
+        // Selenium-equivalent bootstrap-complete gate (step 1): the
+        // toolbar "Create Estimate" button is ENABLED only after the
+        // post-login NgRx chain has wired up auth/identity/permissions/
+        // license and the customer-forest binding. This alone is NOT
+        // sufficient — see step 2 below.
+        const createEstimateButton = page.getByRole("button", {
+          name: "Create Estimate",
+          exact: true,
+        });
+        await baseExpect(createEstimateButton).toBeEnabled({
+          timeout: 60_000,
+        });
+      }
+
+      // ── Bootstrap-complete gate (WBS): verify customerForest ───────────
+      // Wait for the WBS bootstrap chain to write `customerForest` into
+      // the `workBreakdownStructures` localStorage slice. This is what
       // unblocks `WbsNodesResolver` (see
       // libs/hcui/wbs/feature/src/lib/services/wbs-nodes-resolver.service.ts),
       // which filters on `customerForestId != null` and silently
       // stalls navigation if that field is undefined.
+      //
+      // Cached path: the value is already in localStorage (restored from
+      // storageState), so this passes in milliseconds.
+      // Fresh-login path: the WBS effects chain must complete within 60 s.
       //
       // Why we wait for *localStorage* rather than an in-memory signal:
       // HCUI's app shell does NOT have a `ROOT_EFFECTS_INIT` handler
@@ -500,13 +563,13 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             }
           },
           null,
-          { timeout: 60_000 }
+          { timeout: canUseCache ? 15_000 : 60_000 }
         )
         .catch((err: unknown) => {
           throw new Error(
             "[loggedInContext] Timed out waiting for the WBS bootstrap chain " +
               "to populate `workBreakdownStructures.customerForest` in " +
-              "localStorage within 60s after a fresh UI login. This means " +
+              `localStorage within ${canUseCache ? "15s from cached storageState" : "60s after a fresh UI login"}. This means ` +
               "the takeoff route resolver will silently stall (see " +
               "WbsNodesResolver in libs/hcui/wbs/feature). Most likely the " +
               "/wbsreferencedata/referencedata or " +
@@ -522,12 +585,14 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // hydrated `customerForest`; on HCUI nothing re-fires the WBS
       // chain after a reload. Region/tenant are already persisted by
       // the time `customerForest` is set, so we can skip the extra hop
-      // entirely. The 10s budget is short on purpose — by the time the
-      // WBS wait above resolves, region/tenant have almost always
-      // already been written by an earlier link in the bootstrap
-      // chain. Mirror the WBS wait's `.catch` wrapper so the rare
-      // timeout case surfaces actionable diagnostics rather than a
-      // generic Playwright timeout.
+      // entirely. Mirror the WBS wait's path-aware budget: on the fast
+      // path the value is already in storageState so 5s is generous;
+      // on the slow path, by the time the WBS wait above resolves,
+      // region/tenant have almost always already been written by an
+      // earlier link in the bootstrap chain, so 10s is sufficient.
+      // Mirror the WBS wait's `.catch` wrapper so the rare timeout
+      // case surfaces actionable diagnostics rather than a generic
+      // Playwright timeout.
       await page
         .waitForFunction(
           () => {
@@ -556,14 +621,14 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             }
           },
           null,
-          { timeout: 10_000 }
+          { timeout: canUseCache ? 5_000 : 10_000 }
         )
         .catch((err: unknown) => {
           throw new Error(
             "[loggedInContext] Timed out waiting for the user's " +
               "`applicationSettings` (region + tenant) to land in " +
-              "localStorage within 10s after the WBS bootstrap chain " +
-              "completed. These values are required by the API fixtures " +
+              `localStorage within ${canUseCache ? "5s from cached storageState" : "10s after the WBS bootstrap chain completed"}. ` +
+              "These values are required by the API fixtures " +
               "to build orchestrator payloads (see " +
               "readUserApplicationSettings in auth/token-helper). Most " +
               "likely the platform-services applicationSettings call " +
@@ -575,8 +640,10 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
       await context.storageState({ path: AUTH_FILE });
       console.log(
-        `[loggedInContext] Live login complete; WBS bootstrap committed; ` +
-          `storageState saved to "${AUTH_FILE}".`
+        canUseCache
+          ? `[loggedInContext] Session verified from cached storageState; refreshed AUTH_FILE.`
+          : `[loggedInContext] Live login complete; WBS bootstrap committed; ` +
+              `storageState saved to "${AUTH_FILE}".`
       );
 
       await use(context);

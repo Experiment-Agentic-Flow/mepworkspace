@@ -7,7 +7,8 @@ import {
   OnDestroy,
   computed,
   DestroyRef,
-  effect
+  effect,
+  viewChild,
 } from '@angular/core';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import {
@@ -27,6 +28,7 @@ import { StepStrategyRegistryService } from '../../services/step-strategy-regist
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { TargetFieldDropdownComponent } from '../target-field-dropdown/target-field-dropdown.component';
+import { UpdateDictionaryModalComponent } from '../update-dictionary-modal/update-dictionary-modal.component';
 
 @Component({
   selector: 'mep-business-rules-configuration-step',
@@ -36,12 +38,14 @@ import { TargetFieldDropdownComponent } from '../target-field-dropdown/target-fi
     SampleValuesOverflowDirective,
     TextOverflowDirective,
     TargetFieldDropdownComponent,
+    UpdateDictionaryModalComponent,
   ],
   templateUrl: './business-rules-configuration-step.component.html',
   styleUrls: ['./business-rules-configuration-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BusinessRulesConfigurationStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {
+  readonly updateDictionaryModal = viewChild(UpdateDictionaryModalComponent);
   private readonly route = inject(ActivatedRoute);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly registry = inject(StepStrategyRegistryService);
@@ -64,9 +68,11 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   readonly visibleValuesCount = signal<Record<string, number>>({});
 
   private readonly calculations = toSignal(this.fileProcessingFacade.calculations$, { initialValue: [] });
-  private readonly targetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
+  readonly targetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
   private readonly addedRows = signal<FileCalculation[]>([]);
   private readonly dismissedServerFields = signal<Set<string>>(new Set());
+
+  readonly calculationChanges = toSignal(this.fileProcessingFacade.calculationChanges$);
 
   readonly dataTypeLabels = DATA_TYPE_LABELS;
   readonly calculationRows = computed(() => {
@@ -74,20 +80,23 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
     const serverRows = (this.calculations() ?? [])
       .filter((r) => !dismissed.has(r.targetField))
       .map((r) => {
-        const hasNoSource = !r.sourceFields?.length;
+        const hasSource = !!r.sourceFields?.length;
         const hasFormula = !!r.formula;
+        const hasMultipleSources = (r.sourceFields?.length ?? 0) > 1;
         return {
           ...r,
           isPending: false,
-          isRequiredRule: !!r.sourceFields?.length && !hasFormula,
-          canDelete: hasNoSource,
-          requiresDeleteConfirmation: hasNoSource && hasFormula,
+          needsBusinessRule: hasSource && !hasFormula,
+          isRequiredRule: hasMultipleSources && !hasFormula,
+          canDelete: !hasSource,
+          requiresDeleteConfirmation: !hasSource && hasFormula,
         };
       });
     const added = this.addedRows().map((r) => ({
       ...r,
       isPending: true,
-      isRequiredRule: false,
+      needsBusinessRule: false,
+      isRequiredRule: true,
       isPrimaryKey: false,
       canDelete: true,
       requiresDeleteConfirmation: false,
@@ -101,7 +110,17 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
       hiddenSamplesTooltip: (visibleCount: number) =>
         (calculation.sourceFields?.[0]?.sampleValues ?? []).slice(visibleCount).join('\n'),
     }));
-    return rows.sort((a, b) => Number(b.isPrimaryKey) - Number(a.isPrimaryKey));
+    const pkFields = this.primaryKeyTargetFields();
+    return rows.sort((a, b) => {
+      const pkDiff = Number(b.isPrimaryKey) - Number(a.isPrimaryKey);
+      if (pkDiff !== 0) {
+        return pkDiff;
+      }
+      if (a.isPrimaryKey && b.isPrimaryKey) {
+        return pkFields.indexOf(b.targetField) - pkFields.indexOf(a.targetField);
+      }
+      return 0;
+    });
   });
 
   readonly availableTargetFields = computed(() => {
@@ -151,9 +170,38 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
         this.isSaving.set(false);
         this.toastService.show({ message: error, type: ToastNotificationType.Error });
       });
+
+    this.fileProcessingFacade.getCalculationChangesSuccess$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ changes }) => {
+        this.isSaving.set(false);
+        if (changes.hasChanges) {
+          this.updateDictionaryModal()?.openModal();
+        } else {
+          this.proceedWithSave();
+        }
+      });
+
+    this.fileProcessingFacade.getCalculationChangesFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.isSaving.set(false);
+        this.toastService.show({ message: error, type: ToastNotificationType.Error });
+      });
   }
 
   onContinue(): void {
+    if (this.fileId) {
+      this.isSaving.set(true);
+      this.fileProcessingFacade.getCalculationChanges(this.fileId);
+    }
+  }
+
+  onConfirmDictionaryUpdate(): void {
+    this.proceedWithSave();
+  }
+
+  private proceedWithSave(): void {
     if (this.fileId) {
       this.isSaving.set(true);
       const excludedFields = Array.from(this.dismissedServerFields());
@@ -168,10 +216,7 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   addTargetField(fieldName: string): void {
     const field = this.targetFields().find((f) => f.name === fieldName);
     const dataType = field?.dataType ?? '';
-    this.addedRows.update((rows) => [
-      ...rows,
-      { targetField: fieldName, dataType, sourceFields: [], formula: null },
-    ]);
+    this.addedRows.update((rows) => [...rows, { targetField: fieldName, dataType, sourceFields: [], formula: null }]);
   }
 
   deleteRow(row: { targetField: string; isPending: boolean }): void {
@@ -194,7 +239,11 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   confirmDeleteRequiredRow(targetField: string): void {
     this.closeDeleteDropdown(targetField);
     this.deleteRequiredRow(targetField);
-    this.toastService.show({ fieldName: targetField, message: ' field was removed', type: ToastNotificationType.Success });
+    this.toastService.show({
+      fieldName: targetField,
+      message: ' field was removed',
+      type: ToastNotificationType.Success,
+    });
   }
 
   cancelDeleteRequiredRow(targetField: string): void {
@@ -202,7 +251,9 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   }
 
   private closeDeleteDropdown(targetField: string): void {
-    const dropdown = document.querySelector(`modus-wc-dropdown-menu[data-field="${targetField}"]`) as HTMLElement & { menuVisible: boolean };
+    const dropdown = document.querySelector(`modus-wc-dropdown-menu[data-field="${targetField}"]`) as HTMLElement & {
+      menuVisible: boolean;
+    };
     if (dropdown) {
       dropdown.menuVisible = false;
     }

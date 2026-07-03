@@ -27,6 +27,7 @@
     "listMovedDuplicateNameFailure": "List was not moved. Two top level lists or child lists under the same parent are not allowed to have the same name.",
     "listRenamedSuccess": "The list was successfully renamed",
     "listRenamedFailure": "Failed to rename the list",
+    "listItemToSeededListMoveError": "Item cannot be moved into Trimble Recommendations",
     "seededListMoveError": "Trimble Recommendations lists cannot be moved",
     "listToSeededListMoveError": "Lists cannot be moved into Trimble Recommendations",
     "listAboveSeededListMoveError": "Lists cannot be moved above Trimble Recommendations"
@@ -57,6 +58,8 @@
     "itemDeletedFailure": "Failed to remove the item from the list",
     "itemUpdatedSuccess": "Item was successfully saved",
     "itemUpdatedFailure": "Item was not successfully saved",
+    "itemListIdUpdatedSuccess": "Item successfully moved",
+    "itemListIdUpdatedFailure": "Failed to move item",
     "sanitizedTooltip": "Imported value was {{sanitizedValue}}, which is out of range"
   },
   "contentListManagement": {

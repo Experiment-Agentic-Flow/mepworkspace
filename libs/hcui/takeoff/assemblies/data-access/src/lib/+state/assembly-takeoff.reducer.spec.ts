@@ -5,7 +5,7 @@ import {
   Catalog,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { Assembly, AssemblyItem, SpecializedItemContentType } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Action } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
@@ -70,7 +70,7 @@ describe('AssemblyTakeoffReducer ', () => {
   });
 
   describe('specializedStageItems', () => {
-    it('should set specialized items when specializedStageItemsLoaded is dispatched', () => {
+    it('should set specialized items when specializedStageItemsLoaded is dispatched without append', () => {
       const items = [
         {
           id: 'acc-1',
@@ -80,9 +80,44 @@ describe('AssemblyTakeoffReducer ', () => {
         },
       ] as any;
 
-      const result = assemblyTakeoffReducer(state, AssemblyAction.specializedStageItemsLoaded({ items }));
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.specializedStageItemsLoaded({ items, append: false })
+      );
 
       expect(result.specializedItems).toEqual(items);
+    });
+
+    it('should merge specialized items when specializedStageItemsLoaded is dispatched with append=true', () => {
+      const existingItems = [
+        {
+          id: 'wiring-1',
+          contentType: 'list',
+          description: 'Wiring List 1',
+          category: AssemblyCategory.SpecializedWiring,
+          parentListId: 'parent-1',
+        },
+      ] as any;
+      const populatedState = { ...state, specializedItems: existingItems };
+
+      const newItems = [
+        {
+          id: 'wiring-child-1',
+          contentType: 'item',
+          description: 'Wiring Child Item',
+          category: AssemblyCategory.SpecializedWiring,
+          parentListId: 'parent-1',
+        },
+      ] as any;
+
+      const result = assemblyTakeoffReducer(
+        populatedState,
+        AssemblyAction.specializedStageItemsLoaded({ items: newItems, append: true, parentListId: 'parent-1' })
+      );
+
+      // Should merge new items with existing items
+      expect(result.specializedItems.length).toBeGreaterThanOrEqual(newItems.length);
+      expect(result.specializedItems).toContainEqual(newItems[0]);
     });
 
     it('should clear specialized items when specializedStageItemsLoadFailure is dispatched', () => {
@@ -4595,6 +4630,35 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyItems).toEqual([]);
     });
 
+    it('should select parent list item when deselecting child item with listId', () => {
+      const parentListId = 'parent-list-1';
+      const parentListItem = {
+        id: parentListId,
+        contentType: SpecializedItemContentType.List,
+        description: 'Parent List',
+        category: AssemblyCategory.SpecializedWiring,
+      } as any;
+      const childItem = {
+        id: 'child-item-1',
+        contentType: SpecializedItemContentType.Item,
+        description: 'Child Item',
+        category: AssemblyCategory.SpecializedWiring,
+        listId: parentListId,
+      } as any;
+
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        selectedStageItem: childItem,
+        specializedItems: [parentListItem, childItem],
+        assemblyItems: [<AssemblyItem>{ assemblyItemId: 'item-1' }],
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDeselected());
+
+      expect(result.selectedStageItem).toEqual(parentListItem);
+      expect(result.assemblyItems).toEqual([]);
+    });
+
     it('should remove the stage header associated with selectedStageHeaderKey', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
@@ -4763,6 +4827,204 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyLength).toBe(8);
       // Non-length item uses totalQuantity ?? 0 fallback (totalQuantity was undefined)
       expect(result.assemblyItems[0].totalQuantity).toBe(0);
+    });
+  });
+
+  describe('specializedStageItemsLoaded with merging', () => {
+    it('should replace items when append=false', () => {
+      const existingState = {
+        ...state,
+        specializedItems: [
+          {
+            id: 'old-1',
+            contentType: SpecializedItemContentType.Item,
+            description: 'Old Item',
+            category: AssemblyCategory.SpecializedAccessories,
+            listId: undefined,
+          },
+        ] as any,
+      };
+
+      const newItems = [
+        {
+          id: 'new-1',
+          contentType: SpecializedItemContentType.Item,
+          description: 'New Item',
+          category: AssemblyCategory.SpecializedWiring,
+          listId: undefined,
+        },
+      ] as any;
+
+      const result = assemblyTakeoffReducer(
+        existingState,
+        AssemblyAction.specializedStageItemsLoaded({ items: newItems, append: false })
+      );
+
+      expect(result.specializedItems).toEqual(newItems);
+      expect(result.specializedItems).not.toContainEqual(expect.objectContaining({ id: 'old-1' }));
+    });
+
+    it('should merge items when append=true', () => {
+      const existingState = {
+        ...state,
+        specializedItems: [
+          {
+            id: 'existing-1',
+            contentType: SpecializedItemContentType.Item,
+            description: 'Existing Item',
+            category: AssemblyCategory.SpecializedWiring,
+            listId: 'parent-1',
+          },
+        ] as any,
+      };
+
+      const newItems = [
+        {
+          id: 'new-1',
+          contentType: SpecializedItemContentType.List,
+          description: 'New List',
+          category: AssemblyCategory.SpecializedWiring,
+          listId: 'parent-1',
+        },
+      ] as any;
+
+      const result = assemblyTakeoffReducer(
+        existingState,
+        AssemblyAction.specializedStageItemsLoaded({ items: newItems, append: true, listId: 'parent-1' })
+      );
+
+      expect(result.specializedItems.length).toBe(2);
+      expect(result.specializedItems).toContainEqual(expect.objectContaining({ id: 'existing-1' }));
+      expect(result.specializedItems).toContainEqual(expect.objectContaining({ id: 'new-1' }));
+    });
+
+    it('should update duplicate items when merging', () => {
+      const existingState = {
+        ...state,
+        specializedItems: [
+          {
+            id: 'item-1',
+            contentType: SpecializedItemContentType.Item,
+            description: 'Old Description',
+            category: AssemblyCategory.SpecializedWiring,
+            listId: 'parent-1',
+          },
+        ] as any,
+      };
+
+      const updatedItems = [
+        {
+          id: 'item-1',
+          contentType: SpecializedItemContentType.Item,
+          description: 'Updated Description',
+          category: AssemblyCategory.SpecializedWiring,
+          listId: 'parent-1',
+        },
+      ] as any;
+
+      const result = assemblyTakeoffReducer(
+        existingState,
+        AssemblyAction.specializedStageItemsLoaded({ items: updatedItems, append: true, listId: 'parent-1' })
+      );
+
+      expect(result.specializedItems.length).toBe(1);
+      expect(result.specializedItems[0].description).toBe('Updated Description');
+    });
+  });
+
+  describe('specializedStageItemDeselected with parent navigation', () => {
+    it('should reset selected stage item when no parent list exists', () => {
+      const testState = {
+        ...state,
+        selectedStageItem: {
+          id: 'item-1',
+          contentType: SpecializedItemContentType.Item,
+          description: 'Some Item',
+          category: AssemblyCategory.SpecializedWiring,
+        } as any,
+        selectedStageHeaderKey: 'header-1',
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            { headerKey: 'header-1', description: 'Header 1' } as any,
+          ],
+        },
+        assemblyItems: [{ id: 'item' } as any],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyAction.specializedStageItemDeselected()
+      );
+
+      expect(result.selectedStageItem).toBeUndefined();
+      expect(result.assemblyItems).toEqual([]);
+      expect(result.selectedStageHeaderKey).toBeUndefined();
+    });
+
+    it('should navigate to parent list when deselecting from child list', () => {
+      const parentListItem = {
+        id: 'parent-list',
+        contentType: SpecializedItemContentType.List,
+        description: 'Parent List',
+        category: AssemblyCategory.SpecializedWiring,
+      } as any;
+
+      const testState = {
+        ...state,
+        selectedStageItem: {
+          id: 'child-item',
+          contentType: SpecializedItemContentType.Item,
+          description: 'Child Item',
+          category: AssemblyCategory.SpecializedWiring,
+          listId: 'parent-list',
+        } as any,
+        specializedItems: [parentListItem],
+        selectedStageHeaderKey: 'header-1',
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            { headerKey: 'header-1', description: 'Header 1' } as any,
+          ],
+        },
+        assemblyItems: [{ id: 'item' } as any],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyAction.specializedStageItemDeselected()
+      );
+
+      expect(result.selectedStageItem).toEqual(parentListItem);
+      expect(result.assemblyItems).toEqual([]);
+      expect(result.selectedStageHeaderKey).toBeUndefined();
+    });
+
+    it('should not find parent list if it no longer exists in specializedItems', () => {
+      const testState = {
+        ...state,
+        selectedStageItem: {
+          id: 'child-item',
+          contentType: SpecializedItemContentType.Item,
+          description: 'Child Item',
+          category: AssemblyCategory.SpecializedWiring,
+          listId: 'parent-list',
+        } as any,
+        specializedItems: [],
+        selectedStageHeaderKey: 'header-1',
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            { headerKey: 'header-1', description: 'Header 1' } as any,
+          ],
+        },
+        assemblyItems: [{ id: 'item' } as any],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyAction.specializedStageItemDeselected()
+      );
+
+      expect(result.selectedStageItem).toBeUndefined();
+      expect(result.assemblyItems).toEqual([]);
     });
   });
 });

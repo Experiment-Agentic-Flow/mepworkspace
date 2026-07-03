@@ -768,6 +768,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly editingPresetId = signal<string | null>(null);
   readonly editingPresetOverrides = signal<Record<FeatureFlagKey, boolean> | null>(null);
   readonly editingPresetPreferences = signal<DeploymentPreferences>({});
+  readonly editingPresetLabel = signal('');
+  readonly editingPresetDescription = signal('');
   readonly newPresetId = signal('');
   readonly newPresetLabel = signal('');
   readonly newPresetDescription = signal('');
@@ -1965,21 +1967,37 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const preset = this.activeFeatureVisibilityPreset();
     if (!preset) return;
     this.featureVisibilityService.saveCurrentStateToPreset(preset.id);
-    this.toastService.success(`Saved current visibility to "${preset.label}"`);
-    this.syncPresetToDevServer(preset.id, preset.overrides);
+    const updatedPreset = this.featureVisibilityPresets().find((p) => p.id === preset.id);
+    this.toastService.success(`Saved current visibility to "${updatedPreset?.label ?? preset.label}"`);
+    this.syncPresetToDevServer(preset.id, updatedPreset?.overrides ?? preset.overrides, {
+      label: updatedPreset?.label,
+      description: updatedPreset?.description,
+    });
   }
 
-  private syncPresetToDevServer(presetId: string, overrides: Record<FeatureFlagKey, boolean>): void {
+  private syncPresetToDevServer(
+    presetId: string,
+    overrides: Record<FeatureFlagKey, boolean>,
+    metadata?: { label?: string; description?: string },
+  ): void {
     const payloadOverrides = Object.entries(overrides).reduce<Record<string, boolean>>((acc, [key, value]) => {
       acc[key] = value;
       return acc;
     }, {});
 
+    const payload: Record<string, unknown> = { id: presetId, overrides: payloadOverrides };
+    if (metadata?.label !== undefined) {
+      payload['label'] = metadata.label;
+    }
+    if (metadata?.description !== undefined) {
+      payload['description'] = metadata.description;
+    }
+
     const FV_SYNC_SERVER = 'http://localhost:4250/fv/sync-preset';
     fetch(FV_SYNC_SERVER, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: presetId, overrides: payloadOverrides }),
+      body: JSON.stringify(payload),
     })
       .then((res) => {
         if (res.ok) {
@@ -2006,6 +2024,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.editingPresetId.set(preset.id);
     this.editingPresetOverrides.set({ ...preset.overrides });
     this.editingPresetPreferences.set({ ...preset.preferences });
+    this.editingPresetLabel.set(preset.label);
+    this.editingPresetDescription.set(preset.description ?? '');
   }
 
   onCancelEditPreset(): void {
@@ -2018,6 +2038,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.editingPresetId.set(null);
     this.editingPresetOverrides.set(null);
     this.editingPresetPreferences.set({});
+    this.editingPresetLabel.set('');
+    this.editingPresetDescription.set('');
   }
 
   onToggleEditingPresetFlag(flagKey: FeatureFlagKey): void {
@@ -2089,11 +2111,23 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const overrides = this.editingPresetOverrides();
     if (!preset || !overrides) return;
 
+    const label = this.editingPresetLabel().trim() || preset.id;
+    const description = this.editingPresetDescription().trim();
+
+    this.featureVisibilityService.updatePresetMetadata(preset.id, label, description);
     this.featureVisibilityService.updatePresetOverrides(preset.id, overrides);
     this.featureVisibilityService.updatePresetPreferences(preset.id, this.editingPresetPreferences());
-    this.syncPresetToDevServer(preset.id, overrides);
-    this.toastService.success(`Saved "${preset.label}" preset`);
+    this.syncPresetToDevServer(preset.id, overrides, { label, description });
+    this.toastService.success(`Saved "${label}" preset`);
     this.onCancelEditPreset();
+  }
+
+  onEditingPresetLabelChange(event: CustomEvent<string> | Event): void {
+    this.editingPresetLabel.set(extractModusValue(event));
+  }
+
+  onEditingPresetDescriptionChange(event: CustomEvent<string> | Event): void {
+    this.editingPresetDescription.set(extractModusValue(event));
   }
 
   onCreatePresetFromActive(): void {
@@ -2114,7 +2148,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.newPresetDescription().trim() || `Custom preset based on ${sourcePreset?.label ?? 'current visibility'}`,
       overrides
     );
-    this.syncPresetToDevServer(presetId, overrides);
+    const label = this.newPresetLabel().trim() || presetId;
+    const description =
+      this.newPresetDescription().trim() || `Custom preset based on ${sourcePreset?.label ?? 'current visibility'}`;
+    this.syncPresetToDevServer(presetId, overrides, { label, description });
     this.toastService.success(`Created "${this.newPresetLabel().trim() || presetId}" preset`);
     this.newPresetId.set('');
     this.newPresetLabel.set('');
@@ -2154,7 +2191,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
       `Duplicate of ${preset.label}`,
       { ...preset.overrides }
     );
-    this.syncPresetToDevServer(duplicateId, preset.overrides);
+    this.syncPresetToDevServer(duplicateId, preset.overrides, {
+      label: `${preset.label} Copy`,
+      description: `Duplicate of ${preset.label}`,
+    });
     this.toastService.success(`Duplicated "${preset.label}"`);
   }
 

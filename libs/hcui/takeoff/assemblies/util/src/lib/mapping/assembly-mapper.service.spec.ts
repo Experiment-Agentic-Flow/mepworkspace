@@ -13,11 +13,14 @@ import {
   AssemblyDefinition,
   AssemblyItem,
   AssemblyView,
+  SpecializedItemContentType,
+  SpecializedStageItem,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 import { AssemblyMapperService } from './assembly-mapper.service';
+import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 
 describe('AssemblyMapperService', () => {
   let subject: AssemblyMapperService;
@@ -860,4 +863,130 @@ describe('AssemblyMapperService', () => {
     ]);
   });
 
+  describe('Specialized Stage Item Creation', () => {
+    it('should create a specialized stage item', () => {
+      const contentListItem = {
+        id: 'item-1',
+        description: 'Test Item',
+        sourceIdentifier: 'source-id-1',
+        itemProps: {
+          itemCategory: AssemblyCategory.SpecializedAccessories,
+        },
+      } as ContentListItem;
+
+      const result = subject.mapContentListItemToSpecializedStageItem(contentListItem, 'list-1');
+
+      expect(result).toEqual({
+        id: 'item-1',
+        contentType: SpecializedItemContentType.Item,
+        description: 'Test Item',
+        category: AssemblyCategory.SpecializedAccessories,
+        itemId: 'source-id-1',
+        listId: 'list-1',
+      });
+    });
+
+    it('should create a specialized stage item without listId', () => {
+      const contentListItem = {
+        id: 'item-2',
+        description: 'Another Item',
+        sourceIdentifier: 'source-id-2',
+        itemProps: {
+          itemCategory: AssemblyCategory.SpecializedAccessories,
+        },
+      } as ContentListItem;
+
+      const result = subject.mapContentListItemToSpecializedStageItem(contentListItem);
+
+      expect(result).toEqual({
+        id: 'item-2',
+        contentType: SpecializedItemContentType.Item,
+        description: 'Another Item',
+        category: AssemblyCategory.SpecializedAccessories,
+        itemId: 'source-id-2',
+        listId: undefined,
+      });
+    });
+
+    it('should create a specialized stage assembly', () => {
+      const assembly = {
+        assemblyId: 'assembly-1',
+        name: 'Test Assembly',
+        assemblyCategory: AssemblyCategory.SpecializedAccessories,
+      };
+
+      const result = subject.mapLengthCountAssemblyDetailToSpecializedStageAssembly(assembly, 'list-1');
+
+      expect(result).toEqual({
+        id: 'assembly-1',
+        contentType: SpecializedItemContentType.Assembly,
+        description: 'Test Assembly',
+        category: AssemblyCategory.SpecializedAccessories,
+        listId: 'list-1',
+      });
+    });
+
+    it('should create a specialized stage assembly without listId', () => {
+      const assembly = {
+        assemblyId: 'assembly-2',
+        name: 'Another Assembly',
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+      };
+
+      const result = subject.mapLengthCountAssemblyDetailToSpecializedStageAssembly(assembly);
+
+      expect(result).toEqual({
+        id: 'assembly-2',
+        contentType: SpecializedItemContentType.Assembly,
+        description: 'Another Assembly',
+        category: AssemblyCategory.SpecializedWiring,
+        listId: undefined,
+      });
+    });
+
+    it('should create a specialized stage list', () => {
+      const contentList = {
+        id: 'list-1',
+        description: 'Test List',
+      } as ContentList;
+
+      const result = subject.mapContentListToSpecializedStageList(contentList, 'parent-list-1');
+
+      expect(result).toEqual({
+        id: 'list-1',
+        contentType: SpecializedItemContentType.List,
+        description: 'Test List',
+        category: AssemblyCategory.SpecializedWiring,
+        listId: 'parent-list-1',
+      });
+    });
+
+    it('should create a specialized stage list without parent listId', () => {
+      const contentList = {
+        id: 'list-2',
+        description: 'Root List',
+      } as ContentList;
+
+      const result = subject.mapContentListToSpecializedStageList(contentList);
+
+      expect(result).toEqual({
+        id: 'list-2',
+        contentType: SpecializedItemContentType.List,
+        description: 'Root List',
+        category: AssemblyCategory.SpecializedWiring,
+        listId: undefined,
+      });
+    });
+
+    it('should always set specialized stage list category to SpecializedWiring', () => {
+      const contentList = {
+        id: 'list-3',
+        description: 'Category Test',
+      } as ContentList;
+
+      const result = subject.mapContentListToSpecializedStageList(contentList);
+
+      expect(result.category).toBe(AssemblyCategory.SpecializedWiring);
+    });
+  });
 });
