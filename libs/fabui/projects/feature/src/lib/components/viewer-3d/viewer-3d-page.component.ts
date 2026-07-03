@@ -1,23 +1,18 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
-
-//--- TODO: move 3d viewer component into a shared library,
-//--- we're not supposed to import from other feature libs - circular dependency,
-//--- organize the 3d viewer into a shared library, and then import it here
-//--- keep it like this for now until refactoring is done
+import { ProjectModelsListComponent } from '@hcworkspace/fabui/project-models/feature';
 import { Viewer3DComponent } from '@hcworkspace/fabui/viewer3D/feature';
-
-//--- TODO: add bill of materials component to projects feature: components/project-bom
-//--- path for detached bom: /projects/:projectId/bom/detached
-//--- TODO: add assemblies component to projects feature: components/project-assemblies
 
 @Component({
   selector: 'fabui-viewer-3d-page',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, Viewer3DComponent],
+  imports: [CommonModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, Viewer3DComponent, ProjectModelsListComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -30,12 +25,27 @@ import { Viewer3DComponent } from '@hcworkspace/fabui/viewer3D/feature';
 })
 export class Viewer3DPageComponent {
 
+  private readonly route = inject(ActivatedRoute);
+  readonly projectId = toSignal(this.route.params.pipe(map(p => p['projectId'] ?? null)), { initialValue: null });
+  //--- modelId from URL query params - passed to project-models-list as initial loaded state
+  readonly initialLoadedModelIds = toSignal(
+    this.route.queryParamMap.pipe(
+      map(params => {
+        const raw = params.get('modelId') ?? '';
+        return raw ? raw.split(',').filter(Boolean) : [];
+      })
+    ),
+    { initialValue: [] as string[] }
+  );
+
   toolbarTools = computed((): readonly ToolbarToolId[] =>
     //--- add all necessary tools here
     ['project-models', 'assemblies', 'work-packages', 'filter', 'bill-of-materials']
   );
   isPanelOpen = signal<boolean>(false);
   activeTool = signal<ToolbarToolId | null>(null);
+  //--- tracks which models are currently loaded in the list panel; used to drive the 3D viewer
+  readonly loadedModelIds = signal<string[]>([]);
 
   constructor() {}
 
