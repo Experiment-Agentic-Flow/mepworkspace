@@ -1,0 +1,41 @@
+import { ItemMeasureType, CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
+import { ComponentProperties, LaborOrigin, PriceOrigin } from "@hcworkspace/takeoff/estimate/model";
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+
+export interface SpecializedTakeoffPreviewItem {
+    estimateLineItemId?: string;
+    assemblyItemId: string;
+    catalog: string;
+    catalogNumber?: string;
+    calculationBase?: CalculationBaseType;
+    componentProperties?: ComponentProperties;
+    frequency: number;
+    frequencyManuallyChanged?: boolean;
+    itemDescription: string;
+    itemId: string;
+    itemType: string;
+    laborHours: number;
+    laborQuantity: number;
+    laborValues: {};
+    manufacturer?: string;
+    measureType: ItemMeasureType;
+    priceQuantity: number;
+    quantity: number;
+    quantityManuallyChanged?: boolean;
+    size?: string;
+    totalQuantity: number;
+    unitPrice: number;
+    discountMultiplier?: number;
+    netPrice?: number;
+    priceOrigin?: PriceOrigin;
+    laborOrigin?: LaborOrigin;
+    laborType?: LaborUnits;
+    count?: number;
+    lengthAddition?: number;
+    lengthMultiplier?: number;
+    parallelRuns?: number;
+    runsToFill?: number;
+    wireAllowance?: number;
+    howMany?: number;
+    howOften?: number;
+  }
