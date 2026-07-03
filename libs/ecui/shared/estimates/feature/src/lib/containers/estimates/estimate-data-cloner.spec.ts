@@ -334,16 +334,17 @@ describe('EstDataCloner', () => {
       // The mechanism: setupWbsDtos populates wtMap as "typeCode:oldItemId" -> "typeCode:newItemId";
       // cloneEstimateItems looks up each entry and replaces the value.
 
-      // EstimateItem.toDto() calls copyToWorkBreakDownIds() which resets workBreakDownIds to {}
-      // when this.estimate is set — which happens as soon as the item is added to the
-      // EstimateDataAccess internal Estimate. That bare Estimate has no WBS types, so the rebuild
-      // produces an empty map and the in-memory fix is wiped before serialisation.
-      //
-      // To test the remapping logic in isolation we spy on copyToWorkBreakDownIds so that the
-      // in-memory workBreakDownIds set by cloneEstimateItems survives the toDto() call.
+      // cloneEstimateItems populates wbsItemsByCode on each EstimateItem with the correct IDs.
+      // When toDto() is later called by EstimateDataAccess.batchAddEnd, copyToWorkBreakDownIds
+      // resets workBreakDownIds to {} (the bare internal Estimate has no wbsTypes, so no entries
+      // are rebuilt), and the else-if branch serialises wbsItemsByCode into dto.workBreakDownIds.
+      // extractWorkBreakDownIds reads that field to verify the remapping.
       function extractWorkBreakDownIds(calls: jest.Mock): Record<string, string>[] {
         // addEstimateItems receives string[] of JSON-serialised TrackableChangeAddRecord objects.
         // Each record's addedRecord field is the EstimateItem DTO, which contains workBreakDownIds.
+        // cloneEstimateItems populates wbsItemsByCode on each item; toDto() serialises that
+        // into the workBreakDownIds DTO field via the else-if branch (copyToWorkBreakDownIds resets
+        // workBreakDownIds to {} since the bare Estimate has no wbsTypes, so wbsItemsByCode wins).
         return calls.mock.calls
           .flatMap((callArgs: any[]) => callArgs[0] as string[])
           .map((payload: string) => JSON.parse(payload))
@@ -351,9 +352,7 @@ describe('EstDataCloner', () => {
       }
 
       it('should remap estimate-type WBS item IDs to the cloned item IDs on each cloned estimate item', () => {
-        // Arrange: suppress copyToWorkBreakDownIds so the wtMap-corrected ids survive toDto().
-        jest.spyOn(EstimateItem.prototype as any, 'copyToWorkBreakDownIds').mockImplementation(() => {});
-
+        // Arrange
         const estTypeCode = estWh1.wbsTypes.last().code;
         const originalWbsItemId = estWh1.wbsTypes.last().wbsItems.last().id;
 
@@ -386,8 +385,6 @@ describe('EstDataCloner', () => {
 
       it('should preserve system WBS item IDs unchanged on cloned estimate items', () => {
         // Arrange: a system-scoped WBS item is not cloned; its ID must be copied verbatim.
-        jest.spyOn(EstimateItem.prototype as any, 'copyToWorkBreakDownIds').mockImplementation(() => {});
-
         const sysTypeCode = sysWh1.wbsTypes.last().code;
         const sysWbsItemId = sysWh1.wbsTypes.last().wbsItems.last().id;
 
@@ -409,10 +406,8 @@ describe('EstDataCloner', () => {
       });
 
       it('should keep estimate-type WBS item IDs verbatim on cloned items when includeWbses is false', () => {
-        // Arrange: when WBS are not cloned, clonedEstWbsHierarchyDtos is empty so the
-        // remapping block is skipped entirely and workBreakDownIds is left unchanged.
-        jest.spyOn(EstimateItem.prototype as any, 'copyToWorkBreakDownIds').mockImplementation(() => {});
-
+        // Arrange: when WBS are not cloned, clonedEstWbsHierarchyDtos is empty so est-type
+        // WBS ids are not remapped — they are copied verbatim into wbsItemsByCode instead.
         const estTypeCode = estWh1.wbsTypes.last().code;
         const originalWbsItemId = estWh1.wbsTypes.last().wbsItems.last().id;
 
