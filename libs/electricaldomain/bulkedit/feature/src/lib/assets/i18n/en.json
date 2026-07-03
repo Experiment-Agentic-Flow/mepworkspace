@@ -176,7 +176,7 @@
             "DescriptionDisplayName": "Description",
             "name": "Name",
             "description": "Description",
-            "discriminator": "Type",
+            "connectionType": "Connection Type",
             "id": "ID"
         }
     }
