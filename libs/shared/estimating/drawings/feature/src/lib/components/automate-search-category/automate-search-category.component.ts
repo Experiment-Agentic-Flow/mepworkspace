@@ -24,7 +24,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { AISchedule, AIScheduleStatus, DesignationType } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
 import { createDialogOptions, MEPDialogResult, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -250,21 +250,21 @@ export class AutomateSearchCategoryComponent {
       result.afterClosed$.subscribe((result) => {
         if (result === MEPDialogResult.Primary) {
           const listCategories = 'Estimating:Designations';
-          this.createSchedulesAndContentList(schedules, listCategories, DesignationType.Designation);
+          this.createSchedulesAndContentList(schedules, listCategories, AssemblyCategory.Designation);
         }
 
         if (result === MEPDialogResult.Outline) {
           const listCategories = 'Estimating:Schedules';
-          this.createSchedulesAndContentList(schedules, listCategories, DesignationType.ScheduleItem);
+          this.createSchedulesAndContentList(schedules, listCategories, AssemblyCategory.ScheduleItem);
         }
       });
     } else {
       const listCategories = 'Estimating:Schedules';
-      this.createSchedulesAndContentList(schedules, listCategories, DesignationType.ScheduleItem);
+      this.createSchedulesAndContentList(schedules, listCategories, AssemblyCategory.ScheduleItem);
     }
   }
 
-  private createSchedulesAndContentList(schedules: AISchedule[], listCategory: string, designationType: DesignationType) {
+  private createSchedulesAndContentList(schedules: AISchedule[], listCategory: string, assemblyCategory: AssemblyCategory) {
     this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = true;
     const estimateId = this.estimatesApi.selectedEstimateId();
 
@@ -273,7 +273,7 @@ export class AutomateSearchCategoryComponent {
         ...designation,
         scheduleCategory: schedule.category,
         key: designation.key,
-        designationType: designationType,
+        assemblyCategory: assemblyCategory,
       })),
       contentList: {
         description: schedule.name,
