@@ -1,9 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, ROOT_EFFECTS_INIT, createEffect, ofType } from '@ngrx/effects';
 import {
+  ClearToken,
   GetSession,
   MepAuthenticateFacade,
   MepAuthenticateActionTypes,
+  SessionToken,
   SetToken,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { combineLatest, EMPTY } from 'rxjs';
@@ -31,13 +33,22 @@ export class FabuiSessionPersistenceEffects {
     return window.location.pathname.includes('/detached-bom') && Boolean(window.opener);
   }
 
+  restoreSessionTokenOnStartup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ROOT_EFFECTS_INIT),
+      map(() => this.sessionRestore.restoreSessionToken()),
+      filter((sessionToken): sessionToken is SessionToken => Boolean(sessionToken?.accessToken)),
+      map((sessionToken) => new SetToken(sessionToken))
+    )
+  );
+
   /**
    * Validate restored session after effects are fully initialized.
    * This avoids dispatching GetSession too early during bootstrap.
    */
   validateRestoredSessionOnStartup$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ROOT_EFFECTS_INIT),
+      ofType(ROOT_EFFECTS_INIT, MepAuthenticateActionTypes.SetToken),
       withLatestFrom(
         this.mepAuthenticateFacade.sessionToken$,
         this.sessionRestore.restoredSessionValidationStatus$
@@ -59,7 +70,7 @@ export class FabuiSessionPersistenceEffects {
   skipDetachedPopupValidation$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(ROOT_EFFECTS_INIT),
+        ofType(ROOT_EFFECTS_INIT, MepAuthenticateActionTypes.SetToken),
         withLatestFrom(
           this.mepAuthenticateFacade.sessionToken$,
           this.sessionRestore.restoredSessionValidationStatus$
@@ -80,20 +91,22 @@ export class FabuiSessionPersistenceEffects {
   completeRestoredSessionValidation$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(
-          MepAuthenticateActionTypes.SessionAcquired,
-          MepAuthenticateActionTypes.GetSessionError
-        ),
-        tap((action: { type: string }) => {
-          if (action.type === MepAuthenticateActionTypes.SessionAcquired) {
-            this.sessionRestore.markRestoredSessionValidationValid();
-            return;
-          }
-
-          this.sessionRestore.markRestoredSessionValidationInvalid();
+        ofType(MepAuthenticateActionTypes.SessionAcquired),
+        tap(() => {
+          this.sessionRestore.markRestoredSessionValidationValid();
         })
       ),
     { dispatch: false }
+  );
+
+  clearInvalidRestoredSession$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.GetSessionError),
+      tap(() => {
+        this.sessionRestore.markRestoredSessionValidationInvalid();
+      }),
+      map(() => new ClearToken())
+    )
   );
 
   /**
