@@ -28,25 +28,26 @@ import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { take, toArray } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
+import { NotifyDetachedWindowService } from '../services/annotations-notify-detached-window.service';
 import { AnnotationsService } from '../services/annotations.service';
 import * as AnnotationsActions from './annotations.actions';
 import { updateAnnotationBaseFilters, updateAnnotationFilterCategories } from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('AnnotationsEffects', () => {
   let actions$: Observable<any>;
   let annotationEffects: AnnotationsEffects;
-
+  let notifyDetachedWindowService: NotifyDetachedWindowService; 
   let annotationsFacade: AnnotationsFacade;
   let annotationsService: AnnotationsService;
   let drawingFacade: DrawingsFacade;
   let estimatesApi: EstimatesApi;
-  let stateService: StateService;
   let stylesFacade: StylesFacade;
   let toastService: MepToastService;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade, {
@@ -70,11 +71,13 @@ describe('AnnotationsEffects', () => {
       },
     });
 
-    stateService = MockService(StateService);
-    stateService.userId$ = of('');
-    stateService.userName$ = of('');
-    stateService.notifyActiveAnnotationsUpdated = () => {};
-    spyOnAllFunctions(stateService);
+    authenticateApi = MockService(AuthenticateApi);
+    authenticateApi.userId$ = of('');
+    authenticateApi.userName$ = of('');
+    spyOnAllFunctions(authenticateApi);
+    
+    notifyDetachedWindowService = MockService(NotifyDetachedWindowService);  
+    spyOnAllFunctions(notifyDetachedWindowService);
 
     stylesFacade = MockService(StylesFacade, {
       companyStyles$: EMPTY,
@@ -112,16 +115,19 @@ describe('AnnotationsEffects', () => {
       ],
       providers: [
         AnnotationsEffects,
+        { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
+        { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationsService, useValue: annotationsService },
         { provide: DrawingsFacade, useValue: drawingFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MepToastService, useValue: toastService },
-        { provide: StateService, useValue: stateService },
         { provide: StylesFacade, useValue: stylesFacade },
         provideMockActions(() => actions$),
       ],
     });
+
+
   });
 
   it('should be created', () => {
@@ -138,7 +144,7 @@ describe('AnnotationsEffects', () => {
           estimateId: 'estimateId',
           estimateLineItemId: 'line-item-id',
           annotations: [
-            <any>{
+            {
               id: 'id',
               linePattern: 'pattern',
               stroke: '',
@@ -149,7 +155,7 @@ describe('AnnotationsEffects', () => {
               width: 20,
               height: 20,
               fill: '#A51D25',
-            },
+            } as any,
           ],
           order: 1,
         },
@@ -221,7 +227,7 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.deleteLinkedViewAnnotations$);
       expect(result.type).toEqual(AnnotationsActions.deleteLinkedViewAnnotationsSuccess.type);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should call saveAnnotationGroups method and dispatch deleteLinkedViewAnnotationsError when the service errors', async () => {
@@ -314,7 +320,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.saveLinkedViewAnnotationsSuccess.type);
       expect((result as any).payload).toEqual(expected);
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should add current user info to the annotation data if no user info is present', async () => {
@@ -360,13 +366,13 @@ describe('AnnotationsEffects', () => {
         },
       ] as AnnotationGroupSaveObject[];
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = of(AnnotationsActions.saveLinkedViewAnnotations(<any>annotationGroupSaveObjects));
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
+      const serviceSpy = jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of({}));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -374,7 +380,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.saveLinkedViewAnnotationsSuccess.type);
       expect((result as any).payload).toEqual(expected);
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should NOT add current user info to the annotation data if user info is present', async () => {
@@ -414,9 +420,9 @@ describe('AnnotationsEffects', () => {
         },
       ];
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = of(AnnotationsActions.saveLinkedViewAnnotations(annotationGroupSaveObjects));
       annotationsService = TestBed.inject(AnnotationsService);
@@ -607,9 +613,9 @@ describe('AnnotationsEffects', () => {
         },
       ];
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -658,9 +664,9 @@ describe('AnnotationsEffects', () => {
         },
       ];
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -711,7 +717,7 @@ describe('AnnotationsEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalledWith(annotationGroupSaveObjects);
 
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should show successfullyLinkedAnnotation toaster if action type is linkGroup and saveAnnotationGroups was successfully', async () => {
@@ -773,7 +779,7 @@ describe('AnnotationsEffects', () => {
 
       expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith(annotationGroupSaveObjects);
 
-      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     }));
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError on failure', fakeAsync(() => {
@@ -926,7 +932,7 @@ describe('AnnotationsEffects', () => {
       annotationsService = TestBed.inject(AnnotationsService);
       jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
 
-      const notifySpy = jest.spyOn(stateService, 'notifyActiveAnnotationsUpdated');
+      const notifySpy = jest.spyOn(notifyDetachedWindowService, 'notifyActiveAnnotationsUpdated');
 
       const effects = TestBed.inject(AnnotationsEffects);
 
@@ -987,7 +993,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.splitSaveAnnotationGroupsSuccess.type);
       expect((result as any).payload).toEqual(expected);
       expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith(expected);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.success');
     });
 
@@ -1002,7 +1008,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.splitSaveAnnotationGroupsSuccess.type);
       expect((result as any).payload).toEqual([]);
       expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith([]);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
       expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.success');
     });
 
@@ -1047,9 +1053,9 @@ describe('AnnotationsEffects', () => {
         },
       ];
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = hot('a', { a: AnnotationsActions.splitSaveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -1098,9 +1104,9 @@ describe('AnnotationsEffects', () => {
         },
       ];
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = hot('a', { a: AnnotationsActions.splitSaveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -1199,7 +1205,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.mergeSaveAnnotationGroupsSuccess.type);
       expect((result as any).payload).toEqual(expected);
       expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith(expected);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.success');
     });
 
@@ -1214,7 +1220,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.mergeSaveAnnotationGroupsSuccess.type);
       expect((result as any).payload).toEqual([]);
       expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith([]);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
       expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.success');
       expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.success');
     });
@@ -1260,9 +1266,9 @@ describe('AnnotationsEffects', () => {
         },
       ];
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = hot('a', { a: AnnotationsActions.mergeSaveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -1311,9 +1317,9 @@ describe('AnnotationsEffects', () => {
         },
       ];
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = hot('a', { a: AnnotationsActions.mergeSaveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -1394,7 +1400,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.commitPendingAnnotationGroupsSuccess.type);
       expect((result as any).groups).toEqual([expected]);
       expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith(annotationGroupSaveObjects);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -1415,9 +1421,9 @@ describe('AnnotationsEffects', () => {
         },
       };
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroups([annotationGroup]) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -1444,9 +1450,9 @@ describe('AnnotationsEffects', () => {
         order: 1,
       };
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroups([annotationGroup]) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -1507,9 +1513,9 @@ describe('AnnotationsEffects', () => {
         annotationsToDeleteInfo: [],
       };
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('test-user');
-      stateService.userName$ = of('Test User');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroups([annotationGroup]) });
 
@@ -1519,7 +1525,7 @@ describe('AnnotationsEffects', () => {
         hot('a', { a: AnnotationsActions.linkedAnnotationGroupsPersistenceRequiresHandling(expectedPayload) })
       );
       expect(annotationsService.saveAnnotationGroups).not.toHaveBeenCalled();
-      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
   });
 
@@ -1557,7 +1563,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.updateLinkedViewAnnotationSuccess.type);
       expect((result as any).payload).toEqual(expected);
       expect(annotationsService.updateLinkedViewAnnotation).toHaveBeenCalledWith(annotationGroup, viewport);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should add current user info to the annotation data if no user info is present', async () => {
@@ -1587,9 +1593,9 @@ describe('AnnotationsEffects', () => {
         },
       };
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = of(AnnotationsActions.updateLinkedViewAnnotation(annotationGroup, viewport));
       annotationsService = TestBed.inject(AnnotationsService);
@@ -1603,7 +1609,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.updateLinkedViewAnnotationSuccess.type);
       expect((result as any).payload).toEqual([{ id: '12345' }, { id: '6789' }]);
       expect(annotationsService.updateLinkedViewAnnotation).toHaveBeenCalledWith(expectedAnnotation, viewport);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should NOT add current user info to the annotation data if user info is present', async () => {
@@ -1625,9 +1631,9 @@ describe('AnnotationsEffects', () => {
         ty: -1456.78,
       };
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.userId$ = of('abc42');
+      authenticateApi.userName$ = of('weasley');
 
       actions$ = of(AnnotationsActions.updateLinkedViewAnnotation(annotationGroup, viewport));
       annotationsService = TestBed.inject(AnnotationsService);
@@ -1641,7 +1647,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.updateLinkedViewAnnotationSuccess.type);
       expect((result as any).payload).toEqual([{ id: '12345' }, { id: '6789' }]);
       expect(serviceSpy).toHaveBeenCalledWith(annotationGroup, viewport);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should call updateLinkedViewAnnotation() and dispatch updateLinkedViewAnnotationError when the service errors', async () => {
@@ -1682,13 +1688,12 @@ describe('AnnotationsEffects', () => {
       jest.spyOn(annotationsService, 'deleteAnnotationGroupById').mockReturnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      const stateService = TestBed.inject(StateService);
 
       const result = await firstValueFrom(annotationsEffects.deleteAnnotationGroupById$);
       expect(result.type).toEqual(AnnotationsActions.deleteAnnotationGroupByIdSuccess.type);
       expect((result as any).payload).toEqual('groupid_489783');
       expect(annotationsService.deleteAnnotationGroupById).toHaveBeenCalledWith('groupid_489783');
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should display a successful toast message when service result is valid', async () => {
@@ -1757,7 +1762,7 @@ describe('AnnotationsEffects', () => {
       expect((result as any).drawingId).toEqual(mockDrawingId);
       expect((result as any).scaleMultiplierRatio).toEqual(mockMultiplier);
       expect(annotationsService.updateAnnotationsOnScaleChange).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should call updateAnnotationsOnScaleChange() and dispatch updateAnnotationScaleFailure when the service errors', async () => {
@@ -1776,7 +1781,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.updateAnnotationScaleFailure.type);
       expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
       expect(toastService.error).toHaveBeenCalled();
-      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
   });
 
@@ -1833,7 +1838,7 @@ describe('AnnotationsEffects', () => {
         payload.takeOffIdsByDrawingIds,
         payload.isVisible
       );
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should dispatch setAnnotationsVisibilityByTakeoffIdError action on failure', async () => {
@@ -1857,7 +1862,7 @@ describe('AnnotationsEffects', () => {
         payload.takeOffIdsByDrawingIds,
         payload.isVisible
       );
-      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
   });
 
@@ -1885,7 +1890,7 @@ describe('AnnotationsEffects', () => {
         payload.groupIds,
         payload.isVisible
       );
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should dispatch setAnnotationsVisibilityByGroupIdsError action on failure', async () => {
@@ -1995,7 +2000,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.unlinkTakeoffsSuccess.type);
       expect((result as any).unlinkTakeoffIds).toEqual(expectedUnlinkTakeoffIds);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should dispatch unlinkTakeoffsError action on failure', async () => {
@@ -2017,7 +2022,7 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.unlinkTakeoff$);
       expect(result.type).toEqual(AnnotationsActions.unlinkTakeoffsError.type);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
   });
 
@@ -2057,7 +2062,7 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.updateDescriptionsByTakeoffIdsSuccess.type);
       expect((result as any).payload).toEqual(expectedValidDescriptions);
       expect(annotationServiceUpdateDescriptionsSpy).toHaveBeenCalledExactlyOnceWith(expectedValidDescriptions);
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should dispatch updateDescriptionsByTakeoffIdsError when descriptions were NOT updated on server', async () => {
@@ -2084,7 +2089,7 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.updateDescriptionsByTakeoffIds$);
       expect(result.type).toEqual(AnnotationsActions.updateDescriptionsByTakeoffIdsError.type);
       expect(annotationServiceUpdateDescriptionsSpy).toHaveBeenCalledExactlyOnceWith(descriptionsByTakeoffIds);
-      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
 
     it('should dispatch updateDescriptionsByTakeoffIdsError action on failure to update descriptions on server', async () => {
@@ -2111,7 +2116,7 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.updateDescriptionsByTakeoffIds$);
       expect(result.type).toEqual(AnnotationsActions.updateDescriptionsByTakeoffIdsError.type);
       expect(annotationServiceUpdateDescriptionsSpy).toHaveBeenCalledExactlyOnceWith(descriptionsByTakeoffIds);
-      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
 
     it('should complete without dispatching when payload has only invalid or whitespace takeoffIds', () => {
@@ -2137,7 +2142,7 @@ describe('AnnotationsEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.updateDescriptionsByTakeoffIds$).toBeObservable(hot('-'));
       expect(annotationsService.updateDescriptionByTakeoffIds).not.toHaveBeenCalled();
-      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
 
     it('should complete without dispatching when payload is empty', () => {
@@ -2150,7 +2155,7 @@ describe('AnnotationsEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.updateDescriptionsByTakeoffIds$).toBeObservable(hot('-'));
       expect(annotationsService.updateDescriptionByTakeoffIds).not.toHaveBeenCalled();
-      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+      expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
   });
 

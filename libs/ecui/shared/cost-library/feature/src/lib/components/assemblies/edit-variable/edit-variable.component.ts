@@ -24,6 +24,7 @@ import { cloneDeep } from 'lodash';
   ],
 })
 export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, AfterViewChecked {
+  // The container owns variableToEdit/assemblyVariable.choices
   @Input() variableToEdit: Variable;
   @Input() autoSelectNameOnLoad = false;
   @Input() allVariables: Variable[];
@@ -188,12 +189,6 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
   }
 
   private checkName(logic: TextInputLogic): boolean {
-    // Due to bug 2709 commented this
-    // const error = this.variableUtilities.validateName(this.variable, this.variableNameLogic.value, this.allVariables);
-    // this.variableNameLogic.errorCode = error.errorCode;
-    // this.variableNameLogic.errorArgs = error.errorArgs;
-
-    // restoring error checking
     const error = this.variableUtilities.validateName(this.variable, this.variableNameLogic.value, this.allVariables);
     this.variableNameLogic.errorCode = error.errorCode;
     this.variableNameLogic.errorArgs = error.errorArgs;
@@ -423,8 +418,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.selectedVariableChoiceRow = undefined;
   }
 
-  addVariableChoice() {
-
+  protected addVariableChoice() {
     const choice = new VariableChoice();
     choice.code = 1;
     choice.name = "";
@@ -432,7 +426,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.createVariableChoice(choice);
   }
 
-  createVariableChoice(choice: VariableChoice) {
+  private createVariableChoice(choice: VariableChoice) {
     this.variableChoiceRows.forEach(vcr => {
       if (vcr.code >= choice.code) {
         choice.code = vcr.code + 1;
@@ -446,8 +440,6 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.selectedVariableChoiceRow = choiceRow;
 
     this.variableChoiceRows = [...this.variableChoiceRows, choiceRow];
-    this.variableToEdit.choices = this.variableChoiceRows.map(vcr => vcr.variableChoice);
-    //const newChoices = this.variableChoiceRows.map(vcr => vcr.variableChoice);
 
     this.choiceAdded.emit(choice);
     //this.fieldChanged.emit({fieldName: FieldPath.nameof<Variable>("choices"), oldValue: oldChoices, newValue: newChoices});
@@ -498,7 +490,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     }
   }
 
-  choiceOrderChanged(event: {previousIndex: number, currentIndex: number, updatedTableRows: VariableChoiceRow[]}): boolean {
+  protected choiceOrderChanged(event: {previousIndex: number, currentIndex: number, updatedTableRows: VariableChoiceRow[]}): boolean {
     this.variableChoiceRows = [...event.updatedTableRows];
 
     //OK, now we have to reorder.  Start at 1, not 0.  This is our standard behaviour - 0 means no order specified
@@ -512,18 +504,16 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     });
 
     this.variableChoiceRows = [...this.variableChoiceRows];
-    this.variableToEdit.choices = this.variableChoiceRows.map(vcr => vcr.variableChoice);
 
-    this.choicesReordered.emit(this.variableToEdit.choices);
+    this.choicesReordered.emit(this.variableChoiceRows.map(vcr => vcr.variableChoice));
 
     this.selectedVariableChoiceRow = this.variableChoiceRows[event.currentIndex];
     return true;
   }
 
-  deleteChoice(choiceRow: VariableChoiceRow) {
+  private deleteChoice(choiceRow: VariableChoiceRow) {
     let index = this.variableChoiceRows.indexOf(choiceRow);
     this.variableChoiceRows.remove(choiceRow);
-    this.variableToEdit.choices = this.variableChoiceRows.map(vcr => vcr.variableChoice);
 
     this.choiceDeleted.emit(choiceRow.code);
 
@@ -536,7 +526,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.selectedVariableChoiceRow = index >= 0 ? this.variableChoiceRows[index] : undefined;
   }
 
-  duplicateChoice(choiceRow: VariableChoiceRow) {
+  private duplicateChoice(choiceRow: VariableChoiceRow) {
     const dupChoice = new VariableChoice();
     dupChoice.code = 1;
     dupChoice.order = 1;
@@ -548,7 +538,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.createVariableChoice(dupChoice);
   }
 
-  invokeCommandOnChoice(event: { row: {id: string}, menuItem: string }) {
+  protected invokeCommandOnChoice(event: { row: {id: string}, menuItem: string }) {
     if (event?.row) {
       const choiceRow =  event.row as VariableChoiceRow;
       this.selectedVariableChoiceRow = choiceRow;
@@ -562,11 +552,20 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
   }
 
   validateInitialValue() {
-    if (this.variableToEdit.initialValue) {
-      const match = this.variableToEdit.choices.find(c => c.code === this.variableToEdit.initialValue);
+    // Use the live edited value (and our local rows) rather than reading the parent's variableToEdit,
+    // then emit so the container persists the reset. Note: applyFieldChange can't be used here because
+    // it compares against the stale this.variable clone.
+    const initialValue = this.initialValueLogic.floatingPointValue;
+    if (initialValue) {
+      const match = this.variableChoiceRows.some(row => row.code === initialValue);
       if ( ! match) {
-        this.variableToEdit.initialValue = 0;
-        this.initialValueLogic.setValueDirect(this.variableToEdit.initialValue);
+        this.initialValueLogic.setValueDirect(0);
+        this.fieldChanged.emit({
+          id: this.variable.id,
+          fieldName: FieldPath.nameof<Variable>("initialValue"),
+          oldValue: initialValue,
+          newValue: 0,
+        });
       }
     }
   }

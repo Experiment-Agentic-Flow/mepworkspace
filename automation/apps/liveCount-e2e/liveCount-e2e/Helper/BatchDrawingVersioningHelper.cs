@@ -76,22 +76,7 @@ namespace liveCount_e2e.Helper
 
     public void UpdateDrawingNames(string action)
     {
-      const string testDrawingName = "Test Drawing";
       const string multiPageDrawingName = "MultiPageDrawing3";
-
-      void UpdateDrawingName(string drawingName)
-      {
-        _drawingsPage.ClickDrawingName();
-        _drawingsPage.UpdateVersionedDrawingName(drawingName);
-        _drawingsPage.IsValidationErrorMessageVisible();
-      }
-
-      void UpdatePreviousDrawingName(string drawingName)
-      {
-        _drawingsPage.ClickPreviousVersionedDrawingName();
-        _drawingsPage.UpdatePreviousVersionedDrawingName(drawingName);
-        _drawingsPage.IsValidationErrorMessageVisible();
-      }
 
       switch (action)
       {
@@ -102,7 +87,9 @@ namespace liveCount_e2e.Helper
           break;
 
         case "Update":
-          UpdateDrawingName(multiPageDrawingName);
+          _drawingsPage.ClickDrawingName();
+          _drawingsPage.UpdateVersionedDrawingName(multiPageDrawingName);
+          _drawingsPage.IsValidationErrorMessageVisible();
           break;
 
         default:
@@ -113,35 +100,22 @@ namespace liveCount_e2e.Helper
     public void UpdateVersionNumbers(VersioningActionType actionType)
     {
       const int currentVersionNumber = 0;
-      const int previousVersionNumber = 1;
 
-      void EditCurrentDrawingVersion(string versionNumber)
+      void EditDrawingVersion(string versionNumber)
       {
         _drawingsPage.ClickDrawingVersionNumber(currentVersionNumber);
         _drawingsPage.EnterDrawingVersionNumber(versionNumber);
       }
 
-      void EditPreviousDrawingVersion(string versionNumber)
-      {
-        _drawingsPage.ClickSubDrawingVersionNumber(0);
-        _drawingsPage.SendKeysSubDrawingVersionNumber(versionNumber);
-      }
-
       switch (actionType)
       {
         case VersioningActionType.duplicate:
-
-          EditCurrentDrawingVersion("v1");
-          EditCurrentDrawingVersion("v2");
-          _drawingsPage.ClickShowPreviousVersionsButton();
-          EditPreviousDrawingVersion("v2");
+          EditDrawingVersion("v1");
+          EditDrawingVersion("v2");
           break;
 
         case VersioningActionType.edit:
-
-          EditCurrentDrawingVersion("This is a New Version");
-          _drawingsPage.ClickShowPreviousVersionsButton();
-          EditPreviousDrawingVersion("This is a Previous Version");
+          EditDrawingVersion("This is a New Version");
           break;
 
         default:
@@ -155,17 +129,17 @@ namespace liveCount_e2e.Helper
       _batchDrawingVersioningPage.VerifyDrawingVersioningSucessSnackBarMessage(SnackBarMessage);
     }
 
-    public void VerifyDrawingVersions(List<Drawings> drawingData)
-    {
-      for (int index = 0; index < drawingData.Count; index++)
-      {
-        _lc_AssertHelper.DrawingsAssertHelper(drawingData[index], index);
+    //public void VerifyDrawingVersions(List<Drawings> drawingData)
+    //{
+    //  for (int index = 0; index < drawingData.Count; index++)
+    //  {
+    //    _lc_AssertHelper.DrawingsAssertHelper(drawingData[index], index);
+    //  }
+    //}
 
-        if (index == 0)
-        {
-          _drawingsPage.ClickShowPreviousVersionsButton();
-        }
-      }
+    public void VerifyDrawingVersion(Drawings drawingData, int cardIndex = 0)
+    {
+      _lc_AssertHelper.DrawingsAssertHelper(drawingData, cardIndex);
     }
 
     #endregion Helper Methods

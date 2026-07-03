@@ -1,0 +1,135 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.workspace-selection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+
+.workspace-selection-label {
+  @include h6text;
+  margin: 0;
+}
+
+.workspace-selection-action {
+  @include button1;
+  border: 0;
+  border-radius: 2px;
+  padding: 4px;
+  background: transparent;
+  color: $col_blue_light;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 1px solid rgba($col_blue_light, 0.45);
+    background-color: rgba($col_blue_light, 0.14);
+  }
+
+  &:hover {
+    background-color: rgba($col_blue_light, 0.14);
+    color: darken($col_blue_light, 10%);
+  }
+}
+
+.workspace-selection-container {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  background-color: $col_neutral_gray_0;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.workspace-selection-container-expanded {
+  max-height: 516px;
+}
+
+.workspace-selection-list-expanded {
+  overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.workspace-selection-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: $col_neutral_white;
+  padding: 8px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $col_neutral_gray_1;
+  }
+}
+
+.workspace-selection-divider {
+  border-top: 1px solid $col_neutral_gray_2;
+  margin: 4px 0 8px 0;
+}
+
+.workspace-selection-row-label {
+  display: inline-flex;
+  gap: 8px;
+  font-size: $font-size-12;
+  cursor: inherit;
+}
+
+input {
+  height: 12px;
+  width: 12px;
+}
+
+.workspace-selection-row-text {
+  color: $col_blue_light;
+  font-weight: $font-weight-bold;
+  line-height: 12px;
+}
+
+.workspace-selection-row-count {
+  color: $col_neutral_gray_7;
+  font-size: $font-size-12;
+}
+
+.workspace-toggle-link {
+  @include button1;
+  border: 0;
+  border-radius: 2px;
+  padding: 4px;
+  background: transparent;
+  color: $col_blue_light;
+  cursor: pointer;
+  width: fit-content;
+  margin-top: 4px;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 1px solid rgba($col_blue_light, 0.45);
+    background-color: rgba($col_blue_light, 0.14);
+  }
+
+  &:hover {
+    background-color: rgba($col_blue_light, 0.14);
+    color: darken($col_blue_light, 10%);
+  }
+}

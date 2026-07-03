@@ -160,7 +160,7 @@ export class BulkEditEffects {
         merge(
           of(BulkEditActions.waitForExtraInfo({ discriminator: 'pd' })),
           this.bulkEditService.getBulkProtectiveDevices(action.projectId, action.filter).pipe(
-            map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
+            map((response) => BulkEditActions.getBulkProtectiveDevicesSuccess({ response })),
             catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
           )
         )

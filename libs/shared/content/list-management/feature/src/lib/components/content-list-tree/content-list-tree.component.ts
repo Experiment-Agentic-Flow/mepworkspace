@@ -348,8 +348,14 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   private moveListItemToAnotherList(e: DxTreeListTypes.RowDraggingChangeEvent, destinationList: ContentList) {
-    //Moving the item to the same list
-    if (!Boolean(destinationList) || destinationList.id === e.itemData.listId) {
+    //Moving the item to the same list or to a seeded list is not allowed
+    if (!Boolean(destinationList) || destinationList.id === e.itemData.listId || destinationList?.isSeeded) {
+      if (destinationList?.isSeeded) {
+        this.toastService.error(
+          this.translocoService.translate(`${featureScopeName}.contentListsTree.listItemToSeededListMoveError`)
+        );
+      }
+
       e.cancel = true;
       return;
     }

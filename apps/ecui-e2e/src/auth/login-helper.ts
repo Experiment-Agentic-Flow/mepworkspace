@@ -94,10 +94,9 @@ export async function loginToSite(
     .first()
     .click();
 
-  // Wait until the browser navigates away from the login page.
+  // Wait for navigation away from login page, then for app shell.
   await page.waitForURL((url) => !url.pathname.includes("/login"), {
     timeout: 60_000,
   });
-  // Wait for the app shell to render — #content is present after Angular bootstraps.
   await page.locator("#content").waitFor({ state: "visible", timeout: 30_000 });
 }

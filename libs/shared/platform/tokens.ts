@@ -207,6 +207,24 @@ export const TRIMBLE_ORGANIZER_API_URI_FACTORY = new InjectionToken<EnvironmentR
 });
 
 /**
+  URI factory for the Trimble Connect PSet API
+**/
+export const TRIMBLE_PSET_API_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_PSET_API_URI_FACTORY', {
+  providedIn: 'root',
+  factory: () => (env: string, region: 'EU' | 'NA' = 'NA') => {
+    switch (env) {
+      case 'dev':
+      case 'stg':
+        return 'https://pset-api.us-east-1.stage.connect.trimble.com';
+      case 'prod':
+        return region === 'EU' ? 'https://pset-api.eu-west-1.connect.trimble.com' : 'https://pset-api.us-east-1.connect.trimble.com';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+/**
   URI factory for the Trimble Connect Ecom API
 **/
 export const TRIMBLE_CONNECT_ECOM_API_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_CONNECT_ECOM_API_URI_FACTORY', {
