@@ -8,7 +8,7 @@ import { expect } from "../fixtures/index";
  * Structural type that matches AuditTrailGridPage without importing it,
  * keeping this utility free of circular-import risk.
  */
-type AuditTrailGridLike = {
+export type AuditTrailGridLike = {
   readonly grid: {
     locator: (selector: string) => {
       evaluateAll: <TArg, TResult>(
@@ -22,6 +22,15 @@ type AuditTrailGridLike = {
     fields: readonly string[]
   ) => Promise<Record<string, string> | null>;
 };
+
+/**
+ * The numeric audit-trail fields that {@link assertRowFieldValuesForDescription}
+ * may query. Kept as a union rather than plain `string` to provide
+ * compile-time safety at every call site and prevent silent DOMExceptions
+ * from CSS-special characters being interpolated into the querySelector.
+ * Extend this union when a new numeric field is introduced to the grid.
+ */
+export type AuditTrailNumericField = 'count' | 'length';
 
 /**
  * Cell expectations for a single audit-trail row, split by type so the
@@ -79,19 +88,48 @@ export async function assertSingleAuditRowMatches(
 /**
  * Assert that the set of numeric values in `fieldName` across every
  * audit-trail row matching `description` equals `expectedValues`
- * (order-independent).
+ * (order-independent). Used after a re-takeoff commit, when the
+ * description matches two rows — the edited seed and the freshly
+ * created re-takeoff — and the test needs to prove the right value
+ * landed on each row. Pass `"count"` for HON-38421 or `"length"` for
+ * HON-38422.
  *
- * Parameterised on `fieldName` so HON-38421 can pass `"count"` and
- * HON-38422 can pass `"length"` without duplicating the poll/sort/
- * evaluateAll structure.
+ * Order-independent comparison
+ *   The audit-trail's row ordering is the orchestrator's responsibility
+ *   (currently descending by `lastUpdatedDate`, but the spec does not
+ *   want to couple to that contract). Both sides are sorted ascending
+ *   before the equality check, so a future server-side reordering does
+ *   not flake this assertion as long as the multiset of values still
+ *   matches.
  *
- * Per-row atomic read via a single `evaluateAll` browser pass prevents
- * DevExtreme re-render races between the description and value reads.
+ * Per-row atomic read
+ *   We iterate `.dx-data-row` and read both
+ *   `[data-test-field="itemDescription"]` and
+ *   `[data-test-field="${fieldName}"]` from the SAME row inside a single
+ *   `evaluateAll` browser pass. A naive zip of two independent
+ *   `allInnerTexts()` calls would leave a Playwright microtask gap
+ *   between the description read and the value read — if DevExtreme
+ *   re-renders the grid in that gap (background refresh, virtualization
+ *   tick, change-detection cycle, SignalR push), the row at index `i`
+ *   in the description list may no longer correspond to the row at
+ *   index `i` in the value list. Atomic per-row reads close that
+ *   window: every `(description, value)` pair always comes from the
+ *   same DOM snapshot of the same row.
+ *
+ * DevExtreme column-fix note
+ *   This grid does not currently fix any columns, so each logical row
+ *   maps to exactly one `.dx-data-row`. If the audit-trail grid ever
+ *   adopts pinned columns (left- or right-fixed), each logical row
+ *   would render as TWO sibling `.dx-data-row` elements — one per
+ *   table — and `row.querySelector(...)` for a cell living in the
+ *   other table would return null. In that case re-key the
+ *   `evaluateAll` by `aria-rowindex` (a logical id stable across
+ *   tables) and merge the two halves before reading.
  */
 export async function assertRowFieldValuesForDescription(
   auditTrail: AuditTrailGridLike,
   description: string,
-  fieldName: string,
+  fieldName: AuditTrailNumericField,
   expectedValues: readonly number[]
 ): Promise<void> {
   const sortedExpected = [...expectedValues].sort((a, b) => a - b);
