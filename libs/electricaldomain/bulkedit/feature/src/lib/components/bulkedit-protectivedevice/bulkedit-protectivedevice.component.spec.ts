@@ -1042,6 +1042,19 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   // });
 
   describe('Column Configuration', () => {
+    it('should set container.title to the device display value in protective device cell template', () => {
+      const ocpdColumn = getGridOptions().columns.find((col) => col.dataField === 'ocpd');
+      const container = document.createElement('div');
+
+      ocpdColumn?.cellTemplate?.(container, {
+        data: {
+          ocpd: createMockProtectiveDevice(),
+        },
+      });
+
+      expect(container.title).toBe('Test Mfg Test Family Test Type Test Protection ');
+    });
+
     it('should configure ocpd column to display formatted device value', () => {
       const ocpdColumn = getGridOptions().columns.find((col) => col.dataField === 'ocpd') as
         | GridColumnLike
@@ -2075,7 +2088,9 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         }
       );
     });
-    describe('applyCableChanges - grid repaint on batch apply completion', () => {
+  });
+
+  describe('applyCableChanges - grid repaint on batch apply completion', () => {
       it('should repaint grid when batchApplyingSignal transitions from true to false', async () => {
         // Arrange
         const mockRepaint = jest.fn();
