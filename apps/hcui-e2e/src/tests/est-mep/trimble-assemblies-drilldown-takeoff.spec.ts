@@ -706,7 +706,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // of a generic 30 s timeout.
     const commitResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) &&
+        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
         resp.request().method() === "POST",
       { timeout: 60_000 }
     );
@@ -786,15 +786,21 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
         .text()
         .catch(() => "<unreadable body>");
       throw new Error(
-        `[TrimbleAssembliesDrilldownTakeoff] POST /estimatelineitem/v2/assemblylineitem returned ` +
+        `[TrimbleAssembliesDrilldownTakeoff] POST /estimatelineitem/v1/<estimateId>/assemblies/create returned ` +
           `${createResponse.status()} ${createResponse.statusText()} — ${body}`
       );
     }
-    const created = (await createResponse.json()) as IEstimateLineItem;
+    const createdRawBody = await createResponse.json();
+    // v1 endpoint returns { header: {...}, components: [...] }; normalise to flat shape.
+    const created = (
+      createdRawBody?.header != null
+        ? { ...createdRawBody.header, children: createdRawBody.components ?? [] }
+        : createdRawBody
+    ) as IEstimateLineItem;
     expect(
       created.id,
-      `POST /estimatelineitem/v2/assemblylineitem must return a parent line item id for cleanup. Actual body: ${JSON.stringify(
-        created
+      `POST /estimatelineitem/v1/<estimateId>/assemblies/create must return a parent line item id for cleanup. Actual body: ${JSON.stringify(
+        createdRawBody
       ).slice(0, 2000)}`
     ).toBeTruthy();
 
@@ -812,8 +818,8 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // grid-row-not-found failure with a clear message.
     expect(
       created.itemDescription,
-      `POST /estimatelineitem/v2/assemblylineitem must return a non-empty itemDescription so the audit-trail row lookup can use it as the row key. Actual body: ${JSON.stringify(
-        created
+      `POST /estimatelineitem/v1/<estimateId>/assemblies/create must return a non-empty itemDescription so the audit-trail row lookup can use it as the row key. Actual body: ${JSON.stringify(
+        createdRawBody
       ).slice(0, 2000)}`
     ).toBeTruthy();
     const assemblyDescription = created.itemDescription as string;
