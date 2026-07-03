@@ -21,7 +21,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedules/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AIScheduleStatus, DesignationType, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { AIScheduleStatus, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -510,7 +510,7 @@ describe('AssembliesComponent', () => {
         'Estimating:Designations',
         [
           {
-            designations: [{id: 'id1', scheduleCategory: undefined, designationType: DesignationType.Designation}],
+            designations: [{id: 'id1', scheduleCategory: undefined, assemblyCategory: AssemblyCategory.Designation}],
             contentList: {
               description: 'Schedule 1',
               parentId: null,
@@ -519,7 +519,7 @@ describe('AssembliesComponent', () => {
             drawingId: 'drawing1',
           },
           {
-            designations: [{id: 'id2', scheduleCategory: undefined, designationType: DesignationType.Designation}],
+            designations: [{id: 'id2', scheduleCategory: undefined, assemblyCategory: AssemblyCategory.Designation}],
             contentList: {
               description: 'Schedule 2',
               parentId: null,
@@ -561,8 +561,8 @@ describe('AssembliesComponent', () => {
         [
           {
             designations: [
-              { id: 'id1', scheduleCategory: ScheduleCategory.Pipes, designationType: DesignationType.Designation },
-              { id: 'id2', scheduleCategory: ScheduleCategory.Pipes, designationType: DesignationType.Designation },
+              { id: 'id1', scheduleCategory: ScheduleCategory.Pipes, assemblyCategory: AssemblyCategory.Designation },
+              { id: 'id2', scheduleCategory: ScheduleCategory.Pipes, assemblyCategory: AssemblyCategory.Designation },
             ],
             contentList: {
               description: 'Schedule 1',
@@ -572,7 +572,7 @@ describe('AssembliesComponent', () => {
             drawingId: 'drawing1',
           },
           {
-            designations: [{ id: 'id3', scheduleCategory: ScheduleCategory.Ducts, designationType: DesignationType.Designation }],
+            designations: [{ id: 'id3', scheduleCategory: ScheduleCategory.Ducts, assemblyCategory: AssemblyCategory.Designation }],
             contentList: {
               description: 'Schedule 2',
               parentId: null,
