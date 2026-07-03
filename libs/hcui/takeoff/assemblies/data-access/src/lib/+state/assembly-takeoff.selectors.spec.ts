@@ -531,4 +531,24 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toEqual(item);
     });
   });
+
+  describe('getAssemblyLengthMultiplier', () => {
+    it('should return the assembly length multiplier', () => {
+      featureState.lengthMultiplier = 2.5;
+
+      const result = AssemblyTakeoffSelectors.getAssemblyLengthMultiplier(storeState);
+
+      expect(result).toEqual(2.5);
+    });
+  });
+
+  describe('getAssemblyLengthAddition', () => {
+    it('should return the assembly length addition', () => {
+      featureState.lengthAddition = 15;
+
+      const result = AssemblyTakeoffSelectors.getAssemblyLengthAddition(storeState);
+
+      expect(result).toEqual(15);
+    });
+  });
 });

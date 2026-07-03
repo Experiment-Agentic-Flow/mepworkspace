@@ -74,6 +74,16 @@ export const numberOfRunsChanged = createAction(
   props<{ numberOfRuns: number }>()
 );
 
+export const lengthMultiplierChanged = createAction(
+  '[Assembly Takeoff] Length Multiplier Changed',
+  props<{ lengthMultiplier: number }>()
+);
+
+export const lengthAdditionChanged = createAction(
+  '[Assembly Takeoff] Length Addition Changed',
+  props<{ lengthAddition: number }>()
+);
+
 export const stageItemAddedToPreview = createAction(
   '[Assembly Takeoff] Stage Item Added To Preview',
   props<{ itemId: string; totalPrice?: number; totalLabor?: number }>()
