@@ -2124,33 +2124,4 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         expect(mockRepaint).not.toHaveBeenCalled();
       });
     });
-
-    describe('Tooltip Binding', () => {
-      it('should set title when text is truncated', () => {
-        const element = document.createElement('div');
-        element.textContent = 'Truncated Text';
-        Object.defineProperty(element, 'clientWidth', { value: 50, configurable: true });
-        Object.defineProperty(element, 'scrollWidth', { value: 100, configurable: true });
-
-        component['setTooltip'](element);
-
-        expect(element.getAttribute('title')).toBe('Truncated Text');
-      });
-
-      it('should disconnect all ResizeObservers on destroy', () => {
-        const observer1 = { disconnect: jest.fn() } as any;
-        const observer2 = { disconnect: jest.fn() } as any;
-        const element1 = document.createElement('div');
-        const element2 = document.createElement('div');
-
-        component['tooltipResizeObservers'].set(element1, observer1);
-        component['tooltipResizeObservers'].set(element2, observer2);
-
-        component.ngOnDestroy();
-
-        expect(observer1.disconnect).toHaveBeenCalled();
-        expect(observer2.disconnect).toHaveBeenCalled();
-        expect(component['tooltipResizeObservers'].size).toBe(0);
-      });
-    });
   });

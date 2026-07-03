@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, NgZone, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -50,9 +50,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase(), 'earthFaultSelectivity'];
-  private readonly tooltipTextColumns = ['displayableOwnerName', 'protectedComponentName'] as const;
-  private readonly tooltipResizeObservers = new Map<HTMLElement, ResizeObserver>();
-  private readonly ngZone = inject(NgZone);
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
   private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingProtectiveDevicesSignal);
@@ -208,7 +205,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         // OCPD's raw field value is an object(ProtectiveDevice), since DevExtreme sees objects it does not know how to render a text input(magnifiying glass filter)
         // Thefore, I force it the datatype to be string and use calculateDisplayValue to show the correct text in the cell, and calculateFilterExpression to enable filtering based on the display value. 
         dataType: 'string', 
-        cellTemplate: this.createProtectiveDeviceCellTemplate('ocpd'),
+        cellTemplate: this.createProtectiveDeviceCellTemplate(OCPD.toLowerCase() as 'ocpd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ocpd', this.defaultColumnCaptions.ocpd),
         allowEditing: false,
         allowFiltering: true,
@@ -230,7 +227,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       {
         dataField: RCD.toLowerCase(),
         dataType: 'string',
-        cellTemplate: this.createProtectiveDeviceCellTemplate('rcd'),
+        cellTemplate: this.createProtectiveDeviceCellTemplate(RCD.toLowerCase() as 'rcd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.rcd', this.defaultColumnCaptions.rcd),
         allowEditing: false,
         allowFiltering: true,
@@ -248,7 +245,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       {
         dataField: AFDD.toLowerCase(),
         dataType: 'string',
-        cellTemplate: this.createProtectiveDeviceCellTemplate('afdd'),
+        cellTemplate: this.createProtectiveDeviceCellTemplate(AFDD.toLowerCase() as 'afdd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.afdd', this.defaultColumnCaptions.afdd),
         allowEditing: false,
         allowFiltering: true,
@@ -366,8 +363,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.tooltipResizeObservers.forEach((observer) => observer.disconnect());
-    this.tooltipResizeObservers.clear();
     this.applyService.unregister();
   }
 
@@ -549,11 +544,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     }
 
     const cellElement = event.cellElement as HTMLElement;
-    const dataField = event.column?.dataField?.toString().toLowerCase();
-
-    if (dataField && this.tooltipTextColumns.includes(dataField as (typeof this.tooltipTextColumns)[number])) {
-      this.bindTooltipToElement(cellElement, cellElement);
-    }
 
     if (event.column?.dataField === 'earthFaultSelectivity') {
       const isEditable = this.isEarthFaultSelectivityEditable(
@@ -723,11 +713,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     deviceField: 'ocpd' | 'rcd' | 'afdd',
   ) {
     switch (deviceField) {
-      case 'ocpd':
+      case OCPD.toLowerCase():
         return rowData?.ocpdOptions ?? null;
-      case 'rcd':
+      case RCD.toLowerCase():
         return rowData?.rcdOptions ?? null;
-      case 'afdd':
+      case AFDD.toLowerCase():
         return rowData?.afddOptions ?? null;
       default:
         return null;
@@ -747,27 +737,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       span.textContent = value;
       container.appendChild(span);
     }) as BulkEditColumnOptions['cellTemplate'];
-  }
-
-  private bindTooltipToElement(cellElement: HTMLElement, textElement: HTMLElement): void {
-    this.tooltipResizeObservers.get(cellElement)?.disconnect();
-
-    const applyTooltip = () => this.setTooltip(textElement);
-
-    // Run outside NgZone since setTooltip only mutates DOM attributes, not Angular state.
-    // This avoids unnecessary change detection cycles while staying explicit about timing.
-    this.ngZone.runOutsideAngular(() => {
-      requestAnimationFrame(applyTooltip);
-    });
-
-    const observer = new ResizeObserver(() => {
-      this.ngZone.runOutsideAngular(applyTooltip);
-    });
-    observer.observe(cellElement);
-    if (textElement !== cellElement) {
-      observer.observe(textElement);
-    }
-    this.tooltipResizeObservers.set(cellElement, observer);
   }
 
   private setTooltip(element: HTMLElement | null): void {
