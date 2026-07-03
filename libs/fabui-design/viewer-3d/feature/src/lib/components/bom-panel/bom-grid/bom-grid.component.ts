@@ -9,7 +9,9 @@ import {
   OnDestroy,
   ViewChild,
   effect,
+  inject,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import {
@@ -39,6 +41,7 @@ import {
   UI_TIMING,
   extractModusValue,
   extractModusNumberValue,
+  IconModeService,
 } from '@hcworkspace/fabui-design/shared/util';
 
 interface GridColumnLike {
@@ -93,6 +96,22 @@ interface RowPreparedEvent {
   groupIndex?: number;
 }
 
+interface CellPreparedEvent {
+  rowType?: string;
+  column?: GridColumnLike;
+  cellElement: HTMLElement;
+}
+
+const BOM_RIGHT_ALIGN_FIELDS = new Set([
+  'quantity',
+  'length',
+  'totalWeight',
+  'weight',
+  'diameter',
+  'angle',
+  'tapDimensioning',
+]);
+
 const EMPTY_BOM_SUMMARY: BOMSummary = {
   totalItems: 0,
   totalQuantity: 0,
@@ -124,9 +143,22 @@ const EMPTY_BOM_SUMMARY: BOMSummary = {
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.layout-project-details]': 'layoutVariant() === "project-details"',
+  },
 })
 export class BomGridComponent implements OnInit, OnDestroy {
+  private readonly iconModeService = inject(IconModeService);
+
   @ViewChild(DxDataGridComponent) dataGrid!: DxDataGridComponent;
+
+  private readonly iconSetMode = toSignal(this.iconModeService.observeMode(), {
+    initialValue: this.iconModeService.getMode(),
+  });
+
+  readonly columnChooserIconName = computed(() =>
+    this.iconSetMode() === 'new' ? 'square-split-horizontal' : 'columns',
+  );
 
   // Inputs
   items = input<BOMItem[]>([]);
@@ -137,6 +169,10 @@ export class BomGridComponent implements OnInit, OnDestroy {
   autoSelectEnabled = input(true);
   showLinkTo3DToggle = input(true);
   itemCount = input(1000);
+  /** `viewer` = 3D panel / focus / pop-out. `project-details` = embedded BOM tab styling. */
+  layoutVariant = input<'viewer' | 'project-details'>('viewer');
+
+  readonly isProjectDetailsLayout = computed(() => this.layoutVariant() === 'project-details');
 
   // External selection input (from parent component - for viewer selection sync)
   externalSelectedItems = input<BOMItem[]>([]);
@@ -225,6 +261,10 @@ export class BomGridComponent implements OnInit, OnDestroy {
   ];
 
   filteredItems = computed(() => this.applyAllBomFilters());
+
+  filteredItemCount = computed(() => this.filteredItems().length);
+
+  totalItemCount = computed(() => this.items().length);
 
   gridDataSourceForView = computed(() => this.filteredItems());
 
@@ -998,6 +1038,21 @@ export class BomGridComponent implements OnInit, OnDestroy {
       this.selectionUpdateTrigger.update((v) => v + 1);
       this.itemsSelected.emit(selectedRows);
     });
+  }
+
+  onCellPrepared(e: CellPreparedEvent): void {
+    if (e.rowType !== 'header' && e.rowType !== 'data') {
+      return;
+    }
+
+    if (e.column?.type === 'selection') {
+      return;
+    }
+
+    const dataField = e.column?.dataField;
+    if (dataField && BOM_RIGHT_ALIGN_FIELDS.has(dataField)) {
+      e.cellElement.classList.add('bom-cell-align-right');
+    }
   }
 
   onRowPrepared(e: RowPreparedEvent): void {

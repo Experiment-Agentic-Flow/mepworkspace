@@ -203,15 +203,6 @@ export class SettingsWorkflowsComponent {
     });
   }
 
-  openShopStructureOverview(): void {
-    const workAreaId = this.selectedWorkAreaId();
-    this.shopSetupNav.navigate({
-      section: 'shop-structure',
-      workAreaId: workAreaId || undefined,
-      panelTab: workAreaId ? 'workflow' : undefined,
-    });
-  }
-
   private scrollToCheckpointPool(): void {
     if (typeof document === 'undefined') {
       return;

@@ -755,14 +755,14 @@
         <fabui-settings-routing-rules />
       }
 
-      <!-- Team Members Section -->
-      @if (activeSection() === 'team-members') {
-        <fabui-settings-team-members [workshops]="workshopsForFilter()" />
-      }
-
       <!-- Workflows Section -->
       @if (activeSection() === 'workflows') {
         <fabui-settings-workflows />
+      }
+
+      <!-- Team Members Section -->
+      @if (activeSection() === 'team-members') {
+        <fabui-settings-team-members [workshops]="workshopsForFilter()" />
       }
 
       <!-- Users Section -->

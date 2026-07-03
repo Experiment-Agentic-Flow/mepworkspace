@@ -462,8 +462,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
           children: [
             ...(this.showSettingsShopStructure() ? [{ id: 'shop-structure', label: 'Shop Structure', icon: '' }] : []),
             ...(this.showSettingsRoutingRules() ? [{ id: 'routing-rules', label: 'Routing Rules', icon: '' }] : []),
-            ...(this.showSettingsTeamMembers() ? [{ id: 'team-members', label: 'Team Members', icon: '' }] : []),
             ...(this.showSettingsWorkflows() ? [{ id: 'workflows', label: 'Workflows', icon: '' }] : []),
+            ...(this.showSettingsTeamMembers() ? [{ id: 'team-members', label: 'Team Members', icon: '' }] : []),
           ],
         }]
       : []),

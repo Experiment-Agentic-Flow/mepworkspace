@@ -99,6 +99,13 @@
           }
         </div>
       }
+
+      @if (showCreate()) {
+        <modus-wc-button class="create-button" color="primary" size="sm" (buttonClick)="onCreateClick()">
+          <modus-wc-icon name="add" decorative></modus-wc-icon>
+          New WP
+        </modus-wc-button>
+      }
     </div>
   </div>
 </div>

@@ -165,6 +165,14 @@
   border-bottom: 2px solid var(--fab-color-border-default);
 }
 
+.fixed-header-container.compact-tab-content {
+  padding-bottom: 0.5rem;
+
+  .tabs-container {
+    margin-bottom: 0.5rem;
+  }
+}
+
 .tabs {
   display: flex;
   gap: 0.5rem;
@@ -425,6 +433,20 @@
       flex: 1;
       min-height: 0;
       min-width: 0;
+    }
+
+    .bom-section {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+
+      fabui-bom-grid {
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+      }
     }
 
     .dashboard-section {
@@ -1200,6 +1222,10 @@ fabui-project-details-toolbar-panel {
 
   .fixed-header-container {
     padding: 1rem 1rem 0.75rem 1rem;
+
+    &.compact-tab-content {
+      padding-bottom: 0.5rem;
+    }
   }
 
   .scrollable-content {

@@ -164,6 +164,16 @@ describe('WorkshopOverviewKanbanComponent', () => {
     expect(cutting?.inProgress.length).toBe(1);
   });
 
+  it('should expose lane view labels for checkpoint headers', () => {
+    fixture.componentRef.setInput('laneViewMode', 'in-progress');
+    fixture.detectChanges();
+    expect(component.laneViewLabel()).toBe('In progress');
+
+    fixture.componentRef.setInput('laneViewMode', 'queued');
+    fixture.detectChanges();
+    expect(component.laneViewLabel()).toBe('Queued');
+  });
+
   it('should count only visible lanes for in-progress mode', () => {
     const stage: StageColumnData = {
       checkpoint: cuttingCheckpoint,

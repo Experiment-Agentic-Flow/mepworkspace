@@ -466,6 +466,16 @@
           align-items: center !important;
           overflow: hidden !important;
         }
+
+        &.bom-cell-align-right {
+          text-align: right !important;
+
+          .dx-template-wrapper,
+          > div {
+            justify-content: flex-end !important;
+            width: 100%;
+          }
+        }
       }
     }
 
@@ -737,7 +747,7 @@
           td {
             padding: 0.5rem 0.75rem !important;
             font-weight: 600;
-            font-size: 0.875rem;
+            font-size: 0.75rem;
             color: var(--fab-color-text-secondary);
             background-color: var(--fab-color-surface-secondary) !important;
             border-bottom: none !important;
@@ -768,7 +778,7 @@
           }
 
           .dx-datagrid-text-content {
-            font-size: 0.875rem;
+            font-size: 0.75rem;
             font-weight: 600;
             color: var(--fab-color-text-secondary) !important;
             text-transform: none;
@@ -798,7 +808,7 @@
             .dx-sort {
               color: var(--modus-wc-color-primary, #0063a3);
               opacity: 1;
-              font-size: 0.875rem;
+              font-size: 0.75rem;
             }
           }
         }
@@ -1755,7 +1765,98 @@
           color: var(--fab-color-text-primary) !important;
         }
       }
+
+      // Right-aligned numeric columns — class from onCellPrepared
+      td.bom-cell-align-right {
+        text-align: right !important;
+
+        .dx-template-wrapper {
+          justify-content: flex-end !important;
+          width: 100% !important;
+        }
+
+        .dx-datagrid-text-content {
+          justify-content: flex-end !important;
+          width: 100%;
+        }
+      }
     }
+  }
+}
+
+// =============================================================================
+// Project details embedded layout only (layoutVariant="project-details")
+// =============================================================================
+
+:host(.layout-project-details) {
+  background: transparent;
+
+  .bom-grid-container {
+    background: transparent;
+    gap: 1rem;
+  }
+
+  .filter-toolbar {
+    background: var(--modus-wc-color-base-100, #fff);
+    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+    border-radius: var(--fab-radius-lg);
+    box-shadow: var(--fab-shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+    overflow: visible;
+    width: 100%;
+    box-sizing: border-box;
+    flex-shrink: 0;
+
+    .filter-toolbar-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      flex-wrap: nowrap;
+    }
+
+    .filter-toolbar-leading {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1 1 auto;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .filter-toolbar-trailing {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+      margin-left: auto;
+      padding-left: 0.5rem;
+    }
+
+    .search-input-wrapper {
+      flex: 0 1 320px;
+      min-width: 160px;
+      max-width: 320px;
+
+      modus-wc-text-input {
+        width: 100%;
+      }
+    }
+
+    .count-text {
+      font-weight: 500;
+      color: var(--modus-wc-color-gray-7, #585c65);
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
+  }
+
+  .grid-wrapper {
+    margin-top: 0;
+    background-color: var(--fab-color-surface-primary);
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-lg);
+    box-shadow: var(--fab-shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
   }
 }
 
@@ -1835,8 +1936,10 @@ $cell-content-height: 24px;
   font-size: 12px;
   height: $cell-content-height;
   max-height: $cell-content-height;
+  width: 100%;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   overflow: hidden;
 }
 

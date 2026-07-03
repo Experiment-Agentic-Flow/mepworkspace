@@ -213,6 +213,10 @@ export class WorkshopOverviewKanbanComponent {
     return !!this.expandedHold()[checkpointId];
   }
 
+  laneViewLabel(): string {
+    return this.laneViewMode() === 'queued' ? 'Queued' : 'In progress';
+  }
+
   stageTotalCount(stage: StageColumnData): number {
     const hold = stage.hold.length;
     if (this.laneViewMode() === 'queued') {
