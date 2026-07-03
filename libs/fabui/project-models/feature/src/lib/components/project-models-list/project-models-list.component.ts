@@ -1,8 +1,9 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { FabricationModelsStore, OtherModelsStore } from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
-import { ModusWcAccordion, ModusWcCollapse, ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcAccordion, ModusWcCollapse, ModusWcButton, ModusWcBadge, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectModelsListItemComponent } from './project-models-list-item/project-models-list-item.component';
@@ -10,31 +11,92 @@ import { ProjectModelsListItemComponent } from './project-models-list-item/proje
 @Component({
   selector: 'fabui-project-models-list',
   standalone: true,
-  imports: [TranslocoModule, ModusWcAccordion, ModusWcCollapse, ModusWcButton, FabuiLayoutComponent, ProjectModelsListItemComponent],
+  imports: [TranslocoModule, ModusWcAccordion, ModusWcCollapse, ModusWcButton, ModusWcBadge, ModusWcIcon, FabuiLayoutComponent, ProjectModelsListItemComponent],
   providers: [FabricationModelsStore, OtherModelsStore, { provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true }],
   templateUrl: './project-models-list.component.html',
   styleUrls: ['./project-models-list.component.scss'],
 })
 export class ProjectModelsListComponent {
+  private readonly router = inject(Router);
   readonly fabricationStore = inject(FabricationModelsStore);
   readonly otherStore = inject(OtherModelsStore);
 
   readonly projectId = input<string | null>(null);
+  readonly context = input<'project-dashboard' | 'project-viewer-3d'>();
+  //--- initial loaded model IDs passed from the page (e.g. from URL query params in viewer-3d context)
+  readonly initialLoadedModelIds = input<string[]>([]);
+
   readonly selectedModel = output<IModel>();
   readonly modelActionTriggered = output<{ model: IModel | undefined; action: string }>();
-  readonly countsChange = output<{ fabrication: number; other: number; total: number }>();
+  readonly loadedModelIdsChange = output<string[]>();
 
   readonly fabricationModels = computed(() => this.fabricationStore.models());
   readonly otherModels = computed(() => this.otherStore.models());
   readonly loading = computed(() => this.fabricationStore.loading() || this.otherStore.loading());
 
   readonly activeGroup = signal<'fabrication' | 'other'>('fabrication');
+  protected readonly loadedModelIds = signal<string[]>([]);
 
-  readonly groupActions = input<{ groupId: 'fabrication' | 'other'; actions: { id: string; display: boolean; menuItems?: { id: string; display: boolean }[] }[] }[]>([]);
-  readonly loadedModelIds = input<string[]>([]);
+  protected readonly modelCountsLabel = computed(() => {
+    const total = this.fabricationModels().length + this.otherModels().length;
+    return total > 0 ? `${total}` : '0';
+  });
 
   readonly fabricationGroupActions = computed(() => this.groupActions().find(g => g.groupId === 'fabrication')?.actions ?? []);
   readonly otherGroupActions = computed(() => this.groupActions().find(g => g.groupId === 'other')?.actions ?? []);
+
+  //--- setup as needed...
+  protected readonly groupActions = computed(() => {
+    switch (this.context()) {
+      case 'project-viewer-3d':
+        return [
+          {
+            groupId: 'fabrication' as const,
+            actions: [
+              { id: 'link', display: false },
+              { id: 'load', display: true },
+              { id: 'unload', display: false },
+              { id: 'ingest', display: false },
+              { id: 'menu', display: false, menuItems: [{ id: 'ingest', display: false }] },
+            ],
+          },
+          {
+            groupId: 'other' as const,
+            actions: [
+              { id: 'link', display: false },
+              { id: 'load', display: true },
+              { id: 'unload', display: false },
+              { id: 'ingest', display: false },
+              { id: 'menu', display: true, menuItems: [{ id: 'ingest', display: true }] },
+            ],
+          },
+        ];
+      case 'project-dashboard':
+      default:
+        return [
+          {
+            groupId: 'fabrication' as const,
+            actions: [
+              { id: 'link', display: true },
+              { id: 'load', display: false },
+              { id: 'unload', display: false },
+              { id: 'ingest', display: false },
+              { id: 'menu', display: false, menuItems: [{ id: 'ingest', display: false }] },
+            ],
+          },
+          {
+            groupId: 'other' as const,
+            actions: [
+              { id: 'link', display: true },
+              { id: 'load', display: false },
+              { id: 'unload', display: false },
+              { id: 'ingest', display: false },
+              { id: 'menu', display: false, menuItems: [{ id: 'ingest', display: false }] },
+            ],
+          },
+        ];
+    }
+  });
 
   constructor() {
     effect(() => {
@@ -48,11 +110,11 @@ export class ProjectModelsListComponent {
       }
     });
     effect(() => {
-      this.countsChange.emit({
-        fabrication: this.fabricationModels().length,
-        other: this.otherModels().length,
-        total: this.fabricationModels().length + this.otherModels().length,
-      });
+      //--- seed loadedModelIds from page-level input (e.g. URL query param resolved by parent page)
+      this.loadedModelIds.set(this.initialLoadedModelIds());
+    });
+    effect(() => {
+      this.loadedModelIdsChange.emit(this.loadedModelIds());
     });
   }
 
@@ -71,5 +133,46 @@ export class ProjectModelsListComponent {
       if (action.id === 'unload') return { ...action, display: true };
       return action;
     });
+  }
+
+  onModelAction(event: { model: IModel | undefined; action: string }): void {
+    this.modelActionTriggered.emit(event);
+    if (event.action === 'load' && event.model) {
+      if (this.context() === 'project-viewer-3d') {
+        this.loadedModelIds.set([...new Set([...this.loadedModelIds(), event.model.id])]);
+      }
+    }
+    if (event.action === 'unload' && event.model) {
+      if (this.context() === 'project-viewer-3d') {
+        this.loadedModelIds.set(this.loadedModelIds().filter(id => id !== event.model!.id));
+      }
+    }
+  }
+
+  onModelSelected(model: IModel): void {
+    this.selectedModel.emit(model);
+    const projectId = this.projectId();
+    if (!projectId) return;
+    if (this.context() === 'project-dashboard') {
+      this.router.navigate(['/projects', projectId, 'viewer-3d'], {
+        queryParams: { modelId: model.id, returnUrl: '/projects/' + projectId },
+        queryParamsHandling: 'replace',
+      });
+    }
+  }
+
+  navigate3DViewer(): void {
+    const projectId = this.projectId();
+    if (!projectId) return;
+    if (this.context() === 'project-dashboard') {
+      this.router.navigate(['/projects', projectId, 'viewer-3d'], {
+        queryParams: { returnUrl: '/projects/' + projectId },
+        queryParamsHandling: 'replace',
+      });
+    }
+  }
+
+  fetchNewModels(): void {
+    //--- fetch new models action ---
   }
 }
