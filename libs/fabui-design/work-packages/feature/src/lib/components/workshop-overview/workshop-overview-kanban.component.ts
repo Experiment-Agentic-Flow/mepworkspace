@@ -39,19 +39,18 @@ import {
   WorkPackage,
   WorkPackagesService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { WorkPackageDepartmentStatusComponent } from '../work-packages/shared/work-package-department-status.component';
 import { FeatureVisibilityService, formatDateCompact } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 export type WpKanbanLane = 'queued' | 'in-progress' | 'hold';
+export type LaneViewMode = 'queued' | 'in-progress';
 
 export type DueUrgency = 'overdue' | 'urgent' | 'normal' | null;
 
-export interface WorkshopOverviewAssemblyRow {
-  id: string;
-  name: string;
-  checkpointName: string;
-  status: string;
+export interface AssemblyProgress {
+  completed: number;
+  total: number;
+  percent: number;
 }
 
 export interface WpKanbanCard {
@@ -79,7 +78,7 @@ const DEFAULT_PROJECT_COLOR = '#6a6e79';
 @Component({
   selector: 'fabui-workshop-overview-kanban',
   standalone: true,
-  imports: [CommonModule, NgTemplateOutlet, ModusWcIconComponent, WorkPackageDepartmentStatusComponent],
+  imports: [CommonModule, NgTemplateOutlet, ModusWcIconComponent],
   templateUrl: './workshop-overview-kanban.component.html',
   styleUrl: './workshop-overview-kanban.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -106,14 +105,13 @@ export class WorkshopOverviewKanbanComponent {
   readonly workAreaSlug = input<string | null>(null);
   readonly searchTerm = input<string>('');
   readonly showBottlenecks = input(false);
-  readonly showDetailPanel = input(true);
+  readonly laneViewMode = input<LaneViewMode>('in-progress');
 
   readonly workAreaSelected = output<string | null>();
   readonly workPackageCountChange = output<number>();
 
-  readonly expandedQueued = signal<Record<string, boolean>>({});
   readonly expandedHold = signal<Record<string, boolean>>({});
-  readonly expandedId = signal<string | null>(null);
+  readonly manuallyCollapsedStages = signal(new Set<string>());
 
   readonly workAreas = computed<WorkArea[]>(() => {
     const slug = this.workshopSlug();
@@ -178,6 +176,12 @@ export class WorkshopOverviewKanbanComponent {
     effect(() => {
       this.workPackageCountChange.emit(this.filteredWorkPackageCount());
     });
+
+    effect(() => {
+      this.workshopSlug();
+      this.workAreaSlug();
+      this.manuallyCollapsedStages.set(new Set());
+    });
   }
 
   selectAllWorkAreas(): void {
@@ -186,9 +190,8 @@ export class WorkshopOverviewKanbanComponent {
 
   selectWorkArea(slug: string | null): void {
     this.workAreaSelected.emit(slug);
-    this.expandedQueued.set({});
     this.expandedHold.set({});
-    this.expandedId.set(null);
+    this.manuallyCollapsedStages.set(new Set());
   }
 
   isAllWorkAreasSelected(): boolean {
@@ -199,13 +202,6 @@ export class WorkshopOverviewKanbanComponent {
     return this.activeWorkAreaSlug() === slug;
   }
 
-  toggleQueued(checkpointId: string): void {
-    this.expandedQueued.update((state) => ({
-      ...state,
-      [checkpointId]: !state[checkpointId],
-    }));
-  }
-
   toggleHold(checkpointId: string): void {
     this.expandedHold.update((state) => ({
       ...state,
@@ -213,44 +209,45 @@ export class WorkshopOverviewKanbanComponent {
     }));
   }
 
-  isQueuedExpanded(checkpointId: string): boolean {
-    return !!this.expandedQueued()[checkpointId];
-  }
-
   isHoldExpanded(checkpointId: string): boolean {
     return !!this.expandedHold()[checkpointId];
   }
 
   stageTotalCount(stage: StageColumnData): number {
-    return stage.queued.length + stage.inProgress.length + stage.hold.length;
+    const hold = stage.hold.length;
+    if (this.laneViewMode() === 'queued') {
+      return stage.queued.length + hold;
+    }
+    return stage.inProgress.length + hold;
   }
 
   isStageEmpty(stage: StageColumnData): boolean {
     return this.stageTotalCount(stage) === 0;
   }
 
-  toggleExpanded(workPackage: WorkPackage): void {
-    this.expandedId.update((current) => (current === workPackage.id ? null : workPackage.id));
+  isStageCollapsed(stage: StageColumnData): boolean {
+    return this.isStageEmpty(stage) || this.manuallyCollapsedStages().has(stage.checkpoint.id);
   }
 
-  onCardClick(workPackage: WorkPackage): void {
-    if (!this.showDetailPanel()) return;
-    this.toggleExpanded(workPackage);
+  toggleStageCollapse(stage: StageColumnData): void {
+    if (this.isStageEmpty(stage)) {
+      return;
+    }
+
+    const checkpointId = stage.checkpoint.id;
+    const next = new Set(this.manuallyCollapsedStages());
+    if (next.has(checkpointId)) {
+      next.delete(checkpointId);
+    } else {
+      next.add(checkpointId);
+    }
+    this.manuallyCollapsedStages.set(next);
   }
 
-  onCardEnterKey(workPackage: WorkPackage): void {
-    if (!this.showDetailPanel()) return;
-    this.toggleExpanded(workPackage);
-  }
-
-  onCardSpaceKey(event: KeyboardEvent, workPackage: WorkPackage): void {
-    if (!this.showDetailPanel()) return;
-    event.preventDefault();
-    this.toggleExpanded(workPackage);
-  }
-
-  isExpanded(workPackageId: string): boolean {
-    return this.expandedId() === workPackageId;
+  onCollapsedStripClick(stage: StageColumnData): void {
+    if (!this.isStageEmpty(stage)) {
+      this.toggleStageCollapse(stage);
+    }
   }
 
   wpSecondaryLabel(wp: WorkPackage): string | null {
@@ -259,37 +256,69 @@ export class WorkshopOverviewKanbanComponent {
     return name;
   }
 
-  getAssemblies(wp: WorkPackage): WorkshopOverviewAssemblyRow[] {
+  assemblyProgressFor(wp: WorkPackage): AssemblyProgress {
     const workArea = this.resolveWorkAreaForWp(wp);
+    const assemblies = this.resolveAssemblyItemsForWp(wp);
 
-    return this.resolveAssemblyItemsForWp(wp).map((assembly) => {
-      let checkpointName = '—';
-      let status = 'Queued';
-
-      if (workArea) {
-        const checkpointId = this.checkpointService.getCurrentCheckpointForAssembly(assembly.id, workArea.id);
-        if (checkpointId) {
-          const checkpoint = this.checkpointService.checkpoints().find((cp) => cp.id === checkpointId);
-          checkpointName = checkpoint?.name ?? checkpointId;
-          status = this.checkpointService.getAssemblyStatus(assembly.id, checkpointId).status;
+    if (assemblies.length > 0 && workArea) {
+      const checkpoints = this.resolveCheckpoints(workArea);
+      let completed = 0;
+      for (const assembly of assemblies) {
+        if (this.isAssemblyFullyComplete(assembly.id, checkpoints)) {
+          completed += 1;
         }
       }
-
+      const total = assemblies.length;
       return {
-        id: assembly.id,
-        name: assembly.name,
-        checkpointName,
-        status,
+        completed,
+        total,
+        percent: total > 0 ? Math.round((completed / total) * 100) : 0,
       };
-    });
-  }
-
-  assemblyCountFor(wp: WorkPackage): number {
-    const resolved = this.getAssemblies(wp).length;
-    if (resolved > 0 || this.fabricationInitialized()) {
-      return resolved;
     }
-    return wp.assemblyCount;
+
+    if (assemblies.length > 0) {
+      const total = assemblies.length;
+      let completed = 0;
+      for (const assembly of assemblies) {
+        const currentCheckpoint = workArea
+          ? this.checkpointService.getCurrentCheckpointForAssembly(assembly.id, workArea.id)
+          : null;
+        if (
+          currentCheckpoint &&
+          this.checkpointService.getAssemblyStatus(assembly.id, currentCheckpoint).status === 'Complete'
+        ) {
+          completed += 1;
+        }
+      }
+      return {
+        completed,
+        total,
+        percent: total > 0 ? Math.round((completed / total) * 100) : 0,
+      };
+    }
+
+    if (wp.seedAssemblyProgress) {
+      const { completed, total } = wp.seedAssemblyProgress;
+      return {
+        completed,
+        total,
+        percent: total > 0 ? Math.round((completed / total) * 100) : 0,
+      };
+    }
+
+    const unitCheckpoint = getWorkPackageUnitCheckpoint(wp.id);
+    const total = Math.max(wp.assemblyCount, 1);
+    let completed = 0;
+
+    if (unitCheckpoint?.status === 'Complete' || wp.status === 'Completed') {
+      completed = total;
+    }
+
+    return {
+      completed,
+      total,
+      percent: total > 0 ? Math.round((completed / total) * 100) : 0,
+    };
   }
 
   canOpenFocus(wp: WorkPackage): boolean {
@@ -317,25 +346,13 @@ export class WorkshopOverviewKanbanComponent {
     );
   }
 
-  openAssemblyInFocus(wp: WorkPackage, assemblyId: string, event: Event): void {
-    event.stopPropagation();
-    if (!this.canOpenFocus(wp)) {
-      return;
+  private isAssemblyFullyComplete(assemblyId: string, checkpoints: Checkpoint[]): boolean {
+    if (checkpoints.length === 0) {
+      return false;
     }
-
-    const assembly = this.resolveAssemblyItemsForWp(wp).find((item) => item.id === assemblyId);
-    if (!assembly) {
-      this.toast.warning('Assembly not found for this work package.');
-      return;
-    }
-
-    this.wpFocusContext.navigateAssemblyToFocusPage(
-      assembly,
-      wp,
-      this.resolveFocusParent(wp),
-      this.router,
-      this.toast,
-      { commands: ['/workshop-overview'] }
+    return checkpoints.every(
+      (checkpoint) =>
+        this.checkpointService.getAssemblyStatus(assemblyId, checkpoint.id).status === 'Complete'
     );
   }
 
@@ -512,7 +529,7 @@ export class WorkshopOverviewKanbanComponent {
 
     return this.wpService
       .workPackages()
-      .filter((wp) => wp.isReleasedToShop)
+      .filter((wp) => wp.status === 'Released to Shop' || wp.status === 'In Progress')
       .filter((wp) =>
         workAreaSlug
           ? (wp.workAreaSlugs ?? []).includes(workAreaSlug)

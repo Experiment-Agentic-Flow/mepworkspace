@@ -223,7 +223,7 @@ export class ProjectDashboardComponent {
   projectColor = computed(() => this.project()?.color ?? '#0063a3');
 
   isOverdue(wp: WorkPackage): boolean {
-    if (!wp.needByDate || wp.status === 'Complete') return false;
+    if (!wp.needByDate || wp.status === 'Completed') return false;
     return new Date(wp.needByDate) < new Date();
   }
 

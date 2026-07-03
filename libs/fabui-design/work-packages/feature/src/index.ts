@@ -11,7 +11,6 @@ export * from './lib/components/work-packages/table/work-packages-table.componen
 export * from './lib/components/work-packages/table/work-packages-modus-table.component';
 export * from './lib/components/work-packages/table/cells/work-package-status-cell.component';
 export * from './lib/components/work-packages/table/cells/work-package-project-cell.component';
-export * from './lib/components/work-packages/table/cells/work-package-progress-cell.component';
 export * from './lib/components/work-packages/table/cells/work-package-materials-cell.component';
 export * from './lib/components/work-packages/table/cells/work-package-tags-cell.component';
 export * from './lib/components/work-packages/table/cells/work-package-workshops-cell.component';

@@ -22,7 +22,7 @@ import {
   PaginationOptions,
   CreateWorkPackagePayload,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { WorkPackage, WorkPackageStatus, Material, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageStatus, Material, canOpenWorkPackageFocusView, BOARD_FILTERABLE_STATUSES } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
@@ -142,6 +142,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   // View state
   viewMode = signal<ViewMode>('table');
   isFilterPanelOpen = signal(false);
+  /** Prioritization board status chips — independent from table `filter().statuses`. */
+  boardStatusFilters = signal<WorkPackageStatus[]>(['In Progress']);
+  readonly boardFilterableStatuses = BOARD_FILTERABLE_STATUSES;
 
   // Data signals
   workPackages = signal<WorkPackage[]>([]);
@@ -279,6 +282,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       if (!this.showWorkPackagesTableView() && this.viewMode() === 'table') {
         if (this.showWorkPackagesBoardView()) {
           this.viewMode.set('board');
+          this.ensureBoardDefaultStatusFilter();
         }
       }
     }, { allowSignalWrites: true });
@@ -289,6 +293,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     const initial = this.initialFilter();
     if (initial) {
       this.filter.set(initial);
+    }
+    if (this.viewMode() === 'board') {
+      this.ensureBoardDefaultStatusFilter();
     }
     this.loadInitialData();
   }
@@ -384,6 +391,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     if (f.workshopSlugs?.length && !wp.workshopAssignments.some((a) => f.workshopSlugs!.includes(a.workshopSlug))) return false;
     if (f.workAreaSlugs?.length && !wp.workAreaSlugs?.some((s) => f.workAreaSlugs!.includes(s))) return false;
     if (f.isReleasedToShop !== undefined && wp.isReleasedToShop !== f.isReleasedToShop) return false;
+    if (f.isOnHold !== undefined && wp.isOnHold !== f.isOnHold) return false;
+    if (f.isAtRisk !== undefined && wp.isAtRisk !== f.isAtRisk) return false;
     if (f.isAssigned !== undefined) {
       const assigned = (wp.workAreaSlugs?.length ?? 0) > 0 || wp.workshopAssignments.length > 0;
       if (f.isAssigned !== assigned) return false;
@@ -392,9 +401,18 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     return true;
   }
 
-  /** Board uses ALL released WPs from the service signal — always in sync, no pagination */
-  boardWorkPackages = computed(() =>
-    this.workPackagesService.workPackages().filter((wp) => wp.isReleasedToShop)
+  /** Board uses all non-Draft WPs from the service signal, optionally filtered by status chips. */
+  boardWorkPackages = computed(() => {
+    const activeStatuses = this.boardStatusFilters();
+    return this.workPackagesService
+      .workPackages()
+      .filter((wp) => wp.status !== 'Draft')
+      .filter((wp) => activeStatuses.length === 0 || activeStatuses.includes(wp.status));
+  });
+
+  /** All non-Draft WPs (for board count denominator). */
+  boardWorkPackagesTotal = computed(() =>
+    this.workPackagesService.workPackages().filter((wp) => wp.status !== 'Draft').length
   );
 
   // ============================================
@@ -403,9 +421,26 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   onViewModeChange(mode: ViewMode): void {
     if (mode === 'board' && !this.showWorkPackagesBoardView()) return;
+    if (mode === 'board') {
+      this.ensureBoardDefaultStatusFilter();
+    }
     this.viewMode.set(mode);
     // Clear selection when switching views
     this.clearSelection();
+  }
+
+  private ensureBoardDefaultStatusFilter(): void {
+    if (this.boardStatusFilters().length === 0) {
+      this.boardStatusFilters.set(['In Progress']);
+    }
+  }
+
+  toggleBoardStatusFilter(status: WorkPackageStatus): void {
+    this.boardStatusFilters.update((current) =>
+      current.includes(status)
+        ? current.filter((s) => s !== status)
+        : [...current, status]
+    );
   }
 
   toggleFilterPanel(): void {
@@ -667,6 +702,13 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.loadWorkPackages();
       });
+  }
+
+  onEstimatedHoursChange(event: { id: string; workAreaSlug?: string; hours: number }): void {
+    this.workPackagesService
+      .updateEstimatedHours(event.id, event.workAreaSlug, event.hours)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 
   onShowColumnChooser(): void {

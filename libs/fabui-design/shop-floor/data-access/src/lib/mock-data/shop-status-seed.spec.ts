@@ -19,11 +19,12 @@ describe('shop-status-seed', () => {
 
   it('should seed unit checkpoint status for assembly-less work packages', () => {
     expect(WORK_PACKAGE_UNIT_CHECKPOINT_SEED).toHaveLength(7);
-    expect(getWorkPackageUnitCheckpoint('wp-1779185468557-yuyt80')?.checkpointId).toBe('cp-cutting');
+    expect(getWorkPackageUnitCheckpoint('wp-1779185468557-yuyt80')?.checkpointId).toBe('cp-welding');
     expect(getWorkPackageUnitCheckpoint('wp-1779187392539-zd4um9')?.checkpointId).toBe('cp-shipping');
     expect(getWorkPackageUnitCheckpoint('wp-1779187887409-7fpsmt')?.checkpointId).toBe('cp-assembling');
     expect(getWorkPackageUnitCheckpoint('wp-1779266168830-kx5slm')?.checkpointId).toBe('cp-fitting');
     expect(getWorkPackageUnitCheckpoint('wp-1779267238720-bu70dc')?.checkpointId).toBe('cp-assembling');
+    expect(getWorkPackageUnitCheckpoint('wp-1779187282100-ne5so6')?.checkpointId).toBe('cp-cutting');
   });
 
   it('should cover HWS, HWR, GAS, and HNG work package assemblies', () => {
@@ -79,5 +80,20 @@ describe('shop-status-seed', () => {
 
     expect(atCutting.length).toBeGreaterThan(atAssembling.length);
     expect(atAssembling.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('should include fully completed assemblies for workshop overview progress variety', () => {
+    const fullyCompleteHws = SHOP_STATUS_SEED.filter(
+      (entry) =>
+        entry.assemblyId === '1779200636463-xobpss4u5' &&
+        entry.checkpointId === 'cp-shipping' &&
+        entry.status === 'Complete'
+    );
+    expect(fullyCompleteHws).toHaveLength(1);
+
+    const fullyCompleteGas = SHOP_STATUS_SEED.filter(
+      (entry) => entry.assemblyId === '1779206922117-abjca3sg4' && entry.checkpointId === 'cp-shipping'
+    );
+    expect(fullyCompleteGas.some((entry) => entry.status === 'Complete')).toBe(true);
   });
 });

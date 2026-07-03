@@ -79,8 +79,10 @@
         [selectedDraftCount]="selectedDraftCount()"
         [selectedReleasableCount]="selectedReleasableCount()"
         [selectedReleasedCount]="selectedReleasedCount()"
-        [currentCount]="workPackages().length"
-        [totalCount]="totalCount()"
+        [currentCount]="viewMode() === 'board' ? boardWorkPackages().length : workPackages().length"
+        [totalCount]="viewMode() === 'board' ? boardWorkPackagesTotal() : totalCount()"
+        [boardStatusFilters]="boardStatusFilters()"
+        [boardFilterableStatuses]="boardFilterableStatuses"
         (viewModeChange)="onViewModeChange($event)"
         (searchChange)="onSearchChange($event)"
         (releaseToShop)="onReleaseToShop()"
@@ -88,6 +90,7 @@
         (putOnHold)="onPutOnHold()"
         (clearSelection)="clearSelection()"
         (showColumnChooser)="onShowColumnChooser()"
+        (boardStatusFilterToggle)="toggleBoardStatusFilter($event)"
       />
     }
   </div>
@@ -157,6 +160,7 @@
             (primaryActivate)="onWorkPackagePrimaryActivate($event)"
             (splitPackage)="onSplitPackage($event)"
             (mergePackages)="onMergePackages($event)"
+            (estimatedHoursChange)="onEstimatedHoursChange($event)"
           />
         }
       </div>

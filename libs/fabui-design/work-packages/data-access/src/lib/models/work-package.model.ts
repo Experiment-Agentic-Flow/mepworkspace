@@ -1,7 +1,20 @@
 /**
  * Work Package Status - Tracks the lifecycle of a fabrication work package
  */
-export type WorkPackageStatus = 'Draft' | 'Ready' | 'In Progress' | 'At Risk' | 'Complete' | 'Hold';
+export type WorkPackageStatus =
+  | 'Draft'
+  | 'Ready for Fab'
+  | 'Released to Shop'
+  | 'In Progress'
+  | 'Completed';
+
+/** Lifecycle statuses shown as filter chips on the prioritization board (excludes Draft). */
+export const BOARD_FILTERABLE_STATUSES: readonly WorkPackageStatus[] = [
+  'Ready for Fab',
+  'Released to Shop',
+  'In Progress',
+  'Completed',
+] as const;
 
 export type DepartmentStatus = 'Not Started' | 'In Progress' | 'Complete';
 
@@ -157,8 +170,14 @@ export interface WorkPackage {
   /** Optional notes or comments */
   notes?: string;
 
-  /** Whether the WP has been released to the shop floor */
+  /** Whether the WP has been released to the shop floor (derived from lifecycle status). */
   isReleasedToShop: boolean;
+
+  /** Orthogonal condition: work is paused regardless of lifecycle status. */
+  isOnHold: boolean;
+
+  /** Orthogonal condition: work is at risk regardless of lifecycle status. */
+  isAtRisk: boolean;
 
   /** When the WP was released to shop */
   releasedAt?: Date;
@@ -180,6 +199,41 @@ export interface WorkPackage {
 
   /** Multi-track department progress (Fabrication / Shipping / Field). */
   departmentStatus: WorkPackageDepartmentStatus;
+
+  /**
+   * Prototype demo: workshop card assembly progress for WPs without model-linked assemblies.
+   * Real WPs with assemblies in MODEL_WP_SEED derive progress from checkpoint status instead.
+   */
+  seedAssemblyProgress?: { completed: number; total: number };
+
+  /** Estimated labor hours by work area slug; used on prioritization board only. */
+  estimatedHoursByWorkArea?: Partial<Record<string, number>>;
+}
+
+/** Map key for estimated hours on work packages in the Unassigned column. */
+export const UNASSIGNED_ESTIMATED_HOURS_KEY = '_unassigned';
+
+/** Read estimated hours for a work area column (or unassigned when slug is omitted). */
+export function getEstimatedHoursForArea(workPackage: WorkPackage, workAreaSlug?: string): number {
+  const map = workPackage.estimatedHoursByWorkArea ?? {};
+  const key = workAreaSlug ?? UNASSIGNED_ESTIMATED_HOURS_KEY;
+  return map[key] ?? 0;
+}
+
+/** Sum estimated hours for a board column, excluding placeholder work packages. */
+export function sumEstimatedHoursForColumn(workPackages: WorkPackage[], workAreaSlug?: string): number {
+  return workPackages.reduce((sum, wp) => {
+    if (isWorkPackagePendingModelDefinition(wp)) {
+      return sum;
+    }
+    return sum + getEstimatedHoursForArea(wp, workAreaSlug);
+  }, 0);
+}
+
+/** Compact label for estimated hours chips (e.g. "0 hrs", "1 hr", "25 hrs"). */
+export function formatEstimatedHoursLabel(hours: number): string {
+  const rounded = Math.max(0, Math.round(hours));
+  return rounded === 1 ? '1 hr' : `${rounded} hrs`;
 }
 
 /**
@@ -204,42 +258,48 @@ export const STATUS_CONFIG: Record<WorkPackageStatus, StatusConfig> = {
     bgColor: '#6a6e79',
     textColor: '#ffffff',
   },
-  Ready: {
-    label: 'Ready',
+  'Ready for Fab': {
+    label: 'Ready for Fab',
     color: 'tertiary',
     icon: 'bolt',
     bgColor: '#0891b2',
+    textColor: '#ffffff',
+  },
+  'Released to Shop': {
+    label: 'Released to Shop',
+    color: 'primary',
+    icon: 'factory',
+    bgColor: '#0063a3',
     textColor: '#ffffff',
   },
   'In Progress': {
     label: 'In Progress',
     color: 'primary',
     icon: 'play_circle',
-    bgColor: '#0063a3',
+    bgColor: '#217cbb',
     textColor: '#ffffff',
   },
-  'At Risk': {
-    label: 'At Risk',
-    color: 'warning',
-    icon: 'warning',
-    bgColor: '#e87722',
-    textColor: '#ffffff',
-  },
-  Complete: {
-    label: 'Complete',
+  Completed: {
+    label: 'Completed',
     color: 'success',
     icon: 'check_circle',
     bgColor: '#1e8a44',
     textColor: '#ffffff',
   },
-  Hold: {
-    label: 'Hold',
-    color: 'danger',
-    icon: 'pause_circle',
-    bgColor: '#da212c',
-    textColor: '#ffffff',
-  },
 };
+
+/** True when the lifecycle status indicates the WP has been released to the shop floor. */
+export function isReleasedToShopStatus(status: WorkPackageStatus): boolean {
+  return status === 'Released to Shop' || status === 'In Progress' || status === 'Completed';
+}
+
+/** Sync `isReleasedToShop` from lifecycle status after status transitions. */
+export function syncWorkPackageReleasedFlag(workPackage: WorkPackage): WorkPackage {
+  return {
+    ...workPackage,
+    isReleasedToShop: isReleasedToShopStatus(workPackage.status),
+  };
+}
 
 /**
  * Material color mapping for badges

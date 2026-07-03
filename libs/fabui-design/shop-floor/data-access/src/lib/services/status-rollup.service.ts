@@ -101,7 +101,7 @@ export class StatusRollupService {
 
   /** Shop-floor queue status for overview filtering (matches shop kanban semantics). */
   getWorkPackageShopStatus(workPackage: WorkPackage): WorkPackageShopStatus {
-    if (workPackage.status === 'Hold') {
+    if (workPackage.isOnHold) {
       return 'on-hold';
     }
 
@@ -144,8 +144,8 @@ export class StatusRollupService {
   }
 
   private mapWorkPackageStatusToShopStatus(status: WorkPackageStatus): WorkPackageShopStatus {
-    if (status === 'Hold') return 'on-hold';
-    if (status === 'In Progress' || status === 'At Risk' || status === 'Complete') return 'in-progress';
+    if (status === 'In Progress' || status === 'Completed') return 'in-progress';
+    if (status === 'Released to Shop') return 'queued';
     return 'queued';
   }
 

@@ -15,7 +15,6 @@ import {
   RoutingConditionType,
   RoutingRule,
   ShopStructureService,
-  WorkPackagesService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   CheckpointPoolService,
@@ -23,6 +22,10 @@ import {
   WorkflowService,
 } from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import {
+  SettingsShopSetupNavigationService,
+  WorkAreaPanelTab,
+} from './settings-shop-setup-navigation.service';
 
 const ROUTING_CONDITION_OPTIONS = [
   { label: 'Material equals', value: 'material' },
@@ -54,9 +57,10 @@ export class WorkAreaDetailPanelComponent {
   private readonly shopStructure = inject(ShopStructureService);
   private readonly workflowService = inject(WorkflowService);
   private readonly pool = inject(CheckpointPoolService);
-  private readonly wpService = inject(WorkPackagesService);
+  private readonly shopSetupNav = inject(SettingsShopSetupNavigationService);
 
   workAreaId = input.required<string>();
+  initialTab = input<WorkAreaPanelTab | null>(null);
 
   readonly routingConditionOptions = ROUTING_CONDITION_OPTIONS;
   readonly departmentLabels = DEPARTMENT_LABELS;
@@ -74,10 +78,14 @@ export class WorkAreaDetailPanelComponent {
 
   readonly activeTabIndex = computed(() => (this.activeTab() === 'routing' ? 1 : 0));
 
+  readonly canOpenWorkflowsSettings = computed(() => this.shopSetupNav.canNavigateTo('workflows'));
+  readonly canOpenRoutingRulesSettings = computed(() => this.shopSetupNav.canNavigateTo('routing-rules'));
+
   constructor() {
     effect(() => {
       this.workAreaId();
-      this.activeTab.set('workflow');
+      const tab = this.initialTab();
+      this.activeTab.set(tab ?? 'workflow');
       this.editingRuleId.set(null);
     });
   }
@@ -93,14 +101,6 @@ export class WorkAreaDetailPanelComponent {
     const area = this.workArea();
     if (!area) return '';
     return this.shopStructure.getWorkshopById(area.workshopId)?.name ?? 'Workshop';
-  });
-
-  readonly releasedWpCount = computed(() => {
-    const slug = this.workArea()?.slug;
-    if (!slug) return 0;
-    return this.wpService.workPackages().filter(
-      (wp) => wp.isReleasedToShop && (wp.workAreaSlugs ?? []).includes(slug)
-    ).length;
   });
 
   readonly workflow = computed(() => {
@@ -277,5 +277,17 @@ export class WorkAreaDetailPanelComponent {
 
   isEditingRule(ruleId: string): boolean {
     return this.editingRuleId() === ruleId;
+  }
+
+  openWorkflowsSettings(): void {
+    this.shopSetupNav.navigate({
+      section: 'workflows',
+      workAreaId: this.workAreaId(),
+      scrollToCheckpointPool: true,
+    });
+  }
+
+  openGlobalRoutingRules(): void {
+    this.shopSetupNav.navigate({ section: 'routing-rules' });
   }
 }

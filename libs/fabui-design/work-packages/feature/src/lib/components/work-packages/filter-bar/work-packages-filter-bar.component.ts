@@ -18,6 +18,7 @@ import {
   ModusWcIconComponent,
   ModusWcTextInputComponent,
 } from '@hcworkspace/fabui-design/ui-components';
+import { WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ViewMode } from '../work-packages.component';
 
 @Component({
@@ -66,6 +67,8 @@ export class WorkPackagesFilterBarComponent {
   readonly showViewToggle = input<boolean>(true);
   readonly canShowBoardView = input<boolean>(true);
   readonly canUseReleaseActions = input<boolean>(true);
+  readonly boardStatusFilters = input<WorkPackageStatus[]>([]);
+  readonly boardFilterableStatuses = input<readonly WorkPackageStatus[]>([]);
 
   // Keep outputs as EventEmitters for compatibility
   @Output() viewModeChange = new EventEmitter<ViewMode>();
@@ -75,6 +78,7 @@ export class WorkPackagesFilterBarComponent {
   @Output() putOnHold = new EventEmitter<void>();
   @Output() clearSelection = new EventEmitter<void>();
   @Output() showColumnChooser = new EventEmitter<void>();
+  @Output() boardStatusFilterToggle = new EventEmitter<WorkPackageStatus>();
 
   onViewModeClick(mode: ViewMode): void {
     this.viewModeChange.emit(mode);
@@ -103,5 +107,9 @@ export class WorkPackagesFilterBarComponent {
 
   onShowColumnChooser(): void {
     this.showColumnChooser.emit();
+  }
+
+  onBoardStatusChipClick(status: WorkPackageStatus): void {
+    this.boardStatusFilterToggle.emit(status);
   }
 }

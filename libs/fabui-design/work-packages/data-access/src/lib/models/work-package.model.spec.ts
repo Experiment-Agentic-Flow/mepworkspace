@@ -1,4 +1,13 @@
-import { isWorkPackagePendingModelDefinition, canOpenWorkPackageFocusView, WorkPackage, DEFAULT_DEPARTMENT_STATUS } from './work-package.model';
+import {
+  isWorkPackagePendingModelDefinition,
+  canOpenWorkPackageFocusView,
+  WorkPackage,
+  DEFAULT_DEPARTMENT_STATUS,
+  UNASSIGNED_ESTIMATED_HOURS_KEY,
+  getEstimatedHoursForArea,
+  sumEstimatedHoursForColumn,
+  formatEstimatedHoursLabel,
+} from './work-package.model';
 
 function baseWp(overrides: Partial<WorkPackage>): WorkPackage {
   return {
@@ -19,6 +28,8 @@ function baseWp(overrides: Partial<WorkPackage>): WorkPackage {
     createdAt: new Date(),
     updatedAt: new Date(),
     isReleasedToShop: false,
+    isOnHold: false,
+    isAtRisk: false,
     departmentStatus: DEFAULT_DEPARTMENT_STATUS,
     ...overrides,
   };
@@ -75,5 +86,58 @@ describe('canOpenWorkPackageFocusView', () => {
     const result = canOpenWorkPackageFocusView(wp, null, false);
 
     expect(result).toBe(false);
+  });
+});
+
+describe('estimated hours helpers', () => {
+  it('returns 0 when no hours are set', () => {
+    expect(getEstimatedHoursForArea(baseWp({}), 'copper')).toBe(0);
+    expect(getEstimatedHoursForArea(baseWp({}))).toBe(0);
+  });
+
+  it('reads hours for a work area slug', () => {
+    const wp = baseWp({
+      estimatedHoursByWorkArea: { copper: 25, 'carbon-steel': 40 },
+    });
+
+    expect(getEstimatedHoursForArea(wp, 'copper')).toBe(25);
+    expect(getEstimatedHoursForArea(wp, 'carbon-steel')).toBe(40);
+  });
+
+  it('reads unassigned hours with the unassigned key', () => {
+    const wp = baseWp({
+      estimatedHoursByWorkArea: { [UNASSIGNED_ESTIMATED_HOURS_KEY]: 80 },
+    });
+
+    expect(getEstimatedHoursForArea(wp)).toBe(80);
+  });
+
+  it('sums column hours excluding placeholders', () => {
+    const packages = [
+      baseWp({
+        assemblyCount: 2,
+        estimatedHoursByWorkArea: { copper: 10 },
+      }),
+      baseWp({
+        id: 'wp-2',
+        assemblyCount: 0,
+        totalItems: 0,
+        estimatedHoursByWorkArea: { copper: 50 },
+      }),
+      baseWp({
+        id: 'wp-3',
+        assemblyCount: 1,
+        estimatedHoursByWorkArea: { copper: 15 },
+      }),
+    ];
+
+    expect(sumEstimatedHoursForColumn(packages, 'copper')).toBe(25);
+  });
+
+  it('formats hour labels', () => {
+    expect(formatEstimatedHoursLabel(0)).toBe('0 hrs');
+    expect(formatEstimatedHoursLabel(1)).toBe('1 hr');
+    expect(formatEstimatedHoursLabel(25)).toBe('25 hrs');
+    expect(formatEstimatedHoursLabel(-3)).toBe('0 hrs');
   });
 });

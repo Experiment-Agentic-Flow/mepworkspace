@@ -677,7 +677,7 @@
 .skel-status   { width: 120px; flex-shrink: 0; }
 .skel-area     { width: 130px; flex-shrink: 0; }
 .skel-date     { width: 120px; flex-shrink: 0; }
-.skel-progress { width: 150px; flex-shrink: 0; }
+.skel-workflow { width: 110px; flex-shrink: 0; }
 .skel-material { width: 140px; flex-shrink: 0; }
 .skel-tags     { flex: 1; min-width: 120px; }
 
@@ -742,6 +742,23 @@
   width: 48px;
   height: 22px;
   border-radius: 4px;
+}
+
+.skel-pipeline-segment {
+  flex: 1;
+  height: 8px;
+  border-radius: 3px;
+  min-width: 0;
+}
+
+.skeleton-pipeline {
+  display: flex;
+  gap: 3px;
+  width: 4.5rem;
+}
+
+.workflow-empty {
+  color: var(--modus-wc-color-neutral-60, #6a6e79);
 }
 
 .skel-progress-bar {
