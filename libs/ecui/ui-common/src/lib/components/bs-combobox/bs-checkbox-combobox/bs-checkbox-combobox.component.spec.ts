@@ -314,6 +314,78 @@ describe('BsCheckBoxComboBoxComponent', () => {
       expect(component.items[1].key).toEqual(2);
       expect(component.items[2].key).toEqual(3);
     });
+
+    it('should prepend selectAllItem to items when selectAllItem is set and itemsSource changes to non-empty', () => {
+      // Arrange
+      component.selectAllItem = { id: 'all', name: 'All Items' };
+      component.itemsSource = [{ id: '1', name: 'Name1' }, { id: '2', name: 'Name2' }];
+
+      // Act
+      component.ngOnChanges({
+        itemsSource: <any>{ currentValue: component.itemsSource }
+      });
+
+      // Assert
+      expect(component.items.length).toBe(3);
+      expect(component.items[0].text).toBe('All Items');
+      expect(component.items[0].key).toBe('all');
+      expect(component.itemsSource[0]).toBe(component.selectAllItem);
+    });
+
+    it('should not duplicate selectAllItem when it is already present in itemsSource', () => {
+      // Arrange
+      const selectAll = { id: 'all', name: 'All Items' };
+      component.selectAllItem = selectAll;
+      component.itemsSource = [selectAll, { id: '1', name: 'Name1' }];
+
+      // Act
+      component.ngOnChanges({
+        itemsSource: <any>{ currentValue: component.itemsSource }
+      });
+
+      // Assert
+      expect(component.items.length).toBe(2);
+      expect(component.itemsSource.filter(i => i.id === 'all').length).toBe(1);
+    });
+
+    it('should not add selectAllItem to items when itemsSource is empty', () => {
+      // Arrange
+      component.selectAllItem = { id: 'all', name: 'All Items' };
+      component.itemsSource = [];
+
+      // Act
+      component.ngOnChanges({
+        itemsSource: <any>{ currentValue: component.itemsSource }
+      });
+
+      // Assert
+      expect(component.items.length).toBe(0);
+      expect(component.itemsSource.length).toBe(0);
+    });
+
+    it('should re-add selectAllItem when itemsSource is replaced with a new array without it', () => {
+      // Arrange
+      const selectAll = { id: 'all', name: 'All Items' };
+      component.selectAllItem = selectAll;
+      component.itemsSource = [selectAll, { id: '1', name: 'Base Rate 1' }];
+      component.ngOnChanges({
+        itemsSource: <any>{ currentValue: component.itemsSource }
+      });
+      expect(component.items.length).toBe(2);
+
+      // Act -
+      const updatedItems = [{ id: '1', name: 'Base Rate 1' }];
+      component.itemsSource = updatedItems;
+      component.ngOnChanges({
+        itemsSource: <any>{ currentValue: updatedItems }
+      });
+
+      // Assert
+      expect(component.items.length).toBe(2);
+      expect(component.items[0].text).toBe('All Items');
+      expect(component.items[0].key).toBe('all');
+      expect(component.itemsSource[0]).toBe(selectAll);
+    });
   });
 
   describe('setBorderBottom', () => {

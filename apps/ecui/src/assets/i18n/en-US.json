@@ -2015,7 +2015,20 @@
       "find.FindPrevious": "Previous entry",
       "find.FindNext": "Next entry",
       "find.MatchCase": "Match case",
-      "find.MatchWholeWord": "Match whole word"
+      "find.MatchWholeWord": "Match whole word",
+      "labEqRateTableMemberRowCell": {
+        "ClipboardCut": "Cut",
+        "ClipboardCopy": "Copy",
+        "ClipboardPaste": "Paste",
+        "Delete": "Delete",
+        "Filldown": "Fill Down",
+        "Refresh": "Rebuild Current View",
+        "PrintView": "Print view",
+        "ExportView": "Export view",
+        "Undo": "Undo",
+        "Redo": "Redo",
+        "FindInRateTable": "Find in rate table"
+      }
     },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
