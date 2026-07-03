@@ -116,7 +116,12 @@ export class AppComponent implements OnInit, OnDestroy {
           this.toastService.success(this.translocoService.translate('auth.logoutSuccess'), 'logoutActionSuccess', 5000);
           // No need to redirect here as the LogoutComponent will handle the navigation
         } else if (action.type === MepAuthenticateActionTypes.SetToken) {
-          this.toastService.success(this.translocoService.translate('auth.loginSuccess'), 'loginActionSuccess', 5000);
+          // Skip the toast for session restores: restoreSessionTokenOnStartup$ sets status
+          // to 'pending' before dispatching SetToken, so the synchronous status check here
+          // reliably distinguishes a restore from a genuine interactive login.
+          if (this.sessionRestore.getRestoredSessionValidationStatus() !== 'pending') {
+            this.toastService.success(this.translocoService.translate('auth.loginSuccess'), 'loginActionSuccess', 5000);
+          }
         }
       });
 

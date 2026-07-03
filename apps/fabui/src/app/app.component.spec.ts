@@ -81,6 +81,7 @@ describe('AppComponent', () => {
 
     mockSessionRestore = {
       restoredSessionValidationStatus$: sessionValidationStatus$.asObservable(),
+      getRestoredSessionValidationStatus: jest.fn().mockReturnValue('not-required'),
     };
 
     mockActionsSubject = new Subject();
@@ -134,13 +135,24 @@ describe('AppComponent', () => {
     // First initialize the component
     fixture.detectChanges();
     
-    // Then emit the action
+    // Status is 'not-required' by default in the mock, so toast should fire for a fresh login.
     mockActionsSubject.next({ type: MepAuthenticateActionTypes.SetToken });
     
     // We need tick to process the async pipe
     tick();
     
     expect(mockToastService.success).toHaveBeenCalled();
+  }));
+
+  it('should NOT show login toast when SetToken fires during a session restore (status is pending)', fakeAsync(() => {
+    // Mock returns 'pending', simulating a restore-path SetToken.
+    mockSessionRestore.getRestoredSessionValidationStatus.mockReturnValue('pending');
+    fixture.detectChanges();
+
+    mockActionsSubject.next({ type: MepAuthenticateActionTypes.SetToken });
+    tick();
+
+    expect(mockToastService.success).not.toHaveBeenCalled();
   }));
 
   it('should handle LogoutSuccess action', fakeAsync(() => {

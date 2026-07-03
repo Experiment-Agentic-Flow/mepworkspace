@@ -28,7 +28,13 @@ export class FabuiSessionPersistenceEffects {
   private mepAuthenticateFacade = inject(MepAuthenticateFacade);
   private webStorageIdentity = inject(WebStorageIdentityService);
   private customerFacade = inject(CustomerFacade);
-  
+
+  /**
+   * Tracks the accessToken of the session restored from sessionStorage so that
+   * a subsequent fresh-login SetToken can be distinguished from the restore's SetToken.
+   */
+  private restoredAccessToken: string | null = null;
+
   private isDetachedPopupWindow(): boolean {
     return window.location.pathname.includes('/detached-bom') && Boolean(window.opener);
   }
@@ -38,6 +44,10 @@ export class FabuiSessionPersistenceEffects {
       ofType(ROOT_EFFECTS_INIT),
       map(() => this.sessionRestore.restoreSessionToken()),
       filter((sessionToken): sessionToken is SessionToken => Boolean(sessionToken?.accessToken)),
+      tap((sessionToken) => {
+        // Record which token came from storage so fresh-login tokens can be identified later.
+        this.restoredAccessToken = sessionToken.accessToken;
+      }),
       map((sessionToken) => new SetToken(sessionToken))
     )
   );
@@ -99,11 +109,51 @@ export class FabuiSessionPersistenceEffects {
     { dispatch: false }
   );
 
+  /**
+   * When a fresh login's SetToken arrives while a restore validation is still pending or has
+   * already failed, reset the restore status so route guards do not block the new session.
+   *
+   * Filter: only fires when the incoming token is different from the originally restored one,
+   * which is the reliable signal that a fresh auth-server login has completed.
+   */
+  resetValidationOnFreshLoginToken$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(MepAuthenticateActionTypes.SetToken),
+        withLatestFrom(this.sessionRestore.restoredSessionValidationStatus$),
+        filter(([action, status]) => {
+          const incomingAccessToken = (action as SetToken).payload?.accessToken;
+          return (
+            this.restoredAccessToken !== null &&
+            incomingAccessToken !== this.restoredAccessToken &&
+            (status === 'pending' || status === 'invalid')
+          );
+        }),
+        tap(() => {
+          // Cancel any stale restore validation so guards pass for the fresh session.
+          this.sessionRestore.cancelPendingOrInvalidRestoreValidation();
+          this.restoredAccessToken = null;
+        })
+      ),
+    { dispatch: false }
+  );
+
   clearInvalidRestoredSession$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.GetSessionError),
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+      filter(([_, currentToken]) => {
+        // Only clear the token when the store still holds the originally restored session.
+        // If a fresh login token has since arrived (restoredAccessToken was nulled by
+        // resetValidationOnFreshLoginToken$), skip ClearToken to avoid wiping a valid session.
+        return !currentToken?.accessToken || currentToken.accessToken === this.restoredAccessToken;
+      }),
       tap(() => {
         this.sessionRestore.markRestoredSessionValidationInvalid();
+        // restoredAccessToken is intentionally NOT nulled here.
+        // It must survive until resetValidationOnFreshLoginToken$ fires so that
+        // a subsequent fresh-login SetToken can be detected and the status
+        // reset from 'invalid' to 'not-required' before the route guard runs.
       }),
       map(() => new ClearToken())
     )
