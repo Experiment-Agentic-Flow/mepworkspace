@@ -51,7 +51,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly applyService = inject(BulkEditApplyService);
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase(), 'earthFaultSelectivity'];
   private readonly tooltipTextColumns = ['displayableOwnerName', 'protectedComponentName'] as const;
-  private readonly tooltipDeviceColumns = [OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase()] as const;
   private readonly tooltipResizeObservers = new Map<HTMLElement, ResizeObserver>();
   private readonly ngZone = inject(NgZone);
   private readonly translocoService = this.bulkEditComponent.translocoService;
@@ -556,13 +555,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       this.bindTooltipToElement(cellElement, cellElement);
     }
 
-    if (dataField && this.tooltipDeviceColumns.includes(dataField as (typeof this.tooltipDeviceColumns)[number])) {
-      const textElement = cellElement.querySelector('.protective-device-selector');
-      if (textElement instanceof HTMLElement) {
-        this.bindTooltipToElement(cellElement, textElement);
-      }
-    }
-
     if (event.column?.dataField === 'earthFaultSelectivity') {
       const isEditable = this.isEarthFaultSelectivityEditable(
         event.data as EarthFaultSelectivityRowData | undefined,
@@ -748,6 +740,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       const hasDevice = Boolean(cellInfo?.data?.[deviceField]);
 
       container.textContent = '';
+      container.title = value;
 
       const span = document.createElement('span');
       span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
