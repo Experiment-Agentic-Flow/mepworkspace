@@ -185,10 +185,29 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    */
   async expectVisible(): Promise<void> {
     await this.lengthInput.waitFor({ state: "visible" });
-    await this.panel
+
+    // Guard against the timing race where the content-details request fires
+    // AFTER the length input becomes visible (Estimate Assemblies re-takeoff
+    // path: the panel is pre-populated so the input mounts immediately, but
+    // `getContentDetails` is still dispatched asynchronously). In that case
+    // `waitFor({ state: "hidden" })` on an element not yet in the DOM
+    // returns immediately — the spinner appears a frame later, and by the
+    // time `commitViaContextMenu` fires the assembly state is not yet loaded.
+    //
+    // Fix: give the spinner a short window (2 s) to appear. If it does
+    // appear, wait for it to retract (30 s). If it never appears, the panel
+    // is already ready and we proceed.
+    const spinner = this.panel
       .locator('[data-test="mep-spinner-background"]')
-      .first()
-      .waitFor({ state: "hidden", timeout: 30_000 });
+      .first();
+    try {
+      await spinner.waitFor({ state: "visible", timeout: 2_000 });
+      // Spinner appeared — wait for it to hide before returning.
+      await spinner.waitFor({ state: "hidden", timeout: 30_000 });
+    } catch {
+      // Spinner never appeared within 2 s → no async content load,
+      // or it had already hidden. Panel is ready.
+    }
   }
 
   /**

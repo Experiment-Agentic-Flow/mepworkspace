@@ -82,9 +82,9 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     {
       PointCoords[] xyPointCoords = { new(579, 576), new(1164, 576), new(1311, 576) };
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
-      Assert.Equal("44 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextResultsModalUncountedSearchResults());
+      Assert.Equal("44 / 44", _graphicalTakeoffAutoCountPage.ReturnTextResultsModalUncountedSearchResults());
       _automatedTakeoffHelper.AddMissingSymbolsHelper(xyPointCoords);
-      Assert.Equal("47 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
+      Assert.Equal("47 / 47", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
     }
 
     [When(@"the estimator runs an automated takeoff search and verifies the results on the side panel")]
@@ -137,9 +137,9 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     {
       PointCoords[] xyPointCoords = { new(620, 115), new(850, 120) };
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
-      Assert.Equal("1 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextResultsModalUncountedSearchResults());
+      Assert.Equal("1 / 1", _graphicalTakeoffAutoCountPage.ReturnTextResultsModalUncountedSearchResults());
       _automatedTakeoffHelper.AddMissingSymbolsHelper(xyPointCoords);
-      Assert.Equal("3 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
+      Assert.Equal("3 / 3", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
     }
 
     [Then(@"the estimator draws the primary automated takeoff search scan schedules results then verifies count")]

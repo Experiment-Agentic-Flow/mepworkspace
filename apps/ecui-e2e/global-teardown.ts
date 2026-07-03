@@ -2,12 +2,27 @@
  * @file global-teardown.ts
  *
  * Playwright global teardown — runs ONCE in the main process after all test
- * workers finish. Deletes cost libraries registered in
- * `config/environments/.runtime-ids.json` when per-test afterEach cleanup
- * failed or the suite was interrupted (SIGINT bypasses worker finally blocks).
+ * workers finish. Deletes resources by their registered IDs from
+ * `config/environments/.runtime-ids.json`.
+ *
+ * Cleanup order:
+ *   1. Estimates — IDs registered via `registerPendingEstimateCleanup()`
+ *   2. Cost libraries — IDs registered via `registerPendingCostLibraryCleanup()`
+ *
+ * Why here instead of per-test afterEach?
+ *   • A fixture `finally` block is tied to the WORKER process. If a
+ *     developer presses Ctrl+C or a CI pipeline job is cancelled, the
+ *     Node.js process receives SIGINT/SIGTERM and exits immediately —
+ *     the `finally` block is bypassed entirely.
+ *   • Playwright's global teardown runs as the main process winds down
+ *     its own exit sequence, AFTER workers have been signalled to stop.
+ *     It is therefore the last possible synchronous cleanup hook in the
+ *     Playwright lifecycle and is the appropriate home for "must-delete"
+ *     resource cleanup.
  *
  * @see src/utils/save-runtime-ids.ts
  * @see src/tests/libraries/create-new-cost-library.spec.ts
+ * @see src/tests/estimates/create-estimate.spec.ts
  */
 
 import { request as apiRequest } from "@playwright/test";
@@ -16,7 +31,11 @@ import * as path from "path";
 import { AUTH_FILE } from "./src/auth/constants";
 import { extractBearerToken } from "./src/auth/token-helper";
 import { CostLibraries } from "./src/apis/cost-libraries/cost-libraries";
-import { readPendingCostLibraryCleanupIds } from "./src/utils/save-runtime-ids";
+import { Estimates } from "./src/apis/estimates/estimates";
+import {
+  readPendingCostLibraryCleanupIds,
+  readPendingEstimateCleanupIds,
+} from "./src/utils/save-runtime-ids";
 
 const ALLOWED_API_HOSTS =
   /\.stage\.|\.stg\.|\b\.dev\.|\btest\.|localhost|\b(dev|stg|staging|test)-[^.]+\.trimbleplatform\.ninja$/i;
@@ -47,16 +66,22 @@ function readApiBaseUrl(): string | undefined {
 }
 
 export default async function globalTeardown(): Promise<void> {
-  const pendingIds = readPendingCostLibraryCleanupIds();
-  if (pendingIds.length === 0) {
-    console.log("[global-teardown] No pending cost library cleanup ids — nothing to do.");
+  const pendingEstimateIds = readPendingEstimateCleanupIds();
+  const pendingCostLibraryIds = readPendingCostLibraryCleanupIds();
+
+  if (pendingEstimateIds.length === 0 && pendingCostLibraryIds.length === 0) {
+    console.log("[global-teardown] No pending resource IDs to clean up.");
     return;
   }
 
+  console.log(
+    `[global-teardown] Pending cleanup: ${pendingEstimateIds.length} estimate(s), ` +
+      `${pendingCostLibraryIds.length} cost library(ies).`
+  );
+
   if (!fs.existsSync(AUTH_FILE)) {
     console.warn(
-      `[global-teardown] Auth file "${AUTH_FILE}" not found — skipping cleanup for ` +
-        `${pendingIds.length} pending cost library id(s).`
+      `[global-teardown] Auth file "${AUTH_FILE}" not found — skipping cleanup.`
     );
     return;
   }
@@ -86,29 +111,52 @@ export default async function globalTeardown(): Promise<void> {
     return;
   }
 
-  console.log(
-    `[global-teardown] Deleting ${pendingIds.length} pending cost library id(s)...`
-  );
-
   const ctx = await apiRequest.newContext();
   try {
-    const api = new CostLibraries(ctx, token, apiBaseUrl);
-    for (const id of pendingIds) {
-      await api
-        .deleteCostLibrary(id)
-        .then(() =>
-          console.log(`[global-teardown] Deleted pending cost library ${id}.`)
-        )
-        .catch((e) =>
-          console.warn(
-            `[global-teardown] deleteCostLibrary(${id}) failed: ` +
-              `${e instanceof Error ? e.message : String(e)}`
+    // ── 1. Estimates cleanup ───────────────────────────────────────────────
+    if (pendingEstimateIds.length > 0) {
+      const estimatesApi = new Estimates(ctx, token, apiBaseUrl);
+      console.log(
+        `[global-teardown] Deleting ${pendingEstimateIds.length} pending estimate(s)...`
+      );
+      for (const id of pendingEstimateIds) {
+        await estimatesApi
+          .deleteEstimate(id)
+          .then(() =>
+            console.log(`[global-teardown] Deleted estimate ${id}.`)
           )
-        );
+          .catch((e) =>
+            console.warn(
+              `[global-teardown] deleteEstimate(${id}) failed: ` +
+                `${e instanceof Error ? e.message : String(e)}`
+            )
+          );
+      }
+    }
+
+    // ── 2. Cost libraries cleanup ──────────────────────────────────────────
+    if (pendingCostLibraryIds.length > 0) {
+      const costLibrariesApi = new CostLibraries(ctx, token, apiBaseUrl);
+      console.log(
+        `[global-teardown] Deleting ${pendingCostLibraryIds.length} pending cost library(ies)...`
+      );
+      for (const id of pendingCostLibraryIds) {
+        await costLibrariesApi
+          .deleteCostLibrary(id)
+          .then(() =>
+            console.log(`[global-teardown] Deleted cost library ${id}.`)
+          )
+          .catch((e) =>
+            console.warn(
+              `[global-teardown] deleteCostLibrary(${id}) failed: ` +
+                `${e instanceof Error ? e.message : String(e)}`
+            )
+          );
+      }
     }
   } finally {
     await ctx.dispose();
   }
 
-  console.log("[global-teardown] Pending cost library cleanup complete.");
+  console.log("[global-teardown] Cleanup complete.");
 }

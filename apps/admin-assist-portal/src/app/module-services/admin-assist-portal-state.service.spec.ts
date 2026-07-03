@@ -177,6 +177,12 @@ describe('AdminAssistPortalStateService', () => {
       get userName$() {
         return of('John Doe');
       },
+      get isAuthenticated$() {
+        return of(true);
+      },
+      get validAuthentication$() {
+        return of(true);
+      },
     };
 
     const loginOrchestrationFacadeStub = {
@@ -230,6 +236,17 @@ describe('AdminAssistPortalStateService', () => {
     }));
 
     expect(service.sourcingReportsUrl).toBe(env.environment.sourcingReportsUrl);
+  });
+
+  it('should assign tradeServiceUrl from environment', () => {
+    const service = TestBed.inject(AdminAssistPortalStateService);
+    jest.mock('../../environments/environment', () => ({
+      environment: {
+        tradeServiceUrl: 'https://example.com/trade-service',
+      },
+    }));
+
+    expect(service.tradeServiceUrl).toBe(env.environment.tradeServiceUrl);
   });
 
   it('should provide the spinner value from facade', () => {
@@ -294,6 +311,22 @@ describe('AdminAssistPortalStateService', () => {
     subject.userName$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual('John Doe');
+  });
+
+  it('should provide the isAuthenticated from facade', () => {
+    const subject = TestBed.inject(AdminAssistPortalStateService);
+    const emits = [];
+    subject.isAuthenticated$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should provide the validAuthentication from facade', () => {
+    const subject = TestBed.inject(AdminAssistPortalStateService);
+    const emits = [];
+    subject.validAuthentication$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
   });
 
   it('should emit LoadCompanyDetailFailure action', () => {
