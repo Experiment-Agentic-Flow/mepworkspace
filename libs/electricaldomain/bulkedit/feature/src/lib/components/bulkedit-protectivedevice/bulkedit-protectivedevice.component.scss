@@ -82,4 +82,13 @@
     table-layout: fixed !important;
     width: 100% !important;
   }
+
+  .dx-header-row > td.narrow-column-header {
+    padding: 15px 8px;
+    box-sizing: border-box;
+    line-height: 18px;
+    vertical-align: middle;
+    white-space: normal;
+    word-break: break-word;
+  }
 }

@@ -3,7 +3,7 @@
     "csvImport": {
       "title": "Import file",
       "description": "Import external items to the item library.",
-      "downloadCsvTemplate": "Download CSV template"
+      "downloadCsvGuide": "Download CSV guide"
     },
     "accubidClassicImport": {
       "title": "Import file",
@@ -49,7 +49,7 @@
         "labor3Hours": "Most difficult standard labour",
         "priceQuantity": "For the \"Price\" for this item, how many of this item are being purchased (typical values are 1, 100, 1000)",
         "laborQuantity": "For the \"Labour\" for this item, how many of this item can be installed (typical values are 1, 100, 1000)",
-        "measureType": "How is the item measured? Enter \"Count based\" OR \"Length based\"",
+        "measureType": "How is the item measured? Enter \"Count\" OR \"Length\"",
         "priceCode": "Unique Code that is attached to an item that suppliers use to look up its price"
       }
     },
