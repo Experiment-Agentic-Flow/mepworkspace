@@ -90,7 +90,8 @@
     "warningMessage": "At least one property must be selected"
   },
   "mergeTakeoff": {
-    "toolbarIconDisabledTooltip": "Select two or more takeoff items to merge"
+    "toolbarIconDisabledTooltip": "Select two or more takeoff items to merge",
+    "toolbarIconEnabledTooltip": "Merge takeoff items"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Delete item(s) or element(s)",
