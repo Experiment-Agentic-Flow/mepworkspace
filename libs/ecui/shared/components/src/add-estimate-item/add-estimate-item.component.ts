@@ -86,9 +86,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   @ViewChild('divTakeoffList') public divTakeoffList: ElementRef;
 
   @ViewChild("pickBrowserModal") private pickBrowserModal: BsComponentModalComponent;
-  @ViewChild("divWbsAndItemsHeader") private divWbsAndItemsHeader: ElementRef;
-  @ViewChild("divWbsAndItemsLabels") private divWbsAndItemsLabels: ElementRef;
-  @ViewChild("divWbsAndItemsFooter") private divWbsAndItemsFooter: ElementRef;
   @Input() public set attributeWbsTypeIds(value: string[]) {
     this._attributeWbsTypeIds = value ?? [];
     this.updateSelectedAttributes();
@@ -198,37 +195,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
 
   protected get idPrefix(): string {
     return this.singleSelect ? 'single-' : 'add-item-';
-  }
-
-  protected get headerAndLabelsHeight(): number {
-    let height = 0;
-    if (this.divWbsAndItemsHeader && this.divWbsAndItemsHeader.nativeElement) {
-      const element = this.divWbsAndItemsHeader.nativeElement as HTMLElement;
-      if (element) {
-        height += element.clientHeight;
-      }
-    }
-
-    if (this.divWbsAndItemsLabels && this.divWbsAndItemsLabels.nativeElement) {
-      const element = this.divWbsAndItemsLabels.nativeElement as HTMLElement;
-      if (element) {
-        height += element.clientHeight;
-      }
-    }
-
-    return height;
-  }
-
-  protected get footerHeight(): number {
-    let height = 0;
-    if (this.divWbsAndItemsFooter && this.divWbsAndItemsFooter.nativeElement) {
-      const element = this.divWbsAndItemsFooter.nativeElement as HTMLElement;
-      if (element) {
-        height = element.clientHeight;
-      }
-    }
-
-    return height;
   }
 
   protected get showCostLibrarySelect() {
