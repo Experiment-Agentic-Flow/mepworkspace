@@ -412,14 +412,13 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // Endpoint
     //   The Commit click dispatches the unified
     //   `assemblySelectedForTakeoff` action which eventually fires
-    //   `POST .../v2/assemblylineitem` (the same endpoint the
-    //   audit-trail Re-takeoff in Step 8 uses). We capture the
+    //   `POST .../v1/<estimateId>/assemblies/create` (the same endpoint
+    //   the audit-trail Re-takeoff in Step 8 uses). We capture the
     //   response body so cleanup has the parent + child ids.
     //
     // Anchor
-    //   `(?:\?|$)` keeps the regex from matching the
-    //   `/v2/assemblylineitem/update` or `/calculate-pricelabor`
-    //   siblings.
+    //   `(?:\?|$)` keeps the regex from matching any sibling paths
+    //   that share the `/assemblies/` prefix.
     const assembliesTab = await estimatePage.openAssembliesTab();
     await assembliesTab.ensureTrimbleAssembliesProvider();
     await assembliesTab.search(assemblyDescription);
@@ -427,7 +426,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
 
     const seedResponsePromise = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) &&
+        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
         resp.request().method() === "POST",
       { timeout: 60_000 }
     );
@@ -446,13 +445,19 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
           `${seedRawResponse.status()} ${seedRawResponse.statusText()} — ${body}`
       );
     }
-    const seedLineItem =
-      (await seedRawResponse.json()) as IEstimateLineItem;
+    const seedRawBody = await seedRawResponse.json();
+    // v1 endpoint returns { header: {...}, components: [...] }; normalise to
+    // the flat IEstimateLineItem shape the rest of the test expects.
+    const seedLineItem = (
+      seedRawBody?.header != null
+        ? { ...seedRawBody.header, children: seedRawBody.components ?? [] }
+        : seedRawBody
+    ) as IEstimateLineItem;
     stashIdsForCleanup(seedLineItem);
 
     expect(
       seedLineItem.id,
-      "Seed takeoff POST must return a parent line item id."
+      `Seed takeoff POST must return a parent line item id. Actual body: ${JSON.stringify(seedRawBody).slice(0, 2000)}`
     ).toBeTruthy();
     expect(seedLineItem.itemDescription).toBe(assemblyDescription);
 
@@ -616,7 +621,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // price-labor and replace siblings do not match.
     const reTakeoffResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) &&
+        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
         resp.request().method() === "POST",
       { timeout: 60_000 }
     );
@@ -644,8 +649,13 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
           `${reTakeoffRawResponse.status()} ${reTakeoffRawResponse.statusText()} — ${body}`
       );
     }
-    const reTakeoffLineItem =
-      (await reTakeoffRawResponse.json()) as IEstimateLineItem;
+    const reTakeoffRawBody = await reTakeoffRawResponse.json();
+    // v1 endpoint returns { header: {...}, components: [...] }; normalise to flat shape.
+    const reTakeoffLineItem = (
+      reTakeoffRawBody?.header != null
+        ? { ...reTakeoffRawBody.header, children: reTakeoffRawBody.components ?? [] }
+        : reTakeoffRawBody
+    ) as IEstimateLineItem;
     expect(
       reTakeoffLineItem.id,
       "Re-takeoff POST must return a parent line item id distinct from " +
