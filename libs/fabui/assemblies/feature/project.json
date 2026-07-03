@@ -1,0 +1,27 @@
+{
+  "name": "fabui-assemblies-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/assemblies/feature/src",
+  "prefix": "lib",
+  "tags": ["scope:fabui-assemblies", "type:feature", "domain:fabui"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/assemblies/feature/jest.config.ts",
+        "tsConfig": "libs/fabui/assemblies/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-assemblies-feature"]
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/fabui/assemblies/feature/**/*.ts",
+          "libs/fabui/assemblies/feature/**/*.html"
+        ]
+      }
+    }
+  }
+}
