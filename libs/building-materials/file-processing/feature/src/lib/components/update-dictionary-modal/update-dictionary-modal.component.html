@@ -3,8 +3,6 @@
   backdrop="static"
   custom-class="update-dictionary-modal"
   fullscreen="false"
-  [modalId]="'update-dictionary-modal'"
-  [attr.modal-id]="'update-dictionary-modal'"
   modal-id="update-dictionary-modal"
   position="center"
   show-close="false"
@@ -15,7 +13,7 @@
     <modus-wc-icon name="close" size="md" custom-class="close-modal p-0" (click)="onCancel()"></modus-wc-icon>
   </div>
 
-  <div slot="content" class="p-0 modal-content">
+  <div slot="content" class="p-0 dictionary-modal-content">
     <p class="modal-description">
       You have manually overridden mappings and business rule configurations that exist in the
       <strong>Dictionary</strong>.

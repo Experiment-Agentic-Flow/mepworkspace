@@ -18,7 +18,10 @@ import {
   UploadFile,
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/content/item-library/data-access';
-import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
+import {
+  IMPORT_ITEMS_CSV_GUIDE_LINK,
+  IMPORT_ITEMS_EXPORT_TOOL_LINK,
+} from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
@@ -42,6 +45,7 @@ export class ImportItemsComponent implements OnChanges {
   private readonly mappingRowsContainer = viewChild<ElementRef<HTMLDivElement>>('mappingRowsContainer');
   private readonly importItemFacade = inject(ImportItemsFacade);
   private readonly exportToolLink = inject(IMPORT_ITEMS_EXPORT_TOOL_LINK);
+  private readonly csvGuideLink = inject(IMPORT_ITEMS_CSV_GUIDE_LINK);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly translocoService = inject(TranslocoService);
 
@@ -286,8 +290,8 @@ export class ImportItemsComponent implements OnChanges {
     window.open(this.exportToolLink, '_blank');
   }
 
-  onDownloadCsvTemplateClicked() {
-    //TODO: Replace with actual CSV template download link when available
+  onCsvGuideDownloadClicked() {
+    window.open(this.csvGuideLink, '_blank');
   }
 
   private async extractCsvFileHeaders(file: File): Promise<string[]> {

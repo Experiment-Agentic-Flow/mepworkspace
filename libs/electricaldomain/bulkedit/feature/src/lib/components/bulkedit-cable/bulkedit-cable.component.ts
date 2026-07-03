@@ -404,7 +404,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         cssClass: 'column-header',
         allowEditing: true,
         width: 200,
-        minWidth: 150,
+        minWidth: 150,        
         calculateDisplayValue: (rowData: any) => this.resolveEuroClassificationDisplayText(rowData),
         editCellTemplate: 'euroClassCellTemplate',
       },
@@ -1290,6 +1290,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       localChanges['description'] = newData.description;
     }
 
+    if('euroClassification' in newData && newData.euroClassification && newData.euroClassification.displayValue) {
+      localChanges['euroClassificationDisplayValue'] = newData.euroClassification.displayValue;
+    }
+
     // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
       this.bulkEditFacade.updateBulkCableRow(cableId, localChanges);
@@ -1451,8 +1455,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
-    if('euroClassification' in newData) {
-      patch.euroClassification = newData.euroClassification as CableEuroClassification | null;
+    if ('euroClassification' in newData) {
+      patch.euroClassification =
+        newData.euroClassification != null ? (newData.euroClassification.ec as CableEuroClassification | null) : null;
     }
 
     // Configuration
