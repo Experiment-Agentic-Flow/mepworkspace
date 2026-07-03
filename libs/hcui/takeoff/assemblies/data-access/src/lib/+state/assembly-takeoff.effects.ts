@@ -16,7 +16,6 @@ import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import {
-  SpecializedCategory,
   SpecializedStageItem,
   SpecializedItemContentType,
   UpdateAssemblyLineItemRequest,
@@ -355,6 +354,8 @@ export class AssemblyTakeoffEffects {
         AssemblyAction.stageCountChanged,
         AssemblyAction.stageLengthChanged,
         AssemblyAction.numberOfRunsChanged,
+        AssemblyAction.lengthMultiplierChanged,
+        AssemblyAction.lengthAdditionChanged,
         AssemblyAction.specializedStageItemDetailsLoaded,
         AssemblyItemAction.addedStageItemDetailsLoaded,
         AssemblyItemAction.assemblyItemHowManyChanged,

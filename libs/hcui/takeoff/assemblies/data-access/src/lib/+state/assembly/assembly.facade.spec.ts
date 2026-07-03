@@ -267,6 +267,30 @@ describe('AssemblyFacade', () => {
     });
   });
 
+  describe('lengthMultiplierChanged', () => {
+    it('should dispatch the lengthMultiplierChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.lengthMultiplierChanged(2.5);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.lengthMultiplierChanged({ lengthMultiplier: 2.5 }));
+    });
+  });
+
+  describe('lengthAdditionChanged', () => {
+    it('should dispatch the lengthAdditionChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.lengthAdditionChanged(12.75);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.lengthAdditionChanged({ lengthAddition: 12.75 }));
+    });
+  });
+
   describe('stageItemAddedToPreview', () => {
     it('should dispatch the stageItemAddedToPreview action with itemId, totalPrice and totalLabor', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -363,6 +387,39 @@ describe('AssemblyFacade', () => {
     });
   });
 
+  describe('assemblyLength signal', () => {
+    it('should provide the assembly length signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyLength, 42);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.assemblyLength()).toEqual(42);
+    });
+  });
+
+  describe('assemblyLengthMultiplier signal', () => {
+    it('should provide the assembly length multiplier signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyLengthMultiplier, 1.25);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.assemblyLengthMultiplier()).toEqual(1.25);
+    });
+  });
+
+  describe('assemblyLengthAddition signal', () => {
+    it('should provide the assembly length addition signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyLengthAddition, 8.5);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.assemblyLengthAddition()).toEqual(8.5);
+    });
+  });
+
   describe('assemblyKey$', () => {
     it('should provide the current assembly key from state', () => {
       const expectedAssemblyKey = 'assembly-key-1';
@@ -428,6 +485,26 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
 
       expect(subject.selectedStageHeader()).toBeUndefined();
+    });
+  });
+
+  describe('selectedStageHeaderKey', () => {
+    it('should provide the selected stage header key signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSelectedStageHeaderKey, 'stage-header-1');
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.selectedStageHeaderKey()).toEqual('stage-header-1');
+    });
+
+    it('should return undefined when no stage header key exists', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSelectedStageHeaderKey, undefined);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.selectedStageHeaderKey()).toBeUndefined();
     });
   });
 });

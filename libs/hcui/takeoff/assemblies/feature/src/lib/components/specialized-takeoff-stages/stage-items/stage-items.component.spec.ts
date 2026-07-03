@@ -37,6 +37,9 @@ describe('StageItemsComponent', () => {
       assemblyCategory: signal(undefined),
       assemblyType: signal(AssemblyType.LengthAndCount),
       assemblyNumberOfRuns: signal(1),
+      assemblyLengthMultiplier: signal(1),
+      assemblyLengthAddition: signal(15),
+      assemblyLength: signal(0),
       assemblyCount$: EMPTY,
       assemblyLength$: EMPTY,
       specializedStageItemSelected: jest.fn(),
@@ -44,6 +47,8 @@ describe('StageItemsComponent', () => {
       stageCountChanged: jest.fn(),
       stageLengthChanged: jest.fn(),
       numberOfRunsChanged: jest.fn(),
+      lengthMultiplierChanged: jest.fn(),
+      lengthAdditionChanged: jest.fn(),
       stageItemAddedToPreview: jest.fn(),
     });
 
@@ -328,6 +333,26 @@ describe('StageItemsComponent', () => {
 
       expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(5);
     });
+
+    it('should dispatch lengthMultiplierChanged when lengthMultiplier value changes', () => {
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      component.lengthMultiplierControl.setValue(3);
+
+      expect(assemblyFacadeMock.lengthMultiplierChanged).toHaveBeenCalledWith(3);
+    });
+
+    it('should dispatch lengthAdditionChanged when lengthAddition value changes', () => {
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      component.lengthAdditionControl.setValue(12.5);
+
+      expect(assemblyFacadeMock.lengthAdditionChanged).toHaveBeenCalledWith(12.5);
+    });
   });
 
   describe('state value sync', () => {
@@ -481,20 +506,89 @@ describe('StageItemsComponent', () => {
 
       expect(component.isAddDisabled()).toBe(false);
     });
-  });
 
-  describe('resetOnStageHeaderChange', () => {
-    it('should reset form and use number-of-runs from selected stage header when header key changes', fakeAsync(() => {
-      const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
-      (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
-      (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set({ numberOfRuns: 9 });
+    it('should be true when assembly type changes from Count to Length and length has no value', fakeAsync(() => {
+      const assemblyTypeSignal = assemblyFacadeMock.assemblyType as WritableSignal<AssemblyType>;
+      assemblyTypeSignal.set(AssemblyType.Count);
 
       setup();
       fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
       fixture.detectChanges();
 
+      component.measureForm.controls.count.setValue(5);
+      expect(component.isAddDisabled()).toBe(false);
+
+      assemblyTypeSignal.set(AssemblyType.Length);
+      tick();
+      fixture.detectChanges();
+
+      expect(component.measureForm.controls.length.enabled).toBe(true);
+      expect(component.measureForm.controls.length.value).toBeNull();
+      expect(component.isAddDisabled()).toBe(true);
+    }));
+
+    it('should be true when assembly type changes from Length to Count and count has no value', fakeAsync(() => {
+      const assemblyTypeSignal = assemblyFacadeMock.assemblyType as WritableSignal<AssemblyType>;
+      assemblyTypeSignal.set(AssemblyType.Length);
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      component.measureForm.controls.length.setValue(10);
+      expect(component.isAddDisabled()).toBe(false);
+
+      assemblyTypeSignal.set(AssemblyType.Count);
+      tick();
+      fixture.detectChanges();
+
+      expect(component.measureForm.controls.count.enabled).toBe(true);
+      expect(component.measureForm.controls.count.value).toBeNull();
+      expect(component.isAddDisabled()).toBe(true);
+    }));
+  });
+
+  describe('resetOnStageHeaderChange', () => {
+    it('should disable Add button when selecting a new item and reset required measure fields', fakeAsync(() => {
+      const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
+      (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set(undefined);
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      component.measureForm.controls.count.setValue(5);
+      component.measureForm.controls.length.setValue(10);
+      expect(component.isAddDisabled()).toBe(false);
+
+      headerKeySignal.set('new-header-key');
+      tick();
+      fixture.detectChanges();
+
+      expect(component.measureForm.controls.count.value).toBeNull();
+      expect(component.measureForm.controls.length.value).toBeNull();
+      expect(component.isAddDisabled()).toBe(true);
+    }));
+
+    it('should reset form and use number-of-runs from selected stage header when header key changes', fakeAsync(() => {
+      const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
+      (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
+      (assemblyFacadeMock.assemblyLengthMultiplier as WritableSignal<number>).set(1);
+      (assemblyFacadeMock.assemblyLengthAddition as WritableSignal<number>).set(15);
+      (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set({
+        numberOfRuns: 9,
+        lengthMultiplier: 5,
+        lengthAddition: 20,
+      });
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Wiring);
+      fixture.detectChanges();
+
       component.measureForm.controls.count.setValue(99, { emitEvent: false });
       component.numberOfRunsControl.setValue(2, { emitEvent: false });
+      component.lengthMultiplierControl.setValue(2, { emitEvent: false });
+      component.lengthAdditionControl.setValue(10, { emitEvent: false });
 
       headerKeySignal.set('new-header-key');
       tick();
@@ -502,20 +596,29 @@ describe('StageItemsComponent', () => {
 
       expect(component.measureForm.controls.count.value).toBeNull();
       expect(component.numberOfRunsControl.value).toBe(9);
+      expect(component.lengthMultiplierControl.value).toBe(5);
+      expect(component.lengthAdditionControl.value).toBe(20);
+      expect(assemblyFacadeMock.stageLengthChanged).toHaveBeenCalledWith(0);
       expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(9);
+      expect(assemblyFacadeMock.lengthMultiplierChanged).toHaveBeenCalledWith(5);
+      expect(assemblyFacadeMock.lengthAdditionChanged).toHaveBeenCalledWith(20);
     }));
 
-    it('should reset form and fallback to parallel runs when selectedStageHeader has no numberOfRuns', fakeAsync(() => {
+    it('should reset form and fallback to default stage values when selectedStageHeader has no numberOfRuns', fakeAsync(() => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
+      (assemblyFacadeMock.assemblyLengthMultiplier as WritableSignal<number>).set(2);
+      (assemblyFacadeMock.assemblyLengthAddition as WritableSignal<number>).set(18);
       (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set(undefined);
 
       setup();
-      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Wiring);
       fixture.detectChanges();
 
       component.measureForm.controls.count.setValue(99, { emitEvent: false });
       component.numberOfRunsControl.setValue(2, { emitEvent: false });
+      component.lengthMultiplierControl.setValue(5, { emitEvent: false });
+      component.lengthAdditionControl.setValue(10, { emitEvent: false });
 
       headerKeySignal.set('new-header-key');
       tick();
@@ -523,26 +626,58 @@ describe('StageItemsComponent', () => {
 
       expect(component.measureForm.controls.count.value).toBeNull();
       expect(component.numberOfRunsControl.value).toBe(4);
+      expect(component.lengthMultiplierControl.value).toBe(2);
+      expect(component.lengthAdditionControl.value).toBe(18);
+      expect(assemblyFacadeMock.stageLengthChanged).toHaveBeenCalledWith(0);
       expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(4);
+      expect(assemblyFacadeMock.lengthMultiplierChanged).toHaveBeenCalledWith(2);
+      expect(assemblyFacadeMock.lengthAdditionChanged).toHaveBeenCalledWith(18);
     }));
 
-    it('should fallback to parallel runs when runs control has no previous value', fakeAsync(() => {
+    it('should fallback to default stage values when stage controls have no previous values', fakeAsync(() => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
+      (assemblyFacadeMock.assemblyLengthMultiplier as WritableSignal<number>).set(3);
+      (assemblyFacadeMock.assemblyLengthAddition as WritableSignal<number>).set(14);
       (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set(undefined);
 
       setup();
-      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Wiring);
       fixture.detectChanges();
 
       component.numberOfRunsControl.reset(undefined, { emitEvent: false });
+      component.lengthMultiplierControl.reset(undefined, { emitEvent: false });
+      component.lengthAdditionControl.reset(undefined, { emitEvent: false });
       headerKeySignal.set('new-header-key');
       tick();
       fixture.detectChanges();
 
       expect(component.numberOfRunsControl.value).toBe(4);
+      expect(component.lengthMultiplierControl.value).toBe(3);
+      expect(component.lengthAdditionControl.value).toBe(14);
+      expect(assemblyFacadeMock.stageLengthChanged).toHaveBeenCalledWith(0);
       expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(4);
+      expect(assemblyFacadeMock.lengthMultiplierChanged).toHaveBeenCalledWith(3);
+      expect(assemblyFacadeMock.lengthAdditionChanged).toHaveBeenCalledWith(14);
     }));
+  });
+
+  describe('stageTitleKey', () => {
+    it('should return accessoriesTitle when stage type is Accessories', () => {
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      expect(component.stageTitleKey()).toBe('accessoriesTitle');
+    });
+
+    it('should return wiringTitle when stage type is Wiring', () => {
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Wiring);
+      fixture.detectChanges();
+
+      expect(component.stageTitleKey()).toBe('wiringTitle');
+    });
   });
 
   describe('resetOnAssemblyCategoryChange', () => {
@@ -551,13 +686,17 @@ describe('StageItemsComponent', () => {
         AssemblyCategory | undefined
       >;
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(6);
+      (assemblyFacadeMock.assemblyLengthMultiplier as WritableSignal<number>).set(4);
+      (assemblyFacadeMock.assemblyLengthAddition as WritableSignal<number>).set(25);
 
       setup();
-      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Wiring);
       fixture.detectChanges();
 
       component.measureForm.controls.count.setValue(9, { emitEvent: false });
       component.numberOfRunsControl.setValue(2, { emitEvent: false });
+      component.lengthMultiplierControl.setValue(2, { emitEvent: false });
+      component.lengthAdditionControl.setValue(10, { emitEvent: false });
 
       assemblyCategorySignal.set(AssemblyCategory.SpecializedAccessories);
       tick();
@@ -565,6 +704,8 @@ describe('StageItemsComponent', () => {
 
       expect(component.measureForm.controls.count.value).toBeNull();
       expect(component.numberOfRunsControl.value).toBe(6);
+      expect(component.lengthMultiplierControl.value).toBe(4);
+      expect(component.lengthAdditionControl.value).toBe(25);
       expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled();
     }));
 
@@ -582,8 +723,8 @@ describe('StageItemsComponent', () => {
     }));
   });
 
-  describe('defaultNumberOfRuns', () => {
-    it('should initialize numberOfRunsControl with assemblyParallelRuns value', () => {
+  describe('defaultStageValues', () => {
+    it('should initialize numberOfRunsControl with default number-of-runs value', () => {
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(6);
 
       setup();
