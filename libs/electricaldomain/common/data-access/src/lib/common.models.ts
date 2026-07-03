@@ -321,7 +321,8 @@ export enum RegulatoryAuthority {
     VDE,
     UKAMD2,
     UKAMD3,
-    VDE2023
+    VDE2023,
+    UKAMD4
 }
 export const ProjectSettingsRegulatoryAuthority = RegulatoryAuthority.UKAMD2;
 
