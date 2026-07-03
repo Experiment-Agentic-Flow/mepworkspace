@@ -9,7 +9,6 @@ import { test, expect } from "../../fixtures/index";
 import type { IEstimateLineItem } from "../../core/configuration/types";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { EstimatePage } from "../../pages/estimate.page";
-import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import {
   assertRowFieldValuesForDescription,
   assertSingleAuditRowMatches,
@@ -121,59 +120,6 @@ import {
  * invariants — pricing / labor accuracy is covered by the assembly
  * takeoff panel's own Price / Labor section, not by the audit trail.
  */
-
-/**
- * Assert that the set of `count` values across every audit-trail row
- * matching `description` equals `expectedCounts` (compared
- * order-independently). Used after the re-takeoff commit, when the
- * description matches two rows — the edited seed and the freshly
- * created re-takeoff — and the test needs to prove the right count
- * landed on each row.
- *
- * Order-independent comparison
- *   The audit-trail's row ordering is the orchestrator's responsibility
- *   (currently descending by `lastUpdatedDate`, but the spec does not
- *   want to couple to that contract). Both sides are sorted ascending
- *   before the equality check, so a future server-side reordering does
- *   not flake this assertion as long as the multiset of counts still
- *   matches.
- *
- * Per-row atomic read
- *   We iterate `.dx-data-row` and read both
- *   `[data-test-field="itemDescription"]` and
- *   `[data-test-field="count"]` from the SAME row inside a single
- *   `evaluateAll` browser pass. A naive zip of two independent
- *   `allInnerTexts()` calls would leave a Playwright microtask gap
- *   between the description read and the count read — if DevExtreme
- *   re-renders the grid in that gap (background refresh, virtualization
- *   tick, change-detection cycle, SignalR push), the row at index `i`
- *   in the description list may no longer correspond to the row at
- *   index `i` in the count list. Atomic per-row reads close that
- *   window: every `(description, count)` pair always comes from the
- *   same DOM snapshot of the same row.
- *
- * DevExtreme column-fix note
- *   This grid does not currently fix any columns, so each logical row
- *   maps to exactly one `.dx-data-row`. If the audit-trail grid ever
- *   adopts pinned columns (left- or right-fixed), each logical row
- *   would render as TWO sibling `.dx-data-row` elements — one per
- *   table — and `row.querySelector(...)` for a cell living in the
- *   other table would return null. In that case re-key the
- *   `evaluateAll` by `aria-rowindex` (a logical id stable across
- *   tables) and merge the two halves before reading.
- */
-async function assertRowCountsForDescription(
-  auditTrail: AuditTrailGridPage,
-  description: string,
-  expectedCounts: readonly number[]
-): Promise<void> {
-  await assertRowFieldValuesForDescription(
-    auditTrail,
-    description,
-    "count",
-    expectedCounts
-  );
-}
 
 /**
  * Map a create-response body to `IEstimateLineItem`.
@@ -336,7 +282,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
         ? { ...seedRawBody.header, children: seedRawBody.components ?? [] }
         : seedRawBody
     ) as IEstimateLineItem;
-    stashIdsForCleanup(seedLineItem);
+    lineItemCleanup.stashIds(seedLineItem);
 
     expect(
       seedLineItem.id,
@@ -493,14 +439,14 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // the estimate. Selecting our edited row and clicking Takeoff
     // commits a NEW assembly line item (fresh parent + children)
     // using the existing assembly's definition as the template,
-    // via a fresh `POST /v2/assemblylineitem` (create endpoint —
-    // NOT `/replace`).
+    // via `POST /v1/<estimateId>/assemblies/create` (same endpoint
+    // as the seed in Step 3 — NOT `/replace`).
     const estimateAssembliesTab =
       await estimatePage.openEstimateAssembliesTab();
     await estimateAssembliesTab.selectRowByDescription(editedDescription);
 
-    // Register the create-POST listener for the re-takeoff.
-    // Same OR predicate as the seed — supports both v1 (dev) and v2 (stage).
+    // Register the create-POST listener for the re-takeoff — same
+    // v1 endpoint as the seed (see Step 3 listener comment above).
     const reTakeoffResponse = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
@@ -581,7 +527,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
         { timeout: 60_000 }
       )
       .toBe(2);
-    await assertRowCountsForDescription(auditTrail, editedDescription, [
+    await assertRowFieldValuesForDescription(auditTrail, editedDescription, "count", [
       seedCount,
       reTakeoffCount,
     ]);

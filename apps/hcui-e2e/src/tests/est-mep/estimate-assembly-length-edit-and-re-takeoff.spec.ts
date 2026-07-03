@@ -46,27 +46,6 @@ import {
  */
 
 /**
- * Assert that the set of `length` values across every audit-trail row
- * matching `description` equals `expectedLengths` (order-independent).
- * Thin wrapper over {@link assertRowFieldValuesForDescription} from
- * audit-trail-assertions.ts — mirrors `assertRowCountsForDescription`
- * in estimate-assembly-edit-and-re-takeoff.spec.ts with `"length"`
- * instead of `"count"`.
- */
-async function assertRowLengthsForDescription(
-  auditTrail: Parameters<typeof assertRowFieldValuesForDescription>[0],
-  description: string,
-  expectedLengths: readonly number[]
-): Promise<void> {
-  await assertRowFieldValuesForDescription(
-    auditTrail,
-    description,
-    "length",
-    expectedLengths
-  );
-}
-
-/**
  * Map a v1 `/assemblies/create` response body to `IEstimateLineItem`.
  * v1 shape: `{ header: { id, itemDescription, ... }, components: [...] }`.
  * Used for both seed and re-takeoff responses to keep the two call sites
@@ -332,11 +311,10 @@ test.describe("Estimate Assembly Length Edit + Re-Takeoff (UI)", () => {
         { timeout: 60_000 }
       )
       .toBe(2);
-    await assertRowLengthsForDescription(
-      auditTrail,
-      editedDescription,
-      [Number(seedLength), Number(reTakeoffLength)]
-    );
+    await assertRowFieldValuesForDescription(auditTrail, editedDescription, "length", [
+      Number(seedLength),
+      Number(reTakeoffLength),
+    ]);
 
     // ── Step 9 — Clean up created line items ──────────────────────
     // Happy-path explicit delete; the lineItemCleanup fixture will also
