@@ -1,6 +1,39 @@
 <div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl;">
   <div [ngClass]="[true ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
-    <div class="row p-2 row p-2 d-flex justify-content-end" style="border: 0.5px solid #E2E2E7;">
+    <div class="row p-2 row p-2 d-flex justify-content-end align-items-center toolbar-row">
+      <div class="percent-toggle" role="group">
+        <span class="percent-toggle-label">
+          {{ tl('labEqRateTable.showPercentColumnsAs.label') }}
+        </span>
+        <div class="percent-toggle-option">
+          <input
+            id="show-percent-as-percent"
+            type="radio"
+            name="showPercentColumnsAs"
+            class="cursor-pointer"
+            [checked]="isShowingAsPercent()"
+            (change)="onShowAsPercent()"
+            tabindex="0"
+          />
+          <label for="show-percent-as-percent">
+            {{ tl('labEqRateTable.showPercentColumnsAs.percent') }}
+          </label>
+        </div>
+        <div class="percent-toggle-option">
+          <input
+            id="show-percent-as-amount"
+            type="radio"
+            name="showPercentColumnsAs"
+            class="cursor-pointer"
+            [checked]="!isShowingAsPercent()"
+            (change)="onShowAsAmount()"
+            tabindex="0"
+          />
+          <label for="show-percent-as-amount">
+            {{ tl('labEqRateTable.showPercentColumnsAs.amount') }}
+          </label>
+        </div>
+      </div>
       <!-- Button is 2/3 of menu width -->
       <div id="add-baserate-button" class="col-auto pl-3 pr-4">
         <primary-button
