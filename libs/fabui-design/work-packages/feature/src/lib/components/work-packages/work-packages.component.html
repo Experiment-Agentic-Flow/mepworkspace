@@ -33,7 +33,7 @@
   [style.margin-right.px]="pageRightMarginPx()"
 >
   <!-- Fixed Header Container -->
-  <div class="fixed-header-container">
+  <div class="fixed-header-container" [class.board-header]="viewMode() === 'board' && showWorkPackagesBoardView()">
     <!-- Page Header - hidden when embedded -->
     @if (!embedded()) {
       <div class="page-header">
@@ -54,19 +54,6 @@
       </div>
     }
 
-    @if (embedded() && showWorkPackagesCreate()) {
-      <div class="embedded-actions">
-        <modus-wc-button
-          color="primary"
-          size="sm"
-          (buttonClick)="onCreateWorkPackage()"
-        >
-          <modus-wc-icon name="add" decorative></modus-wc-icon>
-          New Work Package
-        </modus-wc-button>
-      </div>
-    }
-
     <!-- Filter Bar -->
     @if (showWorkPackagesFilterBar()) {
       <fabui-work-packages-filter-bar
@@ -83,6 +70,7 @@
         [totalCount]="viewMode() === 'board' ? boardWorkPackagesTotal() : totalCount()"
         [boardStatusFilters]="boardStatusFilters()"
         [boardFilterableStatuses]="boardFilterableStatuses"
+        [showCreate]="embedded() && showWorkPackagesCreate()"
         (viewModeChange)="onViewModeChange($event)"
         (searchChange)="onSearchChange($event)"
         (releaseToShop)="onReleaseToShop()"
@@ -91,6 +79,7 @@
         (clearSelection)="clearSelection()"
         (showColumnChooser)="onShowColumnChooser()"
         (boardStatusFilterToggle)="toggleBoardStatusFilter($event)"
+        (createClick)="onCreateWorkPackage()"
       />
     }
   </div>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -13,6 +13,7 @@ import {
   isPastDue as isPastDueHelper,
   FeatureVisibilityService,
   extractModusValue,
+  DropdownDismissDirective,
 } from '@hcworkspace/fabui-design/shared/util';
 import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import {
@@ -41,6 +42,7 @@ import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-dep
     ModusWcTooltipComponent,
     ModusWcNumberInputComponent,
     WorkPackageDepartmentStatusComponent,
+    DropdownDismissDirective,
   ],
   templateUrl: './work-package-card.component.html',
   styleUrls: ['./work-package-card.component.scss'],
@@ -49,19 +51,8 @@ import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-dep
 export class WorkPackageCardComponent {
   private shopStructure = inject(ShopStructureService);
   private readonly featureVisibility = inject(FeatureVisibilityService);
-  private readonly destroyRef = inject(DestroyRef);
 
-  private readonly hoursEditorRoot = viewChild<ElementRef<HTMLElement>>('hoursEditorRoot');
   private readonly hoursNumberInput = viewChild<ElementRef<HTMLElement>>('hoursNumberInput');
-  private documentClickListener: ((event: MouseEvent) => void) | null = null;
-  private documentClickListenerTimer: ReturnType<typeof setTimeout> | null = null;
-
-  constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.clearDocumentClickListenerTimer();
-      this.detachDocumentClickListener();
-    });
-  }
 
   workPackage = input.required<WorkPackage>();
   project = input<Project | undefined>(undefined);
@@ -238,58 +229,10 @@ export class WorkPackageCardComponent {
     }
     this.draftHours.set(this.currentEstimatedHours);
     this.showHoursEditor.set(true);
-    this.scheduleDocumentClickListener();
   }
 
-  onHoursEditorMouseDown(event: MouseEvent): void {
-    event.stopPropagation();
-  }
-
-  private scheduleDocumentClickListener(): void {
-    this.clearDocumentClickListenerTimer();
-    this.detachDocumentClickListener();
-    this.documentClickListenerTimer = setTimeout(() => {
-      this.documentClickListenerTimer = null;
-      if (!this.showHoursEditor()) {
-        return;
-      }
-      this.documentClickListener = (event: MouseEvent) => this.onDocumentClick(event);
-      document.addEventListener('click', this.documentClickListener, true);
-    }, 0);
-  }
-
-  private onDocumentClick(event: MouseEvent): void {
-    if (!this.showHoursEditor()) {
-      this.detachDocumentClickListener();
-      return;
-    }
-
-    const container = this.hoursEditorRoot()?.nativeElement;
-    if (!container) {
-      return;
-    }
-
-    const clickedInside = event.composedPath().some(
-      (node) => node === container || (node instanceof Node && container.contains(node))
-    );
-
-    if (!clickedInside) {
-      this.closeHoursEditor();
-    }
-  }
-
-  private clearDocumentClickListenerTimer(): void {
-    if (this.documentClickListenerTimer != null) {
-      clearTimeout(this.documentClickListenerTimer);
-      this.documentClickListenerTimer = null;
-    }
-  }
-
-  private detachDocumentClickListener(): void {
-    if (this.documentClickListener) {
-      document.removeEventListener('click', this.documentClickListener, true);
-      this.documentClickListener = null;
-    }
+  onHoursEditorDismissed(): void {
+    this.closeHoursEditor();
   }
 
   onHoursValueChange(event: CustomEvent<number | string> | Event): void {
@@ -361,10 +304,7 @@ export class WorkPackageCardComponent {
   }
 
   onHoursEditorKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      this.closeHoursEditor();
-    } else if (event.key === 'Enter') {
+    if (event.key === 'Enter') {
       event.stopPropagation();
       event.preventDefault();
       this.commitEstimatedHours();
@@ -378,8 +318,6 @@ export class WorkPackageCardComponent {
   }
 
   private closeHoursEditor(): void {
-    this.clearDocumentClickListenerTimer();
-    this.detachDocumentClickListener();
     this.showHoursEditor.set(false);
   }
 

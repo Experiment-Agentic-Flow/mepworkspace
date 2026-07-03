@@ -112,6 +112,11 @@
     white-space: nowrap;
   }
 
+  .create-button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
   // Selection actions
   .selection-actions {
     display: flex;

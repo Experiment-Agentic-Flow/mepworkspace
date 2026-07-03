@@ -156,6 +156,34 @@
   border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
 }
 
+.stage-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.stage-lane-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--fab-color-text-secondary, #6a6e79);
+
+  &--in-progress {
+    color: var(--modus-wc-color-primary, #0063a3);
+  }
+
+  &--collapsed {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    font-size: 0.5625rem;
+    flex-shrink: 0;
+  }
+}
+
 .stage-header-right {
   display: flex;
   align-items: center;

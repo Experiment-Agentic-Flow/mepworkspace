@@ -7,6 +7,7 @@ export * from './lib/services/icon-mode.service';
 export * from './lib/services/feature-visibility.service';
 export * from './lib/feature-visibility-groups';
 export * from './lib/directives/icon-mode.directive';
+export * from './lib/directives/dropdown-dismiss.directive';
 export * from './lib/constants/storage-keys.constants';
 export * from './lib/constants/timing.constants';
 export * from './lib/constants/layout.constants';

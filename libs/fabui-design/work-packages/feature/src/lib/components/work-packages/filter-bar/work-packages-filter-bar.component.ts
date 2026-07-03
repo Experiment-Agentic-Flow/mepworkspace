@@ -69,6 +69,7 @@ export class WorkPackagesFilterBarComponent {
   readonly canUseReleaseActions = input<boolean>(true);
   readonly boardStatusFilters = input<WorkPackageStatus[]>([]);
   readonly boardFilterableStatuses = input<readonly WorkPackageStatus[]>([]);
+  readonly showCreate = input<boolean>(false);
 
   // Keep outputs as EventEmitters for compatibility
   @Output() viewModeChange = new EventEmitter<ViewMode>();
@@ -79,6 +80,7 @@ export class WorkPackagesFilterBarComponent {
   @Output() clearSelection = new EventEmitter<void>();
   @Output() showColumnChooser = new EventEmitter<void>();
   @Output() boardStatusFilterToggle = new EventEmitter<WorkPackageStatus>();
+  @Output() createClick = new EventEmitter<void>();
 
   onViewModeClick(mode: ViewMode): void {
     this.viewModeChange.emit(mode);
@@ -111,5 +113,9 @@ export class WorkPackagesFilterBarComponent {
 
   onBoardStatusChipClick(status: WorkPackageStatus): void {
     this.boardStatusFilterToggle.emit(status);
+  }
+
+  onCreateClick(): void {
+    this.createClick.emit();
   }
 }

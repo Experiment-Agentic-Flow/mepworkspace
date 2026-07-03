@@ -31,7 +31,7 @@
             class="stage-column"
             [class.stage-column--collapsed]="isStageCollapsed(stage)"
             [class.stage-column--empty]="isStageEmpty(stage)"
-            [attr.aria-label]="stage.checkpoint.name"
+            [attr.aria-label]="stage.checkpoint.name + ' — ' + laneViewLabel()"
           >
             @if (isStageCollapsed(stage)) {
               <div
@@ -40,13 +40,29 @@
                 (click)="onCollapsedStripClick(stage)"
               >
                 <span class="stage-name">{{ stage.checkpoint.name }}</span>
+                <span
+                  class="stage-lane-label stage-lane-label--collapsed"
+                  [class.stage-lane-label--queued]="laneViewMode() === 'queued'"
+                  [class.stage-lane-label--in-progress]="laneViewMode() === 'in-progress'"
+                >
+                  {{ laneViewLabel() }}
+                </span>
                 @if (stageTotalCount(stage) > 0) {
                   <span class="stage-count">{{ stageTotalCount(stage) }}</span>
                 }
               </div>
             } @else {
               <div class="stage-header">
-                <span class="stage-name">{{ stage.checkpoint.name }}</span>
+                <div class="stage-header-left">
+                  <span class="stage-name">{{ stage.checkpoint.name }}</span>
+                  <span
+                    class="stage-lane-label"
+                    [class.stage-lane-label--queued]="laneViewMode() === 'queued'"
+                    [class.stage-lane-label--in-progress]="laneViewMode() === 'in-progress'"
+                  >
+                    {{ laneViewLabel() }}
+                  </span>
+                </div>
                 <div class="stage-header-right">
                   @if (stageTotalCount(stage) > 0) {
                     <span class="stage-count">{{ stageTotalCount(stage) }}</span>

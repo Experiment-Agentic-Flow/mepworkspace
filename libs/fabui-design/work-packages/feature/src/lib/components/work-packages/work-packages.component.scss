@@ -116,14 +116,6 @@
     filter var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
 }
 
-// Embedded actions row (shown when WP is embedded in another page, e.g. project details)
-.embedded-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding-bottom: 0.75rem;
-  position: relative;
-}
-
 // Responsive adjustments
 @media (max-width: 768px) {
   .fixed-header-container {

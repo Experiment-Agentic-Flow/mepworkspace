@@ -36,7 +36,12 @@
         }
       </div>
       <!-- Status Badge (clickable dropdown) -->
-      <div class="status-container" (click)="onStatusClick($event)">
+      <div
+        class="status-container"
+        [fabDropdownDismiss]="showStatusDropdown()"
+        (dismissed)="showStatusDropdown.set(false)"
+        (click)="onStatusClick($event)"
+      >
         <div
           class="status-badge"
           [style.--status-bg]="statusConfig.bgColor"
@@ -95,13 +100,16 @@
         }
         @if (showEstimatedHours()) {
           <div class="meta-line estimated-hours-line">
-            <div class="estimated-hours-container" #hoursEditorRoot>
+            <div
+              class="estimated-hours-container"
+              [fabDropdownDismiss]="showHoursEditor()"
+              (dismissed)="onHoursEditorDismissed()"
+            >
               <button
                 type="button"
                 class="estimated-hours-chip"
                 [attr.aria-label]="'Estimated hours: ' + estimatedHoursLabel"
                 [attr.aria-expanded]="showHoursEditor()"
-                (mousedown)="onHoursEditorMouseDown($event)"
                 (click)="onHoursChipClick($event)"
               >
                 {{ estimatedHoursLabel }}
@@ -109,7 +117,6 @@
               @if (showHoursEditor()) {
                 <div
                   class="estimated-hours-editor"
-                  (mousedown)="onHoursEditorMouseDown($event)"
                   (click)="$event.stopPropagation()"
                   (keydown)="onHoursEditorKeydown($event)"
                 >
