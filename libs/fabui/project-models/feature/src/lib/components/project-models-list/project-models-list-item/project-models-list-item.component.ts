@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
@@ -20,6 +20,12 @@ export class ProjectModelsListItemComponent {
   readonly model = input<IModel>();
 
   readonly configActions = input<{id: string, display: boolean, menuItems?: {id: string, display: boolean}[]}[]>([]);
+
+  readonly showLinkAction = computed(() => this.configActions().find(a => a.id === 'link')?.display ?? false);
+  readonly showLoadAction = computed(() => this.configActions().find(a => a.id === 'load')?.display ?? false);
+  readonly showUnloadAction = computed(() => this.configActions().find(a => a.id === 'unload')?.display ?? false);
+  readonly showMenuAction = computed(() => this.configActions().find(a => a.id === 'menu')?.display ?? false);
+  readonly showIngestMenuItem = computed(() => this.configActions().find(a => a.id === 'menu')?.menuItems?.find(m => m.id === 'ingest')?.display ?? false);
 
   readonly selected = output<IModel | null>();
   readonly actionTriggered = output<{ model: IModel | undefined; action: string }>();

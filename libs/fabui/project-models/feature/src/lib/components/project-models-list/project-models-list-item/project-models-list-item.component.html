@@ -20,7 +20,7 @@
   </div>
   <div fabuiRight>
     <div class="project-models--list-item-actions">
-      @if (configActions().find((action) => action.id === 'link')?.display) {
+      @if (showLinkAction()) {
         <a
           class="project-models--list-item-action-link"
           [routerLink]="['/projects', projectId(), 'viewer-3d']"
@@ -32,7 +32,7 @@
         </a>
       }
 
-      @if (configActions().find((action) => action.id === 'load')?.display) {
+      @if (showLoadAction()) {
         <div class="project-models--list-item-action-load">
           <modus-wc-button
             [color]="'tertiary'"
@@ -46,7 +46,7 @@
         </div>
       }
 
-      @if (configActions().find((action) => action.id === 'unload')?.display) {
+      @if (showUnloadAction()) {
         <div class="project-models--list-item-action-unload">
           <modus-wc-button
             [color]="'tertiary'"
@@ -60,7 +60,7 @@
         </div>
       }
 
-      @if (configActions().find((action) => action.id === 'menu')?.display) {
+      @if (showMenuAction()) {
         <modus-wc-dropdown-menu
           class="project-models--list-item-action-menu"
           [buttonColor]="'tertiary'"
@@ -79,11 +79,7 @@
           </div>
 
           <div slot="menu">
-            @if (
-              configActions()
-                .find((action) => action.id === 'menu')
-                ?.menuItems?.find((menuItem) => menuItem.id === 'ingest')?.display
-            ) {
+            @if (showIngestMenuItem()) {
               <modus-wc-menu-item
                 [label]="t('list.item.menu.ingest')"
                 [value]="'ingest'"
