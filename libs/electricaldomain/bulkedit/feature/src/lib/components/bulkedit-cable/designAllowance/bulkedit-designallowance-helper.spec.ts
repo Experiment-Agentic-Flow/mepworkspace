@@ -14,7 +14,11 @@ describe('bulkedit-designallowance-helper', () => {
 
   const createExpression = (filterValue: any, operation: string | null = null) => {
     const column = getTotalLengthColumn(translocoServiceMock);
-    return column.calculateFilterExpression?.(filterValue, operation) as ((rowData: any) => boolean) | null;
+    const calculateFilterExpression = column.calculateFilterExpression as
+      | ((value: any, selectedOperation: string | null, target?: string) => ((rowData: any) => boolean) | null)
+      | undefined;
+
+    return calculateFilterExpression?.(filterValue, operation) ?? null;
   };
 
   it('should return null when filter value is null', () => {
