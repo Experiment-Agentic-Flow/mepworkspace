@@ -6,7 +6,7 @@ import {
   ModusWcTextInputComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { WorkshopOverviewKanbanComponent } from './workshop-overview-kanban.component';
+import { LaneViewMode, WorkshopOverviewKanbanComponent } from './workshop-overview-kanban.component';
 import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 
 @Component({
@@ -29,10 +29,10 @@ export class WorkshopOverviewComponent {
 
   readonly showFilters = this.featureVisibility.isVisible('workshopOverviewFilters');
   readonly showBottlenecks = this.featureVisibility.isVisible('workshopOverviewBottlenecks');
-  readonly showDetailPanel = this.featureVisibility.isVisible('workshopOverviewDetailPanel');
   readonly showKanban = this.featureVisibility.isVisible('workshopOverviewKanban');
 
   workshopSlug = signal('all');
+  laneViewMode = signal<LaneViewMode>('in-progress');
   searchTerm = signal('');
   selectedWorkAreaSlug = signal<string | null>(null);
   workPackageCount = signal(0);
@@ -57,5 +57,9 @@ export class WorkshopOverviewComponent {
 
   onWorkPackageCountChange(count: number): void {
     this.workPackageCount.set(count);
+  }
+
+  onLaneViewModeClick(mode: LaneViewMode): void {
+    this.laneViewMode.set(mode);
   }
 }

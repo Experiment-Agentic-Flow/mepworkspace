@@ -18,9 +18,28 @@
   .filter-toolbar-main {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 0.75rem;
     padding: 0.75rem 1rem;
+    flex-wrap: nowrap;
+  }
+
+  .filter-toolbar-leading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1 1 auto;
+    min-width: 0;
     flex-wrap: wrap;
+  }
+
+  .filter-toolbar-trailing {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    margin-left: auto;
+    padding-left: 0.5rem;
   }
 
   // View toggle group
@@ -31,8 +50,8 @@
 
   // Search input wrapper
   .search-input-wrapper {
-    flex: 1;
-    min-width: 200px;
+    flex: 0 1 320px;
+    min-width: 160px;
     max-width: 320px;
 
     modus-wc-text-input {
@@ -40,9 +59,53 @@
     }
   }
 
+  .status-filter-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .status-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.5rem;
+    padding: 0 0.55rem;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fab-color-text-secondary, #6a6e79);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background 140ms ease,
+      color 140ms ease,
+      box-shadow 140ms ease;
+
+    &:hover:not(.active) {
+      color: var(--fab-color-text-primary, #252a2e);
+      background: color-mix(in srgb, var(--modus-wc-color-primary, #0063a3) 8%, white);
+    }
+
+    &.active {
+      background: var(--modus-wc-color-primary, #0063a3);
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--modus-wc-color-primary, #0063a3);
+      outline-offset: 1px;
+    }
+  }
+
   // Work package count
   .count-text {
-    margin-left: auto;
     font-weight: 500;
     color: var(--modus-wc-color-gray-7, #585c65);
     font-size: 0.875rem;
@@ -56,7 +119,6 @@
     gap: 0.5rem;
     padding-left: 0.75rem;
     border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-    margin-left: 0.75rem;
 
     .selection-count {
       font-size: 0.875rem;
@@ -70,7 +132,14 @@
 @media (max-width: 768px) {
   .filter-toolbar {
     .filter-toolbar-main {
+      flex-wrap: wrap;
       gap: 0.5rem;
+    }
+
+    .filter-toolbar-trailing {
+      width: 100%;
+      justify-content: flex-end;
+      padding-left: 0;
     }
 
     .search-input-wrapper {

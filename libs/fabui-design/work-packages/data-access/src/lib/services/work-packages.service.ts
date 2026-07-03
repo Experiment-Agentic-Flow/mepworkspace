@@ -12,6 +12,9 @@ import {
   WorkPackageGroupSummary,
   DEFAULT_DEPARTMENT_STATUS,
   WorkPackageDepartmentStatus,
+  isReleasedToShopStatus,
+  syncWorkPackageReleasedFlag,
+  UNASSIGNED_ESTIMATED_HOURS_KEY,
 } from '../models/work-package.model';
 import { Project } from '../models/project.model';
 import { Workshop } from '../models/workshop.model';
@@ -24,6 +27,7 @@ import {
   MOCK_TRIMBLE_GATE_MS,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { MOCK_PROJECTS } from '../mock-data/work-packages.mock';
+import { WORK_PACKAGE_SEED_PROFILES } from '../mock-data/work-package-seed-profiles';
 import { ShopStructureService } from './shop-structure.service';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- localAuthBypass fast-path mirrors mock-database.data.ts precedent
 import { environment } from 'apps/fabui-design/src/environments/environment';
@@ -68,6 +72,10 @@ export interface WorkPackageFilter {
   fabricationStartDateTo?: string | null;
   /** Filter by released to shop status: true = released only, false = not released only, undefined = all */
   isReleasedToShop?: boolean;
+  /** Filter by on-hold condition flag */
+  isOnHold?: boolean;
+  /** Filter by at-risk condition flag */
+  isAtRisk?: boolean;
   /** Filter by assignment status: true = assigned to workshop, false = unassigned, undefined = all */
   isAssigned?: boolean;
   /** Project metadata filters (master list only) */
@@ -145,11 +153,16 @@ export class WorkPackagesService {
     let priority = 1;
     for (const seed of MODEL_WP_SEED) {
       for (const fabWp of seed.workPackages) {
-        list.push({
-          ...mapFabItemToWorkPackage(fabWp, seed.projectId),
-          priority: priority++,
-          departmentStatus: { ...DEFAULT_DEPARTMENT_STATUS },
-        });
+        const mapped = mapFabItemToWorkPackage(fabWp, seed.projectId);
+        list.push(
+          syncWorkPackageReleasedFlag({
+            ...mapped,
+            priority: priority++,
+            departmentStatus: { ...DEFAULT_DEPARTMENT_STATUS },
+            isOnHold: mapped.isOnHold ?? false,
+            isAtRisk: mapped.isAtRisk ?? false,
+          })
+        );
       }
     }
     return list;
@@ -166,7 +179,7 @@ export class WorkPackagesService {
 
   constructor() {
     const raw = WorkPackagesService.buildInitialWorkPackagesFromRegistry();
-    this.workPackagesSignal.set(this.applyPrototypeAutoReleasedPipeShop(raw));
+    this.workPackagesSignal.set(this.applyPrototypeSeedProfiles(raw));
 
     // In local auth-bypass mode there is no TC token, so the gate would sit
     // undefined for the full MOCK_TRIMBLE_GATE_MS before the timeout fires.
@@ -219,32 +232,65 @@ export class WorkPackagesService {
   }
 
   /**
-   * Prototype seed: Pipe Shop work packages load already released (with routing-based work areas)
-   * so prioritize/board views show real columns without a manual bulk release.
+   * Prototype seed: apply curated status/work-area profiles, then auto-release remaining pipe-shop drafts.
    */
-  private applyPrototypeAutoReleasedPipeShop(packages: WorkPackage[]): WorkPackage[] {
+  private applyPrototypeSeedProfiles(packages: WorkPackage[]): WorkPackage[] {
     const now = new Date();
     return packages.map((wp) => {
+      const profile = WORK_PACKAGE_SEED_PROFILES[wp.id];
+      if (profile) {
+        const workAreaSlugs = profile.workAreaSlugs ?? this.calculateAutoWorkAreaAssignments(wp);
+        const workshopAssignments =
+          workAreaSlugs.length > 0
+            ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now)
+            : wp.workshopAssignments;
+        const released = isReleasedToShopStatus(profile.status);
+        return syncWorkPackageReleasedFlag({
+          ...wp,
+          status: profile.status,
+          isOnHold: profile.isOnHold ?? false,
+          isAtRisk: profile.isAtRisk ?? false,
+          progress: profile.progress ?? wp.progress,
+          workAreaSlugs,
+          workshopAssignments,
+          departmentStatus: profile.departmentStatus ?? this.seedDemoDepartmentStatus(wp.id),
+          seedAssemblyProgress: profile.assemblyProgress ?? wp.seedAssemblyProgress,
+          estimatedHoursByWorkArea: {
+            ...(profile.estimatedHoursByWorkArea ?? {}),
+            ...(wp.estimatedHoursByWorkArea ?? {}),
+          },
+          releasedAt: released ? wp.releasedAt ?? now : undefined,
+          releasedBy: released ? wp.releasedBy ?? 'Prototype' : undefined,
+        });
+      }
+
       const isPipeShop = wp.workshopAssignments.some(
         (a) => a.workshopSlug === PROTOTYPE_AUTO_RELEASE_WORKSHOP_SLUG
       );
-      if (!isPipeShop || wp.isReleasedToShop || !wp.dueDate) {
-        return wp;
+      if (!isPipeShop || isReleasedToShopStatus(wp.status) || !wp.dueDate) {
+        return syncWorkPackageReleasedFlag({
+          ...wp,
+          isOnHold: wp.isOnHold ?? false,
+          isAtRisk: wp.isAtRisk ?? false,
+        });
       }
+
       const workAreaSlugs = this.calculateAutoWorkAreaAssignments(wp);
       const workshopAssignments =
         workAreaSlugs.length > 0
           ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now)
           : [];
-      return {
+      return syncWorkPackageReleasedFlag({
         ...wp,
-        isReleasedToShop: true,
+        status: 'Released to Shop',
         releasedAt: now,
         releasedBy: 'Prototype',
         workAreaSlugs,
         workshopAssignments,
         departmentStatus: this.seedDemoDepartmentStatus(wp.id),
-      };
+        isOnHold: false,
+        isAtRisk: false,
+      });
     });
   }
 
@@ -516,9 +562,12 @@ export class WorkPackagesService {
       createdAt: now,
       updatedAt: now,
       isReleasedToShop: false,
+      isOnHold: false,
+      isAtRisk: false,
       groupCount: 0,
       groups: [],
       departmentStatus: { ...DEFAULT_DEPARTMENT_STATUS },
+      estimatedHoursByWorkArea: {},
     };
 
     this.workPackagesSignal.set([newWp, ...packages]);
@@ -541,11 +590,11 @@ export class WorkPackagesService {
       return this.simulateDelay(undefined);
     }
 
-    const updated = {
+    const updated = syncWorkPackageReleasedFlag({
       ...packages[index],
       status,
       updatedAt: new Date(),
-    };
+    });
 
     const newPackages = [...packages];
     newPackages[index] = updated;
@@ -577,6 +626,41 @@ export class WorkPackagesService {
     // Reorder other packages to maintain unique priorities
     this.reorderPriorities(newPackages, id, newPriority);
 
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated);
+  }
+
+  /**
+   * Update estimated hours for a work package in a board column context.
+   */
+  updateEstimatedHours(
+    id: string,
+    workAreaSlug: string | undefined,
+    hours: number
+  ): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const key = workAreaSlug ?? UNASSIGNED_ESTIMATED_HOURS_KEY;
+    const normalizedHours = Math.max(0, Math.round(hours));
+    const existing = packages[index].estimatedHoursByWorkArea ?? {};
+
+    const updated = {
+      ...packages[index],
+      estimatedHoursByWorkArea: {
+        ...existing,
+        [key]: normalizedHours,
+      },
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
     this.workPackagesSignal.set(newPackages);
 
     return this.simulateDelay(updated);
@@ -912,7 +996,7 @@ export class WorkPackagesService {
       }
 
       // Skip if already released
-      if (wp.isReleasedToShop) {
+      if (isReleasedToShopStatus(wp.status)) {
         skippedIds.push(wp.id);
         return wp;
       }
@@ -924,15 +1008,13 @@ export class WorkPackagesService {
       }
 
       successIds.push(wp.id);
-      return {
+      return syncWorkPackageReleasedFlag({
         ...wp,
-        isReleasedToShop: true,
         releasedAt: now,
         releasedBy: 'Manager',
-        // Also set status to Ready if it was Draft
-        status: wp.status === 'Draft' ? ('Ready' as WorkPackageStatus) : wp.status,
+        status: 'Released to Shop',
         updatedAt: now,
-      };
+      });
     });
 
     this.workPackagesSignal.set(newPackages);
@@ -962,7 +1044,7 @@ export class WorkPackagesService {
         return wp;
       }
 
-      if (wp.isReleasedToShop) {
+      if (isReleasedToShopStatus(wp.status)) {
         skippedIds.push(wp.id);
         return wp;
       }
@@ -985,16 +1067,15 @@ export class WorkPackagesService {
         unassignedCount += 1;
       }
 
-      return {
+      return syncWorkPackageReleasedFlag({
         ...wp,
-        isReleasedToShop: true,
         releasedAt: now,
         releasedBy: 'Manager',
-        status: wp.status === 'Draft' ? ('Ready' as WorkPackageStatus) : wp.status,
+        status: 'Released to Shop',
         workAreaSlugs,
         workshopAssignments,
         updatedAt: now,
-      };
+      });
     });
 
     this.workPackagesSignal.set(newPackages);
@@ -1024,19 +1105,19 @@ export class WorkPackagesService {
       }
 
       // Skip if not released
-      if (!wp.isReleasedToShop) {
+      if (!isReleasedToShopStatus(wp.status)) {
         skippedIds.push(wp.id);
         return wp;
       }
 
       successIds.push(wp.id);
-      return {
+      return syncWorkPackageReleasedFlag({
         ...wp,
-        isReleasedToShop: false,
+        status: 'Ready for Fab',
         releasedAt: undefined,
         releasedBy: undefined,
         updatedAt: now,
-      };
+      });
     });
 
     this.workPackagesSignal.set(newPackages);
@@ -1066,7 +1147,7 @@ export class WorkPackagesService {
       successIds.push(wp.id);
       return {
         ...wp,
-        status: 'Hold' as WorkPackageStatus,
+        isOnHold: true,
         updatedAt: new Date(),
       };
     });
@@ -1095,11 +1176,11 @@ export class WorkPackagesService {
       }
 
       successIds.push(wp.id);
-      return {
+      return syncWorkPackageReleasedFlag({
         ...wp,
         status,
         updatedAt: new Date(),
-      };
+      });
     });
 
     this.workPackagesSignal.set(newPackages);
@@ -1147,6 +1228,7 @@ export class WorkPackagesService {
         workAreaSlugs: [],
         isSplit: true,
         splitFromId: originalId,
+        estimatedHoursByWorkArea: {},
         updatedAt: now,
       });
     }
@@ -1529,7 +1611,7 @@ export class WorkPackagesService {
 
       switch (filter.dueDateRange) {
         case 'overdue':
-          result = result.filter((wp) => wp.needByDate < now && wp.status !== 'Complete');
+          result = result.filter((wp) => wp.needByDate < now && wp.status !== 'Completed');
           break;
         case 'today': {
           const endOfDay = new Date(now);
@@ -1546,7 +1628,7 @@ export class WorkPackagesService {
           endOfWeek.setDate(endOfWeek.getDate() + 6);
           endOfWeek.setHours(23, 59, 59, 999);
           result = result.filter(
-            (wp) => wp.needByDate >= startOfWeek && wp.needByDate <= endOfWeek && wp.status !== 'Complete'
+            (wp) => wp.needByDate >= startOfWeek && wp.needByDate <= endOfWeek && wp.status !== 'Completed'
           );
           break;
         }
@@ -1636,6 +1718,14 @@ export class WorkPackagesService {
     // Filter by released to shop status
     if (filter.isReleasedToShop !== undefined) {
       result = result.filter((wp) => wp.isReleasedToShop === filter.isReleasedToShop);
+    }
+
+    if (filter.isOnHold !== undefined) {
+      result = result.filter((wp) => wp.isOnHold === filter.isOnHold);
+    }
+
+    if (filter.isAtRisk !== undefined) {
+      result = result.filter((wp) => wp.isAtRisk === filter.isAtRisk);
     }
 
     // Filter by assignment status (has work area or workshop assignments)

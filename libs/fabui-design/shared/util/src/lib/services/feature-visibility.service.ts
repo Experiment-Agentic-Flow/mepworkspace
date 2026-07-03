@@ -380,7 +380,7 @@ export const FLAG_DEFS: readonly FeatureFlagDefinition[] = [
   { key: 'workshopOverviewFilters', label: 'Workshop Overview — Filters', description: 'Shows the workshop selector and search bar at the top of the Workshop Overview page.', external: false },
   { key: 'workshopOverviewBottlenecks', label: 'Workshop Overview — Bottleneck Indicators', description: 'Highlights bottleneck work packages with a warning icon on the Workshop Overview list.', external: false },
   { key: 'workshopOverviewDetailPanel', label: 'Workshop Overview — Detail Panel', description: 'Enables the expandable detail panel on each work package card showing stats and assembly list.', external: false },
-  { key: 'workshopOverviewKanban', label: 'Workshop Overview — Stage Kanban', description: 'Shows a stage-based kanban board with in-progress work visible and queued items collapsed behind count badges.', external: false },
+  { key: 'workshopOverviewKanban', label: 'Workshop Overview — Stage Kanban', description: 'Shows a stage-based kanban board with a global Queued/In Progress toggle and collapsible checkpoint columns.', external: false },
   { key: 'settingsUsers', label: 'Settings — Users', description: 'Shows the Users page in the Users & Roles section.', external: false },
   { key: 'settingsRolesPermissions', label: 'Settings — Roles & Permissions', description: 'Shows the Roles & Permissions page in the Users & Roles section.', external: false },
   { key: 'settingsPermissionsMatrix', label: 'Settings — Permissions Matrix', description: 'Shows the Permissions Matrix page in the Users & Roles section.', external: false },

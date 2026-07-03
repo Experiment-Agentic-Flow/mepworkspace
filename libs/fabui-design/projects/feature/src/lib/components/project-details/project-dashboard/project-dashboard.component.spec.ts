@@ -153,9 +153,9 @@ describe('ProjectDashboardComponent', () => {
       expect(component.isOverdue({ status: 'In Progress' } as any)).toBe(false);
     });
 
-    it('should return false when status is Complete', () => {
+    it('should return false when status is Completed', () => {
       const pastDate = new Date('2020-01-01').toISOString();
-      expect(component.isOverdue({ needByDate: pastDate, status: 'Complete' } as any)).toBe(false);
+      expect(component.isOverdue({ needByDate: pastDate, status: 'Completed' } as any)).toBe(false);
     });
 
     it('should return true when needByDate is in the past and not complete', () => {
@@ -317,7 +317,7 @@ describe('ProjectDashboardComponent', () => {
         id: 'wp-1',
         name: 'WP',
         packageId: 'PKG-1',
-        status: 'Ready',
+        status: 'Ready for Fab',
       } as WorkPackage;
       component.openWorkPackageInViewer.subscribe(spy);
       component.onOpenWorkPackageInViewer(wp);

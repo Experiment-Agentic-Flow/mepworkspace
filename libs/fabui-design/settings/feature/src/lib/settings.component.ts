@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -55,6 +55,7 @@ import {
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { SettingsShopSetupNavigationService } from './settings-shop-setup-navigation.service';
 
 type SettingsSection =
   | 'profile'
@@ -307,6 +308,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private toastService = inject(MepToastService);
   private shopStructure = inject(ShopStructureService);
   private featureVisibilityService = inject(FeatureVisibilityService);
+  private shopSetupNav = inject(SettingsShopSetupNavigationService);
 
   // Mobile viewport detection (for full-width buttons on mobile)
   isMobileViewport = signal<boolean>(false);
@@ -332,6 +334,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.useIframeViewer.set(savedViewerMode === 'iframe');
     }
 
+    effect(() => {
+      const request = this.shopSetupNav.pending();
+      if (request) {
+        this.setActiveSection(request.section);
+      }
+    });
   }
 
   ngOnInit(): void {

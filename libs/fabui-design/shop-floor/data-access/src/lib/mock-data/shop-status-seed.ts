@@ -98,6 +98,32 @@ function daysAgo(days: number, hours = 0): string {
   return date.toISOString();
 }
 
+function copperFullyComplete(assemblyId: string, index: number): AssemblyCheckpointStatus[] {
+  return [
+    {
+      assemblyId,
+      checkpointId: 'cp-cutting',
+      status: 'Complete',
+      completedAt: daysAgo(6 + (index % 2), 2),
+      workerId: WORKERS[index % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-assembling',
+      status: 'Complete',
+      completedAt: daysAgo(4 + (index % 2), 4),
+      workerId: WORKERS[(index + 1) % WORKERS.length],
+    },
+    {
+      assemblyId,
+      checkpointId: 'cp-shipping',
+      status: 'Complete',
+      completedAt: daysAgo(1 + (index % 2), 6),
+      workerId: WORKERS[(index + 2) % WORKERS.length],
+    },
+  ];
+}
+
 function copperAtCutting(assemblyId: string, index: number): AssemblyCheckpointStatus[] {
   const modes: AssemblyCheckpointStatus['status'][] = ['Queued', 'InProgress', 'Complete'];
   const status = modes[index % modes.length];
@@ -343,8 +369,18 @@ function hangersAtShipping(assemblyId: string): AssemblyCheckpointStatus[] {
 
 function buildWorkPackageUnitCheckpointSeed(): WorkPackageUnitCheckpointStatus[] {
   return [
-    { workPackageId: 'wp-1779185468557-yuyt80', checkpointId: 'cp-cutting', status: 'Queued' },
-    { workPackageId: 'wp-1779186075419-a790nu', checkpointId: 'cp-cutting', status: 'Queued' },
+    {
+      workPackageId: 'wp-1779185468557-yuyt80',
+      checkpointId: 'cp-welding',
+      status: 'InProgress',
+      startedAt: daysAgo(0, 4),
+      workerId: WORKERS[1],
+    },
+    {
+      workPackageId: 'wp-1779186075419-a790nu',
+      checkpointId: 'cp-cutting',
+      status: 'Queued',
+    },
     {
       workPackageId: 'wp-1779187282100-ne5so6',
       checkpointId: 'cp-cutting',
@@ -355,9 +391,15 @@ function buildWorkPackageUnitCheckpointSeed(): WorkPackageUnitCheckpointStatus[]
     {
       workPackageId: 'wp-1779187392539-zd4um9',
       checkpointId: 'cp-shipping',
+      status: 'Complete',
+      completedAt: daysAgo(1, 4),
+      workerId: WORKERS[3],
+    },
+    {
+      workPackageId: 'wp-1779187887409-7fpsmt',
+      checkpointId: 'cp-assembling',
       status: 'Queued',
     },
-    { workPackageId: 'wp-1779187887409-7fpsmt', checkpointId: 'cp-assembling', status: 'Queued' },
     {
       workPackageId: 'wp-1779266168830-kx5slm',
       checkpointId: 'cp-fitting',
@@ -378,8 +420,9 @@ function buildWorkPackageUnitCheckpointSeed(): WorkPackageUnitCheckpointStatus[]
 function buildShopStatusSeed(): AssemblyCheckpointStatus[] {
   const seed: AssemblyCheckpointStatus[] = [];
 
-  // HWS-L4-001 (In Progress): spread across copper workflow
-  HWS_L4_001_ASSEMBLIES.slice(0, 5).forEach((id, index) => seed.push(...copperAtShipping(id, index)));
+  // HWS-L4-001 (In Progress): spread across copper workflow with more completed assemblies
+  HWS_L4_001_ASSEMBLIES.slice(0, 3).forEach((id, index) => seed.push(...copperFullyComplete(id, index)));
+  HWS_L4_001_ASSEMBLIES.slice(3, 5).forEach((id, index) => seed.push(...copperAtShipping(id, index + 3)));
   HWS_L4_001_ASSEMBLIES.slice(5, 13).forEach((id, index) => seed.push(...copperAtAssembling(id, index)));
   HWS_L4_001_ASSEMBLIES.slice(13, 20).forEach((id, index) => seed.push(...copperAtCutting(id, index)));
 
@@ -387,13 +430,13 @@ function buildShopStatusSeed(): AssemblyCheckpointStatus[] {
   HWR_L4_001_ASSEMBLIES.slice(0, 12).forEach((id, index) => seed.push(...copperAtCutting(id, index)));
   HWR_L4_001_ASSEMBLIES.slice(12, 15).forEach((id, index) => seed.push(...copperAtAssembling(id, index)));
 
-  // GAS-L4-001 (carbon steel): spread across fitting, welding, QA, and shipping
+  // GAS-L4-001 (carbon steel): spread across cutting, fitting, welding, QA, and shipping
   GAS_L4_001_ASSEMBLIES.slice(0, 1).forEach((id, index) => seed.push(...carbonSteelAtCutting(id, index)));
   GAS_L4_001_ASSEMBLIES.slice(1, 2).forEach((id, index) => seed.push(...carbonSteelAtFitting(id, index)));
-  GAS_L4_001_ASSEMBLIES.slice(2, 3).forEach((id, index) => seed.push(...carbonSteelAtWelding(id, index)));
-  GAS_L4_001_ASSEMBLIES.slice(3, 4).forEach((id, index) => seed.push(...carbonSteelAtQa(id, index)));
-  GAS_L4_001_ASSEMBLIES.slice(4, 6).forEach((id, index) => seed.push(...carbonSteelAtShipping(id, index)));
-  GAS_L4_001_ASSEMBLIES.slice(6, 8).forEach((id, index) => seed.push(...carbonSteelComplete(id, index)));
+  GAS_L4_001_ASSEMBLIES.slice(2, 4).forEach((id, index) => seed.push(...carbonSteelAtWelding(id, index)));
+  GAS_L4_001_ASSEMBLIES.slice(4, 6).forEach((id, index) => seed.push(...carbonSteelAtQa(id, index)));
+  GAS_L4_001_ASSEMBLIES.slice(6, 7).forEach((id, index) => seed.push(...carbonSteelAtShipping(id, index)));
+  GAS_L4_001_ASSEMBLIES.slice(7, 8).forEach((id, index) => seed.push(...carbonSteelComplete(id, index + 7)));
 
   // HNG-L4-001 (In Progress): hangers workflow at shipping
   HNG_L4_001_ASSEMBLIES.forEach((id) => seed.push(...hangersAtShipping(id)));

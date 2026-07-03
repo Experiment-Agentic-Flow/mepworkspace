@@ -2,7 +2,7 @@
   class="card"
   [class.selected]="isSelected()"
   [class.sibling-highlighted]="isSiblingHighlighted()"
-  [class.completed]="workPackage().status === 'Complete'"
+  [class.completed]="workPackage().status === 'Completed'"
   [class.compact]="compact()"
   [style.--project-color]="project()?.color || '#6a6e79'"
   (click)="onCardClick($event)"
@@ -91,6 +91,50 @@
             >
               {{ formatDate(workPackage().dueDate) }}
             </span>
+          </div>
+        }
+        @if (showEstimatedHours()) {
+          <div class="meta-line estimated-hours-line">
+            <div class="estimated-hours-container" #hoursEditorRoot>
+              <button
+                type="button"
+                class="estimated-hours-chip"
+                [attr.aria-label]="'Estimated hours: ' + estimatedHoursLabel"
+                [attr.aria-expanded]="showHoursEditor()"
+                (mousedown)="onHoursEditorMouseDown($event)"
+                (click)="onHoursChipClick($event)"
+              >
+                {{ estimatedHoursLabel }}
+              </button>
+              @if (showHoursEditor()) {
+                <div
+                  class="estimated-hours-editor"
+                  (mousedown)="onHoursEditorMouseDown($event)"
+                  (click)="$event.stopPropagation()"
+                  (keydown)="onHoursEditorKeydown($event)"
+                >
+                  <modus-wc-number-input
+                    #hoursNumberInput
+                    label="Estimated hours"
+                    [value]="draftHours().toString()"
+                    [min]="0"
+                    [step]="1"
+                    size="sm"
+                    (valueChange)="onHoursValueChange($event)"
+                    (inputChange)="onHoursValueChange($event)"
+                  ></modus-wc-number-input>
+                  <modus-wc-button
+                    variant="solid"
+                    color="primary"
+                    size="sm"
+                    custom-class="hours-save-btn"
+                    (buttonClick)="onHoursSaveClick($event)"
+                  >
+                    Save
+                  </modus-wc-button>
+                </div>
+              }
+            </div>
           </div>
         }
       </div>

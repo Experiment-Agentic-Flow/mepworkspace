@@ -33,6 +33,29 @@
         </div>
       }
 
+      @if (showKanban()) {
+        <div class="lane-toggle" role="group" aria-label="Work package lane view">
+          <button
+            type="button"
+            class="lane-toggle-btn"
+            [class.active]="laneViewMode() === 'queued'"
+            [attr.aria-pressed]="laneViewMode() === 'queued'"
+            (click)="onLaneViewModeClick('queued')"
+          >
+            Queued
+          </button>
+          <button
+            type="button"
+            class="lane-toggle-btn"
+            [class.active]="laneViewMode() === 'in-progress'"
+            [attr.aria-pressed]="laneViewMode() === 'in-progress'"
+            (click)="onLaneViewModeClick('in-progress')"
+          >
+            In progress
+          </button>
+        </div>
+      }
+
       <span class="count-text">
         {{ workPackageCount() }} work package{{ workPackageCount() === 1 ? '' : 's' }}
       </span>
@@ -47,7 +70,7 @@
         [workAreaSlug]="selectedWorkAreaSlug()"
         [searchTerm]="searchTerm()"
         [showBottlenecks]="showBottlenecks()"
-        [showDetailPanel]="showDetailPanel()"
+        [laneViewMode]="laneViewMode()"
         (workAreaSelected)="onKanbanWorkAreaSelected($event)"
         (workPackageCountChange)="onWorkPackageCountChange($event)"
       />

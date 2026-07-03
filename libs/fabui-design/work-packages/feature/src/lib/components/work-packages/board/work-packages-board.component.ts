@@ -26,9 +26,11 @@ import {
   WorkArea,
   Workshop,
   ShopStructureService,
+  sumEstimatedHoursForColumn,
+  formatEstimatedHoursLabel,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcIconComponent, ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackageCardComponent } from '../card/work-package-card.component';
 
 interface BoardColumn {
@@ -39,7 +41,7 @@ interface BoardColumn {
 @Component({
   selector: 'fabui-work-packages-board',
   standalone: true,
-  imports: [CommonModule, CdkDropListGroup, CdkDropList, CdkDrag, ModusWcIconComponent, WorkPackageCardComponent],
+  imports: [CommonModule, CdkDropListGroup, CdkDropList, CdkDrag, ModusWcIconComponent, ModusWcTooltipComponent, WorkPackageCardComponent],
   templateUrl: './work-packages-board.component.html',
   styleUrls: ['./work-packages-board.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,6 +66,7 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
   workAreaChange = output<{ id: string; workAreaSlug: string }>();
   splitPackage = output<string>();
   mergePackages = output<string[]>();
+  estimatedHoursChange = output<{ id: string; workAreaSlug?: string; hours: number }>();
 
   /** Active workshops available for selection on the board */
   readonly workshops = this.shopStructure.activeWorkshops;
@@ -285,6 +288,21 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
 
   onStatusChange(workPackage: WorkPackage, status: WorkPackageStatus): void {
     this.statusChange.emit({ id: workPackage.id, status });
+  }
+
+  onEstimatedHoursChange(id: string, workAreaSlug: string | undefined, hours: number): void {
+    this.estimatedHoursChange.emit({ id, workAreaSlug, hours });
+  }
+
+  columnHoursTotal(workPackages: WorkPackage[], workAreaSlug?: string): string {
+    return formatEstimatedHoursLabel(sumEstimatedHoursForColumn(workPackages, workAreaSlug));
+  }
+
+  columnHoursTooltip(workAreaName?: string): string {
+    if (workAreaName) {
+      return `Total estimated hours in ${workAreaName}. Sum of estimates on cards in this column.`;
+    }
+    return 'Total estimated hours for unassigned work packages. Sum of estimates on cards in this column.';
   }
 
   onDrop(event: CdkDragDrop<WorkPackage[]>, targetWorkAreaSlug: string): void {

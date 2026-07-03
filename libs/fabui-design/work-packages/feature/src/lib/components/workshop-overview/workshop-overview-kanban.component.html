@@ -29,66 +29,72 @@
         @for (stage of stageData(); track stage.checkpoint.id) {
           <div
             class="stage-column"
+            [class.stage-column--collapsed]="isStageCollapsed(stage)"
             [class.stage-column--empty]="isStageEmpty(stage)"
             [attr.aria-label]="stage.checkpoint.name"
           >
-            <div class="stage-header">
-              <span class="stage-name">{{ stage.checkpoint.name }}</span>
-              @if (stageTotalCount(stage) > 0) {
-                <span class="stage-count">{{ stageTotalCount(stage) }}</span>
-              }
-            </div>
+            @if (isStageCollapsed(stage)) {
+              <div
+                class="collapsed-strip"
+                [class.collapsed-strip--static]="isStageEmpty(stage)"
+                (click)="onCollapsedStripClick(stage)"
+              >
+                <span class="stage-name">{{ stage.checkpoint.name }}</span>
+                @if (stageTotalCount(stage) > 0) {
+                  <span class="stage-count">{{ stageTotalCount(stage) }}</span>
+                }
+              </div>
+            } @else {
+              <div class="stage-header">
+                <span class="stage-name">{{ stage.checkpoint.name }}</span>
+                <div class="stage-header-right">
+                  @if (stageTotalCount(stage) > 0) {
+                    <span class="stage-count">{{ stageTotalCount(stage) }}</span>
+                  }
+                  <button
+                    type="button"
+                    class="stage-collapse-btn"
+                    (click)="toggleStageCollapse(stage)"
+                    title="Collapse column"
+                  >
+                    <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
+                  </button>
+                </div>
+              </div>
 
-            @if (!isStageEmpty(stage)) {
-            <div class="stage-body">
-              @if (stage.queued.length > 0) {
-                <button
-                  type="button"
-                  class="queued-badge"
-                  [attr.aria-expanded]="isQueuedExpanded(stage.checkpoint.id)"
-                  (click)="toggleQueued(stage.checkpoint.id)"
-                >
-                  {{ stage.queued.length }} queued
-                  <modus-wc-icon
-                    [name]="isQueuedExpanded(stage.checkpoint.id) ? 'expand_more' : 'chevron_right'"
-                    size="xs"
-                    decorative
-                  ></modus-wc-icon>
-                </button>
-
-                @if (isQueuedExpanded(stage.checkpoint.id)) {
+              <div class="stage-body">
+                @if (laneViewMode() === 'queued') {
                   @for (card of stage.queued; track card.workPackage.id) {
                     <ng-container *ngTemplateOutlet="wpCard; context: { $implicit: card }" />
                   }
-                }
-              }
-
-              @for (card of stage.inProgress; track card.workPackage.id) {
-                <ng-container *ngTemplateOutlet="wpCard; context: { $implicit: card }" />
-              }
-
-              @if (stage.hold.length > 0) {
-                <button
-                  type="button"
-                  class="hold-badge"
-                  [attr.aria-expanded]="isHoldExpanded(stage.checkpoint.id)"
-                  (click)="toggleHold(stage.checkpoint.id)"
-                >
-                  {{ stage.hold.length }} on hold
-                  <modus-wc-icon
-                    [name]="isHoldExpanded(stage.checkpoint.id) ? 'expand_more' : 'chevron_right'"
-                    size="xs"
-                    decorative
-                  ></modus-wc-icon>
-                </button>
-
-                @if (isHoldExpanded(stage.checkpoint.id)) {
-                  @for (card of stage.hold; track card.workPackage.id) {
+                } @else {
+                  @for (card of stage.inProgress; track card.workPackage.id) {
                     <ng-container *ngTemplateOutlet="wpCard; context: { $implicit: card }" />
                   }
                 }
-              }
-            </div>
+
+                @if (stage.hold.length > 0) {
+                  <button
+                    type="button"
+                    class="hold-badge"
+                    [attr.aria-expanded]="isHoldExpanded(stage.checkpoint.id)"
+                    (click)="toggleHold(stage.checkpoint.id)"
+                  >
+                    {{ stage.hold.length }} on hold
+                    <modus-wc-icon
+                      [name]="isHoldExpanded(stage.checkpoint.id) ? 'expand_more' : 'chevron_right'"
+                      size="xs"
+                      decorative
+                    ></modus-wc-icon>
+                  </button>
+
+                  @if (isHoldExpanded(stage.checkpoint.id)) {
+                    @for (card of stage.hold; track card.workPackage.id) {
+                      <ng-container *ngTemplateOutlet="wpCard; context: { $implicit: card }" />
+                    }
+                  }
+                }
+              </div>
             }
           </div>
         }
@@ -102,176 +108,91 @@
 </section>
 
 <ng-template #wpCard let-card>
-  <article
-    class="wp-card"
-    [class.bottleneck]="showBottlenecks() && card.bottleneck"
-    [class.is-expanded]="isExpanded(card.workPackage.id)"
-    [class.wp-card--queued]="card.lane === 'queued'"
-    [class.wp-card--hold]="card.lane === 'hold'"
-    [style.--project-color]="card.projectColor"
-    [style.border-left-color]="card.projectColor"
-  >
-    <div
-      class="wp-card-summary"
-      [attr.role]="showDetailPanel() ? 'button' : null"
-      [attr.tabindex]="showDetailPanel() ? 0 : null"
-      [attr.aria-expanded]="showDetailPanel() ? isExpanded(card.workPackage.id) : null"
-      (click)="onCardClick(card.workPackage)"
-      (keydown.enter)="onCardEnterKey(card.workPackage)"
-      (keydown.space)="onCardSpaceKey($event, card.workPackage)"
+  @if (assemblyProgressFor(card.workPackage); as progress) {
+    <article
+      class="wp-card"
+      [class.bottleneck]="showBottlenecks() && card.bottleneck"
+      [class.wp-card--queued]="card.lane === 'queued'"
+      [class.wp-card--in-progress]="card.lane === 'in-progress'"
+      [class.wp-card--hold]="card.lane === 'hold'"
+      [style.--project-color]="card.projectColor"
+      [style.border-left-color]="card.projectColor"
     >
-      <div class="wp-card-main">
-        @if (showDetailPanel()) {
-          <modus-wc-icon
-            class="expand-icon"
-            [name]="isExpanded(card.workPackage.id) ? 'expand_more' : 'chevron_right'"
-            size="sm"
-            decorative
-          ></modus-wc-icon>
-        }
-        <div class="wp-identity">
-          <div class="wp-title-row">
-            @if (canOpenFocus(card.workPackage)) {
-              <button
-                type="button"
-                class="focus-link wp-id"
-                (click)="openInFocus(card.workPackage, $event)"
-              >
-                {{ card.workPackage.packageId }}
-              </button>
-            } @else {
-              <strong class="wp-id">{{ card.workPackage.packageId }}</strong>
-            }
-            @if (showBottlenecks() && card.bottleneck) {
-              <span class="bottleneck-mark" title="Bottleneck">
-                <modus-wc-icon name="warning" size="sm" decorative></modus-wc-icon>
-              </span>
-            }
-            <span class="wp-progress-pct">{{ card.workPackage.progress }}%</span>
-          </div>
-          <div class="wp-meta">
-            <div class="wp-meta-line">
-              <span class="meta-item">
-                <span class="meta-dot" [style.background-color]="card.projectColor"></span>
-                <span class="meta-text">{{ card.projectName }}</span>
-              </span>
-            </div>
-            <div class="wp-meta-line">
-              @if (card.workAreaName) {
-                <span class="meta-item">
-                  <span class="meta-dot" [style.background-color]="card.workAreaColor"></span>
-                  <span class="meta-text">{{ card.workAreaName }}</span>
+      <div class="wp-card-summary">
+        <div class="wp-card-main">
+          <div class="wp-identity">
+            <div class="wp-title-row">
+              @if (canOpenFocus(card.workPackage)) {
+                <button
+                  type="button"
+                  class="focus-link wp-id"
+                  (click)="openInFocus(card.workPackage, $event)"
+                >
+                  {{ card.workPackage.packageId }}
+                </button>
+              } @else {
+                <strong class="wp-id">{{ card.workPackage.packageId }}</strong>
+              }
+              @if (showBottlenecks() && card.bottleneck) {
+                <span class="bottleneck-mark" title="Bottleneck">
+                  <modus-wc-icon name="warning" size="sm" decorative></modus-wc-icon>
                 </span>
               }
             </div>
-            @if (assemblyCountFor(card.workPackage); as assemblyTotal) {
-              @if (assemblyTotal > 0) {
-                <div class="wp-meta-line">
+            <div class="wp-meta">
+              <div class="wp-meta-line">
+                <span class="meta-item">
+                  <span class="meta-dot" [style.background-color]="card.projectColor"></span>
+                  <span class="meta-text">{{ card.projectName }}</span>
+                </span>
+              </div>
+              <div class="wp-meta-line">
+                @if (card.workAreaName) {
                   <span class="meta-item">
-                    <span class="meta-text">{{ assemblyTotal }} assy</span>
+                    <span class="meta-dot" [style.background-color]="card.workAreaColor"></span>
+                    <span class="meta-text">{{ card.workAreaName }}</span>
+                  </span>
+                }
+              </div>
+              @if (card.dueLabel) {
+                <div class="wp-meta-line">
+                  <span
+                    class="meta-item meta-due"
+                    [class.due-overdue]="card.dueUrgency === 'overdue'"
+                    [class.due-urgent]="card.dueUrgency === 'urgent'"
+                  >
+                    <span class="meta-text">{{ card.dueLabel }}</span>
                   </span>
                 </div>
               }
-            }
-            @if (card.dueLabel) {
-              <div class="wp-meta-line">
-                <span
-                  class="meta-item meta-due"
-                  [class.due-overdue]="card.dueUrgency === 'overdue'"
-                  [class.due-urgent]="card.dueUrgency === 'urgent'"
+            </div>
+            @if (wpSecondaryLabel(card.workPackage); as secondary) {
+              @if (canOpenFocus(card.workPackage)) {
+                <button
+                  type="button"
+                  class="focus-link wp-name"
+                  (click)="openInFocus(card.workPackage, $event)"
                 >
-                  <span class="meta-text">{{ card.dueLabel }}</span>
-                </span>
-              </div>
+                  {{ secondary }}
+                </button>
+              } @else {
+                <span class="wp-name">{{ secondary }}</span>
+              }
             }
-          </div>
-          @if (wpSecondaryLabel(card.workPackage); as secondary) {
-            @if (canOpenFocus(card.workPackage)) {
-              <button
-                type="button"
-                class="focus-link wp-name"
-                (click)="openInFocus(card.workPackage, $event)"
-              >
-                {{ secondary }}
-              </button>
-            } @else {
-              <span class="wp-name">{{ secondary }}</span>
-            }
-          }
-        </div>
-      </div>
-
-      <div class="wp-card-status">
-        <fabui-work-package-department-status
-          [status]="card.workPackage.departmentStatus"
-          [minimal]="true"
-        />
-      </div>
-    </div>
-
-    <div class="wp-progress" aria-hidden="true">
-      <div
-        class="wp-progress-fill"
-        [style.width.%]="card.workPackage.progress"
-        [class.complete]="card.workPackage.progress >= 100"
-      ></div>
-    </div>
-
-    @if (showDetailPanel() && isExpanded(card.workPackage.id)) {
-      <div class="wp-card-details">
-        <div class="detail-stats">
-          <div class="stat-item">
-            <span class="stat-label">Assemblies</span>
-            <span class="stat-value">{{ assemblyCountFor(card.workPackage) }}</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Progress</span>
-            <span class="stat-value">{{ card.workPackage.progress }}%</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Priority</span>
-            <span class="stat-value">P{{ card.workPackage.priority }}</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Completed</span>
-            <span class="stat-value">{{ card.workPackage.completedItems }}/{{ card.workPackage.totalItems }}</span>
           </div>
         </div>
 
-        <fabui-work-package-department-status
-          [status]="card.workPackage.departmentStatus"
-          [compact]="true"
-        />
-
-        @if (getAssemblies(card.workPackage).length > 0) {
-          <div
-            class="assembly-list"
-            role="list"
-            [attr.aria-label]="'Assemblies for ' + card.workPackage.packageId"
-          >
-            @for (assy of getAssemblies(card.workPackage); track assy.id) {
-              <div class="assembly-row" role="listitem">
-                @if (canOpenFocus(card.workPackage)) {
-                  <button
-                    type="button"
-                    class="focus-link assy-name"
-                    (click)="openAssemblyInFocus(card.workPackage, assy.id, $event)"
-                  >
-                    {{ assy.name }}
-                  </button>
-                } @else {
-                  <span class="assy-name">{{ assy.name }}</span>
-                }
-                <span class="assy-checkpoint">{{ assy.checkpointName }} · {{ assy.status }}</span>
-              </div>
-            }
+        <div class="wp-assembly-progress">
+          <div class="wp-progress" aria-hidden="true">
+            <div
+              class="wp-progress-fill"
+              [style.width.%]="progress.percent"
+              [class.complete]="progress.percent >= 100"
+            ></div>
           </div>
-        } @else {
-          <p class="detail-hint">
-            No linked assemblies yet. Open the work package in focus view to inspect model scope.
-          </p>
-        }
+          <span class="wp-progress-label">{{ progress.completed }}/{{ progress.total }} assy</span>
+        </div>
       </div>
-    }
-  </article>
+    </article>
+  }
 </ng-template>

@@ -1400,11 +1400,10 @@ export class BomGridComponent implements OnInit, OnDestroy {
       shipped: '#8e44ad',
       installed: '#27ae60',
       'Draft': '#6a6e79',
-      'Ready': '#0063a3',
+      'Ready for Fab': '#0891b2',
+      'Released to Shop': '#0063a3',
       'In Progress': '#e49325',
-      'At Risk': '#e74c3c',
-      'Complete': '#1e8e3e',
-      'Hold': '#8e44ad',
+      'Completed': '#1e8e3e',
     };
     return colors[status] || '#6a6e79';
   }
@@ -1420,11 +1419,10 @@ export class BomGridComponent implements OnInit, OnDestroy {
       shipped: 'secondary',
       installed: 'success',
       'Draft': 'tertiary',
-      'Ready': 'primary',
+      'Ready for Fab': 'tertiary',
+      'Released to Shop': 'primary',
       'In Progress': 'warning',
-      'At Risk': 'danger',
-      'Complete': 'success',
-      'Hold': 'secondary',
+      'Completed': 'success',
     };
     return colorMap[status] || 'tertiary';
   }

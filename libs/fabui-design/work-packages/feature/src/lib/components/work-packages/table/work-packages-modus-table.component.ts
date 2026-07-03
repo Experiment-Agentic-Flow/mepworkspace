@@ -23,6 +23,7 @@ import {
   STATUS_CONFIG,
   MATERIAL_COLORS,
   Material,
+  isReleasedToShopStatus,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop, WorkArea, ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-department-status.component';
@@ -135,10 +136,6 @@ export class WorkPackagesModusTableComponent {
         case 'dueDate':
           aVal = a.dueDate ? new Date(a.dueDate).getTime() : 0;
           bVal = b.dueDate ? new Date(b.dueDate).getTime() : 0;
-          break;
-        case 'progress':
-          aVal = a.totalItems ? a.completedItems / a.totalItems : 0;
-          bVal = b.totalItems ? b.completedItems / b.totalItems : 0;
           break;
         default:
           return 0;
@@ -281,9 +278,8 @@ export class WorkPackagesModusTableComponent {
     return MATERIAL_COLORS[material as Material] || '#6b7280';
   }
 
-  getProgress(wp: WorkPackage): number {
-    if (!wp.totalItems) return 0;
-    return Math.round((wp.completedItems / wp.totalItems) * 100);
+  showWorkflowStatus(wp: WorkPackage): boolean {
+    return isReleasedToShopStatus(wp.status);
   }
 
   formatDate = formatDateHelper;

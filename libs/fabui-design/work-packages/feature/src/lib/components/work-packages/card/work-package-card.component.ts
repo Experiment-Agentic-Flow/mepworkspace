@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -6,11 +6,13 @@ import {
   ModusWcProgressComponent,
   ModusWcIconComponent,
   ModusWcTooltipComponent,
+  ModusWcNumberInputComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   formatDateCompact as formatDateCompactHelper,
   isPastDue as isPastDueHelper,
   FeatureVisibilityService,
+  extractModusValue,
 } from '@hcworkspace/fabui-design/shared/util';
 import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import {
@@ -22,6 +24,8 @@ import {
   Project,
   ShopStructureService,
   canOpenWorkPackageFocusView,
+  getEstimatedHoursForArea,
+  formatEstimatedHoursLabel,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-department-status.component';
 
@@ -35,6 +39,7 @@ import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-dep
     ModusWcProgressComponent,
     ModusWcIconComponent,
     ModusWcTooltipComponent,
+    ModusWcNumberInputComponent,
     WorkPackageDepartmentStatusComponent,
   ],
   templateUrl: './work-package-card.component.html',
@@ -44,6 +49,19 @@ import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-dep
 export class WorkPackageCardComponent {
   private shopStructure = inject(ShopStructureService);
   private readonly featureVisibility = inject(FeatureVisibilityService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly hoursEditorRoot = viewChild<ElementRef<HTMLElement>>('hoursEditorRoot');
+  private readonly hoursNumberInput = viewChild<ElementRef<HTMLElement>>('hoursNumberInput');
+  private documentClickListener: ((event: MouseEvent) => void) | null = null;
+  private documentClickListenerTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.clearDocumentClickListenerTimer();
+      this.detachDocumentClickListener();
+    });
+  }
 
   workPackage = input.required<WorkPackage>();
   project = input<Project | undefined>(undefined);
@@ -51,6 +69,10 @@ export class WorkPackageCardComponent {
   showCheckbox = input(true); // Set to false in Prioritize view
   /** Lighter, denser layout for prioritization board (matches workshop overview cards). */
   compact = input(false);
+  /** Show estimated hours chip (prioritization board only). */
+  showEstimatedHours = input(false);
+  /** Work area column context for per-area hour estimates. */
+  boardWorkAreaSlug = input<string | undefined>(undefined);
 
   // Multi-workshop support: indicates which instance this is (e.g., 1 of 2)
   instanceIndex = input(0); // 0-based index of this instance
@@ -72,8 +94,11 @@ export class WorkPackageCardComponent {
   highlightSiblings = output<string>(); // Emits work package ID to highlight siblings
   splitRequested = output<string>(); // Emits work package ID to split
   mergeRequested = output<string>(); // Emits work package ID to start merge
+  estimatedHoursChange = output<number>();
 
   showStatusDropdown = signal(false);
+  showHoursEditor = signal(false);
+  draftHours = signal(0);
 
   get statusConfig() {
     const wp = this.workPackage();
@@ -128,6 +153,14 @@ export class WorkPackageCardComponent {
 
   get tagsOverflow(): number {
     return Math.max(0, this.generalTags.length - 2);
+  }
+
+  get estimatedHoursLabel(): string {
+    return formatEstimatedHoursLabel(this.currentEstimatedHours);
+  }
+
+  get currentEstimatedHours(): number {
+    return getEstimatedHoursForArea(this.workPackage(), this.boardWorkAreaSlug());
   }
 
   getMaterialColor(material: Material): string {
@@ -195,6 +228,165 @@ export class WorkPackageCardComponent {
     if (this.workPackage().status !== status) {
       this.statusChange.emit(status);
     }
+  }
+
+  onHoursChipClick(event: MouseEvent): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (this.showHoursEditor()) {
+      return;
+    }
+    this.draftHours.set(this.currentEstimatedHours);
+    this.showHoursEditor.set(true);
+    this.scheduleDocumentClickListener();
+  }
+
+  onHoursEditorMouseDown(event: MouseEvent): void {
+    event.stopPropagation();
+  }
+
+  private scheduleDocumentClickListener(): void {
+    this.clearDocumentClickListenerTimer();
+    this.detachDocumentClickListener();
+    this.documentClickListenerTimer = setTimeout(() => {
+      this.documentClickListenerTimer = null;
+      if (!this.showHoursEditor()) {
+        return;
+      }
+      this.documentClickListener = (event: MouseEvent) => this.onDocumentClick(event);
+      document.addEventListener('click', this.documentClickListener, true);
+    }, 0);
+  }
+
+  private onDocumentClick(event: MouseEvent): void {
+    if (!this.showHoursEditor()) {
+      this.detachDocumentClickListener();
+      return;
+    }
+
+    const container = this.hoursEditorRoot()?.nativeElement;
+    if (!container) {
+      return;
+    }
+
+    const clickedInside = event.composedPath().some(
+      (node) => node === container || (node instanceof Node && container.contains(node))
+    );
+
+    if (!clickedInside) {
+      this.closeHoursEditor();
+    }
+  }
+
+  private clearDocumentClickListenerTimer(): void {
+    if (this.documentClickListenerTimer != null) {
+      clearTimeout(this.documentClickListenerTimer);
+      this.documentClickListenerTimer = null;
+    }
+  }
+
+  private detachDocumentClickListener(): void {
+    if (this.documentClickListener) {
+      document.removeEventListener('click', this.documentClickListener, true);
+      this.documentClickListener = null;
+    }
+  }
+
+  onHoursValueChange(event: CustomEvent<number | string> | Event): void {
+    const parsed = this.parseModusHours(event);
+    if (parsed === 0 && this.draftHours() > 0 && this.isEmptyModusHoursEvent(event)) {
+      return;
+    }
+    this.draftHours.set(parsed);
+  }
+
+  private isEmptyModusHoursEvent(event: CustomEvent<unknown> | Event): boolean {
+    if (!(event instanceof CustomEvent)) {
+      return false;
+    }
+    const raw = extractModusValue(event as CustomEvent<string>);
+    if (raw === '' || raw === '0') {
+      return true;
+    }
+    const detail = event.detail;
+    return detail == null || detail === '';
+  }
+
+  private parseModusHours(event: CustomEvent<unknown> | Event): number {
+    const fromModusValue = extractModusValue(event as CustomEvent<string>);
+    if (fromModusValue !== '') {
+      return this.normalizeHours(fromModusValue);
+    }
+
+    if (event instanceof CustomEvent) {
+      const detail = event.detail;
+      if (detail != null && typeof detail === 'object' && 'value' in detail) {
+        const value = (detail as { value: unknown }).value;
+        if (value != null && value !== '') {
+          return this.normalizeHours(value);
+        }
+      }
+      if (typeof detail === 'number' || typeof detail === 'string') {
+        return this.normalizeHours(detail);
+      }
+    }
+
+    const target = event.target as HTMLInputElement | null;
+    return this.normalizeHours(target?.value);
+  }
+
+  private readHoursEditorValue(): number {
+    const host = this.hoursNumberInput()?.nativeElement;
+    if (host) {
+      const elementValue = (host as HTMLElement & { value?: string | number }).value;
+      if (elementValue != null && elementValue !== '') {
+        return this.normalizeHours(elementValue);
+      }
+
+      const shadowInput = host.shadowRoot?.querySelector('input');
+      if (shadowInput?.value != null && shadowInput.value !== '') {
+        return this.normalizeHours(shadowInput.value);
+      }
+    }
+
+    return this.normalizeHours(this.draftHours());
+  }
+
+  private normalizeHours(raw: unknown): number {
+    if (typeof raw === 'number') {
+      return Number.isFinite(raw) ? Math.max(0, Math.round(raw)) : 0;
+    }
+    const parsed = Number.parseInt(String(raw ?? ''), 10);
+    return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+  }
+
+  onHoursEditorKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      this.closeHoursEditor();
+    } else if (event.key === 'Enter') {
+      event.stopPropagation();
+      event.preventDefault();
+      this.commitEstimatedHours();
+    }
+  }
+
+  onHoursSaveClick(event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    this.commitEstimatedHours();
+  }
+
+  private closeHoursEditor(): void {
+    this.clearDocumentClickListenerTimer();
+    this.detachDocumentClickListener();
+    this.showHoursEditor.set(false);
+  }
+
+  private commitEstimatedHours(): void {
+    const hours = this.readHoursEditorValue();
+    this.closeHoursEditor();
+    this.estimatedHoursChange.emit(hours);
   }
 
   onCardClick(event?: MouseEvent): void {

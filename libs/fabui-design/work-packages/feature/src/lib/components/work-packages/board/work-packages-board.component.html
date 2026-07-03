@@ -38,12 +38,18 @@
               <span class="collapsed-strip-color" style="background-color: var(--modus-wc-color-error)"></span>
               <span class="collapsed-strip-name">Unassigned</span>
               <span class="package-count">{{ unassignedPackages().length }}</span>
+              <modus-wc-tooltip [content]="columnHoursTooltip()">
+                <span class="column-hours-total" tabindex="0">{{ columnHoursTotal(unassignedPackages()) }}</span>
+              </modus-wc-tooltip>
             </div>
           } @else {
             <div class="column-header">
               <div class="column-header-left">
                 <h3>Unassigned</h3>
                 <span class="package-count">{{ unassignedPackages().length }}</span>
+                <modus-wc-tooltip [content]="columnHoursTooltip()">
+                  <span class="column-hours-total" tabindex="0">{{ columnHoursTotal(unassignedPackages()) }}</span>
+                </modus-wc-tooltip>
               </div>
               <div class="column-header-right">
                 <button
@@ -77,12 +83,14 @@
                   [isSiblingHighlighted]="isSiblingHighlighted(wp)"
                   [isInUnassignedColumn]="true"
                   [canMerge]="canMergeWP(wp)"
+                  [showEstimatedHours]="true"
                   (cardClick)="onCardClick(wp, $event)"
                   (focusActivate)="primaryActivate.emit(wp)"
                   (statusChange)="onStatusChange(wp, $event)"
                   (highlightSiblings)="onHighlightSiblings($event)"
                   (splitRequested)="onSplitRequested($event)"
                   (mergeRequested)="onMergeRequested($event)"
+                  (estimatedHoursChange)="onEstimatedHoursChange(wp.id, undefined, $event)"
                 />
               }
             </div>
@@ -98,6 +106,11 @@
               <span class="collapsed-strip-color" [style.background-color]="column.workArea.color"></span>
               <span class="collapsed-strip-name">{{ column.workArea.name }}</span>
               <span class="package-count">{{ column.workPackages.length }}</span>
+              <modus-wc-tooltip [content]="columnHoursTooltip(column.workArea.name)">
+                <span class="column-hours-total" tabindex="0">{{
+                  columnHoursTotal(column.workPackages, column.workArea.slug)
+                }}</span>
+              </modus-wc-tooltip>
             </div>
           } @else {
             <div class="column-header">
@@ -107,6 +120,11 @@
               </div>
               <div class="column-header-right">
                 <span class="package-count">{{ column.workPackages.length }}</span>
+                <modus-wc-tooltip [content]="columnHoursTooltip(column.workArea.name)">
+                  <span class="column-hours-total" tabindex="0">{{
+                    columnHoursTotal(column.workPackages, column.workArea.slug)
+                  }}</span>
+                </modus-wc-tooltip>
                 <button
                   class="column-collapse-btn"
                   (click)="toggleColumnCollapse(column.workArea.slug)"
@@ -136,10 +154,13 @@
                   [splitIndex]="getSplitIndex(wp)"
                   [totalSplitSiblings]="getTotalSplitSiblings(wp)"
                   [isSiblingHighlighted]="isSiblingHighlighted(wp)"
+                  [showEstimatedHours]="true"
+                  [boardWorkAreaSlug]="column.workArea.slug"
                   (cardClick)="onCardClick(wp, $event)"
                   (focusActivate)="primaryActivate.emit(wp)"
                   (statusChange)="onStatusChange(wp, $event)"
                   (highlightSiblings)="onHighlightSiblings($event)"
+                  (estimatedHoursChange)="onEstimatedHoursChange(wp.id, column.workArea.slug, $event)"
                 />
               }
 

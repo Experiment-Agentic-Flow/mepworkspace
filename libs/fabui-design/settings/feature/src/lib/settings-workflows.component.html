@@ -9,12 +9,22 @@
   </div>
 
   @if (showCheckpointPool()) {
-    <section class="settings-panel">
+    <section id="checkpoint-pool-section" class="settings-panel">
       <header class="panel-header">
-        <h3>Checkpoint Pool</h3>
-        <p>Turn checkpoints on or off for the whole shop. Only enabled steps can be used in workflows.</p>
+        <div class="panel-header-main">
+          <h3>Checkpoint Pool</h3>
+          <p>Turn checkpoints on or off for the whole shop. Only enabled steps can be used in workflows.</p>
+        </div>
       </header>
       <fabui-settings-checkpoint-pool />
+      @if (canOpenShopStructure()) {
+        <div class="panel-nav">
+          <button type="button" class="pool-chip pool-chip-nav" (click)="openShopStructureOverview()">
+            <modus-wc-icon name="launch" size="xs" decorative></modus-wc-icon>
+            Manage per work area in Shop Structure
+          </button>
+        </div>
+      }
     </section>
   }
 
@@ -48,6 +58,12 @@
                 }
               </span>
             </div>
+            @if (canOpenShopStructure()) {
+              <button type="button" class="pool-chip pool-chip-nav" (click)="openInShopStructure('workflow')">
+                <modus-wc-icon name="launch" size="xs" decorative></modus-wc-icon>
+                Edit in Shop Structure
+              </button>
+            }
           </div>
 
           @if (workflowSteps().length === 0) {

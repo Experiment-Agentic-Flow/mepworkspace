@@ -464,11 +464,11 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   });
 
   completedWorkPackages = computed(() => {
-    return this.projectWorkPackages().filter((wp) => wp.status === 'Complete').length;
+    return this.projectWorkPackages().filter((wp) => wp.status === 'Completed').length;
   });
 
   activeWorkPackages = computed(() => {
-    return this.projectWorkPackages().filter((wp) => wp.status === 'In Progress' || wp.status === 'At Risk').length;
+    return this.projectWorkPackages().filter((wp) => wp.status === 'In Progress' || wp.isAtRisk).length;
   });
 
   progressPercentage = computed(() => this.project()?.completion || 0);

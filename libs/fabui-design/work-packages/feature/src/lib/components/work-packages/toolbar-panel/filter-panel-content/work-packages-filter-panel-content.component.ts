@@ -167,6 +167,30 @@ export class WorkPackagesFilterPanelContentComponent {
       },
       { allowSignalWrites: true }
     );
+
+    // Keep status checkboxes in sync when the table filter changes via the parent (not board chips).
+    effect(
+      () => {
+        if (!this.initialized) return;
+
+        const externalStatuses = this.currentFilter().statuses ?? [];
+        const currentStatuses = this.filterState()['status'] ?? [];
+        if (!this.sameStringArrays(currentStatuses, externalStatuses)) {
+          this.filterState.update((state) => ({
+            ...state,
+            status: externalStatuses,
+          }));
+        }
+      },
+      { allowSignalWrites: true }
+    );
+  }
+
+  private sameStringArrays(a: string[], b: string[]): boolean {
+    if (a.length !== b.length) return false;
+    const sortedA = [...a].sort();
+    const sortedB = [...b].sort();
+    return sortedA.every((value, index) => value === sortedB[index]);
   }
 
   // Filter panel configuration - computed from current filter state

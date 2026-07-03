@@ -138,33 +138,34 @@
                       </modus-wc-button>
                     </modus-wc-tooltip>
 
-                    <modus-wc-dropdown-menu
-                      class="row-actions-menu"
-                      button-color="tertiary"
-                      button-size="xs"
-                      button-variant="borderless"
-                      menu-bordered
-                      menu-placement="bottom-end"
-                      menu-size="sm"
-                      menu-offset="8"
-                      button-aria-label="Workshop actions"
-                    >
-                      <div slot="button" class="row-menu-trigger">
-                        <i class="modus-icons" aria-hidden="true">more_vertical</i>
-                      </div>
-                      <div slot="menu">
-                        <modus-wc-menu-item
-                          label="Rename workshop"
-                          value="rename"
-                          (itemSelect)="onEditWorkshop(workshopNode, $event)"
-                        ></modus-wc-menu-item>
-                        <modus-wc-menu-item
-                          label="Delete workshop"
-                          value="delete"
-                          (itemSelect)="onDeleteWorkshop(workshopNode.workshop, $event)"
-                        ></modus-wc-menu-item>
-                      </div>
-                    </modus-wc-dropdown-menu>
+                    <div class="row-icon-actions">
+                      <modus-wc-tooltip content="Rename workshop">
+                        <modus-wc-button
+                          variant="borderless"
+                          color="tertiary"
+                          size="xs"
+                          shape="square"
+                          aria-label="Rename workshop"
+                          (click)="$event.stopPropagation()"
+                          (buttonClick)="onEditWorkshop(workshopNode, $event)"
+                        >
+                          <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
+                        </modus-wc-button>
+                      </modus-wc-tooltip>
+                      <modus-wc-tooltip content="Delete workshop">
+                        <modus-wc-button
+                          variant="borderless"
+                          color="danger"
+                          size="xs"
+                          shape="square"
+                          aria-label="Delete workshop"
+                          (click)="$event.stopPropagation()"
+                          (buttonClick)="onDeleteWorkshop(workshopNode.workshop, $event)"
+                        >
+                          <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                        </modus-wc-button>
+                      </modus-wc-tooltip>
+                    </div>
                   }
                   </div>
                 </div>
@@ -270,14 +271,6 @@
                                 </div>
 
                                 <div class="work-area-meta">
-                                @if (getWpCountForWorkArea(waNode.workArea.slug); as wpCount) {
-                                  <modus-wc-tooltip [content]="wpCount + ' released WP' + (wpCount > 1 ? 's' : '') + ' assigned'">
-                                    <modus-wc-badge color="secondary" size="sm" variant="counter" class="wp-count-badge">
-                                      {{ wpCount }}
-                                    </modus-wc-badge>
-                                  </modus-wc-tooltip>
-                                }
-
                                 @if ((waNode.workArea.routingRules ?? []).length > 0) {
                                   <modus-wc-tooltip content="Has routing rules">
                                     <modus-wc-icon name="route" size="sm" class="work-area-meta-icon"></modus-wc-icon>
@@ -310,33 +303,32 @@
                                 </modus-wc-button>
                               </div>
                             } @else {
-                              <modus-wc-dropdown-menu
-                                class="row-actions-menu"
-                                button-color="tertiary"
-                                button-size="xs"
-                                button-variant="borderless"
-                                menu-bordered
-                                menu-placement="bottom-end"
-                                menu-size="sm"
-                                menu-offset="8"
-                                button-aria-label="Work area actions"
-                              >
-                                <div slot="button" class="row-menu-trigger">
-                                  <i class="modus-icons" aria-hidden="true">more_vertical</i>
-                                </div>
-                                <div slot="menu">
-                                  <modus-wc-menu-item
-                                    label="Rename work area"
-                                    value="rename"
-                                    (itemSelect)="onEditWorkArea(waNode)"
-                                  ></modus-wc-menu-item>
-                                  <modus-wc-menu-item
-                                    label="Delete work area"
-                                    value="delete"
-                                    (itemSelect)="onDeleteWorkArea(waNode.workArea)"
-                                  ></modus-wc-menu-item>
-                                </div>
-                              </modus-wc-dropdown-menu>
+                              <div class="row-icon-actions">
+                                <modus-wc-tooltip content="Rename work area">
+                                  <modus-wc-button
+                                    variant="borderless"
+                                    color="tertiary"
+                                    size="xs"
+                                    shape="square"
+                                    aria-label="Rename work area"
+                                    (buttonClick)="onEditWorkArea(waNode)"
+                                  >
+                                    <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
+                                </modus-wc-tooltip>
+                                <modus-wc-tooltip content="Delete work area">
+                                  <modus-wc-button
+                                    variant="borderless"
+                                    color="danger"
+                                    size="xs"
+                                    shape="square"
+                                    aria-label="Delete work area"
+                                    (buttonClick)="onDeleteWorkArea(waNode.workArea)"
+                                  >
+                                    <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
+                                </modus-wc-tooltip>
+                              </div>
                             }
                           </div>
                           </div>
@@ -415,7 +407,7 @@
     panelId="work-area-detail-panel"
     (panelClose)="onDetailPanelClose()"
   >
-    <fabui-work-area-detail-panel [workAreaId]="area.id" />
+    <fabui-work-area-detail-panel [workAreaId]="area.id" [initialTab]="detailPanelTab()" />
   </fabui-side-panel>
 }
 

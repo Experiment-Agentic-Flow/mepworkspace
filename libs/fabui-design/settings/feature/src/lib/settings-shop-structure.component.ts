@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, input, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { Component, signal, computed, inject, input, ChangeDetectionStrategy, ViewChild, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CdkDragDrop, CdkDrag, CdkDropList, CdkDragHandle } from '@angular/cdk/drag-drop';
 import {
@@ -9,8 +9,6 @@ import {
   ModusWcBadgeComponent,
   ModusWcCardComponent,
   ModusWcSwitchComponent,
-  ModusWcDropdownMenuComponent,
-  ModusWcMenuItemComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent, ModusWcSidePanelComponent, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -18,11 +16,14 @@ import {
   Workshop,
   WorkArea,
   ShopStructureService,
-  WorkPackagesService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { extractModusBooleanValue } from '@hcworkspace/fabui-design/shared/util';
 import { ShopStructureDiagramComponent } from './shop-structure-diagram.component';
 import { WorkAreaDetailPanelComponent } from './work-area-detail-panel.component';
+import {
+  SettingsShopSetupNavigationService,
+  WorkAreaPanelTab,
+} from './settings-shop-setup-navigation.service';
 
 interface DeleteConfirmation {
   type: 'workshop' | 'workArea';
@@ -70,8 +71,6 @@ const DETAIL_PANEL_WIDTH = 380;
     ModusWcBadgeComponent,
     ModusWcCardComponent,
     ModusWcSwitchComponent,
-    ModusWcDropdownMenuComponent,
-    ModusWcMenuItemComponent,
     ModalComponent,
     ModusWcSidePanelComponent,
     ShopStructureDiagramComponent,
@@ -84,7 +83,7 @@ const DETAIL_PANEL_WIDTH = 380;
 export class SettingsShopStructureComponent {
   private toastService = inject(MepToastService);
   protected shopStructure = inject(ShopStructureService);
-  private wpService = inject(WorkPackagesService);
+  private shopSetupNav = inject(SettingsShopSetupNavigationService);
 
   isMobileViewport = input<boolean>(false);
 
@@ -112,21 +111,23 @@ export class SettingsShopStructureComponent {
   /** Pending delete confirmation (null = modal hidden) */
   deleteConfirmation = signal<DeleteConfirmation | null>(null);
 
-  /** Map of work area slug -> assigned WP count */
-  /** Only counts work packages that have been released to the shop */
-  workAreaWpCounts = computed(() => {
-    const counts = new Map<string, number>();
-    for (const wp of this.wpService.workPackages()) {
-      if (!wp.isReleasedToShop) continue;
-      for (const slug of wp.workAreaSlugs ?? []) {
-        counts.set(slug, (counts.get(slug) ?? 0) + 1);
-      }
-    }
-    return counts;
-  });
-
   /** Selected work area for the detail side panel */
   selectedWorkAreaId = signal<string | null>(null);
+  detailPanelTab = signal<WorkAreaPanelTab | null>(null);
+
+  constructor() {
+    effect(() => {
+      const request = this.shopSetupNav.pending();
+      if (!request || request.section !== 'shop-structure') {
+        return;
+      }
+      const consumed = this.shopSetupNav.consumeForSection('shop-structure');
+      if (!consumed?.workAreaId) {
+        return;
+      }
+      this.openWorkAreaDetail(consumed.workAreaId, consumed.panelTab ?? null);
+    });
+  }
 
   readonly selectedWorkArea = computed(() => {
     const id = this.selectedWorkAreaId();
@@ -402,17 +403,22 @@ export class SettingsShopStructureComponent {
   // HELPERS
   // ============================================
 
-  getWpCountForWorkArea(slug: string): number {
-    return this.workAreaWpCounts().get(slug) ?? 0;
-  }
-
   onSelectWorkArea(workArea: WorkArea, event: Event): void {
     event.stopPropagation();
     if (this.selectedWorkAreaId() === workArea.id) {
       this.closeDetailPanel();
       return;
     }
-    this.selectedWorkAreaId.set(workArea.id);
+    this.openWorkAreaDetail(workArea.id);
+  }
+
+  openWorkAreaDetail(workAreaId: string, tab: WorkAreaPanelTab | null = null): void {
+    const workArea = this.shopStructure.getWorkAreaById(workAreaId);
+    if (!workArea) {
+      return;
+    }
+    this.selectedWorkAreaId.set(workAreaId);
+    this.detailPanelTab.set(tab);
     this.detailPanelOpen.set(true);
     this.expandedWorkshopIds.update((set) => new Set([...set, workArea.workshopId]));
   }
@@ -428,6 +434,7 @@ export class SettingsShopStructureComponent {
   private closeDetailPanel(): void {
     this.detailPanelOpen.set(false);
     this.selectedWorkAreaId.set(null);
+    this.detailPanelTab.set(null);
   }
 
   openStructureDiagram(): void {

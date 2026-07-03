@@ -10,11 +10,10 @@ export type FabMappedWorkPackage = {
   projectId: string;
   status:
     | 'Draft'
-    | 'Ready'
+    | 'Ready for Fab'
+    | 'Released to Shop'
     | 'In Progress'
-    | 'At Risk'
-    | 'Complete'
-    | 'Hold';
+    | 'Completed';
   workshopAssignments: { workshopSlug: string; assignedAt: Date; isPrimary?: boolean }[];
   needByDate?: Date;
   dueDate?: Date;
@@ -31,6 +30,8 @@ export type FabMappedWorkPackage = {
   updatedAt: Date;
   notes?: undefined;
   isReleasedToShop: boolean;
+  isOnHold: boolean;
+  isAtRisk: boolean;
   releasedAt?: undefined;
   releasedBy?: undefined;
   isSplit?: undefined;
@@ -42,6 +43,7 @@ export type FabMappedWorkPackage = {
     shipping: 'Not Started' | 'In Progress' | 'Complete';
     field: 'Not Started' | 'In Progress' | 'Complete';
   };
+  estimatedHoursByWorkArea?: Partial<Record<string, number>>;
 };
 
 const WP_PRIORITY_FROM_MODEL = 5;
@@ -64,28 +66,35 @@ function deriveMaterialsFromName(name: string): string[] {
   return SYSTEM_PREFIX_MATERIALS[prefix] ?? [];
 }
 
-function mapFabricStatusToWorkPackageStatus(raw: string | undefined): FabMappedWorkPackage['status'] {
+function mapFabricStatusToWorkPackageStatus(raw: string | undefined): {
+  status: FabMappedWorkPackage['status'];
+  isOnHold: boolean;
+  isAtRisk: boolean;
+} {
   const s = (raw ?? '').trim().toLowerCase();
   switch (s) {
     case 'draft':
-      return 'Draft';
+      return { status: 'Draft', isOnHold: false, isAtRisk: false };
     case 'ready':
+    case 'ready for fab':
+      return { status: 'Ready for Fab', isOnHold: false, isAtRisk: false };
     case 'released':
-      return 'Ready';
+    case 'released to shop':
+      return { status: 'Released to Shop', isOnHold: false, isAtRisk: false };
     case 'in progress':
     case 'active':
     case 'fabricating':
-      return 'In Progress';
+      return { status: 'In Progress', isOnHold: false, isAtRisk: false };
     case 'at risk':
-      return 'At Risk';
+      return { status: 'In Progress', isOnHold: false, isAtRisk: true };
     case 'complete':
     case 'completed':
-      return 'Complete';
+      return { status: 'Completed', isOnHold: false, isAtRisk: false };
     case 'hold':
     case 'on hold':
-      return 'Hold';
+      return { status: 'In Progress', isOnHold: true, isAtRisk: false };
     default:
-      return 'In Progress';
+      return { status: 'In Progress', isOnHold: false, isAtRisk: false };
   }
 }
 
@@ -120,7 +129,7 @@ export function mapFabItemToCorsaWorkPackage(wp: IFabItem, corsaProjectId: strin
     throw new Error('mapFabItemToCorsaWorkPackage expects fabItemType "wp"');
   }
 
-  const status = mapFabricStatusToWorkPackageStatus(wp.fabDataWorkPackage?.status);
+  const { status, isOnHold, isAtRisk } = mapFabricStatusToWorkPackageStatus(wp.fabDataWorkPackage?.status);
   const needBy = wp.deliveryDate ?? wp.createdDate ?? now();
 
   const workshopAssignments: FabMappedWorkPackage['workshopAssignments'] = wp.workshopSlug
@@ -150,7 +159,9 @@ export function mapFabItemToCorsaWorkPackage(wp: IFabItem, corsaProjectId: strin
     createdAt: wp.createdDate ?? now(),
     updatedAt: wp.createdDate ?? now(),
     notes: undefined,
-    isReleasedToShop: false,
+    isReleasedToShop: status === 'Released to Shop' || status === 'In Progress' || status === 'Completed',
+    isOnHold,
+    isAtRisk,
     releasedAt: undefined,
     releasedBy: undefined,
     isSplit: undefined,
@@ -162,5 +173,6 @@ export function mapFabItemToCorsaWorkPackage(wp: IFabItem, corsaProjectId: strin
       shipping: 'Not Started',
       field: 'Not Started',
     },
+    estimatedHoursByWorkArea: {},
   };
 }

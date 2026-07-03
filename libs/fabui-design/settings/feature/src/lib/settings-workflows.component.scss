@@ -32,7 +32,16 @@
 }
 
 .panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
   margin-bottom: 1rem;
+
+  .panel-header-main {
+    flex: 1;
+    min-width: 0;
+  }
 
   h3 {
     margin: 0 0 0.25rem;
@@ -75,8 +84,22 @@
 }
 
 .workflow-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pool-chip-nav {
+    flex-shrink: 0;
+    align-self: flex-end;
+  }
 
   h4 {
     margin: 0.125rem 0;
@@ -313,6 +336,14 @@
   &:hover {
     background: rgb(0 99 163 / 12%);
   }
+
+  &.pool-chip-nav {
+    gap: 0.2rem;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.6875rem;
+    border-style: solid;
+    background: var(--fab-color-surface-primary, #fff);
+  }
 }
 
 .pool-exhausted-hint {
@@ -375,6 +406,33 @@
   color: var(--fab-color-text-secondary, #6a6e79);
   border: 1px dashed var(--fab-color-border-default, #e0e1e9);
   border-radius: var(--fab-radius-lg, 0.5rem);
+}
+
+.settings-cross-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.panel-nav {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--fab-color-border-default, #e0e1e9);
 }
 
 @media (max-width: 768px) {

@@ -142,12 +142,12 @@ export class ShopKanbanService {
         }
       } else {
         const s = workPackage.status;
-        if (s === 'Complete') {
+        if (s === 'Completed') {
           doneAssemblies = 1;
           lastCompletedAt = workPackage.releasedAt?.toISOString();
-        } else if (s === 'In Progress' || s === 'At Risk') {
+        } else if (s === 'In Progress') {
           inProgressAssemblies = 1;
-        } else if (s === 'Hold') {
+        } else if (workPackage.isOnHold) {
           holdAssemblies = 1;
         } else {
           queuedAssemblies = 1;
