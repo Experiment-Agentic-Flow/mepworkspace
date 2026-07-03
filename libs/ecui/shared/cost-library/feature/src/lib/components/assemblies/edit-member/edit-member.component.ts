@@ -205,6 +205,8 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
       this.units = units;
       this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
       this.setupMemberItemsUnitErrorText();
+      // Units may arrive after the member was first initialized. Recompute so the warning can appear on initial open.
+      this.refreshUnitTypeMismatchWarning();
     });
   }
 
@@ -212,7 +214,9 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
     if (changes?.library) {
       this.library = changes.library.currentValue;
       this.costLibraryItems = this.library.items ?? [];
-    }  
+      // The library/cost-library items arrive via ngOnChanges, which runs after the assemblyMember input setter.
+      this.refreshUnitTypeMismatchWarning();
+    }
   }
 
   ngAfterViewChecked(): void {
@@ -244,7 +248,10 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
     this.assemblyMember = assemblyMember;
     this.itemLogic.value = assemblyMember.title;
     this.itemDescriptionLogic.errorCode = "";
-    this.warningMessage = "";
+    // Recompute (rather than blindly clear) the unit mismatch warning. When a unit change is saved,
+    // the store round-trips a fresh assemblyMember back into this setter; blindly clearing here wiped
+    // the warning moments after it was shown.
+    this.refreshUnitTypeMismatchWarning();
     this.itemDescriptionLogic.setInitialValue(assemblyMember.description);
     this.formulaForCalculator = this.getFormulaForCalculator();
 
@@ -511,18 +518,37 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   }
 
   private itemUnitTypesMisMatchCheck(changes: FormulaDefinitionChanges, assemblyMemberItemId: string) {
-    let costLibraryItem: Item;
+    const costLibraryItem = this.resolveCostLibraryItem(assemblyMemberItemId);
+    this.setUnitTypeMismatchWarning(costLibraryItem, changes.unit);
+  }
+
+  // Recompute the unit mismatch warning from the current member state. Called on (re)initialization and
+  // whenever the units/cost-library items arrive, so the warning reflects the persisted member. Safe to
+  // call repeatedly - it is a no-op unless the resulting warning actually changes.
+  private refreshUnitTypeMismatchWarning() {
+    const costLibraryItem = this.resolveCostLibraryItem(undefined);
+    this.setUnitTypeMismatchWarning(costLibraryItem, this.assemblyMember?.unit);
+  }
+
+  private resolveCostLibraryItem(assemblyMemberItemId: string): Item {
     if (assemblyMemberItemId !== undefined) {
-      costLibraryItem = this.costLibraryItems.find(i => i.id === assemblyMemberItemId);
+      return this.costLibraryItems.find(i => i.id === assemblyMemberItemId);
     } else if (this.assemblyMember && this.assemblyMember.items?.length > 0) {
-      costLibraryItem = this.costLibraryItems.find(i => i.id === this.assemblyMember.items[0].itemId);
+      return this.costLibraryItems.find(i => i.id === this.assemblyMember.items[0].itemId);
     }
-    const newUnit = changes.unit;
-    if (costLibraryItem?.takeoffUnit && !FormulaTools.unitTypesMatch(costLibraryItem.takeoffUnit, newUnit, this.units)) {
-      this.warningMessage = this.translation.translate('costLibrary.createAssembly.unitTypeMisMatchErrorMessage', { CLItemDesc: costLibraryItem.description, CLItemUnit: costLibraryItem.takeoffUnit, newUnit: newUnit });
-    } else {
-      this.warningMessage = "";
-    }
+    return undefined;
+  }
+
+  private setUnitTypeMismatchWarning(costLibraryItem: Item, newUnit: string) {
+    // An empty/unset formula unit is "not yet specified", not a mismatch - don't warn for it
+    // (e.g. after the formula is cleared). Only warn when a real, conflicting unit is present.
+    const mismatch = costLibraryItem?.takeoffUnit && newUnit && this.units &&
+      !FormulaTools.unitTypesMatch(costLibraryItem.takeoffUnit, newUnit, this.units);
+    const message = mismatch
+      ? this.translation.translate('costLibrary.createAssembly.unitTypeMisMatchErrorMessage', { CLItemDesc: costLibraryItem.description, CLItemUnit: costLibraryItem.takeoffUnit, newUnit: newUnit })
+      : "";
+
+    this.warningMessage = message;
   }
 
   get toolTipItemDescription() {

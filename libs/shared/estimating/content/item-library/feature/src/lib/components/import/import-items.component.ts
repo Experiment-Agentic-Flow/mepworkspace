@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  ElementRef,
   EventEmitter,
   inject,
   Input,
@@ -9,18 +10,24 @@ import {
   Output,
   Signal,
   SimpleChanges,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import {
   ImportItemsFacade,
   UploadFile,
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/content/item-library/data-access';
-import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
+import {
+  IMPORT_ITEMS_CSV_GUIDE_LINK,
+  IMPORT_ITEMS_EXPORT_TOOL_LINK,
+} from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
 import * as Papa from 'papaparse';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
   selector: 'mep-import-items',
@@ -34,8 +41,11 @@ export class ImportItemsComponent implements OnChanges {
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
+  private readonly mappingSelects = viewChildren(NgSelectComponent);
+  private readonly mappingRowsContainer = viewChild<ElementRef<HTMLDivElement>>('mappingRowsContainer');
   private readonly importItemFacade = inject(ImportItemsFacade);
   private readonly exportToolLink = inject(IMPORT_ITEMS_EXPORT_TOOL_LINK);
+  private readonly csvGuideLink = inject(IMPORT_ITEMS_CSV_GUIDE_LINK);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly translocoService = inject(TranslocoService);
 
@@ -235,6 +245,23 @@ export class ImportItemsComponent implements OnChanges {
     return item.label.toLowerCase().includes(term.toLowerCase());
   };
 
+  onMappingRowsScrolled(): void {
+    requestAnimationFrame(() => {
+      const container = this.mappingRowsContainer()?.nativeElement;
+      if (!container) return;
+
+      const { top: containerTop, bottom: containerBottom } = container.getBoundingClientRect();
+
+      this.mappingSelects()
+        .filter((select) => select.isOpen())
+        .forEach((select) => {
+          const { top, bottom } = select.element.getBoundingClientRect();
+          const isVisible = bottom > containerTop && top < containerBottom;
+          isVisible ? select.dropdownPanel()?.adjustPosition() : select.close();
+        });
+    });
+  }
+
   onCancelClicked() {
     this.invalidFileFormat = false;
     this.showColumnsMapping = false;
@@ -263,8 +290,8 @@ export class ImportItemsComponent implements OnChanges {
     window.open(this.exportToolLink, '_blank');
   }
 
-  onDownloadCsvTemplateClicked() {
-    //TODO: Replace with actual CSV template download link when available
+  onCsvGuideDownloadClicked() {
+    window.open(this.csvGuideLink, '_blank');
   }
 
   private async extractCsvFileHeaders(file: File): Promise<string[]> {

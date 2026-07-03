@@ -9,13 +9,18 @@ import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api'
 import { QuantityTakeoffOPFSService } from './services/quantity-takeoff-opfs.service';
 import { QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY } from './+state/quantity-takeoff-manager/quantity-takeoff-manager.selectors';
 import { quantityTakeoffManagerReducer } from './+state/quantity-takeoff-manager/quantity-takeoff-manager.reducer';
+import { CustomPropertiesEffects } from './+state/custom-properties/custom-properties.effects';
+import { CustomPropertiesFacade } from './+state/custom-properties/custom-properties.facade';
+import { CUSTOM_PROPERTIES_FEATURE_KEY } from './+state/custom-properties/custom-properties.selectors';
+import { customPropertiesReducer } from './+state/custom-properties/custom-properties.reducer';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY, quantityTakeoffManagerReducer),
-    EffectsModule.forFeature([QuantityTakeoffManagerEffects]),
+    StoreModule.forFeature(CUSTOM_PROPERTIES_FEATURE_KEY, customPropertiesReducer),
+    EffectsModule.forFeature([QuantityTakeoffManagerEffects, CustomPropertiesEffects]),
   ],
-  providers: [QuantityTakeoffManagerFacade, QuantityTakeoffOPFSService, { provide: QuantityTakeoffApi, useExisting: QuantityTakeoffApiService }],
+  providers: [QuantityTakeoffManagerFacade, CustomPropertiesFacade, QuantityTakeoffOPFSService, { provide: QuantityTakeoffApi, useExisting: QuantityTakeoffApiService }],
 })
 export class QuantityTakeoffDataAccessModule {}

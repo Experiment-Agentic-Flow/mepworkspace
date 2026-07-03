@@ -134,12 +134,14 @@ export class VariableUtilities {
       language = 0;
     }
 
-    variables = [...variables];
-    variables.remove(variable);
+    // exclude the variable being edited by id (not just by reference), since callers often pass a
+    // cloned copy of the variable that no longer matches any object in the variables array by reference
+    variables = variables.filter(v => v !== variable && !(variable.id && v.id === variable.id));
 
-    // check if variable name is duplicate
-
-    const existing = variables.find(v => v.name === variableName);
+    // check if variable name is duplicate. Comparison is trimmed and case-insensitive to stay
+    // consistent with validateVariableNameBlur in edit-variable.component (which uses sameLocaleLowerCase),
+    // so "V1" and "v1" are treated as the same name by both validation paths.
+    const existing = variables.find(v => FieldUtils.sameLocaleLowerCase(v.name?.trim(), variableName));
 
     if (existing) {
       return { errorCode: "formulaVariableNameExists", errorArgs: {} };

@@ -443,8 +443,8 @@ describe('EditVariableComponent', () => {
     });
   });
 
-  describe('createVariableChoice', () => {
-    it('should add new choice row, emit choiceAdded, and update row selection when createVariableChoice is called', () => {
+  describe('addVariableChoice (updates selection)', () => {
+    it('should add new choice row, emit choiceAdded, and update row selection when addVariableChoice is called', () => {
       const variable = new Variable("111", "name", "ft");
       component.variableToEdit = variable;
       component.allVariables = [variable];
@@ -453,7 +453,7 @@ describe('EditVariableComponent', () => {
       component.selectedVariableChoiceRow = vcRow1;
 
       const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
-      component.createVariableChoice(new VariableChoice());
+      (component as any).addVariableChoice();
       expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
       expect(component.variableChoiceRows.length).toBe(3);
       expect(choiceAddedSpy).toHaveBeenCalled();
@@ -464,54 +464,22 @@ describe('EditVariableComponent', () => {
       component.onNonChoiceRowClick();
       expect(component.selectedVariableChoiceRow).toBeUndefined();
     });
-  });
 
-  describe('deleteChoice', () => {
-    it('should remove choice row, emit choiceDeleted, and select the adjacent row when deleteChoice is called', () => {
-      const variable = new Variable("111", "name", "ft");
-      component.variableToEdit = variable;
-      component.allVariables = [variable];
+    it('should assign the next code above the highest existing code even when rows are not code-sorted', () => {
+      component.variableToEdit = new Variable("111", "name", "ft");
 
-      const choiceDeletedSpy = jest.spyOn(component.choiceDeleted, 'emit');
+      const highCode = new VariableChoice();
+      highCode.code = 5;
+      highCode.order = 1;
+      const lowCode = new VariableChoice();
+      lowCode.code = 1;
+      lowCode.order = 2;
+      component.variableChoiceRows = [new VariableChoiceRow(highCode), new VariableChoiceRow(lowCode)];
 
-      component.variableChoiceRows = [vcRow1, vcRow2];
-      component.selectedVariableChoiceRow = vcRow1;
-      component.deleteChoice(vcRow1);
-      expect(component.selectedVariableChoiceRow).toBe(vcRow2);
-      expect(choiceDeletedSpy).toHaveBeenCalledWith(vcRow1.code);
-
-      component.variableChoiceRows = [vcRow1, vcRow2];
-      component.selectedVariableChoiceRow = vcRow1;
-      component.deleteChoice(vcRow1);
-      expect(component.selectedVariableChoiceRow).toBe(vcRow2);
-
-      component.variableChoiceRows = [vcRow1, vcRow2];
-      component.selectedVariableChoiceRow = vcRow1;
-      component.deleteChoice(vcRow2);
-      expect(component.selectedVariableChoiceRow).toBe(vcRow1);
-      expect(choiceDeletedSpy).toHaveBeenCalledTimes(3);
-
-      // coverage
-      component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
-    });
-  });
-
-  describe('duplicateChoice', () => {
-    it('should create a duplicate choice with the next available order and add it to the rows when duplicateChoice is called', () => {
-      const variable = new Variable("111", "name", "ft", [vc1, vc2]);
-      component.variableToEdit = variable;
-      component.allVariables = [variable];
-
-      component.variableChoiceRows = [vcRow1, vcRow2];
-      component.selectedVariableChoiceRow = vcRow1;
       const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
-      component.duplicateChoice(vcRow1);
-      expect(component.selectedVariableChoiceRow.order).toBe(3);
-      expect(component.variableChoiceRows.length).toBe(3);
-      expect(choiceAddedSpy).toHaveBeenCalled();
+      (component as any).addVariableChoice();
 
-      // coverage
-      component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Duplicate });
+      expect(choiceAddedSpy).toHaveBeenCalledWith(expect.objectContaining({ code: 6 }));
     });
   });
 
@@ -549,9 +517,8 @@ describe('EditVariableComponent', () => {
   });
 
   describe('validateInitialValue', () => {
-    it('should reset initialValue to 0 when it does not match any choice code', () => {
+    it('should reset initialValue to 0 and emit fieldChanged when it does not match any choice code', () => {
       const variable = new Variable("111", "name", "ft");
-      const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
 
       variable.choices = [vc1, vc2];
       component.variableToEdit = variable;
@@ -560,20 +527,30 @@ describe('EditVariableComponent', () => {
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
 
-      component.variableToEdit.initialValue = 5;
+      component.initialValueLogic.setValueDirect(5); // 5 is not one of the choice codes
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
+
       component.validateInitialValue();
-      expect(component.variableToEdit.initialValue).toBe(0);
+
+      expect(component.initialValueLogic.floatingPointValue).toBe(0);
+      expect(fieldChangedSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ fieldName: 'initialValue', oldValue: 5, newValue: 0 })
+      );
     });
 
-    it('should leave the value unchanged when it matches a choice code', () => {
+    it('should leave the value unchanged and not emit when it matches a choice code', () => {
       const variable = new Variable('111', 'name', 'ft');
       variable.choices = [vc1, vc2];
       component.variableToEdit = variable;
-      component.variableToEdit.initialValue = vc1.code; // matches an existing choice
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.initialValueLogic.setValueDirect(vc1.code); // matches an existing choice
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.validateInitialValue();
 
-      expect(component.variableToEdit.initialValue).toBe(vc1.code);
+      expect(component.initialValueLogic.floatingPointValue).toBe(vc1.code);
+      expect(fieldChangedSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -589,11 +566,13 @@ describe('EditVariableComponent', () => {
       component.selectedVariableChoiceRow = vcRow1;
 
       const choicesReorderedSpy = jest.spyOn(component.choicesReordered, 'emit');
-      component.choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
+      (component as any).choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
 
       expect(component.selectedVariableChoiceRow).toBe(component.variableChoiceRows[1]);
-      expect(component.variableToEdit.choices[0].code).toBe(2);
-      expect(choicesReorderedSpy).toHaveBeenCalledWith(component.variableToEdit.choices);
+      // edit-variable no longer mutates variableToEdit.choices; it emits the reordered choices instead
+      const emittedChoices = choicesReorderedSpy.mock.calls[0][0];
+      expect(emittedChoices[0].code).toBe(2);
+      expect(emittedChoices[1].code).toBe(1);
     });
 
     it('should leave a row whose order already matches its position', () => {
@@ -605,7 +584,7 @@ describe('EditVariableComponent', () => {
       component.variableChoiceRows = [vcRow1, vcRow2];
 
       // first row already has order 1 -> the `choice.order !== order` guard is false for it
-      expect(component.choiceOrderChanged({ previousIndex: 0, currentIndex: 0, updatedTableRows: [vcRow1, vcRow2] })).toBe(true);
+      expect((component as any).choiceOrderChanged({ previousIndex: 0, currentIndex: 0, updatedTableRows: [vcRow1, vcRow2] })).toBe(true);
       expect(vcRow1.order).toBe(1);
     });
   });
@@ -645,6 +624,34 @@ describe('EditVariableComponent', () => {
 
       component.onNameChange();
 
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should not flag the variable\'s own unchanged name as a duplicate (variableToEdit is cloned via ngOnChanges)', () => {
+      // Reproduces a bug where clicking into and then out of the Variable Name field
+      // (blur, with no actual name change) incorrectly showed "Duplicate Variable names
+      // are not permitted", because component.variable is a cloneDeep of variableToEdit,
+      // so it no longer matches (by reference) the same variable within allVariables.
+      const editedVariable = new Variable('variable_id');
+      editedVariable.name = 'V1';
+      const otherVariable = new Variable('other_id');
+      otherVariable.name = 'V2';
+
+      // Angular sets @Input properties before invoking ngOnChanges; replicate that here since
+      // calling ngOnChanges directly (without going through a template binding) does not.
+      component.variableToEdit = editedVariable;
+      component.allVariables = [editedVariable, otherVariable];
+      component.ngOnChanges({
+        variableToEdit: new SimpleChange(null, editedVariable, true),
+        allVariables: new SimpleChange(null, [editedVariable, otherVariable], true),
+      });
+
+      component.variableNameLogic.value = 'V1';
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+
+      component.onNameChange();
+
+      expect(component.variableNameLogic.errorCode).toBeFalsy();
       expect(spy).not.toHaveBeenCalled();
     });
 
@@ -809,9 +816,11 @@ describe('EditVariableComponent', () => {
       component.variable = variable;
       component.variableToEdit = variable;
       component.variableChoiceRows = [];
-      component.addVariableChoice();
+      const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
+      (component as any).addVariableChoice();
       expect(component.variableChoiceRows.length).toBe(1);
       expect(component.variableChoiceRows[0].code).toBe(1);
+      expect(choiceAddedSpy).toHaveBeenCalledWith(expect.objectContaining({ code: 1 }));
     });
   });
 
@@ -890,18 +899,66 @@ describe('EditVariableComponent', () => {
   describe('invokeCommandOnChoice', () => {
     it('should do nothing when there is no row', () => {
       component.selectedVariableChoiceRow = undefined as any;
-      expect(() => component.invokeCommandOnChoice({ row: undefined as any, menuItem: MoreKeys.Delete })).not.toThrow();
+      expect(() => (component as any).invokeCommandOnChoice({ row: undefined as any, menuItem: MoreKeys.Delete })).not.toThrow();
       expect(component.selectedVariableChoiceRow).toBeUndefined();
     });
 
+    it('should remove choice row, emit choiceDeleted, and select the adjacent row when the Delete command is invoked', () => {
+      const variable = new Variable("111", "name", "ft");
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
+
+      const choiceDeletedSpy = jest.spyOn(component.choiceDeleted, 'emit');
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      (component as any).invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
+      expect(component.selectedVariableChoiceRow).toBe(vcRow2);
+      expect(choiceDeletedSpy).toHaveBeenCalledWith(vcRow1.code);
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      (component as any).invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
+      expect(component.selectedVariableChoiceRow).toBe(vcRow2);
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      (component as any).invokeCommandOnChoice({ row: vcRow2, menuItem: MoreKeys.Delete });
+      expect(component.selectedVariableChoiceRow).toBe(vcRow1);
+      expect(choiceDeletedSpy).toHaveBeenCalledTimes(3);
+
+      // deleting the last remaining row clears the selection
+      component.variableChoiceRows = [vcRow1];
+      component.selectedVariableChoiceRow = vcRow1;
+      (component as any).invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
+      expect(component.selectedVariableChoiceRow).toBeUndefined();
+    });
+
+    it('should create a duplicate choice with the next available order and add it to the rows when the Duplicate command is invoked', () => {
+      const variable = new Variable("111", "name", "ft", [vc1, vc2]);
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
+      (component as any).invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Duplicate });
+      expect(component.selectedVariableChoiceRow.order).toBe(3);
+      expect(component.variableChoiceRows.length).toBe(3);
+      expect(choiceAddedSpy).toHaveBeenCalled();
+    });
+
     it('should ignore commands other than Duplicate/Delete', () => {
-      const dupSpy = jest.spyOn(component as any, 'duplicateChoice');
-      const delSpy = jest.spyOn(component as any, 'deleteChoice');
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
+      const choiceDeletedSpy = jest.spyOn(component.choiceDeleted, 'emit');
 
-      component.invokeCommandOnChoice({ row: vcRow1, menuItem: 'unknown-command' });
+      (component as any).invokeCommandOnChoice({ row: vcRow1, menuItem: 'unknown-command' });
 
-      expect(dupSpy).not.toHaveBeenCalled();
-      expect(delSpy).not.toHaveBeenCalled();
+      // neither duplicate (choiceAdded) nor delete (choiceDeleted) should have been triggered
+      expect(component.variableChoiceRows.length).toBe(2);
+      expect(choiceAddedSpy).not.toHaveBeenCalled();
+      expect(choiceDeletedSpy).not.toHaveBeenCalled();
     });
   });
 

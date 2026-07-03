@@ -771,10 +771,12 @@
       "deleteConfirmationDescription": "Deleting the selected member will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "deleteVariableModalPopup": {
+      "deleteNotAllowedTitle": "Cannot Delete Variable",
       "deleteConfirmationTitle": "Confirm Delete Variable",
-      "deleteConfirmationDescriptionInUse": "The selected Variable is in use by the Formula Definition. Deleting the selected variable will put that Formula Definition into an error state.",
+      "deleteConfirmationDescriptionInUse": "The selected Variable is in use by the Formula Definition. Deleting the selected variable will put that Formula Definition into an error state.  You must remove the reference to this variable before you can delete this variable.",
       "deleteConfirmationDescriptionInUseAssembly": "The selected Variable is in use by the Formula Definition for the Assembly.  You must remove the reference to this variable before you can delete this variable.",
       "deleteConfirmationDescriptionInUseAssemblyMember": "The selected Variable is in use by the Formula Definition for the Assembly Member #{{memberIndex}}.  You must remove the reference to this variable before you can delete this variable.",
+      "deleteConfirmationDescriptionInUseLookupAssemblyMember": "The selected Variable is in use by the Lookup Table for the Assembly Member #{{memberIndex}}.  You must remove the reference to this variable before you can delete this variable.",
       "deleteConfirmationDescription": "Deleting the selected variable will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "assembliesContainer": {
@@ -2425,6 +2427,11 @@
     },
     "addBaseRateColumnButton": "Add Base Rate",
     "addUserRateColumnButton": "Add Custom Rate",
+    "showPercentColumnsAs": {
+      "label": "Show Percent Columns As",
+      "percent": "Percent",
+      "amount": "Amount"
+    },
     "enterNamePlaceholder": "Enter a Rate Table name",
     "rateTableNameLabel": "Name",
     "multiplierLabel": "Multiplier",

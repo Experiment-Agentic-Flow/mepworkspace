@@ -3,9 +3,9 @@ import { Inject, Injectable } from "@angular/core";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoService } from "@jsverse/transloco";
-import { DeviceCombination } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { DeviceCombination } from "@hcworkspace/electricaldomain/common/data-access";
 import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from "../+state/bulkedit.models";
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ProtectiveDeviceCombinationBulkResponse } from "../+state/bulkedit.models";
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
 import { DisplayableDistributionBoard, DistributionBoardEntity } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -13,7 +13,7 @@ import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/l
 const CABLE_ENDPOINT = 'cable';
 const LOAD_ENDPOINT = 'load';
 const CALC_ENDPOINT = 'calculation';
-const DEVICECOMBINATION_ENDPOINT = 'devicecombination';
+const DEVICECOMBINATION_ENDPOINT = 'DeviceCombination';
 const DISTRIBUTIONBOARD_ENDPOINT = 'distributionboard';
 
 //To DELETE ONCE THERE IS A BACKEND ENDPOINT FOR GETTING ALL DISTRIBUTION BOARDS IN A PROJECT
@@ -99,12 +99,12 @@ export class BulkEditService{
    * @param deviceIds Optional list of specific device IDs to filter by. If not provided, returns all devices for the project.
    * @returns An observable of displayable device combinations.
    */
-  getBulkProtectiveDevices(projectId: string, filter: DeviceOwnershipFilter[] | null): Observable<DisplayableDeviceCombination[]> {
+  getBulkProtectiveDevices(projectId: string, filter: DeviceOwnershipFilter[] | null): Observable<ProtectiveDeviceCombinationBulkResponse> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cGetBulkProtectiveDevices URL:', 'background: black; color: Orange');
     const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/getProtectiveDevices/${projectId}`;
     console.log(url);
-    return this.httpClient.post<DisplayableDeviceCombination[]>(url, filter ?? [], { headers: { 'Accept-Language': lang } });
+    return this.httpClient.post<ProtectiveDeviceCombinationBulkResponse>(url, filter ?? [], { headers: { 'Accept-Language': lang } });
   }
   /**
    * Sends a batch-apply request for protective devices with the proposed changes.
