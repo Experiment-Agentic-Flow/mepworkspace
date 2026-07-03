@@ -31,6 +31,16 @@ import {
 import { AUTH_FILE } from "../auth/constants";
 import { loginToSite } from "../auth/login-helper";
 import { provisionDrawingEstimateDirectly } from "../utils/provision-drawing-directly";
+import {
+  saveDrawingEstimateIds,
+  resolveActiveEnvPath,
+  readRuntimeIds,
+} from "../utils/save-env-ids";
+import {
+  registerOrphanProject,
+  unregisterOrphanProject,
+} from "../utils/orphan-project-registry";
+import { recoverInterTestUiState } from "../utils/ui-state-recovery";
 
 /**
  * Default Trimble Connect Organisation API host used by the layers
@@ -222,6 +232,9 @@ export type AppFixtures = {
    * mutate production data.
    */
   favoritesApi: Favorites;
+
+  /** Auto-run inter-test UI reset for shared worker page state. */
+  _interTestUiRecovery: void;
 };
 
 export type AppWorkerFixtures = {
@@ -317,6 +330,39 @@ export type AppWorkerFixtures = {
  * instead of from `@playwright/test` directly.
  */
 export const test = base.extend<AppFixtures, AppWorkerFixtures>({
+  _interTestUiRecovery: [
+    async ({ page }, use, testInfo) => {
+      const testLabel = testInfo.titlePath.join(" > ");
+
+      // Before each test: force baseline `/all-estimates` state so a
+      // prior failed test cannot leak stale route/modals/spinners.
+      await recoverInterTestUiState(page, {
+        phase: "before",
+        testLabel,
+      }).catch((err) => {
+        console.warn(
+          `[ui-recovery] pre-test reset failed for "${testLabel}": ` +
+            `${err instanceof Error ? err.message : String(err)}`
+        );
+      });
+
+      await use();
+
+      // After each test: return to a neutral shell route, leaving the
+      // worker-scoped estimate/project assets intact.
+      await recoverInterTestUiState(page, {
+        phase: "after",
+        testLabel,
+      }).catch((err) => {
+        console.warn(
+          `[ui-recovery] post-test reset failed for "${testLabel}": ` +
+            `${err instanceof Error ? err.message : String(err)}`
+        );
+      });
+    },
+    { auto: true },
+  ],
+
   /**
    * Drive a fresh Cognito UI login once per worker and keep the
    * resulting BrowserContext alive for the worker's lifetime. See the
@@ -827,6 +873,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
         }
         projectId = createdProject.id;
+        registerOrphanProject(projectId, "sharedTakeoffEstimate");
 
         // Step 2 — Create the estimate linked to the TC project we just
         // created. Using `isNewProject: false` + `projectId` skips the
@@ -1009,6 +1056,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         }
         try {
           await projectsApi.deleteProject(projectId);
+          unregisterOrphanProject(projectId);
         } catch (e) {
           console.warn(
             `[sharedTakeoffEstimate] Failed to delete project ${projectId}: ` +
@@ -1066,8 +1114,19 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       { loggedInContext, envConfig },
       use
     ) => {
-      let estimateId = envConfig.sharedDrawingTakeoffEstimateId;
-      let projectId = envConfig.sharedDrawingTakeoffProjectId;
+      // Prefer IDs from the runtime temp file (.runtime-ids.json) over the
+      // env config. Within a single Playwright run, the first worker to
+      // auto-provision a new drawing estimate writes the new IDs to the
+      // runtime file. Any worker that respawns after a crash in the same run
+      // reads those IDs here and reuses the already-provisioned estimate
+      // instead of creating a second fresh one.
+      const runtimeIds = readRuntimeIds();
+      let estimateId =
+        runtimeIds?.SharedDrawingTakeoffEstimateId ??
+        envConfig.sharedDrawingTakeoffEstimateId;
+      let projectId =
+        runtimeIds?.SharedDrawingTakeoffProjectId ??
+        envConfig.sharedDrawingTakeoffProjectId;
 
       const token = extractBearerToken(AUTH_FILE);
       const userId = extractUserId(AUTH_FILE);
@@ -1095,11 +1154,25 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         if (!needsProvision) {
           try {
             estimate = await estimatesApi.getEstimate(estimateId!);
-          } catch {
-            console.warn(
-              `[sharedDrawingTakeoffEstimate] Stored estimateId="${estimateId}" is stale (404). ` +
-                `Auto-provisioning a fresh shared drawing estimate...`
-            );
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            // Only treat a genuine HTTP 404 as "stale estimate needs
+            // re-provisioning". Any other failure (network timeout, 5xx,
+            // 401 token expiry) is a transient infrastructure problem that
+            // should surface loudly rather than silently trigger a slow
+            // auto-provision that eats the test's entire timeout budget.
+            if (msg.includes("status 404")) {
+              console.warn(
+                `[sharedDrawingTakeoffEstimate] Stored estimateId="${estimateId}" returned 404 (stale). ` +
+                  `Auto-provisioning a fresh shared drawing estimate...`
+              );
+            } else {
+              throw new Error(
+                `[sharedDrawingTakeoffEstimate] GET estimate/${estimateId} failed with a non-404 error ` +
+                  `— this is likely a transient network or auth issue, not a stale estimate. ` +
+                  `Do NOT auto-provision. Retry the test run. Original error: ${msg}`
+              );
+            }
           }
         }
 
@@ -1122,6 +1195,23 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           throw new Error(
             `[sharedDrawingTakeoffEstimate] GET /estimate/${estimateId} returned no ` +
               `usable estimate after auto-provision attempt.`
+          );
+        }
+
+        // Always write the resolved IDs to the runtime temp file so
+        // global-teardown.ts can clean up this estimate after every suite run,
+        // regardless of whether the estimate was newly provisioned or reused.
+        try {
+          const envPath = resolveActiveEnvPath();
+          await saveDrawingEstimateIds(
+            projectId ?? estimate.projectId ?? "",
+            estimate.id,
+            envPath
+          );
+        } catch (saveErr) {
+          console.warn(
+            `[sharedDrawingTakeoffEstimate] Could not persist IDs to runtime file: ` +
+              `${saveErr instanceof Error ? saveErr.message : String(saveErr)}`
           );
         }
 
