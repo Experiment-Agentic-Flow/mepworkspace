@@ -11,9 +11,10 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { Observable, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, startWith, take, takeUntil } from 'rxjs/operators';
 import { AppState, Storage } from './+state/app.reducer';
+import { FabuiSessionRestoreService } from './module-services/fabui-session-restore.service';
 
 validateDevExtremeLicense();
 @Component({
@@ -37,6 +38,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly toastService = inject(MepToastService);
   private readonly actions$ = inject(Actions);
   private readonly router = inject(Router);
+  private readonly sessionRestore = inject(FabuiSessionRestoreService);
 
   constructor() {
     let isSidebarExpanded = false;
@@ -76,22 +78,29 @@ export class AppComponent implements OnInit, OnDestroy {
       this.store.dispatch(new Storage(event.key));
     });
 
-    // Track authentication state changes to detect logouts
-    this.mepAuthenticateFacade.isAuthenticated$.pipe(takeUntil(this.unsubscribe$)).subscribe((isAuthenticated) => {
-      if (isAuthenticated && !this.hasRequestedFeatureFlags) {
-        this.store.dispatch(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] }));
-        this.hasRequestedFeatureFlags = true;
-      }
+    combineLatest([
+      this.mepAuthenticateFacade.isAuthenticated$,
+      this.sessionRestore.restoredSessionValidationStatus$,
+    ])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([isAuthenticated, sessionValidationStatus]) => {
+        const canLoadProtectedStartupData =
+          isAuthenticated && sessionValidationStatus !== 'pending' && sessionValidationStatus !== 'invalid';
 
-      if (!isAuthenticated && this.initialized) {
-        // We'll show an info message for logout events
-        this.toastService.info(this.translocoService.translate('auth.logoutStateChange'), 'logoutStateChange', 5000);
-      }
+        if (canLoadProtectedStartupData && !this.hasRequestedFeatureFlags) {
+          this.store.dispatch(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] }));
+          this.hasRequestedFeatureFlags = true;
+        }
 
-      if (!isAuthenticated) {
-        this.hasRequestedFeatureFlags = false;
-      }
-    });
+        if (!isAuthenticated && this.initialized && sessionValidationStatus !== 'invalid') {
+          // We'll show an info message for logout events
+          this.toastService.info(this.translocoService.translate('auth.logoutStateChange'), 'logoutStateChange', 5000);
+        }
+
+        if (!isAuthenticated || sessionValidationStatus === 'invalid') {
+          this.hasRequestedFeatureFlags = false;
+        }
+      });
 
     // Set initialized flag after initial authentication check
     setTimeout(() => (this.initialized = true), 1000);

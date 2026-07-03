@@ -4,6 +4,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { skip } from 'rxjs/operators';
 import {
+  ClearToken,
   GetSession,
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
@@ -45,6 +46,7 @@ describe('FabuiSessionPersistenceEffects', () => {
     webStorageIdentity = new WebStorageIdentityService();
 
     const sessionRestoreMock: Partial<jest.Mocked<FabuiSessionRestoreService>> = {
+      restoreSessionToken: jest.fn(),
       saveSessionToken: jest.fn(),
       clearSessionToken: jest.fn(),
       markRestoredSessionValidationValid: jest.fn(),
@@ -110,9 +112,20 @@ describe('FabuiSessionPersistenceEffects', () => {
   });
 
   it('should dispatch GetSession on ROOT_EFFECTS_INIT when a token exists', (done) => {
+    sessionRestore.restoreSessionToken.mockReturnValue(token);
+    actions$ = of({ type: ROOT_EFFECTS_INIT });
+
+    effects.restoreSessionTokenOnStartup$.subscribe((result) => {
+      expect(result).toEqual(new SetToken(token));
+      expect(sessionRestore.restoreSessionToken).toHaveBeenCalled();
+      done();
+    });
+  });
+
+  it('should dispatch GetSession when a restored token is set and validation is pending', (done) => {
     sessionToken$.next(token);
     sessionValidationStatus$.next('pending');
-    actions$ = of({ type: ROOT_EFFECTS_INIT });
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: token } as SetToken);
 
     effects.validateRestoredSessionOnStartup$.subscribe((result) => {
       expect(result).toEqual(new GetSession());
@@ -155,7 +168,7 @@ describe('FabuiSessionPersistenceEffects', () => {
       writable: true,
     });
     window.history.pushState({}, '', '/detached-bom');
-    actions$ = of({ type: ROOT_EFFECTS_INIT });
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: token } as SetToken);
 
     effects.validateRestoredSessionOnStartup$.subscribe({
       next: () => {
@@ -174,7 +187,7 @@ describe('FabuiSessionPersistenceEffects', () => {
       writable: true,
     });
     window.history.pushState({}, '', '/detached-bom');
-    actions$ = of({ type: ROOT_EFFECTS_INIT });
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: token } as SetToken);
 
     effects.skipDetachedPopupValidation$.subscribe(() => {
       expect(sessionRestore.markRestoredSessionValidationValid).toHaveBeenCalled();
@@ -187,17 +200,16 @@ describe('FabuiSessionPersistenceEffects', () => {
 
     effects.completeRestoredSessionValidation$.subscribe(() => {
       expect(sessionRestore.markRestoredSessionValidationValid).toHaveBeenCalled();
-      expect(sessionRestore.markRestoredSessionValidationInvalid).not.toHaveBeenCalled();
       done();
     });
   });
 
-  it('should mark restored validation as invalid on GetSessionError', (done) => {
+  it('should mark restored validation as invalid and clear token on GetSessionError', (done) => {
     actions$ = of({ type: MepAuthenticateActionTypes.GetSessionError });
 
-    effects.completeRestoredSessionValidation$.subscribe(() => {
+    effects.clearInvalidRestoredSession$.subscribe((result) => {
       expect(sessionRestore.markRestoredSessionValidationInvalid).toHaveBeenCalled();
-      expect(sessionRestore.markRestoredSessionValidationValid).not.toHaveBeenCalled();
+      expect(result).toEqual(new ClearToken());
       done();
     });
   });

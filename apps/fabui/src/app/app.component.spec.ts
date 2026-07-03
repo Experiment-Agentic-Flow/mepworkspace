@@ -12,6 +12,7 @@ import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Storage } from './+state/app.reducer';
+import { FabuiSessionRestoreService, RestoredSessionValidationStatus } from './module-services/fabui-session-restore.service';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -24,8 +25,12 @@ describe('AppComponent', () => {
   let mockRenderer: any;
   let mockActionsSubject: any;
   let mockTranslocoService: any;
+  let mockSessionRestore: any;
+  let sessionValidationStatus$: BehaviorSubject<RestoredSessionValidationStatus>;
 
   beforeEach(async () => {
+    sessionValidationStatus$ = new BehaviorSubject<RestoredSessionValidationStatus>('not-required');
+
     // Mock services
     mockNavigationFacade = {
       isSidebarExpandedOverride$: new BehaviorSubject<boolean>(false),
@@ -74,6 +79,10 @@ describe('AppComponent', () => {
       config: { reRenderOnLangChange: true }
     };
 
+    mockSessionRestore = {
+      restoredSessionValidationStatus$: sessionValidationStatus$.asObservable(),
+    };
+
     mockActionsSubject = new Subject();
     
     await TestBed.configureTestingModule({
@@ -89,6 +98,7 @@ describe('AppComponent', () => {
         { provide: MepToastService, useValue: mockToastService },
         { provide: Actions, useValue: mockActionsSubject },
         { provide: Router, useValue: mockRouter },
+        { provide: FabuiSessionRestoreService, useValue: mockSessionRestore },
         { 
           provide: ActivatedRoute, 
           useValue: { 
@@ -174,6 +184,27 @@ describe('AppComponent', () => {
 
   it('should dispatch initial feature flags when authentication becomes true', () => {
     fixture.detectChanges();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(
+      FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] })
+    );
+  });
+
+  it('should not dispatch feature flags when restored session validation is pending', () => {
+    sessionValidationStatus$.next('pending');
+
+    fixture.detectChanges();
+
+    expect(mockStore.dispatch).not.toHaveBeenCalledWith(
+      FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] })
+    );
+  });
+
+  it('should dispatch feature flags when restored session validation becomes valid', () => {
+    sessionValidationStatus$.next('pending');
+
+    fixture.detectChanges();
+    sessionValidationStatus$.next('valid');
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(
       FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] })
