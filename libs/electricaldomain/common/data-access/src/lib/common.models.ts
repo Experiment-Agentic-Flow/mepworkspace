@@ -335,7 +335,8 @@ export enum Regulation {
     Iec,
     Vde,
     UkAmendment3,
-    Vde2023
+    Vde2023,
+    UkAmendment4,
 }
 export const DefaultRegulation = Regulation.UkAmendment2;
 
