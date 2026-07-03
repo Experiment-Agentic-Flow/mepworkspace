@@ -1,13 +1,11 @@
 
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+
 export interface Designation {
   id: string;
   description: string;
   key: string;
   scheduleCategory?: string;
-  designationType?: DesignationType;
+  assemblyCategory?: AssemblyCategory;
 }
 
-export enum DesignationType {
-  ScheduleItem = 'ScheduleItem',
-  Designation = 'Designation'
-}
