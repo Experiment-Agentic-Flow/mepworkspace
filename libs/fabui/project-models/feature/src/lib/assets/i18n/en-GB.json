@@ -1,4 +1,10 @@
 {
+  "header": {
+    "title": "3D Models",
+    "fetchNewModels": "Fetch New Models",
+    "fetchNewModelsNote": "Check Trimble Connect for new models.",
+    "open3DViewer": "Open 3D Viewer"
+  },
   "list": {
     "loading": "Loading models...",
     "loadMore": "Load more",
