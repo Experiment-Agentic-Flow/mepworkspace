@@ -100,6 +100,9 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
     if (changes.itemsSource && changes.itemsSource.currentValue) {
+      if (this.selectAllItem && !this.itemsSource.find(i => i.id === this.selectAllItem.id) && this.itemsSource.length) {
+        this.itemsSource.splice(0, 0, this.selectAllItem);
+      }
       this.items = BsBaseItem.sourceToItems(this.itemsSource, (text: string) => new BsBaseItem(text), this.textPath, this.keyPath);
     }
   }
