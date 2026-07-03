@@ -25,18 +25,18 @@ const createModel = (overrides: Partial<IModel> = {}): IModel => ({
 //--- isolated from transloco scope resolution and web component rendering.
 const TEST_TEMPLATE = `
   <div data-testid="container" (click)="selected.emit(model() ?? null)">
-    @if (configActions().find(a => a.id === 'link')?.display) {
+    @if (showLinkAction()) {
       <a data-testid="action-link"></a>
     }
-    @if (configActions().find(a => a.id === 'load')?.display) {
+    @if (showLoadAction()) {
       <div data-testid="action-load"></div>
     }
-    @if (configActions().find(a => a.id === 'unload')?.display) {
+    @if (showUnloadAction()) {
       <div data-testid="action-unload"></div>
     }
-    @if (configActions().find(a => a.id === 'menu')?.display) {
+    @if (showMenuAction()) {
       <div data-testid="action-menu">
-        @if (configActions().find(a => a.id === 'menu')?.menuItems?.find(m => m.id === 'ingest')?.display) {
+        @if (showIngestMenuItem()) {
           <div data-testid="action-ingest"></div>
         }
       </div>
