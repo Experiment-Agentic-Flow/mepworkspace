@@ -10,14 +10,14 @@ import { StepperItemStatus } from '../../enums/stepper-item-status.enum';
 })
 export class StepperComponent {
   @Input() stepperItems: StepperItem[] = [];
-  StepperItemStatus = StepperItemStatus
+  StepperItemStatus = StepperItemStatus;
 
   get progressOffset(): number {
     return 100 / ((this.stepperItems.length - 1) * 2);
   }
 
-  hasChildren(step: StepperItem): boolean {
-    return !!step.children && step.children.length > 0;
+  showChildren(step: StepperItem): boolean {
+    return !!step.children && step.children.length > 0 && (step.status === this.StepperItemStatus.Current || step.status === this.StepperItemStatus.OnHold);
   }
 
   calculateProgressWidth(): number {

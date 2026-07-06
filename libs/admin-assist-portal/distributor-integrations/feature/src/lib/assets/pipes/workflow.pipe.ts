@@ -1,10 +1,19 @@
 import { PipeTransform, Pipe } from '@angular/core';
 import { IntegrationTypeEnum } from '@hcworkspace/admin-assist-portal/app';
-import { ActionEnum, IntegrationStatusEnum, TransitionStatusEnum } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { 
+  ActionEnum, 
+  Activity, 
+  IntegrationStatusEnum, 
+  TransitionStatusEnum, 
+  TransitionStepStatusEnum 
+} from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 
 @Pipe({ name: 'workflow', standalone: false })
 export class WorkflowPipe implements PipeTransform {
   private readonly workflowLabels: Record<string | number, string> = {
+    [TransitionStepStatusEnum.BoomiConnectionTesting]: 'Boomi Connection Testing',
+    [TransitionStepStatusEnum.ProductFileValidation]: 'Product File Validation',
+    
     [TransitionStatusEnum.IntegrationStarted]: 'Integration Started',
     [TransitionStatusEnum.ProofOfDelivery]: 'Proof of Delivery Complete',
     [TransitionStatusEnum.KickoffCall]: 'Kickoff Call',
@@ -28,7 +37,7 @@ export class WorkflowPipe implements PipeTransform {
     [IntegrationStatusEnum.Completed]: 'Completed'
   };
   
-  transform(workflow: TransitionStatusEnum | IntegrationTypeEnum | IntegrationStatusEnum): string {
+  transform(workflow: TransitionStatusEnum | IntegrationTypeEnum | IntegrationStatusEnum | TransitionStepStatusEnum): string {
     return this.workflowLabels[workflow] ?? 'No status available';
   }
 }
@@ -54,16 +63,50 @@ export class IntegrationStatusBadgePipe implements PipeTransform {
 
 @Pipe({ name: 'action', standalone: false })
 export class ActionPipe implements PipeTransform {
-  transform(action: ActionEnum): string {
-    switch (action) {
+  transform(activity: Activity): string {
+    const transitionStatus = new WorkflowPipe().transform(activity.transitionStatus as TransitionStatusEnum);
+
+    switch (activity.action) {
       case ActionEnum.IntegrationStarted:
         return 'New Integration Started';
+
+      case ActionEnum.IntegrationCompleted:
+        return 'Integration Completed';
+
       case ActionEnum.CommentAdded:
         return 'Comment Added';
+
       case ActionEnum.CommentEdited:
         return 'Comment Edited';
+
       case ActionEnum.CommentDeleted:
         return 'Comment Deleted';
+
+      case ActionEnum.TransitionStarted:
+      case ActionEnum.TransitionCompleted:
+        return `${transitionStatus} ${activity.integrationStatus}`;
+
+      case ActionEnum.TransitionResumed:
+        return 'Progress Resumed';
+
+      case ActionEnum.TransitionPlacedOnHold:
+        return `${transitionStatus} placed on hold`;
+
+      case ActionEnum.TransitionPending:
+        return 'Pending Action';
+
+      case ActionEnum.TransitionStepStarted:
+        return 'Sub step started';
+
+      case ActionEnum.TransitionStepCompleted:
+        return 'Sub step completed';
+
+      case ActionEnum.TransitionStepPlacedOnHold:
+        return 'Sub step placed on hold';
+
+      case ActionEnum.TransitionStepResumed:
+        return 'Sub step resumed';
+
       default:
         return 'No action available';
     }
