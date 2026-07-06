@@ -141,8 +141,12 @@
     </modus-wc-card>
 
     <div class="integrations-container" *ngIf="integrations.length > 0; else noIntegrations">
-      <div *ngFor="let integration of integrations">
-        <mat-expansion-panel [expanded]="'false'" [togglePosition]="'after'" (opened)="onPanelOpened(integration.integrationId)">
+      <mat-accordion class="d-flex flex-column gap-20" [multi]="false">
+        <mat-expansion-panel #expansionPanel *ngFor="let integration of integrations"
+          [togglePosition]="'after'"
+          [expanded]="selectedIntegrationId === integration.integrationId"
+          (opened)="onPanelOpened(integration.integrationId)">
+
           <mat-expansion-panel-header>
             <mat-panel-title>
               <div class="d-flex flex-space-between">
@@ -189,7 +193,7 @@
           </mat-expansion-panel-header>
 
           <div class="d-flex flex-column custom-padding">
-            <div *ngIf="showInternalSpinner" class="spinner-container">
+            <div *ngIf="showInternalSpinner && selectedIntegrationId === integration.integrationId" class="spinner-container">
               <modus-wc-loader aria-label="Loading spinner" color="primary" size="lg" variant="bars"></modus-wc-loader>
             </div>
 
@@ -210,6 +214,7 @@
                       </modus-wc-button>
 
                       <modus-wc-dropdown-menu
+                        *ngIf="integrationDetails.currentTransitionStatus !== TransitionStatusEnum.TransitionToSupport; else completeButton"
                         button-color="primary"
                         button-size="md"
                         button-variant="filled"
@@ -236,6 +241,16 @@
                           </modus-wc-menu-item>
                         </div>
                       </modus-wc-dropdown-menu>
+
+                      <ng-template #completeButton>
+                        <modus-wc-button
+                          color="primary"
+                          variant="filled"
+                          size="md"
+                          (buttonClick)="completeCurrentStep(integrationDetails)">
+                          {{ t('completeIntegration') }}
+                        </modus-wc-button>
+                      </ng-template>
                     </ng-container>
                   </ng-container>
 
@@ -270,52 +285,56 @@
 
               <mep-stepper [stepperItems]="stepperItems"></mep-stepper>
 
-              <div *ngIf="integrationDetails.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation && integrationDetails.type === IntegrationTypeEnum.Pricing" class="d-flex flex-column gap-10">
+              <div *ngIf="showTestingAndValidationSection" class="d-flex flex-column gap-10">
                 <span class="section-title">{{t('testingAndValidation')}}</span>
 
-                <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
-                  <div class="d-flex flex-space-between align-items-center">
-                    <div class="d-flex flex-row align-items-center gap-10">
-                      <modus-wc-button color="primary" shape="circle" size="xs" variant="filled">1</modus-wc-button>
+                <ng-container *ngFor="let step of stepperItems">
+                  <div *ngIf="step.children?.length" class="d-flex flex-column gap-10">
+                    <div *ngFor="let child of step.children; let index = index">
+                      <modus-wc-card layout="vertical" custom-class="normal-padding" bordered="true">
+                        <div class="d-flex flex-space-between align-items-center">
+                          <div class="d-flex flex-row align-items-center gap-10">
+                            <modus-wc-button color="primary" shape="circle" size="xs" variant="filled">{{ index + 1 }}</modus-wc-button>
 
-                      <div class="d-flex flex-column">
-                        <span class="bold-text">Product File Validation</span>
+                            <div class="d-flex flex-column">
+                              <span class="black-text asterisk">{{ child.label }}</span>
 
-                        <div class="d-flex flex-row gap-5">
-                          <modus-wc-icon name="timer_countdown" size="xs"></modus-wc-icon>
-                          <span>1h 10m</span>
+                              <div *ngIf="child.activeTime" class="d-flex flex-row gap-5">
+                                <modus-wc-icon name="timer_countdown" size="xs"></modus-wc-icon>
+                                <span>{{ child.activeTime | customTimeFormat }}</span>
+                              </div>
+
+                              <div *ngIf="child.holdTime" class="d-flex flex-row gap-5">
+                                <modus-wc-icon name="pause_circle" size="xs"></modus-wc-icon>
+                                <span>{{ child.holdTime | customTimeFormat }}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <modus-wc-button 
+                            *ngIf="child.status !== StepperItemStatus.Completed"
+                            color="primary" 
+                            variant="outlined" 
+                            size="sm" 
+                            (buttonClick)="onMarkComplete(integrationDetails, step.id, child.status)">
+                            {{ t('markComplete') }}
+                            <modus-wc-icon name="check_circle" variant="outlined" size="xs"></modus-wc-icon>
+                          </modus-wc-button>
+
+                          <modus-wc-badge 
+                            *ngIf="child.status === StepperItemStatus.Completed" 
+                            color="success" 
+                            size="lg" 
+                            variant="filled"
+                            custom-class="green-badge">
+                            {{ t('complete') }}
+                            <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
+                          </modus-wc-badge>
                         </div>
-                      </div>
+                      </modus-wc-card>
                     </div>
-
-                    <modus-wc-button color="primary" variant="outlined" size="sm">
-                      {{ t('markComplete') }}
-                      <modus-wc-icon name="check_circle" variant="outlined" size="xs"></modus-wc-icon>
-                    </modus-wc-button>
                   </div>
-                </modus-wc-card>
-
-                <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
-                  <div class="d-flex flex-space-between align-items-center">
-                    <div class="d-flex flex-row align-items-center gap-10">
-                      <modus-wc-button color="primary" shape="circle" size="xs" variant="filled">2</modus-wc-button>
-
-                      <div class="d-flex flex-column">
-                        <span class="bold-text">Boomi Connection Testing</span>
-
-                        <div class="d-flex flex-row gap-5">
-                          <modus-wc-icon name="timer_countdown" size="xs"></modus-wc-icon>
-                          <span>2h 10m</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <modus-wc-button color="primary" variant="outlined" size="sm">
-                      {{ t('markComplete') }}
-                      <modus-wc-icon name="check_circle" variant="outlined" size="xs"></modus-wc-icon>
-                    </modus-wc-button>
-                  </div>
-                </modus-wc-card>
+                </ng-container>
               </div>
 
               <div class="d-flex flex-space-between margin-top-20">
@@ -323,12 +342,28 @@
                   <div class="d-flex flex-column gap-5">
                     <span class="bold-text">{{ t('lastUpdate') }}</span>
 
-                    <div class="d-flex flex-column">
+                    <div *ngIf="integrationDetails.currentTransitionStatus === TransitionStatusEnum.IntegrationStarted" class="d-flex flex-column">
                       <span class="update-info">
-                        {{ t('newIntegration', { user: integrationDetails.lastActionBy | shortName }) }}
+                        {{ t('createdBy', { user: integrationDetails.lastActionBy | shortName }) }}
                       </span>
 
                       <span class="update-info">{{ integrationDetails.createdDateTimeUtc | date:'MMM d yyyy, hh:mm a z':browserTimeZone }}</span>
+                    </div>
+
+                    <div *ngIf="integrationDetails.status !== pendingStatus && integrationDetails.currentTransitionStatus !== TransitionStatusEnum.IntegrationStarted" class="d-flex flex-column">
+                      <span class="update-info">
+                          {{ t('changedBy', { user: integrationDetails.lastActionBy | shortName, step: integrationDetails.lastAction | workflow }) }}
+                        </span>
+
+                        <span class="update-info">{{ integrationDetails.lastActionDateTimeUtc | date:'MMM d yyyy, hh:mm a z':browserTimeZone }}</span>
+                    </div>
+
+                    <div *ngIf="integrationDetails.status === pendingStatus" class="d-flex flex-column">
+                      <span class="update-info">
+                          {{ t('completedBy', { user: integrationDetails.lastActionBy | shortName, step: lastCompletedTransition | workflow }) }}
+                        </span>
+
+                        <span class="update-info">{{ integrationDetails.lastActionDateTimeUtc | date:'MMM d yyyy, hh:mm a z':browserTimeZone }}</span>
                     </div>
                   </div>
 
@@ -342,7 +377,7 @@
                   <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
                     <div class="d-flex flex-column gap-10">
                       <span class="bold-text">{{ t('totalActiveTime') }}</span>
-                      <span class="blue-text">0m</span>
+                      <span class="blue-text">{{ totalActiveTime | customTimeFormat  }}</span>
                       <span class="normal-text">{{ t('excludesHoldTime') }}</span>
                     </div>
                   </modus-wc-card>
@@ -350,14 +385,14 @@
                   <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
                     <div class="d-flex flex-column gap-10">
                       <span class="bold-text">{{ t('totalHoldTime') }}</span>
-                      <span class="orange-text">0m</span>
+                      <span class="orange-text">{{ integrationDetails?.totalPausedTimeSec | customTimeFormat }}</span>
                     </div>
                   </modus-wc-card>
 
                   <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
                     <div class="d-flex flex-column gap-10">
                       <span class="bold-text">{{ t('totalElapsedTime') }}</span>
-                      <span class="black-text">0m</span>
+                      <span class="black-text">{{ totalActiveTime + integrationDetails?.totalPausedTimeSec | customTimeFormat }}</span>
                       <span class="normal-text">{{ t('includesHoldTime') }}</span>
                     </div>
                   </modus-wc-card>
@@ -432,7 +467,7 @@
             </div>
           </div>
         </mat-expansion-panel>
-      </div>
+      </mat-accordion>
     </div>
 
     <ng-template #noIntegrations>

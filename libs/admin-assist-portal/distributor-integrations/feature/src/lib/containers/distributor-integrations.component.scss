@@ -53,10 +53,8 @@
 }
 
 .integrations-container {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  height: 500px;
+  padding: 2px;
+  max-height: 500px;
   overflow-y: auto;
 }
 
@@ -174,6 +172,7 @@
 }
 
 .mat-expansion-panel {
+  border-radius: 10px !important;
   background: white !important;
 }
 
@@ -200,6 +199,13 @@
   word-break: break-all;
 }
 
+.asterisk:after {
+  color: #c81922;
+  content: "*";
+  margin-left: 5px;
+  font-size: 20px;
+}
+
 .min-w-80 {
   min-width: 80px;
 }
@@ -218,6 +224,16 @@
   .purple-badge {
     color: #4C1D95 !important;
     border-color: #4C1D95 !important;
+  }
+
+  .green-badge {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    background-color: #006638;
+    border-color: #006638;
+    padding: 5px 15px 5px 15px;
+    gap: 5px;
   }
 
   .modus-wc-menu-item {
@@ -248,6 +264,10 @@
 
   .custom-card-body {
     padding: 10px 30px 10px 30px !important;
+  }
+
+  .normal-padding {
+    padding: 15px 25px 15px 25px !important;
   }
 
   modus-wc-card {

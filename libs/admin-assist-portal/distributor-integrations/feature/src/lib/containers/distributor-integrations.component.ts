@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
 import { 
   DistributorOnboardingFacade, 
   GenerateReport, 
@@ -10,7 +10,8 @@ import {
   PatchOperation, 
   workflowByIntegrationType,
   CreateTransition,
-  Transition
+  CreateTransitionStep,
+  TransitionStepStatusEnum
 } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { filter, Subject, take, takeUntil } from 'rxjs';
@@ -24,6 +25,8 @@ import { CustomTimeFormatPipe, StepperItem, StepperItemStatus } from '@hcworkspa
 import { TranslocoService } from '@jsverse/transloco';
 import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { isValid, parse } from 'date-fns';
+import { MatExpansionPanel } from '@angular/material/expansion';
+
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -33,6 +36,7 @@ import { isValid, parse } from 'date-fns';
 })
 export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
+  @ViewChild('expansionPanel') expansionPanel!: MatExpansionPanel;
   
   isLoading = false;
   showFilterMenu = false;
@@ -41,6 +45,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   commentId: string = '';
   browserTimeZone: string = '';
   totalOfIntegrations = 0;
+  totalActiveTime = 0;
   totalOfActiveIntegrations = 0;
   totalOfInactiveIntegrations = 0;
   selectedStatus: string = 'active';
@@ -48,11 +53,13 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   integrations: Array<Integration> = [];
   allIntegrations: Array<Integration> = [];
   appliedFilters: string[] = [];
+  selectedIntegrationId: string | null = null;
   integrationDetails: IntegrationDetails | null = null;
+  lastCompletedTransition: string = null;
   progressStages = Object.keys(TransitionStatusEnum);
   integrationTypes = Object.keys(IntegrationTypeEnum);
   TransitionStatusEnum = TransitionStatusEnum;
-  IntegrationTypeEnum = IntegrationTypeEnum;
+  StepperItemStatus = StepperItemStatus;
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
   pendingStatus: string = IntegrationStatusEnum.Pending.toString();
 
@@ -79,6 +86,13 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     return this.translocoService.translate('distributorIntegrations.infoMessage');
   }
 
+  get showTestingAndValidationSection(): boolean {
+    return !this.integrationDetails?.isPaused &&
+           !this.integrationDetails?.isPending &&
+           this.integrationDetails?.type === IntegrationTypeEnum.Pricing && 
+           this.integrationDetails?.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation;
+  }
+
   ngOnInit() {
     this.isLoading = true;
     this.browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -92,8 +106,8 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       this.isLoading = false;
       this.stateService.hideSpinner();
       
-      this.allIntegrations = integrations;
-      this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
+      this.allIntegrations = this.integrations = integrations;
+      this.filterByStatus();
       
       this.totalOfIntegrations = integrations.length;
       this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
@@ -104,18 +118,42 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       .pipe(filter((integration): integration is IntegrationDetails => !!integration), takeUntil(this.destroy$)).subscribe((integration) => {
       
       this.integrationDetails = integration;
+      this.lastCompletedTransition = integration.transitions.filter((t) => t.finishedDateTimeUtc).pop()?.transitionStatus ?? '';
       const workflow = workflowByIntegrationType[integration.type];
 
-      this.stepperItems = workflow.map((stage) => ({
-        label: new WorkflowPipe().transform(stage.status),
-        status: this.getStepperStatus(integration.transitions.find((t) => t.transitionStatus === stage.status)),
-        holdTime: integration.transitions.find((t) => t.transitionStatus === stage.status)?.totalPausedTimeSec,
-        activeTime: this.getStepperActiveTime(integration.transitions.find((t) => t.transitionStatus === stage.status)),
-        children: stage.children?.map((_) => ({
-          status: StepperItemStatus.ToDo
-        }))
-      })) as Array<StepperItem>;
+      this.stepperItems = workflow.map((stage) => {
+        const transition = integration.transitions.find((t) => t.transitionStatus === stage.status);
+        const proofOfDeliveryTransition = integration.transitions.find((t) => t.transitionStatus === TransitionStatusEnum.ProofOfDelivery);
       
+        return {
+          id: transition?.transitionId,
+          label: new WorkflowPipe().transform(stage.status),
+          status: this.getStepperStatus(transition),
+          holdTime: transition?.totalPausedTimeSec,
+          activeTime: stage.status === TransitionStatusEnum.IntegrationStarted 
+            ? this.getActiveTime(integration.createdDateTimeUtc, proofOfDeliveryTransition?.createdDateTimeUtc)
+            : this.getStepperActiveTime(transition),
+          children: stage.children?.map((child) => {
+            const transitionStep = transition?.transitionSteps?.find((step) => step.transitionStepStatus === child) ?? null;
+
+            return {
+              id: transitionStep?.transitionStepId,
+              label: new WorkflowPipe().transform(child),
+              status: this.getStepperStatus(transitionStep),
+              holdTime: transitionStep?.totalPausedTimeSec,
+              activeTime: this.getStepperActiveTime(transitionStep),
+            }
+          })
+        };
+      }) as Array<StepperItem>;
+
+      this.totalActiveTime = this.stepperItems.reduce((total, item) => {
+        const seconds = item.activeTime ?? 0;
+        const roundedSeconds = Math.round(seconds / 60) * 60;
+
+        return total + roundedSeconds;
+      }, 0);
+
       this.showInternalSpinner = false;
     });
   }
@@ -125,6 +163,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     const buttonTexts = selectedButtons.map((btn: any) => btn.textContent.trim().split(':')[0].toLowerCase());
     
     this.selectedStatus = buttonTexts[0];
+    this.selectedIntegrationId = null;
 
     this.filterIntegrations();
   }
@@ -198,7 +237,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     }
   }
 
-  getStepperStatus(transition: Transition | undefined): StepperItemStatus {
+  getStepperStatus(transition: any): StepperItemStatus {
     if(transition?.isPaused) {
       return StepperItemStatus.OnHold;
     }
@@ -218,15 +257,19 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     return StepperItemStatus.ToDo;
   }
 
-  getStepperActiveTime(transition: Transition | undefined): number {
-    let finishedDateTimeUtc = parse(transition?.finishedDateTimeUtc, "MM/dd/yyyy HH:mm:ss", new Date());
-    let createdDateTimeUtc = parse(transition?.createdDateTimeUtc, "MM/dd/yyyy HH:mm:ss", new Date());
+  getStepperActiveTime(transition: any): number {
+    return this.getActiveTime(transition?.createdDateTimeUtc, transition?.finishedDateTimeUtc);
+  }
 
-    if (!isValid(createdDateTimeUtc) || !isValid(finishedDateTimeUtc)) {
+  getActiveTime(createdDateTimeUtc: string, finishedDateTimeUtc: string): number {
+    const created = parse(createdDateTimeUtc, "MM/dd/yyyy HH:mm:ss", new Date());
+    const finished = parse(finishedDateTimeUtc, "MM/dd/yyyy HH:mm:ss", new Date());
+
+    if (!isValid(created) || !isValid(finished)) {
       return 0;
     }
 
-    return (finishedDateTimeUtc.getTime() - createdDateTimeUtc.getTime()) / 1000;
+    return (finished.getTime() - created.getTime()) / 1000;
   }
 
   toggleHoldStatus(integration: IntegrationDetails, isOnHold: boolean = true) {
@@ -249,9 +292,13 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     this.distributorOnboardingFacade.updateTransition(lastTransition.transitionId, [request]);
 
     this.distributorOnboardingFacade.isModifyTransitionSuccess$.pipe(take(1)).subscribe((_) => {
-      this.showInternalSpinner = false;
-      this.stateService.showToastMessage(new ToastMessageConfig('Integration moved in progress successfully.', 'success'));
-      this.loadIntegrationDetails(integration.integrationId);
+      if(integration.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation && integration.type === IntegrationTypeEnum.Pricing) {
+        this.createTransitionStep(lastTransition.transitionId, integration.integrationId);
+      } else {
+        this.showInternalSpinner = false;
+        this.stateService.showToastMessage(new ToastMessageConfig('Integration moved in progress successfully.', 'success'));
+        this.loadIntegrationDetails(integration.integrationId);
+      }
     });
 
     this.distributorOnboardingFacade.isModifyTransitionFailure$.pipe(take(1)).subscribe((_) => {
@@ -262,35 +309,104 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   }
 
   completeCurrentStep(integration: IntegrationDetails, startNextStep: boolean = true) {
+    const currentWorkflow = workflowByIntegrationType[integration.type];
+    const index = currentWorkflow.findIndex((step) => step.status === integration.currentTransitionStatus);
+    const nextStep = currentWorkflow[index + 1];
+
+    const testingAndValidationStep = integration.transitions.find((t) => t.transitionStatus === TransitionStatusEnum.TestingAndValidation);
+    const allSubStepsCompleted = testingAndValidationStep?.transitionSteps?.every((step) => step.finishedDateTimeUtc);
+
+    if(integration.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation && integration.type === IntegrationTypeEnum.Pricing && !allSubStepsCompleted) {
+      this.showWarningModal('testingAndValidationWarning');
+      return;
+    }
+
     if(startNextStep) {
       this.showInternalSpinner = true;
 
-      const currentWorkflow = workflowByIntegrationType[integration.type];
-      const index = currentWorkflow.findIndex((step) => step.status === integration.currentTransitionStatus);
-      const nextStep = currentWorkflow[index + 1].status;
-
       const request = {
         integrationId: integration.integrationId,
-        transitionStatus: nextStep,
+        transitionStatus: nextStep.status,
         startTransition: startNextStep,
       } as CreateTransition;
 
       this.distributorOnboardingFacade.createTransition(request);
 
-      this.distributorOnboardingFacade.isAddTransitionSuccess$.pipe(take(1)).subscribe((_) => {
-        this.showInternalSpinner = false;
-        this.stateService.showToastMessage(new ToastMessageConfig('Next step started successfully.', 'success'));
-        this.loadIntegrationDetails(integration.integrationId);
+      this.distributorOnboardingFacade.isAddTransitionSuccess$.pipe(take(1)).subscribe((action) => {
+        if(nextStep.status === TransitionStatusEnum.TestingAndValidation && integration.type === IntegrationTypeEnum.Pricing) {
+          this.createTransitionStep(action.transitionId, integration.integrationId);
+        } else {
+          let message = 'Next step started successfully.';
+
+          if(nextStep.status === TransitionStatusEnum.IntegrationCompleted) {
+            this.expansionPanel.close();
+            this.selectedIntegrationId = null;
+            this.stepperItems = [];
+            this.integrationDetails = null;
+
+            this.loadIntegrations();
+            message = 'Integration completed successfully.';
+          } else {
+            this.loadIntegrationDetails(integration.integrationId);
+          }
+
+          this.stateService.showToastMessage(new ToastMessageConfig(message, 'success'));
+        }
       });
 
       this.distributorOnboardingFacade.isAddTransitionFailure$.pipe(take(1)).subscribe((_) => {
         this.showInternalSpinner = false;
-        this.stateService.showToastMessage(new ToastMessageConfig('Failed to start the step.', 'error'));
+        this.stateService.showToastMessage(new ToastMessageConfig('Failed to start the next step.', 'error'));
       });
     } else {
       const event = { operation: OperationEnum.Advance, integration: integration };
       this.openWorkflowTransitionModalEvent.emit(event);
     }
+  }
+
+  onMarkComplete(integration: IntegrationDetails, transitionId: string, status: string) {
+    if(status === StepperItemStatus.Current) {
+      this.showInternalSpinner = true;
+
+      this.createTransitionStep(transitionId, integration.integrationId, TransitionStepStatusEnum.BoomiConnectionTesting);
+    } else {
+      this.showWarningModal('productFileWarning')
+    }
+  }
+
+  createTransitionStep(transitionId: string, integrationId: string, nextStep = TransitionStepStatusEnum.ProductFileValidation, ) {
+    const request = {
+      transitionId: transitionId,
+      transitionStepStatus: nextStep,
+      startTransitionStep: true
+    } as CreateTransitionStep;
+
+    this.distributorOnboardingFacade.createTransitionStep(request);
+
+    this.distributorOnboardingFacade.isAddTransitionStepSuccess$.pipe(take(1)).subscribe((_) => {
+      this.showInternalSpinner = false;
+      this.stateService.showToastMessage(new ToastMessageConfig('Next step started successfully.', 'success'));
+      this.loadIntegrationDetails(integrationId);
+    });
+
+    this.distributorOnboardingFacade.isAddTransitionFailure$.pipe(take(1)).subscribe((_) => {
+      this.showInternalSpinner = false;
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to start the next step.', 'error'));
+    });
+  }
+
+  showWarningModal(translationKey: string) {
+    let infoModal = new InfoModal();
+    infoModal = {
+      ...infoModal,
+      title: this.translocoService.translate('distributorIntegrations.warningModal.title'),
+      subtitle: this.translocoService.translate(`distributorIntegrations.warningModal.${translationKey}`),
+      primaryBtnText: this.translocoService.translate('distributorIntegrations.warningModal.close'),
+      secondaryBtnText: undefined,
+      useEvents: false
+    } as InfoModal;
+  
+    this.sharedApi.showModal(infoModal);
   }
 
   addCommentClick(integrationId: string) {
@@ -379,19 +495,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   }
 
   private filterIntegrations() {
-    switch (this.selectedStatus) {
-      case 'active':
-        this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
-        break;
-      
-      case 'inactive':
-        this.integrations = this.allIntegrations.filter(integration => integration.status === IntegrationStatusEnum.Completed);
-        break;
-      
-      default:
-        this.integrations = [...this.allIntegrations];
-        break;
-    }
+    this.filterByStatus();
 
     if(this.searchTerm) {
       this.integrations = this.integrations.filter((integration) => 
@@ -415,6 +519,22 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     }
   }
 
+  private filterByStatus() {
+    switch (this.selectedStatus) {
+      case 'active':
+        this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
+        break;
+      
+      case 'inactive':
+        this.integrations = this.allIntegrations.filter(integration => integration.status === IntegrationStatusEnum.Completed);
+        break;
+      
+      default:
+        this.integrations = [...this.allIntegrations];
+        break;
+    }
+  }
+
   private loadIntegrations() {
     this.stateService.showSpinner();
     this.distributorOnboardingFacade.getIntegrations();
@@ -428,6 +548,8 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
 
   private loadIntegrationDetails(integrationId: string) {
     this.showInternalSpinner = true;
+    this.selectedIntegrationId = integrationId;
+
     this.distributorOnboardingFacade.getIntegrationDetails(integrationId);
 
     this.distributorOnboardingFacade.isLoadIntegrationDetailsFailure$.pipe(take(1)).subscribe((_) => {

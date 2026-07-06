@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
 import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { StateService } from "../../application-services/state.service";
 import { CreateComment, CreateTransition, DistributorOnboardingFacade, IntegrationDetails, IntegrationStatusEnum, PatchOperation, TransitionStatusEnum, workflowByIntegrationType } from "@hcworkspace/admin-assist-portal/distributor-integrations/data-access";
-import { ToastMessageConfig } from "@hcworkspace/admin-assist-portal/app";
+import { IntegrationTypeEnum, ToastMessageConfig } from "@hcworkspace/admin-assist-portal/app";
 import { take } from "rxjs";
 import { TranslocoService } from "@jsverse/transloco";
 import { OperationEnum } from "../../assets/enums/operation.enum";
@@ -175,20 +175,46 @@ export class WorkflowTransitionModalComponent implements OnInit {
     this.distributorOnboardingFacade.updateTransition(lastTransition.transitionId, [request]);
     
     this.distributorOnboardingFacade.isModifyTransitionSuccess$.pipe(take(1)).subscribe((_) => {
-      this.isBusy = false;
-      document.querySelector<HTMLDialogElement>('#workflowTransitionModal')?.close();
+      if(this.integration.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation && this.integration.type === IntegrationTypeEnum.Pricing) {
+        const currentSubStep = lastTransition.transitionSteps.find((step) => !step.finishedDateTimeUtc);
 
-      const message = placeOnHold ? 'Integration placed on hold successfully.' : 'Integration resumed successfully.';
-      this.stateService.showToastMessage(new ToastMessageConfig(message, 'success'));
-      this.operationCompleted.emit();
+        if(currentSubStep) {
+          this.distributorOnboardingFacade.updateTransitionStep(currentSubStep.transitionStepId, [request]);
+
+          this.distributorOnboardingFacade.isModifyTransitionStepSuccess$.pipe(take(1)).subscribe((_) => {
+            this.handleSuccess(placeOnHold);
+          });
+
+          this.distributorOnboardingFacade.isModifyTransitionStepFailure$.pipe(take(1)).subscribe((_) => {
+            this.handleFailure(placeOnHold);
+          });
+        } else {
+          this.handleSuccess(placeOnHold);
+        }
+      } else {
+        this.handleSuccess(placeOnHold);
+      }
     });
     
     this.distributorOnboardingFacade.isModifyTransitionFailure$.pipe(take(1)).subscribe((_) => {
-      this.isBusy = false;
-      
-      const errorMessage = placeOnHold ? 'Failed to place integration on hold.' : 'Failed to resume integration.';
-      this.stateService.showToastMessage(new ToastMessageConfig(errorMessage, 'error'));
+      this.handleFailure(placeOnHold);
     });
+  }
+
+  private handleSuccess(placeOnHold: boolean) {
+    this.isBusy = false;
+    document.querySelector<HTMLDialogElement>('#workflowTransitionModal')?.close();
+
+    const message = placeOnHold ? 'Integration placed on hold successfully.' : 'Integration resumed successfully.';
+    this.stateService.showToastMessage(new ToastMessageConfig(message, 'success'));
+    this.operationCompleted.emit();
+  }
+
+  private handleFailure(placeOnHold: boolean) {
+    this.isBusy = false;
+      
+    const errorMessage = placeOnHold ? 'Failed to place integration on hold.' : 'Failed to resume integration.';
+    this.stateService.showToastMessage(new ToastMessageConfig(errorMessage, 'error'));
   }
 
   private setupForm() {

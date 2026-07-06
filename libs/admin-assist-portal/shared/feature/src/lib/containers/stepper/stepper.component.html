@@ -25,7 +25,27 @@
       <modus-wc-button *ngIf="step.status === StepperItemStatus.ToDo" color="tertiary" shape="circle" size="sm" variant="filled"></modus-wc-button>
       
       <div class="step-bottom-content">
-        <div *ngIf="!hasChildren(step)" class="step-duration-container">
+        <div *ngIf="showChildren(step)" class="sub-stepper-container">
+          <span class="progress-line-vertical"></span>
+          
+          <div *ngFor="let childStep of step.children" class="sub-step-row">
+            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.Completed" color="primary"  custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
+              <modus-wc-icon custom-class="custom-icon-size" name="check_heavy" size="xs"></modus-wc-icon>
+            </modus-wc-button>
+
+            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.Current" color="primary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
+              <modus-wc-icon custom-class="custom-icon-size" name="hail" size="sm"></modus-wc-icon>
+            </modus-wc-button>
+
+            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.OnHold" color="secondary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
+              <modus-wc-icon custom-class="custom-icon-size white-color" name="pause_circle" size="sm"></modus-wc-icon>
+            </modus-wc-button>
+
+            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.ToDo" color="tertiary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled"></modus-wc-button>
+          </div>
+        </div>
+
+        <div class="step-duration-container">
           <div *ngIf="step.activeTime" class="step-duration">
             <modus-wc-icon name="timer_countdown" size="xs"></modus-wc-icon>
             <span>{{ step.activeTime | customTimeFormat }}</span>
@@ -43,22 +63,6 @@
             variant="outlined">
               {{ t('onHold') }}
           </modus-wc-badge>
-        </div>
-
-        <div *ngIf="hasChildren(step) && step.status === StepperItemStatus.Current" class="sub-stepper-container">
-          <span class="progress-line-vertical"></span>
-          
-          <div *ngFor="let childStep of step.children" class="sub-step-row">
-            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.Completed" color="primary"  custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
-              <modus-wc-icon custom-class="custom-icon-size" name="check_heavy" size="xs"></modus-wc-icon>
-            </modus-wc-button>
-
-            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.Current" color="primary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
-              <modus-wc-icon custom-class="custom-icon-size" name="hail" size="sm"></modus-wc-icon>
-            </modus-wc-button>
-
-            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.ToDo" color="tertiary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled"></modus-wc-button>
-          </div>
         </div>
       </div>
     </div>

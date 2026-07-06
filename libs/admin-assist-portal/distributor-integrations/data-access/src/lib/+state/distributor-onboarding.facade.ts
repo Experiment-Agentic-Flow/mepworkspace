@@ -7,6 +7,7 @@ import {
   AddComment, 
   AddTransition, 
   AddTransitionStep, 
+  AddTransitionSuccess, 
   DistributorOnboardingActionTypes, 
   GenerateIntegrationsReport, 
   GenerateIntegrationsReportSuccess, 
@@ -39,7 +40,7 @@ export class DistributorOnboardingFacade {
   
   isAddCommentSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddCommentSuccess)) as Observable<void>;
   isAddCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddCommentFailure)) as Observable<void>;
-  isAddTransitionSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionSuccess)) as Observable<void>;
+  isAddTransitionSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionSuccess)) as Observable<AddTransitionSuccess>;
   isAddTransitionFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionFailure)) as Observable<void>;
   isAddTransitionStepSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionStepSuccess)) as Observable<void>;
   isAddTransitionStepFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionStepFailure)) as Observable<void>;
