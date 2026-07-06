@@ -18,8 +18,8 @@ import { CostLibrariesPage } from "../../pages/cost-libraries.page";
 test.setTimeout(90_000);
 
 test.describe("Cost Library seed", () => {
-  test("lands on the authenticated Cost Libraries page", async ({ page }) => {
-    const librariesPage = new CostLibrariesPage(page);
+  test("lands on the authenticated Cost Libraries page", async ({ loggedInPage }) => {
+    const librariesPage = new CostLibrariesPage(loggedInPage);
     await librariesPage.goto();
     await librariesPage.expectListingPage();
   });
