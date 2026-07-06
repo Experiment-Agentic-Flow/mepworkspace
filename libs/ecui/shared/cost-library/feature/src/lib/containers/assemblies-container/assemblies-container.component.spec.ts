@@ -475,8 +475,6 @@ describe('AssembliesContainerComponent', () => {
       fixture.detectChanges();
 
       const onBrowseByWbsChangedSpy = jest.spyOn(component, 'onBrowseByWbsChanged');
-      const browseByWbsChangedSpy = jest.spyOn(component, 'browseByWbsChanged');
-      
       const emitSpy = jest.spyOn(component.browseByWbsHierarchyChanged, 'emit');
 
       const comboDebugEl = fixture.debugElement.query(By.css('#organize-by-wbs-assemblies'));
@@ -484,10 +482,12 @@ describe('AssembliesContainerComponent', () => {
       comboInstance.onItem.emit('wbs1');
 
       expect(onBrowseByWbsChangedSpy).toHaveBeenCalledWith('wbs1');
-      expect(browseByWbsChangedSpy).toHaveBeenCalledWith('wbs1');
       expect(emitSpy).toHaveBeenCalledWith('wbs1');
       expect(component.browseByWbsHierarchyId).toBe('wbs1');
+      expect(component.browseByWbsHierarchy).toBe(wbsHierarchy);
       expect(component.showingSearchResults).toBe(false);
+      expect(component.displayedWbsItems.length).toBeGreaterThan(0);
+      expect(component.leafWbsHierarchyId).toBe(wbsHierarchy.wbsTypes.last().id)
     });
   });
 
