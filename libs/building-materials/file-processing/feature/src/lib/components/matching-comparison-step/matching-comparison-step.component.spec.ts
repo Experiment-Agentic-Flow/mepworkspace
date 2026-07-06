@@ -1125,4 +1125,99 @@ describe('MatchingComparisonStepComponent', () => {
       expect(result).toBe('Changed: - → -');
     });
   });
+
+  describe('isChangedOnlyToggleDisabled', () => {
+    it('should be false when default filter includes Updated', () => {
+      expect(component.isChangedOnlyToggleDisabled()).toBe(false);
+    });
+
+    it('should be false when Updated is explicitly selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(false);
+    });
+
+    it('should be false when Updated + New are selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+      component.onFilterToggle(ComparisonProductStatus.New);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(false);
+    });
+
+    it('should be false when Updated + Unchanged are selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+      component.onFilterToggle(ComparisonProductStatus.Unchanged);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(false);
+    });
+
+    it('should be false when all three statuses are selected', () => {
+      component.onSelectAllFilters();
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(false);
+    });
+
+    it('should be true when only New is selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.New);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(true);
+    });
+
+    it('should be true when only Unchanged is selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.Unchanged);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(true);
+    });
+
+    it('should be true when New + Unchanged are selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.New);
+      component.onFilterToggle(ComparisonProductStatus.Unchanged);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(true);
+    });
+  });
+
+  describe('showChangedOnly auto-disable effect', () => {
+    it('should turn off showChangedOnly when filter changes to exclude Updated', () => {
+      component.showChangedOnly.set(true);
+      fixture.detectChanges();
+
+      component.onFilterToggle(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(component.showChangedOnly()).toBe(false);
+    });
+
+    it('should not affect showChangedOnly when filter still includes Updated', () => {
+      component.showChangedOnly.set(true);
+      fixture.detectChanges();
+
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+      fixture.detectChanges();
+
+      expect(component.showChangedOnly()).toBe(true);
+    });
+
+    it('should turn off showChangedOnly when switching from Updated to New only', () => {
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+      component.showChangedOnly.set(true);
+      fixture.detectChanges();
+
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+      component.onFilterToggle(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(component.showChangedOnly()).toBe(false);
+    });
+
+    it('should not change showChangedOnly when it is already false and toggle becomes disabled', () => {
+      component.showChangedOnly.set(false);
+      fixture.detectChanges();
+
+      component.onFilterToggle(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(component.showChangedOnly()).toBe(false);
+    });
+  });
 });
