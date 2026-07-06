@@ -1,13 +1,16 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .merge-takeoff-items-dialog-container {
+  padding-top: 16px;
   display: flex;
   flex-direction: column;
+  height: 100%;
 
-  .dialog-body {
-    margin-bottom: 24px;
+  .merge-takeoff-items-body {
+    flex: 1;
+    margin-bottom: 0;
 
-    .merge-into-label {
+    .merge-takeoff-items-into-label {
       display: block;
       font-size: 14px;
       font-weight: 700;
@@ -15,18 +18,31 @@
       margin-bottom: 8px;
     }
 
-    .merge-description {
+    .merge-takeoff-items-description {
+      font-family: $primary-font;
+      padding-bottom: 16px;
       font-size: 14px;
       font-weight: 400;
       line-height: 21px;
+      letter-spacing: 0.15%;
       color: $col_neutral_gray_9;
       margin: 0;
     }
   }
 
-  .dialog-footer {
+  .merge-takeoff-items-footer {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     gap: 8px;
+    margin-top: auto;
+
+    .merge-takeoff-items-cancel-button {
+      min-width: 80px;
+    }
+
+    .merge-takeoff-items-submit-button {
+      min-width: 80px;
+    }
   }
 }
