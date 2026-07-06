@@ -130,11 +130,11 @@ export class LayersFacade {
   }
 
   createLayer(layerName: string, styleId: string) {
-    this.store.dispatch(LayersActions.addLayerNode({ layerName, styleId }));
+    this.store.dispatch(LayersActions.createLayer({ layerName, styleId }));
   }
 
   editLayer(layerId: string, layerName: string, styleId: string) {
-    this.store.dispatch(LayersActions.editLayerNode({ layerId, layerName, styleId }));
+    this.store.dispatch(LayersActions.patchLayer({ layerId, layerName, styleId }));
   }
 
   setLayerStyle(layerName: string, layerId: string, styleId: string) {

@@ -105,11 +105,11 @@ const layersReducer = createReducer(
       layers: [...action.importedLayers, ...existingLayers],
     };
   }),
-  on(LayersActions.addLayerNode, (state, action) => ({
+  on(LayersActions.createLayer, (state, action) => ({
     ...state,
     isLayerSaveInProgress: true,
   })),
-  on(LayersActions.addLayerNodeSuccess, (state, action) => ({
+  on(LayersActions.createLayerSuccess, (state, action) => ({
     ...state,
     layers: [action.layer, ...state.layers],
     isLayerSaveInProgress: false,
@@ -149,11 +149,11 @@ const layersReducer = createReducer(
     ...state,
     isLayerDeleteInProgress: false,
   })),
-  on(LayersActions.editLayerNode, (state, action) => ({
+  on(LayersActions.patchLayer, (state, action) => ({
     ...state,
     isLayerSaveInProgress: true,
   })),
-  on(LayersActions.editLayerNodeSuccess, (state, action) => {
+  on(LayersActions.patchLayerSuccess, (state, action) => {
     const targetLayerIndex = state.layers.findIndex((x) => x.id === action.layer.id);
     const updatedLayers = [...state.layers];
     updatedLayers[targetLayerIndex] = action.layer;
@@ -174,7 +174,7 @@ const layersReducer = createReducer(
       layers: updatedLayers,
     };
   }),
-  on(LayersActions.editLayerNodeFailure, (state, action) => ({
+  on(LayersActions.patchLayerFailure, (state, action) => ({
     ...state,
     isLayerSaveInProgress: false,
   })),

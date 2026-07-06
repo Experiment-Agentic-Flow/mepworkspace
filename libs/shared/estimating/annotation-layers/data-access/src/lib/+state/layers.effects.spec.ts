@@ -116,45 +116,45 @@ describe('LayersEffects', () => {
   // --- Layer CRUD effects (via AnnotationLayersService) ---
 
   describe('createLayer$', () => {
-    it('should dispatch addLayerNodeSuccess', fakeAsync(() => {
+    it('should dispatch createLayerSuccess', fakeAsync(() => {
       const createdLayer: Layer = { id: 'new-id', name: 'New Layer', estimateId: 'estimateId', styleId: 'style-1' };
       jest.spyOn(annotationLayersService, 'create').mockReturnValue(of(createdLayer));
 
-      actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: 'New Layer', styleId: 'style-1' }) });
+      actions = hot('-a-|', { a: LayersActions.createLayer({ layerName: 'New Layer', styleId: 'style-1' }) });
 
-      const expected = hot('-a-|', { a: LayersActions.addLayerNodeSuccess({ layer: createdLayer }) });
+      const expected = hot('-a-|', { a: LayersActions.createLayerSuccess({ layer: createdLayer }) });
       expect(effects.createLayer$).toBeObservable(expected);
     }));
 
-    it('should dispatch addLayerNodeFailure on error', fakeAsync(() => {
+    it('should dispatch createLayerFailure on error', fakeAsync(() => {
       jest
         .spyOn(annotationLayersService, 'create')
         .mockReturnValue(throwError(new HttpErrorResponse({ error: 'err' })));
 
-      actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: 'New Layer', styleId: 'style-1' }) });
+      actions = hot('-a-|', { a: LayersActions.createLayer({ layerName: 'New Layer', styleId: 'style-1' }) });
 
       effects.createLayer$.subscribe((result) => expect(result.type).toEqual('[Layers] Add Layer Node Failure'));
     }));
   });
 
   describe('editLayer$', () => {
-    it('should dispatch editLayerNodeSuccess', fakeAsync(() => {
+    it('should dispatch patchLayerSuccess', fakeAsync(() => {
       const updatedLayer: Layer = { id: 'layer-1', name: 'Updated', estimateId: 'estimateId', styleId: 'new-style' };
       jest.spyOn(annotationLayersService, 'patch').mockReturnValue(of(updatedLayer));
 
       actions = hot('-a-|', {
-        a: LayersActions.editLayerNode({ layerId: 'layer-1', layerName: 'Updated', styleId: 'new-style' }),
+        a: LayersActions.patchLayer({ layerId: 'layer-1', layerName: 'Updated', styleId: 'new-style' }),
       });
 
-      const expected = hot('-a-|', { a: LayersActions.editLayerNodeSuccess({ layer: updatedLayer }) });
+      const expected = hot('-a-|', { a: LayersActions.patchLayerSuccess({ layer: updatedLayer }) });
       expect(effects.editLayer$).toBeObservable(expected);
     }));
 
-    it('should dispatch editLayerNodeFailure on error', fakeAsync(() => {
+    it('should dispatch patchLayerFailure on error', fakeAsync(() => {
       jest.spyOn(annotationLayersService, 'patch').mockReturnValue(throwError('failed'));
 
       actions = hot('-a-|', {
-        a: LayersActions.editLayerNode({ layerId: 'layer-1', layerName: 'Updated', styleId: 'new-style' }),
+        a: LayersActions.patchLayer({ layerId: 'layer-1', layerName: 'Updated', styleId: 'new-style' }),
       });
 
       effects.editLayer$.subscribe((result) => expect(result.type).toEqual('[Layers] Edit Layer Node Failure'));
@@ -172,9 +172,7 @@ describe('LayersEffects', () => {
         emittedAction = action;
       });
 
-      actionsSubject.next(
-        LayersActions.editLayerNode({ layerId: 'layer-1', layerName: 'Updated', styleId: undefined })
-      );
+      actionsSubject.next(LayersActions.patchLayer({ layerId: 'layer-1', layerName: 'Updated', styleId: undefined }));
       tick(1000);
 
       expect(emittedAction.type).toEqual('[Layers] Edit Layer Node Success');
@@ -263,8 +261,8 @@ describe('LayersEffects', () => {
     }));
   });
 
-  describe('bulkUpdateLayerNodesStyles$', () => {
-    it('should dispatch bulkUpdateLayerNodesStylesSuccess', fakeAsync(() => {
+  describe('bulkUpdateLayerStyles$', () => {
+    it('should dispatch bulkUpdateLayerStylesSuccess', fakeAsync(() => {
       const stylesMap = { 'style-1': 'new-style-1', 'style-2': 'new-style-2' };
       const updatedLayer1: Layer = {
         id: 'layer-1',
@@ -289,30 +287,30 @@ describe('LayersEffects', () => {
 
       let emittedAction;
       const layerEffects = TestBed.inject(LayersEffects);
-      layerEffects.bulkUpdateLayerNodesStyles$.subscribe((action) => {
+      layerEffects.bulkUpdateLayerStyles$.subscribe((action) => {
         emittedAction = action;
       });
 
-      actionsSubject.next(LayersActions.bulkUpdateLayerNodesStyles({ stylesMap }));
+      actionsSubject.next(LayersActions.bulkUpdateLayerStyles({ stylesMap }));
       tick(1000);
 
       expect(emittedAction).toEqual(
-        LayersActions.bulkUpdateLayerNodesStylesSuccess({ layers: [updatedLayer1, updatedLayer2] })
+        LayersActions.bulkUpdateLayerStylesSuccess({ layers: [updatedLayer1, updatedLayer2] })
       );
     }));
 
-    it('should dispatch bulkUpdateLayerNodesStylesSuccess with empty when no matching layers', fakeAsync(() => {
+    it('should dispatch bulkUpdateLayerStylesSuccess with empty when no matching layers', fakeAsync(() => {
       const stylesMap = { 'non-existent-style': 'new-style' };
 
-      actions = hot('a', { a: LayersActions.bulkUpdateLayerNodesStyles({ stylesMap }) });
+      actions = hot('a', { a: LayersActions.bulkUpdateLayerStyles({ stylesMap }) });
 
       const layerEffects = TestBed.inject(LayersEffects);
-      expect(layerEffects.bulkUpdateLayerNodesStyles$).toBeObservable(
-        hot('a', { a: LayersActions.bulkUpdateLayerNodesStylesSuccess({ layers: [] }) })
+      expect(layerEffects.bulkUpdateLayerStyles$).toBeObservable(
+        hot('a', { a: LayersActions.bulkUpdateLayerStylesSuccess({ layers: [] }) })
       );
     }));
 
-    it('should dispatch bulkUpdateLayerNodesStylesFailure on error', fakeAsync(() => {
+    it('should dispatch bulkUpdateLayerStylesFailure on error', fakeAsync(() => {
       const stylesMap = { 'style-1': 'new-style-1' };
       const error = new Error('failure');
       jest.spyOn(annotationLayersService, 'patch').mockReturnValue(throwError(error));
@@ -322,14 +320,14 @@ describe('LayersEffects', () => {
 
       let emittedAction;
       const layerEffects = TestBed.inject(LayersEffects);
-      layerEffects.bulkUpdateLayerNodesStyles$.subscribe((action) => {
+      layerEffects.bulkUpdateLayerStyles$.subscribe((action) => {
         emittedAction = action;
       });
 
-      actionsSubject.next(LayersActions.bulkUpdateLayerNodesStyles({ stylesMap }));
+      actionsSubject.next(LayersActions.bulkUpdateLayerStyles({ stylesMap }));
       tick(2000);
 
-      expect(emittedAction).toEqual(LayersActions.bulkUpdateLayerNodesStylesFailure({ error }));
+      expect(emittedAction).toEqual(LayersActions.bulkUpdateLayerStylesFailure({ error }));
     }));
   });
 

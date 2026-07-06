@@ -44,16 +44,16 @@ export class LayersEffects implements OnInitEffects {
 
   createLayer$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LayersActions.addLayerNode),
+      ofType(LayersActions.createLayer),
       withLatestFrom(this.estimatesApi.selectedEstimateId$),
       switchMap(([action, estimateId]) => {
         return this.annotationLayersService
           .create({ name: action.layerName, estimateId, styleId: action.styleId })
           .pipe(
-            map((layer) => LayersActions.addLayerNodeSuccess({ layer })),
+            map((layer) => LayersActions.createLayerSuccess({ layer })),
             catchError((error) => {
               this.toastService.error('Something went wrong. Please try again later.');
-              return of(LayersActions.addLayerNodeFailure({ error }));
+              return of(LayersActions.createLayerFailure({ error }));
             })
           );
       })
@@ -62,7 +62,7 @@ export class LayersEffects implements OnInitEffects {
 
   editLayer$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LayersActions.editLayerNode),
+      ofType(LayersActions.patchLayer),
       withLatestFrom(this.estimatesApi.selectedEstimateId$),
       switchMap(([action, estimateId]) => {
         return this.annotationLayersService
@@ -72,19 +72,19 @@ export class LayersEffects implements OnInitEffects {
             styleId: action.styleId || null,
           })
           .pipe(
-            map((layer) => LayersActions.editLayerNodeSuccess({ layer })),
+            map((layer) => LayersActions.patchLayerSuccess({ layer })),
             catchError((error) => {
               this.toastService.error('Something went wrong. Please try again later.');
-              return of(LayersActions.editLayerNodeFailure({ error }));
+              return of(LayersActions.patchLayerFailure({ error }));
             })
           );
       })
     )
   );
 
-  bulkUpdateLayerNodesStyles$ = createEffect(() =>
+  bulkUpdateLayerStyles$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LayersActions.bulkUpdateLayerNodesStyles),
+      ofType(LayersActions.bulkUpdateLayerStyles),
       withLatestFrom(this.layersFacade.layers$, this.estimatesApi.selectedEstimateId$),
       switchMap(([action, layers, estimateId]) => {
         const stylesMap = action.stylesMap;
@@ -96,14 +96,14 @@ export class LayersEffects implements OnInitEffects {
           );
 
         if (updates.length < 1) {
-          return of(LayersActions.bulkUpdateLayerNodesStylesSuccess({ layers: [] }));
+          return of(LayersActions.bulkUpdateLayerStylesSuccess({ layers: [] }));
         }
 
         return forkJoin(updates).pipe(
-          map((updatedLayers) => LayersActions.bulkUpdateLayerNodesStylesSuccess({ layers: updatedLayers })),
+          map((updatedLayers) => LayersActions.bulkUpdateLayerStylesSuccess({ layers: updatedLayers })),
           catchError((error) => {
             this.toastService.error('Something went wrong. Please try again later.');
-            return of(LayersActions.bulkUpdateLayerNodesStylesFailure({ error }));
+            return of(LayersActions.bulkUpdateLayerStylesFailure({ error }));
           })
         );
       })

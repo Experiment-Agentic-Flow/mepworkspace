@@ -17,7 +17,7 @@ export const loadLayerNodesSuccess = createAction('[Layers] Load Layer Nodes Suc
 
 export const loadLayerNodesFailure = createAction('[Layers] Load Layer Nodes Failure', props<{ error: any }>());
 
-export const bulkUpdateLayerNodesStyles = createAction(
+export const bulkUpdateLayerStyles = createAction(
   '[Layers] Bulk Update Layer Nodes Styles',
   props<{
     /**
@@ -27,30 +27,30 @@ export const bulkUpdateLayerNodesStyles = createAction(
   }>()
 );
 
-export const bulkUpdateLayerNodesStylesSuccess = createAction(
+export const bulkUpdateLayerStylesSuccess = createAction(
   '[Layers] Bulk Update Layer Nodes Styles Success',
   props<{ layers: Layer[] }>()
 );
 
-export const bulkUpdateLayerNodesStylesFailure = createAction(
+export const bulkUpdateLayerStylesFailure = createAction(
   '[Layers] Bulk Update Layer Nodes Styles Failure',
   props<{ error: any }>()
 );
 
-export const addLayerNode = createAction('[Layers] Add Layer Node', props<{ layerName: string; styleId: string }>());
+export const createLayer = createAction('[Layers] Add Layer Node', props<{ layerName: string; styleId: string }>());
 
-export const addLayerNodeSuccess = createAction('[Layers] Add Layer Node Success', props<{ layer: Layer }>());
+export const createLayerSuccess = createAction('[Layers] Add Layer Node Success', props<{ layer: Layer }>());
 
-export const addLayerNodeFailure = createAction('[Layers] Add Layer Node Failure', props<{ error: any }>());
+export const createLayerFailure = createAction('[Layers] Add Layer Node Failure', props<{ error: any }>());
 
-export const editLayerNode = createAction(
+export const patchLayer = createAction(
   '[Layers] Edit Layer Node',
   props<{ layerId: string; layerName: string; styleId: string }>()
 );
 
-export const editLayerNodeSuccess = createAction('[Layers] Edit Layer Node Success', props<{ layer: Layer }>());
+export const patchLayerSuccess = createAction('[Layers] Edit Layer Node Success', props<{ layer: Layer }>());
 
-export const editLayerNodeFailure = createAction('[Layers] Edit Layer Node Failure', props<{ error: any }>());
+export const patchLayerFailure = createAction('[Layers] Edit Layer Node Failure', props<{ error: any }>());
 
 export const setLayerStyle = createAction(
   '[Layers] Set Layer Style',
@@ -202,9 +202,9 @@ const layersActions = union({
   loadLayerNodes,
   loadLayerNodesSuccess,
   loadLayerNodesFailure,
-  addLayerNode,
-  addLayerNodeSuccess,
-  addLayerNodeFailure,
+  createLayer,
+  createLayerSuccess,
+  createLayerFailure,
   toggleCreateLayerDialog,
   toggleManageLayerSlider,
   setSelectedLayer,
@@ -213,9 +213,9 @@ const layersActions = union({
   deleteLayerSuccess,
   deleteLayerFailure,
   setActiveLayer,
-  bulkUpdateLayerNodesStyles,
-  bulkUpdateLayerNodesStylesSuccess,
-  bulkUpdateLayerNodesStylesFailure,
+  bulkUpdateLayerStyles,
+  bulkUpdateLayerStylesSuccess,
+  bulkUpdateLayerStylesFailure,
   initializeLayerTemplatesForest,
   initializeLayerTemplatesForestSuccess,
   loadLayerTemplates,
