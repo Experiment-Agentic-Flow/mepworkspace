@@ -46,11 +46,7 @@ describe('SearchTextPopupComponent', () => {
   const allActiveDrawings$ = new BehaviorSubject<Drawing[]>([createMockDrawing('DWG-001', 'Drawing 1')]);
 
   const sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-    isSearchTextVisible: isSearchTextVisibleSignal,
-    toggleSearchText: jest.fn(),
     loadedDrawingId$: loadedDrawingId$.asObservable(),
-    highlightTextSearchResults: jest.fn(),
-    clearTextSearchHighlights: jest.fn(),
   });
 
   const drawingsFacadeMock = MockService(DrawingsFacade, {
@@ -59,6 +55,10 @@ describe('SearchTextPopupComponent', () => {
   });
 
   const textSearchFacadeMock = MockService(TextSearchFacade, {
+    isSearchTextVisible: isSearchTextVisibleSignal,
+    toggleSearchText: jest.fn(),
+    highlightTextSearchResults: jest.fn(),
+    clearTextSearchHighlights: jest.fn(),
     searchDrawing: jest
       .fn()
       .mockImplementation((drawingId: string, _fileKey: string, query: string) =>
@@ -211,7 +211,7 @@ describe('SearchTextPopupComponent', () => {
 
       component.closeSearchTextContainer();
 
-      expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+      expect(textSearchFacadeMock.toggleSearchText).toHaveBeenCalledTimes(1);
     });
 
     it('should clear search state when closing via closeSearchTextContainer', () => {
@@ -250,7 +250,7 @@ describe('SearchTextPopupComponent', () => {
 
       component.closeSearchTextContainer();
 
-      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+      expect(textSearchFacadeMock.toggleSearchText).not.toHaveBeenCalled();
     });
 
     it('should clear search state when closed externally (e.g. keyboard shortcut toggling the signal)', () => {
@@ -588,7 +588,7 @@ describe('SearchTextPopupComponent', () => {
       component.performSearch();
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.highlightTextSearchResults).toHaveBeenCalledWith(
+      expect(textSearchFacadeMock.highlightTextSearchResults).toHaveBeenCalledWith(
         expect.arrayContaining([
           expect.objectContaining({ boundingBox: expect.any(Array), pageNumber: expect.any(Number) }),
         ]),
@@ -601,7 +601,7 @@ describe('SearchTextPopupComponent', () => {
       component.performSearch();
       fixture.detectChanges();
 
-      const [highlights] = (sharedGraphicalTakeoffApi.highlightTextSearchResults as jest.Mock).mock.calls.at(-1);
+      const [highlights] = (textSearchFacadeMock.highlightTextSearchResults as jest.Mock).mock.calls.at(-1);
       const allMatches = component.searchResultMatches();
       const currentDrawingMatchCount = allMatches.filter((m) => m.drawingId === 'DWG-001').length;
 
@@ -617,7 +617,7 @@ describe('SearchTextPopupComponent', () => {
       component.navigateNext();
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.highlightTextSearchResults).toHaveBeenCalled();
+      expect(textSearchFacadeMock.highlightTextSearchResults).toHaveBeenCalled();
     });
 
     it('should update the active highlight index when navigating to the previous result', () => {
@@ -631,7 +631,7 @@ describe('SearchTextPopupComponent', () => {
       component.navigatePrevious();
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.highlightTextSearchResults).toHaveBeenCalled();
+      expect(textSearchFacadeMock.highlightTextSearchResults).toHaveBeenCalled();
     });
 
     it('should use -1 as active index when currentResultIndex is out of bounds', () => {
@@ -643,7 +643,7 @@ describe('SearchTextPopupComponent', () => {
       jest.clearAllMocks();
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.highlightTextSearchResults).toHaveBeenCalledWith(expect.any(Array), -1);
+      expect(textSearchFacadeMock.highlightTextSearchResults).toHaveBeenCalledWith(expect.any(Array), -1);
     });
 
     it('should clear highlights when navigating to another drawing while search is active', () => {
@@ -655,7 +655,7 @@ describe('SearchTextPopupComponent', () => {
       loadedDrawingId$.next('OTHER-DRAWING');
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalled();
+      expect(textSearchFacadeMock.clearTextSearchHighlights).toHaveBeenCalled();
     });
 
     it('should call clearTextSearchHighlights when clearSearch is called', () => {
@@ -665,7 +665,7 @@ describe('SearchTextPopupComponent', () => {
 
       component.clearSearch();
 
-      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
+      expect(textSearchFacadeMock.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
     });
 
     it('should call clearTextSearchHighlights when closing the popup', () => {
@@ -676,7 +676,7 @@ describe('SearchTextPopupComponent', () => {
 
       component.closeSearchTextContainer();
 
-      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
+      expect(textSearchFacadeMock.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
     });
 
     it('should call clearTextSearchHighlights when the toolbar deactivates the search (external signal change)', () => {
@@ -690,7 +690,7 @@ describe('SearchTextPopupComponent', () => {
       isSearchTextVisibleSignal.set(false);
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
+      expect(textSearchFacadeMock.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
     });
 
     it('should not call clearTextSearchHighlights when the popup closes before any search was performed', () => {
@@ -700,7 +700,7 @@ describe('SearchTextPopupComponent', () => {
       isSearchTextVisibleSignal.set(false);
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).not.toHaveBeenCalled();
+      expect(textSearchFacadeMock.clearTextSearchHighlights).not.toHaveBeenCalled();
     });
 
     it('should not apply highlights after search is aborted by clearSearch', () => {
@@ -711,7 +711,7 @@ describe('SearchTextPopupComponent', () => {
       // Simulate async search completing after abort (e.g. future async impl)
       // State should remain cleared, highlights should not be re-applied
       expect(component.hasSearchBeenPerformed()).toBe(false);
-      expect(sharedGraphicalTakeoffApi.highlightTextSearchResults).not.toHaveBeenCalled();
+      expect(textSearchFacadeMock.highlightTextSearchResults).not.toHaveBeenCalled();
     });
 
     it('should not call highlighttextSearchResults when search yields no results', () => {
@@ -720,7 +720,7 @@ describe('SearchTextPopupComponent', () => {
       fixture.detectChanges();
 
       // Effect runs but highlights is empty — still calls with empty array and -1
-      expect(sharedGraphicalTakeoffApi.highlightTextSearchResults).toHaveBeenCalledWith([], -1);
+      expect(textSearchFacadeMock.highlightTextSearchResults).toHaveBeenCalledWith([], -1);
     });
 
     it('should use active index -1 when the active result belongs to a different drawing than current', () => {
@@ -742,7 +742,7 @@ describe('SearchTextPopupComponent', () => {
       fixture.detectChanges();
 
       // currentDrawingId() is 'DWG-001'; activeGlobal.drawingId is 'DWG-002' → mismatch → returns -1
-      expect(sharedGraphicalTakeoffApi.highlightTextSearchResults).toHaveBeenCalledWith(
+      expect(textSearchFacadeMock.highlightTextSearchResults).toHaveBeenCalledWith(
         expect.arrayContaining([expect.objectContaining({ boundingBox: expect.any(Array) })]),
         -1
       );
@@ -762,7 +762,7 @@ describe('SearchTextPopupComponent', () => {
       fixture.detectChanges();
 
       // !activeGlobal is true → returns -1
-      expect(sharedGraphicalTakeoffApi.highlightTextSearchResults).toHaveBeenCalledWith(
+      expect(textSearchFacadeMock.highlightTextSearchResults).toHaveBeenCalledWith(
         expect.arrayContaining([expect.objectContaining({ boundingBox: expect.any(Array) })]),
         -1
       );
@@ -1399,7 +1399,7 @@ describe('SearchTextPopupComponent', () => {
       loadedDrawingId$.next('DWG-002');
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+      expect(textSearchFacadeMock.toggleSearchText).toHaveBeenCalledTimes(1);
     });
 
     it('should clear highlights when the drawing changes while search is active', () => {
@@ -1410,14 +1410,14 @@ describe('SearchTextPopupComponent', () => {
       loadedDrawingId$.next('DWG-002');
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalled();
+      expect(textSearchFacadeMock.clearTextSearchHighlights).toHaveBeenCalled();
     });
 
     it('should not close the search when drawing changes but no search has been performed', () => {
       loadedDrawingId$.next('DWG-002');
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+      expect(textSearchFacadeMock.toggleSearchText).not.toHaveBeenCalled();
     });
 
     it('should not close the search when the same drawing id is emitted again', () => {
@@ -1428,7 +1428,7 @@ describe('SearchTextPopupComponent', () => {
       loadedDrawingId$.next('DWG-001'); // same drawing
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+      expect(textSearchFacadeMock.toggleSearchText).not.toHaveBeenCalled();
     });
   });
 
@@ -1458,7 +1458,7 @@ describe('SearchTextPopupComponent', () => {
       loadedDrawingId$.next(result.drawing.id);
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+      expect(textSearchFacadeMock.toggleSearchText).not.toHaveBeenCalled();
     });
 
     it('should update search results for the new drawing when navigating via selectDrawingFromResults', () => {
@@ -1521,7 +1521,7 @@ describe('SearchTextPopupComponent', () => {
 
         inputEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+        expect(textSearchFacadeMock.toggleSearchText).toHaveBeenCalledTimes(1);
       });
 
       it('should close the search popup when Escape is pressed on the all-drawings button after the dropdown has been closed', () => {
@@ -1535,7 +1535,7 @@ describe('SearchTextPopupComponent', () => {
         const allDrawingsBtnEl = fixture.nativeElement.querySelector('.search-all-drawings-btn') as HTMLButtonElement;
         allDrawingsBtnEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+        expect(textSearchFacadeMock.toggleSearchText).toHaveBeenCalledTimes(1);
       });
     });
 

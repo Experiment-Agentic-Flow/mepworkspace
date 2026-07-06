@@ -19,7 +19,6 @@ import {
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { TextSearchHighlight } from '@hcworkspace/shared/estimating/text-search/model';
 import {
   CanvasTool,
   CanvasTooltipInfo,
@@ -230,12 +229,6 @@ export class SharedGraphicalTakeoffFacade {
   readonly isCreatingEndpointOnDrawing = signal(false);
   readonly startPointsForConnection = signal<string[]>([]);
 
-  readonly isSearchTextVisible = signal<boolean>(false);
-
-  readonly textSearchHighlights = signal<TextSearchHighlight[]>([]);
-
-  readonly activeTextHighlightIndex = signal<number>(-1);
-
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
   }
@@ -389,8 +382,6 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
-    this.closeSearchText();
-
     // TODO: startTakeoff is currently also used to clear the run (cancel then set the tool again). When we'll
     // have a dedicated clearRun method, clients should use that instead and here we can just call setCanvasTool
     // directly (which would not reset the run if it's the same tool)
@@ -768,24 +759,4 @@ export class SharedGraphicalTakeoffFacade {
     this.startPointsForConnection.set([]);
   }
 
-  toggleSearchText() {
-    this.isSearchTextVisible.set(!this.isSearchTextVisible());
-  }
-
-  closeSearchText(): void {
-    if (this.isSearchTextVisible()) {
-      this.clearTextSearchHighlights();
-      this.isSearchTextVisible.set(false);
-    }
-  }
-
-  highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {
-    this.textSearchHighlights.set(highlights);
-    this.activeTextHighlightIndex.set(activeIndex);
-  }
-
-  clearTextSearchHighlights(): void {
-    this.textSearchHighlights.set([]);
-    this.activeTextHighlightIndex.set(-1);
-  }
 }

@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/text-search/model';
+import { FileCountResult, FileSearchMatch, TextSearchHighlight } from '@hcworkspace/shared/estimating/text-search/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -17,6 +17,9 @@ export class TextSearchFacade {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
 
   readonly isTextSearchEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
+  readonly isSearchTextVisible = signal<boolean>(false);
+  readonly textSearchHighlights = signal<TextSearchHighlight[]>([]);
+  readonly activeTextHighlightIndex = signal<number>(-1);
 
   /**
    * Dispatches an OCR text search for the given drawing file key, waits for the result,
@@ -73,5 +76,26 @@ export class TextSearchFacade {
 
   clearAllDrawingsTextSearch(): void {
     this.store.dispatch(AllDrawingsTextSearchActions.clearAllDrawingsTextSearch());
+  }
+
+  toggleSearchText(): void {
+    this.isSearchTextVisible.set(!this.isSearchTextVisible());
+  }
+
+  closeSearchText(): void {
+    if (this.isSearchTextVisible()) {
+      this.clearTextSearchHighlights();
+      this.isSearchTextVisible.set(false);
+    }
+  }
+
+  highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {
+    this.textSearchHighlights.set(highlights);
+    this.activeTextHighlightIndex.set(activeIndex);
+  }
+
+  clearTextSearchHighlights(): void {
+    this.textSearchHighlights.set([]);
+    this.activeTextHighlightIndex.set(-1);
   }
 }

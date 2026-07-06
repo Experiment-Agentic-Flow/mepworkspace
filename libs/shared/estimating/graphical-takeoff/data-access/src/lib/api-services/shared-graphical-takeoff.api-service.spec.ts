@@ -9,6 +9,7 @@ import {
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+
 import {
   DrawingViewport,
   LeftCanvasPanelType,
@@ -34,6 +35,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
   let exportService: ExportService;
   let selectionRectangleService: SelectionRectangleService;
   let textSearchHighlightService: TextSearchHighlightService;
+
   let drawingCompareManager: DrawingCompareManager;
   let workspaceUtil: WorkspaceUtil;
 
@@ -93,6 +95,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     textSearchHighlightService = MockService(TextSearchHighlightService);
 
+
     drawingCompareManager = MockService(DrawingCompareManager, {
       removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
     });
@@ -120,6 +123,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ExportService, useValue: exportService },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
+
         { provide: TextSearchHighlightService, useValue: textSearchHighlightService },
         { provide: DrawingCompareManager, useValue: drawingCompareManager },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -832,46 +836,5 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-  describe('toggleSearchText()', () => {
-    it('should call toggleSearchText from the shared graphical takeoff facade', () => {
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      api.toggleSearchText();
-
-      expect(sharedGraphicalTakeoffFacade.toggleSearchText).toHaveBeenCalled();
-    });
-  });
-
-  describe('highlightTextSearchResults()', () => {
-    it('should delegate to the shared graphical takeoff facade with the provided highlights and active index', () => {
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
-      const activeIndex = 0;
-
-      api.highlightTextSearchResults(highlights, activeIndex);
-
-      expect(sharedGraphicalTakeoffFacade.highlightTextSearchResults).toHaveBeenCalledWith(highlights, activeIndex);
-    });
-  });
-
-  describe('clearTextSearchHighlights()', () => {
-    it('should call clearTextSearchHighlights from the shared graphical takeoff facade', () => {
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      api.clearTextSearchHighlights();
-
-      expect(sharedGraphicalTakeoffFacade.clearTextSearchHighlights).toHaveBeenCalled();
-    });
-  });
-
-  describe('closeSearchText()', () => {
-    it('should delegate closeSearchText to facade', () => {
-      // Arrange
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-
-      // Act
-      api.closeSearchText();
-
-      // Assert
-      expect(sharedGraphicalTakeoffFacade.closeSearchText).toHaveBeenCalled();
-    });
-  });
 });
+
