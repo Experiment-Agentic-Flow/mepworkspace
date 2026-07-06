@@ -61,13 +61,6 @@ describe('Viewer3DComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Dependency Injection', () => {
-    it('should inject MepAuthenticateFacade', () => {
-      initComponent();
-      expect(component.authFacade).toBe(mockAuthFacade);
-    });
-  });
-
   describe('load()', () => {
     it('should set status to loading immediately when load is called', () => {
       // Arrange
@@ -80,13 +73,13 @@ describe('Viewer3DComponent', () => {
       expect(component.status()).toBe('loading');
     });
 
-    it('should call loadFab3DRemote with the local dev remote entry', async () => {
+    it('should call loadFab3DRemote with the configured remote entry', async () => {
       // Act
       initComponent();
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      // Assert — component currently hardcodes the local dev remote (see load())
-      expect(mockLoadFab3DRemote).toHaveBeenCalledWith('http://localhost:4800/mf-manifest.json');
+      // Assert
+      expect(mockLoadFab3DRemote).toHaveBeenCalledWith('https://test.example.com/mf-manifest.json');
     });
 
     it('should set status to ready when loadFab3DRemote resolves', async () => {
@@ -114,7 +107,7 @@ describe('Viewer3DComponent', () => {
 
       // Assert
       expect(mockViewerService.initialize).toHaveBeenCalledWith({
-        projectId: '5f8XKdfC7Kg',
+        projectId: '15dyEcZrScs',
         accountId: '',
         region: 'us',
       });
@@ -126,8 +119,8 @@ describe('Viewer3DComponent', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       // Assert
-      expect(mockViewerService.loadModel).toHaveBeenCalledWith('SQgz3V1-Les');
-      expect(mockViewerService.loadModel).toHaveBeenCalledWith('9RDsGjFfr0Y');
+      expect(mockViewerService.loadModel).toHaveBeenCalledWith('Qmb6_PsR2PM');
+      expect(mockViewerService.loadModel).toHaveBeenCalledWith('QvnKt7Ps8xY');
     });
 
     it('should set status to error when loadFab3DRemote rejects', async () => {
@@ -277,7 +270,7 @@ describe('Viewer3DComponent', () => {
     }));
   });
 
-  describe('ngOnDestroy()', () => {
+  describe('destroy', () => {
     it('should detach the viewer service when the component is destroyed', async () => {
       // Arrange
       initComponent();
@@ -288,6 +281,25 @@ describe('Viewer3DComponent', () => {
 
       // Assert
       expect(mockViewerService.detach).toHaveBeenCalled();
+    });
+
+    it('should not send initialize when destroyed before the remote signals ready', async () => {
+      // Arrange — whenReady stays pending across the component's lifetime
+      let resolveReady!: () => void;
+      (mockViewerService.whenReady as jest.Mock).mockReturnValue(
+        new Promise<void>((resolve) => (resolveReady = resolve))
+      );
+      initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Act — destroy the mount, then let the (next mount's) ready resolve the promise
+      fixture.destroy();
+      resolveReady();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Assert — the dead mount's load() chain must not command the controller
+      expect(mockViewerService.initialize).not.toHaveBeenCalled();
+      expect(mockViewerService.loadModel).not.toHaveBeenCalled();
     });
   });
 
