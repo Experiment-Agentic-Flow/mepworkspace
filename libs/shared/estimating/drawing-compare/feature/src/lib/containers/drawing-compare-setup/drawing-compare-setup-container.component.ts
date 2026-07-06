@@ -9,6 +9,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@jsverse/transloco';
 import { filter, take } from 'rxjs/operators';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-drawing-compare-setup-container',
@@ -39,7 +40,7 @@ export class DrawingCompareSetupContainerComponent {
   readonly allActiveAndInactiveDrawings$ = this.drawingsApi.allActiveAndInactiveDrawings$;
 
   readonly realignDrawingOverlay = this.drawingCompareFacade.realignDrawingOverlay;
-  readonly showDrawingCompareSidePanel = this.drawingCompareFacade.drawingCompareMode;
+  readonly showDrawingCompareSidePanel = this.drawingCompareApi.drawingComparePanelVisible;
   readonly showNewVersionToast = this.drawingCompareFacade.showNewVersionToast;
 
   constructor(
@@ -48,6 +49,7 @@ export class DrawingCompareSetupContainerComponent {
     private estimatesApi: EstimatesApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService,
+    private drawingCompareApi: DrawingCompareApi
   ) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntilDestroyed()).subscribe((estimateId) => {
       this.drawingsApi.getDrawingOverlays(estimateId);
@@ -77,10 +79,9 @@ export class DrawingCompareSetupContainerComponent {
           id: drawingCompareCanvasPanelId,
           title: this.translocoService.translate('sharedDrawingCompareFeature.compareDrawingsSidePanel.title'),
           templateRef: this.rightCanvasPanelTemplate,
-          onClose: (isReplaced?: boolean) => {
-            if (!isReplaced) {
-              this.drawingCompareFacade.setDrawingCompareMode(false);
-              this.sharedGraphicalTakeoffApi.removeOverlayImage();
+          onClose: () => {
+            if (this.showDrawingCompareSidePanel()) {
+              this.drawingCompareApi.hideDrawingCompareSidePanel();
             }
           },
         });

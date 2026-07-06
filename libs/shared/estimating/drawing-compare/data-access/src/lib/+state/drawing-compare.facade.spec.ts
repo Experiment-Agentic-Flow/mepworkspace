@@ -337,4 +337,42 @@ describe('DrawingCompareFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.resetDrawingCompareMatrix());
     });
   });
+
+  describe('drawingComparePanelVisible', () => {
+    it('should default to false', () => {
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      expect(subject.drawingComparePanelVisible()).toBe(false);
+    });
+  });
+
+  describe('showDrawingCompareSidePanel', () => {
+    it('should set drawingComparePanelVisible to true', () => {
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      subject.showDrawingCompareSidePanel();
+
+      expect(subject.drawingComparePanelVisible()).toBe(true);
+    });
+  });
+
+  describe('hideDrawingCompareSidePanel', () => {
+    it('should set drawingComparePanelVisible to false', () => {
+      const subject = TestBed.inject(DrawingCompareFacade);
+      subject.showDrawingCompareSidePanel();
+
+      subject.hideDrawingCompareSidePanel();
+
+      expect(subject.drawingComparePanelVisible()).toBe(false);
+    });
+  });
+
+  describe('setActiveOverlay', () => {
+    it('should set the active overlay signal', () => {
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const overlay: DrawingOverlay = { id: 'overlay1' } as DrawingOverlay;
+      subject.setActiveOverlay(overlay);
+      expect(subject.activeOverlay()).toBe(overlay);
+    });
+  });
 });

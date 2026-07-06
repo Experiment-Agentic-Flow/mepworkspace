@@ -14,6 +14,9 @@ describe('DrawingCompareApiService', () => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       drawingCompareConfig: signal(null),
       setDrawingCompareMode: jest.fn(),
+      drawingComparePanelVisible: signal(false),
+      showDrawingCompareSidePanel: jest.fn(),
+      hideDrawingCompareSidePanel: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -62,4 +65,28 @@ describe('DrawingCompareApiService', () => {
     });
   });
 
+  describe('drawingComparePanelVisible', () => {
+    it('should return drawing compare panel visible', () => {
+      drawingCompareFacade.drawingComparePanelVisible = signal(true);
+      const subject = TestBed.inject(DrawingCompareApiService);
+      expect(subject.drawingComparePanelVisible()).toEqual(true);
+    });
+  });
+
+  describe('showDrawingCompareSidePanel', () => {
+    it('should call show drawing compare side panel', () => {
+      const subject = TestBed.inject(DrawingCompareApiService);
+      subject.showDrawingCompareSidePanel();
+      expect(drawingCompareFacade.showDrawingCompareSidePanel).toHaveBeenCalled();
+    });
+  });
+
+  describe('hideDrawingCompareSidePanel', () => {
+    it('should call hide drawing compare side panel', () => {
+      const subject = TestBed.inject(DrawingCompareApiService);
+      subject.hideDrawingCompareSidePanel();
+      expect(drawingCompareFacade.hideDrawingCompareSidePanel).toHaveBeenCalled();
+    });
+  });
+  
 });

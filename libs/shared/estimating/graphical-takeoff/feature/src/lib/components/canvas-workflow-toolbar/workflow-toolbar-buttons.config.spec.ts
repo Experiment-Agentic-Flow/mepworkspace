@@ -52,7 +52,12 @@ describe('WorkflowToolbarButtonsConfig', () => {
       get drawingCompareMode() {
         return signal(false);
       },
+      get drawingComparePanelVisible() {
+        return signal(false);
+      },
       setDrawingCompareMode: jest.fn(),
+      showDrawingCompareSidePanel: jest.fn(),
+      hideDrawingCompareSidePanel: jest.fn(),
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -195,24 +200,46 @@ describe('WorkflowToolbarButtonsConfig', () => {
   });
 
   describe('drawingCompare', () => {
-    [{ enabled: true }, { enabled: false }].forEach((drawingCompareMode) => {
-      it('should toggle drawingCompare mode when clicked', () => {
-        jest.spyOn(drawingCompareApi, 'drawingCompareMode').mockImplementation(signal(drawingCompareMode.enabled));
+    it('should hide the panel when panel is visible on click', () => {
+      jest.spyOn(drawingCompareApi, 'drawingComparePanelVisible').mockImplementation(signal(true));
+      drawingCompareApi.hideDrawingCompareSidePanel = jest.fn();
 
-        config().drawingCompare.onClick();
+      config().drawingCompare.onClick();
 
-        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!drawingCompareMode.enabled);
-      });
+      expect(drawingCompareApi.hideDrawingCompareSidePanel).toHaveBeenCalled();
+      expect(drawingCompareApi.setDrawingCompareMode).not.toHaveBeenCalled();
+    });
+
+    it('should show the panel when panel is not visible on click', () => {
+      jest.spyOn(drawingCompareApi, 'drawingComparePanelVisible').mockImplementation(signal(false));
+      drawingCompareApi.showDrawingCompareSidePanel = jest.fn();
+
+      config().drawingCompare.onClick();
+
+      expect(drawingCompareApi.showDrawingCompareSidePanel).toHaveBeenCalled();
+      expect(drawingCompareApi.setDrawingCompareMode).not.toHaveBeenCalled();
+    });
+
+    it('should not change drawingCompareMode when panel is toggled', () => {
+      jest.spyOn(drawingCompareApi, 'drawingComparePanelVisible').mockImplementation(signal(true));
+      drawingCompareApi.hideDrawingCompareSidePanel = jest.fn();
+
+      config().drawingCompare.onClick();
+
+      expect(drawingCompareApi.setDrawingCompareMode).not.toHaveBeenCalled();
     });
 
     [
-      { enabled: true, description1: 'be active', description2: 'enabled' },
-      { enabled: false, description1: 'not be active', description2: 'disabled' },
-    ].forEach((drawingCompareMode) => {
-      it(`should ${drawingCompareMode.description1} when drawing compare mode is ${drawingCompareMode.description2}`, async () => {
-        drawingCompareApi.drawingCompareMode$ = of(drawingCompareMode.enabled);
+      { id: 'drawingCompare', isActive: true, description: 'be active when drawing compare panel is open' },
+      { id: 'other', isActive: false, description: 'not be active when a different panel is open' },
+      { id: undefined, isActive: false, description: 'not be active when no panel is open' },
+    ].forEach(({ id, isActive, description }) => {
+      it(`should ${description}`, async () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData')
+          .mockImplementation(signal(id ? { id } as RightCanvasPanelData : undefined));
 
-        expect(await firstValueFrom(config().drawingCompare.isActive$)).toBe(drawingCompareMode.enabled);
+        expect(await firstValueFrom(config().drawingCompare.isActive$)).toBe(isActive);
       });
     });
 
