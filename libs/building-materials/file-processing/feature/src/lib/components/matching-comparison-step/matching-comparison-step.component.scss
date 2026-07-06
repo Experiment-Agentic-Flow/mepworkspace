@@ -49,6 +49,11 @@ $panel-grid-height-offset: 310px;
   cursor: pointer;
   user-select: none;
   margin: 0;
+
+  &.disabled {
+    color: $col_neutral_gray_6;
+    cursor: not-allowed;
+  }
 }
 
 .matching-comparison-step-grid {

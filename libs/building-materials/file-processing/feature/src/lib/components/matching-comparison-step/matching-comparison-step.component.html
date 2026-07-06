@@ -1,9 +1,10 @@
 <div class="matching-comparison-step-container">
   <div class="grid-toolbar">
     <p class="comparison-summary-title">Comparison summary</p>
-    <label class="changed-only-toggle">
+    <label class="changed-only-toggle" [class.disabled]="isChangedOnlyToggleDisabled()">
       <modus-wc-switch
         [value]="showChangedOnly()"
+        [disabled]="isChangedOnlyToggleDisabled()"
         (inputChange)="showChangedOnly.set(!showChangedOnly())"
       ></modus-wc-switch>
       Changed columns only
