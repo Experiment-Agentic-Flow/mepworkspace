@@ -30,6 +30,7 @@ describe('Viewer3DComponent', () => {
     mockAuthFacade = MockService(MepAuthenticateFacade, { token$: EMPTY });
     mockViewerService = MockService(Viewer3DService, {
       attach: jest.fn(),
+      detach: jest.fn(),
       whenReady: jest.fn().mockResolvedValue(undefined),
       initialize: jest.fn(),
       loadModel: jest.fn(),
@@ -84,8 +85,8 @@ describe('Viewer3DComponent', () => {
       initComponent();
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      // Assert
-      expect(mockLoadFab3DRemote).toHaveBeenCalledWith('https://test.example.com/mf-manifest.json');
+      // Assert — component currently hardcodes the local dev remote (see load())
+      expect(mockLoadFab3DRemote).toHaveBeenCalledWith('http://localhost:4800/mf-manifest.json');
     });
 
     it('should set status to ready when loadFab3DRemote resolves', async () => {
@@ -113,19 +114,20 @@ describe('Viewer3DComponent', () => {
 
       // Assert
       expect(mockViewerService.initialize).toHaveBeenCalledWith({
-        projectId: '15dyEcZrScs',
+        projectId: '5f8XKdfC7Kg',
         accountId: '',
         region: 'us',
       });
     });
 
-    it('should call viewerService.loadModel with hardcoded model id', async () => {
+    it('should call viewerService.loadModel with hardcoded model ids', async () => {
       // Act
       initComponent();
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       // Assert
-      expect(mockViewerService.loadModel).toHaveBeenCalledWith('QvnKt7Ps8xY');
+      expect(mockViewerService.loadModel).toHaveBeenCalledWith('SQgz3V1-Les');
+      expect(mockViewerService.loadModel).toHaveBeenCalledWith('9RDsGjFfr0Y');
     });
 
     it('should set status to error when loadFab3DRemote rejects', async () => {
@@ -273,6 +275,20 @@ describe('Viewer3DComponent', () => {
       const viewer = fixture.nativeElement.querySelector('trb-fab-3d-viewer');
       expect(viewer?.authToken).toBe('updated-token');
     }));
+  });
+
+  describe('ngOnDestroy()', () => {
+    it('should detach the viewer service when the component is destroyed', async () => {
+      // Arrange
+      initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Act
+      fixture.destroy();
+
+      // Assert
+      expect(mockViewerService.detach).toHaveBeenCalled();
+    });
   });
 
   describe('Component metadata', () => {

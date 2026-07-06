@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, inject, OnDestroy, signal, ViewChild } from '@angular/core';
 import { Fab3DViewerElement, Viewer3DDataAccessConfig, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadFab3DRemote } from './fab-3d-remote-loader';
@@ -14,7 +14,7 @@ type RemoteStatus = 'loading' | 'ready' | 'error';
   templateUrl: './fabui-3d-viewer.component.html',
   styleUrls: ['./fabui-3d-viewer.component.scss', './fabui-3d-viewer-formatting-fix.scss'],
 })
-export class Viewer3DComponent {
+export class Viewer3DComponent implements OnDestroy {
   readonly authFacade = inject(MepAuthenticateFacade);
   readonly #config = inject(Viewer3DDataAccessConfig);
   private readonly viewerService = inject(Viewer3DService);
@@ -60,5 +60,14 @@ export class Viewer3DComponent {
 
   retry(): void {
     void this.load();
+  }
+
+  /**
+   * Detach the root-scoped service from this mount's element/controller so a
+   * later re-mount waits for the new remote instance instead of replaying the
+   * disposed one.
+   */
+  ngOnDestroy(): void {
+    this.viewerService.detach();
   }
 }

@@ -340,6 +340,23 @@ describe('Viewer3DService', () => {
       // Assert
       expect(result).toBe(controller);
     });
+
+    it('should not replay a controller from a previous attach after detach()', async () => {
+      // Arrange — first mount attaches and is then torn down
+      const staleController = createMockController();
+      const { element: first } = createMockElement(staleController);
+      service.attach(first);
+      service.detach();
+
+      // Act — a second mount awaits readiness before its remote is ready
+      const pending = service.whenReady();
+      const freshController = createMockController();
+      const { element: second } = createMockElement(freshController);
+      service.attach(second);
+
+      // Assert — resolves with the new controller, not the disposed one
+      await expect(pending).resolves.toBe(freshController);
+    });
   });
 
   // -------------------------------------------------------------------------
