@@ -29,6 +29,7 @@ import { SchedulesPartialState } from './schedules.reducer';
 import { SchedulesService } from '../services/schedules.service';
 import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AutocountEvents } from '@hcworkspace/shared/estimating/autocount/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -278,6 +279,15 @@ export class SchedulesEffects {
       })
     )
   );
+
+  //Clear all schedules when the user runs AI for selected drawings to ensure that the new schedules are loaded and displayed correctly
+  runAIForSelectedDrawingsV2$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountEvents.runAIForSelectedDrawingsV2),
+        map(() => {
+        return SchedulesActions.deleteAllSchedules();
+      })
+    ));
 
   loadSchedules$ = createEffect(() =>
     this.actions$.pipe(
