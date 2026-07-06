@@ -8,6 +8,9 @@ import {
   sumEstimatedHoursForColumn,
   formatEstimatedHoursLabel,
   STATUS_CONFIG,
+  getWorkPackageAssemblyProgressSummary,
+  isWorkPackageUnassignedOnBoard,
+  canSplitWorkPackageOnBoard,
 } from './work-package.model';
 
 function baseWp(overrides: Partial<WorkPackage>): WorkPackage {
@@ -150,6 +153,27 @@ describe('estimated hours helpers', () => {
   });
 });
 
+describe('board assignment helpers', () => {
+  const pipeShopSlugs = new Set(['copper', 'carbon-steel', 'pvc', 'hangers']);
+
+  it('treats a WP as unassigned when it has no slugs for the selected workshop', () => {
+    const wp = baseWp({ workAreaSlugs: ['duct'] });
+    expect(isWorkPackageUnassignedOnBoard(wp, pipeShopSlugs)).toBe(true);
+  });
+
+  it('treats a WP as assigned when it has a slug for the selected workshop', () => {
+    const wp = baseWp({ workAreaSlugs: ['copper'] });
+    expect(isWorkPackageUnassignedOnBoard(wp, pipeShopSlugs)).toBe(false);
+  });
+
+  it('allows split only for board-unassigned, non-split WPs', () => {
+    const wp = baseWp({ workAreaSlugs: ['duct'] });
+    expect(canSplitWorkPackageOnBoard(wp, pipeShopSlugs)).toBe(true);
+    expect(canSplitWorkPackageOnBoard({ ...wp, isSplit: true }, pipeShopSlugs)).toBe(false);
+    expect(canSplitWorkPackageOnBoard(baseWp({ workAreaSlugs: ['copper'] }), pipeShopSlugs)).toBe(false);
+  });
+});
+
 describe('STATUS_CONFIG', () => {
   it('uses distinct hues for adjacent lifecycle stages', () => {
     expect(STATUS_CONFIG['Released to Shop'].bgColor).not.toBe(STATUS_CONFIG['In Progress'].bgColor);
@@ -166,5 +190,23 @@ describe('STATUS_CONFIG', () => {
     expect(STATUS_CONFIG['Released to Shop'].bgColor).toBe('#0063a3');
     expect(STATUS_CONFIG['Released to Shop'].textColor).toBe('#ffffff');
     expect(STATUS_CONFIG.Completed.bgColor).toBe('#1e8a44');
+  });
+});
+
+describe('getWorkPackageAssemblyProgressSummary', () => {
+  it('prefers seed assembly progress when present', () => {
+    const progress = getWorkPackageAssemblyProgressSummary(
+      baseWp({ seedAssemblyProgress: { completed: 4, total: 12 } })
+    );
+
+    expect(progress).toEqual({ completed: 4, total: 12, percent: 33 });
+  });
+
+  it('uses completed and total items when available', () => {
+    const progress = getWorkPackageAssemblyProgressSummary(
+      baseWp({ completedItems: 2, totalItems: 5, assemblyCount: 0 })
+    );
+
+    expect(progress).toEqual({ completed: 2, total: 5, percent: 40 });
   });
 });

@@ -19,6 +19,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   WorkPackagesService,
   WorkPackageFilter,
+  DueDateRange,
   PaginationOptions,
   CreateWorkPackagePayload,
   applyWorkPackageFilters,
@@ -38,10 +39,11 @@ import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcSkeletonComponent,
 import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
+import { WorkPackagesFilterBarComponent, TimeframeFilterValue } from './filter-bar/work-packages-filter-bar.component';
 import { WorkPackagesTableComponent } from './table/work-packages-table.component';
 import { WorkPackagesBoardComponent } from './board/work-packages-board.component';
 import { ReleaseToShopModalComponent } from './modals/release-to-shop-modal.component';
+import { ManagePortionsModalComponent } from './modals/manage-portions-modal.component';
 import { WorkPackagesToolbarPanelComponent } from './toolbar-panel/work-packages-toolbar-panel.component';
 import {
   CreateWorkPackageFormData,
@@ -62,6 +64,7 @@ const TOOLBAR_WIDTH = 48;
     WorkPackagesTableComponent,
     WorkPackagesBoardComponent,
     ReleaseToShopModalComponent,
+    ManagePortionsModalComponent,
     WorkPackagesToolbarPanelComponent,
     ModalComponent,
     ModusWcButtonComponent,
@@ -168,6 +171,15 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   /** True when no status chips are selected (show all board-filterable statuses). */
   readonly isAllBoardStatusFiltersActive = computed(() => this.boardStatusFilters().length === 0);
 
+  /** Current timeframe preset for the board filter bar dropdown. */
+  readonly boardTimeframeDueDateRange = computed((): DueDateRange | 'custom' | undefined => {
+    const filter = this.boardFilter();
+    if (filter.needByDateFrom || filter.needByDateTo) {
+      return 'custom';
+    }
+    return filter.dueDateRange;
+  });
+
   readonly activeFilter = computed(() => {
     if (this.embedded()) {
       return this.externalFilter() ?? {};
@@ -223,6 +235,14 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   // Bulk action modals
   showReleaseModal = signal(false);
   releaseModalPackages = signal<WorkPackage[]>([]);
+
+  portionsModalWp = signal<WorkPackage | null>(null);
+  showPortionsModal = signal(false);
+  readonly portionsModalProject = computed(() => {
+    const wp = this.portionsModalWp();
+    if (!wp) return undefined;
+    return this.projects().find((p) => p.id === wp.projectId);
+  });
 
   // Add group modal
   showAddGroupModal = signal(false);
@@ -542,6 +562,20 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     this.loadWorkPackages();
   }
 
+  onTimeframeChange(range: TimeframeFilterValue): void {
+    if (range === 'custom') {
+      this.toolbarPanel()?.openFiltersAtDueDate();
+      return;
+    }
+
+    this.boardFilter.update((filter) => ({
+      ...filter,
+      dueDateRange: range ?? undefined,
+      needByDateFrom: range ? null : undefined,
+      needByDateTo: range ? null : undefined,
+    }));
+  }
+
   clearFilters(): void {
     if (this.viewMode() === 'board') {
       this.boardFilter.set({});
@@ -785,9 +819,10 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
-  onWorkAreaChange(event: { id: string; workAreaSlug: string }): void {
+  onWorkAreaChange(event: { id: string; workAreaSlug?: string }): void {
+    const slugs = event.workAreaSlug ? [event.workAreaSlug] : [];
     this.workPackagesService
-      .assignToWorkArea(event.id, [event.workAreaSlug])
+      .assignToWorkArea(event.id, slugs)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.loadWorkPackages();
@@ -1020,30 +1055,23 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
-  onSplitPackage(wpId: string): void {
-    this.workPackagesService
-      .splitWorkPackage(wpId, 2) // Default to 2 splits
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((splitWPs) => {
-        this.loadWorkPackages();
-
-        if (splitWPs.length > 0) {
-          this.toastService.success(`Split work package into ${splitWPs.length} portion(s)`);
-        }
-      });
+  onEditPortions(wpId: string): void {
+    const wp = this.workPackagesService.workPackages().find((p) => p.id === wpId);
+    if (wp) {
+      this.portionsModalWp.set(wp);
+      this.showPortionsModal.set(true);
+    }
   }
 
-  onMergePackages(wpIds: string[]): void {
-    this.workPackagesService
-      .mergeWorkPackages(wpIds)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((mergedWP) => {
-        this.loadWorkPackages();
+  onPortionsConfirm(): void {
+    this.showPortionsModal.set(false);
+    this.portionsModalWp.set(null);
+    this.toastService.success('Work package split updated');
+  }
 
-        if (mergedWP) {
-          this.toastService.success(`Merged ${wpIds.length} work package(s) successfully`);
-        }
-      });
+  onPortionsCancel(): void {
+    this.showPortionsModal.set(false);
+    this.portionsModalWp.set(null);
   }
 
   private resolveFocusParent(wp: WorkPackage): WpFocusParentProjectRef | undefined {
@@ -1066,6 +1094,11 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))) {
       return;
     }
-    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, this.resolveFocusParent(wp), this.router, this.toastService);
+    // Split portions have ids like `<originalId>-S1`. The assembly store and seed data
+    // only know the original id, so resolve to it for focus navigation.
+    const focusWp = wp.isSplit && wp.splitFromId
+      ? { ...wp, id: wp.splitFromId }
+      : wp;
+    this.wpFocusContext.navigateWorkPackageToFocusPage(focusWp, this.resolveFocusParent(wp), this.router, this.toastService);
   }
 }

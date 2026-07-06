@@ -62,15 +62,49 @@ describe('applyWorkPackageFilters', () => {
     expect(result.map((wp) => wp.id)).toEqual(['wp-2']);
   });
 
-  it('resolves project name via context for search', () => {
-    const result = applyWorkPackageFilters(
-      packages,
-      { searchTerm: 'miller' },
-      {
-        getProjectById: (id) =>
-          id === 'project-1' ? { id, name: 'Miller Tower', color: '#000' } as never : undefined,
-      }
-    );
-    expect(result.length).toBe(3);
+  it('filters due today by calendar day', () => {
+    const today = new Date();
+    const start = new Date(today);
+    start.setHours(0, 0, 0, 0);
+    const earlierToday = new Date(today);
+    earlierToday.setHours(1, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const wps = [
+      baseWp({ id: 'due-today', needByDate: earlierToday }),
+      baseWp({ id: 'due-tomorrow', needByDate: tomorrow }),
+    ];
+
+    const result = applyWorkPackageFilters(wps, { dueDateRange: 'today' });
+    expect(result.map((wp) => wp.id)).toEqual(['due-today']);
+  });
+
+  it('filters rolling day presets from now forward', () => {
+    const now = new Date();
+    const inFiveDays = new Date(now);
+    inFiveDays.setDate(inFiveDays.getDate() + 5);
+    inFiveDays.setHours(12, 0, 0, 0);
+    const inEightDays = new Date(now);
+    inEightDays.setDate(inEightDays.getDate() + 8);
+    inEightDays.setHours(12, 0, 0, 0);
+    const inTwelveDays = new Date(now);
+    inTwelveDays.setDate(inTwelveDays.getDate() + 12);
+    inTwelveDays.setHours(12, 0, 0, 0);
+    const overdue = new Date(now);
+    overdue.setDate(overdue.getDate() - 2);
+
+    const wps = [
+      baseWp({ id: 'overdue', needByDate: overdue }),
+      baseWp({ id: 'soon', needByDate: inFiveDays }),
+      baseWp({ id: 'mid', needByDate: inEightDays }),
+      baseWp({ id: 'later', needByDate: inTwelveDays }),
+    ];
+
+    const sevenDayResult = applyWorkPackageFilters(wps, { dueDateRange: '7days' });
+    expect(sevenDayResult.map((wp) => wp.id)).toEqual(['soon']);
+
+    const tenDayResult = applyWorkPackageFilters(wps, { dueDateRange: '10days' });
+    expect(tenDayResult.map((wp) => wp.id)).toEqual(['soon', 'mid']);
   });
 });

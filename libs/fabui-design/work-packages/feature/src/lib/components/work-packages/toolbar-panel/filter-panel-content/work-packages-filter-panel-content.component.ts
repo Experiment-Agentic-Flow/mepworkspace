@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect, inject, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FilterPanelConfig,
@@ -96,6 +96,11 @@ export class WorkPackagesFilterPanelContentComponent {
   // Fabrication Start Date range
   readonly fabStartDateFrom = signal<string | null>(null);
   readonly fabStartDateTo = signal<string | null>(null);
+
+  /** When true, forces the Due Date accordion open (e.g. from timeframe "Custom" in filter bar). */
+  readonly dueDateSectionExpanded = signal(false);
+
+  @ViewChild('dueDateSection') private dueDateSectionRef?: ElementRef<HTMLElement>;
 
   constructor() {
     effect(
@@ -429,13 +434,14 @@ export class WorkPackagesFilterPanelContentComponent {
     if (dueDateRange) {
       const dueDateLabels: Record<string, string> = {
         overdue: 'Overdue',
-        'this-week': 'Due This Week',
-        today: 'Due Today',
-        'next-week': 'Due Next Week',
-        'this-month': 'Due This Month',
-        '7days': 'Due in 7 Days',
-        '30days': 'Due in 30 Days',
-        '60days': 'Due in 60 Days',
+        today: 'Due today',
+        'this-week': 'Due this week',
+        'next-week': 'Due next week',
+        'this-month': 'Due this month',
+        '7days': 'Due within 7 days',
+        '10days': 'Due within 10 days',
+        '30days': 'Due within 30 days',
+        '60days': 'Due within 60 days',
       };
       chips.push({
         id: 'dueDateRange-filter',
@@ -861,5 +867,13 @@ export class WorkPackagesFilterPanelContentComponent {
     };
 
     this.filterChange.emit(filter);
+  }
+
+  /** Scroll the filter panel to the Due Date section and expand its accordion. */
+  scrollToDueDate(): void {
+    this.dueDateSectionExpanded.set(true);
+    setTimeout(() => {
+      this.dueDateSectionRef?.nativeElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
   }
 }

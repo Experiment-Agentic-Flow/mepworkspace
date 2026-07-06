@@ -1,0 +1,89 @@
+.fab-material-overflow-overlay {
+  pointer-events: auto;
+}
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.material-overflow-wrap {
+  display: inline-flex;
+}
+
+.material-overflow-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--fab-radius-sm);
+  font-size: var(--modus-wc-font-size-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--fab-color-text-secondary);
+  border: 1px solid var(--fab-color-border-default);
+  background-color: transparent;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.material-overflow-dropdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: 12rem;
+  padding: 0.375rem;
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-sm);
+  background-color: var(--fab-color-surface-primary);
+  box-shadow: var(--fab-shadow-md);
+}
+
+.material-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--fab-radius-sm);
+  font-size: var(--modus-wc-font-size-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--fab-color-text-inverse);
+  background-color: var(--fab-wp-chip-material-default, #6b7280);
+  white-space: nowrap;
+
+  &[data-material='carbon'] {
+    background-color: var(--fab-wp-chip-material-carbon, #374151);
+  }
+  &[data-material='stainless'] {
+    background-color: var(--fab-wp-chip-material-stainless, #6b7280);
+  }
+  &[data-material='copper'] {
+    background-color: var(--fab-wp-chip-material-copper, #b45309);
+  }
+  &[data-material='pvc'] {
+    background-color: var(--fab-wp-chip-material-pvc, #7c3aed);
+  }
+  &[data-material='aluminum'] {
+    background-color: var(--fab-wp-chip-material-aluminum, #0891b2);
+  }
+  &[data-material='alloy'] {
+    background-color: var(--fab-wp-chip-material-alloy, #059669);
+  }
+  &[data-material='malleable'] {
+    background-color: var(--fab-wp-chip-material-malleable, #dc2626);
+  }
+}
+
+.material-overflow-wrap.compact .material-overflow-chip,
+.material-overflow-dropdown.compact {
+  font-size: 0.625rem;
+}
+
+.material-overflow-dropdown.compact .material-tag {
+  font-size: 0.625rem;
+}
+
+.material-overflow-wrap.compact .material-overflow-chip {
+  background-color: var(--fab-color-surface-secondary);
+}

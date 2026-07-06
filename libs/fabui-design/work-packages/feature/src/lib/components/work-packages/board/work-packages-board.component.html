@@ -6,9 +6,6 @@
       [class.active]="isWorkshopSelected(ws)"
       (click)="selectWorkshop(ws)"
     >
-      @if (ws.color) {
-        <span class="workshop-color-dot" [style.background-color]="ws.color"></span>
-      }
       {{ ws.name }}
       <span class="workshop-area-count">{{ ws.workAreas.length }}</span>
     </button>
@@ -83,23 +80,16 @@
                 [cdkDragData]="wp"
                 [workPackage]="wp"
                 [project]="getProject(wp.projectId)"
-                [isSelected]="isSelected(wp.id)"
                 [showCheckbox]="false"
                 [compact]="true"
                 [instanceIndex]="0"
                 [totalInstances]="1"
-                [splitIndex]="getSplitIndex(wp)"
-                [totalSplitSiblings]="getTotalSplitSiblings(wp)"
                 [isSiblingHighlighted]="isSiblingHighlighted(wp)"
-                [isInUnassignedColumn]="true"
-                [canMerge]="canMergeWP(wp)"
                 [showEstimatedHours]="true"
-                (cardClick)="onCardClick(wp, $event)"
                 (focusActivate)="primaryActivate.emit(wp)"
                 (statusChange)="onStatusChange(wp, $event)"
                 (highlightSiblings)="onHighlightSiblings($event)"
-                (splitRequested)="onSplitRequested($event)"
-                (mergeRequested)="onMergeRequested($event)"
+                (editPortionsRequested)="onEditPortionsRequested($event)"
                 (estimatedHoursChange)="onEstimatedHoursChange(wp.id, undefined, $event)"
               />
             }
@@ -162,20 +152,17 @@
                   [cdkDragData]="wp"
                   [workPackage]="wp"
                   [project]="getProject(wp.projectId)"
-                  [isSelected]="isSelected(wp.id)"
                   [showCheckbox]="false"
                   [compact]="true"
                   [instanceIndex]="getInstanceIndex(wp, column.workArea.slug)"
                   [totalInstances]="getTotalInstances(wp.id)"
-                  [splitIndex]="getSplitIndex(wp)"
-                  [totalSplitSiblings]="getTotalSplitSiblings(wp)"
                   [isSiblingHighlighted]="isSiblingHighlighted(wp)"
                   [showEstimatedHours]="true"
                   [boardWorkAreaSlug]="column.workArea.slug"
-                  (cardClick)="onCardClick(wp, $event)"
                   (focusActivate)="primaryActivate.emit(wp)"
                   (statusChange)="onStatusChange(wp, $event)"
                   (highlightSiblings)="onHighlightSiblings($event)"
+                  (editPortionsRequested)="onEditPortionsRequested($event)"
                   (estimatedHoursChange)="onEstimatedHoursChange(wp.id, column.workArea.slug, $event)"
                 />
               }

@@ -1,12 +1,37 @@
 import type { WorkPackage } from '../models/work-package.model';
 import type { Project } from '../models/project.model';
-import type { WorkPackageFilter } from '../services/work-packages.service';
+import type { WorkPackageFilter, DueDateRange } from '../services/work-packages.service';
 
 export interface ApplyWorkPackageFiltersContext {
   getProjectById?: (id: string) => Project | undefined;
   getWorkshopName?: (slug: string) => string;
   getWorkAreaName?: (slug: string) => string;
 }
+
+function startOfDay(date: Date): Date {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function endOfDay(date: Date): Date {
+  const d = new Date(date);
+  d.setHours(23, 59, 59, 999);
+  return d;
+}
+
+function addDaysEndOfDay(from: Date, days: number): Date {
+  const d = new Date(from);
+  d.setDate(d.getDate() + days);
+  return endOfDay(d);
+}
+
+const ROLLING_DAY_PRESETS: Partial<Record<DueDateRange, number>> = {
+  '7days': 7,
+  '10days': 10,
+  '30days': 30,
+  '60days': 60,
+};
 
 /**
  * Pure filter function shared by WorkPackagesService and board view client-side filtering.
@@ -123,9 +148,20 @@ export function applyWorkPackageFilters(
         result = result.filter((wp) => wp.needByDate < now && wp.status !== 'Completed');
         break;
       case 'today': {
-        const endOfDay = new Date(now);
-        endOfDay.setHours(23, 59, 59, 999);
-        result = result.filter((wp) => wp.needByDate >= now && wp.needByDate <= endOfDay);
+        const dayStart = startOfDay(now);
+        const dayEnd = endOfDay(now);
+        result = result.filter((wp) => wp.needByDate >= dayStart && wp.needByDate <= dayEnd);
+        break;
+      }
+      case '7days':
+      case '10days':
+      case '30days':
+      case '60days': {
+        const days = ROLLING_DAY_PRESETS[filter.dueDateRange];
+        if (days) {
+          const windowEnd = addDaysEndOfDay(now, days);
+          result = result.filter((wp) => wp.needByDate >= now && wp.needByDate <= windowEnd);
+        }
         break;
       }
       case 'this-week': {
@@ -158,18 +194,8 @@ export function applyWorkPackageFilters(
         result = result.filter((wp) => wp.needByDate >= monthStart && wp.needByDate <= monthEnd);
         break;
       }
-      default: {
-        let maxDate: Date;
-        if (filter.dueDateRange === '7days') {
-          maxDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-        } else if (filter.dueDateRange === '30days') {
-          maxDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-        } else {
-          maxDate = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
-        }
-        result = result.filter((wp) => wp.needByDate <= maxDate);
+      default:
         break;
-      }
     }
   }
 

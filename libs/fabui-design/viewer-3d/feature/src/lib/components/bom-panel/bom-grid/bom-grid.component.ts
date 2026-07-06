@@ -44,6 +44,8 @@ import {
   UI_TIMING,
   extractModusValue,
   extractModusNumberValue,
+  formatFilterCountAriaLabel,
+  formatFilterCountDisplay,
   IconModeService,
 } from '@hcworkspace/fabui-design/shared/util';
 
@@ -151,6 +153,8 @@ const EMPTY_BOM_SUMMARY: BOMSummary = {
   },
 })
 export class BomGridComponent implements OnInit, OnDestroy {
+  readonly formatFilterCountDisplay = formatFilterCountDisplay;
+  readonly formatFilterCountAriaLabel = formatFilterCountAriaLabel;
   private readonly iconModeService = inject(IconModeService);
 
   @ViewChild(DxDataGridComponent) dataGrid!: DxDataGridComponent;

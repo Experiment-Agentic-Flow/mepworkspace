@@ -54,8 +54,8 @@
   min-width: 0;
 }
 
-$collapse-chevron-reserve: 2.75rem;
-$collapse-chevron-reserve-editing: 3.25rem;
+$collapse-chevron-reserve: 3rem;
+$collapse-chevron-reserve-editing: 3.5rem;
 $shop-content-padding-x: 0.75rem;
 $work-area-card-padding-x: 0.5rem;
 $shop-trash-right-inset: calc(#{$shop-content-padding-x} + #{$work-area-card-padding-x});
@@ -576,20 +576,33 @@ $work-area-trash-align-nudge: 10px;
 // Responsive — container queries react to available width (e.g. when side panel is open)
 // ============================================
 
-@container shop-structure (max-width: 720px) {
+@mixin shop-structure-compact-layout {
   .workshop-header {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
     row-gap: 0.375rem;
+    padding-right: 0.25rem;
   }
 
   .workshop-header-left {
-    flex: 1 1 auto;
+    grid-row: 1;
+    width: 100%;
     min-width: 0;
   }
 
   .workshop-header-right {
-    flex: 0 0 auto;
+    grid-row: 2;
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 0.375rem;
     margin-right: 0;
+  }
+
+  .workshop-header-divider {
+    display: none;
   }
 
   .workshop-active-label,
@@ -598,60 +611,69 @@ $work-area-trash-align-nudge: 10px;
   }
 
   .workshop-name {
-    max-width: 8rem;
+    max-width: none;
+  }
+
+  .work-area-list {
+    margin-right: 0;
+  }
+
+  .work-area-card-inner {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .work-area-select-trigger {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
   }
 
   .work-area-row {
     flex-wrap: nowrap;
   }
 
-  .inline-name-input {
-    min-width: 100px;
-    max-width: 100%;
-  }
-}
-
-@container shop-structure (max-width: 480px) {
-  .workshop-header-right {
-    flex-basis: 100%;
-    justify-content: flex-end;
-    margin-right: 0;
-  }
-
-  .work-area-card-inner {
-    flex-wrap: wrap;
-    row-gap: 0.25rem;
+  .work-area-left {
+    min-width: 0;
   }
 
   .work-area-actions {
-    margin-left: auto;
+    flex: 0 0 auto;
+    flex-basis: auto;
+    min-width: auto;
+    opacity: 1;
+  }
+
+  .inline-name-input {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
   }
 }
 
-// Viewport fallback for mobile
+@container shop-structure (max-width: 720px) {
+  @include shop-structure-compact-layout;
+}
+
+.shop-structure-layout--compact {
+  @include shop-structure-compact-layout;
+}
+
+// Touch devices: keep row actions visible without hover
+@media (hover: none), (pointer: coarse) {
+  .work-area-actions {
+    opacity: 1;
+  }
+}
+
+// Viewport fallback when settings nav reduces content width
 @media (max-width: 768px) {
-  .workshop-header {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
+  .content-section .section-title {
+    flex-direction: column;
+    align-items: stretch;
 
-  .workshop-header-actions {
-    flex-basis: 100%;
-    justify-content: flex-end;
-  }
-
-  .inline-name-input {
-    min-width: 140px;
-    max-width: 100%;
-  }
-
-  .work-area-row {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .work-area-actions {
-    flex-basis: 100%;
-    justify-content: flex-end;
+    > modus-wc-button {
+      width: 100%;
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -6,13 +6,11 @@ import {
   ModusWcProgressComponent,
   ModusWcIconComponent,
   ModusWcTooltipComponent,
-  ModusWcNumberInputComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   formatDateCompact as formatDateCompactHelper,
   isPastDue as isPastDueHelper,
   FeatureVisibilityService,
-  extractModusValue,
   DropdownDismissDirective,
 } from '@hcworkspace/fabui-design/shared/util';
 import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
@@ -20,16 +18,18 @@ import {
   WorkPackage,
   WorkPackageStatus,
   STATUS_CONFIG,
-  MATERIAL_COLORS,
   Material,
   Project,
   ShopStructureService,
   canOpenWorkPackageFocusView,
   getEstimatedHoursForArea,
-  formatEstimatedHoursLabel,
+  getWorkPackageAssemblyProgressSummary,
   WorkPackageBoardHighlightService,
+  WorkPackagesService,
+  getDisplayMaterialsForWorkArea,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-department-status.component';
+import { WorkPackageMaterialOverflowComponent } from '../shared/work-package-material-overflow.component';
 
 @Component({
   selector: 'fabui-work-package-card',
@@ -41,8 +41,8 @@ import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-dep
     ModusWcProgressComponent,
     ModusWcIconComponent,
     ModusWcTooltipComponent,
-    ModusWcNumberInputComponent,
     WorkPackageDepartmentStatusComponent,
+    WorkPackageMaterialOverflowComponent,
     DropdownDismissDirective,
   ],
   templateUrl: './work-package-card.component.html',
@@ -51,11 +51,10 @@ import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-dep
 })
 export class WorkPackageCardComponent {
   private shopStructure = inject(ShopStructureService);
+  private readonly workPackagesService = inject(WorkPackagesService);
   private readonly featureVisibility = inject(FeatureVisibilityService);
   private readonly boardHighlight = inject(WorkPackageBoardHighlightService);
   private readonly cdr = inject(ChangeDetectorRef);
-
-  private readonly hoursNumberInput = viewChild<ElementRef<HTMLElement>>('hoursNumberInput');
 
   workPackage = input.required<WorkPackage>();
   project = input<Project | undefined>(undefined);
@@ -78,31 +77,60 @@ export class WorkPackageCardComponent {
     () => this.isSiblingHighlightedInput() || this.boardHighlight.isHighlighted(this.workPackage())
   );
 
-  // Split sibling support: e.g. "Split 1/2"
-  splitIndex = input(0); // 0-based index among split siblings
-  totalSplitSiblings = input(0); // Total count of siblings sharing the same splitFromId
+  /** Split siblings sharing the same splitFromId (live from service). */
+  readonly splitSiblings = computed(() => {
+    const wp = this.workPackage();
+    if (!wp.isSplit || !wp.splitFromId) {
+      return [] as WorkPackage[];
+    }
+    return this.workPackagesService
+      .workPackages()
+      .filter((p) => p.isSplit && p.splitFromId === wp.splitFromId)
+      .sort((a, b) => a.id.localeCompare(b.id));
+  });
 
-  // Unassigned column support for split/merge
-  isInUnassignedColumn = input(false); // True when in unassigned column
-  canMerge = input(false); // True when this is a split WP that can be merged
+  readonly splitSiblingCount = computed(() => this.splitSiblings().length);
+
+  readonly splitSiblingIndex = computed(() => {
+    const wp = this.workPackage();
+    const idx = this.splitSiblings().findIndex((p) => p.id === wp.id);
+    return idx >= 0 ? idx : 0;
+  });
+
+  readonly splitPortionLabel = computed(
+    () => `${this.splitSiblingIndex() + 1}/${this.splitSiblingCount()}`
+  );
+
+  readonly isSplitWP = computed(() => !!this.workPackage().isSplit);
+
+  readonly showSplitPortionBadge = computed(() => this.isSplitWP() && this.splitSiblingCount() > 1);
 
   selectChange = output<void>();
   statusChange = output<WorkPackageStatus>();
   cardClick = output<{ shiftKey: boolean; ctrlKey: boolean }>();
   focusActivate = output<void>();
   highlightSiblings = output<string>(); // Emits work package ID to highlight siblings
-  splitRequested = output<string>(); // Emits work package ID to split
-  mergeRequested = output<string>(); // Emits work package ID to start merge
+  editPortionsRequested = output<string>();
   estimatedHoursChange = output<number>();
 
   showStatusDropdown = signal(false);
-  showHoursEditor = signal(false);
+  editingHours = signal(false);
   draftHours = signal(0);
 
   constructor() {
     effect(() => {
       this.boardHighlight.highlightedWpId();
       this.cdr.markForCheck();
+    });
+    effect(() => {
+      this.workPackagesService.workPackages();
+      this.cdr.markForCheck();
+    });
+    effect(() => {
+      const hours = getEstimatedHoursForArea(this.workPackage(), this.boardWorkAreaSlug());
+      if (!this.editingHours()) {
+        this.draftHours.set(hours);
+      }
     });
   }
 
@@ -112,23 +140,41 @@ export class WorkPackageCardComponent {
   }
 
   get percentage(): number {
-    const wp = this.workPackage();
-    if (!wp?.totalItems) return 0;
-    return Math.round((wp.completedItems / wp.totalItems) * 100);
+    return this.assemblyProgress.percent;
   }
 
-  get primaryMaterial(): Material | undefined {
-    return this.workPackage()?.materials?.[0];
+  get assemblyProgress() {
+    return getWorkPackageAssemblyProgressSummary(this.workPackage());
+  }
+
+  /** Hide placeholder 0/1 asm bar; show real assembly progress only. */
+  get hasMeaningfulAssemblyProgress(): boolean {
+    const wp = this.workPackage();
+    if (wp.seedAssemblyProgress) {
+      return true;
+    }
+    if (wp.assemblyCount > 0) {
+      return true;
+    }
+    return wp.totalItems > 1;
+  }
+
+  private materialsForDisplay(): { display: Material[]; overflow: number; overflowMaterials: Material[] } {
+    const wp = this.workPackage();
+    const workAreaSlug = this.boardWorkAreaSlug() ?? wp?.workAreaSlugs?.[0];
+    return getDisplayMaterialsForWorkArea(wp?.materials ?? [], workAreaSlug, 2);
   }
 
   get displayMaterials(): Material[] {
-    const wp = this.workPackage();
-    return wp?.materials?.slice(0, 2) || [];
+    return this.materialsForDisplay().display;
   }
 
   get materialsOverflow(): number {
-    const wp = this.workPackage();
-    return Math.max(0, (wp?.materials?.length || 0) - 2);
+    return this.materialsForDisplay().overflow;
+  }
+
+  get overflowMaterials(): Material[] {
+    return this.materialsForDisplay().overflowMaterials;
   }
 
   /** Get work area names for display on the card */
@@ -161,16 +207,8 @@ export class WorkPackageCardComponent {
     return Math.max(0, this.generalTags.length - 2);
   }
 
-  get estimatedHoursLabel(): string {
-    return formatEstimatedHoursLabel(this.currentEstimatedHours);
-  }
-
   get currentEstimatedHours(): number {
     return getEstimatedHoursForArea(this.workPackage(), this.boardWorkAreaSlug());
-  }
-
-  getMaterialColor(material: Material): string {
-    return MATERIAL_COLORS[material] || '#6a6e79';
   }
 
   /** Check if this card has multiple instances (appears in multiple workshop columns) */
@@ -190,32 +228,15 @@ export class WorkPackageCardComponent {
 
   onSplitBadgeClick(event: Event): void {
     event.stopPropagation();
-    this.boardHighlight.toggle(this.workPackage().splitFromId!);
+    const splitFromId = this.workPackage().splitFromId;
+    if (splitFromId) {
+      this.boardHighlight.toggle(splitFromId);
+    }
   }
 
-  /** Check if this WP can be split (only unassigned, non-split WPs) */
-  get canSplit(): boolean {
-    return this.isInUnassignedColumn() && !this.workPackage().isSplit;
-  }
-
-  /** Check if this WP is a split portion */
-  get isSplitWP(): boolean {
-    return !!this.workPackage().isSplit;
-  }
-
-  /** Badge text for split WPs, e.g. "Split 1/2" */
-  get splitBadgeText(): string {
-    return `Split ${this.splitIndex() + 1}/${this.totalSplitSiblings()}`;
-  }
-
-  onSplitClick(event: Event): void {
+  onEditPortionsClick(event: Event): void {
     event.stopPropagation();
-    this.splitRequested.emit(this.workPackage().id);
-  }
-
-  onMergeClick(event: Event): void {
-    event.stopPropagation();
-    this.mergeRequested.emit(this.workPackage().id);
+    this.editPortionsRequested.emit(this.workPackage().id);
   }
 
   onCheckboxClick(event: Event): void {
@@ -236,78 +257,46 @@ export class WorkPackageCardComponent {
     }
   }
 
-  onHoursChipClick(event: MouseEvent): void {
+  onHoursFocus(): void {
+    this.editingHours.set(true);
+    this.draftHours.set(this.currentEstimatedHours);
+  }
+
+  onHoursInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.draftHours.set(this.normalizeHours(value));
+  }
+
+  onHoursKeydown(event: KeyboardEvent): void {
+    event.stopPropagation();
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      (event.target as HTMLInputElement).blur();
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.draftHours.set(this.currentEstimatedHours);
+      this.editingHours.set(false);
+      (event.target as HTMLInputElement).blur();
+    }
+  }
+
+  onHoursBlur(): void {
+    this.commitEstimatedHours();
+    this.editingHours.set(false);
+  }
+
+  onHoursStep(event: Event, delta: number): void {
     event.stopPropagation();
     event.preventDefault();
-    if (this.showHoursEditor()) {
+    const base = this.editingHours() ? this.draftHours() : this.currentEstimatedHours;
+    const next = Math.max(0, base + delta);
+    if (next === base) {
       return;
     }
-    this.draftHours.set(this.currentEstimatedHours);
-    this.showHoursEditor.set(true);
-  }
-
-  onHoursEditorDismissed(): void {
-    this.closeHoursEditor();
-  }
-
-  onHoursValueChange(event: CustomEvent<number | string> | Event): void {
-    const parsed = this.parseModusHours(event);
-    if (parsed === 0 && this.draftHours() > 0 && this.isEmptyModusHoursEvent(event)) {
-      return;
-    }
-    this.draftHours.set(parsed);
-  }
-
-  private isEmptyModusHoursEvent(event: CustomEvent<unknown> | Event): boolean {
-    if (!(event instanceof CustomEvent)) {
-      return false;
-    }
-    const raw = extractModusValue(event as CustomEvent<string>);
-    if (raw === '' || raw === '0') {
-      return true;
-    }
-    const detail = event.detail;
-    return detail == null || detail === '';
-  }
-
-  private parseModusHours(event: CustomEvent<unknown> | Event): number {
-    const fromModusValue = extractModusValue(event as CustomEvent<string>);
-    if (fromModusValue !== '') {
-      return this.normalizeHours(fromModusValue);
-    }
-
-    if (event instanceof CustomEvent) {
-      const detail = event.detail;
-      if (detail != null && typeof detail === 'object' && 'value' in detail) {
-        const value = (detail as { value: unknown }).value;
-        if (value != null && value !== '') {
-          return this.normalizeHours(value);
-        }
-      }
-      if (typeof detail === 'number' || typeof detail === 'string') {
-        return this.normalizeHours(detail);
-      }
-    }
-
-    const target = event.target as HTMLInputElement | null;
-    return this.normalizeHours(target?.value);
-  }
-
-  private readHoursEditorValue(): number {
-    const host = this.hoursNumberInput()?.nativeElement;
-    if (host) {
-      const elementValue = (host as HTMLElement & { value?: string | number }).value;
-      if (elementValue != null && elementValue !== '') {
-        return this.normalizeHours(elementValue);
-      }
-
-      const shadowInput = host.shadowRoot?.querySelector('input');
-      if (shadowInput?.value != null && shadowInput.value !== '') {
-        return this.normalizeHours(shadowInput.value);
-      }
-    }
-
-    return this.normalizeHours(this.draftHours());
+    this.draftHours.set(next);
+    this.estimatedHoursChange.emit(next);
   }
 
   private normalizeHours(raw: unknown): number {
@@ -318,31 +307,21 @@ export class WorkPackageCardComponent {
     return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
   }
 
-  onHoursEditorKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      event.stopPropagation();
-      event.preventDefault();
-      this.commitEstimatedHours();
+  private commitEstimatedHours(): void {
+    const hours = this.draftHours();
+    if (hours !== this.currentEstimatedHours) {
+      this.estimatedHoursChange.emit(hours);
     }
   }
 
-  onHoursSaveClick(event: Event): void {
-    event.stopPropagation();
-    event.preventDefault();
-    this.commitEstimatedHours();
-  }
-
-  private closeHoursEditor(): void {
-    this.showHoursEditor.set(false);
-  }
-
-  private commitEstimatedHours(): void {
-    const hours = this.readHoursEditorValue();
-    this.closeHoursEditor();
-    this.estimatedHoursChange.emit(hours);
-  }
-
   onCardClick(event?: MouseEvent): void {
+    if (this.editingHours()) {
+      return;
+    }
+    // Prioritize board cards omit checkboxes; selection is table-only.
+    if (this.compact() && !this.showCheckbox()) {
+      return;
+    }
     // Focus opens from WP id link only in compact (board) mode.
     this.cardClick.emit({
       shiftKey: event?.shiftKey ?? false,

@@ -7,6 +7,7 @@ import {
   computed,
   AfterViewInit,
   OnDestroy,
+  ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
@@ -301,6 +302,17 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
     this.activeView.set('filters');
     this.open();
   }
+
+  openFiltersAtDueDate(): void {
+    this.activeView.set('filters');
+    this.open();
+    setTimeout(() => {
+      this.filterContent?.scrollToDueDate();
+    }, this.panelAnimationMs + this.panelOpenBufferMs);
+  }
+
+  @ViewChild('filterContent')
+  private filterContent?: WorkPackagesFilterPanelContentComponent;
 
   openCreate(): void {
     this.activeView.set('create');

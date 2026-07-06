@@ -31,7 +31,11 @@
             class="stage-column"
             [class.stage-column--collapsed]="isStageCollapsed(stage)"
             [class.stage-column--empty]="isStageEmpty(stage)"
-            [attr.aria-label]="stage.checkpoint.name + ' — ' + laneViewLabel()"
+            [attr.aria-disabled]="isStageEmpty(stage) ? true : null"
+            [attr.aria-label]="
+              stage.checkpoint.name +
+              (isStageEmpty(stage) ? ' — no work packages' : ' — ' + laneViewLabel())
+            "
           >
             @if (isStageCollapsed(stage)) {
               <div
@@ -171,14 +175,19 @@
                   <span class="meta-text">{{ card.projectName }}</span>
                 </span>
               </div>
-              <div class="wp-meta-line">
-                @if (card.workAreaName) {
-                  <span class="meta-item">
-                    <span class="meta-dot" [style.background-color]="card.workAreaColor"></span>
-                    <span class="meta-text">{{ card.workAreaName }}</span>
-                  </span>
-                }
-              </div>
+              @if (displayMaterialsFor(card.workPackage).length > 0) {
+                <div class="wp-materials-row">
+                  @for (material of displayMaterialsFor(card.workPackage); track material) {
+                    <span class="material-tag" [attr.data-material]="material.toLowerCase()">{{ material }}</span>
+                  }
+                  @if (materialsOverflowFor(card.workPackage) > 0) {
+                    <fabui-work-package-material-overflow
+                      [overflowMaterials]="overflowMaterialsFor(card.workPackage)"
+                      [compact]="true"
+                    />
+                  }
+                </div>
+              }
               @if (card.dueLabel) {
                 <div class="wp-meta-line">
                   <span
@@ -215,7 +224,7 @@
               [class.complete]="progress.percent >= 100"
             ></div>
           </div>
-          <span class="wp-progress-label">{{ progress.completed }}/{{ progress.total }} assy</span>
+          <span class="wp-progress-label">{{ progress.completed }}/{{ progress.total }} asm</span>
         </div>
       </div>
     </article>

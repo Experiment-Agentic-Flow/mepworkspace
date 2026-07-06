@@ -40,6 +40,18 @@
         </modus-wc-text-input>
       </div>
 
+      @if (viewMode() === 'board') {
+        <modus-wc-select
+          [options]="timeframeOptions"
+          [value]="timeframeSelectValue()"
+          (inputChange)="onTimeframeSelect($event)"
+          size="md"
+          class="timeframe-select"
+          aria-label="Due date timeframe"
+        >
+        </modus-wc-select>
+      }
+
       @if (viewMode() === 'board' && boardFilterableStatuses().length > 0) {
         <div class="status-chip-toolbar" role="toolbar" aria-label="Filter by status">
           <button
@@ -70,12 +82,11 @@
 
     <div class="filter-toolbar-trailing">
       <!-- Work Package Count -->
-      <span class="count-text">
-        @if (totalCount() > 0) {
-          Showing {{ currentCount() }} of {{ totalCount() }} work packages
-        } @else {
-          {{ currentCount() }} work packages
-        }
+      <span
+        class="count-text"
+        [attr.aria-label]="formatFilterCountAriaLabel(currentCount(), totalCount(), 'work packages')"
+      >
+        {{ formatFilterCountDisplay(currentCount(), totalCount()) }}
       </span>
 
       <!-- Column Chooser Button -->
@@ -93,24 +104,59 @@
         </modus-wc-button>
       }
 
-      <!-- Bulk Actions (when items selected) -->
-      @if (selectedCount() > 0) {
+      <!-- Bulk Actions (table view only — prioritize board does not use selection) -->
+      @if (viewMode() === 'table' && selectedCount() > 0) {
         <div class="selection-actions">
-          <span class="selection-count">{{ selectedCount() }} selected</span>
-          <modus-wc-button variant="borderless" size="sm" (buttonClick)="onClearSelection()"> Clear </modus-wc-button>
+          <span class="selection-count" [attr.aria-label]="selectedCount() + ' work packages selected'">
+            <span class="label-full">{{ selectedCount() }} selected</span>
+            <span class="label-short">{{ selectedCount() }}</span>
+          </span>
+          <modus-wc-button
+            variant="borderless"
+            [size]="bulkActionButtonSize()"
+            class="bulk-action-btn"
+            ariaLabel="Clear selection"
+            (buttonClick)="onClearSelection()"
+          >
+            Clear
+          </modus-wc-button>
           <!-- Release/Unrelease buttons only in Table view (not in Prioritize/board view) -->
           @if (viewMode() === 'table' && canUseReleaseActions()) {
             @if (selectedReleasableCount() > 0) {
-              <modus-wc-button variant="fill" color="primary" size="sm" (buttonClick)="onReleaseToShop()">
-                Release to Shop
+              <modus-wc-button
+                variant="fill"
+                color="primary"
+                [size]="bulkActionButtonSize()"
+                class="bulk-action-btn"
+                ariaLabel="Release to Shop"
+                (buttonClick)="onReleaseToShop()"
+              >
+                <span class="label-full">Release to Shop</span>
+                <span class="label-short">Release</span>
               </modus-wc-button>
             }
             @if (selectedReleasedCount() > 0) {
-              <modus-wc-button variant="outlined" size="sm" (buttonClick)="onUnreleaseFromShop()">
-                Unrelease from Shop
+              <modus-wc-button
+                variant="outlined"
+                [size]="bulkActionButtonSize()"
+                class="bulk-action-btn"
+                ariaLabel="Unrelease from Shop"
+                (buttonClick)="onUnreleaseFromShop()"
+              >
+                <span class="label-full">Unrelease from Shop</span>
+                <span class="label-short">Unrelease</span>
               </modus-wc-button>
             }
-            <modus-wc-button variant="outlined" size="sm" (buttonClick)="onPutOnHold()"> Put on Hold </modus-wc-button>
+            <modus-wc-button
+              variant="outlined"
+              [size]="bulkActionButtonSize()"
+              class="bulk-action-btn"
+              ariaLabel="Put on Hold"
+              (buttonClick)="onPutOnHold()"
+            >
+              <span class="label-full">Put on Hold</span>
+              <span class="label-short">Hold</span>
+            </modus-wc-button>
           }
         </div>
       }

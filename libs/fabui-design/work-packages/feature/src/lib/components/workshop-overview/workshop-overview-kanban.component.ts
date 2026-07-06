@@ -33,6 +33,7 @@ import {
 } from '@hcworkspace/fabui-design/shop-floor/data-access';
 import {
   canOpenWorkPackageFocusView,
+  Material,
   Project,
   ShopStructureService,
   STATUS_CONFIG,
@@ -40,9 +41,12 @@ import {
   WorkPackage,
   WorkPackageStatus,
   WorkPackagesService,
+  getWorkPackageAssemblyProgressSummary,
+  getDisplayMaterialsForWorkArea,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { FeatureVisibilityService, formatDateCompact } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { WorkPackageMaterialOverflowComponent } from '../work-packages/shared/work-package-material-overflow.component';
 
 export type WpKanbanLane = 'queued' | 'in-progress' | 'hold';
 export type LaneViewMode = 'queued' | 'in-progress';
@@ -64,8 +68,6 @@ export interface WpKanbanCard {
   dueLabel: string | null;
   dueUrgency: DueUrgency;
   lane: WpKanbanLane;
-  workAreaName: string | null;
-  workAreaColor: string | null;
 }
 
 export interface StageColumnData {
@@ -80,7 +82,7 @@ const DEFAULT_PROJECT_COLOR = '#6a6e79';
 @Component({
   selector: 'fabui-workshop-overview-kanban',
   standalone: true,
-  imports: [CommonModule, NgTemplateOutlet, ModusWcIconComponent],
+  imports: [CommonModule, NgTemplateOutlet, ModusWcIconComponent, WorkPackageMaterialOverflowComponent],
   templateUrl: './workshop-overview-kanban.component.html',
   styleUrl: './workshop-overview-kanban.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -266,6 +268,18 @@ export class WorkshopOverviewKanbanComponent {
     return STATUS_CONFIG[wp.status as WorkPackageStatus] ?? STATUS_CONFIG['Draft'];
   }
 
+  displayMaterialsFor(wp: WorkPackage): Material[] {
+    return getDisplayMaterialsForWorkArea(wp.materials ?? [], this.workAreaSlug(), 2).display;
+  }
+
+  materialsOverflowFor(wp: WorkPackage): number {
+    return getDisplayMaterialsForWorkArea(wp.materials ?? [], this.workAreaSlug(), 2).overflow;
+  }
+
+  overflowMaterialsFor(wp: WorkPackage): Material[] {
+    return getDisplayMaterialsForWorkArea(wp.materials ?? [], this.workAreaSlug(), 2).overflowMaterials;
+  }
+
   assemblyProgressFor(wp: WorkPackage): AssemblyProgress {
     const workArea = this.resolveWorkAreaForWp(wp);
     const assemblies = this.resolveAssemblyItemsForWp(wp);
@@ -317,18 +331,13 @@ export class WorkshopOverviewKanbanComponent {
     }
 
     const unitCheckpoint = getWorkPackageUnitCheckpoint(wp.id);
-    const total = Math.max(wp.assemblyCount, 1);
-    let completed = 0;
+    const summary = getWorkPackageAssemblyProgressSummary(wp);
 
-    if (unitCheckpoint?.status === 'Complete' || wp.status === 'Completed') {
-      completed = total;
+    if (unitCheckpoint?.status === 'Complete' && summary.completed < summary.total) {
+      return { completed: summary.total, total: summary.total, percent: 100 };
     }
 
-    return {
-      completed,
-      total,
-      percent: total > 0 ? Math.round((completed / total) * 100) : 0,
-    };
+    return summary;
   }
 
   canOpenFocus(wp: WorkPackage): boolean {
@@ -408,8 +417,6 @@ export class WorkshopOverviewKanbanComponent {
       bottleneck: this.rollup.isBottleneck(wp),
       dueLabel: dueInfo.label,
       dueUrgency: dueInfo.urgency,
-      workAreaName: this.isAllWorkAreasView() ? workArea.name : null,
-      workAreaColor: this.isAllWorkAreasView() ? workArea.color : null,
     };
   }
 

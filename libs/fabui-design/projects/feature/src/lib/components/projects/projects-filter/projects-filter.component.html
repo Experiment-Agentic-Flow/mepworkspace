@@ -60,10 +60,12 @@
     <span class="count-text">
       @if (loading()) {
         Loading projects...
-      } @else if (totalProjects() > 0) {
-        Showing {{ filteredCount() }} of {{ totalProjects() }} projects
       } @else {
-        {{ filteredCount() }} projects
+        <span
+          [attr.aria-label]="formatFilterCountAriaLabel(filteredCount(), totalProjects(), 'projects')"
+        >
+          {{ formatFilterCountDisplay(filteredCount(), totalProjects()) }}
+        </span>
       }
     </span>
   </div>

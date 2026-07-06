@@ -1,6 +1,7 @@
 <div
   class="shop-structure-layout"
   [class.detail-panel-open]="!isMobileViewport() && detailPanelOpen()"
+  [class.shop-structure-layout--compact]="isMobileViewport()"
   [style.margin-right.px]="!isMobileViewport() && detailPanelOpen() ? detailPanelWidth : 0"
 >
   <div class="content-section">

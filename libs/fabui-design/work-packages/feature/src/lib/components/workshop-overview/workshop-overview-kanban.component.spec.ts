@@ -177,8 +177,8 @@ describe('WorkshopOverviewKanbanComponent', () => {
   it('should count only visible lanes for in-progress mode', () => {
     const stage: StageColumnData = {
       checkpoint: cuttingCheckpoint,
-      queued: [{ workPackage: baseWp(), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'queued', workAreaName: null, workAreaColor: null }],
-      inProgress: [{ workPackage: baseWp({ id: 'wp-2' }), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'in-progress', workAreaName: null, workAreaColor: null }],
+      queued: [{ workPackage: baseWp(), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'queued' }],
+      inProgress: [{ workPackage: baseWp({ id: 'wp-2' }), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'in-progress' }],
       hold: [],
     };
 
@@ -191,8 +191,8 @@ describe('WorkshopOverviewKanbanComponent', () => {
   it('should count only visible lanes for queued mode', () => {
     const stage: StageColumnData = {
       checkpoint: cuttingCheckpoint,
-      queued: [{ workPackage: baseWp(), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'queued', workAreaName: null, workAreaColor: null }],
-      inProgress: [{ workPackage: baseWp({ id: 'wp-2' }), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'in-progress', workAreaName: null, workAreaColor: null }],
+      queued: [{ workPackage: baseWp(), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'queued' }],
+      inProgress: [{ workPackage: baseWp({ id: 'wp-2' }), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'in-progress' }],
       hold: [],
     };
 
@@ -212,8 +212,6 @@ describe('WorkshopOverviewKanbanComponent', () => {
       dueLabel: null,
       dueUrgency: null,
       lane: 'hold' as const,
-      workAreaName: null,
-      workAreaColor: null,
     };
     const stage: StageColumnData = {
       checkpoint: cuttingCheckpoint,
