@@ -3,7 +3,7 @@
     "csvImport": {
       "title": "Import file",
       "description": "Import external items to the item library.",
-      "downloadCsvTemplate": "Download CSV template"
+      "downloadCsvGuide": "Download CSV guide"
     },
     "accubidClassicImport": {
       "title": "Import file",
