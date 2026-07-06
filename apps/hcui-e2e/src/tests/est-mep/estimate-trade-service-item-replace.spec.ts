@@ -6,9 +6,13 @@
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
 import { test, expect } from "../../fixtures/index";
+import type { APIRequestContext } from "@playwright/test";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
+import { AUTH_FILE } from "../../auth/constants";
+import { extractBearerToken, readConnectLicenseId, readUserApplicationSettings } from "../../auth/token-helper";
+import { EstimateWithTakeoffItem } from "../../apis/estimates/estimateWithTakeoffItem";
 
 /**
  * Replace a count-based Trade Service item from the audit trail via the
@@ -57,45 +61,52 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
 
   test("take off a count-based Trade Service item, select the audit-trail row and click Replace", async ({
     page,
+    request,
+    envConfig,
     sharedTakeoffEstimate,
-    takeoffApi,
     estimatesApi,
   }) => {
-    estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
-
-    // TP7102 is a count-based Trade Service (ElectricalNA) item — the same
-    // catalog number used by estimate-trade-service-item-takeoff.spec.ts so
-    // the seed row is a known-good count-based item whose audit-trail columns
-    // are fully populated by the create-POST response.
     const searchTerm = "TP7102";
     const count = 5;
 
-    // Create the Trade Service line item via API BEFORE navigating to the
-    // estimate page. This ensures the Angular route resolver fetches fresh
-    // data that includes the new item — if we created it AFTER the page
-    // loaded, the NgRx store would have cached the empty audit trail and
-    // never see the item without a full page reload.
-    const created = await takeoffApi.takeoffTradeServiceItem(
-      sharedTakeoffEstimate.estimateId,
+    const licenseId = readConnectLicenseId(AUTH_FILE);
+    const { industry, region, tenant } = readUserApplicationSettings(AUTH_FILE);
+    const customerForestId = `MepWbsCustomerForest_${tenant}_${envConfig.environment}`;
+
+    const estimateWithItemHelper = new EstimateWithTakeoffItem(
+      request,
+      extractBearerToken(AUTH_FILE),
+      envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
+      envConfig.topazDiscoveryApiBaseUrl ?? "https://cloud.stage.api.trimblecloud.com/topaz/discovery"
+    );
+
+    const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem(
+      `ReplaceItem-${Date.now()}`,
+      sharedTakeoffEstimate.projectId,
+      sharedTakeoffEstimate.projectName,
+      licenseId,
+      customerForestId,
+      industry,
+      region,
       searchTerm,
       count
     );
-    createdLineItemId = created.id;
 
-    // Navigate to the seeded estimate (loads fresh with the item already in DB)
+    estimateIdForCleanup = created.estimate.id;
+    createdLineItemId = created.lineItem.id;
+
+    // Navigate to the newly created estimate (loads fresh with the item already in DB)
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
-    await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
+    await allEstimatesPage.waitForEstimateRow(created.estimate.name);
+    await allEstimatesPage.goToEstimate(created.estimate.name);
 
     const estimatePage = new EstimatePage(page);
     await estimatePage.waitForReady();
 
     // Open the Audit Trail tab and select the created row.
     const auditTrail = await estimatePage.openAuditTrailTab();
-    await auditTrail.selectRowByDescription(created.itemDescription!);
+    await auditTrail.selectRowByDescription(created.lineItem.itemDescription!);
 
     // Click the Replace toolbar button — opens the Replace Item slider panel
     const replacePanel = await auditTrail.clickReplaceItem();
