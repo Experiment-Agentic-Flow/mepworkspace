@@ -159,9 +159,11 @@ test starts from a deterministic blank Estimate.
    child toggles `display: block ↔ none`. The POM therefore waits on
    `#searchSpinner [data-test="mep-spinner-background"]` to be hidden,
    not on the host itself.
-8. Click the first result row in `#results-panel-view` to select it,
-   then wait for the **Takeoff** button (`#buttonAddItem`) to become
-   enabled.
+8. Select the result row via `selectResultByDescription('1 1/2" PVC in Slab - 3 #1 THHN Copper')`
+   in `#results-panel-view` and wait for the **Takeoff** button (`#buttonAddItem`)
+   to become enabled. Using `selectResultByDescription` (not `selectFirstResult`)
+   means a catalog reorder fails the test loudly rather than silently switching
+   the seed assembly.
 9. Click **Takeoff**. The `<mep-assembly-takeoff-panel>` opens with
    its length and count inputs both visible (the assembly is a
    length+count category, so `isMeasureTypeVisible="false"` and both
@@ -169,12 +171,11 @@ test starts from a deterministic blank Estimate.
 10. Fill **Length** (`[data-test-input="length"]`) with `10`.
 11. Fill **Count** (`[data-test-input="count"]`) with `5`.
 12. Click **Commit** (`#submitButton` scoped to
-    `#assemblyTakeoffPanel`). Capture the response: the JSON body is
-    an `EstimateLineItem` whose `id` is the parent assembly line-item
-    id and whose `children` array carries the per-component line
-    items. Stash both the parent id AND the child ids so the
-    `afterEach` cleanup can bulk-delete every line item the commit
-    created.
+    `#assemblyTakeoffPanel`). Capture the response: the v1 endpoint
+    returns `{ header: EstimateLineItem, components: EstimateLineItem[] }`,
+    normalised by `runAssemblyTakeoffFlow` to a flat `IEstimateLineItem`
+    shape. The parent id and all child ids are stashed via
+    `lineItemCleanup.stashIds` for deterministic teardown.
 13. Confirm the panel auto-closes (`#assemblyTakeoffPanel` becomes
     hidden) so subsequent navigation does not race against stale DOM.
 14. Switch to the **Audit Trail** tab.
@@ -228,15 +229,21 @@ test starts from a deterministic blank Estimate.
   scenario verifies only the length / count inputs that produced
   the takeoff.
 
-**Cleanup (afterEach)**
+**Cleanup (happy path)**
 
-- Bulk-DELETE every line item the commit created (parent + children)
-  via `estimatesApi.deleteLineItems(estimateId, ids)`. The takeoff
-  orchestrator's `/delete` saga handles cascade for already-deleted
-  ids, so passing the full set is safe even if the parent's delete
-  cascades to its children server-side. Always runs, even if the
-  test failed mid-way. Cleanup failures are logged but do not fail
-  the test result.
+- `lineItemCleanup.deleteAll(estimatesApi)` is called at the end of
+  the test body. This bulk-DELETEs every line item the commit created
+  (parent + children) and proves the delete API is reachable from the
+  test run.
+
+**Cleanup (failure path)**
+
+- The `lineItemCleanup` fixture's own teardown drains any remaining
+  stashed ids automatically when the test does not reach `deleteAll`.
+  The takeoff orchestrator's `/delete` saga handles cascade for
+  already-deleted ids, so passing the full set is safe. Cleanup
+  failures are logged via `console.error` but do not fail the test
+  result.
 
 **Cleanup (worker teardown)**
 
