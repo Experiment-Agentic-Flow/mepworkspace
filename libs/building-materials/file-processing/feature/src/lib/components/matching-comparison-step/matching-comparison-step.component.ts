@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { TextOverflowDirective } from '../../directives/text-overflow.directive';
-import { PanelResizeDirective } from '../../directives/panel-resize.directive';
 import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
@@ -31,13 +30,8 @@ import { StepStrategyRegistryService } from '../../services/step-strategy-regist
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 import { firstValueFrom, map, race } from 'rxjs';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import {
-  ModusWcButton,
-  ModusWcIcon,
-  ModusWcSwitch,
-  ModusWcTooltip,
-  ModusWcUtilityPanel,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcSwitch, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
+import { MepResizablePanelComponent } from '../resizable-panel/resizable-panel.component';
 
 interface ComparisonGridRow {
   status: ComparisonProductStatus;
@@ -54,13 +48,12 @@ interface ComparisonGridRow {
     DxDataGridModule,
     DxTooltipModule,
     LowerCasePipe,
-    PanelResizeDirective,
+    MepResizablePanelComponent,
     TextOverflowDirective,
     ModusWcButton,
     ModusWcIcon,
     ModusWcSwitch,
     ModusWcTooltip,
-    ModusWcUtilityPanel,
   ],
   templateUrl: './matching-comparison-step.component.html',
   styleUrls: ['./matching-comparison-step.component.scss'],
@@ -77,7 +70,6 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   private readonly previousSelectedRowIndex = signal<number | null>(null);
 
   readonly dataGrid = viewChild.required<DxDataGridComponent>('dataGrid');
-  private readonly panelGrid = viewChild<DxDataGridComponent>('panelGrid');
 
   readonly statusLabels = COMPARISON_PRODUCT_STATUS_LABEL;
   protected readonly ComparisonProductStatus = ComparisonProductStatus;
@@ -138,8 +130,6 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   }
 
   readonly panelOpen = signal(false);
-
-  /** Pixel width of the side panel — persisted for the component lifetime (AC-5). */
   readonly panelWidth = signal(580);
 
   readonly selectedRowIndex = signal<number | null>(null);
@@ -271,11 +261,6 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
         this.panelOpen.set(false);
         this.dataGrid()?.instance?.refresh();
       }
-    });
-
-    effect(() => {
-      this.panelWidth();
-      untracked(this.panelGrid)?.instance?.updateDimensions?.();
     });
   }
 
