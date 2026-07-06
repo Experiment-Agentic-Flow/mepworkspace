@@ -15,9 +15,10 @@
 </div>
 
 <mep-confirmation-modal
-  title="Discard Changes"
-  message="Are you sure you want to cancel? All entered data will be discarded."
-  confirmButtonText="Discard"
-  cancelButtonText="Keep Editing"
+  heading="Unsaved Changes"
+  message="You have unsaved changes. Are you sure you want to leave?"
+  confirmButtonText="Ok"
+  cancelButtonText="Cancel"
+  confirmButtonColor="primary"
   (confirmed)="onDiscardConfirmed($event)"
 />
