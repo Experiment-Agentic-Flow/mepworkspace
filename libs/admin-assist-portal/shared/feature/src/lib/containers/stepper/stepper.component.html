@@ -2,6 +2,12 @@
   <div class="stepper-wrapper">
     <span class="progress-line-background" [style.left.%]="progressOffset" [style.width.%]="100 - progressOffset * 2"></span>
     <span class="progress-line-active" [style.left.%]="progressOffset" [style.width.%]="calculateProgressWidth()"></span>
+    <ng-container *ngIf="getPendingLineSegment(); let pendingLine">
+      <span class="progress-line-pending" [style.left.%]="pendingLine.left" [style.width.%]="pendingLine.width"></span>
+    </ng-container>
+    <ng-container *ngIf="getOnHoldLineSegment(); let onHoldLine">
+      <span class="progress-line-onhold" [style.left.%]="onHoldLine.left" [style.width.%]="onHoldLine.width"></span>
+    </ng-container>
 
     <div *ngFor="let step of stepperItems;" class="step-item">
       <label class="step-top-label">{{ step.label }}</label>
@@ -26,7 +32,14 @@
       
       <div class="step-bottom-content">
         <div *ngIf="showChildren(step)" class="sub-stepper-container">
-          <span class="progress-line-vertical"></span>
+          <span class="progress-line-vertical-bg"></span>
+          <span class="progress-line-vertical-active" [style.height.px]="calculateChildProgressHeight(step)"></span>
+          <ng-container *ngIf="getChildPendingLineSegment(step); let pendingSeg">
+            <span class="progress-line-vertical-pending" [style.top.px]="pendingSeg.top" [style.height.px]="pendingSeg.height"></span>
+          </ng-container>
+          <ng-container *ngIf="getChildOnHoldLineSegment(step); let onHoldSeg">
+            <span class="progress-line-vertical-onhold" [style.top.px]="onHoldSeg.top" [style.height.px]="onHoldSeg.height"></span>
+          </ng-container>
           
           <div *ngFor="let childStep of step.children" class="sub-step-row">
             <modus-wc-button *ngIf="childStep.status === StepperItemStatus.Completed" color="primary"  custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
