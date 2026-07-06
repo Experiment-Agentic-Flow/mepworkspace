@@ -38,11 +38,9 @@
     }
   }
 
-  // Hover States
   &__side--right:hover { background: $col_neutral_gray_0; }
   &__side--left:hover { background: $col_neutral_gray_0; }
 
-  // Active state handlers
   &.active {
     .view-toggle-btn__side--right {
       background: $col_neutral_white;

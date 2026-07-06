@@ -38,13 +38,12 @@ import { SearchResultService } from '../../application-services/search-result.se
 import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountWorkspaceSelectionComponent } from '../autocount-workspace-selection/autocount-workspace-selection.component';
+import { SegmentedToggleButtonComponent } from '@hcworkspace/shared/user-interface/segmented-toggle-button';
 import { AutocountReviewPanelComponent } from './autocount-review-panel.component';
-import { ViewToggleComponent } from '../../../../../../../user-interface/segmented-toggle-button/src/lib/components/view-toggle/segmented-toggle-buttoncomponent';
 
 describe('AutocountReviewPanelComponent', () => {
   let component: AutocountReviewPanelComponent;
   let fixture: ComponentFixture<AutocountReviewPanelComponent>;
-
   let autocountFacade: AutocountFacade;
   let layersFacade: LayersFacade;
   let logger: Logger;
@@ -129,7 +128,7 @@ describe('AutocountReviewPanelComponent', () => {
         MockComponent(AutoCountEditableCategoryComponent),
         MockComponent(AutoCountEditableNameComponent),
         MockComponent(AutocountWorkspaceSelectionComponent),
-        MockComponent(ViewToggleComponent),
+        MockComponent(SegmentedToggleButtonComponent),
         MockComponent(DxSwitchComponent),
         DxSliderTestDoubleComponent,
         DxTooltipTestDoubleComponent,
@@ -1677,6 +1676,26 @@ describe('AutocountReviewPanelComponent', () => {
       // Assert
       expect(autocountFacade.patchSubSearch).not.toHaveBeenCalled();
       expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+
+    describe('onSegmentedToggleChanged', () => {
+      it('should switch to review on drawing when active', () => {
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+        jest.spyOn(component, 'onReviewOnDrawing');
+
+        component.onSegmentedToggleChanged(true);
+
+        expect(component.onReviewOnDrawing).toHaveBeenCalled();
+      });
+
+      it('should switch to review in grid when not active', () => {
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+        jest.spyOn(component, 'onReviewInGrid');
+
+        component.onSegmentedToggleChanged(false);
+
+        expect(component.onReviewInGrid).toHaveBeenCalled();
+      });
     });
   });
 
