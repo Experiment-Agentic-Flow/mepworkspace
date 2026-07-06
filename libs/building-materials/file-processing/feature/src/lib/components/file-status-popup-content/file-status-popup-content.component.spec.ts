@@ -123,7 +123,7 @@ describe('FileStatusPopupContentComponent', () => {
   });
 
   describe('onStepClick()', () => {
-    it('should return if step is Not Started', () => {
+    it('should return if step is Not Started Yet', () => {
       fixture.componentRef.setInput('file', makeFile());
       fixture.detectChanges();
       const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted };
