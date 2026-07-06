@@ -6,7 +6,6 @@
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
 import { test, expect } from "../../fixtures/index";
-import type { APIRequestContext } from "@playwright/test";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
@@ -111,6 +110,10 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
     // Click the Replace toolbar button — opens the Replace Item slider panel
     const replacePanel = await auditTrail.clickReplaceItem();
 
+    // Items/Search is the default replace dialog tab. Click it explicitly
+    // in case the panel opened on a different toolbar item.
+    await replacePanel.clickItemsTab();
+
     // Ensure the provider is set to Trade Service and search for a replacement.
     // TP7152 is a different count-based Trade Service item from the same
     // ElectricalNA catalog — using a distinct catalog number from TP7102
@@ -199,7 +202,7 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
     // Verify the audit trail row now shows the replacement item.
     await auditTrail.verifyRowAfterReplace(rcObj, {
       expectedCount: count,
-      extraInvariants: { catalog: "Trade Service" },
+      extraInvariants: { catalog: "Trade Service", count },
     });
 
     // Resolve replacement line-item id from audit-trail for cleanup (the replace

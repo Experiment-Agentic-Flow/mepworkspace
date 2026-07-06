@@ -1,4 +1,4 @@
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { randomUUID } from "crypto";
 import type {
   ICreateEstimateRequest,
@@ -6,7 +6,6 @@ import type {
   IEstimateLineItem,
 } from "../../core/configuration/types";
 import { Estimates } from "./estimates";
-import { Takeoff } from "../takeoff/takeoff";
 
 export interface IEstimateWithTakeoffItem {
   readonly estimate: IEstimate;
@@ -19,7 +18,10 @@ export interface IEstimateWithTakeoffItem {
  */
 export class EstimateWithTakeoffItem {
   private readonly estimatesApi: Estimates;
-  private readonly takeoffApi: Takeoff;
+  private readonly request: APIRequestContext;
+  private readonly bearerToken: string;
+  private readonly apiBaseUrl: string;
+  private readonly topazDiscoveryBaseUrl: string;
 
   constructor(
     request: APIRequestContext,
@@ -28,12 +30,10 @@ export class EstimateWithTakeoffItem {
     topazDiscoveryBaseUrl: string
   ) {
     this.estimatesApi = new Estimates(request, bearerToken, apiBaseUrl);
-    this.takeoffApi = new Takeoff(
-      request,
-      bearerToken,
-      apiBaseUrl,
-      topazDiscoveryBaseUrl
-    );
+    this.request = request;
+    this.bearerToken = bearerToken;
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
+    this.topazDiscoveryBaseUrl = topazDiscoveryBaseUrl.replace(/\/$/, "");
   }
 
   async createEstimateWithTradeServiceItem(
@@ -59,13 +59,151 @@ export class EstimateWithTakeoffItem {
       )
     );
 
-    const lineItem = await this.takeoffApi.takeoffTradeServiceItem(
+    const lineItem = await this.takeoffTradeServiceItem(
       estimate.id,
       catalogNumber,
       count
     );
 
     return { estimate, lineItem };
+  }
+
+  private async takeoffTradeServiceItem(
+    estimateId: string,
+    catalogNumber: string,
+    count: number
+  ): Promise<IEstimateLineItem> {
+    const item = await this.searchTopazDiscoveryItem(catalogNumber);
+    const payload = this.mapDiscoveryItemToCreatePayload(item, estimateId, count);
+    return this.createComponentLineItem(payload);
+  }
+
+  private async searchTopazDiscoveryItem(
+    searchText: string
+  ): Promise<Record<string, unknown>> {
+    const url = `${this.topazDiscoveryBaseUrl}/v3/componentSearches?pageNumber=1&pageSize=10`;
+    const body = {
+      filters: [
+        { property: "ContinentCode", values: ["NA"] },
+        { property: "TradeDisciplines", values: ["Electrical"] },
+      ],
+      search: { mode: "end", text: searchText },
+    };
+    const response = await this.request.post(url, {
+      headers: this.topazHeaders,
+      data: body,
+      timeout: 30_000,
+    });
+    await this.assertOk(
+      response,
+      `POST /topaz/discovery/v3/componentSearches (search="${searchText}")`
+    );
+    const result = (await response.json()) as { items?: unknown[] };
+    if (!Array.isArray(result.items) || result.items.length === 0) {
+      throw new Error(
+        `[EstimateWithTakeoffItem] Topaz Discovery search returned no items for ` +
+          `catalogNumber="${searchText}". Check the item exists and the Discovery host.`
+      );
+    }
+    return result.items[0] as Record<string, unknown>;
+  }
+
+  private mapDiscoveryItemToCreatePayload(
+    item: Record<string, unknown>,
+    estimateId: string,
+    count: number
+  ): Record<string, unknown> {
+    const product = (item["product"] ?? {}) as Record<string, unknown>;
+    const references = (item["references"] ?? {}) as Record<string, unknown>;
+    const attributes = (item["attributes"] ?? {}) as Record<string, unknown>;
+
+    return {
+      estimateId,
+      id: randomUUID(),
+      quantity: count,
+      wbsMetadata: {},
+      catalog: "TopazComponent",
+      catalogNumber:
+        references["catalogNumber"] != null
+          ? String(references["catalogNumber"])
+          : "",
+      itemDescription: String(product["name"] ?? ""),
+      itemId: String(item["componentId"] ?? ""),
+      itemType:
+        product["type"] != null ? String(product["type"]) : undefined,
+      measureType:
+        attributes["measureType"] != null
+          ? String(attributes["measureType"])
+          : "count",
+      material:
+        attributes["material"] != null
+          ? String(attributes["material"])
+          : undefined,
+      installationType:
+        product["installationType"] != null
+          ? String(product["installationType"]) : undefined,
+      color:
+        attributes["color"] != null ? String(attributes["color"]) : undefined,
+      finish:
+        attributes["finish"] != null ? String(attributes["finish"]) : undefined,
+      manufacturer:
+        product["manufacturerName"] != null
+          ? String(product["manufacturerName"])
+          : undefined,
+      discountMultiplier: 1,
+      priceQuantity: 1,
+      laborQuantity: 1,
+      origin: "Manual",
+    };
+  }
+
+  private async createComponentLineItem(
+    payload: Record<string, unknown>
+  ): Promise<IEstimateLineItem> {
+    const estimateId = payload["estimateId"] as string;
+    const url = `${this.apiBaseUrl}/estimatelineitem/v1/${encodeURIComponent(
+      estimateId
+    )}/components/create`;
+    const response = await this.request.post(url, {
+      headers: this.authHeaders,
+      data: payload,
+      timeout: 60_000,
+    });
+    await this.assertOk(
+      response,
+      `POST /estimatelineitem/v1/${estimateId}/components/create`
+    );
+    return (await response.json()) as IEstimateLineItem;
+  }
+
+  private get authHeaders(): Record<string, string> {
+    return {
+      Authorization: `Bearer ${this.bearerToken}`,
+      "Content-Type": "application/json",
+      "x-application": "mep",
+    };
+  }
+
+  private get topazHeaders(): Record<string, string> {
+    return {
+      Authorization: `Bearer ${this.bearerToken}`,
+      "Content-Type": "application/json",
+      Accept: "application/json, text/plain, */*",
+    };
+  }
+
+  private async assertOk(
+    response: APIResponse,
+    context: string
+  ): Promise<APIResponse> {
+    if (!response.ok()) {
+      const body = await response.text().catch(() => "<unreadable body>");
+      throw new Error(
+        `[EstimateWithTakeoffItem] ${context} failed with ` +
+          `${response.status()} ${response.statusText()} — ${body}`
+      );
+    }
+    return response;
   }
 
   private buildCreateEstimateRequest(

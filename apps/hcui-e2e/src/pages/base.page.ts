@@ -93,6 +93,35 @@ export abstract class BasePage {
   }
 
   /**
+   * Ensure an ng-select dropdown is visible and set to the requested option.
+   *
+   * This wrapper is used by page objects that need to assert the dropdown
+   * is rendered before selecting the provider option.
+   */
+  async ensureDropdownOption(
+    dropdown: Locator,
+    optionText: string,
+    options?: {
+      timeoutMs?: number;
+      dropdownNotVisibleMessage?: string;
+      optionNotFoundMessage?: string;
+      message?: string;
+    }
+  ): Promise<void> {
+    await expect(dropdown, {
+      message:
+        options?.dropdownNotVisibleMessage ??
+        `Dropdown did not become visible before selecting "${optionText}".`,
+    }).toBeVisible({ timeout: options?.timeoutMs ?? 10_000 });
+
+    await this.selectDropdownOption(dropdown, optionText, {
+      timeoutMs: options?.timeoutMs,
+      optionNotFoundMessage: options?.optionNotFoundMessage,
+      message: options?.message,
+    });
+  }
+
+  /**
    * Resilient dblclick → navigation gesture for DevExtreme grids.
    *
    * Use instead of a raw `row.dblclick()` whenever the gesture needs to

@@ -19,7 +19,6 @@ import { Layers } from "../apis/layers/layers";
 import { CustomLibraries } from "../apis/custom-libraries/custom-libraries";
 import { Drawings } from "../apis/drawings/drawings";
 import { Favorites } from "../apis/favorites/favorites";
-import { Takeoff } from "../apis/takeoff/takeoff";
 import type { IDrawing, IScale } from "../core/configuration/types";
 import { SCALE_TYPE_IMPERIAL } from "../core/configuration/types";
 import { AllEstimatesPage } from "../pages/all-estimates.page";
@@ -190,12 +189,11 @@ export type AppFixtures = {
    */
   estimatesApi: Estimates;
   /**
-   * Pre-configured Takeoff API client for Trade Service (TopazComponent)
-   * item creation via the Topaz Discovery + Estimate Line Item services.
-   * Use this fixture when a test needs to seed an audit-trail row via API
-   * without driving the Library tab UI flow.
+   * Pre-configured helper that creates a new estimate and immediately seeds
+   * it with a Trade Service line item via API. Use this helper directly in
+   * tests instead of through a custom fixture.
    */
-  takeoffApi: Takeoff;
+  // estimateWithTakeoffItemApi: EstimateWithTakeoffItem;
   /**
    * Pre-configured helper that creates a new estimate and immediately seeds
    * it with a Trade Service line item via API. Use this helper directly in
@@ -732,30 +730,6 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       envConfig.baseUrl;
     assertNonProdHost(apiBaseUrl, "estimatesApi");
     const api = new Estimates(request, token, apiBaseUrl);
-    await use(api);
-  },
-
-  takeoffApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
-    const estimatesApiBaseUrl = envConfig.estimatesApiBaseUrl;
-    if (!estimatesApiBaseUrl) {
-      throw new Error(
-        "[takeoffApi fixture] Missing envConfig.estimatesApiBaseUrl. " +
-          "The takeoff API client must target the estimates backend that serves " +
-          "/estimatelineitem. Set estimatesApiBaseUrl in the active environment JSON; " +
-          "falling back to projectsApiBaseUrl/baseUrl is intentionally disabled."
-      );
-    }
-    assertNonProdHost(estimatesApiBaseUrl, "takeoffApi");
-    const topazDiscoveryBaseUrl =
-      envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL;
-    assertNonProdHost(topazDiscoveryBaseUrl, "takeoffApi (topaz discovery)");
-    const api = new Takeoff(
-      request,
-      token,
-      estimatesApiBaseUrl,
-      topazDiscoveryBaseUrl
-    );
     await use(api);
   },
 

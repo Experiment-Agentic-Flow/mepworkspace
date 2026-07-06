@@ -66,8 +66,12 @@ export class ReplaceItemPanelPage extends BasePage {
    */
   readonly replaceItemButton: Locator;
 
-  /**
-   * All data rows in the **Selected Replacement** grid
+  /**   * The Replace dialog's Items/Search toolbar tab.
+   * The Replace panel renders a takeoff toolbar with Favorites/Search/Estimate Item.
+   */
+  readonly itemsTabButton: Locator;
+
+  /**   * All data rows in the **Selected Replacement** grid
    * (`#selectedReplacedItemGrid` — populated when a result row is
    * clicked in the search results). Columns: `catalogNumber`,
    * `itemDescription`, `sizeString`, `measureType`, `itemType`,
@@ -86,6 +90,9 @@ export class ReplaceItemPanelPage extends BasePage {
     this.searchButton = host.locator("#btnSearch");
     this.resultRows = host.locator("#results-panel-view .dx-data-row");
     this.replaceItemButton = host.locator("#replaceItemButton");
+    this.itemsTabButton = host.locator("button.toolbar-button", {
+      hasText: "Items",
+    });
     this.selectedReplacementRows = host.locator(
       "#selectedReplacedItemGrid .dx-data-row"
     );
@@ -121,12 +128,10 @@ export class ReplaceItemPanelPage extends BasePage {
    * Uses the same pattern as `LibraryTabPage.ensureProvider()`.
    */
   async ensureProvider(providerName: string): Promise<void> {
-    await expect(this.providerDropdown, {
-      message:
+    await this.ensureDropdownOption(this.providerDropdown, providerName, {
+      dropdownNotVisibleMessage:
         "Replace Item panel did not render the provider dropdown. " +
         "The search panel must be open before a replacement provider can be selected.",
-    }).toBeVisible({ timeout: 10_000 });
-    await this.selectDropdownOption(this.providerDropdown, providerName, {
       optionNotFoundMessage: `"${providerName}" provider option not found in the Replace panel's #content-sources dropdown.`,
       message: `Provider dropdown did not switch to "${providerName}".`,
     });
@@ -202,6 +207,18 @@ export class ReplaceItemPanelPage extends BasePage {
         `Selected Replacement grid row must contain catalog number ` +
         `"${expectedCatalogNumber}".`,
     }).toContainText(expectedCatalogNumber, { timeout: 5_000 });
+  }
+
+  /**
+   * Click the Replace dialog's Items tab to ensure the Search panel is active.
+   */
+  async clickItemsTab(): Promise<void> {
+    await expect(this.itemsTabButton, {
+      message:
+        "Replace Item dialog did not render the Items tab button. " +
+        "The Replace panel toolbar must be visible before performing a search.",
+    }).toBeVisible({ timeout: 10_000 });
+    await this.itemsTabButton.click();
   }
 
   /**
