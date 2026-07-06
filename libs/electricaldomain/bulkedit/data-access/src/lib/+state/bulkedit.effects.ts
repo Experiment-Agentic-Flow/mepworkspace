@@ -160,7 +160,7 @@ export class BulkEditEffects {
         merge(
           of(BulkEditActions.waitForExtraInfo({ discriminator: 'pd' })),
           this.bulkEditService.getBulkProtectiveDevices(action.projectId, action.filter).pipe(
-            map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
+            map((response) => BulkEditActions.getBulkProtectiveDevicesSuccess({ response })),
             catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
           )
         )
@@ -287,6 +287,21 @@ export class BulkEditEffects {
       })
     ),
     { dispatch: false }
+  );
+
+  getBulkDistributionBoards$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.getBulkDistributionBoards),
+      switchMap((action) =>
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'distributionBoard' })),
+          this.bulkEditService.getBulkDistributionBoards(action.projectId, action.loadIds ?? undefined).pipe(
+            map((distributionBoards) => BulkEditActions.getBulkDistributionBoardsSuccess({ distributionBoards })),
+            catchError((error) => of(BulkEditActions.getBulkDistributionBoardsFailure({ error })))
+          )
+        )
+      )
+    )
   );
 
   getBulkLoads$ = createEffect(() =>

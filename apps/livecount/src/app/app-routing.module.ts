@@ -4,7 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes, AllJobsBreadcrumbResolver } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
 import { ManageProjectComponent, projectRoutes, ProjectsBreadcrumbResolver } from '@hcworkspace/livecount/projects/feature';
-import { QuantityTakeoffResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { QuantityTakeoffResolver, CustomPropertiesResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
   LoginComponent,
@@ -248,7 +248,7 @@ const routes: Routes = [
       canActivateWithSelectedJob,
       canActivateWithFeatureFlag,
     ],
-    resolve: [ModelsResolver, drawingsResolver, QuantityTakeoffResolver],
+    resolve: [ModelsResolver, drawingsResolver, QuantityTakeoffResolver, CustomPropertiesResolver],
     data: {
       breadcrumb: { skip: true },
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },

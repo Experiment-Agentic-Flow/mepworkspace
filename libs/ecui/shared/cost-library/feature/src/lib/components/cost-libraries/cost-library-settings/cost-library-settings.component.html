@@ -79,7 +79,7 @@
           </p>
           @if (wbsHierarchies) {
             <div class="d-flex flex-row flex-wrap">
-              @for (wbsHierarchy of wbsHierarchies; track wbsHierarchy) {
+              @for (wbsHierarchy of wbsHierarchies; track wbsHierarchy.id) {
                 <chip-lite-delete [id]="wbsHierarchy.id + '-wbsType'" class="m-1" [label]="wbsHierarchy.name" (delete)="onRemoveWbsHierarchy(wbsHierarchy)"></chip-lite-delete>
               }
             </div>
@@ -132,7 +132,7 @@
             </p>
             @if (costCenters) {
               <div class="d-flex flex-row flex-wrap">
-                @for (center of costCenters; track center) {
+                @for (center of costCenters; track center.id) {
                   @if (editingCenterId != center.id) {
                     <chip-lite-delete [id]="center.id + '-costCenter'" class="m-1" [label]="center.name" [isReadOnly]="false"
                       (delete)="onRemoveCostCenter(center)" (dblclick)="onDoubleClick(center)">

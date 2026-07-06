@@ -166,5 +166,18 @@
             "duty": "Dienst",
             "standby": "Standby"
         }
+    },
+    "distributionBoard": {
+        "emptyState": "Geen verdeelborden gevonden voor dit project.",
+        "loadingState": "Verdeelborden laden...",
+        "columns": {
+            "ConnectionTypeDisplayName": "Verbindingsnaam",
+            "DiversityModeDisplayName": "Diversiteitsmodus",
+            "DescriptionDisplayName": "Beschrijving",
+            "name": "Naam",
+            "description": "Beschrijving",
+            "discriminator": "Type",
+            "id": "ID"
+        }
     }
 }

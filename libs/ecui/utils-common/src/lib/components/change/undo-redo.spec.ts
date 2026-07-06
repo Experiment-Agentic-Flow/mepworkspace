@@ -94,6 +94,18 @@ describe('UndoRedoStack', () => {
 
       expect(emitSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should return an empty event without changing the index when there is nothing to undo', () => {
+      const emitSpy = jest.spyOn(stack.activeEntryChanged, 'emit');
+
+      const event = stack.undo();
+
+      expect(event.changes.length).toBe(0);
+      expect(event.blockOp).toBe(false);
+      expect(stack.indexForTest).toBe(0);
+      expect(stack.canUndo).toBe(false);
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('redo', () => {
@@ -130,6 +142,19 @@ describe('UndoRedoStack', () => {
       stack.redo();
 
       expect(emitSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return an empty event without changing the index when there is nothing to redo', () => {
+      stack.addChange(new TrackableChangeUpdate("", "", "", "field"), uiContext);
+      const emitSpy = jest.spyOn(stack.activeEntryChanged, 'emit');
+
+      const event = stack.redo();
+
+      expect(event.changes.length).toBe(0);
+      expect(event.blockOp).toBe(false);
+      expect(stack.indexForTest).toBe(1);
+      expect(stack.canRedo).toBe(false);
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -187,6 +212,41 @@ describe('UndoRedoStack', () => {
       expect(event.uiContext).toBe(uiContext);
       expect(stack.canUndo).toBe(true);
       expect(stack.canRedo).toBe(false);
+    });
+
+    it('should return block changes in their original add order when redone', () => {
+      const change1 = new TrackableChangeUpdate("", "", "", "test");
+      const change2 = new TrackableChangeUpdate("", "", "", "test2");
+      stack.startBlock(uiContext, undefined, undefined);
+      stack.addChange(change1, uiContext);
+      stack.addChange(change2, uiContext);
+      stack.endBlock();
+      stack.undo();
+
+      const event = stack.redo();
+
+      expect(event.changes).toEqual([change1, change2]);
+    });
+
+    it('should keep the block stack consistent across repeated undo/redo cycles', () => {
+      const change1 = new TrackableChangeUpdate("", "", "", "test");
+      const change2 = new TrackableChangeUpdate("", "", "", "test2");
+      stack.startBlock(uiContext, undefined, undefined);
+      stack.addChange(change1, uiContext);
+      stack.addChange(change2, uiContext);
+      stack.endBlock();
+
+      for (let cycle = 0; cycle < 3; ++cycle) {
+        const undoEvent = stack.undo();
+        expect(undoEvent.changes.length).toBe(2);
+        expect(stack.canUndo).toBe(false);
+        expect(stack.canRedo).toBe(true);
+
+        const redoEvent = stack.redo();
+        expect(redoEvent.changes).toEqual([change1, change2]);
+        expect(stack.canUndo).toBe(true);
+        expect(stack.canRedo).toBe(false);
+      }
     });
 
     it('should discard an empty block when endBlock immediately follows startBlock', () => {
