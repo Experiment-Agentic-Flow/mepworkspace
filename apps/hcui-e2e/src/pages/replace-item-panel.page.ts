@@ -66,12 +66,14 @@ export class ReplaceItemPanelPage extends BasePage {
    */
   readonly replaceItemButton: Locator;
 
-  /**   * The Replace dialog's Items/Search toolbar tab.
-   * The Replace panel renders a takeoff toolbar with Favorites/Search/Estimate Item.
+  /**
+   * The Replace dialog's Search toolbar button.
+   * The Replace panel renders a takeoff toolbar with Favorites/Search/Custom Item.
    */
-  readonly itemsTabButton: Locator;
+  readonly searchTabButton: Locator;
 
-  /**   * All data rows in the **Selected Replacement** grid
+  /**
+   * All data rows in the **Selected Replacement** grid
    * (`#selectedReplacedItemGrid` — populated when a result row is
    * clicked in the search results). Columns: `catalogNumber`,
    * `itemDescription`, `sizeString`, `measureType`, `itemType`,
@@ -90,9 +92,7 @@ export class ReplaceItemPanelPage extends BasePage {
     this.searchButton = host.locator("#btnSearch");
     this.resultRows = host.locator("#results-panel-view .dx-data-row");
     this.replaceItemButton = host.locator("#replaceItemButton");
-    this.itemsTabButton = host.locator("button.toolbar-button", {
-      hasText: "Items",
-    });
+    this.searchTabButton = host.locator("a.toolbar-button#estimateTakeoffSearch");
     this.selectedReplacementRows = host.locator(
       "#selectedReplacedItemGrid .dx-data-row"
     );
@@ -210,15 +210,15 @@ export class ReplaceItemPanelPage extends BasePage {
   }
 
   /**
-   * Click the Replace dialog's Items tab to ensure the Search panel is active.
+   * Click the Replace dialog's Search toolbar button to ensure the Search panel is active.
    */
-  async clickItemsTab(): Promise<void> {
-    await expect(this.itemsTabButton, {
+  async clickSearchTab(): Promise<void> {
+    await expect(this.searchTabButton, {
       message:
-        "Replace Item dialog did not render the Items tab button. " +
+        "Replace Item dialog did not render the Search toolbar button. " +
         "The Replace panel toolbar must be visible before performing a search.",
     }).toBeVisible({ timeout: 10_000 });
-    await this.itemsTabButton.click();
+    await this.searchTabButton.click();
   }
 
   /**
