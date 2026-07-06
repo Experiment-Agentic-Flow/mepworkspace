@@ -36,7 +36,7 @@ no new POMs or fixtures are required.
 | 7 | Select seeded row → click Edit Assembly → fill new description → click Commit | `POST /estimatelineitem/v2/assemblylineitem/update` returns `{ id }` echo; id === seed id |
 | 8 | Open Audit Trail tab → assert edited row has `length=10`, `count=5`, `origin=Manual`, `drawingId=No drawing` | Same stable-subset check; description cell now shows `editedDescription` |
 | 9 | Open Estimate Assemblies tab → select edited row → click Takeoff → fill **length = 20** AND **count = 10** → click Commit | `POST /estimatelineitem/v1/{estimateId}/assemblies/create` returns new parent id ≠ seed id |
-| 10 | Open Audit Trail tab → assert row count for `editedDescription` = 2; lengths across both rows = `[10, 20]` (order-independent); counts across both rows = `[5, 10]` (order-independent) | Both `assertRowFieldValuesForDescription` calls pass |
+| 10 | Open Audit Trail tab → assert row count for `editedDescription` = 2; lengths across both rows = `[10, 20]` (order-independent); counts across both rows = `[5, 10]` (order-independent); `origin` across both rows = `["Manual", "Manual"]` (order-independent); `drawingId` across both rows = `["No drawing", "No drawing"]` (order-independent) | `assertRowFieldValuesForDescription` and `assertRowTextValuesForDescription` calls pass |
 | 11 | Explicit in-test delete of all created line item ids via `estimatesApi.deleteLineItems` (happy path); `lineItemCleanup` fixture teardown repeats this if the test fails before Step 11 | Estimate left in its original state |
 
 ---
@@ -105,7 +105,7 @@ audit-trail row counts.
 ## Final assertion strategy
 
 After the re-takeoff, the audit-trail grid lists both rows with the same
-`editedDescription`. The spec asserts both dimensions independently and
+`editedDescription`. The spec asserts all dimensions independently and
 order-independently:
 
 ```
@@ -117,8 +117,17 @@ await assertRowFieldValuesForDescription(auditTrail, editedDescription, "count",
   seedCount,                 // 5
   reTakeoffCount,            // 10
 ]);
+await assertRowTextValuesForDescription(auditTrail, editedDescription, "origin", [
+  "Manual",
+  "Manual",
+]);
+await assertRowTextValuesForDescription(auditTrail, editedDescription, "drawingId", [
+  "No drawing",
+  "No drawing",
+]);
 ```
 
 The `assertRowFieldValuesForDescription` utility sorts both sides ascending
-before comparison, so the assertion is order-independent with respect to the
+before comparison (numeric). `assertRowTextValuesForDescription` sorts both
+sides lexicographically. Both are order-independent with respect to the
 audit trail's row ordering.

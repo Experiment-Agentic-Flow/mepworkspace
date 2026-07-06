@@ -11,6 +11,7 @@ import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import {
   assertRowFieldValuesForDescription,
+  assertRowTextValuesForDescription,
   assertSingleAuditRowMatches,
   type AuditTrailRowExpectation,
 } from "../../utils/audit-trail-assertions";
@@ -190,13 +191,12 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
       sharedTakeoffEstimate.estimateId
     );
 
+    lineItemCleanup.stashIds(seedLineItem);
     expect(
       seedLineItem.id,
       `Seed POST must return a parent id. Body: ${JSON.stringify(seedRaw).slice(0, 500)}`
     ).toBeTruthy();
     expect(seedLineItem.itemDescription).toBe(assemblyDescription);
-
-    lineItemCleanup.stashIds(seedLineItem);
 
     await expect(seedTakeoffPanel.panel).toBeHidden({ timeout: 30_000 });
 
@@ -333,14 +333,13 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
       sharedTakeoffEstimate.estimateId
     );
 
+    lineItemCleanup.stashIds(reTakeoffLineItem);
     expect(
       reTakeoffLineItem.id,
       "Re-takeoff POST must return a new parent id distinct from the seed."
     ).toBeTruthy();
     expect(reTakeoffLineItem.id).not.toBe(seedLineItem.id);
     expect(reTakeoffLineItem.itemDescription).toBe(editedDescription);
-
-    lineItemCleanup.stashIds(reTakeoffLineItem);
 
     await expect(reTakeoffPanel.panel).toBeHidden({ timeout: 30_000 });
 
@@ -365,7 +364,17 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
       reTakeoffCount,
     ]);
 
-    // ── Step 9 — Clean up created line items ──────────────────────
+    // Assert the text fields across both rows (order-independent).
+    await assertRowTextValuesForDescription(auditTrail, editedDescription, "origin", [
+      "Manual",
+      "Manual",
+    ]);
+    await assertRowTextValuesForDescription(auditTrail, editedDescription, "drawingId", [
+      "No drawing",
+      "No drawing",
+    ]);
+
+    // ── Step 9 — Clean up created line items ─────────────────────
     // Happy-path explicit delete; the lineItemCleanup fixture will also
     // attempt this in teardown if the test fails before reaching here.
     await lineItemCleanup.deleteAll(estimatesApi);
