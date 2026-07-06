@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import * as DrawingCompareActions from './drawing-compare.actions';
@@ -15,6 +15,9 @@ export class DrawingCompareFacade {
 
   drawingCompareMode$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMode);
   drawingCompareMode = toSignal(this.drawingCompareMode$);
+
+  drawingComparePanelVisible = signal(false);
+  activeOverlay = signal<DrawingOverlay>(null);
 
   drawingCompareConfig = this.store.selectSignal(DrawingCompareSelectors.getDrawingCompareConfig);
   realignDrawingOverlay = this.store.selectSignal(DrawingCompareSelectors.getRealignDrawingOverlay);
@@ -66,8 +69,20 @@ export class DrawingCompareFacade {
     this.store.dispatch(DrawingCompareActions.setDrawingCompareMode({ isActive }));
   }
 
+  showDrawingCompareSidePanel() {
+    this.drawingComparePanelVisible.set(true);
+  }
+
+  hideDrawingCompareSidePanel() {
+    this.drawingComparePanelVisible.set(false);
+  }
+
   manuallyAlignDrawings(drawingPoints: Array<{ key: string; value: number }>) {
     this.store.dispatch(DrawingCompareActions.manuallyAlignDrawings({drawingPoints}));
+  }
+
+  setActiveOverlay(overlay: DrawingOverlay): void {
+    this.activeOverlay.set(overlay);
   }
 
   automaticallyAlignDrawings(

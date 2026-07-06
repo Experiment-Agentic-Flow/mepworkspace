@@ -16,6 +16,7 @@ import { DrawingCompareSidePanelComponent } from '../../components/compare-drawi
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { DrawingCompareSetupContainerComponent } from './drawing-compare-setup-container.component';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 describe('DrawingCompareSetupContainerComponent ', () => {
   let component: DrawingCompareSetupContainerComponent;
@@ -24,6 +25,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
   let estimatesApi: EstimatesApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let fixture: ComponentFixture<DrawingCompareSetupContainerComponent>;
+  let drawingCompareApi: DrawingCompareApi;
 
   beforeEach(async () => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
@@ -55,6 +57,12 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       getDrawingOverlays: jest.fn(),
     });
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      hideDrawingCompareSidePanel: jest.fn(),
+      showDrawingCompareSidePanel: jest.fn(),
+      drawingComparePanelVisible: signal<boolean>(false),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -78,6 +86,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -149,13 +158,13 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       expect(drawingsApi.getDrawingOverlays).toHaveBeenCalledWith('selected-estimate-id');
     });
 
-    it('should set the right canvas panel with drawing compare side panel and remove the overlay image if on the canvas', () => {
-      const drawingCompareMode = signal(false);
-      jest.spyOn(drawingCompareFacade, 'drawingCompareMode').mockImplementation(drawingCompareMode);
+    it('should set the right canvas panel with drawing compare side panel', () => {
+      const panelVisible = signal(false);
+      (drawingCompareApi as any).drawingComparePanelVisible = panelVisible;
 
       createComponent();
 
-      drawingCompareMode.set(true);
+      panelVisible.set(true);
       fixture.detectChanges();
 
       expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith(
@@ -169,16 +178,15 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
       const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
       onClose();
-      expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffApi.removeOverlayImage).toHaveBeenCalled();
+      expect(drawingCompareApi.hideDrawingCompareSidePanel).toHaveBeenCalled();
     });
 
     it('should not disable drawing compare mode or remove overlay when panel is replaced by another panel', () => {
-      const drawingCompareMode = signal(false);
-      jest.spyOn(drawingCompareFacade, 'drawingCompareMode').mockImplementation(drawingCompareMode);
+      const panelVisible = signal(false);
+      (drawingCompareApi as any).drawingComparePanelVisible = panelVisible;
 
       createComponent();
-      drawingCompareMode.set(true);
+      panelVisible.set(true);
       fixture.detectChanges();
 
       const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
@@ -189,8 +197,6 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     });
 
     it('should close the right canvas panel', () => {
-      jest.spyOn(drawingCompareFacade, 'drawingCompareMode').mockImplementation(signal(false));
-
       createComponent();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith('drawingCompare');
