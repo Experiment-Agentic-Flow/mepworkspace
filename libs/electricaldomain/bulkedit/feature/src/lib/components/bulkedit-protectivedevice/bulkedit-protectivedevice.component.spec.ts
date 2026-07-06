@@ -10,7 +10,7 @@ import {
   DeviceOwnershipFilter,
   DisplayableDeviceCombination,
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { Project, ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
+import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
   CellClickEvent,
@@ -27,7 +27,7 @@ import {
   DeviceCombinationOptions,
   ProtectiveDevice,
   Regulation,
-} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+} from '@hcworkspace/electricaldomain/common/data-access';
 import {
   LV_AFDD_USE_CASE,
   LV_OCPD_USE_CASE,
@@ -53,6 +53,7 @@ type MockedBulkEditFacade = Pick<
   | 'batchUpdateProtectiveDevices'
   | 'batchApplyProtectiveDevices'
   | 'updateBulkProtectiveDeviceRow'
+  | 'regulationSignal'
 >;
 
 type MockedActivatedRoute = Pick<ActivatedRoute, 'parent' | 'snapshot'>;
@@ -79,6 +80,7 @@ const createCellClickEvent = (dataField: string | undefined, rowData: Record<str
     column: dataField != null ? { dataField } : undefined,
     data: rowData,
   }) as unknown as CellClickEvent;
+  
 const createContentReadyEvent = (selectRowsMock = jest.fn()): ContentReadyEvent =>
   ({
     component: {
@@ -127,13 +129,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   let paramMapGetMock: jest.Mock<string | null, [string]>;
   let navigationServiceMock: jest.Mocked<ProtectivedeviceSelectorNavigationService>;
   let routerMock: jest.Mocked<Router>;
-  let project: Project = {
-    id: 'test-project-123',
-    components: null,
-    connections: null,
-    name: 'Test Project',
-    regulation: Regulation.UkAmendment3,
-  };
   let filterSubject: BehaviorSubject<{ include?: DeviceOwnershipFilter[] } | undefined>;
 
   const mockProjectId = 'test-project-123';
@@ -258,6 +253,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       batchUpdateProtectiveDevices: jest.fn(),
       batchApplyProtectiveDevices: jest.fn(),
       updateBulkProtectiveDeviceRow: jest.fn(),
+      regulationSignal: signal(null),
     };
 
     bulkEditApplyServiceMock = {
@@ -512,6 +508,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       filterProviderMock.shouldWaitForFilter = true;
       bulkEditFacadeMock.getBulkProtectiveDevices = jest.fn();
       bulkEditFacadeMock.isWaitingForFilterSignal = signal(true);
+      navigationServiceMock.shouldLoadFresh.mockReturnValue(true);
 
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
@@ -1429,6 +1426,47 @@ describe('BulkEditProtectiveDeviceComponent', () => {
           queryParams: expect.objectContaining({ reg: expect.anything() }),
           queryParamsHandling: 'merge',
         })
+      );
+    });
+
+    it('should pass the regulation from the store as the reg query param when navigating', () => {
+      // Arrange
+      bulkEditFacadeMock.regulationSignal = signal(Regulation.Iec);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+      const event = createCellClickEvent('ocpd', {
+        ocpd: mockOcpdDevice,
+        compositeKey: 'owner1|loc1',
+        ownerId: 'owner1',
+        locationId: 'loc1',
+      });
+
+      // Act
+      component['onCellClick'](event);
+
+      // Assert
+      expect(routerMock.navigate).toHaveBeenCalledWith(
+        ['/pd/selector'],
+        expect.objectContaining({ queryParams: { reg: Regulation.Iec } })
+      );
+    });
+
+    it('should fall back to DefaultRegulation when the regulation signal is null', () => {
+      // Arrange — regulationSignal defaults to signal(null) in facade
+      const event = createCellClickEvent('ocpd', {
+        ocpd: mockOcpdDevice,
+        compositeKey: 'owner1|loc1',
+        ownerId: 'owner1',
+        locationId: 'loc1',
+      });
+
+      // Act
+      component['onCellClick'](event);
+
+      // Assert
+      expect(routerMock.navigate).toHaveBeenCalledWith(
+        ['/pd/selector'],
+        expect.objectContaining({ queryParams: { reg: Regulation.Vde2023 } })
       );
     });
   });

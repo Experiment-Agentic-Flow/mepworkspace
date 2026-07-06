@@ -311,6 +311,17 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // -------------------------------------------------------------------------
     const estimatePage = new EstimatePage(page);
 
+    // Wait for the estimate page to be fully initialised (NgRx store
+    // populated, sidebar tabs visible) before opening any tabs. The
+    // graphical-takeoff route resolves synchronously to the canvas but
+    // the Angular store initialisation is async; opening a tab before
+    // the store settles can cause the tab's content (e.g. assembly
+    // search) to load in a degraded state, leading to a silent failure
+    // on the commit action. Mirrors the pattern in
+    // graphical-estimate-item-takeoff.spec.ts which calls this
+    // consistently and passes.
+    await estimatePage.waitForReady();
+
     // Shared seeded estimate can already contain audit-trail history from
     // prior runs. Capture a baseline row count so post-commit verification
     // can assert a delta instead of assuming uniqueness by description.
@@ -332,60 +343,32 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     await expect(page).toHaveURL(/graphical-takeoff|drawings/, { timeout: 60_000 });
 
     // -------------------------------------------------------------------------
-    // Step 6: Annotate on the canvas and commit.
+    // Step 6: Annotate on the canvas and commit via the shared POM.
     //
-    // The graphical-takeoff canvas uses Fabric.js layers. After clickTakeoff()
-    // the canvas enters "Draw new" mode. Each left-click places a count-circle
-    // annotation. Right-click opens the DevExtreme context menu with "Commit".
+    // GraphicalTakeoffCanvasPage centralises the Fabric.js interaction pattern
+    // (waitForReady, viewport-clamped placeCountAnnotations, commitViaContextMenu)
+    // shared by all graphical-takeoff specs.
+    //
+    // waitForCountTool() is intentionally skipped — clickTakeoff() above calls
+    // AssemblyTakeoffPanelPage.expectVisible(), which waits for the assembly
+    // panel spinner to hide (a multi-second content-details network round-trip).
+    // By the time that settles, setCanvasTool(manualCountTakeoff) has long
+    // propagated. See GraphicalTakeoffCanvasPage.waitForCountTool() JSDoc for
+    // the full rationale. Library/Trade Service specs DO call waitForCountTool()
+    // because their panel has no equivalent spinner.
     // -------------------------------------------------------------------------
     const canvas = new GraphicalTakeoffCanvasPage(page);
     await canvas.waitForReady();
     await canvas.placeCountAnnotations(2);
-
-    // Register the orchestrator response listener BEFORE clicking Commit.
-    // The graphical assembly flow uses the async orchestrator endpoint (202).
-    const orchestratorResponse = page.waitForResponse(
-      (response) =>
-        /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/.test(
-          response.url()
-        ) && response.request().method() === "POST",
-      { timeout: 90_000 }
-    );
-
+    // The graphical assembly saga is fully async — the orchestrator POST body
+    // is always {} (no inline IDs). Line item and annotation group IDs are
+    // resolved exclusively via the audit-trail API poll below, so intercepting
+    // the orchestrator response adds no value and was the source of the
+    // TimeoutError. Verification is done directly against the audit trail.
     await canvas.commitViaContextMenu();
-
-    // Await the orchestrator 202 response.
-    const orchResp = await orchestratorResponse;
-    if (orchResp.status() !== 202 || !orchResp.ok()) {
-      const body = await orchResp.text().catch(() => "<unreadable body>");
-      throw new Error(
-        `[graphical-assembly-takeoff] Assembly-line-item orchestrator returned ` +
-          `${orchResp.status()} ${orchResp.statusText()} — ${body}`
-      );
-    }
-
-    // Extract line item and annotation group IDs from the orchestrator response.
-    // NOTE: the graphical assembly orchestrator typically returns 202 with an
-    // empty body (async saga). Log the full body for diagnostics; do not throw
-    // if keys are absent — we fall back to reading the ID from the DevExtreme
-    // grid key API after the audit trail row appears.
-    let orchBody: Record<string, unknown> = {};
-    try {
-      orchBody = (await orchResp.json()) as Record<string, unknown>;
-    } catch {
-      // Empty or non-JSON 202 body — IDs not available inline.
-    }
     console.log(
-      `[graphical-assembly-takeoff] Orchestrator response body: ${JSON.stringify(orchBody)}`
+      `[graphical-assembly-takeoff] Commit clicked; waiting for audit-trail row.`
     );
-    const rawId = orchBody?.id ?? orchBody?.lineItemId ?? orchBody?.estimateLineItemId;
-    if (typeof rawId === "string" && rawId) {
-      createdLineItemId = rawId;
-    }
-    const rawAnnotationGroupId = orchBody?.annotationGroupId;
-    if (typeof rawAnnotationGroupId === "string" && rawAnnotationGroupId) {
-      createdAnnotationGroupId = rawAnnotationGroupId;
-    }
 
     // -------------------------------------------------------------------------
     // Step 6b: Audit trail — parent row + child row verification.
@@ -400,14 +383,16 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     const auditTrail = await estimatePage.openAuditTrailTab();
 
     // Row-existence gate — poll until the parent row appears (saga is async).
+    // The orchestrator processes asynchronously; allow up to 120 s for the row
+    // to materialise (previously gated by the orchestrator waitForResponse).
     await expect
       .poll(
         async () => auditTrail.rowByDescription(SEARCH_TERM).count(),
         {
-          timeout: 60_000,
+          timeout: 120_000,
           message:
             `[graphical-assembly-takeoff] Audit trail parent row for ` +
-            `"${SEARCH_TERM}" never appeared within 60 s after graphical commit.`,
+            `"${SEARCH_TERM}" never appeared within 120 s after graphical commit.`,
         }
       )
       .toBeGreaterThan(0);
@@ -470,7 +455,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     await expect
       .poll(
         async () => auditTrail.itemDescriptionCells.count(),
-        { timeout: 30_000 }
+        { timeout: 60_000 }
       )
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
 

@@ -6,9 +6,9 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   ExportDrawingOptions,
-  TextSearchHighlight,
   SharedGraphicalTakeoffApi,
   TakeoffInProgress,
+  TextSearchHighlight,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
@@ -20,10 +20,11 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
-import { ExportService } from '../services/export.service';
-import { TextSearchHighlightService } from '../services/text-search-highlight.service';
-import { SelectionRectangleService } from '../services/selection-rectangle.service';
+import WorkspaceUtil from '../framework/core/utilities.workspace';
 import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
+import { ExportService } from '../services/export.service';
+import { SelectionRectangleService } from '../services/selection-rectangle.service';
+import { TextSearchHighlightService } from '../services/text-search-highlight.service';
 
 /**
  * Implements the `SharedGraphicalTakeoffApi` interface that provides access to shared graphical takeoff related state
@@ -138,7 +139,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     // Injected to trigger instantiation — its internal effect() draws text-search highlights on the canvas.
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     private textSearchHighlightService: TextSearchHighlightService,
-    private drawingCompareManager: DrawingCompareManager
+    private drawingCompareManager: DrawingCompareManager,
+    private workspaceUtil: WorkspaceUtil
   ) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
@@ -278,8 +280,11 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.clearTextSearchHighlights();
   }
 
+  getWorkspaceLabelByPatternCoords(patternX: number, patternY: number): string | undefined {
+    return this.workspaceUtil.getWorkspaceByPatternPoint(patternX, patternY)?.label;
+  }
+
   removeOverlayImage(): void {
     this.drawingCompareManager.removeOverlayImage();
   }
-
 }

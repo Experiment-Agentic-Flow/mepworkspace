@@ -1,28 +1,30 @@
 <div class="work-package-list__layout--widget-controls-container">
   <div class="work-package-list__layout--widget">
     <div class="work-package-list__controls">
-      <div class="work-package-list__control-group view-mode-group">
-        <modus-wc-button-group [color]="'primary'" [variant]="'outlined'" [selectionType]="'single'">
-          <modus-wc-button
-            [size]="'md'"
-            [color]="'primary'"
-            [variant]="'outlined'"
-            (click)="onViewModeChange('table')"
-            [pressed]="viewMode() === 'table'"
-          >
-            <modus-wc-icon name="view_list"></modus-wc-icon>
-          </modus-wc-button>
-          <modus-wc-button
-            [size]="'md'"
-            [color]="'primary'"
-            [variant]="'outlined'"
-            (click)="onViewModeChange('group')"
-            [pressed]="viewMode() === 'group'"
-          >
-            <modus-wc-icon name="dashboard"></modus-wc-icon>
-          </modus-wc-button>
-        </modus-wc-button-group>
-      </div>
+      @if (showViewMode()) {
+        <div class="work-package-list__control-group view-mode-group">
+          <modus-wc-button-group [color]="'primary'" [variant]="'outlined'" [selectionType]="'single'">
+            <modus-wc-button
+              [size]="'md'"
+              [color]="'primary'"
+              [variant]="'outlined'"
+              (click)="onViewModeChange('table')"
+              [pressed]="viewMode() === 'table'"
+            >
+              <modus-wc-icon name="view_list"></modus-wc-icon>
+            </modus-wc-button>
+            <modus-wc-button
+              [size]="'md'"
+              [color]="'primary'"
+              [variant]="'outlined'"
+              (click)="onViewModeChange('group')"
+              [pressed]="viewMode() === 'group'"
+            >
+              <modus-wc-icon name="dashboard"></modus-wc-icon>
+            </modus-wc-button>
+          </modus-wc-button-group>
+        </div>
+      }
 
       <div class="work-package-list__control-group search-group">
         <fabui-modus-wc-text

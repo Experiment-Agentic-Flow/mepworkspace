@@ -12,6 +12,7 @@ import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Storage } from './+state/app.reducer';
+import { FabuiSessionRestoreService, RestoredSessionValidationStatus } from './module-services/fabui-session-restore.service';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -24,8 +25,12 @@ describe('AppComponent', () => {
   let mockRenderer: any;
   let mockActionsSubject: any;
   let mockTranslocoService: any;
+  let mockSessionRestore: any;
+  let sessionValidationStatus$: BehaviorSubject<RestoredSessionValidationStatus>;
 
   beforeEach(async () => {
+    sessionValidationStatus$ = new BehaviorSubject<RestoredSessionValidationStatus>('not-required');
+
     // Mock services
     mockNavigationFacade = {
       isSidebarExpandedOverride$: new BehaviorSubject<boolean>(false),
@@ -74,6 +79,11 @@ describe('AppComponent', () => {
       config: { reRenderOnLangChange: true }
     };
 
+    mockSessionRestore = {
+      restoredSessionValidationStatus$: sessionValidationStatus$.asObservable(),
+      getRestoredSessionValidationStatus: jest.fn().mockReturnValue('not-required'),
+    };
+
     mockActionsSubject = new Subject();
     
     await TestBed.configureTestingModule({
@@ -89,6 +99,7 @@ describe('AppComponent', () => {
         { provide: MepToastService, useValue: mockToastService },
         { provide: Actions, useValue: mockActionsSubject },
         { provide: Router, useValue: mockRouter },
+        { provide: FabuiSessionRestoreService, useValue: mockSessionRestore },
         { 
           provide: ActivatedRoute, 
           useValue: { 
@@ -124,13 +135,24 @@ describe('AppComponent', () => {
     // First initialize the component
     fixture.detectChanges();
     
-    // Then emit the action
+    // Status is 'not-required' by default in the mock, so toast should fire for a fresh login.
     mockActionsSubject.next({ type: MepAuthenticateActionTypes.SetToken });
     
     // We need tick to process the async pipe
     tick();
     
     expect(mockToastService.success).toHaveBeenCalled();
+  }));
+
+  it('should NOT show login toast when SetToken fires during a session restore (status is pending)', fakeAsync(() => {
+    // Mock returns 'pending', simulating a restore-path SetToken.
+    mockSessionRestore.getRestoredSessionValidationStatus.mockReturnValue('pending');
+    fixture.detectChanges();
+
+    mockActionsSubject.next({ type: MepAuthenticateActionTypes.SetToken });
+    tick();
+
+    expect(mockToastService.success).not.toHaveBeenCalled();
   }));
 
   it('should handle LogoutSuccess action', fakeAsync(() => {
@@ -174,6 +196,27 @@ describe('AppComponent', () => {
 
   it('should dispatch initial feature flags when authentication becomes true', () => {
     fixture.detectChanges();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(
+      FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] })
+    );
+  });
+
+  it('should not dispatch feature flags when restored session validation is pending', () => {
+    sessionValidationStatus$.next('pending');
+
+    fixture.detectChanges();
+
+    expect(mockStore.dispatch).not.toHaveBeenCalledWith(
+      FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] })
+    );
+  });
+
+  it('should dispatch feature flags when restored session validation becomes valid', () => {
+    sessionValidationStatus$.next('pending');
+
+    fixture.detectChanges();
+    sessionValidationStatus$.next('valid');
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(
       FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] })

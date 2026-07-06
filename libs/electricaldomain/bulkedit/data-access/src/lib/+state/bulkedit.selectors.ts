@@ -62,6 +62,7 @@ export const selectBulkProtectiveDeviceByKey = (ownerId: string, locationId: str
   createSelector(selectBulkProtectiveDevices, (devices) =>
     devices.find(d => d.ownerId?.toString() === ownerId && d.locationId === locationId) ?? null
   );
+export const selectRegulation = createSelector(selectBulkEditState, (state: BulkEditState) => state.regulation);
 
 //#endregion
 
@@ -85,3 +86,7 @@ export const selectBatchApplyLoadsResponse = createSelector(selectBulkEditState,
 export const selectExtraColumns = createSelector(selectBulkEditState, (state: BulkEditState) => state.extraColumns);
 export const selectExtraColumnsValues = createSelector(selectBulkEditState, (state: BulkEditState) => state.extraColumnsValues);
 export const selectExtraInfo = createSelector(selectBulkEditState, (state: BulkEditState) => state.extraInfo);
+
+// Bulk edit Distribution Boards selectors
+export const selectBulkDistributionBoards = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkDistributionBoards);
+export const selectBulkDistributionBoardsLoaded = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkDistributionBoardsLoaded);

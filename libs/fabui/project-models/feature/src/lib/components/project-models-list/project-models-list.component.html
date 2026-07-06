@@ -1,0 +1,133 @@
+<fabui-layout *transloco="let t; prefix: 'projectModels'" [direction]="'column'" [fill]="'content'" class="models--layout">
+  <div fabuiHeader class="models--header">
+    <fabui-layout [direction]="'row'" [fill]="'content'" class="models--header-layout">
+      <div fabuiLeft class="slot-title">{{ t('header.title') }}</div>
+      <div fabuiContent>
+        <modus-wc-badge [color]="'primary'" [size]="'md'" [variant]="'counter'">{{ modelCountsLabel() }}</modus-wc-badge>
+      </div>
+      <div fabuiRight></div>
+    </fabui-layout>
+    <div class="models--header-actions">
+      <modus-wc-button
+        [type]="'button'"
+        [size]="'md'"
+        [shape]="'rectangle'"
+        [variant]="'outlined'"
+        [color]="'primary'"
+        [fullWidth]="true"
+        (buttonClick)="fetchNewModels()"
+      >
+        <modus-wc-icon name="cloud_download" size="md"></modus-wc-icon>
+        {{ t('header.fetchNewModels') }}
+      </modus-wc-button>
+      <div class="models--header-actions-note">{{ t('header.fetchNewModelsNote') }}</div>
+    </div>
+  </div>
+  <div fabuiContent class="models--content">
+    @if (loading()) {
+      <p>{{ t('list.loading') }}</p>
+    }
+    <modus-wc-accordion [customClass]="'project-models--accordion'">
+      <modus-wc-collapse
+        [options]="{
+          title:
+            t('list.fabrication.title') + (fabricationModels().length > 0 ? ' (' + fabricationModels().length + ')' : ''),
+          description: '',
+          icon: '',
+        }"
+        [expanded]="activeGroup() === 'fabrication'"
+        (expandedChange)="expandCollapseChange('fabrication', $event)"
+      >
+        <div slot="content">
+          @if (fabricationModels().length > 0) {
+            <ul class="project-models--list">
+              @for (model of fabricationModels(); track model.id) {
+                <li>
+                  <fabui-project-models-list-item
+                    [projectId]="projectId()"
+                    [model]="model"
+                    [configActions]="getItemActions(model.id ?? '', fabricationGroupActions())"
+                    (selected)="onModelSelected(model)"
+                    (actionTriggered)="onModelAction($event)"
+                  ></fabui-project-models-list-item>
+                </li>
+              }
+            </ul>
+            @if (fabricationStore.hasMore()) {
+              <modus-wc-button
+                [customClass]="'project-models--load-more'"
+                [color]="'tertiary'"
+                [size]="'sm'"
+                [variant]="'filled'"
+                [fullWidth]="true"
+                [disabled]="fabricationStore.loading()"
+                (buttonClick)="fabricationStore.loadMore()"
+              >
+                {{ fabricationStore.loading() ? t('list.loadingMore') : t('list.loadMore') }}
+              </modus-wc-button>
+            }
+          } @else if (!fabricationStore.loading()) {
+            <p>{{ t('list.fabrication.empty') }}</p>
+          }
+        </div>
+      </modus-wc-collapse>
+      <modus-wc-collapse
+        [options]="{
+          title: t('list.other.title') + (otherModels().length > 0 ? ' (' + otherModels().length + ')' : ''),
+          description: '',
+          icon: '',
+        }"
+        [expanded]="activeGroup() === 'other'"
+        (expandedChange)="expandCollapseChange('other', $event)"
+      >
+        <div slot="content">
+          @if (otherModels().length > 0) {
+            <ul class="project-models--list">
+              @for (model of otherModels(); track model.id) {
+                <li>
+                  <fabui-project-models-list-item
+                    [projectId]="projectId()"
+                    [model]="model"
+                    [configActions]="getItemActions(model.id ?? '', otherGroupActions())"
+                    (selected)="onModelSelected(model)"
+                    (actionTriggered)="onModelAction($event)"
+                  ></fabui-project-models-list-item>
+                </li>
+              }
+            </ul>
+            @if (otherStore.hasMore()) {
+              <modus-wc-button
+                [customClass]="'project-models--load-more'"
+                [color]="'tertiary'"
+                [size]="'sm'"
+                [variant]="'filled'"
+                [fullWidth]="true"
+                [disabled]="otherStore.loading()"
+                (buttonClick)="otherStore.loadMore()"
+              >
+                {{ otherStore.loading() ? t('list.loadingMore') : t('list.loadMore') }}
+              </modus-wc-button>
+            }
+          } @else if (!otherStore.loading()) {
+            <p>{{ t('list.other.empty') }}</p>
+          }
+        </div>
+      </modus-wc-collapse>
+    </modus-wc-accordion>
+  </div>
+  <div fabuiFooter class="models--footer">
+    @if (context() === 'project-dashboard') {
+      <modus-wc-button
+        [type]="'button'"
+        [size]="'md'"
+        [shape]="'rectangle'"
+        [variant]="'filled'"
+        [color]="'primary'"
+        [fullWidth]="true"
+        (buttonClick)="navigate3DViewer()"
+      >
+        {{ t('header.open3DViewer') }}
+      </modus-wc-button>
+    }
+  </div>
+</fabui-layout>

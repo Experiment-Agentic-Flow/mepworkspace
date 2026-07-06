@@ -1073,4 +1073,56 @@ describe('MatchingComparisonStepComponent', () => {
       expect(component.panelOpen()).toBe(false);
     });
   });
+
+  describe('formatChangedTooltip', () => {
+    it('should format tooltip with both values present', () => {
+      const result = component.formatChangedTooltip('oldValue', 'newValue');
+      expect(result).toBe('Changed: oldValue → newValue');
+    });
+
+    it('should show dash for null before value', () => {
+      const result = component.formatChangedTooltip(null, 'newValue');
+      expect(result).toBe('Changed: - → newValue');
+    });
+
+    it('should show dash for undefined before value', () => {
+      const result = component.formatChangedTooltip(undefined, 'newValue');
+      expect(result).toBe('Changed: - → newValue');
+    });
+
+    it('should show dash for empty string before value', () => {
+      const result = component.formatChangedTooltip('', 'newValue');
+      expect(result).toBe('Changed: - → newValue');
+    });
+
+    it('should show dash for null after value', () => {
+      const result = component.formatChangedTooltip('oldValue', null);
+      expect(result).toBe('Changed: oldValue → -');
+    });
+
+    it('should show dash for undefined after value', () => {
+      const result = component.formatChangedTooltip('oldValue', undefined);
+      expect(result).toBe('Changed: oldValue → -');
+    });
+
+    it('should show dash for empty string after value', () => {
+      const result = component.formatChangedTooltip('oldValue', '');
+      expect(result).toBe('Changed: oldValue → -');
+    });
+
+    it('should show dashes for both null values', () => {
+      const result = component.formatChangedTooltip(null, null);
+      expect(result).toBe('Changed: - → -');
+    });
+
+    it('should show dashes for both undefined values', () => {
+      const result = component.formatChangedTooltip(undefined, undefined);
+      expect(result).toBe('Changed: - → -');
+    });
+
+    it('should show dashes for both empty string values', () => {
+      const result = component.formatChangedTooltip('', '');
+      expect(result).toBe('Changed: - → -');
+    });
+  });
 });

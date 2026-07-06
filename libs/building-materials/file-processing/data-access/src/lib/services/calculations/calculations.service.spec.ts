@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { CalculationsService } from './calculations.service';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
-import { FileCalculationResponse, FileCalculation } from '@hcworkspace/building-materials/file-processing/model';
+import { FileCalculationResponse, FileCalculation, CalculationChangesResponse } from '@hcworkspace/building-materials/file-processing/model';
 
 describe('CalculationsService', () => {
   let service: CalculationsService;
@@ -164,6 +164,95 @@ describe('CalculationsService', () => {
       expect(req.request.method).toBe('PUT');
 
       req.flush(errorMessage, { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
+
+  describe('getCalculationChanges', () => {
+    it('should return calculation changes for a given fileId', () => {
+      const fileId = 'test-file-123';
+      const mockResponse: CalculationChangesResponse = {
+        hasChanges: true,
+        fileId,
+        primaryKeyChanges: [
+          { previousPrimaryKeys: ['OldPK1', 'OldPK2'], newPrimaryKey: ['NewPK1'] },
+        ],
+        mappingChanges: [
+          { sourceField: 'SourceA', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] },
+        ],
+        calculationChanges: [
+          { targetField: 'FieldA', previousFormula: 'OldFormula', newFormula: 'NewFormula' },
+        ],
+      };
+
+      service.getCalculationChanges(fileId).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+        expect(response.fileId).toBe(fileId);
+        expect(response.hasChanges).toBe(true);
+        expect(response.primaryKeyChanges.length).toBe(1);
+        expect(response.mappingChanges.length).toBe(1);
+        expect(response.calculationChanges.length).toBe(1);
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Changes?fileId=${fileId}`);
+      expect(req.request.method).toBe('GET');
+
+      req.flush(mockResponse);
+    });
+
+    it('should return response with hasChanges false when no changes exist', () => {
+      const fileId = 'no-changes-file';
+      const mockResponse: CalculationChangesResponse = {
+        hasChanges: false,
+        fileId,
+        primaryKeyChanges: [],
+        mappingChanges: [],
+        calculationChanges: [],
+      };
+
+      service.getCalculationChanges(fileId).subscribe((response) => {
+        expect(response.hasChanges).toBe(false);
+        expect(response.primaryKeyChanges).toEqual([]);
+        expect(response.mappingChanges).toEqual([]);
+        expect(response.calculationChanges).toEqual([]);
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Changes?fileId=${fileId}`);
+      expect(req.request.method).toBe('GET');
+
+      req.flush(mockResponse);
+    });
+
+    it('should handle HTTP errors', () => {
+      const fileId = 'error-file';
+      const errorMessage = 'Server error';
+
+      service.getCalculationChanges(fileId).subscribe({
+        next: () => fail('should have failed with 500 error'),
+        error: (error) => {
+          expect(error.status).toBe(500);
+        },
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Changes?fileId=${fileId}`);
+      expect(req.request.method).toBe('GET');
+
+      req.flush(errorMessage, { status: 500, statusText: 'Internal Server Error' });
+    });
+
+    it('should handle 404 when file not found', () => {
+      const fileId = 'not-found-file';
+
+      service.getCalculationChanges(fileId).subscribe({
+        next: () => fail('should have failed with 404 error'),
+        error: (error) => {
+          expect(error.status).toBe(404);
+        },
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Changes?fileId=${fileId}`);
+      expect(req.request.method).toBe('GET');
+
+      req.flush('File not found', { status: 404, statusText: 'Not Found' });
     });
   });
 });

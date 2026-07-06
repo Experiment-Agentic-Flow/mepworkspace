@@ -11,7 +11,6 @@ import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
-import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-handler';
@@ -24,7 +23,6 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly localizationUtilities = inject(LocalizationUtilities);
   private readonly objectFactory = inject(ObjectFactory);
-  private readonly workspaceUtil = inject(WorkspaceUtil);
 
   private checkedDetailScale = false;
   private line: fabric.Line;
