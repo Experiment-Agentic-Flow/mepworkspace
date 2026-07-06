@@ -99,6 +99,26 @@ export class OPFSService {
   }
 
   /**
+   * Save pre-serialized connect file data to OPFS.
+   * Accepts a raw JSON string captured before in-place processing mutations,
+   * avoiding re-serialization of mutated (larger) objects.
+   */
+  async savePreSerializedConnectFileData(
+    connectFileId: string,
+    versionId: string | null,
+    jsonString: string
+  ): Promise<boolean> {
+    const path = this.buildConnectFilePath(connectFileId, versionId);
+    try {
+      const fileHandle = await this.getConnectFileHandle(connectFileId, versionId, 'data.json', true);
+      return this.writePreSerializedToFile(fileHandle, jsonString, `connect file ${path}`);
+    } catch (err) {
+      console.error(`Failed to save pre-serialized connect file data for ${path}:`, err);
+      return false;
+    }
+  }
+
+  /**
    * Load connect file data from a JSON file
    * Reads from:
    * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is null)
@@ -381,10 +401,13 @@ export class OPFSService {
       const fileHandle = await elementsSubDirHandle.getFileHandle(`${parentIdHash}.json`, { create: true });
 
       // Use the common file writing helper
+      // Skip gzip for small groups (<50 elements) — compression overhead exceeds the storage savings
+      const compress = elements.length >= 50;
       return await this.writeJsonToFile(
         fileHandle,
         elements,
-        `elements for parent ${parentId} in estimate ${estimateId}`
+        `elements for parent ${parentId} in estimate ${estimateId}`,
+        compress
       );
     } catch (err) {
       console.error(`Failed to write elements data for parent ${parentId} in estimate ${estimateId}:`, err);
@@ -439,6 +462,48 @@ export class OPFSService {
           // Stream may already be closed by pipeTo on error
         }
 
+        return false;
+      }
+    } catch (err) {
+      console.error(`Failed to write ${errorContext}:`, err);
+      return false;
+    }
+  }
+
+  /**
+   * Write a pre-serialized JSON string to a file, optionally gzip-compressed.
+   * Skips JSON.stringify entirely — the caller is responsible for providing valid JSON.
+   */
+  private async writePreSerializedToFile(
+    fileHandle: FileSystemFileHandle,
+    jsonString: string,
+    errorContext: string,
+    compress = true
+  ): Promise<boolean> {
+    try {
+      const writableStream = await fileHandle.createWritable();
+      try {
+        const encoder = new TextEncoder();
+        const readableStream = new ReadableStream({
+          start(controller) {
+            controller.enqueue(encoder.encode(jsonString));
+            controller.close();
+          },
+        });
+
+        if (compress) {
+          await readableStream.pipeThrough(new CompressionStream('gzip')).pipeTo(writableStream);
+        } else {
+          await readableStream.pipeTo(writableStream);
+        }
+        return true;
+      } catch (err) {
+        console.error(`Error saving ${errorContext}:`, err);
+        try {
+          await writableStream.close();
+        } catch {
+          // Stream may already be closed
+        }
         return false;
       }
     } catch (err) {

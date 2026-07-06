@@ -292,7 +292,7 @@ function processAllModels(
   request: ConnectFileDataProcessingRequest,
   modelProcessingConfigMap: ModelProcessingConfigMap
 ): ConnectFileItem[] {
-  let allItems: ConnectFileItem[] = [];
+  const allItems: ConnectFileItem[] = [];
 
   // Separate manual-only hierarchy from 3D-linked manual elements
   const { manualOnlyItems, threeDLinkedManualElements } = separateManualTakeoffData(request.manualTakeoffData);
@@ -314,11 +314,11 @@ function processAllModels(
     );
 
     // Process each item to replace keys containing commas with new keys that include modelId
-    let processedItems = processItemKeys(filteredItems, modelId);
+    const processedItems = processItemKeys(filteredItems, modelId);
     // Merge manual elements that belong to this 3D model (before conversion & aggregation)
     const manualElementsForModel = threeDLinkedManualElements.get(modelId) || [];
-    if (manualElementsForModel.length > 0) {
-      processedItems = [...processedItems, ...manualElementsForModel];
+    for (let i = 0; i < manualElementsForModel.length; i++) {
+      processedItems.push(manualElementsForModel[i]);
     }
 
     // Determine grouping fields
@@ -337,12 +337,17 @@ function processAllModels(
     // and aggregates items based on the grouping definition (includes manual elements now)
     const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(processingRequest);
 
-    allItems = allItems.concat(groupedItems);
+    for (let i = 0; i < groupedItems.length; i++) {
+      allItems.push(groupedItems[i]);
+    }
   });
-  // Add manual-only hierarchy (manual items + their elements) at the end
+  // Add manual-only hierarchy (manual items + their elements) at the start
   if (manualOnlyItems.length > 0) {
     const enrichedManualItems = assignSourceIdToParent(manualOnlyItems);
-    allItems = [...enrichedManualItems, ...allItems];
+    // Prepend manual items: unshift the enriched items to the front
+    for (let i = enrichedManualItems.length - 1; i >= 0; i--) {
+      allItems.unshift(enrichedManualItems[i]);
+    }
   }
 
   return allItems;
@@ -392,30 +397,20 @@ function separateManualTakeoffData(manualTakeoffData?: ConnectFileItem[]): {
  * @returns Array of processed items with transformed keys
  */
 function processItemKeys(items: ConnectFileItem[], modelId: string): ConnectFileItem[] {
-  return items.map((item) => {
+  for (const item of items) {
     // Find keys with commas
-    const commaKeys = Object.keys(item).filter((key) => key.includes(','));
+    const keys = Object.keys(item);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      if (!key.includes(',')) continue;
 
-    // If no comma keys, return the original item (optimization)
-    if (commaKeys.length === 0) {
-      return item;
-    }
-
-    // Only create a copy if we need to modify the item
-    const processedItem = { ...item };
-
-    // Process each comma key
-    for (const key of commaKeys) {
-      // Create new key with modelId appended
-      const newKey = `${key}_${modelId}`;
-      // Copy the value to the new key
-      processedItem[newKey] = item[key];
+      // Create new key with modelId appended and copy value
+      item[`${key}_${modelId}`] = item[key];
       // Remove the old key
-      delete processedItem[key];
+      delete item[key];
     }
-
-    return processedItem;
-  });
+  }
+  return items;
 }
 
 /**
@@ -435,22 +430,32 @@ async function saveProcessedData(
     // Group child items by parentId
     const childItemsByParentId = groupChildItemsByParentId(processedData.childItems);
 
-    // Build all element save promises (one per parent)
-    const elementSavePromises = Object.keys(childItemsByParentId)
-      .filter((parentId) => childItemsByParentId[parentId]?.length > 0)
-      .map((parentId) => opfsService.saveEstimateElementsForParent(estimateId, parentId, childItemsByParentId[parentId]));
-
-    // Save parent items AND all element groups in parallel
-    const [itemsSaved, ...elementResults] = await Promise.all([
-      opfsService.saveEstimateItems(estimateId, processedData.parentItems),
-      ...elementSavePromises,
-    ]);
-
+    // Save parent items first (uncompressed, fast)
+    const itemsSaved = await opfsService.saveEstimateItems(estimateId, processedData.parentItems);
     if (!itemsSaved) {
       console.error('Failed to save parent items to OPFS');
     }
 
-    const allElementsSaved = elementResults.length === 0 || elementResults.every((result) => result === true);
+    // Save element groups in batches to avoid overwhelming OPFS I/O
+    // (a single Promise.all with 1,500–8,000 concurrent writes causes contention)
+    const ELEMENT_SAVE_BATCH_SIZE = 50;
+    const parentIds = Object.keys(childItemsByParentId).filter(
+      (parentId) => childItemsByParentId[parentId]?.length > 0
+    );
+    let allElementsSaved = true;
+
+    for (let i = 0; i < parentIds.length; i += ELEMENT_SAVE_BATCH_SIZE) {
+      const batch = parentIds.slice(i, i + ELEMENT_SAVE_BATCH_SIZE);
+      const batchResults = await Promise.all(
+        batch.map((parentId) =>
+          opfsService.saveEstimateElementsForParent(estimateId, parentId, childItemsByParentId[parentId])
+        )
+      );
+      if (batchResults.some((result) => result !== true)) {
+        allElementsSaved = false;
+      }
+    }
+
     if (!allElementsSaved) {
       console.error('Failed to save all element groups to OPFS');
     }
@@ -548,6 +553,7 @@ async function downloadAndProcessConnectFiles(
     // Step 3: Get model data — check OPFS cache first, download missing models
     const modelLoadStart = performance.now();
     const connectFilesData: Record<string, ConnectFileItem[]> = {};
+    const pendingCacheSaves: { connectFileId: string; connectVersionId: string; rawJsonString: string }[] = [];
 
     await Promise.all(
       modelsList.map(async (model) => {
@@ -597,15 +603,16 @@ async function downloadAndProcessConnectFiles(
 
           connectFilesData[connectVersionId] = modelData;
 
+          // Eagerly serialize raw data before processing can mutate the objects in place.
+          // Without this, the fire-and-forget save would serialize mutated objects
+          // (with PropertyDetail wrappers, renamed keys, etc.), producing much larger JSON.
+          const rawJsonString = JSON.stringify(modelData);
+
           console.log(`[Worker Timing] Step 3 — Model ${connectFileId}: fetch: ${fetchDuration.toFixed(2)}s, decompress+parse: ${decompressDuration.toFixed(2)}s, total: ${((performance.now() - modelTimingStart) / 1000).toFixed(2)}s`);
 
-          // Fire-and-forget: cache to OPFS for future reloads (processing uses in-memory data)
-          const cacheSaveStart = performance.now();
-          opfsService.saveConnectFileData(connectFileId, connectVersionId, modelData).then(() => {
-            console.log(`[Worker Timing] Step 3 — Model ${connectFileId}: OPFS cache save: ${((performance.now() - cacheSaveStart) / 1000).toFixed(2)}s`);
-          }).catch((err) =>
-            console.warn(`Background cache save failed for ${connectFileId}:`, err)
-          );
+          // Defer cache save to after Step 5+6 to avoid OPFS write contention.
+          // Cache saves competing with result saves inflated Step 5+6 by 35–61% for large models.
+          pendingCacheSaves.push({ connectFileId, connectVersionId, rawJsonString });
         } catch (error) {
           console.error(`Failed to download model ${connectFileId}:`, error);
           connectFilesData[connectVersionId] = [];
@@ -648,6 +655,17 @@ async function downloadAndProcessConnectFiles(
     await opfsService.saveProcessingMetadata(estimateId, newMetadata);
     console.log(`[Worker Timing] Step 5+6 — OPFS save (results + metadata): ${((performance.now() - saveStart) / 1000).toFixed(2)}s`);
     console.log(`[Worker Timing] Total: ${((performance.now() - totalStart) / 1000).toFixed(2)}s`);
+
+    // Step 7: Fire-and-forget deferred cache saves — runs after results are saved
+    // to avoid OPFS write contention between cache saves and result saves.
+    for (const { connectFileId, connectVersionId, rawJsonString } of pendingCacheSaves) {
+      const cacheSaveStart = performance.now();
+      opfsService.savePreSerializedConnectFileData(connectFileId, connectVersionId, rawJsonString).then(() => {
+        console.log(`[Worker Timing] Step 7 — Model ${connectFileId}: OPFS cache save: ${((performance.now() - cacheSaveStart) / 1000).toFixed(2)}s`);
+      }).catch((err) =>
+        console.warn(`Background cache save failed for ${connectFileId}:`, err)
+      );
+    }
 
     return true;
   } catch (error) {
