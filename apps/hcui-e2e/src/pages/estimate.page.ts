@@ -11,6 +11,8 @@ import { EstimateAssembliesTabPage } from "./estimate-assemblies-tab.page";
 import { FavoritesTabPage } from "./favorites-tab.page";
 import { LibraryTabPage } from "./library-tab.page";
 
+const OVERLAY_WAIT_TIMEOUT_MS = 30_000;
+
 /**
  * Page Object Model for the Estimate detail page (`/estimate-takeoff`).
  *
@@ -355,6 +357,20 @@ export class EstimatePage extends BasePage {
     const grid = new AuditTrailGridPage(this.page);
     const usedTab = await this.auditTrailTabLink.isVisible();
     if (usedTab) {
+      // Post-commit, a global spinner/load panel can briefly intercept
+      // pointer events. Wait for blockers to retract before tab click.
+      await this.page
+        .locator(".mep-spinner-background")
+        .first()
+        .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
+      await this.page
+        .locator(".dx-loadpanel")
+        .first()
+        .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
+      await this.page
+        .locator("mep-connection-interrupted")
+        .first()
+        .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
       await this.auditTrailTabLink.click();
     }
     // Diagnostic-rich error matching `waitForReady`'s shape. A bare
