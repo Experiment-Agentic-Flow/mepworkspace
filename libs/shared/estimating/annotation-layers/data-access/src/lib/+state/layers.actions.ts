@@ -1,85 +1,19 @@
 import {
+  Layer,
   LayerNode,
   LayerTemplate,
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
   LayerToImport,
-  LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createAction, props, union } from '@ngrx/store';
 import { LayerNodeChange } from 'libs/shared/estimating/annotation-layers/model/src/lib/models/layerNodeChange';
 
 export const layersEffectsInit = createAction('[Layers][Layer Templates] Init');
 
-export const initializeLayersForest = createAction('[Layers] Initialize Customer Layer Forest');
-
-export const initializeLayersForestSuccess = createAction(
-  '[Layers] Initialize Customer Layer Forest Success',
-  props<{ forestId: string }>()
-);
-
-export const initializeLayersForestFailure = createAction(
-  '[Layers] Initialize Customer Layer Forest Failure',
-  props<{ error: any }>()
-);
-
-export const initializeEstimateTree = createAction('[Layers] Initialize Estimate Tree');
-
-export const initializeEstimateTreeSuccess = createAction(
-  '[Layers] Initialize Estimate Tree Success',
-  props<{ treeId: string }>()
-);
-
-export const initializeEstimateTreeFailure = createAction(
-  '[Layers] Initialize Estimate Tree Failure',
-  props<{ error: any }>()
-);
-
-export const checkAndCreateLayersTree = createAction(
-  '[Layers] Check and Create Layers Tree for an Estimate',
-  props<{ forestId: string; treeId: string }>()
-);
-
-export const checkAndCreateLayersTreeSuccess = createAction(
-  '[Layers] Check and Create Layers Tree Success',
-  props<{ treeDetail: LayerTreeResponse }>()
-);
-
-export const checkAndCreateLayersTreeFailure = createAction(
-  '[Layers] Check and Create Layers Tree Failure',
-  props<{ error: any }>()
-);
-
-export const createLayerTree = createAction(
-  '[Layers] Create  Layer Tree',
-  props<{ forestId: string; treeId: string; customerId: string }>()
-);
-
-export const createLayerTreeSuccess = createAction(
-  '[Layers] Create Layer Tree Success',
-  props<{ treeDetail: LayerTreeResponse }>()
-);
-
-export const createLayerTreeFailure = createAction('[Layers] Create Layer Tree Failure', props<{ error: any }>());
-
-export const restoreLayerTree = createAction(
-  '[Layers] Restore Layer Tree',
-  props<{ forestId: string; treeId: string }>()
-);
-
-export const restoreLayerTreeSuccess = createAction(
-  '[Layers] Restore Layer Tree Success',
-  props<{ treeDetail: LayerTreeResponse }>()
-);
-
-export const restoreLayerTreeFailure = createAction('[Layers] Restore Layer Tree Failure', props<{ error: any }>());
-
 export const loadLayerNodes = createAction('[Layers] Load Layer Nodes');
 
-export const loadLayerNodesSuccess = createAction(
-  '[Layers] Load Layer Nodes Success',
-  props<{ layerNodes: LayerNode[] }>()
-);
+export const loadLayerNodesSuccess = createAction('[Layers] Load Layer Nodes Success', props<{ layers: Layer[] }>());
 
 export const loadLayerNodesFailure = createAction('[Layers] Load Layer Nodes Failure', props<{ error: any }>());
 
@@ -95,7 +29,7 @@ export const bulkUpdateLayerNodesStyles = createAction(
 
 export const bulkUpdateLayerNodesStylesSuccess = createAction(
   '[Layers] Bulk Update Layer Nodes Styles Success',
-  props<{ layerNodes: LayerNode[] }>()
+  props<{ layers: Layer[] }>()
 );
 
 export const bulkUpdateLayerNodesStylesFailure = createAction(
@@ -105,7 +39,7 @@ export const bulkUpdateLayerNodesStylesFailure = createAction(
 
 export const addLayerNode = createAction('[Layers] Add Layer Node', props<{ layerName: string; styleId: string }>());
 
-export const addLayerNodeSuccess = createAction('[Layers] Add Layer Node Success', props<{ node: LayerNode }>());
+export const addLayerNodeSuccess = createAction('[Layers] Add Layer Node Success', props<{ layer: Layer }>());
 
 export const addLayerNodeFailure = createAction('[Layers] Add Layer Node Failure', props<{ error: any }>());
 
@@ -114,7 +48,7 @@ export const editLayerNode = createAction(
   props<{ layerId: string; layerName: string; styleId: string }>()
 );
 
-export const editLayerNodeSuccess = createAction('[Layers] Edit Layer Node Success', props<{ node: LayerNode }>());
+export const editLayerNodeSuccess = createAction('[Layers] Edit Layer Node Success', props<{ layer: Layer }>());
 
 export const editLayerNodeFailure = createAction('[Layers] Edit Layer Node Failure', props<{ error: any }>());
 
@@ -140,7 +74,7 @@ export const clearSelectelayer = createAction('[Layers] Clear Selected Layer');
 
 export const deleteLayer = createAction('[Layers] Delete Layer');
 
-export const deleteLayerSuccess = createAction('[Layers] Delete Layer Success', props<{ node: LayerNode }>());
+export const deleteLayerSuccess = createAction('[Layers] Delete Layer Success', props<{ layerId: string }>());
 
 export const deleteLayerFailure = createAction('[Layers] Delete Layer Failure', props<{ error: any }>());
 
@@ -252,7 +186,7 @@ export const importLayersFromLayerTemplate = createAction(
 );
 export const importLayersFromLayerTemplateSuccess = createAction(
   '[Layers] Import Layers From Layer Template Success',
-  props<{ importedLayers: LayerNode[] }>()
+  props<{ importedLayers: Layer[] }>()
 );
 
 export const importLayersFromLayerTemplateFailure = createAction(
@@ -265,21 +199,6 @@ export const toggleImportLayerTemplateDialog = createAction('[LayerTemplates] To
 
 const layersActions = union({
   layersEffectsInit,
-  initializeLayersForest,
-  initializeLayersForestSuccess,
-  initializeLayersForestFailure,
-  initializeEstimateTree,
-  initializeEstimateTreeSuccess,
-  initializeEstimateTreeFailure,
-  checkAndCreateLayersTree,
-  checkAndCreateLayersTreeSuccess,
-  checkAndCreateLayersTreeFailure,
-  createLayerTree,
-  createLayerTreeSuccess,
-  createLayerTreeFailure,
-  restoreLayerTree,
-  restoreLayerTreeSuccess,
-  restoreLayerTreeFailure,
   loadLayerNodes,
   loadLayerNodesSuccess,
   loadLayerNodesFailure,

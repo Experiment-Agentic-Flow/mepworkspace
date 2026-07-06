@@ -1,4 +1,4 @@
-import { computed, effect, inject, Injectable, Injector } from '@angular/core';
+import { computed, effect, Injectable, Injector } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
@@ -8,12 +8,12 @@ import {
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { select, Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 import { DefaultLayersProvider } from '../config/default-layers-provider';
 import * as LayersActions from './layers.actions';
 import * as fromLayers from './layers.reducer';
-import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { layersQuery } from './layers.selectors';
 
 const activeLayerName_settingsKey = 'activeLayerName';
@@ -31,6 +31,7 @@ export class LayersFacade {
   isBusy$ = this.store.select(layersQuery.isBusy);
   IsDisableDeleteOrEdit$ = this.store.select(layersQuery.IsDisableDeleteOrEdit);
   selectedLayerId$ = this.store.select(layersQuery.getSelectedLayerId);
+  selectedLayerId = toSignal(this.selectedLayerId$);
   activeLayer$ = this.store.select(layersQuery.getActiveLayer);
 
   activeLayerId$ = this.store.select(layersQuery.getActiveLayerId);

@@ -2,7 +2,7 @@ import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -341,7 +341,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   describe('setActiveLayerAndStyle', () => {
     it('should set active layer by id', () => {
       const stateService = TestBed.inject(StateService);
-      const layer = { id: 'layer-id', metadata: { styleReferenceId: '1' } } as LayerNode;
+      const layer = { id: 'layer-id', styleId: '1' } as Layer;
 
       createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveLayer).toHaveBeenCalledWith('layer-id');
@@ -349,7 +349,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     it('should set style id if defined', () => {
       const stateService = TestBed.inject(StateService);
-      const layer = { id: 'layer-id', metadata: { styleReferenceId: 'style-id' } } as LayerNode;
+      const layer = { id: 'layer-id', styleId: 'style-id' } as Layer;
 
       createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveStyle).toHaveBeenCalledWith('style-id');
@@ -357,7 +357,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     it('should not set style id if null', () => {
       const stateService = TestBed.inject(StateService);
-      const layer = { id: '1', metadata: { styleReferenceId: null } } as LayerNode;
+      const layer = { id: '1', styleId: null } as Layer;
 
       createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveStyle).not.toHaveBeenCalled();

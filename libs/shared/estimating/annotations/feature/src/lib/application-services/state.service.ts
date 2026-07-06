@@ -1,5 +1,5 @@
 import { signal, Signal } from '@angular/core';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -7,7 +7,7 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-sett
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract allLayers$: Observable<LayerNode[]>;
+  abstract allLayers$: Observable<Layer[]>;
   abstract allNewScales$: Observable<Scale[]>;
   abstract allCalibratedScales$: Observable<Scale[]>;
   abstract selectedDrawing$: Observable<Drawing>;
