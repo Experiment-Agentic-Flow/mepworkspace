@@ -146,23 +146,12 @@ export class ReplaceItemPanelPage extends BasePage {
     await this.searchInput.fill(term);
     await this.searchButton.click();
 
-    // Wait for the search spinner overlay to disappear
+    // Wait for the search spinner overlay to be hidden (resolves immediately
+    // if it never appeared, or waits up to 30s if it did). This avoids a
+    // separate visible-wait which could add latency on fast responses.
     const spinner = this.page
       .locator("#replaceItemSlider")
       .locator('#searchSpinner [data-test="mep-spinner-background"]');
-    await spinner
-      .waitFor({ state: "visible", timeout: 5_000 })
-      .catch((e) => {
-        // Spinner may never appear when results return instantly.
-        // Re-throw anything that is NOT a timeout so real failures
-        // (page crash, context closed, detached locator) surface immediately
-        // instead of being swallowed and resurfacing as a misleading
-        // 30 s "hidden" timeout below.
-        if (!(e instanceof errors.TimeoutError)) throw e;
-        // Spinner did not appear — results likely returned instantly.
-        // Log a short debug hint so CI logs show why the visible-wait was skipped.
-        console.debug("[ReplaceItemPanelPage.search] Spinner did not appear before timeout; continuing.");
-      });
     await spinner.waitFor({ state: "hidden", timeout: 30_000 });
   }
 
