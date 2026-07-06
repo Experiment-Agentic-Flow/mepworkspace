@@ -62,7 +62,7 @@ describe('Layers Reducer', () => {
       })
     );
 
-    it('addLayerNodeSuccess should add new layer with existing layers', fakeAsync(() => {
+    it('createLayerSuccess should add new layer with existing layers', fakeAsync(() => {
       const state = {
         layers: [],
         isLayerSaveInProgress: true,
@@ -76,16 +76,16 @@ describe('Layers Reducer', () => {
         styleId: 'style-1',
       };
 
-      const result = reducer(<any>state, LayersActions.addLayerNodeSuccess({ layer: newLayer }));
+      const result = reducer(<any>state, LayersActions.createLayerSuccess({ layer: newLayer }));
 
       expect(result.layers).toEqual([newLayer]);
       expect(result.isLayerSaveInProgress).toBeFalsy();
       expect(result.isCreateOrEditLayerPopupVisible).toBeFalsy();
     }));
 
-    it('addLayerNode should isLayerSaveInProgress to true', fakeAsync(() => {
+    it('createLayer should isLayerSaveInProgress to true', fakeAsync(() => {
       const state = { isLayerSaveInProgress: false };
-      const result = reducer(<any>state, LayersActions.addLayerNode({ layerName: 'layerName', styleId: 'style-id' }));
+      const result = reducer(<any>state, LayersActions.createLayer({ layerName: 'layerName', styleId: 'style-id' }));
       expect(result.isLayerSaveInProgress).toBeTruthy();
     }));
 
@@ -247,22 +247,22 @@ describe('Layers Reducer', () => {
       expect(result.isLayerDeleteInProgress).toBeFalse();
     }));
 
-    it('isLayerSaveInProgress should set true when editLayerNode is received', fakeAsync(() => {
+    it('isLayerSaveInProgress should set true when patchLayer is received', fakeAsync(() => {
       const state = { isLayerSaveInProgress: false };
       const result = reducer(
         <any>state,
-        LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'layerName', styleId: 'style-id' })
+        LayersActions.patchLayer({ layerId: 'layer-id', layerName: 'layerName', styleId: 'style-id' })
       );
       expect(result.isLayerSaveInProgress).toBeTruthy();
     }));
 
-    it('isLayerSaveInProgress should set false when editLayerNodeFailure is received', fakeAsync(() => {
+    it('isLayerSaveInProgress should set false when patchLayerFailure is received', fakeAsync(() => {
       const state = { isLayerSaveInProgress: true };
-      const result = reducer(<any>state, LayersActions.editLayerNodeFailure(<any>{}));
+      const result = reducer(<any>state, LayersActions.patchLayerFailure(<any>{}));
       expect(result.isLayerSaveInProgress).toBeFalsy();
     }));
 
-    it('should update layer when editLayerNodeSuccess is received', fakeAsync(() => {
+    it('should update layer when patchLayerSuccess is received', fakeAsync(() => {
       const state = {
         layers: [<Layer>{ id: 'layer-1', name: 'Old Name', estimateId: 'est-1', styleId: 'old-style' }],
         selectedLayerId: 'layer-1',
@@ -270,7 +270,7 @@ describe('Layers Reducer', () => {
       };
 
       const updatedLayer: Layer = { id: 'layer-1', name: 'New Name', estimateId: 'est-1', styleId: 'new-style' };
-      const result = reducer(<any>state, LayersActions.editLayerNodeSuccess({ layer: updatedLayer }));
+      const result = reducer(<any>state, LayersActions.patchLayerSuccess({ layer: updatedLayer }));
 
       expect(result.layers[0]).toEqual(updatedLayer);
       expect(result.selectedLayerId).toBeNull();
