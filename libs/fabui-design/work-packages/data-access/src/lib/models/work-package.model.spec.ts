@@ -7,6 +7,7 @@ import {
   getEstimatedHoursForArea,
   sumEstimatedHoursForColumn,
   formatEstimatedHoursLabel,
+  STATUS_CONFIG,
 } from './work-package.model';
 
 function baseWp(overrides: Partial<WorkPackage>): WorkPackage {
@@ -139,5 +140,31 @@ describe('estimated hours helpers', () => {
     expect(formatEstimatedHoursLabel(1)).toBe('1 hr');
     expect(formatEstimatedHoursLabel(25)).toBe('25 hrs');
     expect(formatEstimatedHoursLabel(-3)).toBe('0 hrs');
+  });
+
+  it('formats compact hour labels for collapsed columns', () => {
+    expect(formatEstimatedHoursLabel(0, true)).toBe('0 h');
+    expect(formatEstimatedHoursLabel(1, true)).toBe('1 h');
+    expect(formatEstimatedHoursLabel(25, true)).toBe('25 h');
+    expect(formatEstimatedHoursLabel(162, true)).toBe('162 h');
+  });
+});
+
+describe('STATUS_CONFIG', () => {
+  it('uses distinct hues for adjacent lifecycle stages', () => {
+    expect(STATUS_CONFIG['Released to Shop'].bgColor).not.toBe(STATUS_CONFIG['In Progress'].bgColor);
+    expect(STATUS_CONFIG['Released to Shop'].textColor).not.toBe(STATUS_CONFIG['In Progress'].textColor);
+  });
+
+  it('maps In Progress to warning semantics with amber badge', () => {
+    expect(STATUS_CONFIG['In Progress'].color).toBe('warning');
+    expect(STATUS_CONFIG['In Progress'].bgColor).toBe('#fbad26');
+    expect(STATUS_CONFIG['In Progress'].textColor).toBe('#171c1e');
+  });
+
+  it('uses solid status colors on badge backgrounds', () => {
+    expect(STATUS_CONFIG['Released to Shop'].bgColor).toBe('#0063a3');
+    expect(STATUS_CONFIG['Released to Shop'].textColor).toBe('#ffffff');
+    expect(STATUS_CONFIG.Completed.bgColor).toBe('#1e8a44');
   });
 });

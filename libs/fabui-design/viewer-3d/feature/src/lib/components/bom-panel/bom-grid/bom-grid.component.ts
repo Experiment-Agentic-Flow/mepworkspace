@@ -35,7 +35,10 @@ import {
   MaterialTotalBySize,
 } from '../bom.models';
 import { ModelFilterState } from '../../model-panel/filters-tab/filter.models';
-import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  BOMGridFilterState,
+} from '@hcworkspace/fabui-design/shared/data-access';
+import { STATUS_CONFIG, WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   STORAGE_KEYS,
   UI_TIMING,
@@ -1446,21 +1449,19 @@ export class BomGridComponent implements OnInit, OnDestroy {
 
   // Status badge color (legacy - keeping for reference)
   getStatusColor(status: BOMItemStatus | undefined): string {
-    if (!status) return '#6a6e79';
+    if (!status) return STATUS_CONFIG.Draft.bgColor;
+    if (status in STATUS_CONFIG) {
+      return STATUS_CONFIG[status as WorkPackageStatus].bgColor;
+    }
     const colors: Partial<Record<BOMItemStatus, string>> = {
-      pending: '#6a6e79',
-      validated: '#0063a3',
-      approved: '#1e8e3e',
-      fabricated: '#e49325',
-      shipped: '#8e44ad',
-      installed: '#27ae60',
-      'Draft': '#6a6e79',
-      'Ready for Fab': '#0891b2',
-      'Released to Shop': '#0063a3',
-      'In Progress': '#e49325',
-      'Completed': '#1e8e3e',
+      pending: STATUS_CONFIG.Draft.bgColor,
+      validated: STATUS_CONFIG['Released to Shop'].bgColor,
+      approved: STATUS_CONFIG.Completed.bgColor,
+      fabricated: STATUS_CONFIG['In Progress'].bgColor,
+      shipped: '#ede9fe',
+      installed: STATUS_CONFIG.Completed.bgColor,
     };
-    return colors[status] || '#6a6e79';
+    return colors[status] || STATUS_CONFIG.Draft.bgColor;
   }
 
   // Status badge Modus color mapping

@@ -9,17 +9,21 @@
           variant="outlined"
           color="primary"
         >
-          <modus-wc-button [pressed]="vm === 'table'" ariaLabel="Table view" (buttonClick)="onViewModeClick('table')">
-            <modus-wc-icon [name]="tableViewIconName()" decorative></modus-wc-icon>
-          </modus-wc-button>
-          <modus-wc-button
-            [pressed]="vm === 'board'"
-            ariaLabel="Prioritize view"
-            [disabled]="!canShowBoardView()"
-            (buttonClick)="onViewModeClick('board')"
-          >
-            <modus-wc-icon [name]="boardPrioritizeIconName()" decorative></modus-wc-icon>
-          </modus-wc-button>
+          <modus-wc-tooltip content="Work package list">
+            <modus-wc-button [pressed]="vm === 'table'" ariaLabel="Table view" (buttonClick)="onViewModeClick('table')">
+              <modus-wc-icon [name]="tableViewIconName()" decorative></modus-wc-icon>
+            </modus-wc-button>
+          </modus-wc-tooltip>
+          <modus-wc-tooltip content="Prioritize">
+            <modus-wc-button
+              [pressed]="vm === 'board'"
+              ariaLabel="Prioritize view"
+              [disabled]="!canShowBoardView()"
+              (buttonClick)="onViewModeClick('board')"
+            >
+              <modus-wc-icon [name]="boardPrioritizeIconName()" decorative></modus-wc-icon>
+            </modus-wc-button>
+          </modus-wc-tooltip>
         </modus-wc-button-group>
       }
 
@@ -37,15 +41,26 @@
       </div>
 
       @if (viewMode() === 'board' && boardFilterableStatuses().length > 0) {
-        <div class="status-filter-toggle" role="toolbar" aria-label="Filter by status">
+        <div class="status-chip-toolbar" role="toolbar" aria-label="Filter by status">
+          <button
+            type="button"
+            class="status-chip status-chip--all"
+            [class.active]="boardStatusShowAll()"
+            [attr.aria-pressed]="boardStatusShowAll()"
+            (click)="onBoardStatusAllClick()"
+          >
+            All
+          </button>
           @for (status of boardFilterableStatuses(); track status) {
             <button
               type="button"
-              class="status-filter-btn"
+              class="status-chip"
               [class.active]="boardStatusFilters().includes(status)"
               [attr.aria-pressed]="boardStatusFilters().includes(status)"
+              [style.--status-accent]="statusConfig[status].bgColor"
               (click)="onBoardStatusChipClick(status)"
             >
+              <span class="status-dot" aria-hidden="true"></span>
               {{ status }}
             </button>
           }

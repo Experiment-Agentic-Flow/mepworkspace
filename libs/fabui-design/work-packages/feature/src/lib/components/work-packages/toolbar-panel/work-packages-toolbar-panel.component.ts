@@ -103,6 +103,7 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   mode = input<PanelMode>('docked');
   position = input<PanelPosition>('right');
   currentFilter = input<WorkPackageFilter>({});
+  filterScope = input<string>('default');
   activeFilterCount = input<number>(0);
 
   // Create/edit form inputs

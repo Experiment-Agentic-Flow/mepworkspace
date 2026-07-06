@@ -58,6 +58,8 @@ export class WorkPackagesFilterPanelContentComponent {
   readonly hideProjectFilter = input<boolean>(false);
   /** When false, hide shop-operations facets for external profiles. */
   readonly showAdvancedFilters = input<boolean>(true);
+  /** Identifies filter context (e.g. global-table, global-board, project-{id}) for rehydration on view switch */
+  readonly filterScope = input<string>('default');
 
   // Outputs
   readonly filterChange = output<WorkPackageFilter>();
@@ -65,7 +67,8 @@ export class WorkPackagesFilterPanelContentComponent {
 
   // Internal filter state - tracks selected values per section
   private filterState = signal<Record<string, string[]>>({});
-  private initialized = false;
+  private lastHydratedScope = '';
+  private lastHydratedFilterJson = '';
 
   // Main search term for filtering sections
   readonly mainSearchTerm = signal<string>('');
@@ -95,102 +98,71 @@ export class WorkPackagesFilterPanelContentComponent {
   readonly fabStartDateTo = signal<string | null>(null);
 
   constructor() {
-    // Initialize internal state from currentFilter input
     effect(
       () => {
+        const scope = this.filterScope();
         const filter = this.currentFilter();
-        if (filter && !this.initialized) {
-          this.initialized = true;
-          const initialState: Record<string, string[]> = {};
-
-          initialState['project'] = filter.projectIds || [];
-          initialState['status'] = filter.statuses || [];
-          initialState['material'] = filter.materials || [];
-          initialState['workshop'] = filter.workshopSlugs || [];
-          initialState['workArea'] = filter.workAreaSlugs || [];
-          initialState['tags'] = filter.tags || [];
-          initialState['group'] = filter.groupNames || [];
-          initialState['projectType'] = filter.projectTypes || [];
-          initialState['generalContractor'] = filter.generalContractors || [];
-          initialState['projectManager'] = filter.projectManagers || [];
-          initialState['foreman'] = filter.foremen || [];
-          initialState['superintendent'] = filter.superintendents || [];
-
-          this.filterState.set(initialState);
-
-          // Initialize package ID search if present
-          if (filter.packageIdSearch) {
-            this.packageIdSearch.set(filter.packageIdSearch);
-          }
-
-          // Initialize due date range preset if present (from dashboard navigation)
-          if (filter.dueDateRange) {
-            this.dueDateRangeFilter.set(filter.dueDateRange);
-          }
-
-          // Initialize date range if present
-          if (filter.needByDateFrom) {
-            const fromDate = new Date(filter.needByDateFrom);
-            this.needByDateFrom.set(!isNaN(fromDate.getTime()) ? filter.needByDateFrom : null);
-          }
-          if (filter.needByDateTo) {
-            const toDate = new Date(filter.needByDateTo);
-            this.needByDateTo.set(!isNaN(toDate.getTime()) ? filter.needByDateTo : null);
-          }
-
-          // Initialize VDC Due Date range
-          if (filter.vdcDueDateFrom) {
-            this.vdcDueDateFrom.set(filter.vdcDueDateFrom);
-          }
-          if (filter.vdcDueDateTo) {
-            this.vdcDueDateTo.set(filter.vdcDueDateTo);
-          }
-
-          // Initialize Fabrication Start Date range
-          if (filter.fabricationStartDateFrom) {
-            this.fabStartDateFrom.set(filter.fabricationStartDateFrom);
-          }
-          if (filter.fabricationStartDateTo) {
-            this.fabStartDateTo.set(filter.fabricationStartDateTo);
-          }
-
-          // Initialize released to shop filter
-          if (filter.isReleasedToShop !== undefined) {
-            this.releasedToShopFilter.set(filter.isReleasedToShop ? 'yes' : 'no');
-          }
-
-          // Initialize assignment filter
-          if (filter.isAssigned !== undefined) {
-            this.assignmentFilter.set(filter.isAssigned ? 'assigned' : 'unassigned');
-          }
+        const filterJson = JSON.stringify(filter);
+        if (scope === this.lastHydratedScope && filterJson === this.lastHydratedFilterJson) {
+          return;
         }
-      },
-      { allowSignalWrites: true }
-    );
-
-    // Keep status checkboxes in sync when the table filter changes via the parent (not board chips).
-    effect(
-      () => {
-        if (!this.initialized) return;
-
-        const externalStatuses = this.currentFilter().statuses ?? [];
-        const currentStatuses = this.filterState()['status'] ?? [];
-        if (!this.sameStringArrays(currentStatuses, externalStatuses)) {
-          this.filterState.update((state) => ({
-            ...state,
-            status: externalStatuses,
-          }));
-        }
+        this.lastHydratedScope = scope;
+        this.lastHydratedFilterJson = filterJson;
+        this.hydrateFromFilter(filter);
       },
       { allowSignalWrites: true }
     );
   }
 
-  private sameStringArrays(a: string[], b: string[]): boolean {
-    if (a.length !== b.length) return false;
-    const sortedA = [...a].sort();
-    const sortedB = [...b].sort();
-    return sortedA.every((value, index) => value === sortedB[index]);
+  private hydrateFromFilter(filter: WorkPackageFilter): void {
+    const initialState: Record<string, string[]> = {
+      project: filter.projectIds || [],
+      status: filter.statuses || [],
+      material: filter.materials || [],
+      workshop: filter.workshopSlugs || [],
+      workArea: filter.workAreaSlugs || [],
+      tags: filter.tags || [],
+      group: filter.groupNames || [],
+      projectType: filter.projectTypes || [],
+      generalContractor: filter.generalContractors || [],
+      projectManager: filter.projectManagers || [],
+      foreman: filter.foremen || [],
+      superintendent: filter.superintendents || [],
+    };
+
+    this.filterState.set(initialState);
+    this.packageIdSearch.set(filter.packageIdSearch ?? '');
+    this.dueDateRangeFilter.set(filter.dueDateRange);
+
+    if (filter.needByDateFrom) {
+      const fromDate = new Date(filter.needByDateFrom);
+      this.needByDateFrom.set(!isNaN(fromDate.getTime()) ? filter.needByDateFrom : null);
+    } else {
+      this.needByDateFrom.set(null);
+    }
+    if (filter.needByDateTo) {
+      const toDate = new Date(filter.needByDateTo);
+      this.needByDateTo.set(!isNaN(toDate.getTime()) ? filter.needByDateTo : null);
+    } else {
+      this.needByDateTo.set(null);
+    }
+
+    this.vdcDueDateFrom.set(filter.vdcDueDateFrom ?? null);
+    this.vdcDueDateTo.set(filter.vdcDueDateTo ?? null);
+    this.fabStartDateFrom.set(filter.fabricationStartDateFrom ?? null);
+    this.fabStartDateTo.set(filter.fabricationStartDateTo ?? null);
+
+    if (filter.isReleasedToShop !== undefined) {
+      this.releasedToShopFilter.set(filter.isReleasedToShop ? 'yes' : 'no');
+    } else {
+      this.releasedToShopFilter.set(undefined);
+    }
+
+    if (filter.isAssigned !== undefined) {
+      this.assignmentFilter.set(filter.isAssigned ? 'assigned' : 'unassigned');
+    } else {
+      this.assignmentFilter.set(undefined);
+    }
   }
 
   // Filter panel configuration - computed from current filter state

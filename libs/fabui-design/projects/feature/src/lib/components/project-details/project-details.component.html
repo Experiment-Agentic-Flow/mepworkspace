@@ -512,6 +512,7 @@
           [trimbleConnectProjectId]="proj.trimbleConnect?.projectId"
           [embedded]="true"
           [externalFilter]="wpFilter()"
+          (embeddedFilterChange)="onWpFilterChange($event)"
           (createRequested)="onWpCreateRequested(proj)"
           (editRequested)="onWpEditRequested(proj, $event)"
         />

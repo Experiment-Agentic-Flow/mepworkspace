@@ -7,6 +7,7 @@ import {
   ModusWcTextInputComponent,
   ModusWcSelectComponent,
   ModusWcIconComponent,
+  ModusWcTooltipComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
@@ -45,6 +46,7 @@ export interface ProjectsFilterState {
     ModusWcTextInputComponent,
     ModusWcSelectComponent,
     ModusWcIconComponent,
+    ModusWcTooltipComponent,
   ],
   templateUrl: './projects-filter.component.html',
   styleUrl: './projects-filter.component.scss',

@@ -40,7 +40,7 @@
 
   &.sibling-highlighted {
     box-shadow: 0 0 0 2px var(--modus-wc-color-warning, #fbad26);
-    animation: pulse-highlight 1.5s ease-out;
+    z-index: 2;
   }
 
   // Completed work packages - distinct visual style
@@ -61,15 +61,6 @@
     &:hover {
       opacity: 0.85;
     }
-  }
-}
-
-@keyframes pulse-highlight {
-  0% {
-    box-shadow: 0 0 0 4px rgba(251, 173, 38, 0.5);
-  }
-  100% {
-    box-shadow: 0 0 0 2px var(--modus-wc-color-warning, #fbad26);
   }
 }
 
@@ -438,10 +429,11 @@
   border-left: 3px solid var(--project-color, #6a6e79);
   border-radius: var(--fab-radius-lg, 0.5rem);
   box-shadow: none;
+  transition:
+    box-shadow var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
 
   &:hover {
-    box-shadow: none;
-    border-color: color-mix(in srgb, var(--modus-wc-color-primary, #0063a3) 18%, var(--fab-color-border-default, #e0e1e9));
+    box-shadow: var(--fab-shadow-card-hover);
   }
 
   &.completed {
@@ -452,6 +444,12 @@
     .card-content {
       padding-left: 0.75rem;
     }
+  }
+
+  &.sibling-highlighted {
+    box-shadow: 0 0 0 2px var(--modus-wc-color-warning, #fbad26);
+    border-color: var(--modus-wc-color-warning, #fbad26);
+    z-index: 2;
   }
 
   .card-content {

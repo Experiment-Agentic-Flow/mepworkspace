@@ -16,6 +16,12 @@ export const BOARD_FILTERABLE_STATUSES: readonly WorkPackageStatus[] = [
   'Completed',
 ] as const;
 
+/** Default status filters when opening the prioritization board. */
+export const DEFAULT_BOARD_STATUS_FILTERS: readonly WorkPackageStatus[] = [
+  'Released to Shop',
+  'In Progress',
+] as const;
+
 export type DepartmentStatus = 'Not Started' | 'In Progress' | 'Complete';
 
 export interface WorkPackageDepartmentStatus {
@@ -231,8 +237,11 @@ export function sumEstimatedHoursForColumn(workPackages: WorkPackage[], workArea
 }
 
 /** Compact label for estimated hours chips (e.g. "0 hrs", "1 hr", "25 hrs"). */
-export function formatEstimatedHoursLabel(hours: number): string {
+export function formatEstimatedHoursLabel(hours: number, compact = false): string {
   const rounded = Math.max(0, Math.round(hours));
+  if (compact) {
+    return `${rounded} h`;
+  }
   return rounded === 1 ? '1 hr' : `${rounded} hrs`;
 }
 
@@ -248,7 +257,8 @@ export interface StatusConfig {
 }
 
 /**
- * Status to UI configuration mapping
+ * Status to UI configuration mapping.
+ * Solid badges: saturated bgColor per lifecycle stage (gray → teal → blue → amber → green).
  */
 export const STATUS_CONFIG: Record<WorkPackageStatus, StatusConfig> = {
   Draft: {
@@ -274,10 +284,10 @@ export const STATUS_CONFIG: Record<WorkPackageStatus, StatusConfig> = {
   },
   'In Progress': {
     label: 'In Progress',
-    color: 'primary',
+    color: 'warning',
     icon: 'play_circle',
-    bgColor: '#217cbb',
-    textColor: '#ffffff',
+    bgColor: '#fbad26',
+    textColor: '#171c1e',
   },
   Completed: {
     label: 'Completed',

@@ -261,6 +261,22 @@ describe('WorkshopOverviewKanbanComponent', () => {
     expect(progress.percent).toBe(33);
   });
 
+  it('should render lifecycle status badge on work package cards', () => {
+    assemblyFacadeMock.allAssemblies$ = of([
+      { id: 'assy-1', name: 'Spool 1', workPackageId: 'wp-1' },
+    ] as never[]);
+    checkpointServiceMock.getCurrentCheckpointForAssembly.mockReturnValue('cp-cutting');
+    checkpointServiceMock.getAssemblyStatus.mockReturnValue({ status: 'InProgress' });
+
+    fixture = TestBed.createComponent(WorkshopOverviewKanbanComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('workAreaSlug', 'copper');
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.wp-status-badge');
+    expect(badge?.textContent?.trim()).toBe('In Progress');
+  });
+
   it('should compute assembly progress when all workflow checkpoints are complete', () => {
     assemblyFacadeMock.allAssemblies$ = of([
       { id: 'assy-1', name: 'Spool 1', workPackageId: 'wp-1' },

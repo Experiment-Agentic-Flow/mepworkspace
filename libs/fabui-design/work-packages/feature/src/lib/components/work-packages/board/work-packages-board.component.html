@@ -29,74 +29,90 @@
       </button>
     }
 
-    <div class="board-container" #boardContainer cdkDropListGroup (scroll)="onBoardScroll()">
-      <!-- Unassigned Column -->
-      @if (unassignedPackages().length > 0) {
-        <div class="board-column unassigned-column" [class.collapsed]="isColumnCollapsed(UNASSIGNED_KEY)">
-          @if (isColumnCollapsed(UNASSIGNED_KEY)) {
-            <div class="collapsed-strip" (click)="toggleColumnCollapse(UNASSIGNED_KEY)">
-              <span class="collapsed-strip-color" style="background-color: var(--modus-wc-color-error)"></span>
-              <span class="collapsed-strip-name">Unassigned</span>
+    <div
+      class="board-container"
+      #boardContainer
+      cdkDropListGroup
+      (scroll)="onBoardScroll()"
+    >
+      <!-- Unassigned Column (always visible; collapsed when empty) -->
+      <div class="board-column unassigned-column" [class.collapsed]="isUnassignedCollapsed()">
+        @if (isUnassignedCollapsed()) {
+          <div
+            class="collapsed-strip"
+            [class.empty-collapsed]="unassignedPackages().length === 0"
+            (click)="onUnassignedCollapsedStripClick()"
+          >
+            <span class="collapsed-strip-color" style="background-color: var(--modus-wc-color-error)"></span>
+            <span class="collapsed-strip-name">Unassigned</span>
+            <span class="package-count">{{ unassignedPackages().length }}</span>
+            @if (unassignedPackages().length > 0) {
+              <modus-wc-tooltip [content]="columnHoursTooltip()">
+                <span class="column-hours-total" tabindex="0">{{ columnHoursTotal(unassignedPackages(), undefined, true) }}</span>
+              </modus-wc-tooltip>
+            }
+          </div>
+        } @else {
+          <div class="column-header">
+            <div class="column-header-left">
+              <h3>Unassigned</h3>
               <span class="package-count">{{ unassignedPackages().length }}</span>
               <modus-wc-tooltip [content]="columnHoursTooltip()">
                 <span class="column-hours-total" tabindex="0">{{ columnHoursTotal(unassignedPackages()) }}</span>
               </modus-wc-tooltip>
             </div>
-          } @else {
-            <div class="column-header">
-              <div class="column-header-left">
-                <h3>Unassigned</h3>
-                <span class="package-count">{{ unassignedPackages().length }}</span>
-                <modus-wc-tooltip [content]="columnHoursTooltip()">
-                  <span class="column-hours-total" tabindex="0">{{ columnHoursTotal(unassignedPackages()) }}</span>
-                </modus-wc-tooltip>
-              </div>
-              <div class="column-header-right">
-                <button
-                  class="column-collapse-btn"
-                  (click)="toggleColumnCollapse(UNASSIGNED_KEY)"
-                  title="Collapse column"
-                >
-                  <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
-                </button>
-              </div>
+            <div class="column-header-right">
+              <button
+                class="column-collapse-btn"
+                (click)="toggleColumnCollapse(UNASSIGNED_KEY)"
+                title="Collapse column"
+              >
+                <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
+              </button>
             </div>
-            <div
-              class="column-content"
-              cdkDropList
-              [cdkDropListData]="unassignedPackages()"
-              (cdkDropListDropped)="onDropUnassigned($event)"
-            >
-              @for (wp of unassignedPackages(); track trackByPackage($index, wp)) {
-                <fabui-work-package-card
-                  cdkDrag
-                  [cdkDragData]="wp"
-                  [workPackage]="wp"
-                  [project]="getProject(wp.projectId)"
-                  [isSelected]="isSelected(wp.id)"
-                  [showCheckbox]="false"
-                  [compact]="true"
-                  [instanceIndex]="0"
-                  [totalInstances]="1"
-                  [splitIndex]="getSplitIndex(wp)"
-                  [totalSplitSiblings]="getTotalSplitSiblings(wp)"
-                  [isSiblingHighlighted]="isSiblingHighlighted(wp)"
-                  [isInUnassignedColumn]="true"
-                  [canMerge]="canMergeWP(wp)"
-                  [showEstimatedHours]="true"
-                  (cardClick)="onCardClick(wp, $event)"
-                  (focusActivate)="primaryActivate.emit(wp)"
-                  (statusChange)="onStatusChange(wp, $event)"
-                  (highlightSiblings)="onHighlightSiblings($event)"
-                  (splitRequested)="onSplitRequested($event)"
-                  (mergeRequested)="onMergeRequested($event)"
-                  (estimatedHoursChange)="onEstimatedHoursChange(wp.id, undefined, $event)"
-                />
-              }
-            </div>
-          }
-        </div>
-      }
+          </div>
+          <div
+            class="column-content"
+            cdkDropList
+            [cdkDropListData]="unassignedPackages()"
+            (cdkDropListDropped)="onDropUnassigned($event)"
+          >
+            @for (wp of unassignedPackages(); track trackByPackage($index, wp)) {
+              <fabui-work-package-card
+                cdkDrag
+                [cdkDragData]="wp"
+                [workPackage]="wp"
+                [project]="getProject(wp.projectId)"
+                [isSelected]="isSelected(wp.id)"
+                [showCheckbox]="false"
+                [compact]="true"
+                [instanceIndex]="0"
+                [totalInstances]="1"
+                [splitIndex]="getSplitIndex(wp)"
+                [totalSplitSiblings]="getTotalSplitSiblings(wp)"
+                [isSiblingHighlighted]="isSiblingHighlighted(wp)"
+                [isInUnassignedColumn]="true"
+                [canMerge]="canMergeWP(wp)"
+                [showEstimatedHours]="true"
+                (cardClick)="onCardClick(wp, $event)"
+                (focusActivate)="primaryActivate.emit(wp)"
+                (statusChange)="onStatusChange(wp, $event)"
+                (highlightSiblings)="onHighlightSiblings($event)"
+                (splitRequested)="onSplitRequested($event)"
+                (mergeRequested)="onMergeRequested($event)"
+                (estimatedHoursChange)="onEstimatedHoursChange(wp.id, undefined, $event)"
+              />
+            }
+
+            @if (unassignedPackages().length === 0) {
+              <div class="empty-column">
+                <p>No work packages</p>
+                <span>Drag packages here to unassign</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
 
       <!-- Work Area Columns (from selected workshop) -->
       @for (column of columns(); track trackByWorkshop($index, column)) {
@@ -108,7 +124,7 @@
               <span class="package-count">{{ column.workPackages.length }}</span>
               <modus-wc-tooltip [content]="columnHoursTooltip(column.workArea.name)">
                 <span class="column-hours-total" tabindex="0">{{
-                  columnHoursTotal(column.workPackages, column.workArea.slug)
+                  columnHoursTotal(column.workPackages, column.workArea.slug, true)
                 }}</span>
               </modus-wc-tooltip>
             </div>

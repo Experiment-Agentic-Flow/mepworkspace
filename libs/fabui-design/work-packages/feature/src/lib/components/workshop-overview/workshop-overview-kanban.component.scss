@@ -54,6 +54,10 @@
     background: var(--modus-wc-color-primary, #0063a3);
     border-color: var(--modus-wc-color-primary, #0063a3);
     color: #fff;
+
+    .area-dot {
+      box-shadow: 0 0 0 1px #fff;
+    }
   }
 
   &:focus-visible {
@@ -298,10 +302,16 @@
   border-left: 3px solid var(--project-color, #6a6e79);
   border-radius: var(--fab-radius-lg, 0.5rem);
   overflow: hidden;
+  box-shadow: none;
   transition:
     border-color 160ms ease,
     background-color 160ms ease,
-    opacity 160ms ease;
+    opacity 160ms ease,
+    box-shadow var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+
+  &:hover {
+    box-shadow: var(--fab-shadow-card-hover);
+  }
 
   &.bottleneck {
     border-left-color: var(--modus-wc-color-warning, #fbad26);
@@ -357,8 +367,31 @@
 .wp-title-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.35rem;
   min-width: 0;
+}
+
+.wp-title-main {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.wp-status-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0.125rem 0.35rem;
+  border-radius: var(--fab-radius-sm, 0.25rem);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  background-color: var(--status-bg);
+  color: var(--status-color);
 }
 
 .wp-id {

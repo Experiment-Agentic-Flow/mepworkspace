@@ -3,17 +3,22 @@
 :host {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
 .workshop-selector {
   display: flex;
   gap: 0.25rem;
-  padding: 0.25rem 0 0;
+  padding: 0;
   border-bottom: 1px solid var(--fab-color-border-default);
   overflow-x: auto;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--fab-color-surface-page, var(--modus-wc-color-base-0, #fff));
 }
 
 .workshop-tab {
@@ -73,6 +78,7 @@
   flex: 1;
   display: flex;
   overflow: hidden;
+  min-height: 0;
 }
 
 .board-scroll-btn {
@@ -123,9 +129,12 @@
 
 .board-container {
   display: flex;
+  align-items: stretch;
   gap: 0.75rem;
   padding: 0.75rem 0 0;
   flex: 1;
+  min-height: 0;
+  height: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   color: var(--fab-color-text-primary);
@@ -137,6 +146,9 @@
   min-width: 20rem;
   max-width: 22rem;
   flex-shrink: 0;
+  align-self: stretch;
+  min-height: 0;
+  max-height: 100%;
   background-color: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--fab-color-border-default, #e0e1e9);
   border-radius: 0.5rem;
@@ -154,6 +166,10 @@
   &.unassigned-column {
     border-color: color-mix(in srgb, var(--modus-wc-color-danger, #da212c) 35%, var(--fab-color-border-default, #e0e1e9));
 
+    .collapsed-strip.empty-collapsed {
+      cursor: default;
+    }
+
     .column-header h3 {
       color: var(--modus-wc-color-error);
     }
@@ -170,6 +186,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
+  flex-shrink: 0;
   background-color: var(--fab-color-surface-primary, #fff);
   border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
 
@@ -226,14 +243,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.75rem;
+  gap: 0.5rem;
   padding: 0.625rem 0.25rem;
   height: 100%;
   cursor: pointer;
-
-  .package-count {
-    margin-top: auto;
-  }
 
   &:hover {
     background-color: var(--modus-wc-color-base-100, #fafafa);
@@ -297,9 +310,9 @@ modus-wc-tooltip {
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.5rem;
-  padding-bottom: 4rem; // Extra padding to scroll last card into view
+  padding-bottom: 0.75rem;
   overflow-y: auto;
-  min-height: 100px;
+  min-height: 0;
 }
 
 .empty-column {

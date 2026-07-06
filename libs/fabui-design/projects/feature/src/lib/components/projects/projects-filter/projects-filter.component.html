@@ -8,22 +8,26 @@
         variant="outlined"
         color="primary"
       >
-        <modus-wc-button
-          [pressed]="vm === 'grid'"
-          icon-only
-          ariaLabel="Grid view"
-          (buttonClick)="onViewModeChange('grid')"
-        >
-          <modus-wc-icon name="view_grid" decorative></modus-wc-icon>
-        </modus-wc-button>
-        <modus-wc-button
-          [pressed]="vm === 'table'"
-          icon-only
-          ariaLabel="Table view"
-          (buttonClick)="onViewModeChange('table')"
-        >
-          <modus-wc-icon name="table" decorative></modus-wc-icon>
-        </modus-wc-button>
+        <modus-wc-tooltip content="Card view">
+          <modus-wc-button
+            [pressed]="vm === 'grid'"
+            icon-only
+            ariaLabel="Grid view"
+            (buttonClick)="onViewModeChange('grid')"
+          >
+            <modus-wc-icon name="view_grid" decorative></modus-wc-icon>
+          </modus-wc-button>
+        </modus-wc-tooltip>
+        <modus-wc-tooltip content="List view">
+          <modus-wc-button
+            [pressed]="vm === 'table'"
+            icon-only
+            ariaLabel="Table view"
+            (buttonClick)="onViewModeChange('table')"
+          >
+            <modus-wc-icon name="table" decorative></modus-wc-icon>
+          </modus-wc-button>
+        </modus-wc-tooltip>
       </modus-wc-button-group>
     }
 

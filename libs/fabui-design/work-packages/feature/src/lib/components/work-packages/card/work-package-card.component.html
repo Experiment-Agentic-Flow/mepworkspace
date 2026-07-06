@@ -1,7 +1,7 @@
 <div
   class="card"
   [class.selected]="isSelected()"
-  [class.sibling-highlighted]="isSiblingHighlighted()"
+  [class.sibling-highlighted]="showSiblingHighlight()"
   [class.completed]="workPackage().status === 'Completed'"
   [class.compact]="compact()"
   [style.--project-color]="project()?.color || '#6a6e79'"
@@ -290,22 +290,24 @@
 
   <!-- Bottom-right badges -->
   @if (isSplitWP && totalSplitSiblings() > 0) {
-    <modus-wc-tooltip [content]="'Split portion of ' + workPackage().splitFromId + '. Click to highlight siblings.'">
-      <button
-        class="split-badge"
-        (click)="onSplitBadgeClick($event)"
-      >
-        {{ splitBadgeText }}
-      </button>
-    </modus-wc-tooltip>
+    <button
+      type="button"
+      class="split-badge"
+      data-sibling-highlight-trigger
+      [attr.title]="'Split portion of ' + workPackage().splitFromId + '. Click to highlight siblings.'"
+      (click)="onSplitBadgeClick($event)"
+    >
+      {{ splitBadgeText }}
+    </button>
   } @else if (isMultiWorkshop) {
-    <modus-wc-tooltip [content]="'Appears in ' + totalInstances() + ' workshops. Click to highlight all.'">
-      <button
-        class="multi-workshop-badge"
-        (click)="onMultiWorkshopBadgeClick($event)"
-      >
-        {{ multiWorkshopBadge }}
-      </button>
-    </modus-wc-tooltip>
+    <button
+      type="button"
+      class="multi-workshop-badge"
+      data-sibling-highlight-trigger
+      [attr.title]="'Appears in ' + totalInstances() + ' columns. Click to highlight all.'"
+      (click)="onMultiWorkshopBadgeClick($event)"
+    >
+      {{ multiWorkshopBadge }}
+    </button>
   }
 </div>

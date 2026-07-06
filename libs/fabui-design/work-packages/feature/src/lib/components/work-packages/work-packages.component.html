@@ -2,14 +2,15 @@
 @if (!embedded() && showWorkPackagesToolbarPanel()) {
   <fabui-work-packages-toolbar-panel
     #toolbarPanel
-    [currentFilter]="filter()"
+    [currentFilter]="activeFilter()"
+    [filterScope]="filterScope()"
     [activeFilterCount]="activeFilterCount()"
     [projectId]="projectId()"
     [trimbleConnectProjectId]="trimbleConnectProjectId()"
     [defaultProjectId]="createDefaultProjectId()"
     [createMode]="editingWorkPackage() ? 'edit' : 'create'"
     [editWorkPackage]="editingWorkPackage()"
-    [allowCreate]="showWorkPackagesCreate()"
+    [allowCreate]="showCreateInCurrentView()"
     [showAdvancedFilters]="showWorkPackagesFilterToolbar()"
     [showSettingsToolbar]="showWorkPackagesSettingsToolbar()"
     (opened)="onToolbarPanelOpened()"
@@ -27,6 +28,7 @@
 
 <div
   class="page-container"
+  [class.board-page]="viewMode() === 'board' && showWorkPackagesBoardView()"
   [class.with-toolbar-panel]="!embedded() && toolbarPanelOpen() && !isMobileViewport()"
   [class.panel-closing]="!embedded() && toolbarPanelClosing() && !isMobileViewport()"
   [class.embedded]="embedded()"
@@ -39,10 +41,14 @@
       <div class="page-header">
         <div class="header-content">
           <div>
-            <h1>Work Packages</h1>
+            @if (isPrioritizeView()) {
+              <h1>Prioritize work packages</h1>
+            } @else {
+              <h1>Work Packages</h1>
+            }
             <p class="subtitle">Manage and prioritize fabrication work packages</p>
           </div>
-          @if (showWorkPackagesCreate()) {
+          @if (showCreateInCurrentView()) {
             <div class="header-actions" [class.create-panel-open]="createPanelOpen()">
               <modus-wc-button class="new-wp-button" color="primary" (buttonClick)="onCreateWorkPackage()">
                 <modus-wc-icon name="add" decorative></modus-wc-icon>
@@ -61,7 +67,7 @@
         [showViewToggle]="!embedded()"
         [canShowBoardView]="showWorkPackagesBoardView()"
         [canUseReleaseActions]="showWorkPackagesReleaseToShop()"
-        [searchTerm]="searchTerm()"
+        [searchTerm]="activeSearchTerm()"
         [selectedCount]="selectedCount()"
         [selectedDraftCount]="selectedDraftCount()"
         [selectedReleasableCount]="selectedReleasableCount()"
@@ -69,8 +75,9 @@
         [currentCount]="viewMode() === 'board' ? boardWorkPackages().length : workPackages().length"
         [totalCount]="viewMode() === 'board' ? boardWorkPackagesTotal() : totalCount()"
         [boardStatusFilters]="boardStatusFilters()"
+        [boardStatusShowAll]="isAllBoardStatusFiltersActive()"
         [boardFilterableStatuses]="boardFilterableStatuses"
-        [showCreate]="embedded() && showWorkPackagesCreate()"
+        [showCreate]="embedded() && showCreateInCurrentView()"
         (viewModeChange)="onViewModeChange($event)"
         (searchChange)="onSearchChange($event)"
         (releaseToShop)="onReleaseToShop()"
@@ -79,6 +86,7 @@
         (clearSelection)="clearSelection()"
         (showColumnChooser)="onShowColumnChooser()"
         (boardStatusFilterToggle)="toggleBoardStatusFilter($event)"
+        (boardStatusFilterAll)="selectAllBoardStatusFilters()"
         (createClick)="onCreateWorkPackage()"
       />
     }
