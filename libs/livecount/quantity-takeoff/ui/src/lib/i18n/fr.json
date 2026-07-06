@@ -46,7 +46,7 @@
     "descriptiveProperties": "Propriétés descriptives"
   },
   "mergeTakeoffDialog": {
-    "dialogTitle": "Fusionner les éléments de métré",
+    "mergeTakeoffHeader": "Fusionner les éléments de métré",
     "mergeInto": "Fusionner dans",
     "description": "Fusionnez les éléments de métré sélectionnés dans un élément existant ou créez-en un nouveau.",
     "cancel": "Annuler",

@@ -43,9 +43,9 @@
     "descriptiveProperties": "Beschrijvende eigenschappen"
   },
   "mergeTakeoffDialog": {
-    "dialogTitle": "Hoeveelheidsbepalingsitems samenvoegen",
-    "mergeInto": "Samenvoegen in",
-    "description": "Voeg de geselecteerde hoeveelheidsbepalingsitems samen in een bestaand item of maak een nieuw item aan.",
+    "mergeTakeoffHeader": "Items samenvoegen",
+    "mergeInto": "Samenvoegen met",
+    "description": "Voeg de geselecteerde items samen met een bestaand item, of maak een nieuw item aan.",
     "cancel": "Annuleren",
     "merge": "Samenvoegen"
   },
