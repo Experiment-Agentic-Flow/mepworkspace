@@ -185,6 +185,10 @@ export class EstimateWithTakeoffItem {
   }
 
   private get topazHeaders(): Record<string, string> {
+    // Note: Topaz Discovery (Trimble Cloud) accepts the same MEP-issued
+    // Bearer token used for platform API calls in this test environment.
+    // This helper intentionally re-uses the MEP bearer token when calling
+    // Topaz Discovery endpoints. See docs/architecture/auth.md for rationale.
     return {
       Authorization: `Bearer ${this.bearerToken}`,
       "Content-Type": "application/json",

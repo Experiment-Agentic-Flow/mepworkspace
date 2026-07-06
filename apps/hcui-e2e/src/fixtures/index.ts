@@ -73,7 +73,7 @@ const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
  * Environments whose Trimble Cloud host differs should set
  * `topazDiscoveryApiBaseUrl` in their environment JSON to override.
  */
-const DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL =
+export const DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL =
   "https://cloud.stage.api.trimblecloud.com/topaz/discovery";
 
 /**
@@ -193,12 +193,7 @@ export type AppFixtures = {
    * it with a Trade Service line item via API. Use this helper directly in
    * tests instead of through a custom fixture.
    */
-  // estimateWithTakeoffItemApi: EstimateWithTakeoffItem;
-  /**
-   * Pre-configured helper that creates a new estimate and immediately seeds
-   * it with a Trade Service line item via API. Use this helper directly in
-   * tests instead of through a custom fixture.
-   */
+  // TODO(HON-38725): wire up `estimateWithTakeoffItemApi` fixture when needed.
   // estimateWithTakeoffItemApi: EstimateWithTakeoffItem;
   /**
    * Pre-configured Custom Libraries API client (List Management service)

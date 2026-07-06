@@ -2,10 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// spec: specs/est-mep-replace-item-trade-service-item.md
+// spec: specs/est-mep-estimate-trade-service-item-replace.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
+import { test, expect, DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL } from "../../fixtures/index";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
@@ -72,11 +72,20 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
     const { industry, region, tenant } = readUserApplicationSettings(AUTH_FILE);
     const customerForestId = `MepWbsCustomerForest_${tenant}_${envConfig.environment}`;
 
+    let bearerToken: string;
+    try {
+      bearerToken = extractBearerToken(AUTH_FILE);
+    } catch (e) {
+      throw new Error(`[ReplaceItemTradeServiceItem] Failed to read bearer token from ${AUTH_FILE}: ${
+        e instanceof Error ? e.message : String(e)
+      }`);
+    }
+
     const estimateWithItemHelper = new EstimateWithTakeoffItem(
       request,
-      extractBearerToken(AUTH_FILE),
+      bearerToken,
       envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
-      envConfig.topazDiscoveryApiBaseUrl ?? "https://cloud.stage.api.trimblecloud.com/topaz/discovery"
+      envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL
     );
 
     const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem(
@@ -202,7 +211,7 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
     // Verify the audit trail row now shows the replacement item.
     await auditTrail.verifyRowAfterReplace(rcObj, {
       expectedCount: count,
-      extraInvariants: { catalog: "Trade Service", count },
+      extraInvariants: { catalog: "Trade Service" },
     });
 
     // Resolve replacement line-item id from audit-trail for cleanup (the replace
