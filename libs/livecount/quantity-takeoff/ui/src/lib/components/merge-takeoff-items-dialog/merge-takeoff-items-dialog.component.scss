@@ -9,24 +9,25 @@
   .merge-takeoff-items-body {
     flex: 1;
     margin-bottom: 0;
+    font-family: $primary-font;
+    color: $col_neutral_gray_9;
 
     .merge-takeoff-items-into-label {
       display: block;
+      margin-bottom: 8px;
       font-size: 14px;
       font-weight: 700;
-      color: $col_neutral_gray_9;
-      margin-bottom: 8px;
+      line-height: 18px;
+      letter-spacing: 0.15px;
     }
 
     .merge-takeoff-items-description {
-      font-family: $primary-font;
+      margin: 0;
       padding-bottom: 16px;
       font-size: 14px;
       font-weight: 400;
       line-height: 21px;
       letter-spacing: 0.15%;
-      color: $col_neutral_gray_9;
-      margin: 0;
     }
   }
 
@@ -37,10 +38,7 @@
     gap: 8px;
     margin-top: auto;
 
-    .merge-takeoff-items-cancel-button {
-      min-width: 80px;
-    }
-
+    .merge-takeoff-items-cancel-button,
     .merge-takeoff-items-submit-button {
       min-width: 80px;
     }

@@ -11,29 +11,18 @@
 
   .dx-popup-title.dx-toolbar {
     padding: 0;
-  }
 
-  .dx-popup-title.dx-toolbar .dx-closebutton {
-    left: 0;
+    .dx-toolbar-label {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .dx-closebutton {
+      left: 0;
+    }
   }
 }
 
 .image-button {
   @include trimble-toolbar-icon-wrapper;
-}
-
-.merge-takeoff-items-wrapper {
-  display: flex;
-  align-items: center;
-}
-
-::ng-deep .merge-takeoff-items-dialog {
-  .dx-popup-title.dx-toolbar .dx-toolbar-label {
-    font-size: 16px;
-    font-weight: 600;
-  }
-
-  .dx-popup-title.dx-toolbar .dx-closebutton {
-    left: 0;
-  }
 }
