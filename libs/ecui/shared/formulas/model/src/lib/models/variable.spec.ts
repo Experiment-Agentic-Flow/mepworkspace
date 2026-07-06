@@ -249,4 +249,93 @@ describe('Variable', () => {
       expect(VariableValue.same(val1undef, val2undef)).toBe(true);
     });
   });
+
+  describe('same', () => {
+    const makeChoice = (code: number, name: string): VariableChoice => {
+      const c = new VariableChoice();
+      c.code = code;
+      c.name = name;
+      return c;
+    };
+
+    const makeVariable = (): Variable => {
+      const v = new Variable('id1', 'Length', 'ft');
+      v.note = 'note';
+      v.initialValue = 5;
+      v.minimum = 1;
+      v.maximum = 10;
+      v.choices = [makeChoice(1, 'a'), makeChoice(2, 'b')];
+      return v;
+    };
+
+    it('should return true when all scalar fields and choices match', () => {
+      expect(makeVariable().same(makeVariable())).toBe(true);
+    });
+
+    it('should return false when name differs', () => {
+      const other = makeVariable();
+      other.name = 'Width';
+      expect(makeVariable().same(other)).toBe(false);
+    });
+
+    it('should return false when unit differs', () => {
+      const other = makeVariable();
+      other.unit = 'm';
+      expect(makeVariable().same(other)).toBe(false);
+    });
+
+    it('should return false when initialValue differs', () => {
+      const other = makeVariable();
+      other.initialValue = 99;
+      expect(makeVariable().same(other)).toBe(false);
+    });
+
+    it('should return false when id differs', () => {
+      const other = makeVariable();
+      other.id = 'id2';
+      expect(makeVariable().same(other)).toBe(false);
+    });
+
+    it('should return false when note differs', () => {
+      const other = makeVariable();
+      other.note = 'different';
+      expect(makeVariable().same(other)).toBe(false);
+    });
+
+    it('should return false when minimum differs', () => {
+      const other = makeVariable();
+      other.minimum = 0;
+      expect(makeVariable().same(other)).toBe(false);
+    });
+
+    it('should return false when maximum differs', () => {
+      const other = makeVariable();
+      other.maximum = 100;
+      expect(makeVariable().same(other)).toBe(false);
+    });
+
+    it('should return false when choices length differs', () => {
+      const other = makeVariable();
+      other.choices = [makeChoice(1, 'a')];
+      expect(makeVariable().same(other)).toBe(false);
+    });
+
+    it('should return false when a choice code differs', () => {
+      const other = makeVariable();
+      other.choices = [makeChoice(1, 'a'), makeChoice(3, 'b')];
+      expect(makeVariable().same(other)).toBe(false);
+    });
+
+    it('should return false when a choice name differs', () => {
+      const other = makeVariable();
+      other.choices = [makeChoice(1, 'a'), makeChoice(2, 'x')];
+      expect(makeVariable().same(other)).toBe(false);
+    });
+
+    it('should return true when both variables have empty choices', () => {
+      const v1 = new Variable('id1', 'Length', 'ft');
+      const v2 = new Variable('id1', 'Length', 'ft');
+      expect(v1.same(v2)).toBe(true);
+    });
+  });
 });

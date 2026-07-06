@@ -517,6 +517,8 @@ export function convertRegulationToRegAuth(regulation: Regulation | null | undef
       return RegulatoryAuthority.UKAMD3;
     case Regulation.Vde2023:
       return RegulatoryAuthority.VDE2023;
+    case Regulation.UkAmendment4:
+      return RegulatoryAuthority.UKAMD4;
   }
 
   return RegulatoryAuthority.UKAMD2;

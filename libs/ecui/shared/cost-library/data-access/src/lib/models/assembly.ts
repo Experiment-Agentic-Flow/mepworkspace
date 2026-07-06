@@ -1,5 +1,5 @@
 import { FormulaMetaDataDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { AssemblyMemberDto } from './assembly-member';
+import { AssemblyMemberDto } from './assembly-member-dto';
 
 export class AssemblyDto {
   static constraints = {
