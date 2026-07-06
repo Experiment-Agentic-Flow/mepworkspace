@@ -59,6 +59,7 @@ import {
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
@@ -289,6 +290,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
+    private textSearchApi: TextSearchApiService,
     private translocoService: TranslocoService
   ) {
     effect(() => {
@@ -577,6 +579,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   ngOnDestroy(): void {
     this.unsubscribe.next();
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
+    this.textSearchApi.closeSearchText();
   }
 
   cancelRun() {

@@ -44,6 +44,7 @@ import {
   RenameDrawingPopupComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SearchTextPopupComponent } from '@hcworkspace/shared/estimating/text-search/feature';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -133,6 +134,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stylesFacade: StylesFacade;
   let symbolPointsApi: SymbolPointsApi;
+  let textSearchApi: TextSearchApiService;
   let toastService: MepToastService;
 
   beforeEach(() => {
@@ -318,8 +320,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       canvasTool: signal<CanvasTool>(undefined),
       canvasTooltip: signal<CanvasTooltipInfo>(null),
       isSelectingEndpointOnDrawing: signal<boolean>(false),
-      isSearchTextVisible: signal<boolean>(false),
-      toggleSearchText: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -381,6 +381,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(symbolPointsApi);
     symbolPointsApi.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
+    textSearchApi = MockService(TextSearchApiService, {
+      closeSearchText: jest.fn(),
+    });
+
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
       cancelRun: { description: 'cancelRun' } as KeyboardShortcutData,
       copy: { description: 'copy' } as KeyboardShortcutData,
@@ -399,7 +403,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       openStyleSelector: { description: 'openStyleSelector' } as KeyboardShortcutData,
       toggleAddersAndElevations: { description: 'toggleAddersAndElevations' } as KeyboardShortcutData,
       manualRenameDrawing: { description: 'manualRenameDrawing' } as KeyboardShortcutData,
-      toggleSearchText: { description: 'toggleSearchText' } as KeyboardShortcutData,
     });
     jest
       .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
@@ -500,6 +503,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsApi, useValue: symbolPointsApi },
+        { provide: TextSearchApiService, useValue: textSearchApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideZoneChangeDetection(),
       ],
@@ -1510,6 +1514,12 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent().ngOnDestroy();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
+    });
+
+    it('should close the search text popup when component is destroyed', () => {
+      createComponent().ngOnDestroy();
+
+      expect(textSearchApi.closeSearchText).toHaveBeenCalledWith();
     });
   });
 
