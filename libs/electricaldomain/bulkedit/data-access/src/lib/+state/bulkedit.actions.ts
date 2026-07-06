@@ -3,7 +3,7 @@ import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { createAction, props } from '@ngrx/store';
 import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsResponse, BulkEditEntity, BulkEditExtraInfo, CustomColumn, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ProtectiveDeviceCombinationBulkResponse, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, ApplyResponseForMultipleDistributionBoards, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsResponse, BulkEditEntity, BulkEditExtraInfo, CustomColumn, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ProtectiveDeviceCombinationBulkResponse, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
 
@@ -218,6 +218,37 @@ export const emitBulkLoadTriggeredEventsSuccess = createAction(
 );
 
 // Bulk distribution boards actions
-export const getBulkDistributionBoards = createAction('[BulkEdit] Get Bulk Distribution Boards', props<{ projectId: string; loadIds?: string[] | null }>());
-export const getBulkDistributionBoardsSuccess = createAction('[BulkEdit] Get Bulk Distribution Boards Success', props<{ distributionBoards: DisplayableDistributionBoard[] }>());
-export const getBulkDistributionBoardsFailure = createAction('[BulkEdit] Get Bulk Distribution Boards Failure', props<{ error: any }>());
+export const getBulkDistributionBoards = createAction(
+  '[BulkEdit] Get Bulk Distribution Boards',
+   props<{ projectId: string; loadIds?: string[] | null }>()
+  );
+export const getBulkDistributionBoardsSuccess = createAction(
+  '[BulkEdit] Get Bulk Distribution Boards Success',
+   props<{ distributionBoards: DisplayableDistributionBoard[] }>());
+export const getBulkDistributionBoardsFailure = createAction(
+  '[BulkEdit] Get Bulk Distribution Boards Failure',
+   props<{ error: any }>());
+export const batchUpdateDistributionBoards = createAction(
+  '[BulkEdit] Batch Update Distribution Boards',
+  props<{ projectId: string; distributionBoards: DisplayableDistributionBoard[]; patch: Partial<DisplayableDistributionBoard> }>()
+);
+export const batchUpdateDistributionBoardsSuccess = createAction(
+  '[BulkEdit] Batch Update Distribution Boards Success',
+  props<{ response: ApplyResponseForMultipleDistributionBoards }>()
+);
+export const batchUpdateDistributionBoardsFailure = createAction(
+  '[BulkEdit] Batch Update Distribution Boards Failure',
+  props<{ error: any }>()
+);
+export const batchApplyDistributionBoards = createAction(
+  '[BulkEdit] Batch Apply Distribution Boards',
+  props<{ projectId: string; proposedStates: DisplayableDistributionBoard[] }>()
+);
+export const batchApplyDistributionBoardsSuccess = createAction(
+  '[BulkEdit] Batch Apply Distribution Boards Success',
+  props<{ response: ApplyResponseForMultipleDistributionBoards }>()
+);
+export const batchApplyDistributionBoardsFailure = createAction(
+  '[BulkEdit] Batch Apply Distribution Boards Failure',
+  props<{ error: any }>()
+);

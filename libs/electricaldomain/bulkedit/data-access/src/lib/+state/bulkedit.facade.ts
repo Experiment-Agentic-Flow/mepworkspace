@@ -199,11 +199,15 @@ export class BulkEditFacade {
       this.store.dispatch(BulkEditActions.updateExtraInfo({ ExtraInfo: extraInfo }));
   }
 
+
   //Bulk edit Distribution Boards
+  batchUpdateDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdatingDistributionBoards);
+  batchApplyDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyingDistributionBoards);
   bulkDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoards);
   bulkDistributionBoardsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoardsLoaded);
 
   getBulkDistributionBoards(projectId: string, loadIds?: string[] | null): void {
     this.store.dispatch(BulkEditActions.getBulkDistributionBoards({ projectId, loadIds }));
   }
+  
 }
