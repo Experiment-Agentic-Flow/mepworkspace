@@ -1,4 +1,4 @@
-# EstMep - Estimate Assembly Length Takeoff (UI) Test Plan
+# EstMep - Assembly Length Takeoff (UI) Test Plan
 
 Jira: HON-38341
 
