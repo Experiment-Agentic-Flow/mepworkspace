@@ -93,13 +93,18 @@ export interface AssemblyTakeoffFlowResult {
  *   3. Capture the audit-trail row count baseline (temporary tab switch).
  *   4. Open the **Assemblies** tab.
  *   5. Ensure **Trimble Assemblies** is the selected provider.
- *   6. Register the `waitForResponse` listener for the assembly create
- *      POST (HON-38228 race-prevention pattern — registered BEFORE any
- *      network-triggering UI step).
- *   7. Search for `assemblyName`; select the result via
+ *   6. Search for `assemblyName`; select the result via
  *      `selectResultByDescription` (fail loudly on catalog reorder);
  *      click **Takeoff**.
- *   8. Fill `length` if supplied; fill `count` if supplied.
+ *   7. Fill `length` if supplied; fill `count` if supplied.
+ *   8. Register the `waitForResponse` listener for the assembly create
+ *      POST immediately before the Commit click (HON-38228
+ *      race-prevention pattern). Registered here — not earlier — so
+ *      that search, selectResultByDescription, clickTakeoff, and
+ *      fill do not erode the 60 s budget before the commit fires.
+ *      The `/assemblies/create` POST is only triggered by the commit
+ *      click itself, so registering just before `clickCommit` is
+ *      both safe and budget-preserving.
  *   9. Click **Commit**; capture the response; stash parent + child ids
  *      via `lineItemCleanup.stashIds`.
  *  10. Confirm the panel auto-closes.
@@ -114,9 +119,11 @@ export interface AssemblyTakeoffFlowResult {
  *   `/estimatelineitem/v1/<estimateId>/assemblies/create` (end-of-path
  *   `(?:\?|$)` guard). Several SIBLING POSTs share the base path
  *   (`calculate-pricelabor`, `update`, `replace`, `replaceAssembly`);
- *   the price-labor POST fires from the debounced fill effect BEFORE
- *   the commit and would resolve the listener with a body lacking `id`.
- *   The end-of-path anchor prevents that early resolution.
+ *   the end-of-path anchor ensures none of those siblings satisfy the
+ *   predicate. The `calculate-pricelabor` POST in particular fires
+ *   during the debounced fill effect — well before the commit click —
+ *   and would resolve the listener with a body lacking `id` if the
+ *   anchor were absent.
  *
  * Response normalisation
  *   The v1 endpoint returns `{ header: {...}, components: [...] }`.
@@ -162,23 +169,6 @@ export async function runAssemblyTakeoffFlow(
   // Step 4 — Ensure Trimble Assemblies is the selected provider.
   await assembliesTab.ensureTrimbleAssembliesProvider();
 
-  // Register the commit POST listener BEFORE any UI step that could
-  // trigger the request (HON-38228 race-prevention pattern).
-  //
-  // URL anchor: end-of-path `(?:\?|$)` so the price-labor sibling POST
-  // (`calculate-pricelabor`), which fires from the debounced fill
-  // effect BEFORE the commit click, does NOT satisfy this predicate.
-  // Match URL + method only — assert `response.ok()` AFTER the await
-  // resolves so a 4xx surfaces the real server payload rather than a
-  // generic timeout.
-  const commitResponsePromise = page.waitForResponse(
-    (resp) =>
-      /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(
-        resp.url()
-      ) && resp.request().method() === "POST",
-    { timeout: 60_000 }
-  );
-
   // Step 5 — Search, select by description (fail loudly on reorder),
   // and open the takeoff panel.
   await assembliesTab.search(assemblyName);
@@ -195,6 +185,31 @@ export async function runAssemblyTakeoffFlow(
   if (count !== undefined) {
     await panel.fillCount(count);
   }
+
+  // Register the commit POST listener immediately before the Commit
+  // click (HON-38228 race-prevention pattern).
+  //
+  // Why here and not earlier (e.g. after ensureTrimbleAssembliesProvider):
+  //   Playwright's `waitForResponse` timeout starts the instant it is
+  //   called — not when the matching request fires. Registering before
+  //   search / selectResultByDescription / clickTakeoff / fill would
+  //   allow those UI steps to erode the 60 s budget; on a slow CI
+  //   agent `selectResultByDescription` alone can poll for 20–30 s.
+  //   The `/assemblies/create` POST is only dispatched by the commit
+  //   click itself, so registering just before `clickCommit` is the
+  //   earliest safe point and keeps the full 60 s available for the
+  //   actual network round-trip.
+  //
+  // Match URL + method only — assert `response.ok()` AFTER the await
+  // resolves so a 4xx surfaces the real server payload rather than a
+  // generic timeout.
+  const commitResponsePromise = page.waitForResponse(
+    (resp) =>
+      /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(
+        resp.url()
+      ) && resp.request().method() === "POST",
+    { timeout: 60_000 }
+  );
 
   // Click Commit.
   await panel.clickCommit();
