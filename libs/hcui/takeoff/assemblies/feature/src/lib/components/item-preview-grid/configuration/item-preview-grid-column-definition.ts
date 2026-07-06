@@ -107,9 +107,9 @@ export class ItemPreviewGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    dataField: 'wireAllowance',
+    dataField: 'lengthAddition',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthAddition'),
-    width: 110,
+    width: 90,
     calculateDisplayValue: (rowData) => this.isStep3(rowData) ? rowData.lengthAddition : '',
   });
 

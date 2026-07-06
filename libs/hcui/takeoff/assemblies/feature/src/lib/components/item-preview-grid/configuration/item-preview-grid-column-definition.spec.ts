@@ -70,14 +70,14 @@ describe('ItemPreviewGridColumnDefinition', () => {
         },
       },
       {
-        column: 'lengthAddition',
+        column: 'length',
         expected: {
           alignment: 'right',
           allowEditing: false,
           allowResizing: false,
           allowSorting: false,
           allowReordering: false,
-          dataField: 'lengthAddition',
+          dataField: 'length',
           width: 90,
         },
       },
@@ -118,15 +118,15 @@ describe('ItemPreviewGridColumnDefinition', () => {
         },
       },
       {
-        column: 'wireAllowance',
+        column: 'lengthAddition',
         expected: {
           alignment: 'right',
           allowEditing: false,
           allowResizing: false,
           allowSorting: false,
           allowReordering: false,
-          dataField: 'wireAllowance',
-          width: 110,
+          dataField: 'lengthAddition',
+          width: 90,
         },
       },
       {
@@ -302,11 +302,11 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expect(result).toEqual('');
       });
 
-      it('wireAllowance should show value for step 3 items', () => {
+      it('length should show value for step 3 items', () => {
         const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
-        const rowData = { assemblyCategory: AssemblyCategory.SpecializedWiring, wireAllowance: 10 };
+        const rowData = { assemblyCategory: AssemblyCategory.SpecializedWiring, lengthAddition: 10 };
 
-        const result = definition.wireAllowance.calculateDisplayValue(rowData);
+        const result = definition.lengthAddition.calculateDisplayValue(rowData);
 
         expect(result).toEqual(10);
       });
@@ -315,7 +315,7 @@ describe('ItemPreviewGridColumnDefinition', () => {
         const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
         const rowData = { assemblyCategory: AssemblyCategory.SpecializedAccessories, wireAllowance: 10 };
 
-        const result = definition.wireAllowance.calculateDisplayValue(rowData);
+        const result = definition.lengthAddition.calculateDisplayValue(rowData);
 
         expect(result).toEqual('');
       });

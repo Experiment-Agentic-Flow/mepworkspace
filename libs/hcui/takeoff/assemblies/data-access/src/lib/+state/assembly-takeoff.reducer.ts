@@ -33,6 +33,9 @@ export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 /** Map of StageHeader arrays keyed by AssemblyCategory */
 type StageHeadersMap = Record<string, StageHeader[]>;
 
+ /** Default length addition for assemblies */
+const DEFAULT_LENGTH_ADDITION = 15;/** Default length addition for assemblies */
+
 export interface AssemblyTakeoffState {
   contentCatalog: string;
   assemblyType: AssemblyType | undefined;
@@ -49,6 +52,8 @@ export interface AssemblyTakeoffState {
   assemblyCount: number;
   assemblyLength: number;
   numberOfRuns: number;
+  lengthMultiplier: number;
+  lengthAddition: number;
   annotationGroupId: string;
   isExistingAssembly: boolean;
   isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
@@ -73,6 +78,8 @@ export const initialState: AssemblyTakeoffState = {
   assemblyCount: undefined,
   assemblyLength: undefined,
   numberOfRuns: 1,
+  lengthMultiplier: 1,
+  lengthAddition: DEFAULT_LENGTH_ADDITION,
   annotationGroupId: undefined,
   isExistingAssembly: false,
   isAllAbsoluteAssembly: false,
