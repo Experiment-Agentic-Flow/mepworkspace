@@ -1064,6 +1064,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   onPortionsConfirm(): void {
+    this.workPackages.set(this.workPackagesService.workPackages());
     this.showPortionsModal.set(false);
     this.portionsModalWp.set(null);
     this.toastService.success('Work package split updated');

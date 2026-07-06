@@ -2,9 +2,11 @@
   class="card"
   [class.selected]="isSelected()"
   [class.sibling-highlighted]="showSiblingHighlight()"
+  [class.focused]="showFocusedHighlight()"
   [class.completed]="workPackage().status === 'Completed'"
   [class.compact]="compact()"
   [style.--project-color]="project()?.color || '#6a6e79'"
+  [attr.data-sibling-highlight-trigger]="isBoardHighlightTrigger() ? '' : null"
   (click)="onCardClick($event)"
 >
   @if (!compact()) {
@@ -70,10 +72,11 @@
         </div>
 
         @if (compact() && showEstimatedHours()) {
-          <div class="estimated-hours-field">
+          <div class="estimated-hours-field" [class.is-editing]="editingHours()">
             <input
               type="number"
               class="estimated-hours-input"
+              [id]="'wp-hours-' + workPackage().id"
               [value]="draftHours()"
               min="0"
               step="1"
@@ -86,14 +89,19 @@
               (keydown)="onHoursKeydown($event)"
               (blur)="onHoursBlur()"
             />
-            <span class="estimated-hours-suffix" aria-hidden="true">hrs</span>
+            <label
+              class="estimated-hours-suffix"
+              [attr.for]="'wp-hours-' + workPackage().id"
+              (mousedown)="$event.stopPropagation()"
+              (click)="$event.stopPropagation()"
+            >hrs</label>
             <div class="estimated-hours-stepper">
               <button
                 type="button"
                 class="hours-step-btn"
                 tabindex="-1"
                 aria-label="Increase estimated hours"
-                (mousedown)="$event.stopPropagation()"
+                (mousedown)="$event.preventDefault(); $event.stopPropagation()"
                 (click)="onHoursStep($event, 1)"
               >
                 <modus-wc-icon name="expand_less" size="xs" decorative></modus-wc-icon>
@@ -103,7 +111,7 @@
                 class="hours-step-btn"
                 tabindex="-1"
                 aria-label="Decrease estimated hours"
-                (mousedown)="$event.stopPropagation()"
+                (mousedown)="$event.preventDefault(); $event.stopPropagation()"
                 (click)="onHoursStep($event, -1)"
               >
                 <modus-wc-icon name="expand_more" size="xs" decorative></modus-wc-icon>
@@ -167,14 +175,13 @@
             <button
               type="button"
               class="compact-action-btn portion-btn"
+              [class.portion-btn--focused]="showFocusedHighlight()"
+              [class.portion-btn--sibling]="showSiblingHighlight() && !showFocusedHighlight()"
               data-sibling-highlight-trigger
               [attr.title]="'Portion ' + splitPortionLabel() + '. Click to highlight siblings.'"
               (mousedown)="$event.stopPropagation()"
               (click)="onSplitBadgeClick($event)"
-            >
-              <modus-wc-icon name="cursor" size="xs" decorative></modus-wc-icon>
-              {{ splitPortionLabel() }}
-            </button>
+            >{{ splitPortionLabel() }}</button>
           }
           <button
             type="button"

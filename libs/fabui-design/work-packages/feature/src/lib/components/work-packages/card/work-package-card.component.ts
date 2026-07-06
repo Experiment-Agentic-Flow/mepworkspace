@@ -74,8 +74,14 @@ export class WorkPackageCardComponent {
   isSiblingHighlightedInput = input(false, { alias: 'isSiblingHighlighted' });
 
   readonly showSiblingHighlight = computed(
-    () => this.isSiblingHighlightedInput() || this.boardHighlight.isHighlighted(this.workPackage())
+    () => this.isSiblingHighlightedInput() || this.boardHighlight.isHighlighted(this.liveWorkPackage())
   );
+
+  readonly showFocusedHighlight = computed(
+    () => this.boardHighlight.isFocused(this.liveWorkPackage())
+  );
+
+  readonly isBoardHighlightTrigger = computed(() => this.compact() && !this.showCheckbox());
 
   /** Split siblings sharing the same splitFromId (live from service). */
   readonly splitSiblings = computed(() => {
@@ -105,6 +111,12 @@ export class WorkPackageCardComponent {
 
   readonly showSplitPortionBadge = computed(() => this.isSplitWP() && this.splitSiblingCount() > 1);
 
+  /** Prefer the service copy so board cards reflect modal/inline hour edits immediately. */
+  readonly liveWorkPackage = computed(() => {
+    const id = this.workPackage().id;
+    return this.workPackagesService.workPackages().find((p) => p.id === id) ?? this.workPackage();
+  });
+
   selectChange = output<void>();
   statusChange = output<WorkPackageStatus>();
   cardClick = output<{ shiftKey: boolean; ctrlKey: boolean }>();
@@ -120,6 +132,7 @@ export class WorkPackageCardComponent {
   constructor() {
     effect(() => {
       this.boardHighlight.highlightedWpId();
+      this.boardHighlight.focusedWpId();
       this.cdr.markForCheck();
     });
     effect(() => {
@@ -127,7 +140,7 @@ export class WorkPackageCardComponent {
       this.cdr.markForCheck();
     });
     effect(() => {
-      const hours = getEstimatedHoursForArea(this.workPackage(), this.boardWorkAreaSlug());
+      const hours = getEstimatedHoursForArea(this.liveWorkPackage(), this.boardWorkAreaSlug());
       if (!this.editingHours()) {
         this.draftHours.set(hours);
       }
@@ -208,7 +221,7 @@ export class WorkPackageCardComponent {
   }
 
   get currentEstimatedHours(): number {
-    return getEstimatedHoursForArea(this.workPackage(), this.boardWorkAreaSlug());
+    return getEstimatedHoursForArea(this.liveWorkPackage(), this.boardWorkAreaSlug());
   }
 
   /** Check if this card has multiple instances (appears in multiple workshop columns) */
@@ -223,14 +236,16 @@ export class WorkPackageCardComponent {
 
   onMultiWorkshopBadgeClick(event: Event): void {
     event.stopPropagation();
-    this.boardHighlight.toggle(this.workPackage().id);
+    const wpId = this.liveWorkPackage().id;
+    this.boardHighlight.toggle(wpId, wpId);
   }
 
   onSplitBadgeClick(event: Event): void {
     event.stopPropagation();
-    const splitFromId = this.workPackage().splitFromId;
-    if (splitFromId) {
-      this.boardHighlight.toggle(splitFromId);
+    const wp = this.liveWorkPackage();
+    const groupId = wp.splitFromId;
+    if (groupId) {
+      this.boardHighlight.toggle(groupId, wp.id);
     }
   }
 
@@ -318,8 +333,12 @@ export class WorkPackageCardComponent {
     if (this.editingHours()) {
       return;
     }
-    // Prioritize board cards omit checkboxes; selection is table-only.
+    // On the prio board (compact, no checkbox) card clicks highlight the WP and its siblings.
     if (this.compact() && !this.showCheckbox()) {
+      const wp = this.liveWorkPackage();
+      const groupId = wp.splitFromId ?? wp.id;
+      event?.stopPropagation();
+      this.boardHighlight.toggle(groupId, wp.id);
       return;
     }
     // Focus opens from WP id link only in compact (board) mode.

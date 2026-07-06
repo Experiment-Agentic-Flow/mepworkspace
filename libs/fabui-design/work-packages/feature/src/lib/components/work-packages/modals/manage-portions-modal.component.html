@@ -31,7 +31,7 @@
               [step]="1"
               size="sm"
               aria-label="Estimated hours for portion {{ i + 1 }}"
-              (valueChange)="onEstimatedHoursChange(row.key, $event)"
+              (inputChange)="onEstimatedHoursChange(row.key, $event)"
             ></modus-wc-number-input>
           </div>
           <modus-wc-select

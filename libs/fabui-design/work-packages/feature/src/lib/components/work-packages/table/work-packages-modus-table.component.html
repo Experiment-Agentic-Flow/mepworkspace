@@ -239,7 +239,11 @@
             <td class="col-material">
               <div class="material-chips">
                 @for (material of wp.materials?.slice(0, 3); track material) {
-                  <span class="material-chip" [style.background-color]="getMaterialColor(material)">
+                  <span
+                    class="material-chip"
+                    [style.border-color]="getMaterialColor(material)"
+                    [style.color]="getMaterialColor(material)"
+                  >
                     {{ material }}
                   </span>
                 }
