@@ -146,8 +146,6 @@ describe(TakeoffItemGridComponent.name, () => {
       clearRowsSelection$: new Subject<any>(),
       selectedRows$: new Subject<QuantityTakeoffItem[]>(),
       selectedRows: jest.fn().mockReturnValue([]),
-      isMergeTakeoffItemsEnabled$: new BehaviorSubject<boolean>(false),
-      isMergeTakeoffItemsEnabled: jest.fn().mockReturnValue(false),
       set3DView: jest.fn(),
       processModelUpdates: jest.fn(),
       setFieldsToProject: jest.fn(),
