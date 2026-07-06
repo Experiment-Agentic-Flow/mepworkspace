@@ -141,4 +141,43 @@ describe('FabuiSessionRestoreService', () => {
 
     expect(service.getRestoredSessionValidationStatus()).toBe('invalid');
   });
+
+  describe('cancelPendingOrInvalidRestoreValidation', () => {
+    it('should reset status to not-required when pending', () => {
+      const token = createToken('2099-01-01T00:00:00.000Z');
+      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(token));
+      const service = new FabuiSessionRestoreService();
+      service.restoreSessionToken(); // sets status to 'pending'
+
+      service.cancelPendingOrInvalidRestoreValidation();
+
+      expect(service.getRestoredSessionValidationStatus()).toBe('not-required');
+    });
+
+    it('should reset status to not-required when invalid', () => {
+      const service = new FabuiSessionRestoreService();
+      service.markRestoredSessionValidationInvalid();
+
+      service.cancelPendingOrInvalidRestoreValidation();
+
+      expect(service.getRestoredSessionValidationStatus()).toBe('not-required');
+    });
+
+    it('should be a no-op when status is valid', () => {
+      const service = new FabuiSessionRestoreService();
+      service.markRestoredSessionValidationValid();
+
+      service.cancelPendingOrInvalidRestoreValidation();
+
+      expect(service.getRestoredSessionValidationStatus()).toBe('valid');
+    });
+
+    it('should be a no-op when status is already not-required', () => {
+      const service = new FabuiSessionRestoreService();
+
+      service.cancelPendingOrInvalidRestoreValidation();
+
+      expect(service.getRestoredSessionValidationStatus()).toBe('not-required');
+    });
+  });
 });

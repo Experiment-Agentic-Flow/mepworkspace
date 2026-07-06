@@ -3,11 +3,12 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { AppComponent } from './app.component';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import jwt_decode from 'jwt-decode';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
 import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import * as env from '../environments/environment';
 import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { TranslocoService } from '@jsverse/transloco';
@@ -17,11 +18,16 @@ jest.mock('jwt-decode', () => ({
   default: jest.fn(),
 }));
 
+(jwt_decode as jest.Mock).mockReturnValue({
+  picture: 'https://img.com/default.png',
+  email: ['default@trimble.com'],
+  name: 'Default User',
+});
+
 describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let routerEvents$: Subject<any> = new Subject<any>();
-  let stateService: LoginOrchestrationStateService;
 
   //#region Service Mocks
 
@@ -34,15 +40,6 @@ describe('AppComponent', () => {
   const mockActivatedRoute = {
     firstChild: null,
     snapshot: { data: {} },
-  };
-
-  const stateServiceStub = {
-    isAuthenticated$: of(true),
-    sessionToken$: of({
-      jwt: 'fake.jwt.token',
-    }),
-    myProfileUrl: 'https://trimble.com/profile',
-    logout: jest.fn()
   };
 
   const spinnerFacadeStub = {
@@ -63,6 +60,14 @@ describe('AppComponent', () => {
     translate: jest.fn()
   };
 
+  const authApiStub = {
+    isAuthenticated$: of(true),
+    sessionToken$: of({
+      jwt: 'fake.jwt.token',
+    }),
+    logout: jest.fn(),
+  };
+
   //#endregion
 
   beforeEach(async () => {
@@ -75,14 +80,13 @@ describe('AppComponent', () => {
         { provide: SharedApiService, useValue: sharedApiServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: ToastMessageFacade, useValue: toastMessageFacadeStub },
-        { provide: LoginOrchestrationStateService, useValue: stateServiceStub },
+        { provide: AuthenticateApi, useValue: authApiStub },
         provideZoneChangeDetection()
       ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
-    stateService = TestBed.inject(LoginOrchestrationStateService) as any;
     fixture.detectChanges();
   });
 
@@ -237,15 +241,15 @@ describe('AppComponent', () => {
 
     component.onMyTrimbleClick();
 
-    expect(openSpy).toHaveBeenCalledWith(stateService.myProfileUrl, '_blank');
+    expect(openSpy).toHaveBeenCalledWith(env.environment.myProfileUrl, '_blank');
   });
 
    it('should call logout and remove localStorage item on signOut', () => {
-    const removeSpy = jest.spyOn(localStorage.__proto__, 'removeItem');
+    const removeSpy = jest.spyOn(Storage.prototype, 'removeItem');
 
     component.onSignOutClick();
 
-    expect(stateService.logout).toHaveBeenCalledWith(AdminAssistPortalRoutes.Transition);
+    expect(authApiStub.logout).toHaveBeenCalledWith(AdminAssistPortalRoutes.Transition);
     expect(removeSpy).toHaveBeenCalledWith('isInternalUser');
   });
 

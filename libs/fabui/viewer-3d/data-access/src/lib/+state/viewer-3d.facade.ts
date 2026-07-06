@@ -1,4 +1,62 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { Fab3DGuidRef, Fab3DMaterial } from '../fab-3d-viewer-contract';
+import { Viewer3DActions } from './viewer-3d.actions';
+import {
+  selectViewer3DLastError,
+  selectViewer3DLoadedModelIds,
+  selectViewer3DReady,
+  selectViewer3DSelection,
+} from './viewer-3d.selectors';
 
+/**
+ * Public, UI-facing facade for the 3D viewer. Exposes state as observables and
+ * commands as dispatch helpers. The rest of fabui (BOM grid, toolbar, etc.) talks
+ * to the viewer through this - never to the controller directly.
+ */
 @Injectable({ providedIn: 'root' })
-export class Viewer3DFacade {}
+export class Viewer3DFacade {
+  private readonly store = inject(Store);
+
+  readonly ready$ = this.store.select(selectViewer3DReady);
+  readonly selection$ = this.store.select(selectViewer3DSelection);
+  readonly loadedModelIds$ = this.store.select(selectViewer3DLoadedModelIds);
+  readonly lastError$ = this.store.select(selectViewer3DLastError);
+
+  setSelection(refs: Fab3DGuidRef[]): void {
+    this.store.dispatch(Viewer3DActions.setSelection({ refs }));
+  }
+  addToSelection(refs: Fab3DGuidRef[]): void {
+    this.store.dispatch(Viewer3DActions.addToSelection({ refs }));
+  }
+  clearSelection(): void {
+    this.store.dispatch(Viewer3DActions.clearSelection());
+  }
+  colorize(refs: Fab3DGuidRef[], material: Fab3DMaterial): void {
+    this.store.dispatch(Viewer3DActions.colorize({ refs, material }));
+  }
+  resetColors(refs: Fab3DGuidRef[]): void {
+    this.store.dispatch(Viewer3DActions.resetColors({ refs }));
+  }
+  resetAllColors(): void {
+    this.store.dispatch(Viewer3DActions.resetAllColors());
+  }
+  setVisibility(refs: Fab3DGuidRef[], visible: boolean): void {
+    this.store.dispatch(Viewer3DActions.setVisibility({ refs, visible }));
+  }
+  setModelOpacity(modelId: string, opacity: number): void {
+    this.store.dispatch(Viewer3DActions.setModelOpacity({ modelId, opacity }));
+  }
+  loadModel(modelId: string): void {
+    this.store.dispatch(Viewer3DActions.loadModel({ modelId }));
+  }
+  unloadModel(modelId: string): void {
+    this.store.dispatch(Viewer3DActions.unloadModel({ modelId }));
+  }
+  fitToView(target?: string | Fab3DGuidRef[]): void {
+    this.store.dispatch(Viewer3DActions.fitToView({ target }));
+  }
+  fitToSelection(): void {
+    this.store.dispatch(Viewer3DActions.fitToSelection());
+  }
+}

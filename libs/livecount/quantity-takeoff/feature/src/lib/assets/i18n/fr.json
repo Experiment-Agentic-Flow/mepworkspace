@@ -131,5 +131,9 @@
     "label": "Takeoff Items"
   },
   "varies": "Varie",
-  "cancel": "Annuler"
+  "cancel": "Annuler",
+  "customProperties": {
+    "saveSuccessful": "Propriétés personnalisées enregistrées avec succès",
+    "saveFailed": "Échec de l'enregistrement des propriétés personnalisées"
+  }
 }
