@@ -27,13 +27,13 @@
       "howOften": "Fréquence",
       "quantity": "Quantité",
       "price": "Prix",
-      "labor": "Labor (hrs)",
-      "wireAllowance": "Wire Allowance (ft)",
-      "runsToFill": "# runs to Fill",
-      "lengthMultiplier": "# conductors",
-      "parallelRuns": "Parallel Runs",
-      "count": "Count",
-      "lengthAddition": "Length"
+      "count": "Nombre",
+      "length": "Longueur",
+      "labor": "Main d'œuvre (h)",
+      "lengthMultiplier": "# Conducteurs",
+      "wireAllowance": "Allocation de fil (ft)",
+      "runsToFill": "# runs à remplir",
+      "parallelRuns": "Runs parallèles"
     },
     "gridColumnTooltips": {
       "base": "Valeur de saisie (longueur ou nombre) sur lequel le calcul de la «quantité» sera basé pour chaque article",

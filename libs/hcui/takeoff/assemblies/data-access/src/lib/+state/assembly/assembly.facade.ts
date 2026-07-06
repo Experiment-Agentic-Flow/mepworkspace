@@ -1,6 +1,6 @@
 import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyItem, SpecializedPreviewAssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
@@ -11,7 +11,7 @@ export class AssemblyFacade {
   assemblyCount$: Observable<number>;
   assemblyLength$: Observable<number>;
   assemblyNumberOfRuns: Signal<number>;
-  previewAssemblyItems: Signal<AssemblyItem[]>;
+  previewAssemblyItems: Signal<SpecializedPreviewAssemblyItem[]>;
   previewTotalPrice: Signal<number>;
   previewTotalLabor: Signal<number>;
   assemblyType: Signal<AssemblyType>;

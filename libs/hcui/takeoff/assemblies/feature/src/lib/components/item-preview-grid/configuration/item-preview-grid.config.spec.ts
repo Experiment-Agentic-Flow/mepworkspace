@@ -49,19 +49,36 @@ describe('ItemPreviewGridConfig', () => {
       expect(options).toBe(config.options);
     });
 
-    it('should initialize options with the 5 preview columns', () => {
+    it('should initialize options with the 14 preview columns', () => {
       const config = TestBed.inject(ItemPreviewGridConfig);
       const columnDefinition = TestBed.inject(ItemPreviewGridColumnDefinition);
 
       const options = config.getGridOptions();
 
       expect(options.columns).toEqual([
+        columnDefinition.colorIndicator,
         columnDefinition.description,
         columnDefinition.size,
-        columnDefinition.base,
+        columnDefinition.count,
+        columnDefinition.lengthAddition,
+        columnDefinition.parallelRuns,
+        columnDefinition.runsToFill,
+        columnDefinition.lengthMultiplier,
+        columnDefinition.wireAllowance,
         columnDefinition.quantity,
+        columnDefinition.labor,
         columnDefinition.price,
+        columnDefinition.howMany,
+        columnDefinition.howOften,
       ]);
+    });
+
+    it('should set columnAutoWidth to false for horizontal scrolling', () => {
+      const config = TestBed.inject(ItemPreviewGridConfig);
+
+      const options = config.getGridOptions();
+
+      expect(options.columnAutoWidth).toBe(false);
     });
   });
 

@@ -29,7 +29,7 @@
       "price": "Price",
       "labor": "Labor (hrs)",
       "wireAllowance": "Wire Allowance (ft)",
-      "runsToFill": "# runs to Fill",
+      "runsToFill": "# Runs to Fill",
       "lengthMultiplier": "# conductors",
       "parallelRuns": "Parallel Runs",
       "count": "Count",
