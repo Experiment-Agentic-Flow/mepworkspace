@@ -42,6 +42,13 @@
     "quantityProperties": "Quantity properties",
     "descriptiveProperties": "Descriptive properties"
   },
+  "mergeTakeoffDialog": {
+    "dialogTitle": "Merge Takeoff Items",
+    "mergeInto": "Merge into",
+    "description": "Merge the selected takeoff items into an existing, or create a new item.",
+    "cancel": "Cancel",
+    "merge": "Merge"
+  },
   "mergeProperty": {
     "mergePropertiesHeader": "Merge properties",
     "description": "Select the properties below that you want to merge. Only matching property types can be merged.",

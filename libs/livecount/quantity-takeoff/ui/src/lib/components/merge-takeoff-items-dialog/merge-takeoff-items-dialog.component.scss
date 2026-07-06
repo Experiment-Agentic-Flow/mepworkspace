@@ -1,0 +1,32 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.merge-takeoff-items-dialog-container {
+  display: flex;
+  flex-direction: column;
+
+  .dialog-body {
+    margin-bottom: 24px;
+
+    .merge-into-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: $col_neutral_gray_9;
+      margin-bottom: 8px;
+    }
+
+    .merge-description {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 21px;
+      color: $col_neutral_gray_9;
+      margin: 0;
+    }
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}

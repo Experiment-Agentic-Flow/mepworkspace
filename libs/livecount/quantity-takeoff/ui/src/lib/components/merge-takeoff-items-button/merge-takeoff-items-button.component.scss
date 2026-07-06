@@ -1,0 +1,28 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+::ng-deep .merge-takeoff-items-dialog {
+  .dx-overlay-content {
+    padding: 16px;
+  }
+
+  .dx-popup-content {
+    padding: 0;
+  }
+
+  .dx-popup-title.dx-toolbar {
+    padding: 0;
+  }
+
+  .dx-popup-title.dx-toolbar .dx-closebutton {
+    left: 0;
+  }
+}
+
+.image-button {
+  @include trimble-toolbar-icon-wrapper;
+}
+
+.merge-takeoff-items-wrapper {
+  display: flex;
+  align-items: center;
+}

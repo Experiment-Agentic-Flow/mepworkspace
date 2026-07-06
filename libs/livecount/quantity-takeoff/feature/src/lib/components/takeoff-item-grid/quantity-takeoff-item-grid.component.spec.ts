@@ -1266,6 +1266,24 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
 
+        describe('mergeTakeoffItemsButton', () => {
+          it('should exist in the toolbar items', () => {
+            // Arrange / Act
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'mergeTakeoffItemsButton');
+
+            // Assert
+            expect(item).toBeDefined();
+          });
+
+          it('should have htmlTemplateRef defined', () => {
+            // Arrange / Act
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'mergeTakeoffItemsButton');
+
+            // Assert
+            expect(item.htmlTemplateRef).toBeDefined();
+          });
+        });
+
         describe('addTakeoffElementButton', () => {
           it('should be disabled if no rows are selected', (done) => {
             const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
