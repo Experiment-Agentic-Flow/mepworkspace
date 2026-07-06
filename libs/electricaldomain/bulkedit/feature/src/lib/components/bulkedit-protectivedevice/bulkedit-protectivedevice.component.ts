@@ -730,7 +730,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       const hasDevice = Boolean(cellInfo?.data?.[deviceField]);
 
       container.textContent = '';
-      container.title = value;
 container.addEventListener('mouseenter', () => {
         container.title = span.scrollWidth > container.clientWidth ? value : '';
       });
