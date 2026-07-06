@@ -80,7 +80,7 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
     );
 
     const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem(
-      `ReplaceItem-${Date.now()}`,
+      `Estimate-${Date.now()}`,
       sharedTakeoffEstimate.projectId,
       sharedTakeoffEstimate.projectName,
       licenseId,
@@ -110,9 +110,9 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
     // Click the Replace toolbar button — opens the Replace Item slider panel
     const replacePanel = await auditTrail.clickReplaceItem();
 
-    // Items/Search is the default replace dialog tab. Click it explicitly
+    // Search is the default replace dialog tab. Click it explicitly
     // in case the panel opened on a different toolbar item.
-    await replacePanel.clickItemsTab();
+    await replacePanel.clickSearchTab();
 
     // Ensure the provider is set to Trade Service and search for a replacement.
     // TP7152 is a different count-based Trade Service item from the same
