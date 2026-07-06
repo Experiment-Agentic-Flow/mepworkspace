@@ -202,6 +202,37 @@ describe('AssembliesContainerComponent', () => {
     });
   });
 
+  describe('createAssemblyError$', () => {
+    // Silence the other error streams so only createAssemblyError$ drives showSnackbar.
+    const silenceOtherErrorStreams = () => {
+      jest.spyOn(assembliesFacadeStub, 'error$', 'get').mockReturnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'loadAssembliesError$', 'get').mockReturnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'deleteAssemblyError$', 'get').mockReturnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'deletedAssemblyId$', 'get').mockReturnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'createdAssembly$', 'get').mockReturnValue(of(undefined) as any);
+    };
+
+    it('should show duplicate-failure snackbar when error status is not 404', () => {
+      silenceOtherErrorStreams();
+      jest.spyOn(assembliesFacadeStub, 'createAssemblyError$', 'get').mockReturnValue(of({ status: 500 }) as any);
+      const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
+
+      component.ngOnInit();
+
+      expect(showSnackbarSpy).toHaveBeenCalled();
+    });
+
+    it('should not show snackbar when error status is 404', () => {
+      silenceOtherErrorStreams();
+      jest.spyOn(assembliesFacadeStub, 'createAssemblyError$', 'get').mockReturnValue(of({ status: 404 }) as any);
+      const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
+
+      component.ngOnInit();
+
+      expect(showSnackbarSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('moreClicked', () => {
     it('should call deleteAssembly directly when assembly has no members or variables', () => {
       const assembly = new Assembly();

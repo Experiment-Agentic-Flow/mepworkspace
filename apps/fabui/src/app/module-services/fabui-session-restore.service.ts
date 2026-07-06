@@ -119,6 +119,18 @@ export class FabuiSessionRestoreService {
     this.setRestoredSessionValidationStatus('invalid');
   }
 
+  /**
+   * Cancel a pending or invalid restore-validation when a fresh login token arrives.
+   * Resets status to 'not-required' so route guards do not block the newly authenticated session.
+   * No-op when status is already 'valid' or 'not-required'.
+   */
+  cancelPendingOrInvalidRestoreValidation(): void {
+    const current = this.restoredSessionValidationStatusSubject.value;
+    if (current === 'pending' || current === 'invalid') {
+      this.setRestoredSessionValidationStatus('not-required');
+    }
+  }
+
   private setRestoredSessionValidationStatus(status: RestoredSessionValidationStatus): void {
     this.restoredSessionValidationStatusSubject.next(status);
   }
