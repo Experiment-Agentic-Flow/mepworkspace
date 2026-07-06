@@ -1,17 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTooltipComponent } from 'devextreme-angular';
+import { SegmentedToggleButtonComponent } from './segmented-toggle-button.component';
+import { beforeEach, describe, jest, expect, it } from '@jest/globals';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { ViewToggleComponent } from './segmented-toggle-buttoncomponent';
 
-describe('ViewToggleComponent', () => {
-	let component: ViewToggleComponent;
-	let fixture: ComponentFixture<ViewToggleComponent>;
+describe('SegmentedToggleButtonComponent', () => {
+	let component: SegmentedToggleButtonComponent;
+	let fixture: ComponentFixture<SegmentedToggleButtonComponent>;
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [ViewToggleComponent],
+			imports: [SegmentedToggleButtonComponent],
 		})
-			.overrideComponent(ViewToggleComponent, {
+			.overrideComponent(SegmentedToggleButtonComponent, {
 				remove: { imports: [DxTooltipComponent] },
 				add: { imports: [DevextremeTestDoublesModule] },
 			})
@@ -19,7 +20,7 @@ describe('ViewToggleComponent', () => {
 	});
 
 	beforeEach(() => {
-		fixture = TestBed.createComponent(ViewToggleComponent);
+		fixture = TestBed.createComponent(SegmentedToggleButtonComponent);
 		component = fixture.componentInstance;
 		fixture.componentRef.setInput('isActive', false);
 		fixture.componentRef.setInput('leftIcon', 'left-icon.svg');

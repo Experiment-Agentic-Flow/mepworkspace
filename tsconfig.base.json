@@ -224,7 +224,7 @@
         "libs/fabui-design/work-packages/data-access/src/index.ts"
       ],
       "@hcworkspace/fabui-design/work-packages/feature": ["libs/fabui-design/work-packages/feature/src/index.ts"],
-
+      
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/common": ["libs/fabui/shared/common/index.ts"],
       "@hcworkspace/fabui/shared/common/models": ["libs/fabui/shared/common/models/index.ts"],
@@ -1022,7 +1022,8 @@
       "@hcworkspace/shared/user-profile/feature": ["libs/shared/user-profile/feature/src/index.ts"],
       "sld": ["libs/electricaldomain/sld/src/index.ts"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
-      "wijmo-validator": ["wijmo-license-validator.ts"]
+      "wijmo-validator": ["wijmo-license-validator.ts"],
+      "@hcworkspace/shared/user-interface/segmented-toggle-button": ["libs/shared/user-interface/segmented-toggle-button/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

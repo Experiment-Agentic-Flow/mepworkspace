@@ -331,7 +331,7 @@ export class AutocountReviewPanelComponent {
     this.onToggleAddingMissedSymbols({ value: !currentState });
   }
 
-  onViewToggleChanged(isDrawingActive: boolean): void {
+  onSegmentedToggleChanged(isDrawingActive: boolean): void {
     if (isDrawingActive) {
       this.onReviewOnDrawing();
     } else {

@@ -11,15 +11,15 @@
           textStyle="h3text"
         ></mep-autocount-editable-name>
 
-        <app-view-toggle
-          class = "view-toggle"
+        <mep-segmented-toggle-button
+          class = "segmented-toggle-button"
           [isActive]="isReviewingOnDrawing()"
           [leftIcon]="'assets/estimation/images/grid-view.svg'"
           [leftTooltip]="t('reviewInGridButtonTootltip')"
           [rightIcon]="'assets/estimation/images/drawings.svg'"
           [rightTooltip]="t('reviewOnDrawingButtonTooltip')"
-          (toggleChange)="onViewToggleChanged($event)"
-        ></app-view-toggle>
+          (toggleChange)="onSegmentedToggleChanged($event)"
+        ></mep-segmented-toggle-button>
 
         @if (showCloseButton()) {
           <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="close.emit()">close</i>

@@ -1,0 +1,27 @@
+{
+  "name": "shared-user-interface-segmented-toggle-button",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/segmented-toggle-button/src",
+  "prefix": "lib",
+  "tags": ["scope:shared", "type:ui"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/segmented-toggle-button/**/*.ts",
+          "libs/shared/user-interface/segmented-toggle-button/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/user-interface/segmented-toggle-button/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/segmented-toggle-button/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-segmented-toggle-button"]
+    }
+  }
+}

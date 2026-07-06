@@ -2,13 +2,13 @@ import { Component, input, output } from '@angular/core';
 import { DxTooltipComponent } from 'devextreme-angular';
 
 @Component({
-  selector: 'app-view-toggle',
-  templateUrl: './view-toggle.component.html',
-  styleUrls: ['./view-toggle.component.scss'],
+  selector: 'mep-segmented-toggle-button',
+  templateUrl: './segmented-toggle-button.component.html',
+  styleUrls: ['./segmented-toggle-button.component.scss'],
   standalone: true,
   imports: [DxTooltipComponent]
 })
-export class ViewToggleComponent {
+export class SegmentedToggleButtonComponent {
   readonly isActive = input<boolean>(false);
   readonly leftIcon = input.required<string>();
   readonly leftTooltip = input.required<string>();
