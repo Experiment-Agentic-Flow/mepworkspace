@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { DxSwitchComponent } from 'devextreme-angular';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -379,10 +379,9 @@ describe('AutocountReviewPanelComponent', () => {
     it('should set selectedAutoCountLayer and default style when onSelectedAutoCountLayerChanged() is called', () => {
       const selectedLayer = {
         id: 'id-1',
-        nodeName: 'layer',
-        treeId: 'treeId',
-        forestId: 'forestId',
-        metadata: { styleReferenceId: 'styleId' },
+        name: 'layer',
+        estimateId: 'estimateId',
+        styleId: 'styleId',
       };
       createComponent({
         primarySearchId: 'search-id',
@@ -393,7 +392,7 @@ describe('AutocountReviewPanelComponent', () => {
     });
 
     it('should set selectedAutoCountLayer and not change selected style when onSelectedAutoCountLayerChanged() is called', () => {
-      const selectedLayer = { id: 'id-1', nodeName: 'layer', treeId: 'treeId', forestId: 'forestId' };
+      const selectedLayer = { id: 'id-1', name: 'layer', estimateId: 'estimateId' };
       createComponent({
         primarySearchId: 'search-id',
         subSearchId: undefined,
@@ -541,7 +540,7 @@ describe('AutocountReviewPanelComponent', () => {
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
       createComponent({ primarySearchId: 'search-id', subSearchId: 'subSearch-id' });
       jest.spyOn(component, 'selectAll');
-      component.onSelectedAutoCountLayerChanged({ id: 'layer-id' } as LayerNode);
+      component.onSelectedAutoCountLayerChanged({ id: 'layer-id' } as Layer);
       component.onDrawAndContinue();
 
       expect(autocountFacade.drawResults).toHaveBeenCalledWith({
