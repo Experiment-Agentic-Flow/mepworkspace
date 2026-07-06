@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { AssemblyCategory, CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { ItemPreviewGridColumnDefinition } from './item-preview-grid-column-definition';
 
 describe('ItemPreviewGridColumnDefinition', () => {
@@ -244,80 +244,6 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expect(definition.baseCalculateDisplayValue({ calculationBase: testCase.calculationBase })).toEqual(
           testCase.text
         );
-      });
-    });
-
-    describe('step-specific visibility', () => {
-      it('parallelRuns should show value for step 1 items', () => {
-        const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
-        const rowData = { assemblyCategory: AssemblyCategory.SpecializedBase, parallelRuns: 3 };
-
-        const result = definition.parallelRuns.calculateDisplayValue(rowData);
-
-        expect(result).toEqual(3);
-      });
-
-      it('parallelRuns should show blank for step 2/3 items', () => {
-        const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
-        const rowData = { assemblyCategory: AssemblyCategory.SpecializedAccessories, parallelRuns: 3 };
-
-        const result = definition.parallelRuns.calculateDisplayValue(rowData);
-
-        expect(result).toEqual('');
-      });
-
-      it('runsToFill should show value for step 2 items', () => {
-        const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
-        const rowData = { assemblyCategory: AssemblyCategory.SpecializedAccessories, runsToFill: 5 };
-
-        const result = definition.runsToFill.calculateDisplayValue(rowData);
-
-        expect(result).toEqual(5);
-      });
-
-      it('runsToFill should show blank for step 1 items', () => {
-        const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
-        const rowData = { assemblyCategory: AssemblyCategory.SpecializedBase, runsToFill: 5 };
-
-        const result = definition.runsToFill.calculateDisplayValue(rowData);
-
-        expect(result).toEqual('');
-      });
-
-      it('lengthMultiplier should show value for step 3 items', () => {
-        const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
-        const rowData = { assemblyCategory: AssemblyCategory.SpecializedWiring, lengthMultiplier: 4 };
-
-        const result = definition.lengthMultiplier.calculateDisplayValue(rowData);
-
-        expect(result).toEqual(4);
-      });
-
-      it('lengthMultiplier should show blank for step 1/2 items', () => {
-        const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
-        const rowData = { assemblyCategory: AssemblyCategory.SpecializedBase, lengthMultiplier: 4 };
-
-        const result = definition.lengthMultiplier.calculateDisplayValue(rowData);
-
-        expect(result).toEqual('');
-      });
-
-      it('length should show value for step 3 items', () => {
-        const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
-        const rowData = { assemblyCategory: AssemblyCategory.SpecializedWiring, lengthAddition: 10 };
-
-        const result = definition.lengthAddition.calculateDisplayValue(rowData);
-
-        expect(result).toEqual(10);
-      });
-
-      it('wireAllowance should show blank for step 1/2 items', () => {
-        const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
-        const rowData = { assemblyCategory: AssemblyCategory.SpecializedAccessories, wireAllowance: 10 };
-
-        const result = definition.lengthAddition.calculateDisplayValue(rowData);
-
-        expect(result).toEqual('');
       });
     });
 

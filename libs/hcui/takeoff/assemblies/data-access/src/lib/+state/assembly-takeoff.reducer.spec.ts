@@ -4653,9 +4653,10 @@ describe('AssemblyTakeoffReducer ', () => {
       const previewItem = result.previewItems[0];
       expect(previewItem.assemblyCategory).toBe(AssemblyCategory.SpecializedBase);
       expect(previewItem.count).toBe(3);
-      expect(previewItem.lengthAddition).toBe(10);
       expect(previewItem.parallelRuns).toBe(4);
       expect(previewItem.runsToFill).toBeUndefined();
+      expect(previewItem.lengthMultiplier).toBeUndefined();
+      expect(previewItem.lengthAddition).toBeUndefined();
     });
 
     it('should set preview items with category, count, lengthAddition, and runsToFill for non-Base categories', () => {
@@ -4700,9 +4701,10 @@ describe('AssemblyTakeoffReducer ', () => {
       result.previewItems.forEach((item) => {
         expect(item.assemblyCategory).toBe(AssemblyCategory.SpecializedAccessories);
         expect(item.count).toBe(6);
-        expect(item.lengthAddition).toBe(12);
         expect(item.runsToFill).toBe(5);
         expect(item.parallelRuns).toBeUndefined();
+        expect(item.lengthMultiplier).toBeUndefined();
+        expect(item.lengthAddition).toBeUndefined();
       });
     });
 
@@ -4741,6 +4743,8 @@ describe('AssemblyTakeoffReducer ', () => {
       );
 
       expect(result.previewItems[0].runsToFill).toBe(3);
+      expect(result.previewItems[0].lengthMultiplier).toBe(1);
+      expect(result.previewItems[0].lengthAddition).toBe(15);
     });
   });
 

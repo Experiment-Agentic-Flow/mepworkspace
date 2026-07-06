@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyCategory, CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -74,7 +74,6 @@ export class ItemPreviewGridColumnDefinition {
     dataField: 'parallelRuns',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.parallelRuns'),
     width: 90,
-    calculateDisplayValue: (rowData) => this.isStep1(rowData) ? rowData.parallelRuns : '',
   });
 
   runsToFill = createColumnOptions({
@@ -86,7 +85,6 @@ export class ItemPreviewGridColumnDefinition {
     dataField: 'runsToFill',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.runsToFill'),
     width: 90,
-    calculateDisplayValue: (rowData) => this.isStep2Or3(rowData) ? rowData.runsToFill : '',
   });
 
   lengthMultiplier = createColumnOptions({
@@ -98,7 +96,6 @@ export class ItemPreviewGridColumnDefinition {
     dataField: 'lengthMultiplier',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthMultiplier'),
     width: 90,
-    calculateDisplayValue: (rowData) => this.isStep3(rowData) ? rowData.lengthMultiplier : '',
   });
 
   lengthAddition = createColumnOptions({
@@ -110,7 +107,6 @@ export class ItemPreviewGridColumnDefinition {
     dataField: 'lengthAddition',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthAddition'),
     width: 90,
-    calculateDisplayValue: (rowData) => this.isStep3(rowData) ? rowData.lengthAddition : '',
   });
 
   quantity = createColumnOptions({
@@ -191,18 +187,5 @@ export class ItemPreviewGridColumnDefinition {
       return 1;
     }
     return lineItem.frequency;
-  }
-
-  private isStep1(rowData): boolean {
-    return rowData.assemblyCategory === AssemblyCategory.SpecializedBase;
-  }
-
-  private isStep2Or3(rowData): boolean {
-    return rowData.assemblyCategory === AssemblyCategory.SpecializedAccessories ||
-           rowData.assemblyCategory === AssemblyCategory.SpecializedWiring;
-  }
-
-  private isStep3(rowData): boolean {
-    return rowData.assemblyCategory === AssemblyCategory.SpecializedWiring;
   }
 }
