@@ -1,4 +1,4 @@
-import { Component, effect } from '@angular/core';
+import { Component, effect, untracked } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -40,7 +40,9 @@ export class HoverPanelComponent {
   ) {
     effect(() => {
       const tooltipInfo = this.sharedGraphicalTakeoffFacade.canvasTooltip();
-      this.toggleHoverPanel(tooltipInfo);
+
+      // the only time we want to show the hover panel is when the tooltip info changes
+      untracked(() => this.toggleHoverPanel(tooltipInfo));
     });
   }
 
@@ -72,26 +74,27 @@ export class HoverPanelComponent {
     this.hoverInfoList = null;
 
     if (info?.display) {
-      this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
-        if (info.groupType === AnnotationGroupType.linkedView) {
-          if (!info.linkedView?.linkedViewPartnerDrawingId) {
-            return;
-          }
+      const drawings = this.drawingsApi.allActiveDrawings();
 
-          const drawing = drawings.find((drawing) => drawing.id === info.linkedView.linkedViewPartnerDrawingId);
-          const hoverInfo: HoverInfo = {
-            title: drawing.name,
-            linkData: { drawingId: info.linkedView.linkedViewPartnerDrawingId, viewport: info.linkedView.viewport },
-          };
-
-          this.hoverInfoList = [hoverInfo];
-        } else {
-          this.hoverInfoList = this.getMultiDrawingLinkHoverInfo(info, drawings);
+      if (info.groupType === AnnotationGroupType.linkedView) {
+        if (!info.linkedView?.linkedViewPartnerDrawingId) {
+          return;
         }
-        this.displayHoverPanel = true;
-        this.hoverPanelPosition.left = info.coords.x + 'px';
-        this.hoverPanelPosition.top = info.coords.y + 'px';
-      });
+
+        const drawing = drawings.find((drawing) => drawing.id === info.linkedView.linkedViewPartnerDrawingId);
+        const hoverInfo: HoverInfo = {
+          title: drawing.name,
+          linkData: { drawingId: info.linkedView.linkedViewPartnerDrawingId, viewport: info.linkedView.viewport },
+        };
+
+        this.hoverInfoList = [hoverInfo];
+      } else {
+        this.hoverInfoList = this.getMultiDrawingLinkHoverInfo(info, drawings);
+      }
+
+      this.displayHoverPanel = true;
+      this.hoverPanelPosition.left = info.coords.x + 'px';
+      this.hoverPanelPosition.top = info.coords.y + 'px';
     }
   }
 

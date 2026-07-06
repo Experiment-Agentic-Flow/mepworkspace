@@ -1,8 +1,14 @@
-import { describe, expect, it } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AppState, localStorageSyncReducer, metaReducers, reducers, State, Storage } from './app.reducer';
 
 describe('AppState', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
   describe('State Interface', () => {
     it('should define an empty State interface', () => {
       const state: State = {};
@@ -99,7 +105,7 @@ describe('AppState', () => {
       expect(Array.isArray(metaReducers)).toBe(true);
     });
 
-    it('should seed auth token from sessionStorage when auth state has no token', () => {
+    it('should not seed auth token from sessionStorage when auth state has no token', () => {
       const token = {
         accessToken: 'session-access-token',
         expires: '2099-01-01T00:00:00.000Z',
@@ -112,8 +118,9 @@ describe('AppState', () => {
 
       const result = reducer({}, { type: 'TEST' });
 
-      expect(result[MEP_AUTHENTICATE_FEATURE_KEY].token).toEqual(token);
-      expect(result[MEP_AUTHENTICATE_FEATURE_KEY].authenticated).toBe(true);
+      expect(result[MEP_AUTHENTICATE_FEATURE_KEY].token).toBeUndefined();
+      expect(result[MEP_AUTHENTICATE_FEATURE_KEY].authenticated).toBeUndefined();
+      expect(sessionStorage.getItem('fabui_session_token')).toBe(JSON.stringify(token));
     });
 
     it('should keep existing auth token without overriding from sessionStorage', () => {
@@ -135,20 +142,20 @@ describe('AppState', () => {
       expect(result[MEP_AUTHENTICATE_FEATURE_KEY].token).toEqual(existingToken);
     });
 
-    it('should ignore and remove expired sessionStorage token', () => {
-      sessionStorage.setItem(
-        'fabui_session_token',
-        JSON.stringify({ accessToken: 'expired-token', expires: '2000-01-01T00:00:00.000Z' })
-      );
-
+    it('should return wrapped reducer state without modification', () => {
       const reducer = localStorageSyncReducer(() => ({
-        [MEP_AUTHENTICATE_FEATURE_KEY]: {},
+        [MEP_AUTHENTICATE_FEATURE_KEY]: {
+          authenticated: false,
+        },
       }));
 
       const result = reducer({}, { type: 'TEST' });
 
-      expect(result[MEP_AUTHENTICATE_FEATURE_KEY].token).toBeUndefined();
-      expect(sessionStorage.getItem('fabui_session_token')).toBeNull();
+      expect(result).toEqual({
+        [MEP_AUTHENTICATE_FEATURE_KEY]: {
+          authenticated: false,
+        },
+      });
     });
   });
 

@@ -9,15 +9,10 @@ import { ChangeType, UndoRedoStackEntry, UndoRedoEvent, UndoRedoEndBlockStackEnt
 // Code that writes to this stack must guarantee matching startBlock() and endBlock().  Start and End can be nested. Use try/finally to be sure you don't corrup the stack.
 // When requesting next undo or redo data, you will get returned a UndoableChangeBlock if the stack contains a block of entries.  So you don't have to worry
 // about how blocks work
-
 export class UndoRedoStack {
   private stack: UndoRedoStackEntry[];
   private index: number;
   private blockLevel: number;
-
-  // For anyonewho might be interested
-  // Commented out since others like EVRM will do the same job
-  //public changeAdded = new EventEmitter<UndoableChange>();
 
   // Toolbar buttons can listed to this
   activeEntryChanged = new EventEmitter();
@@ -50,42 +45,23 @@ export class UndoRedoStack {
     return this.index < this.stack.length;
   }
 
-  // TODO: LOC
   get nextUndoActionToolTip(): string {
-    /*
-      if (this.canUndo) {
-        let urse = this.stack[this.index-1];
-        if (urse instanceof UndoRedoEndBlockStackEntry)
-            return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";
-        if (urse instanceof UndoRedoStackEntry)
-            return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";
-      }
-      */
     return "";
   }
 
-  // TODO: LOC
   get nextRedoActionToolTip(): string {
-    /*
-      if (this.canRedo) {
-        let urse = this.stack[this.index];
-        if (urse instanceof UndoRedoStartBlockStackEntry)
-            return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";
-        if (urse instanceof UndoRedoStackEntry)
-          return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";
-      }
-      */
     return "";
   }
 
   public undo(): UndoRedoEvent {
+    if (!this.canUndo) {
+      return new UndoRedoEvent();
+    }
+
     let ure: UndoRedoEvent;
     try {
-      let urse: UndoRedoStackEntry;
-      if (this.index > 0) {
-        --this.index;
-        urse = this.stack[this.index];
-      }
+      --this.index;
+      const urse = this.stack[this.index];
 
       if (urse instanceof UndoRedoEndBlockStackEntry) {
         ure = this.loadUndoBlock(urse);
@@ -103,13 +79,14 @@ export class UndoRedoStack {
   }
 
   public redo(): UndoRedoEvent {
+    if (!this.canRedo) {
+      return new UndoRedoEvent();
+    }
+
     let ure: UndoRedoEvent;
     try {
-      let urse: UndoRedoStackEntry;
-      if (this.index < this.stack.length) {
-        urse = this.stack[this.index];
-        ++this.index;
-      }
+      const urse = this.stack[this.index];
+      ++this.index;
 
       if (urse instanceof UndoRedoStartBlockStackEntry) {
         ure = this.loadRedoBlock(urse);
@@ -154,7 +131,7 @@ export class UndoRedoStack {
   private loadUndoBlock(urseEndBlock: UndoRedoEndBlockStackEntry): UndoRedoEvent {
     const level = urseEndBlock.level;
     const ure = new UndoRedoEvent();
-    let urse: UndoRedoStackEntry;
+    let urse: UndoRedoStackEntry | undefined;
     let uiContext;
 
     ure.blockOp = true;
@@ -163,19 +140,17 @@ export class UndoRedoStack {
     // Rich 9/16/2022 There is an infinite loop here.
     // Note that urse is being used here before it is initialized. What should be the fix?
     //while (! (urse instanceof UndoRedoStartBlockStackEntry && urse.level == level))  {
-    while (this.index > 0 && ! (urse instanceof UndoRedoStartBlockStackEntry && urse.level == level)) {
-      if (this.index > 0) {
-        --this.index;
-        urse = this.stack[this.index];
+    while (this.index > 0 && !(urse instanceof UndoRedoStartBlockStackEntry && urse.level == level)) {
+      --this.index;
+      urse = this.stack[this.index];
 
-        if (urse.uiContext) {
-          // the context is usually on the startBlock, but if not we will use the last context found
-          uiContext = urse.uiContext;
-        }
+      if (urse.uiContext) {
+        // the context is usually on the startBlock, but if not we will use the last context found
+        uiContext = urse.uiContext;
+      }
 
-        if ( ! (urse instanceof UndoRedoStartBlockStackEntry || urse instanceof UndoRedoEndBlockStackEntry)) {
-          ure.changes.push(urse.change);
-        }
+      if (!(urse instanceof UndoRedoStartBlockStackEntry || urse instanceof UndoRedoEndBlockStackEntry)) {
+        ure.changes.push(urse.change);
       }
     }
 
@@ -189,25 +164,25 @@ export class UndoRedoStack {
   private loadRedoBlock(ucStartBlock: UndoRedoStartBlockStackEntry): UndoRedoEvent {
     const level = ucStartBlock.level;
     const ure = new UndoRedoEvent();
-    let urse: UndoRedoStackEntry;
+    let urse: UndoRedoStackEntry | undefined;
     let uiContext = ucStartBlock.uiContext;
 
     ure.blockOp = true;
 
     // read the whole block of changes and return to user a single UndoableChangeBlock.
-    while ( ! (urse instanceof UndoRedoEndBlockStackEntry && urse.level == level)) {
-      if (this.index < this.stack.length) {
-        urse = this.stack[this.index];
-        ++this.index;
+    // The `this.index < this.stack.length` guard mirrors loadUndoBlock and prevents
+    // evaluating an uninitialized `urse` (or spinning) if the stack is ever malformed.
+    while (this.index < this.stack.length && !(urse instanceof UndoRedoEndBlockStackEntry && urse.level == level)) {
+      urse = this.stack[this.index];
+      ++this.index;
 
-        if (!uiContext) {
-          // the context is usually on the startBlock, but if not we will use the last context found
-          uiContext = urse.uiContext;
-        }
+      if (!uiContext) {
+        // the context is usually on the startBlock, but if not we will use the last context found
+        uiContext = urse.uiContext;
+      }
 
-        if ( ! (urse instanceof UndoRedoStartBlockStackEntry || urse instanceof UndoRedoEndBlockStackEntry)) {
-          ure.changes.push(urse.change);
-        }
+      if (!(urse instanceof UndoRedoStartBlockStackEntry || urse instanceof UndoRedoEndBlockStackEntry)) {
+        ure.changes.push(urse.change);
       }
     }
 

@@ -1,0 +1,26 @@
+{
+  "header": {
+    "title": "3D Models",
+    "fetchNewModels": "Fetch New Models",
+    "fetchNewModelsNote": "Check Trimble Connect for new models.",
+    "open3DViewer": "Open 3D Viewer"
+  },
+  "list": {
+    "loading": "Loading models...",
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "fabrication": {
+      "title": "Fabrication Models",
+      "empty": "No fabrication models available."
+    },
+    "other": {
+      "title": "Other Models",
+      "empty": "No other models available."
+    },
+    "item": {
+      "menu": {
+        "ingest": "Ingest as Fabrication Model"
+      }
+    }
+  }
+}

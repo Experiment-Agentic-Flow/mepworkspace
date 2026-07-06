@@ -21,5 +21,5 @@ export abstract class AuthenticateApi {
   abstract isAuthenticated$: Observable<boolean>;
   abstract tokenRefreshSuccess$: Observable<void>;
   abstract deleteSession(): void;
-  abstract logout(): void;
+  abstract logout(logoutUrl?: string): void;
 }

@@ -16,7 +16,6 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from "@hcworkspace/shared/platform/tokens";
 import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import * as env from '../environments/environment';
-import { LoginOrchestrationStateService } from "./module-services/login-ochestration-state.service";
 import { AppEndpointModule } from "./app-endpoint.module";
 import { AUTHENTICATION_BASE_URI, AUTHORIZATION_BASE_URI } from "@hcworkspace/shared/platform/mep-authenticate/tokens";
 import { RouterModule } from "@angular/router";
@@ -41,11 +40,6 @@ import { CommonModule } from "@angular/common";
     {
       provide: ENVIRONMENT_REGION,
       useFactory: () => env.environment.region,
-    },
-
-    { 
-      provide: LoginStateServiceInterface, 
-      useExisting: LoginOrchestrationStateService 
     },
   ],
   imports: [

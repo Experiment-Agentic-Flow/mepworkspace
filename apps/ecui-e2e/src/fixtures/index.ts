@@ -2,6 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import * as fs from "fs";
+
 import {
   type BrowserContext,
   type Page,
@@ -9,6 +11,7 @@ import {
 
 import { test as base, expect } from "../core/configuration/fixtures";
 import { CostLibraries } from "../apis/cost-libraries/cost-libraries";
+import { Estimates } from "../apis/estimates/estimates";
 import { extractBearerToken } from "../auth/token-helper";
 import { AUTH_FILE } from "../auth/constants";
 import { loginToSite } from "../auth/login-helper";
@@ -31,6 +34,24 @@ function assertNonProdHost(apiBaseUrl: string, fixtureName: string): void {
 export type AppFixtures = {
   /** Pre-configured Cost Libraries API client for the current session. */
   costLibrariesApi: CostLibraries;
+
+  /** Pre-configured Estimates API client for the current session. */
+  estimatesApi: Estimates;
+
+  /**
+   * Bearer token extracted from the cached auth file for the current session.
+   * Use this in tests that need to call APIs directly without going through a
+   * pre-configured API client fixture.
+   */
+  bearerToken: string;
+
+  /**
+   * Base URL for the platform services API (e.g. the Cost Libraries service).
+   * Resolved from `envConfig.platformServicesApiBaseUrl`, falling back to
+   * `envConfig.baseUrl`. Passes through the non-production host guard to
+   * prevent accidental mutations of production data.
+   */
+  apiBaseUrl: string;
 };
 
 export type AppWorkerFixtures = {
@@ -60,6 +81,11 @@ export type AppWorkerFixtures = {
  * Import `test` and `expect` from this file in authenticated UI specs.
  */
 export const test = base.extend<AppFixtures, AppWorkerFixtures>({
+  /**
+   * Drive a fresh Cognito UI login once per worker and keep the
+   * resulting BrowserContext alive for the worker's lifetime. See the
+   * detailed rationale on {@link AppWorkerFixtures.loggedInContext}.
+   */
   loggedInContext: [
     async ({ browser, getLogin, envConfig }, use, workerInfo) => {
       if (workerInfo.config.workers > 1) {
@@ -70,33 +96,54 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         );
       }
 
+      // Create a fresh context WITHOUT restoring storageState so the Cognito
+      // login form is reached on the first navigation. If storageState were
+      // restored here the Angular auth guard would detect a valid session and
+      // redirect away from /login before the Cognito form ever rendered, causing
+      // loginToSite's form-element waitFor to time out.
+      //
+      // This mirrors the hcui-e2e loggedInContext approach: drive a full UI
+      // login once per worker, then persist the resulting storageState to
+      // AUTH_FILE so the API fixtures can extract the bearer token from disk.
       const context = await browser.newContext({
         viewport: { width: 1920, height: 1080 },
+        storageState: fs.existsSync(AUTH_FILE) ? AUTH_FILE : undefined,
       });
       const page = await context.newPage();
-      const login = getLogin("ProjectOwner");
-
-      await loginToSite(
-        page,
-        login,
-        envConfig.baseUrl,
-        envConfig.automationLogin ?? true
-      );
-
       const librariesPage = new CostLibrariesPage(page);
-      await librariesPage.goto();
-      await librariesPage.expectListingPage();
+      let authenticated = false;
 
-      await context.storageState({ path: AUTH_FILE });
-      restrictAuthFilePermissions(AUTH_FILE);
-      console.log(
-        `[loggedInContext] Live login complete; storageState saved to "${AUTH_FILE}".`
-      );
+      try {
+        await librariesPage.goto();
+        await librariesPage.expectListingPage();
+        authenticated = true;
+      } catch {
+        authenticated = false;
+      }
+
+      if (!authenticated) {
+        const login = getLogin("ProjectOwner");
+        await loginToSite(
+          page,
+          login,
+          envConfig.baseUrl,
+          envConfig.automationLogin ?? true
+        );
+
+        await librariesPage.goto();
+        await librariesPage.expectListingPage();
+
+        await context.storageState({ path: AUTH_FILE });
+        restrictAuthFilePermissions(AUTH_FILE);
+        console.log(
+          `[loggedInContext] Live login complete; storageState saved to "${AUTH_FILE}".`
+        );
+      }
 
       await use(context);
       await context.close();
     },
-    { scope: "worker", timeout: 120_000 },
+    { scope: "worker", timeout: 180_000 },
   ],
 
   loggedInPage: [
@@ -116,15 +163,30 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     await use(loggedInPage);
   },
 
+  bearerToken: async ({ loggedInContext: _loggedInContext }, use) => {
+    const token = extractBearerToken(AUTH_FILE);
+    await use(token);
+  },
+
+  apiBaseUrl: async ({ envConfig }, use) => {
+    const url = envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
+    assertNonProdHost(url, "apiBaseUrl");
+    await use(url);
+  },
+
   costLibrariesApi: async (
-    { request, envConfig, loggedInContext: _loggedInContext },
+    { request, bearerToken, apiBaseUrl },
     use
   ) => {
-    const token = extractBearerToken(AUTH_FILE);
-    const apiBaseUrl =
-      envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "costLibrariesApi");
-    const api = new CostLibraries(request, token, apiBaseUrl);
+    const api = new CostLibraries(request, bearerToken, apiBaseUrl);
+    await use(api);
+  },
+
+  estimatesApi: async (
+    { request, bearerToken, apiBaseUrl },
+    use
+  ) => {
+    const api = new Estimates(request, bearerToken, apiBaseUrl);
     await use(api);
   },
 });
