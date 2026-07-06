@@ -51,6 +51,11 @@ export class Estimates {
     this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
   }
 
+  /** Expose the bearer token for helper classes that need to call other domains. */
+  public get token(): string {
+    return this.bearerToken;
+  }
+
   /**
    * Common headers added to every POST/GET request.
    *

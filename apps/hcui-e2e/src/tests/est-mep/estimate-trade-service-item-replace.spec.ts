@@ -72,18 +72,12 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
     const { industry, region, tenant } = readUserApplicationSettings(AUTH_FILE);
     const customerForestId = `MepWbsCustomerForest_${tenant}_${envConfig.environment}`;
 
-    let bearerToken: string;
-    try {
-      bearerToken = extractBearerToken(AUTH_FILE);
-    } catch (e) {
-      throw new Error(`[ReplaceItemTradeServiceItem] Failed to read bearer token from ${AUTH_FILE}: ${
-        e instanceof Error ? e.message : String(e)
-      }`);
-    }
-
+    // Reuse the authenticated `estimatesApi` fixture's token instead of
+    // re-reading the on-disk AUTH_FILE to avoid race windows with other
+    // workers that may refresh the file concurrently.
     const estimateWithItemHelper = new EstimateWithTakeoffItem(
       request,
-      bearerToken,
+      estimatesApi.token,
       envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
       envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL
     );
@@ -216,6 +210,9 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
 
     // Resolve replacement line-item id from audit-trail for cleanup (the replace
     // POST returns an empty body so the server-assigned id may be unknown).
+    // Resolve replacement line-item id from audit-trail for cleanup. This
+    // block should not throw — failure to resolve the replacement id is an
+    // operational cleanup issue rather than a test correctness failure.
     try {
       const auditItems = await estimatesApi.getAuditTrailItems(estimateIdForCleanup!);
       const normalize = AuditTrailGridPage.normalizeCellText;
@@ -228,19 +225,21 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
         return apiDesc === targetDesc && typeof item["id"] === "string" && item["id"];
       });
 
-      if (!replacementItem || typeof replacementItem["id"] !== "string" || !replacementItem["id"]) {
-        throw new Error(
-          `[ReplaceItemTradeServiceItem] Could not resolve replacement id from audit-trail for description="${targetDesc}".`
+      if (replacementItem && typeof replacementItem["id"] === "string" && replacementItem["id"]) {
+        createdLineItemId = replacementItem["id"] as string;
+      } else {
+        console.warn(
+          `[ReplaceItemTradeServiceItem] Could not resolve replacement id from audit-trail for description="${targetDesc}". Cleanup will skip deleting the replacement.`
         );
+        createdLineItemId = undefined;
       }
-
-      createdLineItemId = replacementItem["id"] as string;
     } catch (e) {
-      throw new Error(
+      console.warn(
         `[ReplaceItemTradeServiceItem] Failed to resolve replacement id from audit-trail: ${
           e instanceof Error ? e.message : String(e)
-        }`
+        }. Cleanup will skip deleting the replacement.`
       );
+      createdLineItemId = undefined;
     }
   });
 });
