@@ -137,5 +137,119 @@ describe('TextSearchFacade', () => {
       countsSelector.setResult(counts);
       store.refreshState();
     });
+
+    it('should throw on countAllDrawings failure', (done) => {
+      const countStatusSelector = store.overrideSelector(
+        textSearchQuery.getAllDrawingsTextSearchCountStatus,
+        'idle' as const
+      );
+      store.overrideSelector(textSearchQuery.getAllDrawingsTextSearchCounts, []);
+
+      facade.countAllDrawings('duct').subscribe({
+        error: (err: Error) => {
+          expect(err.message).toBe('OCR all-drawings count search failed');
+          done();
+        },
+      });
+
+      estimatesApiMock.selectedEstimateId$.next('est1');
+      countStatusSelector.setResult('failure');
+      store.refreshState();
+    });
+  });
+
+  describe('toggleSearchText', () => {
+    it('should set isSearchTextVisible to true when it starts as false', () => {
+      expect(facade.isSearchTextVisible()).toBe(false);
+
+      facade.toggleSearchText();
+
+      expect(facade.isSearchTextVisible()).toBe(true);
+    });
+
+    it('should set isSearchTextVisible to false when it starts as true', () => {
+      facade.isSearchTextVisible.set(true);
+
+      facade.toggleSearchText();
+
+      expect(facade.isSearchTextVisible()).toBe(false);
+    });
+  });
+
+  describe('highlightTextSearchResults', () => {
+    it('should set highlights and active index', () => {
+      const highlights = [
+        {
+          drawingId: 'd1',
+          fileKey: 'k1',
+          boundingBox: [0, 0, 1, 0, 1, 1, 0, 1] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+        },
+      ];
+
+      facade.highlightTextSearchResults(highlights, 0);
+
+      expect(facade.textSearchHighlights()).toEqual(highlights);
+      expect(facade.activeTextHighlightIndex()).toBe(0);
+    });
+  });
+
+  describe('clearTextSearchHighlights', () => {
+    it('should reset highlights and active index', () => {
+      const highlights = [
+        {
+          drawingId: 'd1',
+          fileKey: 'k1',
+          boundingBox: [0, 0, 1, 0, 1, 1, 0, 1] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+        },
+      ];
+      facade.highlightTextSearchResults(highlights, 0);
+
+      facade.clearTextSearchHighlights();
+
+      expect(facade.textSearchHighlights()).toEqual([]);
+      expect(facade.activeTextHighlightIndex()).toBe(-1);
+    });
+  });
+
+  describe('closeSearchText', () => {
+    it('should clear highlights and hide search text when search text is visible', () => {
+      const clearSpy = jest.spyOn(facade, 'clearTextSearchHighlights');
+      facade.isSearchTextVisible.set(true);
+
+      facade.closeSearchText();
+
+      expect(clearSpy).toHaveBeenCalled();
+      expect(facade.isSearchTextVisible()).toBe(false);
+      expect(facade.textSearchHighlights()).toEqual([]);
+      expect(facade.activeTextHighlightIndex()).toBe(-1);
+    });
+
+    it('should do nothing when search text is not visible', () => {
+      const clearSpy = jest.spyOn(facade, 'clearTextSearchHighlights');
+      facade.isSearchTextVisible.set(false);
+
+      facade.closeSearchText();
+
+      expect(clearSpy).not.toHaveBeenCalled();
+      expect(facade.isSearchTextVisible()).toBe(false);
+    });
   });
 });

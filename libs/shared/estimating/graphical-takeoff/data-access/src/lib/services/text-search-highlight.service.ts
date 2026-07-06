@@ -1,4 +1,5 @@
 import { effect, inject, Injectable, Injector } from '@angular/core';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { TextSearchHighlight } from '@hcworkspace/shared/estimating/text-search/model';
 import { FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -24,12 +25,13 @@ export class TextSearchHighlightService {
 
   constructor(
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private readonly textSearchApiService: TextSearchApiService,
     private readonly calculate: Calculate
   ) {
     effect(
       () => {
-        const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
-        const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
+        const highlights = this.textSearchApiService.textSearchHighlights();
+        const activeIndex = this.textSearchApiService.activeTextHighlightIndex();
         this.sharedGraphicalTakeoffFacade.loadedDrawing(); // re-apply highlights after drawing reload (e.g. rotation)
         this.applyHighlights(highlights, activeIndex);
       },

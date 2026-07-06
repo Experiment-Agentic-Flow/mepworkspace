@@ -45,7 +45,7 @@ export class SearchTextPopupComponent {
   private readonly currentDrawingId = toSignal(this.sharedGraphicalTakeoffApi.loadedDrawingId$);
   private readonly previousDrawingId = signal<string | undefined>(undefined);
 
-  readonly isSearchTextVisible = this.sharedGraphicalTakeoffApi.isSearchTextVisible;
+  readonly isSearchTextVisible = this.textSearchFacade.isSearchTextVisible;
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   readonly filterInput = viewChild<ElementRef<HTMLInputElement>>('filterInput');
   readonly allDrawingsBtn = viewChild<ElementRef<HTMLButtonElement>>('allDrawingsBtn');
@@ -140,7 +140,7 @@ export class SearchTextPopupComponent {
         this.textSearchFacade.clearTextSearch();
         this.textSearchFacade.clearAllDrawingsTextSearch();
         if (hadSearch) {
-          this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
+          this.textSearchFacade.clearTextSearchHighlights();
         }
       }
     });
@@ -211,14 +211,14 @@ export class SearchTextPopupComponent {
         pageNumber: 1,
       }));
 
-      this.sharedGraphicalTakeoffApi.highlightTextSearchResults(highlights, this.activeDrawingHighlightIndex());
+      this.textSearchFacade.highlightTextSearchResults(highlights, this.activeDrawingHighlightIndex());
     });
   }
 
   closeSearchTextContainer(): void {
     if (this.isSearchTextVisible()) {
-      this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
-      this.sharedGraphicalTakeoffApi.toggleSearchText();
+      this.textSearchFacade.clearTextSearchHighlights();
+      this.textSearchFacade.toggleSearchText();
     }
   }
 
@@ -232,7 +232,7 @@ export class SearchTextPopupComponent {
     this.resetAllDrawingsSearch();
     this.textSearchFacade.clearTextSearch();
     this.textSearchFacade.clearAllDrawingsTextSearch();
-    this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
+    this.textSearchFacade.clearTextSearchHighlights();
     this.focusInput();
   }
 
