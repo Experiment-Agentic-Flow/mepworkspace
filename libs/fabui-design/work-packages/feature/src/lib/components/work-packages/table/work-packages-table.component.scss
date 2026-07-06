@@ -64,7 +64,8 @@
         color: var(--fab-color-text-secondary);
         background-color: var(--fab-color-surface-secondary) !important;
         border-bottom: none !important;
-        border-color: transparent !important;
+        border-top: none !important;
+        border-left: none !important;
         white-space: nowrap;
         overflow: hidden;
         line-height: 1.3;
@@ -133,6 +134,7 @@
           vertical-align: middle;
           background-color: var(--fab-color-surface-primary) !important;
           border: none !important;
+          overflow: visible;
 
           // DevExtreme Material CSS paints white on the cell template wrappers
           // (.dx-template-wrapper and the div it wraps around each template output).

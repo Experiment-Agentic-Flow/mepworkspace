@@ -125,7 +125,12 @@
             </div>
 
             <!-- File Count (always visible) -->
-            <span class="count-text">{{ filteredFilesCount() }} of {{ totalFilesCount() }} files</span>
+            <span
+              class="count-text"
+              [attr.aria-label]="formatFilterCountAriaLabel(filteredFilesCount(), totalFilesCount(), 'files')"
+            >
+              {{ formatFilterCountDisplay(filteredFilesCount(), totalFilesCount()) }}
+            </span>
 
             <!-- Spacer -->
             <div class="toolbar-spacer"></div>

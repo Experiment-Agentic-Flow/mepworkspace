@@ -44,7 +44,7 @@ import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/p
 import { resolveProjectDashboardWpFocusAction } from './project-details-wp-focus.util';
 import { WorkPackagesComponent, CreateWorkPackageFormData, CreatedFor3DEvent } from '@hcworkspace/fabui-design/work-packages/feature';
 import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload, WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
+import { FeatureVisibilityService, formatFilterCountAriaLabel, formatFilterCountDisplay } from '@hcworkspace/fabui-design/shared/util';
 import { BomGridComponent, BOMItem, generateMockBOMData } from '@hcworkspace/fabui-design/viewer-3d/feature';
 
 // File and folder interfaces
@@ -160,6 +160,8 @@ interface FilterOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectDetailsComponent implements OnInit, OnDestroy {
+  readonly formatFilterCountDisplay = formatFilterCountDisplay;
+  readonly formatFilterCountAriaLabel = formatFilterCountAriaLabel;
   private workPackagesService = inject(WorkPackagesService);
   private toastService = inject(MepToastService);
   private destroyRef = inject(DestroyRef);

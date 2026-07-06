@@ -6,6 +6,7 @@ import {
   ModusWcIconComponent,
   ModusWcBadgeComponent,
 } from '@hcworkspace/fabui-design/ui-components';
+import { formatFilterCountAriaLabel, formatFilterCountDisplay } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 export interface WorkshopFilter {
@@ -57,6 +58,8 @@ export interface Template {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsTemplatesComponent {
+  readonly formatFilterCountDisplay = formatFilterCountDisplay;
+  readonly formatFilterCountAriaLabel = formatFilterCountAriaLabel;
   private toastService = inject(MepToastService);
 
   workshops = input<WorkshopFilter[]>([]);

@@ -27,6 +27,7 @@ export * from './lib/components/work-packages/toolbar-panel/filter-panel-content
 
 // Work Packages Feature - Modals
 export * from './lib/components/work-packages/modals/release-to-shop-modal.component';
+export * from './lib/components/work-packages/modals/manage-portions-modal.component';
 
 // Department status + workshop overview
 export * from './lib/components/work-packages/shared/work-package-department-status.component';

@@ -35,6 +35,7 @@
  */
 
 import { AssemblyStatusType, DomainType, IFabItem } from '../models/assembly.model';
+import { shiftModelWpSeedDates } from '../utils/shift-prototype-wp-dates';
 // File-replaced per Angular build (dev/stg/prod); path import triggers Nx boundary — intentional for mock seeds.
 // eslint-disable-next-line @nx/enforce-module-boundaries -- prototype TC IDs must track app environment replacements
 import { environment } from 'apps/fabui-design/src/environments/environment';
@@ -401,7 +402,7 @@ function buildWestminsterSeed(): ModelWpSeed {
         workPackageColor: '#0984E3',
         workshopSlug: 'pipe-shop',
         fabDataWorkPackage: { status: 'Released to Shop' },
-        materials: ['Copper'],
+        materials: ['Copper', 'Aluminum'],
         vdcDueDate: new Date('2026-06-22T00:00:00.000Z'),
         fabricationStartDate: new Date('2026-06-29T00:00:00.000Z'),
         deliveryDate: new Date('2026-07-06T00:00:00.000Z'),
@@ -5309,7 +5310,7 @@ export function finalizeModelWpSeedForPanel(seed: ModelWpSeed, panelModelId: str
     rewriteAll(envPrefix);
   }
 
-  return cloned;
+  return shiftModelWpSeedDates(cloned);
 }
 
 function cloneSeedForPanel(hit: ModelWpSeed, panelModelId: string): ModelWpSeed {
@@ -5656,15 +5657,19 @@ export function findSeedForWorkPackageId(
   workPackageId: string,
   trimbleConnectProjectId?: string
 ): ModelWpSeed | undefined {
+  // Split portions have IDs like `<originalId>-S1`, `<originalId>-S2`, etc.
+  // Resolve them via the original ID so focus navigation still works.
+  const resolvedId = workPackageId.replace(/-S\d+$/, '');
+
   const tcProjectId = trimbleConnectProjectId?.trim();
   if (tcProjectId) {
     const tcMatches = MODEL_WP_SEED.filter(
-      (s) => s.trimbleConnectProjectId === tcProjectId && s.workPackages.some((wp) => wp.id === workPackageId)
+      (s) => s.trimbleConnectProjectId === tcProjectId && s.workPackages.some((wp) => wp.id === resolvedId)
     );
     const tcMatch = pickBestSeedMatch(tcMatches, tcProjectId);
     if (tcMatch) return tcMatch;
   }
-  return MODEL_WP_SEED.find((s) => s.workPackages.some((wp) => wp.id === workPackageId));
+  return MODEL_WP_SEED.find((s) => s.workPackages.some((wp) => wp.id === resolvedId));
 }
 
 /**
@@ -5673,8 +5678,9 @@ export function findSeedForWorkPackageId(
  * correct model for dynamically created WPs not present in MODEL_WP_SEED.
  */
 export function findRuntimeModelKeyForWorkPackageId(workPackageId: string): string | undefined {
+  const resolvedId = workPackageId.replace(/-S\d+$/, '');
   for (const [modelKey, extra] of runtimeExtraByModelKey.entries()) {
-    if (extra.workPackages.some((wp) => wp.id === workPackageId)) {
+    if (extra.workPackages.some((wp) => wp.id === resolvedId)) {
       return modelKey;
     }
   }

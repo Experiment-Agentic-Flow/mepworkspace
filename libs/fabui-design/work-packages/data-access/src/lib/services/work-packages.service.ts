@@ -15,6 +15,8 @@ import {
   isReleasedToShopStatus,
   syncWorkPackageReleasedFlag,
   UNASSIGNED_ESTIMATED_HOURS_KEY,
+  canSplitWorkPackageOnBoard,
+  isWorkPackageUnassignedOnBoard,
 } from '../models/work-package.model';
 import { Project } from '../models/project.model';
 import { Workshop } from '../models/workshop.model';
@@ -25,6 +27,7 @@ import {
   IFabItem,
   MODEL_WP_SEED,
   MOCK_TRIMBLE_GATE_MS,
+  shiftFabWorkPackageDates,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { MOCK_PROJECTS } from '../mock-data/work-packages.mock';
 import { WORK_PACKAGE_SEED_PROFILES } from '../mock-data/work-package-seed-profiles';
@@ -41,6 +44,7 @@ import { reorderWorkAreaPriorities } from '../utils/reorder-work-area-priorities
 export type DueDateRange =
   | 'all'
   | '7days'
+  | '10days'
   | '30days'
   | '60days'
   | 'overdue'
@@ -155,7 +159,11 @@ export class WorkPackagesService {
     let priority = 1;
     for (const seed of MODEL_WP_SEED) {
       for (const fabWp of seed.workPackages) {
-        const mapped = mapFabItemToWorkPackage(fabWp, seed.projectId);
+        const mapped = mapFabItemToWorkPackage(
+          shiftFabWorkPackageDates(fabWp),
+          seed.projectId,
+          seed.assemblies
+        );
         list.push(
           syncWorkPackageReleasedFlag({
             ...mapped,
@@ -182,7 +190,9 @@ export class WorkPackagesService {
 
   constructor() {
     const raw = WorkPackagesService.buildInitialWorkPackagesFromRegistry();
-    this.workPackagesSignal.set(this.applyPrototypeSeedProfiles(raw));
+    this.workPackagesSignal.set(
+      this.autoRouteAndSplit(this.applyPrototypeSeedProfiles(raw))
+    );
 
     // In local auth-bypass mode there is no TC token, so the gate would sit
     // undefined for the full MOCK_TRIMBLE_GATE_MS before the timeout fires.
@@ -235,18 +245,14 @@ export class WorkPackagesService {
   }
 
   /**
-   * Prototype seed: apply curated status/work-area profiles, then auto-release remaining pipe-shop drafts.
+   * Prototype seed: apply curated status/progress profiles, then auto-release remaining pipe-shop drafts.
+   * Work area assignment is handled by autoRouteAndSplit().
    */
   private applyPrototypeSeedProfiles(packages: WorkPackage[]): WorkPackage[] {
     const now = new Date();
     return packages.map((wp) => {
       const profile = WORK_PACKAGE_SEED_PROFILES[wp.id];
       if (profile) {
-        const workAreaSlugs = profile.workAreaSlugs ?? this.calculateAutoWorkAreaAssignments(wp);
-        const workshopAssignments =
-          workAreaSlugs.length > 0
-            ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now)
-            : wp.workshopAssignments;
         const released = isReleasedToShopStatus(profile.status);
         return syncWorkPackageReleasedFlag({
           ...wp,
@@ -254,8 +260,6 @@ export class WorkPackagesService {
           isOnHold: profile.isOnHold ?? false,
           isAtRisk: profile.isAtRisk ?? false,
           progress: profile.progress ?? wp.progress,
-          workAreaSlugs,
-          workshopAssignments,
           departmentStatus: profile.departmentStatus ?? this.seedDemoDepartmentStatus(wp.id),
           seedAssemblyProgress: profile.assemblyProgress ?? wp.seedAssemblyProgress,
           estimatedHoursByWorkArea: {
@@ -278,23 +282,58 @@ export class WorkPackagesService {
         });
       }
 
-      const workAreaSlugs = this.calculateAutoWorkAreaAssignments(wp);
-      const workshopAssignments =
-        workAreaSlugs.length > 0
-          ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now)
-          : [];
       return syncWorkPackageReleasedFlag({
         ...wp,
         status: 'Released to Shop',
         releasedAt: now,
         releasedBy: 'Prototype',
-        workAreaSlugs,
-        workshopAssignments,
         departmentStatus: this.seedDemoDepartmentStatus(wp.id),
         isOnHold: false,
         isAtRisk: false,
       });
     });
+  }
+
+  /**
+   * Route work packages to work areas from materials/tags, splitting when multiple areas match.
+   */
+  private autoRouteAndSplit(packages: WorkPackage[]): WorkPackage[] {
+    const result: WorkPackage[] = [];
+    const now = new Date();
+
+    for (const wp of packages) {
+      const workAreaSlugs = this.calculateAutoWorkAreaAssignments(wp);
+
+      if (workAreaSlugs.length <= 1) {
+        const workshopAssignments =
+          workAreaSlugs.length > 0
+            ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now)
+            : [];
+        result.push(syncWorkPackageReleasedFlag({ ...wp, workAreaSlugs, workshopAssignments }));
+      } else {
+        workAreaSlugs.forEach((slug, index) => {
+          const workshopAssignments = this.deriveWorkshopAssignments(
+            [slug],
+            wp.workshopAssignments,
+            now
+          );
+          result.push(
+            syncWorkPackageReleasedFlag({
+              ...wp,
+              id: `${wp.id}-S${index + 1}`,
+              workAreaSlugs: [slug],
+              workshopAssignments,
+              isSplit: true,
+              splitFromId: wp.id,
+              estimatedHoursByWorkArea: {},
+              updatedAt: now,
+            })
+          );
+        });
+      }
+    }
+
+    return result;
   }
 
   private seedDemoDepartmentStatus(workPackageId: string): WorkPackageDepartmentStatus {
@@ -1216,10 +1255,9 @@ export class WorkPackagesService {
   // ============================================
 
   /**
-   * Split a work package into multiple copies (for assigning to different workshops)
-   * Only available for unassigned WPs. Creates copies with same ID but isSplit flag.
-   * @param id The WP ID to split
-   * @param count Number of splits to create (default 2)
+   * Split a work package into multiple copies (for assigning to different workshops).
+   * - Unsplit WP: creates `count` portions (default 2).
+   * - Existing split portion: adds one more sibling to the group.
    */
   splitWorkPackage(id: string, count: number = 2): Observable<WorkPackage[]> {
     const packages = this.workPackagesSignal();
@@ -1229,34 +1267,77 @@ export class WorkPackagesService {
       return this.simulateDelay([]);
     }
 
-    // Can only split unassigned WPs
-    if (wp.workshopAssignments.length > 0) {
-      return this.simulateDelay([wp]);
+    if (wp.isSplit && wp.splitFromId) {
+      return this.addSplitPortion(wp);
+    }
+
+    const boardWorkAreaSlugs = new Set(this.shopStructure.selectedWorkAreas().map((wa) => wa.slug));
+    if (!canSplitWorkPackageOnBoard(wp, boardWorkAreaSlugs)) {
+      return this.simulateDelay([]);
     }
 
     const now = new Date();
-    const originalId = wp.isSplit ? wp.splitFromId! : wp.id;
+    const originalId = wp.id;
     const splits: WorkPackage[] = [];
 
     for (let i = 0; i < count; i++) {
-      splits.push({
-        ...wp,
-        id: `${originalId}-S${i + 1}`,
-        packageId: wp.packageId,
-        workAreaSlugs: [],
-        isSplit: true,
-        splitFromId: originalId,
-        estimatedHoursByWorkArea: {},
-        updatedAt: now,
-      });
+      splits.push(this.createSplitPortion(wp, originalId, i + 1, now));
     }
 
-    // Remove original and add splits
     const newPackages = packages.filter((p) => p.id !== id);
     newPackages.push(...splits);
     this.workPackagesSignal.set(newPackages);
 
     return this.simulateDelay(splits);
+  }
+
+  /** Add another portion to an existing split group. */
+  private addSplitPortion(wp: WorkPackage): Observable<WorkPackage[]> {
+    const originalId = wp.splitFromId;
+    if (!originalId) {
+      return this.simulateDelay([]);
+    }
+
+    const packages = this.workPackagesSignal();
+    const siblings = packages.filter((p) => p.isSplit && p.splitFromId === originalId);
+    if (siblings.length === 0) {
+      return this.simulateDelay([]);
+    }
+
+    const boardWorkAreaSlugs = new Set(this.shopStructure.selectedWorkAreas().map((wa) => wa.slug));
+    const allUnassignedOnBoard = siblings.every((portion) =>
+      isWorkPackageUnassignedOnBoard(portion, boardWorkAreaSlugs)
+    );
+    if (!allUnassignedOnBoard) {
+      return this.simulateDelay([]);
+    }
+
+    const nextIndex = siblings.length + 1;
+    const now = new Date();
+    const newPortion = this.createSplitPortion(siblings[0], originalId, nextIndex, now);
+    const newPackages = [...packages, newPortion];
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(newPackages.filter((p) => p.isSplit && p.splitFromId === originalId));
+  }
+
+  private createSplitPortion(
+    source: WorkPackage,
+    originalId: string,
+    portionIndex: number,
+    updatedAt: Date
+  ): WorkPackage {
+    return {
+      ...source,
+      id: `${originalId}-S${portionIndex}`,
+      packageId: source.packageId,
+      workAreaSlugs: [],
+      workshopAssignments: [],
+      isSplit: true,
+      splitFromId: originalId,
+      estimatedHoursByWorkArea: {},
+      updatedAt,
+    };
   }
 
   /**

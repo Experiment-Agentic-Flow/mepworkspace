@@ -3,6 +3,7 @@ export * from './lib/utils/work-package-assignable.utils';
 export * from './lib/utils/map-fab-item-to-work-package';
 export * from './lib/utils/apply-work-package-filters';
 export * from './lib/utils/count-active-work-package-filters';
+export * from './lib/utils/order-materials-for-work-area';
 
 // Models
 export * from './lib/models/work-package.model';

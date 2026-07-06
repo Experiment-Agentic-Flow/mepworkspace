@@ -159,8 +159,8 @@
   <dxi-data-grid-column
     dataField="materials"
     caption="Material"
-    [width]="140"
-    [minWidth]="100"
+    [width]="170"
+    [minWidth]="120"
     [allowSorting]="false"
     cellTemplate="materialsTemplate"
   />
@@ -269,7 +269,10 @@
 
   <!-- Materials -->
   <div *dxTemplate="let data of 'materialsTemplate'">
-    <fabui-work-package-materials-cell [materials]="data.data.materials" />
+    <fabui-work-package-materials-cell
+      [materials]="data.data.materials"
+      [workAreaSlug]="data.data.workAreaSlugs?.[0]"
+    />
   </div>
 
   <!-- Groups -->

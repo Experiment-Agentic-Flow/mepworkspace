@@ -77,6 +77,7 @@
         [boardStatusFilters]="boardStatusFilters()"
         [boardStatusShowAll]="isAllBoardStatusFiltersActive()"
         [boardFilterableStatuses]="boardFilterableStatuses"
+        [timeframeDueDateRange]="boardTimeframeDueDateRange()"
         [showCreate]="embedded() && showCreateInCurrentView()"
         (viewModeChange)="onViewModeChange($event)"
         (searchChange)="onSearchChange($event)"
@@ -87,6 +88,7 @@
         (showColumnChooser)="onShowColumnChooser()"
         (boardStatusFilterToggle)="toggleBoardStatusFilter($event)"
         (boardStatusFilterAll)="selectAllBoardStatusFilters()"
+        (timeframeChange)="onTimeframeChange($event)"
         (createClick)="onCreateWorkPackage()"
       />
     }
@@ -148,15 +150,12 @@
           <fabui-work-packages-board
             [workPackages]="boardWorkPackages()"
             [projects]="projects()"
-            [selectedIds]="selectedIds()"
             [hideScrollButtons]="true"
-            (selectionChange)="onSelectionChange($event)"
             (statusChange)="onStatusChange($event)"
             (priorityChange)="onPriorityChange($event)"
             (workAreaChange)="onWorkAreaChange($event)"
             (primaryActivate)="onWorkPackagePrimaryActivate($event)"
-            (splitPackage)="onSplitPackage($event)"
-            (mergePackages)="onMergePackages($event)"
+            (editPortions)="onEditPortions($event)"
             (estimatedHoursChange)="onEstimatedHoursChange($event)"
           />
         }
@@ -195,6 +194,15 @@
     (cancel)="onCancelRelease()"
   />
 }
+
+<!-- Split Work Package Modal -->
+<fabui-manage-portions-modal
+  [workPackage]="portionsModalWp() ?? undefined"
+  [project]="portionsModalProject()"
+  [visible]="showPortionsModal()"
+  (confirm)="onPortionsConfirm()"
+  (cancel)="onPortionsCancel()"
+/>
 
 <!-- Add Group Modal -->
 <fabui-modal

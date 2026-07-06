@@ -103,6 +103,15 @@ function countWpAssemblyChildren(wp: IFabItem): number {
   return children.filter((c) => c.fabItemType === 'assembly').length;
 }
 
+/** Count assemblies linked to this WP from seed registry list or nested wp children. */
+function countAssembliesForWorkPackage(wp: IFabItem, assemblies: IFabItem[]): number {
+  const linked = assemblies.filter(
+    (asm) => asm.workPackageId === wp.id && asm.fabItemType === 'assembly'
+  ).length;
+  const nested = countWpAssemblyChildren(wp);
+  return Math.max(linked, nested);
+}
+
 function sumItemIdsFromChildren(wp: IFabItem): number {
   let total = 0;
   for (const c of wp.children ?? []) {
@@ -110,6 +119,28 @@ function sumItemIdsFromChildren(wp: IFabItem): number {
     total += sumItemIdsFromChildren(c);
   }
   return total;
+}
+
+/** Collect distinct materials from assemblies linked to this WP by workPackageId. */
+function collectMaterialsFromAssemblies(wpId: string, assemblies: IFabItem[]): string[] {
+  const materials = new Set<string>();
+  for (const asm of assemblies) {
+    if (asm.workPackageId === wpId && asm.materials?.length) {
+      asm.materials.forEach((m) => materials.add(m));
+    }
+  }
+  return Array.from(materials);
+}
+
+/** Derive WP materials: explicit WP-level + rolled-up from linked assemblies, falling back to name prefix. */
+function rollupMaterials(wp: IFabItem, assemblies: IFabItem[]): string[] {
+  const wpLevel = wp.materials ?? [];
+  const fromAssemblies = collectMaterialsFromAssemblies(wp.id, assemblies);
+  const combined = new Set([...wpLevel, ...fromAssemblies]);
+  if (combined.size > 0) {
+    return Array.from(combined);
+  }
+  return deriveMaterialsFromName(wp.name);
 }
 
 function derivePackageId(wp: IFabItem): string {
@@ -124,7 +155,11 @@ const now = () => new Date();
 /**
  * Map viewer fabrication `IFabItem` (wp) to Corsa-shaped work package list row.
  */
-export function mapFabItemToCorsaWorkPackage(wp: IFabItem, corsaProjectId: string): FabMappedWorkPackage {
+export function mapFabItemToCorsaWorkPackage(
+  wp: IFabItem,
+  corsaProjectId: string,
+  assemblies: IFabItem[] = [],
+): FabMappedWorkPackage {
   if (wp.fabItemType !== 'wp') {
     throw new Error('mapFabItemToCorsaWorkPackage expects fabItemType "wp"');
   }
@@ -149,13 +184,13 @@ export function mapFabItemToCorsaWorkPackage(wp: IFabItem, corsaProjectId: strin
     dueDate: needBy,
     vdcDueDate: wp.vdcDueDate,
     fabricationStartDate: wp.fabricationStartDate ?? wp.startDate,
-    assemblyCount: countWpAssemblyChildren(wp),
+    assemblyCount: countAssembliesForWorkPackage(wp, assemblies),
     progress: 0,
     completedItems: 0,
     totalItems: sumItemIdsFromChildren(wp),
     tags: wp.tags ?? [],
     workAreaSlugs: [],
-    materials: ((wp.materials?.length ? wp.materials : deriveMaterialsFromName(wp.name)) as FabMappedWorkPackage['materials']),
+    materials: ((rollupMaterials(wp, assemblies)) as FabMappedWorkPackage['materials']),
     createdAt: wp.createdDate ?? now(),
     updatedAt: wp.createdDate ?? now(),
     notes: undefined,

@@ -19,12 +19,11 @@
         </div>
 
         <div class="filter-toolbar-trailing">
-          <span class="count-text">
-            @if (totalItemCount() > 0) {
-              Showing {{ filteredItemCount() }} of {{ totalItemCount() }} items
-            } @else {
-              {{ filteredItemCount() }} items
-            }
+          <span
+            class="count-text"
+            [attr.aria-label]="formatFilterCountAriaLabel(filteredItemCount(), totalItemCount(), 'items')"
+          >
+            {{ formatFilterCountDisplay(filteredItemCount(), totalItemCount()) }}
           </span>
 
           <modus-wc-button

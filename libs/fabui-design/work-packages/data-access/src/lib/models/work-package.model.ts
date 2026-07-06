@@ -219,6 +219,30 @@ export interface WorkPackage {
 /** Map key for estimated hours on work packages in the Unassigned column. */
 export const UNASSIGNED_ESTIMATED_HOURS_KEY = '_unassigned';
 
+/** Work-area slugs on a WP that belong to the currently selected prioritize-board workshop. */
+export function getBoardAssignedWorkAreaSlugs(
+  workPackage: WorkPackage,
+  boardWorkAreaSlugs: ReadonlySet<string>
+): string[] {
+  return workPackage.workAreaSlugs?.filter((slug) => boardWorkAreaSlugs.has(slug)) ?? [];
+}
+
+/** True when the WP has no work-area assignment for the selected workshop (prioritize board unassigned column). */
+export function isWorkPackageUnassignedOnBoard(
+  workPackage: WorkPackage,
+  boardWorkAreaSlugs: ReadonlySet<string>
+): boolean {
+  return getBoardAssignedWorkAreaSlugs(workPackage, boardWorkAreaSlugs).length === 0;
+}
+
+/** Whether a WP can be split on the prioritize board (unassigned for current workshop, not already split). */
+export function canSplitWorkPackageOnBoard(
+  workPackage: WorkPackage,
+  boardWorkAreaSlugs: ReadonlySet<string>
+): boolean {
+  return !workPackage.isSplit && isWorkPackageUnassignedOnBoard(workPackage, boardWorkAreaSlugs);
+}
+
 /** Read estimated hours for a work area column (or unassigned when slug is omitted). */
 export function getEstimatedHoursForArea(workPackage: WorkPackage, workAreaSlug?: string): number {
   const map = workPackage.estimatedHoursByWorkArea ?? {};
@@ -309,6 +333,49 @@ export function syncWorkPackageReleasedFlag(workPackage: WorkPackage): WorkPacka
     ...workPackage,
     isReleasedToShop: isReleasedToShopStatus(workPackage.status),
   };
+}
+
+/** Assembly completion summary for compact kanban cards. */
+export interface WorkPackageAssemblyProgress {
+  completed: number;
+  total: number;
+  percent: number;
+}
+
+/** Fallback assembly progress from work package fields (seed data, assemblies, or items). */
+export function getWorkPackageAssemblyProgressSummary(
+  workPackage: WorkPackage
+): WorkPackageAssemblyProgress {
+  if (workPackage.seedAssemblyProgress) {
+    const { completed, total } = workPackage.seedAssemblyProgress;
+    return {
+      completed,
+      total,
+      percent: total > 0 ? Math.round((completed / total) * 100) : 0,
+    };
+  }
+
+  if (workPackage.assemblyCount > 0) {
+    const total = workPackage.assemblyCount;
+    const completed = workPackage.status === 'Completed' ? total : 0;
+    return {
+      completed,
+      total,
+      percent: total > 0 ? Math.round((completed / total) * 100) : 0,
+    };
+  }
+
+  if (workPackage.totalItems > 0) {
+    const total = workPackage.totalItems;
+    const completed = workPackage.completedItems;
+    return {
+      completed,
+      total,
+      percent: Math.round((completed / total) * 100),
+    };
+  }
+
+  return { completed: 0, total: 1, percent: 0 };
 }
 
 /**
