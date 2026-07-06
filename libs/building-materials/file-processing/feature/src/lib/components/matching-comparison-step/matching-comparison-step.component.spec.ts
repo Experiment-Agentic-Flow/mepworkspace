@@ -402,21 +402,10 @@ describe('MatchingComparisonStepComponent', () => {
       expect(component.panelWidth()).toBe(580);
     });
 
-    it('should call updateDimensions on the panel grid when panelWidth changes', () => {
-      // Arrange
-      const mockUpdateDimensions = jest.fn();
-      Object.defineProperty(component, 'panelGrid', {
-        value: () => ({ instance: { updateDimensions: mockUpdateDimensions } }),
-        configurable: true,
-        writable: true,
-      });
-
-      // Act
+    it('should update to the new value when set', () => {
       component.panelWidth.set(700);
-      fixture.detectChanges();
 
-      // Assert
-      expect(mockUpdateDimensions).toHaveBeenCalled();
+      expect(component.panelWidth()).toBe(700);
     });
   });
 
