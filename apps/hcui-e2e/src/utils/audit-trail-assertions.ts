@@ -21,6 +21,13 @@ export type AuditTrailGridLike = {
     description: string,
     fields: readonly string[]
   ) => Promise<Record<string, string> | null>;
+  getAllVisibleFieldsForGrid: (
+    scope: "parent" | "detail"
+  ) => Promise<string[]>;
+  getDetailRowCellValuesForRow: (
+    description: string,
+    fields: readonly string[]
+  ) => Promise<Record<string, string> | null>;
 };
 
 /**
@@ -174,5 +181,263 @@ export async function assertRowFieldValuesForDescription(
       { timeout: 60_000 }
     )
     .toEqual({ found: sortedExpected.length, values: sortedExpected });
+}
+
+/* ─── Dynamic audit-trail row verifier ──────────────────────────────────────
+ * Shared implementation used by graphical-assembly-takeoff.spec.ts,
+ * trimble-assemblies-drilldown-takeoff.spec.ts, and
+ * graphical-assemblies-drilldown-takeoff.spec.ts.
+ *
+ * Discovers every rendered `data-test-field`, looks up each value on the
+ * API record (top-level or dot-path), and applies a type-aware comparison.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Whitespace-normalised comparison helper. Mirrors
+ * `AuditTrailGridPage.normalizeCellText` without importing that class,
+ * keeping this module free of circular-import risk.
+ */
+function normalizeCellText(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+/** Comparison diff entry produced by {@link verifyRowAgainstApi}. */
+export interface FieldDiff {
+  readonly field: string;
+  readonly apiValue: unknown;
+  readonly cellText: string;
+  readonly reason: string;
+}
+
+/** Walk a dot-path into a record, returning `undefined` on any miss. */
+function getByPath(
+  obj: Record<string, unknown>,
+  path: string
+): unknown {
+  return path.split(".").reduce<unknown>((acc, key) => {
+    if (acc == null || typeof acc !== "object") return undefined;
+    return (acc as Record<string, unknown>)[key];
+  }, obj);
+}
+
+/**
+ * Flatten a (possibly nested) object into a dot-path map. Arrays and
+ * `null` are stored as-is at their path.
+ */
+function flattenApiObject(
+  obj: Record<string, unknown>
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const visit = (value: unknown, prefix: string): void => {
+    if (
+      value == null ||
+      typeof value !== "object" ||
+      Array.isArray(value)
+    ) {
+      if (prefix !== "") out[prefix] = value;
+      return;
+    }
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      visit(v, prefix === "" ? k : `${prefix}.${k}`);
+    }
+  };
+  visit(obj, "");
+  return out;
+}
+
+/**
+ * Returns `true` for `""`, `"0"`, `"0.00"`, `"0,00"`, etc. — absorbs the
+ * difference between "the API said null" and "the UI rendered numeric zero".
+ */
+function looksLikeNullOrZero(text: string): boolean {
+  if (text === "") return true;
+  const stripped = text.replace(/,/g, "");
+  const num = Number(stripped);
+  return Number.isFinite(num) && Math.abs(num) < 0.005;
+}
+
+/** Options accepted by {@link verifyRowAgainstApi}. */
+export interface DynamicVerifyOpts {
+  readonly auditTrail: AuditTrailGridLike;
+  readonly apiRecord: Record<string, unknown>;
+  readonly scope: "parent" | "detail";
+  readonly rowIdentifierValue: string;
+  readonly skipFields?: ReadonlySet<string>;
+  readonly derivedFields?: Record<
+    string,
+    (api: Record<string, unknown>) => unknown
+  >;
+  /**
+   * Pre-snapshotted cell map for this row. When provided the verifier skips
+   * the description-based lookup and uses these cells directly — the correct
+   * path for positional (duplicate-description-safe) pairing.
+   */
+  readonly preSnapshotCells?: Readonly<Record<string, string>>;
+  /** Per-call poll budget. Default 60 000 ms. */
+  readonly timeout?: number;
+  readonly contextLabel: string;
+}
+
+/**
+ * Dynamic audit-trail row verifier.
+ *
+ * Discovers every rendered `data-test-field` on the given grid scope,
+ * looks up each value on the API record (top-level or dot-path), and
+ * applies a type-aware comparison. Returns a structured diff list per
+ * poll iteration so `expect.poll().toEqual([])` surfaces every mismatch
+ * in one shot with per-column detail.
+ */
+export async function verifyRowAgainstApi(
+  opts: DynamicVerifyOpts
+): Promise<void> {
+  const {
+    auditTrail,
+    apiRecord,
+    scope,
+    rowIdentifierValue,
+    skipFields = new Set<string>(),
+    derivedFields = {},
+    timeout = 60_000,
+    contextLabel,
+    preSnapshotCells,
+  } = opts;
+
+  await expect
+    .poll(
+      async () =>
+        (await auditTrail.getAllVisibleFieldsForGrid(scope)).length,
+      {
+        timeout: 30_000,
+        message:
+          `[${contextLabel}] The ${scope} audit-trail grid never rendered ` +
+          `any columns within 30s.`,
+      }
+    )
+    .toBeGreaterThan(0);
+
+  const flatApi = flattenApiObject(apiRecord);
+  for (const [field, deriveFn] of Object.entries(derivedFields)) {
+    flatApi[field] = deriveFn(apiRecord);
+  }
+
+  const TOLERANCE = 0.005;
+  let lastDiscoveredFields: readonly string[] = [];
+  let lastEligibleFields: readonly string[] = [];
+  let lastComparedFields: readonly string[] = [];
+  let lastSkippedFields: readonly string[] = [];
+
+  await expect
+    .poll(
+      async () => {
+        const allFields = await auditTrail.getAllVisibleFieldsForGrid(scope);
+        const fieldsToVerify = allFields.filter((f) => !skipFields.has(f));
+        lastDiscoveredFields = allFields;
+        lastEligibleFields = fieldsToVerify;
+        const comparedThisIteration: string[] = [];
+        const skippedThisIteration: string[] = [];
+
+        const snapshot =
+          preSnapshotCells !== undefined
+            ? (preSnapshotCells as Record<string, string>)
+            : scope === "parent"
+            ? await auditTrail.getCellValuesForRow(
+                rowIdentifierValue,
+                fieldsToVerify
+              )
+            : await auditTrail.getDetailRowCellValuesForRow(
+                rowIdentifierValue,
+                fieldsToVerify
+              );
+        if (snapshot === null) return null;
+
+        const diffs: FieldDiff[] = [];
+        for (const field of fieldsToVerify) {
+          const apiValue = Object.prototype.hasOwnProperty.call(flatApi, field)
+            ? flatApi[field]
+            : getByPath(apiRecord, field);
+          const cellNorm = normalizeCellText(snapshot[field] ?? "");
+
+          if (apiValue === undefined) {
+            skippedThisIteration.push(field);
+            continue;
+          }
+          if (Array.isArray(apiValue)) {
+            skippedThisIteration.push(field);
+            continue;
+          }
+          if (apiValue === null) {
+            if (!looksLikeNullOrZero(cellNorm)) {
+              diffs.push({
+                field,
+                apiValue,
+                cellText: cellNorm,
+                reason: "api-null-but-cell-nonzero",
+              });
+            }
+            comparedThisIteration.push(field);
+            continue;
+          }
+          if (typeof apiValue === "string") {
+            const apiNorm = normalizeCellText(apiValue);
+            if (apiNorm !== cellNorm) {
+              diffs.push({
+                field,
+                apiValue: apiNorm,
+                cellText: cellNorm,
+                reason: "string-mismatch",
+              });
+            }
+            comparedThisIteration.push(field);
+            continue;
+          }
+          if (typeof apiValue === "number") {
+            const stripped = cellNorm.replace(/,/g, "");
+            const cellNum = stripped === "" ? 0 : Number(stripped);
+            if (
+              !Number.isFinite(cellNum) ||
+              Math.abs(apiValue - cellNum) > TOLERANCE
+            ) {
+              diffs.push({
+                field,
+                apiValue,
+                cellText: cellNorm,
+                reason: `number-mismatch (tolerance=${TOLERANCE})`,
+              });
+            }
+            comparedThisIteration.push(field);
+            continue;
+          }
+          if (typeof apiValue === "boolean") {
+            skippedThisIteration.push(field);
+            continue;
+          }
+          skippedThisIteration.push(field);
+        }
+        lastComparedFields = comparedThisIteration;
+        lastSkippedFields = skippedThisIteration;
+        return diffs;
+      },
+      {
+        timeout,
+        message:
+          `[${contextLabel}] Dynamic audit-trail row verification did not converge. ` +
+          `The poll either returned null (row not resolvable in the snapshot) or a ` +
+          `non-empty diff array. Each diff entry names the column, the API value, the ` +
+          `rendered cell text, and the reason category.`,
+      }
+    )
+    .toEqual([]);
+
+  console.log(
+    `[${contextLabel}] coverage: ` +
+      `discovered=${lastDiscoveredFields.length}, ` +
+      `eligible_after_skip_list=${lastEligibleFields.length}, ` +
+      `compared_against_api=${lastComparedFields.length}, ` +
+      `skipped_no_comparable_value=${lastSkippedFields.length} ` +
+      `[${lastSkippedFields.join(", ") || "—"}], ` +
+      `caller_skip_list=${[...skipFields].length} ` +
+      `[${[...skipFields].join(", ")}]. ` +
+      `Compared fields: ${lastComparedFields.join(", ")}.`
+  );
 }
 
