@@ -708,3 +708,26 @@ export interface DisplaybleDistributionBoard extends ViewDistributionBoard{
   diversityBreakdownByPhaseDisplayName?: string | null;
   demandThresholdDisplayName?: string | null;
 }
+
+export interface ApplyResponseForMultipleDistributionBoards {
+  // Whether the overall apply operation succeeded.
+  success: boolean;
+
+  // General messages from the apply operation.
+  messages: string[];
+
+  // Warnings keyed by load ID.
+  warningsByLoadId: { [loadId: string]: string[] };
+
+  // Errors keyed by load ID.
+  errorsByLoadId: { [loadId: string]: string[] };
+
+  // Load IDs that were successfully updated.
+  updatedLoadIds: string[];
+
+  // Load IDs that failed to update.
+  failedLoadIds: string[];
+
+  // Event IDs to emit back to the host application.
+  eventIds: string[];
+}

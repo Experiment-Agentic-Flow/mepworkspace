@@ -90,3 +90,6 @@ export const selectExtraInfo = createSelector(selectBulkEditState, (state: BulkE
 // Bulk edit Distribution Boards selectors
 export const selectBulkDistributionBoards = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkDistributionBoards);
 export const selectBulkDistributionBoardsLoaded = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkDistributionBoardsLoaded);
+export const selectBatchApplyingDistributionBoards = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyingDistributionBoards);
+export const selectBatchUpdatingDistributionBoards = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdatingDistributionBoards);
+

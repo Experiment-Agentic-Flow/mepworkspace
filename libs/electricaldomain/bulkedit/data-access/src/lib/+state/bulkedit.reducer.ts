@@ -1,7 +1,20 @@
 import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BulkEditCableRowOptions, BulkEditEntity, BulkEditExtraInfo, BulkEditLoadRowOptions, BulkEditProtectiveDeviceRowOptions, CustomColumn, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from './bulkedit.models';
+import { ApplyResponseForMultipleCables,
+   ApplyResponseForMultipleLoads,
+   ApplyResponseForMultipleProtectiveDevices, 
+   ApplyResponseForMultipleDistributionBoards,
+   BulkEditCableRowOptions,
+    BulkEditEntity,
+     BulkEditExtraInfo,
+      BulkEditLoadRowOptions,
+       BulkEditProtectiveDeviceRowOptions,
+        CustomColumn, 
+   DisplayableDeviceCombination,
+    DisplayableViewCable,
+     DisplayableViewLoad, 
+     } from './bulkedit.models';
 import { Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
@@ -65,9 +78,13 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkLoadsError?: string | null;
 
   // Bulk Distribution Boards
+  batchUpdatingDistributionBoards: boolean;
+  batchApplyingDistributionBoards: boolean;
   bulkDistributionBoards: DisplayableDistributionBoard[];
   bulkDistributionBoardsLoaded: boolean;
   bulkDistributionBoardsError?: string | null;
+  batchApplyDistributionBoardsError?: string | null;
+  batchApplyDistributionBoardsResponse?: ApplyResponseForMultipleDistributionBoards | null;
 
   // Per-row cached load options, keyed by load ID
   loadRowOptions: { [loadId: string]: BulkEditLoadRowOptions };
@@ -133,6 +150,10 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   regulation: null,
   bulkDistributionBoards: [],
   bulkDistributionBoardsLoaded: false,
+  batchUpdatingDistributionBoards: false,
+  batchApplyingDistributionBoards: false,
+  batchApplyDistributionBoardsError: null,
+  batchApplyDistributionBoardsResponse: null,
 });
 
 const reducer = createReducer(
@@ -492,6 +513,7 @@ const reducer = createReducer(
       },
     },
   })),
+  
 
   on(BulkEditActions.updateBulkLoadRow, (state, { loadId, changes }) => ({
     ...state,
@@ -663,6 +685,33 @@ const reducer = createReducer(
     extraColumnsValues: values,
 
   })),
+  on(BulkEditActions.batchUpdateDistributionBoards, (state) => ({
+    ...state,
+    batchUpdatingDistributionBoards: true,
+  })),
+  on(BulkEditActions.batchUpdateDistributionBoardsSuccess, (state) => ({
+    ...state,
+    batchUpdatingDistributionBoards: false,
+  })),
+  on(BulkEditActions.batchUpdateDistributionBoardsFailure, (state, { error }) => ({
+    ...state,
+    batchUpdatingDistributionBoards: false,
+    bulkDistributionBoardsError: error,
+  })),
+  on(BulkEditActions.batchApplyDistributionBoards, (state) => ({
+    ...state,
+    batchApplyingDistributionBoards: true,
+  })),
+  on(BulkEditActions.batchApplyDistributionBoardsSuccess, (state) => ({
+    ...state,
+    batchApplyingDistributionBoards: false,
+  })),
+  on(BulkEditActions.batchApplyDistributionBoardsFailure, (state, { error }) => ({
+    ...state,
+    batchApplyingDistributionBoards: false,
+    bulkDistributionBoardsError: error,
+  })),
+
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {
