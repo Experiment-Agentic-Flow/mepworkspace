@@ -197,6 +197,12 @@ export type AppFixtures = {
    */
   takeoffApi: Takeoff;
   /**
+   * Pre-configured helper that creates a new estimate and immediately seeds
+   * it with a Trade Service line item via API. Use this helper directly in
+   * tests instead of through a custom fixture.
+   */
+  // estimateWithTakeoffItemApi: EstimateWithTakeoffItem;
+  /**
    * Pre-configured Custom Libraries API client (List Management service)
    * authenticated with the current session's Bearer token.
    *

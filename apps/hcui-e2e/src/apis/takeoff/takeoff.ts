@@ -201,15 +201,14 @@ export class Takeoff {
       measureType:
         attributes["measureType"] != null
           ? String(attributes["measureType"])
-          : undefined,
+          : "count",
       material:
         attributes["material"] != null
           ? String(attributes["material"])
           : undefined,
       installationType:
         product["installationType"] != null
-          ? String(product["installationType"])
-          : undefined,
+          ? String(product["installationType"]) : undefined,
       color:
         attributes["color"] != null ? String(attributes["color"]) : undefined,
       finish:
@@ -219,6 +218,8 @@ export class Takeoff {
           ? String(product["manufacturerName"])
           : undefined,
       discountMultiplier: 1,
+      priceQuantity: 1,
+      laborQuantity: 1,
       origin: "Manual",
     };
   }
