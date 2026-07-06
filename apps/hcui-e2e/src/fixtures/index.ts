@@ -194,7 +194,6 @@ export type AppFixtures = {
    * tests instead of through a custom fixture.
    */
   // TODO(HON-38725): wire up `estimateWithTakeoffItemApi` fixture when needed.
-  // estimateWithTakeoffItemApi: EstimateWithTakeoffItem;
   /**
    * Pre-configured Custom Libraries API client (List Management service)
    * authenticated with the current session's Bearer token.
