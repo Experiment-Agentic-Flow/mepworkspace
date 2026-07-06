@@ -2,12 +2,11 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { Component, provideZoneChangeDetection, Renderer2 } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
-import { of, BehaviorSubject, Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { NavigationEnd, Router, RouterModule, Routes } from '@angular/router';
+import { Router, RouterModule, Routes } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -16,11 +15,8 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { SpinnerComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { MockService } from 'ng-mocks';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { ROUTE_PATHS } from './app.constants';
 import { environment } from '../environments/environment';
-import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
 import {
   CommunicationStatusChangedPayload,
   ConnectionStatus,
@@ -31,8 +27,6 @@ import {
 } from '@hcworkspace/ecui/utils-common';
 import * as wijmoInput from '@mescius/wijmo.input';
 
-let spinnerStateSubject: BehaviorSubject<boolean>;
-let customerLoadedSubject: BehaviorSubject<boolean>;
 let sessionTokenSubject: BehaviorSubject<SessionToken | null>;
 let isLogRocketEnabledSubject: BehaviorSubject<boolean>;
 let sessionAcquiredSubject: BehaviorSubject<boolean>;
@@ -52,24 +46,6 @@ let multiWindowManagerStub: {
   promoteToParent: jest.Mock;
   registerAsListener: jest.Mock;
   unregister: jest.Mock;
-};
-
-const companySetupFacadeStub = <any>{
-  get selectShowSpinner$() {
-    return spinnerStateSubject.asObservable();
-  },
-};
-
-const customerFacadeStub = {
-  get loaded$() {
-    return customerLoadedSubject.asObservable();
-  },
-  get error$() {
-    return of();
-  },
-  get customer$() {
-    return of({ accountName: 'Test Company' });
-  },
 };
 
 const estimatesFacadeStub = <any>{
@@ -104,8 +80,6 @@ describe('AppComponent', () => {
     jest.resetAllMocks();
     let localStorageState: Record<string, string> = {};
 
-    spinnerStateSubject = new BehaviorSubject<boolean>(false);
-    customerLoadedSubject = new BehaviorSubject<boolean>(true);
     sessionTokenSubject = new BehaviorSubject<SessionToken | null>(null);
     isLogRocketEnabledSubject = new BehaviorSubject<boolean>(false);
     sessionAcquiredSubject = new BehaviorSubject<boolean>(true);
@@ -179,11 +153,9 @@ describe('AppComponent', () => {
       providers: [
         Store,
         provideHttpClient(),
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: MultiWindowManager, useValue: multiWindowManagerStub },
-        { provide: CompanySetupFacade, useFactory: () => companySetupFacadeStub },
         {
           provide: MepAuthenticateFacade,
           useFactory: () => mepAuthenticateFacadeStub,
@@ -213,11 +185,6 @@ describe('AppComponent', () => {
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    // Reset the spinner state between tests
-    spinnerStateSubject.next(false);
   });
 
   describe('component creation', () => {
@@ -504,134 +471,6 @@ describe('AppComponent', () => {
 
       // Verify the effects of the message
       expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
-    });
-  });
-
-  describe('importInProgress$', () => {
-    it('should initialize with the value from companySetupFacade.selectShowSpinner$', () => {
-      spinnerStateSubject.next(true);
-
-      // Act
-      fixture = TestBed.createComponent(AppComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      // Assert
-      let actualValue: boolean | undefined;
-      component.importInProgress$.pipe(take(1)).subscribe(value => {
-        actualValue = value;
-      });
-      expect(actualValue).toBe(true);
-    });
-
-    it('should reflect changes from companySetupFacade.selectShowSpinner$', () => {
-      spinnerStateSubject.next(false);
-
-      // Act
-      fixture = TestBed.createComponent(AppComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      // Assert - Initial value
-      let initialValue: boolean | undefined;
-      component.importInProgress$.pipe(take(1)).subscribe(value => {
-        initialValue = value;
-      });
-      expect(initialValue).toBe(false);
-
-      // Act - Change the value
-      spinnerStateSubject.next(true);
-
-      // Assert - Updated value
-      let updatedValue: boolean | undefined;
-      component.importInProgress$.pipe(take(1)).subscribe(value => {
-        updatedValue = value;
-      });
-      expect(updatedValue).toBe(true);
-    });
-
-    it('should set startupLoading$ to false when startup dependencies are ready', () => {
-      // Arrange
-      spinnerStateSubject.next(false);
-      customerLoadedSubject.next(true);
-      sessionAcquiredSubject.next(true);
-
-      // Act
-      const localFixture = TestBed.createComponent(AppComponent);
-      const subject = localFixture.componentInstance;
-      localFixture.detectChanges();
-
-      // Assert
-      let actualValue: boolean | undefined;
-      subject.startupLoading$.pipe(take(1)).subscribe((value) => {
-        actualValue = value;
-      });
-      expect(actualValue).toBe(false);
-    });
-
-    it('should set startupLoading$ to true when customer data is not loaded', () => {
-      // Arrange
-      spinnerStateSubject.next(false);
-      customerLoadedSubject.next(false);
-      sessionAcquiredSubject.next(true);
-
-      // Act
-      const localFixture = TestBed.createComponent(AppComponent);
-      const subject = localFixture.componentInstance;
-      localFixture.detectChanges();
-
-      // Assert
-      let actualValue: boolean | undefined;
-      subject.startupLoading$.pipe(take(1)).subscribe((value) => {
-        actualValue = value;
-      });
-      expect(actualValue).toBe(true);
-    });
-  });
-
-  describe('isCustomersPage', () => {
-    it('should be initialized as false', () => {
-      // Act
-      fixture = TestBed.createComponent(AppComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      // Assert
-      expect(component.isCustomersPage).toBe(false);
-    });
-
-    it('should be set to true when navigating to customers route', () => {
-      // Arrange
-      const router = TestBed.inject(Router);
-      const navigationEndEvent = new NavigationEnd(1, `/${ROUTE_PATHS.CUSTOMERS}`, `/${ROUTE_PATHS.CUSTOMERS}`);
-
-      // Act
-      const eventsPipe = jest.spyOn(router.events, 'pipe').mockReturnValue(of(navigationEndEvent));
-
-      fixture = TestBed.createComponent(AppComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      // Assert
-      expect(eventsPipe).toHaveBeenCalled();
-      expect(component.isCustomersPage).toBe(true);
-    });
-
-    it('should remain false when navigating to other pages', () => {
-      // Arrange
-      const router = TestBed.inject(Router);
-      const navigationEndEvent = new NavigationEnd(1, '/estimates', '/estimates');
-
-      // Act
-      const eventsPipe = jest.spyOn(router.events, 'pipe').mockReturnValue(of(navigationEndEvent));
-
-      fixture = TestBed.createComponent(AppComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      // Assert
-      expect(eventsPipe).toHaveBeenCalled();
-      expect(component.isCustomersPage).toBe(false);
     });
   });
 

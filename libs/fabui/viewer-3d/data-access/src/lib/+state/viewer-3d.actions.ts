@@ -1,0 +1,34 @@
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
+import { Fab3DGuidRef, Fab3DMaterial } from '../fab-3d-viewer-contract';
+
+/**
+ * Viewer-3D actions, split into two disjoint families to prevent feedback loops:
+ *  - COMMANDS (host -> viewer): handled by effects -> Viewer3DService -> controller.
+ *    They NEVER write selection state.
+ *  - NOTIFICATIONS (viewer -> host): dispatched by Viewer3DService from element
+ *    events. They write state but NEVER call the controller.
+ */
+export const Viewer3DActions = createActionGroup({
+  source: 'Viewer3D',
+  events: {
+    // -- commands --
+    'Set Selection': props<{ refs: Fab3DGuidRef[] }>(),
+    'Add To Selection': props<{ refs: Fab3DGuidRef[] }>(),
+    'Clear Selection': emptyProps(),
+    Colorize: props<{ refs: Fab3DGuidRef[]; material: Fab3DMaterial }>(),
+    'Reset Colors': props<{ refs: Fab3DGuidRef[] }>(),
+    'Reset All Colors': emptyProps(),
+    'Set Visibility': props<{ refs: Fab3DGuidRef[]; visible: boolean }>(),
+    'Set Model Opacity': props<{ modelId: string; opacity: number }>(),
+    'Load Model': props<{ modelId: string }>(),
+    'Unload Model': props<{ modelId: string }>(),
+    'Fit To View': props<{ target?: string | Fab3DGuidRef[] }>(),
+    'Fit To Selection': emptyProps(),
+
+    // -- notifications --
+    'Viewer Ready': props<{ apiVersion: string }>(),
+    'Viewer Selection Changed': props<{ refs: Fab3DGuidRef[] }>(),
+    'Model Loaded': props<{ modelId: string }>(),
+    'Model Error': props<{ modelId: string; error: string }>(),
+  },
+});
