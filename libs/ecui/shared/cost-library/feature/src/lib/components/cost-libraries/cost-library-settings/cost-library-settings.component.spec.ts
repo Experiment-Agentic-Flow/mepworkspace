@@ -40,17 +40,14 @@ describe('CostLibrarySettingsComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let mockFeatureFlagSignal = signal(false);
 
-  const costLibraryServiceStub = <any>{
-
-    update(id, patch) {
-      return of([]);
-    },
-    get() {
-      return of([]);
-    }
-  };
+  let costLibraryServiceStub: any;
 
   beforeEach(async() => {
+    jest.resetAllMocks();
+    costLibraryServiceStub = {
+      update(id, patch) { return of([]); },
+      get() { return of([]); }
+    };
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => mockFeatureFlagSignal,
     });

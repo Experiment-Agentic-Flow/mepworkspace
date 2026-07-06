@@ -212,7 +212,6 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     this.assembliesFacade.createAssemblyError$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
       if (error && error["status"] !== 404) {
-        console.log('Error duplicating assembly', error);
         this.showSnackbar(
           this.translation.translate('costLibrary.assembliesContainer.duplicateFailure'),
           SnackbarEntryActionType.None,

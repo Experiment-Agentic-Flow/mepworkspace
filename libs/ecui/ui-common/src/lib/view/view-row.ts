@@ -116,7 +116,7 @@ export class ViewRow extends wjRow {
     return row != undefined && !ViewRow.isDummyRow(row) && !ViewRow.isGroupRow(row);
   }
 
-  public static isDataItemRow(row: {dataItem: object}): boolean {
+  public static isDataItemRow(row: {dataItem: object} | undefined): boolean {
     return row != undefined && !ViewRow.isDummyRow(row) && row.dataItem != undefined;
   }
 

@@ -2,7 +2,7 @@ import { FormulaMetaData, FormulaMetaDataDto, Variable } from '@hcworkspace/ecui
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyMember } from '../viewmodel/assembly-member'
 import { AssemblyDto } from '../assembly';
-import { AssemblyMemberDto } from '../assembly-member';
+import { AssemblyMemberDto } from '../assembly-member-dto';
 
 export class Assembly {
   id: string;
