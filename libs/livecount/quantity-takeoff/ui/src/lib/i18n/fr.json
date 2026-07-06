@@ -45,6 +45,13 @@
     "quantityProperties": "Propriétés de quantité",
     "descriptiveProperties": "Propriétés descriptives"
   },
+  "mergeTakeoffDialog": {
+    "dialogTitle": "Fusionner les éléments de métré",
+    "mergeInto": "Fusionner dans",
+    "description": "Fusionnez les éléments de métré sélectionnés dans un élément existant ou créez-en un nouveau.",
+    "cancel": "Annuler",
+    "merge": "Fusionner"
+  },
   "mergeProperty": {
     "mergePropertiesHeader": "Fusionner les propriétés",
     "description": "Sélectionnez les propriétés ci-dessous que vous souhaitez fusionner. Seuls les types de propriétés correspondants peuvent être fusionnés.",

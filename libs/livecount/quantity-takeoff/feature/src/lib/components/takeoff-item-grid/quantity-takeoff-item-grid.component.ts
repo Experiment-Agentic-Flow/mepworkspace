@@ -90,6 +90,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild('dividerTemplate', { static: true }) dividerTemplate: TemplateRef<any>;
   @ViewChild('defineTakeoffItemsButton', { static: true }) defineTakeoffItemsButtonTemplate: TemplateRef<any>;
   @ViewChild('threeDViewToggle', { static: true }) threeDViewToggleTemplate: TemplateRef<any>;
+  @ViewChild('mergeTakeoffItemsButton', { static: true }) mergeTakeoffItemsButtonTemplate: TemplateRef<any>;
 
   gridOptions: MEPGridOptions;
   private isTakeoffItemsAvailable = new BehaviorSubject<boolean>(false);
@@ -1302,10 +1303,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         ),
       },
       {
-        ...defaultCustomButtonToolbarItem,
+        ...defaultCustomHtmlToolbarItem,
         id: 'mergeTakeoffItemsButton',
         location: 'before',
-        imageSrc: 'assets/images/Merge_Takeoff_Items.svg',
+        htmlTemplateRef: this.mergeTakeoffItemsButtonTemplate,
         disableItem$: this.isMergeDisabled$(),
         tooltipText$: this.isMergeDisabled$().pipe(
           map((isDisabled) =>
