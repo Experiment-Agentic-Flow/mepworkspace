@@ -731,7 +731,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
       container.textContent = '';
       container.title = value;
-
+container.addEventListener('mouseenter', () => {
+        container.title = span.scrollWidth > container.clientWidth ? value : '';
+      });
       const span = document.createElement('span');
       span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
       span.textContent = value;
