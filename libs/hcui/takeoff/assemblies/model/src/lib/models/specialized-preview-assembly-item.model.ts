@@ -4,10 +4,9 @@ import { AssemblyItem } from './assembly-item.model';
 export interface SpecializedPreviewAssemblyItem extends AssemblyItem {
   assemblyCategory?: AssemblyCategory;
   count?: number;
+  length?: number;
   lengthAddition?: number;
   parallelRuns?: number;
   runsToFill?: number;
   lengthMultiplier?: number;
-  wireAllowance?: number;
-  totalPrice?: number;
 }

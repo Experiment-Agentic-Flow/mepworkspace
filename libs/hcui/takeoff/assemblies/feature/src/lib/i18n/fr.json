@@ -31,7 +31,7 @@
       "length": "Longueur",
       "labor": "Main d'œuvre (h)",
       "lengthMultiplier": "# Conducteurs",
-      "wireAllowance": "Allocation de fil (ft)",
+      "lengthAddition": "Allocation de fil (ft)",
       "runsToFill": "# runs à remplir",
       "parallelRuns": "Runs parallèles"
     },

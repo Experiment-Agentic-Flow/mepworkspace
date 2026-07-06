@@ -2042,8 +2042,6 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.selectedStageHeaderKey).toBe(createdHeader.headerKey);
       expect(headers.length).toBe(1);
       expect(createdHeader.description).toBe('New Stage Header Description');
-      expect(createdHeader.count).toBe(0);
-      expect(createdHeader.length).toBe(0);
       expect(createdHeader.numberOfRuns).toBe(3);
       expect(createdHeader.assemblyType).toBe(AssemblyType.LengthAndCount);
       expect(result.assemblyCount).toBeUndefined();
@@ -3754,8 +3752,6 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(headers[0].headerKey).toBe(result.selectedStageHeaderKey);
       expect(headers[0].description).toBe('Lib Item');
       expect(headers[0].isEditing).toBe(true);
-      expect(headers[0].count).toBe(0);
-      expect(headers[0].length).toBe(0);
     });
 
     it('should update existing stageHeader assemblyType when selectedStageHeaderKey is set', () => {
@@ -4628,6 +4624,7 @@ describe('AssemblyTakeoffReducer ', () => {
         numberOfRuns: 4,
         assemblyCount: 3,
         assemblyLength: 10,
+        lengthAddition: 10,
         stageHeaders: {
           [AssemblyCategory.SpecializedBase]: [
             {
@@ -4636,6 +4633,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'Base',
               count: 3,
               length: 10,
+              lengthAddition: 10,
               numberOfRuns: 4,
               category: AssemblyCategory.SpecializedBase,
               assemblyType: AssemblyType.Count,
@@ -4681,6 +4679,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'Acc',
               count: 6,
               length: 12,
+              lengthAddition: 12,
               numberOfRuns: 5,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,

@@ -54,14 +54,14 @@ export class ItemPreviewGridColumnDefinition {
     width: 90,
   });
 
-  lengthAddition = createColumnOptions({
+  length = createColumnOptions({
     alignment: 'right',
     allowEditing: false,
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    dataField: 'lengthAddition',
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthAddition'),
+    dataField: 'length',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.length'),
     width: 90,
   });
 
@@ -101,16 +101,16 @@ export class ItemPreviewGridColumnDefinition {
     calculateDisplayValue: (rowData) => this.isStep3(rowData) ? rowData.lengthMultiplier : '',
   });
 
-  wireAllowance = createColumnOptions({
+  lengthAddition = createColumnOptions({
     alignment: 'right',
     allowEditing: false,
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
     dataField: 'wireAllowance',
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.wireAllowance'),
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthAddition'),
     width: 110,
-    calculateDisplayValue: (rowData) => this.isStep3(rowData) ? rowData.wireAllowance : '',
+    calculateDisplayValue: (rowData) => this.isStep3(rowData) ? rowData.lengthAddition : '',
   });
 
   quantity = createColumnOptions({
