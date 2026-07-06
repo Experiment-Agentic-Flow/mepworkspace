@@ -1,4 +1,4 @@
-import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item";
+import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item-dto";
 import { AssemblyMemberItemSpecification } from "../dto/assembly/assembly-member-item-specification";
 import { AssemblyMemberItem } from "./assembly-member-item";
 
