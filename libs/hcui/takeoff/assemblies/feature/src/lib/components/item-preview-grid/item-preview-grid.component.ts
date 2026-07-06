@@ -5,7 +5,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ItemPreviewGridConfig } from './configuration/item-preview-grid.config';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { SpecializedPreviewAssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-item-preview-grid',
@@ -17,7 +17,7 @@ import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 })
 export class ItemPreviewGridComponent implements OnInit {
   gridOptions!: MEPGridOptions;
-  dataSource: Signal<AssemblyItem[]> = this.assemblyFacade.previewAssemblyItems;
+  dataSource: Signal<SpecializedPreviewAssemblyItem[]> = this.assemblyFacade.previewAssemblyItems;
 
   constructor(
     private gridConfig: ItemPreviewGridConfig,

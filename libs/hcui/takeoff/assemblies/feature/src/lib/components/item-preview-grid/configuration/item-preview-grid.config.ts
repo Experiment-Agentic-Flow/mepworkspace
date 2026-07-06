@@ -15,6 +15,7 @@ export class ItemPreviewGridConfig {
   ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
+      columnAutoWidth: false,
     });
 
     this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((currencySymbol) => {
@@ -28,6 +29,7 @@ export class ItemPreviewGridConfig {
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.colorIndicator,
       this.columnDefinitions.description,
       this.columnDefinitions.size,
       this.columnDefinitions.count,

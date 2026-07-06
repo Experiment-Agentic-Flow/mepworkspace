@@ -8,6 +8,7 @@ import {
 import {
   AssemblyChangeTracking,
   AssemblyItem,
+  SpecializedPreviewAssemblyItem,
   SpecializedItemContentType,
   SpecializedStageItem,
   StageHeader,
@@ -42,7 +43,7 @@ export interface AssemblyTakeoffState {
   selectedStageHeaderKey: string | undefined;
   selectedStageItem: SpecializedStageItem | undefined;
   assemblyItems: AssemblyItem[] | undefined;
-  previewItems: AssemblyItem[];
+  previewItems: SpecializedPreviewAssemblyItem[];
   previewTotalPrice: number;
   previewTotalLabor: number;
   assemblyCount: number;
@@ -626,9 +627,25 @@ export const assemblyTakeoffReducer = createReducer(
     const previewTotalPrice = allHeaders.reduce((sum, h) => sum + h.totalPrice, 0);
     const previewTotalLabor = allHeaders.reduce((sum, h) => sum + h.totalLabor, 0);
 
+    const currentCategory = state.assemblyCategory;
+    const currentHeader = state.selectedStageHeaderKey
+      ? (Object.values(updatedHeaders).flat() as StageHeader[]).find(
+          (h) => h.headerKey === state.selectedStageHeaderKey
+        )
+      : undefined;
+
+    const committedItems: SpecializedPreviewAssemblyItem[] = (state.assemblyItems ?? []).map((item) => ({
+      ...item,
+      assemblyCategory: currentCategory,
+      count: currentHeader?.count ?? state.assemblyCount,
+      lengthAddition: currentHeader?.length ?? state.assemblyLength,
+      parallelRuns: currentCategory === AssemblyCategory.SpecializedBase ? state.numberOfRuns : undefined,
+      runsToFill: currentCategory !== AssemblyCategory.SpecializedBase ? (currentHeader?.numberOfRuns ?? state.numberOfRuns) : undefined,
+    }));
+
     return {
       ...state,
-      previewItems: cloneDeep(state.previewItems.concat(state.assemblyItems)),
+      previewItems: cloneDeep([...state.previewItems, ...committedItems]),
       assemblyItems: [],
       assemblyCount: undefined,
       assemblyLength: undefined,
