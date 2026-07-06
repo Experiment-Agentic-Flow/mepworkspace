@@ -646,8 +646,8 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyCategory: currentCategory,
       count: currentHeader?.count ?? state.assemblyCount,
       length: currentHeader?.length ?? state.assemblyLength,
-      lengthAddition: currentHeader?.lengthAddition ?? state.lengthAddition,
-      lengthMultiplier: currentHeader?.lengthMultiplier ?? state.lengthMultiplier,
+      lengthMultiplier: currentCategory === AssemblyCategory.SpecializedWiring ? (currentHeader?.lengthMultiplier ?? state.lengthMultiplier) : undefined,
+      lengthAddition: currentCategory === AssemblyCategory.SpecializedWiring ? (currentHeader?.lengthAddition ?? state.lengthAddition) : undefined,
       parallelRuns: currentCategory === AssemblyCategory.SpecializedBase ? state.numberOfRuns : undefined,
       runsToFill: currentCategory !== AssemblyCategory.SpecializedBase ? (currentHeader?.numberOfRuns ?? state.numberOfRuns) : undefined,
     }));
