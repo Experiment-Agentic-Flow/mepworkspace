@@ -34,11 +34,36 @@ describe('SegmentedToggleButtonComponent', () => {
 		expect(fixture.nativeElement.querySelectorAll('.view-toggle-btn__side')).toHaveLength(2);
 	});
 
-	it('should emit the toggled state when clicked', () => {
+	it('should emit true when isActive is false', () => {
 		const emitSpy = jest.spyOn(component.toggleChange, 'emit');
 
 		component.onToggleClick();
 
 		expect(emitSpy).toHaveBeenCalledWith(true);
+	});
+
+	it('should emit false when isActive is true', () => {
+		fixture.componentRef.setInput('isActive', true);
+		fixture.detectChanges();
+		const emitSpy = jest.spyOn(component.toggleChange, 'emit');
+
+		component.onToggleClick();
+
+		expect(emitSpy).toHaveBeenCalledWith(false);
+	});
+
+	it('should apply active class when isActive is true', () => {
+		fixture.componentRef.setInput('isActive', true);
+		fixture.detectChanges();
+
+		const btn = fixture.nativeElement.querySelector('.view-toggle-btn');
+
+		expect(btn.classList).toContain('active');
+	});
+
+	it('should not apply active class when isActive is false', () => {
+		const btn = fixture.nativeElement.querySelector('.view-toggle-btn');
+
+		expect(btn.classList).not.toContain('active');
 	});
 });

@@ -40,8 +40,7 @@
         ],
         "id-blacklist": "off",
         "id-match": "off",
-        "no-underscore-dangle": "off",
-        "@angular-eslint/prefer-standalone": "off"
+        "no-underscore-dangle": "off"
       }
     },
     {
