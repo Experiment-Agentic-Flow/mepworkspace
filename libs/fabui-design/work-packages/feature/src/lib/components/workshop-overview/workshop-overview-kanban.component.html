@@ -138,22 +138,31 @@
         <div class="wp-card-main">
           <div class="wp-identity">
             <div class="wp-title-row">
-              @if (canOpenFocus(card.workPackage)) {
-                <button
-                  type="button"
-                  class="focus-link wp-id"
-                  (click)="openInFocus(card.workPackage, $event)"
-                >
-                  {{ card.workPackage.packageId }}
-                </button>
-              } @else {
-                <strong class="wp-id">{{ card.workPackage.packageId }}</strong>
-              }
-              @if (showBottlenecks() && card.bottleneck) {
-                <span class="bottleneck-mark" title="Bottleneck">
-                  <modus-wc-icon name="warning" size="sm" decorative></modus-wc-icon>
-                </span>
-              }
+              <div class="wp-title-main">
+                @if (canOpenFocus(card.workPackage)) {
+                  <button
+                    type="button"
+                    class="focus-link wp-id"
+                    (click)="openInFocus(card.workPackage, $event)"
+                  >
+                    {{ card.workPackage.packageId }}
+                  </button>
+                } @else {
+                  <strong class="wp-id">{{ card.workPackage.packageId }}</strong>
+                }
+                @if (showBottlenecks() && card.bottleneck) {
+                  <span class="bottleneck-mark" title="Bottleneck">
+                    <modus-wc-icon name="warning" size="sm" decorative></modus-wc-icon>
+                  </span>
+                }
+              </div>
+              <span
+                class="wp-status-badge"
+                [style.--status-bg]="getStatusConfig(card.workPackage).bgColor"
+                [style.--status-color]="getStatusConfig(card.workPackage).textColor"
+              >
+                {{ getStatusConfig(card.workPackage).label }}
+              </span>
             </div>
             <div class="wp-meta">
               <div class="wp-meta-line">

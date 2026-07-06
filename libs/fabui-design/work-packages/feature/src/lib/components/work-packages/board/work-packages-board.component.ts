@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  HostListener,
   NgZone,
   ViewChild,
   effect,
@@ -28,6 +29,7 @@ import {
   ShopStructureService,
   sumEstimatedHoursForColumn,
   formatEstimatedHoursLabel,
+  WorkPackageBoardHighlightService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ModusWcIconComponent, ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components';
@@ -48,6 +50,7 @@ interface BoardColumn {
 })
 export class WorkPackagesBoardComponent implements AfterViewInit {
   private shopStructure = inject(ShopStructureService);
+  private readonly boardHighlight = inject(WorkPackageBoardHighlightService);
   private zone = inject(NgZone);
   private destroyRef = inject(DestroyRef);
 
@@ -62,7 +65,7 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
   /** Plain click (no modifier) on a card — row activate / open intent */
   primaryActivate = output<WorkPackage>();
   statusChange = output<{ id: string; status: WorkPackageStatus }>();
-  priorityChange = output<{ id: string; priority: number }>();
+  priorityChange = output<{ workAreaSlug: string; orderedIds: string[] }>();
   workAreaChange = output<{ id: string; workAreaSlug: string }>();
   splitPackage = output<string>();
   mergePackages = output<string[]>();
@@ -87,8 +90,7 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
   /** splitFromId → ordered list of sibling WP ids */
   private splitSiblingMap = new Map<string, string[]>();
 
-  highlightedWpId = signal<string | null>(null);
-  private highlightTimeout: ReturnType<typeof setTimeout> | null = null;
+  readonly highlightedWpId = this.boardHighlight.highlightedWpId;
 
   canScrollLeft = signal(false);
   canScrollRight = signal(false);
@@ -161,7 +163,19 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
     return this.collapsedColumns().has(slug);
   }
 
+  /** Unassigned is always collapsed when empty; otherwise follows manual collapse state. */
+  isUnassignedCollapsed(): boolean {
+    return this.unassignedPackages().length === 0 || this.collapsedColumns().has(this.UNASSIGNED_KEY);
+  }
+
+  onUnassignedCollapsedStripClick(): void {
+    if (this.unassignedPackages().length > 0) {
+      this.toggleColumnCollapse(this.UNASSIGNED_KEY);
+    }
+  }
+
   selectWorkshop(workshop: Workshop): void {
+    this.boardHighlight.clear();
     this.shopStructure.selectWorkshop(workshop.id);
   }
 
@@ -294,8 +308,8 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
     this.estimatedHoursChange.emit({ id, workAreaSlug, hours });
   }
 
-  columnHoursTotal(workPackages: WorkPackage[], workAreaSlug?: string): string {
-    return formatEstimatedHoursLabel(sumEstimatedHoursForColumn(workPackages, workAreaSlug));
+  columnHoursTotal(workPackages: WorkPackage[], workAreaSlug?: string, compact = false): string {
+    return formatEstimatedHoursLabel(sumEstimatedHoursForColumn(workPackages, workAreaSlug), compact);
   }
 
   columnHoursTooltip(workAreaName?: string): string {
@@ -310,7 +324,10 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
 
     if (event.previousContainer === event.container) {
       moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
-      this.priorityChange.emit({ id: workPackage.id, priority: event.currentIndex + 1 });
+      this.priorityChange.emit({
+        workAreaSlug: targetWorkAreaSlug,
+        orderedIds: event.container.data.map((wp) => wp.id),
+      });
     } else {
       this.workAreaChange.emit({ id: workPackage.id, workAreaSlug: targetWorkAreaSlug });
     }
@@ -341,25 +358,36 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
   }
 
   isSiblingHighlighted(wp: WorkPackage): boolean {
-    const hid = this.highlightedWpId();
-    if (!hid) return false;
-    // Match by WP id (multi-workshop) or by splitFromId (split siblings)
-    return wp.id === hid || (!!wp.splitFromId && wp.splitFromId === hid);
+    return this.boardHighlight.isHighlighted(wp);
   }
 
   onHighlightSiblings(wpId: string): void {
-    if (this.highlightTimeout) {
-      clearTimeout(this.highlightTimeout);
-    }
+    this.boardHighlight.toggle(wpId);
+  }
 
-    if (this.highlightedWpId() === wpId) {
-      this.highlightedWpId.set(null);
-    } else {
-      this.highlightedWpId.set(wpId);
-      this.highlightTimeout = setTimeout(() => {
-        this.highlightedWpId.set(null);
-      }, 3000);
+  /** Clears sibling highlight when clicking outside badge triggers (deferred so badge toggle runs first). */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const isTrigger = this.isSiblingHighlightTriggerClick(event);
+    if (isTrigger) {
+      return;
     }
+    queueMicrotask(() => {
+      this.boardHighlight.clear();
+    });
+  }
+
+  private isSiblingHighlightTriggerClick(event: Event): boolean {
+    return event.composedPath().some((node) => {
+      if (!(node instanceof Element)) {
+        return false;
+      }
+      return (
+        node.classList.contains('split-badge') ||
+        node.classList.contains('multi-workshop-badge') ||
+        node.hasAttribute('data-sibling-highlight-trigger')
+      );
+    });
   }
 
   canMergeWP(wp: WorkPackage): boolean {

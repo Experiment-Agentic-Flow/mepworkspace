@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -27,6 +27,7 @@ import {
   canOpenWorkPackageFocusView,
   getEstimatedHoursForArea,
   formatEstimatedHoursLabel,
+  WorkPackageBoardHighlightService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-department-status.component';
 
@@ -51,6 +52,8 @@ import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-dep
 export class WorkPackageCardComponent {
   private shopStructure = inject(ShopStructureService);
   private readonly featureVisibility = inject(FeatureVisibilityService);
+  private readonly boardHighlight = inject(WorkPackageBoardHighlightService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   private readonly hoursNumberInput = viewChild<ElementRef<HTMLElement>>('hoursNumberInput');
 
@@ -68,7 +71,12 @@ export class WorkPackageCardComponent {
   // Multi-workshop support: indicates which instance this is (e.g., 1 of 2)
   instanceIndex = input(0); // 0-based index of this instance
   totalInstances = input(1); // Total number of instances across workshops
-  isSiblingHighlighted = input(false); // True when a sibling card is being highlighted
+  /** @deprecated Prefer boardHighlight service; kept for tests and non-board hosts. */
+  isSiblingHighlightedInput = input(false, { alias: 'isSiblingHighlighted' });
+
+  readonly showSiblingHighlight = computed(
+    () => this.isSiblingHighlightedInput() || this.boardHighlight.isHighlighted(this.workPackage())
+  );
 
   // Split sibling support: e.g. "Split 1/2"
   splitIndex = input(0); // 0-based index among split siblings
@@ -90,6 +98,13 @@ export class WorkPackageCardComponent {
   showStatusDropdown = signal(false);
   showHoursEditor = signal(false);
   draftHours = signal(0);
+
+  constructor() {
+    effect(() => {
+      this.boardHighlight.highlightedWpId();
+      this.cdr.markForCheck();
+    });
+  }
 
   get statusConfig() {
     const wp = this.workPackage();
@@ -170,12 +185,12 @@ export class WorkPackageCardComponent {
 
   onMultiWorkshopBadgeClick(event: Event): void {
     event.stopPropagation();
-    this.highlightSiblings.emit(this.workPackage().id);
+    this.boardHighlight.toggle(this.workPackage().id);
   }
 
   onSplitBadgeClick(event: Event): void {
     event.stopPropagation();
-    this.highlightSiblings.emit(this.workPackage().splitFromId!);
+    this.boardHighlight.toggle(this.workPackage().splitFromId!);
   }
 
   /** Check if this WP can be split (only unassigned, non-split WPs) */

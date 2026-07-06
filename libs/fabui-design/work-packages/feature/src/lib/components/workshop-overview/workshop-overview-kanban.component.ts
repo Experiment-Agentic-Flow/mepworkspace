@@ -35,8 +35,10 @@ import {
   canOpenWorkPackageFocusView,
   Project,
   ShopStructureService,
+  STATUS_CONFIG,
   WorkArea,
   WorkPackage,
+  WorkPackageStatus,
   WorkPackagesService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { FeatureVisibilityService, formatDateCompact } from '@hcworkspace/fabui-design/shared/util';
@@ -258,6 +260,10 @@ export class WorkshopOverviewKanbanComponent {
     const name = wp.name?.trim();
     if (!name || name === wp.packageId) return null;
     return name;
+  }
+
+  getStatusConfig(wp: WorkPackage) {
+    return STATUS_CONFIG[wp.status as WorkPackageStatus] ?? STATUS_CONFIG['Draft'];
   }
 
   assemblyProgressFor(wp: WorkPackage): AssemblyProgress {

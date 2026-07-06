@@ -732,7 +732,7 @@
 .skel-badge {
   width: 76px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: var(--fab-radius-sm, 0.25rem);
 }
 
 .skel-chip {
@@ -808,7 +808,7 @@
     align-items: center;
     justify-content: center;
     padding: 0.1875rem 0.625rem;
-    border-radius: 1rem;
+    border-radius: var(--fab-radius-sm, 0.25rem);
     font-size: 0.6875rem;
     font-weight: 600;
     white-space: nowrap;

@@ -20,6 +20,7 @@ export interface WorkPackageSeedProfile {
 /**
  * Curated lifecycle + condition variety for Westminster and University Science seeds.
  * Workshop Overview shows Released to Shop + In Progress; prioritization board shows all non-Draft.
+ * HNG-L4-001 (wp-1779187767707-0mqt1a) demonstrates multi-work-area assignment: one WP in two columns.
  */
 export const WORK_PACKAGE_SEED_PROFILES: Record<string, WorkPackageSeedProfile> = {
   // Westminster — Downtown Office Complex (PROJ-001)
@@ -72,10 +73,12 @@ export const WORK_PACKAGE_SEED_PROFILES: Record<string, WorkPackageSeedProfile> 
     progress: 100,
     departmentStatus: { fabrication: 'Complete', shipping: 'Complete', field: 'Not Started' },
   },
+  // Multi-work-area demo: Hangers tag + Carbon/Stainless materials → two board columns, 1/2 badges
   'wp-1779187767707-0mqt1a': {
     status: 'In Progress',
-    workAreaSlugs: ['hangers'],
+    workAreaSlugs: ['hangers', 'carbon-steel'],
     progress: 82,
+    estimatedHoursByWorkArea: { hangers: 18, 'carbon-steel': 42 },
     departmentStatus: { fabrication: 'In Progress', shipping: 'In Progress', field: 'Not Started' },
   },
   'wp-1779187887409-7fpsmt': {

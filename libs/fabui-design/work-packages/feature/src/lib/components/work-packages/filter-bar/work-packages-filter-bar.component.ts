@@ -17,8 +17,9 @@ import {
   ModusWcButtonGroupComponent,
   ModusWcIconComponent,
   ModusWcTextInputComponent,
+  ModusWcTooltipComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { STATUS_CONFIG, WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ViewMode } from '../work-packages.component';
 
 @Component({
@@ -30,12 +31,14 @@ import { ViewMode } from '../work-packages.component';
     ModusWcButtonGroupComponent,
     ModusWcIconComponent,
     ModusWcTextInputComponent,
+    ModusWcTooltipComponent,
   ],
   templateUrl: './work-packages-filter-bar.component.html',
   styleUrls: ['./work-packages-filter-bar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesFilterBarComponent {
+  readonly statusConfig = STATUS_CONFIG;
   private readonly iconModeService = inject(IconModeService);
 
   /** `new`: Modus icons CSS bridge — table, board column chooser glyphs per modus-icons-css. */
@@ -69,6 +72,7 @@ export class WorkPackagesFilterBarComponent {
   readonly canUseReleaseActions = input<boolean>(true);
   readonly boardStatusFilters = input<WorkPackageStatus[]>([]);
   readonly boardFilterableStatuses = input<readonly WorkPackageStatus[]>([]);
+  readonly boardStatusShowAll = input(false);
   readonly showCreate = input<boolean>(false);
 
   // Keep outputs as EventEmitters for compatibility
@@ -80,6 +84,7 @@ export class WorkPackagesFilterBarComponent {
   @Output() clearSelection = new EventEmitter<void>();
   @Output() showColumnChooser = new EventEmitter<void>();
   @Output() boardStatusFilterToggle = new EventEmitter<WorkPackageStatus>();
+  @Output() boardStatusFilterAll = new EventEmitter<void>();
   @Output() createClick = new EventEmitter<void>();
 
   onViewModeClick(mode: ViewMode): void {
@@ -113,6 +118,10 @@ export class WorkPackagesFilterBarComponent {
 
   onBoardStatusChipClick(status: WorkPackageStatus): void {
     this.boardStatusFilterToggle.emit(status);
+  }
+
+  onBoardStatusAllClick(): void {
+    this.boardStatusFilterAll.emit();
   }
 
   onCreateClick(): void {
