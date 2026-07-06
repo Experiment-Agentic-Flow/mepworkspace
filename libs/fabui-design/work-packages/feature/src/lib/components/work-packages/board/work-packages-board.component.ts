@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   ElementRef,
@@ -51,6 +52,7 @@ interface BoardColumn {
 export class WorkPackagesBoardComponent implements AfterViewInit {
   private shopStructure = inject(ShopStructureService);
   private readonly boardHighlight = inject(WorkPackageBoardHighlightService);
+  private readonly cdr = inject(ChangeDetectorRef);
   private zone = inject(NgZone);
   private destroyRef = inject(DestroyRef);
 
@@ -101,6 +103,11 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
       // Also react to changes in the selected workshop's work areas
       const _areas = this.activeWorkAreas();
       this.buildColumns();
+    });
+    effect(() => {
+      this.boardHighlight.highlightedWpId();
+      this.boardHighlight.focusedWpId();
+      this.cdr.markForCheck();
     });
   }
 
@@ -310,27 +317,33 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
     this.boardHighlight.toggle(wpId);
   }
 
-  /** Clears sibling highlight when clicking outside badge triggers (deferred so badge toggle runs first). */
+  /** Clears sibling highlight when clicking outside highlight triggers. */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    const isTrigger = this.isSiblingHighlightTriggerClick(event);
-    if (isTrigger) {
+    if (this.isSiblingHighlightTriggerClick(event)) {
       return;
     }
-    queueMicrotask(() => {
-      this.boardHighlight.clear();
-    });
+    this.boardHighlight.clear();
   }
 
   private isSiblingHighlightTriggerClick(event: Event): boolean {
-    return event.composedPath().some((node) => {
+    const path =
+      typeof event.composedPath === 'function' ? event.composedPath() : [event.target];
+
+    return path.some((node) => {
       if (!(node instanceof Element)) {
         return false;
       }
-      return (
+      if (
         node.classList.contains('split-badge') ||
         node.classList.contains('multi-workshop-badge') ||
-        node.hasAttribute('data-sibling-highlight-trigger')
+        node.classList.contains('portion-btn')
+      ) {
+        return true;
+      }
+      return (
+        node.hasAttribute('data-sibling-highlight-trigger') ||
+        !!node.closest?.('[data-sibling-highlight-trigger]')
       );
     });
   }

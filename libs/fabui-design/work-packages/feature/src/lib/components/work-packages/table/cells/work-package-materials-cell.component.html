@@ -1,6 +1,10 @@
 <div class="materials-cell">
   @for (material of displayMaterials; track material) {
-    <span class="material-chip" [style.background-color]="getMaterialColor(material)">
+    <span
+      class="material-chip"
+      [style.border-color]="getMaterialColor(material)"
+      [style.color]="getMaterialColor(material)"
+    >
       {{ material }}
     </span>
   }

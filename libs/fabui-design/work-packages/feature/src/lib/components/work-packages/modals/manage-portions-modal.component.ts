@@ -17,7 +17,7 @@ import {
   ModusWcSelectComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { extractModusNumberValue, extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import {
   Project,
   ShopStructureService,
@@ -135,7 +135,7 @@ export class ManagePortionsModalComponent {
   }
 
   onEstimatedHoursChange(rowKey: string, event: CustomEvent<number | string> | Event): void {
-    const hours = this.normalizeHours(extractModusValue(event as CustomEvent<string>));
+    const hours = this.normalizeHours(extractModusNumberValue(event));
     this.rows.update((rows) =>
       rows.map((row) => (row.key === rowKey ? { ...row, estimatedHours: hours } : row))
     );
@@ -177,7 +177,7 @@ export class ManagePortionsModalComponent {
 
       for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
-        const portion = portions[i];
+        let portion = portions[i];
         if (!portion) {
           continue;
         }
@@ -187,12 +187,14 @@ export class ManagePortionsModalComponent {
         if (currentAssigned !== targetSlug) {
           const targetSlugs = targetSlug ? [targetSlug] : [];
           await firstValueFrom(this.workPackagesService.assignToWorkArea(portion.id, targetSlugs));
+          portion =
+            this.workPackagesService.workPackages().find((p) => p.id === portion.id) ?? portion;
         }
 
         await firstValueFrom(
           this.workPackagesService.updateEstimatedHours(
             portion.id,
-            row.workAreaSlug ?? undefined,
+            targetSlug ?? undefined,
             row.estimatedHours
           )
         );

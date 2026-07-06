@@ -438,11 +438,13 @@
   border-radius: var(--fab-radius-sm);
   font-size: var(--modus-wc-font-size-xs);
   font-weight: 600;
-  color: var(--modus-wc-color-white);
+  background-color: transparent;
+  border: 1px solid;
 
   &.overflow {
     background-color: var(--fab-color-surface-tertiary);
     color: var(--fab-color-text-secondary);
+    border-color: var(--fab-color-border-default);
   }
 }
 

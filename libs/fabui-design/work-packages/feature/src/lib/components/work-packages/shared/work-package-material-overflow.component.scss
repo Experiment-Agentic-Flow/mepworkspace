@@ -48,30 +48,38 @@
   font-size: var(--modus-wc-font-size-xs);
   font-weight: 500;
   line-height: 1.2;
-  color: var(--fab-color-text-inverse);
-  background-color: var(--fab-wp-chip-material-default, #6b7280);
+  color: var(--fab-wp-chip-material-default, #6b7280);
+  background-color: transparent;
+  border: 1px solid var(--fab-wp-chip-material-default, #6b7280);
   white-space: nowrap;
 
   &[data-material='carbon'] {
-    background-color: var(--fab-wp-chip-material-carbon, #374151);
+    color: var(--fab-wp-chip-material-carbon, #374151);
+    border-color: var(--fab-wp-chip-material-carbon, #374151);
   }
   &[data-material='stainless'] {
-    background-color: var(--fab-wp-chip-material-stainless, #6b7280);
+    color: var(--fab-wp-chip-material-stainless, #6b7280);
+    border-color: var(--fab-wp-chip-material-stainless, #6b7280);
   }
   &[data-material='copper'] {
-    background-color: var(--fab-wp-chip-material-copper, #b45309);
+    color: var(--fab-wp-chip-material-copper, #b45309);
+    border-color: var(--fab-wp-chip-material-copper, #b45309);
   }
   &[data-material='pvc'] {
-    background-color: var(--fab-wp-chip-material-pvc, #7c3aed);
+    color: var(--fab-wp-chip-material-pvc, #7c3aed);
+    border-color: var(--fab-wp-chip-material-pvc, #7c3aed);
   }
   &[data-material='aluminum'] {
-    background-color: var(--fab-wp-chip-material-aluminum, #0891b2);
+    color: var(--fab-wp-chip-material-aluminum, #0891b2);
+    border-color: var(--fab-wp-chip-material-aluminum, #0891b2);
   }
   &[data-material='alloy'] {
-    background-color: var(--fab-wp-chip-material-alloy, #059669);
+    color: var(--fab-wp-chip-material-alloy, #059669);
+    border-color: var(--fab-wp-chip-material-alloy, #059669);
   }
   &[data-material='malleable'] {
-    background-color: var(--fab-wp-chip-material-malleable, #dc2626);
+    color: var(--fab-wp-chip-material-malleable, #dc2626);
+    border-color: var(--fab-wp-chip-material-malleable, #dc2626);
   }
 }
 

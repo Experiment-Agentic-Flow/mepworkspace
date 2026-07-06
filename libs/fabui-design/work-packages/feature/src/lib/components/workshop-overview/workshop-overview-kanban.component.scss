@@ -544,30 +544,38 @@
     font-size: 0.625rem;
     font-weight: 500;
     line-height: 1.2;
-    color: #fff;
-    background-color: #6b7280;
+    color: #6b7280;
+    background-color: transparent;
+    border: 1px solid #6b7280;
     white-space: nowrap;
 
     &[data-material='carbon'] {
-      background-color: #374151;
+      color: #374151;
+      border-color: #374151;
     }
     &[data-material='stainless'] {
-      background-color: #6b7280;
+      color: #6b7280;
+      border-color: #6b7280;
     }
     &[data-material='copper'] {
-      background-color: #b45309;
+      color: #b45309;
+      border-color: #b45309;
     }
     &[data-material='pvc'] {
-      background-color: #7c3aed;
+      color: #7c3aed;
+      border-color: #7c3aed;
     }
     &[data-material='aluminum'] {
-      background-color: #0891b2;
+      color: #0891b2;
+      border-color: #0891b2;
     }
     &[data-material='alloy'] {
-      background-color: #059669;
+      color: #059669;
+      border-color: #059669;
     }
     &[data-material='malleable'] {
-      background-color: #dc2626;
+      color: #dc2626;
+      border-color: #dc2626;
     }
   }
 
