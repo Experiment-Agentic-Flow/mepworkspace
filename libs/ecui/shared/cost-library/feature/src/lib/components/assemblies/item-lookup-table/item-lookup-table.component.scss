@@ -79,6 +79,14 @@ font-weight: 600;
 color: #252A2E;
 }
 
+.table-host {
+  background-color: white;
+}
+
+.toolbar-row {
+  border: 0.5px solid #E2E2E7;
+}
+
 .modal-label {
 font-size: 10px;
 font-weight: 600;
@@ -212,4 +220,10 @@ background-color:#BBBDC6;
   margin-right: 0px;
   margin-top: 10px;
   margin-bottom: 10px;
+}
+
+// Grid height = full height minus the title/checkbox/toolbar rows above it.
+// Previously set imperatively in calculateHeight() on every ngAfterViewChecked.
+#gridDiv {
+  height: calc(100% - 150px);
 }
