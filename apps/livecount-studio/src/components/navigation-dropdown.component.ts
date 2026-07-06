@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
+import { CustomerDataMigrationComponent } from './customer-data-migration.component';
 import { CustomerDataComponent } from './customer-data.component';
 
 @Component({
-  imports: [CustomerDataComponent],
+  imports: [CustomerDataComponent, CustomerDataMigrationComponent],
   selector: 'lcs-navigation-dropdown',
   template: `
     <button title="More" [attr.popovertarget]="popoverId" popovertargetaction="toggle" [style.anchor-name]="anchorName">
@@ -17,10 +18,15 @@ import { CustomerDataComponent } from './customer-data.component';
       @if (customerDataComponent.isCustomerDataAdmin()) {
         <a href="#" (click)="popoverEl.hidePopover(); customerDataComponent.open()">Manage customer data</a>
       }
+
+      @if (customerDataMigrationComponent.isCustomerDataAdmin()) {
+        <a href="#" (click)="popoverEl.hidePopover(); customerDataMigrationComponent.open()">Migrate customer layers</a>
+      }
       <a href="/logout">Logout</a>
     </div>
 
     <lcs-customer-data #customerDataComponent />
+    <lcs-customer-data-migration #customerDataMigrationComponent />
   `,
   styles: `
     button {
