@@ -166,5 +166,18 @@
             "duty": "Betrieb",
             "standby": "Bereitschaft"
         }
+    },
+    "distributionBoard": {
+        "emptyState": "Keine Verteilungen für dieses Projekt gefunden.",
+        "loadingState": "Verteilungen werden geladen...",
+        "columns": {
+            "ConnectionTypeDisplayName": "Verbindungsname",
+            "DiversityModeDisplayName": "Diversitätsmodus",
+            "DescriptionDisplayName": "Beschreibung",
+            "name": "Name",
+            "description": "Beschreibung",
+            "discriminator": "Typ",
+            "id": "ID"
+        }
     }
 }

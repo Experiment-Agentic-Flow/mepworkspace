@@ -1,0 +1,34 @@
+<fabui-panel-toolbar-layout
+  [tools]="toolbarTools()"
+  [activeTool]="activeTool()"
+  [(isPanelOpen)]="isPanelOpen"
+  (toolSelected)="onToolbarToolSelected($event)"
+>
+  <ng-container fabuiPageSplitContent>
+    <!-- 3d viewer component is expanding more than 100% causing vertical scroll - fix in there - !!! this is not layout component issue -->
+    <fabui-3d-viewer></fabui-3d-viewer>
+  </ng-container>
+
+  <ng-container fabuiPageSplitPanel>
+    @if (activeTool() === 'project-models') {
+      <fabui-project-models-list
+        [projectId]="projectId()"
+        [context]="'project-viewer-3d'"
+        [initialLoadedModelIds]="initialLoadedModelIds()"
+        (loadedModelIdsChange)="loadedModelIds.set($event)"
+      ></fabui-project-models-list>
+    }
+    @if (activeTool() === 'assemblies') {
+      handle assemblies...
+    }
+    @if (activeTool() === 'work-packages') {
+      handle work packages...
+    }
+    @if (activeTool() === 'filter') {
+      handle filter...
+    }
+    @if (activeTool() === 'bill-of-materials') {
+      handle bill of materials...
+    }
+  </ng-container>
+</fabui-panel-toolbar-layout>

@@ -18,7 +18,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-autocount-search-popup',
   templateUrl: './autocount-search-popup.component.html',
   styleUrls: ['./autocount-search-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AutoCountSearchPopupComponent implements OnDestroy {
   autoSelectNameInput = false;
@@ -153,19 +153,22 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   createSearch() {
     const confidence = this.selectedConfidence / 100;
     const delta = Math.max(this.area.secondarySearchArea?.height ?? 0, this.area.secondarySearchArea?.width ?? 0, 50);
-    this.autocountFacade.createPatternSearch({
-      searchId: this.area.secondarySearchArea?.searchId,
-      x: this.area.patternX,
-      y: this.area.patternY,
-      width: this.area.patternWidth,
-      height: this.area.patternHeight,
-      confidence,
-      rotations: this.rotations,
-      url: this.url,
-      name: this.searchName,
-      points: this.searchInWorkspace && this.showSearchInWorkspace ? this.area.points : undefined,
-      delta,
-    });
+    this.autocountFacade.createPatternSearch(
+      {
+        searchId: this.area.secondarySearchArea?.searchId,
+        x: this.area.patternX,
+        y: this.area.patternY,
+        width: this.area.patternWidth,
+        height: this.area.patternHeight,
+        confidence,
+        rotations: this.rotations,
+        url: this.url,
+        name: this.searchName,
+        points: this.searchInWorkspace && this.showSearchInWorkspace ? this.area.points : undefined,
+        delta,
+      },
+      false
+    );
 
     this.reset();
   }

@@ -1,5 +1,6 @@
 import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { CalculateCurrentRequest, LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import {DistributionBoardOptions, ViewDistributionBoard} from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import {
   CellPreparedEvent,
   ContentReadyEvent,
@@ -14,7 +15,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode, Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -80,6 +81,7 @@ export interface BulkEditColumnOptions {
   headerCellTemplate?: any;
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
+  calculateSortValue?: (rowData: any) => any;
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
@@ -491,6 +493,11 @@ export interface DisplayableDeviceCombination extends DeviceCombination {
   rcdOptions?: DeviceOptions | null;
 }
 
+export interface ProtectiveDeviceCombinationBulkResponse {
+  devices: DisplayableDeviceCombination[];
+  regulation: Regulation;
+}
+
 export interface BulkEditProtectiveDeviceRowOptions {
   ownerId: string;
   stateHash: string | null;
@@ -550,12 +557,26 @@ export interface DisplayableViewLoad extends ViewLoad {
 
 export interface DisplayableMaxCableSize {
   maxCableSizeDisplayValue?: string | null;
-  available?: boolean | null;
+  isConnectedToCable?: boolean | null;
+  isAutoCableSize?: boolean | null;
+  fixedCableSizeDisplayValue?: string | null;
 }
 
-export interface DisplayableTruePower {
-  calculatedTruePowerDisplayValue?: number | null;
-  available?: boolean | null;
+export interface BatchCalculateCurrentRequestItem extends CalculateCurrentRequest {
+  loadId: string;
+}
+
+export interface BatchCalculateCurrentRequest {
+  items: BatchCalculateCurrentRequestItem[];
+}
+
+export interface BatchCalculateCurrentResultItem {
+  loadId: string;
+  currentValue: number;
+}
+
+export interface BatchCalculateCurrentResponse {
+  results: BatchCalculateCurrentResultItem[];
 }
 
 export interface DisplayableDiversityFactor {
@@ -596,8 +617,18 @@ export interface DisplayableLoadType {
   is30mARcdRequired?: DisplayableIs30mARcdRequired | null;
 }
 
+export interface DisplayableTruePower {
+  available?: boolean | null;
+  truePowerValidation?: NumberValidation | null;
+  calculatedTruePowerValue?: number | null;
+  calculatedTruePowerDisplayValue?: number | null;
+  voltage?: number | null;
+}
+
 export interface DisplayableLoading {
   currentValidation?: NumberValidation | null;
+  currentDecimalPlaces?: number | null;
+  currentIsCalculated?: boolean | null;
   powerFactorValidation?: NumberValidation | null;
   thirdHarmonicValidation?: NumberValidation | null;
 }
@@ -643,7 +674,7 @@ export interface ViewLoadPatch {
     socketUsedUnderSupervision?: boolean | null;
     socketNotInDwelling?: boolean | null;
   } | null;
-  loading?: { current?: number | null; thirdHarmonic?: number | null; powerFactor?: number | null } | null;
+  loading?: { current?: number | null; powerFactor?: number | null; thirdHarmonic?: number | null;} | null;
   disconnection?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
   diversity?: { diversityFactor?: number | null; isDuty?: boolean | null } | null;
   cableSizing?: { maxCableSize?: number | null } | null;
@@ -670,4 +701,12 @@ export interface BatchUpdateLoadResult {
 export interface BatchUpdateLoadsResponse {
   results: BatchUpdateLoadResult[];
   activeLoadOptions: LoadOptions | null;
+}
+
+/* Mirrors the backend DisplayableViewDistributionBoard.cs (extends ViewDistributionBoard with display names). */
+export interface DisplaybleDistributionBoard extends ViewDistributionBoard{
+  connectionTypeDisplayName?: string | null;
+  diversityModeDisplayName?: string | null;
+  diversityBreakdownByPhaseDisplayName?: string | null;
+  demandThresholdDisplayName?: string | null;
 }

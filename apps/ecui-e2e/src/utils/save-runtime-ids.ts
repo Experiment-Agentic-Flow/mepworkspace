@@ -11,6 +11,8 @@ export interface IEcuiRuntimeIds {
   _note?: string;
   /** Cost library IDs whose afterEach cleanup failed or was skipped. */
   PendingCostLibraryCleanupIds?: string[];
+  /** Estimate IDs whose afterEach cleanup failed or was skipped. */
+  PendingEstimateCleanupIds?: string[];
 }
 
 /**
@@ -57,10 +59,47 @@ export function clearPendingCostLibraryCleanup(id: string): void {
 }
 
 /**
- * Reads pending cleanup ids for global-teardown.ts.
+ * Reads pending cost library cleanup ids for global-teardown.ts.
  */
 export function readPendingCostLibraryCleanupIds(): string[] {
   return readRuntimeIds(resolveRuntimeIdsPath()).PendingCostLibraryCleanupIds ?? [];
+}
+
+/**
+ * Registers an estimate id for best-effort deletion in global-teardown.ts
+ * when per-test afterEach cleanup fails or the suite is interrupted.
+ */
+export function registerPendingEstimateCleanup(id: string): void {
+  const runtimePath = resolveRuntimeIdsPath();
+  const existing = readRuntimeIds(runtimePath);
+  const pending = new Set(existing.PendingEstimateCleanupIds ?? []);
+  pending.add(id);
+  writeRuntimeIds(runtimePath, {
+    ...existing,
+    PendingEstimateCleanupIds: [...pending],
+  });
+}
+
+/**
+ * Removes an estimate id from the pending cleanup list after successful deletion.
+ */
+export function clearPendingEstimateCleanup(id: string): void {
+  const runtimePath = resolveRuntimeIdsPath();
+  const existing = readRuntimeIds(runtimePath);
+  const pending = (existing.PendingEstimateCleanupIds ?? []).filter(
+    (value) => value !== id
+  );
+  writeRuntimeIds(runtimePath, {
+    ...existing,
+    PendingEstimateCleanupIds: pending.length > 0 ? pending : undefined,
+  });
+}
+
+/**
+ * Reads pending estimate cleanup ids for global-teardown.ts.
+ */
+export function readPendingEstimateCleanupIds(): string[] {
+  return readRuntimeIds(resolveRuntimeIdsPath()).PendingEstimateCleanupIds ?? [];
 }
 
 function readRuntimeIds(runtimePath: string): IEcuiRuntimeIds {

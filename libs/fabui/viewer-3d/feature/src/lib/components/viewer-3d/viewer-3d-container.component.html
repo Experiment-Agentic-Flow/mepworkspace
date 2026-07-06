@@ -1,14 +1,12 @@
 <div class="viewer-page-container">
-  @if (show3DViewer) {
-    <!-- Main 3D viewer area -->
-    <div
-      class="viewer-3d-container"
-      [style.width]="contentWidth()"
-      [style.right.px]="contentRightOffset()"
-    >
-      <fabui-3d-viewer></fabui-3d-viewer>
-    </div>
-  }
+  <!-- Main 3D viewer area -->
+  <div
+    class="viewer-3d-container"
+    [style.width]="contentWidth()"
+    [style.right.px]="contentRightOffset()"
+  >
+    <fabui-3d-viewer></fabui-3d-viewer>
+  </div>
 
   <!-- BOM side panel -->
   <fabui-side-panel

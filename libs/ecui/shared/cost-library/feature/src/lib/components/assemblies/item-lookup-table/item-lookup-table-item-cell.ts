@@ -2,12 +2,12 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ItemLookupTableRow } from "./item-lookup-table-row";
 
 export class ItemLookupTableItemCell {
-    static separator = " - ";
+    private static readonly separator = " - ";
 
     constructor (public itemId: string, public code: string, public description: string) {
     }
 
-    public get title(): string {
+    public getTitle(): string {
       let title = "";
       if (this.code && this.description) {
         title =  this.code + ItemLookupTableItemCell.separator + this.description;
@@ -16,7 +16,7 @@ export class ItemLookupTableItemCell {
       } else {
         title = this.description;
       }
-  
+
       return title;
     };
   

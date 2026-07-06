@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableViewLoad, ViewLoadPatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BatchCalculateCurrentRequestItem, BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableViewLoad, ViewLoadPatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -13,10 +13,10 @@ import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component'
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
 import { LOAD_COLUMNS } from './bulkedit-load.constants';
+import { getMaxCableSizeColumn, getMaxCableSizeDisplayText, isMaxCableSizeEditable, setupMaxCableSizeEditorOptions } from './cablesizing/bulkedit-cablesizing-helper';
 import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
-import { getDesignCurrentColumn, getPowerFactorColumn, getThirdHarmonicColumn, getTruePowerColumn } from './loading/bulkedit-loading-helper';
+import { getDesignCurrentColumn, getDesignCurrentValue, getPowerFactorColumn, getThirdHarmonicColumn, getTruePowerColumn, getTruePowerDisplayValue } from './loading/bulkedit-loading-helper';
 import { getInstalledInLocationWhichRequiresAfddColumn, getIs30mARcdRequiredColumn, getIsDomesticLightingColumn, getLengthToFirstFittingColumn, getLoadTypeColumn, getSocketIsForSpecificEquipmentColumn, getSocketNotInDwellingColumn, getSocketUsedByInstructedOrSkilledPersonColumn, getSocketUsedUnderSupervisionColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
-import { getMaxCableSizeColumn, setupMaxCableSizeEditorOptions } from './cablesizing/bulkedit-cablesizing-helper';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -65,7 +65,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
   //Columns that support multi-edit propagation to other selected rows.
   private readonly multiEditColumns = [LOAD_COLUMNS.name, LOAD_COLUMNS.description, LOAD_COLUMNS.loadTypeId, LOAD_COLUMNS.earthFaultValue, LOAD_COLUMNS.isDuty,
-  LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType, LOAD_COLUMNS.designCurrent, LOAD_COLUMNS.powerFactor, LOAD_COLUMNS.thirdHarmonic,
+  LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType, LOAD_COLUMNS.designCurrent, LOAD_COLUMNS.truePower, LOAD_COLUMNS.powerFactor, LOAD_COLUMNS.thirdHarmonic,
   LOAD_COLUMNS.lengthToFirstFitting,  LOAD_COLUMNS.maxCableSize, LOAD_COLUMNS.isDomesticLighting,
   LOAD_COLUMNS.socketIsForSpecificEquipment, LOAD_COLUMNS.socketUsedUnderSupervision] as const;
 
@@ -116,6 +116,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   readonly gridDataSource = computed(() =>
     this.bulkLoadsSignal().map((load) => {
       const displayable = load as DisplayableViewLoad;
+      const maxCableSizeEditable = isMaxCableSizeEditable(displayable.displayableMaxCableSize);
       return {
         id: load.id ?? '',
         name: load.name ?? '',
@@ -151,11 +152,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         connectionType: load.connectionType ?? null,
         connectionTypeDisplay: displayable.connectionTypeDisplayName ?? '',
 
-        designCurrent: load.loading?.current ?? null,
+        designCurrent: getDesignCurrentValue(load.loading?.current, displayable.displayableLoading),
         designCurrentValidation: displayable.displayableLoading?.currentValidation ?? null,
-        truePower: displayable.displayableTruePower?.available
-          ? displayable.displayableTruePower.calculatedTruePowerDisplayValue
-          : this.columnStrings.notApplicable,
+        truePower: getTruePowerDisplayValue(displayable.displayableTruePower, this.columnStrings.notApplicable),
+        truePowerAvailable: displayable.displayableTruePower?.available ?? false,
+        truePowerValidation: displayable.displayableTruePower?.truePowerValidation ?? null,
         powerFactor: load.loading?.powerFactor ?? null,
         powerFactorValidation: displayable.displayableLoading?.powerFactorValidation ?? null,
         thirdHarmonic: load.loading?.thirdHarmonic ?? null,
@@ -174,11 +175,13 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         diversityFactorValidation: displayable.displayableDiversityFactor?.diversityFactorValidation ?? null,
         isDuty: load.diversity?.isDuty ?? null,
 
-        maxCableSize: load.cableSizing?.maxCableSize ?? null,
+        maxCableSize: maxCableSizeEditable
+          ? (load.cableSizing?.maxCableSize ?? null)
+          : undefined,
+        maxCableSizeDisplay: getMaxCableSizeDisplayText(displayable.displayableMaxCableSize),
+        maxCableSizeAvailable: maxCableSizeEditable,
 
         applyGlobalLimit: load.voltageDrop?.useGlobalLimit ?? null,
-        maxCableSizeDisplay: displayable.displayableMaxCableSize?.maxCableSizeDisplayValue ?? '',
-        maxCableSizeAvailable: displayable.displayableMaxCableSize?.available ?? false,
         voltageDropLimitPercentage: displayable.displayableVoltageDropPercentage ?? null,
 
         installedInLocationWhichRequiresAfdd: (displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false)
@@ -229,9 +232,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       {
         dataField: LOAD_COLUMNS.name,
         caption: this.columnStrings.name,
-        cssClass: 'column-header',
+        cssClass: 'column-header readonly-column-header',
         dataType: 'string',
-        allowEditing: true,
+        allowEditing: false,
         width: 120,
         minWidth: 100,
         sortOrder: 'asc',
@@ -263,7 +266,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     
       // ── Loading
       getDesignCurrentColumn(this.columnStrings.designCurrent, this.tooltips.designCurrentTooltip, this.translocoService),
-      getTruePowerColumn(this.columnStrings.truePower),
+      getTruePowerColumn(this.columnStrings.truePower, this.translocoService),
       getPowerFactorColumn(this.columnStrings.powerFactor, this.translocoService),
       getThirdHarmonicColumn(this.columnStrings.thirdHarmonic, this.translocoService),
       // ── Earth Fault Disconnection
@@ -331,6 +334,19 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       and repaint the grid to reflect any changes from the batch apply.
      */
     this.batchApplying$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
+
+    /*
+      Observe the batchUpdatingSignal transition from true → false (e.g. after batchCalculateCurrent completes).
+      repaintChangesOnly can drop selection-column checkboxes during partial row repaints triggered by
+      store-driven data changes, so a full repaint restores them.
+     */
+    this.batchUpdating$
       .pipe(
         pairwise(),
         filter(([prev, curr]) => prev === true && curr === false),
@@ -451,14 +467,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     const loadId = event.row?.data?.id as string | undefined;
     if (!loadId) return;
 
-    if (event.dataField === LOAD_COLUMNS.diversityFactor && !event.row?.data?.isDuty ||
-      event.dataField === LOAD_COLUMNS.lengthToFirstFitting && !event.row?.data?.lengthToFirstFittingAvailable ||
-      event.dataField === LOAD_COLUMNS.maxCableSize && !event.row?.data?.maxCableSizeAvailable ||
-      event.dataField === LOAD_COLUMNS.isDomesticLighting && !event.row?.data?.isDomesticLightingAvailable ||
-      event.dataField === LOAD_COLUMNS.socketIsForSpecificEquipment && !event.row?.data?.socketIsForSpecificEquipmentAvailable ||
-      event.dataField === LOAD_COLUMNS.socketUsedUnderSupervision && !event.row?.data?.socketUsedUnderSupervisionAvailable) {
-        event.cancel = true;
-        return;
+    if (event.dataField === LOAD_COLUMNS.lengthToFirstFitting && !event.row?.data?.lengthToFirstFittingAvailable) {
+      event.cancel = true;
+      return;
     }
 
     setupLoadTypeEditorOptions(
@@ -495,21 +506,21 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
   /**
    * Fired for every prepared cell. Applies conditional CSS classes based on row data.
-   * For the diversityFactor column in Standby mode (isDuty === false), applies readonly styling.
-   * For the isDomesticLighting column when unavailable for the load type, applies readonly styling.
    */
   private onCellPrepared(event: any): void {
     if (event.rowType !== 'data' || !event.data) return;
 
-    // Apply readonly styling to diversityFactor cells when in Standby mode (isDuty === false)
-    // Apply readonly styling to maxCableSize cells when the load is not connected to an auto-sized cable.
-    if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data.isDuty !== true ||
-      event.column?.dataField === LOAD_COLUMNS.maxCableSize &&!event.data.maxCableSizeAvailable ||
+    // Apply readonly styling to cells
+    if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && !event.data.isDuty ||
+      event.column?.dataField === LOAD_COLUMNS.maxCableSize && !event.data.maxCableSizeAvailable ||
       event.column?.dataField === LOAD_COLUMNS.isDomesticLighting && !event.data.isDomesticLightingAvailable ||
       event.column?.dataField === LOAD_COLUMNS.socketIsForSpecificEquipment && !event.data.socketIsForSpecificEquipmentAvailable ||
-      event.column?.dataField === LOAD_COLUMNS.socketUsedUnderSupervision && !event.data.socketUsedUnderSupervisionAvailable
+      event.column?.dataField === LOAD_COLUMNS.socketUsedUnderSupervision && !event.data.socketUsedUnderSupervisionAvailable ||
+      event.column?.dataField === LOAD_COLUMNS.truePower && !event.data.truePowerAvailable
     ) {
       event.cellElement.classList.add('readonly-column-header');
+      // Disable pointer events to prevent editor activation on click
+      // So "onEditorPreparing" is not triggered for these cells and they remain non-editable
       event.cellElement.style.pointerEvents = 'none';
     }
   }
@@ -540,6 +551,13 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       localChanges[LOAD_COLUMNS.description] = newData.description;
     }
 
+    // True Power
+    if (LOAD_COLUMNS.truePower in newData) {
+      // No need to patch the true power using the batchUpdateLoads endpoint
+      // (calling "bulkEditFacade.updateBulkLoadRow" is sufficient)
+      localChanges[LOAD_COLUMNS.truePower] = newData.truePower;
+    }
+
     // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
       this.bulkEditFacade.updateBulkLoadRow(loadId, localChanges);
@@ -547,7 +565,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
     const patch: ViewLoadPatch = {};
 
-    const fieldsToAvoidForBatchUpdate = [LOAD_COLUMNS.name, LOAD_COLUMNS.description];
+    const fieldsToAvoidForBatchUpdate = [LOAD_COLUMNS.name, LOAD_COLUMNS.description, LOAD_COLUMNS.truePower];
     const changedFieldToAvoidForBatchUpdate = fieldsToAvoidForBatchUpdate.some((f) => f in newData);
 
     let preEditViewLoad: ViewLoad | null = null;
@@ -602,6 +620,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // Design Current
     if (LOAD_COLUMNS.designCurrent in newData) {
       patch.loading = { ...patch.loading, current: newData.designCurrent };
+      // Optimistically update the value and clear the flag in one dispatch
+      this.bulkEditFacade.updateBulkLoadRow(loadId, {
+        designCurrent: newData.designCurrent,
+        currentIsCalculated: false
+      } as any);
     }
 
     // Power Factor
@@ -641,9 +664,16 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       && selectedKeys.includes(loadId)
       && selectedKeys.length > 1;
 
-    // Step 3. Collect all load IDs and their pre-edit ViewLoads for the batch update
-    const allAffectedLoadIds: string[] = [loadId];
+    // Step 3. Collect all the necessary data for an update
     const allPreEditViewLoads: ViewLoad[] = preEditViewLoad ? [preEditViewLoad] : [];
+
+    const batchCalculateCurrentRequestItems: BatchCalculateCurrentRequestItem[] = [];
+    if (LOAD_COLUMNS.truePower in newData) {
+      const originalLoad = this.bulkLoadsSignal().find((l) => l.id === loadId);
+      if (originalLoad) {
+        batchCalculateCurrentRequestItems.push(this.buildBatchCalculateCurrentItem(loadId, newData.truePower, originalLoad));
+      }
+    }
 
     if (isMultiEdit) {
       const otherSelectedKeys = selectedKeys.filter((key) => key !== loadId);
@@ -655,7 +685,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
           // Skip rows where Length To First Fitting, Max Cable Size, Domestic Lighting, or the two new socket fields are not available
           if (LOAD_COLUMNS.lengthToFirstFitting in newData && !otherLoad.displayableLoadType?.lengthToFirstFittingAvailable ||
-            LOAD_COLUMNS.maxCableSize in newData && !(otherLoad as DisplayableViewLoad).displayableMaxCableSize?.available ||
+            LOAD_COLUMNS.maxCableSize in newData && !isMaxCableSizeEditable((otherLoad as DisplayableViewLoad).displayableMaxCableSize) ||
             LOAD_COLUMNS.isDomesticLighting in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.domesticLighting?.available ||
             LOAD_COLUMNS.socketIsForSpecificEquipment in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.socketIsForSpecificEquipment?.available ||
             LOAD_COLUMNS.socketUsedUnderSupervision in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.socketUsedUnderSupervision?.available
@@ -666,7 +696,6 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           if (otherPreEdit) {
             allPreEditViewLoads.push(otherPreEdit);
           }
-          allAffectedLoadIds.push(otherKey);
         } else {
           // Build local changes for the other row using the same values
           const otherLocalChanges: Record<string, any> = {};
@@ -681,12 +710,30 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
             otherLocalChanges[LOAD_COLUMNS.description] = newData.description;
           }
 
+          // Track other load IDs for truePower batch calculate current (multi-edit)
+          if (LOAD_COLUMNS.truePower in newData) {
+            otherLocalChanges[LOAD_COLUMNS.truePower] = newData.truePower;
+
+            const otherLoad = this.bulkLoadsSignal().find((l) => l.id === otherKey);
+            if (otherLoad?.displayableTruePower?.available) {
+              batchCalculateCurrentRequestItems.push(this.buildBatchCalculateCurrentItem(otherKey, newData.truePower, otherLoad));
+            }
+          }
+
           // Step 4.1. Optimistic local update so the grid reflects the change immediately
           if (Object.keys(otherLocalChanges).length > 0) {
             this.bulkEditFacade.updateBulkLoadRow(otherKey, otherLocalChanges);
           }
         }
       }
+    }
+
+    // Handle truePower: call batchCalculateCurrent instead of batchUpdateLoads
+    if (LOAD_COLUMNS.truePower in newData) {
+      if (batchCalculateCurrentRequestItems.length > 0) {
+        this.bulkEditFacade.batchCalculateCurrent({ items: batchCalculateCurrentRequestItems });
+      }
+      return;
     }
 
     // Only proceed if there's actually a patch to send
@@ -700,6 +747,19 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         patch
       );
     }
+  }
+
+  /**
+   * Builds a single BatchCalculateCurrentRequestItem from a load's current state.
+   */
+  private buildBatchCalculateCurrentItem(loadId: string, truePower: number, load: ViewLoad): BatchCalculateCurrentRequestItem {
+    return {
+      loadId,
+      truePower,
+      powerFactor: load.loading?.powerFactor ?? 0,
+      nominalVoltage: (load as DisplayableViewLoad).displayableTruePower?.voltage ?? 0,
+      connectionType: load.connectionType ?? 0,
+    };
   }
 
   /**

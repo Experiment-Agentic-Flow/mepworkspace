@@ -10,6 +10,7 @@ import {
   DomainType,
   getNextAssemblyColor,
   ModelCacheService,
+  FocusNavigationContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { VIEWER_TIMING } from '@hcworkspace/fabui-design/shared/util';
 
@@ -47,6 +48,7 @@ export class ViewerModelLoadingService {
   private readonly modelCache = inject(ModelCacheService);
   private readonly assemblyFacade = inject(AssemblyFacade);
   private readonly connectedElementSelection = inject(ConnectedElementSelectionService);
+  private readonly focusNavContext = inject(FocusNavigationContextService);
 
   readonly hasLoadedModel = signal<boolean>(false);
   readonly isModelLoading = signal<boolean>(false);
@@ -92,6 +94,14 @@ export class ViewerModelLoadingService {
 
   setHasPendingFocusContext(fn: () => boolean): void {
     this.hasPendingFocusContextFn = fn;
+  }
+
+  private focusTrimbleConnectProjectId(): string | undefined {
+    return this.focusNavContext.peek()?.trimbleConnectProjectId;
+  }
+
+  private mergeRegistrySeedForLoadedModel(modelId: string, fileName?: string): void {
+    this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName, this.focusTrimbleConnectProjectId());
   }
 
   /**
@@ -291,7 +301,7 @@ export class ViewerModelLoadingService {
         catchError(() => of(undefined)),
       )
     );
-    this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
+    this.mergeRegistrySeedForLoadedModel(modelId, fileName);
     this.onAssembliesReadyCallback?.();
     await this.onFinishFocusFlow?.();
   }
@@ -340,7 +350,7 @@ export class ViewerModelLoadingService {
         this.assemblyFacade.loadAssemblyData(modelId);
         this.assemblyFacade.loadWorkPackageData(modelId);
         await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
-        this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
+        this.mergeRegistrySeedForLoadedModel(modelId, fileName);
         this.onAssembliesReadyCallback?.();
         return;
       }
@@ -358,7 +368,7 @@ export class ViewerModelLoadingService {
         this.assemblyFacade.loadAssemblyData(modelId);
         this.assemblyFacade.loadWorkPackageData(modelId);
         await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
-        this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
+        this.mergeRegistrySeedForLoadedModel(modelId, fileName);
         this.onAssembliesReadyCallback?.();
         return;
       }
@@ -386,7 +396,7 @@ export class ViewerModelLoadingService {
     }
 
     await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
-    this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
+    this.mergeRegistrySeedForLoadedModel(modelId, fileName);
     this.onAssembliesReadyCallback?.();
   }
 

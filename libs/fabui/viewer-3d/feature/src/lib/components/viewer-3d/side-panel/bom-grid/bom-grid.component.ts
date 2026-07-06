@@ -367,6 +367,12 @@ export class BomGridComponent implements OnInit {
     }
   }
 
+  onCellPrepared(e: any): void {
+    if (e.rowType === 'header' && e.column && e.column.allowSorting === false && e.cellElement) {
+      e.cellElement.style.cursor = 'default';
+    }
+  }
+
   private emitSelectedItems(items: BOMItem[]): void {
     this.itemsSelected.emit(items);
     this.selectedItemsCount = items.length;

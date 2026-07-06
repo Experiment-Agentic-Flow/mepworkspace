@@ -35,7 +35,7 @@ export class AuthenticateApiService implements AuthenticateApi {
     this.mepAuthenticateFacade.deleteSession();
   }
 
-  logout() {
-    this.mepAuthenticateFacade.logout();
+  logout(logoutUrl?: string) {
+    this.mepAuthenticateFacade.logout(logoutUrl);
   }
 }
