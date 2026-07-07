@@ -4663,6 +4663,7 @@ describe('AssemblyTakeoffReducer ', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
+        assemblyCount: 6,
         assemblyCategory: AssemblyCategory.SpecializedAccessories,
         selectedStageItem: { id: 'stage-item-1' } as any,
         selectedStageHeaderKey: headerKey,
@@ -4701,7 +4702,7 @@ describe('AssemblyTakeoffReducer ', () => {
       result.previewItems.forEach((item) => {
         expect(item.assemblyCategory).toBe(AssemblyCategory.SpecializedAccessories);
         expect(item.count).toBe(6);
-        expect(item.runsToFill).toBe(5);
+        expect(item.runsToFill).toBe(2);
         expect(item.parallelRuns).toBeUndefined();
         expect(item.lengthMultiplier).toBeUndefined();
         expect(item.lengthAddition).toBeUndefined();

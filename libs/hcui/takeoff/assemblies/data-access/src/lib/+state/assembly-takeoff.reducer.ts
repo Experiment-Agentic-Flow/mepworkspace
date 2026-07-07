@@ -34,7 +34,7 @@ export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 type StageHeadersMap = Record<string, StageHeader[]>;
 
  /** Default length addition for assemblies */
-const DEFAULT_LENGTH_ADDITION = 15;/** Default length addition for assemblies */
+const DEFAULT_LENGTH_ADDITION = 15;
 
 export interface AssemblyTakeoffState {
   contentCatalog: string;
@@ -635,21 +635,16 @@ export const assemblyTakeoffReducer = createReducer(
     const previewTotalLabor = allHeaders.reduce((sum, h) => sum + h.totalLabor, 0);
 
     const currentCategory = state.assemblyCategory;
-    const currentHeader = state.selectedStageHeaderKey
-      ? (Object.values(updatedHeaders).flat() as StageHeader[]).find(
-          (h) => h.headerKey === state.selectedStageHeaderKey
-        )
-      : undefined;
 
     const committedItems: SpecializedPreviewAssemblyItem[] = (state.assemblyItems ?? []).map((item) => ({
       ...item,
       assemblyCategory: currentCategory,
-      count: currentHeader?.count ?? state.assemblyCount,
-      length: currentHeader?.length ?? state.assemblyLength,
-      lengthMultiplier: currentCategory === AssemblyCategory.SpecializedWiring ? (currentHeader?.lengthMultiplier ?? state.lengthMultiplier) : undefined,
-      lengthAddition: currentCategory === AssemblyCategory.SpecializedWiring ? (currentHeader?.lengthAddition ?? state.lengthAddition) : undefined,
+      count: state.assemblyCount,
+      length: state.assemblyLength,
+      lengthMultiplier: currentCategory === AssemblyCategory.SpecializedWiring ? state.lengthMultiplier : undefined,
+      lengthAddition: currentCategory === AssemblyCategory.SpecializedWiring ? state.lengthAddition : undefined,
       parallelRuns: currentCategory === AssemblyCategory.SpecializedBase ? state.numberOfRuns : undefined,
-      runsToFill: currentCategory !== AssemblyCategory.SpecializedBase ? (currentHeader?.numberOfRuns ?? state.numberOfRuns) : undefined,
+      runsToFill: currentCategory !== AssemblyCategory.SpecializedBase ? state.numberOfRuns : undefined,
     }));
 
     return {
