@@ -1,5 +1,5 @@
 import { AssemblyMemberItemSpecification } from "../dto/assembly/assembly-member-item-specification";
-import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item";
+import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item-dto";
 import { Guid } from "guid-typescript";
 
 export class AssemblyMemberItem {

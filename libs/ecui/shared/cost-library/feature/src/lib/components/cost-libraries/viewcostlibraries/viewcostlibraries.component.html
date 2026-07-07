@@ -1,6 +1,6 @@
 <div class="d-flex flex-row flex-wrap m-4 side-scrollbar" *transloco="let tl; read: 'libraries.costLibraries.view'">
   @if (costLibraryCollection) {
-    @for (lib of costLibraryCollection; track lib) {
+    @for (lib of costLibraryCollection; track lib.id) {
       <div id="cost-library-tile-view-card" class="cost-library-card mr-3">
         <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="costLibraryNavigation(lib)"
           (keyup)="onTabCostLibraryNavigation($event, lib)" tabindex="0">

@@ -1,6 +1,7 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, EventEmitter, Inject, OnDestroy, Output, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import {
   ACCEPTED_FILE_EXTENSIONS,
   ConnectFileOrFolderItem,
@@ -114,6 +115,7 @@ export class AddDrawingsComponent implements OnDestroy {
     private readonly projectsApi: ProjectsApi,
     private estimatesApi: EstimatesApi,
     private readonly translocoService: TranslocoService,
+    private readonly textSearchApiService: TextSearchApiService,
     @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private readonly config
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
@@ -184,7 +186,7 @@ export class AddDrawingsComponent implements OnDestroy {
                 autoRenameDrawings: isAutoRenameEnabled,
                 autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
                 autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
-                storeFileTextData: this.drawingsFacade.isTextSearchEnabled(),
+                storeFileTextData: this.textSearchApiService.isTextSearchEnabled(),
               });
             }
           })
@@ -218,7 +220,7 @@ export class AddDrawingsComponent implements OnDestroy {
           autoRenameDrawings: isAutoRenameEnabled,
           autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
           autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
-          storeFileTextData: this.drawingsFacade.isTextSearchEnabled(),
+          storeFileTextData: this.textSearchApiService.isTextSearchEnabled(),
         }
       );
 
