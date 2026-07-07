@@ -7,7 +7,7 @@ import {
   ModusWcIconComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { StatusBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { extractModusValue, formatFilterCountAriaLabel, formatFilterCountDisplay } from '@hcworkspace/fabui-design/shared/util';
 
 type ConflictStatus = 'synced' | 'conflict' | 'corsa-only' | 'pending-sync';
 
@@ -58,6 +58,9 @@ interface SyncStatus {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersSectionComponent {
+  readonly formatFilterCountDisplay = formatFilterCountDisplay;
+  readonly formatFilterCountAriaLabel = formatFilterCountAriaLabel;
+
   // Inputs from parent
   readonly users = input.required<User[]>();
   readonly syncStatuses = input.required<SyncStatus[]>();

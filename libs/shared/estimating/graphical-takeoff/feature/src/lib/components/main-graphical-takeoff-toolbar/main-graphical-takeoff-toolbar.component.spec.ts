@@ -17,6 +17,7 @@ import {
   ToolbarButtonData,
   ToolbarButtonDataGroup,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -39,11 +40,14 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stateService: StateService;
+  let textSearchApiService: TextSearchApiService;
   let toolbarButtonsConfig: ToolbarButtonsConfig;
 
   let scale: Scale;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     scale = {
       drawingLength: 10.0,
       id: 'scale1',
@@ -85,6 +89,10 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     stateService = MockService(StateService, {
       setActiveLayer: jest.fn(),
       setActiveStyle: jest.fn(),
+    });
+
+    textSearchApiService = MockService(TextSearchApiService, {
+      isSearchTextVisible: signal(false),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -171,6 +179,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: StateService, useValue: stateService },
+        { provide: TextSearchApiService, useValue: textSearchApiService },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();

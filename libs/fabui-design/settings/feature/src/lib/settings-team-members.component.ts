@@ -7,7 +7,11 @@ import {
   ModusWcBadgeComponent,
   ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { formatDate as formatDateHelper } from '@hcworkspace/fabui-design/shared/util';
+import {
+  formatDate as formatDateHelper,
+  formatFilterCountAriaLabel,
+  formatFilterCountDisplay,
+} from '@hcworkspace/fabui-design/shared/util';
 import { LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
@@ -94,6 +98,8 @@ export interface TeamMember {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsTeamMembersComponent {
+  readonly formatFilterCountDisplay = formatFilterCountDisplay;
+  readonly formatFilterCountAriaLabel = formatFilterCountAriaLabel;
   private toastService = inject(MepToastService);
 
   workshops = input<WorkshopFilter[]>([]);
