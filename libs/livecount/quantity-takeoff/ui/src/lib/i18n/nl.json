@@ -42,13 +42,6 @@
     "quantityProperties": "Kwantitatieve eigenschappen",
     "descriptiveProperties": "Beschrijvende eigenschappen"
   },
-  "mergeTakeoffDialog": {
-    "mergeTakeoffHeader": "Items samenvoegen",
-    "mergeInto": "Samenvoegen met",
-    "description": "Voeg de geselecteerde items samen met een bestaand item, of maak een nieuw item aan.",
-    "cancel": "Annuleren",
-    "merge": "Samenvoegen"
-  },
   "mergeProperty": {
     "mergePropertiesHeader": "Eigenschappen samenvoegen",
     "description": "Selecteer hieronder de eigenschappen die u wilt samenvoegen. Alleen eigenschappen van overeenkomende typen kunnen worden samengevoegd.",

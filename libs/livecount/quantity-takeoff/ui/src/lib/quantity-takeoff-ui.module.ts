@@ -10,7 +10,6 @@ import { DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule, DxBut
 import { ManagePropertyRowComponent } from './components/manage-property-row/manage-property-row.component';
 import { MultiSelectDropdownComponent } from './components/multi-select-dropdown/multi-select-dropdown.component';
 import { AddCustomPropertyComponent } from './components/add-custom-property/add-custom-property.component';
-import { MergeTakeoffItemsButtonComponent } from './components/merge-takeoff-items-button/merge-takeoff-items-button.component';
 
 @NgModule({
   imports: [
@@ -28,14 +27,12 @@ import { MergeTakeoffItemsButtonComponent } from './components/merge-takeoff-ite
     ManagePropertyRowComponent,
     MultiSelectDropdownComponent,
     ManagePropertyButtonComponent,
-    MergeTakeoffItemsButtonComponent,
   ],
   exports: [
     ManagePropertyContainerComponent,
     ManagePropertyButtonComponent,
     ManagePropertyRowComponent,
     MultiSelectDropdownComponent,
-    MergeTakeoffItemsButtonComponent,
   ],
   providers: [
     {
