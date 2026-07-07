@@ -88,8 +88,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   itemDescriptionLabelText = "";
   itemDescriptionPlaceholder = "";
 
-  attributeWbsTypeIds = [];
-
   addItemFromDialog: boolean = false;
 
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -103,7 +101,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   memberTypeSource: {id: string, name: string }[] = [];
 
   selectedMemberTypeId : string;
-  private browserSingleSelectData = new BrowserSingleSelectData();
+  protected browserSingleSelectData = new BrowserSingleSelectData();
 
   private readonly destroyRef = inject(DestroyRef);
 

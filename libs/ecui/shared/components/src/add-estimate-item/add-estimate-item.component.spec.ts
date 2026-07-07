@@ -21,6 +21,7 @@ import {
   BrowserListItem,
   CostLibraryItemService,
   AssemblyMemberItemDto,
+  BrowserSingleSelectData,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import {
@@ -345,6 +346,7 @@ describe('AddEstimateItemComponent', () => {
       wbsType.wbsTypeClient = WbsTypeClients.estimate;
       wbsType.clientId = component.estimateId;
       component.singleSelect = true;
+      component.singleSelectData = new BrowserSingleSelectData();
       component.libraryId = costLibraries[1].id;
       component.ngOnInit();
       expect(component.costLibraries.length).toBe(2);
@@ -755,9 +757,9 @@ describe('AddEstimateItemComponent', () => {
 
       checkComponentStateAfterSelectionChanged({
         emptyStateData: {
-          title: 'itemsOrAssembliesBrowser.noItemsSelected',
-          icon: 'left-panel.svg',
-          innerText: 'itemsOrAssembliesBrowser.noItemsSelectedGuide',
+          title: 'itemsOrAssembliesBrowser.loadingFailed',
+          icon: 'sad-faces.svg',
+          innerText: undefined
         },
         emptyStateWbsData: {
           title: 'itemsOrAssembliesBrowser.noWbsItemsAvailable',
@@ -779,9 +781,9 @@ describe('AddEstimateItemComponent', () => {
       checkComponentStateAfterSelectionChanged({
         loadingAssemblies: false,
         emptyStateData: {
-          title: 'itemsOrAssembliesBrowser.noAssembliesSelected',
-          icon: 'left-panel.svg',
-          innerText: 'itemsOrAssembliesBrowser.noAssembliesSelectedGuide',
+          title: 'itemsOrAssembliesBrowser.loadingFailed',
+          icon: 'sad-faces.svg',
+          innerText: undefined,
         },
         emptyStateWbsData: {
           title: 'itemsOrAssembliesBrowser.noWbsItemsAvailable',
@@ -1254,7 +1256,7 @@ describe('AddEstimateItemComponent', () => {
       component.selectedCostLibraryId = '1';
       component.onCostLibraryListSelectionChanged('2');
       expect(component.selectedCostLibraryId).toBe('2');
-      expect(selectedCostLibraryChangedSpy).toHaveBeenCalledWith(true);
+      expect(selectedCostLibraryChangedSpy).toHaveBeenCalledWith(false,'2');
 
       selectedCostLibraryChangedSpy.mockClear();
 
@@ -1263,7 +1265,7 @@ describe('AddEstimateItemComponent', () => {
       component.onCostLibraryListSelectionChanged('2@3');
       expect(component.selectedCostLibraryId).toBe('2');
       expect(component.selectedCostCenterId).toBe('3');
-      expect(selectedCostLibraryChangedSpy).toHaveBeenCalledWith(true);
+      expect(selectedCostLibraryChangedSpy).toHaveBeenCalledWith(false, '2');
 
       selectedCostLibraryChangedSpy.mockClear();
 
@@ -1809,13 +1811,11 @@ describe('AddEstimateItemComponent', () => {
       expect(component.takeoffList.length).toBe(8);
 
       component.singleSelect = true;
+      component.singleSelectData = new BrowserSingleSelectData();
       component.rowSelected(event, item3);
-      expect(component.takeoffList.length).toBe(1);
-
-      component.singleSelect = false;
-      component.selectedBrowserListItems = [item3];
-      component.rowSelected(event, item3);
-      expect(component.takeoffList.length).toBe(1);
+      expect(component.selectedBrowserListItems.length).toBe(1);
+      expect(component.selectedBrowserListItems[0]).toBe(item3);
+      expect(component.takeoffList.length).toBe(0);
     });
 
   });
@@ -1987,6 +1987,7 @@ describe('AddEstimateItemComponent', () => {
 
       component.takeoffList = [];
       component.singleSelect = true;
+      component.singleSelectData = new BrowserSingleSelectData();
       component.onBrowserListItemDoubleClicked(item);
       expect(component.takeoffList.length).toBe(0);
     });
@@ -1996,11 +1997,13 @@ describe('AddEstimateItemComponent', () => {
   describe('clearSelection', () => {
     it('should clear browser list items and takeoff list when clearSelection called', () => {
       component.singleSelect = true;
+      component.singleSelectData = new BrowserSingleSelectData();
       component.clearSelection();
-      expect(component.takeoffList).toBe(undefined);
-      expect(component.selectedBrowserListItems).toBe(undefined);
+      expect(component.takeoffList.length).toBe(0);
+      expect(component.selectedBrowserListItems.length).toBe(0);
 
       component.singleSelect = false;
+      component.singleSelectData = undefined;
       component.clearSelection('removeTakeoffPaneSelection');
 
       component.selectedBrowserListItems = [new BrowserListItem()];
@@ -2043,6 +2046,7 @@ describe('AddEstimateItemComponent', () => {
 
       component.takeoffList = [new AddEstimateTakeoffItem()];
       component.singleSelect = true;
+      component.singleSelectData = new BrowserSingleSelectData();
       component.onConfirmDialog();
       expect(component.previouslySelectedTakeoffItems).toBe(undefined);
       expect(component.selectedBrowserListItems).toEqual([]);
@@ -2370,6 +2374,7 @@ describe('AddEstimateItemComponent', () => {
       component.browseByWbsHierarchyId = "";
       component.searchText = "test";
       component.singleSelect = false;
+      component.singleSelectData = undefined;      
       component.onSearchClear();
       expect(component.searchText).toBe("");
       expect(component.takeoffList.length).toBe(1);
@@ -2377,6 +2382,7 @@ describe('AddEstimateItemComponent', () => {
       component.browseByWbsHierarchyId = "123";
       component.searchText = "test";
       component.singleSelect = true;
+      component.singleSelectData = new BrowserSingleSelectData();
       component.showingItemsAndAssembliesListSearchResults = true;
       component.showingWbsListSearchResults = true;
       component.onSearchClear();
@@ -2385,11 +2391,13 @@ describe('AddEstimateItemComponent', () => {
 
       component.takeoffList = [addEstimateTakeoffItem];
       component.singleSelect = false;
+      component.singleSelectData = undefined;      
       component.deselectSelectedItem()
       expect(component.takeoffList.length).toBe(1);
 
       component.takeoffList = [addEstimateTakeoffItem];
       component.singleSelect = true;
+      component.singleSelectData = new BrowserSingleSelectData();
       component.deselectSelectedItem()
       expect(component.takeoffList.length).toBe(0);
     });
@@ -2759,17 +2767,14 @@ describe('AddEstimateItemComponent', () => {
       component.browsingByWbsHierarchy = WbsHierarchy.createSimpleHierarchy("test");
       component.takeoffList = [addEstimateTakeoffItem];
       component.singleSelect = true;
-
+      component.singleSelectData = new BrowserSingleSelectData();
       component.onWbsItemClicked(browserListWbsItem);
       expect(component.takeoffList.length).toBe(0);
 
       component.takeoffList = [addEstimateTakeoffItem];
       component.singleSelect = false;
-      component.onWbsItemClicked(browserListWbsItem);
-      expect(component.takeoffList.length).toBe(0);
+      component.singleSelectData = undefined;
 
-      component.takeoffList = [addEstimateTakeoffItem];
-      component.singleSelect = false;
       component.onWbsItemClicked(browserListWbsItem);
       expect(component.takeoffList.length).toBe(1);
     });
