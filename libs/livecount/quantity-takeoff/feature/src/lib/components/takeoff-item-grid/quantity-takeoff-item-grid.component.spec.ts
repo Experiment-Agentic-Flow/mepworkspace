@@ -47,6 +47,7 @@ import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+// import { MergeTakeoffItemsButtonComponent } from '@hcworkspace/livecount/quantity-takeoff/ui';
 
 jest.mock('jquery', () => {
   return {
