@@ -326,17 +326,6 @@ describe('MatchingComparisonStepComponent', () => {
       expect(component.panelOpen()).toBe(false);
     });
 
-    it('should return without updating signals when row status is not Updated', () => {
-      component.onRowClick({
-        rowType: 'data',
-        rowIndex: 0,
-        data: { status: ComparisonProductStatus.New },
-      } as RowClickEvent);
-
-      expect(component.selectedRowIndex()).toBeNull();
-      expect(component.panelOpen()).toBe(false);
-    });
-
     it('should return without updating signals for Unchanged row status', () => {
       component.onRowClick({
         rowType: 'data',
@@ -361,11 +350,24 @@ describe('MatchingComparisonStepComponent', () => {
       expect(component.panelOpen()).toBe(true);
     });
 
-    it('should not set selectedRow for non-Updated row', () => {
+    it('should set selectedRowIndex, selectedRow, and open panel for New data row', () => {
+      // Arrange
+      const rowData = { status: ComparisonProductStatus.New };
+
+      // Act
+      component.onRowClick({ rowType: 'data', rowIndex: 0, data: rowData } as RowClickEvent);
+
+      // Assert
+      expect(component.selectedRowIndex()).toBe(0);
+      expect(component.selectedRow()).toBe(rowData);
+      expect(component.panelOpen()).toBe(true);
+    });
+
+    it('should not set selectedRow for Unchanged row', () => {
       component.onRowClick({
         rowType: 'data',
-        rowIndex: 0,
-        data: { status: ComparisonProductStatus.New },
+        rowIndex: 2,
+        data: { status: ComparisonProductStatus.Unchanged },
       } as RowClickEvent);
 
       expect(component.selectedRow()).toBeNull();
@@ -392,6 +394,18 @@ describe('MatchingComparisonStepComponent', () => {
       expect(component.panelOpen()).toBe(false);
       expect(component.selectedRowIndex()).toBeNull();
       expect(component.selectedRow()).toBeNull();
+    });
+  });
+
+  describe('panelWidth', () => {
+    it('should initialize to 580', () => {
+      expect(component.panelWidth()).toBe(580);
+    });
+
+    it('should update to the new value when set', () => {
+      component.panelWidth.set(700);
+
+      expect(component.panelWidth()).toBe(700);
     });
   });
 
@@ -624,9 +638,9 @@ describe('MatchingComparisonStepComponent', () => {
       await loadPromise;
     });
 
-    describe('changedRowIndexes', () => {
-      it('should return only indexes of Updated rows', () => {
-        expect(component.changedRowIndexes()).toEqual([1]);
+    describe('navigableRowIndexes', () => {
+      it('should return indexes of Updated and New rows', () => {
+        expect(component.navigableRowIndexes()).toEqual([0, 1]);
       });
     });
 
@@ -667,6 +681,27 @@ describe('MatchingComparisonStepComponent', () => {
 
         expect(component.panelChangeRows()).toEqual([{ column: 'fieldA', before: 'oldA', after: 'newA' }]);
       });
+
+      it('should return all attributes passing beforeValue through for New rows', () => {
+        // Arrange
+        component.selectedRow.set({
+          status: ComparisonProductStatus.New,
+          changesCount: 0,
+          changedFields: new Set(),
+          beforeValues: {},
+          attributes: [
+            { name: 'fieldA', afterValue: 'a1', beforeValue: '', changed: false },
+            { name: 'fieldB', afterValue: '', beforeValue: '', changed: false },
+            { name: 'fieldC', afterValue: 'c1', beforeValue: 'existingValue', changed: false },
+          ],
+        } as any);
+
+        expect(component.panelChangeRows()).toEqual([
+          { column: 'fieldA', before: '', after: 'a1' },
+          { column: 'fieldB', before: '', after: '' },
+          { column: 'fieldC', before: 'existingValue', after: 'c1' },
+        ]);
+      });
     });
 
     describe('isPrevDisabled', () => {
@@ -674,8 +709,8 @@ describe('MatchingComparisonStepComponent', () => {
         expect(component.isPrevDisabled()).toBe(true);
       });
 
-      it('should be true when at the first Changed row (position 0)', () => {
-        component.selectedRowIndex.set(1);
+      it('should be true when at the first navigable row (position 0)', () => {
+        component.selectedRowIndex.set(0); // New item is now the first navigable row
 
         expect(component.isPrevDisabled()).toBe(true);
       });
@@ -701,9 +736,9 @@ describe('MatchingComparisonStepComponent', () => {
       await loadPromise;
     });
 
-    describe('changedRowIndexes', () => {
+    describe('navigableRowIndexes', () => {
       it('should return all Updated row indexes', () => {
-        expect(component.changedRowIndexes()).toEqual([0, 1, 2]);
+        expect(component.navigableRowIndexes()).toEqual([0, 1, 2]);
       });
     });
 
@@ -1123,6 +1158,101 @@ describe('MatchingComparisonStepComponent', () => {
     it('should show dashes for both empty string values', () => {
       const result = component.formatChangedTooltip('', '');
       expect(result).toBe('Changed: - → -');
+    });
+  });
+
+  describe('isChangedOnlyToggleDisabled', () => {
+    it('should be false when default filter includes Updated', () => {
+      expect(component.isChangedOnlyToggleDisabled()).toBe(false);
+    });
+
+    it('should be false when Updated is explicitly selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(false);
+    });
+
+    it('should be false when Updated + New are selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+      component.onFilterToggle(ComparisonProductStatus.New);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(false);
+    });
+
+    it('should be false when Updated + Unchanged are selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+      component.onFilterToggle(ComparisonProductStatus.Unchanged);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(false);
+    });
+
+    it('should be false when all three statuses are selected', () => {
+      component.onSelectAllFilters();
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(false);
+    });
+
+    it('should be true when only New is selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.New);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(true);
+    });
+
+    it('should be true when only Unchanged is selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.Unchanged);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(true);
+    });
+
+    it('should be true when New + Unchanged are selected', () => {
+      component.onFilterToggle(ComparisonProductStatus.New);
+      component.onFilterToggle(ComparisonProductStatus.Unchanged);
+
+      expect(component.isChangedOnlyToggleDisabled()).toBe(true);
+    });
+  });
+
+  describe('showChangedOnly auto-disable effect', () => {
+    it('should turn off showChangedOnly when filter changes to exclude Updated', () => {
+      component.showChangedOnly.set(true);
+      fixture.detectChanges();
+
+      component.onFilterToggle(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(component.showChangedOnly()).toBe(false);
+    });
+
+    it('should not affect showChangedOnly when filter still includes Updated', () => {
+      component.showChangedOnly.set(true);
+      fixture.detectChanges();
+
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+      fixture.detectChanges();
+
+      expect(component.showChangedOnly()).toBe(true);
+    });
+
+    it('should turn off showChangedOnly when switching from Updated to New only', () => {
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+      component.showChangedOnly.set(true);
+      fixture.detectChanges();
+
+      component.onFilterToggle(ComparisonProductStatus.Updated);
+      component.onFilterToggle(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(component.showChangedOnly()).toBe(false);
+    });
+
+    it('should not change showChangedOnly when it is already false and toggle becomes disabled', () => {
+      component.showChangedOnly.set(false);
+      fixture.detectChanges();
+
+      component.onFilterToggle(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(component.showChangedOnly()).toBe(false);
     });
   });
 });

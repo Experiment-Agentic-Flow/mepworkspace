@@ -80,15 +80,16 @@ export class ShopStructureService {
   // ============================================
 
   addWorkArea(workArea: WorkArea): WorkArea {
+    const normalized: WorkArea = { ...workArea, routingRules: workArea.routingRules ?? [] };
     this.workshopsSignal.update((workshops) =>
       workshops.map((ws) =>
-        ws.id === workArea.workshopId ? { ...ws, workAreas: [...ws.workAreas, workArea] } : ws
+        ws.id === normalized.workshopId ? { ...ws, workAreas: [...ws.workAreas, normalized] } : ws
       )
     );
-    return workArea;
+    return normalized;
   }
 
-  updateWorkArea(workAreaId: string, changes: Partial<Pick<WorkArea, 'name' | 'code' | 'description' | 'color' | 'sortOrder'>>): void {
+  updateWorkArea(workAreaId: string, changes: Partial<Pick<WorkArea, 'name' | 'code' | 'description' | 'color' | 'sortOrder' | 'workflowId'>>): void {
     this.workshopsSignal.update((workshops) =>
       workshops.map((ws) => ({
         ...ws,
@@ -202,5 +203,69 @@ export class ShopStructureService {
 
   generateRuleId(): string {
     return `rule-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  // ============================================
+  // PER-WORK-AREA ROUTING RULES
+  // ============================================
+
+  getWorkAreaRoutingRules(workAreaId: string): RoutingRule[] {
+    const workArea = this.getWorkAreaById(workAreaId);
+    return workArea?.routingRules ?? [];
+  }
+
+  addWorkAreaRoutingRule(workAreaId: string, rule: RoutingRule): void {
+    this.workshopsSignal.update((workshops) =>
+      workshops.map((ws) => ({
+        ...ws,
+        workAreas: ws.workAreas.map((wa) =>
+          wa.id === workAreaId ? { ...wa, routingRules: [...(wa.routingRules ?? []), rule] } : wa
+        ),
+      }))
+    );
+  }
+
+  updateWorkAreaRoutingRule(workAreaId: string, ruleId: string, changes: Partial<Omit<RoutingRule, 'id'>>): void {
+    this.workshopsSignal.update((workshops) =>
+      workshops.map((ws) => ({
+        ...ws,
+        workAreas: ws.workAreas.map((wa) =>
+          wa.id === workAreaId
+            ? {
+                ...wa,
+                routingRules: (wa.routingRules ?? []).map((rule) =>
+                  rule.id === ruleId ? { ...rule, ...changes } : rule
+                ),
+              }
+            : wa
+        ),
+      }))
+    );
+  }
+
+  deleteWorkAreaRoutingRule(workAreaId: string, ruleId: string): void {
+    this.workshopsSignal.update((workshops) =>
+      workshops.map((ws) => ({
+        ...ws,
+        workAreas: ws.workAreas.map((wa) =>
+          wa.id === workAreaId
+            ? { ...wa, routingRules: (wa.routingRules ?? []).filter((rule) => rule.id !== ruleId) }
+            : wa
+        ),
+      }))
+    );
+  }
+
+  /**
+   * Resolve routing rules for a work package: per-work-area rules first, then global fallback.
+   */
+  resolveRoutingRulesForWorkPackage(workAreaSlugs: string[]): RoutingRule[] {
+    const perAreaRules = this.allWorkAreas()
+      .filter((wa) => workAreaSlugs.includes(wa.slug))
+      .flatMap((wa) => (wa.routingRules ?? []).filter((rule) => rule.enabled));
+    if (perAreaRules.length > 0) {
+      return perAreaRules;
+    }
+    return this.enabledRoutingRules();
   }
 }

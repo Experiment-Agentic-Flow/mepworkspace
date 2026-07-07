@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { ReplaySubject, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, filter, firstValueFrom } from 'rxjs';
 import { Viewer3DActions } from './+state/viewer-3d.actions';
 import {
   CONTRACT_VERSION,
@@ -35,7 +35,12 @@ export class Viewer3DService {
 
   private controller?: Fab3DViewerController;
   private element?: Fab3DViewerElement;
-  private readonly ready$ = new ReplaySubject<Fab3DViewerController>(1);
+  /**
+   * Current controller, or undefined between mounts. A BehaviorSubject (not a
+   * ReplaySubject) so detach() can clear it — otherwise a re-mounted host would
+   * replay the previous mount's disposed controller from whenReady().
+   */
+  private readonly ready$ = new BehaviorSubject<Fab3DViewerController | undefined>(undefined);
   private readonly listeners: Array<[string, EventListener]> = [];
 
   /** Bind to the rendered <trb-fab-3d-viewer> element. Idempotent per element. */
@@ -96,11 +101,14 @@ export class Viewer3DService {
     this.listeners.length = 0;
     this.element = undefined;
     this.controller = undefined;
+    this.ready$.next(undefined);
   }
 
-  /** Resolves with the controller once the remote signals ready. */
+  /** Resolves with the controller once the current remote instance signals ready. */
   whenReady(): Promise<Fab3DViewerController> {
-    return firstValueFrom(this.ready$);
+    return firstValueFrom(
+      this.ready$.pipe(filter((controller): controller is Fab3DViewerController => controller !== undefined))
+    );
   }
 
   // -- command pass-throughs (no-op until ready); each logs the send --
