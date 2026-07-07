@@ -577,10 +577,11 @@ const reducer = createReducer(
     };
   }),
 
-  // Batch calculate current success: update loading.current and unlock
-  on(BulkEditActions.batchCalculateCurrentSuccess, (state, { response }) => {
+  // Batch calculate current success: update loading.current, displayableTruePower, and unlock
+  on(BulkEditActions.batchCalculateCurrentSuccess, (state, { response, requestItems }) => {
     const updatedLoads = state.bulkLoads.map((load) => {
       const result = response.results.find((r) => r.loadId === load.id);
+      const pendingItem = requestItems.find((item) => item.loadId === load.id);
       if (result) {
         return {
           ...load,
@@ -592,6 +593,13 @@ const reducer = createReducer(
             ...load.displayableLoading,
             currentIsCalculated: true,
           },
+          ...(pendingItem != null && {
+            displayableTruePower: {
+              ...load.displayableTruePower,
+              calculatedTruePowerValue: pendingItem.truePower,
+              calculatedTruePowerDisplayValue: pendingItem.truePower,
+            },
+          }),
         } as DisplayableViewLoad;
       }
       return load;

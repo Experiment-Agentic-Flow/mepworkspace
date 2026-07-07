@@ -551,13 +551,6 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       localChanges[LOAD_COLUMNS.description] = newData.description;
     }
 
-    // True Power
-    if (LOAD_COLUMNS.truePower in newData) {
-      // No need to patch the true power using the batchUpdateLoads endpoint
-      // (calling "bulkEditFacade.updateBulkLoadRow" is sufficient)
-      localChanges[LOAD_COLUMNS.truePower] = newData.truePower;
-    }
-
     // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
       this.bulkEditFacade.updateBulkLoadRow(loadId, localChanges);
@@ -712,8 +705,6 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
           // Track other load IDs for truePower batch calculate current (multi-edit)
           if (LOAD_COLUMNS.truePower in newData) {
-            otherLocalChanges[LOAD_COLUMNS.truePower] = newData.truePower;
-
             const otherLoad = this.bulkLoadsSignal().find((l) => l.id === otherKey);
             if (otherLoad?.displayableTruePower?.available) {
               batchCalculateCurrentRequestItems.push(this.buildBatchCalculateCurrentItem(otherKey, newData.truePower, otherLoad));
