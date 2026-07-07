@@ -539,16 +539,16 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('drawSearchResults', () => {
-    it('should dispatch action to draw search results', () => {
+  describe('drawAndSaveSearchResults', () => {
+    it('should dispatch action to draw and save search results', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       const resultsToDraw = { searchId: 'testSearchId' } as ResultsToDraw;
 
-      subject.drawSearchResults(resultsToDraw);
+      subject.drawAndSaveSearchResults(resultsToDraw);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.drawSearchResults({ resultsToDraw }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.drawAndSaveSearchResults({ resultsToDraw }));
     });
   });
 
@@ -983,6 +983,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.clearTakeoffInProgress();
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
+    });
+  });
+
+  describe('completeAutoTakeoff', () => {
+    it('should dispatch clearTakeoffInProgress', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.completeAutoTakeoff();
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
     });
   });

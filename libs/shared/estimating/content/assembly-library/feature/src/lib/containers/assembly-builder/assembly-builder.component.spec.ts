@@ -26,6 +26,7 @@ import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Guid } from 'guid-typescript';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -34,6 +35,7 @@ describe('AssemblyBuilderComponent', () => {
   let mepDialogService: MepDialogService;
   let contentListManagementApiMock: ContentListManagementApi;
   let featureFlagsApi: FeatureFlagsApi;
+  let schedulesApi: SchedulesApi;
 
   const router: Router = <any>{
     navigate() {},
@@ -47,6 +49,10 @@ describe('AssemblyBuilderComponent', () => {
   beforeEach(async () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
+    });
+
+    schedulesApi = MockService(SchedulesApi, {
+      deleteAllSchedules: jest.fn(),
     });
 
     const defaultAssemblyBuilderConfig: SplitterConfig = {
@@ -131,6 +137,7 @@ describe('AssemblyBuilderComponent', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: SchedulesApi, useValue: schedulesApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -1260,6 +1267,88 @@ describe('AssemblyBuilderComponent', () => {
         assemblyItems,
         AssemblyType.LengthAndCount
       );
+    });
+  });
+
+  describe('deleteAllSchedules', () => {
+    const assemblyItems: AssemblyItemUi[] = [
+      {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi,
+    ];
+
+    const dataGrid = () => ({
+      hasEditData: jest.fn().mockReturnValue(false),
+    } as any);
+
+    beforeEach(() => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Designations') {
+          return signal(true);
+        }
+      });
+    });
+
+    it('should call deleteAllSchedules after updateAssembly when isTruEst_Designations is true', async () => {
+      assembliesFacade.selectedAssembly$ = of({ description: 'AssemblyName', key: 'A1', id: '1234' } as Assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+      jest.spyOn(assembliesFacade, 'updateAssembly').mockImplementation(jest.fn());
+
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyType = AssemblyType.Count;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: { mepGrid: { dxGrid: { instance: dataGrid() } } },
+      };
+
+      await component.onSaveAssembly();
+
+      expect(schedulesApi.deleteAllSchedules).toHaveBeenCalled();
+    });
+
+    it('should call deleteAllSchedules after createAssemblyUsingOrchestration when isTruEst_Designations is true and is a new assembly', async () => {
+      assembliesFacade.selectedAssembly$ = of(null);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+      jest.spyOn(assembliesFacade, 'createAssemblyUsingOrchestration').mockImplementation(jest.fn());
+
+      initComponent();
+      component.assemblyName = 'New Assembly';
+      component.key = 'B2';
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyType = AssemblyType.Count;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: { mepGrid: { dxGrid: { instance: dataGrid() } } },
+      };
+
+      await component.onSaveAssembly();
+
+      expect(schedulesApi.deleteAllSchedules).toHaveBeenCalled();
+    });
+
+    it('should NOT call deleteAllSchedules when isTruEst_Designations is false', async () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+      assembliesFacade.selectedAssembly$ = of({ description: 'AssemblyName' } as Assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+      jest.spyOn(assembliesFacade, 'saveAssembly').mockImplementation(jest.fn());
+
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
+      component.assemblyType = AssemblyType.Count;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: { mepGrid: { dxGrid: { instance: dataGrid() } } },
+      };
+
+      await component.onSaveAssembly();
+
+      expect(schedulesApi.deleteAllSchedules).not.toHaveBeenCalled();
     });
   });
 
