@@ -1,35 +1,20 @@
 import { PipeTransform, Pipe } from '@angular/core';
-import * as dayjs from 'dayjs';
-import * as durationImport from 'dayjs/plugin/duration';
-
-const duration = (durationImport as any).default ?? (durationImport as any);
-
-dayjs.extend(duration);
 
 @Pipe({ name: 'customTimeFormat', standalone: false })
 export class CustomTimeFormatPipe implements PipeTransform {
   transform(seconds: number): string {
-    const time = dayjs.duration(seconds, 'seconds');
-    const days = Math.floor(time.asDays());
-    const hours = time.hours();
-
-    let minutes = Math.round((time.seconds() + time.minutes() * 60) / 60);
-    let displayHours = hours;
-    let displayDays = days;
-
-    if (minutes === 60) {
-      minutes = 0;
-      displayHours++;
-
-      if (displayHours === 24) {
-        displayHours = 0;
-        displayDays++;
-      }
+    if (!seconds) {
+      return '0m';
     }
 
+    const totalMinutes = Math.round(seconds / 60);
+    const days = Math.floor(totalMinutes / (24 * 60));
+    const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+    const minutes = totalMinutes % 60;
+
     return [
-      displayDays > 0 ? `${displayDays}d` : null,
-      displayHours > 0 ? `${displayHours}h` : null,
+      days > 0 ? `${days}d` : null,
+      hours > 0 ? `${hours}h` : null,
       `${minutes}m`,
     ]
       .filter(Boolean)
