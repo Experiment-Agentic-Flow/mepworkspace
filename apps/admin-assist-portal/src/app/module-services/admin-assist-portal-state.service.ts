@@ -23,11 +23,13 @@ import { IntegratedDistributorsFilters } from '../models/admin-assist-service/re
 
 @Injectable({ providedIn: 'root' })
 export class AdminAssistPortalStateService {
-    //Spinner
+    tradeServiceUrl: string;
     showSpinner$: Observable<boolean>;
     sourcingReportsUrl: string;
     userName$: Observable<string>;
     userProfile$: Observable<UserProfile>;
+    isAuthenticated$: Observable<boolean>;
+    validAuthentication$: Observable<boolean>;
     isCreateIntegrationFailure$: Observable<void>;
     isCreateIntegrationSuccess$: Observable<void>;
     isLoadCompanyDetailFailure$: Observable<void>;
@@ -55,6 +57,8 @@ export class AdminAssistPortalStateService {
         this.showSpinner$ = this.spinnerFacade.showSpinner$;
         this.userName$ = this.mepAuthenticationFacade.userName$;
         this.userProfile$ = this.loginOrchestrationFacade.userProfile$;
+        this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
+        this.validAuthentication$ = this.mepAuthenticationFacade.validAuthentication$;
         this.companyDetail$ = this.adminAssistFacade.companyDetail$;
         this.distributorSummary$ = this.adminAssistFacade.distributorSummary$;
         this.companySearchRequest$ = this.adminAssistFacade.companySearchRequest$;
@@ -71,6 +75,7 @@ export class AdminAssistPortalStateService {
         this.isCreateIntegrationSuccess$ = this.distributorOnboardingFacade.isCreateIntegrationSuccess$;
         this.openCreateIntegrationModal$ = this.distributorOnboardingFacade.openCreateIntegrationModal$;
         this.sourcingReportsUrl = env.environment.sourcingReportsUrl;
+        this.tradeServiceUrl = env.environment.tradeServiceUrl;
     }
 
     //Spinner

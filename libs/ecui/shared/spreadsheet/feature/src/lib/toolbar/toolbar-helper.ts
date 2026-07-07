@@ -39,7 +39,7 @@ export class ToolbarHelper {
     ['delete', 'cut', 'copy', 'paste'].forEach(id => this.getItem(id).visible = viewSupportsClipboard);
   }
 
-  updateTooltips(selection: ViewSelection, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack) {
+  updateTooltips(selection?: ViewSelection, clipboard?: SpreadsheetClipboard, undoRedoStack?: UndoRedoStack) {
     this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
     this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
 

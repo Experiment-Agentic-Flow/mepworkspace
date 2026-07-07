@@ -1,0 +1,26 @@
+@if (minimal()) {
+  <div class="department-pipeline" role="img" [attr.aria-label]="pipelineAriaLabel()">
+    @for (track of tracks; track track.key) {
+      <span
+        class="pipeline-segment"
+        [style.background-color]="chipStyle(track.key).backgroundColor"
+        [attr.title]="track.label + ': ' + status()[track.key]"
+      ></span>
+    }
+  </div>
+} @else {
+  <div class="department-tracks" [class.compact]="compact()">
+    @for (track of tracks; track track.key) {
+      <span
+        class="track-chip"
+        [style.background-color]="chipStyle(track.key).backgroundColor"
+        [style.color]="chipStyle(track.key).color"
+      >
+        <span class="track-label">{{ track.label }}</span>
+        @if (!compact()) {
+          <span class="track-value">{{ status()[track.key] }}</span>
+        }
+      </span>
+    }
+  </div>
+}

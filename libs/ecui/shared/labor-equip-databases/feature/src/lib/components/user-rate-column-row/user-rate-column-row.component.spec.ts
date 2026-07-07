@@ -322,4 +322,81 @@ describe('LabEqUserRateColumnRowComponent', () => {
       expect(component.userRateColumnRow.userRateColumn.applyToEntireColumn).toBe(true);
     });
   });
+
+  describe('sumToItemsSource', () => {
+    it('should prepend includeSelectAllOption when setAllBateRateColumnRows is called with non-empty columns', () => {
+      // Arrange
+      const br1 = new BaseRateColumn();
+      br1.id = 'br1';
+      br1.name = 'Base Rate 1';
+      const br2 = new BaseRateColumn();
+      br2.id = 'br2';
+      br2.name = 'Base Rate 2';
+
+      // Act
+      component.setAllBateRateColumnRows = [new BaseRateColumnRow(br1), new BaseRateColumnRow(br2)];
+
+      // Assert
+      expect(component.sumToItemsSource.length).toBe(3);
+      expect(component.sumToItemsSource[0]).toBe(component.includeSelectAllOption);
+      expect(component.sumToItemsSource[1]).toBe(br1);
+      expect(component.sumToItemsSource[2]).toBe(br2);
+    });
+
+    it('should set sumToItemsSource to empty when setAllBateRateColumnRows is called with an empty array', () => {
+      // Arrange — pre-populate so we can verify it is cleared
+      const br = new BaseRateColumn();
+      br.id = 'br1';
+      br.name = 'Base Rate 1';
+      component.setAllBateRateColumnRows = [new BaseRateColumnRow(br)];
+      expect(component.sumToItemsSource.length).toBeGreaterThan(0);
+
+      // Act
+      component.setAllBateRateColumnRows = [] as BaseRateColumnRow[];
+
+      // Assert
+      expect(component.sumToItemsSource.length).toBe(0);
+    });
+
+    it('should rebuild sumToItemsSource with includeSelectAllOption when getUpdatedRateTableSettings$ emits new base rate columns', () => {
+      // Arrange — simulates the typeChanged → state update path that caused the original bug:
+      // cloneDeep produces a new allBaseRateColumns reference without selectAllItem
+      const br = new BaseRateColumn();
+      br.id = 'br1';
+      br.name = 'Base Rate 1';
+
+      const dto = new LabEqRateTableDto();
+      dto.userRateColumns = [];
+      dto.baseRateColumns = [br];
+
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(labEqDbsFacade, 'getUpdatedRateTable$', 'get').mockReturnValue(of());
+      jest.spyOn(labEqDbsFacade, 'getUpdatedRateTableSettings$', 'get').mockReturnValue(of(dto));
+
+      // Act
+      component.ngOnInit();
+
+      // Assert
+      expect(component.sumToItemsSource.length).toBe(2);
+      expect(component.sumToItemsSource[0]).toBe(component.includeSelectAllOption);
+      expect(component.sumToItemsSource[1]).toMatchObject({ id: 'br1', name: 'Base Rate 1' });
+    });
+
+    it('should set sumToItemsSource to empty when getUpdatedRateTableSettings$ emits with no base rate columns', () => {
+      // Arrange
+      const dto = new LabEqRateTableDto();
+      dto.userRateColumns = [];
+      dto.baseRateColumns = [];
+
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(labEqDbsFacade, 'getUpdatedRateTable$', 'get').mockReturnValue(of());
+      jest.spyOn(labEqDbsFacade, 'getUpdatedRateTableSettings$', 'get').mockReturnValue(of(dto));
+
+      // Act
+      component.ngOnInit();
+
+      // Assert
+      expect(component.sumToItemsSource.length).toBe(0);
+    });
+  });
 });

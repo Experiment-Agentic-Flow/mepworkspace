@@ -1,13 +1,21 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TranslocoModule } from '@jsverse/transloco';
 import { FormulaMetaData, Variable, FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitWithCode, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { TextInputLogic, UnitSearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic, UiCommonModule, UnitSearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-edit-formula-definition',
   templateUrl: './edit-formula-definition.component.html',
   styleUrls: ['./edit-formula-definition.component.scss'],
-  standalone: false
+  imports: [
+    CommonModule,
+    FormsModule,
+    TranslocoModule,
+    UiCommonModule,
+  ],
 })
 export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
   @ViewChild("definitionTextArea") definitionTextArea: ElementRef;
