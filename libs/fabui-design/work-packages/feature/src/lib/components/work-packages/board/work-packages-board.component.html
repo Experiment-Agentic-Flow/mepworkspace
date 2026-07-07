@@ -1,36 +1,39 @@
-<!-- Workshop Selector -->
-<div class="workshop-selector">
-  @for (ws of workshops(); track ws.id) {
-    <button
-      class="workshop-tab"
-      [class.active]="isWorkshopSelected(ws)"
-      (click)="selectWorkshop(ws)"
-    >
-      {{ ws.name }}
-      <span class="workshop-area-count">{{ ws.workAreas.length }}</span>
-    </button>
+<fabui-kanban-panel ariaLabel="Prioritize work packages board">
+  @if (boardFilterableStatuses().length > 0) {
+    <div kanbanToolbar class="kanban-toolbar" role="toolbar" aria-label="Filter by status">
+      <div class="status-chip-toolbar">
+        <button
+          type="button"
+          class="status-chip status-chip--all"
+          [class.active]="boardStatusShowAll()"
+          [attr.aria-pressed]="boardStatusShowAll()"
+          (click)="onBoardStatusAllClick()"
+        >
+          All
+        </button>
+        @for (status of boardFilterableStatuses(); track status) {
+          <button
+            type="button"
+            class="status-chip"
+            [class.active]="boardStatusFilters().includes(status)"
+            [attr.aria-pressed]="boardStatusFilters().includes(status)"
+            [style.--status-accent]="statusConfig[status].bgColor"
+            (click)="onBoardStatusChipClick(status)"
+          >
+            <span class="status-dot" aria-hidden="true"></span>
+            {{ status }}
+          </button>
+        }
+      </div>
+    </div>
   }
-</div>
 
-<!-- Board Columns -->
-@if (selectedWorkshop(); as workshop) {
-  <div class="board-scroll-wrapper">
-    @if (!hideScrollButtons()) {
-      <button
-        class="board-scroll-btn board-scroll-left"
-        [class.hidden]="!canScrollLeft()"
-        (click)="scrollBoard('left')"
-        aria-label="Scroll left"
-      >
-        <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
-      </button>
-    }
-
+  @if (selectedWorkshop(); as workshop) {
     <div
+      kanbanBoard
+      #kanbanBoard
       class="board-container"
-      #boardContainer
       cdkDropListGroup
-      (scroll)="onBoardScroll()"
     >
       <!-- Unassigned Column (always visible; collapsed when empty) -->
       <div class="board-column unassigned-column" [class.collapsed]="isUnassignedCollapsed()">
@@ -186,22 +189,11 @@
         </div>
       }
     </div>
-
-    @if (!hideScrollButtons()) {
-      <button
-        class="board-scroll-btn board-scroll-right"
-        [class.hidden]="!canScrollRight()"
-        (click)="scrollBoard('right')"
-        aria-label="Scroll right"
-      >
-        <modus-wc-icon name="chevron_right" decorative size="sm"></modus-wc-icon>
-      </button>
-    }
-  </div>
-} @else {
-  <div class="empty-board">
-    <modus-wc-icon name="warehouse" size="lg"></modus-wc-icon>
-    <p>No workshop selected</p>
-    <span>Select a workshop above to view its work areas</span>
-  </div>
-}
+  } @else {
+    <div kanbanEmpty class="empty-board">
+      <modus-wc-icon name="warehouse" size="lg"></modus-wc-icon>
+      <p>No workshop selected</p>
+      <span>Select a workshop above to view its work areas</span>
+    </div>
+  }
+</fabui-kanban-panel>

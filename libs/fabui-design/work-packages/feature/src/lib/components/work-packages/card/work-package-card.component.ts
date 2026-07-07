@@ -302,18 +302,6 @@ export class WorkPackageCardComponent {
     this.editingHours.set(false);
   }
 
-  onHoursStep(event: Event, delta: number): void {
-    event.stopPropagation();
-    event.preventDefault();
-    const base = this.editingHours() ? this.draftHours() : this.currentEstimatedHours;
-    const next = Math.max(0, base + delta);
-    if (next === base) {
-      return;
-    }
-    this.draftHours.set(next);
-    this.estimatedHoursChange.emit(next);
-  }
-
   private normalizeHours(raw: unknown): number {
     if (typeof raw === 'number') {
       return Number.isFinite(raw) ? Math.max(0, Math.round(raw)) : 0;

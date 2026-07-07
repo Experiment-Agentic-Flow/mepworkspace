@@ -28,7 +28,7 @@ import {
   ModusWcTextInputComponent,
   ModusWcTooltipComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { STATUS_CONFIG, WorkPackageStatus, DueDateRange } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { DueDateRange, ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ViewMode } from '../work-packages.component';
 
 export type TimeframeFilterValue = DueDateRange | 'custom' | null;
@@ -57,8 +57,8 @@ interface SelectOption {
 export class WorkPackagesFilterBarComponent {
   readonly formatFilterCountDisplay = formatFilterCountDisplay;
   readonly formatFilterCountAriaLabel = formatFilterCountAriaLabel;
-  readonly statusConfig = STATUS_CONFIG;
   private readonly iconModeService = inject(IconModeService);
+  private readonly shopStructure = inject(ShopStructureService);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Compact bulk-action buttons below this width (matches filter-bar SCSS breakpoint). */
@@ -113,9 +113,6 @@ export class WorkPackagesFilterBarComponent {
   readonly showViewToggle = input<boolean>(true);
   readonly canShowBoardView = input<boolean>(true);
   readonly canUseReleaseActions = input<boolean>(true);
-  readonly boardStatusFilters = input<WorkPackageStatus[]>([]);
-  readonly boardFilterableStatuses = input<readonly WorkPackageStatus[]>([]);
-  readonly boardStatusShowAll = input(false);
   readonly showCreate = input<boolean>(false);
   readonly timeframeDueDateRange = input<DueDateRange | 'custom' | undefined>(undefined);
 
@@ -127,8 +124,6 @@ export class WorkPackagesFilterBarComponent {
   @Output() putOnHold = new EventEmitter<void>();
   @Output() clearSelection = new EventEmitter<void>();
   @Output() showColumnChooser = new EventEmitter<void>();
-  @Output() boardStatusFilterToggle = new EventEmitter<WorkPackageStatus>();
-  @Output() boardStatusFilterAll = new EventEmitter<void>();
   @Output() createClick = new EventEmitter<void>();
   @Output() timeframeChange = new EventEmitter<TimeframeFilterValue>();
 
@@ -142,6 +137,19 @@ export class WorkPackagesFilterBarComponent {
   ];
 
   readonly timeframeSelectValue = computed(() => this.timeframeDueDateRange() ?? 'all');
+
+  readonly workshopOptions = computed(() =>
+    this.shopStructure.activeWorkshops().map((ws) => ({ value: ws.id, label: ws.name }))
+  );
+
+  readonly selectedWorkshopId = this.shopStructure.selectedWorkshopId;
+
+  onWorkshopChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
+    if (value) {
+      this.shopStructure.selectWorkshop(value);
+    }
+  }
 
   onViewModeClick(mode: ViewMode): void {
     this.viewModeChange.emit(mode);
@@ -170,14 +178,6 @@ export class WorkPackagesFilterBarComponent {
 
   onShowColumnChooser(): void {
     this.showColumnChooser.emit();
-  }
-
-  onBoardStatusChipClick(status: WorkPackageStatus): void {
-    this.boardStatusFilterToggle.emit(status);
-  }
-
-  onBoardStatusAllClick(): void {
-    this.boardStatusFilterAll.emit();
   }
 
   onCreateClick(): void {

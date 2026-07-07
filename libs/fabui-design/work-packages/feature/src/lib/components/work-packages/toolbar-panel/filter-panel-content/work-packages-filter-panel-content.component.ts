@@ -24,6 +24,7 @@ import {
   MATERIAL_COLORS,
   MOCK_PROJECTS,
   WorkPackagesService,
+  ShopStructureService,
   getAllTagsFromPackages,
   getAllWorkPackageGroupNamesFromPackages,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
@@ -51,6 +52,7 @@ import {
 })
 export class WorkPackagesFilterPanelContentComponent {
   private readonly wpService = inject(WorkPackagesService);
+  private readonly shopStructure = inject(ShopStructureService);
 
   // Inputs
   readonly currentFilter = input<WorkPackageFilter>({});
@@ -224,13 +226,10 @@ export class WorkPackagesFilterPanelContentComponent {
       });
 
       // Work Area Filter
-      const workAreaOptions = [
-        { value: 'copper', label: 'Copper' },
-        { value: 'carbon-steel', label: 'Carbon Steel' },
-        { value: 'pvc', label: 'PVC' },
-        { value: 'hangers', label: 'Hangers' },
-        { value: 'duct', label: 'Duct' },
-      ];
+      const workAreaOptions = this.shopStructure.allWorkAreas().map((wa) => ({
+        value: wa.slug,
+        label: wa.name,
+      }));
 
       sections.push({
         id: 'workArea',
