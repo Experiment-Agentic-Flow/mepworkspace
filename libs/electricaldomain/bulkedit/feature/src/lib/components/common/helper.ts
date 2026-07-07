@@ -3,6 +3,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { TranslocoService } from '@jsverse/transloco';
 import { NumberValidation } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import notify from 'devextreme/ui/notify';
 
 /**
  * Wraps DevExtreme's filter hook to support lookup-like columns.
@@ -272,4 +273,16 @@ export function validateNumber(
   }
 
   return true;
+}
+
+export function showToast(message : string) : void {
+  notify(
+  {
+    message: message,
+    type: 'error',
+    displayTime: 4000,
+    wrapperAttr: { id: 'toastValidationErrorWhenApplying' },
+    width: 'auto',
+    position: { at: 'top right', my: 'top right', offset: '-10 10' },
+  });
 }

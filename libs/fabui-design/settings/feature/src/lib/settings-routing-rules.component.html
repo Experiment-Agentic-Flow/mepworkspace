@@ -1,9 +1,17 @@
 <div class="content-section">
   <div class="section-title">
     <div>
-      <h2>Routing Rules</h2>
+      <h2>Global Routing Rules</h2>
       <p class="section-description">
-        Define rules to automatically assign work packages to work areas based on their materials and tags.
+        Default rules used when no per-work-area override matches.
+        @if (canOpenShopStructure()) {
+          <button type="button" class="settings-cross-link inline" (click)="openPerAreaRoutingInShopStructure()">
+            Per-area routing rules
+          </button>
+          are configured in Shop Structure.
+        } @else {
+          Per-work-area rules are configured in Shop Structure.
+        }
       </p>
     </div>
     <modus-wc-button color="primary" variant="outlined" (buttonClick)="onAddRoutingRule()">
@@ -80,6 +88,20 @@
           }
 
           <div class="rule-actions">
+            @if (canOpenShopStructure()) {
+              <modus-wc-tooltip content="Per-area rules in Shop Structure">
+                <modus-wc-button
+                  variant="borderless"
+                  color="tertiary"
+                  size="xs"
+                  shape="square"
+                  aria-label="Open work area routing in Shop Structure"
+                  (buttonClick)="openWorkAreaRoutingRule(rule.targetWorkAreaSlug)"
+                >
+                  <modus-wc-icon name="launch" size="sm"></modus-wc-icon>
+                </modus-wc-button>
+              </modus-wc-tooltip>
+            }
             <modus-wc-tooltip [content]="editingRuleId() === rule.id ? 'Done editing' : 'Edit rule'">
               <modus-wc-button
                 variant="borderless"

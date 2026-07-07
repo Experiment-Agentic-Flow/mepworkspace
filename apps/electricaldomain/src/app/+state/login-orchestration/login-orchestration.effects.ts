@@ -1,21 +1,20 @@
 import { inject, Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { accessTokenConstant } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { TokenStorageService } from 'libs/electricaldomain/common/data-access/src/lib/token-storage.service';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { MepAuthenticateActionTypes, MepAuthenticateFacade } from '../../../../../../libs/shared/platform/mep-authenticate/data-access/src';
 import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-  public window = window
+  private readonly actions$ = inject(Actions);
+  private readonly router = inject(Router);
   private readonly gainsightHelperService = inject(GainsightHelperService);
-  constructor(private readonly actions$: Actions,
-    private readonly router: Router,
-    private readonly authenticateFacade: MepAuthenticateFacade,
-    private readonly activatedRoute: ActivatedRoute
-  ) { }
+  private readonly tokenStorageService = inject(TokenStorageService);
+  private readonly authenticateFacade = inject(MepAuthenticateFacade);
+  private readonly activatedRoute = inject(ActivatedRoute);
 
   setToken$ = createEffect(() =>
     this.actions$.pipe(
@@ -24,10 +23,7 @@ export class LoginOrchestrationEffects {
         this.authenticateFacade.sessionToken$,
       ),
       map(([_, sessionToken]) => {
-        let accessToken = '';
-        localStorage.setItem(accessTokenConstant, sessionToken.accessToken);
-        console.log("Navigating to: ", this.window.location.href);
-        console.log("Activate query param: ", this.activatedRoute.snapshot.queryParams['returnUrl'])
+        this.tokenStorageService.setToken(sessionToken.accessToken);
         let returnUrl = localStorage.getItem('returnUrl');
         localStorage.removeItem('returnUrl');
         this.router.navigateByUrl(returnUrl);

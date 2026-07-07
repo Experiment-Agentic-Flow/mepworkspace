@@ -33,6 +33,7 @@ export * from './lib/mappers/map-fab-item-to-work-package';
 
 // Model-linked WP registry (prototype / May26)
 export * from './lib/mock-data/model-work-packages.mock';
+export * from './lib/utils/shift-prototype-wp-dates';
 
 // HTTP: Corsa-scoped auth
 export { CorsaBearerInterceptor } from './lib/interceptors/corsa-bearer.interceptor';
