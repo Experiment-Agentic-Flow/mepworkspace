@@ -17,7 +17,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CancelRunData,
   TakeoffInProgress,
-  TextSearchHighlight,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
