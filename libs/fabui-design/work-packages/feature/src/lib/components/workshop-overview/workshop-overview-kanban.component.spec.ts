@@ -56,7 +56,7 @@ describe('WorkshopOverviewKanbanComponent', () => {
 
   const copperArea: WorkArea = {
     id: 'wa-copper',
-    name: 'Copper',
+    name: 'Copper Area',
     slug: 'copper',
     color: '#b87333',
     workshopId: 'ws-1',
