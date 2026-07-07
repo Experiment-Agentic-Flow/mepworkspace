@@ -3,8 +3,7 @@
     id="mergeTakeoffItemsButton"
     class="btn image-button"
     type="button"
-    [disabled]="disabled"
-    (click)="show()"
+    (click)="openDialog()"
   >
     <img src="assets/images/Merge_Takeoff_Items.svg" alt="" />
   </button>
@@ -21,10 +20,10 @@
       [hideOnOutsideClick]="false"
       [showTitle]="true"
       [wrapperAttr]="{ class: 'merge-takeoff-items-dialog' }"
-      (onHiding)="hide()"
+      (onHiding)="closeDialog()"
     >
       <mep-merge-takeoff-items-dialog
-        (close)="hide()"
+        (close)="closeDialog()"
       ></mep-merge-takeoff-items-dialog>
     </dx-popup>
   }

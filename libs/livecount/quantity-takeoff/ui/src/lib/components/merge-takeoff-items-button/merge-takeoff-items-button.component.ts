@@ -16,11 +16,11 @@ export class MergeTakeoffItemsButtonComponent {
 
   readonly showPopup = signal(false);
 
-  show(): void {
+  openDialog(): void {
     this.showPopup.set(true);
   }
 
-  hide(): void {
+  closeDialog(): void {
     this.showPopup.set(false);
   }
 }
