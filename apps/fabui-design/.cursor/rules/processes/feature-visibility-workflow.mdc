@@ -83,8 +83,8 @@ Examples:
 2. **Name it** — prefix with the parent's key pattern (drop the trailing `Tab` if present when building sub-feature names, e.g. `projectDetailsFiles*` not `projectDetailsFilesTab*`).
 3. **Register it** — add to `FeatureFlagKey` union, `FLAG_DEFS`, and `FLAG_DEPENDENCIES` (pointing to the parent).
 4. **Add to presets** — set the appropriate `true`/`false` state in `MAY26_VISIBLE_FLAGS`, `DEVELOPER_DEFAULT_VISIBLE_FLAGS`, and `INTERNAL_ALL_VISIBLE_FLAGS`.
-5. **Update settings groups** — add the new key to the relevant group in `FEATURE_VISIBILITY_GROUPS` (in `settings.component.ts`).
-6. **Update tests** — add the key to `expectedFlagKeys` in `feature-visibility.service.spec.ts`.
+5. **Update settings groups** — add the new key to the relevant group in `FEATURE_VISIBILITY_GROUP_DEFINITIONS` (`libs/fabui-design/shared/util/src/lib/feature-visibility-groups.ts`). Sub-flags whose parent is already listed are auto-placed via `FLAG_DEPENDENCIES`, but you should still add them explicitly for stable ordering.
+6. **Update tests** — add the key to `expectedFlagKeys` in `feature-visibility.service.spec.ts`. `feature-visibility-groups.spec.ts` fails if any flag would land in the Settings **Other** bucket.
 
 ### Do NOT
 

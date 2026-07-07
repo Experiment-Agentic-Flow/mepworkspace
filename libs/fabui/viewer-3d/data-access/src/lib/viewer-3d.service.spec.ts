@@ -340,6 +340,43 @@ describe('Viewer3DService', () => {
       // Assert
       expect(result).toBe(controller);
     });
+
+    it('should not replay a controller from a previous attach after detach()', async () => {
+      // Arrange — first mount attaches and is then torn down
+      const staleController = createMockController();
+      const { element: first } = createMockElement(staleController);
+      service.attach(first);
+      service.detach();
+
+      // Act — a second mount awaits readiness before its remote is ready
+      const pending = service.whenReady();
+      const freshController = createMockController();
+      const { element: second } = createMockElement(freshController);
+      service.attach(second);
+
+      // Assert — resolves with the new controller, not the disposed one
+      await expect(pending).resolves.toBe(freshController);
+    });
+
+    it('should remain pending after detach() when no controller attaches again', async () => {
+      // Arrange — attach and tear down; the service has no controller now
+      const { element } = createMockElement(createMockController());
+      service.attach(element);
+      service.detach();
+
+      // Act — request readiness with no subsequent attach
+      let settled = false;
+      void service.whenReady().then(() => {
+        settled = true;
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+
+      // Assert — the promise waits for a future controller rather than
+      // resolving with the stale/cleared value (callers guard their own
+      // lifetime, e.g. the component's destroyed flag)
+      expect(settled).toBe(false);
+    });
   });
 
   // -------------------------------------------------------------------------

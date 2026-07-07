@@ -11,6 +11,7 @@ import {
   inject,
   effect,
   untracked,
+  HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -38,6 +39,7 @@ import {
   getNextAssemblyColor,
   ModeSettingsOverride,
   VIEWER_STATE_CONFIGS,
+  BoundingBoxOverlayService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ModusWcButtonComponent,
@@ -46,7 +48,8 @@ import {
   ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CheckpointService, ShopSessionService } from '@hcworkspace/fabui-design/shop-floor/data-access';
+import { CheckpointService, ShopSessionService, ShopMeasurementPreferencesService, WorkflowService, DEPARTMENT_LABELS } from '@hcworkspace/fabui-design/shop-floor/data-access';
+import { ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { firstValueFrom } from 'rxjs';
 
 type SplitAxis = 'x' | 'y' | 'both';
@@ -81,7 +84,11 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerIntegration = inject(ViewerIntegrationService);
   private assemblyFacade = inject(AssemblyFacade);
   private checkpointService = inject(CheckpointService);
+  private workflowService = inject(WorkflowService);
+  private shopStructure = inject(ShopStructureService);
   private shopSession = inject(ShopSessionService);
+  readonly shopMeasurements = inject(ShopMeasurementPreferencesService);
+  private bboxOverlay = inject(BoundingBoxOverlayService);
   private toastService = inject(MepToastService);
 
   readonly horizontalSplit = signal(60);
@@ -139,6 +146,56 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     this.sortedWpAssemblies().findIndex((assembly) => assembly.id === this.activeAssemblyForShopActions()?.id)
   );
 
+  /** True when user has drilled into a specific assembly (not at WP overview level). */
+  readonly isAssemblyLevel = computed(
+    () => this.focusType() === 'workPackage' && this.focusLevel() === 'assembly'
+  );
+
+  readonly canGoPrev = computed(() => this.isAssemblyLevel() && this.activeAssemblyIndex() > 0);
+
+  readonly canGoNext = computed(() => {
+    const idx = this.activeAssemblyIndex();
+    return this.isAssemblyLevel() && idx >= 0 && idx < this.sortedWpAssemblies().length - 1;
+  });
+
+  readonly shopWorkAreaSlug = computed(() => {
+    const filterSlug = this.shopSession.currentFilters().workAreaSlug;
+    if (filterSlug !== 'all') return filterSlug;
+    return null;
+  });
+
+  readonly shopWorkflowSteps = computed(() => {
+    const slug = this.shopWorkAreaSlug();
+    if (!slug) return [];
+    const workArea = this.shopStructure.getWorkAreaBySlug(slug);
+    if (!workArea?.workflowId) return [];
+    return this.workflowService.getOrderedCheckpointsForWorkflow(workArea.workflowId);
+  });
+
+  readonly activeCheckpointId = computed(() => this.shopSession.currentFilters().checkpointId);
+
+  readonly activeCheckpoint = computed(() =>
+    this.checkpointService.checkpoints().find((cp) => cp.id === this.activeCheckpointId())
+  );
+
+  readonly workflowProgress = computed(() => {
+    const assembly = this.activeAssemblyForShopActions();
+    const steps = this.shopWorkflowSteps();
+    if (!assembly || steps.length === 0) return [];
+    return steps.map((step) => {
+      const status = this.checkpointService.getAssemblyStatus(assembly.id, step.checkpointId).status;
+      return {
+        checkpointId: step.checkpointId,
+        name: step.checkpoint.name,
+        department: step.checkpoint.department,
+        status,
+        isCurrent: step.checkpointId === this.activeCheckpointId(),
+      };
+    });
+  });
+
+  readonly departmentLabels = DEPARTMENT_LABELS;
+
   /** Group name for the drilled assembly row breadcrumb (WP › Group › Assembly). */
   readonly drilledAssemblyGroupName = computed(() => {
     const id = this.drilledAssemblyId();
@@ -184,6 +241,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // --- WP name from context (available before store data loads) ---
   readonly wpName = signal<string>('');
+  readonly projectName = signal<string | null>(null);
 
   // --- BOM filter IDs ---
 
@@ -294,6 +352,17 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
         });
       }
     });
+
+    effect(() => {
+      if (this.focusType() !== 'workPackage') return;
+      this.shopMeasurements.showBoundingBox();
+      this.shopMeasurements.showGhosting();
+      this.activeAssemblyForShopActions();
+      this.isAssemblyLevel();
+      untracked(() => {
+        void this.applyShopMeasurementVisuals();
+      });
+    });
   }
 
   ngOnInit(): void {
@@ -301,6 +370,10 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     if (ctx) {
       this.savedContext = ctx;
       this.applyContext(ctx);
+      if (ctx.focusType === 'workPackage') {
+        this.shopMeasurements.restoreForActiveWorker();
+        void this.applyShopMeasurementVisuals();
+      }
       if (ctx.focusType === 'workPackage' && ctx.models?.length) {
         for (const m of ctx.models) {
           this.assemblyFacade.mergeRegistrySeedForModel(
@@ -345,8 +418,76 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!assembly) return;
     const checkpointId = this.shopSession.currentFilters().checkpointId;
     const workerId = this.shopSession.activeSession()?.workerId;
-    this.checkpointService.completeCheckpoint(assembly.id, checkpointId, workerId);
+    const workArea = this.shopWorkAreaSlug()
+      ? this.shopStructure.getWorkAreaBySlug(this.shopWorkAreaSlug()!)
+      : undefined;
+    this.checkpointService.completeCheckpoint(
+      assembly.id,
+      checkpointId,
+      workerId,
+      workArea?.id,
+      assembly.workPackageId
+    );
+    const nextId = workArea?.workflowId
+      ? this.workflowService.getNextCheckpointId(workArea.workflowId, checkpointId)
+      : null;
+    if (nextId) {
+      this.shopSession.updateFilters({ checkpointId: nextId });
+    }
     this.toastService.success(`Assembly "${assembly.name}" marked complete`);
+  }
+
+  onShopMeasurementsToggle(): void {
+    this.shopMeasurements.toggleMeasurements();
+    void this.applyShopMeasurementVisuals();
+  }
+
+  onShopBoundingBoxToggle(): void {
+    this.shopMeasurements.toggleBoundingBox();
+    void this.applyShopMeasurementVisuals();
+  }
+
+  onShopGhostingToggle(): void {
+    this.shopMeasurements.toggleGhosting();
+    void this.applyShopMeasurementVisuals();
+  }
+
+  private async applyShopMeasurementVisuals(): Promise<void> {
+    if (this.focusType() !== 'workPackage') return;
+
+    const showBbox = this.shopMeasurements.showBoundingBox();
+    this.bboxOverlay.setWireframeVisible(showBbox);
+    if (showBbox) {
+      const assembly = this.activeAssemblyForShopActions();
+      this.bboxOverlay.updatePreviewBoundingBox(assembly?.dimensions ?? null);
+    } else {
+      this.bboxOverlay.clear();
+    }
+
+    this.viewerStateMachine.softFocusMode.set(this.shopMeasurements.showGhosting());
+    const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+    const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (!this.isAssemblyLevel()) return;
+
+    const tag = (event.target as HTMLElement)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (event.key === 'ArrowLeft' || event.key === '[') {
+      if (this.canGoPrev()) {
+        void this.openPreviousAssembly();
+        event.preventDefault();
+      }
+    } else if (event.key === 'ArrowRight' || event.key === ']') {
+      if (this.canGoNext()) {
+        void this.openNextAssembly();
+        event.preventDefault();
+      }
+    }
   }
 
   // --- Drill-down navigation ---
@@ -557,6 +698,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     if (ctx.focusType === 'workPackage') {
       this.focusLevel.set('wp');
       this.wpName.set(ctx.workPackageName ?? '');
+      this.projectName.set(ctx.projectName ?? null);
       this.focusedWpId.set(ctx.workPackageId ?? null);
       this.contextLoosePartIds.set(ctx.workPackageLoosePartIds ?? []);
       this.contextAssemblyItemIds.set([]);
