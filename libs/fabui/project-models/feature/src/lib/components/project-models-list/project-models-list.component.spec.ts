@@ -3,7 +3,12 @@ import { signal, WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { describe, it, expect, beforeEach, jest } from '@jest/globals';
 import { MockService } from 'ng-mocks';
-import { FabricationModelsStore, OtherModelsStore } from '@hcworkspace/fabui/project-models/data-access';
+import {
+  FabricationModelsStore,
+  NewModelScanService,
+  NewModelScanState,
+  OtherModelsStore,
+} from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
 import { ProjectModelsListComponent } from './project-models-list.component';
 
@@ -48,6 +53,8 @@ describe('ProjectModelsListComponent', () => {
   let fabricationStore: StoreMock;
   let otherStore: StoreMock;
   let routerMock: Router;
+  let newModelScanState: WritableSignal<NewModelScanState>;
+  let newModelScanServiceMock: NewModelScanService;
 
   const createComponent = () => {
     fixture = TestBed.createComponent(ProjectModelsListComponent);
@@ -61,6 +68,11 @@ describe('ProjectModelsListComponent', () => {
     fabricationStore = createStoreMock();
     otherStore = createStoreMock();
     routerMock = MockService(Router, { navigate: jest.fn() });
+    newModelScanState = signal<NewModelScanState>('idle');
+    newModelScanServiceMock = MockService(NewModelScanService, {
+      getState: jest.fn(() => newModelScanState.asReadonly()),
+      startScan: jest.fn(),
+    });
 
     TestBed.configureTestingModule({
       imports: [ProjectModelsListComponent],
@@ -72,6 +84,7 @@ describe('ProjectModelsListComponent', () => {
         providers: [
           { provide: FabricationModelsStore, useValue: fabricationStore },
           { provide: OtherModelsStore, useValue: otherStore },
+          { provide: NewModelScanService, useValue: newModelScanServiceMock },
         ],
       },
     });
@@ -432,10 +445,22 @@ describe('ProjectModelsListComponent', () => {
   });
 
   describe('fetchNewModels', () => {
-    it('should not throw when called', () => {
+    it('should call startScan when projectId is set', () => {
+      createComponent();
+      fixture.componentRef.setInput('projectId', 'project-123');
+      fixture.detectChanges();
+
+      component.fetchNewModels();
+
+      expect(newModelScanServiceMock.startScan).toHaveBeenCalledWith('project-123');
+    });
+
+    it('should call startScan with null when projectId is not set', () => {
       createComponent();
 
-      expect(() => component.fetchNewModels()).not.toThrow();
+      component.fetchNewModels();
+
+      expect(newModelScanServiceMock.startScan).toHaveBeenCalledWith(null);
     });
   });
 });
