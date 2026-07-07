@@ -194,6 +194,57 @@ describe('Viewer3DService', () => {
   });
 
   // -------------------------------------------------------------------------
+  // attach() — controller replacement on the same element
+  // -------------------------------------------------------------------------
+
+  describe('attach() — controller replacement on the same element', () => {
+    it('should register a fab3d:ready listener even when the controller is already present', () => {
+      // Arrange
+      const { element } = createMockElement(createMockController());
+
+      // Act
+      service.attach(element);
+
+      // Assert
+      const registeredTypes = (element.addEventListener as jest.Mock).mock.calls.map(([type]: [string]) => type);
+      expect(registeredTypes).toContain(FAB3D_EVENTS.ready);
+    });
+
+    it('should re-dispatch viewerReady when the remote replaces the controller and re-fires ready', () => {
+      // Arrange — first mount binds directly (controller already present)
+      const { element, fireEvent } = createMockElement(createMockController());
+      service.attach(element);
+      (store.dispatch as jest.Mock).mockClear();
+
+      // Act — remote re-initializes: new controller on the SAME element + new ready event
+      const replacement = createMockController();
+      (element as unknown as { fab3dApi: Fab3DViewerController }).fab3dApi = replacement;
+      fireEvent(FAB3D_EVENTS.ready, {});
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.viewerReady({ apiVersion: CONTRACT_VERSION }));
+    });
+
+    it('should route commands and whenReady() to the replacement controller', async () => {
+      // Arrange
+      const original = createMockController();
+      const { element, fireEvent } = createMockElement(original);
+      service.attach(element);
+
+      // Act — controller replaced on the same element
+      const replacement = createMockController();
+      (element as unknown as { fab3dApi: Fab3DViewerController }).fab3dApi = replacement;
+      fireEvent(FAB3D_EVENTS.ready, {});
+      service.clearSelection();
+
+      // Assert — commands go to the new controller, not the disposed one
+      expect(replacement.clearSelection).toHaveBeenCalled();
+      expect(original.clearSelection).not.toHaveBeenCalled();
+      await expect(service.whenReady()).resolves.toBe(replacement);
+    });
+  });
+
+  // -------------------------------------------------------------------------
   // attach() — idempotency
   // -------------------------------------------------------------------------
 
