@@ -12,6 +12,7 @@ import {
   Fab3DModelErrorDetail,
   Fab3DModelId,
   Fab3DModelLoadedDetail,
+  Fab3DModelUnloadedDetail,
   Fab3DSelectionChangedDetail,
   Fab3DViewerController,
   Fab3DViewerElement,
@@ -52,12 +53,22 @@ export class Viewer3DService {
     const bind = (): void => {
       const controller = element.fab3dApi;
       if (!controller) return;
-      this.controller = controller;
+      // Strict handshake (contract v2): any version mismatch fails initialization.
+      // The controller is NOT bound, ready$ never emits, and the mismatch is
+      // surfaced as a Viewer Incompatible notification.
       if (controller.apiVersion !== CONTRACT_VERSION) {
-        console.warn(
-          `[Viewer3D] contract version mismatch - host ${CONTRACT_VERSION}, remote ${controller.apiVersion}`
+        console.error(
+          `[Viewer3D] contract version mismatch - host ${CONTRACT_VERSION}, remote ${controller.apiVersion}; refusing to bind`
         );
+        this.store.dispatch(
+          Viewer3DActions.viewerIncompatible({
+            hostVersion: CONTRACT_VERSION,
+            remoteVersion: controller.apiVersion,
+          })
+        );
+        return;
       }
+      this.controller = controller;
       this.logEvent('ready', { apiVersion: controller.apiVersion });
       this.ready$.next(controller);
       this.store.dispatch(Viewer3DActions.viewerReady({ apiVersion: controller.apiVersion }));
@@ -91,9 +102,22 @@ export class Viewer3DService {
       this.logEvent('model-error', { modelId, error });
       this.store.dispatch(Viewer3DActions.modelError({ modelId, error }));
     });
+    this.addListener(FAB3D_EVENTS.modelUnloaded, (event) => {
+      const { modelId } = (event as CustomEvent<Fab3DModelUnloadedDetail>).detail;
+      this.logEvent('model-unloaded', { modelId });
+      this.store.dispatch(Viewer3DActions.modelUnloaded({ modelId }));
+    });
+    this.addListener(FAB3D_EVENTS.disposed, () => {
+      // The remote tore down its controller; drop it and go not-ready until the
+      // next fab3d:ready (the ready listener stays registered on the element).
+      this.logEvent('disposed');
+      this.controller = undefined;
+      this.ready$.next(undefined);
+      this.store.dispatch(Viewer3DActions.viewerDisposed());
+    });
   }
 
-  /** Remove all listeners and drop the controller reference. */
+  /** Remove all listeners, drop the controller reference, and reset viewer state. */
   detach(): void {
     const el = this.element;
     if (el) {
@@ -105,6 +129,11 @@ export class Viewer3DService {
     this.element = undefined;
     this.controller = undefined;
     this.ready$.next(undefined);
+    if (el) {
+      // Only a real detach (was attached) resets state - detach() is also called
+      // as a safety no-op before the first attach.
+      this.store.dispatch(Viewer3DActions.viewerDetached());
+    }
   }
 
   /** Resolves with the controller once the current remote instance signals ready. */

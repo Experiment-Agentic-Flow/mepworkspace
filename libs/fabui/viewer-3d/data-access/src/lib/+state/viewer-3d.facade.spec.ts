@@ -5,6 +5,7 @@ import { Viewer3DActions } from './viewer-3d.actions';
 import { Viewer3DFacade } from './viewer-3d.facade';
 import { initialViewer3DState, VIEWER_3D_FEATURE_KEY } from './viewer-3d.reducer';
 import {
+  selectViewer3DIncompatible,
   selectViewer3DLastError,
   selectViewer3DLoadedModelIds,
   selectViewer3DReady,
@@ -79,6 +80,18 @@ describe('Viewer3DFacade', () => {
       let result!: typeof error | null;
       facade.lastError$.subscribe((v) => (result = v));
       expect(result).toEqual(error);
+    });
+
+    it('incompatible$ should emit the version mismatch from the store', () => {
+      // Arrange
+      const mismatch = { hostVersion: '2.0.0', remoteVersion: '1.1.0' };
+      store.overrideSelector(selectViewer3DIncompatible, mismatch);
+      store.refreshState();
+
+      // Assert
+      let result!: typeof mismatch | null;
+      facade.incompatible$.subscribe((v) => (result = v));
+      expect(result).toEqual(mismatch);
     });
   });
 

@@ -1,6 +1,7 @@
 import { initialViewer3DState, VIEWER_3D_FEATURE_KEY, Viewer3DState } from './viewer-3d.reducer';
 import {
   selectViewer3DApiVersion,
+  selectViewer3DIncompatible,
   selectViewer3DLastError,
   selectViewer3DLoadedModelIds,
   selectViewer3DReady,
@@ -69,6 +70,17 @@ describe('viewer-3d selectors', () => {
     it('should return the last error', () => {
       const lastError = { modelId: 'm1', error: 'failed' };
       expect(selectViewer3DLastError(buildState({ lastError }))).toEqual(lastError);
+    });
+  });
+
+  describe('selectViewer3DIncompatible', () => {
+    it('should return null from the initial state', () => {
+      expect(selectViewer3DIncompatible(buildState())).toBeNull();
+    });
+
+    it('should return the version mismatch details', () => {
+      const incompatible = { hostVersion: '2.0.0', remoteVersion: '1.1.0' };
+      expect(selectViewer3DIncompatible(buildState({ incompatible }))).toEqual(incompatible);
     });
   });
 });

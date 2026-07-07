@@ -29,6 +29,13 @@ export const Viewer3DActions = createActionGroup({
     'Viewer Ready': props<{ apiVersion: string }>(),
     'Viewer Selection Changed': props<{ refs: Fab3DGuidRef[] }>(),
     'Model Loaded': props<{ modelId: string }>(),
+    'Model Unloaded': props<{ modelId: string }>(),
     'Model Error': props<{ modelId: string; error: string }>(),
+    /** Remote controller disposed (fab3d:disposed) - viewer state is reset. */
+    'Viewer Disposed': emptyProps(),
+    /** Host detached from the element (component destroyed) - viewer state is reset. */
+    'Viewer Detached': emptyProps(),
+    /** Strict contract handshake failed - the controller was NOT bound. */
+    'Viewer Incompatible': props<{ hostVersion: string; remoteVersion: string }>(),
   },
 });
