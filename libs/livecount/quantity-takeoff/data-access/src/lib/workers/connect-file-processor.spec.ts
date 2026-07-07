@@ -2052,6 +2052,157 @@ describe('ConnectFileProcessor', () => {
     });
   });
 
+  describe('applyCustomPropertyValues', () => {
+    let processor: ConnectFileProcessor;
+
+    beforeEach(() => {
+      processor = TestBed.inject(ConnectFileProcessor);
+    });
+
+    it('should apply custom property values to matching 3D elements', () => {
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: [
+          { id: 'elem-001', origin: OriginType.model3D, connectFileId: 'cf-1', 'Product Name,Product_model-1': 'A' },
+        ] as ConnectFileItem[],
+        groupBy: ['Product Name,Product_model-1'] as any,
+        modelId: 'model-1',
+        estimateId: 'est-1',
+        isMetricJob: true,
+        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        changeSetDetails: [],
+        customPropertiesData: [{ elementId: 'elem-001', propertyValues: { 'cp-001': 42 } }],
+        estimateCustomProperties: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      // Find the child element (has parentId)
+      const element = result.find((item) => !!item.parentId);
+      expect(element['cp-001']).toBeDefined();
+      expect(element['cp-001'].value).toBe(42);
+      expect(element['cp-001'].propertyType).toBe(PropertyType.LengthMeasure);
+    });
+
+    it('should not apply custom properties when customPropertiesData is empty', () => {
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: [
+          { id: 'elem-001', origin: OriginType.model3D, connectFileId: 'cf-1', 'Product Name,Product_model-1': 'A' },
+        ] as ConnectFileItem[],
+        groupBy: ['Product Name,Product_model-1'] as any,
+        modelId: 'model-1',
+        estimateId: 'est-1',
+        isMetricJob: true,
+        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        changeSetDetails: [],
+        customPropertiesData: [],
+        estimateCustomProperties: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      const element = result.find((item) => !!item.parentId);
+      expect(element['cp-001']).toBeUndefined();
+    });
+
+    it('should not apply custom properties when element ID does not match', () => {
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: [
+          { id: 'elem-999', origin: OriginType.model3D, connectFileId: 'cf-1', 'Product Name,Product_model-1': 'A' },
+        ] as ConnectFileItem[],
+        groupBy: ['Product Name,Product_model-1'] as any,
+        modelId: 'model-1',
+        estimateId: 'est-1',
+        isMetricJob: true,
+        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        changeSetDetails: [],
+        customPropertiesData: [{ elementId: 'elem-001', propertyValues: { 'cp-001': 42 } }],
+        estimateCustomProperties: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      const element = result.find((item) => !!item.parentId);
+      expect(element['cp-001']).toBeUndefined();
+    });
+
+    it('should use null propertyType when custom property definition is not found', () => {
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: [
+          { id: 'elem-001', origin: OriginType.model3D, connectFileId: 'cf-1', 'Product Name,Product_model-1': 'A' },
+        ] as ConnectFileItem[],
+        groupBy: ['Product Name,Product_model-1'] as any,
+        modelId: 'model-1',
+        estimateId: 'est-1',
+        isMetricJob: true,
+        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        changeSetDetails: [],
+        customPropertiesData: [{ elementId: 'elem-001', propertyValues: { 'unknown-cp': 'value' } }],
+        estimateCustomProperties: [], // No definitions
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      const element = result.find((item) => !!item.parentId);
+      expect(element['unknown-cp']).toBeDefined();
+      expect(element['unknown-cp'].value).toBe('value');
+      expect(element['unknown-cp'].propertyType).toBeNull();
+    });
+
+    it('should aggregate custom property values on parent (sum for quantitative)', () => {
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: [
+          { id: 'elem-001', origin: OriginType.model3D, connectFileId: 'cf-1', 'Product Name,Product_model-1': 'A' },
+          { id: 'elem-002', origin: OriginType.model3D, connectFileId: 'cf-1', 'Product Name,Product_model-1': 'A' },
+        ] as ConnectFileItem[],
+        groupBy: ['Product Name,Product_model-1'] as any,
+        modelId: 'model-1',
+        estimateId: 'est-1',
+        isMetricJob: true,
+        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        changeSetDetails: [],
+        customPropertiesData: [
+          { elementId: 'elem-001', propertyValues: { 'cp-001': 10 } },
+          { elementId: 'elem-002', propertyValues: { 'cp-001': 20 } },
+        ],
+        estimateCustomProperties: [{ id: 'cp-001', propertyName: 'Length', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      // Find the parent (no parentId)
+      const parent = result.find((item) => !item.parentId);
+      expect(parent['cp-001']).toBeDefined();
+      expect(parent['cp-001'].value).toBe(30); // 10 + 20
+    });
+
+    it('should sum Count property type as quantitative during aggregation', () => {
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: [
+          { id: 'elem-001', origin: OriginType.model3D, connectFileId: 'cf-1', 'Product Name,Product_model-1': 'A' },
+          { id: 'elem-002', origin: OriginType.model3D, connectFileId: 'cf-1', 'Product Name,Product_model-1': 'A' },
+        ] as ConnectFileItem[],
+        groupBy: ['Product Name,Product_model-1'] as any,
+        modelId: 'model-1',
+        estimateId: 'est-1',
+        isMetricJob: true,
+        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        changeSetDetails: [],
+        customPropertiesData: [
+          { elementId: 'elem-001', propertyValues: { 'cp-count': 5 } },
+          { elementId: 'elem-002', propertyValues: { 'cp-count': 3 } },
+        ],
+        estimateCustomProperties: [{ id: 'cp-count', propertyName: 'Bolt Count', pSetName: '', propertyType: PropertyType.Count }],
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      const parent = result.find((item) => !item.parentId);
+      expect(parent['cp-count']).toBeDefined();
+      expect(parent['cp-count'].value).toBe(8); // 5 + 3 (Count is quantitative)
+      expect(parent['cp-count'].propertyType).toBe(PropertyType.Count);
+    });
+  });
+
   describe('filterAndClassifyItemsByIfcClass', () => {
     let processor: ConnectFileProcessor;
 

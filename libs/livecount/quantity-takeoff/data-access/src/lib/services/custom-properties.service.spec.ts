@@ -359,4 +359,163 @@ describe('CustomPropertiesService', () => {
       });
     });
   });
+
+  describe('getAllCustomPropertyValuesByEstimate', () => {
+    it('should return empty array when 404 is returned', (done) => {
+      // Arrange
+      const notFoundError = { response: { status: 404 } };
+      psetServiceClient.listPSetsByDefinition = jest.fn().mockRejectedValue(notFoundError);
+
+      // Act
+      service.getAllCustomPropertyValuesByEstimate().subscribe((result) => {
+        expect(result).toEqual([]);
+        done();
+      });
+    });
+
+    it('should map PSetResponse items to ElementCustomPropertyValues', (done) => {
+      // Arrange
+      const response = {
+        data: {
+          items: [
+            { link: 'frn:object:elem-001', props: { 'cp-001': 42, 'cp-002': 'Steel' } },
+            { link: 'frn:object:elem-002', props: { 'cp-001': 15 } },
+          ],
+        },
+        hasNextPage: () => false,
+      };
+      psetServiceClient.listPSetsByDefinition = jest.fn().mockResolvedValue(response);
+
+      // Act
+      service.getAllCustomPropertyValuesByEstimate().subscribe((result) => {
+        expect(result).toHaveLength(2);
+        expect(result[0]).toEqual({ elementId: 'elem-001', propertyValues: { 'cp-001': 42, 'cp-002': 'Steel' } });
+        expect(result[1]).toEqual({ elementId: 'elem-002', propertyValues: { 'cp-001': 15 } });
+        done();
+      });
+    });
+
+    it('should handle pagination and accumulate all items', (done) => {
+      // Arrange
+      const page2Response = {
+        data: { items: [{ link: 'frn:object:elem-003', props: { 'cp-001': 99 } }] },
+        hasNextPage: () => false,
+      };
+      const page1Response = {
+        data: { items: [{ link: 'frn:object:elem-001', props: { 'cp-001': 10 } }] },
+        hasNextPage: () => true,
+        nextPage: jest.fn().mockResolvedValue(page2Response),
+      };
+      psetServiceClient.listPSetsByDefinition = jest.fn().mockResolvedValue(page1Response);
+
+      // Act
+      service.getAllCustomPropertyValuesByEstimate().subscribe((result) => {
+        expect(result).toHaveLength(2);
+        expect(result[0].elementId).toBe('elem-001');
+        expect(result[1].elementId).toBe('elem-003');
+        expect(page1Response.nextPage).toHaveBeenCalledTimes(1);
+        done();
+      });
+    });
+
+    it('should extract element ID correctly from frn:object: prefix', (done) => {
+      // Arrange
+      const response = {
+        data: { items: [{ link: 'frn:object:my-element-id', props: {} }] },
+        hasNextPage: () => false,
+      };
+      psetServiceClient.listPSetsByDefinition = jest.fn().mockResolvedValue(response);
+
+      // Act
+      service.getAllCustomPropertyValuesByEstimate().subscribe((result) => {
+        expect(result[0].elementId).toBe('my-element-id');
+        done();
+      });
+    });
+
+    it('should call listPSetsByDefinition with correct libId and defId', () => {
+      // Arrange
+      const response = { data: { items: [] }, hasNextPage: () => false };
+      psetServiceClient.listPSetsByDefinition = jest.fn().mockResolvedValue(response);
+
+      // Act
+      service.getAllCustomPropertyValuesByEstimate().subscribe();
+
+      // Assert
+      expect(psetServiceClient.listPSetsByDefinition).toHaveBeenCalledWith('lib:project-123', 'def:estimate-456');
+    });
+  });
+
+  describe('patchCustomPropertyData', () => {
+    it('should get existing PSet and update with new property value', (done) => {
+      // Arrange
+      const getPSetResponse = {
+        data: { v: 3, schemaV: 1, props: { 'cp-001': 'old-value' } },
+      };
+      const updatePSetResponse = { data: {} };
+      psetServiceClient.getPSet = jest.fn().mockResolvedValue(getPSetResponse);
+      psetServiceClient.updatePSet = jest.fn().mockResolvedValue(updatePSetResponse);
+
+      // Act
+      service.patchCustomPropertyData('elem-001', 'cp-001', 'new-value').subscribe((result) => {
+        expect(result).toBe(true);
+        expect(psetServiceClient.getPSet).toHaveBeenCalledWith(
+          'frn:object:elem-001', 'lib:project-123', 'def:estimate-456'
+        );
+        expect(psetServiceClient.updatePSet).toHaveBeenCalledWith(
+          'frn:object:elem-001', 'lib:project-123', 'def:estimate-456',
+          { v: 3, schemaV: 1, props: { 'cp-001': 'new-value' } }
+        );
+        done();
+      });
+    });
+
+    it('should preserve existing properties when updating a single property', (done) => {
+      // Arrange
+      const getPSetResponse = {
+        data: { v: 2, schemaV: 1, props: { 'cp-001': 10, 'cp-002': 'Steel' } },
+      };
+      psetServiceClient.getPSet = jest.fn().mockResolvedValue(getPSetResponse);
+      psetServiceClient.updatePSet = jest.fn().mockResolvedValue({ data: {} });
+
+      // Act
+      service.patchCustomPropertyData('elem-001', 'cp-001', 42).subscribe(() => {
+        const [, , , request] = (psetServiceClient.updatePSet as jest.Mock).mock.calls[0];
+        expect(request.props).toEqual({ 'cp-001': 42, 'cp-002': 'Steel' });
+        done();
+      });
+    });
+
+    it('should create PSet with updatePSet when getPSet returns 404', (done) => {
+      // Arrange
+      const notFoundError = { response: { status: 404 } };
+      psetServiceClient.getPSet = jest.fn().mockRejectedValue(notFoundError);
+      psetServiceClient.updatePSet = jest.fn().mockResolvedValue({ data: {} });
+
+      // Act
+      service.patchCustomPropertyData('elem-001', 'cp-001', 'value').subscribe((result) => {
+        expect(result).toBe(true);
+        expect(psetServiceClient.updatePSet).toHaveBeenCalledWith(
+          'frn:object:elem-001', 'lib:project-123', 'def:estimate-456',
+          { props: { 'cp-001': 'value' } }
+        );
+        done();
+      });
+    });
+
+    it('should propagate non-404 errors from getPSet', (done) => {
+      // Arrange
+      const serverError = { response: { status: 500 } };
+      psetServiceClient.getPSet = jest.fn().mockRejectedValue(serverError);
+
+      // Act
+      service.patchCustomPropertyData('elem-001', 'cp-001', 'value').subscribe({
+        next: () => fail('expected error'),
+        error: (err) => {
+          expect(err).toEqual(serverError);
+          done();
+        },
+      });
+    });
+  });
 });

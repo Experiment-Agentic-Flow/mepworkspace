@@ -40,6 +40,8 @@ import {
 } from 'ngrx-signalr-core';
 import { Guid } from 'guid-typescript';
 import { DeleteTakeoffEntriesRequest, DeletionType, TakeoffEntryIdentifier } from '../../models/delete-takeoff-entries-request';
+import { CustomPropertiesService } from '../../services/custom-properties.service';
+import { CustomPropertiesFacade } from '../custom-properties/custom-properties.facade';
 
 enum DeleteTakeoffEntriesStatus {
   DeleteTakeoffEntriesSuccess = 'DeleteTakeoffEntriesSuccess',
@@ -92,7 +94,9 @@ export class QuantityTakeoffManagerEffects {
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private readonly authenticateApi: AuthenticateApi,
     private readonly customerApi: CustomerApi,
-    private readonly annotationsApi: AnnotationsApi
+    private readonly annotationsApi: AnnotationsApi,
+    private readonly customPropertiesService: CustomPropertiesService,
+    private readonly customPropertiesFacade: CustomPropertiesFacade
   ) {}
 
   highlightElements$ = createEffect(() =>
@@ -470,9 +474,46 @@ export class QuantityTakeoffManagerEffects {
 
     if (isManualTakeoff) {
       return this.executeManualTakeoffUpdate(itemToUpdate, propertyName, parentToUpdate);
-    } else {
-      return this.execute3DModelUpdate(itemToUpdate, propertyName);
     }
+
+    // For 3D model elements (not parent rows), check if property is a custom property
+    const isElement = !!itemToUpdate.parentId;
+    if (isElement && this.isCustomProperty(propertyName)) {
+      return this.executeCustomPropertyUpdate(itemToUpdate, propertyName);
+    }
+
+    return this.execute3DModelUpdate(itemToUpdate, propertyName);
+  }
+
+  /**
+   * Checks if a property name corresponds to a custom property
+   */
+  private isCustomProperty(propertyName: string): boolean {
+    const customProperties = this.customPropertiesFacade.customProperties();
+    return customProperties.some((cp) => cp.id === propertyName);
+  }
+
+  /**
+   * Executes API call to save custom property value to PSet service
+   */
+  private executeCustomPropertyUpdate(itemToUpdate: ConnectFileItem, propertyName: string): Observable<boolean> {
+    // Extract element ID from item ID (format: modelId_elementId → elementId)
+    const elementId = this.extractElementId(itemToUpdate.id!);
+    const propertyValue = this.extractPrimitiveValue(itemToUpdate[propertyName]);
+
+    return this.customPropertiesService.patchCustomPropertyData(elementId, propertyName, propertyValue);
+  }
+
+  /**
+   * Extracts the element ID from a composite item ID
+   * Item IDs are formatted as "modelId_elementId" — we need just the elementId part
+   */
+  private extractElementId(itemId: string): string {
+    const underscoreIndex = itemId.indexOf('_');
+    if (underscoreIndex !== -1) {
+      return itemId.slice(underscoreIndex + 1);
+    }
+    return itemId;
   }
 
   /**

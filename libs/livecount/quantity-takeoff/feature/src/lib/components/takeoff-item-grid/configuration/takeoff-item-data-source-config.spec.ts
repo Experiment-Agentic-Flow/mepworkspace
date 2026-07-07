@@ -18,6 +18,7 @@ import {
   QuantityTakeoffOPFSService,
   ConnectFileItem,
   QuantityTakeoffManagerFacade,
+  CustomPropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {} from '../../../constants/constants';
 import { AdditionalPsets, Model3D, ProductPsetProperties, PropertyType } from '@hcworkspace/livecount/models/model';
@@ -118,6 +119,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         { provide: Store, useValue: storeMock },
         { provide: ModelsApi, useValue: mockModelsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: CustomPropertiesFacade, useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }) },
       ],
     });
   });
@@ -1489,6 +1491,7 @@ describe('Property Reset', () => {
         { provide: Store, useValue: propertyResetStoreMock },
         { provide: ModelsApi, useValue: localMockModelsApi },
         { provide: EstimatesApi, useValue: localEstimatesApi },
+        { provide: CustomPropertiesFacade, useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }) },
       ],
     });
 
