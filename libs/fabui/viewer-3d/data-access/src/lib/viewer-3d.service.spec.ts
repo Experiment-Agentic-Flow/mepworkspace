@@ -124,28 +124,35 @@ describe('Viewer3DService', () => {
       expect(registeredTypes).toContain(FAB3D_EVENTS.modelError);
     });
 
-    it('should emit a console.warn when the remote apiVersion does not match CONTRACT_VERSION', () => {
+    it('should refuse to bind and dispatch viewerIncompatible on a version mismatch (strict handshake)', () => {
       // Arrange
-      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      const { element } = createMockElement(createMockController('0.0.0'));
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const controller = createMockController('0.0.0');
+      const { element } = createMockElement(controller);
 
       // Act
       service.attach(element);
+      service.clearSelection();
 
-      // Assert
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('contract version mismatch'));
+      // Assert — not bound: no viewerReady, no command pass-through, mismatch surfaced
+      expect(store.dispatch).toHaveBeenCalledWith(
+        Viewer3DActions.viewerIncompatible({ hostVersion: CONTRACT_VERSION, remoteVersion: '0.0.0' })
+      );
+      expect(store.dispatch).not.toHaveBeenCalledWith(Viewer3DActions.viewerReady({ apiVersion: '0.0.0' }));
+      expect(controller.clearSelection).not.toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('contract version mismatch'));
     });
 
-    it('should NOT warn when the remote apiVersion matches CONTRACT_VERSION', () => {
+    it('should NOT log an error when the remote apiVersion matches CONTRACT_VERSION', () => {
       // Arrange
-      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const { element } = createMockElement(createMockController(CONTRACT_VERSION));
 
       // Act
       service.attach(element);
 
       // Assert
-      expect(warnSpy).not.toHaveBeenCalled();
+      expect(errorSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -321,6 +328,52 @@ describe('Viewer3DService', () => {
         Viewer3DActions.modelError({ modelId: 'm1', error: 'network timeout' })
       );
     });
+
+    it('fab3d:model-unloaded should dispatch modelUnloaded', () => {
+      // Act
+      fireEvent(FAB3D_EVENTS.modelUnloaded, { modelId: 'm1' });
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.modelUnloaded({ modelId: 'm1' }));
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // fab3d:disposed
+  // -------------------------------------------------------------------------
+
+  describe('fab3d:disposed', () => {
+    it('should dispatch viewerDisposed and drop the controller', () => {
+      // Arrange
+      const controller = createMockController();
+      const { element, fireEvent } = createMockElement(controller);
+      service.attach(element);
+      (store.dispatch as jest.Mock).mockClear();
+
+      // Act
+      fireEvent(FAB3D_EVENTS.disposed, undefined);
+      service.clearSelection();
+
+      // Assert — action dispatched, commands no longer reach the dead controller
+      expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.viewerDisposed());
+      expect(controller.clearSelection).not.toHaveBeenCalled();
+    });
+
+    it('should leave whenReady() pending until the next fab3d:ready', async () => {
+      // Arrange
+      const { element, fireEvent } = createMockElement(createMockController());
+      service.attach(element);
+
+      // Act — dispose, then a fresh controller becomes ready on the same element
+      fireEvent(FAB3D_EVENTS.disposed, undefined);
+      const pending = service.whenReady();
+      const fresh = createMockController();
+      (element as unknown as { fab3dApi: Fab3DViewerController }).fab3dApi = fresh;
+      fireEvent(FAB3D_EVENTS.ready, {});
+
+      // Assert
+      await expect(pending).resolves.toBe(fresh);
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -353,6 +406,27 @@ describe('Viewer3DService', () => {
       // Act / Assert — second detach should not throw
       service.detach();
       expect(() => service.detach()).not.toThrow();
+    });
+
+    it('should dispatch viewerDetached when detaching from an attached element', () => {
+      // Arrange
+      const { element } = createMockElement(createMockController());
+      service.attach(element);
+      (store.dispatch as jest.Mock).mockClear();
+
+      // Act
+      service.detach();
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.viewerDetached());
+    });
+
+    it('should NOT dispatch viewerDetached when nothing was attached', () => {
+      // Act
+      service.detach();
+
+      // Assert
+      expect(store.dispatch).not.toHaveBeenCalledWith(Viewer3DActions.viewerDetached());
     });
   });
 

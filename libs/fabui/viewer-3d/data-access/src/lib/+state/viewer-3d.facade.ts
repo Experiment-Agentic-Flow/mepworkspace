@@ -3,6 +3,7 @@ import { Store } from '@ngrx/store';
 import { Fab3DGuidRef, Fab3DMaterial } from '../fab-3d-viewer-contract';
 import { Viewer3DActions } from './viewer-3d.actions';
 import {
+  selectViewer3DIncompatible,
   selectViewer3DLastError,
   selectViewer3DLoadedModelIds,
   selectViewer3DReady,
@@ -22,6 +23,8 @@ export class Viewer3DFacade {
   readonly selection$ = this.store.select(selectViewer3DSelection);
   readonly loadedModelIds$ = this.store.select(selectViewer3DLoadedModelIds);
   readonly lastError$ = this.store.select(selectViewer3DLastError);
+  /** Non-null when the strict contract handshake failed (viewer unusable). */
+  readonly incompatible$ = this.store.select(selectViewer3DIncompatible);
 
   setSelection(refs: Fab3DGuidRef[]): void {
     this.store.dispatch(Viewer3DActions.setSelection({ refs }));

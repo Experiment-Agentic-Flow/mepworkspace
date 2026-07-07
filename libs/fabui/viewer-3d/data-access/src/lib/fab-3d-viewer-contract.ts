@@ -14,15 +14,18 @@
  *
  * RULES
  *   - Any change here is a change to BOTH repos. Update every copy together.
- *   - Bump CONTRACT_VERSION on every breaking change. The host compares it against
- *     the `fab3d:ready` event detail and may warn/degrade on mismatch.
+ *   - Bump CONTRACT_VERSION on EVERY change. The handshake is a STRICT EXACT
+ *     MATCH: the host compares its CONTRACT_VERSION against the controller's
+ *     `apiVersion` at bind time and MUST refuse to bind (fail initialization,
+ *     surface an error state) on any mismatch. A semver-tiered policy may
+ *     replace this once the contract has been stable for a while.
  *   - The boundary is intentionally engine-agnostic: NO `@technology/web3d` types
  *     leak across it. Hosts depend only on this file.
  * -----------------------------------------------------------------------------
  */
 
 /** Semver of this contract. MAJOR = breaking, MINOR = additive, PATCH = docs/clarification. */
-export const CONTRACT_VERSION = '1.1.0';
+export const CONTRACT_VERSION = '2.0.0';
 
 // ----------------------------- Identity types -------------------------------
 
@@ -86,16 +89,25 @@ export interface Fab3DMaterial {
  * not resolve within that model, are silently ignored (debug-logged), never thrown.
  */
 export interface Fab3DViewerController {
-  /** Equals CONTRACT_VERSION of the remote's build; use for a host-side handshake. */
+  /**
+   * Equals CONTRACT_VERSION of the remote's build. Hosts MUST verify an exact
+   * match at bind time and refuse to bind on mismatch (strict handshake).
+   */
   readonly apiVersion: string;
-  /** True once the underlying viewer is initialized and the controller is usable. */
+  /**
+   * True while the controller is usable; false permanently after `dispose()`.
+   * A disposed controller ignores commands - obtain a fresh one via the next
+   * `fab3d:ready` event.
+   */
   readonly isReady: boolean;
 
   // -- initialization --
   /**
    * Supply the project context required for data loading. Must be called before
-   * `loadModel()` or point-cloud operations. Safe to call again to switch projects
-   * (resets data state and re-fetches the project file listing).
+   * `loadModel()` or point-cloud operations. Safe to call again: switching to a
+   * different `projectId` unloads every model of the previous project (each
+   * emitting `fab3d:model-unloaded`), clears pending load queues, and re-fetches
+   * the project file listing.
    */
   initialize(params: Fab3DInitParams): void;
 
@@ -110,7 +122,11 @@ export interface Fab3DViewerController {
   getSelection(): Fab3DGuidRef[];
 
   // -- models (host-known modelId) --
-  /** Load a model by Trimble Connect file id. Resolves once the load is enqueued. */
+  /**
+   * Load a model by Trimble Connect file id. Resolves once the load is enqueued.
+   * Failures at any stage - download, empty data, missing region, missing file,
+   * or GUID indexing - are reported via `fab3d:model-error`, never thrown.
+   */
   loadModel(modelId: Fab3DModelId, opts?: { fitToView?: boolean }): Promise<void>;
   /** Unload a previously loaded model. */
   unloadModel(modelId: Fab3DModelId): Promise<void>;
@@ -164,7 +180,14 @@ export const FAB3D_EVENTS = {
   ready: 'fab3d:ready',
   selectionChanged: 'fab3d:selection-changed',
   modelLoaded: 'fab3d:model-loaded',
+  modelUnloaded: 'fab3d:model-unloaded',
   modelError: 'fab3d:model-error',
+  /**
+   * The controller has been disposed (remote teardown). `element.fab3dApi` is
+   * cleared afterwards; hosts should drop their reference and treat the viewer
+   * as not-ready until the next `fab3d:ready`.
+   */
+  disposed: 'fab3d:disposed',
 } as const;
 
 export type Fab3DEventName = (typeof FAB3D_EVENTS)[keyof typeof FAB3D_EVENTS];
@@ -179,6 +202,10 @@ export interface Fab3DSelectionChangedDetail {
 export interface Fab3DModelLoadedDetail {
   modelId: Fab3DModelId;
 }
+export interface Fab3DModelUnloadedDetail {
+  modelId: Fab3DModelId;
+}
+/** Covers every failure stage: download, empty data, missing region/file, indexing. */
 export interface Fab3DModelErrorDetail {
   modelId: Fab3DModelId;
   error: string;
@@ -189,34 +216,14 @@ export interface Fab3DEventDetailMap {
   'fab3d:ready': Fab3DReadyDetail;
   'fab3d:selection-changed': Fab3DSelectionChangedDetail;
   'fab3d:model-loaded': Fab3DModelLoadedDetail;
+  'fab3d:model-unloaded': Fab3DModelUnloadedDetail;
   'fab3d:model-error': Fab3DModelErrorDetail;
+  'fab3d:disposed': undefined;
 }
 
-// ------------------- Auth events (cross-cutting, via `document`) -------------
-// Reuses the civil-3d-viewer / shared token-refresh pattern, fab-namespaced.
-
-/**
- * @deprecated Unimplemented by both host and remote, and no implementation is
- * planned. Token refresh is handled via the element's `authToken` property: the
- * host re-binds it on refresh and the remote reads it per request. Scheduled for
- * removal in contract v2.0.0.
- */
-export const FAB3D_AUTH_EVENTS = {
-  /** remote -> host: a request failed auth; host should refresh and reply with `newAccessToken`. */
-  viewerMessage: 'fab3dviewer:message',
-  /** host -> remote: supplies a refreshed access token. */
-  newAccessToken: 'newAccessToken',
-} as const;
-
-/** @deprecated See {@link FAB3D_AUTH_EVENTS}. Scheduled for removal in v2.0.0. */
-export interface Fab3DViewerMessageDetail {
-  type: 'auth_fail';
-}
-/** @deprecated See {@link FAB3D_AUTH_EVENTS}. Scheduled for removal in v2.0.0. */
-export interface Fab3DNewAccessTokenDetail {
-  // eslint-disable-next-line @typescript-eslint/naming-convention -- wire-compatible with existing civil/shared pattern
-  access_token: string;
-}
+// NOTE (v2.0.0): the never-implemented FAB3D_AUTH_EVENTS surface was removed.
+// Token refresh is handled via the element's `authToken` property: the host
+// re-binds it on refresh and the remote reads it per request.
 
 // --------------------------- Element typing helper --------------------------
 
