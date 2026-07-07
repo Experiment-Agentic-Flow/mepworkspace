@@ -49,20 +49,25 @@ $panel-grid-height-offset: 310px;
   cursor: pointer;
   user-select: none;
   margin: 0;
+
+  &.disabled {
+    color: $col_neutral_gray_6;
+    cursor: not-allowed;
+  }
 }
 
 .matching-comparison-step-grid {
   flex: 1;
   min-height: 0;
 
+  ::ng-deep .modus-wc-icon {
+    font-size: $font-size-18;
+  }
+
   .pk-header {
     display: flex;
     align-items: center;
     gap: 8px;
-    .pk-icon {
-      font-size: $font-size-16;
-      color: $col_neutral_gray_10;
-    }
   }
 
   .status-cell {

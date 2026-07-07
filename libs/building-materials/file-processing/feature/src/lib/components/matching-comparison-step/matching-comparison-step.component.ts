@@ -140,6 +140,9 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   readonly columns = signal<{ caption: string; dataField: string }[]>([]);
   readonly dynamicColumns = signal<{ caption: string; dataField: string }[]>([]);
   readonly showChangedOnly = signal(false);
+  readonly isChangedOnlyToggleDisabled = computed(
+    () => !this.activeComparisonFilter().has(ComparisonProductStatus.Updated)
+  );
   private readonly currentPageRows = signal<ComparisonGridRow[]>([]);
   private readonly changedColumnNames = computed(
     () =>
@@ -257,6 +260,12 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
         this.selectedRow.set(null);
         this.panelOpen.set(false);
         this.dataGrid()?.instance?.refresh();
+      }
+    });
+
+    effect(() => {
+      if (this.isChangedOnlyToggleDisabled() && untracked(this.showChangedOnly)) {
+        this.showChangedOnly.set(false);
       }
     });
   }
