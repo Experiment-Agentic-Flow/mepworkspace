@@ -572,6 +572,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
     this.takeoffList = [];
     this.selectedBrowserListItems = [item];
     this.previouslySelectedBrowserListItem = item;
+    
     if (this.singleSelectData) {
       this.singleSelectData.singleSelectStatusMessage = "";
       if (this.singleSelectData.unitTypeName) {
@@ -659,11 +660,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.selectedBrowserListItems = [];
     this.showingItemsAndAssembliesListSearchResults = false;
-/*
-    if (this.singleSelectFromItemsOnly || this.hideTakeoffSection) {
+
+    if (this.singleSelect) {
       this.takeoffList = [];
     }
-*/
+
     this.previouslySelectedBrowserListItem = undefined;
 
     if (this.selectedWbsItem) {
@@ -869,8 +870,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
     this.wbsItemsBrowser.languageChanged();
 
     this.confirmButtonLabel = this.translation?.translate("addFromCostLibraryBrowser.addItemsToEstimateButton");
-    this.cancelButtonLabel = this.translation?.translate("cancel");
-    this.closeButtonLabel = this.translation?.translate("close");
+    this.cancelButtonLabel = this.translation?.translate("cancelButton");
+    this.closeButtonLabel = this.translation?.translate("closeButton");
   }
 
   private translate(key: string, params?: Record<string, unknown>, lang?: string) {
@@ -949,7 +950,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
       // the property "workBreakdownTypeIds" says its wbsType ids.  Maybe fix this?
       const wbsHierarchiesThisCostLibrary = this.wbsHierarchies.filter(wh => costLibrary.workBreakdownTypeIds.indexOf(wh.id) >= 0 || costLibrary.workBreakdownTypeIds.indexOf(wh.wbsTypes.last().id) >= 0);
       this.wbsHierarchiesAndNone = [...wbsHierarchiesThisCostLibrary, this.wbsItemsBrowser.createNoneWbsHierarchy()];
-      if (this.noBrowseForWbsItems) {
+      if (this.noBrowseForWbsItems || initialLoading) {
         this.browseByWbsHierarchyId = this.wbsHierarchiesAndNone.last().id;
       }
       
@@ -1019,7 +1020,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
         },
           error: (error) => {
             this.loadCostLibraryAssembliesFromServiceFailed(error);
-            this.loadingAssemblies = false;
             this.refreshView();
         }
         });
@@ -1027,6 +1027,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   private loadCostLibraryAssembliesFromServiceFailed(error: Error) {
+    this.loadingAssemblies = false;
     this.loadingFailed = true;
     this.initializeEmptyState();
 
@@ -1138,8 +1139,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
           this.costTypeIconsInUse = this.getIconInUseForDisplayedItems();
         } else {
           if (this.browseByWbsHierarchyId === this.noneWbsHierarchyId) {
-        this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
-      }
+            this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
+          }
         }
         this.costTypeIconsInUse = this.getIconInUseForDisplayedItems();
       }
@@ -1631,8 +1632,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   public rowSelected(event: { shiftKey: boolean, ctrlKey: boolean}, item: BrowserListItem) {
     
     // ignore all selection?
-    if (this.singleSelect && this.singleSelectData.noSelect)
+    if (this.singleSelect && this.singleSelectData.noSelect) {
       return;
+    }
 
     this.clearTakeoffSelection();
     if (this.singleSelect) {
