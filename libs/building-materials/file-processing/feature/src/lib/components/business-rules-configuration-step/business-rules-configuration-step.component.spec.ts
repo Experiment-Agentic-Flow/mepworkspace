@@ -499,6 +499,41 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     });
   });
 
+  describe('calculationRows() — canTogglePk', () => {
+    it('should set canTogglePk to true for server rows that have source fields', async () => {
+      const { component: c } = await setupComponent([
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [{ name: 'UPC', sampleValues: [] }],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ]);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.canTogglePk).toBe(true);
+    });
+
+    it('should set canTogglePk to false for server rows with no source fields', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'EMPTY', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ]);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'EMPTY')!;
+      expect(row.canTogglePk).toBe(false);
+    });
+
+    it('should set canTogglePk to false for added rows', async () => {
+      const { component: c } = await setupComponent([]);
+
+      c.addTargetField('NEW_FIELD');
+
+      const row = c.calculationRows().find((r) => r.targetField === 'NEW_FIELD')!;
+      expect(row.canTogglePk).toBe(false);
+    });
+  });
+
   describe('isContinueDisabled() — pending rows', () => {
     it('should be true when required rule rows exist even when a PK is assigned', async () => {
       const calcWithRequiredRule: CalcWithPk[] = [
@@ -629,13 +664,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('addTargetField()', () => {
-    it('should add a row with isPending true and isPrimaryKey false', () => {
+    it('should add a row with isPending true, isPrimaryKey false, and canTogglePk false', () => {
       component.addTargetField('NEW_FIELD');
 
       const row = component.calculationRows().find((r) => r.targetField === 'NEW_FIELD');
       expect(row).toBeDefined();
       expect(row!.isPending).toBe(true);
       expect(row!.isPrimaryKey).toBe(false);
+      expect(row!.canTogglePk).toBe(false);
     });
 
     it('should add multiple fields independently', () => {

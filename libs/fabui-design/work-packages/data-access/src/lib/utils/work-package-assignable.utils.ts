@@ -3,5 +3,5 @@
  * Product rule: all lifecycle statuses except `Complete` are assignable.
  */
 export function isAssignableWorkPackage(status: string | undefined): boolean {
-  return status !== 'Complete';
+  return status !== 'Completed';
 }

@@ -4,6 +4,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { skip } from 'rxjs/operators';
 import {
+  ClearToken,
   GetSession,
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
@@ -45,10 +46,12 @@ describe('FabuiSessionPersistenceEffects', () => {
     webStorageIdentity = new WebStorageIdentityService();
 
     const sessionRestoreMock: Partial<jest.Mocked<FabuiSessionRestoreService>> = {
+      restoreSessionToken: jest.fn(),
       saveSessionToken: jest.fn(),
       clearSessionToken: jest.fn(),
       markRestoredSessionValidationValid: jest.fn(),
       markRestoredSessionValidationInvalid: jest.fn(),
+      cancelPendingOrInvalidRestoreValidation: jest.fn(),
       restoredSessionValidationStatus$: sessionValidationStatus$.asObservable(),
     };
 
@@ -110,9 +113,20 @@ describe('FabuiSessionPersistenceEffects', () => {
   });
 
   it('should dispatch GetSession on ROOT_EFFECTS_INIT when a token exists', (done) => {
+    sessionRestore.restoreSessionToken.mockReturnValue(token);
+    actions$ = of({ type: ROOT_EFFECTS_INIT });
+
+    effects.restoreSessionTokenOnStartup$.subscribe((result) => {
+      expect(result).toEqual(new SetToken(token));
+      expect(sessionRestore.restoreSessionToken).toHaveBeenCalled();
+      done();
+    });
+  });
+
+  it('should dispatch GetSession when a restored token is set and validation is pending', (done) => {
     sessionToken$.next(token);
     sessionValidationStatus$.next('pending');
-    actions$ = of({ type: ROOT_EFFECTS_INIT });
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: token } as SetToken);
 
     effects.validateRestoredSessionOnStartup$.subscribe((result) => {
       expect(result).toEqual(new GetSession());
@@ -155,7 +169,7 @@ describe('FabuiSessionPersistenceEffects', () => {
       writable: true,
     });
     window.history.pushState({}, '', '/detached-bom');
-    actions$ = of({ type: ROOT_EFFECTS_INIT });
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: token } as SetToken);
 
     effects.validateRestoredSessionOnStartup$.subscribe({
       next: () => {
@@ -174,7 +188,7 @@ describe('FabuiSessionPersistenceEffects', () => {
       writable: true,
     });
     window.history.pushState({}, '', '/detached-bom');
-    actions$ = of({ type: ROOT_EFFECTS_INIT });
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: token } as SetToken);
 
     effects.skipDetachedPopupValidation$.subscribe(() => {
       expect(sessionRestore.markRestoredSessionValidationValid).toHaveBeenCalled();
@@ -187,17 +201,16 @@ describe('FabuiSessionPersistenceEffects', () => {
 
     effects.completeRestoredSessionValidation$.subscribe(() => {
       expect(sessionRestore.markRestoredSessionValidationValid).toHaveBeenCalled();
-      expect(sessionRestore.markRestoredSessionValidationInvalid).not.toHaveBeenCalled();
       done();
     });
   });
 
-  it('should mark restored validation as invalid on GetSessionError', (done) => {
+  it('should mark restored validation as invalid and clear token on GetSessionError', (done) => {
     actions$ = of({ type: MepAuthenticateActionTypes.GetSessionError });
 
-    effects.completeRestoredSessionValidation$.subscribe(() => {
+    effects.clearInvalidRestoredSession$.subscribe((result) => {
       expect(sessionRestore.markRestoredSessionValidationInvalid).toHaveBeenCalled();
-      expect(sessionRestore.markRestoredSessionValidationValid).not.toHaveBeenCalled();
+      expect(result).toEqual(new ClearToken());
       done();
     });
   });
@@ -247,5 +260,227 @@ describe('FabuiSessionPersistenceEffects', () => {
     });
     customer$.next({ accountId: 'tenant-abc' } as Customer);
     customer$.next(null);
+  });
+});
+
+describe('resetValidationOnFreshLoginToken$', () => {
+  let actions$: Observable<unknown>;
+  let effects: FabuiSessionPersistenceEffects;
+  let sessionRestore: jest.Mocked<FabuiSessionRestoreService>;
+  let sessionToken$: BehaviorSubject<SessionToken | null>;
+  let sessionValidationStatus$: BehaviorSubject<RestoredSessionValidationStatus>;
+  let customer$: BehaviorSubject<Customer | null>;
+
+  const restoredToken = {
+    uuid: 'token-old',
+    expires: '2099-01-01T00:00:00.000Z',
+    accessToken: 'old-access-token',
+    name: 'Old User',
+    ownerCode: 'owner',
+    profileCode: 'profile',
+    profileType: 'type',
+  } as unknown as SessionToken;
+
+  const freshToken = {
+    uuid: 'token-new',
+    expires: '2099-01-01T00:00:00.000Z',
+    accessToken: 'new-access-token',
+    name: 'New User',
+    ownerCode: 'owner',
+    profileCode: 'profile',
+    profileType: 'type',
+  } as unknown as SessionToken;
+
+  beforeEach(() => {
+    sessionToken$ = new BehaviorSubject<SessionToken | null>(null);
+    sessionValidationStatus$ = new BehaviorSubject<RestoredSessionValidationStatus>('not-required');
+    customer$ = new BehaviorSubject<Customer | null>(null);
+
+    const sessionRestoreMock: Partial<jest.Mocked<FabuiSessionRestoreService>> = {
+      restoreSessionToken: jest.fn().mockReturnValue(restoredToken),
+      saveSessionToken: jest.fn(),
+      clearSessionToken: jest.fn(),
+      markRestoredSessionValidationValid: jest.fn(),
+      markRestoredSessionValidationInvalid: jest.fn(),
+      cancelPendingOrInvalidRestoreValidation: jest.fn(),
+      restoredSessionValidationStatus$: sessionValidationStatus$.asObservable(),
+    };
+
+    const authFacadeMock: Partial<MepAuthenticateFacade> = {
+      sessionToken$: sessionToken$.asObservable(),
+    };
+
+    const customerFacadeMock: Partial<CustomerFacade> = {
+      customer$: customer$.asObservable(),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        FabuiSessionPersistenceEffects,
+        provideMockActions(() => actions$),
+        { provide: FabuiSessionRestoreService, useValue: sessionRestoreMock },
+        { provide: MepAuthenticateFacade, useValue: authFacadeMock },
+        { provide: WebStorageIdentityService, useValue: new WebStorageIdentityService() },
+        { provide: CustomerFacade, useValue: customerFacadeMock },
+      ],
+    });
+
+    effects = TestBed.inject(FabuiSessionPersistenceEffects);
+    sessionRestore = TestBed.inject(FabuiSessionRestoreService) as jest.Mocked<FabuiSessionRestoreService>;
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should cancel restore validation when a fresh token arrives while status is pending', (done) => {
+    (effects as any).restoredAccessToken = restoredToken.accessToken;
+    sessionValidationStatus$.next('pending');
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: freshToken } as SetToken);
+
+    effects.resetValidationOnFreshLoginToken$.subscribe(() => {
+      expect(sessionRestore.cancelPendingOrInvalidRestoreValidation).toHaveBeenCalled();
+      expect((effects as any).restoredAccessToken).toBeNull();
+      done();
+    });
+  });
+
+  it('should cancel restore validation when a fresh token arrives while status is invalid', (done) => {
+    (effects as any).restoredAccessToken = restoredToken.accessToken;
+    sessionValidationStatus$.next('invalid');
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: freshToken } as SetToken);
+
+    effects.resetValidationOnFreshLoginToken$.subscribe(() => {
+      expect(sessionRestore.cancelPendingOrInvalidRestoreValidation).toHaveBeenCalled();
+      done();
+    });
+  });
+
+  it('should not fire when restoredAccessToken is null (no prior restore)', (done) => {
+    // restoredAccessToken is null by default — fresh login with no prior restore
+    sessionValidationStatus$.next('pending');
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: freshToken } as SetToken);
+
+    effects.resetValidationOnFreshLoginToken$.subscribe({
+      next: () => { throw new Error('Expected no emission'); },
+      complete: () => {
+        expect(sessionRestore.cancelPendingOrInvalidRestoreValidation).not.toHaveBeenCalled();
+        done();
+      },
+    });
+  });
+
+  it('should not fire when the same token arrives (restore SetToken itself)', (done) => {
+    (effects as any).restoredAccessToken = restoredToken.accessToken;
+    sessionValidationStatus$.next('pending');
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: restoredToken } as SetToken);
+
+    effects.resetValidationOnFreshLoginToken$.subscribe({
+      next: () => { throw new Error('Expected no emission for restore SetToken'); },
+      complete: () => {
+        expect(sessionRestore.cancelPendingOrInvalidRestoreValidation).not.toHaveBeenCalled();
+        done();
+      },
+    });
+  });
+
+  it('should not fire when status is not-required or valid', (done) => {
+    (effects as any).restoredAccessToken = restoredToken.accessToken;
+    sessionValidationStatus$.next('not-required');
+    actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: freshToken } as SetToken);
+
+    effects.resetValidationOnFreshLoginToken$.subscribe({
+      next: () => { throw new Error('Expected no emission when status is not-required'); },
+      complete: () => {
+        expect(sessionRestore.cancelPendingOrInvalidRestoreValidation).not.toHaveBeenCalled();
+        done();
+      },
+    });
+  });
+});
+
+describe('clearInvalidRestoredSession$ (guarded)', () => {
+  let actions$: Observable<unknown>;
+  let effects: FabuiSessionPersistenceEffects;
+  let sessionRestore: jest.Mocked<FabuiSessionRestoreService>;
+  let sessionToken$: BehaviorSubject<SessionToken | null>;
+  let sessionValidationStatus$: BehaviorSubject<RestoredSessionValidationStatus>;
+
+  const freshToken = {
+    uuid: 'token-new',
+    expires: '2099-01-01T00:00:00.000Z',
+    accessToken: 'new-access-token',
+    name: 'New User',
+    ownerCode: 'owner',
+    profileCode: 'profile',
+    profileType: 'type',
+  } as unknown as SessionToken;
+
+  beforeEach(() => {
+    sessionToken$ = new BehaviorSubject<SessionToken | null>(null);
+    sessionValidationStatus$ = new BehaviorSubject<RestoredSessionValidationStatus>('not-required');
+
+    const sessionRestoreMock: Partial<jest.Mocked<FabuiSessionRestoreService>> = {
+      restoreSessionToken: jest.fn(),
+      saveSessionToken: jest.fn(),
+      clearSessionToken: jest.fn(),
+      markRestoredSessionValidationValid: jest.fn(),
+      markRestoredSessionValidationInvalid: jest.fn(),
+      cancelPendingOrInvalidRestoreValidation: jest.fn(),
+      restoredSessionValidationStatus$: sessionValidationStatus$.asObservable(),
+    };
+
+    const authFacadeMock: Partial<MepAuthenticateFacade> = {
+      sessionToken$: sessionToken$.asObservable(),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        FabuiSessionPersistenceEffects,
+        provideMockActions(() => actions$),
+        { provide: FabuiSessionRestoreService, useValue: sessionRestoreMock },
+        { provide: MepAuthenticateFacade, useValue: authFacadeMock },
+        { provide: WebStorageIdentityService, useValue: new WebStorageIdentityService() },
+        { provide: CustomerFacade, useValue: { customer$: new BehaviorSubject(null).asObservable() } },
+      ],
+    });
+
+    effects = TestBed.inject(FabuiSessionPersistenceEffects);
+    sessionRestore = TestBed.inject(FabuiSessionRestoreService) as jest.Mocked<FabuiSessionRestoreService>;
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should NOT dispatch ClearToken when a fresh login token is in the store (restoredAccessToken is null)', (done) => {
+    // Simulate: fresh login arrived → restoredAccessToken already reset to null
+    (effects as any).restoredAccessToken = null;
+    sessionToken$.next(freshToken);
+    actions$ = of({ type: MepAuthenticateActionTypes.GetSessionError });
+
+    effects.clearInvalidRestoredSession$.subscribe({
+      next: () => { throw new Error('ClearToken should not be dispatched for a fresh login token'); },
+      complete: () => {
+        expect(sessionRestore.markRestoredSessionValidationInvalid).not.toHaveBeenCalled();
+        done();
+      },
+    });
+  });
+
+  it('should keep restoredAccessToken set after dispatching ClearToken so resetValidationOnFreshLoginToken$ can still fire', (done) => {
+    // Error fires BEFORE the fresh login — restoredAccessToken must survive so the
+    // subsequent fresh SetToken can be distinguished from the restore.
+    const restoredToken = { ...freshToken, accessToken: 'old-access-token' } as unknown as SessionToken;
+    (effects as any).restoredAccessToken = restoredToken.accessToken;
+    sessionToken$.next(restoredToken); // store still holds the restored token
+    actions$ = of({ type: MepAuthenticateActionTypes.GetSessionError });
+
+    effects.clearInvalidRestoredSession$.subscribe(() => {
+      expect(sessionRestore.markRestoredSessionValidationInvalid).toHaveBeenCalled();
+      // restoredAccessToken must NOT be null — the fresh-login SetToken hasn't arrived yet
+      expect((effects as any).restoredAccessToken).toBe(restoredToken.accessToken);
+      done();
+    });
   });
 });
