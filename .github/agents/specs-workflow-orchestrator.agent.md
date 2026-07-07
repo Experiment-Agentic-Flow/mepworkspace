@@ -94,7 +94,7 @@ This file owns workflow execution order, transition guards, and minimal integrat
 1. Check for `docs/specs/{JIRA_KEY}/specs-workflow-state.yml`.
 2. If **not found**: proceed to Step 2 (Initialize) normally.
 3. If **found**: read `currentStep` and `resumable`.
-   - **Terminal state** (`complete`, `error`, `terminated`, `aborted`): display run summary (completedSteps, startedAt) and ask "Start fresh? (y/n)". If yes: keep `BRIEF-{KEY}.md`, delete any stale `CONTEXT-{KEY}.md` and draft SPEC files, proceed to Step 2 (Initialize). If no: exit.
+   - **Terminal state** (`complete`, `error`, `terminated`, `aborted`): display run summary (completedSteps, startedAt) and ask "Start fresh? (y/n)". If yes: archive the existing state file to `docs/specs/{JIRA_KEY}/archive/specs-workflow-state-{timestamp}.yml` (create `archive/` directory if absent), keep `BRIEF-{KEY}.md`, delete any stale `CONTEXT-{KEY}.md` and draft SPEC files, proceed to Step 2 (Initialize). If no: exit.
    - **Resumable state**: display resume prompt:
      ```
      ⏸ Interrupted workflow found for {JIRA_KEY}
@@ -103,8 +103,11 @@ This file owns workflow execution order, transition guards, and minimal integrat
 
      Resume from {currentStep}? (resume/restart/cancel)
      ```
-   - If `resume`: skip completed steps using the Resume Decision Table in `specs-workflow-state-machine/SKILL.md`. Restore `options` from state (e.g. `options.reviewContext`).
-   - If `restart`: delete stale CONTEXT and SPEC drafts, proceed to Step 2 (Initialize).
+   - If `resume`:
+     - If `contextVersion` is set, compare it against the current last-modified timestamp of `CONTEXT-{JIRA_KEY}.md` on disk. If they differ, treat RESEARCH checkpoints as stale: do not trust `researchCheckpoints` as still valid, and re-enter from Step 5 (RESEARCH) to re-verify the gates against the file as it exists now, instead of skipping ahead based on the recorded checkpoint.
+     - Otherwise, skip completed steps using the Resume Decision Table in `specs-workflow-state-machine/SKILL.md`. Restore `options` from state (e.g. `options.reviewContext`).
+     - If `pauseReason` is set (workflow was paused at a gate, not just interrupted), re-display the corresponding gate UI (per `pauseReason` — see `specs-workflow-state-machine/SKILL.md` § `pauseReason` Values) instead of silently resuming past it. Only proceed once the gate is explicitly resolved again.
+   - If `restart`: archive the existing state file to `docs/specs/{JIRA_KEY}/archive/specs-workflow-state-{timestamp}.yml` (create `archive/` directory if absent), delete stale CONTEXT and SPEC drafts, proceed to Step 2 (Initialize).
    - If `cancel`: exit.
 
 ### Step 2: Initialize Workflow
@@ -208,17 +211,9 @@ routing:
    - Record user decision in `backendValidationDecision` (continue | stop)
    - If stop: terminate workflow with error report
    - If continue: set `backendValidationOverride: true` and capture notes
-7. **Ambiguity Gate** (REQUIRED — see `.github/skills/specs-ambiguity-detection/SKILL.md` for gate UI and resolution flow):
-   - Read the `assumptions` block from `CONTEXT-{JIRA_KEY}.md` YAML frontmatter.
-   - If any entry has `blocking: true`:
-     - Set `currentStep: paused`, `pauseReason: ambiguity-gate`, `pendingDecision: { assumptions: [{blocking entries}] }`. Write state.
-     - Display the gate UI defined in `specs-ambiguity-detection/SKILL.md § Orchestrator Gate`.
-     - On user **resolution** → re-invoke the Tech Researcher with clarification prepended. Reset `researchCheckpoints` to `[]` and re-enter from checkpoint `contextWritten`. After re-run, re-read assumptions and re-check for remaining `blocking: true` entries.
-     - On user **accept-as-is** → convert entries to `blocking: false` in state record (do NOT modify CONTEXT file). Add `ambiguityGateResolved` to `researchCheckpoints`.
-     - On user **abort** → set `currentStep: aborted`. Retain BRIEF. Exit.
-   - If no `blocking: true` entries: add `ambiguityGateResolved` to `researchCheckpoints` and continue.
+> **Gate ordering**: The Review Context Gate (below) runs before the Ambiguity Gate. This ordering is intentional — scope, backend-needs, or shared-lib impact corrections surfaced by the Review Context Gate can change which assumptions are actually blocking, so it must resolve first. Resolving the Ambiguity Gate first would risk having its resolution invalidated by a subsequent scope correction.
 
-8. **Review Context Gate** (only when `options.reviewContext: true`):
+7. **Review Context Gate** (only when `options.reviewContext: true`):
    - Extract a compact Research Summary from `CONTEXT-{JIRA_KEY}.md`:
      - Impacted projects (list, max 5 — show count if more)
      - Backend services required: Yes/No
@@ -244,6 +239,16 @@ routing:
      - **Localised clarification** (file path correction, missing detail, wording fix that doesn't change scope) → pass structured revision notes to the Tech Researcher: `{ sections: [list of section headings], feedback: string, preserveContext: true }`. The Tech Researcher updates only the flagged sections (see Revision Mode in the Tech Researcher agents). After revision, re-run the ambiguity gate and backend gate on the updated CONTEXT, then re-present the Research Summary once. Proceed to GENERATE without another feedback round.
    - Append orchestrator audit log entry for this decision.
 
+8. **Ambiguity Gate** (REQUIRED — see `.github/skills/specs-ambiguity-detection/SKILL.md` for gate UI and resolution flow):
+   - Read the `assumptions` block from `CONTEXT-{JIRA_KEY}.md` YAML frontmatter.
+   - If any entry has `blocking: true`:
+     - Set `currentStep: paused`, `pauseReason: ambiguity-gate`, `pendingDecision: { assumptions: [{blocking entries}] }`. Write state.
+     - Display the gate UI defined in `specs-ambiguity-detection/SKILL.md § Orchestrator Gate`.
+     - On user **resolution** → re-invoke the Tech Researcher with clarification prepended. Reset `researchCheckpoints` to `[]` and re-enter from checkpoint `contextWritten`. After re-run, re-read assumptions and re-check for remaining `blocking: true` entries.
+     - On user **accept-as-is** → convert entries to `blocking: false` in state record (do NOT modify CONTEXT file). Add `ambiguityGateResolved` to `researchCheckpoints`.
+     - On user **abort** → set `currentStep: aborted`. Retain BRIEF. Exit.
+   - If no `blocking: true` entries: add `ambiguityGateResolved` to `researchCheckpoints` and continue.
+
 9. **Blocking Condition**: Do NOT proceed to GENERATE unless:
    - Quality validation passes (all checkpoints above), AND
    - `backendValidationDecision == continue` (if validation failed) OR `backendValidationPassed == true`, AND
@@ -256,7 +261,7 @@ routing:
 currentStep: generate
 previousStep: research
 completedSteps: [analyze, route, research]
-researchCheckpoints: [contextWritten, researchValidationComplete, backendGateResolved, ambiguityGateResolved, reviewContextGateResolved]
+researchCheckpoints: [contextWritten, researchValidationComplete, backendGateResolved, reviewContextGateResolved, ambiguityGateResolved]
 contextVersion: {last-modified timestamp of CONTEXT file}
 artifacts:
   technicalContext: present
