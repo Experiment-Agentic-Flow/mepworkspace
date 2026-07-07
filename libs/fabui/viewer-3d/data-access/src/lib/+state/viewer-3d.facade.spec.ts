@@ -184,6 +184,16 @@ describe('Viewer3DFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.loadModel({ modelId: 'm1' }));
     });
 
+    it('loadModel should dispatch fitToView opts when provided', () => {
+      // Act
+      facade.loadModel('m1', { fitToView: true });
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(
+        Viewer3DActions.loadModel({ modelId: 'm1', opts: { fitToView: true } }),
+      );
+    });
+
     it('unloadModel should dispatch the unloadModel action', () => {
       // Act
       facade.unloadModel('m1');

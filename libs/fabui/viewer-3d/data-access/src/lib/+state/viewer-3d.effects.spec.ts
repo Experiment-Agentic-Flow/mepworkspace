@@ -140,7 +140,15 @@ describe('Viewer3DEffects', () => {
       actions$.next(Viewer3DActions.loadModel({ modelId: 'm1' }));
 
       // Assert
-      expect(viewerService.loadModel).toHaveBeenCalledWith('m1');
+      expect(viewerService.loadModel).toHaveBeenCalledWith('m1', undefined);
+    });
+
+    it('should forward loadModel opts to the service', () => {
+      // Act
+      actions$.next(Viewer3DActions.loadModel({ modelId: 'm1', opts: { fitToView: true } }));
+
+      // Assert
+      expect(viewerService.loadModel).toHaveBeenCalledWith('m1', { fitToView: true });
     });
 
     it('should call unloadModel when unloadModel action is dispatched', () => {

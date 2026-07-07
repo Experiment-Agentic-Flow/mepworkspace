@@ -58,7 +58,7 @@ export class Viewer3DEffects {
               this.viewer.setModelOpacity(action.modelId, action.opacity);
               break;
             case Viewer3DActions.loadModel.type:
-              this.viewer.loadModel(action.modelId);
+              this.viewer.loadModel(action.modelId, action.opts);
               break;
             case Viewer3DActions.unloadModel.type:
               this.viewer.unloadModel(action.modelId);
