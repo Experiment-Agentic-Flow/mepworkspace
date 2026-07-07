@@ -1,9 +1,10 @@
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { createAction, props } from '@ngrx/store';
 import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, ApplyResponseForMultipleDistributionBoards, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsResponse, BulkEditEntity, BulkEditExtraInfo, CustomColumn, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ProtectiveDeviceCombinationBulkResponse, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, ApplyResponseForMultipleDistributionBoards, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationResponse, BatchUpdateDistributionBoardsResponse, BatchUpdateLoadsResponse, BulkEditEntity, BulkEditExtraInfo, CustomColumn, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ProtectiveDeviceCombinationBulkResponse, ViewCablePatch, ViewLoadPatch, DisplayableViewDistributionBoard, ViewDistributionBoardPatch } from './bulkedit.models';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
 
@@ -224,17 +225,17 @@ export const getBulkDistributionBoards = createAction(
   );
 export const getBulkDistributionBoardsSuccess = createAction(
   '[BulkEdit] Get Bulk Distribution Boards Success',
-   props<{ distributionBoards: DisplayableDistributionBoard[] }>());
+   props<{ distributionBoards: DisplayableViewDistributionBoard[] }>());
 export const getBulkDistributionBoardsFailure = createAction(
   '[BulkEdit] Get Bulk Distribution Boards Failure',
    props<{ error: any }>());
 export const batchUpdateDistributionBoards = createAction(
   '[BulkEdit] Batch Update Distribution Boards',
-  props<{ projectId: string; distributionBoards: DisplayableDistributionBoard[]; patch: Partial<DisplayableDistributionBoard> }>()
+  props<{ projectId: string; distributionBoards: ViewDistributionBoard[]; patch: ViewDistributionBoardPatch }>()
 );
 export const batchUpdateDistributionBoardsSuccess = createAction(
   '[BulkEdit] Batch Update Distribution Boards Success',
-  props<{ response: ApplyResponseForMultipleDistributionBoards }>()
+  props<{ response: BatchUpdateDistributionBoardsResponse }>()
 );
 export const batchUpdateDistributionBoardsFailure = createAction(
   '[BulkEdit] Batch Update Distribution Boards Failure',
@@ -251,4 +252,28 @@ export const batchApplyDistributionBoardsSuccess = createAction(
 export const batchApplyDistributionBoardsFailure = createAction(
   '[BulkEdit] Batch Apply Distribution Boards Failure',
   props<{ error: any }>()
+);
+export const updateBulkDistributionBoardRow = createAction(
+  '[BulkEdit] Update Bulk Distribution Board Row',
+  props<{ distributionBoardId: string; changes: Partial<DisplayableViewDistributionBoard> }>()
+);
+export const getRowBulkDistributionOptionsWithCurrentState = createAction(
+  '[BulkEdit] Get Row Bulk Distribution Options With Current State',
+  props<{ projectId: string; distributionBoardId: string; stateHash: string; currentState: any }>()
+);
+export const getRowBulkDistributionOptionsWithCurrentStateSuccess = createAction(
+  '[BulkEdit] Get Row Bulk Distribution Options With Current State Success',
+  props<{ distributionBoardId: string; stateHash: string; options: any }>()
+);
+export const getRowBulkDistributionOptionsWithCurrentStateFailure = createAction(
+  '[BulkEdit] Get Row Bulk Distribution Options With Current State Failure',
+  props<{ distributionBoardId: string; error: any }>()
+);
+
+export const emitBulkDistributionBoardTriggeredEvents = createAction(
+  '[BulkEdit] Emit Bulk Distribution Board Triggered Events',
+  props<{ eventIds: string[] }>()
+);
+export const emitBulkDistributionBoardTriggeredEventsSuccess = createAction(
+  '[BulkEdit] Emit Bulk Distribution Board Triggered Events Success'
 );
