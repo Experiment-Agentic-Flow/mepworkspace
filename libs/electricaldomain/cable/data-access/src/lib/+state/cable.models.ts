@@ -299,6 +299,8 @@ export interface InstallationMethodSelectionOptions {
 export interface InstallationMethodSelectionOption {
   value: number;
   description: string;
+  isBicc?: boolean;
+  isInGround?: boolean;
 }
 
 export interface CableLengthOptions {
