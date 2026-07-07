@@ -8,7 +8,6 @@ import {
   ExportDrawingOptions,
   SharedGraphicalTakeoffApi,
   TakeoffInProgress,
-  TextSearchHighlight,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
@@ -123,12 +122,6 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   readonly isSelectingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing;
 
   readonly isCreatingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isCreatingEndpointOnDrawing;
-
-  readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
-
-  readonly textSearchHighlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights;
-
-  readonly activeTextHighlightIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -262,22 +255,6 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   cancelCreateEndpointOnDrawing() {
     this.sharedGraphicalTakeoffFacade.cancelCreateEndpointOnDrawing();
-  }
-
-  toggleSearchText(): void {
-    this.sharedGraphicalTakeoffFacade.toggleSearchText();
-  }
-
-  closeSearchText(): void {
-    this.sharedGraphicalTakeoffFacade.closeSearchText();
-  }
-
-  highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {
-    this.sharedGraphicalTakeoffFacade.highlightTextSearchResults(highlights, activeIndex);
-  }
-
-  clearTextSearchHighlights(): void {
-    this.sharedGraphicalTakeoffFacade.clearTextSearchHighlights();
   }
 
   getWorkspaceLabelByPatternCoords(patternX: number, patternY: number): string | undefined {

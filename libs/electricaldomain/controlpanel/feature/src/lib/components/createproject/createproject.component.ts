@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ProjectFacade, Project, createProject, deleteProject, initializeMyProjects } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, of, Subject, BehaviorSubject, Subscription } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 @Component({
@@ -17,6 +17,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     { reg: Regulation.Uk, display: "UK" },
     { reg: Regulation.UkAmendment2, display: "UK Amd 2" },
     { reg: Regulation.UkAmendment3, display: "UK Amd 3" },
+    { reg: Regulation.UkAmendment4, display: "UK Amd 4" },
     { reg: Regulation.Dewa, display: "DEWA" },
     { reg: Regulation.Addc, display: "ADDC" },
     { reg: Regulation.Nen, display: "NEN" },

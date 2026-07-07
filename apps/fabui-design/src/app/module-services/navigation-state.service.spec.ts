@@ -385,7 +385,7 @@ describe('NavigationStateService', () => {
   describe('Private Methods Coverage', () => {
     it('should call defaultMenu through menuOptions$ subscription', (done) => {
       service.menuOptions$.subscribe((menuOptions) => {
-        expect(menuOptions.menuTop.length).toBe(3);
+        expect(menuOptions.menuTop.length).toBe(4);
         expect(menuOptions.menuBottom.length).toBe(1);
         done();
       });

@@ -10,7 +10,7 @@ import { ModusWcButton, ModusWcIcon, ModusWcModal } from '@trimble-oss/moduswebc
   styleUrls: ['./update-dictionary-modal.component.scss'],
 })
 export class UpdateDictionaryModalComponent {
-  readonly changes = input.required<CalculationChangesResponse>();
+  readonly changes = input<CalculationChangesResponse>();
   readonly targetFields = input<TargetField[]>([]);
 
   readonly confirm = output<void>();
@@ -24,9 +24,9 @@ export class UpdateDictionaryModalComponent {
       )
   );
 
-  readonly hasPrimaryKeyChanges = computed(() => !!this.changes()?.primaryKeyChanges.length);
-  readonly hasMappingChanges = computed(() => !!this.changes()?.mappingChanges.length);
-  readonly hasBusinessRuleChanges = computed(() => !!this.changes()?.calculationChanges.length);
+  readonly hasPrimaryKeyChanges = computed(() => !!(this.changes()?.primaryKeyChanges?.length));
+  readonly hasMappingChanges = computed(() => !!(this.changes()?.mappingChanges?.length));
+  readonly hasBusinessRuleChanges = computed(() => !!(this.changes()?.calculationChanges?.length));
 
   readonly pkExpanded = signal(true);
   readonly mappingExpanded = signal(true);

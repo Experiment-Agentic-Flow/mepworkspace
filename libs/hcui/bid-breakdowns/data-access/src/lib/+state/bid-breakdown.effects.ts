@@ -12,6 +12,7 @@ import {
   startSignalRHub,
   stopSignalRHub,
   switchMapHubToAction,
+  findHub,
 } from 'ngrx-signalr-core';
 import { merge, of } from 'rxjs';
 import { catchError, filter, map, switchMap, tap } from 'rxjs/operators';
@@ -27,6 +28,7 @@ export const ngrxSignalr = {
   stopSignalRHub,
   signalrHubUnstarted,
   signalrConnected,
+  findHub,
 };
 
 @Injectable()
@@ -98,14 +100,19 @@ export class BidBreakdownEffects {
   createBidBreakdownCalculationHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BidBreakdownActions.createBidBreakdownCalculationHub),
-      map(() => {
-        const hub = {
+      switchMap(() => {
+        const hubConfig = {
           url: `${this.bidBreakdownCalculationHub.url}?estimateId=${this.estimatesApi.selectedEstimateId()}`,
           hubName: this.bidBreakdownCalculationHub.hubName,
           automaticReconnect: true,
         };
 
-        return ngrxSignalr.createSignalRHub(hub);
+        const existingHub = ngrxSignalr.findHub(hubConfig);
+        return of(
+          existingHub
+            ? ngrxSignalr.startSignalRHub({ url: hubConfig.url, hubName: hubConfig.hubName })
+            : ngrxSignalr.createSignalRHub(hubConfig)
+        );
       })
     )
   );
@@ -122,11 +129,24 @@ export class BidBreakdownEffects {
     )
   );
 
-  listenToBidBreakdownCalculationEvents$ = createEffect(() =>
+  startHubAfterCreation$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
       filter((action) => action.hubName === this.bidBreakdownCalculationHub.hubName),
-      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+      map((action) => ngrxSignalr.startSignalRHub({ hubName: action.hubName, url: action.url }))
+    )
+  );
+
+  listenToBidBreakdownCalculationEvents$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrConnected),
+      filter((action) => action.hubName === this.bidBreakdownCalculationHub.hubName),
+      switchMap((action) => {
+        const hub = ngrxSignalr.findHub(action);
+        if (!hub) {
+          return of<never>();
+        }
+
         const onCompleted$ = hub
           .on<{ estimateId: string; applicationId: string; customerId: string }>(BID_BREAKDOWN_HUB_EVENTS.completed)
           .pipe(map((payload) => BidBreakdownActions.bidBreakdownCalculationCompleted(payload)));
@@ -140,7 +160,7 @@ export class BidBreakdownEffects {
           }>(BID_BREAKDOWN_HUB_EVENTS.failed)
           .pipe(map((payload) => BidBreakdownActions.bidBreakdownCalculationFailed(payload)));
 
-        return merge(onCompleted$, onFailed$, of(ngrxSignalr.startSignalRHub(hub)));
+        return merge(onCompleted$, onFailed$);
       })
     )
   );
@@ -194,7 +214,7 @@ export class BidBreakdownEffects {
       switchMap((action) =>
         this.bidBreakdownService.getBidBreakdowns(action.bidBreakdownDefinitionId).pipe(
           map((bidBreakdowns) =>
-            BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns, calculationStatus: 'NotFound' })
+            BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns, calculationStatus: 'CompletedCalculation' })
           ),
           catchError((error) => {
             return of(BidBreakdownActions.bidBreakdownsLoadError({ error }));

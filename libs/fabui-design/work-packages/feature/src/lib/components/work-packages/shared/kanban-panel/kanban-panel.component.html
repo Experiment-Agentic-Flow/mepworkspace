@@ -1,0 +1,33 @@
+<section class="kanban-panel" [attr.aria-label]="ariaLabel()">
+  <ng-content select="[kanbanToolbar]"></ng-content>
+
+  @if (hasBoard()) {
+    <div class="kanban-board-shell">
+      <button
+        type="button"
+        class="board-scroll-btn board-scroll-left"
+        [class.hidden]="!canScrollLeft()"
+        (click)="scrollBoard('left')"
+        aria-label="Scroll left"
+      >
+        <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
+      </button>
+
+      <div class="board-scroll-wrapper">
+        <ng-content select="[kanbanBoard]"></ng-content>
+      </div>
+
+      <button
+        type="button"
+        class="board-scroll-btn board-scroll-right"
+        [class.hidden]="!canScrollRight()"
+        (click)="scrollBoard('right')"
+        aria-label="Scroll right"
+      >
+        <modus-wc-icon name="chevron_right" decorative size="sm"></modus-wc-icon>
+      </button>
+    </div>
+  }
+
+  <ng-content select="[kanbanEmpty]"></ng-content>
+</section>

@@ -74,6 +74,9 @@ This directory contains technical documentation, troubleshooting guides, and imp
 - **[integration-notes.md](./architecture/integration-notes.md)**
   General integration notes and patterns.
 
+- **[SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md](./architecture/SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md)**
+  How shop structure (workshops, work areas), workflows, checkpoints, and routing rules relate in Corsa — configuration and runtime flow.
+
 - **[trimble-connect-files-integration-analysis.md](./architecture/trimble-connect-files-integration-analysis.md)**
   Analysis of Trimble Connect files integration.
 
@@ -130,6 +133,11 @@ See **[workflow-extractions/README.md](./workflow-extractions/README.md)** for t
 ---
 
 ## Quick Links by Topic
+
+### Shop Configuration
+
+- [Shop Structure, Workflows & Checkpoints](./architecture/SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md) - Hierarchy, routing, runtime flow
+- [Workshop Configuration FRD](./frds/WORKSHOP_CONFIGURATION_FRD.md) - Product requirements
 
 ### 3D Viewer
 

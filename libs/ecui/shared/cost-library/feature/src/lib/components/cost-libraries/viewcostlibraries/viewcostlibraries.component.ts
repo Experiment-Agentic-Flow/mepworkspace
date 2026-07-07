@@ -80,7 +80,6 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     );
     this.costLibraryFacade.loadError$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
       if (error) {
-        console.log("Load CL Error:", error);
         this.loaderStatus.emit({ showLoader: false, showAlert: false });
         this.showSnackbar(
           this.translation.translate('errorMessageForServiceFailures.loadingCostLibraries'),

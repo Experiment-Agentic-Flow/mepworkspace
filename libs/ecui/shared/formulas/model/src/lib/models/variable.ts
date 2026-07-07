@@ -26,14 +26,40 @@ export class Variable {
   maximum: number;
   rounding: RoundingOption;
   choices: VariableChoice[];
-  //variableType: AssemblyVariableType;
-  //updateVariable: boolean;
+
   constructor(id = '', name = '', unit = '', choices?: VariableChoice[]) {
     this.id = id;
     this.name = name;
     this.unit = unit;
     this.choices = choices ?? [];
   }
+
+  public same(variable: Variable): boolean {
+    if (
+      variable.name != this.name ||
+      variable.unit != this.unit ||
+      variable.initialValue != this.initialValue ||
+      variable.id != this.id ||
+      variable.note != this.note ||
+      variable.minimum != this.minimum ||
+      variable.maximum != this.maximum) {
+      return false;
+    }
+
+    if (variable.choices?.length != this.choices?.length) {
+      return false;
+    }
+
+    for (let index = 0; index < this.choices.length; index++) {
+      const choice = this.choices[index];
+      const choice2 = variable.choices[index];
+      if (choice.code !== choice2.code || choice.name !== choice2.name) {
+        return false;
+      }
+    }
+
+    return true;    
+  } 
 
   static clone(variable: Variable): Variable {
     const nv = new Variable();
@@ -144,17 +170,3 @@ export class Variable {
   }
 }
 
-// export enum VariableFieldNames {
-
-//   name = 'name',
-//   unit = 'unit',
-//   minimum = 'minimum',
-//   maximum = 'maximum',
-//   default = 'default',
-//   variableTypeName = 'variableTypeName'
-// }
-
-// export enum AssemblyVariableType {
-//   Dimensional,
-//   //Specification
-//}

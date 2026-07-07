@@ -15,23 +15,24 @@ describe(ItemLookupTableVariableCell.name, () => {
     });
   });
 
-  describe('isTitleFieldName', () => {
-    it('should isTitleFieldName', () => {
-      expect(ItemLookupTableVariableCell.isTitleFieldName('123')).toBe(false);
-      expect(ItemLookupTableVariableCell.isTitleFieldName('title')).toBe(true);
-    });
-  });
-
-  describe('title', () => {
+describe('getTitle', () => {
     it('should display title', () => {
-      subject.choiceCode = 0;
-      expect(subject.title).toBe('0');
+      subject.setChoiceCode(0);
+      expect(subject.getTitle()).toBe('0');
 
-      subject.choiceCode = 123;
-      expect(subject.title).toBe('123');
+      subject.setChoiceCode(123);
+      expect(subject.getTitle()).toBe('123');
 
       subject.choiceName = 'cn';
-      expect(subject.title).toBe('123' + ItemLookupTableVariableCell.separator + 'cn');
+      expect(subject.getTitle()).toBe('123 - cn');
+    });
+
+    it('should display only the choice name when there is no choice code text', () => {
+      const cell = new ItemLookupTableVariableCell();
+      // A cell whose formatted code text is blank should fall back to the choice name only.
+      (cell as any).choiceCodeText = '';
+      cell.choiceName = 'only-name';
+      expect(cell.getTitle()).toBe('only-name');
     });
   });
 });
