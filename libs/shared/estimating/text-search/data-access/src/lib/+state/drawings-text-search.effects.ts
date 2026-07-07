@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
+import { inject, Injectable } from '@angular/core';
+import { FileSearchMatch } from '@hcworkspace/shared/estimating/text-search/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
@@ -8,6 +8,9 @@ import { TextSearchActions } from './text-search.actions';
 
 @Injectable()
 export class DrawingsTextSearchEffects {
+  private readonly actions$ = inject(Actions);
+  private readonly drawingTextSearchService = inject(DrawingTextSearchService);
+
   readonly searchDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TextSearchActions.searchDrawing),
@@ -28,9 +31,4 @@ export class DrawingsTextSearchEffects {
       )
     )
   );
-
-  constructor(
-    private readonly actions$: Actions,
-    private readonly drawingTextSearchService: DrawingTextSearchService
-  ) {}
 }
