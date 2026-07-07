@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
-import { FileCountResult, FileTextSearchResult } from '@hcworkspace/shared/estimating/drawings/model';
+import { inject, Injectable } from '@angular/core';
+import { FileCountResult, FileTextSearchResult } from '@hcworkspace/shared/estimating/text-search/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { Observable } from 'rxjs';
 
@@ -15,10 +15,8 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class DrawingTextSearchService {
-  constructor(
-    @Inject(PATTERN_BASE_URI) private readonly patternBaseUri: string,
-    private readonly httpClient: HttpClient
-  ) {}
+  private readonly patternBaseUri = inject<string>(PATTERN_BASE_URI);
+  private readonly httpClient = inject(HttpClient);
 
   searchDrawing(fileKey: string, query: string): Observable<FileTextSearchResult[]> {
     const params = new HttpParams().set('fileKey', fileKey).set('query', query);
@@ -30,4 +28,3 @@ export class DrawingTextSearchService {
     return this.httpClient.get<FileCountResult[]>(`${this.patternBaseUri}/text-lines/counts`, { params });
   }
 }
-
