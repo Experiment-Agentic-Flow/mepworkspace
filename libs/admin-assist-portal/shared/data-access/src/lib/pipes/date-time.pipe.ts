@@ -1,8 +1,8 @@
 import { PipeTransform, Pipe } from '@angular/core';
-import * as dayjs from 'dayjs';
-import * as duration from 'dayjs/plugin/duration';
+import dayjs from 'dayjs';
+import duration from 'dayjs/plugin/duration';
 
-dayjs.extend(duration as any);
+dayjs.extend(duration);
 
 @Pipe({ name: 'customTimeFormat', standalone: false })
 export class CustomTimeFormatPipe implements PipeTransform {
