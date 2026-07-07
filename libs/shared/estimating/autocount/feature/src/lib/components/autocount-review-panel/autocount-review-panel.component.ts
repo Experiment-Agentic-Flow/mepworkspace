@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
+import { Component, TemplateRef, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -17,7 +17,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { debounceTime, map, take } from 'rxjs/operators';
+import { debounceTime, filter, map, skipWhile, take } from 'rxjs/operators';
 import { DxSwitchComponent } from 'devextreme-angular';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
@@ -28,7 +28,8 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
   standalone: false,
 })
 export class AutocountReviewPanelComponent {
- @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
+  @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
+  readonly resolvedReviewPanelTemplate = computed(() => this.autocountFacade.reviewPanelData()?.templateRef);
 
   readonly showMissedSymbolsToggle = input<boolean>(false);
   readonly showCloseButton = input<boolean>(false);
@@ -104,7 +105,6 @@ export class AutocountReviewPanelComponent {
   readonly linkedItemKey = computed(() => this.linkedDesignation()?.key);
   readonly linkedItemDescription = computed(() => this.linkedDesignation()?.description);
   readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
-  readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -162,62 +162,65 @@ export class AutocountReviewPanelComponent {
     }
   }
 
-  private drawSelectedMatches() {
+  private drawSelectedMatches(drawResults = true): ResultsToDraw | undefined {
     if (this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols) {
       // toggle adding missed symbols off to commit any pending symbols before drawing
       this.autocountFacade.toggleAddingMissedSymbols();
     }
 
-    this.autocountFacade.uncountedMatches$.pipe(take(1)).subscribe((uncountedMatches) => {
-      const selectedMatches = uncountedMatches.filter((match) => match.selected);
-      if (!selectedMatches.length) {
-        return;
-      }
+    const selectedMatches = (this.uncountedMatches() ?? []).filter((match) => match.selected);
+    if (!selectedMatches.length) {
+      return undefined;
+    }
 
-      const style = this.getJobStyle(this.selectedAutoCountStyleId());
+    const style = this.getJobStyle(this.selectedAutoCountStyleId());
 
-      const resultsToDraw: ResultsToDraw = {
-        searchId: this.searchResult().searchId,
-        matches: selectedMatches,
-        style: style,
-        layerId: this.selectedAutoCountLayerId(),
-        sourceName: this.searchResult().name,
-        addingMissedSymbols: false,
-        annotationDescription: this.primarySearch().name,
-      };
-      this.autocountFacade.drawResults(resultsToDraw);
+    const resultsToDraw: ResultsToDraw = {
+      searchId: this.searchResult().searchId,
+      matches: selectedMatches,
+      style: style,
+      layerId: this.selectedAutoCountLayerId(),
+      sourceName: this.searchResult().name,
+      addingMissedSymbols: false,
+      annotationDescription: this.primarySearch().name,
+    };
 
-      if (this.aiSymbolLibrary() && this.addToAILibrary) {
-        const createAISymbolsRequest = {
-          className: this.searchResult().name,
-          category: this.searchResult().category,
-          drawingUrl: this.drawingsApi.selectedDrawing()?.pngPath,
-          bBoxes: resultsToDraw.matches.map((match) => ({
-            centerX: match.centerX,
-            centerY: match.centerY,
-            width: match.width,
-            height: match.height,
-          })),
-        };
-        this.autocountFacade.createAISymbols(createAISymbolsRequest);
-      }
+    if (drawResults) {
+      this.autocountFacade.drawAndSaveSearchResults(resultsToDraw);
+    }
 
-      this.logger.track('AutoCountDrawResults', {
-        type: this.searchResult().isAutomated
-          ? this.searchResult().isAutoScheduleDetection
-            ? 'Schedule search (AI)'
-            : 'Generic symbol recognition (AI)'
-          : 'Manual',
+    if (this.aiSymbolLibrary() && this.addToAILibrary) {
+      const createAISymbolsRequest = {
+        className: this.searchResult().name,
         category: this.searchResult().category,
-        searchName: this.searchResult().name,
-        numberOfDrawResults: selectedMatches.length,
-      });
+        drawingUrl: this.drawingsApi.selectedDrawing()?.pngPath,
+        bBoxes: resultsToDraw.matches.map((match) => ({
+          centerX: match.centerX,
+          centerY: match.centerY,
+          width: match.width,
+          height: match.height,
+        })),
+      };
+      this.autocountFacade.createAISymbols(createAISymbolsRequest);
+    }
 
-      this.updateSearchStyleAndLayer(style.id);
-
-      // we make sure that the results are deselected after drawing
-      this.selectAll(false);
+    this.logger.track('AutoCountDrawResults', {
+      type: this.searchResult().isAutomated
+        ? this.searchResult().isAutoScheduleDetection
+          ? 'Schedule search (AI)'
+          : 'Generic symbol recognition (AI)'
+        : 'Manual',
+      category: this.searchResult().category,
+      searchName: this.searchResult().name,
+      numberOfDrawResults: selectedMatches.length,
     });
+
+    this.updateSearchStyleAndLayer(style.id);
+
+    // we make sure that the results are deselected after drawing
+    this.selectAll(false);
+
+    return resultsToDraw;
   }
 
   onReviewInGrid() {
@@ -233,10 +236,26 @@ export class AutocountReviewPanelComponent {
   }
 
   onDrawAndContinue() {
+   if (this.resolvedReviewPanelTemplate()) {
+      // Build the ResultsToDraw without drawing — delegate drawing + close to the template component.
+      const resultsToDraw = this.drawSelectedMatches(false);
+      if (resultsToDraw) {
+        this.autocountFacade.reviewPanelData()?.onDrawAndContinue(resultsToDraw);
+      }
+      return;
+    }
     this.drawSelectedMatches();
   }
 
   onDrawAndClose() {
+    if (this.resolvedReviewPanelTemplate()) {
+      // Build the ResultsToDraw without drawing — delegate drawing + close to the review panel component via facade.
+      const resultsToDraw = this.drawSelectedMatches(false);
+      if (resultsToDraw) {
+        this.autocountFacade.reviewPanelData()?.onDrawAndClose(resultsToDraw);
+      }
+      return;
+    }
     this.drawSelectedMatches();
     this.close.emit();
   }
@@ -292,18 +311,11 @@ export class AutocountReviewPanelComponent {
   }
 
   private buildMatchSelections(confidence: number): MatchSelection[] {
-    const matchSelections: MatchSelection[] = [];
-    this.autocountFacade.uncountedMatches$.pipe(take(1)).subscribe((uncountedMatches) => {
-      uncountedMatches.forEach((match) => {
-        const matchConfidence = match.confidence * 100;
-        matchSelections.push({
-          searchId: this.searchResult().searchId,
-          className: match.className,
-          selected: matchConfidence >= confidence,
-        });
-      });
-    });
-    return matchSelections;
+    return (this.uncountedMatches() ?? []).map((match) => ({
+      searchId: this.searchResult().searchId,
+      className: match.className,
+      selected: match.confidence * 100 >= confidence,
+    }));
   }
 
   toggleAddToAILibrary() {
