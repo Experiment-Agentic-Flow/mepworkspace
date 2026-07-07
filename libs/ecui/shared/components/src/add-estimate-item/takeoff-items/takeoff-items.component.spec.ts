@@ -62,6 +62,17 @@ describe('TakeoffItemsComponent', () => {
   });
 
   describe('onKeyupRemoveTakeoffItems', () => {
+    it('should not emit TakeoffItemRemoveEvent if component is disabled', () => {
+      const item = new AddEstimateTakeoffItem();
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
+
+      component.disabled = true;
+      component.onKeyupRemoveTakeoffItems(event, item);
+
+      expect(emitSpy).toHaveBeenCalledTimes(0);
+    });
+
     it('should emit TakeoffItemRemoveEvent and prevent event when Space key is pressed', () => {
       const item = new AddEstimateTakeoffItem();
       const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
@@ -105,6 +116,18 @@ describe('TakeoffItemsComponent', () => {
   });
 
   describe('onKeyupDeleteTakeoffItems', () => {
+    it('should not emit TakeoffItemRemoveEvent if component is disabled', () => {
+      const item = new AddEstimateTakeoffItem();
+      const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
+      component.item.descriptionLogic = new TextInputLogic(); // focused = false by default
+
+      component.disabled = true;
+      component.onKeyupDeleteTakeoffItems(event, item);
+
+      expect(emitSpy).toHaveBeenCalledTimes(0);
+    });
+
     it('should not prevent event or emit when Escape key is pressed', () => {
       const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
@@ -234,6 +257,17 @@ describe('TakeoffItemsComponent', () => {
   });
 
   describe('onKeyupDuplicateTakeoffItems', () => {
+    it('should not emit TakeoffItemDuplicateEvent if component is disabled', () => {
+      const item = new AddEstimateTakeoffItem();
+      const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const emitSpy = jest.spyOn(component.TakeoffItemDuplicateEvent, 'emit');
+
+      component.disabled = true;
+      component.onKeyupDuplicateTakeoffItems(event, item);
+
+      expect(emitSpy).toHaveBeenCalledTimes(0);
+    });
+        
     it('should emit TakeoffItemDuplicateEvent and prevent event when Space key is pressed', () => {
       const item = new AddEstimateTakeoffItem();
       const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
@@ -292,13 +326,25 @@ describe('TakeoffItemsComponent', () => {
       component.descriptionInput = undefined;
       document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
       fixture.detectChanges();
+
+      jest.useFakeTimers();
+
       component.onFocusDescription();
       component.descriptionEditingComplete();
+
+      jest.runAllTimers();
+
       expect(component.descriptionInput).toBeUndefined();
     });
   });
 
   describe('onEditIconClick', () => {
+    it('should not focus Description on edit oof component is disabled', () => { 
+      component.disabled = true;
+      component.onEditIconClick(component.item, { key: KeyboardEventKey.Enter } as KeyboardEvent);
+      expect(component.item.onEditDesc).toBeFalsy();
+    });
+
     it('focus Description on edit', () => { // COVERAGE_ONLY
       component.onEditIconClick(undefined, undefined);
       expect(component.item).toBeDefined();
@@ -310,7 +356,7 @@ describe('TakeoffItemsComponent', () => {
       component.item.onEditDesc = false;
       component.onEditIconClick(component.item, { key: KeyboardEventKey.Delete } as KeyboardEvent);
       expect(component.item.onEditDesc).toBeFalsy();
-    });
+    });    
   });
 
   describe('selectSingleItem', () => {

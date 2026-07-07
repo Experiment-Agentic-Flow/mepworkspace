@@ -310,7 +310,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
     this.showingSearchResults = false;
     if (this.browseByWbsHierarchy && selectedWbsItem) {
-      matchedItems = this.wbsItemsBrowser.filterToWbsItem(this.library.items, this.browseByWbsHierarchy, selectedWbsItem, (row: Item, code: string) => row.wbsItemsByCode[code]?.id) as Item[];
+      matchedItems = this.wbsItemsBrowser.filterToWbsItem(this.library?.items ?? [], this.browseByWbsHierarchy, selectedWbsItem, (row: Item, code: string) => row.wbsItemsByCode[code]?.id) as Item[];
     }
 
     this.selectedWbsItem = selectedWbsItem;
@@ -357,6 +357,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     // costCenters isn't undefined in VM
     if (library.costCenters) {
       this.currentCostCentersSelected = [...library.costCenters];
+    }
+
+    if (this.selectedWbsItemId) {
+      this.setSelectedWbsItemById(this.selectedWbsItemId);
     }
 
     this.isLoading = false
