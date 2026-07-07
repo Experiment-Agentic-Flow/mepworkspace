@@ -37,7 +37,7 @@ The distinguishing elements exercised are:
    against `libs/hcui/takeoff/favorites/feature/src/lib/container/`
    `favorite-takeoff-search.component.ts:48-67` (the `source === "Assemblies"`
    switch arm, same as HON-38428).
-3. Canvas count annotations — `COUNT_PLACED` (2) count-circle annotations
+3. Canvas count annotations — `COUNT_PLACED` (3) count points and length polylines
    (left-click on canvas) are placed before the context-menu Commit via
    `canvas.placeCountAnnotations(COUNT_PLACED)`. The canvas toolbar must
    exit `toolbar-disabled` state (drawing scale loaded) before annotations
@@ -269,7 +269,7 @@ environment by `drawing-seed.spec.ts`. The drawing must have a
     loaded and scale calibrated). Must be called before any annotation.
 
 12. **(UI — Step 6)** Call `canvas.placeCountAnnotations(COUNT_PLACED)` to
-    place `COUNT_PLACED` (2) count-circle annotations on the Fabric.js upper
+    place `COUNT_PLACED` (3) count-circle annotations on the Fabric.js upper
     canvas via native `page.mouse` events. Uses the
     `#foreground-canvas-container canvas.upper-canvas` bounding box so
     annotations land on the drawing area regardless of toolbar height
@@ -292,7 +292,7 @@ environment by `drawing-seed.spec.ts`. The drawing must have a
     four-field fingerprint:
     - `itemDescription` normalized === `ASSEMBLY_NAME`
     - `catalog` normalized === `"Trimble Assemblies"`
-    - `count` === `COUNT_PLACED` (2)
+    - `count` === `COUNT_PLACED` (3)
     - `drawingId` normalized !== `""` AND !== `"No drawing"`
 
     Poll within 60 s. The newest-first scan ensures that orphaned rows
@@ -331,7 +331,7 @@ environment by `drawing-seed.spec.ts`. The drawing must have a
 - Audit-trail grid gains at least one new row within 120 s.
 - A row matching the four-field fingerprint (`itemDescription` =
   `'1 1/2" PVC in Slab - 3 #1 THHN Copper'`, `catalog` =
-  `"Trimble Assemblies"`, `count` = `COUNT_PLACED` (2), `drawingId` ≠
+  `"Trimble Assemblies"`, `count` = `COUNT_PLACED` (3), `drawingId` ≠
   `"No drawing"`) is located in the grid.
 - The new row's `drawingId` equals `sharedDrawingTakeoffEstimate.drawingName`
   — confirms the graphical context is preserved through the Favorites tab
@@ -380,9 +380,7 @@ drawing, project, and estimate are shared across the entire worker session.
   ticket should cover full child-row parity verification (same pattern as
   HON-38428 Step 7b) once the saga response contract is confirmed stable
   for drawing-backed assembly line items.
-- **Multiple annotation sequences.** Only `COUNT_PLACED` (2) count-circle
-  annotations are placed. Multiple count points and length polylines are
-  a separate scenario.
+- **Multiple annotation sequences.** (3) count points and length polylines are placed. 
 - **WBS-aware audit-trail verification.** Same stop-gap as HON-38344 /
   HON-38417 / HON-38503.
 

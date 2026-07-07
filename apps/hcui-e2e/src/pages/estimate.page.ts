@@ -360,7 +360,7 @@ export class EstimatePage extends BasePage {
       // class sets `pointer-events: none`, causing the parent
       // `dx-toolbar-item-content` wrapper to intercept the click. Wait for
       // the class to be removed before clicking.
-      await expect(this.auditTrailTabLink).not.toHaveClass(/\bdisabled\b/, {
+      await expect(this.auditTrailTabLink).not.toHaveClass("disabled", {
         timeout: 30_000,
       });
       await this.auditTrailTabLink.click();
