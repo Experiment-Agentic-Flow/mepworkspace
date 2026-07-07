@@ -48,7 +48,6 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
 import { RenameDrawingPopupComponent } from './components/rename-drawing-popup/rename-drawing-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { RestoreDrawingComponent } from './components/restore-drawing/restore-drawing.component';
-import { SearchTextPopupComponent } from './components/search-text-popup/search-text-popup.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { LinkedDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/linked-drawings-cell-template/linked-drawings-cell-template.component';
 import { UnlinkDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/unlink-drawings-cell-template/unlink-drawings-cell-template.component';
@@ -102,7 +101,6 @@ export const drawingRoutes: Route[] = [
     DrawingFilterTextComponent,
     DrawingFolderOptionsComponent,
     DrawingFullNamePipe,
-    SearchTextPopupComponent,
     RestoreDrawingComponent,
   ],
   declarations: [
@@ -122,7 +120,6 @@ export const drawingRoutes: Route[] = [
     DrawingTabComponent,
     RenameDrawingComponent,
     RenameDrawingPopupComponent,
-    SearchTextPopupComponent,
     TakeoffOptionsComponent,
     FoundScaleAiNotificationComponent,
   ],
