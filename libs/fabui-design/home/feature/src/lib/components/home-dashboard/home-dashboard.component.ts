@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   findRuntimeModelKeyForWorkPackageId,
+  findSeedForWorkPackageId,
   WpFocusContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
@@ -15,10 +16,10 @@ import { ActiveWorkPackagesSectionComponent } from '../active-work-packages-sect
 import { IssuesSectionComponent } from '../issues-section/issues-section.component';
 
 const METRIC_STATUS_MAP: Record<string, string[]> = {
-  notReleased: ['Ready'],
-  dueThisWeek: ['Ready', 'In Progress', 'At Risk'],
-  onHold: ['Hold'],
-  overdue: ['Ready', 'In Progress', 'At Risk'],
+  notReleased: ['Ready for Fab'],
+  dueThisWeek: ['Ready for Fab', 'Released to Shop', 'In Progress'],
+  onHold: [],
+  overdue: ['Ready for Fab', 'Released to Shop', 'In Progress'],
 };
 
 @Component({
@@ -66,7 +67,13 @@ export class HomeDashboardComponent implements OnInit {
       return;
     }
 
-    if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))) {
+    if (
+      !canOpenWorkPackageFocusView(
+        wp,
+        findRuntimeModelKeyForWorkPackageId(wp.id),
+        findSeedForWorkPackageId(wp.id) != null
+      )
+    ) {
       return;
     }
     const parent = this.dashboardService.resolveWpFocusParent(wp.projectId);

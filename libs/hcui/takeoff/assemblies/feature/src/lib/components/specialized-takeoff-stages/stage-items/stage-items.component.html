@@ -1,21 +1,36 @@
 <div class="stage-items-container" *transloco="let t; prefix: 'assembliesTakeoffFeature.stageItemDetailStage'">
-  @if (!selectedStageHeader()) {
-    <div class="stage-header-row">
-      <span class="stage-title">{{ t(stageTitleKey()) }}</span>
+  @let selectedItem = selectedStageItem();
+
+  @if (selectedItem) {
+    <button
+      class="back-button theme-button-ghost"
+      type="button"
+      data-test-button="backStageItem"
+      (click)="onBackClicked()"
+    >
+      <i class="ticons ticons-chevron_left"></i> {{ t('back') }}
+    </button>
+  }
+  <div class="stage-header-row">
+    <span class="stage-title">{{ selectedItem ? selectedItem.description : t(stageTitleKey()!) }}</span>
+    @if (!selectedStageHeader()) {
       <button
-        class="theme-button-ghost add-from-library-button"
+        class="add-from-library-button theme-button-ghost"
         type="button"
         data-test-button="addFromLibrary"
         (click)="onAddFromLibraryClicked()"
       >
         <i class="ticons ticons-add"></i> {{ t('addFromLibrary') }}
       </button>
-    </div>
+    }
+  </div>
+
+  @if (!selectedStageHeader()) {
     <dx-tree-list
       #stageTreeList
       id="specializedTakeoffStageItemsTree"
       data-test-tree="stage-items"
-      [dataSource]="stageItems()"
+      [dataSource]="stageItems() ?? []"
       keyExpr="id"
       [showColumnHeaders]="false"
       [height]="'auto'"
@@ -27,12 +42,6 @@
     </dx-tree-list>
   } @else {
     <form autocomplete="off" (submit)="$event.preventDefault()" class="selected-item-section">
-      <button class="theme-button-ghost" type="button" data-test-button="backStageItem" (click)="onBackClicked()">
-        <i class="ticons ticons-chevron_left"></i> {{ t('back') }}
-      </button>
-
-      <span class="selected-item-description">{{ selectedStageHeader().description }}</span>
-
       <mep-assembly-editor-shell [assemblyCategory]="assemblyCategory()">
         <div assembly-header class="header-details-container" [formGroup]="measureForm">
           <div class="measure-container">

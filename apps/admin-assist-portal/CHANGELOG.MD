@@ -87,3 +87,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [2026.19.0] [06/17/2026]
 - "Distributor Integrations In Progress" dashboard "View Update History" [CONHI-70105](https://jira.trimble.tools/browse/CONHI-70105)
+
+## [2026.20.0] [06/24/2026]
+- Admin Assist Welcome Page Layout Modifications [CONHI-71764](https://jira.trimble.tools/browse/CONHI-71764)
+- Clear unit test warnings from Bamboo build logs [CONHI-71895](https://jira.trimble.tools/browse/CONHI-71895)

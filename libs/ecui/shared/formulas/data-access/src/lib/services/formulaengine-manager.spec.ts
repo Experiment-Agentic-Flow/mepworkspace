@@ -229,6 +229,22 @@ describe('FormulaEngineManager', () => {
       expect(result.resultVariableValue.value).toBe(5);
     });
 
+    it('should treat missing variable value as 0', () => {
+      const units = [new UnitWithCode('ft', new UnitBase('feet', 'Length', 'Length', 1, 1))];
+      let variable3 = new Variable();
+      variable3.name = 'Length of Wall 3';
+      variable3.unit = 'ft';
+  
+      formula.formulaDefinition = 'Length of Wall 1 + Length of Wall 3';
+      formula.variables = [variable1, variable3];
+
+      const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(u => u.code === code));
+
+      expect(result.errors.length).toBe(0);
+      expect(result.resultVariableValue.unit).toBe(formula.unit);
+      expect(result.resultVariableValue.value).toBe(5);
+    });
+
     it('should add error to result when an unexpected exception occurs during evaluation', () => {
       const units = [new UnitWithCode('ft', new UnitBase('feet', 'Length', 'Length', 1, 1))];
       formula.formulaDefinition = '{';

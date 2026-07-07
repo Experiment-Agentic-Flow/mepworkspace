@@ -2,14 +2,15 @@
 @if (!embedded() && showWorkPackagesToolbarPanel()) {
   <fabui-work-packages-toolbar-panel
     #toolbarPanel
-    [currentFilter]="filter()"
+    [currentFilter]="activeFilter()"
+    [filterScope]="filterScope()"
     [activeFilterCount]="activeFilterCount()"
     [projectId]="projectId()"
     [trimbleConnectProjectId]="trimbleConnectProjectId()"
     [defaultProjectId]="createDefaultProjectId()"
     [createMode]="editingWorkPackage() ? 'edit' : 'create'"
     [editWorkPackage]="editingWorkPackage()"
-    [allowCreate]="showWorkPackagesCreate()"
+    [allowCreate]="showCreateInCurrentView()"
     [showAdvancedFilters]="showWorkPackagesFilterToolbar()"
     [showSettingsToolbar]="showWorkPackagesSettingsToolbar()"
     (opened)="onToolbarPanelOpened()"
@@ -27,22 +28,27 @@
 
 <div
   class="page-container"
+  [class.board-page]="viewMode() === 'board' && showWorkPackagesBoardView()"
   [class.with-toolbar-panel]="!embedded() && toolbarPanelOpen() && !isMobileViewport()"
   [class.panel-closing]="!embedded() && toolbarPanelClosing() && !isMobileViewport()"
   [class.embedded]="embedded()"
   [style.margin-right.px]="pageRightMarginPx()"
 >
   <!-- Fixed Header Container -->
-  <div class="fixed-header-container">
+  <div class="fixed-header-container" [class.board-header]="viewMode() === 'board' && showWorkPackagesBoardView()">
     <!-- Page Header - hidden when embedded -->
     @if (!embedded()) {
       <div class="page-header">
         <div class="header-content">
           <div>
-            <h1>Work Packages</h1>
+            @if (isPrioritizeView()) {
+              <h1>Prioritize work packages</h1>
+            } @else {
+              <h1>Work Packages</h1>
+            }
             <p class="subtitle">Manage and prioritize fabrication work packages</p>
           </div>
-          @if (showWorkPackagesCreate()) {
+          @if (showCreateInCurrentView()) {
             <div class="header-actions" [class.create-panel-open]="createPanelOpen()">
               <modus-wc-button class="new-wp-button" color="primary" (buttonClick)="onCreateWorkPackage()">
                 <modus-wc-icon name="add" decorative></modus-wc-icon>
@@ -54,19 +60,6 @@
       </div>
     }
 
-    @if (embedded() && showWorkPackagesCreate()) {
-      <div class="embedded-actions">
-        <modus-wc-button
-          color="primary"
-          size="sm"
-          (buttonClick)="onCreateWorkPackage()"
-        >
-          <modus-wc-icon name="add" decorative></modus-wc-icon>
-          New Work Package
-        </modus-wc-button>
-      </div>
-    }
-
     <!-- Filter Bar -->
     @if (showWorkPackagesFilterBar()) {
       <fabui-work-packages-filter-bar
@@ -74,13 +67,18 @@
         [showViewToggle]="!embedded()"
         [canShowBoardView]="showWorkPackagesBoardView()"
         [canUseReleaseActions]="showWorkPackagesReleaseToShop()"
-        [searchTerm]="searchTerm()"
+        [searchTerm]="activeSearchTerm()"
         [selectedCount]="selectedCount()"
         [selectedDraftCount]="selectedDraftCount()"
         [selectedReleasableCount]="selectedReleasableCount()"
         [selectedReleasedCount]="selectedReleasedCount()"
-        [currentCount]="workPackages().length"
-        [totalCount]="totalCount()"
+        [currentCount]="viewMode() === 'board' ? boardWorkPackages().length : workPackages().length"
+        [totalCount]="viewMode() === 'board' ? boardWorkPackagesTotal() : totalCount()"
+        [boardStatusFilters]="boardStatusFilters()"
+        [boardStatusShowAll]="isAllBoardStatusFiltersActive()"
+        [boardFilterableStatuses]="boardFilterableStatuses"
+        [timeframeDueDateRange]="boardTimeframeDueDateRange()"
+        [showCreate]="embedded() && showCreateInCurrentView()"
         (viewModeChange)="onViewModeChange($event)"
         (searchChange)="onSearchChange($event)"
         (releaseToShop)="onReleaseToShop()"
@@ -88,6 +86,10 @@
         (putOnHold)="onPutOnHold()"
         (clearSelection)="clearSelection()"
         (showColumnChooser)="onShowColumnChooser()"
+        (boardStatusFilterToggle)="toggleBoardStatusFilter($event)"
+        (boardStatusFilterAll)="selectAllBoardStatusFilters()"
+        (timeframeChange)="onTimeframeChange($event)"
+        (createClick)="onCreateWorkPackage()"
       />
     }
   </div>
@@ -97,7 +99,10 @@
   <div class="scrollable-content">
     <div class="main-content-wrapper">
       <!-- Main Content Area -->
-      <div class="main-content">
+      <div
+        class="main-content"
+        [class.board-view]="viewMode() === 'board' && showWorkPackagesBoardView()"
+      >
         <!-- Table View (DevExtreme DataGrid) -->
         @if (viewMode() === 'table' && showWorkPackagesTableView()) {
           @if (isLoading() && workPackages().length === 0) {
@@ -145,15 +150,13 @@
           <fabui-work-packages-board
             [workPackages]="boardWorkPackages()"
             [projects]="projects()"
-            [selectedIds]="selectedIds()"
             [hideScrollButtons]="true"
-            (selectionChange)="onSelectionChange($event)"
             (statusChange)="onStatusChange($event)"
             (priorityChange)="onPriorityChange($event)"
             (workAreaChange)="onWorkAreaChange($event)"
             (primaryActivate)="onWorkPackagePrimaryActivate($event)"
-            (splitPackage)="onSplitPackage($event)"
-            (mergePackages)="onMergePackages($event)"
+            (editPortions)="onEditPortions($event)"
+            (estimatedHoursChange)="onEstimatedHoursChange($event)"
           />
         }
       </div>
@@ -191,6 +194,15 @@
     (cancel)="onCancelRelease()"
   />
 }
+
+<!-- Split Work Package Modal -->
+<fabui-manage-portions-modal
+  [workPackage]="portionsModalWp() ?? undefined"
+  [project]="portionsModalProject()"
+  [visible]="showPortionsModal()"
+  (confirm)="onPortionsConfirm()"
+  (cancel)="onPortionsCancel()"
+/>
 
 <!-- Add Group Modal -->
 <fabui-modal

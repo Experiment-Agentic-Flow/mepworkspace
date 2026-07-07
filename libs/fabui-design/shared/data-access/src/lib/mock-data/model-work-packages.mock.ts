@@ -35,6 +35,7 @@
  */
 
 import { AssemblyStatusType, DomainType, IFabItem } from '../models/assembly.model';
+import { shiftModelWpSeedDates } from '../utils/shift-prototype-wp-dates';
 // File-replaced per Angular build (dev/stg/prod); path import triggers Nx boundary — intentional for mock seeds.
 // eslint-disable-next-line @nx/enforce-module-boundaries -- prototype TC IDs must track app environment replacements
 import { environment } from 'apps/fabui-design/src/environments/environment';
@@ -328,7 +329,7 @@ function buildWestminsterSeed(): ModelWpSeed {
         name: 'HWR-L4-001',
         workPackageColor: '#6F1E51',
         workshopSlug: 'pipe-shop',
-        fabDataWorkPackage: { status: 'Ready' },
+        fabDataWorkPackage: { status: 'Ready for Fab' },
         materials: ['Copper'],
         vdcDueDate: new Date('2026-05-25T00:00:00.000Z'),
         fabricationStartDate: new Date('2026-06-01T00:00:00.000Z'),
@@ -342,8 +343,9 @@ function buildWestminsterSeed(): ModelWpSeed {
         name: 'VNT-L4-001',
         workPackageColor: '#A3CB38',
         workshopSlug: 'sheet-shop',
-        fabDataWorkPackage: { status: 'Ready' },
+        fabDataWorkPackage: { status: 'Ready for Fab' },
         materials: ['Aluminum'],
+        tags: ['HVAC', 'Duct'],
         vdcDueDate: new Date('2026-06-01T00:00:00.000Z'),
         fabricationStartDate: new Date('2026-06-08T00:00:00.000Z'),
         deliveryDate: new Date('2026-06-15T00:00:00.000Z'),
@@ -356,7 +358,7 @@ function buildWestminsterSeed(): ModelWpSeed {
         name: 'GAS-L4-001',
         workPackageColor: '#1289A7',
         workshopSlug: 'pipe-shop',
-        fabDataWorkPackage: { status: 'Complete' },
+        fabDataWorkPackage: { status: 'In Progress' },
         materials: ['Carbon'],
         vdcDueDate: new Date('2026-05-04T00:00:00.000Z'),
         fabricationStartDate: new Date('2026-05-11T00:00:00.000Z'),
@@ -370,8 +372,9 @@ function buildWestminsterSeed(): ModelWpSeed {
         name: 'HWR-L4-002',
         workPackageColor: '#2C3E8C',
         workshopSlug: 'pipe-shop',
-        fabDataWorkPackage: { status: 'Draft' },
-        materials: ['Copper'],
+        fabDataWorkPackage: { status: 'In Progress' },
+        materials: ['Carbon'],
+        tags: ['Welded'],
         vdcDueDate: new Date('2026-06-15T00:00:00.000Z'),
         fabricationStartDate: new Date('2026-06-22T00:00:00.000Z'),
         deliveryDate: new Date('2026-06-29T00:00:00.000Z'),
@@ -384,8 +387,8 @@ function buildWestminsterSeed(): ModelWpSeed {
         name: 'HWS-L4-002',
         workPackageColor: '#D35400',
         workshopSlug: 'pipe-shop',
-        fabDataWorkPackage: { status: 'Draft' },
-        materials: ['Copper'],
+        fabDataWorkPackage: { status: 'Released to Shop' },
+        materials: ['PVC'],
         vdcDueDate: new Date('2026-06-08T00:00:00.000Z'),
         fabricationStartDate: new Date('2026-06-15T00:00:00.000Z'),
         deliveryDate: new Date('2026-06-22T00:00:00.000Z'),
@@ -398,8 +401,8 @@ function buildWestminsterSeed(): ModelWpSeed {
         name: 'RFS-L4-001',
         workPackageColor: '#0984E3',
         workshopSlug: 'pipe-shop',
-        fabDataWorkPackage: { status: 'Draft' },
-        materials: ['Copper'],
+        fabDataWorkPackage: { status: 'Released to Shop' },
+        materials: ['Copper', 'Aluminum'],
         vdcDueDate: new Date('2026-06-22T00:00:00.000Z'),
         fabricationStartDate: new Date('2026-06-29T00:00:00.000Z'),
         deliveryDate: new Date('2026-07-06T00:00:00.000Z'),
@@ -412,8 +415,8 @@ function buildWestminsterSeed(): ModelWpSeed {
         name: 'RFL-L4-001',
         workPackageColor: '#B53471',
         workshopSlug: 'pipe-shop',
-        fabDataWorkPackage: { status: 'Draft' },
-        materials: ['Copper'],
+        fabDataWorkPackage: { status: 'Completed' },
+        materials: ['PVC'],
         vdcDueDate: new Date('2026-06-22T00:00:00.000Z'),
         fabricationStartDate: new Date('2026-06-29T00:00:00.000Z'),
         deliveryDate: new Date('2026-07-06T00:00:00.000Z'),
@@ -441,7 +444,7 @@ function buildWestminsterSeed(): ModelWpSeed {
         name: 'HNG-L4-002',
         workPackageColor: '#30336B',
         workshopSlug: 'pipe-shop',
-        fabDataWorkPackage: { status: 'Draft' },
+        fabDataWorkPackage: { status: 'Released to Shop' },
         materials: ['Carbon', 'Stainless'],
         tags: ['Hangers'],
         vdcDueDate: new Date('2026-06-01T00:00:00.000Z'),
@@ -4987,7 +4990,7 @@ function buildUniversityScienceSeed(): ModelWpSeed {
         name: 'DWR-A-001',
         workPackageColor: '#2C3E8C',
         workshopSlug: 'pipe-shop',
-        fabDataWorkPackage: { status: 'Draft' },
+        fabDataWorkPackage: { status: 'In Progress' },
         materials: ['Copper'],
         vdcDueDate: new Date('2026-05-27T00:00:00.000Z'),
         fabricationStartDate: new Date('2026-06-03T00:00:00.000Z'),
@@ -5001,7 +5004,7 @@ function buildUniversityScienceSeed(): ModelWpSeed {
         name: 'DWS-A-001',
         workPackageColor: '#D35400',
         workshopSlug: 'pipe-shop',
-        fabDataWorkPackage: { status: 'Ready' },
+        fabDataWorkPackage: { status: 'Ready for Fab' },
         materials: ['Copper'],
         vdcDueDate: new Date('2026-05-20T00:00:00.000Z'),
         fabricationStartDate: new Date('2026-05-27T00:00:00.000Z'),
@@ -5159,6 +5162,9 @@ const DOWNTOWN_COMPANY_KEYS = [
   'PROJ-001-BR', 'PROJ-001-DV', 'PROJ-001-DM', 'PROJ-001-FF',
   'PROJ-001-GP', 'PROJ-001-HF', 'PROJ-001-KC', 'PROJ-001-TR',
   'PROJ-001-MW',
+  'PROJ-001-PK',
+  'PROJ-001-TG',
+  'PROJ-001-KE',
 ] as const;
 
 function buildDowntownCompanySeed(projKey: string): ModelWpSeed {
@@ -5188,6 +5194,9 @@ const UNIVERSITY_COMPANY_KEYS = [
   'PROJ-006-KC',
   'PROJ-006-TR',
   'PROJ-006-MW',
+  'PROJ-006-PK',
+  'PROJ-006-TG',
+  'PROJ-006-KE',
 ] as const;
 
 function buildUniversityCompanySeed(projKey: string): ModelWpSeed {
@@ -5301,26 +5310,71 @@ export function finalizeModelWpSeedForPanel(seed: ModelWpSeed, panelModelId: str
     rewriteAll(envPrefix);
   }
 
-  return cloned;
+  return shiftModelWpSeedDates(cloned);
 }
 
-/** Resolve seed row by Trimble file id and/or file name (including after dashboard open). */
-export function resolveModelWpSeed(panelModelId: string, fileName?: string): ModelWpSeed | undefined {
+function cloneSeedForPanel(hit: ModelWpSeed, panelModelId: string): ModelWpSeed {
+  const clone: ModelWpSeed = {
+    ...hit,
+    workPackages: hit.workPackages.map((w) => ({ ...w, children: w.children ? [...w.children] : [] })),
+    assemblies: hit.assemblies.map((a) => ({ ...a })),
+  };
+  return mergeRuntime(panelModelId, clone);
+}
+
+function seedMatchesPanelFile(s: ModelWpSeed, panelModelId: string, fileKey: string): boolean {
+  if (s.modelId === panelModelId) return true;
+  if (s.trimbleFileId && s.trimbleFileId === panelModelId) return true;
+  if (fileKey && normalizeFileKey(s.modelFileName) === fileKey) return true;
+  if (fileKey && fileKey.endsWith(normalizeFileKey(s.modelFileName))) return true;
+  return false;
+}
+
+function isCompanyVariantProjectId(projectId: string): boolean {
+  return projectId.split('-').length >= 3;
+}
+
+function pickBestSeedMatch(candidates: ModelWpSeed[], trimbleConnectProjectId?: string): ModelWpSeed | undefined {
+  if (!candidates.length) return undefined;
+
+  const preferCompanyVariant = (items: ModelWpSeed[]): ModelWpSeed => {
+    const variants = items.filter((s) => isCompanyVariantProjectId(s.projectId));
+    const pool = variants.length ? variants : items;
+    return [...pool].sort((a, b) => b.projectId.length - a.projectId.length)[0];
+  };
+
+  const tcProjectId = trimbleConnectProjectId?.trim();
+  if (tcProjectId) {
+    const tcMatch = candidates.find((s) => s.trimbleConnectProjectId === tcProjectId);
+    if (tcMatch) {
+      return preferCompanyVariant(candidates.filter((s) => s.trimbleConnectProjectId === tcProjectId));
+    }
+  }
+  if (candidates.length === 1) return candidates[0];
+  return preferCompanyVariant(candidates);
+}
+
+/** Resolve seed row by Trimble file id, file name, and/or TC project UUID (including after dashboard open). */
+export function resolveModelWpSeed(
+  panelModelId: string,
+  fileName?: string,
+  trimbleConnectProjectId?: string
+): ModelWpSeed | undefined {
   const fileKey = fileName ? normalizeFileKey(fileName) : '';
-  const hit = MODEL_WP_SEED.find((s) => {
-    if (s.modelId === panelModelId) return true;
-    if (s.trimbleFileId && s.trimbleFileId === panelModelId) return true;
-    if (fileKey && normalizeFileKey(s.modelFileName) === fileKey) return true;
-    if (fileKey && fileKey.endsWith(normalizeFileKey(s.modelFileName))) return true;
-    return false;
-  });
+  const tcProjectId = trimbleConnectProjectId?.trim();
+
+  const fileMatches = MODEL_WP_SEED.filter((s) => seedMatchesPanelFile(s, panelModelId, fileKey));
+  const hit = pickBestSeedMatch(fileMatches, tcProjectId);
   if (hit) {
-    const clone: ModelWpSeed = {
-      ...hit,
-      workPackages: hit.workPackages.map((w) => ({ ...w, children: w.children ? [...w.children] : [] })),
-      assemblies: hit.assemblies.map((a) => ({ ...a })),
-    };
-    return mergeRuntime(panelModelId, clone);
+    return cloneSeedForPanel(hit, panelModelId);
+  }
+
+  if (tcProjectId) {
+    const tcHits = MODEL_WP_SEED.filter((s) => s.trimbleConnectProjectId === tcProjectId);
+    const tcHit = pickBestSeedMatch(tcHits, tcProjectId);
+    if (tcHit) {
+      return cloneSeedForPanel(tcHit, panelModelId);
+    }
   }
 
   if (runtimeExtraByModelKey.has(panelModelId)) {
@@ -5599,8 +5653,23 @@ export function getSeedsForTrimbleProject(tcProjectId: string): ModelWpSeed[] {
 }
 
 /** Find static seed entry that defines this work package id (for focus navigation). */
-export function findSeedForWorkPackageId(workPackageId: string): ModelWpSeed | undefined {
-  return MODEL_WP_SEED.find((s) => s.workPackages.some((wp) => wp.id === workPackageId));
+export function findSeedForWorkPackageId(
+  workPackageId: string,
+  trimbleConnectProjectId?: string
+): ModelWpSeed | undefined {
+  // Split portions have IDs like `<originalId>-S1`, `<originalId>-S2`, etc.
+  // Resolve them via the original ID so focus navigation still works.
+  const resolvedId = workPackageId.replace(/-S\d+$/, '');
+
+  const tcProjectId = trimbleConnectProjectId?.trim();
+  if (tcProjectId) {
+    const tcMatches = MODEL_WP_SEED.filter(
+      (s) => s.trimbleConnectProjectId === tcProjectId && s.workPackages.some((wp) => wp.id === resolvedId)
+    );
+    const tcMatch = pickBestSeedMatch(tcMatches, tcProjectId);
+    if (tcMatch) return tcMatch;
+  }
+  return MODEL_WP_SEED.find((s) => s.workPackages.some((wp) => wp.id === resolvedId));
 }
 
 /**
@@ -5609,8 +5678,9 @@ export function findSeedForWorkPackageId(workPackageId: string): ModelWpSeed | u
  * correct model for dynamically created WPs not present in MODEL_WP_SEED.
  */
 export function findRuntimeModelKeyForWorkPackageId(workPackageId: string): string | undefined {
+  const resolvedId = workPackageId.replace(/-S\d+$/, '');
   for (const [modelKey, extra] of runtimeExtraByModelKey.entries()) {
-    if (extra.workPackages.some((wp) => wp.id === workPackageId)) {
+    if (extra.workPackages.some((wp) => wp.id === resolvedId)) {
       return modelKey;
     }
   }

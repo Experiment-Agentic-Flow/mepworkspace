@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  AssembliesContentProvider,
   TopazComponentContentProvider,
+  TrimbleLibraryAssembliesContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
@@ -42,7 +42,7 @@ describe('FavoriteListsFeatureStateService', () => {
   let subject: FavoriteListsFeatureStateService;
   let topazComponentContentProvider: TopazComponentContentProvider;
   let itemLibraryProvider: ItemLibraryContentProvider;
-  let assembliesContentProvider: AssembliesContentProvider;
+  let trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider;
   let workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider;
   let trimbleLibraryComponentSearchConfigFactory: TrimbleLibrarySearchConfigFactory;
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
@@ -56,7 +56,7 @@ describe('FavoriteListsFeatureStateService', () => {
   beforeEach(() => {
     topazComponentContentProvider = MockService(TopazComponentContentProvider);
     itemLibraryProvider = MockService(ItemLibraryContentProvider);
-    assembliesContentProvider = MockService(AssembliesContentProvider);
+    trimbleLibraryAssembliesContentProvider = MockService(TrimbleLibraryAssembliesContentProvider);
     workbenchAssembliesContentProvider = MockService(WorkbenchAssembliesContentProvider);
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -83,7 +83,7 @@ describe('FavoriteListsFeatureStateService', () => {
         FavoriteListsFeatureStateService,
         { provide: TopazComponentContentProvider, useValue: topazComponentContentProvider },
         { provide: ItemLibraryContentProvider, useValue: itemLibraryProvider },
-        { provide: AssembliesContentProvider, useValue: assembliesContentProvider },
+        { provide: TrimbleLibraryAssembliesContentProvider, useValue: trimbleLibraryAssembliesContentProvider },
         { provide: WorkbenchAssembliesContentProvider, useValue: workbenchAssembliesContentProvider },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: ItemLibrarySearchConfigFactory, useValue: itemLibrarySearchConfigFactory },
@@ -120,7 +120,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
   describe('assemblyProviders$', () => {
     it('should provide a list of all the available assembly providers', () => {
-      const expectedProviders = [assembliesContentProvider, workbenchAssembliesContentProvider];
+      const expectedProviders = [trimbleLibraryAssembliesContentProvider, workbenchAssembliesContentProvider];
 
       let actualProviders;
       subject.assemblyProviders$.subscribe((providers) => (actualProviders = providers));

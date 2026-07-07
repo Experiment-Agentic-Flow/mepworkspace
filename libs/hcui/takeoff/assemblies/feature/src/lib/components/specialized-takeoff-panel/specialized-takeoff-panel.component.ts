@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, model, Signal } from '@angular/core';
+import { Component, computed, inject, model, signal, Signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
@@ -47,6 +47,7 @@ export class SpecializedTakeoffPanelComponent {
   private coreTakeoffApi = inject(CoreTakeoffApi);
   private translocoService = inject(TranslocoService);
   private baseAssemblyDescription = computed(() => this.coreTakeoffApi.activeTakeoff().description || '');
+  private baseAssemblyAdded = signal(false);
 
   featureScope = featureScopeName;
   visible = model<boolean>(true);
@@ -66,17 +67,21 @@ export class SpecializedTakeoffPanelComponent {
   selectedStageIndex = SpecializedTakeoffStages.BaseAssembly;
   selectedWbsAccordionIndex = 0;
 
-  readonly takeoffStages: Signal<{ key: SpecializedTakeoffStages; title: string }[]> = computed(() => {
-    const baseAssemblyDescription = this.baseAssemblyDescription();
-    const accessoriesTitle = this.translocoService.translate(
-      `${featureScopeName}.specializedTakeoffPanel.accessoriesTitle`
-    );
+  readonly takeoffStages: Signal<{ key: SpecializedTakeoffStages; title: string; disabled: boolean }[]> = computed(
+    () => {
+      const baseAssemblyDescription = this.baseAssemblyDescription();
+      const accessoriesTitle = this.translocoService.translate(
+        `${featureScopeName}.specializedTakeoffPanel.accessoriesTitle`
+      );
+      const wiringTitle = this.translocoService.translate(`${featureScopeName}.specializedTakeoffPanel.wiringTitle`);
 
-    return [
-      { key: SpecializedTakeoffStages.BaseAssembly, title: baseAssemblyDescription },
-      { key: SpecializedTakeoffStages.Accessories, title: accessoriesTitle },
-    ];
-  });
+      return [
+        { key: SpecializedTakeoffStages.BaseAssembly, title: baseAssemblyDescription, disabled: false },
+        { key: SpecializedTakeoffStages.Accessories, title: accessoriesTitle, disabled: !this.baseAssemblyAdded() },
+        { key: SpecializedTakeoffStages.Wiring, title: wiringTitle, disabled: !this.baseAssemblyAdded() },
+      ];
+    }
+  );
   readonly SpecializedTakeoffStages = SpecializedTakeoffStages;
   readonly wbsAccordionItems: { title: string }[] = [
     { title: this.translocoService.translate(`${featureScopeName}.specializedTakeoffPanel.workBreakdownTitle`) },
@@ -101,9 +106,14 @@ export class SpecializedTakeoffPanelComponent {
 
   onAddBaseAssemblyClicked() {
     const activeTakeoff = this.coreTakeoffApi.activeTakeoff();
-    this.assemblyFacade.stageItemAddedToPreview(activeTakeoff.itemId, activeTakeoff.pricing?.priceTotal, activeTakeoff.labor?.laborTotal);
+    this.assemblyFacade.stageItemAddedToPreview(
+      activeTakeoff.itemId,
+      activeTakeoff.pricing?.priceTotal,
+      activeTakeoff.labor?.laborTotal
+    );
     this.selectedStageIndex = SpecializedTakeoffStages.Accessories;
     this.selectedWbsAccordionIndex = -1; // collapse WBS accordion after adding base assembly items to preview grid
+    this.baseAssemblyAdded.set(true);
   }
 
   onStageChanged(stageIndex: SpecializedTakeoffStages) {

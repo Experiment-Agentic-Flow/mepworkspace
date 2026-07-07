@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   PatternSearchArea,
+  PatternSymbolCategory,
   RepeatSearchOptions,
   RepeatSearchSource,
   SearchResult,
@@ -243,6 +244,10 @@ describe('AutocountSearchPopupComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
+        centerX: 0,
+        centerY: 0,
+        category: PatternSymbolCategory.SwitchesAndSensors,
+        layerId: '',
       };
 
       beforeEach(() => {
@@ -355,19 +360,22 @@ describe('AutocountSearchPopupComponent', () => {
       );
       component.createSearch();
 
-      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
-        searchId: undefined,
-        x: 6,
-        y: 7,
-        width: 5,
-        height: 4,
-        confidence: 0.65,
-        rotations: [0],
-        url: 'test-url',
-        name: 'My Fixture',
-        points: undefined,
-        delta: 50,
-      });
+      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith(
+        {
+          searchId: undefined,
+          x: 6,
+          y: 7,
+          width: 5,
+          height: 4,
+          confidence: 0.65,
+          rotations: [0],
+          url: 'test-url',
+          name: 'My Fixture',
+          points: undefined,
+          delta: 50,
+        },
+        false
+      );
     });
 
     it('should create primary pattern search including the points of workspace', () => {
@@ -395,19 +403,41 @@ describe('AutocountSearchPopupComponent', () => {
       );
       component.createSearch();
 
-      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
-        searchId: undefined,
-        x: 6,
-        y: 7,
-        width: 5,
-        height: 4,
-        confidence: 0.65,
-        rotations: [0],
-        url: 'test-url',
-        name: 'My Fixture',
-        points: workspacePoint,
-        delta: 50,
-      });
+      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith(
+        {
+          searchId: undefined,
+          x: 6,
+          y: 7,
+          width: 5,
+          height: 4,
+          confidence: 0.65,
+          rotations: [0],
+          url: 'test-url',
+          name: 'My Fixture',
+          points: workspacePoint,
+          delta: 50,
+        },
+        false
+      );
+    });
+
+    it('should create pattern search with isV2 set to false', () => {
+      createComponent();
+
+      component.init(
+        'test-url',
+        {
+          patternHeight: 4,
+          patternWidth: 5,
+          patternX: 6,
+          patternY: 7,
+        },
+        0
+      );
+
+      component.createSearch();
+
+      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith(expect.any(Object), false);
     });
 
     [
@@ -441,19 +471,22 @@ describe('AutocountSearchPopupComponent', () => {
         );
         component.createSearch();
 
-        expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
-          searchId: 'parent-search-id',
-          x: 6,
-          y: 7,
-          width: 5,
-          height: 4,
-          confidence: 0.65,
-          rotations: [0],
-          url: 'test-url',
-          name: 'My Fixture',
-          points: undefined,
-          delta: testDouble.expectedDelta,
-        });
+        expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith(
+          {
+            searchId: 'parent-search-id',
+            x: 6,
+            y: 7,
+            width: 5,
+            height: 4,
+            confidence: 0.65,
+            rotations: [0],
+            url: 'test-url',
+            name: 'My Fixture',
+            points: undefined,
+            delta: testDouble.expectedDelta,
+          },
+          false
+        );
       })
     );
 
@@ -508,6 +541,10 @@ describe('AutocountSearchPopupComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
+        centerX: 0,
+        centerY: 0,
+        category: PatternSymbolCategory.SwitchesAndSensors,
+        layerId: '',
       };
 
       component.init(

@@ -183,6 +183,9 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   position = input<PanelPosition>('right');
   panelId = input<string>('model-panel');
 
+  /** When true, the project was pre-selected from a dashboard click and the selector is hidden. */
+  projectLocked = input<boolean>(false);
+
   // Signal to control panel visibility
   isOpen = signal<boolean>(false);
   isClosing = signal<boolean>(false);
@@ -278,7 +281,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   panelTitle = computed(() => {
     switch (this.activeView()) {
       case 'models':
-        return 'Project Data';
+        return 'Project Models';
       case 'assemblies': {
         const count = this.assemblyCount();
         return count > 0 ? `Assemblies (${count})` : 'Assemblies';
@@ -294,11 +297,11 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       case 'appearance':
         return 'Appearance';
       default:
-        return 'Project Data';
+        return 'Project Models';
     }
   });
 
-  // Toolbar items - Project Data, Assemblies (Spools), Work Packages, Filters, and BOM buttons
+  // Toolbar items - Project Models, Assemblies (Spools), Work Packages, Filters, and BOM buttons
   readonly showViewerFiltersTab = this.featureVisibility.isVisible('viewerFiltersTab');
   readonly showViewerBomTab = this.featureVisibility.isVisible('viewerBomTab');
   readonly showViewerAppearanceTab = this.featureVisibility.isVisible('viewerAppearanceTab');
@@ -311,8 +314,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       ? [{
           id: 'master-data',
           icon: 'master_data',
-          label: 'Project Data',
-          tooltip: 'Project Data',
+          label: 'Project Models',
+          tooltip: 'Project Models',
           active: this.isOpen() && this.activeView() === 'models',
         } as FloatingToolbarItem]
       : []),

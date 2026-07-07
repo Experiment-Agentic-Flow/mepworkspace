@@ -331,7 +331,7 @@ const MOCK_PROJECTS_SEED = [
     superintendent: 'Richard Martinez',
     generalContractor: 'University Construction Services',
     projectPhoto: 'https://images.unsplash.com/photo-1503594384566-461fe158e797?w=800&q=80',
-    color: PROJECT_COLOR_PALETTE[5],
+    color: PROJECT_COLOR_PALETTE[10],
     trimbleConnectProjectId:
       environment.protoTcProjectMap?.['PROJ-006']?.projectId ?? 'fw1diuMv6YY',
     trimbleConnectProjectName: 'University Science Building',
@@ -710,6 +710,9 @@ const DOWNTOWN_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colorI
   { suffix: 'KC', company: 'K Company', colorIndex: 18 },
   { suffix: 'TR', company: 'TS Raulston', colorIndex: 19 },
   { suffix: 'MW', company: 'MillerWorks', colorIndex: 8 },
+  { suffix: 'PK', company: 'Poole & Kent', colorIndex: 10 },
+  { suffix: 'TG', company: 'TG Gallagher', colorIndex: 11 },
+  { suffix: 'KE', company: 'Kelson', colorIndex: 5 },
 ];
 
 const downtownBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-001')! as ProjectSeed;
@@ -745,6 +748,9 @@ const UNIVERSITY_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colo
   { suffix: 'KC', company: 'K Company', colorIndex: 6 },
   { suffix: 'TR', company: 'TS Raulston', colorIndex: 7 },
   { suffix: 'MW', company: 'MillerWorks', colorIndex: 9 },
+  { suffix: 'PK', company: 'Poole & Kent', colorIndex: 10 },
+  { suffix: 'TG', company: 'TG Gallagher', colorIndex: 11 },
+  { suffix: 'KE', company: 'Kelson', colorIndex: 12 },
 ];
 
 const universityBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-006')! as ProjectSeed;

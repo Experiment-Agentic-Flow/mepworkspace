@@ -3,10 +3,10 @@ import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 const baseConfig = jestConfigBuilder('ecui/shared/cost-library/feature', {
   coverageThreshold: {
     global: {
-      statements: 85,
-      branches: 77,
-      functions: 85,
-      lines: 85,
+      statements: 95,
+      branches: 86,
+      functions: 93,
+      lines: 95,
     },
   },
 });

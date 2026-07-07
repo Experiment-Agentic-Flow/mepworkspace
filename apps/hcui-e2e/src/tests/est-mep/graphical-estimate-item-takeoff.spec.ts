@@ -8,6 +8,7 @@
 import { test, expect } from "../../fixtures/index";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { EstimatePage } from "../../pages/estimate.page";
+import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
 import { generateRunId } from "../../utils/run-id";
 
 /**
@@ -110,36 +111,12 @@ test.describe("Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)"
     //   POST /takeofforchestrators/takeofforchestrator/component-line-items (202)
     // NOT /estimatelineitem/v1/{id}/components/create (that is the non-canvas path).
     // -------------------------------------------------------------------------
-    const canvasContainer = page.locator("#canvasContainer");
-    await canvasContainer.waitFor({ state: "visible", timeout: 30_000 });
-    const bbox = await canvasContainer.boundingBox();
-    if (!bbox) {
-      throw new Error(
-        "[graphical-estimate-item-takeoff] #canvasContainer bounding box not found"
-      );
-    }
-
-    // Wait for drawing background to load � toolbar loses .toolbar-disabled.
-    await page
-      .locator(".canvas-toolbar-controls:not(.toolbar-disabled)")
-      .waitFor({ state: "visible", timeout: 60_000 });
-
-    // Place count annotations (bypasses Fabric.js upper-canvas interception).
-    // Offsets (+100, +150) place clicks well inside the drawing area, away from
-    // toolbar buttons at the top edge and sidebar at the left edge. The exact
-    // pixel values are not meaningful — they just need to land on the drawing
-    // canvas background so Fabric.js registers a count-circle annotation.
-    await page.mouse.click(bbox.x + 100, bbox.y + 100);
-    await page.mouse.click(bbox.x + 150, bbox.y + 150);
-
-    // Right-click to open the canvas context menu.
-    await page.mouse.click(bbox.x + 150, bbox.y + 150, { button: "right" });
-
-    const commitMenuItem = page.locator("#commitRunMenuItem");
-    await commitMenuItem.waitFor({ state: "visible", timeout: 10_000 });
+    const canvas = new GraphicalTakeoffCanvasPage(page);
+    await canvas.waitForReady();
+    await canvas.placeCountAnnotations(2);
 
     // Register the orchestrator listener BEFORE clicking Commit
-    // (race-prevention pattern � same as graphical-assembly-takeoff.spec.ts).
+    // (HON-38228 race-prevention pattern).
     const orchestratorResponse = page.waitForResponse(
       (resp) =>
         /\/takeofforchestrators\/takeofforchestrator\/component-line-items/.test(
@@ -148,17 +125,7 @@ test.describe("Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)"
       { timeout: 90_000 }
     );
 
-    // Click Commit via native mouse (DevExtreme menus need full pointer sequence).
-    const commitBbox = await commitMenuItem.boundingBox();
-    if (!commitBbox) {
-      throw new Error(
-        "[graphical-estimate-item-takeoff] #commitRunMenuItem has no bounding box"
-      );
-    }
-    await page.mouse.click(
-      commitBbox.x + commitBbox.width / 2,
-      commitBbox.y + commitBbox.height / 2
-    );
+    await canvas.commitViaContextMenu();
 
     const orchResp = await orchestratorResponse;
     if (orchResp.status() !== 202 || !orchResp.ok()) {

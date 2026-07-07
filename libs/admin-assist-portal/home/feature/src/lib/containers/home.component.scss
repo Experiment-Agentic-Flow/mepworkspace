@@ -64,14 +64,14 @@
 }
 
 .welcome-section,
-.learn-more-container,
-.explore-services-container {
+.learn-more-container {
   @extend .flex-direction-row;
   @extend .gap-15;
 }
 
 .explore-services-section,
-.learn-more-section {
+.learn-more-section,
+.explore-services-container {
   @extend .flex-direction-column;
   @extend .gap-15;
 }
@@ -253,13 +253,17 @@ span {
 }
 
 :host ::ng-deep {
+  .purple-chip {
+    background-color: #F3E8FF !important;
+    color: #6B21A8 !important;
+  }
   .custom-card-padding {
     padding: 10px;
   }
 
   .modus-wc-card-body {
     gap: 15px !important;
-    justify-content: center;
+    justify-content: flex-start;
     padding: 15px 25px 15px 25px;
   }
 

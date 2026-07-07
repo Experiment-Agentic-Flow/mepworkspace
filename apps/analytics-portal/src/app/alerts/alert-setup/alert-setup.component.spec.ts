@@ -5,7 +5,7 @@ import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { FiltersService } from '../../services/filters.service';
 import { MockStateService } from '../../../testing/mocks/mock-state.service';
 import { MockFiltersService } from '../../../testing/mocks/mock-filters.service';
-import * as moment from 'moment';
+import moment from 'moment';
 import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
 import { StateService } from '../../services/state.service';
@@ -27,42 +27,46 @@ describe('AlertSetupComponent', () => {
   let filtersService: FiltersService;
 
   const mockRegions = [
-    {stateCode: 'OH', stateName: 'Ohio', counties: [
-      {countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH'},
-      {countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH'},
-      {countyId: 3, countyName: 'Clark', stateName: 'Ohio', stateCode: 'OH'}
-    ]},
-    {stateCode: 'MI', stateName: 'Michigan', counties: [
-      {countyId: 4, countyName: 'Bay', stateName: 'Michigan', stateCode: 'MI'},
-      {countyId: 5, countyName: 'Clare', stateName: 'Michigan', stateCode: 'MI'},
-      {countyId: 6, countyName: 'Delta', stateName: 'Michigan', stateCode: 'MI'}
-    ]},
-    {stateCode: 'TN', stateName: 'Tennessee',counties: []},
-    {stateCode: 'CA', stateName: 'California', counties: []},
-    {stateCode: 'CO', stateName: 'Colorado', counties: []},
-    {stateCode: 'MD', stateName: 'Maryland', counties: []},
-    {stateCode: 'OR', stateName: 'Oregon', counties: []}
+    {
+      stateCode: 'OH',
+      stateName: 'Ohio',
+      counties: [
+        { countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH' },
+        { countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH' },
+        { countyId: 3, countyName: 'Clark', stateName: 'Ohio', stateCode: 'OH' },
+      ],
+    },
+    {
+      stateCode: 'MI',
+      stateName: 'Michigan',
+      counties: [
+        { countyId: 4, countyName: 'Bay', stateName: 'Michigan', stateCode: 'MI' },
+        { countyId: 5, countyName: 'Clare', stateName: 'Michigan', stateCode: 'MI' },
+        { countyId: 6, countyName: 'Delta', stateName: 'Michigan', stateCode: 'MI' },
+      ],
+    },
+    { stateCode: 'TN', stateName: 'Tennessee', counties: [] },
+    { stateCode: 'CA', stateName: 'California', counties: [] },
+    { stateCode: 'CO', stateName: 'Colorado', counties: [] },
+    { stateCode: 'MD', stateName: 'Maryland', counties: [] },
+    { stateCode: 'OR', stateName: 'Oregon', counties: [] },
   ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        AlertSetupComponent,
-        MockDirective(BsDatepickerInputDirective)
-      ],
+      declarations: [AlertSetupComponent, MockDirective(BsDatepickerInputDirective)],
       providers: [
         { provide: StateService, useClass: MockStateService },
-        { provide: FiltersService, useClass: MockFiltersService},
-        { provide: ErrorService, useClass: MockErrorService},
-        { provide: AlertsService, useClass: MockAlertsService},
-        provideZoneChangeDetection()
+        { provide: FiltersService, useClass: MockFiltersService },
+        { provide: ErrorService, useClass: MockErrorService },
+        { provide: AlertsService, useClass: MockAlertsService },
+        provideZoneChangeDetection(),
       ],
       imports: [
-        ReactiveFormsModule
+        ReactiveFormsModule,
         //NgSelectModule
-      ]
-    })
-    .compileComponents();
+      ],
+    }).compileComponents();
 
     alertsService = TestBed.inject(AlertsService);
     errorService = TestBed.inject(ErrorService);
@@ -144,7 +148,6 @@ describe('AlertSetupComponent', () => {
     expect(returnSpy).toHaveBeenCalled();
   });
 
-
   it('should run onTriggerFreqChange() for count', () => {
     expect(component).toBeTruthy();
 
@@ -186,7 +189,6 @@ describe('AlertSetupComponent', () => {
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
   });
-
 
   it('should fill out the form on init', () => {
     component.alert.monitor = AlertMonitor.ADCLICKS;
@@ -230,18 +232,20 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should set exisitng emails onInit when they exist', () => {
-    component.alert.emailSharing = [{
-      email: 'test1@test.com',
-      alertSharingGuid: 'guid',
-      isDeleted: false,
-      sendWelcomeNotification: false
-    },
-    {
-      email: 'test2@test.com',
-      alertSharingGuid: 'guid',
-      isDeleted: false,
-      sendWelcomeNotification: false
-    }];
+    component.alert.emailSharing = [
+      {
+        email: 'test1@test.com',
+        alertSharingGuid: 'guid',
+        isDeleted: false,
+        sendWelcomeNotification: false,
+      },
+      {
+        email: 'test2@test.com',
+        alertSharingGuid: 'guid',
+        isDeleted: false,
+        sendWelcomeNotification: false,
+      },
+    ];
 
     component.ngOnInit();
 
@@ -258,13 +262,17 @@ describe('AlertSetupComponent', () => {
 
   it('should validate the date range', () => {
     component.dateRangeRequired = true;
-    component.validateDateRange([new Date(moment().add(1, 'days').format('YYYY-MM-DD')),
-      new Date(moment().add(1, 'years').add(3, 'days').format('YYYY-MM-DD'))]);
+    component.validateDateRange([
+      new Date(moment().add(1, 'days').format('YYYY-MM-DD')),
+      new Date(moment().add(1, 'years').add(3, 'days').format('YYYY-MM-DD')),
+    ]);
 
     expect(component.validDateRange).toEqual(true);
 
-    component.validateDateRange([new Date(moment().add(-3, 'days').format('YYYY-MM-DD')),
-      new Date(moment().add(-2, 'days').format('YYYY-MM-DD'))]);
+    component.validateDateRange([
+      new Date(moment().add(-3, 'days').format('YYYY-MM-DD')),
+      new Date(moment().add(-2, 'days').format('YYYY-MM-DD')),
+    ]);
 
     expect(component.validDateRange).toEqual(false);
   });
@@ -280,7 +288,6 @@ describe('AlertSetupComponent', () => {
     const editSpy = jest.spyOn(component.alertsService, 'editAlert');
     component.submit();
 
-
     expect(editSpy).toHaveBeenCalled();
   });
 
@@ -288,7 +295,6 @@ describe('AlertSetupComponent', () => {
     component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.DAILY]);
     const createSpy = jest.spyOn(component.alertsService, 'createAlert');
     component.submit();
-
 
     expect(createSpy).toHaveBeenCalled();
   });
@@ -298,7 +304,6 @@ describe('AlertSetupComponent', () => {
     const createSpy = jest.spyOn(component.alertsService, 'createAlert');
     component.submit();
 
-
     expect(createSpy).toHaveBeenCalled();
   });
 
@@ -306,7 +311,6 @@ describe('AlertSetupComponent', () => {
     component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.WEEKLY]);
     const createSpy = jest.spyOn(component.alertsService, 'createAlert');
     component.submit();
-
 
     expect(createSpy).toHaveBeenCalled();
   });
@@ -343,11 +347,10 @@ describe('AlertSetupComponent', () => {
     expect(component.searchSelection).toEqual(true);
   });
 
-
   it('should select all catalogs if an existing search alert with all commodities selected is being edited', () => {
     component.alert.catalogKeys = [];
     component.alertForm.patchValue({
-      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH],
     });
     const sortSpy = jest.spyOn(component, 'selectAllCatalogs');
     component.proceedToNextStep(2);
@@ -363,7 +366,7 @@ describe('AlertSetupComponent', () => {
 
   it('should remove the selected state from the array in selectState', () => {
     component.selectedStates = mockRegions;
-    component.removeState({value: mockRegions[1]});
+    component.removeState({ value: mockRegions[1] });
     expect(component.selectedStates.length).toEqual(6);
   });
 
@@ -371,26 +374,22 @@ describe('AlertSetupComponent', () => {
     component.hideCatalogs = [
       {
         catalogKey: 'key1',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'key2',
-        commodity: 'com2'
+        commodity: 'com2',
       },
       {
         catalogKey: 'key3',
-        commodity: 'No Commodity'
+        commodity: 'No Commodity',
       },
       {
         catalogKey: 'key4',
-        commodity: 'com1'
-      }];
-    component.alert.catalogKeys = [
-          'key1',
-          'key2',
-          'key3',
-          'key4'
+        commodity: 'com1',
+      },
     ];
+    component.alert.catalogKeys = ['key1', 'key2', 'key3', 'key4'];
 
     const catalogs = component.commoditiesToCatalogs();
     expect(catalogs.length).toEqual(4);
@@ -399,8 +398,8 @@ describe('AlertSetupComponent', () => {
   it('should return the correct states and commodities for a preexisting alert', () => {
     component.regionSelect = mockRegions;
     component.alert.regionalFilters = [
-      {state: 'OH', counties: [1, 2, 3]},
-      {state: 'MI', counties: [4, 5]}
+      { state: 'OH', counties: [1, 2, 3] },
+      { state: 'MI', counties: [4, 5] },
     ];
     component.regionalFiltersForForm();
     expect(component.alertForm.value.counties.length).toEqual(3);
@@ -408,7 +407,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call getAds on the second step if monitor selection is ads', () => {
     component.alertForm.patchValue({
-      monitorSelection: AlertMonitor[AlertMonitor.ADIMPRESSIONS]
+      monitorSelection: AlertMonitor[AlertMonitor.ADIMPRESSIONS],
     });
     const spy = jest.spyOn(component.filtersService, 'getAds');
     component.proceedToNextStep(2);
@@ -417,7 +416,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call getSearch on the second step if monitor selection is itemSearch', () => {
     component.alertForm.patchValue({
-      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH],
     });
     const spy = jest.spyOn(component.filtersService, 'getSearch');
     component.proceedToNextStep(2);
@@ -426,32 +425,32 @@ describe('AlertSetupComponent', () => {
 
   it('should return an array of the correct size from sortCommodities', () => {
     component.alertForm.patchValue({
-      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH],
     });
     component.alertForm.value.catalogNumbers = [
       {
         catalogKey: 'key1',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'key2',
-        commodity: 'com2'
+        commodity: 'com2',
       },
       {
         catalogKey: 'key3',
-        commodity: 'No Commodity'
+        commodity: 'No Commodity',
       },
       {
         catalogKey: 'key4',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'key5',
-        commodity: 'com2'
+        commodity: 'com2',
       },
       {
         catalogKey: 'key6',
-        commodity: 'No Commodity'
+        commodity: 'No Commodity',
       },
     ];
 
@@ -461,37 +460,37 @@ describe('AlertSetupComponent', () => {
 
   it('should return an empty array from sortCommodities if all catalog numbers are selected', () => {
     component.alertForm.patchValue({
-      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH],
     });
     component.alertForm.value.catalogNumbers = [
       {
         catalogKey: 'key1',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'key2',
-        commodity: 'com2'
-      }
+        commodity: 'com2',
+      },
     ];
 
     component.catalogNumberSelect = [
       {
         catalogKey: 'key1',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'key2',
-        commodity: 'com2'
-      }
+        commodity: 'com2',
+      },
     ];
 
     const commodities = component.sortCommodities();
     expect(commodities.length).toEqual(0);
   });
 
-  it('should return an array of the correct size from sortRegions', ()=>{
+  it('should return an array of the correct size from sortRegions', () => {
     component.alertForm.patchValue({
-      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH],
     });
     component.regionalSelectAll = false;
     component.selectedStates = [mockRegions[0], mockRegions[1]];
@@ -502,9 +501,9 @@ describe('AlertSetupComponent', () => {
     expect(sorted[1].counties.length).toEqual(2);
   });
 
-  it('should return an empty array of from sortRegions if all are selected', ()=>{
+  it('should return an empty array of from sortRegions if all are selected', () => {
     component.alertForm.patchValue({
-      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH],
     });
     component.regionalSelectAll = true;
     const sorted = component.sortRegions();
@@ -527,7 +526,7 @@ describe('AlertSetupComponent', () => {
   it('should return true from searchCommodities if the search term is in a commodity name', () => {
     const item = {
       catalogKey: 'abcde',
-      commodity: 'efghi'
+      commodity: 'efghi',
     };
     expect(component.searchFn('ef', item)).toEqual(true);
   });
@@ -535,7 +534,7 @@ describe('AlertSetupComponent', () => {
   it('should return true from searchCommodities if the search term is in a catalog key', () => {
     const item = {
       catalogKey: 'abcde',
-      commodity: 'efghi'
+      commodity: 'efghi',
     };
     expect(component.searchFn('ab', item)).toEqual(true);
   });
@@ -545,31 +544,31 @@ describe('AlertSetupComponent', () => {
     component.alertForm.value.catalogNumbers = [
       {
         catalogKey: 'key1',
-        commodity: 'com1'
-      }
+        commodity: 'com1',
+      },
     ];
     component.alertForm.value.companies = [
       {
         id: 1,
         name: 'name1',
-        role: 'role'
-      }
+        role: 'role',
+      },
     ];
 
     expect(component.disableFilterSelection()).toEqual(false);
   });
 
-  it('should return true from searchStates if the search term is in a state name', ()=>{
+  it('should return true from searchStates if the search term is in a state name', () => {
     const existingItem = mockRegions[0]; //ohio
     expect(component.searchStates('ohi', existingItem)).toEqual(true);
   });
 
-  it('should return true from searchCounties if the search term is in a county name', ()=>{
+  it('should return true from searchCounties if the search term is in a county name', () => {
     const existingItem = mockRegions[0].counties[0]; //ohio, athens
     expect(component.searchCounties('ath', existingItem)).toEqual(true);
   });
 
-  it('should return true from searchCounties if the search term is in a state name', ()=>{
+  it('should return true from searchCounties if the search term is in a state name', () => {
     const existingItem = mockRegions[0].counties[0]; //ohio, athens
     expect(component.searchCounties('oh', existingItem)).toEqual(true);
   });
@@ -596,13 +595,11 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should show the missingCountyMessage if there are no counties for a state that is selected', () => {
-    component.selectedStates = [
-      mockRegions[0], mockRegions[1]
-    ];
+    component.selectedStates = [mockRegions[0], mockRegions[1]];
 
     component.alertForm.value.counties = [
-      {countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH'},
-      {countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH'}
+      { countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH' },
+      { countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH' },
     ];
     component.invalidRegions(true);
     expect(component.missingCountyMessage).toBe(true);
@@ -612,12 +609,12 @@ describe('AlertSetupComponent', () => {
     component.catalogNumberSelect = [
       {
         catalogKey: 'key1',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'key2',
-        commodity: 'com2'
-      }
+        commodity: 'com2',
+      },
     ];
     component.selectAllCatalogs();
 
@@ -628,19 +625,19 @@ describe('AlertSetupComponent', () => {
     component.catalogNumberSelect = [
       {
         catalogKey: 'abc',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'def',
-        commodity: 'com2'
+        commodity: 'com2',
       },
       {
         catalogKey: 'aef',
-        commodity: 'com2'
-      }
+        commodity: 'com2',
+      },
     ];
 
-    component.searchCommodities({term: 'ef'});
+    component.searchCommodities({ term: 'ef' });
     expect(component.catalogNumberBuffer.length).toEqual(2);
   });
 
@@ -648,19 +645,19 @@ describe('AlertSetupComponent', () => {
     component.catalogNumberSelect = [
       {
         catalogKey: 'abc',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'def',
-        commodity: 'com2'
+        commodity: 'com2',
       },
       {
         catalogKey: 'aef',
-        commodity: 'com2'
-      }
+        commodity: 'com2',
+      },
     ];
 
-    component.searchCommodities({term: ''});
+    component.searchCommodities({ term: '' });
     expect(component.catalogNumberBuffer.length).toEqual(3);
   });
 
@@ -674,75 +671,80 @@ describe('AlertSetupComponent', () => {
     component.catalogNumberSelect = [
       {
         catalogKey: 'abc',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'def',
-        commodity: 'com2'
+        commodity: 'com2',
       },
       {
         catalogKey: 'aef',
-        commodity: null
-      }
+        commodity: null,
+      },
     ];
 
-    component.searchCommodities({term: 'ef'});
+    component.searchCommodities({ term: 'ef' });
     component.loadMore();
 
     expect(component.catalogNumberBuffer.length).toEqual(2);
   });
 
   it('should add more values to catalogNumberBuffer onScroll if end is nearing fetchMore', () => {
-    for(let i = 0; i < 30; i++){
+    for (let i = 0; i < 30; i++) {
       let commodityName = 'com';
-      if(i > 10 && i < 20) {
+      if (i > 10 && i < 20) {
         commodityName = 'com2';
-      }
-      else if(i >= 20){
+      } else if (i >= 20) {
         commodityName = 'com3';
       }
-      component.catalogNumberSelect = component.catalogNumberSelect.concat([{
-        catalogKey: 'abc' + i.toString,
-        commodity: commodityName
-      }]);
+      component.catalogNumberSelect = component.catalogNumberSelect.concat([
+        {
+          catalogKey: 'abc' + i.toString,
+          commodity: commodityName,
+        },
+      ]);
     }
-    component.initialBuffer =  10;
+    component.initialBuffer = 10;
     component.fetchMore = 2;
     component.catalogNumberBuffer = component.catalogNumberSelect.slice(0, 11);
 
-    component.onScroll({end: 10});
+    component.onScroll({ end: 10 });
 
     expect(component.catalogNumberBuffer.length).toEqual(20);
   });
 
   it('should not add more values to catalogNumberBuffer onScroll if end is not nearing fetchMore', () => {
-    for(let i = 0; i < 100; i++){
-      component.catalogNumberSelect = component.catalogNumberSelect.concat([{
-        catalogKey: 'abc' + i.toString,
-        commodity: 'com'
-      }]);
+    for (let i = 0; i < 100; i++) {
+      component.catalogNumberSelect = component.catalogNumberSelect.concat([
+        {
+          catalogKey: 'abc' + i.toString,
+          commodity: 'com',
+        },
+      ]);
     }
-    component.initialBuffer =  10;
+    component.initialBuffer = 10;
     component.fetchMore = 2;
     component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
 
-    component.onScroll({end: 3});
+    component.onScroll({ end: 3 });
 
     expect(component.catalogNumberBuffer.length).toEqual(10);
   });
 
   it('should add more values to catalogNumberBuffer onScroll if its size is equal to that of catalogNumberSelect', () => {
-    for(let i = 0; i < 100; i++){
-      component.catalogNumberSelect = component.catalogNumberSelect.concat([{
-        catalogKey: 'abc' + i.toString,
-        commodity: 'com'
-      }]);
+    for (let i = 0; i < 100; i++) {
+      component.catalogNumberSelect = component.catalogNumberSelect.concat([
+        {
+          catalogKey: 'abc' + i.toString,
+          commodity: 'com',
+        },
+      ]);
     }
-    component.initialBuffer =  10;
+    component.initialBuffer = 10;
     component.fetchMore = 2;
     component.catalogNumberBuffer = component.catalogNumberSelect;
 
-    component.onScroll({end: 99});
+    component.onScroll({ end: 99 });
 
     expect(component.catalogNumberBuffer.length).toEqual(100);
   });
@@ -751,12 +753,12 @@ describe('AlertSetupComponent', () => {
     component.catalogNumberSelect = [
       {
         catalogKey: 'key1',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'key2',
-        commodity: 'com2'
-      }
+        commodity: 'com2',
+      },
     ];
     component.selectAllCatalogs();
     expect(component.catalogsSelected).toEqual('All');
@@ -766,25 +768,25 @@ describe('AlertSetupComponent', () => {
     component.catalogNumberSelect = [
       {
         catalogKey: 'key1',
-        commodity: 'com1'
+        commodity: 'com1',
       },
       {
         catalogKey: 'key2',
-        commodity: 'com2'
-      }
+        commodity: 'com2',
+      },
     ];
 
     component.alertForm.value.catalogNumbers = [
       {
         catalogCode: 'key1',
-        commodity: 'com1'
-      }
+        commodity: 'com1',
+      },
     ];
 
     expect(component.catalogsSelected).toEqual(1);
   });
 
-  it('should return All from states selected if all states are selected', () =>{
+  it('should return All from states selected if all states are selected', () => {
     component.regionSelect = mockRegions;
     component.regionalSelectAll = false;
     component.selectedStates = component.regionSelect;
@@ -801,12 +803,12 @@ describe('AlertSetupComponent', () => {
     component.regionSelect = mockRegions;
     component.regionalSelectAll = false;
     component.selectedStates = [
-      {stateCode: 'OH', stateName: 'Ohio', counties: []},
-      {stateCode: 'MI', stateName: 'Michigan', counties: []},
-      {stateCode: 'TN', stateName: 'Tennessee', counties: []},
-      {stateCode: 'CA', stateName: 'California', counties: []},
-      {stateCode: 'CO', stateName: 'Colorado', counties: []},
-      {stateCode: 'MD', stateName: 'Maryland', counties: []}
+      { stateCode: 'OH', stateName: 'Ohio', counties: [] },
+      { stateCode: 'MI', stateName: 'Michigan', counties: [] },
+      { stateCode: 'TN', stateName: 'Tennessee', counties: [] },
+      { stateCode: 'CA', stateName: 'California', counties: [] },
+      { stateCode: 'CO', stateName: 'Colorado', counties: [] },
+      { stateCode: 'MD', stateName: 'Maryland', counties: [] },
     ];
     expect(component.statesSelected).toEqual('Ohio, Michigan, Tennessee, California, Colorado, 1 more');
   });
@@ -815,8 +817,8 @@ describe('AlertSetupComponent', () => {
     component.regionSelect = mockRegions;
     component.regionalSelectAll = false;
     component.selectedStates = [
-      {stateCode: 'OH', stateName: 'Ohio', counties: []},
-      {stateCode: 'MI', stateName: 'Michigan', counties: []}
+      { stateCode: 'OH', stateName: 'Ohio', counties: [] },
+      { stateCode: 'MI', stateName: 'Michigan', counties: [] },
     ];
     expect(component.statesSelected).toEqual('Ohio, Michigan');
   });
@@ -829,21 +831,18 @@ describe('AlertSetupComponent', () => {
 
   it('should return the correct number from counties selected', () => {
     component.regionalSelectAll = false;
-    component.alertForm.value.counties = [
-      {stateCode: 'OH', stateName: 'Ohio', counties: [1, 2, 3]},
-      4, 5, 6
-    ];
+    component.alertForm.value.counties = [{ stateCode: 'OH', stateName: 'Ohio', counties: [1, 2, 3] }, 4, 5, 6];
 
     expect(component.countiesSelected).toEqual(6);
   });
 
   it('should format the county card for a state selection', () => {
-    const item = {stateCode: 'OH', stateName: 'Ohio', counties: [1, 2, 3]};
+    const item = { stateCode: 'OH', stateName: 'Ohio', counties: [1, 2, 3] };
     expect(component.formatCountyCard(item)).toEqual('Ohio - All Counties');
   });
 
   it('should format the county card for a county selection', () => {
-    const item = {countyName: 'Portage', stateCode: 'OH', stateName: 'Ohio'};
+    const item = { countyName: 'Portage', stateCode: 'OH', stateName: 'Ohio' };
     expect(component.formatCountyCard(item)).toEqual('OH - Portage');
   });
 
@@ -863,7 +862,7 @@ describe('AlertSetupComponent', () => {
 
   it('should add the email to the list', () => {
     component.onAdd('a@a.com');
-    component.onRemove({value: 'a@a.com'});
+    component.onRemove({ value: 'a@a.com' });
     expect(component.emails).not.toContain('a@a.com');
   });
 
@@ -904,14 +903,14 @@ describe('AlertSetupComponent', () => {
         email: 'email1@gmail.com',
         alertSharingGuid: 'guid',
         isDeleted: false,
-        sendWelcomeNotification: false
+        sendWelcomeNotification: false,
       },
       {
         email: 'email2@gmail.com',
         alertSharingGuid: 'guid',
         isDeleted: false,
-        sendWelcomeNotification: false
-      }
+        sendWelcomeNotification: false,
+      },
     ];
 
     const processed = component.processEmails();
@@ -924,7 +923,7 @@ describe('AlertSetupComponent', () => {
     for (let index = 0; index < 100001; index++) {
       component.catalogNumberSelect.push({
         catalogKey: index.toString(),
-        commodity: (index % 1000).toString()
+        commodity: (index % 1000).toString(),
       });
     }
     component.selectAllCatalogs();

@@ -1,11 +1,8 @@
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-
-//TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM, Item as CLItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
-
 import { ItemRowContainerComponent } from './ItemRowContainerComponent';
 import { ItemRow, Item, ItemUpdate, GrandCostItem, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Expanded } from '../ItemsContainer/expanded';
@@ -23,15 +20,15 @@ import { of, throwError } from 'rxjs';
 import { WbsType, WbsItem, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   BsComponentModalComponent,
-  MoreKeys,
   TabComponent,
   TabsComponent,
   UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
-import { RowHelperColors, UtilsCommonModule, TrackableChangeUpdate, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { UtilsCommonModule, TrackableChangeUpdate, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
-import { ItemFormItemRowComponent, ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
+import { ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent, DataEntryComponent } from '@hcworkspace/ecui/shared/components';
+import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -77,6 +74,8 @@ describe('ItemRowContainerComponent', () => {
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
+        MockComponent(ItemFormCostRowComponent),
+        MockComponent(DataEntryComponent),
       ],
       imports: [
         FormsModule, HttpClientModule, RouterTestingModule,
@@ -88,7 +87,8 @@ describe('ItemRowContainerComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        UtilsCommonModule, UiCommonModule
+        UtilsCommonModule, UiCommonModule,
+        MockComponent(ChooseCrewComponent),
       ],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },

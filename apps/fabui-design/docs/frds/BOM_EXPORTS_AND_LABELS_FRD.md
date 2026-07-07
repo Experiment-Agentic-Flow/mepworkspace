@@ -1,5 +1,7 @@
 # **1. Initiative Definition**
 
+**Related FRDs:** Shop floor navigation, kanban, focus view entry, 3D measurement toggles, color-coded dimensions, adjoining assembly ghosting, and split-pane 3D viewing are specified in [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md). This document covers BOM data consumption, exports, labels, and procurement workflows.
+
 ### **1a. Overview**
 
 The BOM, Exports & Labels epic delivers the primary data consumption and output capabilities of the Work Package (WP) focus view in the Corsa fabrication platform. It introduces a linked Bill of Materials (BOM) data grid with 3D viewer integration, role-differentiated CSV export workflows (Cut List and Procurement), assembly label generation with QR codes, and Pipe Server API integration. Together these features close the loop between digital model preparation and physical shop-floor execution.
@@ -79,6 +81,7 @@ Today, shop workers and material managers lack a unified digital interface to ex
 | **Assembly Selection Interface** | Search/scroll interface for selecting assemblies (up to 50 per WP) for printing. | P1 |
 | **Schedule View Toggle** | Toggle between pipe schedule and hanger schedule views (auto-hide irrelevant columns). | P2 |
 | **N1/N2 Pipe End Data** | Display pipe end connection info in the data grid. | P2 |
+| **Random Length & Cut Tolerances** | Add random-length tolerances to BOM line items for cut list processing (e.g., +6 inches). | P1 |
 
 ---
 
@@ -95,7 +98,7 @@ Today, shop workers and material managers lack a unified digital interface to ex
 - **REQ-05:** The system shall hide fields irrelevant to shop users (e.g., WP identifiers) when viewed by the Shop Worker role.
 - **REQ-06:** The system shall display pipe length for each item in the BOM data grid.
 - **REQ-07:** The system shall display N1/N2 pipe end connection information in the data grid columns (not in the 3D model).
-- **REQ-08:** The system shall display assembly tags/labels in the spool map view.
+- **REQ-08:** The system shall display assembly tags/labels in the spool map view. *(See also `SHOP_FLOOR_INTERFACE_FRD.md` REQ-22.)*
 
 **Cut List Export (P0)**
 
@@ -135,6 +138,14 @@ Today, shop workers and material managers lack a unified digital interface to ex
 **Schedule Toggle (P2)**
 
 - **REQ-29:** The system shall support toggling between pipe schedule and hanger schedule views, automatically hiding/showing columns relevant to each schedule type.
+
+**Random Length & Cut Tolerances (P1)**
+
+- **REQ-30:** The system shall provide an **"Add Random Length"** action on the BOM data grid, allowing users to append a length tolerance (e.g., 6 inches) to a selected line item or group of line items.
+- **REQ-31:** Random length values shall be stored on the BOM line item and reflected in cut list export output.
+- **REQ-32:** The system shall display the adjusted length (base length + random length tolerance) in the BOM grid when a tolerance is applied.
+- **REQ-33:** Random length shall be optional per line item; items without a tolerance shall export with their base length only.
+- **REQ-34:** Office users (Workshop Superintendent, Material Manager) shall have access to add and edit random length values; Shop Workers shall see the adjusted lengths in read-only form.
 
 ### **3b. Non-Functional Requirements**
 
@@ -177,6 +188,7 @@ Today, shop workers and material managers lack a unified digital interface to ex
 | **4. Role-Based Export Access** | Office vs shop access control for export buttons, license type differentiation. | Enable role-appropriate access | Role-Based Export Access |
 | **5. Assembly Label Generation** | Label layout design, QR code generation, "Release to Shop" trigger, bulk/individual/on-demand printing workflows. | Bridge digital-to-physical | Assembly Label Generation, On-Demand Printing, Bulk Printing |
 | **6. Pipe Server Integration** | API data ingestion endpoint, data source redirection for WPs, authentication and rate limiting. | Streamline Pipe Server integration | Pipe Server API Integration |
+| **7. Random Length & Cut Tolerances** | "Add Random Length" action on BOM grid, tolerance storage per line item, adjusted length display, inclusion in cut list export. | Digitize export workflows | Random Length & Cut Tolerances |
 
 ### **3e. High-Level Acceptance Criteria**
 
@@ -190,6 +202,7 @@ Today, shop workers and material managers lack a unified digital interface to ex
 - Scanning a QR code on a printed label opens the browser directly to that assembly's 3D model view.
 - A user can select 5 of 50 assemblies via the search/scroll interface and print only those labels.
 - Pipe Server can call the API with a WP identifier and receive structured BOM data in the documented response format.
+- A user can select a BOM line item, click "Add Random Length," enter a tolerance (e.g., 6 inches), and see the adjusted length reflected in the grid and in the cut list CSV export.
 
 ---
 
@@ -218,6 +231,11 @@ Today, shop workers and material managers lack a unified digital interface to ex
   - Schedule view toggle (REQ-29)
   - Field-hidden columns for shop users (REQ-05)
   - Assembly tags in spool map (REQ-08)
+
+- **Phase 5 — Random Length (Sprint 9):**
+  - "Add Random Length" action on BOM grid (REQ-30 through REQ-34)
+  - Cut list export includes adjusted lengths
+  - Role-based edit vs read-only access for shop users
 
 ---
 
@@ -256,6 +274,7 @@ Today, shop workers and material managers lack a unified digital interface to ex
 - **Label reprinting:** If an assembly is modified after "Release to Shop," should labels be automatically regenerated or require manual reprinting?
 - **Offline QR access:** If a shop worker scans a QR code without internet connectivity, what fallback experience should be provided?
 - **Cut list sharing:** Should the platform support direct email/messaging of cut list CSVs, or is browser download sufficient for MVP?
+- **Random length in 3D model:** Does adding a random length tolerance need to be reflected in the 3D model visualization, or is a BOM data grid update sufficient for MVP?
 
 ### **5e. Source**
 

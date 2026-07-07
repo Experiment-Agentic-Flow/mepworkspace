@@ -285,9 +285,17 @@
               <h2>Feature Visibility</h2>
               <p class="section-description">Manage presets, deployment assignments, and local preview behavior</p>
             </div>
-            <modus-wc-badge [color]="featureVisibilityModeLabel() === 'External' ? 'warning' : 'success'" variant="filled">
-              {{ featureVisibilityModeLabel() }} Mode
-            </modus-wc-badge>
+            <div class="feature-visibility-section-actions">
+              @if (canUseFeatureVisibilityLocalOverrides) {
+                <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCopyCurrentFeatureVisibilityStateUrl()">
+                  <modus-wc-icon name="link" decorative size="sm"></modus-wc-icon>
+                  Copy Current State URL
+                </modus-wc-button>
+              }
+              <modus-wc-badge [color]="featureVisibilityModeLabel() === 'External' ? 'warning' : 'success'" variant="filled">
+                {{ featureVisibilityModeLabel() }} Mode
+              </modus-wc-badge>
+            </div>
           </div>
           <div class="settings-section">
             <div class="section-content preferences-form">
@@ -348,6 +356,29 @@
                         }
                       </div>
                       <div class="feature-visibility-preset-card-actions" (click)="$event.stopPropagation()">
+                        @if (canUseFeatureVisibilityLocalOverrides) {
+                          <modus-wc-dropdown-menu
+                            class="feature-visibility-share-dropdown"
+                            button-color="primary"
+                            button-size="xs"
+                            button-variant="borderless"
+                            menu-bordered
+                            menu-placement="bottom-end"
+                            menu-size="sm"
+                            menu-offset="8"
+                            button-aria-label="Share preset URL"
+                          >
+                            <div slot="button" class="feature-visibility-share-trigger">
+                              <modus-wc-icon name="link" size="sm" decorative></modus-wc-icon>
+                            </div>
+                            <div slot="menu" class="feature-visibility-share-menu">
+                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('local')" value="local" (itemSelect)="onSharePresetUrl(preset, 'local')"></modus-wc-menu-item>
+                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('dev')" value="dev" (itemSelect)="onSharePresetUrl(preset, 'dev')"></modus-wc-menu-item>
+                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('stg')" value="stg" (itemSelect)="onSharePresetUrl(preset, 'stg')"></modus-wc-menu-item>
+                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('prod')" value="prod" (itemSelect)="onSharePresetUrl(preset, 'prod')"></modus-wc-menu-item>
+                            </div>
+                          </modus-wc-dropdown-menu>
+                        }
                         <modus-wc-button shape="circle" variant="borderless" color="primary" size="xs" aria-label="Duplicate preset" (buttonClick)="onDuplicatePreset(preset)">
                           <i class="modus-icons">copy_content</i>
                         </modus-wc-button>
@@ -381,15 +412,31 @@
               @if (editingPreset(); as editing) {
                 <div class="feature-visibility-local-controls-label feature-visibility-local-controls-label--top">
                   <modus-wc-icon name="edit" decorative size="sm"></modus-wc-icon>
-                  <span>Editing: {{ editing.label }}</span>
+                  <span>Editing: {{ editingPresetLabel() || editing.label }}</span>
                   @if (editingPresetDeploymentDiffs().size > 0) {
                     <span class="feature-visibility-chip feature-visibility-chip--diff">
                       {{ editingPresetDeploymentDiffs().size }} unsaved changes
                     </span>
                   }
                 </div>
+                <div class="feature-visibility-create-grid feature-visibility-preset-metadata-grid">
+                  <modus-wc-text-input
+                    [value]="editingPresetLabel()"
+                    (valueChange)="onEditingPresetLabelChange($event)"
+                    placeholder="Display name"
+                    size="md"
+                    label="Label"
+                  ></modus-wc-text-input>
+                  <modus-wc-text-input
+                    [value]="editingPresetDescription()"
+                    (valueChange)="onEditingPresetDescriptionChange($event)"
+                    placeholder="Optional description"
+                    size="md"
+                    label="Description"
+                  ></modus-wc-text-input>
+                </div>
                 @for (group of featureVisibilityGroups(); track group.id) {
-                  @if (group.flags.length > 0 || group.variantGroups.length > 0) {
+                  @if (group.totalCount > 0) {
                     <div
                       class="visibility-group-header"
                       [class.visibility-group-header--scenario]="group.isScenarios"
@@ -400,7 +447,7 @@
                       @if (group.isScenarios) {
                         <modus-wc-icon name="science" decorative size="sm" class="visibility-group-scenario-icon"></modus-wc-icon>
                       }
-                      <span><strong>{{ group.label }}</strong> ({{ group.flags.length + group.variantGroups.length }})</span>
+                      <span><strong>{{ group.label }}</strong> ({{ group.totalCount }})</span>
                     </div>
                     @if (group.description && !isVisibilityGroupCollapsed(group.id)) {
                       <p class="visibility-group-description">{{ group.description }}</p>
@@ -434,6 +481,38 @@
                             (inputChange)="onToggleEditingPresetFlag(flag.key)"
                           ></modus-wc-switch>
                         </div>
+                      }
+                      @for (section of group.sections; track section.label) {
+                        <div class="visibility-section-label">{{ section.label }}</div>
+                        @for (flag of section.flags; track flag.key) {
+                          <div
+                            class="setting-row feature-visibility-row"
+                            [class.feature-visibility-row--child]="getFeatureVisibilityToggleDepth(flag.key) > 0"
+                            [style.--toggle-depth]="getFeatureVisibilityToggleDepth(flag.key)"
+                          >
+                            <div class="setting-info">
+                              <div class="feature-visibility-row-label">
+                                <modus-wc-input-label [attr.label-text]="flag.label" size="md"></modus-wc-input-label>
+                                @if (hasFeatureVisibilitySubToggles(flag.key)) {
+                                  <span class="feature-visibility-chip feature-visibility-chip--child">
+                                    {{ getFeatureVisibilitySubToggleCount(flag.key) }} sub-flags
+                                  </span>
+                                }
+                                @if (editingPresetDeploymentDiffs().has(flag.key)) {
+                                  <span class="feature-visibility-chip feature-visibility-chip--diff">changed</span>
+                                }
+                              </div>
+                              @if (flag.description) {
+                                <p class="feature-visibility-flag-description">{{ flag.description }}</p>
+                              }
+                            </div>
+                            <modus-wc-switch
+                              [value]="editingPresetOverrides()?.[flag.key] ?? false"
+                              [disabled]="!(editingPresetOverrides()?.[getFeatureVisibilityParentKey(flag.key) ?? ''] ?? true)"
+                              (inputChange)="onToggleEditingPresetFlag(flag.key)"
+                            ></modus-wc-switch>
+                          </div>
+                        }
                       }
                       @for (variantGroup of group.variantGroups; track variantGroup.label) {
                         <div class="feature-visibility-variant-group">
@@ -676,57 +755,14 @@
         <fabui-settings-routing-rules />
       }
 
+      <!-- Workflows Section -->
+      @if (activeSection() === 'workflows') {
+        <fabui-settings-workflows />
+      }
+
       <!-- Team Members Section -->
       @if (activeSection() === 'team-members') {
         <fabui-settings-team-members [workshops]="workshopsForFilter()" />
-      }
-
-      <!-- Workflows Section -->
-      @if (activeSection() === 'workflows') {
-        <div class="content-section">
-          <div class="section-title">
-            <div>
-              <h2>Workflows</h2>
-              <p class="section-description">Configure project workflows, approval processes, and task automation</p>
-            </div>
-          </div>
-          <div class="settings-section">
-            <div class="section-content">
-              <div class="notification-item">
-                <div class="notification-info">
-                  <modus-wc-input-label label-text="Enable Workflows" size="md"></modus-wc-input-label>
-                  <p class="notification-description">Activate workflow management for projects</p>
-                </div>
-                <modus-wc-switch [value]="workflowsEnabled" (inputChange)="onWorkflowsEnabledChange()">
-                </modus-wc-switch>
-              </div>
-
-              <div class="notification-item">
-                <div class="notification-info">
-                  <modus-wc-input-label label-text="Auto-Assign Tasks" size="md"></modus-wc-input-label>
-                  <p class="notification-description">Automatically assign tasks based on role and availability</p>
-                </div>
-                <modus-wc-switch [value]="autoAssignTasks" (inputChange)="onAutoAssignTasksChange()"> </modus-wc-switch>
-              </div>
-
-              <div class="notification-item">
-                <div class="notification-info">
-                  <modus-wc-input-label label-text="Require Approvals" size="md"></modus-wc-input-label>
-                  <p class="notification-description">Require manager approval for stage transitions</p>
-                </div>
-                <modus-wc-switch [value]="requireApprovals" (inputChange)="onRequireApprovalsChange()">
-                </modus-wc-switch>
-              </div>
-
-              <div class="form-group settings-mt-lg">
-                <p class="section-description settings-mb-md">
-                  Configure workflow stages, approval hierarchies, and automation rules. Coming soon: Visual workflow
-                  designer.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
       }
 
       <!-- Users Section -->
