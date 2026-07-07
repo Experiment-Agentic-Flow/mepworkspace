@@ -63,11 +63,14 @@ export class Viewer3DService {
       this.store.dispatch(Viewer3DActions.viewerReady({ apiVersion: controller.apiVersion }));
     };
 
+    // ALWAYS listen for `fab3d:ready`: the remote can replace its controller on the
+    // same element (any internal re-initialization) and signals it with a new ready
+    // event. bind() is safe to re-run — it re-emits ready$ and re-dispatches
+    // viewerReady for the replacement controller.
+    this.addListener(FAB3D_EVENTS.ready, bind);
     // The controller may already be attached if `fab3d:ready` fired before attach().
     if (element.fab3dApi) {
       bind();
-    } else {
-      this.addListener(FAB3D_EVENTS.ready, bind);
     }
 
     this.addListener(FAB3D_EVENTS.selectionChanged, (event) => {
