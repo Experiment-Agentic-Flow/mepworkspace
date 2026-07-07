@@ -229,6 +229,32 @@ describe('LcMessageProtocolProvider', () => {
     expect(removeEventListener).toHaveBeenCalledWith('message', listener);
   });
 
+  it('should ignore webview message events that do not match LC payload shape', () => {
+    const addEventListener = jest.fn();
+    const removeEventListener = jest.fn();
+
+    (window as any).chrome = {
+      webview: {
+        postMessage: jest.fn(),
+        addEventListener,
+        removeEventListener,
+      },
+    };
+
+    provider.webViewMessageEnabled.set(true);
+    const protocol = provider.protocol();
+
+    const dispose = protocol.addMessageHandler();
+    const listener = addEventListener.mock.calls[0][1] as EventListener;
+
+    listener({ data: { api: 'some-other-api', message: { any: 'payload' } } } as MessageEvent);
+
+    expect(livecountMessageHandler.handle).not.toHaveBeenCalled();
+
+    dispose();
+    expect(removeEventListener).toHaveBeenCalledWith('message', listener);
+  });
+
   it('should initialize web view message as disabled on login without reading session storage', () => {
     findHubSpy.mockRestore();
     TestBed.resetTestingModule();
