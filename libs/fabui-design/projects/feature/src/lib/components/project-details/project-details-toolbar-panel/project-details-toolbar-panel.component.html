@@ -14,6 +14,7 @@
   } @else if (activeView() === 'filters') {
     <fabui-work-packages-filter-panel-content
       [currentFilter]="wpCurrentFilter()"
+      [filterScope]="'project-' + wpProjectId()"
       [hideProjectFilter]="true"
       (filterChange)="wpFilterChange.emit($event)"
       (closeRequested)="close()"

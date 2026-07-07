@@ -90,6 +90,7 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
           isRequiredRule: hasMultipleSources && !hasFormula,
           canDelete: !hasSource,
           requiresDeleteConfirmation: !hasSource && hasFormula,
+          canTogglePk: hasSource,
         };
       });
     const added = this.addedRows().map((r) => ({
@@ -100,6 +101,7 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
       isPrimaryKey: false,
       canDelete: true,
       requiresDeleteConfirmation: false,
+      canTogglePk: false,
     }));
     const rows = [...serverRows, ...added].map((calculation) => ({
       ...calculation,

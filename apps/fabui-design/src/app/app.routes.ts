@@ -143,6 +143,23 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'workshop-overview',
+    loadComponent: () =>
+      import('@hcworkspace/fabui-design/work-packages/feature').then((m) => m.WorkshopOverviewPageComponent),
+    canActivate: [...appAuthGuards, canActivateFeature('workshopOverview')],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+      menuItemIds: ['workshopOverview'],
+    },
+  },
+  {
     path: 'shop',
     loadComponent: () => import('@hcworkspace/fabui-design/shop-floor/feature').then((m) => m.ShopFloorPageComponent),
     canActivate: [...appAuthGuards, canActivateFeature('shopFloor')],
