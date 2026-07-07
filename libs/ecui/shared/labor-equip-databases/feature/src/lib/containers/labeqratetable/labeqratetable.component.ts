@@ -37,7 +37,6 @@ import {
   FindCommandNames,
   FindState,
   PanelToolbarItem,
-  TextInputLogic,
   ViewTableRowsChangedReason,
   TextInputValidator,
   SidePanelComponent,
@@ -52,15 +51,11 @@ import {
   ViewSelection,
   TitleBarService,
   TitleBarMode,
-  TextInputLogicMode,
   PrimaryButtonComponent,
   IconButtonComponent,
-  TabsComponent,
-  InputLabelComponent,
   PanelToolbarComponent,
   SpinnerComponent,
   StatusBarComponent,
-  TabComponent,
 } from '@hcworkspace/ecui/ui-common';
 import {
   CommandRouter,
@@ -145,10 +140,7 @@ export enum PtbItemNames {
     LabEqRateTableInfoComponent,
     TradePieceListSidePanelComponent,
     LabEqBaseRateColumnRowComponent,
-    TabsComponent,
-    TabComponent,
     LabEqUserRateColumnRowComponent,
-    InputLabelComponent,
     PanelToolbarComponent,
     StatusBarComponent,
     BsComponentModalComponent,
@@ -198,10 +190,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   //Toggle between showing percent columns as percent or amount
   protected readonly showPercentColumnsAs = signal<ShowCustomColumnType>(ShowCustomColumnType.Percent);
   protected readonly isShowingAsPercent = computed(() => this.showPercentColumnsAs() === ShowCustomColumnType.Percent);
-  protected readonly isCellTabReadOnly = signal<boolean>(false);
 
-  setActiveTabIndex = -1;
-  backgroundColor = '#FFFFFF';
   uniqueNames = [];
   isAddedOrDeleted: boolean;
 
@@ -267,7 +256,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   // For canDeactivate
   promptSaveSubject = new EventEmitter<boolean>();
 
-  valueAmountLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
   readonly rateTableNameInputId = 'rate-table-name';
   readonly baseRateNameInputIdPrefix = 'base-rate-name-';
 
@@ -285,9 +273,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => '';
   public undoRedoStack = new UndoRedoStack();
   private undoRedoActiveEntryChangedSubject: Subscription;
-
-  selectedMemberRow: ViewRow;
-  selectedRateColumn: ColumnInfo;
 
   protected rateTablesDropListChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
     if (fieldName === FieldPath.nameof<LabEqRateTableDto>('id')) {
@@ -679,8 +664,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.updateToolbarButtonTooltips(undefined);
 
-    this.valueAmountLogic.localeChanged();
-
     //this.changeHelper.languageChanged();
   }
 
@@ -759,16 +742,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   createUserRateColumnInfo(index: number, userRateColumnName?: string, userRateColumn?: UserRateColumn): ViewColumnInfo {
     const isPercent = userRateColumn?.valueType === LabEqUserRateColumnType.Percent;
-    // For percent-type columns, ALWAYS bind to `value` regardless of radio-button state.
-    // formatFieldValue in the ViewRecManager handles display-mode switching.
+    // Percent-type columns always bind to `value`; formatFieldValue in the ViewRecManager
+    // handles switching between percent display and dollar-amount display.
+    // Amount-type columns always bind to `amount` — the toggle does not affect them.
     const memberField = isPercent
       ? FieldPath.nameof<MemberUserRate>('value')
-      : (this.isShowingAsPercent()
-          ? FieldPath.nameof<MemberUserRate>('value')
-          : FieldPath.nameof<MemberUserRate>('amount'));
+      : FieldPath.nameof<MemberUserRate>('amount');
     const format = isPercent
       ? 'N2'   // % symbol is appended by formatFieldValue; raw number stored
-      : (this.isShowingAsPercent() ? 'N2' : 'C2');
+      : 'C2';
     const fieldName =
       FieldPath.nameof<LabEqRateTableMemberRow>('memberUserRates') +
       '[' +
@@ -1624,45 +1606,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }, 1);
   }
 
-  gridCellClicked(event: { event: MouseEvent | KeyboardEvent; rowIndex: number; columnIndex: number }) {
-    this.valueAmountLogic.setInitialValue('');
-    const row = this.viewState.getRowAtIndex(event.rowIndex);
-    const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
-    let memberItem: LabEqRateTableMemberRow;
-
-    if (ViewRow.isDataItemRow(row)) {
-      memberItem = row.dataItem as LabEqRateTableMemberRow;
-    }
-    this.selectedMemberRow = row;
-    this.selectedRateColumn = columnInfo;
-
-    if (row && columnInfo && memberItem) {
-      const selection = this.viewState.getSelection();
-      const selectedCellIsUserRateColumn = this.userRateColumnRows.find((i) => i.name === columnInfo.fieldDisplayName);
-      let memberUserRate: MemberUserRate;
-      if (memberItem && memberItem.memberUserRates && selectedCellIsUserRateColumn) {
-        memberUserRate = memberItem.memberUserRates.find((i) => i.userRateColumnId === selectedCellIsUserRateColumn.id);
-      }
-      // Determine if Cell tab should be read-only (block when Column Percent ≠ 0)
-      const urCol = selectedCellIsUserRateColumn?.userRateColumn;
-      const columnPercentNonZero =
-        urCol?.valueType === LabEqUserRateColumnType.Percent &&
-        urCol?.applyToEntireColumn === true &&
-        (urCol?.value ?? 0) !== 0;
-      this.isCellTabReadOnly.set(!!columnPercentNonZero);
-
-      if (selection.isSingleCell && selectedCellIsUserRateColumn) {
-        this.selectPanelTooblarItem(PtbItemNames.UserRates);
-        this.setActiveTabIndex = 1;
-        if (memberUserRate) {
-          const value = memberUserRate.value;
-          this.valueAmountLogic.setInitialValue(value ? value : '');
-        } else {
-          this.valueAmountLogic.setInitialValue('');
-        }
-      }
-    }
-  }
+  gridCellClicked(event: { event: MouseEvent | KeyboardEvent; rowIndex: number; columnIndex: number }) {}
 
   gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {}
 
@@ -1968,43 +1912,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       .replace('[[index]]', index.toString());
   }
 
-  changedValueOrAmount() {
-    const newValue = this.valueAmountLogic.floatingPointValue;
-    if (this.valueAmountLogic.hasChanges && !this.valueAmountLogic.hasError) {
-      const selectedCellIsUserRateColumn = this.userRateColumnRows.find(
-        (i) => i.name === this.selectedRateColumn.fieldDisplayName
-      );
-      const memberItem = this.selectedMemberRow.dataItem as LabEqRateTableMemberRow;
-      if (selectedCellIsUserRateColumn.userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
-        let memberUserRate = memberItem.memberUserRates.find(
-          (i) => i.userRateColumnId === selectedCellIsUserRateColumn?.id
-        );
-        if (memberUserRate) {
-          memberItem.memberDto.memberUserRates.find(
-            (x) => x.userRateColumnId === memberUserRate.userRateColumnId
-          ).value = newValue;
-          let indexOfSelectedUserRateColumn = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
-          let fieldname = this.fieldName(
-            'fieldName',
-            typeof indexOfSelectedUserRateColumn === 'number' ? indexOfSelectedUserRateColumn : 0
-          );
-          this.viewRecManager.fieldWasChanged(memberItem, fieldname, newValue, ChangeMethod.Unknown);
-        } else {
-          if (memberItem && memberItem.isNewItem) {
-            let index = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
-            let memberUserRates = new MemberUserRate();
-            memberUserRates.userRateColumnId = selectedCellIsUserRateColumn.id;
-            memberUserRates.value = newValue;
-            memberUserRates.amount = 0;
-            memberItem.memberDto.memberUserRates[index] = memberUserRates;
-            this.viewRecManager.updateRateTableMember(memberItem);
-          }
-        }
-      } else {
-        return;
-      }
-    }
-  }
+
 
   changeBaseRateColumnName(baseRateColumnRow: BaseRateColumnRow, oldValue: string) {
     const newName = baseRateColumnRow.nameLogic.value.trim();
