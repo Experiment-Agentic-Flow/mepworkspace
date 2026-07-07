@@ -195,6 +195,12 @@ export interface Fab3DEventDetailMap {
 // ------------------- Auth events (cross-cutting, via `document`) -------------
 // Reuses the civil-3d-viewer / shared token-refresh pattern, fab-namespaced.
 
+/**
+ * @deprecated Unimplemented by both host and remote, and no implementation is
+ * planned. Token refresh is handled via the element's `authToken` property: the
+ * host re-binds it on refresh and the remote reads it per request. Scheduled for
+ * removal in contract v2.0.0.
+ */
 export const FAB3D_AUTH_EVENTS = {
   /** remote -> host: a request failed auth; host should refresh and reply with `newAccessToken`. */
   viewerMessage: 'fab3dviewer:message',
@@ -202,9 +208,11 @@ export const FAB3D_AUTH_EVENTS = {
   newAccessToken: 'newAccessToken',
 } as const;
 
+/** @deprecated See {@link FAB3D_AUTH_EVENTS}. Scheduled for removal in v2.0.0. */
 export interface Fab3DViewerMessageDetail {
   type: 'auth_fail';
 }
+/** @deprecated See {@link FAB3D_AUTH_EVENTS}. Scheduled for removal in v2.0.0. */
 export interface Fab3DNewAccessTokenDetail {
   // eslint-disable-next-line @typescript-eslint/naming-convention -- wire-compatible with existing civil/shared pattern
   access_token: string;
