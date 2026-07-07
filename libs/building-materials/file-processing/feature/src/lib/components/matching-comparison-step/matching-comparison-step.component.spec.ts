@@ -326,17 +326,6 @@ describe('MatchingComparisonStepComponent', () => {
       expect(component.panelOpen()).toBe(false);
     });
 
-    it('should return without updating signals when row status is not Updated', () => {
-      component.onRowClick({
-        rowType: 'data',
-        rowIndex: 0,
-        data: { status: ComparisonProductStatus.New },
-      } as RowClickEvent);
-
-      expect(component.selectedRowIndex()).toBeNull();
-      expect(component.panelOpen()).toBe(false);
-    });
-
     it('should return without updating signals for Unchanged row status', () => {
       component.onRowClick({
         rowType: 'data',
@@ -361,11 +350,24 @@ describe('MatchingComparisonStepComponent', () => {
       expect(component.panelOpen()).toBe(true);
     });
 
-    it('should not set selectedRow for non-Updated row', () => {
+    it('should set selectedRowIndex, selectedRow, and open panel for New data row', () => {
+      // Arrange
+      const rowData = { status: ComparisonProductStatus.New };
+
+      // Act
+      component.onRowClick({ rowType: 'data', rowIndex: 0, data: rowData } as RowClickEvent);
+
+      // Assert
+      expect(component.selectedRowIndex()).toBe(0);
+      expect(component.selectedRow()).toBe(rowData);
+      expect(component.panelOpen()).toBe(true);
+    });
+
+    it('should not set selectedRow for Unchanged row', () => {
       component.onRowClick({
         rowType: 'data',
-        rowIndex: 0,
-        data: { status: ComparisonProductStatus.New },
+        rowIndex: 2,
+        data: { status: ComparisonProductStatus.Unchanged },
       } as RowClickEvent);
 
       expect(component.selectedRow()).toBeNull();
@@ -392,6 +394,18 @@ describe('MatchingComparisonStepComponent', () => {
       expect(component.panelOpen()).toBe(false);
       expect(component.selectedRowIndex()).toBeNull();
       expect(component.selectedRow()).toBeNull();
+    });
+  });
+
+  describe('panelWidth', () => {
+    it('should initialize to 580', () => {
+      expect(component.panelWidth()).toBe(580);
+    });
+
+    it('should update to the new value when set', () => {
+      component.panelWidth.set(700);
+
+      expect(component.panelWidth()).toBe(700);
     });
   });
 
@@ -624,9 +638,9 @@ describe('MatchingComparisonStepComponent', () => {
       await loadPromise;
     });
 
-    describe('changedRowIndexes', () => {
-      it('should return only indexes of Updated rows', () => {
-        expect(component.changedRowIndexes()).toEqual([1]);
+    describe('navigableRowIndexes', () => {
+      it('should return indexes of Updated and New rows', () => {
+        expect(component.navigableRowIndexes()).toEqual([0, 1]);
       });
     });
 
@@ -667,6 +681,27 @@ describe('MatchingComparisonStepComponent', () => {
 
         expect(component.panelChangeRows()).toEqual([{ column: 'fieldA', before: 'oldA', after: 'newA' }]);
       });
+
+      it('should return all attributes passing beforeValue through for New rows', () => {
+        // Arrange
+        component.selectedRow.set({
+          status: ComparisonProductStatus.New,
+          changesCount: 0,
+          changedFields: new Set(),
+          beforeValues: {},
+          attributes: [
+            { name: 'fieldA', afterValue: 'a1', beforeValue: '', changed: false },
+            { name: 'fieldB', afterValue: '', beforeValue: '', changed: false },
+            { name: 'fieldC', afterValue: 'c1', beforeValue: 'existingValue', changed: false },
+          ],
+        } as any);
+
+        expect(component.panelChangeRows()).toEqual([
+          { column: 'fieldA', before: '', after: 'a1' },
+          { column: 'fieldB', before: '', after: '' },
+          { column: 'fieldC', before: 'existingValue', after: 'c1' },
+        ]);
+      });
     });
 
     describe('isPrevDisabled', () => {
@@ -674,8 +709,8 @@ describe('MatchingComparisonStepComponent', () => {
         expect(component.isPrevDisabled()).toBe(true);
       });
 
-      it('should be true when at the first Changed row (position 0)', () => {
-        component.selectedRowIndex.set(1);
+      it('should be true when at the first navigable row (position 0)', () => {
+        component.selectedRowIndex.set(0); // New item is now the first navigable row
 
         expect(component.isPrevDisabled()).toBe(true);
       });
@@ -701,9 +736,9 @@ describe('MatchingComparisonStepComponent', () => {
       await loadPromise;
     });
 
-    describe('changedRowIndexes', () => {
+    describe('navigableRowIndexes', () => {
       it('should return all Updated row indexes', () => {
-        expect(component.changedRowIndexes()).toEqual([0, 1, 2]);
+        expect(component.navigableRowIndexes()).toEqual([0, 1, 2]);
       });
     });
 
