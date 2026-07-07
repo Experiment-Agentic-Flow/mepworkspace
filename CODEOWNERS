@@ -172,6 +172,7 @@ libs/shared/user-profile/                           @@Beethoven
 libs/shared/user-interface/                         @@EstimationMepGroup
 libs/shared/user-interface/icons/                   @@PinkPanther
 libs/shared/user-interface/mep-tree/                @@Atom
+libs/shared/user-interface/segmented-toggle-button/ @@Phoenix
 libs/shared/utilities/                              @@EstimationMepGroup
 libs/shared/utilities/broadcast-channel/            @@Beethoven
 libs/shared/utilities/download/                     @@PinkPanther
