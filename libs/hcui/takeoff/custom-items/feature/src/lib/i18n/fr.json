@@ -1,8 +1,8 @@
 {
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez d'abord une ligne",
-  "itemDescriptionAndSizeMustBeUnique": "La combinaison de la description de l'article et de la dimension doit être unique. Veuillez entrer une description de l'article ou une dimension différente",
-  "itemDescriptionAndSizeMustBeUniqueShort": "La combinaison de la description et de la dimension doit être unique",
+  "itemDescriptionAndSizeMustBeUnique": "La description de l'article doit être unique. Veuillez saisir une description d'article différente",
+  "itemDescriptionAndSizeMustBeUniqueShort": "La description de l'article doit être unique",
   "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
   "itemDescriptionRequired": "La description est requise",
   "priceValidationMessage": "Prix net défini doit être un nombre supérieur ou égal à 0.00",
