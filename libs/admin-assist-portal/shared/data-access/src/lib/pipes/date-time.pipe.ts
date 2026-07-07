@@ -1,13 +1,13 @@
 import { PipeTransform, Pipe } from '@angular/core';
-import dayjs from 'dayjs';
-import duration from 'dayjs/plugin/duration';
+import * as dayjs from 'dayjs';
+import * as duration from 'dayjs/plugin/duration';
 
-dayjs?.extend(duration as any);
+dayjs.extend(duration as any);
 
 @Pipe({ name: 'customTimeFormat', standalone: false })
 export class CustomTimeFormatPipe implements PipeTransform {
   transform(seconds: number): string {
-    const time = dayjs?.duration(seconds, 'seconds');
+    const time = dayjs.duration(seconds, 'seconds');
     const days = Math.floor(time.asDays());
     const hours = time.hours();
 
