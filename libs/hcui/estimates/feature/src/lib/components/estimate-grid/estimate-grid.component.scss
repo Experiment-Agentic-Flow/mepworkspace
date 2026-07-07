@@ -1,5 +1,9 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+[data-product-id='estimatesFromProject'] {
+  height: 100%;
+}
+
 .centeredMessageCardContainer {
   display: flex;
   align-items: center;
