@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, isDevMode } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { BehaviorSubject, filter, firstValueFrom } from 'rxjs';
 import { Viewer3DActions } from './+state/viewer-3d.actions';
@@ -143,72 +143,83 @@ export class Viewer3DService {
     );
   }
 
-  // -- command pass-throughs (no-op until ready); each logs the send --
-  initialize(params: Fab3DInitParams): void {
-    this.logCmd('initialize', params);
-    this.controller?.initialize(params);
+  // -- command pass-throughs --
+
+  /**
+   * Send a command to the bound controller.
+   *
+   * Commands issued while no controller is bound - before the remote signals
+   * ready, or after detach() / fab3d:disposed - are DROPPED by design (logged in
+   * dev builds); consumers must gate command dispatches on Viewer3DFacade.ready$.
+   *
+   * Failures are logged, never thrown: the contract's best-effort semantics
+   * already swallow unknown refs, so a rejection here is an engine-level problem
+   * worth a console warning but not a host crash.
+   */
+  private send(name: string, args: unknown[], invoke: (controller: Fab3DViewerController) => unknown): void {
+    this.logCmd(name, ...args);
+    const controller = this.controller;
+    if (!controller) return;
+    try {
+      void Promise.resolve(invoke(controller)).catch((error: unknown) => {
+        console.warn(`[Viewer3D] command ${name} failed`, error);
+      });
+    } catch (error) {
+      console.warn(`[Viewer3D] command ${name} failed`, error);
+    }
   }
 
+  initialize(params: Fab3DInitParams): void {
+    this.send('initialize', [params], (c) => c.initialize(params));
+  }
   setSelection(refs: Fab3DGuidRef[]): void {
-    this.logCmd('setSelection', refs);
-    this.controller?.setSelection(refs);
+    this.send('setSelection', [refs], (c) => c.setSelection(refs));
   }
   addToSelection(refs: Fab3DGuidRef[]): void {
-    this.logCmd('addToSelection', refs);
-    this.controller?.addToSelection(refs);
+    this.send('addToSelection', [refs], (c) => c.addToSelection(refs));
   }
   clearSelection(): void {
-    this.logCmd('clearSelection');
-    this.controller?.clearSelection();
+    this.send('clearSelection', [], (c) => c.clearSelection());
   }
   colorize(refs: Fab3DGuidRef[], material: Fab3DMaterial): void {
-    this.logCmd('colorize', refs, material);
-    void this.controller?.colorize(refs, material);
+    this.send('colorize', [refs, material], (c) => c.colorize(refs, material));
   }
   resetColors(refs: Fab3DGuidRef[]): void {
-    this.logCmd('resetColors', refs);
-    void this.controller?.resetColors(refs);
+    this.send('resetColors', [refs], (c) => c.resetColors(refs));
   }
   resetAllColors(): void {
-    this.logCmd('resetAllColors');
-    void this.controller?.resetAllColors();
+    this.send('resetAllColors', [], (c) => c.resetAllColors());
   }
   setVisibility(refs: Fab3DGuidRef[], visible: boolean): void {
-    this.logCmd('setVisibility', refs, visible);
-    void this.controller?.setVisibility(refs, visible);
+    this.send('setVisibility', [refs, visible], (c) => c.setVisibility(refs, visible));
   }
   setModelOpacity(modelId: Fab3DModelId, opacity: number): void {
-    this.logCmd('setModelOpacity', modelId, opacity);
-    void this.controller?.setModelOpacity(modelId, opacity);
+    this.send('setModelOpacity', [modelId, opacity], (c) => c.setModelOpacity(modelId, opacity));
   }
   loadModel(modelId: Fab3DModelId): void {
-    this.logCmd('loadModel', modelId);
-    void this.controller?.loadModel(modelId);
+    this.send('loadModel', [modelId], (c) => c.loadModel(modelId));
   }
   unloadModel(modelId: Fab3DModelId): void {
-    this.logCmd('unloadModel', modelId);
-    void this.controller?.unloadModel(modelId);
+    this.send('unloadModel', [modelId], (c) => c.unloadModel(modelId));
   }
   fitToView(target?: Fab3DModelId | Fab3DGuidRef[]): void {
-    this.logCmd('fitToView', target);
-    void this.controller?.fitToView(target);
+    this.send('fitToView', [target], (c) => c.fitToView(target));
   }
   fitToSelection(): void {
-    this.logCmd('fitToSelection');
-    void this.controller?.fitToSelection();
+    this.send('fitToSelection', [], (c) => c.fitToSelection());
   }
   getProperties(modelId: Fab3DModelId, guid: Fab3DGuid): Promise<unknown> | undefined {
     this.logCmd('getProperties', modelId, guid);
     return this.controller?.getProperties(modelId, guid);
   }
 
-  // -- dev instrumentation --
+  // -- dev instrumentation (silent in production builds) --
   private logCmd(name: string, ...args: unknown[]): void {
-    console.log(`[fab3d] cmd ${name} ->`, ...args);
+    if (isDevMode()) console.log(`[fab3d] cmd ${name} ->`, ...args);
   }
 
   private logEvent(name: string, detail?: unknown): void {
-    console.log(`[fab3d] event ${name} received`, detail);
+    if (isDevMode()) console.log(`[fab3d] event ${name} received`, detail);
   }
 
   private addListener(type: string, listener: EventListener): void {

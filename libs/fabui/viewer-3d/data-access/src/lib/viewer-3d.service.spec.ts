@@ -629,4 +629,43 @@ describe('Viewer3DService', () => {
       expect(service.getProperties('m1', 'guid-abc')).toBeUndefined();
     });
   });
+
+  // -------------------------------------------------------------------------
+  // Command failure handling
+  // -------------------------------------------------------------------------
+
+  describe('command failure handling', () => {
+    let controller: jest.Mocked<Fab3DViewerController>;
+    let warnSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      controller = createMockController();
+      const { element } = createMockElement(controller);
+      service.attach(element);
+    });
+
+    it('should log (not throw) when an async command rejects', async () => {
+      // Arrange
+      controller.colorize.mockRejectedValue(new Error('engine exploded'));
+
+      // Act
+      service.colorize([{ modelId: 'm1', guids: ['g1'] }], { color: '#FF0000' });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Assert — rejection swallowed and surfaced as a warning
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('colorize failed'), expect.any(Error));
+    });
+
+    it('should log (not throw) when a command throws synchronously', () => {
+      // Arrange
+      controller.clearSelection.mockImplementation(() => {
+        throw new Error('sync boom');
+      });
+
+      // Act / Assert
+      expect(() => service.clearSelection()).not.toThrow();
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('clearSelection failed'), expect.any(Error));
+    });
+  });
 });
