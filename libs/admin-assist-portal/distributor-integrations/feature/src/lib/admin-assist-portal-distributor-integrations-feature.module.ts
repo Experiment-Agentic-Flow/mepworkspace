@@ -21,6 +21,7 @@ import { ActionCellTemplateComponent } from './components/update-history-grid/te
 import { EditedByCellTemplateComponent } from './components/update-history-grid/templates/edited-by-cell-template.component';
 import { DateCellTemplateComponent } from './components/update-history-grid/templates/date-cell-template.component';
 import { WorkflowTransitionModalComponent } from './components/workflow-transition-modal/workflow-transition-modal.component';
+import { AdminAssistPortalSharedDataAccessModule } from '@hcworkspace/admin-assist-portal/shared/data-access';
 
 export const distributorIntegrationsFeatureRoutes: Routes = [
   {
@@ -38,6 +39,7 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
     DxTemplateModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepGridModule,
+    AdminAssistPortalSharedDataAccessModule,
     AdminAssistPortalSharedFeatureModule,
     AdminAssistPortalDistributorIntegrationsDataAccessModule,
     RouterModule.forChild(distributorIntegrationsFeatureRoutes)
