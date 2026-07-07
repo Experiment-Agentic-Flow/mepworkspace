@@ -40,8 +40,8 @@ import { erpRegistrationReducer } from "./+state/erp-registration/erp-registrati
 import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registration.effects";
 import { distributorOnboardingReducer } from "./+state/distributor-onboarding/distributor-onboarding.reducer";
 import { DistributorOnboardingEffects } from "./+state/distributor-onboarding/distributor-onboarding.effects";
-import { IntegratedDistributorsStateServiceInterface } from "@hcworkspace/admin-assist-portal/integrated-distributors/feature";
-import { DistributorIntegrationsStateServiceInterface } from "@hcworkspace/admin-assist-portal/distributor-integrations/feature";
+import { AdminAssistPortalIntegratedDistributorsFeatureModule, IntegratedDistributorsStateServiceInterface } from "@hcworkspace/admin-assist-portal/integrated-distributors/feature";
+import { AdminAssistPortalDistributorIntegrationsFeatureModule, DistributorIntegrationsStateServiceInterface } from "@hcworkspace/admin-assist-portal/distributor-integrations/feature";
 
 @NgModule({
   declarations: [AppComponent],
@@ -121,12 +121,13 @@ import { DistributorIntegrationsStateServiceInterface } from "@hcworkspace/admin
     TranslocoModule,
     TranslocoLocaleModule,
     BrowserAnimationsModule,
-    AdminAssistPortalSharedFeatureModule,
     AdminAssistPortalTransitionFeatureModule,
     AdminAssistPortalLoginFeatureModule,
     AdminAssistPortalHomeFeatureModule,
     AdminAssistPortalBranchSearchFeatureModule,
-    AdminAssistPortalBranchConfigFeatureModule
+    AdminAssistPortalBranchConfigFeatureModule,
+    AdminAssistPortalDistributorIntegrationsFeatureModule,
+    AdminAssistPortalIntegratedDistributorsFeatureModule
   ],
   bootstrap: [AppComponent],
 })
