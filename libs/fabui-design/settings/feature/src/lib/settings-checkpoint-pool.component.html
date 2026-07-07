@@ -1,0 +1,54 @@
+<div class="checkpoint-pool">
+  <div class="checkpoint-list">
+    @for (checkpoint of pool.sortedCheckpoints(); track checkpoint.id) {
+      <div class="checkpoint-row" [class.is-disabled]="!checkpoint.isEnabled">
+        <div class="checkpoint-main">
+          <span class="checkpoint-name">{{ checkpoint.name }}</span>
+          <span
+            class="dept-pill"
+            [class.dept-fab]="checkpoint.department === 'Fabrication'"
+            [class.dept-ship]="checkpoint.department === 'Shipping'"
+            [class.dept-field]="checkpoint.department === 'Field'"
+          >
+            {{ departmentLabels[checkpoint.department] }}
+          </span>
+          @if (checkpoint.isDefault) {
+            <span class="default-tag">Default</span>
+          }
+        </div>
+        <div class="checkpoint-actions">
+          <modus-wc-select
+            class="dept-select"
+            [options]="departmentOptions"
+            [value]="checkpoint.department"
+            size="sm"
+            (inputChange)="onDepartmentChange(checkpoint.id, $event)"
+          ></modus-wc-select>
+          <modus-wc-switch
+            [value]="checkpoint.isEnabled"
+            (inputChange)="onToggleEnabled(checkpoint.id, !checkpoint.isEnabled)"
+          ></modus-wc-switch>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="add-checkpoint">
+    <span class="add-label">Add checkpoint</span>
+    <div class="add-checkpoint-row">
+      <modus-wc-text-input
+        [value]="newCheckpointName"
+        placeholder="Checkpoint name"
+        size="md"
+        (valueChange)="newCheckpointName = $any($event).detail ?? $any($event).target?.value ?? ''"
+      ></modus-wc-text-input>
+      <modus-wc-select
+        [options]="departmentOptions"
+        [value]="newCheckpointDepartment"
+        size="md"
+        (inputChange)="onNewDepartmentChange($event)"
+      ></modus-wc-select>
+      <modus-wc-button color="primary" size="md" (buttonClick)="onAddCheckpoint()">Add</modus-wc-button>
+    </div>
+  </div>
+</div>

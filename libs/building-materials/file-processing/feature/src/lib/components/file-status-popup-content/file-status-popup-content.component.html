@@ -1,6 +1,6 @@
 <div class="status-popup-content d-flex flex-column">
   @for (step of file().steps; track step.name) {
-    <modus-wc-tooltip [content]="getStepTooltip(step)" position="right">
+    <modus-wc-tooltip [content]="step | fileJobStatusTooltip" position="right">
       <div [class]="'step-row d-flex ' + (step.status?.toLowerCase() || '')" (click)="onStepClick(step)">
         <modus-wc-icon
           custom-class="mr-2"

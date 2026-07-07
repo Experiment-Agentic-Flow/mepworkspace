@@ -28,4 +28,18 @@ export class WorkPackageWorkAreasCellComponent {
     const workArea = this.workAreas().find((wa) => wa.slug === slug);
     return workArea?.name || slug;
   }
+
+  getWorkAreaColor(slug: string): string | null {
+    const workArea = this.workAreas().find((wa) => wa.slug === slug);
+    return workArea?.color ?? null;
+  }
+
+  getWorkAreaBgColor(slug: string): string {
+    const color = this.getWorkAreaColor(slug);
+    if (!color) return 'transparent';
+    const r = parseInt(color.slice(1, 3), 16);
+    const g = parseInt(color.slice(3, 5), 16);
+    const b = parseInt(color.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, 0.12)`;
+  }
 }

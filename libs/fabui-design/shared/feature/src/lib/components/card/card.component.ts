@@ -78,7 +78,9 @@ export class CardComponent implements AfterViewInit, OnDestroy {
     if (!statusText) return 'tertiary';
     const status = statusText.toLowerCase();
     if (status.includes('complete') || status.includes('delivered')) return 'success';
-    if (status.includes('active') || status.includes('progress')) return 'primary';
+    if (status.includes('released')) return 'primary';
+    if (status.includes('ready for fab') || status.includes('ready')) return 'tertiary';
+    if (status.includes('active') || status.includes('progress')) return 'warning';
     if (status.includes('hold') || status.includes('pending')) return 'warning';
     if (status.includes('cancel') || status.includes('error')) return 'danger';
     if (status.includes('planning') || status.includes('draft')) return 'secondary';
