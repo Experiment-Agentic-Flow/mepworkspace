@@ -373,7 +373,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     }
   }
 
-  createTransitionStep(transitionId: string, integrationId: string, nextStep = TransitionStepStatusEnum.ProductFileValidation, ) {
+  createTransitionStep(transitionId: string, integrationId: string, nextStep = TransitionStepStatusEnum.ProductFileValidation) {
     const request = {
       transitionId: transitionId,
       transitionStepStatus: nextStep,
