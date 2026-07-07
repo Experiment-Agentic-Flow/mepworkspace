@@ -196,8 +196,8 @@ export class Viewer3DService {
   setModelOpacity(modelId: Fab3DModelId, opacity: number): void {
     this.send('setModelOpacity', [modelId, opacity], (c) => c.setModelOpacity(modelId, opacity));
   }
-  loadModel(modelId: Fab3DModelId): void {
-    this.send('loadModel', [modelId], (c) => c.loadModel(modelId));
+  loadModel(modelId: Fab3DModelId, opts?: { fitToView?: boolean }): void {
+    this.send('loadModel', [modelId, opts], (c) => c.loadModel(modelId, opts));
   }
   unloadModel(modelId: Fab3DModelId): void {
     this.send('unloadModel', [modelId], (c) => c.unloadModel(modelId));

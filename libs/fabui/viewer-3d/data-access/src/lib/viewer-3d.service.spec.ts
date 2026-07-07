@@ -571,7 +571,12 @@ describe('Viewer3DService', () => {
 
     it('loadModel() should call controller.loadModel with modelId', () => {
       service.loadModel('m1');
-      expect(controller.loadModel).toHaveBeenCalledWith('m1');
+      expect(controller.loadModel).toHaveBeenCalledWith('m1', undefined);
+    });
+
+    it('loadModel() should forward fitToView opts to the controller', () => {
+      service.loadModel('m1', { fitToView: true });
+      expect(controller.loadModel).toHaveBeenCalledWith('m1', { fitToView: true });
     });
 
     it('unloadModel() should call controller.unloadModel with modelId', () => {

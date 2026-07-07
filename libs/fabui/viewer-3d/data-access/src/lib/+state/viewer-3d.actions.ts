@@ -20,7 +20,7 @@ export const Viewer3DActions = createActionGroup({
     'Reset All Colors': emptyProps(),
     'Set Visibility': props<{ refs: Fab3DGuidRef[]; visible: boolean }>(),
     'Set Model Opacity': props<{ modelId: string; opacity: number }>(),
-    'Load Model': props<{ modelId: string }>(),
+    'Load Model': props<{ modelId: string; opts?: { fitToView?: boolean } }>(),
     'Unload Model': props<{ modelId: string }>(),
     'Fit To View': props<{ target?: string | Fab3DGuidRef[] }>(),
     'Fit To Selection': emptyProps(),

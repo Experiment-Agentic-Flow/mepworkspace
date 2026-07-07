@@ -55,8 +55,8 @@ export class Viewer3DFacade {
   setModelOpacity(modelId: string, opacity: number): void {
     this.store.dispatch(Viewer3DActions.setModelOpacity({ modelId, opacity }));
   }
-  loadModel(modelId: string): void {
-    this.store.dispatch(Viewer3DActions.loadModel({ modelId }));
+  loadModel(modelId: string, opts?: { fitToView?: boolean }): void {
+    this.store.dispatch(Viewer3DActions.loadModel({ modelId, opts }));
   }
   unloadModel(modelId: string): void {
     this.store.dispatch(Viewer3DActions.unloadModel({ modelId }));
