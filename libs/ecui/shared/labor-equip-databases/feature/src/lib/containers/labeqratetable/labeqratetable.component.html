@@ -64,7 +64,7 @@
         </icon-button>
       }
       <icon-button
-        [icon]="toolbarHelper.findItem.icon" [id]="toolbarHelper.findItem.id" [title]="toolbarHelper.findItem.toolTip" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
+        [icon]="toolbarHelper.findItem.icon" [id]="toolbarHelper.findItem.id" [title]="tl('commands.labels.labEqRateTableMemberRowCell.FindInRateTable')" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
         (onButton)="executeCommand(toolbarHelper.findItem.cmdName)" [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)">
       </icon-button>
       @if (findState.findIsExpanded) {
