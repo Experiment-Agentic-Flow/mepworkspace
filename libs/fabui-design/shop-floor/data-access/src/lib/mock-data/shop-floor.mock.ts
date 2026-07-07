@@ -18,7 +18,7 @@ export const SHOP_CHECKPOINTS: Checkpoint[] = [
 export const DEFAULT_WORKFLOWS: Workflow[] = [
   {
     id: 'wf-copper',
-    name: 'Copper Bay Workflow',
+    name: 'Copper Area Workflow',
     workAreaId: 'wa-copper',
     checkpoints: [
       { checkpointId: 'cp-cutting', sortOrder: 1, isRequired: true },
@@ -28,7 +28,7 @@ export const DEFAULT_WORKFLOWS: Workflow[] = [
   },
   {
     id: 'wf-carbon-steel',
-    name: 'Carbon Steel Workflow',
+    name: 'Carbon Steel Area Workflow',
     workAreaId: 'wa-carbon-steel',
     checkpoints: [
       { checkpointId: 'cp-cutting', sortOrder: 1, isRequired: true },
@@ -40,7 +40,7 @@ export const DEFAULT_WORKFLOWS: Workflow[] = [
   },
   {
     id: 'wf-pvc',
-    name: 'PVC Bay Workflow',
+    name: 'PVC Area Workflow',
     workAreaId: 'wa-pvc',
     checkpoints: [
       { checkpointId: 'cp-cutting', sortOrder: 1, isRequired: true },
@@ -50,7 +50,7 @@ export const DEFAULT_WORKFLOWS: Workflow[] = [
   },
   {
     id: 'wf-hangers',
-    name: 'Hangers Workflow',
+    name: 'Hangers Area Workflow',
     workAreaId: 'wa-hangers',
     checkpoints: [
       { checkpointId: 'cp-assembling', sortOrder: 1, isRequired: true },
@@ -59,7 +59,7 @@ export const DEFAULT_WORKFLOWS: Workflow[] = [
   },
   {
     id: 'wf-duct',
-    name: 'Duct Workflow',
+    name: 'Duct Area Workflow',
     workAreaId: 'wa-duct',
     checkpoints: [
       { checkpointId: 'cp-cutting', sortOrder: 1, isRequired: true },

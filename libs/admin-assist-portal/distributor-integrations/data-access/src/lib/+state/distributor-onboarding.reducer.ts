@@ -47,7 +47,12 @@ export function distributorOnboardingReducer(
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetailsSuccess:
       return {
         ...state,
-        integrationDetails: action.integrationDetails
+        integrationDetails: action.integrationDetails,
+        integrations: state.integrations?.map((integration) =>
+          integration.integrationId === action.integrationDetails.integrationId
+            ? { ...integration, currentTransitionStatus: action.integrationDetails.currentTransitionStatus, status: action.integrationDetails.status }
+            : integration
+        )
       };
 
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure:
