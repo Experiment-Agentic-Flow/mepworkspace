@@ -48,7 +48,6 @@
             "configurationValue": "Configuratie",
             "conduitTrunkingMaterialValue": "Buis / Kabelgoot",
             "depthOfLay": "Diepte van ligging (m)",
-            "soilThermalResistivityValue": "Thermisch weerstandsvermogen bodem (K.m/W)",
             "soilThermalResistivityGroup": "Thermische resistiviteit (K.m/W)",
             "biccThermalResistivityValue": "BICC",
             "groundThermalResistivityValue": "Grond",

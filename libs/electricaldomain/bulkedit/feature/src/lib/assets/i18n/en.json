@@ -48,7 +48,6 @@
             "configurationValue": "Configuration",
             "conduitTrunkingMaterialValue": "Conduit / Trunking",
             "depthOfLay": "Depth of Lay (m)",
-            "soilThermalResistivityValue": "Soil Thermal Resistivity (K.m/W)",
             "soilThermalResistivityGroup": "Thermal Resistivity (K.m/W)",
             "biccThermalResistivityValue": "BICC",
             "groundThermalResistivityValue": "Ground",
