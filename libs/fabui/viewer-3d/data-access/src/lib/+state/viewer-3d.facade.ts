@@ -14,6 +14,11 @@ import {
  * Public, UI-facing facade for the 3D viewer. Exposes state as observables and
  * commands as dispatch helpers. The rest of fabui (BOM grid, toolbar, etc.) talks
  * to the viewer through this - never to the controller directly.
+ *
+ * IMPORTANT: commands dispatched while `ready$` is false are DROPPED by the
+ * underlying service (logged in dev builds, silent in prod). Consumers must gate
+ * command dispatches on `ready$`. Selective buffering of idempotent commands is
+ * planned once the first real consumer needs it (integration plan §7.3).
  */
 @Injectable({ providedIn: 'root' })
 export class Viewer3DFacade {
