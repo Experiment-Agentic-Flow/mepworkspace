@@ -1,27 +1,29 @@
-import { Component, signal, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, signal, computed, inject, input, ChangeDetectionStrategy, ViewChild, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CdkDragDrop, CdkDrag, CdkDropList, CdkDragHandle } from '@angular/cdk/drag-drop';
 import {
   ModusWcButtonComponent,
-  ModusWcTextInputComponent,
   ModusWcIconComponent,
   ModusWcTooltipComponent,
   ModusWcCollapseComponent,
   ModusWcBadgeComponent,
-  ModusWcChipComponent,
   ModusWcCardComponent,
-  ModusWcSelectComponent,
+  ModusWcSwitchComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
+import { ModalComponent, ModusWcSidePanelComponent, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
   Workshop,
   WorkArea,
-  WorkshopStatus,
   ShopStructureService,
-  WorkPackagesService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { extractModusBooleanValue } from '@hcworkspace/fabui-design/shared/util';
+import { ShopStructureDiagramComponent } from './shop-structure-diagram.component';
+import { WorkAreaDetailPanelComponent } from './work-area-detail-panel.component';
+import {
+  SettingsShopSetupNavigationService,
+  WorkAreaPanelTab,
+} from './settings-shop-setup-navigation.service';
 
 interface DeleteConfirmation {
   type: 'workshop' | 'workArea';
@@ -33,6 +35,7 @@ interface DeleteConfirmation {
 export interface WorkshopTreeNode {
   workshop: Workshop;
   workAreaNodes: WorkAreaTreeNode[];
+  draftName: string;
   isExpanded: boolean;
   isEditing?: boolean;
   isNew?: boolean;
@@ -40,6 +43,7 @@ export interface WorkshopTreeNode {
 
 export interface WorkAreaTreeNode {
   workArea: WorkArea;
+  draftName: string;
   isEditing?: boolean;
   isNew?: boolean;
 }
@@ -50,12 +54,7 @@ const COLOR_PALETTE = [
   '#1a237e', '#004d40',
 ];
 
-const STATUS_OPTIONS = [
-  { label: 'Active', value: 'active' },
-  { label: 'Planning', value: 'planning' },
-  { label: 'Maintenance', value: 'maintenance' },
-  { label: 'Inactive', value: 'inactive' },
-];
+const DETAIL_PANEL_WIDTH = 380;
 
 @Component({
   selector: 'fabui-settings-shop-structure',
@@ -66,15 +65,16 @@ const STATUS_OPTIONS = [
     CdkDropList,
     CdkDragHandle,
     ModusWcButtonComponent,
-    ModusWcTextInputComponent,
     ModusWcIconComponent,
     ModusWcTooltipComponent,
     ModusWcCollapseComponent,
     ModusWcBadgeComponent,
-    ModusWcChipComponent,
     ModusWcCardComponent,
-    ModusWcSelectComponent,
+    ModusWcSwitchComponent,
     ModalComponent,
+    ModusWcSidePanelComponent,
+    ShopStructureDiagramComponent,
+    WorkAreaDetailPanelComponent,
   ],
   templateUrl: './settings-shop-structure.component.html',
   styleUrls: ['./settings-shop-structure.component.scss'],
@@ -83,14 +83,24 @@ const STATUS_OPTIONS = [
 export class SettingsShopStructureComponent {
   private toastService = inject(MepToastService);
   protected shopStructure = inject(ShopStructureService);
-  private wpService = inject(WorkPackagesService);
+  private shopSetupNav = inject(SettingsShopSetupNavigationService);
 
   isMobileViewport = input<boolean>(false);
 
+  @ViewChild(ShopStructureDiagramComponent) structureDiagram?: ShopStructureDiagramComponent;
+
   readonly colorPalette = COLOR_PALETTE;
-  readonly statusOptions = STATUS_OPTIONS;
+  readonly detailPanelWidth = DETAIL_PANEL_WIDTH;
+  readonly detailPanelOpen = signal(false);
+  readonly detailPanelHeaderActions = computed<SidePanelHeaderAction[]>(() => [
+    {
+      icon: 'close',
+      title: 'Close panel',
+      action: () => this.onDetailPanelClose(),
+    },
+  ]);
   expandedWorkshopIds = signal<Set<string>>(
-    new Set(this.shopStructure.workshops().length > 0 ? [this.shopStructure.workshops()[0].id] : [])
+    new Set(this.shopStructure.workshops().map((w) => w.id))
   );
 
   editingState = signal<Map<string, { isEditing?: boolean; isNew?: boolean }>>(new Map());
@@ -101,17 +111,27 @@ export class SettingsShopStructureComponent {
   /** Pending delete confirmation (null = modal hidden) */
   deleteConfirmation = signal<DeleteConfirmation | null>(null);
 
-  /** Map of work area slug -> assigned WP count */
-  /** Only counts work packages that have been released to the shop */
-  workAreaWpCounts = computed(() => {
-    const counts = new Map<string, number>();
-    for (const wp of this.wpService.workPackages()) {
-      if (!wp.isReleasedToShop) continue;
-      for (const slug of wp.workAreaSlugs ?? []) {
-        counts.set(slug, (counts.get(slug) ?? 0) + 1);
+  /** Selected work area for the detail side panel */
+  selectedWorkAreaId = signal<string | null>(null);
+  detailPanelTab = signal<WorkAreaPanelTab | null>(null);
+
+  constructor() {
+    effect(() => {
+      const request = this.shopSetupNav.pending();
+      if (!request || request.section !== 'shop-structure') {
+        return;
       }
-    }
-    return counts;
+      const consumed = this.shopSetupNav.consumeForSection('shop-structure');
+      if (!consumed?.workAreaId) {
+        return;
+      }
+      this.openWorkAreaDetail(consumed.workAreaId, consumed.panelTab ?? null);
+    });
+  }
+
+  readonly selectedWorkArea = computed(() => {
+    const id = this.selectedWorkAreaId();
+    return id ? this.shopStructure.getWorkAreaById(id) : undefined;
   });
 
   /** ID of the work area whose color palette is currently open */
@@ -121,13 +141,16 @@ export class SettingsShopStructureComponent {
     const workshops = this.shopStructure.workshops();
     const expanded = this.expandedWorkshopIds();
     const editing = this.editingState();
+    const drafts = this.editingValues();
 
     return workshops.map((workshop) => ({
       workshop,
+      draftName: drafts.get(workshop.id) ?? workshop.name,
       workAreaNodes: workshop.workAreas.map((workArea) => {
         const state = editing.get(workArea.id);
         return {
           workArea,
+          draftName: drafts.get(workArea.id) ?? workArea.name,
           isEditing: state?.isEditing ?? false,
           isNew: state?.isNew ?? false,
         };
@@ -160,7 +183,7 @@ export class SettingsShopStructureComponent {
       slug: `workshop-${Date.now()}`,
       name: 'New Workshop',
       code: 'NEW',
-      status: 'planning',
+      status: 'inactive',
       sortOrder,
     });
     this.expandedWorkshopIds.update((set) => new Set([...set, newWorkshop.id]));
@@ -176,29 +199,32 @@ export class SettingsShopStructureComponent {
 
   onSaveWorkshop(workshopNode: WorkshopTreeNode, event?: Event): void {
     event?.stopPropagation();
-    const newName = this.editingValues().get(workshopNode.workshop.id) ?? '';
-    if (!newName.trim()) {
+    const workshopId = workshopNode.workshop.id;
+    const newName = (this.editingValues().get(workshopId) ?? workshopNode.draftName).trim();
+    if (!newName) {
       this.toastService.error('Workshop name cannot be empty');
       return;
     }
-    this.shopStructure.updateWorkshop(workshopNode.workshop.id, { name: newName.trim() });
-    this.editingValues.update((m) => { const next = new Map(m); next.delete(workshopNode.workshop.id); return next; });
+    this.shopStructure.updateWorkshop(workshopId, { name: newName });
+    this.editingValues.update((m) => { const next = new Map(m); next.delete(workshopId); return next; });
     this.editingState.update((m) => {
       const next = new Map(m);
-      next.delete(workshopNode.workshop.id);
+      next.delete(workshopId);
       return next;
     });
+    this.toastService.success(`Workshop "${newName}" saved`);
   }
 
   onCancelWorkshop(workshopNode: WorkshopTreeNode, event?: Event): void {
     event?.stopPropagation();
+    const workshopId = workshopNode.workshop.id;
     if (workshopNode.isNew) {
-      this.shopStructure.deleteWorkshop(workshopNode.workshop.id);
+      this.shopStructure.deleteWorkshop(workshopId);
     }
-    this.editingValues.update((m) => { const next = new Map(m); next.delete(workshopNode.workshop.id); return next; });
+    this.editingValues.update((m) => { const next = new Map(m); next.delete(workshopId); return next; });
     this.editingState.update((m) => {
       const next = new Map(m);
-      next.delete(workshopNode.workshop.id);
+      next.delete(workshopId);
       return next;
     });
   }
@@ -213,11 +239,9 @@ export class SettingsShopStructureComponent {
     });
   }
 
-  onWorkshopStatusChange(workshopId: string, event: Event): void {
-    const value = (event as CustomEvent).detail as string;
-    if (value) {
-      this.shopStructure.updateWorkshop(workshopId, { status: value as WorkshopStatus });
-    }
+  onWorkshopActiveToggle(workshopId: string, event: Event): void {
+    const checked = extractModusBooleanValue(event);
+    this.shopStructure.updateWorkshop(workshopId, { status: checked ? 'active' : 'inactive' });
   }
 
   // ============================================
@@ -236,6 +260,7 @@ export class SettingsShopStructureComponent {
       code: 'NEW',
       color: COLOR_PALETTE[sortOrder % COLOR_PALETTE.length],
       sortOrder,
+      routingRules: [],
     };
     this.shopStructure.addWorkArea(newWorkArea);
     this.expandedWorkshopIds.update((set) => new Set([...set, workshop.id]));
@@ -243,8 +268,9 @@ export class SettingsShopStructureComponent {
     this.editingState.update((m) => new Map(m).set(newWorkArea.id, { isEditing: true, isNew: true }));
   }
 
-  onNameInputChange(id: string, event: CustomEvent<string> | Event): void {
-    this.editingValues.update((m) => new Map(m).set(id, extractModusValue(event)));
+  onNameInputChange(id: string, event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.editingValues.update((m) => new Map(m).set(id, value));
   }
 
   onEditWorkArea(workAreaNode: WorkAreaTreeNode): void {
@@ -253,18 +279,19 @@ export class SettingsShopStructureComponent {
   }
 
   onSaveWorkArea(workAreaNode: WorkAreaTreeNode): void {
-    const newName = this.editingValues().get(workAreaNode.workArea.id) ?? '';
-    if (!newName.trim()) {
+    const newName = (this.editingValues().get(workAreaNode.workArea.id) ?? workAreaNode.draftName).trim();
+    if (!newName) {
       this.toastService.error('Work area name cannot be empty');
       return;
     }
-    this.shopStructure.updateWorkArea(workAreaNode.workArea.id, { name: newName.trim() });
+    this.shopStructure.updateWorkArea(workAreaNode.workArea.id, { name: newName });
     this.editingValues.update((m) => { const next = new Map(m); next.delete(workAreaNode.workArea.id); return next; });
     this.editingState.update((m) => {
       const next = new Map(m);
       next.delete(workAreaNode.workArea.id);
       return next;
     });
+    this.toastService.success(`Work area "${newName}" saved`);
   }
 
   onCancelWorkArea(workAreaNode: WorkAreaTreeNode): void {
@@ -293,6 +320,13 @@ export class SettingsShopStructureComponent {
 
     if (pending.type === 'workshop') {
       this.shopStructure.deleteWorkshop(pending.id);
+      const selectedId = this.selectedWorkAreaId();
+      if (selectedId) {
+        const selected = this.shopStructure.getWorkAreaById(selectedId);
+        if (selected?.workshopId === pending.id) {
+          this.closeDetailPanel();
+        }
+      }
       this.expandedWorkshopIds.update((set) => {
         const next = new Set(set);
         next.delete(pending.id);
@@ -306,6 +340,9 @@ export class SettingsShopStructureComponent {
       this.toastService.success(`Workshop "${pending.name}" has been deleted`);
     } else {
       this.shopStructure.deleteWorkArea(pending.id);
+      if (this.selectedWorkAreaId() === pending.id) {
+        this.closeDetailPanel();
+      }
       this.editingState.update((m) => {
         const next = new Map(m);
         next.delete(pending.id);
@@ -366,25 +403,41 @@ export class SettingsShopStructureComponent {
   // HELPERS
   // ============================================
 
-  getStatusColor(status: string): string {
-    switch (status.toLowerCase()) {
-      case 'active':
-        return 'success';
-      case 'maintenance':
-        return 'warning';
-      case 'inactive':
-        return 'danger';
-      case 'planning':
-      default:
-        return 'secondary';
+  onSelectWorkArea(workArea: WorkArea, event: Event): void {
+    event.stopPropagation();
+    if (this.selectedWorkAreaId() === workArea.id) {
+      this.closeDetailPanel();
+      return;
     }
+    this.openWorkAreaDetail(workArea.id);
   }
 
-  getStatusText(status: string): string {
-    return status.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+  openWorkAreaDetail(workAreaId: string, tab: WorkAreaPanelTab | null = null): void {
+    const workArea = this.shopStructure.getWorkAreaById(workAreaId);
+    if (!workArea) {
+      return;
+    }
+    this.selectedWorkAreaId.set(workAreaId);
+    this.detailPanelTab.set(tab);
+    this.detailPanelOpen.set(true);
+    this.expandedWorkshopIds.update((set) => new Set([...set, workArea.workshopId]));
   }
 
-  getWpCountForWorkArea(slug: string): number {
-    return this.workAreaWpCounts().get(slug) ?? 0;
+  isWorkAreaSelected(workAreaId: string): boolean {
+    return this.selectedWorkAreaId() === workAreaId;
+  }
+
+  onDetailPanelClose(): void {
+    this.closeDetailPanel();
+  }
+
+  private closeDetailPanel(): void {
+    this.detailPanelOpen.set(false);
+    this.selectedWorkAreaId.set(null);
+    this.detailPanelTab.set(null);
+  }
+
+  openStructureDiagram(): void {
+    this.structureDiagram?.open();
   }
 }

@@ -9,6 +9,7 @@ import {
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+
 import {
   DrawingViewport,
   LeftCanvasPanelType,
@@ -35,6 +36,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
   let exportService: ExportService;
   let selectionRectangleService: SelectionRectangleService;
   let textSearchHighlightService: TextSearchHighlightService;
+
   let drawingCompareManager: DrawingCompareManager;
   let workspaceUtil: WorkspaceUtil;
   let canvasManager: CanvasManager;
@@ -95,6 +97,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     textSearchHighlightService = MockService(TextSearchHighlightService);
 
+
     drawingCompareManager = MockService(DrawingCompareManager, {
       removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
     });
@@ -125,6 +128,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ExportService, useValue: exportService },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
+
         { provide: TextSearchHighlightService, useValue: textSearchHighlightService },
         { provide: DrawingCompareManager, useValue: drawingCompareManager },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -903,3 +907,4 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 });
+

@@ -11,6 +11,3 @@ export * from './lib/pipes/available-filters.pipe';
 export * from './lib/pipes/filter-type.pipe';
 export * from './lib/pipes/filter-label.pipe';
 export * from './lib/pipes/short-name-format.pipe';
-export * from './lib/models/stepper-item.model';
-export * from './lib/containers/info-modal/info-modal.component';
-export * from './lib/containers/stepper/stepper.component';

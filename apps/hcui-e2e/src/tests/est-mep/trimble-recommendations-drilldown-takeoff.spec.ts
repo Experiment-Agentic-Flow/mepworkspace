@@ -350,11 +350,10 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
     // body so the post-await flow is unified.
     //
     // URL anchors
-    //   Assembly: `/v2/assemblylineitem(?:\?|$)` — same anchor as
-    //     HON-38420 / HON-38421 / HON-38428. The `(?:\?|$)` keeps the
-    //     listener from matching the sibling `/update`,
-    //     `/calculate-pricelabor`, or `/replace` POSTs that fire from
-    //     the same panel.
+    //   Assembly: `/v1/<estimateId>/assemblies/create(?:\?|$)` — same
+    //     anchor as HON-38420 / HON-38421 / HON-38428. The `(?:\?|$)`
+    //     keeps the listener from matching any sibling POSTs that share
+    //     the prefix.
     //   Library: `/v1/<estimateId>/components/create(?:\?|$)` — the
     //     component-create endpoint that `<mep-library-takeoff-panel>`
     //     calls. The `(?:\?|$)` likewise guards against any sibling
@@ -368,7 +367,7 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
       resultSource === "TrimbleAssemblies"
         ? page.waitForResponse(
             (resp) =>
-              /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(
+              /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(
                 resp.url()
               ) && resp.request().method() === "POST",
             { timeout: 60_000 }
@@ -485,19 +484,26 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
           `${commitResponse.statusText()} — ${body}`
       );
     }
-    const created = (await commitResponse.json()) as IEstimateLineItem;
+    const commitRawBody = await commitResponse.json();
+    // v1 assembly endpoint returns { header: {...}, components: [...] };
+    // library endpoint returns a flat shape. Normalise both to IEstimateLineItem.
+    const created = (
+      commitRawBody?.header != null
+        ? { ...commitRawBody.header, children: commitRawBody.components ?? [] }
+        : commitRawBody
+    ) as IEstimateLineItem;
     expect(
       created.id,
       `[TrimbleRecommendationsDrilldownTakeoff] Commit POST must return a ` +
         `parent line item id for cleanup. Actual body: ${JSON.stringify(
-          created
+          commitRawBody
         ).slice(0, 2000)}`
     ).toBeTruthy();
     expect(
       created.itemDescription,
       `[TrimbleRecommendationsDrilldownTakeoff] Commit POST must return a ` +
         `non-empty itemDescription so the audit-trail row lookup can use it ` +
-        `as the row key. Actual body: ${JSON.stringify(created).slice(0, 2000)}`
+        `as the row key. Actual body: ${JSON.stringify(commitRawBody).slice(0, 2000)}`
     ).toBeTruthy();
     const assemblyDescription = created.itemDescription as string;
 

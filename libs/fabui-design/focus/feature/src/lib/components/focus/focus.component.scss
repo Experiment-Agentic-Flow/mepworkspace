@@ -5,6 +5,7 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  --fab-focus-panel-header-height: 2.5rem;
 }
 
 .focus-container {
@@ -24,6 +25,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  background-color: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   border-radius: 0.375rem;
   overflow: hidden;
@@ -31,46 +33,118 @@
   z-index: 0;
 }
 
-// Mirrors viewer-3d `.custom-toolbar-left` — visible on the 3D pane (including stacked mobile layout).
-.focus-viewer-back-toolbar {
-  position: absolute;
-  top: calc(1rem + 3px);
-  left: 1rem;
-  z-index: calc(var(--fab-z-navbar, 1002) + 1);
-  display: flex;
-  align-items: center;
-  pointer-events: auto;
-  background: transparent;
-  padding: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.shop-focus-header {
-  position: absolute;
-  top: calc(3.5rem + 8px);
-  left: 1rem;
-  right: 1rem;
-  z-index: calc(var(--fab-z-navbar, 1002) + 1);
-  background: rgb(255 255 255 / 92%);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 8px;
-  padding: 0.4rem 0.6rem;
-  display: flex;
-  justify-content: space-between;
+.viewer-panel-header {
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.5rem;
+  height: var(--fab-focus-panel-header-height);
+  min-height: 0;
+  padding-block: 0;
+  box-sizing: border-box;
 }
 
-.shop-focus-title {
+.viewer-panel-header-leading {
   display: flex;
-  flex-direction: column;
+  flex-shrink: 0;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewer-panel-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.viewer-panel-header-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.viewer-panel-project-name {
+  flex-shrink: 0;
   font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  line-height: 1;
+  white-space: nowrap;
 }
 
-.shop-focus-actions {
+.viewer-panel-title-sep {
+  flex-shrink: 0;
+  color: var(--modus-wc-color-base-content-tertiary, #a0a4ae);
+  line-height: 1;
+}
+
+.viewer-panel-wp-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-panel-assembly-counter {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  white-space: nowrap;
+}
+
+.viewer-panel-header-actions {
   display: flex;
+  flex-shrink: 0;
+  align-items: center;
   gap: 0.4rem;
+  margin-left: auto;
+}
+
+.viewer-panel-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+
+  fabui-viewer-3d {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+}
+
+.workflow-step {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.625rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--modus-wc-color-base-400, #c4c4c4);
+  }
+
+  &.complete .step-dot {
+    background: var(--modus-wc-color-success, #1b7742);
+  }
+
+  &.in-progress .step-dot {
+    background: var(--modus-wc-color-warning, #fbad26);
+  }
+
+  &.queued .step-label {
+    opacity: 0.6;
+  }
 }
 
 .details-column {
@@ -101,7 +175,10 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 0.875rem;
+  height: var(--fab-focus-panel-header-height);
+  min-height: 0;
+  padding: 0 0.875rem;
+  box-sizing: border-box;
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   background-color: var(--modus-wc-color-base-200, #f1f1f6);
   flex-shrink: 0;
@@ -116,6 +193,7 @@
 .panel-title {
   font-weight: 600;
   font-size: 0.8125rem;
+  line-height: 1.25;
   color: var(--modus-wc-color-base-content, #252a2e);
 }
 

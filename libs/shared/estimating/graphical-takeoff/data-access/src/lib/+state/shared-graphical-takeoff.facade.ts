@@ -16,7 +16,6 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CancelRunData,
-  TextSearchHighlight,
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -43,8 +42,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
-import { AutoBranchingRoutesInfo } from '../..';
-import { FeatureFlags } from '../../../../graphical-takeoff-flags';
+import { AutoBranchingRoutesInfo } from '../framework/auto-branching/auto-branching.manager';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
@@ -227,12 +225,6 @@ export class SharedGraphicalTakeoffFacade {
   readonly isCreatingEndpointOnDrawing = signal(false);
   readonly startPointsForConnection = signal<string[]>([]);
 
-  readonly isSearchTextVisible = signal<boolean>(false);
-
-  readonly textSearchHighlights = signal<TextSearchHighlight[]>([]);
-
-  readonly activeTextHighlightIndex = signal<number>(-1);
-
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
   }
@@ -386,8 +378,6 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
-    this.closeSearchText();
-
     // TODO: startTakeoff is currently also used to clear the run (cancel then set the tool again). When we'll
     // have a dedicated clearRun method, clients should use that instead and here we can just call setCanvasTool
     // directly (which would not reset the run if it's the same tool)
@@ -428,7 +418,7 @@ export class SharedGraphicalTakeoffFacade {
 
     if (annotation.groupType === AnnotationGroupType.lengthTakeoff) {
       const branchLengthTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-        FeatureFlags.TruEst_LC_BranchLengthTakeoff
+        'TruEst_LC_BranchLengthTakeoff'
       );
       this.setCanvasTool(
         {
