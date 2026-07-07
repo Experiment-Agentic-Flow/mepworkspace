@@ -1,9 +1,11 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
   FabricationModelsStore,
-  NewModelScanService,
   OtherModelsStore,
+  ProjectModelsFacade,
+  ModelSyncState,
 } from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
@@ -43,7 +45,7 @@ import { ProjectModelsListItemComponent } from './project-models-list-item/proje
 })
 export class ProjectModelsListComponent {
   private readonly router = inject(Router);
-  private readonly newModelScanService = inject(NewModelScanService);
+  private readonly projectModelsFacade = inject(ProjectModelsFacade);
   readonly fabricationStore = inject(FabricationModelsStore);
   readonly otherStore = inject(OtherModelsStore);
 
@@ -59,7 +61,9 @@ export class ProjectModelsListComponent {
   readonly fabricationModels = computed(() => this.fabricationStore.models());
   readonly otherModels = computed(() => this.otherStore.models());
   readonly loading = computed(() => this.fabricationStore.loading() || this.otherStore.loading());
-  readonly newModelScanState = computed(() => this.newModelScanService.getState(this.projectId())());
+  readonly newModelScanState = toSignal(this.projectModelsFacade.modelSyncState$, {
+    initialValue: 'idle' as ModelSyncState,
+  });
 
   readonly activeGroup = signal<'fabrication' | 'other'>('fabrication');
   protected readonly loadedModelIds = signal<string[]>([]);
@@ -145,6 +149,13 @@ export class ProjectModelsListComponent {
     effect(() => {
       this.loadedModelIdsChange.emit(this.loadedModelIds());
     });
+    effect((onCleanup) => {
+      const id = this.projectId();
+      if (!id) return;
+
+      this.projectModelsFacade.createModelSyncSignalR(id);
+      onCleanup(() => this.projectModelsFacade.disconnectModelSyncSignalR(id));
+    });
   }
 
   expandCollapseChange(groupId: 'fabrication' | 'other', event: CustomEvent<{ expanded: boolean }>): void {
@@ -206,6 +217,9 @@ export class ProjectModelsListComponent {
   }
 
   fetchNewModels(): void {
-    this.newModelScanService.startScan(this.projectId());
+    const projectId = this.projectId();
+    if (!projectId) return;
+
+    this.projectModelsFacade.startModelSync(projectId);
   }
 }
