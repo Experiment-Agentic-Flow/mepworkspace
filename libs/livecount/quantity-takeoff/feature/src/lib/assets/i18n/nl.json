@@ -90,8 +90,13 @@
     "warningMessage": "At least one property must be selected"
   },
   "mergeTakeoff": {
+    "toolbarIconEnabledTooltip": "Items samenvoegen",
     "toolbarIconDisabledTooltip": "Selecteer twee of meer items om samen te voegen",
-    "toolbarIconEnabledTooltip": "Items samenvoegen"
+    "mergeTakeoffHeader": "Items samenvoegen",
+    "mergeInto": "Samenvoegen met",
+    "description": "Voeg de geselecteerde items samen met een bestaand item, of maak een nieuw item aan.",
+    "cancel": "Annuleren",
+    "merge": "Samenvoegen"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Item(s) of element(en) verwijderen",

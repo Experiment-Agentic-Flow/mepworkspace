@@ -6,7 +6,6 @@ import { Route, RouterModule } from '@angular/router';
 import { ConnectViewerFeatureModule } from '@hcworkspace/livecount/connect-viewer/feature';
 import { SharedEstimatingGridViewsFeatureModule } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { QuantityTakeoffDataAccessModule } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityTakeoffUiModule } from '@hcworkspace/livecount/quantity-takeoff/ui';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
@@ -45,6 +44,7 @@ import { ItemTypeCellTemplateComponent } from './components/takeoff-item-grid/te
 import { TakeoffContainerComponent } from './containers/takeoff-container/quantity-takeoff-container.component';
 import { TakeoffManagerOverviewComponent } from './containers/takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { featureScopeFactory } from './transloco.scope';
+import { MergeTakeoffItemsButtonComponent } from './components/merge-takeoff-items/merge-takeoff-items-button/merge-takeoff-items-button.component';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -91,10 +91,10 @@ export const takeoffRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     SharedEstimatingGridViewsFeatureModule,
     SharedUserInterfaceMepDynamicFormModule,
-    QuantityTakeoffUiModule,
     QuantityTakeoffDataAccessModule,
     SharedEstimatingGraphicalTakeoffMainFeatureModule,
     SharedUserInterfaceMepChipsModule,
+    MergeTakeoffItemsButtonComponent,
   ],
   declarations: [
     TakeoffManagerOverviewComponent,

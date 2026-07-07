@@ -47,6 +47,7 @@ import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MergeTakeoffItemsButtonComponent } from '../merge-takeoff-items/merge-takeoff-items-button/merge-takeoff-items-button.component';
 
 jest.mock('jquery', () => {
   return {
@@ -250,7 +251,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     await TestBed.configureTestingModule({
       imports: [CommonModule],
-      declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent), MockDirective(MEPTemplateDirective)],
+      declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent), MockComponent(MergeTakeoffItemsButtonComponent), MockDirective(MEPTemplateDirective)],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
