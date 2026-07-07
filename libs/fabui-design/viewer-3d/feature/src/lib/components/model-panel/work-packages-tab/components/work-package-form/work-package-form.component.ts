@@ -153,11 +153,10 @@ export class WorkPackageFormComponent implements OnInit {
 
   readonly statusOptions = [
     { label: 'Draft', value: 'Draft' },
-    { label: 'Ready', value: 'Ready' },
+    { label: 'Ready for Fab', value: 'Ready for Fab' },
+    { label: 'Released to Shop', value: 'Released to Shop' },
     { label: 'In Progress', value: 'In Progress' },
-    { label: 'At Risk', value: 'At Risk' },
-    { label: 'Complete', value: 'Complete' },
-    { label: 'Hold', value: 'Hold' },
+    { label: 'Completed', value: 'Completed' },
   ];
 
   // Workshop

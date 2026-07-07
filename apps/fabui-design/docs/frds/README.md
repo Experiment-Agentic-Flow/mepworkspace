@@ -48,6 +48,14 @@ FRD ──► /requirements (provides scope, personas, out-of-scope)
 - The **`/story`** agent uses the FRD to group user stories under epics (section 3d) and map REQ-XX traceability.
 - The **`/jira`** formatter generates one Jira Epic per FRD epic, with stories linked to their respective epic.
 
+## Architecture companion docs
+
+Some FRDs span multiple configuration domains. Use these architecture docs for **how the code fits together** (the FRD describes *what* should be built):
+
+| FRD | Architecture doc |
+| --- | --- |
+| [WORKSHOP_CONFIGURATION_FRD.md](./WORKSHOP_CONFIGURATION_FRD.md) | [Shop Structure, Workflows & Checkpoints](../architecture/SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md) |
+
 ## Adding a New FRD
 
 1. Create the FRD using the standard structure above

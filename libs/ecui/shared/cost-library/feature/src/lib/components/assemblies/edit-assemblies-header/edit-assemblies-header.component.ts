@@ -1,9 +1,11 @@
 import { Component, Input, OnInit, OnDestroy, EventEmitter, Output, ViewChild, ElementRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { takeUntil } from 'rxjs/operators';
-import { TextInputLogic, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
-import { TranslocoService } from '@jsverse/transloco';
-import { FieldUtils, FileHelper } from '@hcworkspace/ecui/utils-common';
+import { TextInputLogic, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { FieldUtils, FileHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LibraryData, AssembliesFacade, Assembly, AssemblyToggleItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
 import { AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -18,7 +20,13 @@ import { Router } from '@angular/router';
   selector: 'edit-assemblies-header',
   templateUrl: './edit-assemblies-header.component.html',
   styleUrls: ['./edit-assemblies-header.component.scss'],
-  standalone: false
+  imports: [
+    CommonModule,
+    FormsModule,
+    TranslocoModule,
+    UiCommonModule,
+    UtilsCommonModule,
+  ],
 })
 export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   @Input() library: LibraryData;

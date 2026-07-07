@@ -1,19 +1,16 @@
 import { TranslocoService } from '@jsverse/transloco';
+import { LabEqUserRateColumnType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTableMemberRow, LabEqRateTable } from "./lab-eq-rate-table";
 import { LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { CommandState, ModalAdapter, SnackbarService, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
+import { LabEqRateTableMemberCommandNames } from './labeqratetable-member-commandnames';
+import { CommandState, SnackbarService, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { FormatParse, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { ColumnInfo, DataType, ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
-import { ViewSelection } from "@hcworkspace/ecui/ui-common";;
+import { ViewSelection } from "@hcworkspace/ecui/ui-common";
 
 export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
-  private readonly _modalAdapters: ModalAdapter[];
-
-
-  // THIS NEEDS TO BE FILLED OUT - this is mainly stub code
 
   constructor(
     viewState: ViewState,
@@ -21,12 +18,11 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     undoRedoStack: UndoRedoStack,
     snackbarService: SnackbarService,
     translation: TranslocoService,
-    modalAdapters: ModalAdapter[],
     userAppSettingManager: UserAppSettingManager
   ) {
     super(
       "labEqRateTableMemberRowCell",
-      SpreadsheetRowCellCommandNames,
+      LabEqRateTableMemberCommandNames,
       viewState,
       clipboard,
       undoRedoStack,
@@ -38,7 +34,6 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     this.clipboard = clipboard;
     this.snackbarService = snackbarService;
     this.translation = translation;
-    this._modalAdapters = modalAdapters;
   }
 
   public executeRefresh(arg?: any): boolean {
@@ -83,7 +78,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       const selection = this.viewState.getSelection();
 
       if (selection.isSingleCell) {
-        // TODO
+        this.viewState.deleteSelection();
       }
     }
 
@@ -105,6 +100,18 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       const col = this.viewState.getColumnAtIndex(cells[0].colIndex);
       if (ViewRow.isDataItemRow(row) && row.dataItem instanceof LabEqRateTableMemberRow) {
         canDelete = row.dataItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellDelete);
+
+        // For user rate columns, only allow delete for Amount type (not Percent)
+        if (canDelete && LabEqRateTableMemberRow.isUserRateColumnFieldName(col.fieldName)) {
+          const memberRow = row.dataItem;
+          // Parse the array index from field names like "memberUserRates[1].amount" → 1
+          const fieldParts = col.fieldName.split('[');
+          const colIndex = parseInt(fieldParts[1]?.split(']')[0]);
+          const userRateColumn = isNaN(colIndex)
+            ? undefined
+            : memberRow.labEqRateTable?.userRateColumns?.[colIndex];
+          canDelete = userRateColumn?.valueType === LabEqUserRateColumnType.Amount;
+        }
       }
     }
 
