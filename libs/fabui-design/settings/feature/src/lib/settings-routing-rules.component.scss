@@ -32,6 +32,30 @@
   }
 }
 
+.settings-cross-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-primary);
+  cursor: pointer;
+  white-space: nowrap;
+
+  &.inline {
+    font-size: inherit;
+    font-weight: inherit;
+    text-decoration: underline;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .rules-list {
   display: flex;
   flex-direction: column;

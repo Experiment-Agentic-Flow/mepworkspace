@@ -132,8 +132,11 @@
       </div>
     }
 
-    <div class="results-info">
-      Showing {{ filteredTeamMembers().length }} of {{ teamMembers().length }} team members
+    <div
+      class="results-info"
+      [attr.aria-label]="formatFilterCountAriaLabel(filteredTeamMembers().length, teamMembers().length, 'team members')"
+    >
+      {{ formatFilterCountDisplay(filteredTeamMembers().length, teamMembers().length) }}
     </div>
 
     @if (teamLoading()) {

@@ -10,7 +10,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
-import { filter, map, pairwise, skipWhile, take, timeout } from 'rxjs/operators';
+import { filter, map, pairwise, skipWhile, take } from 'rxjs/operators';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
@@ -342,8 +342,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       {
         dataField: 'name',
         caption: this.columnStrings.name,
-        cssClass: 'column-header',
-        allowEditing: true,
+        cssClass: 'column-header readonly-column-header',
+        allowEditing: false,
         width: 140,
         minWidth: 100,
         sortOrder: 'asc', // Initial sort by name ascending
@@ -404,7 +404,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         cssClass: 'column-header',
         allowEditing: true,
         width: 200,
-        minWidth: 150,
+        minWidth: 150,        
         calculateDisplayValue: (rowData: any) => this.resolveEuroClassificationDisplayText(rowData),
         editCellTemplate: 'euroClassCellTemplate',
       },
@@ -1265,6 +1265,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       localChanges['description'] = newData.description;
     }
 
+    if('euroClassification' in newData && newData.euroClassification && newData.euroClassification.displayValue) {
+      localChanges['euroClassificationDisplayValue'] = newData.euroClassification.displayValue;
+    }
+
     // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
       this.bulkEditFacade.updateBulkCableRow(cableId, localChanges);
@@ -1426,8 +1430,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
-    if('euroClassification' in newData) {
-      patch.euroClassification = newData.euroClassification as CableEuroClassification | null;
+    if ('euroClassification' in newData) {
+      patch.euroClassification =
+        newData.euroClassification != null ? (newData.euroClassification.ec as CableEuroClassification | null) : null;
     }
 
     // Configuration
@@ -1477,8 +1482,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       && selectedKeys.includes(cableId)
       && selectedKeys.length > 1;
 
-    // Step 3. Collect all cable IDs and their pre-edit ViewCables for the batch update
-    const allAffectedCableIds: string[] = [cableId];
+    // Step 3. Collect all the necessary data for an update
     const allPreEditViewCables: ViewCable[] = preEditViewCable ? [preEditViewCable] : [];
 
     if (isMultiEdit) {
@@ -1533,7 +1537,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           if (otherPreEdit) {
             allPreEditViewCables.push(otherPreEdit);
           }
-          allAffectedCableIds.push(otherKey);
         }
         else {
           // Build local changes for the other row using the same patch values

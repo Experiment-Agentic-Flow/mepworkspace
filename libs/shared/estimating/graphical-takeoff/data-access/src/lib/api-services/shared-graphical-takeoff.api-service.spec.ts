@@ -9,6 +9,7 @@ import {
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+
 import {
   DrawingViewport,
   LeftCanvasPanelType,
@@ -20,11 +21,12 @@ import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
-import { ExportService } from '../services/export.service';
-import { TextSearchHighlightService } from '../services/text-search-highlight.service';
-import { SelectionRectangleService } from '../services/selection-rectangle.service';
-import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
+import WorkspaceUtil from '../framework/core/utilities.workspace';
 import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
+import { ExportService } from '../services/export.service';
+import { SelectionRectangleService } from '../services/selection-rectangle.service';
+import { TextSearchHighlightService } from '../services/text-search-highlight.service';
+import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 
 describe('SharedGraphicalTakeoffApiService', () => {
   let annotationsApi: AnnotationsApi;
@@ -33,7 +35,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
   let exportService: ExportService;
   let selectionRectangleService: SelectionRectangleService;
   let textSearchHighlightService: TextSearchHighlightService;
+
   let drawingCompareManager: DrawingCompareManager;
+  let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -91,8 +95,13 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     textSearchHighlightService = MockService(TextSearchHighlightService);
 
+
     drawingCompareManager = MockService(DrawingCompareManager, {
       removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
+    });
+
+    workspaceUtil = MockService(WorkspaceUtil, {
+      getWorkspaceByPatternPoint: jest.fn(),
     });
 
     exportService = MockService(ExportService, {
@@ -114,8 +123,10 @@ describe('SharedGraphicalTakeoffApiService', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ExportService, useValue: exportService },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
+
         { provide: TextSearchHighlightService, useValue: textSearchHighlightService },
         { provide: DrawingCompareManager, useValue: drawingCompareManager },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     });
   });
@@ -803,46 +814,27 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-  describe('toggleSearchText()', () => {
-    it('should call toggleSearchText from the shared graphical takeoff facade', () => {
+  describe('getWorkspaceLabelByPatternCoords()', () => {
+    it('should resolve workspace label using workspace util pattern-point lookup', () => {
+      (workspaceUtil.getWorkspaceByPatternPoint as jest.Mock).mockReturnValue({ label: 'Workspace A' });
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      api.toggleSearchText();
 
-      expect(sharedGraphicalTakeoffFacade.toggleSearchText).toHaveBeenCalled();
+      const label = api.getWorkspaceLabelByPatternCoords(10, 20);
+
+      expect(label).toBe('Workspace A');
+      expect(workspaceUtil.getWorkspaceByPatternPoint).toHaveBeenCalledWith(10, 20);
+    });
+
+    it('should return undefined when no workspace is found', () => {
+      (workspaceUtil.getWorkspaceByPatternPoint as jest.Mock).mockReturnValue(undefined);
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+      const label = api.getWorkspaceLabelByPatternCoords(10, 20);
+
+      expect(label).toBeUndefined();
+      expect(workspaceUtil.getWorkspaceByPatternPoint).toHaveBeenCalledWith(10, 20);
     });
   });
 
-  describe('highlightTextSearchResults()', () => {
-    it('should delegate to the shared graphical takeoff facade with the provided highlights and active index', () => {
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
-      const activeIndex = 0;
-
-      api.highlightTextSearchResults(highlights, activeIndex);
-
-      expect(sharedGraphicalTakeoffFacade.highlightTextSearchResults).toHaveBeenCalledWith(highlights, activeIndex);
-    });
-  });
-
-  describe('clearTextSearchHighlights()', () => {
-    it('should call clearTextSearchHighlights from the shared graphical takeoff facade', () => {
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      api.clearTextSearchHighlights();
-
-      expect(sharedGraphicalTakeoffFacade.clearTextSearchHighlights).toHaveBeenCalled();
-    });
-  });
-
-  describe('closeSearchText()', () => {
-    it('should delegate closeSearchText to facade', () => {
-      // Arrange
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-
-      // Act
-      api.closeSearchText();
-
-      // Assert
-      expect(sharedGraphicalTakeoffFacade.closeSearchText).toHaveBeenCalled();
-    });
-  });
 });
+

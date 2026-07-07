@@ -16,7 +16,7 @@ import {
 import { DashboardMetrics, DashboardProject, DashboardWorkPackage, DashboardIssue } from '../models/dashboard.model';
 import { IssuesService } from './issues.service';
 
-const ACTIVE_WP_STATUSES: WorkPackageStatus[] = ['Draft', 'Ready', 'In Progress', 'At Risk'];
+const ACTIVE_WP_STATUSES: WorkPackageStatus[] = ['Draft', 'Ready for Fab', 'Released to Shop', 'In Progress'];
 
 const STATUS_DISPLAY: Record<string, string> = {
   [ProjectStatus.Active]: 'Active',
@@ -64,16 +64,16 @@ export class DashboardService {
     const endOfWeek = this.getEndOfWeek(now);
 
     return {
-      notReleased: wps.filter((wp) => wp.status === 'Ready' && !wp.isReleasedToShop).length,
+      notReleased: wps.filter((wp) => wp.status === 'Ready for Fab' && !wp.isReleasedToShop).length,
       dueThisWeek: wps.filter((wp) => {
         const needBy = wp.needByDate ? new Date(wp.needByDate) : now;
-        return needBy >= startOfWeek && needBy <= endOfWeek && wp.status !== 'Complete';
+        return needBy >= startOfWeek && needBy <= endOfWeek && wp.status !== 'Completed';
       }).length,
-      onHold: wps.filter((wp) => wp.status === 'Hold').length,
+      onHold: wps.filter((wp) => wp.isOnHold).length,
       overdue: wps.filter((wp) => {
         if (!wp.needByDate) return false;
         const needBy = new Date(wp.needByDate);
-        return needBy < now && wp.status !== 'Complete';
+        return needBy < now && wp.status !== 'Completed';
       }).length,
     };
   });
@@ -84,7 +84,7 @@ export class DashboardService {
 
     return projects.map((project) => {
       const projectWps = wps.filter((wp) => wp.projectId === project.id);
-      const completedCount = projectWps.filter((wp) => wp.status === 'Complete').length;
+      const completedCount = projectWps.filter((wp) => wp.status === 'Completed').length;
       const total = projectWps.length;
 
       return {
@@ -120,7 +120,7 @@ export class DashboardService {
     if (m.dueThisWeek > 0) {
       return `${m.dueThisWeek} work package${m.dueThisWeek > 1 ? 's' : ''} due this week across ${projectCount} project${projectCount > 1 ? 's' : ''}`;
     }
-    return `${projectCount} active project${projectCount > 1 ? 's' : ''}, ${m.notReleased} work package${m.notReleased > 1 ? 's' : ''} awaiting release`;
+    return `${projectCount} project${projectCount > 1 ? 's' : ''}, ${m.notReleased} work package${m.notReleased > 1 ? 's' : ''} awaiting release`;
   });
 
   readonly activeWorkPackages = computed<DashboardWorkPackage[]>(() => {

@@ -11,19 +11,30 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { loadMessages, locale } from 'devextreme/localization';
 import { TranslocoService } from '@jsverse/transloco';
 
+type DxLocaleMessages = Record<string, Record<string, string>>;
+
+declare const require: (path: string) => DxLocaleMessages;
+
+const enMessages = require('devextreme/localization/messages/en.json');
+const nlMessages = require('devextreme/localization/messages/nl.json');
+const deMessages = require('devextreme/localization/messages/de.json');
+
 validateDevExtremeLicense();
 
 // DevExtreme messages localization
 loadMessages({
   en: {
+    ...enMessages.en,
     // English: The DevExtreme message shown when a user presses on a drop down and the options are loaded
     'dxList-pageLoadingText': 'Loading…',
   },
   nl: {
+    ...nlMessages.nl,
     // Dutch: The DevExtreme message shown when a user presses on a drop down and the options are loaded
     'dxList-pageLoadingText': 'Laden…',
   },
   de: {
+    ...deMessages.de,
     // German: The DevExtreme message shown when a user presses on a drop down and the options are loaded
     'dxList-pageLoadingText': 'Laden…',
   },

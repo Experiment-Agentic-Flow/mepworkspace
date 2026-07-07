@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { TextSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -31,6 +32,7 @@ describe('TextSearchHighlightService', () => {
   let activeTextHighlightIndexSignal: WritableSignal<number>;
   let loadedDrawingSignal: WritableSignal<unknown>;
   let mockFacade: Partial<SharedGraphicalTakeoffFacade>;
+  let mockTextSearchApiService: Partial<TextSearchApiService>;
   let mockCalculate: jest.Mocked<Pick<Calculate, 'getCanvasCoordsFromTextSearchCoords'>>;
 
   beforeEach(() => {
@@ -39,9 +41,12 @@ describe('TextSearchHighlightService', () => {
     loadedDrawingSignal = signal(undefined);
 
     mockFacade = {
+      loadedDrawing: loadedDrawingSignal as any,
+    };
+
+    mockTextSearchApiService = {
       textSearchHighlights: textSearchHighlightsSignal,
       activeTextHighlightIndex: activeTextHighlightIndexSignal,
-      loadedDrawing: loadedDrawingSignal as any,
     };
 
     mockCalculate = MockService(Calculate, {
@@ -65,6 +70,7 @@ describe('TextSearchHighlightService', () => {
       providers: [
         TextSearchHighlightService,
         { provide: SharedGraphicalTakeoffFacade, useValue: mockFacade },
+        { provide: TextSearchApiService, useValue: mockTextSearchApiService },
         { provide: Calculate, useValue: mockCalculate },
       ],
     });

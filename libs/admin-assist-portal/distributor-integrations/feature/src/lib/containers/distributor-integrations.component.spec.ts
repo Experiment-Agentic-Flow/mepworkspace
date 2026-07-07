@@ -8,12 +8,14 @@ import { Report } from '@hcworkspace/admin-assist-portal/distributor-integration
 import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { OperationEnum } from '../assets/enums/operation.enum';
 import { TranslocoService } from "@jsverse/transloco";
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 
 describe('DistributorIntegrationsComponent', () => {
   let component: DistributorIntegrationsComponent;
   let fixture: ComponentFixture<DistributorIntegrationsComponent>;
   let stateServiceMock: Partial<StateService>;
   let translocoServiceStub: Partial<TranslocoService>;
+  let sharedApiServiceStub: Partial<SharedApiService>;
   let distributorOnboardingFacadeMock: Partial<DistributorOnboardingFacade>;
   let failureSubject = new Subject<void>();
   let succeedSubject = new Subject<void>();
@@ -31,6 +33,12 @@ describe('DistributorIntegrationsComponent', () => {
       writable: true,
       value: jest.fn()
     });
+
+    sharedApiServiceStub = { 
+      showModal: jest.fn(),
+      onSubmit$: new Subject<void>().asObservable(),
+      onCancel$: new Subject<void>().asObservable()
+    } as Partial<SharedApiService>;
 
     stateServiceMock = {
       showSpinner: jest.fn(),
@@ -66,6 +74,7 @@ describe('DistributorIntegrationsComponent', () => {
         { provide: StateService, useValue: stateServiceMock },
         { provide: DistributorOnboardingFacade, useValue: distributorOnboardingFacadeMock },
         { provide: TranslocoService, useValue: translocoServiceStub },
+        { provide: SharedApiService, useValue: sharedApiServiceStub },
         provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
@@ -320,6 +329,8 @@ describe('DistributorIntegrationsComponent', () => {
     beforeEach(() => {
       service = new DistributorIntegrationsComponent(
         TestBed.inject(StateService),
+        TestBed.inject(SharedApiService),
+        TestBed.inject(TranslocoService),
         TestBed.inject(DistributorOnboardingFacade)
       );
 
@@ -675,20 +686,48 @@ describe('DistributorIntegrationsComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith({ operation: OperationEnum.Edit, comment: comment, integrationId: undefined });
   });
 
-  it('should set the commentId with the right value and emit the right event when deleteCommentClick is called', () => {
-    component.commentId = '';
-    const emitSpy = jest.spyOn(component.openInfoModalEvent, 'emit');
+  it('should set the commentId with the right value and open modal when deleteCommentClick is called', () => {
+    let sharedApiService = TestBed.inject(SharedApiService);
+    let translocoService = TestBed.inject(TranslocoService);
+    let showModalSpy = jest.spyOn(sharedApiService, 'showModal');
 
+    const translations: Record<string, string> = {
+      'distributorIntegrations.infoModal.title': 'Fake Title',
+      'distributorIntegrations.infoModal.message': 'Fake Message',
+      'distributorIntegrations.infoModal.delete': 'Delete',
+      'distributorIntegrations.infoModal.cancel': 'Cancel'
+    };
+
+    jest.spyOn(translocoService, 'translate').mockImplementation(
+      (key: string) => translations[key] ?? key
+    );
+
+    component.commentId = '';
     component.deleteCommentClick('123');
 
     expect(component.commentId).toBe('123');
-    expect(emitSpy).toHaveBeenCalled();
+    expect(showModalSpy).toHaveBeenCalledWith({
+      id: 'infoModal',
+      title: 'Fake Title',
+      subtitle: 'Fake Message',
+      primaryBtnText: 'Delete',
+      secondaryBtnText: 'Cancel',
+      useEvents: true,
+      width: "475"
+    });
   });
 
-  it('should reset commentId on onCancelEvent', () => {
+  it('should reset commentId on onCancel', () => {
+    let subject = new Subject<void>();
+    let sharedApiService = TestBed.inject(SharedApiService);
+    sharedApiService.onCancel$ = subject.asObservable();
+
+    fixture = TestBed.createComponent(DistributorIntegrationsComponent);
+    component = fixture.componentInstance;
     component.commentId = '123';
 
-    component.onCancelEvent();
+    fixture.detectChanges();
+    subject.next();
 
     expect(component.commentId).toBe('');
   });
@@ -715,17 +754,29 @@ describe('DistributorIntegrationsComponent', () => {
 
   describe('onSubmitEvent', () => {
     it('should call updateComment with the right parameters when onSubmitEvent is triggered', () => {
+      let subject = new Subject<void>();
+      let sharedApiService = TestBed.inject(SharedApiService);
+      sharedApiService.onSubmit$ = subject.asObservable();
+
       let distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
       const updateCommentSpy = jest.spyOn(distributorOnboardingFacade, 'updateComment');
 
+      fixture = TestBed.createComponent(DistributorIntegrationsComponent);
+      component = fixture.componentInstance;
       component.commentId = "123";
-      component.onSubmitEvent();
+
+      fixture.detectChanges();
+      subject.next();
 
       expect(component.showInternalSpinner ).toBe(true);
       expect(updateCommentSpy).toHaveBeenCalledWith("123", [{ op: "add", path: "/IsDeleted", value: true }]);
     });
 
     it('should show error toast when updateComment fails', () => {
+      let subject = new Subject<void>();
+      let sharedApiService = TestBed.inject(SharedApiService);
+      sharedApiService.onSubmit$ = subject.asObservable();
+
       let stateService = TestBed.inject(StateService);
       const showToastMessageSpy = jest.spyOn(stateService, 'showToastMessage');
 
@@ -733,9 +784,12 @@ describe('DistributorIntegrationsComponent', () => {
       const updateCommentSpy = jest.spyOn(distributorOnboardingFacade, 'updateComment');
       distributorOnboardingFacade.isModifyCommentFailure$ = failureSubject.asObservable();
 
+      fixture = TestBed.createComponent(DistributorIntegrationsComponent);
+      component = fixture.componentInstance;
       component.commentId = "123";
-      component.onSubmitEvent();
 
+      fixture.detectChanges();
+      subject.next();
       failureSubject.next();
 
       expect(component.showInternalSpinner).toBe(false);
@@ -746,6 +800,10 @@ describe('DistributorIntegrationsComponent', () => {
     });
 
     it('should show success toast when updateComment succeeds', () => {
+      let subject = new Subject<void>();
+      let sharedApiService = TestBed.inject(SharedApiService);
+      sharedApiService.onSubmit$ = subject.asObservable();
+
       let stateService = TestBed.inject(StateService);
       const showToastMessageSpy = jest.spyOn(stateService, 'showToastMessage');
 
@@ -753,9 +811,12 @@ describe('DistributorIntegrationsComponent', () => {
       const updateCommentSpy = jest.spyOn(distributorOnboardingFacade, 'updateComment');
       distributorOnboardingFacade.isModifyCommentSuccess$ = succeedSubject.asObservable();
 
+      fixture = TestBed.createComponent(DistributorIntegrationsComponent);
+      component = fixture.componentInstance;
       component.commentId = "123";
-      component.onSubmitEvent();
-
+      
+      fixture.detectChanges();
+      subject.next();
       succeedSubject.next();
 
       expect(showToastMessageSpy).toHaveBeenCalledWith(

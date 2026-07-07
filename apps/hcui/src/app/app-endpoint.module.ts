@@ -33,7 +33,11 @@ import { DRAWING_COMPARE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimatin
 import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
-import { CLOSEOUT_CONFIG_HOST_URI_OVERRIDE, CLOSEOUT_HUB_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/closeout/tokens';
+import {
+  CLOSEOUT_CONFIG_HOST_URI_OVERRIDE,
+  CLOSEOUT_HUB_HOST_URI_OVERRIDE,
+  CLOSEOUT_BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_OVERRIDE,
+} from '@hcworkspace/hcui/closeout/tokens';
 import {
   ESTIMATE_DATA_HOST_URI_OVERRIDE,
   ESTIMATE_DATA_SAGA_HUB_HOST_URI_OVERRIDE,
@@ -58,8 +62,9 @@ import { SCHEDULES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/sche
     // { provide: ASSEMBLY_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
     // { provide: AUTHENTICATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:57642' },
     // { provide: AUTHORIZATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
-    // { provide: CLOSEOUT_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011'},
-    // { provide: CLOSEOUT_HUB_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011'},
+    // { provide: CLOSEOUT_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011' },
+    // { provide: CLOSEOUT_HUB_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011' },
+    // { provide: CLOSEOUT_BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_OVERRIDE, useValue: 'http://localhost:34822' },
     // { provide: CONTACTS_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
     // { provide: CONTRACTOR_INTEGRATION_BASE_URI, useValue: 'https://localhost:5001' }
     // { provide: CONVERSION_HOST_URI_OVERRIDE, useValue: 'http://localhost:47162' },
@@ -89,7 +94,6 @@ import { SCHEDULES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/sche
     // { provide: TERMS_OF_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:50010' },
     // { provide: NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE, useValue: 'http://localhost:57009' },
     // { provide: WBS_REFERENCE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50291' },
-    
   ],
 })
 export class AppEndpointModule {}

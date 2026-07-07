@@ -1,8 +1,14 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange, provideZoneChangeDetection, WritableSignal } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  signal,
+  SimpleChange,
+  provideZoneChangeDetection,
+  WritableSignal,
+} from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
-import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
+import { IMPORT_ITEMS_CSV_GUIDE_LINK, IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { SvgIconComponent } from 'angular-svg-icon';
@@ -21,6 +27,7 @@ describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
   let fixture: ComponentFixture<ImportItemsComponent>;
   let isNALicenseSignal: WritableSignal<boolean>;
+  let isUkLicenseSignal: WritableSignal<boolean>;
 
   beforeEach(waitForAsync(() => {
     jest.resetAllMocks();
@@ -56,10 +63,19 @@ describe('ImportItemsComponent', () => {
           useValue: 'importItemsExportToolLink',
         },
         {
+          provide: IMPORT_ITEMS_CSV_GUIDE_LINK,
+          useValue: 'importItemsCsvGuideLink',
+        },
+        {
           provide: FeatureFlagsApi,
           useFactory: () => {
             isNALicenseSignal = signal(false);
-            return { isNALicense: isNALicenseSignal, getFlagStatus: () => signal(false) };
+            isUkLicenseSignal = signal(false);
+            return {
+              isNALicense: isNALicenseSignal,
+              isUkLicense: isUkLicenseSignal,
+              getFlagStatus: () => signal(false),
+            };
           },
         },
         provideZoneChangeDetection(),
@@ -928,21 +944,21 @@ describe('ImportItemsComponent', () => {
     });
   });
 
-  describe('Download Csv Template Button', () => {
-    const queryDownloadCsvTemplateButton = () =>
-      fixture.debugElement.query(By.css(`[data-test-button='download-csv-template-button']`))
+  describe('Download Csv Guide Button', () => {
+    const queryDownloadCsvGuideButton = () =>
+      fixture.debugElement.query(By.css(`[data-test-button='download-csv-guide-button']`))
         .nativeElement as HTMLButtonElement;
 
-    it('should download csv template', () => {
+    it('should download csv guide', () => {
       initComponent();
 
       fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
       fixture.detectChanges();
 
-      const downloadFunctionSpy = jest.spyOn(component, 'onDownloadCsvTemplateClicked');
+      const downloadFunctionSpy = jest.spyOn(component, 'onCsvGuideDownloadClicked');
 
-      const downloadCsvTemplateButton = queryDownloadCsvTemplateButton();
-      downloadCsvTemplateButton.click();
+      const downloadCsvGuideButton = queryDownloadCsvGuideButton();
+      downloadCsvGuideButton.click();
 
       expect(downloadFunctionSpy).toHaveBeenCalled();
     });
@@ -955,9 +971,9 @@ describe('ImportItemsComponent', () => {
       fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
       fixture.detectChanges();
 
-      const downloadCsvTemplateButton = queryDownloadCsvTemplateButton();
+      const downloadCsvGuideButton = queryDownloadCsvGuideButton();
 
-      expect(downloadCsvTemplateButton).not.toBeNull();
+      expect(downloadCsvGuideButton).not.toBeNull();
     });
   });
 
@@ -1053,149 +1069,243 @@ describe('ImportItemsComponent', () => {
       expect(component.invalidMappingKeys.has('measureType')).toBe(true);
     });
 
-    it('should not emit start file import event when columns mapping is not completed and user clicks continue button', () => {
-      fixture.detectChanges();
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      jest.spyOn(importItemsFacade, 'startImport');
-
-      component.onColumnsMappingConfirmed();
-      expect(importItemsFacade.startImport).not.toHaveBeenCalled();
-    });
-
-    it(`should emit start file import event when columns mapping is completed`, () => {
-      const file = new File(['Description,Supplier,Total price'], 'test.csv', { type: 'text/csv' });
-      component.pendingFile = file;
-      component.onMappingChanged({ key: 'topLevelFolder', required: true }, { value: 'Top Level Folder' });
-      component.onMappingChanged({ key: 'description', required: true }, { value: 'Description' });
-      component.onMappingChanged({ key: 'measureType', required: true }, { value: 'Total price' });
-      fixture.detectChanges();
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      jest.spyOn(importItemsFacade, 'startImport');
-
-      const continueImportButton = fixture.debugElement.query(By.css(`[data-test-button='continue']`))
-        .nativeElement as HTMLButtonElement;
-      continueImportButton.click();
-
-      expect(importItemsFacade.startImport).toHaveBeenCalledWith(file, component.columnMappings);
-    });
-
-    describe('searchColumns', () => {
-      it('should return true when item is default regardless of term', () => {
-        const item = { label: 'Any Label', value: null, isDefault: true };
-        expect(component.searchColumns('xyz', item)).toBe(true);
-      });
-
-      it('should return true when label contains the search term (case-insensitive)', () => {
-        const item = { label: 'Description', value: 'Description', isDefault: false };
-        expect(component.searchColumns('desc', item)).toBe(true);
-      });
-
-      it('should return false when label does not contain the search term', () => {
-        const item = { label: 'Description', value: 'Description', isDefault: false };
-        expect(component.searchColumns('price', item)).toBe(false);
-      });
-    });
-
-    describe('helper text metadata', () => {
-      it('should mark helper text columns from the shared mep column metadata', () => {
-        expect(component.mepColumns.find((column) => column.key === 'topLevelFolder')?.hasHelperText).toBe(true);
-        expect(component.mepColumns.find((column) => column.key === 'unitPrice')?.hasHelperText).toBe(true);
-        expect(component.mepColumns.find((column) => column.key === 'priceCode')?.hasHelperText).toBe(true);
-      });
-
-      it('should leave non-helper columns without helper metadata when no tooltip copy exists', () => {
-        expect(component.mepColumns.find((column) => column.key === 'catalogNumber')?.hasHelperText).toBeFalsy();
-        expect(component.mepColumns.find((column) => column.key === 'description')?.hasHelperText).toBeFalsy();
-        expect(component.mepColumns.find((column) => column.key === 'size')?.hasHelperText).toBeFalsy();
-        expect(component.mepColumns.find((column) => column.key === 'necaNormal')?.hasHelperText).toBeFalsy();
-      });
-    });
-
-    describe('helper text rendering', () => {
-      it('should render the tooltip trigger when the column includes helper text', () => {
+    [
+      { region: 'UK', isUkLicense: true },
+      { region: 'NA', isUkLicense: false },
+    ].forEach(({ region, isUkLicense }) => {
+      it(`should replace priceCode column mapping key with ${region === 'UK' ? 'tsi' : 'upc'} for ${region} region`, () => {
+        isUkLicenseSignal.set(isUkLicense);
+        const file = new File(['Description,Supplier,Total price,Price code'], 'test.csv', { type: 'text/csv' });
+        component.pendingFile = file;
+        component.onMappingChanged({ key: 'topLevelFolder', required: true }, { value: 'Top Level Folder' });
+        component.onMappingChanged({ key: 'description', required: true }, { value: 'Description' });
+        component.onMappingChanged({ key: 'measureType', required: true }, { value: 'Total price' });
+        component.onMappingChanged({ key: 'priceCode', required: false }, { value: 'Price code' });
         fixture.detectChanges();
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        jest.spyOn(importItemsFacade, 'startImport');
 
-        const trigger = fixture.nativeElement.querySelector('#icon-target-topLevelFolder') as HTMLSpanElement;
-        const tooltips = fixture.debugElement
-          .queryAll(By.directive(DxTooltipComponent))
-          .map((debugElement) => debugElement.injector.get(DxTooltipComponent));
+        const continueImportButton = fixture.debugElement.query(By.css(`[data-test-button='continue']`))
+          .nativeElement as HTMLButtonElement;
+        continueImportButton.click();
 
-        expect(trigger).toBeTruthy();
-        expect(trigger.getAttribute('aria-label')).toContain(
-          'itemLibrary.importItems.columnsMapping.tooltip.topLevelFolder'
-        );
-        expect(tooltips.some((tooltip) => tooltip.target === '#icon-target-topLevelFolder')).toBe(true);
+        expect(component.columnMappings['priceCode']).toBeUndefined();
+        expect(component.columnMappings[region === 'UK' ? 'tsi' : 'upc']).toEqual('Price code');
       });
 
-      it('should not render the tooltip trigger when the column excludes helper text', () => {
+      it('should not emit start file import event when columns mapping is not completed and user clicks continue button', () => {
         fixture.detectChanges();
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        jest.spyOn(importItemsFacade, 'startImport');
 
-        const trigger = fixture.nativeElement.querySelector('#icon-target-manufacturer');
-        const tooltips = fixture.debugElement
-          .queryAll(By.directive(DxTooltipComponent))
-          .map((debugElement) => debugElement.injector.get(DxTooltipComponent));
-
-        expect(trigger).toBeNull();
-        expect(tooltips.some((tooltip) => tooltip.target === '#icon-target-manufacturer')).toBe(false);
-      });
-    });
-
-    describe('extractCsvFileHeaders', () => {
-      afterAll(() => {
-        jest.restoreAllMocks();
+        component.onColumnsMappingConfirmed();
+        expect(importItemsFacade.startImport).not.toHaveBeenCalled();
       });
 
-      if (typeof Blob.prototype.text !== 'function') {
-        Blob.prototype.text = function () {
-          return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = () => reject(reader.error);
-            reader.readAsText(this);
+      it(`should emit start file import event when columns mapping is completed`, () => {
+        const file = new File(['Description,Supplier,Total price'], 'test.csv', { type: 'text/csv' });
+        component.pendingFile = file;
+        component.onMappingChanged({ key: 'topLevelFolder', required: true }, { value: 'Top Level Folder' });
+        component.onMappingChanged({ key: 'description', required: true }, { value: 'Description' });
+        component.onMappingChanged({ key: 'measureType', required: true }, { value: 'Total price' });
+        fixture.detectChanges();
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        jest.spyOn(importItemsFacade, 'startImport');
+
+        const continueImportButton = fixture.debugElement.query(By.css(`[data-test-button='continue']`))
+          .nativeElement as HTMLButtonElement;
+        continueImportButton.click();
+
+        expect(importItemsFacade.startImport).toHaveBeenCalledWith(file, component.columnMappings);
+      });
+
+      describe('searchColumns', () => {
+        it('should return true when item is default regardless of term', () => {
+          const item = { label: 'Any Label', value: null, isDefault: true };
+          expect(component.searchColumns('xyz', item)).toBe(true);
+        });
+
+        it('should return true when label contains the search term (case-insensitive)', () => {
+          const item = { label: 'Description', value: 'Description', isDefault: false };
+          expect(component.searchColumns('desc', item)).toBe(true);
+        });
+
+        it('should return false when label does not contain the search term', () => {
+          const item = { label: 'Description', value: 'Description', isDefault: false };
+          expect(component.searchColumns('price', item)).toBe(false);
+        });
+      });
+
+      describe('helper text metadata', () => {
+        it('should mark helper text columns from the shared mep column metadata', () => {
+          expect(component.mepColumns.find((column) => column.key === 'topLevelFolder')?.hasHelperText).toBe(true);
+          expect(component.mepColumns.find((column) => column.key === 'unitPrice')?.hasHelperText).toBe(true);
+          expect(component.mepColumns.find((column) => column.key === 'priceCode')?.hasHelperText).toBe(true);
+        });
+
+        it('should leave non-helper columns without helper metadata when no tooltip copy exists', () => {
+          expect(component.mepColumns.find((column) => column.key === 'catalogNumber')?.hasHelperText).toBeFalsy();
+          expect(component.mepColumns.find((column) => column.key === 'description')?.hasHelperText).toBeFalsy();
+          expect(component.mepColumns.find((column) => column.key === 'size')?.hasHelperText).toBeFalsy();
+          expect(component.mepColumns.find((column) => column.key === 'necaNormal')?.hasHelperText).toBeFalsy();
+        });
+      });
+
+      describe('helper text rendering', () => {
+        it('should render the tooltip trigger when the column includes helper text', () => {
+          fixture.detectChanges();
+
+          const trigger = fixture.nativeElement.querySelector('#icon-target-topLevelFolder') as HTMLSpanElement;
+          const tooltips = fixture.debugElement
+            .queryAll(By.directive(DxTooltipComponent))
+            .map((debugElement) => debugElement.injector.get(DxTooltipComponent));
+
+          expect(trigger).toBeTruthy();
+          expect(trigger.getAttribute('aria-label')).toContain(
+            'itemLibrary.importItems.columnsMapping.tooltip.topLevelFolder'
+          );
+          expect(tooltips.some((tooltip) => tooltip.target === '#icon-target-topLevelFolder')).toBe(true);
+        });
+
+        it('should not render the tooltip trigger when the column excludes helper text', () => {
+          fixture.detectChanges();
+
+          const trigger = fixture.nativeElement.querySelector('#icon-target-manufacturer');
+          const tooltips = fixture.debugElement
+            .queryAll(By.directive(DxTooltipComponent))
+            .map((debugElement) => debugElement.injector.get(DxTooltipComponent));
+
+          expect(trigger).toBeNull();
+          expect(tooltips.some((tooltip) => tooltip.target === '#icon-target-manufacturer')).toBe(false);
+        });
+      });
+
+      describe('extractCsvFileHeaders', () => {
+        afterAll(() => {
+          jest.restoreAllMocks();
+        });
+
+        if (typeof Blob.prototype.text !== 'function') {
+          Blob.prototype.text = function () {
+            return new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result as string);
+              reader.onerror = () => reject(reader.error);
+              reader.readAsText(this);
+            });
+          };
+        }
+
+        it('should return headers from a simple CSV', async () => {
+          const content = 'Description,Supplier,Total price\nType,30,Material';
+          const file = new File([content], 'test.csv', { type: 'text/csv' });
+          const headers = await (component as any).extractCsvFileHeaders(file);
+          expect(headers).toEqual(['Description', 'Supplier', 'Total price']);
+        });
+
+        it('should return empty array when parsing fails', async () => {
+          const file = new File([''], 'test.csv', { type: 'text/csv' });
+          jest.spyOn(file, 'text').mockRejectedValue(new Error('Simulated file read error'));
+          const headers = await (component as any).extractCsvFileHeaders(file);
+          expect(headers).toEqual([]);
+        });
+      });
+
+      describe('onMappingRowsScrolled', () => {
+        const mockContainerRect = { top: 100, bottom: 400 };
+        let rafCallback: FrameRequestCallback;
+
+        beforeEach(() => {
+          jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            rafCallback = cb;
+            return 1;
           });
-        };
-      }
+          (component as any).mappingRowsContainer = () => ({
+            nativeElement: {
+              getBoundingClientRect: () => mockContainerRect,
+            },
+          });
+        });
 
-      it('should return headers from a simple CSV', async () => {
-        const content = 'Description,Supplier,Total price\nType,30,Material';
-        const file = new File([content], 'test.csv', { type: 'text/csv' });
-        const headers = await (component as any).extractCsvFileHeaders(file);
-        expect(headers).toEqual(['Description', 'Supplier', 'Total price']);
-      });
+        [
+          { triggerRect: { top: 150, bottom: 180 }, shouldClose: false, shouldAdjust: true, description: 'visible within container' },
+          { triggerRect: { top: 50, bottom: 80 }, shouldClose: true, shouldAdjust: false, description: 'scrolled above visible area' },
+          { triggerRect: { top: 450, bottom: 480 }, shouldClose: true, shouldAdjust: false, description: 'scrolled below visible area' },
+        ].forEach(({ triggerRect, shouldClose, shouldAdjust, description }) => {
+          it(`should ${shouldAdjust ? 'adjust position' : 'close dropdown'} when trigger is ${description}`, () => {
+            const mockClose = jest.fn();
+            const mockAdjustPosition = jest.fn();
+            const mockOpenSelect = {
+              isOpen: () => true,
+              close: mockClose,
+              element: { getBoundingClientRect: () => triggerRect },
+              dropdownPanel: () => ({ adjustPosition: mockAdjustPosition }),
+            };
 
-      it('should return empty array when parsing fails', async () => {
-        const file = new File([''], 'test.csv', { type: 'text/csv' });
-        jest.spyOn(file, 'text').mockRejectedValue(new Error('Simulated file read error'));
-        const headers = await (component as any).extractCsvFileHeaders(file);
-        expect(headers).toEqual([]);
+            (component as any).mappingSelects = () => [mockOpenSelect];
+
+            component.onMappingRowsScrolled();
+            rafCallback(0);
+
+            expect(mockClose).toHaveBeenCalledTimes(shouldClose ? 1 : 0);
+            expect(mockAdjustPosition).toHaveBeenCalledTimes(shouldAdjust ? 1 : 0);
+          });
+        });
+
+        it('should not process closed dropdowns during scroll', () => {
+          const mockAdjustPosition = jest.fn();
+          const mockClose = jest.fn();
+          const mockClosedSelect = {
+            isOpen: () => false,
+            close: mockClose,
+            element: { getBoundingClientRect: () => ({ top: 150, bottom: 180 }) },
+            dropdownPanel: () => ({ adjustPosition: mockAdjustPosition }),
+          };
+
+          (component as any).mappingSelects = () => [mockClosedSelect];
+
+          component.onMappingRowsScrolled();
+          rafCallback(0);
+
+          expect(mockAdjustPosition).not.toHaveBeenCalled();
+          expect(mockClose).not.toHaveBeenCalled();
+        });
+
+        it('should not throw when mappingRowsContainer is undefined', () => {
+          (component as any).mappingRowsContainer = () => undefined;
+
+          component.onMappingRowsScrolled();
+
+          expect(() => rafCallback(0)).not.toThrow();
+        });
       });
     });
-  });
 
-  describe('NECA columns visibility by region', () => {
-    const necaColumnKeys = ['necaNormal', 'necaDifficult', 'necaVeryDifficult'];
+    describe('NECA columns visibility by region', () => {
+      const necaColumnKeys = ['necaNormal', 'necaDifficult', 'necaVeryDifficult'];
 
-    beforeEach(() => {
-      initComponent();
-    });
-
-    it('should NOT include NECA columns in regularColumns when user is not NA licensed', () => {
-      isNALicenseSignal.set(false);
-
-      const columnKeys = component.regularColumns().map((c) => c.key);
-
-      necaColumnKeys.forEach((key) => {
-        expect(columnKeys).not.toContain(key);
+      beforeEach(() => {
+        initComponent();
       });
-    });
 
-    it('should include NECA columns in regularColumns when user is NA licensed', () => {
-      isNALicenseSignal.set(true);
+      it('should NOT include NECA columns in regularColumns when user is not NA licensed', () => {
+        isNALicenseSignal.set(false);
 
-      const columnKeys = component.regularColumns().map((c) => c.key);
+        const columnKeys = component.regularColumns().map((c) => c.key);
 
-      necaColumnKeys.forEach((key) => {
-        expect(columnKeys).toContain(key);
+        necaColumnKeys.forEach((key) => {
+          expect(columnKeys).not.toContain(key);
+        });
+      });
+
+      it('should include NECA columns in regularColumns when user is NA licensed', () => {
+        isNALicenseSignal.set(true);
+
+        const columnKeys = component.regularColumns().map((c) => c.key);
+
+        necaColumnKeys.forEach((key) => {
+          expect(columnKeys).toContain(key);
+        });
       });
     });
   });

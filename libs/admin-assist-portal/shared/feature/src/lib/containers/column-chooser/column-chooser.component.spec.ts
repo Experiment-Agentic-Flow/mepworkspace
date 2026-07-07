@@ -3,6 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
 import * as cdkDragDrop from '@angular/cdk/drag-drop';
 import { SectionModel } from '../../models/section.model';
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { TranslocoService } from '@jsverse/transloco';
+import { Subject } from 'rxjs';
 
 jest.mock('@angular/cdk/drag-drop', () => {
   const originalModule = jest.requireActual('@angular/cdk/drag-drop');
@@ -15,6 +18,8 @@ jest.mock('@angular/cdk/drag-drop', () => {
 describe('ColumnChooserComponent', () => {
   let component: ColumnChooserComponent;
   let fixture: ComponentFixture<ColumnChooserComponent>;
+  let translocoServiceStub: Partial<TranslocoService>;
+  let sharedApiServiceStub: Partial<SharedApiService>;
 
   const mepGridMock = {
     gridOptions: {
@@ -37,10 +42,23 @@ describe('ColumnChooserComponent', () => {
   };
 
   beforeEach(() => {
+    sharedApiServiceStub = { 
+      showModal: jest.fn(),
+      onSubmit$: new Subject<void>().asObservable(),
+      onCancel$: new Subject<void>().asObservable()
+    } as Partial<SharedApiService>;
+
+    translocoServiceStub = {
+      translate: jest.fn()
+    } as Partial<TranslocoService>;
+
     TestBed.configureTestingModule({
       declarations: [ColumnChooserComponent],
       imports: [],
-      providers: [],
+      providers: [
+        { provide: SharedApiService, useValue: sharedApiServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub }
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -430,24 +448,48 @@ describe('ColumnChooserComponent', () => {
     expect(mockSection.numberOfVisibleColumns).toBe(0);
   });
 
-  it('should close the modal and emit openInfoModalEvent', () => {
-    component.openInfoModalEvent = {
-      emit: jest.fn()
-    } as any;
-    const emitSpy = jest.spyOn(component.openInfoModalEvent, 'emit');
+  it('should close the modal and open the info modal', () => {
+    let sharedApiService = TestBed.inject(SharedApiService);
+    let translocoService = TestBed.inject(TranslocoService);
+    let showModalSpy = jest.spyOn(sharedApiService, 'showModal');
+
+    const translations: Record<string, string> = {
+      'shared.infoModal.title': 'Fake Title',
+      'shared.infoModal.subtitle': 'Fake Message',
+      'shared.infoModal.confirmBtn': 'Confirm'
+    };
+
+    jest.spyOn(translocoService, 'translate').mockImplementation(
+      (key: string) => translations[key] ?? key
+    );
 
     component.onResetClick();
 
     expect(component.isOpen).toBe(false);
-    expect(emitSpy).toHaveBeenCalled();
+    expect(showModalSpy).toHaveBeenCalledWith({
+      id: 'infoModal',
+      title: 'Fake Title',
+      subtitle: 'Fake Message',
+      primaryBtnText: 'Confirm',
+      secondaryBtnText: 'Cancel',
+      useEvents: true,
+      width: "475"
+    });
   });
 
   it('should clear storage, reset grid state and empty sections', () => {
+    let subject = new Subject<void>();
+    let sharedApiService = TestBed.inject(SharedApiService);
+    sharedApiService.onSubmit$ = subject.asObservable();
+      
+    fixture = TestBed.createComponent(ColumnChooserComponent);
+    component = fixture.componentInstance;
     component.mepGrid = mepGridMock as any;
     component.sections = [{ id: '1' }, { id: '2' }] as any;
     jest.spyOn(Storage.prototype, 'removeItem');
 
-    component.onSubmitEvent();
+    fixture.detectChanges();
+    subject.next();
 
     expect(localStorage.removeItem).toHaveBeenCalledWith('grid-storage-key');
     expect(component.mepGrid.dxGrid.instance.state).toHaveBeenCalledWith(null);
@@ -457,9 +499,16 @@ describe('ColumnChooserComponent', () => {
   });
 
   it('should set isOpen to true when onCancelEvent was called', () => {
+    let subject = new Subject<void>();
+    let sharedApiService = TestBed.inject(SharedApiService);
+    sharedApiService.onCancel$ = subject.asObservable();
+
+    fixture = TestBed.createComponent(ColumnChooserComponent);
+    component = fixture.componentInstance;
     component.isOpen = false;
 
-    component.onCancelEvent();
+    fixture.detectChanges();
+    subject.next();
 
     expect(component.isOpen).toBe(true);
   });

@@ -18,7 +18,6 @@ import {
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -48,6 +47,8 @@ import {
   FABUI_DESIGN_3D_VIEWER_REMOTE_URL,
   FEATURE_VISIBILITY_ENV_TYPE,
   FABUI_DESIGN_CORSA_API_URI,
+  FeatureVisibilityService,
+  featureVisibilityUrlInitializerFactory,
   IconModeService,
   resolvePlatformEnvironmentType,
 } from '@hcworkspace/fabui-design/shared/util';
@@ -64,7 +65,6 @@ import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import {
@@ -73,6 +73,7 @@ import {
   initialAssemblyState,
   AssemblyEffects,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 // No-op Transloco loader. fabui-design does not ship translations of its own;
 // Transloco is only retained to satisfy shared libraries that use the
@@ -136,6 +137,12 @@ function initIconMode(iconMode: IconModeService): () => void {
       deps: [IconModeService],
       multi: true,
     },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: featureVisibilityUrlInitializerFactory,
+      deps: [FeatureVisibilityService],
+      multi: true,
+    },
     { provide: ENVIRONMENT_TYPE, useFactory: () => resolvePlatformEnvironmentType(environment.type) },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
     { provide: FEATURE_VISIBILITY_ENV_TYPE, useValue: environment.type },
@@ -148,7 +155,10 @@ function initIconMode(iconMode: IconModeService): () => void {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+    { 
+      provide: LOGIN_ORCHESTRATION_SKU, 
+      useValue: 'corsaSku' 
+    },
     { provide: ProjectsConfig, useValue: projectsConfig },
     provideTransloco({
       config: {

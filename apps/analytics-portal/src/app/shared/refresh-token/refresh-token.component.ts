@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import * as moment from 'moment';
+import moment from 'moment';
 import { IdentityService } from '../../../../src/app/services/identity.service';
 import { ModalService } from '../../../../src/app/services/modal.service';
 import { StateService } from '../../../../src/app/services/state.service';
@@ -8,7 +8,7 @@ import { StateService } from '../../../../src/app/services/state.service';
   selector: 'app-refresh-token',
   templateUrl: './refresh-token.component.html',
   styleUrls: ['./refresh-token.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class RefreshTokenComponent implements OnInit {
   @Output() refreshEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -22,17 +22,19 @@ export class RefreshTokenComponent implements OnInit {
   constructor(
     public modalService: ModalService,
     public identityService: IdentityService,
-    public stateService: StateService) {}
+    public stateService: StateService
+  ) {}
 
   public millisToMinutesAndSeconds(millis: number) {
     const stringMinutes = Math.floor(moment.duration(millis).asMinutes()).toString();
-    const seconds = (Math.floor(moment.duration(millis).asSeconds()) - moment.duration(stringMinutes, 'minutes').asSeconds());
+    const seconds =
+      Math.floor(moment.duration(millis).asSeconds()) - moment.duration(stringMinutes, 'minutes').asSeconds();
     let stringSeconds = seconds.toString();
     if (seconds < 10) {
       stringSeconds = '0' + stringSeconds;
     }
 
-    return stringMinutes+':'+stringSeconds;
+    return stringMinutes + ':' + stringSeconds;
   }
 
   public async refreshToken() {
