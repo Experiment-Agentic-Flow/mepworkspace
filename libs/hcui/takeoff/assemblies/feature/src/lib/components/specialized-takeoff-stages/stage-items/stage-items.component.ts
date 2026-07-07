@@ -34,8 +34,8 @@ export class StageItemsComponent {
 
   readonly measureForm = new FormGroup(
     {
-      count: new FormControl<number>(undefined, [this.requiredWhenEnabled.bind(this)]),
-      length: new FormControl<number>(undefined, [this.requiredWhenEnabled.bind(this)]),
+      count: new FormControl<number>(undefined),
+      length: new FormControl<number>(undefined),
     },
     { validators: [this.measureGroupValidator.bind(this)] } as AbstractControlOptions
   );
@@ -268,14 +268,14 @@ export class StageItemsComponent {
   }
 
   private measureGroupValidator(form: FormGroup) {
-    const countInvalid = this.requiredWhenEnabled(form.controls.count);
-    const lengthInvalid = this.requiredWhenEnabled(form.controls.length);
-    return countInvalid || lengthInvalid ? { invalid: true } : null;
+    const countInvalid = this.isControlInvalid(form.controls.count);
+    const lengthInvalid = this.isControlInvalid(form.controls.length);
+    return countInvalid || lengthInvalid ? { hasError: true } : null;
   }
 
-  private requiredWhenEnabled(control: AbstractControl) {
-    if (!control.enabled) return null;
+  private isControlInvalid(control: AbstractControl): boolean {
+    if (!control.enabled) return false;
     const value = control.value;
-    return value === null || value === undefined || value <= 0 ? { required: true } : null;
+    return value === null || value === undefined || value <= 0;
   }
 }
