@@ -46,9 +46,9 @@ export interface Project {
 export const PROJECT_COLOR_PALETTE = [
   '#0063a3', // Blue
   '#7c3aed', // Purple
-  '#059669', // Green
+  '#0F766E', // Dark Teal
   '#ea580c', // Orange
-  '#dc2626', // Red
+  '#9333EA', // Grape
   '#0891b2', // Cyan
   '#ca8a04', // Yellow
   '#be185d', // Pink

@@ -44,6 +44,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -102,6 +103,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
   private drawingsApi = inject(DrawingsApi);
   private drawingsConfigService = inject(DrawingsConfigService);
+  private textSearchApiService = inject(TextSearchApiService);
   public stateService = inject(StateService);
   private mepAuthenticationApi = inject(AuthenticateApi);
   private gridRefreshService = inject(GridRefreshService);
@@ -265,9 +267,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       ?.isSearchTextVisible;
     if (
       typeof returnedIsSearchTextVisible === 'boolean' &&
-      this.sharedGraphicalTakeoffApi.isSearchTextVisible() !== returnedIsSearchTextVisible
+      this.textSearchApiService.isSearchTextVisible() !== returnedIsSearchTextVisible
     ) {
-      this.sharedGraphicalTakeoffApi.toggleSearchText();
+      this.textSearchApiService.toggleSearchText();
     }
     delete window['returnStateOptions'];
   }
@@ -403,9 +405,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         filter((isPrimaryDrawingDetached) => isPrimaryDrawingDetached)
       )
       .subscribe((isPrimaryDrawingDetached) => {
-        if (this.sharedGraphicalTakeoffApi.isSearchTextVisible()) {
-          this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
-          this.sharedGraphicalTakeoffApi.toggleSearchText();
+        if (this.textSearchApiService.isSearchTextVisible()) {
+          this.textSearchApiService.clearTextSearchHighlights();
+          this.textSearchApiService.toggleSearchText();
         }
 
         const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
@@ -415,7 +417,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         primaryDrawingWindow['stateOptions'] = {
           isPrimaryDrawingDetached: true,
           selectedDrawingId: this.drawingsApi.selectedDrawing()?.id,
-          isSearchTextVisible: this.sharedGraphicalTakeoffApi.isSearchTextVisible(),
+          isSearchTextVisible: this.textSearchApiService.isSearchTextVisible(),
         };
 
         this.router.navigate(['split-window-takeoff']);

@@ -41,6 +41,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -95,6 +96,7 @@ describe('GraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
+  let textSearchApiService: TextSearchApiService;
   let drawingsApi: DrawingsApi;
   let drawingsConfigService: DrawingsConfigService;
   let mepAuthenticationApi: AuthenticateApi;
@@ -210,7 +212,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      isSearchTextVisible: signal(false),
       get takeoffInProgress() {
         return signal(undefined);
       },
@@ -237,6 +238,10 @@ describe('GraphicalTakeoffComponent', () => {
       get mergeMode() {
         return signal(false);
       },
+    });
+
+    textSearchApiService = MockService(TextSearchApiService, {
+      isSearchTextVisible: signal(false),
       toggleSearchText: jest.fn(),
       clearTextSearchHighlights: jest.fn(),
     });
@@ -328,6 +333,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: MepToastService, useValue: toastService },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: TextSearchApiService, useValue: textSearchApiService },
         { provide: StateService, useValue: stateService },
         { provide: TakeoffAutomaticFittingService, useValue: takeoffAutomaticFittingService },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
@@ -2267,7 +2273,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       it('should close search text and clear highlights before opening secondary window when search is visible', () => {
-        sharedGraphicalTakeoffApi.isSearchTextVisible = signal(true);
+        textSearchApiService.isSearchTextVisible = signal(true);
         const mockWindow = { stateOptions: {} };
         jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
         jest.spyOn(TestBed.inject(Router), 'navigate').mockReturnValue(<any>{});
@@ -2278,12 +2284,12 @@ describe('GraphicalTakeoffComponent', () => {
 
         (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-        expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+        expect(textSearchApiService.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
+        expect(textSearchApiService.toggleSearchText).toHaveBeenCalledTimes(1);
       });
 
       it('should not call clearTextSearchHighlights or toggleSearchText when search is not visible on split', () => {
-        sharedGraphicalTakeoffApi.isSearchTextVisible = signal(false);
+        textSearchApiService.isSearchTextVisible = signal(false);
         const mockWindow = { stateOptions: {} };
         jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
         jest.spyOn(TestBed.inject(Router), 'navigate').mockReturnValue(<any>{});
@@ -2294,8 +2300,8 @@ describe('GraphicalTakeoffComponent', () => {
 
         (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-        expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).not.toHaveBeenCalled();
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+        expect(textSearchApiService.clearTextSearchHighlights).not.toHaveBeenCalled();
+        expect(textSearchApiService.toggleSearchText).not.toHaveBeenCalled();
       });
     });
 
@@ -2305,7 +2311,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         createComponent();
 
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+        expect(textSearchApiService.toggleSearchText).toHaveBeenCalledTimes(1);
 
         delete window['returnStateOptions'];
       });
@@ -2315,7 +2321,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         createComponent();
 
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+        expect(textSearchApiService.toggleSearchText).not.toHaveBeenCalled();
 
         delete window['returnStateOptions'];
       });
@@ -2333,7 +2339,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         createComponent();
 
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+        expect(textSearchApiService.toggleSearchText).not.toHaveBeenCalled();
       });
     });
 

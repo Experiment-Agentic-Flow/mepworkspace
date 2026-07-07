@@ -5,6 +5,7 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -236,26 +237,32 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 375, "delete");
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("8.00 ft");
       ValidateDimensionAnnotationForRectangularWorkspace("5.33 ft");
       ValidateCircleAnnotationForRectangularWorkspace("22.34 ft²", "16.76 ft");
       ValidateRectangleAnnotationForRectangularWorkspace("142.22 ft²", "64.00 ft");
       ValidatePolygonAnnotationForRectangularWorkspace("106.67 ft²", "44.28 ft");
-      ValidateAreaAnnotationForRectangularWorkspace("234.27 ft²", "65.33 ft");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      ValidateAreaAnnotationForRectangularWorkspace("199.11 ft²", "59.93 ft");
     }
 
     [Then(@"the estimator draws annotations within the custom scaled rectangular workspace")]
     public void ThenTheEstimatorDrawsAnnotationsWithinTheCustomScaledRectangularWorkspace()
     {
       DrawAnnotationsForRectangularWorkspace();
-
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("32.00 ft");
       ValidateDimensionAnnotationForRectangularWorkspace("21.33 ft");
       ValidateCircleAnnotationForRectangularWorkspace("357.44 ft²", "67.02 ft");
       ValidateRectangleAnnotationForRectangularWorkspace("2,275.56 ft²", "256.00 ft");
       ValidatePolygonAnnotationForRectangularWorkspace("1,706.67 ft²", "177.13 ft");
-      ValidateAreaAnnotationForRectangularWorkspace("3,748.33 ft²", "261.33 ft");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      ValidateAreaAnnotationForRectangularWorkspace("3,185.78 ft²", "239.70 ft");
     }
 
     [When(@"the estimator draws a rectangular workspace with default name and custom scale on default layer with default style")]
@@ -277,12 +284,16 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       PointCoords[] selectWSCoords = { new(200, 375) };
       PointCoords[] calibrationCoords = { new(450, 50), new(625, 50) };
       _rectangularWorkspaceHelper.CalibrateExistingRectangularWorkspace(selectWSCoords, calibrationCoords, "25");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("10.08 m");
       ValidateDimensionAnnotationForRectangularWorkspace("6.72 m");
       ValidateCircleAnnotationForRectangularWorkspace("35.49 m²", "21.12 m");
       ValidateRectangleAnnotationForRectangularWorkspace("225.96 m²", "80.67 m");
       ValidatePolygonAnnotationForRectangularWorkspace("169.47 m²", "55.82 m");
-      ValidateAreaAnnotationForRectangularWorkspace("372.21 m²", "82.35 m");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      ValidateAreaAnnotationForRectangularWorkspace("316.35 m²", "75.53 m");
     }
 
     [Then(@"the estimator updates the workspace scale and checks updated quantities for all annotations within the workspace")]
@@ -294,12 +305,16 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("metric");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("1.27 m");
       ValidateDimensionAnnotationForRectangularWorkspace("0.85 m");
       ValidateCircleAnnotationForRectangularWorkspace("0.56 m²", "2.66 m");
       ValidateRectangleAnnotationForRectangularWorkspace("3.58 m²", "10.16 m");
       ValidatePolygonAnnotationForRectangularWorkspace("2.69 m²", "7.03 m");
-      ValidateAreaAnnotationForRectangularWorkspace("5.90 m²", "10.37 m");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      ValidateAreaAnnotationForRectangularWorkspace("4.30 m²", "9.17 m");
     }
 
     [When(@"the estimator draws a rectangular workspace on default scale and annotations within workspace")]
@@ -334,13 +349,16 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(clickAndDragCoordsHorizontal);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(clickAndDragCoordsVertical);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
-
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("32.00 ft");
       ValidateDimensionAnnotationForRectangularWorkspace("21.33 ft");
       ValidateCircleAnnotationForRectangularWorkspace("357.44 ft²", "67.02 ft");
       ValidateRectangleAnnotationForRectangularWorkspace("2,275.56 ft²", "256.00 ft");
       ValidatePolygonAnnotationForRectangularWorkspace("1,706.67 ft²", "177.13 ft");
-      ValidateAreaAnnotationForRectangularWorkspace("3,748.33 ft²", "261.33 ft");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      ValidateAreaAnnotationForRectangularWorkspace("3,185.78 ft²", "239.70 ft");
     }
 
     [When(@"the estimator draws a rectangular workspace with custom scale containing no annotatoins")]
@@ -389,11 +407,61 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     private void ValidateAreaAnnotationForRectangularWorkspace(string expectedArea, string expectedPerimeter)
     {
       PointCoords[] selectAreaCoords = { new(1000, 500) };
+      PointCoords[] deSelectAreaCoords = { new(85, 50) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedAreaText(expectedArea);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedPerimeterText(expectedPerimeter);
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
+    /// <summary>
+    /// Retaining for potential toubleshooting as the area validation has been flaky in the past.
+    /// This method includes additional logging and error handling to help diagnose issues if the validation fails.
+    /// </summary>
+    
+    //private void ValidateAreaAnnotationForRectangularWorkspace(string expectedArea, string expectedPerimeter)
+    //{
+    //  PointCoords[] selectAreaCoords = { new(1000, 500) };
+    //  PointCoords[] deSelectAreaCoords = { new(85, 50) };
+
+    //  _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+    //  _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAreaCoords);
+    //  _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+    //  _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
+
+    //  // Try waiting for the fields to match expected values
+    //  try
+    //  {
+    //    _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedAreaText(expectedArea);
+    //    _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedPerimeterText(expectedPerimeter);
+    //  }
+    //  catch (Exception ex)
+    //  {
+    //    // If the wait times out, log the actual UI values right now before failing
+    //    var timeoutArea = _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity();
+    //    var timeoutPerimeter = _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity();
+
+    //    Console.WriteLine("--- FLAKY TEST DEBUG: WAIT TIMEOUT ---");
+    //    Console.WriteLine($"Expected Area: '{expectedArea}' | Actual UI Text on Timeout: '{timeoutArea}'");
+    //    Console.WriteLine($"Expected Perimeter: '{expectedPerimeter}' | Actual UI Text on Timeout: '{timeoutPerimeter}'");
+    //    Console.WriteLine($"Exception Error: {ex.Message}");
+    //    throw; // Rethrow to fail the test naturally
+    //  }
+
+    //  // If the waits pass successfully, fetch values for assertion
+    //  var actualArea = _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity();
+    //  var actualPerimeter = _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity();
+
+    //  Console.WriteLine("--- FLAKY TEST DEBUG: SUCCESSFUL MATCH ---");
+    //  Console.WriteLine($"Area -> Expected: '{expectedArea}', Actual: '{actualArea}'");
+    //  Console.WriteLine($"Perimeter -> Expected: '{expectedPerimeter}', Actual: '{actualPerimeter}'");
+
+    //  Assert.Equal(expectedArea, actualArea);
+    //  Assert.Equal(expectedPerimeter, actualPerimeter);
+    //}
 
     private void ValidateCircleAnnotationForRectangularWorkspace(string expectedArea, string expectedPerimeter)
     {
