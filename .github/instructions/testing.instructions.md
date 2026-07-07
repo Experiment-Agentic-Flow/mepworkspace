@@ -9,7 +9,7 @@ applyTo: "**/*.spec.ts"
 ## Prohibited
 
 - ❌ `xit` / `xdescribe` without a tracking-ticket comment (e.g. `// TODO(HON-1234): re-enable once flake is fixed`) — skipped tests must always reference why and when they'll return.
-- ❌ Real HTTP calls in tests — use `HttpTestingController` (`provideHttpClientTesting`).
+- ❌ Real HTTP calls in tests — use `HttpTestingController` (`provideHttpClientTesting`); call `httpMock.verify()` in `afterEach` (canonical source: `.github/skills/unit-testing/SKILL.md`).
 - ❌ Raw `setTimeout` / `setInterval` in tests — use `fakeAsync` + `tick()`.
 - ❌ `jest.setTimeout` to mask a slow test — fix the underlying test instead.
 

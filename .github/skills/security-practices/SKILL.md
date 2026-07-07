@@ -398,7 +398,9 @@ this.http.get('/api/estimates'); // Returns all; filter in UI
 | A01 Broken Access Control | Route guards (`canActivate`/`canMatch`) + server-side authorization (never rely on client only) |
 | A02 Cryptographic Failures | No secrets in bundle or `environment.ts`; HTTPS enforced at server |
 | A03 Injection | Angular template auto-escaping; `DomSanitizer` for HTML; `encodeURIComponent` for URL params |
+| A04 Insecure Design | Threat modelling at design time; avoid client-side enforcement of business rules that must live server-side |
 | A05 Security Misconfiguration | CSP headers; no `unsafe-inline`; `HttpOnly` cookies |
+| A06 Vulnerable & Outdated Components | `npm audit` in CI; pin transitive deps; avoid unpatched Angular or third-party packages |
 | A07 Authentication Failures | `HttpOnly` cookies or in-memory tokens; interceptor attaches auth; refresh token rotation |
 | A08 Software/Data Integrity | `integrity` attribute on script tags (SRI); dependency audits |
 | A09 Logging Failures | Never log auth tokens, PII, or session IDs in console or analytics |
