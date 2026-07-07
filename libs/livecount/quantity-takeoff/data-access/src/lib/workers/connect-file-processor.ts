@@ -14,6 +14,7 @@ import {
 } from '../models/data-processor';
 import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
 import {
+  ElementCustomPropertyValues,
   getIfcClassNamesMapByItemTypes,
   getItemTypesByIndustry,
   OriginType,
@@ -75,6 +76,14 @@ export class ConnectFileProcessor {
     let groups = new Map<string, ConnectFileItem[]>();
     const manualElements: ConnectFileItem[] = [];
 
+    // Build lookup map for custom properties data by element ID
+    const customPropsMap = new Map<string, Record<string, string | number>>();
+    if (processingRequest.customPropertiesData?.length) {
+      for (const entry of processingRequest.customPropertiesData) {
+        customPropsMap.set(entry.elementId, entry.propertyValues);
+      }
+    }
+
     // Process only 3D elements
     for (const item of processingRequest.Items) {
       if (item.origin === OriginType.manual) {
@@ -83,6 +92,10 @@ export class ConnectFileProcessor {
       } else {
         // Convert and group 3D elements
         const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
+
+        // Apply custom property values from PSet service
+        this.applyCustomPropertyValues(convertedItem, customPropsMap, processingRequest.estimateCustomProperties, processingRequest.isMetricJob);
+
         groups = this.addItemToGroup(
           convertedItem,
           processingRequest.groupBy,
@@ -144,6 +157,48 @@ export class ConnectFileProcessor {
       }
     });
     return converted;
+  }
+
+  /**
+   * Applies custom property values from PSet service to a converted item
+   * Matches the item's original ID against custom properties data and creates PropertyDetail objects
+   * @param item The converted ConnectFileItem to apply custom property values to
+   * @param customPropsMap Map of element ID → property values
+   * @param estimateCustomProperties Custom property definitions loaded from NgRx state (for type/unit info)
+   * @param isMetricJob Whether the job uses metric (true) or imperial (false) units
+   */
+  private applyCustomPropertyValues(
+    item: ConnectFileItem,
+    customPropsMap: Map<string, Record<string, string | number>>,
+    estimateCustomProperties: PsetDefinition[],
+    isMetricJob: boolean
+  ): void {
+    if (customPropsMap.size === 0 || !item.id) {
+      return;
+    }
+
+    const elementProps = customPropsMap.get(item.id);
+    if (!elementProps) {
+      return;
+    }
+
+    for (const [propertyId, value] of Object.entries(elementProps)) {
+      // Look up the custom property definition to determine the type
+      const customPropDef = estimateCustomProperties.find((cp) => cp.id === propertyId);
+      const propertyType = customPropDef?.propertyType ?? null;
+      const unit = propertyType ? getUnitForPropertyType(propertyType, isMetricJob) : undefined;
+
+      item[propertyId] = {
+        quantityTakeoffId: null,
+        value,
+        propertyType,
+        annotationId: null,
+        hasAnnotation: false,
+        originalValue: null,
+        isManuallyEdited: false,
+        unit,
+      } as PropertyDetail;
+    }
   }
 
   /**
@@ -587,6 +642,7 @@ export class ConnectFileProcessor {
       propertyType === PropertyType.LengthMeasure ||
       propertyType === PropertyType.AreaMeasure ||
       propertyType === PropertyType.VolumeMeasure ||
+      propertyType === PropertyType.Count ||
       key === 'count' // Count is always treated as a summable numeric property
     );
   }

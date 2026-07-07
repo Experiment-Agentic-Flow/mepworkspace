@@ -124,6 +124,7 @@ describe('Data Processor Worker', () => {
         loadManualTakeoffData: jest.fn().mockImplementation(() => {
           return Promise.resolve(mockManualTakeoffData);
         }),
+        loadCustomPropertiesData: jest.fn().mockResolvedValue([]),
         saveEstimateItems: jest.fn().mockImplementation((id) => {
           if (id === 'process-error-id') {
             return Promise.resolve(false);

@@ -9,7 +9,7 @@ import {
   DEFAULT_CONNECT_FILE_ITEM_FIELDS,
   resolveParentSourceFileId,
   SOURCE_FILE_ID_KEY,
-         
+  CustomPropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
@@ -57,7 +57,8 @@ export class TakeoffItemDataSourceConfig {
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private modelsApi: ModelsApi,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private customPropertiesFacade: CustomPropertiesFacade
   ) {
     this.quantityTakeoffManagerFacade.getFieldsToProject$
       .pipe(
@@ -441,7 +442,9 @@ export class TakeoffItemDataSourceConfig {
       const prevValue = existingProperty.value;
       if (prevValue !== newValue) {
         // For 3D model takeoff only: track original value for restore functionality
-        if (!isManualTakeoff && !existingProperty.isManuallyEdited) {
+        // Skip for custom property elements — they save directly to PSet (no changeset restore)
+        const isCustomPropertyElement = !!item.parentId && this.isCustomProperty(propertyName);
+        if (!isManualTakeoff && !existingProperty.isManuallyEdited && !isCustomPropertyElement) {
           existingProperty.originalValue = prevValue;
           existingProperty.isManuallyEdited = true;
         }
@@ -477,6 +480,15 @@ export class TakeoffItemDataSourceConfig {
   }
 
   /**
+   * Checks if a property name corresponds to a custom property
+   * @param propertyName The property name to check
+   * @returns True if the property is a custom property
+   */
+  private isCustomProperty(propertyName: string): boolean {
+    return this.customPropertiesFacade.customProperties().some((cp) => cp.id === propertyName);
+  }
+
+  /**
    * Creates a new PropertyDetail object
    * @param value The value for the new PropertyDetail
    * @param isManuallyEdited Whether the property is manually edited
@@ -509,6 +521,12 @@ export class TakeoffItemDataSourceConfig {
    * @returns Promise resolving to true if the parent item was updated successfully, false otherwise
    */
   private getPropertyTypeForItemProperty(propKey: string): PropertyType | undefined {
+    // Check custom properties first
+    const customProp = this.customPropertiesFacade.customProperties().find((cp) => cp.id === propKey);
+    if (customProp) {
+      return customProp.propertyType;
+    }
+
     // Extract jobModelId and find active properties in a single loop
     let activePropsInfo: Model3D | undefined;
     let jobModelId: string | undefined;
@@ -556,6 +574,7 @@ export class TakeoffItemDataSourceConfig {
       propertyType === PropertyType.LengthMeasure ||
       propertyType === PropertyType.AreaMeasure ||
       propertyType === PropertyType.VolumeMeasure ||
+      propertyType === PropertyType.Count ||
       propertyName === 'count'
     );
   }

@@ -24,7 +24,7 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
-import { ConnectFilePsetDefinition, ConnectFileVersion } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, ConnectFileVersion, ElementCustomPropertyValues } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
 
@@ -329,6 +329,8 @@ function processAllModels(
       isMetricJob: request.isMetricJob,
       changeSetDetails: request.changeSetDetails || [],
       psetDefinitions,
+      customPropertiesData: request.customPropertiesData || [],
+      estimateCustomProperties: request.estimateCustomProperties || [],
     };
     // Converts item property values based on the unit of measurement
     // and aggregates items based on the grouping definition (includes manual elements now)
@@ -428,7 +430,7 @@ async function loadAndProcessConnectFiles(
   opfsService: OPFSService
 ): Promise<boolean> {
   try {
-    const { modelsList, isMetricJob, estimateId, estimateIndustry } = request;
+    const { modelsList, isMetricJob, estimateId, estimateIndustry, estimateCustomProperties } = request;
     
     // Build connectFileVersions from modelsList for version-aware OPFS loading
     const connectFileVersions: ConnectFileVersion[] = modelsList.map((model) => ({
@@ -449,6 +451,8 @@ async function loadAndProcessConnectFiles(
       psetDefinitions: fileData.psetDefinitions,
       changeSetDetails: fileData.changeSetDetails,
       manualTakeoffData: fileData.manualTakeoffData,
+      customPropertiesData: fileData.customPropertiesData,
+      estimateCustomProperties: estimateCustomProperties || [],
     };
 
     const processedData = processConnectFileDataForModels(dataProcessingRequest);
@@ -478,13 +482,15 @@ async function loadRequiredFileData(
   psetDefinitions: ConnectFilePsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
   manualTakeoffData: ConnectFileItem[];
+  customPropertiesData: ElementCustomPropertyValues[];
 }> {
   // Load all data in parallel for maximum efficiency
   const [
     connectFilesEntries,
     pSetDefinitions,
     changeSetDetails = [],
-    manualTakeoffData = []
+    manualTakeoffData = [],
+    customPropertiesData = []
   ] = await Promise.all([
     // Load connect files data — keyed by versionId since it's globally unique
     Promise.all(connectFileVersions.map(async ({ connectFileId, versionId }) => {
@@ -499,6 +505,8 @@ async function loadRequiredFileData(
     opfsService.loadChangesets(estimateId),
     // Load manual takeoff data
     opfsService.loadManualTakeoffData(estimateId),
+    // Load custom properties data
+    opfsService.loadCustomPropertiesData(estimateId),
   ]);
   
   // Convert entries to a record keyed by versionId
@@ -513,7 +521,8 @@ async function loadRequiredFileData(
     connectFilesData,
     psetDefinitions: pSetDefinitions,
     changeSetDetails,
-    manualTakeoffData
+    manualTakeoffData,
+    customPropertiesData: customPropertiesData ?? []
   };
 }
 
