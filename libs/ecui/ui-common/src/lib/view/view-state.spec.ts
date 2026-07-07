@@ -450,6 +450,36 @@ describe('ViewState', () => {
     });
   });
 
+  describe('queryFilldown', () => {
+    it('should skip padding/dummy rows whose dataItem has no fieldChangeAllowed method', () => {
+      // viewRecManager whose fieldChangeChecker calls a method on the dataItem -
+      // mirrors ItemLookupTableViewRecManager. A dummy row's sentinel dataItem
+      // has no such method, so unguarded access would throw.
+      const vrm = new DefaultViewRecManager('dummy');
+      vrm.getViewRecs = () => recs;
+      vrm.fieldChangeCheckerAllowed = (dataItem: any, fieldName: string, changeMethod: ChangeMethod) =>
+        dataItem.fieldChangeAllowed(fieldName, changeMethod);
+      viewState.viewRecManager = vrm;
+
+      const dataRow = new ViewRow();
+      dataRow.dataItem = { fieldChangeAllowed: () => true };
+      const paddingRow = ViewRow.createPaddingRow();
+
+      jest.spyOn(viewState, 'getSelection').mockReturnValue(<any>{
+        ranges: [{ row1: 0, row2: 1, column1: 0, column2: 0 }],
+      });
+      jest.spyOn(viewState, 'getSelectedRows').mockReturnValue([dataRow, paddingRow]);
+      jest.spyOn(viewState, 'columns', 'get').mockReturnValue(<any>[
+        { fieldName: 'name' },
+        { fieldName: 'quantity' },
+      ]);
+
+      // Before the fix this threw "dataItem.fieldChangeAllowed is not a function".
+      expect(() => viewState.queryFilldown(false)).not.toThrow();
+      expect(viewState.queryFilldown(false)).toBe(true);
+    });
+  });
+
 
   afterAll(() => {
     TestBed.resetTestingModule();
