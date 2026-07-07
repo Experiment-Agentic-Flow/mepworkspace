@@ -65,6 +65,7 @@ export class IntegrationStatusBadgePipe implements PipeTransform {
 export class ActionPipe implements PipeTransform {
   transform(activity: Activity): string {
     const transitionStatus = new WorkflowPipe().transform(activity.transitionStatus as TransitionStatusEnum);
+    const transitionStepStatus = new WorkflowPipe().transform(activity.transitionStepStatus as TransitionStepStatusEnum);
 
     switch (activity.action) {
       case ActionEnum.IntegrationStarted:
@@ -96,16 +97,16 @@ export class ActionPipe implements PipeTransform {
         return 'Pending Action';
 
       case ActionEnum.TransitionStepStarted:
-        return 'Sub step started';
+        return `${transitionStepStatus} sub step started`;
 
       case ActionEnum.TransitionStepCompleted:
-        return 'Sub step completed';
+        return `${transitionStepStatus} sub step completed`;
 
       case ActionEnum.TransitionStepPlacedOnHold:
-        return 'Sub step placed on hold';
+        return `${transitionStepStatus} sub step placed on hold`;
 
       case ActionEnum.TransitionStepResumed:
-        return 'Sub step resumed';
+        return `${transitionStepStatus} sub step resumed`;
 
       default:
         return 'No action available';

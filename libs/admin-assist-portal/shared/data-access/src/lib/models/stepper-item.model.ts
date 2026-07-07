@@ -1,4 +1,4 @@
-export interface StepperItem {
+export class StepperItem {
   id: string;
   label: string;
   status: string;

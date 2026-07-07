@@ -21,9 +21,8 @@ import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assi
 import { OperationEnum } from '../assets/enums/operation.enum';
 import { Comment } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access'
 import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
-import { CustomTimeFormatPipe, StepperItem, StepperItemStatus } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { TranslocoService } from '@jsverse/transloco';
-import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { CustomTimeFormatPipe, InfoModal, SharedApiService, StepperItem, StepperItemStatus } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { isValid, parse } from 'date-fns';
 import { MatExpansionPanel } from '@angular/material/expansion';
 

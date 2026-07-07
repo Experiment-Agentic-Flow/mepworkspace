@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { StepperItem } from '../../models/stepper-item.model';
-import { StepperItemStatus } from '../../enums/stepper-item-status.enum';
+import { StepperItem, StepperItemStatus } from '@hcworkspace/admin-assist-portal/shared/data-access';
 
 @Component({
   selector: 'mep-stepper',
