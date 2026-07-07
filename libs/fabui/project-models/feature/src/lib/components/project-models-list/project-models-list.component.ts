@@ -1,23 +1,49 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { FabricationModelsStore, OtherModelsStore } from '@hcworkspace/fabui/project-models/data-access';
+import {
+  FabricationModelsStore,
+  NewModelScanService,
+  OtherModelsStore,
+} from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
-import { ModusWcAccordion, ModusWcCollapse, ModusWcButton, ModusWcBadge, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import {
+  ModusWcAccordion,
+  ModusWcBadge,
+  ModusWcButton,
+  ModusWcCollapse,
+  ModusWcIcon,
+  ModusWcLoader,
+} from '@trimble-oss/moduswebcomponents-angular';
 import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectModelsListItemComponent } from './project-models-list-item/project-models-list-item.component';
 
 @Component({
   selector: 'fabui-project-models-list',
   standalone: true,
-  imports: [TranslocoModule, ModusWcAccordion, ModusWcCollapse, ModusWcButton, ModusWcBadge, ModusWcIcon, FabuiLayoutComponent, ProjectModelsListItemComponent],
-  providers: [FabricationModelsStore, OtherModelsStore, { provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true }],
+  imports: [
+    TranslocoModule,
+    ModusWcAccordion,
+    ModusWcCollapse,
+    ModusWcButton,
+    ModusWcBadge,
+    ModusWcIcon,
+    ModusWcLoader,
+    FabuiLayoutComponent,
+    ProjectModelsListItemComponent,
+  ],
+  providers: [
+    FabricationModelsStore,
+    OtherModelsStore,
+    { provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true },
+  ],
   templateUrl: './project-models-list.component.html',
   styleUrls: ['./project-models-list.component.scss'],
 })
 export class ProjectModelsListComponent {
   private readonly router = inject(Router);
+  private readonly newModelScanService = inject(NewModelScanService);
   readonly fabricationStore = inject(FabricationModelsStore);
   readonly otherStore = inject(OtherModelsStore);
 
@@ -33,6 +59,7 @@ export class ProjectModelsListComponent {
   readonly fabricationModels = computed(() => this.fabricationStore.models());
   readonly otherModels = computed(() => this.otherStore.models());
   readonly loading = computed(() => this.fabricationStore.loading() || this.otherStore.loading());
+  readonly newModelScanState = computed(() => this.newModelScanService.getState(this.projectId())());
 
   readonly activeGroup = signal<'fabrication' | 'other'>('fabrication');
   protected readonly loadedModelIds = signal<string[]>([]);
@@ -42,8 +69,10 @@ export class ProjectModelsListComponent {
     return total > 0 ? `${total}` : '0';
   });
 
-  readonly fabricationGroupActions = computed(() => this.groupActions().find(g => g.groupId === 'fabrication')?.actions ?? []);
-  readonly otherGroupActions = computed(() => this.groupActions().find(g => g.groupId === 'other')?.actions ?? []);
+  readonly fabricationGroupActions = computed(
+    () => this.groupActions().find((g) => g.groupId === 'fabrication')?.actions ?? []
+  );
+  readonly otherGroupActions = computed(() => this.groupActions().find((g) => g.groupId === 'other')?.actions ?? []);
 
   //--- setup as needed...
   protected readonly groupActions = computed(() => {
@@ -124,11 +153,14 @@ export class ProjectModelsListComponent {
     }
   }
 
-  getItemActions(modelId: string, groupActions: { id: string; display: boolean; menuItems?: { id: string; display: boolean }[] }[]): { id: string; display: boolean; menuItems?: { id: string; display: boolean }[] }[] {
+  getItemActions(
+    modelId: string,
+    groupActions: { id: string; display: boolean; menuItems?: { id: string; display: boolean }[] }[]
+  ): { id: string; display: boolean; menuItems?: { id: string; display: boolean }[] }[] {
     if (!this.loadedModelIds().includes(modelId)) {
       return groupActions;
     }
-    return groupActions.map(action => {
+    return groupActions.map((action) => {
       if (action.id === 'load') return { ...action, display: false };
       if (action.id === 'unload') return { ...action, display: true };
       return action;
@@ -137,14 +169,15 @@ export class ProjectModelsListComponent {
 
   onModelAction(event: { model: IModel | undefined; action: string }): void {
     this.modelActionTriggered.emit(event);
-    if (event.action === 'load' && event.model) {
+    const modelId = event.model?.id;
+    if (event.action === 'load' && modelId) {
       if (this.context() === 'project-viewer-3d') {
-        this.loadedModelIds.set([...new Set([...this.loadedModelIds(), event.model.id])]);
+        this.loadedModelIds.set([...new Set([...this.loadedModelIds(), modelId])]);
       }
     }
-    if (event.action === 'unload' && event.model) {
+    if (event.action === 'unload' && modelId) {
       if (this.context() === 'project-viewer-3d') {
-        this.loadedModelIds.set(this.loadedModelIds().filter(id => id !== event.model!.id));
+        this.loadedModelIds.set(this.loadedModelIds().filter((id) => id !== modelId));
       }
     }
   }
@@ -173,6 +206,6 @@ export class ProjectModelsListComponent {
   }
 
   fetchNewModels(): void {
-    //--- fetch new models action ---
+    this.newModelScanService.startScan(this.projectId());
   }
 }

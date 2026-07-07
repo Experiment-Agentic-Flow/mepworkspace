@@ -7,21 +7,61 @@
       </div>
       <div fabuiRight></div>
     </fabui-layout>
-    <div class="models--header-actions">
-      <modus-wc-button
-        [type]="'button'"
-        [size]="'md'"
-        [shape]="'rectangle'"
-        [variant]="'outlined'"
-        [color]="'primary'"
-        [fullWidth]="true"
-        (buttonClick)="fetchNewModels()"
-      >
-        <modus-wc-icon name="cloud_download" size="md"></modus-wc-icon>
-        {{ t('header.fetchNewModels') }}
-      </modus-wc-button>
-      <div class="models--header-actions-note">{{ t('header.fetchNewModelsNote') }}</div>
-    </div>
+    @switch (newModelScanState()) {
+      @case ('scanning') {
+        <div class="models--header-actions">
+          <div class="new-models-fetch-panel">
+            <modus-wc-button
+              id="btnFetchNewModels"
+              [type]="'button'"
+              [size]="'md'"
+              [shape]="'rectangle'"
+              [variant]="'outlined'"
+              [color]="'primary'"
+              [fullWidth]="true"
+              [disabled]="true"
+              (buttonClick)="fetchNewModels()"
+            >
+              <modus-wc-loader variant="ring" color="primary" size="xs"></modus-wc-loader>
+              {{ t('header.fetchNewModels') }}
+            </modus-wc-button>
+            <div class="models--header-actions-note">{{ t('header.fetchNewModelsNote') }}</div>
+          </div>
+          <div class="new-model-connect-scan" role="status" aria-live="polite">
+            <modus-wc-loader variant="ring" color="primary" size="md"></modus-wc-loader>
+            <p class="new-model-connect-scan__text">{{ t('list.scanInProgress') }}</p>
+            <div class="new-model-connect-scan__bar">
+              <span class="new-model-connect-scan__bar-fill"></span>
+            </div>
+          </div>
+        </div>
+      }
+      @default {
+        <div class="models--header-actions">
+          <div class="new-models-fetch-panel">
+            <modus-wc-button
+              id="btnFetchNewModels"
+              [type]="'button'"
+              [size]="'md'"
+              [shape]="'rectangle'"
+              [variant]="'outlined'"
+              [color]="'primary'"
+              [fullWidth]="true"
+              [disabled]="newModelScanState() === 'scanning'"
+              (buttonClick)="fetchNewModels()"
+            >
+              @if (newModelScanState() === 'scanning') {
+                <modus-wc-loader variant="ring" color="primary" size="xs"></modus-wc-loader>
+              } @else {
+                <modus-wc-icon name="cloud_download" size="md"></modus-wc-icon>
+              }
+              {{ t('header.fetchNewModels') }}
+            </modus-wc-button>
+            <div class="models--header-actions-note">{{ t('header.fetchNewModelsNote') }}</div>
+          </div>
+        </div>
+      }
+    }
   </div>
   <div fabuiContent class="models--content">
     @if (loading()) {
