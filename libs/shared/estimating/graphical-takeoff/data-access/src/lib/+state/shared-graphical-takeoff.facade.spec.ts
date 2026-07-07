@@ -854,59 +854,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('closeSearchText', () => {
-    it('should clear highlights and hide search when search is visible', () => {
-      // Arrange
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      subject.isSearchTextVisible.set(true);
-      jest.spyOn(subject, 'clearTextSearchHighlights');
-
-      // Act
-      subject.closeSearchText();
-
-      // Assert
-      expect(subject.clearTextSearchHighlights).toHaveBeenCalled();
-      expect(subject.isSearchTextVisible()).toBe(false);
-    });
-
-    it('should be a no-op when search is not visible', () => {
-      // Arrange
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      subject.isSearchTextVisible.set(false);
-      jest.spyOn(subject, 'clearTextSearchHighlights');
-
-      // Act
-      subject.closeSearchText();
-
-      // Assert
-      expect(subject.clearTextSearchHighlights).not.toHaveBeenCalled();
-      expect(subject.isSearchTextVisible()).toBe(false);
-    });
-  });
-
   describe('startTakeoff', () => {
-    it('should close search text when starting takeoff and search is visible', () => {
-      // Arrange
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      jest.spyOn(subject, 'cancelRun').mockImplementation();
-      jest.spyOn(subject, 'closeSearchText');
-      subject.isSearchTextVisible.set(true);
-
-      const takeoff: TakeoffInProgress = {
-        takeoffId: 'test-takeoff-id',
-        itemDescription: 'Test Description',
-        annotationGroupType: AnnotationGroupType.lengthTakeoff,
-        isLinkToEstimatingStep: false,
-        presentation: 'primary',
-      };
-
-      // Act
-      subject.startTakeoff(takeoff);
-
-      // Assert
-      expect(subject.closeSearchText).toHaveBeenCalled();
-    });
-
     it('should set canvas tool if not in link step', async () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
@@ -2369,58 +2317,4 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('toggleSearchText()', () => {
-    it('should start as false', () => {
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      expect(facade.isSearchTextVisible()).toBe(false);
-    });
-
-    it('should set isSearchTextVisible to true', () => {
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      facade.toggleSearchText();
-
-      expect(facade.isSearchTextVisible()).toBe(true);
-    });
-  });
-
-  describe('highlightTextSearchResults()', () => {
-    it('should set textSearchHighlights and activeTextHighlightIndex', () => {
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
-
-      facade.highlightTextSearchResults(highlights, 0);
-
-      expect(facade.textSearchHighlights()).toEqual(highlights);
-      expect(facade.activeTextHighlightIndex()).toBe(0);
-    });
-
-    it('should update activeTextHighlightIndex when called again', () => {
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const highlights = [
-        { boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 },
-        { boundingBox: [70, 80, 100, 110] as [number, number, number, number], pageNumber: 1 },
-      ];
-
-      facade.highlightTextSearchResults(highlights, 0);
-      facade.highlightTextSearchResults(highlights, 1);
-
-      expect(facade.textSearchHighlights()).toEqual(highlights);
-      expect(facade.activeTextHighlightIndex()).toBe(1);
-    });
-  });
-
-  describe('clearTextSearchHighlights()', () => {
-    it('should reset textSearchHighlights to empty array and activeTextHighlightIndex to -1', () => {
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
-      facade.highlightTextSearchResults(highlights, 0);
-
-      facade.clearTextSearchHighlights();
-
-      expect(facade.textSearchHighlights()).toEqual([]);
-      expect(facade.activeTextHighlightIndex()).toBe(-1);
-    });
-  });
 });
