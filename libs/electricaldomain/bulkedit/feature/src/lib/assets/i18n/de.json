@@ -20,7 +20,8 @@
         "validation": {
             "required": "{{propertyName}} ist erforderlich.",
             "mustBeNumber": "{{propertyName}} muss eine gültige Zahl sein.",
-            "mustBeInteger": "{{propertyName}} muss eine ganze Zahl sein."
+            "mustBeInteger": "{{propertyName}} muss eine ganze Zahl sein.",
+            "applyCanceledDueToValidationError": "Bitte korrigieren Sie den ungültigen Wert, um fortzufahren."
         }
     },
     "protectiveDevice": {
@@ -177,7 +178,8 @@
             "name": "Name",
             "description": "Beschreibung",
             "discriminator": "Typ",
-            "id": "ID"
+            "id": "ID",
+            "connectionType": "Verbindungstyp"
         }
     }
 }

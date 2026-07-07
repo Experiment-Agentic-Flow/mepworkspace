@@ -1,5 +1,14 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { Fab3DViewerElement, Viewer3DDataAccessConfig, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadFab3DRemote } from './fab-3d-remote-loader';
@@ -13,11 +22,16 @@ type RemoteStatus = 'loading' | 'ready' | 'error';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './fabui-3d-viewer.component.html',
   styleUrls: ['./fabui-3d-viewer.component.scss', './fabui-3d-viewer-formatting-fix.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Viewer3DComponent {
-  readonly authFacade = inject(MepAuthenticateFacade);
+  protected readonly authFacade = inject(MepAuthenticateFacade);
   readonly #config = inject(Viewer3DDataAccessConfig);
   private readonly viewerService = inject(Viewer3DService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** Set on destroy so the async load() chain abandons a dead mount (see load()). */
+  #destroyed = false;
 
   /** Drives the federation load lifecycle (replaces the old module-scope init). */
   readonly status = signal<RemoteStatus>('loading');
@@ -35,6 +49,13 @@ export class Viewer3DComponent {
   }
 
   constructor() {
+    // Detach the root-scoped service from this mount's element/controller so a
+    // later re-mount waits for the new remote instance instead of replaying the
+    // disposed one.
+    this.destroyRef.onDestroy(() => {
+      this.#destroyed = true;
+      this.viewerService.detach();
+    });
     this.load();
   }
 
@@ -47,6 +68,9 @@ export class Viewer3DComponent {
       await loadFab3DRemote(remoteEntry);
       this.status.set('ready');
       await this.viewerService.whenReady();
+      // whenReady() can outlive this mount: if the component was destroyed while
+      // waiting, it resolves with the NEXT mount's controller — do not command it.
+      if (this.#destroyed) return;
 
       // Test 3D viewer using hardcoded params for now
       this.viewerService.initialize({ projectId: '15dyEcZrScs', accountId: '', region: 'us' });
