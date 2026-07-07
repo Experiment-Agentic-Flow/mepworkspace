@@ -23,6 +23,11 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { Observable, EMPTY, of } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { getBrowserCultureLang } from '@jsverse/transloco';
+import { DownloadFilesActions, GuestTermsActions, ProductActions, FittingIssuesActions } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { HomePageActions } from '@hcworkspace/vendorweb3d/homepage/data-access';
+import { ManufacturersActions } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
+import { RequestLicenseActions } from '@hcworkspace/vendorweb3d/request-license/data-access';
+import { SearchActions } from '@hcworkspace/vendorweb3d/search/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<unknown>;
@@ -89,11 +94,12 @@ describe('LoginOrchestrationEffects', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
     const effects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('-a-', { a: MepAuthenticateActionTypes.SessionAcquired });
 
-    effects.loadSettings$.subscribe(() => {
-      expect(routerSpy).toHaveBeenCalledWith(['homepage']);
-    });
+    actions$ = hot('a', { a: { type: MepAuthenticateActionTypes.SessionAcquired } });
+    effects.loadSettings$.subscribe();
+    getTestScheduler().flush();
+
+    expect(routerSpy).toHaveBeenCalledWith(['homepage']);
   });
 
   it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
@@ -269,6 +275,110 @@ describe('LoginOrchestrationEffects', () => {
 
     effects.invalidLicense$.subscribe(() => {
       expect(routerSpy).toHaveBeenCalledWith(['request-license']);
+    });
+  });
+
+  it('should dispatch clearApplicationSettings on loadLicenseSuccess', () => {
+    const customer: Customer = {
+      accountId: '1',
+      accountName: 'test',
+      expiration: '',
+      sku: '',
+      uuid: '',
+      productName: '',
+      ebsAccountNumber: '',
+      licenseType: LicenseType.EmsPooled,
+    };
+    const customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.customer$ = of(customer);
+    const effects = TestBed.inject(LoginOrchestrationEffects);
+    const trimbleLicense: TrimbleLicense = {
+      id: 'id',
+      accountName: 'name',
+      features: [],
+      accountId: 'accountId',
+      uuid: 'uuid',
+      expires: new Date(),
+      productSku: 'sku',
+    };
+
+    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
+
+    expect(effects.clearApplicationSettings$).toBeObservable(
+      hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
+    );
+  });
+
+  it('should dispatch all reset state actions on LogoutSuccess', () => {
+    jest.spyOn(Storage.prototype, 'clear');
+    Object.defineProperty(window, 'caches', {
+      value: { keys: jest.fn().mockResolvedValue([]) },
+      configurable: true,
+      writable: true,
+    });
+    const effects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: { type: MepAuthenticateActionTypes.LogoutSuccess } });
+
+    expect(effects.loggedOut$).toBeObservable(
+      hot('(abcdefgh)', {
+        a: DownloadFilesActions.resetState(),
+        b: GuestTermsActions.resetState(),
+        c: ProductActions.resetState(),
+        d: HomePageActions.resetState(),
+        e: ManufacturersActions.resetState(),
+        f: RequestLicenseActions.resetState(),
+        g: SearchActions.resetState(),
+        h: FittingIssuesActions.resetState(),
+      })
+    );
+  });
+
+  describe('sendGainSightInfo$ error handling', () => {
+    it('should use fallback user details when decodeJwtClaims throws', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{ uuid: 'uuid', email: 'email', name: 'name' });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(<TrimbleLicense>{ productSku: 'productSku' });
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.customer$ = of(null);
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      const aptrinsicSpy = jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const tokenParserService = TestBed.inject(TokenParserService);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => { throw new Error('parse error'); });
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+      subject.sendGainSightInfo$.subscribe();
+      getTestScheduler().flush();
+
+      expect(aptrinsicSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ firstName: 'unknown', lastName: 'unknown' }),
+        null
+      );
+    });
+
+    it('should build GainsightAccount when customer is available', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{ uuid: 'uuid', email: 'email', name: 'name' });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(<TrimbleLicense>{ productSku: 'productSku' });
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.customer$ = of(<Customer>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      const aptrinsicSpy = jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const tokenParserService = TestBed.inject(TokenParserService);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue({ given_name: 'Jane', family_name: 'Doe' });
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+      subject.sendGainSightInfo$.subscribe();
+      getTestScheduler().flush();
+
+      expect(aptrinsicSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ firstName: 'Jane', lastName: 'Doe', id: 'uuid', email: 'email' }),
+        expect.objectContaining({ id: 'accountId', name: 'accountName', Program: 'sku' })
+      );
     });
   });
 });

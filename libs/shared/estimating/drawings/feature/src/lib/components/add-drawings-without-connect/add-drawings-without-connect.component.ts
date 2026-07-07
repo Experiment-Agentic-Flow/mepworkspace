@@ -1,5 +1,6 @@
 import { Component, output, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -37,7 +38,8 @@ export class AddDrawingsWithoutConnectComponent {
 
   constructor(
     private readonly drawingsFacade: DrawingsFacade,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private readonly textSearchApiService: TextSearchApiService
   ) {
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
@@ -62,7 +64,7 @@ export class AddDrawingsWithoutConnectComponent {
         autoRenameDrawings: isAutoRenameEnabled,
         autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
         autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
-        storeFileTextData: this.drawingsFacade.isTextSearchEnabled(),
+        storeFileTextData: this.textSearchApiService.isTextSearchEnabled(),
       });
 
       fileToUpload.uploadInProgress = false;

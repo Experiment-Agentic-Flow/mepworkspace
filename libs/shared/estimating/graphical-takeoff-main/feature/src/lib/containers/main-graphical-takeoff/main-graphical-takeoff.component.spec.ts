@@ -42,8 +42,8 @@ import {
   DrawingTabComponent,
   FoundScaleAiNotificationComponent,
   RenameDrawingPopupComponent,
-  SearchTextPopupComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SearchTextPopupComponent } from '@hcworkspace/shared/estimating/text-search/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
