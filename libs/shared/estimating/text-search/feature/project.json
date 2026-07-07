@@ -1,0 +1,32 @@
+{
+  "name": "shared-estimating-text-search-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/text-search/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:feature"],
+  "projectType": "library",
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/text-search/feature/**/*.ts",
+          "libs/shared/estimating/text-search/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/text-search/feature/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/text-search/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-text-search-feature"]
+    }
+  }
+}

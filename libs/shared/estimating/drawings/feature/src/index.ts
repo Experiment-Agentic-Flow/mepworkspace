@@ -8,7 +8,6 @@ export * from './lib/components/drawing-status-select/drawing-status-select.comp
 export * from './lib/components/drawing-tab/drawing-tab.component';
 export * from './lib/components/found-ai-scale/found-scale-ai-notification.component';
 export * from './lib/components/rename-drawing-popup/rename-drawing-popup.component';
-export * from './lib/components/search-text-popup/search-text-popup.component';
 export * from './lib/components/takeoff-options/takeoff-options.component';
 export * from './lib/components/version-drawings/version-drawings.component';
 export * from './lib/providers/schedules-list-deletion-handler.provider';

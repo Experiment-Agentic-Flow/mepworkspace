@@ -20,7 +20,8 @@
         "validation": {
             "required": "{{propertyName}} is verplicht.",
             "mustBeNumber": "{{propertyName}} moet een geldig nummer zijn.",
-            "mustBeInteger": "{{propertyName}} moet een geheel getal zijn."
+            "mustBeInteger": "{{propertyName}} moet een geheel getal zijn.",
+            "applyCanceledDueToValidationError": "Wijzigingen niet toegepast: Corrigeer de ongeldige waarde om door te gaan."
         }
     },
     "protectiveDevice": {  
