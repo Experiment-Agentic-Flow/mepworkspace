@@ -1,11 +1,16 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy, signal, ElementRef, AfterViewChecked, DestroyRef, inject } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy, signal, ElementRef, AfterViewChecked, DestroyRef, inject, SimpleChanges, OnChanges } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AssemblyMember, AssemblyDto, Item, BrowserListItem, AssemblyMemberType, AssemblyMemberItem, AssemblyMemberItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { LibraryData, BrowserSingleSelectData } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Variable, FormulaTools, Formula, FormulaMetaData, FormulaDefinitionChanges} from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath, FocusHelper, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
-import { BsComponentModalComponent, ButtonTypes, DropdownItem, EmptyStateData, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, ButtonTypes, DropdownItem, EmptyStateData, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+import { AssembliesFormulaCalculatorComponent } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/feature';
+import { EditFormulaDefinitionComponent } from '../edit-formula-definition/edit-formula-definition.component';
+import { ItemLookupTableComponent } from '../item-lookup-table/item-lookup-table.component';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -16,9 +21,17 @@ import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model
   selector: 'edit-assembly-member',
   templateUrl: './edit-member.component.html',
   styleUrls: ['./edit-member.component.scss'],
-  standalone: false
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    UiCommonModule,
+    TwineSharedComponentsModule,
+    AssembliesFormulaCalculatorComponent,
+    EditFormulaDefinitionComponent,
+    ItemLookupTableComponent,
+  ],
 })
-export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterViewChecked {
+export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy, AfterViewChecked {
   @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;
   @ViewChild("addPickListMemberPopup") addPickListMemberPopup: BsComponentModalComponent;
   @Input("assemblyMember") set setAssemblyMember(event: AssemblyMember) {
@@ -37,28 +50,26 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   @Input() isAssemblyNameHasError = false;
 
   @Output() itemSet = new EventEmitter<BrowserListItem>();
-  @Output() itemUpdate = new EventEmitter<string>();
+  @Output() memberUpdate = new EventEmitter<AssemblyMember>();
   @Output() fieldChanged = new EventEmitter<{ fieldName: string, value: string | number | boolean | object, isAddItem?: boolean }>();
   @Output() tabSelectionReset = new EventEmitter<boolean>();
 
   @ViewChild("memberPanelContainer", { static: false }) memberPanelContainer: ElementRef;
   private memberPanelHeight = signal(800);
-
-  assemblyMember: AssemblyMember;
+  protected costLibraryItems: Item[] = [];
+  assemblyMember = new AssemblyMember();
   variables: Variable[] = [];
   itemLogic: TextInputLogic = new TextInputLogic();
   itemDescriptionLogic: TextInputLogic = new TextInputLogic();
   formulaForCalculator: Formula;
   public focusHelper = new FocusHelper();
   buttonTypePrimary = ButtonTypes.Primary;
-  browserSingleSelectData = new BrowserSingleSelectData();
 
   showingChangeMemberBrowserPopup: boolean;
   showingAddPickListBrowserPopup: boolean;
   chooseItemDialogLabel = "";
   choosePickListDialogLabel = "";
-  pickListDifferentUnitTypeErroMessage = "";
-  pickListErrorText = "";
+  memberItemsUnitErrorText = "";
   pickListColumnInfos: SimpleColumnInfo[] = [];
   pickListRowMoreMenuItems: DropdownItem[] = [];
   emptyStateDataPickList = new EmptyStateData();
@@ -71,7 +82,13 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   setActiveTabIndex = -1;
   units: UnitWithCode[];
   unitByCodeRepository: RepositoryByKey<UnitWithCode>;
-  private _warningMessage: string;
+  warningMessage = "";
+  chooseItemButtonText = "";
+  chooseItemButtonTooltip = "";
+  clearItemButtonTooltip = "";
+  itemLabelText = "";
+  itemDescriptionLabelText = "";
+  itemDescriptionPlaceholder = "";
 
   attributeWbsTypeIds = [];
 
@@ -80,20 +97,14 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   private translationLanguageChanged: TranslationLanguageChanged;
   private testCalculationLabel = "";
 
-  protected isMemberTypeItem(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.Item; };
-  protected isMemberTypePickItem(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.PickItem; };
-  protected isMemberTypePickList(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.PickList; };
-  protected isMemberTypeLookup(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.Lookup; };
+  protected isMemberTypeItem = true;
+  protected isMemberTypePickItem = false;
+  protected isMemberTypePickList = false;
+  protected isMemberTypeLookup = false;
   
-  get lookupTableIsPopulated(): boolean{
-    return this.assemblyMember.lookupVariables?.length > 0;
-  }
-
   memberTypeSource: {id: string, name: string }[] = [];
 
-  get selectedMemberTypeId() { return this.assemblyMember?.memberType != undefined ? this.assemblyMember.memberType.toString() : "" };
-  
-  get id() { return this.assemblyMember?.id ?? ""};
+  selectedMemberTypeId : string;
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -104,17 +115,10 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     private readonly unitRepository: UnitRepository
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-    this.itemDescriptionLogic.validatorBlur = () => this.validateItemDescriptionBlur();
-    this.itemDescriptionLogic.validatorKey = () => this.validateItemDescriptionKey();
-    
     this.pickListGetRowInfo.getDragDropInfo = (row: AssemblyMemberItem) => this.getPickListMemberDragDropInfo(row);     
     this.loadPickListMoreMenu();
 
     this.languageChanged();
-  }
-
-  get costLibraryItems(): Item[] {
-    return this.library?.items ?? [];    
   }
 
   createPickListColumnInfos() {
@@ -134,10 +138,11 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.pickListRowMoreMenuItems.push(moreMenuItems);
   }
 
-  updatePickListErrorText() {
-    this.pickListErrorText = "";
-    if (this.memberItemsHaveDifferentUnitType(this.assemblyMember.items)) {
-      this.pickListErrorText = this.pickListDifferentUnitTypeErroMessage;
+  setupMemberItemsUnitErrorText() {
+    this.memberItemsUnitErrorText = "";
+    if ((this.isMemberTypePickList || this.isMemberTypeLookup) && this.memberItemsHaveDifferentUnitType(this.assemblyMember.items)) {
+      const key = this.isMemberTypePickList ? "pickListItemsHaveDifferentUnitType" : "lookupItemsHaveDifferentUnitType";
+      this.memberItemsUnitErrorText = this.translation.translate("costLibrary.createAssembly.member." + key);
     }
   }
 
@@ -154,7 +159,9 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       this.assemblyMember.items.remove(member);
       this.assemblyMember.items = [...this.assemblyMember.items];
       this.assemblyMember.unit = this.assemblyMember.items.length ? this.assemblyMember.items[0].costLibraryItemUnit : "";
-      this.itemUpdate.emit(this.id);
+      this.setupMemberItemsUnitErrorText();
+
+      this.memberUpdate.emit(this.assemblyMember);
     }
   }
 
@@ -162,7 +169,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.assemblyMember.items = [...this.assemblyMember.items];
     this.assemblyMember.unit = this.assemblyMember.items.length ? this.assemblyMember.items[0].costLibraryItemUnit : "";
 
-    this.itemUpdate.emit(this.id);
+    this.memberUpdate.emit(this.assemblyMember);
   }
 
   initializeEmptyStates() {
@@ -174,12 +181,11 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   
   initMemberTypeSource() {
     this.memberTypeSource = [
-      { id: AssemblyMemberType.Item.toString(), name: this.translation.translate('costLibrary.createAssembly.general.normalMemberType') }
+      { id: AssemblyMemberType.Item.toString(), name: this.translation.translate('costLibrary.createAssembly.member.normalMemberType') },
+      { id: AssemblyMemberType.PickItem.toString(), name: this.translation.translate('costLibrary.createAssembly.member.pickItemMemberType') },
+      { id: AssemblyMemberType.PickList.toString(), name: this.translation.translate('costLibrary.createAssembly.member.pickListMemberType') },
+      { id: AssemblyMemberType.Lookup.toString(), name: this.translation.translate('costLibrary.createAssembly.member.lookupMemberType') }      
     ];
-        
-    this.memberTypeSource.push({ id: AssemblyMemberType.PickItem.toString(), name: this.translation.translate('costLibrary.createAssembly.general.pickItemMemberType') });
-    this.memberTypeSource.push({ id: AssemblyMemberType.PickList.toString(), name: this.translation.translate('costLibrary.createAssembly.general.pickListMemberType') });
-    this.memberTypeSource.push({ id: AssemblyMemberType.Lookup.toString(), name: this.translation.translate('costLibrary.createAssembly.general.lookupMemberType') });
   }
 
   languageChanged() {
@@ -190,7 +196,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
     this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
     this.choosePickListDialogLabel = this.translation.translate("addFromCostLibraryBrowser.choosePickListItemForAssembly");
-    this.pickListDifferentUnitTypeErroMessage = this.translation.translate("costLibrary.createAssembly.general.pickListDifferentUnitType");
+    this.initLabelsFromMemberType(this.assemblyMember.memberType);
   }
 
   ngOnDestroy() {
@@ -201,8 +207,19 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.unitRepository.getUnits().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(units => {
       this.units = units;
       this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
-      this.updatePickListErrorText();
+      this.setupMemberItemsUnitErrorText();
+      // Units may arrive after the member was first initialized. Recompute so the warning can appear on initial open.
+      this.refreshUnitTypeMismatchWarning();
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes?.library) {
+      this.library = changes.library.currentValue;
+      this.costLibraryItems = this.library.items ?? [];
+      // The library/cost-library items arrive via ngOnChanges, which runs after the assemblyMember input setter.
+      this.refreshUnitTypeMismatchWarning();
+    }
   }
 
   ngAfterViewChecked(): void {
@@ -225,12 +242,23 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
 
   initializeFromAssemblyMember(assemblyMember: AssemblyMember) {
+    if (assemblyMember) {
+      assemblyMember = assemblyMember.clone();
+    } else {
+      assemblyMember = new AssemblyMember();
+    }
+
     this.assemblyMember = assemblyMember;
     this.itemLogic.value = assemblyMember.title;
     this.itemDescriptionLogic.errorCode = "";
-    this._warningMessage = "";
+    // Recompute (rather than blindly clear) the unit mismatch warning. When a unit change is saved,
+    // the store round-trips a fresh assemblyMember back into this setter; blindly clearing here wiped
+    // the warning moments after it was shown.
+    this.refreshUnitTypeMismatchWarning();
     this.itemDescriptionLogic.setInitialValue(assemblyMember.description);
     this.formulaForCalculator = this.getFormulaForCalculator();
+
+    this.initFromMemberType(assemblyMember.memberType);
   }
 
   private onChange(fieldName: string, value: string | number) {
@@ -242,10 +270,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
 
   showChangeMemberBrowserPopup() {
-    this.browserSingleSelectData = new BrowserSingleSelectData();
-    this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items ? this.assemblyMember.items[0]?.itemId : "";
-    this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
-
     if (this.changeMemberBrowserPopup) {
       this.showingChangeMemberBrowserPopup = true;
 
@@ -275,10 +299,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
 
   openAddPickListMemberBrowserPopup() {
-    this.browserSingleSelectData = new BrowserSingleSelectData();
-    this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items?.length ? this.assemblyMember.items.last().itemId : undefined;
-    this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
-
     if (this.addPickListMemberPopup) {
       this.showingAddPickListBrowserPopup = true;
      
@@ -286,7 +306,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     }
   }
 
-  closeAddPickListMemberBrowserPopup(event: { takeoffItems?: BrowserListItem[] }, confirmClicked: boolean) {
+  closeAddPickListMemberBrowserPopup(event: { takeoffItems?: BrowserListItem[], attributeWbsTypeIds?: string[], wbsItemId?: string}, confirmClicked: boolean) {
     if (this.addPickListMemberPopup) {
       this.showingAddPickListBrowserPopup = false;
       this.addPickListMemberPopup.hide();
@@ -304,16 +324,67 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
         this.assemblyMember.items = [...this.assemblyMember.items];
         this.assemblyMember.unit = this.assemblyMember.items.length ? this.assemblyMember.items[0].costLibraryItemUnit : "";
 
-        this.updatePickListErrorText();
+        this.setupMemberItemsUnitErrorText();
 
-        this.itemUpdate.emit(this.id);
+        this.memberUpdate.emit(this.assemblyMember);
       }
     }
   }
 
-  // coming soon on the next ticket!
   onAssemblyMemberSpecTableChanged() {
-    this.itemUpdate.emit(this.id);
+    this.setupMemberItemsUnitErrorText();
+    this.memberUpdate.emit(this.assemblyMember);
+  }
+
+  // initialize state booleans and label/tooltip/error/etc text
+  initFromMemberType(newMemberType: AssemblyMemberType) {
+    this.selectedMemberTypeId = newMemberType != undefined ? this.assemblyMember.memberType.toString() : "" ;
+    this.isMemberTypeItem = newMemberType === AssemblyMemberType.Item;
+    this.isMemberTypePickItem = newMemberType === AssemblyMemberType.PickItem;
+    this.isMemberTypePickList = newMemberType === AssemblyMemberType.PickList;
+    this.isMemberTypeLookup = newMemberType === AssemblyMemberType.Lookup;
+
+    this.initLabelsFromMemberType(newMemberType);
+  }
+  
+  initLabelsFromMemberType(newMemberType: AssemblyMemberType) {
+    const prefix = "costLibrary.createAssembly.member.";
+    let keyType = "";
+    let singleItemSelection = false;
+
+    switch (newMemberType) {
+      case AssemblyMemberType.Item: {
+        keyType = "item";
+        singleItemSelection = true;
+        break;
+      }
+      case AssemblyMemberType.PickItem: {
+        keyType = "pickItem";
+        singleItemSelection = true;
+        break;
+      }
+      case AssemblyMemberType.PickList: {
+        keyType = "pickList";
+        break;
+      }
+
+      case AssemblyMemberType.Lookup: {
+        keyType = "lookup";
+        break;
+      }
+    }
+    
+    if (singleItemSelection) {
+      this.itemLabelText = this.translation.translate(prefix + keyType + "Label");
+      this.chooseItemButtonText = this.translation.translate(prefix + keyType + "ChooseMemberButtonLabel");
+      this.chooseItemButtonTooltip = this.translation.translate(prefix + keyType + "ChooseMemberButtonTooltip");
+      this.clearItemButtonTooltip = this.translation.translate(prefix + keyType + "ClearMemberButtonTooltip");
+    } else {
+      this.setupMemberItemsUnitErrorText();
+    }
+    
+    this.itemDescriptionLabelText = this.translation.translate(prefix + keyType + "DescriptionLabel");
+    this.itemDescriptionPlaceholder = this.translation.translate(prefix + keyType + "DescriptionPlaceholder");
   }
 
   onMemberTypeChanged(selectedMemberTypeId: string) {
@@ -325,7 +396,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     const oldMemberType = this.assemblyMember.memberType;
     const changed = newMemberType !== oldMemberType;
     if (changed) {
-      if (oldMemberType === AssemblyMemberType.Lookup && this.lookupTableIsPopulated) {
+      if (oldMemberType === AssemblyMemberType.Lookup && this.assemblyMember.lookupVariables?.length > 0) {
         // force the combobox to reload so it can go back to Lookup 
         this.memberTypeSource = [...this.memberTypeSource];
         this.showSnackbar(this.translation.translate("costLibrary.createAssembly.lookupTableIsPopulated"), SnackbarEntryMessageType.Error);
@@ -352,8 +423,9 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
 
         this.itemLogic.value = this.assemblyMember.title;        
         this.assemblyMember.memberType = newMemberType;
+        this.initFromMemberType(newMemberType);
 
-        this.itemUpdate.emit(this.assemblyMember.id);
+        this.memberUpdate.emit(this.assemblyMember);
       }
     }
   }
@@ -387,30 +459,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     }
 
     return true;
-  }
-
-  validateItemDescriptionKey() {
-    if (this.itemDescriptionLogic.hasValue) {
-      if (this.itemDescriptionLogic.value.length > this.itemDescriptionMax) {
-        this.itemDescriptionLogic.errorCode = "fieldMustBeFewerChars";
-        this.itemDescriptionLogic.errorArgs = { maxLength: this.itemDescriptionMax };
-        return false;
-      }
-      this.itemDescriptionLogic.errorCode = "";
-      return true;
-    }
-  }
-
-  validateItemDescriptionBlur() {
-    if (this.itemDescriptionLogic.hasValue) {
-      if (this.itemDescriptionLogic.value.length > this.itemDescriptionMax) {
-        this.itemDescriptionLogic.errorCode = "fieldMustBeFewerChars";
-        this.itemDescriptionLogic.errorArgs = { maxLength: this.itemDescriptionMax };
-        return false;
-      }
-      this.itemDescriptionLogic.errorCode = "";
-      return true;
-    }
   }
 
   // the "changes" object passed in has an id and then any of its other propeties set or undefined.  The undefined
@@ -463,18 +511,37 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
 
   private itemUnitTypesMisMatchCheck(changes: FormulaDefinitionChanges, assemblyMemberItemId: string) {
-    let costLibraryItem: Item;
+    const costLibraryItem = this.resolveCostLibraryItem(assemblyMemberItemId);
+    this.setUnitTypeMismatchWarning(costLibraryItem, changes.unit);
+  }
+
+  // Recompute the unit mismatch warning from the current member state. Called on (re)initialization and
+  // whenever the units/cost-library items arrive, so the warning reflects the persisted member. Safe to
+  // call repeatedly - it is a no-op unless the resulting warning actually changes.
+  private refreshUnitTypeMismatchWarning() {
+    const costLibraryItem = this.resolveCostLibraryItem(undefined);
+    this.setUnitTypeMismatchWarning(costLibraryItem, this.assemblyMember?.unit);
+  }
+
+  private resolveCostLibraryItem(assemblyMemberItemId: string): Item {
     if (assemblyMemberItemId !== undefined) {
-      costLibraryItem = this.costLibraryItems.find(i => i.id === assemblyMemberItemId);
-    } else if (this.assemblyMember && this.assemblyMember?.items?.length > 0) {
-      costLibraryItem = this.costLibraryItems.find(i => i.id === this.assemblyMember.items[0].itemId);
+      return this.costLibraryItems.find(i => i.id === assemblyMemberItemId);
+    } else if (this.assemblyMember && this.assemblyMember.items?.length > 0) {
+      return this.costLibraryItems.find(i => i.id === this.assemblyMember.items[0].itemId);
     }
-    const newUnit = changes.unit;
-    if (costLibraryItem?.takeoffUnit && !FormulaTools.unitTypesMatch(costLibraryItem.takeoffUnit, newUnit, this.units)) {
-      this._warningMessage = this.translation.translate('costLibrary.createAssembly.unitTypeMisMatchErrorMessage', { CLItemDesc: costLibraryItem.description, CLItemUnit: costLibraryItem.takeoffUnit, newUnit: newUnit });
-    } else {
-      this._warningMessage = "";
-    }
+    return undefined;
+  }
+
+  private setUnitTypeMismatchWarning(costLibraryItem: Item, newUnit: string) {
+    // An empty/unset formula unit is "not yet specified", not a mismatch - don't warn for it
+    // (e.g. after the formula is cleared). Only warn when a real, conflicting unit is present.
+    const mismatch = costLibraryItem?.takeoffUnit && newUnit && this.units &&
+      !FormulaTools.unitTypesMatch(costLibraryItem.takeoffUnit, newUnit, this.units);
+    const message = mismatch
+      ? this.translation.translate('costLibrary.createAssembly.unitTypeMisMatchErrorMessage', { CLItemDesc: costLibraryItem.description, CLItemUnit: costLibraryItem.takeoffUnit, newUnit: newUnit })
+      : "";
+
+    this.warningMessage = message;
   }
 
   get toolTipItemDescription() {
@@ -486,44 +553,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
 
   get isItemDescriptionDisabled(): boolean {
-    if (this.isMemberTypeItem() && !this.itemLogic.hasValue && !this.itemDescriptionLogic.value) {
-      return true;
-    }
-
-    return false;
-  }
-
-  get itemDescriptionLabel(): string {
-    let key = "costLibrary.createAssembly.general.itemDescriptionLabel";
-    if (this.isMemberTypePickItem()) {
-      key = "costLibrary.createAssembly.general.itemDescriptionPickItemLabel";
-    } else if (this.isMemberTypePickList()) {
-      key = "costLibrary.createAssembly.general.itemDescriptionPickListLabel";
-    } else if (this.isMemberTypeLookup()) {
-      key = "costLibrary.createAssembly.general.itemDescriptionLookupLabel";
-    }
-
-    return this.translation.translate(key);
-  }
-
-  protected getItemDescriptionPlaceholder(): string {
-    let key = "costLibrary.createAssembly.general.itemDescriptionPlaceholder";
-    if (this.isMemberTypePickItem()) {
-      key = "costLibrary.createAssembly.general.itemDescriptionPickItemPlaceholder";
-    } else if (this.isMemberTypePickList()) {
-      key = "costLibrary.createAssembly.general.itemDescriptionPickListPlaceholder";
-    } else if (this.isMemberTypeLookup()) {
-      key = "costLibrary.createAssembly.general.itemDescriptionLookupPlaceholder";
-    }
-
-    return this.translation.translate(key);
-  }
-
-  get warningMessage(): string {
-    if (this._warningMessage) {
-      return this._warningMessage;
-    }
-    return "";
+    return (this.isMemberTypeItem && !this.itemLogic.hasValue && !this.itemDescriptionLogic.value);
   }
 
   showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
