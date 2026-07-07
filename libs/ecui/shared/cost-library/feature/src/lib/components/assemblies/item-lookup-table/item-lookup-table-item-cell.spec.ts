@@ -25,19 +25,19 @@ describe(ItemLookupTableItemCell.name, () => {
     });
   });
 
-  describe('title', () => {
+  describe('getTitle', () => {
     it('should display title', () => {
-      expect(subject.title).toBe(subject.code + ItemLookupTableItemCell.separator + subject.description);
+      expect(subject.getTitle()).toBe(subject.code + ' - ' + subject.description);
 
       subject.code = '';
-      expect(subject.title).toBe(subject.description);
+      expect(subject.getTitle()).toBe(subject.description);
 
       subject.code = 'code';
       subject.description = '';
-      expect(subject.title).toBe(subject.code);
+      expect(subject.getTitle()).toBe(subject.code);
 
       subject.code = '';
-      expect(subject.title).toBe('');
+      expect(subject.getTitle()).toBe('');
     });
   });
 });

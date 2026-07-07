@@ -174,7 +174,7 @@
                   {{ tl('costLibrary.createAssembly.toggleCards') }}:
                 </span>
               </div>
-              @for (item of assemblyCards; track item) {
+              @for (item of assemblyCards; track item.key) {
                 <div class="col-auto pt-2" style="padding-right: 8px">
                   <custom-checkbox
                     id="checkbox-input-{{ item.key }}"

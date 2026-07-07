@@ -1,0 +1,187 @@
+import { Injectable, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { BehaviorSubject, filter, firstValueFrom } from 'rxjs';
+import { Viewer3DActions } from './+state/viewer-3d.actions';
+import {
+  CONTRACT_VERSION,
+  FAB3D_EVENTS,
+  Fab3DGuid,
+  Fab3DGuidRef,
+  Fab3DInitParams,
+  Fab3DMaterial,
+  Fab3DModelErrorDetail,
+  Fab3DModelId,
+  Fab3DModelLoadedDetail,
+  Fab3DSelectionChangedDetail,
+  Fab3DViewerController,
+  Fab3DViewerElement,
+} from './fab-3d-viewer-contract';
+
+/**
+ * Runtime bridge between fabui and the federated fab-3d-viewer remote.
+ *
+ * Responsibilities:
+ *  - acquire the remote's imperative controller from `element.fab3dApi`
+ *    (awaiting the `fab3d:ready` event),
+ *  - forward the remote's element events into NgRx as NOTIFICATION actions,
+ *  - expose COMMAND pass-throughs (called by the effects) onto the controller.
+ *
+ * The host stays entity-id-free: everything here is model-scoped GUID refs.
+ * Commands are best-effort no-ops until the controller is ready.
+ */
+@Injectable({ providedIn: 'root' })
+export class Viewer3DService {
+  private readonly store = inject(Store);
+
+  private controller?: Fab3DViewerController;
+  private element?: Fab3DViewerElement;
+  /**
+   * Current controller, or undefined between mounts. A BehaviorSubject (not a
+   * ReplaySubject) so detach() can clear it — otherwise a re-mounted host would
+   * replay the previous mount's disposed controller from whenReady().
+   */
+  private readonly ready$ = new BehaviorSubject<Fab3DViewerController | undefined>(undefined);
+  private readonly listeners: Array<[string, EventListener]> = [];
+
+  /** Bind to the rendered <trb-fab-3d-viewer> element. Idempotent per element. */
+  attach(element: Fab3DViewerElement): void {
+    if (this.element === element) return;
+    this.detach();
+    this.element = element;
+
+    const bind = (): void => {
+      const controller = element.fab3dApi;
+      if (!controller) return;
+      this.controller = controller;
+      if (controller.apiVersion !== CONTRACT_VERSION) {
+        console.warn(
+          `[Viewer3D] contract version mismatch - host ${CONTRACT_VERSION}, remote ${controller.apiVersion}`
+        );
+      }
+      this.logEvent('ready', { apiVersion: controller.apiVersion });
+      this.ready$.next(controller);
+      this.store.dispatch(Viewer3DActions.viewerReady({ apiVersion: controller.apiVersion }));
+    };
+
+    // The controller may already be attached if `fab3d:ready` fired before attach().
+    if (element.fab3dApi) {
+      bind();
+    } else {
+      this.addListener(FAB3D_EVENTS.ready, bind);
+    }
+
+    this.addListener(FAB3D_EVENTS.selectionChanged, (event) => {
+      const { selection } = (event as CustomEvent<Fab3DSelectionChangedDetail>).detail;
+      this.logEvent('selection-changed', {
+        guids: selection.flatMap((ref) => ref.guids),
+        selection,
+      });
+      this.store.dispatch(Viewer3DActions.viewerSelectionChanged({ refs: selection }));
+    });
+    this.addListener(FAB3D_EVENTS.modelLoaded, (event) => {
+      const { modelId } = (event as CustomEvent<Fab3DModelLoadedDetail>).detail;
+      this.logEvent('model-loaded', { modelId });
+      this.store.dispatch(Viewer3DActions.modelLoaded({ modelId }));
+    });
+    this.addListener(FAB3D_EVENTS.modelError, (event) => {
+      const { modelId, error } = (event as CustomEvent<Fab3DModelErrorDetail>).detail;
+      this.logEvent('model-error', { modelId, error });
+      this.store.dispatch(Viewer3DActions.modelError({ modelId, error }));
+    });
+  }
+
+  /** Remove all listeners and drop the controller reference. */
+  detach(): void {
+    const el = this.element;
+    if (el) {
+      for (const [type, listener] of this.listeners) {
+        el.removeEventListener(type, listener);
+      }
+    }
+    this.listeners.length = 0;
+    this.element = undefined;
+    this.controller = undefined;
+    this.ready$.next(undefined);
+  }
+
+  /** Resolves with the controller once the current remote instance signals ready. */
+  whenReady(): Promise<Fab3DViewerController> {
+    return firstValueFrom(
+      this.ready$.pipe(filter((controller): controller is Fab3DViewerController => controller !== undefined))
+    );
+  }
+
+  // -- command pass-throughs (no-op until ready); each logs the send --
+  initialize(params: Fab3DInitParams): void {
+    this.logCmd('initialize', params);
+    this.controller?.initialize(params);
+  }
+
+  setSelection(refs: Fab3DGuidRef[]): void {
+    this.logCmd('setSelection', refs);
+    this.controller?.setSelection(refs);
+  }
+  addToSelection(refs: Fab3DGuidRef[]): void {
+    this.logCmd('addToSelection', refs);
+    this.controller?.addToSelection(refs);
+  }
+  clearSelection(): void {
+    this.logCmd('clearSelection');
+    this.controller?.clearSelection();
+  }
+  colorize(refs: Fab3DGuidRef[], material: Fab3DMaterial): void {
+    this.logCmd('colorize', refs, material);
+    void this.controller?.colorize(refs, material);
+  }
+  resetColors(refs: Fab3DGuidRef[]): void {
+    this.logCmd('resetColors', refs);
+    void this.controller?.resetColors(refs);
+  }
+  resetAllColors(): void {
+    this.logCmd('resetAllColors');
+    void this.controller?.resetAllColors();
+  }
+  setVisibility(refs: Fab3DGuidRef[], visible: boolean): void {
+    this.logCmd('setVisibility', refs, visible);
+    void this.controller?.setVisibility(refs, visible);
+  }
+  setModelOpacity(modelId: Fab3DModelId, opacity: number): void {
+    this.logCmd('setModelOpacity', modelId, opacity);
+    void this.controller?.setModelOpacity(modelId, opacity);
+  }
+  loadModel(modelId: Fab3DModelId): void {
+    this.logCmd('loadModel', modelId);
+    void this.controller?.loadModel(modelId);
+  }
+  unloadModel(modelId: Fab3DModelId): void {
+    this.logCmd('unloadModel', modelId);
+    void this.controller?.unloadModel(modelId);
+  }
+  fitToView(target?: Fab3DModelId | Fab3DGuidRef[]): void {
+    this.logCmd('fitToView', target);
+    void this.controller?.fitToView(target);
+  }
+  fitToSelection(): void {
+    this.logCmd('fitToSelection');
+    void this.controller?.fitToSelection();
+  }
+  getProperties(modelId: Fab3DModelId, guid: Fab3DGuid): Promise<unknown> | undefined {
+    this.logCmd('getProperties', modelId, guid);
+    return this.controller?.getProperties(modelId, guid);
+  }
+
+  // -- dev instrumentation --
+  private logCmd(name: string, ...args: unknown[]): void {
+    console.log(`[fab3d] cmd ${name} ->`, ...args);
+  }
+
+  private logEvent(name: string, detail?: unknown): void {
+    console.log(`[fab3d] event ${name} received`, detail);
+  }
+
+  private addListener(type: string, listener: EventListener): void {
+    // Use the standard DOM signature (cast away the contract's typed overloads).
+    (this.element as HTMLElement | undefined)?.addEventListener(type, listener);
+    this.listeners.push([type, listener]);
+  }
+}

@@ -85,6 +85,7 @@ const createCellClickEvent = (dataField: string | undefined, rowData: Record<str
     column: dataField != null ? { dataField } : undefined,
     data: rowData,
   }) as unknown as CellClickEvent;
+  
 const createContentReadyEvent = (selectRowsMock = jest.fn()): ContentReadyEvent =>
   ({
     component: {
@@ -1083,6 +1084,19 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   // });
 
   describe('Column Configuration', () => {
+    it('should set container.title to the device display value in protective device cell template', () => {
+      const ocpdColumn = getGridOptions().columns.find((col) => col.dataField === 'ocpd');
+      const container = document.createElement('div');
+
+      ocpdColumn?.cellTemplate?.(container, {
+        data: {
+          ocpd: createMockProtectiveDevice(),
+        },
+      });
+
+      expect(container.title).toBe('Test Mfg Test Family Test Type Test Protection ');
+    });
+
     it('should configure earth fault selectivity lookup with translated yes and no labels', () => {
       const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as
         | GridColumnLike
@@ -1771,8 +1785,9 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       expect(callOrder).toEqual(['saveEditData', 'batchApplyProtectiveDevices']);
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(mockProjectId, [device]);
     });
-  }); 
+  });
 
+  describe('earth fault selectivity', () => {
     it('should update earth fault selectivity for each selected row using that row\'s own device state', () => {
       const firstRcd = createMockProtectiveDevice({ id: 'rcd-1', isExemptFromEarthFaultSelectivityChecks: false });
       const secondRcd = createMockProtectiveDevice({ id: 'rcd-2', isExemptFromEarthFaultSelectivityChecks: false });
@@ -2128,7 +2143,9 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         }
       );
     });
-    describe('applyCableChanges - grid repaint on batch apply completion', () => {
+  });
+
+  describe('applyCableChanges - grid repaint on batch apply completion', () => {
       it('should repaint grid when batchApplyingSignal transitions from true to false', async () => {
         // Arrange
         const mockRepaint = jest.fn();
