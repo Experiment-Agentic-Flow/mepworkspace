@@ -46,7 +46,7 @@ Operates over: validated Spec documents in `docs/specs/{JIRA_KEY}/`, workspace c
 ## Single Source of Truth
 
 - Implementation conventions: `.github/skills/implementation-rules/SKILL.md` (canonical implementation rules)
-- Testing conventions: `.github/instructions/testing.instructions.md`
+- Testing conventions: `.github/skills/unit-testing/SKILL.md`
 - Nx patterns: `.github/skills/nx-patterns/SKILL.md`
 - Security rules: `.github/instructions/security.instructions.md`
 - Error taxonomy: `.github/skills/specs-error-handling/SKILL.md`
@@ -480,7 +480,7 @@ No flags. Provide either an attached spec file or a Jira key (e.g. `HON-123`) to
 ## Workspace Policy References
 
 - `.github/skills/implementation-rules/SKILL.md` — canonical implementation rules (single source of truth)
-- `.github/instructions/testing.instructions.md` — test conventions (100% coverage)
+- `.github/skills/unit-testing/SKILL.md` — test conventions (100% coverage)
 - `.github/skills/nx-patterns/SKILL.md` — Nx layer boundaries
 - `.github/instructions/security.instructions.md` — security rules
 - `.github/skills/specs-error-handling/SKILL.md` — error taxonomy
