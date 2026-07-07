@@ -52,12 +52,13 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         connectionType: board.connectionType,
         connectionTypeDisplay: board.connectionTypeDisplayName ?? '',
         description: board.description,
+        numberOfWays: board.noOfWays,
       };
     });
   });
 
   private extraGridColumns = computed<BulkEditColumnOptions[]>(() => mapExtraColumnsToGridOptions(this.extraColumnsSignal()));
-  private readonly multiEditColumns = ['connectionType'];
+  private readonly multiEditColumns = ['connectionType', 'numberOfWays'];
   private readonly batchUpdatingDistributionBoards$ = toObservable(this.bulkEditFacade.batchUpdateDistributionBoardsSignal);
   private readonly distributionBoardRowOptions$ = toObservable(this.bulkEditFacade.distributionBoardRowOptionsSignal);
   
@@ -87,6 +88,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     onEditorPreparing: (event: any) => this.onEditorPreparing(event),
     onCellPrepared: (event: any) => this.onCellPrepared(event),
     columns:[
+      //TODO: implement columns width and columns order from left to right
       {
         dataField: 'name',
         caption: this.translocoService.translate('bulkedit.distributionBoard.columns.name'),
@@ -104,7 +106,22 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         sortOrder: 'asc',
         sortIndex: 0,
       },
-      getConnectionTypeColumn(this.translocoService.translate('bulkedit.distributionBoard.columns.connectionType'))
+      getConnectionTypeColumn(this.translocoService.translate('bulkedit.distributionBoard.columns.connectionType')),
+      {
+        dataField: 'numberOfWays',
+        caption: this.translocoService.translate('bulkedit.distributionBoard.columns.numberOfWays'),
+        cssClass: 'column-header',
+        dataType: 'number',
+        validationRules: [
+          { type: 'numeric' },
+          { type: 'range', min: 1, max: 100, message: this.translocoService.translate('bulkedit.distributionBoard.validation.numberOfWaysRange') },
+          {
+            type: 'custom',
+            validationCallback: (options: any) => options.value == null || Number.isInteger(options.value),
+            message: this.translocoService.translate('bulkedit.common.validation.mustBeInteger'),
+          },
+        ],
+      }
     ]
   }
     readonly gridOptions = computed<BulkEditGridOptions>(() => {
@@ -193,6 +210,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       name: rowData['name'] ?? originalDistributionBoard?.name,
       description: rowData['description'] ?? originalDistributionBoard?.description,
       connectionType: rowData['connectionType'] ?? originalDistributionBoard?.connectionType,
+      noOfWays: rowData['numberOfWays'] ?? originalDistributionBoard?.noOfWays,
     }
 
     return viewDistributionBoard;
@@ -293,11 +311,12 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
 
   const newData = event.newData ?? {};
 
-  // Only connectionType is currently editable for distribution boards.
-  if (!('connectionType' in newData)) return;
+  // Only connectionType and numberOfWays are currently editable for distribution boards.
+  if (!('connectionType' in newData) && !('numberOfWays' in newData)) return;
 
   const localChanges: Record<string, any> = {
-    connectionType: newData.connectionType,
+    ...('connectionType' in newData ? { connectionType: newData.connectionType } : {}),
+    ...('numberOfWays' in newData ? { numberOfWays: newData.numberOfWays } : {}),
   };
 
   // Step 2. Determine which multi-edit column was changed
@@ -322,7 +341,8 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
 
   // Step 4. Call batch update endpoint with all affected distribution boards.
   const patch: ViewDistributionBoardPatch = {
-    connectionType: newData.connectionType,
+    ...('connectionType' in newData ? { connectionType: newData.connectionType } : {}),
+    ...('numberOfWays' in newData ? { noOfWays: newData.numberOfWays } : {}),
   };
 
   if (allPreEditViewDistributionBoards.length > 0) {
