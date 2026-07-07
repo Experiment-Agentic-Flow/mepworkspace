@@ -854,49 +854,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-  describe('toggleSearchText()', () => {
-    it('should call toggleSearchText from the shared graphical takeoff facade', () => {
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      api.toggleSearchText();
-
-      expect(sharedGraphicalTakeoffFacade.toggleSearchText).toHaveBeenCalled();
-    });
-  });
-
-  describe('highlightTextSearchResults()', () => {
-    it('should delegate to the shared graphical takeoff facade with the provided highlights and active index', () => {
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
-      const activeIndex = 0;
-
-      api.highlightTextSearchResults(highlights, activeIndex);
-
-      expect(sharedGraphicalTakeoffFacade.highlightTextSearchResults).toHaveBeenCalledWith(highlights, activeIndex);
-    });
-  });
-
-  describe('clearTextSearchHighlights()', () => {
-    it('should call clearTextSearchHighlights from the shared graphical takeoff facade', () => {
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      api.clearTextSearchHighlights();
-
-      expect(sharedGraphicalTakeoffFacade.clearTextSearchHighlights).toHaveBeenCalled();
-    });
-  });
-
-  describe('closeSearchText()', () => {
-    it('should delegate closeSearchText to facade', () => {
-      // Arrange
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-
-      // Act
-      api.closeSearchText();
-
-      // Assert
-      expect(sharedGraphicalTakeoffFacade.closeSearchText).toHaveBeenCalled();
-    });
-  });
-
   describe('completeAutoTakeoff()', () => {
     it('should call completeAutoTakeoff from the shared graphical takeoff facade', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);

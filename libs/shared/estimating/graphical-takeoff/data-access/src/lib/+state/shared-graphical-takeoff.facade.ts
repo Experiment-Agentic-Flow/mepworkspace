@@ -755,28 +755,8 @@ export class SharedGraphicalTakeoffFacade {
     this.startPointsForConnection.set([]);
   }
 
-  toggleSearchText() {
-    this.isSearchTextVisible.set(!this.isSearchTextVisible());
-  }
-
-  closeSearchText(): void {
-    if (this.isSearchTextVisible()) {
-      this.clearTextSearchHighlights();
-      this.isSearchTextVisible.set(false);
-    }
-  }
-
-  highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {
-    this.textSearchHighlights.set(highlights);
-    this.activeTextHighlightIndex.set(activeIndex);
-  }
-
-  clearTextSearchHighlights(): void {
-    this.textSearchHighlights.set([]);
-    this.activeTextHighlightIndex.set(-1);
-  }
-
   completeAutoTakeoff(): void {
     this.clearTakeoffInProgress();
   }
+
 }
