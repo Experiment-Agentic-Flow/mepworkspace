@@ -10,6 +10,7 @@ export class BrowserSingleSelectData {
   noBrowseForWbsItems = false;
   noSelect = false;
   noSearchBar = false;
+  noCostLibrarySelect = true;
   dialogTitle: string;
   dialogMidTitle: string;
   dialogSubTitle: string;

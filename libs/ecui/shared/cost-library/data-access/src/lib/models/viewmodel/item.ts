@@ -131,38 +131,9 @@ export class Item {
     //map the item's wbs assignments.  Clean up any old style keys first, then do new keys.  This will ensure we overwrite new data if there is some stray old data
     vm.wbsItemsByCode = {};
     if (dto.workBreakDownIds) {
-      const allKeys = Object.keys(dto.workBreakDownIds);
-      const oldKeys = [];
-      const newKeys = [];
-      allKeys.forEach(key => {
-        if ( ! key.includes("#")) {
-          oldKeys.push(key);
-        } else {
-          newKeys.push(key);
-        }
-      });
+      const keys = Object.keys(dto.workBreakDownIds);
 
-      const deleteKeys = [];
-      oldKeys.forEach(key => {
-        const wbsid = dto.workBreakDownIds[key];
-        if (wbsid) {
-          const wbsItem = Array.isArray(systemWbses) ? systemWbses.find(w => w.id === wbsid) : systemWbses.getById(wbsid);
-          if (wbsItem && wbsItem.wbsType) {
-            const wbsType = Array.isArray(systemWbsTypes) ? systemWbsTypes.find(wt => wt.id === wbsItem.wbsType.id) : systemWbsTypes.getById(wbsItem.wbsType.id);
-            if (wbsType) {
-              if (key != wbsType.code) {
-                deleteKeys.push(key);
-              }
-
-              key = wbsType.code;
-            }
-          }
-
-          vm.wbsItemsByCode[key] = wbsItem;
-        }
-      });
-
-      newKeys.forEach(key => {
+      keys.forEach(key => {
         const wbsid = dto.workBreakDownIds[key];
         if (wbsid) {
           const wbsItem = Array.isArray(systemWbses) ? systemWbses.find(w => w.id === wbsid) : systemWbses.getById(wbsid);
@@ -170,10 +141,6 @@ export class Item {
             vm.wbsItemsByCode[key] = wbsItem;
           }
         }
-      });
-
-      deleteKeys.forEach(key => {
-        delete dto.workBreakDownIds[key];
       });
     }
 

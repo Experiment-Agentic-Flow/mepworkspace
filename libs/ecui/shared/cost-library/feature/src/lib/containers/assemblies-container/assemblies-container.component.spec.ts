@@ -41,6 +41,9 @@ describe('AssembliesContainerComponent', () => {
     get error$() {
       return of("error");
     },
+    get loaded$() {
+      return of(true);
+    },    
     get deleteAssemblyError$() {
       return of("error");
     },
@@ -118,6 +121,15 @@ describe('AssembliesContainerComponent', () => {
       component.resortedRows('');
       expect(component.assemblies.length).toBeGreaterThan(0);
     });
+
+    it('should clear loading flag when loaded$', () => {
+      component.isLoading = true;
+      jest.spyOn(assembliesFacadeStub, 'loaded$', 'get').mockReturnValue(of(true) as any);
+      jest.useFakeTimers();      
+      component.ngOnInit();
+      jest.runAllTimers();
+      expect(component.isLoading).toBe(false);
+    });    
 
     it('should stop propagation when Space key is pressed', () => {
       const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;

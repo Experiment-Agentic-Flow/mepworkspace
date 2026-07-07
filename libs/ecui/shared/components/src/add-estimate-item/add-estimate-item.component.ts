@@ -96,7 +96,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   private _attributeWbsTypeIds: string[] = [];
 
   @Input() public estimateId: string;
-  @Input() public projectId: string;
   @Input() public dialogTitle: string;
   @Input() public dialogMidTitle: string;
   @Input() public dialogSubTitle: string;
@@ -197,9 +196,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
     return this.singleSelect ? 'single-' : 'add-item-';
   }
 
-  protected get showCostLibrarySelect() {
-    return !this.singleSelect;
-  }
+  protected showCostLibrarySelect = true;
 
   protected get showBrowseByHierarchySelect() {
     return ! this.noBrowseForWbsItems;
@@ -248,7 +245,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   private unsubscribe = new Subject<void>();
   private focusHelper = new FocusHelper();
   public attributesCount = 0;
-  private itemsOrAssemblyLoaded = false;
   public loadingAssemblies = false;
   public loadingItems = false;
   public loadedAssemblies = false;
@@ -284,9 +280,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   public selectedTakeoffItems: AddEstimateTakeoffItem[] = [];
   public previouslySelectedBrowserListItem: BrowserListItem;
   public previouslySelectedTakeoffItems: AddEstimateTakeoffItem;
-  private costCenter: CostCenterDto;
   public searchState = new SearchState();
-  private dropdownIndex = -1;
   public browsingForItemsOrAssemblies: AddEstimateBrowseType;
   private accept = FileHelper.acceptImageExts;
   public costTypeIconsInUse: string[] = [];
@@ -378,19 +372,19 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
           this.initializeFromDtos(costLibraries, costTypes, userDataModelValue)
           this.wbsLoaded$.next(wbsHierarchies);
           this.loadingObservableData = false;
+          this.costTypeIconsInUse = this.getIconInUseForDisplayedItems();
+
+          this.loadingInit = false;
+          this.initializeEmptyState();
+      
           this.refreshView();
         },
         error: (error) => {
+          this.loadingInit = false;
           this.loadObservablesFailed(error);
           this.refreshView();
         }
       });
-
-    this.costTypeIconsInUse = this.getIconInUseForDisplayedItems();
-
-    this.loadingObservableData = false;
-    this.loadingInit = false;
-    this.initializeEmptyState();
   }
 
   public ngOnDestroy() {
@@ -538,6 +532,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
       this.dialogSubTitleArg = singleSelectData.dialogSubTitleArg;
 
       this.singleSelect = true;
+      this.showCostLibrarySelect = !this.singleSelectData.noCostLibrarySelect;
       this.noBrowseForWbsItems = singleSelectData.noBrowseForWbsItems;
       this.existingCostLibraryItems = singleSelectData.costLibraryItems as (Item | ItemDto)[];
       this.existingCostLibraryAssemblies = singleSelectData.costLibraryAssemblies as (Assembly | AssemblyDto)[];
@@ -548,6 +543,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
       this.showSearchBar = !singleSelectData.noSearchBar;
     } else {
       this.singleSelect = false;
+      this.showCostLibrarySelect = true;
       this.noBrowseForWbsItems = false;
       this.existingCostLibraryItems = [];
       this.existingCostLibraryAssemblies = [];
