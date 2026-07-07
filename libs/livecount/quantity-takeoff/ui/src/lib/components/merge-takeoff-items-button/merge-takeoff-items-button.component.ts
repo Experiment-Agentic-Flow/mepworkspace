@@ -12,8 +12,6 @@ import { MergeTakeoffItemsDialogComponent } from '../merge-takeoff-items-dialog/
   imports: [TranslocoModule, DxPopupModule, MergeTakeoffItemsDialogComponent],
 })
 export class MergeTakeoffItemsButtonComponent {
-  @Input() disabled = false;
-
   readonly showPopup = signal(false);
 
   openDialog(): void {
