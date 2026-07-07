@@ -47,7 +47,7 @@ Operates over local branch changes and workspace files only.
 
 ## Testing Conventions
 
-All testing philosophy, style conventions, mock strategy, artifact-specific expectations, and architecture/security rules are defined in `.github/instructions/testing.instructions.md`. Load that file as context before generating any spec content.
+All testing philosophy, style conventions, mock strategy, artifact-specific expectations, and architecture/security rules are defined in `.github/skills/unit-testing/SKILL.md`. Load that file as context before generating any spec content.
 
 ## Inputs/Outputs
 
@@ -76,7 +76,7 @@ All testing philosophy, style conventions, mock strategy, artifact-specific expe
 5. Apply standard, broadly accepted unit testing best practices first (clear arrange-act-assert flow, deterministic tests, isolated behavior, meaningful assertions, and maintainable structure).
 6. If a conflict exists between those best practices and local UT conventions in this repository, pause and ask the user to confirm which approach to follow before generating or updating tests.
 7. Generate, update, or delete tests for all directly changed sources and the transitively affected consumer files identified in Step 3.
-8. Apply conventions from `.github/instructions/testing.instructions.md`: style, mock strategy, naming, artifact-specific expectations, and architecture/security rules.
+8. Apply conventions from `.github/skills/unit-testing/SKILL.md`: style, mock strategy, naming, artifact-specific expectations, and architecture/security rules.
 9. Apply general test expectations to both diffed files and the consumer files identified in Step 3:
   - Cover happy path and edge cases, including optional parameters and `null`/`undefined` behavior where relevant.
   - Prioritize assertions that validate business logic, domain constraints, and decision paths.
