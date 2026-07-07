@@ -392,8 +392,8 @@ export class BulkEditEffects {
        */
       concatMap((action) => {
         return this.bulkEditService.batchCalculateCurrent(action.request).pipe(
-          map((response) => BulkEditActions.batchCalculateCurrentSuccess({ response })),
-          catchError((error) => of(BulkEditActions.batchCalculateCurrentFailure({ error })))
+          map((response) => BulkEditActions.batchCalculateCurrentSuccess({ response, requestItems: action.request.items })),
+          catchError((error) => of(BulkEditActions.batchCalculateCurrentFailure({ error, requestItems: action.request.items })))
         );
       })
     )
