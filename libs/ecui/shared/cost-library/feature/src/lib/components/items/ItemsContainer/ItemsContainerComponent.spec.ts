@@ -33,12 +33,14 @@ import {
   MoreKeys,
   UiCommonModule,
   SnackbarEntryMessageType,
-  SearchState
+  SearchState,
+  BsComboBoxComponent
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { By } from '@angular/platform-browser';
 
 describe('ItemsContainerComponent', () => {
   let comp: ItemsContainerComponent;
@@ -1059,6 +1061,27 @@ describe('ItemsContainerComponent', () => {
       comp.onBrowseByWbsChanged('wbs-1');
       expect(emitSpy).toHaveBeenCalledWith('wbs-1');
       expect(comp.browseByWbsHierarchyId).toBe('wbs-1');
+    });
+
+    it('should call onBrowseByWbsChanged, emit browseByWbsHierarchyChanged, and update browseByWbsHierarchyId when bs-combo-box#organize-by-wbs-items fires onItem', () => {
+      const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('wbs1', 2);
+      comp.wbsHierarchiesAndNone = [wbsHierarchy, comp.wbsItemsBrowser.createNoneWbsHierarchy()];
+      fixture.detectChanges();
+
+      const onBrowseByWbsChangedSpy = jest.spyOn(comp, 'onBrowseByWbsChanged');
+      const emitSpy = jest.spyOn(comp.browseByWbsHierarchyChanged, 'emit');
+
+      const comboDebugEl = fixture.debugElement.query(By.css('#organize-by-wbs-items'));
+      const comboInstance = comboDebugEl.componentInstance as BsComboBoxComponent;
+      comboInstance.onItem.emit('wbs1');
+
+      expect(onBrowseByWbsChangedSpy).toHaveBeenCalledWith('wbs1');
+      expect(emitSpy).toHaveBeenCalledWith('wbs1');
+      expect(comp.browseByWbsHierarchyId).toBe('wbs1');
+      expect(comp.browseByWbsHierarchy).toBe(wbsHierarchy);
+      expect(comp.showingSearchResults).toBe(false);
+      expect(comp.displayedWbsItems.length).toBeGreaterThan(0);
+      expect(comp.leafWbsHierarchyId).toBe(wbsHierarchy.wbsTypes.last().id)
     });
   });
 

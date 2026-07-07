@@ -27,7 +27,7 @@ import { featureScopeName } from '../../../../transloco.scope';
         [class.invalid]="isInvalid()"
         [value]="inputName()"
         (input)="updateName(nameInput.value)"
-        (change)="saveTitle()"
+        (change)="updateName(nameInput.value); saveTitle()"
       />
     </div>
 

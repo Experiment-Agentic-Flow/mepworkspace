@@ -24,6 +24,7 @@ import {
   FileCalculation,
   FileCalculationResponse,
   GetComparisonResultsResponse,
+  CalculationChangesResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 describe('FileProcessingEffects', () => {
@@ -68,6 +69,7 @@ describe('FileProcessingEffects', () => {
       getCalculations: jest.fn(),
       confirmCalculations: jest.fn(),
       saveCalculations: jest.fn(),
+      getCalculationChanges: jest.fn(),
     };
 
     const transformationServiceStub = {
@@ -783,6 +785,79 @@ describe('FileProcessingEffects', () => {
 
       expect(result).toEqual(
         FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Failed to confirm calculations' })
+      );
+    });
+  });
+
+  describe('getCalculationChanges$', () => {
+    const fileId = 'test-file-123';
+
+    it('should dispatch getCalculationChangesSuccess when getCalculationChanges succeeds', async () => {
+      const changes: CalculationChangesResponse = {
+        hasChanges: true,
+        fileId,
+        primaryKeyChanges: [{ previousPrimaryKeys: ['OldPK'], newPrimaryKey: ['NewPK'] }],
+        mappingChanges: [{ sourceField: 'Source', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] }],
+        calculationChanges: [{ targetField: 'Field', previousFormula: 'OldFormula', newFormula: 'NewFormula' }],
+      };
+      calculationsService.getCalculationChanges.mockReturnValue(of(changes));
+
+      const resultPromise = firstValueFrom(effects.getCalculationChanges$);
+      actions$.next(FileProcessingActions.getCalculationChanges({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getCalculationChangesSuccess({ changes }));
+      expect(calculationsService.getCalculationChanges).toHaveBeenCalledWith(fileId);
+    });
+
+    it('should dispatch getCalculationChangesSuccess with hasChanges false when no changes', async () => {
+      const changes: CalculationChangesResponse = {
+        hasChanges: false,
+        fileId,
+        primaryKeyChanges: [],
+        mappingChanges: [],
+        calculationChanges: [],
+      };
+      calculationsService.getCalculationChanges.mockReturnValue(of(changes));
+
+      const resultPromise = firstValueFrom(effects.getCalculationChanges$);
+      actions$.next(FileProcessingActions.getCalculationChanges({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getCalculationChangesSuccess({ changes }));
+    });
+
+    it('should dispatch getCalculationChangesFailure when getCalculationChanges fails', async () => {
+      calculationsService.getCalculationChanges.mockReturnValue(throwError(() => new Error('Server error')));
+
+      const resultPromise = firstValueFrom(effects.getCalculationChanges$);
+      actions$.next(FileProcessingActions.getCalculationChanges({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getCalculationChangesFailure({ error: 'Server error' }));
+    });
+
+    it('should dispatch getCalculationChangesFailure with fallback message when error has no message', async () => {
+      calculationsService.getCalculationChanges.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.getCalculationChanges$);
+      actions$.next(FileProcessingActions.getCalculationChanges({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.getCalculationChangesFailure({ error: 'Failed to get calculation changes' })
+      );
+    });
+
+    it('should dispatch getCalculationChangesFailure with fallback message when null is thrown', async () => {
+      calculationsService.getCalculationChanges.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.getCalculationChanges$);
+      actions$.next(FileProcessingActions.getCalculationChanges({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.getCalculationChangesFailure({ error: 'Failed to get calculation changes' })
       );
     });
   });

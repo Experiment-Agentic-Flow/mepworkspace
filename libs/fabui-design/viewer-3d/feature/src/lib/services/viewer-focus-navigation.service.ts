@@ -129,7 +129,22 @@ export class ViewerFocusNavigationService {
     this.ngrxStore.dispatch(ProjectsActions.selectProject(ctx.trimbleConnectProjectId));
     this.loadProjectsFn();
 
-    await viewerReadyPromise;
+    // Race the viewer-ready signal against a 35s safety timeout so we never
+    // hang silently if the viewer bundle fails to expose its API in time.
+    const viewerReadyWithTimeout = Promise.race([
+      viewerReadyPromise,
+      new Promise<void>((_, reject) =>
+        setTimeout(() => reject(new Error('Viewer did not become ready within 35s — the 3D viewer web component may not have loaded correctly.')), 35_000)
+      ),
+    ]);
+
+    try {
+      await viewerReadyWithTimeout;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Viewer failed to initialize.';
+      this.toastService.error(`Cannot load model: ${msg}`);
+      return;
+    }
 
     const loadChain = ctx.models.reduce(
       (chain, model) =>
@@ -168,12 +183,18 @@ export class ViewerFocusNavigationService {
         const needle = ctx.workPackageName.trim().toLowerCase();
         fabWp = workPackages.find((w) => (w.name || '').trim().toLowerCase() === needle);
       }
-      if (fabWp) {
-        this.viewerStateMachine.focusWorkPackage(fabWp.id, fabWp.name ?? ctx.workPackageName ?? fabWp.id);
+      const focusWpId = fabWp?.id ?? ctx.workPackageId;
+      const focusWpName = fabWp?.name ?? ctx.workPackageName ?? ctx.workPackageId;
+      if (focusWpId) {
+        this.viewerStateMachine.focusWorkPackage(focusWpId, focusWpName);
         await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages, {
           autoZoomDelayMs: 450,
         });
-        this.toastService.success(`Focused on work package "${fabWp.name ?? ctx.workPackageName}"`);
+        if (fabWp) {
+          this.toastService.success(`Focused on work package "${fabWp.name ?? ctx.workPackageName}"`);
+        } else {
+          this.toastService.success(`Focused on work package "${focusWpName}"`);
+        }
       } else {
         this.toastService.warning(
           `Work package "${ctx.workPackageName ?? ctx.workPackageId}" was not found in the loaded model metadata.`
@@ -223,6 +244,7 @@ export class ViewerFocusNavigationService {
     const ctx: FocusNavigationContext = {
       focusType: 'assembly',
       trimbleConnectProjectId: project.id,
+      projectName: 'name' in project ? (project as { name?: string }).name : undefined,
       models,
       bomScheduleModels: this.collectLoadedModelsFn(),
       assemblyId: assembly.id,
@@ -285,6 +307,7 @@ export class ViewerFocusNavigationService {
     const ctx: FocusNavigationContext = {
       focusType: 'workPackage',
       trimbleConnectProjectId: project.id,
+      projectName: 'name' in project ? (project as { name?: string }).name : undefined,
       models,
       bomScheduleModels: this.collectLoadedModelsFn(),
       workPackageId: wp.id,

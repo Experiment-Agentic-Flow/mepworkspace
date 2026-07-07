@@ -9,7 +9,8 @@ const SHOP_FILTERS_KEY_PREFIX = 'fabui-shop-filters';
 const DEFAULT_FILTERS: ShopFilterPreferences = {
   workshopSlug: 'pipe-shop',
   workAreaSlug: 'all',
-  checkpointId: 'cp-cutting',
+  department: 'Fabrication',
+  checkpointId: 'all',
   searchTerm: '',
   doneWindow: '3d',
 };
@@ -88,7 +89,12 @@ export class ShopSessionService {
     const raw = localStorage.getItem(`${SHOP_FILTERS_KEY_PREFIX}-${workerId}`);
     if (!raw) return DEFAULT_FILTERS;
     try {
-      return { ...DEFAULT_FILTERS, ...(JSON.parse(raw) as Partial<ShopFilterPreferences>) };
+      const parsed = JSON.parse(raw) as Partial<ShopFilterPreferences>;
+      const merged = { ...DEFAULT_FILTERS, ...parsed };
+      if (!('department' in parsed)) {
+        merged.department = DEFAULT_FILTERS.department;
+      }
+      return merged;
     } catch {
       return DEFAULT_FILTERS;
     }

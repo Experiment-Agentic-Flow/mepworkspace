@@ -35,8 +35,8 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byAddDrawingsConfirmButton = By.Id("add-drawings-confirm");
     private By _byAiScaleDetectionSpinner = By.CssSelector("[data-testid=\"pending-ai-takeoff-icon\"]");
     private By _byAssignedDrawingScale = By.CssSelector("[class=\"ng-select-container ng-has-value\"]");
-    private By _byAutomatedTakeoffButton = By.Id("runAIForDrawingsMenuButton");
-    private By _byAutomatedTakeoffCompleteIcon = By.CssSelector("[data-testid=\"done-ai-takeoff-icon\"]");
+    private By _byAutomatedTakeoffButton = By.CssSelector("[data-test-id=\"runAIForDrawingsMenuButton\"]");
+    private By _byAutomatedTakeoffCompleteIcon = By.CssSelector("[data-testid='done-ai-takeoff-icon'] svg-icon");
     private By _byCheckedDrawing = By.CssSelector("[aria-colindex=\"1\"] [aria-checked=\"true\"]");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
     private By _byCurrentDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
@@ -44,13 +44,13 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
     private By _byDocumentManagerRootFolder = By.CssSelector("[class=\"tree-item\"]");
     private By _byDownloadDrawingsButton = By.CssSelector("[data-test-id=\"downloadDrawingsMenuButton\"]");
-    private By _byDrawingContainsTakeoffAnnotations = By.CssSelector("img[title='This drawing contains takeoff annotations']");
+    private By _byDrawingContainsTakeoffAnnotations = By.CssSelector("[data-test-id='has-annotations-icon']");
     private By _byDrawingName = By.CssSelector("[data-test-id=\"drawing-name-input\"]");
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
     private By _byDrawingRestrictedPrompt = By.CssSelector("[class=\"dx-popup-content dx-dialog-content\"]");
     private By _byDrawingScale = By.CssSelector(".scale-label");
-    private By _byDrawingsName = By.CssSelector("[data-test-field=\"name\"]");
-    private By _byDrawingStatus = By.CssSelector("td:nth-child(8) .dx-selectbox-container .dx-texteditor-input");
+    private By _byDrawingsName = By.CssSelector("[data-test-id^='drawing-card-'] .drawing-name");
+    private By _byDrawingStatus = By.CssSelector(".drawing-status-badge--new-version");
     private By _byDrawingThumbnail = By.CssSelector("[data-test-id=\"drawing-thumbnail\"]");
     private By _byDrawingUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
     private By _byHidePreviousVersions = By.Id("hidePreviousVersions");
@@ -65,7 +65,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
     private By _bySelectAllDrawingsCheckBox = By.CssSelector("[data-test-id=\"select-all-drawings-checkbox\"]");
-    private By _bySelectDrawingVersion = By.CssSelector("[data-test-field=\"versionText\"]");
+    private By _bySelectDrawingVersion = By.CssSelector("[data-test-id='drawing-page-card-version-toggle'] > span");
     private By _bySelectPreviousVersionedDrawingName = By.CssSelector("[data-test-field=\"name\"][data-test-row=\"0\"]");
     private By _bySetMultipleDrawingScaleButton = By.CssSelector("[data-test-id=\"setScaleOnDrawingsMenuButton\"]");
     private By _bySetScaleButtonDisabled = By.CssSelector("#setScaleOnDrawingsMenuButton.ticons-scale.btn-disabled");
@@ -73,10 +73,10 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byStatusComboboxOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file][data-test-id=\"upload-drawing-input\"]");
     private By _byUploadedDate = By.CssSelector("mep-drawings-page-card-footer span");
-    private By _byValidationErrorMessage = By.Id("dxInvalidMessage");
+    private By _byValidationErrorMessage = By.CssSelector("span[_ngcontent-ng-c523445450]");
     private By _byVersionDrawingsContainer = By.Id("versionDrawingsContainer");
-    private By _byVersionDrawingsMenuButton = By.Id("versionDrawingsMenuButton");
-    private By _byVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
+    private By _byVersionDrawingsMenuButton = By.CssSelector("[data-test-id='versionDrawingsMenuButton']");
+    private By _byVersionedDrawingNameTextBox = By.CssSelector("[data-test-id='drawing-card-0'] .drawing-name");
     private By _byPreviousVersionDrawingName = By.CssSelector("mep-previous-drawings input[name='drawingName']");
     private By _byPreviousVersionDrawingVersion = By.CssSelector("mep-previous-drawings input[name='drawingVersionText']");
     private By _byPreviousVersionDrawingScale = By.CssSelector("mep-previous-drawings .drawingScaleName");
@@ -205,7 +205,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnDrawingsName(int index) => ActionsHelper.ReturnText(_byDrawingsName, index);
 
-    public string ReturnDrawingStatus(int index) => ActionsHelper.ReturnAttributeValue(_byDrawingStatus, "value", index);
+    public string ReturnDrawingStatus(int index) => ActionsHelper.ReturnText(_byDrawingStatus, index);
 
     public string ReturnDrawingsVersion(int index) => ActionsHelper.ReturnText(_bySelectDrawingVersion, index);
 
@@ -246,7 +246,11 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void UpdatePreviousVersionedDrawingName(string drawingName) => ActionsHelper.SendKeys(_byPreviousVersionedDrawingNameTextBox, drawingName + Keys.Enter);
 
-    public void UpdateVersionedDrawingName(string drawingName) => ActionsHelper.SendKeys(_byVersionedDrawingNameTextBox, drawingName + Keys.Enter);
+    public void UpdateVersionedDrawingName(string drawingName)
+    {
+        ActionsHelper.Clear(_byVersionedDrawingNameTextBox);
+        ActionsHelper.SendKeys(_byVersionedDrawingNameTextBox, drawingName + Keys.Tab);
+    }
 
     public void UploadDrawing(string drawingFileName, FileExtension fileExtension)
     {

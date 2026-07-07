@@ -541,25 +541,6 @@
   }
 }
 
-.model-badge {
-  flex-shrink: 0;
-  padding: 0.1rem 0.35rem;
-  font-size: 0.625rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.03em;
-  border-radius: 2px;
-  color: var(--modus-white, #fff);
-  background: var(--modus-semantic-success, #1e8a4c);
-  border: 1px solid var(--modus-semantic-success, #1e8a4c);
-
-  &--ref {
-    color: var(--modus-highlight-blue-color, #0063a3);
-    background: transparent;
-    border-color: var(--modus-highlight-blue-color, #0063a3);
-  }
-}
-
 .model-row {
   display: flex;
   align-items: center;
@@ -606,11 +587,21 @@
   --modus-wc-icon-color: var(--modus-semantic-warning-dark, #e49325);
 }
 
-.model-outdated-icon {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  --modus-wc-icon-color: var(--modus-semantic-warning-dark, #e49325);
+.models-subsection-updates {
+  border: 1px solid var(--modus-semantic-warning, #fbad26);
+  border-radius: 0.375rem;
+  background-color: var(--modus-semantic-warning-light, #fff9ec);
+  margin: 0 1rem 0.5rem;
+  overflow: hidden;
+}
+
+.models-subsection-label {
+  padding: 0.3rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--modus-semantic-warning-dark, #e49325);
 }
 
 .model-icon {
