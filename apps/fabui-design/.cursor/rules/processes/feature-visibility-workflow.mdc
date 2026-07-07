@@ -19,8 +19,75 @@ If touching existing external behavior:
 - Call out risk and confirm approach before proceeding:
   - Ship now for both internal/external
   - Run old/new paths side-by-side behind a flag
-  - Defer external shareout until redesign stabilizes
+  - Defer external shareout until redesign stabilized
 
 Keep flags temporary:
 - Default rule: features not in `FLAG_DEFS` are visible everywhere
 - Remove flags and dead gated branches when stabilized
+
+---
+
+## Flag Placement — Hierarchy & Naming
+
+Every new feature flag **must** be placed under the correct parent in `FLAG_DEPENDENCIES`. Identify the parent by determining which page area the feature lives in.
+
+### Hierarchy structure (reference)
+
+```
+homePage
+├── homeStats, homeActiveProjects, homeActiveWorkPackages, …
+
+projectsPage
+├── projectCreate  → projectWizard*
+├── projectSettings → projectSettings*
+├── projectDetails
+│   ├── projectDetailsDashboard
+│   │   ├── projectDetailsDashboard*  (stats, work-packages, 3d-models, …)
+│   ├── projectDetailsFilesTab
+│   │   ├── projectDetailsFiles*  (future sub-sections)
+│   ├── projectDetailsActivityTab
+│   │   ├── projectDetailsActivity*  (future sub-sections)
+│   ├── projectDetailsCorsaViews
+│   │   ├── projectDetailsCorsaViews*  (future sub-sections)
+│   ├── projectDetailsWorkPackages
+│   │   ├── projectDetailsWorkPackages*  (future sub-sections)
+│   ├── projectDetailsBomTab
+│   │   ├── projectDetailsBom*  (future sub-sections)
+│   ├── projectDetailsInfoPanel, projectDetailsEdit
+
+settingsPage → settings*
+viewer3d    → viewer*
+shopFloor   → shopFloor*
+workPackagesPage → workPackages*
+```
+
+### Naming convention
+
+New flag keys follow this pattern:
+
+```
+<parentPrefix><SubFeaturePascalCase>
+```
+
+Examples:
+| Feature area | Parent flag | New sub-feature flag |
+|---|---|---|
+| Files tab → upload button | `projectDetailsFilesTab` | `projectDetailsFilesUpload` |
+| Dashboard → issues widget | `projectDetailsDashboard` | `projectDetailsDashboardIssues` |
+| Activity tab → comments section | `projectDetailsActivityTab` | `projectDetailsActivityComments` |
+| Viewer → markup tool | `viewer3d` | `viewerMarkupTool` |
+
+### Steps when adding a new flag
+
+1. **Identify the parent** — find the closest existing flag in the hierarchy that represents the section your feature lives inside.
+2. **Name it** — prefix with the parent's key pattern (drop the trailing `Tab` if present when building sub-feature names, e.g. `projectDetailsFiles*` not `projectDetailsFilesTab*`).
+3. **Register it** — add to `FeatureFlagKey` union, `FLAG_DEFS`, and `FLAG_DEPENDENCIES` (pointing to the parent).
+4. **Add to presets** — set the appropriate `true`/`false` state in `MAY26_VISIBLE_FLAGS`, `DEVELOPER_DEFAULT_VISIBLE_FLAGS`, and `INTERNAL_ALL_VISIBLE_FLAGS`.
+5. **Update settings groups** — add the new key to the relevant group in `FEATURE_VISIBILITY_GROUP_DEFINITIONS` (`libs/fabui-design/shared/util/src/lib/feature-visibility-groups.ts`). Sub-flags whose parent is already listed are auto-placed via `FLAG_DEPENDENCIES`, but you should still add them explicitly for stable ordering.
+6. **Update tests** — add the key to `expectedFlagKeys` in `feature-visibility.service.spec.ts`. `feature-visibility-groups.spec.ts` fails if any flag would land in the Settings **Other** bucket.
+
+### Do NOT
+
+- Create a flag that is a peer of a tab-level flag when it logically belongs inside that tab (e.g. don't put a files-upload flag directly under `projectDetails` — put it under `projectDetailsFilesTab`).
+- Use inconsistent prefixes (e.g. `projectFiles*` instead of `projectDetailsFiles*`).
+- Skip the dependency entry — orphaned flags break cascading enable/disable.

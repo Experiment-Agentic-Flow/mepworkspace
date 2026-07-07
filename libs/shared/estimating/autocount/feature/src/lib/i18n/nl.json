@@ -28,8 +28,8 @@
     "repeatSearch": "Herhalen",
     "automateTakeoffCannotBeDeleted": "Zoekopdrachten die zijn gevonden met behulp van het Automatisch hoeveelheden bepalen proces kunnen niet worden verwijderd"
   },
-   "reviewPanel": {
-    "autoCountReviewLabel": "Automatische telling controle",    
+  "reviewPanel": {
+    "autoCountReviewLabel": "Automatische telling controle",
     "styleLabel": "Stijl",
     "layerLabel": "Laag",
     "selectionLabel": "Selectie",
@@ -45,6 +45,12 @@
     "deleteSelectedResults": "Geselecteerde resultaten verwijderen",
     "reviewInGridButtonTootltip": "In raster controleren",
     "reviewOnDrawingButtonTooltip": "Op tekening reviewen",
+    "workspaceSelectionLabel": "Werkruimte selectie",
+    "unassignedLabel": "Niet toegewezen",
+    "clearAll": "Alles wissen",
+    "selectAll": "Alles selecteren",
+    "showMoreWithCount": "Meer tonen ({{ count }})",
+    "showLess": "Minder tonen",
     "takeoffDesignationLabel": "Takeoff and add to audit trail",
     "designationKeyHeader": "Key",
     "designationDescriptionHeader": "Description"

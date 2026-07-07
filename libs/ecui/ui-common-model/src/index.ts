@@ -15,6 +15,7 @@ export * from './lib/models/user-app-settings-assemblies';
 export * from './lib/models/user-app-settings-estimates';
 export * from './lib/models/user-app-settings-estimates-list.interface';
 export * from './lib/models/user-app-settings-graphical-takeoff';
+export * from './lib/models/user-app-settings-item-lookup-table';
 export * from './lib/models/user-app-data-view-model';
 export * from './lib/models/filter-change-types';
 export * from './lib/models/filter-change-event';

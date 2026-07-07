@@ -1,5 +1,10 @@
-<div class="bid-breakdown-container hasBreadcrumbs mep-grid mep-grid-compact">
-  @if (bidBreakdownsLoaded()) {
+<div
+  class="bid-breakdown-container hasBreadcrumbs mep-grid mep-grid-compact"
+  [mepSpinner]="isLoading()"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
+  @if (isSuccess()) {
     <mep-bid-breakdown-grid [bidBreakdowns]="bidBreakdowns()" />
   }
 </div>

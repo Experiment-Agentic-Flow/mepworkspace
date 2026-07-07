@@ -19,3 +19,4 @@ export * from './paged-result.model';
 export * from './comparison-results-response.model';
 export * from './comparison-results-params.interface';
 export * from './file-processing-step-strategy.interface';
+export * from './calculation-changes.model';

@@ -8,7 +8,7 @@ import {
   computed,
   DestroyRef,
   effect,
-  HostListener,
+  viewChild,
 } from '@angular/core';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import {
@@ -28,6 +28,7 @@ import { StepStrategyRegistryService } from '../../services/step-strategy-regist
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { TargetFieldDropdownComponent } from '../target-field-dropdown/target-field-dropdown.component';
+import { UpdateDictionaryModalComponent } from '../update-dictionary-modal/update-dictionary-modal.component';
 
 @Component({
   selector: 'mep-business-rules-configuration-step',
@@ -37,12 +38,14 @@ import { TargetFieldDropdownComponent } from '../target-field-dropdown/target-fi
     SampleValuesOverflowDirective,
     TextOverflowDirective,
     TargetFieldDropdownComponent,
+    UpdateDictionaryModalComponent,
   ],
   templateUrl: './business-rules-configuration-step.component.html',
   styleUrls: ['./business-rules-configuration-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BusinessRulesConfigurationStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {
+  readonly updateDictionaryModal = viewChild(UpdateDictionaryModalComponent);
   private readonly route = inject(ActivatedRoute);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly registry = inject(StepStrategyRegistryService);
@@ -65,23 +68,41 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   readonly visibleValuesCount = signal<Record<string, number>>({});
 
   private readonly calculations = toSignal(this.fileProcessingFacade.calculations$, { initialValue: [] });
-  private readonly targetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
+  readonly targetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
   private readonly addedRows = signal<FileCalculation[]>([]);
   private readonly dismissedServerFields = signal<Set<string>>(new Set());
-  readonly fieldPendingDelete = signal<string | null>(null);
-  readonly popupPosition = signal<{ top: number; left: number }>({ top: 0, left: 0 });
+
+  readonly calculationChanges = toSignal(this.fileProcessingFacade.calculationChanges$);
 
   readonly dataTypeLabels = DATA_TYPE_LABELS;
   readonly calculationRows = computed(() => {
     const dismissed = this.dismissedServerFields();
     const serverRows = (this.calculations() ?? [])
       .filter((r) => !dismissed.has(r.targetField))
-      .map((r) => ({
-        ...r,
-        isPending: false,
-        isRequiredRule: (r.sourceFields?.length ?? 0) > 1 && !r.formula,
-      }));
-    const added = this.addedRows().map((r) => ({ ...r, isPending: true, isRequiredRule: false, isPrimaryKey: false }));
+      .map((r) => {
+        const hasSource = !!r.sourceFields?.length;
+        const hasFormula = !!r.formula;
+        const hasMultipleSources = (r.sourceFields?.length ?? 0) > 1;
+        return {
+          ...r,
+          isPending: false,
+          needsBusinessRule: hasSource && !hasFormula,
+          isRequiredRule: hasMultipleSources && !hasFormula,
+          canDelete: !hasSource,
+          requiresDeleteConfirmation: !hasSource && hasFormula,
+          canTogglePk: hasSource,
+        };
+      });
+    const added = this.addedRows().map((r) => ({
+      ...r,
+      isPending: true,
+      needsBusinessRule: false,
+      isRequiredRule: true,
+      isPrimaryKey: false,
+      canDelete: true,
+      requiresDeleteConfirmation: false,
+      canTogglePk: false,
+    }));
     const rows = [...serverRows, ...added].map((calculation) => ({
       ...calculation,
       extraFieldsTooltip: (calculation.sourceFields ?? [])
@@ -91,7 +112,17 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
       hiddenSamplesTooltip: (visibleCount: number) =>
         (calculation.sourceFields?.[0]?.sampleValues ?? []).slice(visibleCount).join('\n'),
     }));
-    return rows.sort((a, b) => Number(b.isPrimaryKey) - Number(a.isPrimaryKey));
+    const pkFields = this.primaryKeyTargetFields();
+    return rows.sort((a, b) => {
+      const pkDiff = Number(b.isPrimaryKey) - Number(a.isPrimaryKey);
+      if (pkDiff !== 0) {
+        return pkDiff;
+      }
+      if (a.isPrimaryKey && b.isPrimaryKey) {
+        return pkFields.indexOf(b.targetField) - pkFields.indexOf(a.targetField);
+      }
+      return 0;
+    });
   });
 
   readonly availableTargetFields = computed(() => {
@@ -112,13 +143,6 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
     effect(() => {
       this.fileProcessingFacade.setPendingCalculationFields(this.pendingRows().map((r) => r.targetField));
     });
-  }
-
-  @HostListener('window:scroll')
-  onWindowScroll(): void {
-    if (this.fieldPendingDelete()) {
-      this.fieldPendingDelete.set(null);
-    }
   }
 
   ngOnInit(): void {
@@ -148,12 +172,42 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
         this.isSaving.set(false);
         this.toastService.show({ message: error, type: ToastNotificationType.Error });
       });
+
+    this.fileProcessingFacade.getCalculationChangesSuccess$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ changes }) => {
+        this.isSaving.set(false);
+        if (changes.hasChanges) {
+          this.updateDictionaryModal()?.openModal();
+        } else {
+          this.proceedWithSave();
+        }
+      });
+
+    this.fileProcessingFacade.getCalculationChangesFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.isSaving.set(false);
+        this.toastService.show({ message: error, type: ToastNotificationType.Error });
+      });
   }
 
   onContinue(): void {
     if (this.fileId) {
       this.isSaving.set(true);
-      this.fileProcessingFacade.saveAndConfirmCalculations(this.fileId);
+      this.fileProcessingFacade.getCalculationChanges(this.fileId);
+    }
+  }
+
+  onConfirmDictionaryUpdate(): void {
+    this.proceedWithSave();
+  }
+
+  private proceedWithSave(): void {
+    if (this.fileId) {
+      this.isSaving.set(true);
+      const excludedFields = Array.from(this.dismissedServerFields());
+      this.fileProcessingFacade.saveAndConfirmCalculations(this.fileId, excludedFields);
     }
   }
 
@@ -162,16 +216,19 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   }
 
   addTargetField(fieldName: string): void {
-    this.addedRows.update((rows) => [
-      ...rows,
-      { targetField: fieldName, dataType: '', sourceFields: [], formula: null },
-    ]);
+    const field = this.targetFields().find((f) => f.name === fieldName);
+    const dataType = field?.dataType ?? '';
+    this.addedRows.update((rows) => [...rows, { targetField: fieldName, dataType, sourceFields: [], formula: null }]);
   }
 
-  deleteAddedRow(targetField: string): void {
-    this.addedRows.update((rows) => rows.filter((r) => r.targetField !== targetField));
+  deleteRow(row: { targetField: string; isPending: boolean }): void {
+    if (row.isPending) {
+      this.addedRows.update((rows) => rows.filter((r) => r.targetField !== row.targetField));
+    } else {
+      this.dismissedServerFields.update((set) => new Set([...set, row.targetField]));
+    }
     this.toastService.show({
-      fieldName: targetField,
+      fieldName: row.targetField,
       message: ' field was removed',
       type: ToastNotificationType.Success,
     });
@@ -181,40 +238,27 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
     this.dismissedServerFields.update((set) => new Set([...set, targetField]));
   }
 
-  requestDeleteRequiredRow(targetField: string, event: MouseEvent): void {
-    this.popupPosition.set(this.calculatePopupPosition(event));
-    this.fieldPendingDelete.set(targetField);
+  confirmDeleteRequiredRow(targetField: string): void {
+    this.closeDeleteDropdown(targetField);
+    this.deleteRequiredRow(targetField);
+    this.toastService.show({
+      fieldName: targetField,
+      message: ' field was removed',
+      type: ToastNotificationType.Success,
+    });
   }
 
-  private calculatePopupPosition(event: MouseEvent): { top: number; left: number } {
-    const btn = (event.target as HTMLElement).closest('.row-delete-btn') as HTMLElement;
-    const rect = btn?.getBoundingClientRect();
-    const popupHeight = 160;
-    const popupWidth = 367;
-    const gap = 4;
-    const anchorBottom = rect?.bottom ?? event.clientY;
-    const anchorTop = rect?.top ?? event.clientY;
-    const anchorRight = rect?.right ?? event.clientX;
-    const anchorLeft = rect?.left ?? event.clientX;
-    const top =
-      window.innerHeight - anchorBottom >= popupHeight + gap
-        ? anchorBottom + gap
-        : anchorTop - popupHeight - gap;
-    const left = window.innerWidth - anchorRight >= popupWidth ? anchorRight : anchorLeft - popupWidth;
-    return { top, left };
+  cancelDeleteRequiredRow(targetField: string): void {
+    this.closeDeleteDropdown(targetField);
   }
 
-  confirmDeleteRequiredRow(): void {
-    const field = this.fieldPendingDelete();
-    if (field) {
-      this.deleteRequiredRow(field);
-      this.toastService.show({ fieldName: field, message: ' field was removed', type: ToastNotificationType.Success });
+  private closeDeleteDropdown(targetField: string): void {
+    const dropdown = document.querySelector(`modus-wc-dropdown-menu[data-field="${targetField}"]`) as HTMLElement & {
+      menuVisible: boolean;
+    };
+    if (dropdown) {
+      dropdown.menuVisible = false;
     }
-    this.fieldPendingDelete.set(null);
-  }
-
-  cancelDeleteRequiredRow(): void {
-    this.fieldPendingDelete.set(null);
   }
 
   ngOnDestroy(): void {

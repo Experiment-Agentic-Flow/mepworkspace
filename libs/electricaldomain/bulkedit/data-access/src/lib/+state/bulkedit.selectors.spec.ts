@@ -1,3 +1,4 @@
+import { Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 import { BulkEditEntity } from './bulkedit.models';
 import { bulkEditAdapter, BulkEditPartialState, initialBulkEditState } from './bulkedit.reducer';
 import * as BulkEditSelectors from './bulkedit.selectors';
@@ -102,6 +103,7 @@ describe('BulkEdit Selectors', () => {
               failedProtectiveDeviceIds: [],
             },
             modifiedProtectiveDeviceKeys: ['owner-1|loc-1'],
+            regulation: Regulation.Vde2023,
           }
         ),
       };
@@ -202,6 +204,11 @@ describe('BulkEdit Selectors', () => {
       const result = BulkEditSelectors.selectModifiedProtectiveDeviceKeys(state);
 
       expect(result).toEqual(['owner-1|loc-1']);
+    });
+    it('selectRegulation() should return the regulation', () => {
+      const result = BulkEditSelectors.selectRegulation(state);
+
+      expect(result).toEqual(Regulation.Vde2023);
     });
   });
 });

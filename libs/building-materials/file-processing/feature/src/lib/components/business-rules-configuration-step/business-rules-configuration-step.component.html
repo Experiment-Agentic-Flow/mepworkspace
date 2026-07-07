@@ -7,7 +7,6 @@
     [showColumnLines]="false"
     [hoverStateEnabled]="false"
     [columnAutoWidth]="true"
-    (onScroll)="onWindowScroll()"
   >
     <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
 
@@ -24,7 +23,7 @@
       dataField="targetField"
       caption="EDMS Target Field"
       cellTemplate="targetFieldCellTemplate"
-      [minWidth]="255"
+      [width]="255"
     ></dxi-data-grid-column>
 
     <dxi-data-grid-column
@@ -46,20 +45,48 @@
         <div class="source-field-name">{{ cellData.data.targetField }}</div>
         <div class="sample-values">{{ dataTypeLabels[cellData.data.dataType] || cellData.data.dataType }}</div>
       </div>
-      @if (cellData.data.isPending) {
-        <modus-wc-tooltip content="Delete" position="top">
-          <button class="row-delete-btn" (click)="deleteAddedRow(cellData.data.targetField)">
+      @if (cellData.data.canDelete && !cellData.data.requiresDeleteConfirmation) {
+        <modus-wc-tooltip content="Remove field" position="top">
+          <button class="row-delete-btn" (click)="deleteRow(cellData.data)">
             <modus-wc-icon name="delete" size="xs"></modus-wc-icon>
           </button>
         </modus-wc-tooltip>
-      } @else if (cellData.data.isRequiredRule) {
-        <div class="row-delete-wrapper">
-          <modus-wc-tooltip content="Delete" position="top">
-            <button class="row-delete-btn" (click)="requestDeleteRequiredRow(cellData.data.targetField, $event)">
-              <modus-wc-icon name="delete" size="xs"></modus-wc-icon>
-            </button>
-          </modus-wc-tooltip>
-        </div>
+      } @else if (cellData.data.canDelete && cellData.data.requiresDeleteConfirmation) {
+        <modus-wc-tooltip content="Remove field" position="top">
+          <modus-wc-dropdown-menu
+            [attr.data-field]="cellData.data.targetField"
+            button-color="tertiary"
+            button-size="xs"
+            button-variant="borderless"
+            menu-placement="bottom-start"
+            custom-class="delete-dropdown"
+          >
+            <div slot="button">
+              <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+            </div>
+            <div slot="menu" class="delete-confirmation">
+              <div class="delete-confirmation-title">Remove EDMS Target Field</div>
+              <div class="delete-confirmation-body">Are you sure you want to remove the field?</div>
+              <div class="delete-confirmation-actions">
+                <modus-wc-button
+                  color="tertiary"
+                  size="md"
+                  variant="filled"
+                  (buttonClick)="cancelDeleteRequiredRow(cellData.data.targetField)"
+                >
+                  Keep
+                </modus-wc-button>
+                <modus-wc-button
+                  color="danger"
+                  size="md"
+                  (buttonClick)="confirmDeleteRequiredRow(cellData.data.targetField)"
+                >
+                  Remove
+                </modus-wc-button>
+              </div>
+            </div>
+          </modus-wc-dropdown-menu>
+        </modus-wc-tooltip>
       }
     </div>
 
@@ -133,11 +160,13 @@
     </div>
 
     <div *dxTemplate="let cellData of 'formulaCellTemplate'">
-      @if (cellData.data.isPending || cellData.data.isRequiredRule) {
+      @if (cellData.data.isPending || cellData.data.needsBusinessRule) {
         <modus-wc-button color="primary" size="sm" variant="borderless">
           <modus-wc-icon name="add" size="xs"></modus-wc-icon>
           Create New Business Rule
-          <span class="required-asterisk">*</span>
+          @if (cellData.data.isRequiredRule) {
+            <span class="required-asterisk">*</span>
+          }
         </modus-wc-button>
       } @else {
         <div class="formula-readonly-box">
@@ -168,12 +197,22 @@
     <div
       *dxTemplate="let cellData of 'pkCellTemplate'"
       class="pk-cell"
-      [class.pk-assigned]="cellData.data.isPrimaryKey"
-      (click)="togglePk(cellData.data.targetField)"
+      [class]="{ 'pk-assigned': cellData.data.isPrimaryKey, 'pk-disabled': !cellData.data.canTogglePk }"
+      (click)="cellData.data.canTogglePk ? togglePk(cellData.data.targetField) : null"
     >
-      <div class="pk-icon-wrapper">
-        <modus-wc-icon name="key" size="xs" class="pk-icon"> </modus-wc-icon>
-      </div>
+      @if (cellData.data.canTogglePk) {
+        <div class="pk-icon-wrapper">
+          <modus-wc-icon name="key" size="xs" class="pk-icon" [attr.variant]="cellData.data.isPrimaryKey ? 'solid' : 'outlined'"> </modus-wc-icon>
+        </div>
+      } @else {
+        <modus-wc-tooltip
+          content="This attribute type is not valid for use as a Primary Key"
+          position="top"
+          custom-class="pk-disabled-tooltip"
+        >
+          <div class="pk-icon-wrapper"></div>
+        </modus-wc-tooltip>
+      }
     </div>
   </dx-data-grid>
   <div class="grid-actions">
@@ -183,18 +222,11 @@
       (fieldSelected)="addTargetField($event)"
     />
   </div>
-
-  @if (fieldPendingDelete()) {
-    <div class="delete-confirmation-popup" [style.top.px]="popupPosition().top" [style.left.px]="popupPosition().left">
-      <div class="delete-confirmation-title">Remove EDMS Target Field</div>
-      <div class="delete-confirmation-body">Are you sure you want to remove the field?</div>
-      <div class="delete-confirmation-actions">
-        <modus-wc-button color="tertiary" size="sm" variant="filled" (buttonClick)="cancelDeleteRequiredRow()"
-          >Keep</modus-wc-button
-        >
-        <modus-wc-button color="danger" size="sm" (buttonClick)="confirmDeleteRequiredRow()">Remove</modus-wc-button>
-      </div>
-    </div>
-  }
 </div>
 
+<mep-update-dictionary-modal
+  [changes]="calculationChanges()"
+  [targetFields]="targetFields()"
+  (confirm)="onConfirmDictionaryUpdate()"
+>
+</mep-update-dictionary-modal>
