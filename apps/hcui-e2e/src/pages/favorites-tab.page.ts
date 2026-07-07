@@ -410,40 +410,36 @@ export class FavoritesTabPage extends BasePage {
     // On the graphical-takeoff route, selecting a result row can trigger
     // <mep-assembly-takeoff-panel> (the HOST element) to mount and display a
     // full-screen spinner BEFORE #assemblyTakeoffPanel (the inner container)
-    // is in the DOM. Checking panel.panel.isVisible() returns false in that
-    // state — the inner container is absent — yet the spinner is already
-    // intercepting pointer events on the Takeoff button.
+    // is in the DOM. Clicking the Takeoff button while the spinner intercepts
+    // pointer events causes a "Click Intercepted" crash.
     //
-    // Detection strategy (two-phase):
-    //   1. Give the host's spinner a short window to appear.  If it appears
-    //      the panel was auto-opened; wait for the spinner to retract, then
-    //      fall through to expectVisible() — do NOT click the Takeoff button
-    //      (that would re-trigger and restart the in-flight content-details
-    //      load).
-    //   2. If no spinner appeared, also check the host element directly for
-    //      visibility (handles the edge case where the panel was auto-opened
-    //      with cached content and emitted no spinner).
-    //   3. If neither test fires, the panel was not auto-opened: click the
-    //      Takeoff button normally.
+    // Two timing races existed in the previous implementation:
+    //   Race 1: A hardcoded 2 s waitFor window for the spinner was too
+    //     narrow for slow CI workers — if the spinner appeared at 2.1 s the
+    //     code would fall through and click the Takeoff button at the exact
+    //     moment the spinner intercepted it.
+    //   Race 2: panelHost.isVisible() was a single DOM snapshot with no
+    //     retry — a panel mid-transition returned false incorrectly.
+    //
+    // Fix: Playwright's .or() combinator watches BOTH the panel host AND the
+    // spinner simultaneously with active retrying, so mid-transition renders
+    // are handled correctly and slow CI workers get a full 5 s window.
     const panelSpinner = this.page.locator(
       'mep-assembly-takeoff-panel [data-test="mep-spinner-background"]'
     );
+    const panelHost = this.page.locator("mep-assembly-takeoff-panel");
 
-    const spinnerAppeared = await panelSpinner
-      .waitFor({ state: "visible", timeout: 2_000 })
+    const autoOpened = await panelHost
+      .or(panelSpinner)
+      .waitFor({ state: "visible", timeout: 5_000 })
       .then(() => true)
       .catch(() => false);
 
-    if (spinnerAppeared) {
-      await panelSpinner.waitFor({ state: "hidden", timeout: 30_000 });
-      await panel.expectVisible();
-      return panel;
-    }
-
-    // No spinner seen within 2 s — check whether the host itself is already
-    // visible (auto-opened with cached content, no spinner cycle).
-    const panelHost = this.page.locator("mep-assembly-takeoff-panel");
-    if (await panelHost.isVisible()) {
+    if (autoOpened) {
+      // Always wait for any in-flight spinner to retract. If the panel
+      // opened with cached content and emitted no spinner, toBeHidden()
+      // resolves on the first poll without delay.
+      await expect(panelSpinner).toBeHidden({ timeout: 30_000 });
       await panel.expectVisible();
       return panel;
     }

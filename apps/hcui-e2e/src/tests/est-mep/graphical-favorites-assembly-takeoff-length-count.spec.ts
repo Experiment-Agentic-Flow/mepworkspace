@@ -54,7 +54,7 @@ const COUNT_PLACED = 3;
  */
 async function findParentRowIndex(
   auditTrail: AuditTrailGridPage
-): Promise<{ index: number; drawingId: string }> {
+): Promise<{ index: number; drawingId: string; length: number }> {
   // Batch-read every required column — one `allInnerTexts()` round-trip per
   // column, consistent with `graphical-assembly-takeoff.spec.ts`.
   const descriptions = await auditTrail.grid
@@ -69,15 +69,20 @@ async function findParentRowIndex(
   const drawingIds = await auditTrail.grid
     .locator('[data-test-field="drawingId"]')
     .allInnerTexts();
+  const lengths = await auditTrail.grid
+    .locator('[data-test-field="length"]')
+    .allInnerTexts();
 
   // `Math.min` is intentional: if any column renders fewer cells than the
-  // others (e.g., `drawingId` resolves late), rows beyond the shortest
-  // column are skipped rather than producing an index-out-of-bounds read.
+  // others (e.g., `drawingId` or `length` resolves late), rows beyond the
+  // shortest column are skipped rather than producing an index-out-of-bounds
+  // read.
   const rowCount = Math.min(
     descriptions.length,
     catalogs.length,
     counts.length,
-    drawingIds.length
+    drawingIds.length,
+    lengths.length
   );
 
   // Scan backwards — newest row is last in the DOM (audit trail is
@@ -90,19 +95,24 @@ async function findParentRowIndex(
     const countRaw = counts[i] ?? "";
     const countNum =
       countRaw === "" ? 0 : Number(countRaw.replace(/,/g, ""));
+    const lengthRaw = lengths[i] ?? "";
+    const lengthNum =
+      lengthRaw === "" ? 0 : Number(lengthRaw.replace(/,/g, ""));
 
     if (
       description === normalize(ASSEMBLY_NAME) &&
       catalog === "Trimble Assemblies" &&
       Number.isFinite(countNum) &&
       countNum === COUNT_PLACED &&
+      Number.isFinite(lengthNum) &&
+      lengthNum > 0 &&
       drawingId !== "" &&
       drawingId !== "No drawing"
     ) {
-      return { index: i, drawingId };
+      return { index: i, drawingId, length: lengthNum };
     }
   }
-  return { index: -1, drawingId: "" };
+  return { index: -1, drawingId: "", length: 0 };
 }
 
 /**
@@ -150,7 +160,7 @@ async function findParentRowIndex(
  *     8b. Delete the favorites list via `favoritesApi.deleteList`
  *         (targeted, not a full sweep).
  *
- * Why COUNT_PLACED = 2
+ * Why COUNT_PLACED = 3
  *   Matches the annotation count used by HON-38494
  *   (`graphical-assembly-takeoff.spec.ts`) for the same shared drawing
  *   estimate, so the fingerprint scanning strategy (scan newest-first for
@@ -504,7 +514,7 @@ test.describe(
           .toBeGreaterThanOrEqual(rowCountBefore + 1);
 
         // Stage 2 — Locate the specific row for this run.
-        let parentRow: { index: number; drawingId: string } = { index: -1, drawingId: "" };
+        let parentRow: { index: number; drawingId: string; length: number } = { index: -1, drawingId: "", length: 0 };
         await expect
           .poll(
             async () => {
@@ -517,7 +527,7 @@ test.describe(
                 `[FavoritesAssemblyTakeoffLengthCount] Could not find audit-trail row ` +
                 `with itemDescription="${ASSEMBLY_NAME}", ` +
                 `catalog="Trimble Assemblies", count=${COUNT_PLACED}, ` +
-                `drawingId set (not "No drawing") within 60 s after Stage-1 gate.`,
+                `length > 0, drawingId set (not "No drawing") within 60 s after Stage-1 gate.`,
             }
           )
           .toBeGreaterThanOrEqual(0);
@@ -549,6 +559,19 @@ test.describe(
             sharedDrawingTakeoffEstimate.drawingName
           )
         );
+
+        // Assert that the length cell is > 0 — a LnC assembly committed via
+        // canvas polyline annotations must carry a positive length value.
+        // `parentRow.length` is already parsed from the `findParentRowIndex`
+        // batch read (Stage-2 fingerprint requires `length > 0` to match),
+        // so this hard assertion surfaces a clear message rather than a
+        // silent zero propagating to the API cleanup scan.
+        expect(
+          parentRow.length,
+          `[FavoritesAssemblyTakeoffLengthCount] length at row ${parentRow.index} ` +
+            `must be > 0 for a LnC assembly committed via canvas polyline annotations. ` +
+            `Actual: ${parentRow.length}.`
+        ).toBeGreaterThan(0);
 
         // ---------------------------------------------------------------------
         // Step 8 (ID resolution + API delete)
