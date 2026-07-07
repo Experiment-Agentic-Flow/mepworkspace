@@ -22,6 +22,13 @@ applyTo: "**/*.spec.ts"
 - Keep tests isolated — no shared mutable state between test cases.
 - Use `TestBed` setup patterns matching those already used in the same library/feature.
 
+## Prohibited
+
+- ❌ `xit` / `xdescribe` without a tracking-ticket comment (e.g. `// TODO(HON-1234): re-enable once flake is fixed`) — skipped tests must always reference why and when they'll return.
+- ❌ Real HTTP calls in tests — use `HttpTestingController` (`provideHttpClientTesting`).
+- ❌ Raw `setTimeout` / `setInterval` in tests — use `fakeAsync` + `tick()`.
+- ❌ `jest.setTimeout` to mask a slow test — fix the underlying test instead.
+
 ## Mock Lifecycle
 
 - **Declare mocks at top-level `describe` scope as uninitialized `let` variables.** Initializing at declaration shares one instance across every test in the file; uninitialized `let` + `beforeEach` assignment guarantees a fresh instance per test.
@@ -116,6 +123,7 @@ The workspace enforces **100% branches, functions, lines, and statements** globa
 - Name the system under test `subject`: `const subject = TestBed.inject(MyService);`.
 - Cover success and error paths.
 - Mock all outbound HTTP calls via `HttpTestingController`.
+- Call `httpMock.verify()` in `afterEach` to assert no unexpected outstanding requests were made.
 - Assert observable completion and error propagation.
 
 ### NgRx (effects / reducers / facades / selectors)
@@ -149,6 +157,7 @@ After writing or reviewing a spec file, run through these checks in order:
 - [ ] No `BehaviorSubject` or mutable state shared between tests at describe scope.
 - [ ] No nested `beforeEach` used for scenario state — only top-level `beforeEach` for environment setup.
 - [ ] Each `it` block is self-contained: the scenario is readable without needing to look at `beforeEach`.
+- [ ] No `xit`/`xdescribe` without a tracking-ticket comment; no real HTTP calls; no raw `setTimeout`/`setInterval` (use `fakeAsync`/`tick()`); `httpMock.verify()` present for any spec using `HttpTestingController`.
 
 ### Naming & Structure
 - [ ] All test names follow `should ... when ...` pattern.

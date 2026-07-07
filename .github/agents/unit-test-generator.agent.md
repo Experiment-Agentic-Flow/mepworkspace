@@ -51,7 +51,7 @@ All testing philosophy, style conventions, mock strategy, artifact-specific expe
 
 ## Inputs/Outputs
 
-- Inputs: optional base branch name from user; default is `develop` when not provided.
+- Inputs: optional base branch name from user; default is `develop` when not provided. Optional explicit `changedFiles` list (e.g. from a calling orchestrator) — when provided, takes precedence over branch-diff discovery (see Core Workflow Step 1).
 - Outputs: created/updated `.spec.ts` files, verification summary, style source report, assumptions/fallback notes.
 
 ## Core Workflow
@@ -63,7 +63,9 @@ All testing philosophy, style conventions, mock strategy, artifact-specific expe
    4. When generating tests in Steps 7–9 below, use the spec's Testing Strategy to supplement code-structure-derived test cases — generated tests should cover the spec's acceptance criteria, not just structural code paths.
    5. If no Jira key is detected or the spec file does not exist, skip this step silently.
 
-1. Identify changed TypeScript sources from current branch commits only by resolving fork-point/merge-base to `HEAD` against user-specified base branch (default `develop`).
+1. Resolve the target source set:
+   - **If an explicit `changedFiles` list was provided by the caller**: use it directly as the target source set (this covers uncommitted working-tree changes, e.g. mid-implementation review, which branch-diff discovery below would miss). Skip branch-diff discovery entirely.
+   - **Otherwise**: identify changed TypeScript sources from current branch commits only by resolving fork-point/merge-base to `HEAD` against user-specified base branch (default `develop`).
 2. Filter to production code changes and map each target source to expected spec path.
 3. For each changed file, trace all workspace importers using `search/textSearch`: find every file that imports the changed module and add those consumer files' spec paths to the work list. This ensures facades, actions, effects, selectors, and other artifacts in dependent libs/apps that reference the changed source are included in scope.
 4. Resolve style baseline using strict order:

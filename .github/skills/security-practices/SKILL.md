@@ -145,6 +145,33 @@ export class SafeHtmlComponent {
 <a [routerLink]="['/profile', userId]">Profile</a>
 ```
 
+### ✅ Encode Dynamic URL Path Segments
+
+Always encode dynamic segments built from user/API-controlled values before use in a request path:
+
+```typescript
+const safe = encodeURIComponent(userInput);
+this.http.get(`/api/items/${safe}`);
+```
+
+### ❌ Never Disable Sanitization via `SANITIZATION_BYPASS`
+
+Never override Angular's `SANITIZATION_BYPASS` DI token to globally disable `DomSanitizer` — this defeats sanitization workspace-wide, not just for one binding. Use scoped `bypassSecurityTrust*` calls (documented per the rule above) if a specific case is unavoidable.
+
+### ✅ Always Use Angular's `HttpClient`, Never Raw `fetch`/`XMLHttpRequest`
+
+```typescript
+// ✅ SAFE - HttpClient auto-attaches XSRF headers via HttpClientXsrfModule
+this.http.post('/api/estimates', data);
+
+// ❌ UNSAFE - fetch/XMLHttpRequest bypass Angular's XSRF header injection
+fetch('/api/estimates', { method: 'POST', body: JSON.stringify(data) });
+```
+
+## Content Security Policy
+
+Angular apps should be served with a CSP header that disallows `unsafe-inline` for scripts. Use nonces with Angular Universal or set `script-src 'nonce-{random}'` — never fall back to `unsafe-inline` to work around a blocked inline script.
+
 ## CSRF Protection (Cross-Site Request Forgery)
 
 ### ✅ Enable HttpClientXsrfModule
@@ -363,6 +390,18 @@ this.http.get('/api/estimates/my'); // Returns only user's estimates
 // ❌ Bad - client-side filtering (user can brute-force IDs)
 this.http.get('/api/estimates'); // Returns all; filter in UI
 ```
+
+## OWASP Top 10 — Angular Relevance
+
+| Risk | Angular Mitigation |
+|---|---|
+| A01 Broken Access Control | Route guards (`canActivate`/`canMatch`) + server-side authorization (never rely on client only) |
+| A02 Cryptographic Failures | No secrets in bundle or `environment.ts`; HTTPS enforced at server |
+| A03 Injection | Angular template auto-escaping; `DomSanitizer` for HTML; `encodeURIComponent` for URL params |
+| A05 Security Misconfiguration | CSP headers; no `unsafe-inline`; `HttpOnly` cookies |
+| A07 Authentication Failures | `HttpOnly` cookies or in-memory tokens; interceptor attaches auth; refresh token rotation |
+| A08 Software/Data Integrity | `integrity` attribute on script tags (SRI); dependency audits |
+| A09 Logging Failures | Never log auth tokens, PII, or session IDs in console or analytics |
 
 ## Related References
 
