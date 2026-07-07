@@ -1,7 +1,6 @@
 <div class="filter-toolbar">
   <div class="filter-toolbar-main">
     <div class="filter-toolbar-leading">
-      <!-- View Toggle - wrapped to prevent initial flicker -->
       @if (showViewToggle() && viewMode(); as vm) {
         <modus-wc-button-group
           [class.view-toggle-group]="true"
@@ -27,6 +26,18 @@
         </modus-wc-button-group>
       }
 
+      @if (viewMode() === 'board') {
+        <div class="filter-field workshop-field">
+          <modus-wc-select
+            aria-label="Workshop"
+            [options]="workshopOptions()"
+            [value]="selectedWorkshopId() ?? ''"
+            size="md"
+            (inputChange)="onWorkshopChange($event)"
+          ></modus-wc-select>
+        </div>
+      }
+
       <!-- Quick Search Input -->
       <div class="search-input-wrapper">
         <modus-wc-text-input
@@ -50,33 +61,6 @@
           aria-label="Due date timeframe"
         >
         </modus-wc-select>
-      }
-
-      @if (viewMode() === 'board' && boardFilterableStatuses().length > 0) {
-        <div class="status-chip-toolbar" role="toolbar" aria-label="Filter by status">
-          <button
-            type="button"
-            class="status-chip status-chip--all"
-            [class.active]="boardStatusShowAll()"
-            [attr.aria-pressed]="boardStatusShowAll()"
-            (click)="onBoardStatusAllClick()"
-          >
-            All
-          </button>
-          @for (status of boardFilterableStatuses(); track status) {
-            <button
-              type="button"
-              class="status-chip"
-              [class.active]="boardStatusFilters().includes(status)"
-              [attr.aria-pressed]="boardStatusFilters().includes(status)"
-              [style.--status-accent]="statusConfig[status].bgColor"
-              (click)="onBoardStatusChipClick(status)"
-            >
-              <span class="status-dot" aria-hidden="true"></span>
-              {{ status }}
-            </button>
-          }
-        </div>
       }
     </div>
 

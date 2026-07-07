@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
@@ -47,6 +48,7 @@ import {
 import { FeatureVisibilityService, formatDateCompact } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackageMaterialOverflowComponent } from '../work-packages/shared/work-package-material-overflow.component';
+import { KanbanPanelComponent } from '../work-packages/shared/kanban-panel/kanban-panel.component';
 
 export type WpKanbanLane = 'queued' | 'in-progress' | 'hold';
 export type LaneViewMode = 'queued' | 'in-progress';
@@ -82,7 +84,7 @@ const DEFAULT_PROJECT_COLOR = '#6a6e79';
 @Component({
   selector: 'fabui-workshop-overview-kanban',
   standalone: true,
-  imports: [CommonModule, NgTemplateOutlet, ModusWcIconComponent, WorkPackageMaterialOverflowComponent],
+  imports: [CommonModule, NgTemplateOutlet, ModusWcIconComponent, WorkPackageMaterialOverflowComponent, KanbanPanelComponent],
   templateUrl: './workshop-overview-kanban.component.html',
   styleUrl: './workshop-overview-kanban.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -98,6 +100,8 @@ export class WorkshopOverviewKanbanComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(MepToastService);
   private readonly featureVisibility = inject(FeatureVisibilityService);
+
+  private readonly kanbanPanelRef = viewChild(KanbanPanelComponent);
 
   private readonly allAssemblies = toSignal(this.assemblyFacade.allAssemblies$, { initialValue: [] });
   private readonly modelItems = toSignal(this.assemblyFacade.modelItems$, { initialValue: [] as IFabItem[] });
@@ -186,6 +190,13 @@ export class WorkshopOverviewKanbanComponent {
       this.workAreaSlug();
       this.manuallyCollapsedStages.set(new Set());
     });
+
+    effect(() => {
+      this.stageData();
+      this.manuallyCollapsedStages();
+      this.laneViewMode();
+      queueMicrotask(() => this.kanbanPanelRef()?.refreshScrollButtons());
+    });
   }
 
   selectAllWorkAreas(): void {
@@ -250,6 +261,7 @@ export class WorkshopOverviewKanbanComponent {
       next.add(checkpointId);
     }
     this.manuallyCollapsedStages.set(next);
+    setTimeout(() => this.kanbanPanelRef()?.refreshScrollButtons(), 0);
   }
 
   onCollapsedStripClick(stage: StageColumnData): void {

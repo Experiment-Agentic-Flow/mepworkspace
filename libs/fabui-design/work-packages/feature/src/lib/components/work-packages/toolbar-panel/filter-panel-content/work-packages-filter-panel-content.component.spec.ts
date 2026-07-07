@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { WorkPackagesService } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { ShopStructureService, WorkPackagesService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackagesFilterPanelContentComponent } from './work-packages-filter-panel-content.component';
 
 describe('WorkPackagesFilterPanelContentComponent', () => {
@@ -12,10 +12,23 @@ describe('WorkPackagesFilterPanelContentComponent', () => {
     workPackages: signal([]),
   };
 
+  const shopStructureMock = {
+    allWorkAreas: jest.fn().mockReturnValue([
+      { slug: 'copper', name: 'Copper Area' },
+      { slug: 'carbon-steel', name: 'Carbon Steel Area' },
+      { slug: 'pvc', name: 'PVC Area' },
+      { slug: 'hangers', name: 'Hangers Area' },
+      { slug: 'duct', name: 'Duct Area' },
+    ]),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [WorkPackagesFilterPanelContentComponent],
-      providers: [{ provide: WorkPackagesService, useValue: workPackagesServiceMock }],
+      providers: [
+        { provide: WorkPackagesService, useValue: workPackagesServiceMock },
+        { provide: ShopStructureService, useValue: shopStructureMock },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
