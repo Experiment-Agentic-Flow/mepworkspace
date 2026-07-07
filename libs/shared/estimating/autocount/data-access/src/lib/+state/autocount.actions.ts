@@ -224,8 +224,8 @@ export const commitPendingMissedSymbolsFailure = createAction(
   (error: any) => ({ error })
 );
 
-export const drawResults = createAction(
-  '[AutoCount] Draw Results',
+export const drawAndSaveSearchResults = createAction(
+  '[AutoCount] Draw And Save Search Results',
   (payload: { resultsToDraw: ResultsToDraw }) => payload
 );
 

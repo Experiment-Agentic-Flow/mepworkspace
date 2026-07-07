@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -230,10 +230,16 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract setSplitMode(splitMode: boolean): void;
 
   /**
-   * Draws the search results on the canvas.
+   * Draws the search results on the canvas and then saves them to the service.
    * @param resultsToDraw - The results to be drawn on the canvas.
    */
-  abstract drawSearchResults(resultsToDraw: ResultsToDraw): void;
+  abstract drawAndSaveSearchResults(resultsToDraw: ResultsToDraw): void;
+
+   /**
+   * Draws the search results on the canvas but not save them to the service.
+   * @param resultsToDraw - The results to be drawn on the canvas.
+   */
+  abstract drawSearchResults(resultsToDraw: ResultsToDraw): AnnotationGroup[];
 
   /**
    * @param countableAnnotations - The countable annotations for which to get the existing counts.
@@ -374,6 +380,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * Removes the overlay image from the canvas, if it exists.
    */
   abstract removeOverlayImage(): void;
+
+  /**
+   * Completes the auto takeoff process by dispatching clearTakeoffInProgress.
+   */
+  abstract completeAutoTakeoff(): void
 }
 
 /**
@@ -426,7 +437,7 @@ export interface TakeoffInProgress {
    * | primary      | yes                                         | no                                         |
    * | secondary    | no                                          | yes                                        |
    */
-  presentation: 'primary' | 'secondary';
+  presentation: 'primary' | 'secondary' | 'none';
 }
 
 export interface CancelRunData {
