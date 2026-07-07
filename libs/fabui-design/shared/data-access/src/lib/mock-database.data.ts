@@ -331,7 +331,7 @@ const MOCK_PROJECTS_SEED = [
     superintendent: 'Richard Martinez',
     generalContractor: 'University Construction Services',
     projectPhoto: 'https://images.unsplash.com/photo-1503594384566-461fe158e797?w=800&q=80',
-    color: PROJECT_COLOR_PALETTE[5],
+    color: PROJECT_COLOR_PALETTE[10],
     trimbleConnectProjectId:
       environment.protoTcProjectMap?.['PROJ-006']?.projectId ?? 'fw1diuMv6YY',
     trimbleConnectProjectName: 'University Science Building',

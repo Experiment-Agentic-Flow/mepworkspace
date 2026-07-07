@@ -32,6 +32,8 @@ import {
   TakeoffInProgress,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TextSearchFacade } from '@hcworkspace/shared/estimating/text-search/data-access';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -57,6 +59,8 @@ describe('SplitWindowDrawingComponent', () => {
   let drawingsApi: DrawingsApi;
   let mepDialogService: MepDialogService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let textSearchFacade: TextSearchFacade;
+  let textSearchApiService: TextSearchApiService;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
   let annotationPersistencePreparationService: AnnotationPersistencePreparationService;
@@ -119,7 +123,6 @@ describe('SplitWindowDrawingComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      isSearchTextVisible: signal(false),
       get cancelRunSuccess$() {
         return EMPTY;
       },
@@ -132,6 +135,15 @@ describe('SplitWindowDrawingComponent', () => {
       clearTakeoffInProgress: jest.fn(),
       cancelRun: jest.fn(),
       commitTakeoff: jest.fn(),
+    });
+
+    textSearchApiService = MockService(TextSearchApiService, {
+      isSearchTextVisible: signal(false),
+      toggleSearchText: jest.fn(),
+    });
+
+    textSearchFacade = MockService(TextSearchFacade, {
+      isSearchTextVisible: signal(false),
       toggleSearchText: jest.fn(),
     });
 
@@ -178,6 +190,8 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: TextSearchApiService, useValue: textSearchApiService },
+        { provide: TextSearchFacade, useValue: textSearchFacade },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
@@ -261,7 +275,7 @@ describe('SplitWindowDrawingComponent', () => {
 
       initComponent();
 
-      expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+      expect(textSearchApiService.toggleSearchText).toHaveBeenCalledTimes(1);
 
       delete window['stateOptions'];
     });
@@ -271,7 +285,7 @@ describe('SplitWindowDrawingComponent', () => {
 
       initComponent();
 
-      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+      expect(textSearchApiService.toggleSearchText).not.toHaveBeenCalled();
 
       delete window['stateOptions'];
     });
@@ -293,7 +307,6 @@ describe('SplitWindowDrawingComponent', () => {
       jest.spyOn(window.self, 'close').mockReturnValue(null);
       const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
       jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(true);
 
       initComponent();
 
@@ -1558,7 +1571,6 @@ describe('SplitWindowDrawingComponent', () => {
         initComponent();
         const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
         jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
-        jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(true);
 
         component.beforeUnloadHandler();
 

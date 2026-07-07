@@ -499,6 +499,41 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     });
   });
 
+  describe('calculationRows() — canTogglePk', () => {
+    it('should set canTogglePk to true for server rows that have source fields', async () => {
+      const { component: c } = await setupComponent([
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [{ name: 'UPC', sampleValues: [] }],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ]);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.canTogglePk).toBe(true);
+    });
+
+    it('should set canTogglePk to false for server rows with no source fields', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'EMPTY', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ]);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'EMPTY')!;
+      expect(row.canTogglePk).toBe(false);
+    });
+
+    it('should set canTogglePk to false for added rows', async () => {
+      const { component: c } = await setupComponent([]);
+
+      c.addTargetField('NEW_FIELD');
+
+      const row = c.calculationRows().find((r) => r.targetField === 'NEW_FIELD')!;
+      expect(row.canTogglePk).toBe(false);
+    });
+  });
+
   describe('isContinueDisabled() — pending rows', () => {
     it('should be true when required rule rows exist even when a PK is assigned', async () => {
       const calcWithRequiredRule: CalcWithPk[] = [
@@ -629,13 +664,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('addTargetField()', () => {
-    it('should add a row with isPending true and isPrimaryKey false', () => {
+    it('should add a row with isPending true, isPrimaryKey false, and canTogglePk false', () => {
       component.addTargetField('NEW_FIELD');
 
       const row = component.calculationRows().find((r) => r.targetField === 'NEW_FIELD');
       expect(row).toBeDefined();
       expect(row!.isPending).toBe(true);
       expect(row!.isPrimaryKey).toBe(false);
+      expect(row!.canTogglePk).toBe(false);
     });
 
     it('should add multiple fields independently', () => {
@@ -982,6 +1018,171 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
       expect(c.isSaving()).toBe(false);
       expect(mockFacade.saveAndConfirmCalculations).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('needsBusinessRule and isRequiredRule flags', () => {
+    it('should set needsBusinessRule to true for single source field without formula', async () => {
+      const calcWithSingleSource: CalcWithPk[] = [
+        {
+          targetField: 'SINGLE_SOURCE',
+          dataType: 'string',
+          sourceFields: [{ name: 'Field1', sampleValues: ['a', 'b'] }],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSingleSource);
+      const row = c.calculationRows().find((r) => r.targetField === 'SINGLE_SOURCE')!;
+
+      expect(row.needsBusinessRule).toBe(true);
+    });
+
+    it('should set isRequiredRule to false for single source field without formula', async () => {
+      const calcWithSingleSource: CalcWithPk[] = [
+        {
+          targetField: 'SINGLE_SOURCE',
+          dataType: 'string',
+          sourceFields: [{ name: 'Field1', sampleValues: ['a', 'b'] }],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSingleSource);
+      const row = c.calculationRows().find((r) => r.targetField === 'SINGLE_SOURCE')!;
+
+      expect(row.isRequiredRule).toBe(false);
+    });
+
+    it('should set needsBusinessRule to true for multiple source fields without formula', async () => {
+      const calcWithMultipleSources: CalcWithPk[] = [
+        {
+          targetField: 'MULTI_SOURCE',
+          dataType: 'string',
+          sourceFields: [
+            { name: 'Field1', sampleValues: ['a'] },
+            { name: 'Field2', sampleValues: ['b'] },
+          ],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithMultipleSources);
+      const row = c.calculationRows().find((r) => r.targetField === 'MULTI_SOURCE')!;
+
+      expect(row.needsBusinessRule).toBe(true);
+    });
+
+    it('should set isRequiredRule to true for multiple source fields without formula', async () => {
+      const calcWithMultipleSources: CalcWithPk[] = [
+        {
+          targetField: 'MULTI_SOURCE',
+          dataType: 'string',
+          sourceFields: [
+            { name: 'Field1', sampleValues: ['a'] },
+            { name: 'Field2', sampleValues: ['b'] },
+          ],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithMultipleSources);
+      const row = c.calculationRows().find((r) => r.targetField === 'MULTI_SOURCE')!;
+
+      expect(row.isRequiredRule).toBe(true);
+    });
+
+    it('should set needsBusinessRule to false when formula exists', async () => {
+      const calcWithFormula: CalcWithPk[] = [
+        {
+          targetField: 'WITH_FORMULA',
+          dataType: 'string',
+          sourceFields: [{ name: 'Field1', sampleValues: ['a'] }],
+          formula: 'TRIM(Field1)',
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithFormula);
+      const row = c.calculationRows().find((r) => r.targetField === 'WITH_FORMULA')!;
+
+      expect(row.needsBusinessRule).toBe(false);
+    });
+
+    it('should set isRequiredRule to false when formula exists even with multiple sources', async () => {
+      const calcWithFormula: CalcWithPk[] = [
+        {
+          targetField: 'MULTI_WITH_FORMULA',
+          dataType: 'string',
+          sourceFields: [
+            { name: 'Field1', sampleValues: ['a'] },
+            { name: 'Field2', sampleValues: ['b'] },
+          ],
+          formula: 'CONCAT(Field1, Field2)',
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithFormula);
+      const row = c.calculationRows().find((r) => r.targetField === 'MULTI_WITH_FORMULA')!;
+
+      expect(row.isRequiredRule).toBe(false);
+    });
+
+    it('should set needsBusinessRule to false when no source fields', async () => {
+      const calcWithNoSource: CalcWithPk[] = [
+        {
+          targetField: 'NO_SOURCE',
+          dataType: 'string',
+          sourceFields: [],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithNoSource);
+      const row = c.calculationRows().find((r) => r.targetField === 'NO_SOURCE')!;
+
+      expect(row.needsBusinessRule).toBe(false);
+    });
+
+    it('should set needsBusinessRule to false for added rows', () => {
+      component.addTargetField('NEW_FIELD');
+      const row = component.calculationRows().find((r) => r.targetField === 'NEW_FIELD')!;
+
+      expect(row.needsBusinessRule).toBe(false);
+    });
+
+    it('should not include single-source rows without formula in pendingRows', async () => {
+      const calcWithSingleSource: CalcWithPk[] = [
+        {
+          targetField: 'SINGLE_SOURCE',
+          dataType: 'string',
+          sourceFields: [{ name: 'Field1', sampleValues: ['a'] }],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSingleSource);
+
+      const pendingTargetFields = c.pendingRows().map((r) => r.targetField);
+      expect(pendingTargetFields).not.toContain('SINGLE_SOURCE');
+    });
+
+    it('should include multi-source rows without formula in pendingRows', async () => {
+      const calcWithMultipleSources: CalcWithPk[] = [
+        {
+          targetField: 'MULTI_SOURCE',
+          dataType: 'string',
+          sourceFields: [
+            { name: 'Field1', sampleValues: ['a'] },
+            { name: 'Field2', sampleValues: ['b'] },
+          ],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithMultipleSources);
+
+      const pendingTargetFields = c.pendingRows().map((r) => r.targetField);
+      expect(pendingTargetFields).toContain('MULTI_SOURCE');
     });
   });
 });

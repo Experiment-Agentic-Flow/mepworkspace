@@ -57,13 +57,16 @@ export class StatusChipComponent {
 
   private readonly statusConfigs: Record<string, ChipConfig> = {
     // Complete/Success states
-    complete: { bgColor: '#e8f5eb', textColor: '#1e8a44', icon: 'check_circle' },
-    completed: { bgColor: '#e8f5eb', textColor: '#1e8a44', icon: 'check_circle' },
-    success: { bgColor: '#e8f5eb', textColor: '#1e8a44', icon: 'check_circle' },
-    done: { bgColor: '#e8f5eb', textColor: '#1e8a44', icon: 'check_circle' },
+    complete: { bgColor: '#1e8a44', textColor: '#ffffff', icon: 'check_circle' },
+    completed: { bgColor: '#1e8a44', textColor: '#ffffff', icon: 'check_circle' },
+    success: { bgColor: '#1e8a44', textColor: '#ffffff', icon: 'check_circle' },
+    done: { bgColor: '#1e8a44', textColor: '#ffffff', icon: 'check_circle' },
 
     /** Released / staged for fabrication — distinct from Complete (green). */
-    ready: { bgColor: '#cffafe', textColor: '#155e75', icon: 'bolt' },
+    ready: { bgColor: '#0891b2', textColor: '#ffffff', icon: 'bolt' },
+    'ready-for-fab': { bgColor: '#0891b2', textColor: '#ffffff', icon: 'bolt' },
+    'released-to-shop': { bgColor: '#0063a3', textColor: '#ffffff', icon: 'factory' },
+    released: { bgColor: '#0063a3', textColor: '#ffffff', icon: 'factory' },
 
     // Review states
     'in-review': { bgColor: '#fff4e5', textColor: '#e87722', icon: 'rate_review' },
@@ -71,10 +74,10 @@ export class StatusChipComponent {
     'pending-review': { bgColor: '#fff4e5', textColor: '#e87722', icon: 'rate_review' },
 
     // In Progress states
-    'in-progress': { bgColor: '#e5f2fa', textColor: '#0063a3', icon: 'autorenew' },
-    progress: { bgColor: '#e5f2fa', textColor: '#0063a3', icon: 'autorenew' },
-    active: { bgColor: '#e5f2fa', textColor: '#0063a3', icon: 'autorenew' },
-    working: { bgColor: '#e5f2fa', textColor: '#0063a3', icon: 'autorenew' },
+    'in-progress': { bgColor: '#fbad26', textColor: '#171c1e', icon: 'autorenew' },
+    progress: { bgColor: '#fbad26', textColor: '#171c1e', icon: 'autorenew' },
+    active: { bgColor: '#fbad26', textColor: '#171c1e', icon: 'autorenew' },
+    working: { bgColor: '#fbad26', textColor: '#171c1e', icon: 'autorenew' },
 
     // Not Started/Pending states
     'not-started': { bgColor: '#f1f1f6', textColor: '#6a6e79', icon: 'schedule' },

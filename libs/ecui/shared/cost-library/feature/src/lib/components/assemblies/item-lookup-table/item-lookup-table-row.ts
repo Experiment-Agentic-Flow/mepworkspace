@@ -3,30 +3,16 @@ import { FieldPath, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common
 import { 
   ChangeMethod,
  } from '@hcworkspace/ecui/utils-common-model';
-
 import { ItemLookupTableItemCell } from './item-lookup-table-item-cell';
 import { ItemLookupTableVariableCell } from './item-lookup-table-variable-cell';
 
 export class ItemLookupTableRow {
   static typeId = "itemLookupTableRowTypeId";
-  static separator = " - ";
+  private static readonly separator = " - ";
   public typeId = ItemLookupTableRow.typeId;
   public id: string;
   public itemCell: ItemLookupTableItemCell;
   public variableCells: ItemLookupTableVariableCell[];
-
-  public get title(): string {
-    let title = "";
-    if (this.itemCell.code && this.itemCell.description) {
-      title =  this.itemCell.code + ItemLookupTableRow.separator + this.itemCell.description;
-    } else if (this.itemCell.code) {
-      title = this.itemCell.code;
-    } else {
-      title = this.itemCell.description;
-    }
-
-    return title;
-  }
 
   constructor() {
     this.id = Guid.create().toString();
@@ -34,9 +20,22 @@ export class ItemLookupTableRow {
     this.variableCells = [];
   }
 
-  static isItemCellFieldName(fieldName: string): boolean {
+  public getTitle(): string {
+    let title = "";
+    if (this.itemCell.code && this.itemCell.description) {
+      title =  this.itemCell.code + ItemLookupTableRow.separator + this.itemCell.description;
+    } else if (this.itemCell.code) {
+      title = this.itemCell.code;
+    } else if (this.itemCell.description) {
+      title = this.itemCell.description;
+    }
+
+    return title;
+  }
+
+  public static isItemCellFieldName(fieldName: string): boolean {
     return fieldName == FieldPath.nameof<ItemLookupTableRow>("itemCell");
-  }    
+  }
 
   public same(itemTableTableRowOther: ItemLookupTableRow): boolean {
     if (JSON.stringify(itemTableTableRowOther.itemCell) !== JSON.stringify(this.itemCell)) {
@@ -80,7 +79,7 @@ export class ItemLookupTableRow {
       memberTo.itemCell = new ItemLookupTableItemCell(memberFrom.itemCell.itemId, memberFrom.itemCell.code, memberFrom.itemCell.description)
     } else {
       if (typeof value === "undefined") {
-          return value;
+        return value;
       }
 
       return memberTo.setFieldValue(fieldName, value);
@@ -102,7 +101,6 @@ export class ItemLookupTableRow {
   }
 
   // The change to the value of the field named by fieldNameChanged has already been applied to the record.
-  // TODO: implement details
   public static createTrackableChange(
     row: ItemLookupTableRow,
     fieldNameChanged: string,

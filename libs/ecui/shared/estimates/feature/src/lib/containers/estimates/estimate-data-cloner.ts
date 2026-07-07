@@ -1,5 +1,8 @@
 import { Guid } from 'guid-typescript';
 import { EstimateItem } from '../../data/estimate-item';
+// The WbsItem class that EstimateItem.wbsItemsByCode holds (distinct from the data-access
+// WbsItem imported below); aliased to avoid a name clash.
+import { WbsItem as EstimateWbsItem } from '../../data/WbsItem';
 import {
   EstimateItemService, MEPEstimateDto, MEPEstimateCustomPayload,
   EstimateTotalsService,
@@ -153,39 +156,44 @@ export class EstDataCloner {
       });
     }
 
+    // Cloned est WBS item DTOs (new ids + copied code/name) keyed by new id, so a remapped
+    // assignment can be turned into a real WbsItem carrying the correct metadata.
+    const clonedWbsItemDtosById = new Map<string, WbsItemDto>(
+      this.clonedEstWbsItemDtos.map(dto => [dto.id, dto])
+    );
+
     estimateItems.forEach(ei => {
-      // Replace
-      ei.estimateId = this.newMepEstimateDto.id;
       // ei is source estimate's, so replace
+      ei.estimateId = this.newMepEstimateDto.id;
       ei.id = Guid.create().toString();
 
-      // Replace est wbs, eg: Level_1_10: "6e51d9dd-9f99-45df-995b-1aaaaf45dcf3" to $code: "$guid"
-      if (this.clonedEstWbsHierarchyDtos.length > 0 && ei.workBreakDownIds) {
-        const oldCodes = Object.keys(ei.workBreakDownIds);
-        if (oldCodes.length) {
-          //console.log("workBreakDownIds1", ei.workBreakDownIds)
-          // Somehow, delete ei.workBreakDownIds[key] doesn't work
-          const temp: { [wbsTypeCode: string]: string } = {};
+      if (!ei.wbsItemsByCode) {
+        ei.wbsItemsByCode = {};
+      }
 
-          oldCodes.forEach(oldCode => {
-            const key = `${oldCode}:${ei.workBreakDownIds[oldCode]}`;
-            if (this.wtMap.hasOwnProperty(key)) {
-              // Est Wbs, replace if includeWbses
-              if (this.includeWbses) {
-                const value = this.wtMap[key];
-                const tokens = value.split(':');
-                temp[tokens[0]] = tokens[1];
-                //console.log("replaced", key, value)
-              }
-            } else {
-              // Sys Wbs, copy
-              temp[oldCode] = ei.workBreakDownIds[oldCode];
-              //console.log("copied", key)
+      // Rebuild wbsItemsByCode from the source workBreakDownIds using real WbsItem instances
+      // (the type EstimateItem.wbsItemsByCode expects, whose toDto()/toJSON() serialise correctly).
+      // - Est-type WBS ids are remapped to the cloned item ids (when includeWbses is true).
+      // - System WBS ids, and est-type ids when not cloning WBS, are copied verbatim.
+      // toDto() later serialises wbsItemsByCode back into the workBreakDownIds DTO field.
+      if (ei.workBreakDownIds) {
+        Object.keys(ei.workBreakDownIds).forEach(oldCode => {
+          const oldId = ei.workBreakDownIds[oldCode];
+          const key = `${oldCode}:${oldId}`;
+
+          if (this.clonedEstWbsHierarchyDtos.length > 0 && this.wtMap.hasOwnProperty(key)) {
+            // Est Wbs: remap to the cloned item when cloning WBS
+            if (this.includeWbses) {
+              const [newCode, newId] = this.wtMap[key].split(':');
+              const clonedDto = clonedWbsItemDtosById.get(newId);
+              ei.wbsItemsByCode[newCode] = new EstimateWbsItem(
+                this.newMepEstimateDto.id, newId, clonedDto?.code, clonedDto?.name);
             }
-          });
-          ei.workBreakDownIds = temp;
-          //console.log("workBreakDownIds2", ei.workBreakDownIds)
-        }
+          } else {
+            // System Wbs, or no WBS cloning: copy the id verbatim
+            ei.wbsItemsByCode[oldCode] = new EstimateWbsItem(this.newMepEstimateDto.id, oldId);
+          }
+        });
       }
     });
 
@@ -294,7 +302,7 @@ export class EstDataCloner {
       }
       clones.push(clone);
     });
-    
+
     return clones;
   }
 
@@ -361,8 +369,8 @@ export class EstDataCloner {
           for (let index = 0; index < wbsHierarchyDto.wbsTypes.length; ++index) {
             const newWbsTypeId = Guid.create().toString();
             const oldWbsTypeId = wbsHierarchy.wbsTypes[index].id;
-            this.wtOldNewMap[oldWbsTypeId] = newWbsTypeId;        
-            wbsHierarchyDto.wbsTypes[index].id = newWbsTypeId; 
+            this.wtOldNewMap[oldWbsTypeId] = newWbsTypeId;
+            wbsHierarchyDto.wbsTypes[index].id = newWbsTypeId;
           }
 
           this.clonedEstWbsHierarchyDtos.push(wbsHierarchyDto);
@@ -381,7 +389,7 @@ export class EstDataCloner {
               wbsItemDto.workBreakDownTypeId = this.wtOldNewMap[wi.wbsTypeId];
               wbsItemDto.parentWorkBreakDownId = this.wbsOldNewMap[wi.parentWbsItemId];
               wbsItemDto.rootWorkBreakDownTypeId = this.whOldNewMap[wi.rootWorkBreakDownTypeId];
-              this.clonedEstWbsItemDtos.push(wbsItemDto);          
+              this.clonedEstWbsItemDtos.push(wbsItemDto);
             });
           });
         }
