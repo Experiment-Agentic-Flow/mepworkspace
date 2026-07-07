@@ -1,18 +1,14 @@
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  DestroyRef,
-  ElementRef,
-  HostListener,
-  NgZone,
-  ViewChild,
   effect,
+  HostListener,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -26,15 +22,19 @@ import {
   WorkPackage,
   WorkPackageStatus,
   WorkArea,
-  Workshop,
   ShopStructureService,
+  STATUS_CONFIG,
   sumEstimatedHoursForColumn,
   formatEstimatedHoursLabel,
   WorkPackageBoardHighlightService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { ModusWcIconComponent, ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcIconComponent,
+  ModusWcTooltipComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackageCardComponent } from '../card/work-package-card.component';
+import { KanbanPanelComponent } from '../shared/kanban-panel/kanban-panel.component';
 
 interface BoardColumn {
   workArea: WorkArea;
@@ -44,23 +44,34 @@ interface BoardColumn {
 @Component({
   selector: 'fabui-work-packages-board',
   standalone: true,
-  imports: [CommonModule, CdkDropListGroup, CdkDropList, CdkDrag, ModusWcIconComponent, ModusWcTooltipComponent, WorkPackageCardComponent],
+  imports: [
+    CommonModule,
+    CdkDropListGroup,
+    CdkDropList,
+    CdkDrag,
+    ModusWcIconComponent,
+    ModusWcTooltipComponent,
+    WorkPackageCardComponent,
+    KanbanPanelComponent,
+  ],
   templateUrl: './work-packages-board.component.html',
   styleUrls: ['./work-packages-board.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WorkPackagesBoardComponent implements AfterViewInit {
+export class WorkPackagesBoardComponent {
   private shopStructure = inject(ShopStructureService);
   private readonly boardHighlight = inject(WorkPackageBoardHighlightService);
   private readonly cdr = inject(ChangeDetectorRef);
-  private zone = inject(NgZone);
-  private destroyRef = inject(DestroyRef);
 
-  @ViewChild('boardContainer') boardContainerRef!: ElementRef<HTMLElement>;
+  private readonly kanbanPanelRef = viewChild(KanbanPanelComponent);
+
+  readonly statusConfig = STATUS_CONFIG;
 
   workPackages = input<WorkPackage[]>([]);
   projects = input<Project[]>([]);
-  hideScrollButtons = input(false);
+  boardStatusFilters = input<WorkPackageStatus[]>([]);
+  boardFilterableStatuses = input<readonly WorkPackageStatus[]>([]);
+  boardStatusShowAll = input(false);
 
   /** Plain click (no modifier) on a card — row activate / open intent */
   primaryActivate = output<WorkPackage>();
@@ -69,9 +80,8 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
   workAreaChange = output<{ id: string; workAreaSlug?: string }>();
   editPortions = output<string>();
   estimatedHoursChange = output<{ id: string; workAreaSlug?: string; hours: number }>();
-
-  /** Active workshops available for selection on the board */
-  readonly workshops = this.shopStructure.activeWorkshops;
+  boardStatusFilterToggle = output<WorkPackageStatus>();
+  boardStatusFilterAll = output<void>();
 
   /** Currently selected workshop */
   readonly selectedWorkshop = this.shopStructure.selectedWorkshop;
@@ -90,17 +100,12 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
 
   readonly highlightedWpId = this.boardHighlight.highlightedWpId;
 
-  canScrollLeft = signal(false);
-  canScrollRight = signal(false);
-  private resizeObserver: ResizeObserver | null = null;
-
   readonly UNASSIGNED_KEY = '__unassigned__';
   collapsedColumns = signal(new Set<string>());
 
   constructor() {
     effect(() => {
       this._workPackages.set(this.workPackages());
-      // Also react to changes in the selected workshop's work areas
       const _areas = this.activeWorkAreas();
       this.buildColumns();
     });
@@ -111,44 +116,12 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
     });
   }
 
-  ngAfterViewInit(): void {
-    this.updateScrollButtons();
-
-    this.zone.runOutsideAngular(() => {
-      this.resizeObserver = new ResizeObserver(() => {
-        this.zone.run(() => this.updateScrollButtons());
-      });
-
-      if (this.boardContainerRef?.nativeElement) {
-        this.resizeObserver.observe(this.boardContainerRef.nativeElement);
-      }
-    });
-
-    this.destroyRef.onDestroy(() => {
-      this.resizeObserver?.disconnect();
-    });
+  onBoardStatusChipClick(status: WorkPackageStatus): void {
+    this.boardStatusFilterToggle.emit(status);
   }
 
-  scrollBoard(direction: 'left' | 'right'): void {
-    const el = this.boardContainerRef?.nativeElement;
-    if (!el) return;
-    const scrollAmount = 320;
-    el.scrollBy({ left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth' });
-  }
-
-  onBoardScroll(): void {
-    this.updateScrollButtons();
-  }
-
-  private updateScrollButtons(): void {
-    const el = this.boardContainerRef?.nativeElement;
-    if (!el) {
-      this.canScrollLeft.set(false);
-      this.canScrollRight.set(false);
-      return;
-    }
-    this.canScrollLeft.set(el.scrollLeft > 0);
-    this.canScrollRight.set(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  onBoardStatusAllClick(): void {
+    this.boardStatusFilterAll.emit();
   }
 
   toggleColumnCollapse(slug: string): void {
@@ -159,7 +132,7 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
       current.add(slug);
     }
     this.collapsedColumns.set(current);
-    setTimeout(() => this.updateScrollButtons(), 0);
+    setTimeout(() => this.kanbanPanelRef()?.refreshScrollButtons(), 0);
   }
 
   isColumnCollapsed(slug: string): boolean {
@@ -177,15 +150,6 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
     }
   }
 
-  selectWorkshop(workshop: Workshop): void {
-    this.boardHighlight.clear();
-    this.shopStructure.selectWorkshop(workshop.id);
-  }
-
-  isWorkshopSelected(workshop: Workshop): boolean {
-    return this.shopStructure.selectedWorkshopId() === workshop.id;
-  }
-
   private buildColumns(): void {
     const workAreas = this.activeWorkAreas();
     const columnMap = new Map<string, WorkPackage[]>();
@@ -199,7 +163,6 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
     const workPackages = this._workPackages();
     const validSlugs = new Set(workAreas.map((wa) => wa.slug));
 
-    // Build split sibling groups
     workPackages.forEach((wp) => {
       if (wp.isSplit && wp.splitFromId) {
         const siblings = this.splitSiblingMap.get(wp.splitFromId) ?? [];
@@ -231,21 +194,11 @@ export class WorkPackagesBoardComponent implements AfterViewInit {
 
     this.columns.set(builtColumns);
     this.unassignedPackages.set(unassigned.sort((a, b) => a.priority - b.priority));
+    queueMicrotask(() => this.kanbanPanelRef()?.refreshScrollButtons());
   }
 
   getProject(projectId: string): Project | undefined {
     return this.projects().find((p) => p.id === projectId);
-  }
-
-  getSplitIndex(wp: WorkPackage): number {
-    if (!wp.isSplit || !wp.splitFromId) return 0;
-    const siblings = this.splitSiblingMap.get(wp.splitFromId);
-    return siblings ? siblings.indexOf(wp.id) : 0;
-  }
-
-  getTotalSplitSiblings(wp: WorkPackage): number {
-    if (!wp.isSplit || !wp.splitFromId) return 0;
-    return this.splitSiblingMap.get(wp.splitFromId)?.length ?? 0;
   }
 
   onStatusChange(workPackage: WorkPackage, status: WorkPackageStatus): void {

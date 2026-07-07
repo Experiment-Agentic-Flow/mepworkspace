@@ -33,6 +33,22 @@
     flex-wrap: wrap;
   }
 
+  .filter-field {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+
+    modus-wc-select {
+      display: block;
+      width: 100%;
+    }
+  }
+
+  .workshop-field {
+    width: 15rem;
+    flex-shrink: 0;
+  }
+
   .filter-toolbar-trailing {
     display: flex;
     align-items: center;
@@ -61,86 +77,6 @@
     modus-wc-text-input {
       width: 100%;
     }
-  }
-
-  .status-chip-toolbar {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-    overflow-x: auto;
-
-    &::-webkit-scrollbar {
-      height: 4px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      border-radius: 2px;
-      background: var(--fab-color-border-default, #c4c6d0);
-    }
-  }
-
-  .status-chip {
-    --status-accent: var(--modus-wc-color-primary, #0063a3);
-
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    flex-shrink: 0;
-    height: 1.75rem;
-    padding: 0 0.65rem;
-    border-radius: 999px;
-    border: 1px solid var(--fab-color-border-default, #b7b9c3);
-    background: var(--fab-color-surface-primary, #fff);
-    color: var(--fab-color-text-primary, #252a2e);
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1;
-    cursor: pointer;
-    white-space: nowrap;
-    transition:
-      background 140ms ease,
-      border-color 140ms ease,
-      color 140ms ease;
-
-    &:hover:not(.active) {
-      border-color: color-mix(in srgb, var(--modus-wc-color-primary, #0063a3) 45%, white);
-      background: color-mix(in srgb, var(--modus-wc-color-primary, #0063a3) 6%, white);
-    }
-
-    &:not(.status-chip--all).active {
-      background: var(--modus-wc-color-primary, #0063a3);
-      border-color: var(--modus-wc-color-primary, #0063a3);
-      color: #fff;
-
-      .status-dot {
-        box-shadow: 0 0 0 1px #fff;
-      }
-    }
-
-    &.status-chip--all.active {
-      background: var(--modus-wc-color-primary, #0063a3);
-      border-color: var(--modus-wc-color-primary, #0063a3);
-      color: #fff;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--modus-wc-color-primary, #0063a3);
-      outline-offset: 2px;
-    }
-  }
-
-  .status-chip--all {
-    padding-left: 0.75rem;
-  }
-
-  .status-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background-color: var(--status-accent);
   }
 
   modus-wc-select.timeframe-select {
@@ -222,6 +158,12 @@
     .filter-toolbar-main {
       flex-wrap: wrap;
       gap: 0.5rem;
+    }
+
+    .workshop-field {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
     }
 
     .filter-toolbar-trailing {

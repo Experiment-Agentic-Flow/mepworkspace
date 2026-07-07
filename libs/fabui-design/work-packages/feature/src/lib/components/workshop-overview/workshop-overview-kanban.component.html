@@ -1,6 +1,6 @@
-<section class="kanban-panel" aria-label="Workshop stage kanban">
+<fabui-kanban-panel ariaLabel="Workshop stage kanban">
   @if (workAreas().length > 0) {
-    <div class="kanban-toolbar" role="toolbar" aria-label="Work areas">
+    <div kanbanToolbar class="kanban-toolbar" role="toolbar" aria-label="Work areas">
       <button
         type="button"
         class="area-chip area-chip--all"
@@ -23,9 +23,10 @@
         </button>
       }
     </div>
+  }
 
-    @if (stageData().length > 0) {
-      <div class="kanban-board">
+  @if (workAreas().length > 0 && stageData().length > 0) {
+      <div kanbanBoard #kanbanBoard class="kanban-board">
         @for (stage of stageData(); track stage.checkpoint.id) {
           <div
             class="stage-column"
@@ -119,13 +120,16 @@
           </div>
         }
       </div>
-    } @else {
-      <p class="kanban-empty">No workflow stages configured for this work area.</p>
-    }
-  } @else {
-    <p class="kanban-empty">No work areas available for the selected workshop.</p>
   }
-</section>
+
+  @if (workAreas().length > 0 && stageData().length === 0) {
+    <p kanbanEmpty class="kanban-empty">No workflow stages configured for this work area.</p>
+  }
+
+  @if (workAreas().length === 0) {
+    <p kanbanEmpty class="kanban-empty">No work areas available for the selected workshop.</p>
+  }
+</fabui-kanban-panel>
 
 <ng-template #wpCard let-card>
   @if (assemblyProgressFor(card.workPackage); as progress) {

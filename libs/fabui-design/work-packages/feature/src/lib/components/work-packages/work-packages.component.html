@@ -35,7 +35,7 @@
   [style.margin-right.px]="pageRightMarginPx()"
 >
   <!-- Fixed Header Container -->
-  <div class="fixed-header-container" [class.board-header]="viewMode() === 'board' && showWorkPackagesBoardView()">
+  <div class="fixed-header-container">
     <!-- Page Header - hidden when embedded -->
     @if (!embedded()) {
       <div class="page-header">
@@ -74,9 +74,6 @@
         [selectedReleasedCount]="selectedReleasedCount()"
         [currentCount]="viewMode() === 'board' ? boardWorkPackages().length : workPackages().length"
         [totalCount]="viewMode() === 'board' ? boardWorkPackagesTotal() : totalCount()"
-        [boardStatusFilters]="boardStatusFilters()"
-        [boardStatusShowAll]="isAllBoardStatusFiltersActive()"
-        [boardFilterableStatuses]="boardFilterableStatuses"
         [timeframeDueDateRange]="boardTimeframeDueDateRange()"
         [showCreate]="embedded() && showCreateInCurrentView()"
         (viewModeChange)="onViewModeChange($event)"
@@ -86,8 +83,6 @@
         (putOnHold)="onPutOnHold()"
         (clearSelection)="clearSelection()"
         (showColumnChooser)="onShowColumnChooser()"
-        (boardStatusFilterToggle)="toggleBoardStatusFilter($event)"
-        (boardStatusFilterAll)="selectAllBoardStatusFilters()"
         (timeframeChange)="onTimeframeChange($event)"
         (createClick)="onCreateWorkPackage()"
       />
@@ -150,7 +145,11 @@
           <fabui-work-packages-board
             [workPackages]="boardWorkPackages()"
             [projects]="projects()"
-            [hideScrollButtons]="true"
+            [boardStatusFilters]="boardStatusFilters()"
+            [boardFilterableStatuses]="boardFilterableStatuses"
+            [boardStatusShowAll]="isAllBoardStatusFiltersActive()"
+            (boardStatusFilterToggle)="toggleBoardStatusFilter($event)"
+            (boardStatusFilterAll)="selectAllBoardStatusFilters()"
             (statusChange)="onStatusChange($event)"
             (priorityChange)="onPriorityChange($event)"
             (workAreaChange)="onWorkAreaChange($event)"
@@ -160,26 +159,6 @@
           />
         }
       </div>
-
-      <!-- Board scroll buttons — outside main-content so they aren't clipped by its overflow -->
-      @if (viewMode() === 'board' && showWorkPackagesBoardView()) {
-        <button
-          class="board-edge-btn board-edge-left"
-          [class.hidden]="!canScrollBoardLeft()"
-          (click)="scrollBoard('left')"
-          aria-label="Scroll left"
-        >
-          <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
-        </button>
-        <button
-          class="board-edge-btn board-edge-right"
-          [class.hidden]="!canScrollBoardRight()"
-          (click)="scrollBoard('right')"
-          aria-label="Scroll right"
-        >
-          <modus-wc-icon name="chevron_right" decorative size="sm"></modus-wc-icon>
-        </button>
-      }
     </div>
   </div>
   <!-- End Scrollable Content -->
