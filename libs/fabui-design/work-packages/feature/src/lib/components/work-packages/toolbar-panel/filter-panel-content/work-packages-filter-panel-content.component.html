@@ -205,14 +205,17 @@
 
     <!-- Due Date Range Section -->
     @if (showNeedByDateSection()) {
-      <fabui-filter-date-section
-        title="Due Date"
-        [dateFrom]="needByDateFrom()"
-        [dateTo]="needByDateTo()"
-        (dateChanged)="onNeedByDateChanged($event)"
-        (clearDate)="onClearNeedByDate()"
-      >
-      </fabui-filter-date-section>
+      <div #dueDateSection>
+        <fabui-filter-date-section
+          title="Due Date"
+          [dateFrom]="needByDateFrom()"
+          [dateTo]="needByDateTo()"
+          [expanded]="dueDateSectionExpanded()"
+          (dateChanged)="onNeedByDateChanged($event)"
+          (clearDate)="onClearNeedByDate()"
+        >
+        </fabui-filter-date-section>
+      </div>
     }
 
     <!-- VDC Due Date Range Section -->

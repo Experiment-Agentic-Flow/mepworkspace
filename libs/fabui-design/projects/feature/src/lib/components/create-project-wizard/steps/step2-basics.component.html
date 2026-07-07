@@ -182,22 +182,58 @@
             label="General Contractor"
             placeholder="Enter or select general contractor"
             [value]="generalContractor()"
+            [includeClear]="!!generalContractor()"
             (inputChange)="onGeneralContractorInput($event)"
             (blur)="onGeneralContractorBlur()"
             (focus)="onGeneralContractorFocus()"
+            (keydown.enter)="onGeneralContractorEnter($event)"
+            (keydown.escape)="onGeneralContractorEscape($event)"
           >
           </modus-wc-text-input>
 
-          @if (showGCDropdown() && filteredContacts().length > 0) {
-            <div class="contact-dropdown">
+          @if (showGCDropdownPanel()) {
+            <div class="contact-dropdown gc-suggestions-dropdown">
+              @if (trimmedSearchTerm() && !hasFilteredMatches()) {
+                <div class="gc-no-matches">No exact matches found.</div>
+              }
+
               @for (contact of filteredContacts(); track contact.name) {
-                <div class="contact-option" (click)="selectContact(contact.name)">
+                <div
+                  class="contact-option"
+                  (mousedown)="$event.preventDefault()"
+                  (click)="selectContact(contact.name)"
+                >
                   <div class="contact-avatar">{{ contact.initials || contact.name.charAt(0) }}</div>
                   <div class="contact-info">
-                    <span class="contact-name">{{ contact.name }}</span>
+                    <span class="contact-name">
+                      {{ contact.name }}
+                      @if (contact.email) {
+                        <span class="contact-email">({{ contact.email }})</span>
+                      }
+                    </span>
                     @if (contact.roles.includes('gc')) {
                       <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as GC</modus-wc-badge>
                     }
+                  </div>
+                </div>
+              }
+
+              @if (showCreateNewOption()) {
+                <div class="gc-create-section">
+                  @if (hasFilteredMatches()) {
+                    <div class="gc-create-divider" aria-hidden="true"></div>
+                  }
+                  <div
+                    class="contact-option create-new"
+                    [class.highlighted]="trimmedSearchTerm() && !hasFilteredMatches()"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="createGeneralContractor()"
+                  >
+                    <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+                    <span
+                      >Create new "<strong>{{ trimmedSearchTerm() }}</strong
+                      >"</span
+                    >
                   </div>
                 </div>
               }
