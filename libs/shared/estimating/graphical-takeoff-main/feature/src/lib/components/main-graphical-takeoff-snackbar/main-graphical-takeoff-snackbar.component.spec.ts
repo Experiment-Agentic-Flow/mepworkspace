@@ -372,6 +372,15 @@ describe('MainGraphicalTakeoffSnackbarComponent', () => {
 
         expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(false);
       });
+
+      it('should return undefined when presentation is "none"', () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress')
+          .mockImplementation(signal({ isLinkToEstimatingStep: true, presentation: 'none' } as TakeoffInProgress));
+        createComponent();
+
+        expect(component.config()).toBeUndefined();
+      });
     });
 
     describe('multipleAnnotationGroupsSelected', () => {
