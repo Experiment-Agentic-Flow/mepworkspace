@@ -174,6 +174,11 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly steps = WORKFLOW_STEPS_METADATA;
 
   ngOnInit(): void {
+    const existingPath = this.route.firstChild?.snapshot.url[0]?.path as ProcessingStep;
+    if (existingPath) {
+      this.stepStateService.setCurrentStep(existingPath);
+    }
+
     this.route.params
       .pipe(
         switchMap(({ fileId }) => {

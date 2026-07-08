@@ -10,6 +10,7 @@ import {
   effect,
   viewChild,
   HostListener,
+  WritableSignal,
 } from '@angular/core';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import {
@@ -32,7 +33,9 @@ import { FileProcessingStepStateService } from '../../services/file-processing-s
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { TargetFieldDropdownComponent } from '../target-field-dropdown/target-field-dropdown.component';
 import { UpdateDictionaryModalComponent } from '../update-dictionary-modal/update-dictionary-modal.component';
+import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-modal.component';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-business-rules-configuration-step',
@@ -43,6 +46,7 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
     TextOverflowDirective,
     TargetFieldDropdownComponent,
     UpdateDictionaryModalComponent,
+    ConfirmationModalComponent,
   ],
   templateUrl: './business-rules-configuration-step.component.html',
   styleUrls: ['./business-rules-configuration-step.component.scss'],
@@ -52,6 +56,8 @@ export class BusinessRulesConfigurationStepComponent
   implements FileProcessingStepStrategy, OnInit, OnDestroy, CanComponentDeactivate
 {
   readonly updateDictionaryModal = viewChild(UpdateDictionaryModalComponent);
+  private readonly leaveConfirmationModal = viewChild('leaveConfirmationModal', { read: ConfirmationModalComponent });
+  private leaveConfirmation$: Subject<boolean> | null = null;
   private readonly route = inject(ActivatedRoute);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly registry = inject(StepStrategyRegistryService);
@@ -68,7 +74,7 @@ export class BusinessRulesConfigurationStepComponent
   private fileId: string | null = null;
 
   readonly isSaving = signal(false);
-  private isContinueMode = false;
+  private readonly isContinueMode: WritableSignal<boolean> = signal(false);
   private readonly primaryKeyTargetFields = toSignal(this.fileProcessingFacade.primaryKeyTargetFields$, {
     initialValue: [],
   });
@@ -92,18 +98,21 @@ export class BusinessRulesConfigurationStepComponent
   private readonly hasBusinessRulesChanged = toSignal(this.fileProcessingFacade.hasBusinessRulesChanged$, {
     initialValue: false,
   });
+  private readonly targetFieldMap = computed(() => new Map(this.targetFields().map((f) => [f.name, f])));
 
   readonly calculationChanges = toSignal(this.fileProcessingFacade.calculationChanges$);
 
   readonly dataTypeLabels = DATA_TYPE_LABELS;
   readonly calculationRows = computed(() => {
     const dismissed = new Set(this.dismissedServerFields());
+    const targetFieldMap = this.targetFieldMap();
     const serverRows = (this.calculations() ?? [])
       .filter((r) => !dismissed.has(r.targetField))
       .map((r) => {
         const hasSource = !!r.sourceFields?.length;
         const hasFormula = !!r.formula;
         const hasMultipleSources = (r.sourceFields?.length ?? 0) > 1;
+        const isPrimaryKeyEligible = targetFieldMap.get(r.targetField)?.primaryKeyEligible === true;
         return {
           ...r,
           isPending: false,
@@ -111,6 +120,7 @@ export class BusinessRulesConfigurationStepComponent
           isRequiredRule: hasMultipleSources && !hasFormula,
           canDelete: !hasSource,
           requiresDeleteConfirmation: !hasSource && hasFormula,
+          canTogglePk: hasSource && isPrimaryKeyEligible,
         };
       });
     const added = this.addedRows().map((r) => ({
@@ -121,6 +131,7 @@ export class BusinessRulesConfigurationStepComponent
       isPrimaryKey: false,
       canDelete: true,
       requiresDeleteConfirmation: false,
+      canTogglePk: false,
     }));
     const rows = [...serverRows, ...added].map((calculation) => ({
       ...calculation,
@@ -171,14 +182,22 @@ export class BusinessRulesConfigurationStepComponent
     }
   }
 
-  canDeactivate(): boolean {
+  canDeactivate(): boolean | Observable<boolean> {
     if (this.navigationService.skipGuard()) {
       return true;
     }
     if (!this.hasBusinessRulesChanged()) {
       return true;
     }
-    return window.confirm('You have unsaved changes. Are you sure you want to leave?');
+    this.leaveConfirmation$ = new Subject<boolean>();
+    this.leaveConfirmationModal()?.open();
+    return this.leaveConfirmation$.asObservable();
+  }
+
+  onLeaveConfirmation(confirmed: boolean): void {
+    this.leaveConfirmation$?.next(confirmed);
+    this.leaveConfirmation$?.complete();
+    this.leaveConfirmation$ = null;
   }
 
   ngOnInit(): void {
@@ -229,14 +248,14 @@ export class BusinessRulesConfigurationStepComponent
     this.fileProcessingFacade.saveCalculationsFailure$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ error }) => {
-        this.isContinueMode = false;
+        this.isContinueMode.set(false);
         this.isSaving.set(false);
         this.toastService.show({ message: error, type: ToastNotificationType.Error });
       });
 
     this.fileProcessingFacade.saveCalculationsSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      if (this.isContinueMode) {
-        this.isContinueMode = false;
+      if (this.isContinueMode()) {
+        this.isContinueMode.set(false);
         if (this.fileId) {
           this.fileProcessingFacade.getCalculationChanges(this.fileId);
         }
@@ -251,7 +270,7 @@ export class BusinessRulesConfigurationStepComponent
   onContinue(): void {
     if (this.fileId) {
       this.isSaving.set(true);
-      this.isContinueMode = true;
+      this.isContinueMode.set(true);
       const excludedFields = this.dismissedServerFields();
       this.fileProcessingFacade.saveCalculations(this.fileId, excludedFields);
     }
@@ -259,7 +278,7 @@ export class BusinessRulesConfigurationStepComponent
 
   onSaveDraft(): void {
     if (this.fileId) {
-      this.isContinueMode = false;
+      this.isContinueMode.set(false);
       const excludedFields = this.dismissedServerFields();
       this.fileProcessingFacade.saveCalculations(this.fileId, excludedFields);
     }

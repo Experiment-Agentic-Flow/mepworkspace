@@ -146,21 +146,21 @@
     cellTemplate="fabStartDateTemplate"
   />
 
-  <!-- Progress -->
+  <!-- Workflow -->
   <dxi-data-grid-column
-    caption="Progress"
-    [width]="150"
-    [minWidth]="120"
+    caption="Workflow"
+    [width]="110"
+    [minWidth]="90"
     [allowSorting]="false"
-    cellTemplate="progressTemplate"
+    cellTemplate="workflowTemplate"
   />
 
   <!-- Materials -->
   <dxi-data-grid-column
     dataField="materials"
     caption="Material"
-    [width]="140"
-    [minWidth]="100"
+    [width]="170"
+    [minWidth]="120"
     [allowSorting]="false"
     cellTemplate="materialsTemplate"
   />
@@ -255,17 +255,24 @@
     />
   </div>
 
-  <!-- Progress -->
-  <div *dxTemplate="let data of 'progressTemplate'">
-    <fabui-work-package-progress-cell
-      [completedItems]="data.data.completedItems"
-      [totalItems]="data.data.totalItems"
+  <!-- Workflow -->
+  <div *dxTemplate="let data of 'workflowTemplate'">
+  @if (showWorkflowStatus(data.data)) {
+    <fabui-work-package-department-status
+      [status]="data.data.departmentStatus"
+      [minimal]="true"
     />
+  } @else {
+    <span class="workflow-empty">—</span>
+  }
   </div>
 
   <!-- Materials -->
   <div *dxTemplate="let data of 'materialsTemplate'">
-    <fabui-work-package-materials-cell [materials]="data.data.materials" />
+    <fabui-work-package-materials-cell
+      [materials]="data.data.materials"
+      [workAreaSlug]="data.data.workAreaSlugs?.[0]"
+    />
   </div>
 
   <!-- Groups -->
@@ -374,7 +381,7 @@
       <div class="skeleton-header-cell skel-status"></div>
       <div class="skeleton-header-cell skel-area"></div>
       <div class="skeleton-header-cell skel-date"></div>
-      <div class="skeleton-header-cell skel-progress"></div>
+      <div class="skeleton-header-cell skel-workflow"></div>
       <div class="skeleton-header-cell skel-material"></div>
       <div class="skeleton-header-cell skel-tags"></div>
     </div>
@@ -390,9 +397,12 @@
         <div class="skeleton-cell skel-status"><div class="skel-box skel-badge" [style.animation-delay.ms]="i * 60"></div></div>
         <div class="skeleton-cell skel-area"><div class="skel-box skel-chip" [style.animation-delay.ms]="i * 60"></div></div>
         <div class="skeleton-cell skel-date"><div class="skel-box skel-text-date" [style.animation-delay.ms]="i * 60"></div></div>
-        <div class="skeleton-cell skel-progress">
-          <div class="skel-box skel-progress-bar" [style.animation-delay.ms]="i * 60"></div>
-          <div class="skel-box skel-text-xs" [style.animation-delay.ms]="i * 60"></div>
+        <div class="skeleton-cell skel-workflow">
+          <div class="skeleton-pipeline">
+            <div class="skel-box skel-pipeline-segment" [style.animation-delay.ms]="i * 60"></div>
+            <div class="skel-box skel-pipeline-segment" [style.animation-delay.ms]="i * 60 + 20"></div>
+            <div class="skel-box skel-pipeline-segment" [style.animation-delay.ms]="i * 60 + 40"></div>
+          </div>
         </div>
         <div class="skeleton-cell skel-material"><div class="skel-box skel-chip-sm" [style.animation-delay.ms]="i * 60"></div></div>
         <div class="skeleton-cell skel-tags">

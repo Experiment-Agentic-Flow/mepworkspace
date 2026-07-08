@@ -1,5 +1,7 @@
 # **1. Initiative Definition**
 
+**Related FRDs:** Hold *application* (WP-level cascade, assembly-level independence, permissions) is in [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md). Hold *display* on the shop kanban (red counts) is in [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md). This FRD owns checkpoint behavior while on hold and multi-track status display on office WP views.
+
 ### **1a. Overview**
 
 Fabrication Tracking enables detailed progress visibility for assemblies as they move through production checkpoints in the Corsa fabrication platform. The system tracks assembly status at the checkpoint level and rolls up progress to work package (WP) status across three departments — Fabrication, Shipping, and Field. By introducing checkpoint-based workflows with automatic status derivation, multi-track status display, and bulk transaction support for cutting operations, this feature replaces manual status tracking with a structured, real-time production monitoring system.
@@ -113,7 +115,7 @@ Today, fabrication shops lack granular visibility into where assemblies sit with
 
 **Multi-Track Status Display (P0)**
 
-- **REQ-12:** The system shall display WP status as three separate tracks — Fabrication, Shipping, and Field — rather than a single unified status.
+- **REQ-12:** The system shall display WP status as three separate tracks — Fabrication, Shipping, and Field — rather than a single unified status, on office work package views (`/work-packages` table and prioritization board).
 - **REQ-13:** Each track status shall be represented by a color-coded chip: **gray** (Not Started), **yellow** (In Progress), **green** (Complete).
 - **REQ-14:** A "three dots" progress indicator shall appear on a WP once any assembly within it has departed the queue of its first checkpoint.
 
@@ -131,6 +133,8 @@ Today, fabrication shops lack granular visibility into where assemblies sit with
 - **REQ-21:** Bulk cutting completion shall automatically update the cutting checkpoint status for all affected assemblies within the WP.
 
 **Hold Management (P1)**
+
+> **Hold ownership:** [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md) defines *when and how* hold is applied. This FRD defines checkpoint behavior while on hold and office UI indicators (exclamation mark on WP, multi-track chip styling). [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md) defines shop kanban hold counts in red.
 
 - **REQ-22:** The system shall support placing an individual assembly on hold, independently of its current checkpoint position and workflow stage.
 - **REQ-23:** An assembly on hold shall retain its current checkpoint position; hold status shall not alter the assembly's place in the workflow.

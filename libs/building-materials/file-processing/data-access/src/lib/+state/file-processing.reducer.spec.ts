@@ -1347,5 +1347,29 @@ describe('FileProcessing Reducer', () => {
       expect(result.addedCalculationRows).toEqual([calc2]);
       expect(result.dismissedCalculationFields).toEqual([]);
     });
+
+    it('should not add duplicate entries to dismissedCalculationFields', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        dismissedCalculationFields: ['ExistingField'],
+      };
+      const action = FileProcessingActions.removeCalculationRow({ targetField: 'ExistingField' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.dismissedCalculationFields).toEqual(['ExistingField']);
+    });
+
+    it('should return unchanged state when field is already dismissed', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        dismissedCalculationFields: ['DismissedField', 'AnotherField'],
+      };
+      const action = FileProcessingActions.removeCalculationRow({ targetField: 'DismissedField' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result).toBe(previousState);
+    });
   });
 });

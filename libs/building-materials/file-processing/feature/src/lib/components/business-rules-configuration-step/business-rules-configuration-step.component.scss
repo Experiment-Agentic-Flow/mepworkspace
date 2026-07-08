@@ -228,6 +228,14 @@
       }
     }
 
+    &.pk-disabled {
+      cursor: not-allowed;
+
+      &:hover .pk-icon-wrapper {
+        background-color: transparent;
+      }
+    }
+
     &.pk-assigned .pk-icon-wrapper {
       background-color: $col_blue;
 
@@ -241,4 +249,10 @@
       cursor: default;
     }
   }
+}
+
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+::ng-deep .pk-disabled-tooltip {
+  white-space: nowrap;
+  max-width: none;
 }

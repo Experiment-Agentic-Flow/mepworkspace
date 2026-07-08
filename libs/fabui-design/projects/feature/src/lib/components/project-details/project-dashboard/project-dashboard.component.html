@@ -189,7 +189,7 @@
                 </div>
                 @for (model of newSectionModels(); track model.id) {
                   <ng-container
-                    *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
+                    *ngTemplateOutlet="modelRow; context: { $implicit: model }"
                   ></ng-container>
                 }
               </div>
@@ -246,7 +246,7 @@
                   </div>
                   @for (model of newSectionModels(); track model.id) {
                     <ng-container
-                      *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
+                      *ngTemplateOutlet="modelRow; context: { $implicit: model }"
                     ></ng-container>
                   }
                 }
@@ -272,14 +272,14 @@
                   <div class="models-subsection-label">New version available ({{ outdatedCorsaModels().length }})</div>
                   @for (model of outdatedCorsaModels(); track model.id) {
                     <ng-container
-                      *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: true }"
+                      *ngTemplateOutlet="modelRow; context: { $implicit: model }"
                     ></ng-container>
                   }
                 </div>
               }
               @for (model of regularCorsaModels(); track model.id) {
                 <ng-container
-                  *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: true }"
+                  *ngTemplateOutlet="modelRow; context: { $implicit: model }"
                 ></ng-container>
               }
             </div>
@@ -308,7 +308,7 @@
               @if (!otherSectionCollapsed()) {
                 @for (model of otherSectionModels(); track model.id) {
                   <ng-container
-                    *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
+                    *ngTemplateOutlet="modelRow; context: { $implicit: model }"
                   ></ng-container>
                 }
               }
@@ -317,7 +317,7 @@
         }
       </div>
 
-      <ng-template #modelRow let-model let-showBadge="showBadge">
+      <ng-template #modelRow let-model>
         <div class="model-row" [class.clickable]="showViewer3d()" (click)="onOpenModel(model)">
           <div class="model-icon" [class.has-thumbnail]="model.thumbnailUrl">
             @if (model.thumbnailUrl) {
@@ -331,12 +331,6 @@
           <div class="model-details">
             <div class="model-name-row">
               <span class="model-name">{{ model.name }}</span>
-              @if (showBadge) {
-                @let badge = getClassificationBadge(model);
-                @if (badge) {
-                  <span class="model-badge" [class.model-badge--ref]="badge === 'REF'">{{ badge }}</span>
-                }
-              }
             </div>
             <div class="model-meta">{{ formatFileSize(model.size) }} &bull; Trimble Connect</div>
           </div>

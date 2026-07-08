@@ -21,30 +21,6 @@
             </div>
           </div>
         </div>
-        <!-- single list with search - disabled for now, use comboboxes below for flat lists
-        <ng-container *ngIf="listNames.length == 1">
-          <div class="row">
-            <div class="col pl-3 pr-3 pb-3">
-              <div class="p-0">
-                <div class="p-0">
-                  <input class="w-100 p-2" type="text" [placeholder]="placeholders && placeholders.length ? placeholders[0] : 'Select or search'"/>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col p-3">
-              <div class="p-0" style="background-color:white; max-height: 500px; overflow-y: auto;">
-                <ng-container *ngFor="let choice of lists[l]; let i = index">
-                  <div class="p-2" [id]="'choose-box-choice' + i" (click)="choiceSelected(l, i)" style="cursor: pointer;">
-                    {{choice}}
-                  </div>
-                </ng-container>
-              </div>
-            </div>
-          </div>
-        </ng-container>
-        -->
         <!-- multiple lists in comboboxes -->
         @if (listNames.length > 0) {
           <div class="row">

@@ -493,6 +493,63 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     });
   });
 
+  describe('calculationRows() — canTogglePk', () => {
+    it('should set canTogglePk to true for server rows that have source fields and primaryKeyEligible is true', async () => {
+      const { component: c } = await setupComponent(
+        [
+          {
+            targetField: 'GTIN',
+            dataType: 'string',
+            sourceFields: [{ name: 'UPC', sampleValues: [] }],
+            formula: null,
+            isPrimaryKey: false,
+          },
+        ],
+        { targetFields$: of([{ name: 'GTIN', dataType: 'string', required: false, primaryKeyEligible: true }]) }
+      );
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.canTogglePk).toBe(true);
+    });
+
+    it('should set canTogglePk to false for server rows that have source fields but primaryKeyEligible is false', async () => {
+      const { component: c } = await setupComponent(
+        [
+          {
+            targetField: 'GTIN',
+            dataType: 'string',
+            sourceFields: [{ name: 'UPC', sampleValues: [] }],
+            formula: null,
+            isPrimaryKey: false,
+          },
+        ],
+        { targetFields$: of([{ name: 'GTIN', dataType: 'string', required: false, primaryKeyEligible: false }]) }
+      );
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.canTogglePk).toBe(false);
+    });
+
+    it('should set canTogglePk to false for server rows with no source fields', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'EMPTY', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ]);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'EMPTY')!;
+      expect(row.canTogglePk).toBe(false);
+    });
+
+    it('should set canTogglePk to false for added rows', async () => {
+      const addedCalculationRows$ = of([
+        { targetField: 'NEW_FIELD', dataType: 'string', sourceFields: [], formula: null },
+      ] as FileCalculation[]);
+      const { component: c } = await setupComponent([], { addedCalculationRows$ });
+
+      const row = c.calculationRows().find((r) => r.targetField === 'NEW_FIELD')!;
+      expect(row.canTogglePk).toBe(false);
+    });
+  });
+
   describe('isContinueDisabled() — pending rows', () => {
     it('should be true when required rule rows exist even when a PK is assigned', async () => {
       const calcWithRequiredRule: CalcWithPk[] = [
@@ -627,16 +684,17 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('addTargetField()', () => {
-    it('should render added rows with isPending true and isPrimaryKey false', async () => {
+    it('should add a row with isPending true, isPrimaryKey false, and canTogglePk false', async () => {
       const addedCalculationRows$ = of([
         { targetField: 'NEW_FIELD', dataType: 'string', sourceFields: [], formula: null },
       ] as FileCalculation[]);
-      const { component: c } = await setupComponent(mockCalculations, { addedCalculationRows$ });
+      const { component: c } = await setupComponent([], { addedCalculationRows$ });
 
       const row = c.calculationRows().find((r) => r.targetField === 'NEW_FIELD');
       expect(row).toBeDefined();
       expect(row!.isPending).toBe(true);
       expect(row!.isPrimaryKey).toBe(false);
+      expect(row!.canTogglePk).toBe(false);
     });
 
     it('should call addCalculationRow multiple times independently', async () => {
@@ -1337,7 +1395,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       expect(component.canDeactivate()).toBe(true);
     });
 
-    it('should return window.confirm result when hasBusinessRulesChanged is true', async () => {
+    it('should return Observable and open modal when hasBusinessRulesChanged is true', async () => {
       TestBed.resetTestingModule();
       const hasBusinessRulesChanged$ = of(true);
       await TestBed.configureTestingModule({
@@ -1393,11 +1451,81 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       const testComponent = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      jest.spyOn(window, 'confirm').mockReturnValue(true);
-      expect(testComponent.canDeactivate()).toBe(true);
+      const result = testComponent.canDeactivate();
+      expect(typeof result).not.toBe('boolean');
 
-      jest.spyOn(window, 'confirm').mockReturnValue(false);
-      expect(testComponent.canDeactivate()).toBe(false);
+      // Simulate user confirming to leave
+      let emittedValue: boolean | undefined;
+      (result as Observable<boolean>).subscribe((value) => {
+        emittedValue = value;
+      });
+      testComponent.onLeaveConfirmation(true);
+      expect(emittedValue).toBe(true);
+    });
+
+    it('should emit false from Observable when user cancels leaving', async () => {
+      TestBed.resetTestingModule();
+      const hasBusinessRulesChanged$ = of(true);
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          {
+            provide: FileProcessingFacade,
+            useValue: {
+              calculations$: of([]),
+              getCalculations: jest.fn(),
+              togglePrimaryKey: jest.fn(),
+              getCalculationsSuccess$: EMPTY,
+              getCalculationsFailure$: EMPTY,
+              getCalculationChanges: jest.fn(),
+              getCalculationChangesSuccess$: EMPTY,
+              getCalculationChangesFailure$: EMPTY,
+              confirmCalculationsSuccess$: EMPTY,
+              confirmCalculationsFailure$: EMPTY,
+              calculationChanges$: of(null),
+              primaryKeyTargetFields$: of([]),
+              targetFields$: of([]),
+              setPendingCalculationFields: jest.fn(),
+              getTargetFields: jest.fn(),
+              fileProcessingJob$: of(null),
+              addedCalculationRows$: of([]),
+              dismissedCalculationFields$: of([]),
+              saveAndConfirmCalculations: jest.fn(),
+              saveAndConfirmCalculationsSuccess$: EMPTY,
+              saveAndConfirmCalculationsFailure$: EMPTY,
+              saveCalculationsFailure$: EMPTY,
+              saveCalculationsSuccess$: EMPTY,
+              hasBusinessRulesChanged$,
+              addCalculationRow: jest.fn(),
+              removeCalculationRow: jest.fn(),
+              saveCalculations: jest.fn(),
+              confirmCalculations: jest.fn(),
+            },
+          },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const result = testComponent.canDeactivate();
+      let emittedValue: boolean | undefined;
+      (result as Observable<boolean>).subscribe((value) => {
+        emittedValue = value;
+      });
+      testComponent.onLeaveConfirmation(false);
+      expect(emittedValue).toBe(false);
     });
 
     afterEach(() => {

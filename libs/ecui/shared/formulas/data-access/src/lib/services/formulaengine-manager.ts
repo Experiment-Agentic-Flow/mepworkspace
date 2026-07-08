@@ -278,26 +278,26 @@ export class FormulaEngineManager {
     for (let ix = 0; ix < formula.variables.length; ++ix) {
       const variable = formula.variables[ix];
       const value = valueMap[variable.name];
-      if ( ! value) {
-        console.log("evaluateFormulaLocally: failed to find mayching value for " + variable.name);
-      } else {
+
+      let convertedValue = 0; // in case the variableValue is missing, we initialize to 0
+      if (value) {
         const unit = getUnitByKey(value.unit);
-        let convertedValue = value.value;
+        convertedValue = value.value;
         if (unit) {
           convertedValue = convertedValue * unit.convertMultiply / unit.convertDivide;
         }
+      }
 
-        const indexname = "@@@" + ix + "@@@";
+      const indexname = "@@@" + ix + "@@@";
 
-        while (definition.indexOf(variable.name) >= 0) {
-          definition = definition.replaceAll(variable.name, indexname);
-        }
+      while (definition.indexOf(variable.name) >= 0) {
+        definition = definition.replaceAll(variable.name, indexname);
+      }
 
-        const varRef = FormulaEngineManager.evaluationStateObjectName + "." + variable.name;
-        evaluateState[variable.name] = convertedValue;
-        while (definition.indexOf(indexname) >= 0) {
-          definition = definition.replaceAll(indexname, varRef);
-        }
+      const varRef = FormulaEngineManager.evaluationStateObjectName + "." + variable.name;
+      evaluateState[variable.name] = convertedValue;
+      while (definition.indexOf(indexname) >= 0) {
+        definition = definition.replaceAll(indexname, varRef);
       }
     }
 

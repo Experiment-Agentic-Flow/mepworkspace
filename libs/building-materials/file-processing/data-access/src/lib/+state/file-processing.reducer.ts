@@ -227,6 +227,9 @@ const reducer = createReducer(
         addedCalculationRows: state.addedCalculationRows.filter((r) => r.targetField !== targetField),
       };
     }
+    if (state.dismissedCalculationFields.includes(targetField)) {
+      return state;
+    }
     return {
       ...state,
       dismissedCalculationFields: [...state.dismissedCalculationFields, targetField],

@@ -75,11 +75,10 @@ export class ImportLayersFromLayerTemplateComponent implements OnDestroy {
     this.layersFacade.layers$
       .pipe(withLatestFrom(this.stateService.jobStyles$), take(1))
       .subscribe(([existingLayers, jobStyles]) => {
-        const existingUndeletedLayers = existingLayers.filter((layer) => !layer.deleted);
         const layersNotOnJob = this.selectedLayerTemplate.layers.filter(
           (newLayer) =>
-            !existingUndeletedLayers.some(
-              (existingLayer) => existingLayer?.nodeName?.toLocaleLowerCase() === newLayer.nodeName.toLocaleLowerCase()
+            !existingLayers.some(
+              (existingLayer) => existingLayer?.name?.toLocaleLowerCase() === newLayer.nodeName.toLocaleLowerCase()
             )
         );
 
