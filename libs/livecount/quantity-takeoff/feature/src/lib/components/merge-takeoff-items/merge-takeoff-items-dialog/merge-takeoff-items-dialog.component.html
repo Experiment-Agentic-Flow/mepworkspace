@@ -1,0 +1,25 @@
+<div class="merge-takeoff-items-dialog-container" *transloco="let t; read: 'quantityTakeoffFeature.mergeTakeoff'">
+  <div class="merge-takeoff-items-body">
+    <p class="merge-takeoff-items-description">{{ t('description') }}</p>
+    <strong class="merge-takeoff-items-into-label">{{ t('mergeInto') }}</strong>
+  </div>
+  <div class="merge-takeoff-items-footer">
+    <button
+      id="cancelButton"
+      type="button"
+      class="theme-button-secondary merge-takeoff-items-cancel-button"
+      (click)="onCancel()"
+    >
+      {{ t('cancel') }}
+    </button>
+    <button
+      id="submitButton"
+      type="submit"
+      class="theme-button-primary merge-takeoff-items-submit-button"
+      (click)="onMerge()"
+      disabled
+    >
+      {{ t('merge') }}
+    </button>
+  </div>
+</div>

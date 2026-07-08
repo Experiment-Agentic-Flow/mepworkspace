@@ -1,4 +1,4 @@
-import { StatusEnum } from '@hcworkspace/admin-assist-portal/branch-search/feature';
+import { StatusEnum } from '@hcworkspace/admin-assist-portal/shared/model';
 import { CompanyStatusFormatPipe } from './company-status.pipe'
 
 describe('CompanyStatusFormatPipe', () => {

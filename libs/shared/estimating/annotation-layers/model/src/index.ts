@@ -1,3 +1,5 @@
+export * from './lib/models/layer';
+export * from './lib/models/layer-requests';
 export * from './lib/models/layerNode';
 export * from './lib/models/layerNodeChange';
 export * from './lib/models/layerTemplate';
