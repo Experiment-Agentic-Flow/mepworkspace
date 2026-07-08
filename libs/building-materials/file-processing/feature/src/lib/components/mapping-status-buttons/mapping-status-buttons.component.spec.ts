@@ -84,9 +84,9 @@ describe('MappingStatusButtonsComponent', () => {
     });
   });
 
-  describe('unmappedRequiredCount getter', () => {
+  describe('unmappedRequiredCount computed', () => {
     it('should return 0 when unmappedRequiredFields is empty', () => {
-      expect(component.unmappedRequiredCount).toBe(0);
+      expect(component.unmappedRequiredCount()).toBe(0);
     });
 
     it('should return the count of unmapped required fields', () => {
@@ -94,7 +94,7 @@ describe('MappingStatusButtonsComponent', () => {
       fixture.componentRef.setInput('unmappedRequiredFields', fields);
       fixture.detectChanges();
 
-      expect(component.unmappedRequiredCount).toBe(3);
+      expect(component.unmappedRequiredCount()).toBe(3);
     });
   });
 

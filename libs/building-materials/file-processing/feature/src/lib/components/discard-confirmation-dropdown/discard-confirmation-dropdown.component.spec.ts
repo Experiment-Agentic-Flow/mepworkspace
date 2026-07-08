@@ -50,9 +50,9 @@ describe('DiscardConfirmationDropdownComponent', () => {
     });
   });
 
-  describe('message getter', () => {
+  describe('message computed', () => {
     it('should return cancel message when variant is "cancel"', () => {
-      expect(component.message).toBe(
+      expect(component.message()).toBe(
         'Are you sure you want to cancel? All entered data will be discarded.'
       );
     });
@@ -61,7 +61,7 @@ describe('DiscardConfirmationDropdownComponent', () => {
       fixture.componentRef.setInput('variant', 'back' as DiscardDropdownVariant);
       fixture.detectChanges();
 
-      expect(component.message).toBe(
+      expect(component.message()).toBe(
         'Are you sure you want to go back? All entered data will be discarded.'
       );
     });

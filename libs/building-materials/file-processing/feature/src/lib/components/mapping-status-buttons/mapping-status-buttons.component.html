@@ -49,7 +49,7 @@
     >
       <button class="status-btn status-warning">
         <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
-        <span>{{ unmappedRequiredCount }} required field(s) unmapped</span>
+        <span>{{ unmappedRequiredCount() }} required field(s) unmapped</span>
       </button>
 
       @if (isRequiredFieldsPopupOpen()) {
