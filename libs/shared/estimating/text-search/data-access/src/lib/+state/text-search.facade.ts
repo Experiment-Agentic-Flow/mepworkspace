@@ -28,9 +28,10 @@ export class TextSearchFacade {
    * @param drawingId  Client-side drawing id (for state correlation).
    * @param fileKey    Drawing.pngPath — the key used to query the OCR search endpoint.
    * @param query      Text to search for.
+   * @param pdfPath    Drawing.pdfPath — forwarded for extraction when available.
    */
-  searchDrawing(drawingId: string, fileKey: string, query: string): Observable<FileSearchMatch[]> {
-    this.store.dispatch(TextSearchActions.searchDrawing({ drawingId, fileKey, query }));
+  searchDrawing(drawingId: string, fileKey: string, query: string, pdfPath?: string | null): Observable<FileSearchMatch[]> {
+    this.store.dispatch(TextSearchActions.searchDrawing({ drawingId, fileKey, pdfPath, query }));
     return this.store.select(textSearchQuery.getTextSearchStatus).pipe(
       filter((status) => status === 'success' || status === 'failure'),
       take(1),

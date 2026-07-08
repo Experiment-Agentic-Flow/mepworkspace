@@ -21,6 +21,14 @@
   width: 528px;
 }
 
+.search-text-main-content {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
 .search-text-section {
   display: inline-flex;
   align-items: center;
@@ -234,6 +242,7 @@
   padding: 0;
   flex-shrink: 0;
   margin-left: 7px;
+  position: relative;
 
   &::before {
     font-size: 24px;
@@ -247,6 +256,27 @@
   &:focus-visible {
     outline: 2px solid $col_blue_light;
     outline-offset: 2px;
+  }
+
+  &[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    padding: 8px 12px;
+    background: $col_neutral_gray_10;
+    color: $col_neutral_white;
+    font-size: 12px;
+    border-radius: 4px;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  &[data-tooltip]:hover::after {
+    opacity: 1;
+    visibility: visible;
   }
 }
 
@@ -264,6 +294,32 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.search-all-drawings-analysis-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  color: $col_neutral_gray_6;
+  font-size: 13px;
+  border-bottom: 1px solid $col_neutral_gray_1;
+}
+
+.search-all-drawings-analysis-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid $col_neutral_gray_2;
+  border-top-color: $col_blue_light;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.search-all-drawings-analysis-text {
+  white-space: nowrap;
 }
 
 .search-all-drawings-filter-wrapper {
@@ -405,4 +461,45 @@
   font-weight: $font-weight-bold;
   color: $col_neutral_gray_6;
   flex-shrink: 0;
+}
+
+.search-text-extraction-overlay {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 2px;
+  bottom: 2px;
+  background: rgba($col_neutral_white, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  z-index: 100;
+}
+
+.search-text-extraction-message {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: left;
+}
+
+.search-text-extraction-spinner {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid $col_neutral_gray_2;
+  border-top-color: $col_blue_light;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.search-text-extraction-text {
+  font-size: 14px;
+  font-weight: $font-weight-regular;
+  color: $col_neutral_gray_8;
+  white-space: nowrap;
+  user-select: none;
 }
