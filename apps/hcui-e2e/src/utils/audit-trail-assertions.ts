@@ -28,6 +28,12 @@ export type AuditTrailGridLike = {
     description: string,
     fields: readonly string[]
   ) => Promise<Record<string, string> | null>;
+  snapshotAllAssemblyDetailRows: () => Promise<
+    ReadonlyArray<{
+      readonly itemDescription: string;
+      readonly cells: Readonly<Record<string, string>>;
+    }>
+  >;
 };
 
 /**
@@ -193,13 +199,22 @@ export async function assertRowFieldValuesForDescription(
  * ─────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Whitespace-normalised comparison helper. Mirrors
- * `AuditTrailGridPage.normalizeCellText` without importing that class,
- * keeping this module free of circular-import risk.
+ * Whitespace-normalised comparison helper. Canonical single source of truth
+ * for the `value.replace(/\s+/g, " ").trim()` contract.
+ * `AuditTrailGridPage.normalizeCellText` delegates here — import this
+ * function directly rather than reaching into the page object.
  */
-function normalizeCellText(value: string): string {
+export function normalizeCellText(value: string): string {
   return value.replace(/\s+/g, " ").trim();
 }
+
+/**
+ * Maximum absolute difference tolerated when comparing an API numeric value
+ * to a grid cell's parsed number. Applied in both {@link verifyRowAgainstApi}
+ * and {@link looksLikeNullOrZero} so a single change here adjusts the
+ * entire module's numeric tolerance contract.
+ */
+const NUMERIC_TOLERANCE = 0.005;
 
 /** Comparison diff entry produced by {@link verifyRowAgainstApi}. */
 export interface FieldDiff {
@@ -253,7 +268,7 @@ function looksLikeNullOrZero(text: string): boolean {
   if (text === "") return true;
   const stripped = text.replace(/,/g, "");
   const num = Number(stripped);
-  return Number.isFinite(num) && Math.abs(num) < 0.005;
+  return Number.isFinite(num) && Math.abs(num) < NUMERIC_TOLERANCE;
 }
 
 /** Options accepted by {@link verifyRowAgainstApi}. */
@@ -320,7 +335,6 @@ export async function verifyRowAgainstApi(
     flatApi[field] = deriveFn(apiRecord);
   }
 
-  const TOLERANCE = 0.005;
   let lastDiscoveredFields: readonly string[] = [];
   let lastEligibleFields: readonly string[] = [];
   let lastComparedFields: readonly string[] = [];
@@ -395,13 +409,13 @@ export async function verifyRowAgainstApi(
             const cellNum = stripped === "" ? 0 : Number(stripped);
             if (
               !Number.isFinite(cellNum) ||
-              Math.abs(apiValue - cellNum) > TOLERANCE
+              Math.abs(apiValue - cellNum) > NUMERIC_TOLERANCE
             ) {
               diffs.push({
                 field,
                 apiValue,
                 cellText: cellNorm,
-                reason: `number-mismatch (tolerance=${TOLERANCE})`,
+                reason: `number-mismatch (tolerance=${NUMERIC_TOLERANCE})`,
               });
             }
             comparedThisIteration.push(field);
@@ -439,5 +453,128 @@ export async function verifyRowAgainstApi(
       `[${[...skipFields].join(", ")}]. ` +
       `Compared fields: ${lastComparedFields.join(", ")}.`
   );
+}
+
+/* ─── Shared assembly detail-children verifier ───────────────────────────────
+ * Extracted from graphical-assembly-takeoff.spec.ts, trimble-assemblies-
+ * drilldown-takeoff.spec.ts, and graphical-assemblies-drilldown-takeoff.spec.ts
+ * where the lengthCountDerivations / detailSkipFields / per-child loop were
+ * verbatim across all three (only the contextLabel differed).
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Derived-field map for the assembly DETAIL grid's `length` and `count` columns.
+ * These are not direct API fields — the column definition computes them from
+ * `measureType + quantity` per row, verified against
+ * `takeoff-audit-trail-assembly-detail-grid-column-definition.ts:85-102`.
+ */
+export const ASSEMBLY_DETAIL_LENGTH_COUNT_DERIVATIONS: Record<
+  string,
+  (api: Record<string, unknown>) => unknown
+> = {
+  length: (api) => {
+    const m =
+      typeof api.measureType === "string" ? api.measureType.toLowerCase() : "";
+    return m === "length" && typeof api.quantity === "number"
+      ? api.quantity
+      : null;
+  },
+  count: (api) => {
+    const m =
+      typeof api.measureType === "string" ? api.measureType.toLowerCase() : "";
+    return m === "count" && typeof api.quantity === "number"
+      ? api.quantity
+      : null;
+  },
+};
+
+/**
+ * Fields to skip during detail-row dynamic verification.
+ * `catalog` uses a source-cell template (icon + localised label),
+ * `priceOrigin` is a boolean checkbox, and `drawingId` is a
+ * lookup-resolved display name — none are readable via `.innerText()`.
+ */
+export const ASSEMBLY_DETAIL_SKIP_FIELDS: ReadonlySet<string> = new Set([
+  "catalog",
+  "priceOrigin",
+  "drawingId",
+]);
+
+/** Options accepted by {@link verifyAssemblyDetailChildren}. */
+export interface AssemblyDetailChildrenOpts {
+  readonly auditTrail: AuditTrailGridLike;
+  /**
+   * Children array from the API response (create POST or expansion GET).
+   * Each element is verified positionally against the DOM detail row at the
+   * same index.
+   */
+  readonly children: readonly Record<string, unknown>[];
+  /** Label prefix used in all per-child `verifyRowAgainstApi` contextLabels. */
+  readonly contextLabel: string;
+}
+
+/**
+ * Snapshot → positional-cardinality-guard → per-child positional verification
+ * for the assembly detail expansion grid.
+ *
+ * Shared across all assembly takeoff specs that use the detail-grid
+ * verification pattern. Callers are responsible for expanding the parent row
+ * and confirming the detail grid is visible before calling this function.
+ */
+export async function verifyAssemblyDetailChildren(
+  opts: AssemblyDetailChildrenOpts
+): Promise<void> {
+  const { auditTrail, children, contextLabel } = opts;
+
+  const detailSnapshot = await auditTrail.snapshotAllAssemblyDetailRows();
+
+  // Positional cardinality guard — surface API/DOM count mismatch before the
+  // per-row loop misaligns rows silently.
+  expect(
+    detailSnapshot.length,
+    `[${contextLabel}] Positional cardinality mismatch — API returned ` +
+      `${children.length} children but the detail grid rendered ` +
+      `${detailSnapshot.length} rows. If the API is the source of truth, ` +
+      `either the grid filtered/grouped some rows (a product bug) or the ` +
+      `snapshot helper missed rows below the bottom of the virtualised ` +
+      `viewport (check snapshotAllAssemblyDetailRows's scroll-sweep loop).`
+  ).toBe(children.length);
+
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i];
+    const domRow = detailSnapshot[i];
+
+    const childDescription =
+      typeof child.itemDescription === "string" ? child.itemDescription : "";
+    expect(
+      childDescription,
+      `[${contextLabel}] API child at index ${i} is missing an ` +
+        `itemDescription. id=${JSON.stringify(child.id)}`
+    ).toBeTruthy();
+
+    // Positional sanity: DOM row at index i must describe the same item as
+    // API child at index i. Sort-order drift surfaces here as a one-line
+    // diagnostic rather than N confusing per-field diffs.
+    const expectedDescription = normalizeCellText(childDescription);
+    expect(
+      domRow.itemDescription,
+      `[${contextLabel}:child[${i}]] Positional description mismatch — ` +
+        `detail grid row ${i} renders "${domRow.itemDescription}" but ` +
+        `API child ${i} has "${expectedDescription}".`
+    ).toBe(expectedDescription);
+
+    await verifyRowAgainstApi({
+      auditTrail,
+      apiRecord: child,
+      scope: "detail",
+      rowIdentifierValue: childDescription,
+      preSnapshotCells: domRow.cells,
+      skipFields: ASSEMBLY_DETAIL_SKIP_FIELDS,
+      derivedFields: ASSEMBLY_DETAIL_LENGTH_COUNT_DERIVATIONS,
+      contextLabel: `${contextLabel}:child[index=${i},id=${
+        typeof child.id === "string" ? child.id : "?"
+      }]`,
+    });
+  }
 }
 

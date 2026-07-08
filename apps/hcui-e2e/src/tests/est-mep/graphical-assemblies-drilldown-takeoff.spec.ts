@@ -10,7 +10,11 @@ import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
-import { verifyRowAgainstApi } from "../../utils/audit-trail-assertions";
+import {
+  normalizeCellText,
+  verifyAssemblyDetailChildren,
+} from "../../utils/audit-trail-assertions";
+import { CELL_DISPLAY_VALUE_TIMEOUT_MS } from "../../utils/timeouts";
 
 
 /**
@@ -306,60 +310,16 @@ test.describe("HON-38514 — Graphical Assemblies Drilldown Takeoff (UI)", () =>
       //   • catalog         === "Trimble Assemblies"
       //   • count           === seedCount
       //   • drawingId is non-empty and NOT "No drawing"
-      const findParentRowIndex = async (): Promise<number> => {
-        const normalize = AuditTrailGridPage.normalizeCellText;
-        // Atomic per-row read — four separate allInnerTexts() calls create a
-        // TOCTOU gap where DevExtreme can re-render between reads, causing the
-        // description at index i to no longer correspond to the catalog at
-        // index i. evaluateAll reads all four fields from each row in a single
-        // browser-side pass, closing that window.
-        const rows = await auditTrail.grid
-          .locator(".dx-data-row")
-          .evaluateAll((rowEls: Element[]) =>
-            rowEls.map((row) => ({
-              description: (
-                row
-                  .querySelector('[data-test-field="itemDescription"]')
-                  ?.textContent ?? ""
-              ).trim(),
-              catalog: (
-                row
-                  .querySelector('[data-test-field="catalog"]')
-                  ?.textContent ?? ""
-              ).trim(),
-              count: (
-                row
-                  .querySelector('[data-test-field="count"]')
-                  ?.textContent ?? ""
-              ).trim(),
-              drawingId: (
-                row
-                  .querySelector('[data-test-field="drawingId"]')
-                  ?.textContent ?? ""
-              ).trim(),
-            }))
-          );
-
-        for (let i = rows.length - 1; i >= 0; i--) {
-          const description = normalize(rows[i].description);
-          const catalog = normalize(rows[i].catalog);
-          const drawingId = normalize(rows[i].drawingId);
-          const count =
-            rows[i].count === "" ? 0 : Number(rows[i].count.replace(/,/g, ""));
-
-          if (
-            description === normalize(assemblyDescription) &&
-            catalog === "Trimble Assemblies" &&
-            Number.isFinite(count) &&
-            count === seedCount &&
-            drawingId !== "" &&
-            drawingId !== "No drawing"
-          ) {
-            return i;
-          }
-        }
-        return -1;
-      };
+      // Delegates to the atomic evaluateAll-based POM method — eliminates the
+      // inline 30-line closure and unifies the parent-row fingerprint logic
+      // with graphical-assembly-takeoff.spec.ts.
+      const findParentRowIndex = () =>
+        auditTrail.findParentRowIndex({
+          description: assemblyDescription,
+          catalog: "Trimble Assemblies",
+          count: seedCount,
+          requiresDrawing: true,
+        });
 
       let parentRowIndex = -1;
       await expect
@@ -402,7 +362,7 @@ test.describe("HON-38514 — Graphical Assemblies Drilldown Takeoff (UI)", () =>
           `${auditItems.length} rows. ` +
           `Last 3: ${JSON.stringify(auditItems.slice(-3), null, 0)}`
       );
-      const normalizeText = AuditTrailGridPage.normalizeCellText;
+      const normalizeText = normalizeCellText;
       for (let i = 0; i < auditItems.length; i++) {
         const item = auditItems[i] as Record<string, unknown>;
         const desc =
@@ -452,6 +412,16 @@ test.describe("HON-38514 — Graphical Assemblies Drilldown Takeoff (UI)", () =>
           `The orchestrator saga may have dropped the commit.`
       ).toBeTruthy();
 
+      // Explicit narrowing guard — TypeScript cannot narrow on expect().toBeTruthy(),
+      // so we assert here to preserve null-safety for all downstream usages.
+      if (!createdLineItemId) {
+        throw new Error(
+          "[GraphicalAssembliesDrilldownTakeoff] createdLineItemId is undefined " +
+            "after the toBeTruthy() assertion — this path is unreachable in a " +
+            "green run; the guard above would have failed first."
+        );
+      }
+
       // ── Verify drawingId displays the shared drawing name ─────────────────
       // `drawingId` is in the skip list for `verifyRowAgainstApi` (the grid
       // column uses a lookup + calculateDisplayValue that replaces the UUID
@@ -474,11 +444,11 @@ test.describe("HON-38514 — Graphical Assemblies Drilldown Takeoff (UI)", () =>
             return text.includes(sharedDrawingTakeoffEstimate.drawingName);
           },
           {
-            timeout: 15_000,
+            timeout: CELL_DISPLAY_VALUE_TIMEOUT_MS,
             message:
               `[GraphicalAssembliesDrilldownTakeoff] Parent row at DOM index ` +
               `${parentRowIndex} does not render ` +
-              `drawingId="${sharedDrawingTakeoffEstimate.drawingName}" within 15 s. ` +
+              `drawingId="${sharedDrawingTakeoffEstimate.drawingName}" within ${CELL_DISPLAY_VALUE_TIMEOUT_MS / 1_000} s. ` +
               `The canvas annotation may not have been linked to the drawing.`,
           }
         )
@@ -503,20 +473,12 @@ test.describe("HON-38514 — Graphical Assemblies Drilldown Takeoff (UI)", () =>
       // ── Fetch assembly contents for child row verification ────────────────
       console.log(
         `[GraphicalAssembliesDrilldownTakeoff] Fetching assembly contents ` +
-          `for assemblyLineItemId="${createdLineItemId!}" ...`
+          `for assemblyLineItemId="${createdLineItemId}" ...`
       );
       const expansionChildren = (await estimatesApi.getAssemblyContents(
         estimateId,
-        createdLineItemId!
-      )) as readonly {
-        readonly id?: unknown;
-        readonly itemDescription?: unknown;
-        readonly catalogNumber?: unknown;
-        readonly sizeString?: unknown;
-        readonly manufacturer?: unknown;
-        readonly measureType?: unknown;
-        readonly quantity?: unknown;
-      }[];
+        createdLineItemId
+      )) as readonly Record<string, unknown>[];
 
       expect(
         Array.isArray(expansionChildren),
@@ -527,108 +489,21 @@ test.describe("HON-38514 — Graphical Assemblies Drilldown Takeoff (UI)", () =>
       expect(
         expansionChildren.length,
         `[GraphicalAssembliesDrilldownTakeoff] Expansion GET returned zero ` +
-          `children for assemblyLineItemId="${createdLineItemId!}". ` +
+          `children for assemblyLineItemId="${createdLineItemId}". ` +
           `Every Trimble assembly in the catalog has at least one component — ` +
           `a zero-length children array indicates a server-side regression.`
       ).toBeGreaterThan(0);
 
-      // ── Child row derived-field map ───────────────────────────────────────
-      // The detail grid's `length` and `count` columns are NOT direct API fields.
-      // The column definition computes them per row from `measureType + quantity`:
-      //   length = measureType === "Length" ? quantity : null
-      //   count  = measureType === "Count"  ? quantity : null
-      // Verified against
-      // `takeoff-audit-trail-assembly-detail-grid-column-definition.ts:85-102`.
-      // Mirrors trimble-assemblies-drilldown-takeoff.spec.ts (HON-38420).
-      const lengthCountDerivations: Record<
-        string,
-        (api: Record<string, unknown>) => unknown
-      > = {
-        length: (api) => {
-          const m =
-            typeof api.measureType === "string"
-              ? api.measureType.toLowerCase()
-              : "";
-          return m === "length" && typeof api.quantity === "number"
-            ? api.quantity
-            : null;
-        },
-        count: (api) => {
-          const m =
-            typeof api.measureType === "string"
-              ? api.measureType.toLowerCase()
-              : "";
-          return m === "count" && typeof api.quantity === "number"
-            ? api.quantity
-            : null;
-        },
-      };
-
-      // Skip set for child rows: `catalog` renders via a source-cell template
-      // (icon + localised label), `priceOrigin` is a boolean checkbox,
-      // `drawingId` is a lookup-derived display name. These three are
-      // untextable via `.innerText()`. Matches HON-38420.
-      const detailSkipFields = new Set(["catalog", "priceOrigin", "drawingId"]);
-
-      // Snapshot all detail rows positionally before the per-row loop.
-      // Positional pairing (API index i ↔ DOM index i) is correct for
-      // assemblies with duplicate-description components — description-based
-      // lookups would silently collapse duplicates onto the first occurrence.
-      const detailSnapshot = await auditTrail.snapshotAllAssemblyDetailRows();
-
-      // Positional cardinality guard — surface API/DOM count mismatch before
-      // the per-row loop misaligns rows silently.
-      expect(
-        detailSnapshot.length,
-        `[GraphicalAssembliesDrilldownTakeoff] Positional cardinality mismatch — ` +
-          `expansion GET returned ${expansionChildren.length} children but the ` +
-          `detail grid rendered ${detailSnapshot.length} rows.`
-      ).toBe(expansionChildren.length);
-
-      // Per-child dynamic verification against the expansion GET response.
-      // Mirrors trimble-assemblies-drilldown-takeoff.spec.ts step 9.
-      for (let i = 0; i < expansionChildren.length; i++) {
-        const child = expansionChildren[i];
-        const domRow = detailSnapshot[i];
-
-        const childDescription =
-          typeof child.itemDescription === "string"
-            ? child.itemDescription
-            : "";
-        expect(
-          childDescription,
-          `[GraphicalAssembliesDrilldownTakeoff] Expansion GET item at index ` +
-            `${i} is missing an itemDescription. ` +
-            `id=${JSON.stringify(child.id)}`
-        ).toBeTruthy();
-
-        // Positional sanity: DOM row at index i must describe the same item
-        // as API child at index i. Sort-order drift surfaces here as a
-        // one-line diagnostic rather than N confusing per-field diffs.
-        const expectedDescription =
-          AuditTrailGridPage.normalizeCellText(childDescription);
-        expect(
-          domRow.itemDescription,
-          `[GraphicalAssembliesDrilldownTakeoff:child[${i}]] Positional ` +
-            `description mismatch — detail grid row ${i} renders ` +
-            `"${domRow.itemDescription}" but API child ${i} has ` +
-            `"${expectedDescription}".`
-        ).toBe(expectedDescription);
-
-        await verifyRowAgainstApi({
-          auditTrail,
-          apiRecord: child as unknown as Record<string, unknown>,
-          scope: "detail",
-          rowIdentifierValue: childDescription,
-          preSnapshotCells: domRow.cells,
-          skipFields: detailSkipFields,
-          derivedFields: lengthCountDerivations,
-          contextLabel:
-            `GraphicalAssembliesDrilldownTakeoff:child[index=${i},id=${
-              typeof child.id === "string" ? child.id : "?"
-            }]`,
-        });
-      }
+      // ── Child row verification (Comment 8: extracted to shared helper) ───
+      // lengthCountDerivations, detailSkipFields, and the per-child positional
+      // verification loop are shared with graphical-assembly-takeoff.spec.ts
+      // and trimble-assemblies-drilldown-takeoff.spec.ts via the exported
+      // verifyAssemblyDetailChildren helper in audit-trail-assertions.ts.
+      await verifyAssemblyDetailChildren({
+        auditTrail,
+        children: expansionChildren,
+        contextLabel: "GraphicalAssembliesDrilldownTakeoff",
+      });
 
       // ── Step 7: Happy-path explicit delete ────────────────────────────────
       // Calling deleteLineItems here proves the delete API works and clears
