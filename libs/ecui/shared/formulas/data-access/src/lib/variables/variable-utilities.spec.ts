@@ -101,6 +101,19 @@ describe('VariableUtilities', () => {
       expect(result).toEqual({ errorCode: 'formulaVariableNameExists', errorArgs: {} });
     });
 
+    it('should return formulaVariableNameExists when name matches an existing name in a different case', () => {
+      const variable = new Variable();
+      const result = subject.validateName(variable, 'TEST2', [variable1, variable2], 0);
+      expect(result).toEqual({ errorCode: 'formulaVariableNameExists', errorArgs: {} });
+    });
+
+    it('should return formulaVariableNameExists when name matches an existing name ignoring surrounding whitespace', () => {
+      const variable = new Variable();
+      variable2.name = '  test2  ';
+      const result = subject.validateName(variable, 'test2', [variable1, variable2], 0);
+      expect(result).toEqual({ errorCode: 'formulaVariableNameExists', errorArgs: {} });
+    });
+
     it('should return formulaVariableNameInvalid when name starts with a number', () => {
       const variable = new Variable();
       const result = subject.validateName(variable, '5 test2', [variable1, variable2], 0);
@@ -152,6 +165,13 @@ describe('VariableUtilities', () => {
 
     it('should not count the variable being edited as a duplicate when validating its own name', () => {
       const result = subject.validateName(variable1, 'test1', [variable1, variable2], 0);
+      expect(result).toEqual({ errorCode: '', errorArgs: {} });
+    });
+
+    it('should not count the variable being edited as a duplicate when it is a clone (same id, different reference)', () => {
+      variable1.id = 'id1';
+      const clonedVariable1 = { ...variable1 };
+      const result = subject.validateName(clonedVariable1, 'test1', [variable1, variable2], 0);
       expect(result).toEqual({ errorCode: '', errorArgs: {} });
     });
   });
