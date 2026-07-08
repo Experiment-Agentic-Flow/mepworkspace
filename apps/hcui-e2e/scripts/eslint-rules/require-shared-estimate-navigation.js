@@ -39,6 +39,60 @@ function hasSharedFixtureParam(fnNode) {
   });
 }
 
+/**
+ * Walks `rootNode`, collecting the names of `allEstimatesPage.<method>()`
+ * calls that are directly reachable — i.e. not hidden inside a nested
+ * function/arrow boundary, a comment, or a string literal.
+ *
+ * @param {import('@typescript-eslint/types').TSESTree.Node} rootNode
+ * @returns {Set<string>} method names found
+ */
+function collectAllEstimatesPageCalls(rootNode) {
+  const found = new Set();
+
+  function visit(node) {
+    if (!node || typeof node !== "object") return;
+
+    // Stop at nested function boundaries — a call inside an inner function
+    // that may never be invoked should not satisfy the guard.
+    if (
+      node.type === "ArrowFunctionExpression" ||
+      node.type === "FunctionExpression" ||
+      node.type === "FunctionDeclaration"
+    ) {
+      return;
+    }
+
+    if (
+      node.type === "CallExpression" &&
+      node.callee &&
+      node.callee.type === "MemberExpression" &&
+      node.callee.object &&
+      node.callee.object.type === "Identifier" &&
+      node.callee.object.name === "allEstimatesPage" &&
+      node.callee.property &&
+      node.callee.property.type === "Identifier"
+    ) {
+      found.add(node.callee.property.name);
+    }
+
+    for (const key of Object.keys(node)) {
+      if (key === "parent") continue; // avoid ESLint circular-reference traps
+      const child = node[key];
+      if (Array.isArray(child)) {
+        for (const item of child) {
+          if (item && typeof item === "object" && item.type) visit(item);
+        }
+      } else if (child && typeof child === "object" && child.type) {
+        visit(child);
+      }
+    }
+  }
+
+  visit(rootNode);
+  return found;
+}
+
 module.exports = {
   meta: {
     type: "problem",
@@ -54,8 +108,6 @@ module.exports = {
   },
 
   create(context) {
-    const source = context.getSourceCode();
-
     return {
       CallExpression(node) {
         if (!isTestCall(node)) return;
@@ -68,10 +120,10 @@ module.exports = {
         );
         if (!fnNode || !hasSharedFixtureParam(fnNode)) return;
 
-        const bodyText = source.getText(fnNode.body);
-        const hasGoto = bodyText.includes("allEstimatesPage.goto(");
-        const hasRowWait = bodyText.includes("allEstimatesPage.waitForEstimateRow(");
-        const hasGoToEstimate = bodyText.includes("allEstimatesPage.goToEstimate(");
+        const calls = collectAllEstimatesPageCalls(fnNode.body);
+        const hasGoto = calls.has("goto");
+        const hasRowWait = calls.has("waitForEstimateRow");
+        const hasGoToEstimate = calls.has("goToEstimate");
         const missing = !hasGoto || (!hasRowWait && !hasGoToEstimate);
         if (missing) {
           context.report({ node: fnNode, messageId: "missingNav" });

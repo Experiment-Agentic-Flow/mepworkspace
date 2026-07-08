@@ -34,7 +34,7 @@ import { request as apiRequest } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 import { AUTH_FILE } from "../src/auth/constants";
-import { extractBearerToken, extractUserId, readTokenExpiry } from "../src/auth/token-helper";
+import { extractBearerToken, readTokenExpiry } from "../src/auth/token-helper";
 import { Estimates } from "../src/apis/estimates/estimates";
 import { Projects } from "../src/apis/projects/projects";
 import { purgeAutomationEstimates } from "../src/utils/purge-automation-estimates";
@@ -131,7 +131,6 @@ async function main(): Promise<void> {
   }
 
   const token = extractBearerToken(AUTH_FILE);
-  const userId = extractUserId(AUTH_FILE);
   const { estimatesBase, projectsBase } = resolveApiUrls();
 
   const ctx = await apiRequest.newContext();
