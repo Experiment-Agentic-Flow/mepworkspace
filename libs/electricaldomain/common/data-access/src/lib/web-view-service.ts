@@ -21,8 +21,9 @@ export class WebViewService {
   public postMessage(message: WebViewMessage) {
     if (window?.chrome?.webview?.postMessage) {
       window.chrome.webview.postMessage(message);
-    } 
-    else if (window?.cefSharp?.postMessage) {
+    }
+
+    if (window?.cefSharp?.postMessage) {
       window.cefSharp.postMessage(message);
     }
   }
