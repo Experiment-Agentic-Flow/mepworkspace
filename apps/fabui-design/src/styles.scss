@@ -314,6 +314,15 @@ modus-wc-side-navigation:not([expanded]) .modus-wc-menu-item-labels {
    🎛️ MODUS WEB COMPONENT SPACING OVERRIDES
    ======================================== */
 
+// The modus-wc-styles.css sets background: var(--modus-wc-color-base-page) on the
+// modus-wc-select host element, which causes the label header above the dropdown
+// to appear gray. The inner <select> retains its background via
+// modus-wc-select .modus-wc-select { background-color: ... } so the dropdown
+// control is unaffected.
+modus-wc-select {
+  background: transparent !important;
+}
+
 // Reduce label-to-input gap in the model panel project selector.
 // Global rule is required because Angular view encapsulation and
 // Stencil scoped CSS prevent component-level overrides from reaching

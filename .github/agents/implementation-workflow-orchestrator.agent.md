@@ -5,6 +5,10 @@ tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'search/t
 user-invocable: true
 disable-model-invocation: false
 handoffs:
+  - label: "Step 4: Generate Tests"
+    agent: Unit Test Generator
+    prompt: "Generate or update unit tests for the files just implemented, matching the project's existing test conventions. Achieve 100% branch/function/line/statement coverage."
+    send: false
   - label: "Step 5: Review Implementation"
     agent: Angular Reviewer
     prompt: "Review the local implementation changeset (not a PR diff). Check Nx boundaries, Angular 21+ patterns, security, and test adequacy."
@@ -42,7 +46,7 @@ Operates over: validated Spec documents in `docs/specs/{JIRA_KEY}/`, workspace c
 ## Single Source of Truth
 
 - Implementation conventions: `.github/skills/implementation-rules/SKILL.md` (canonical implementation rules)
-- Testing conventions: `.github/instructions/testing.instructions.md`
+- Testing conventions: `.github/skills/unit-testing/SKILL.md`
 - Nx patterns: `.github/skills/nx-patterns/SKILL.md`
 - Security rules: `.github/instructions/security.instructions.md`
 - Error taxonomy: `.github/skills/specs-error-handling/SKILL.md`
@@ -149,8 +153,12 @@ Backend API:   {✅ Validated | ⚠️ Override — Swagger unavailable at spec 
 6. If frontmatter fields are absent (spec not produced by `/create-specs`): log "Spec metadata not available — pre-flight skipped" and proceed.
 
 7. **Lessons Surfacing**: Load relevant lessons before the developer begins implementation.
-   - Infer the primary app from the SPEC/CONTEXT predicted file list: the app is the most frequently occurring `apps/{app}/` path prefix in the Implementation Plan's file list. If no single app dominates (e.g., a pure shared-lib change), fall back to workspace-root lessons only.
-   - Read `apps/{app}/.github/lessons.md` (if it exists for the inferred app) and `.github/lessons.md` (workspace root, if it exists). If neither file exists, skip silently.
+   - Extract all file paths from the SPEC's Implementation Plan and the CONTEXT's predicted file list, then resolve scope using this algorithm:
+     1. If more than 50% of those paths share a common `apps/{app}` prefix → app-scoped: read `apps/{app}/.github/lessons.md`.
+     2. Else if more than 50% share a common `libs/{domain}/{layer}` prefix → lib-scoped: read `libs/{domain}/{layer}/.github/lessons.md`.
+     3. Otherwise (no dominant app or lib prefix, e.g. a change spanning many unrelated libs) → fall back to workspace-root lessons only.
+   - Always also read `.github/lessons.md` (workspace root, if it exists) in addition to whichever scoped file was resolved above — cross-cutting lessons apply regardless of scope.
+   - If neither the scoped file nor the workspace-root file exists, skip silently.
    - Include any entries whose topic matches the current ticket's domain or issue type in the pre-flight output under a `### Lessons` section. If no relevant entries are found, skip the section.
 
 8. Capture `git status --porcelain` output as the pre-implementation baseline. Record in `artifacts.gitBaseline`. This is used in COMMIT to isolate files changed by this session only.
@@ -182,10 +190,27 @@ artifacts:
    - **Read both artifacts**: Use `spec.filePath` (resolved in Step 3 via `SPEC-{JIRA_KEY}*.md` glob) and `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`. Both must be read before writing any code. The SPEC's Implementation Plan links to specific sections in the CONTEXT via Markdown anchors — follow those links.
    - Validate implementation plan against existing codebase
    - Implement all changes; maintain a running list of every created/modified file
-   - Generate or update unit tests to achieve 100% coverage
-   - Run tests to confirm all pass
 
-2. **Lesson Capture** — evaluate after every IMPLEMENT iteration (including mid-run user corrections):
+2. Invoke the **Unit Test Generator** subagent (see `.github/agents/unit-test-generator.agent.md`) to generate or update unit tests for the files just implemented, achieving 100% coverage:
+
+```typescript
+const testResult = await runSubagent({
+  agentName: "Unit Test Generator",
+  description: "Generate/update tests for implementation changeset",
+  prompt: `Generate or update unit tests for the following implemented files,
+           matching the project's existing test conventions and achieving
+           100% branch/function/line/statement coverage.
+
+           changedFiles:
+           ${workflowState.artifacts.changedFiles.join('\n')}
+
+           Return: test files created/updated, and coverage result per project.`
+});
+```
+
+Run tests to confirm all pass. Add any test files the Unit Test Generator created/updated to `artifacts.changedFiles`.
+
+3. **Lesson Capture** — evaluate after every IMPLEMENT iteration (including mid-run user corrections):
 
    A **confirmed correction event** is any of the following:
    - (a) The user explicitly corrects generated code or an architecture choice mid-run.
@@ -193,10 +218,11 @@ artifacts:
    - (c) The Angular Reviewer flags a code issue and the agent accepts the fix (`reviewIterations > 0`).
    - Reviewer comments accepted without modification do NOT trigger lesson capture.
 
-   When a confirmed correction event occurs, **immediately** (before proceeding to the next step) append one lesson to the appropriate file:
-   - **App-scoped lesson**: write to `apps/{app}/.github/lessons.md` (inferred from SPEC/CONTEXT predicted file list as in PREFLIGHT). Create the file if absent.
-   - **Cross-cutting lesson** (shared lib patterns, Nx boundary rules, NgRx conventions, testing patterns, or if no single app is identifiable): write to `.github/lessons.md` at the workspace root. Create if absent.
-   - When a run touches both, write to both — the cross-cutting entry should be general, the app-scoped entry may include specifics.
+   When a confirmed correction event occurs, **immediately** (before proceeding to the next step) append one lesson to the appropriate file, using the same scope resolution as PREFLIGHT's Lessons Surfacing step:
+   - **App-scoped lesson** (>50% of changed files share an `apps/{app}` prefix): write to `apps/{app}/.github/lessons.md`. Create the file if absent.
+   - **Lib-scoped lesson** (>50% of changed files share a `libs/{domain}/{layer}` prefix, with no dominant app): write to `libs/{domain}/{layer}/.github/lessons.md`. Create the file if absent.
+   - **Cross-cutting lesson** (Nx boundary rules, NgRx conventions, testing patterns, or if no single app/lib prefix dominates): write to `.github/lessons.md` at the workspace root. Create if absent.
+   - When a run touches multiple scopes, write to each applicable file — the cross-cutting entry should be general, the app-/lib-scoped entry may include specifics.
 
    Lesson format (one paragraph max):
    ```
@@ -205,9 +231,9 @@ artifacts:
 
    Example: `**[NgRx selector in template]**: Used selector directly in component template instead of exposing it via a facade method → Always expose store state through facade methods; components must not import selectors directly.`
 
-3. Record every created/modified file in `artifacts.changedFiles`. This list must NOT include the spec file itself or any `docs/specs/` files.
+4. Record every created/modified file in `artifacts.changedFiles`. This list must NOT include the spec file itself or any `docs/specs/` files.
 
-4. Update workflow state: `currentStep: review`. Add `implement` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
+5. Update workflow state: `currentStep: review`. Add `implement` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
 
 **State Update**:
 ```yaml
@@ -454,7 +480,7 @@ No flags. Provide either an attached spec file or a Jira key (e.g. `HON-123`) to
 ## Workspace Policy References
 
 - `.github/skills/implementation-rules/SKILL.md` — canonical implementation rules (single source of truth)
-- `.github/instructions/testing.instructions.md` — test conventions (100% coverage)
+- `.github/skills/unit-testing/SKILL.md` — test conventions (100% coverage)
 - `.github/skills/nx-patterns/SKILL.md` — Nx layer boundaries
 - `.github/instructions/security.instructions.md` — security rules
 - `.github/skills/specs-error-handling/SKILL.md` — error taxonomy

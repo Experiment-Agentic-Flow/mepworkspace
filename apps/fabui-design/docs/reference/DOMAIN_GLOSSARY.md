@@ -1,7 +1,7 @@
 # Corsa Domain Glossary
 
 **Purpose:** Single source of truth for domain terminology used in Gherkin scenarios, user stories, component naming, and user-facing text.  
-**Last Updated:** March 2026  
+**Last Updated:** July 2026  
 **Source:** Corsa Unified PRD v2.0, codebase model interfaces
 
 ---
@@ -17,7 +17,10 @@
 | Model | A 3D representation of the project (IFC, Revit, Tekla) loaded into the viewer | Drawing, Design, Plan | `ProjectFile` in `projects/model` |
 | Element | A single item within a 3D model that can be selected or highlighted | Part, Piece, Object | Viewer element reference |
 | Spool | A pipe assembly, typically a sub-assembly in MEP fabrication | Pipe section, Pipe run | MEP-specific term |
-| Checkpoint | A production milestone tracked during fabrication | Step, Task, Stage | Production tracking entity |
+| Checkpoint | A shop-wide production milestone in the universal checkpoint pool; referenced by workflows and tracked per assembly at runtime | Step, Task, Stage | `Checkpoint` in `shop-floor/data-access/models/checkpoint.model.ts` |
+| Workflow | An ordered sequence of checkpoints assigned to exactly one work area; defines the production path for that bay | Flow, Process, Route | `Workflow` in `shop-floor/data-access/models/workflow.model.ts` |
+| Routing Rule | A condition (material or tag) that auto-assigns work packages to a target work area on release to shop | Assignment rule, Auto-route | `RoutingRule` in `work-packages/data-access/models/workshop.model.ts` |
+| Department | One of three fixed tracks (Fabrication, Shipping, Field) assigned to each checkpoint; drives multi-track WP status rollup | Track, Phase | `Department` type on `Checkpoint` |
 | Tenant | An organization (company) using the Corsa platform | Account, Client, Customer | Multi-tenant scope |
 
 ---
@@ -97,8 +100,10 @@ Use these exact persona names in user stories, Gherkin scenarios, and documentat
 | Term | Definition |
 |---|---|
 | Fabrication | The process of manufacturing construction components offsite |
-| Work Area | A designated zone within a fabrication shop (e.g., pipe bay, welding station) |
-| Workshop | A physical fabrication facility or shop location |
+| Work Area | A specialized bay or discipline within a workshop (e.g., Copper, Carbon Steel); has a workflow and optional routing rules | Bay, Station, Line | `WorkArea` in `work-packages/data-access/models/workshop.model.ts` |
+| Workshop | A top-level fabrication shop containing work areas (e.g., Pipe Shop, Sheet Shop) | Shop, Facility | `Workshop` in `work-packages/data-access/models/workshop.model.ts` |
+| Shop Structure | The configured hierarchy of workshops and work areas, plus routing rules | Shop setup, Workshop config | `ShopStructureService` |
+| Checkpoint Pool | The universal list of production milestones shared across all workflows | Milestone library | `CheckpointPoolService`, `SHOP_CHECKPOINTS` seed |
 | Release to Shop | The act of approving a work package for fabrication |
 | Readiness Assessment | Pre-release validation that materials, documents, and capacity are available |
 | Change Management | Process for handling design revisions and their impact on fabrication |

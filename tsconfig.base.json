@@ -224,7 +224,6 @@
         "libs/fabui-design/work-packages/data-access/src/index.ts"
       ],
       "@hcworkspace/fabui-design/work-packages/feature": ["libs/fabui-design/work-packages/feature/src/index.ts"],
-
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/common": ["libs/fabui/shared/common/index.ts"],
       "@hcworkspace/fabui/shared/common/models": ["libs/fabui/shared/common/models/index.ts"],
@@ -265,12 +264,10 @@
       "@hcworkspace/fabui/shared/settings/models": ["libs/fabui/shared/settings/models/index.ts"],
       "@hcworkspace/fabui/shared/settings/data-access": ["libs/fabui/shared/settings/data-access/src/index.ts"],
       "@hcworkspace/fabui/settings/feature": ["libs/fabui/settings/feature/src/index.ts"],
-
       "@hcworkspace/fmsconnect/data-access": ["libs/fmsconnect/data-access/src/index.ts"],
       "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
       "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
-
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/api": ["libs/hcui/closeout/api/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
@@ -988,6 +985,7 @@
         "libs/admin-assist-portal/branch-search/feature/src/index.ts"
       ],
       "@hcworkspace/admin-assist-portal/shared/feature": ["libs/admin-assist-portal/shared/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/shared/model": ["libs/admin-assist-portal/shared/model/src/index.ts"],
       "@hcworkspace/admin-assist-portal/shared/data-access": ["libs/admin-assist-portal/shared/data-access/src/index.ts"],
       "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": [
         "apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"
@@ -1025,7 +1023,12 @@
       "@hcworkspace/shared/user-profile/feature": ["libs/shared/user-profile/feature/src/index.ts"],
       "sld": ["libs/electricaldomain/sld/src/index.ts"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
-      "wijmo-validator": ["wijmo-license-validator.ts"]
+      "wijmo-validator": ["wijmo-license-validator.ts"],
+      "@hcworkspace/shared/estimating/text-search/model": ["libs/shared/estimating/text-search/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/text-search/data-access": [
+        "libs/shared/estimating/text-search/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/text-search/feature": ["libs/shared/estimating/text-search/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -1,9 +1,10 @@
 import { inject, Injectable, Signal, signal } from '@angular/core';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { select, Store } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
-import { BatchCalculateCurrentRequest, BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
+import { BatchCalculateCurrentRequest, BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, ViewLoadPatch, DisplayableViewDistributionBoard, ViewDistributionBoardPatch } from './bulkedit.models';
 import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
@@ -199,11 +200,34 @@ export class BulkEditFacade {
       this.store.dispatch(BulkEditActions.updateExtraInfo({ ExtraInfo: extraInfo }));
   }
 
+
   //Bulk edit Distribution Boards
+  batchUpdateDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdatingDistributionBoards);
+  batchApplyDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyingDistributionBoards);
   bulkDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoards);
   bulkDistributionBoardsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoardsLoaded);
+  distributionBoardRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectDistributionBoardRowOptions);
+  modifiedDistributionBoardIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedDistributionBoardIds);
+  batchApplyDistributionBoardsErrorSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyDistributionBoardsError);
+  batchApplyDistributionBoardsResponseSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyDistributionBoardsResponse);
 
   getBulkDistributionBoards(projectId: string, loadIds?: string[] | null): void {
     this.store.dispatch(BulkEditActions.getBulkDistributionBoards({ projectId, loadIds }));
+  }
+
+  batchUpdateDistributionBoards(projectId: string, distributionBoards: ViewDistributionBoard[], patch: ViewDistributionBoardPatch): void {
+    this.store.dispatch(BulkEditActions.batchUpdateDistributionBoards({ projectId, distributionBoards, patch }));
+  }
+
+  batchApplyDistributionBoards(projectId: string, proposedStates: ViewDistributionBoard[]): void {
+    this.store.dispatch(BulkEditActions.batchApplyDistributionBoards({ projectId, proposedStates }));
+  }
+
+  updateBulkDistributionBoardRow(distributionBoardId: string, changes: Partial<DisplayableViewDistributionBoard>): void {
+    this.store.dispatch(BulkEditActions.updateBulkDistributionBoardRow({ distributionBoardId, changes }));
+  }
+
+    getRowBulkDistributionOptionsWithCurrentState(projectId: string, distributionBoardId: string, stateHash: string, currentState: any) {
+    this.store.dispatch(BulkEditActions.getRowBulkDistributionOptionsWithCurrentState({ projectId, distributionBoardId, stateHash, currentState }));
   }
 }
