@@ -2,6 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { FileCountResult, FileTextSearchResult } from '@hcworkspace/shared/estimating/text-search/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
+// import { TEXT_SEARCH_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { DrawingTextSearchService } from './drawing-text-search.service';
 
 describe('DrawingTextSearchService', () => {
