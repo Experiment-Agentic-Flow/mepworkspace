@@ -29,6 +29,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AutocountEvents } from '@hcworkspace/shared/estimating/autocount/api';
 import * as SchedulesActions from './schedules.actions';
 
 describe('SchedulesEffects', () => {
@@ -1457,6 +1458,21 @@ describe('SchedulesEffects', () => {
 
       // Assert
       expect(emits).toEqual([SchedulesActions.deleteDesignationFromLoadedSchedule({ assemblyId: 'assembly-abc' })]);
+    });
+  });
+
+  describe('runAIForSelectedDrawingsV2$', () => {
+    it('should dispatch deleteAllSchedules when runAIForSelectedDrawingsV2 is fired', () => {
+      // Arrange
+      actions$ = of(AutocountEvents.runAIForSelectedDrawingsV2());
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.runAIForSelectedDrawingsV2$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits).toEqual([SchedulesActions.deleteAllSchedules()]);
     });
   });
 

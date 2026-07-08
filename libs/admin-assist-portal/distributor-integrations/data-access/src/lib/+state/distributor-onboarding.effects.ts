@@ -5,6 +5,12 @@ import {
   AddComment,
   AddCommentFailure,
   AddCommentSuccess,
+  AddTransition,
+  AddTransitionFailure,
+  AddTransitionStep,
+  AddTransitionStepFailure,
+  AddTransitionStepSuccess,
+  AddTransitionSuccess,
   DistributorOnboardingActionTypes, 
   GenerateIntegrationsReport, 
   GenerateIntegrationsReportFailure, 
@@ -19,11 +25,19 @@ import {
   LoadIntegrationsSuccess, 
   ModifyComment,
   ModifyCommentFailure,
-  ModifyCommentSuccess
+  ModifyCommentSuccess,
+  ModifyTransition,
+  ModifyTransitionFailure,
+  ModifyTransitionStep,
+  ModifyTransitionStepFailure,
+  ModifyTransitionStepSuccess,
+  ModifyTransitionSuccess
 } from './distributor-onboarding.actions';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { CommentCreated } from '../models/responses/comment-created.model';
 import { HttpResponse } from '@angular/common/http';
+import { TransitionCreated } from '../models/responses/transition-created.model';
+import { TransitionStepCreated } from '../models/responses/transition-step-created.model';
 
 @Injectable()
 export class DistributorOnboardingEffects {
@@ -52,6 +66,46 @@ export class DistributorOnboardingEffects {
       })
   ));
 
+  addTransition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.AddTransition),
+      switchMap((action: AddTransition) => {
+        return this.distributorOnboardingService.createTransition(action.request).pipe(
+          map((transitionCreated: TransitionCreated) => {
+            if(transitionCreated) {
+              return new AddTransitionSuccess(transitionCreated.transitionId);
+            } else {
+              return new AddTransitionFailure('Failed to add transition.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Add Transition Error:', error);
+            return of(new AddTransitionFailure(error));
+          })
+        );
+      })
+  ));
+
+  addTransitionStep$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.AddTransitionStep),
+      switchMap((action: AddTransitionStep) => {
+        return this.distributorOnboardingService.createTransitionStep(action.request).pipe(
+          map((transitionStepCreated: TransitionStepCreated) => {
+            if(transitionStepCreated) {
+              return new AddTransitionStepSuccess(transitionStepCreated.transitionStepId);
+            } else {
+              return new AddTransitionStepFailure('Failed to add transition step.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Add Transition Step Error:', error);
+            return of(new AddTransitionStepFailure(error));
+          })
+        );
+      })
+  ));
+
   modifyComment$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributorOnboardingActionTypes.ModifyComment),
@@ -67,6 +121,46 @@ export class DistributorOnboardingEffects {
           catchError((error) => {
             console.error('Modify Comment Error:', error);
             return of(new ModifyCommentFailure(error));
+          })
+        );
+      })
+  ));
+
+  modifyTransition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.ModifyTransition),
+      switchMap((action: ModifyTransition) => {
+        return this.distributorOnboardingService.updateTransition(action.transitionId, action.request).pipe(
+          map((response: HttpResponse<void>) => {
+            if(response.status === 204) {
+              return new ModifyTransitionSuccess();
+            } else {
+              return new ModifyTransitionFailure('Failed to modify transition.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Modify Transition Error:', error);
+            return of(new ModifyTransitionFailure(error));
+          })
+        );
+      })
+  ));
+
+  modifyTransitionStep$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.ModifyTransitionStep),
+      switchMap((action: ModifyTransitionStep) => {
+        return this.distributorOnboardingService.updateTransitionStep(action.transitionStepId, action.request).pipe(
+          map((response: HttpResponse<void>) => {
+            if(response.status === 204) {
+              return new ModifyTransitionStepSuccess();
+            } else {
+              return new ModifyTransitionStepFailure('Failed to modify transition step.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Modify Transition Step Error:', error);
+            return of(new ModifyTransitionStepFailure(error));
           })
         );
       })
