@@ -4,7 +4,13 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createColumnOptions,
+  createCustomRule,
+  createRangeRule,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createNetPriceRangeValidator } from '@hcworkspace/hcui/takeoff/shared/util';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent } from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService } from '@jsverse/transloco';
@@ -206,6 +212,18 @@ export class TakeoffAuditTrailGridColumnDefinition {
         min: 0.0,
         message: this.translocoService.translate('estimateTakeoffFeature.netPrice'),
       }),
+      createCustomRule({
+        reevaluate: true,
+        validationCallback: createNetPriceRangeValidator({
+          message: (args) =>
+            this.translocoService.translate('estimateTakeoffFeature.netPriceDiscountMultiplierRange', {
+              maxNetPrice: this.translocoLocaleService.localizeNumber(args[0], 'decimal', undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }),
+            }),
+        }),
+      }),
     ],
     width: 50,
     allowSorting: false,
@@ -304,6 +322,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       minimumFractionDigits,
       maximumFractionDigits,
     });
+
 
   validateAssemblyQuantity(eventArg) {
     if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {

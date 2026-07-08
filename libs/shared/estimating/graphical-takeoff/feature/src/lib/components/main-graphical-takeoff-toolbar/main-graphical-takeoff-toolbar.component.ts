@@ -1,7 +1,7 @@
 import { Component, computed, ElementRef, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -163,11 +163,11 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.layerSelector.openLayerSelector();
   }
 
-  setActiveLayerAndStyle(layer: LayerNode) {
+  setActiveLayerAndStyle(layer: Layer) {
     this.stateService.setActiveLayer(layer.id);
 
-    if (layer.metadata?.styleReferenceId) {
-      this.stateService.setActiveStyle(layer.metadata.styleReferenceId);
+    if (layer.styleId) {
+      this.stateService.setActiveStyle(layer.styleId);
     }
   }
 }

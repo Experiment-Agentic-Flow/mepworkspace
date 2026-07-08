@@ -35,13 +35,13 @@ import { AdminAssistPortalStateService } from "./module-services/admin-assist-po
 import { AdminAssistPortalTransitionFeatureModule, TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
 import { AdminAssistPortalBranchConfigFeatureModule, BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
 import { AdminAssistPortalConstants } from "../settings/admin-assist-portal-constants";
-import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-portal/shared/feature";
 import { erpRegistrationReducer } from "./+state/erp-registration/erp-registration.reducer";
 import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registration.effects";
 import { distributorOnboardingReducer } from "./+state/distributor-onboarding/distributor-onboarding.reducer";
 import { DistributorOnboardingEffects } from "./+state/distributor-onboarding/distributor-onboarding.effects";
-import { IntegratedDistributorsStateServiceInterface } from "@hcworkspace/admin-assist-portal/integrated-distributors/feature";
-import { DistributorIntegrationsStateServiceInterface } from "@hcworkspace/admin-assist-portal/distributor-integrations/feature";
+import { AdminAssistPortalIntegratedDistributorsFeatureModule, IntegratedDistributorsStateServiceInterface } from "@hcworkspace/admin-assist-portal/integrated-distributors/feature";
+import { AdminAssistPortalDistributorIntegrationsFeatureModule, DistributorIntegrationsStateServiceInterface } from "@hcworkspace/admin-assist-portal/distributor-integrations/feature";
+import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-portal/shared/feature";
 
 @NgModule({
   declarations: [AppComponent],
@@ -126,7 +126,9 @@ import { DistributorIntegrationsStateServiceInterface } from "@hcworkspace/admin
     AdminAssistPortalLoginFeatureModule,
     AdminAssistPortalHomeFeatureModule,
     AdminAssistPortalBranchSearchFeatureModule,
-    AdminAssistPortalBranchConfigFeatureModule
+    AdminAssistPortalBranchConfigFeatureModule,
+    AdminAssistPortalDistributorIntegrationsFeatureModule,
+    AdminAssistPortalIntegratedDistributorsFeatureModule
   ],
   bootstrap: [AppComponent],
 })

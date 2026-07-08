@@ -1997,7 +1997,20 @@
       "find.FindPrevious": "nl - Previous entry",
       "find.FindNext": "nl - Next entry",
       "find.MatchCase": "nl - Match case",
-      "find.MatchWholeWord": "nl - Match whole word"
+      "find.MatchWholeWord": "nl - Match whole word",
+      "labEqRateTableMemberRowCell": {
+        "ClipboardCut": "nl - Cut",
+        "ClipboardCopy": "nl - Copy",
+        "ClipboardPaste": "nl - Paste",
+        "Delete": "nl - Delete",
+        "Filldown": "nl - Fill Down",
+        "Refresh": "nl - Rebuild Current View",
+        "PrintView": "nl - Print view",
+        "ExportView": "nl - Export view",
+        "Undo": "nl - Undo",
+        "Redo": "nl - Redo",
+        "FindInRateTable": "nl - Find in rate table"
+      }
     },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
