@@ -1,7 +1,7 @@
 import { Component, computed, ElementRef, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -9,6 +9,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -26,7 +27,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
 
-  readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
+  readonly isSearchTextVisible = this.textSearchApiService.isSearchTextVisible;
 
   readonly activeDrawing = input<Drawing>(undefined);
   readonly availableScales = input<Scale[]>(undefined);
@@ -117,7 +118,8 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
-    private elementRef: ElementRef
+    private elementRef: ElementRef,
+    private textSearchApiService: TextSearchApiService
   ) {
     this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openLayerSelector();
@@ -161,11 +163,11 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.layerSelector.openLayerSelector();
   }
 
-  setActiveLayerAndStyle(layer: LayerNode) {
+  setActiveLayerAndStyle(layer: Layer) {
     this.stateService.setActiveLayer(layer.id);
 
-    if (layer.metadata?.styleReferenceId) {
-      this.stateService.setActiveStyle(layer.metadata.styleReferenceId);
+    if (layer.styleId) {
+      this.stateService.setActiveStyle(layer.styleId);
     }
   }
 }

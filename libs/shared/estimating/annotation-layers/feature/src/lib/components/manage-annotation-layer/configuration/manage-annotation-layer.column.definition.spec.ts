@@ -37,7 +37,7 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
       {
         propertyName: 'name',
         expected: {
-          dataField: 'nodeName',
+          dataField: 'name',
           cssClass: 'read-only-cell',
           width: '60%',
           allowSorting: false,
@@ -46,7 +46,7 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
       {
         propertyName: 'defaultStyle',
         expected: {
-          dataField: 'metadata.styleReferenceId',
+          dataField: 'styleId',
           cssClass: 'read-only-cell',
           width: '40%',
           allowSorting: false,
@@ -105,7 +105,7 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
         return <any>'Default';
       };
 
-      expect(definitions.name.calculateCellValue({ nodeName: 'Default' })).toEqual('Default');
+      expect(definitions.name.calculateCellValue({ name: 'Default' })).toEqual('Default');
     });
 
     it(`should set the node name based on the rowData when node name is not Default`, () => {
@@ -115,7 +115,7 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
         return <any>'Test';
       };
 
-      expect(definitions.name.calculateCellValue({ nodeName: 'Test' })).toEqual('Test');
+      expect(definitions.name.calculateCellValue({ name: 'Test' })).toEqual('Test');
     });
   });
 });
