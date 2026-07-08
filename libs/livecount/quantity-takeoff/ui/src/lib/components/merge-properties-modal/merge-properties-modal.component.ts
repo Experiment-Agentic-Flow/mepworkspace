@@ -1,4 +1,4 @@
-import { Component, input, output, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
@@ -22,6 +22,10 @@ export class MergePropertiesModalComponent implements OnInit {
   readonly mergedName = signal('');
   readonly isMergedNameDisabled = signal(true);
   readonly isMergeButtonDisabled = signal(true);
+
+  readonly showMergedNameError = computed(() =>
+    !this.isMergedNameDisabled() && this.mergedName().trim().length === 0
+  );
 
   // Exclude default LiveCount properties
   private readonly excludedPropertyIds = ['itemDescription', 'itemType', 'origin', 'documentName'];
@@ -51,7 +55,7 @@ export class MergePropertiesModalComponent implements OnInit {
     const selectedCount = selectedItems.length;
 
     this.isMergedNameDisabled.set(selectedCount === 0);
-    this.isMergeButtonDisabled.set(selectedCount < 2);
+    this.updateMergeButtonDisabled(selectedCount);
 
     if (selectedCount === 0) {
       this.mergedName.set('');
@@ -87,6 +91,12 @@ export class MergePropertiesModalComponent implements OnInit {
 
   onMergedNameChange(value: string): void {
     this.mergedName.set(value);
+    const selectedCount = this.mergeableProperties().filter((p) => p.selected).length;
+    this.updateMergeButtonDisabled(selectedCount);
+  }
+
+  private updateMergeButtonDisabled(selectedCount: number): void {
+    this.isMergeButtonDisabled.set(selectedCount < 2 || this.mergedName().trim().length === 0);
   }
 
   onMerge(): void {

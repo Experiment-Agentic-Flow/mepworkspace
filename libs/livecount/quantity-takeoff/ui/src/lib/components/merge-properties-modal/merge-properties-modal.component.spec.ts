@@ -40,6 +40,7 @@ describe('MergePropertiesModalComponent', () => {
             mergedName: 'Merged name',
             cancel: 'Cancel',
             merge: 'Merge',
+            propertyNameRequired: 'Property name is required',
             propertyTypeLabels: {
               descriptive: 'Descriptive',
               count: 'Count',
@@ -315,6 +316,47 @@ describe('MergePropertiesModalComponent', () => {
       textBox.triggerEventHandler('valueChange', 'Custom Name');
       expect(component.mergedName()).toBe('Custom Name');
     });
+
+    it('should call updateMergeButtonDisabled with current selected count', () => {
+      fixture.componentRef.setInput('activeColumnsList', [
+        { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+        { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+      ]);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Select 2 properties so selectedCount = 2
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      // Now change the name to a non-empty value — merge button should enable
+      const textBox = fixture.debugElement.query(By.css('dx-text-box'));
+      textBox.triggerEventHandler('valueChange', 'New Name');
+      fixture.detectChanges();
+
+      expect(component.isMergeButtonDisabled()).toBe(false);
+    });
+
+    it('should disable merge button when name is cleared even with 2 selections', () => {
+      fixture.componentRef.setInput('activeColumnsList', [
+        { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+        { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+      ]);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      // Clear name
+      const textBox = fixture.debugElement.query(By.css('dx-text-box'));
+      textBox.triggerEventHandler('valueChange', '');
+      fixture.detectChanges();
+
+      expect(component.isMergeButtonDisabled()).toBe(true);
+    });
   });
 
   describe('Template Interactions (Property Selection)', () => {
@@ -486,6 +528,73 @@ describe('MergePropertiesModalComponent', () => {
           expect(cb.nativeElement.disabled).toBe(false);
         });
       });
+    });
+  });
+
+  describe('Merged Name Validation', () => {
+    it('should have theme-input-required-asterisk class on the merged-name label', () => {
+      const label = fixture.debugElement.query(By.css('.merged-name-label'));
+      expect(label.nativeElement.classList).toContain('theme-input-required-asterisk');
+    });
+
+    it('showMergedNameError should return false when field is disabled (no properties selected)', () => {
+      expect(component.showMergedNameError()).toBe(false);
+    });
+
+    it('showMergedNameError should return true immediately when field is enabled and value is empty', () => {
+      component.isMergedNameDisabled.set(false);
+      expect(component.showMergedNameError()).toBe(true);
+    });
+
+    it('showMergedNameError should return false when field is enabled and value is non-empty', () => {
+      component.isMergedNameDisabled.set(false);
+      component.mergedName.set('Some Name');
+      expect(component.showMergedNameError()).toBe(false);
+    });
+
+    it('error span should be absent when no properties are selected', () => {
+      fixture.detectChanges();
+      const errorSpan = fixture.debugElement.query(By.css('.merged-name-error'));
+      expect(errorSpan).toBeNull();
+    });
+
+    it('error span should appear immediately when field is enabled and value is empty', () => {
+      component.isMergedNameDisabled.set(false);
+      fixture.detectChanges();
+      const errorSpan = fixture.debugElement.query(By.css('.merged-name-error'));
+      expect(errorSpan).not.toBeNull();
+      expect(errorSpan.nativeElement.textContent).toContain('Property name is required');
+    });
+
+    it('wrapper should have merged-name-input-wrapper--error class when field is enabled and empty', () => {
+      const wrapper = fixture.debugElement.query(By.css('.merged-name-input-wrapper'));
+      expect(wrapper.nativeElement.classList).not.toContain('merged-name-input-wrapper--error');
+
+      component.isMergedNameDisabled.set(false);
+      fixture.detectChanges();
+      expect(wrapper.nativeElement.classList).toContain('merged-name-input-wrapper--error');
+    });
+
+    it('Merge button remains disabled when 2 properties selected but mergedName is empty', () => {
+      fixture.componentRef.setInput('activeColumnsList', [
+        { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+        { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+      ]);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      // Clear merged name
+      component.mergedName.set('');
+      const textBox = fixture.debugElement.query(By.css('dx-text-box'));
+      textBox.triggerEventHandler('valueChange', '');
+      fixture.detectChanges();
+
+      const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
+      expect(mergeButton.nativeElement.disabled).toBe(true);
     });
   });
 });

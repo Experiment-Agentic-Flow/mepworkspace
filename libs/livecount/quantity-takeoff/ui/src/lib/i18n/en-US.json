@@ -46,6 +46,7 @@
     "mergePropertiesHeader": "Merge properties",
     "description": "Select the properties below that you want to merge. Only matching property types can be merged.",
     "mergedName": "Merged name",
+    "propertyNameRequired": "Property name is required",
     "cancel": "Cancel",
     "merge": "Merge",
     "propertyTypeLabels": {
