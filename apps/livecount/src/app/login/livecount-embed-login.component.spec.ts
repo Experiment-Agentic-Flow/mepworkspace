@@ -25,6 +25,7 @@ describe('LiveCountEmbedLoginComponent', () => {
     });
 
     liveCountMessageApi = MockService(LiveCountMessageApi, {
+      setLoginStabilized: jest.fn(),
       useWebView: jest.fn(),
     });
 

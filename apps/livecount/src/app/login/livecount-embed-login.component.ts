@@ -13,7 +13,10 @@ export class LiveCountEmbedLoginComponent {
       return;
     }
 
-    inject(LiveCountMessageApi).useWebView();
+    const messageApi = inject(LiveCountMessageApi);
+    messageApi.setLoginStabilized(false);
+    messageApi.useWebView();
+
     inject(MepAuthenticateFacade).authorize(access_token);
   }
 }
