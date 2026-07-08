@@ -51,10 +51,8 @@ describe('EditVariableComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [
-        EditVariableComponent,
-      ],
       imports: [
+        EditVariableComponent,
         TextInputComponent,
         AutoCompleteComponent,
         TabsComponent,
@@ -176,6 +174,32 @@ describe('EditVariableComponent', () => {
       expect(component.variables.find(v => v.name === 'editing')).toBeUndefined();
       expect(component.variables.find(v => v.name === 'other')).toBeDefined();
     });
+
+    it('should set the active tab index to -1 when autoSelectNameOnLoad is false', () => {
+      const resetSpy = jest.spyOn(component.tabSelectionReset, 'emit');
+      component.ngOnChanges({ autoSelectNameOnLoad: new SimpleChange(null, false, true) });
+      expect(component.setActiveTabIndex).toBe(-1);
+      expect(resetSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should remove the matching variable from this.variables on variableToEdit change', () => {
+      const existing = new Variable();
+      existing.name = 'dup';
+      component.variables = [existing];
+      const incoming = new Variable();
+      incoming.name = 'dup';
+
+      component.ngOnChanges({ variableToEdit: new SimpleChange(null, incoming, true) });
+
+      expect(component.variables.find(v => v.name === 'dup')).toBeUndefined();
+    });
+
+    it('should not throw on a variableToEdit change when variables is undefined', () => {
+      component.variables = undefined as any;
+      const incoming = new Variable();
+      incoming.name = 'x';
+      expect(() => component.ngOnChanges({ variableToEdit: new SimpleChange(null, incoming, true) })).not.toThrow();
+    });
   });
 
   describe('ngOnInit', () => {
@@ -184,6 +208,14 @@ describe('EditVariableComponent', () => {
       //const spy = jest.spyOn(unitRepositoryStub, 'getUnits', 'get').mockReturnValue(of(undefined));
       //component.ngOnInit()
       //expect(spy).toHaveBeenCalled();
+    });
+
+    it('should wire the name validators and they should run', () => {
+      component.variableToEdit = new Variable();
+      component.ngOnInit();
+      component.variableNameLogic.value = '';
+      expect(component.variableNameLogic.validatorBlur()).toBe(false);
+      expect(component.variableNameLogic.validatorKey()).toBe(true);
     });
   });
 
@@ -218,6 +250,14 @@ describe('EditVariableComponent', () => {
       variable.note = undefined;
       component.setFieldValues(variable);
       expect(component.note).toBe('');
+    });
+
+    it('should not rebuild rows when the variable has no choices', () => {
+      const before = component.variableChoiceRows;
+      const variable = new Variable();
+      variable.choices = undefined as any;
+      component.setFieldValues(variable);
+      expect(component.variableChoiceRows).toBe(before);
     });
   });
 
@@ -356,10 +396,55 @@ describe('EditVariableComponent', () => {
       expect(vcRow1.name).toBe("name 4");
       expect(choiceChangedSpy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'name', newValue: 'name 4', oldValue: 'name 1' }));
     });
+
+    it('should do nothing when the code is unchanged', () => {
+      const row = new VariableChoiceRow(new VariableChoice());
+      row.code = 5;
+      row.codeLogic.setValueDirect(5);
+      component.variableChoiceRows = [row];
+      const spy = jest.spyOn(component.choiceChanged, 'emit');
+
+      component.onChoiceTextEditChanged({ row, fieldName: 'code', newValueUnused: '' });
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should ignore unknown field names', () => {
+      const row = new VariableChoiceRow(new VariableChoice());
+      const spy = jest.spyOn(component.choiceChanged, 'emit');
+
+      expect(() => component.onChoiceTextEditChanged({ row, fieldName: 'other', newValueUnused: '' })).not.toThrow();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing when the name is unchanged', () => {
+      const row = new VariableChoiceRow(new VariableChoice());
+      row.name = 'foo';
+      row.nameLogic.setValueDirect('foo');
+      component.variableChoiceRows = [row];
+      const spy = jest.spyOn(component.choiceChanged, 'emit');
+
+      component.onChoiceTextEditChanged({ row, fieldName: 'name', newValueUnused: '' });
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should not re-set the name input when no trimming was needed', () => {
+      const row = new VariableChoiceRow(new VariableChoice());
+      row.name = 'old';
+      row.nameLogic.setValueDirect('new'); // no surrounding spaces -> value already equals trimmed value
+      component.variableChoiceRows = [row];
+      const spy = jest.spyOn(component.choiceChanged, 'emit');
+
+      component.onChoiceTextEditChanged({ row, fieldName: 'name', newValueUnused: '' });
+
+      expect(row.name).toBe('new');
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'name', newValue: 'new', oldValue: 'old' }));
+    });
   });
 
-  describe('createVariableChoice', () => {
-    it('should add new choice row, emit choiceAdded, and update row selection when createVariableChoice is called', () => {
+  describe('addVariableChoice (updates selection)', () => {
+    it('should add new choice row, emit choiceAdded, and update row selection when addVariableChoice is called', () => {
       const variable = new Variable("111", "name", "ft");
       component.variableToEdit = variable;
       component.allVariables = [variable];
@@ -368,7 +453,7 @@ describe('EditVariableComponent', () => {
       component.selectedVariableChoiceRow = vcRow1;
 
       const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
-      component.createVariableChoice(new VariableChoice());
+      (component as any).addVariableChoice();
       expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
       expect(component.variableChoiceRows.length).toBe(3);
       expect(choiceAddedSpy).toHaveBeenCalled();
@@ -379,54 +464,22 @@ describe('EditVariableComponent', () => {
       component.onNonChoiceRowClick();
       expect(component.selectedVariableChoiceRow).toBeUndefined();
     });
-  });
 
-  describe('deleteChoice', () => {
-    it('should remove choice row, emit choiceDeleted, and select the adjacent row when deleteChoice is called', () => {
-      const variable = new Variable("111", "name", "ft");
-      component.variableToEdit = variable;
-      component.allVariables = [variable];
+    it('should assign the next code above the highest existing code even when rows are not code-sorted', () => {
+      component.variableToEdit = new Variable("111", "name", "ft");
 
-      const choiceDeletedSpy = jest.spyOn(component.choiceDeleted, 'emit');
+      const highCode = new VariableChoice();
+      highCode.code = 5;
+      highCode.order = 1;
+      const lowCode = new VariableChoice();
+      lowCode.code = 1;
+      lowCode.order = 2;
+      component.variableChoiceRows = [new VariableChoiceRow(highCode), new VariableChoiceRow(lowCode)];
 
-      component.variableChoiceRows = [vcRow1, vcRow2];
-      component.selectedVariableChoiceRow = vcRow1;
-      component.deleteChoice(vcRow1);
-      expect(component.selectedVariableChoiceRow).toBe(vcRow2);
-      expect(choiceDeletedSpy).toHaveBeenCalledWith(vcRow1.code);
-
-      component.variableChoiceRows = [vcRow1, vcRow2];
-      component.selectedVariableChoiceRow = vcRow1;
-      component.deleteChoice(vcRow1);
-      expect(component.selectedVariableChoiceRow).toBe(vcRow2);
-
-      component.variableChoiceRows = [vcRow1, vcRow2];
-      component.selectedVariableChoiceRow = vcRow1;
-      component.deleteChoice(vcRow2);
-      expect(component.selectedVariableChoiceRow).toBe(vcRow1);
-      expect(choiceDeletedSpy).toHaveBeenCalledTimes(3);
-
-      // coverage
-      component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
-    });
-  });
-
-  describe('duplicateChoice', () => {
-    it('should create a duplicate choice with the next available order and add it to the rows when duplicateChoice is called', () => {
-      const variable = new Variable("111", "name", "ft", [vc1, vc2]);
-      component.variableToEdit = variable;
-      component.allVariables = [variable];
-
-      component.variableChoiceRows = [vcRow1, vcRow2];
-      component.selectedVariableChoiceRow = vcRow1;
       const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
-      component.duplicateChoice(vcRow1);
-      expect(component.selectedVariableChoiceRow.order).toBe(3);
-      expect(component.variableChoiceRows.length).toBe(3);
-      expect(choiceAddedSpy).toHaveBeenCalled();
+      (component as any).addVariableChoice();
 
-      // coverage
-      component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Duplicate });
+      expect(choiceAddedSpy).toHaveBeenCalledWith(expect.objectContaining({ code: 6 }));
     });
   });
 
@@ -450,12 +503,22 @@ describe('EditVariableComponent', () => {
       error = component.validateChoiceFieldChange(vcRow2, codeFieldName, "");
       expect(error.errorCode).toBe("fieldIsRequired");
     });
+
+    it('should return no error when the only matching code is the row itself', () => {
+      const row = new VariableChoiceRow(new VariableChoice());
+      row.code = 1;
+      row.isNewItem = false;
+      component.variableChoiceRows = [row];
+
+      const error = component.validateChoiceFieldChange(row, FieldPath.nameof<VariableChoiceRow>('code'), '1');
+
+      expect(error.errorCode).toBe('');
+    });
   });
 
   describe('validateInitialValue', () => {
-    it('should reset initialValue to 0 when it does not match any choice code', () => {
+    it('should reset initialValue to 0 and emit fieldChanged when it does not match any choice code', () => {
       const variable = new Variable("111", "name", "ft");
-      const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
 
       variable.choices = [vc1, vc2];
       component.variableToEdit = variable;
@@ -464,9 +527,30 @@ describe('EditVariableComponent', () => {
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
 
-      component.variableToEdit.initialValue = 5;
+      component.initialValueLogic.setValueDirect(5); // 5 is not one of the choice codes
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
+
       component.validateInitialValue();
-      expect(component.variableToEdit.initialValue).toBe(0);
+
+      expect(component.initialValueLogic.floatingPointValue).toBe(0);
+      expect(fieldChangedSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ fieldName: 'initialValue', oldValue: 5, newValue: 0 })
+      );
+    });
+
+    it('should leave the value unchanged and not emit when it matches a choice code', () => {
+      const variable = new Variable('111', 'name', 'ft');
+      variable.choices = [vc1, vc2];
+      component.variableToEdit = variable;
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.initialValueLogic.setValueDirect(vc1.code); // matches an existing choice
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
+
+      component.validateInitialValue();
+
+      expect(component.initialValueLogic.floatingPointValue).toBe(vc1.code);
+      expect(fieldChangedSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -482,16 +566,31 @@ describe('EditVariableComponent', () => {
       component.selectedVariableChoiceRow = vcRow1;
 
       const choicesReorderedSpy = jest.spyOn(component.choicesReordered, 'emit');
-      component.choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
+      (component as any).choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
 
       expect(component.selectedVariableChoiceRow).toBe(component.variableChoiceRows[1]);
-      expect(component.variableToEdit.choices[0].code).toBe(2);
-      expect(choicesReorderedSpy).toHaveBeenCalledWith(component.variableToEdit.choices);
+      // edit-variable no longer mutates variableToEdit.choices; it emits the reordered choices instead
+      const emittedChoices = choicesReorderedSpy.mock.calls[0][0];
+      expect(emittedChoices[0].code).toBe(2);
+      expect(emittedChoices[1].code).toBe(1);
+    });
+
+    it('should leave a row whose order already matches its position', () => {
+      const variable = new Variable('111', 'name', 'ft');
+      variable.choices = [vc1, vc2];
+      component.variableToEdit = variable;
+      vcRow1.order = 1;
+      vcRow2.order = 2;
+      component.variableChoiceRows = [vcRow1, vcRow2];
+
+      // first row already has order 1 -> the `choice.order !== order` guard is false for it
+      expect((component as any).choiceOrderChanged({ previousIndex: 0, currentIndex: 0, updatedTableRows: [vcRow1, vcRow2] })).toBe(true);
+      expect(vcRow1.order).toBe(1);
     });
   });
 
-  describe('general', () => {
-    it('should emit fieldChanged with correct payload when name, note, and numeric fields change', () => {
+  describe('onNameChange', () => {
+    it('should emit fieldChanged with correct payload when name changes', () => {
       component.variableToEdit = new Variable();
       fixture.detectChanges();
       component.variableNameLogic = new TextInputLogic();
@@ -502,12 +601,87 @@ describe('EditVariableComponent', () => {
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
       expect(spy).toHaveBeenCalledWith(expect.objectContaining({ id: component.variable.id, fieldName: 'name', oldValue: 'old name', newValue: 'name' }));
+    });
+
+    it('should emit fieldChanged with old and new values even when errorCode is set', () => {
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+      component.variable = new Variable('variable_id');
+      component.variable.name = 'old name';
+      component.variableNameLogic = new TextInputLogic();
+      component.variableNameLogic.errorCode = 'error';
+      component.variableNameLogic.value = 'test';
+      component.onNameChange();
+      expect(spy).toHaveBeenCalledWith({ id: component.variable.id, fieldName: 'name', oldValue: 'old name', newValue: 'test' });
+    });
+
+    it('should not emit when the resolved name equals the current value', () => {
+      component.variable = new Variable('variable_id');
+      component.variable.name = 'same';
+      component.allVariables = [];
+      component.variableNameLogic = new TextInputLogic();
+      component.variableNameLogic.value = 'same';
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+
+      component.onNameChange();
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should not flag the variable\'s own unchanged name as a duplicate (variableToEdit is cloned via ngOnChanges)', () => {
+      // Reproduces a bug where clicking into and then out of the Variable Name field
+      // (blur, with no actual name change) incorrectly showed "Duplicate Variable names
+      // are not permitted", because component.variable is a cloneDeep of variableToEdit,
+      // so it no longer matches (by reference) the same variable within allVariables.
+      const editedVariable = new Variable('variable_id');
+      editedVariable.name = 'V1';
+      const otherVariable = new Variable('other_id');
+      otherVariable.name = 'V2';
+
+      // Angular sets @Input properties before invoking ngOnChanges; replicate that here since
+      // calling ngOnChanges directly (without going through a template binding) does not.
+      component.variableToEdit = editedVariable;
+      component.allVariables = [editedVariable, otherVariable];
+      component.ngOnChanges({
+        variableToEdit: new SimpleChange(null, editedVariable, true),
+        allVariables: new SimpleChange(null, [editedVariable, otherVariable], true),
+      });
+
+      component.variableNameLogic.value = 'V1';
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+
+      component.onNameChange();
+
+      expect(component.variableNameLogic.errorCode).toBeFalsy();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit when name validation reports an error code', () => {
+      component.variable = new Variable('variable_id');
+      component.variable.name = 'old';
+      component.variableNameLogic = new TextInputLogic();
+      component.variableNameLogic.value = 'new';
+      // validateName returns a non-empty errorCode -> checkName() is false (exercises the
+      // `=== undefined` operand at L201 and the false path of the L205 guard)
+      jest.spyOn(component['variableUtilities'], 'validateName').mockReturnValue({ errorCode: 'someError', errorArgs: {} } as any);
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+
+      component.onNameChange();
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onNoteFocusOut', () => {
+    it('should emit fieldChanged when note value changes and not emit when value is unchanged or both undefined', () => {
+      component.variableToEdit = new Variable();
+      fixture.detectChanges();
+      component.variable = new Variable('variable_id');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.note = 'note';
       component.variableToEdit.note = 'note';
       component.onNoteFocusOut();
-      // same value — no additional emit
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).not.toHaveBeenCalled();
 
       component.note = 'note1';
       component.onNoteFocusOut();
@@ -516,64 +690,80 @@ describe('EditVariableComponent', () => {
       component.note = undefined;
       component.variableToEdit.note = undefined;
       component.onNoteFocusOut();
-      // both undefined — treated as equal, no new emit
-      expect(spy).toHaveBeenCalledTimes(2);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onMinimumChange', () => {
+    it('should emit fieldChanged when minimum changes', () => {
+      component.variableToEdit = new Variable();
+      component.variable = new Variable('variable_id');
+      fixture.detectChanges();
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.minimumLogic.value = 'minimum';
       component.onMinimumChange();
-      // non-numeric minimum triggers multiple field emissions due to zero floatingPointValue
       expect(spy).toHaveBeenCalled();
+
+      component.minimumLogic.value = '10';
+      component.onMinimumChange();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onMaximumChange', () => {
+    it('should emit fieldChanged with maximum fieldName when maximum changes', () => {
+      component.variableToEdit = new Variable();
+      component.variable = new Variable('variable_id');
+      fixture.detectChanges();
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.maximumLogic.value = '5';
       component.onMaximumChange();
       expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'maximum' }));
-
-      component.initialValueLogic.value = '1';
-      component.onInitialValueChange();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'initialValue' }));
-
-      component.minimumLogic.value = '10';
-      component.onMinimumChange();
 
       component.maximumLogic.value = '15';
       component.onMaximumChange();
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should emit fieldChanged with old and new values when name changes and not emit when numeric values are unchanged', () => {
-      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
+    it('should not emit when maximum value is unchanged', () => {
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+      component.maximumLogic = new TextInputLogic();
+      component.maximumLogic.setInitialValue(1);
+      component.variable = new Variable();
+      component.variable.maximum = 1;
+      fixture.detectChanges();
+      component.onMaximumChange();
+      expect(spy).not.toHaveBeenCalled();
+    });
+  });
 
+  describe('onInitialValueChange', () => {
+    it('should emit fieldChanged with initialValue fieldName when initial value changes', () => {
+      component.variableToEdit = new Variable();
       component.variable = new Variable('variable_id');
-      component.variable.name = 'old name';
-      component.variableNameLogic = new TextInputLogic();
-      component.variableNameLogic.errorCode = 'error';
-      component.variableNameLogic.value = 'test';
-      component.onNameChange();
-      expect(fieldChangedSpy).toHaveBeenCalledWith({ id: component.variable.id, fieldName: 'name', oldValue: 'old name', newValue: 'test' });
+      fixture.detectChanges();
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+      component.initialValueLogic.value = '1';
+      component.onInitialValueChange();
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'initialValue' }));
+    });
 
+    it('should not emit when initial value is unchanged', () => {
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.initialValueLogic = new TextInputLogic();
       component.initialValueLogic.setInitialValue(1);
-
       component.variable = new Variable();
       component.variable.initialValue = 1;
       fixture.detectChanges();
       component.onInitialValueChange();
-      // Should not emit when value hasn't changed
-      fieldChangedSpy.mockClear();
-      expect(fieldChangedSpy).not.toHaveBeenCalled();
-
-      component.maximumLogic = new TextInputLogic();
-      component.maximumLogic.setInitialValue(1);
-
-      component.variable = new Variable();
-      component.variable.maximum = 1;
-      fixture.detectChanges();
-
-      component.onMaximumChange();
-      // Should not emit when value hasn't changed
-      expect(fieldChangedSpy).not.toHaveBeenCalled();
+      spy.mockClear();
+      expect(spy).not.toHaveBeenCalled();
     });
+  });
 
+  describe('toolTip getters', () => {
     it('should return the field value as tooltip and empty string when field has no value', () => {
       component.variableNameLogic.value = 'variableName';
       component.maximumLogic.value = '';
@@ -591,6 +781,184 @@ describe('EditVariableComponent', () => {
 
       component.initialValueLogic.value = undefined;
       expect(component.toolTipInitialValue).toEqual('');
+    });
+
+    it('toolTipMaximum/toolTipMinimum should be empty when the logic has no value', () => {
+      component.maximumLogic.value = undefined as any;
+      component.minimumLogic.value = undefined as any;
+      expect(component.toolTipMaximum).toBe('');
+      expect(component.toolTipMinimum).toBe('');
+    });
+  });
+
+  describe('onUnitFocus', () => {
+    it('should reload the unit suggestions', () => {
+      const spy = jest.spyOn(component.unitSearchProvider, 'reloadSuggestions').mockImplementation(() => undefined);
+      component.onUnitFocus();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('getChoiceRowDragDropInfo', () => {
+    it('should mark the row as draggable', () => {
+      expect(component.getChoiceRowDragDropInfo(vc1)).toEqual({ isRowToDrag: true });
+    });
+
+    it('choicesTableGetRowInfo.getDragDropInfo should delegate to getChoiceRowDragDropInfo', () => {
+      expect(component.choicesTableGetRowInfo.getDragDropInfo(vc1)).toEqual({ isRowToDrag: true });
+    });
+  });
+
+  describe('addVariableChoice', () => {
+    it('should append a new choice row', () => {
+      const variable = new Variable('id1', 'Length', 'ft');
+      variable.choices = [];
+      component.variable = variable;
+      component.variableToEdit = variable;
+      component.variableChoiceRows = [];
+      const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
+      (component as any).addVariableChoice();
+      expect(component.variableChoiceRows.length).toBe(1);
+      expect(component.variableChoiceRows[0].code).toBe(1);
+      expect(choiceAddedSpy).toHaveBeenCalledWith(expect.objectContaining({ code: 1 }));
+    });
+  });
+
+  describe('unitChanged', () => {
+    it('should coerce an undefined new value to empty string and emit a field change', () => {
+      const variable = new Variable('id1', 'Length', 'ft');
+      variable.choices = [];
+      component.variable = variable;
+      component.variableToEdit = variable;
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+      (component as any).unitChanged('ft', undefined);
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ newValue: '' }));
+    });
+  });
+
+  describe('validateChoiceInputField', () => {
+    it('testChangedValue should wire through to real validation logic', () => {
+      const codeFieldName = FieldPath.nameof<VariableChoiceRow>('code');
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      vcRow1.isNewItem = true;
+
+      const error = component.validateChoiceInputField.testChangedValue(vcRow1, codeFieldName, '2');
+      expect(error.errorCode).toBe('codeAlreadyExists2');
+
+      const nameError = component.validateChoiceInputField.testChangedValue(vcRow1, 'name', 'any value');
+      expect(nameError.errorCode).toBe('');
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Round 2 — coverage-report-driven gap closing
+  // ---------------------------------------------------------------------------
+  describe('id', () => {
+    it('getter should return empty string when there is no variable', () => {
+      component.variable = undefined as any;
+      expect(component.id).toBe('');
+    });
+  });
+
+  describe('changedMinMaxInit', () => {
+    it('should skip the minimum/initialValue emits when only the maximum changed', () => {
+      component.variable = new Variable('id');
+      component.variableToEdit = new Variable();
+      component.minimumLogic.setInitialValue(3);
+      component.variable.minimum = 3; // unchanged
+      component.initialValueLogic.setInitialValue(7);
+      component.variable.initialValue = 7; // unchanged
+      component.maximumLogic.value = '9';
+      component.variable.maximum = 2; // changed -> gets past the early return
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+
+      component.onMaximumChange();
+
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'maximum' }));
+    });
+
+    it('should skip the maximum/initialValue emits when only the minimum changed', () => {
+      component.variable = new Variable('id');
+      component.variableToEdit = new Variable();
+      component.maximumLogic.setInitialValue(9);
+      component.variable.maximum = 9; // unchanged
+      component.initialValueLogic.setInitialValue(7);
+      component.variable.initialValue = 7; // unchanged
+      component.minimumLogic.value = '2';
+      component.variable.minimum = 1; // changed -> gets past the early return
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+
+      component.onMinimumChange();
+
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'minimum' }));
+    });
+  });
+
+  describe('invokeCommandOnChoice', () => {
+    it('should do nothing when there is no row', () => {
+      component.selectedVariableChoiceRow = undefined as any;
+      expect(() => (component as any).invokeCommandOnChoice({ row: undefined as any, menuItem: MoreKeys.Delete })).not.toThrow();
+      expect(component.selectedVariableChoiceRow).toBeUndefined();
+    });
+
+    it('should remove choice row, emit choiceDeleted, and select the adjacent row when the Delete command is invoked', () => {
+      const variable = new Variable("111", "name", "ft");
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
+
+      const choiceDeletedSpy = jest.spyOn(component.choiceDeleted, 'emit');
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      (component as any).invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
+      expect(component.selectedVariableChoiceRow).toBe(vcRow2);
+      expect(choiceDeletedSpy).toHaveBeenCalledWith(vcRow1.code);
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      (component as any).invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
+      expect(component.selectedVariableChoiceRow).toBe(vcRow2);
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      (component as any).invokeCommandOnChoice({ row: vcRow2, menuItem: MoreKeys.Delete });
+      expect(component.selectedVariableChoiceRow).toBe(vcRow1);
+      expect(choiceDeletedSpy).toHaveBeenCalledTimes(3);
+
+      // deleting the last remaining row clears the selection
+      component.variableChoiceRows = [vcRow1];
+      component.selectedVariableChoiceRow = vcRow1;
+      (component as any).invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
+      expect(component.selectedVariableChoiceRow).toBeUndefined();
+    });
+
+    it('should create a duplicate choice with the next available order and add it to the rows when the Duplicate command is invoked', () => {
+      const variable = new Variable("111", "name", "ft", [vc1, vc2]);
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
+      (component as any).invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Duplicate });
+      expect(component.selectedVariableChoiceRow.order).toBe(3);
+      expect(component.variableChoiceRows.length).toBe(3);
+      expect(choiceAddedSpy).toHaveBeenCalled();
+    });
+
+    it('should ignore commands other than Duplicate/Delete', () => {
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
+      const choiceDeletedSpy = jest.spyOn(component.choiceDeleted, 'emit');
+
+      (component as any).invokeCommandOnChoice({ row: vcRow1, menuItem: 'unknown-command' });
+
+      // neither duplicate (choiceAdded) nor delete (choiceDeleted) should have been triggered
+      expect(component.variableChoiceRows.length).toBe(2);
+      expect(choiceAddedSpy).not.toHaveBeenCalled();
+      expect(choiceDeletedSpy).not.toHaveBeenCalled();
     });
   });
 

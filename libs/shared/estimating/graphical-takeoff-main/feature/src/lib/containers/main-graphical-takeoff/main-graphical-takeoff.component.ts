@@ -15,7 +15,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -149,8 +149,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   isMetric = defaultKnownLength.uom.isMetric;
   isCalibratePaneVisible = false;
 
-  layers: LayerNode[];
-  annotationLayers: LayerNode[] = [];
+  layers: Layer[];
+  annotationLayers: Layer[] = [];
 
   readonly isCreateStylePopupVisible$ = this.stylesFacade.activePopupType$.pipe(
     map((activePopupType) => activePopupType === PopupType.CreateStyleDialog)

@@ -1174,8 +1174,8 @@ export class ViewState {
     return true;
   }
 
-  // this is a default way of query filldown the selection.  If you have specific needs for query filldown, write you own
-  // filldown code.  DO NOT add code specific to certain record types here!
+  // this is a default way of query filldown the selection. If you have specific needs for query filldown, write you own
+  // filldown code. DO NOT add code specific to certain record types here!
   public queryFilldown(onlyIfAll: boolean): boolean {
     const ranges = this.getSelection().ranges;
     const columns = this.columns;
@@ -1197,12 +1197,20 @@ export class ViewState {
             if (allow && columns[selection.column1]) {
               const fieldName = columns[selection.column1].fieldName;
               for (let ix = 0; ix < rows.length; ix++) {
-                const dataItem = rows[ix].dataItem;
+                const row = rows[ix];
+
+                // Skip padding / empty-bottom rows: their dataItem is a sentinel
+                // object, not a real row, so it has no fieldChangeAllowed method.
+                if (!ViewRow.isDataItemRow(row)) {
+                  continue;
+                }
+
+                const dataItem = row.dataItem;
                 allow = this.fieldChangeAllowed(dataItem, fieldName, ChangeMethod.CellFillDown);
 
-                if (! allow && onlyIfAll) {
+                if (!allow && onlyIfAll) {
                   break;
-                } else if (allow && ! onlyIfAll) {
+                } else if (allow && !onlyIfAll) {
                   break;
                 }
               }

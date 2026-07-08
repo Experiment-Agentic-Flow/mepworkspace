@@ -240,11 +240,10 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
 
   readonly statusOptions = [
     { label: 'Draft', value: 'Draft' },
-    { label: 'Ready', value: 'Ready' },
+    { label: 'Ready for Fab', value: 'Ready for Fab' },
+    { label: 'Released to Shop', value: 'Released to Shop' },
     { label: 'In Progress', value: 'In Progress' },
-    { label: 'At Risk', value: 'At Risk' },
-    { label: 'Complete', value: 'Complete' },
-    { label: 'Hold', value: 'Hold' },
+    { label: 'Completed', value: 'Completed' },
   ];
 
   readonly availableTags = AVAILABLE_TAGS;
@@ -277,7 +276,7 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
   ]);
 
   readonly readyValidationErrors = computed(() => {
-    if (this.status() !== 'Ready') return [];
+    if (this.status() !== 'Ready for Fab') return [];
     const errors: string[] = [];
     if (!this.dueDate()) errors.push('Due Date is required for Ready status');
     if (!this.workshopSlug()) errors.push('Workshop is required for Ready status');
