@@ -45,15 +45,35 @@ export async function saveDrawingEstimateIds(
 }
 
 /**
- * Resolves the active environment JSON path from the current working directory.
- * Assumes the code is running from `apps/hcui-e2e` (CWD).
+ * Reads provisioned drawing-bearing estimate IDs from the runtime temp file.
+ * Returns undefined if the file does not exist or cannot be parsed.
  *
- * Returns the path of the first environment JSON found, or throws if none exist.
- * Priority: dev-env.json > stg-env.json > prod-env.json
- *
- * @returns Absolute path to the active environment JSON
- * @throws If no environment JSON is found in config/environments/
+ * Used by the `sharedDrawingTakeoffEstimate` fixture to pick up IDs written
+ * by a previous worker in the same run, so that a respawned worker reuses
+ * the already-provisioned estimate instead of creating a fresh one.
  */
+export function readRuntimeIds(): {
+  SharedDrawingTakeoffProjectId?: string;
+  SharedDrawingTakeoffEstimateId?: string;
+} | undefined {
+  const runtimePath = path.resolve(
+    process.cwd(),
+    "config",
+    "environments",
+    ".runtime-ids.json"
+  );
+  if (!fs.existsSync(runtimePath)) return undefined;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(runtimePath, "utf-8")) as {
+      SharedDrawingTakeoffProjectId?: string;
+      SharedDrawingTakeoffEstimateId?: string;
+    };
+    return parsed;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Resolves the active environment JSON path by reading `app-execution-env.json`,
  * which is the source of truth for which environment is currently active.
@@ -109,4 +129,34 @@ export function resolveActiveEnvPath(): string {
     `[resolveActiveEnvPath] No environment JSON found in "${configDir}".\n` +
       `Expected one of: ${candidates.join(", ")}`
   );
+}
+
+/**
+ * Deletes the runtime temp file (`.runtime-ids.json`) used to communicate
+ * provisioned drawing-estimate IDs between the fixture layer and the global
+ * lifecycle hooks.
+ *
+ * Called by the `sharedDrawingTakeoffEstimate` fixture on successful post-suite
+ * teardown so that `global-setup` and `global-teardown` can detect a clean
+ * environment and skip their expensive Phase-1 API loops.
+ *
+ * Safe to call when the file does not exist — treated as a no-op.
+ */
+export function clearRuntimeIdsFile(): void {
+  const runtimePath = path.resolve(
+    process.cwd(),
+    "config",
+    "environments",
+    ".runtime-ids.json"
+  );
+  if (!fs.existsSync(runtimePath)) return;
+  try {
+    fs.unlinkSync(runtimePath);
+    console.log(`[clearRuntimeIdsFile] Deleted runtime IDs file: ${runtimePath}`);
+  } catch (e) {
+    console.warn(
+      `[clearRuntimeIdsFile] Could not delete runtime IDs file: ` +
+        `${e instanceof Error ? e.message : String(e)}`
+    );
+  }
 }
