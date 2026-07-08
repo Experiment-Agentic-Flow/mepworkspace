@@ -26,7 +26,6 @@ import { catchError, switchMap } from 'rxjs/operators';
 export class DrawingTextSearchService {
   private readonly patternBaseUri = inject<string>(PATTERN_BASE_URI);
   private readonly httpClient = inject(HttpClient);
-   private static readonly REINDEX_MOCK_EXTRACTION_MS = 4000;
 
   searchDrawing(fileKey: string, query: string): Observable<FileTextSearchResult[]> {
     const params = new HttpParams().set('fileKey', fileKey).set('query', query);
@@ -83,26 +82,6 @@ export class DrawingTextSearchService {
    * @param pdfPath Drawing.pdfPath — optional PDF path for extraction.
    */
   triggerTextExtraction(estimateId: string, pngPath: string, pdfPath?: string | null): Observable<void> {
-    // DEV/TEST: For reindex mock flow, simulate asynchronous indexing completion.
-    const activeKey = `reindex-mock-active-${pngPath}`;
-    const doneKey = `reindex-extraction-done-${pngPath}`;
-    const readyAtKey = `reindex-extraction-ready-at-${pngPath}`;
-
-    if (sessionStorage.getItem(activeKey) === 'true') {
-      if (sessionStorage.getItem(doneKey) === 'true') {
-        return of(void 0);
-      }
-
-      if (!sessionStorage.getItem(readyAtKey)) {
-        sessionStorage.setItem(
-          readyAtKey,
-          String(Date.now() + DrawingTextSearchService.REINDEX_MOCK_EXTRACTION_MS)
-        );
-      }
-
-      return of(void 0);
-    }
-
     const body = {
       EstimateId: estimateId,
       DrawingPathMaps: [

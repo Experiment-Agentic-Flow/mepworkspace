@@ -115,6 +115,35 @@ export class DrawingsTextSearchEffects {
   );
 
   /**
+   * Triggers text extraction on a drawing that hasn't been indexed yet.
+   * After extraction completes, retries the search.
+   */
+  readonly triggerTextExtraction$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TextSearchActions.triggerTextExtraction),
+      switchMap(({ drawingId, fileKey, pdfPath, query }) =>
+        this.estimatesApi.selectedEstimateId$.pipe(
+          take(1),
+          switchMap((estimateId) =>
+            this.drawingTextSearchService.triggerTextExtraction(estimateId, fileKey, pdfPath).pipe(
+              switchMap(() =>
+                // Delay briefly to allow backend indexing to start, then retry the search
+                of(null).pipe(
+                  delay(EXTRACTION_RETRY_DELAY_MS),
+                  map(() => TextSearchActions.triggerTextExtractionSuccess({ drawingId, fileKey, pdfPath, query }))
+                )
+              ),
+              catchError((error: unknown) =>
+                of(TextSearchActions.triggerTextExtractionFailure({ error }))
+              )
+            )
+          )
+        )
+      )
+    )
+  );
+
+  /**
    * After text extraction succeeds, automatically retry the search.
    * Sets isPostExtraction flag so empty results trigger polling instead of immediate success.
    */
