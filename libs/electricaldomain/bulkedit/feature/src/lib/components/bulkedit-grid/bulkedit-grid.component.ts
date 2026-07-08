@@ -309,7 +309,11 @@ private getRawRows(): any[] {
     );
   }
 
-  private normalizeBlankHeaderFilterLabel(label: string): string {
+  private normalizeBlankHeaderFilterLabel(label: string | null | undefined): string {
+    if (!label) {
+      return '';
+    }
+
     return label.replace(/[()]/g, '').trim().toLowerCase();
   }
 
