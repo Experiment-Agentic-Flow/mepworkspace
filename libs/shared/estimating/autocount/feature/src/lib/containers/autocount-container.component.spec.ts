@@ -62,7 +62,7 @@ describe('AutoCountContainerComponent', () => {
       activeContext: signal<AutocountContext>({ type: AutocountContextType.None }),
       activeDrawingSearches$: EMPTY,
       activeDrawingSearches: signal([]),
-      drawResults$: EMPTY,
+      drawAndSaveSearchResults$: EMPTY,
       isCountedUpdated$: EMPTY,
       selectedSearchId: signal(undefined),
       selectedSearch: signal(undefined),
@@ -204,16 +204,16 @@ describe('AutoCountContainerComponent', () => {
     });
   });
 
-  describe('drawResults$', () => {
+  describe('drawAndSaveSearchResults$', () => {
     it('should draw results', () => {
       const drawResultsS = new Subject<any>();
-      autocountFacade.drawResults$ = drawResultsS.asObservable();
-      sharedGraphicalTakeoffApi.drawSearchResults = jest.fn().mockName('drawSearchResults');
+      autocountFacade.drawAndSaveSearchResults$ = drawResultsS.asObservable();
+      sharedGraphicalTakeoffApi.drawAndSaveSearchResults = jest.fn().mockName('drawAndSaveSearchResults');
 
       createComponent();
       drawResultsS.next({ resultsToDraw: { searchId: 'searchId' } as ResultsToDraw });
 
-      expect(sharedGraphicalTakeoffApi.drawSearchResults).toHaveBeenCalledWith({
+      expect(sharedGraphicalTakeoffApi.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'searchId',
       } as ResultsToDraw);
     });

@@ -4,7 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { ManageAnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -1078,7 +1078,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers', () => {
-      const layers = new Object() as LayerNode[];
+      const layers = new Object() as Layer[];
       annotationLayersApi.layers$ = of(layers);
 
       createComponent();
@@ -1088,8 +1088,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should not set value for layers when unsubscribe to observable', () => {
       createComponent();
-      const layers = [{}, {}] as LayerNode[];
-      const allLayersSubject = new Subject<LayerNode[]>();
+      const layers = [{}, {}] as Layer[];
+      const allLayersSubject = new Subject<Layer[]>();
       annotationLayersApi.layers$ = allLayersSubject.asObservable();
 
       component.ngOnInit(); // TODO: test without re-initializing

@@ -17,7 +17,6 @@ import { DateTimeCellTemplateComponent as DateTimeCellTemplateComponent } from "
 import { BadgeCellTemplateComponent } from './components/integrated-distributors-grid/templates/badge-cell-template.component';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { FilterTypePipe } from '@hcworkspace/admin-assist-portal/shared/feature';
 
 export const integratedDistributorsFeatureRoutes: Routes = [
   {
@@ -52,7 +51,6 @@ export const integratedDistributorsFeatureRoutes: Routes = [
     UrlCellTemplateComponent
   ],
   providers: [
-    FilterTypePipe,
     DatePipe,
     {
       provide: TRANSLOCO_SCOPE,
