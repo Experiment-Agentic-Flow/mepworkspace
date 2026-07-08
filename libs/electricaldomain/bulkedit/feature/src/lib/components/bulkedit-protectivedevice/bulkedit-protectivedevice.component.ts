@@ -119,12 +119,10 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     perRowAppliedStates: DisplayableDeviceCombination[],
     selectedKeys: string[],
   } | null = null; 
-  private get yesNoLookup() {
-    return [
+  readonly yesNoLookup = computed(() => [
       { value: true, text: this.translocoService.translate('bulkedit.common.yes') },
       { value: false, text: this.translocoService.translate('bulkedit.common.no') },
-    ];
-  }
+    ]);
   private readonly regulation = computed(() => this.regulationSignal() ?? Regulation.Vde2023);
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
@@ -197,7 +195,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 100,
         minWidth: 80,
         lookup: {
-          dataSource: this.yesNoLookup,
+          dataSource: this.yesNoLookup(),
           valueExpr: 'value',
           displayExpr: 'text',
         },
@@ -838,10 +836,19 @@ container.addEventListener('mouseenter', () => {
     
     for (const row of rows) {
       const display = displayResolver(row);
-      if (!display || seen.has(display)){
+
+      // If the display value is null or undefined, we treat it as a blank entry. 
+      // We only want to add one blank entry to the filter list, so we use a flag to track if we've already added it.
+      if (!display) {
         hasBlank = true;
         continue;
-      } 
+      }
+
+      // If we've already seen this display value, we skip adding it to the filter list to avoid duplicates.
+      if (seen.has(display)) {
+        continue;
+      }
+
       seen.add(display);
       items.push({ text: display, value: display });
     }
