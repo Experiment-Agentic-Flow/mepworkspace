@@ -16,7 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { TextSearchFacade, TextSearchActions } from '@hcworkspace/shared/estimating/text-search/data-access';
+import { TextSearchFacade } from '@hcworkspace/shared/estimating/text-search/data-access';
 import {
   DrawingSearchResult,
   FileCountResult,
@@ -27,7 +27,6 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { EMPTY, Subject, firstValueFrom } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
-import { Actions, ofType } from '@ngrx/effects';
 
 @Component({
   selector: 'mep-search-text-popup',
@@ -41,7 +40,6 @@ export class SearchTextPopupComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
   private readonly textSearchFacade = inject(TextSearchFacade);
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
-  private readonly actions$ = inject(Actions);
   private readonly allActiveDrawings = toSignal(this.drawingsFacade.allActiveDrawings$, {
     initialValue: [] as Drawing[],
   });
@@ -60,7 +58,8 @@ export class SearchTextPopupComponent {
   readonly searchResultMatches = signal<FileSearchMatch[]>([]);
 
   readonly isTextSearchInProgress = signal(false);
-  readonly isTextExtractionInProgress = signal(false);
+  /** Controls the extraction overlay visibility with a minimum display time for UX. */
+  readonly isExtractionOverlayVisible = signal(false);
   readonly isSearchingAllDrawings = signal(false);
   readonly isAllDrawingsDropdownOpen = signal(false);
   readonly isAllDrawingsAnalysisInProgress = signal(false);
@@ -74,7 +73,7 @@ export class SearchTextPopupComponent {
   readonly hasSearchResults = computed(() => (this.allFilesSearchResult() ?? 0) > 0);
   readonly hasAllDrawingsSearchBeenPerformed = computed(() => this.allDrawingsTotalCount() !== null);
   readonly isSearchOrExtractionInProgress = computed(
-    () => this.isTextSearchInProgress() || this.isTextExtractionInProgress()
+    () => this.isTextSearchInProgress() || this.isExtractionOverlayVisible()
   );
 
   readonly currentDrawingIdValue = computed(() => this.currentDrawingId());
@@ -148,7 +147,7 @@ export class SearchTextPopupComponent {
       } else {
         this.searchAborted = true;
         this.clearExtractionOverlayHideTimer();
-        this.isTextExtractionInProgress.set(false);
+        this.isExtractionOverlayVisible.set(false);
         this.isTextSearchInProgress.set(false);
         this.searchText.set('');
         const hadSearch = untracked(() => this.allFilesSearchResult()) !== null;
@@ -209,28 +208,17 @@ export class SearchTextPopupComponent {
         this.applyAllDrawingsCountResults(counts);
       });
 
-    // Monitor text extraction progress
-    this.actions$
-      .pipe(
-        ofType(TextSearchActions.triggerTextExtraction),
-        takeUntilDestroyed()
-      )
-      .subscribe(() => {
+    // Monitor text extraction progress from facade and manage overlay visibility with minimum display time
+    effect(() => {
+      const isExtracting = this.textSearchFacade.isTextExtractionInProgress();
+      if (isExtracting) {
         this.clearExtractionOverlayHideTimer();
-        this.isTextExtractionInProgress.set(true);
-      });
-
-    this.actions$
-      .pipe(
-        ofType(
-          TextSearchActions.triggerTextExtractionSuccess,
-          TextSearchActions.triggerTextExtractionFailure
-        ),
-        takeUntilDestroyed()
-      )
-      .subscribe(() => {
+        this.isExtractionOverlayVisible.set(true);
+      } else if (this.isExtractionOverlayVisible()) {
+        // Extraction finished but overlay is visible - schedule hide with minimum display time
         this.scheduleExtractionOverlayHide();
-      });
+      }
+    });
 
     effect(() => {
       if (!this.hasSearchBeenPerformed()) {
@@ -260,7 +248,7 @@ export class SearchTextPopupComponent {
   clearSearch(): void {
     this.searchAborted = true;
     this.clearExtractionOverlayHideTimer();
-    this.isTextExtractionInProgress.set(false);
+    this.isExtractionOverlayVisible.set(false);
     this.isTextSearchInProgress.set(false);
     this.searchText.set('');
     this.allFilesSearchResult.set(null);
@@ -495,7 +483,7 @@ export class SearchTextPopupComponent {
   private scheduleExtractionOverlayHide(): void {
     this.clearExtractionOverlayHideTimer();
     this.extractionOverlayHideTimer = setTimeout(() => {
-      this.isTextExtractionInProgress.set(false);
+      this.isExtractionOverlayVisible.set(false);
       this.extractionOverlayHideTimer = null;
     }, SearchTextPopupComponent.EXTRACTION_OVERLAY_MIN_DISPLAY_MS);
   }
