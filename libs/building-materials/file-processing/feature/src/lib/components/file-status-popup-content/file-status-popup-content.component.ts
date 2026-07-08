@@ -39,6 +39,13 @@ export class FileStatusPopupContentComponent {
     if (step.status === FileJobStepStatus.NotStarted) {
       return;
     }
+
+    const processingStep = STEP_ROUTE_MAP[step.name];
+    const targetUrl = `/file-processing/${this.file().fileId}/${processingStep}`;
+    if (this.router.url === targetUrl) {
+      return;
+    }
+
     this.selectedStep.set(step);
     if (this.hasUnsavedChanges()) {
       this.confirmationModalComponent()?.open();
