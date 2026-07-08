@@ -17,7 +17,8 @@ import { Report } from '@hcworkspace/admin-assist-portal/distributor-integration
 import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { OperationEnum } from '../assets/enums/operation.enum';
 import { TranslocoService } from "@jsverse/transloco";
-import { CustomTimeFormatPipe, SharedApiService, StepperItemStatus } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { StepperItemStatus } from '@hcworkspace/admin-assist-portal/shared/model';
+import { CustomTimeFormatPipe, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
 
 describe('DistributorIntegrationsComponent', () => {

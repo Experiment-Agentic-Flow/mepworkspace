@@ -1,5 +1,5 @@
 import { Action } from "@ngrx/store";
-import { InfoModal } from "../models/info-modal.model";
+import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
 
 export enum SharedActionTypes {
   ShowModal = '[Shared] Show Modal',
