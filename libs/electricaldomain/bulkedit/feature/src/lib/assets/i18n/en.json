@@ -12,6 +12,7 @@
     "common": {
         "yes": "Yes",
         "no": "No",
+        "blanks": "(Blanks)",
         "save": "Save",
         "cancel": "Cancel",
         "loadingEditor": "Loading editor...",
