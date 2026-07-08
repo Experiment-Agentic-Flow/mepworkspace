@@ -9,9 +9,13 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import { Fab3DViewerElement, Viewer3DDataAccessConfig, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
+import {
+  Fab3DViewerElement,
+  loadFab3DRemote,
+  Viewer3DDataAccessConfig,
+  Viewer3DService,
+} from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { loadFab3DRemote } from './fab-3d-remote-loader';
 
 type RemoteStatus = 'loading' | 'ready' | 'error';
 
