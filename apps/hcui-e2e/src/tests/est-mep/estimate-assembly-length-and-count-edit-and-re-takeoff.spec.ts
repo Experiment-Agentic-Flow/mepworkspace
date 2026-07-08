@@ -97,8 +97,8 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
     //   - seedCount / reTakeoffCount: the count axis of this test.
     //   - Both pairs use different values so the Step 8 assertion can
     //     distinguish the two audit-trail rows by each dimension alone.
-    const seedLength = "10";
-    const reTakeoffLength = "20";
+    const seedLength = 10;
+    const reTakeoffLength = 20;
     const seedCount = 5;
     const reTakeoffCount = 10;
 
@@ -118,6 +118,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
     // row counts.
     const editedDescription = `${assemblyDescription} - Estimate Assembly`;
 
+    // ── Step 1 — Estimate and project provisioned by the sharedTakeoffEstimate fixture.
     // ── Step 2 — Navigate to the Estimate detail page ─────────────
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
@@ -171,7 +172,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
         `"${assemblyDescription}" — catalog may have reclassified this entry as length-only.`
     ).toBe(true);
 
-    await seedTakeoffPanel.fillLength(seedLength);
+    await seedTakeoffPanel.fillLength(String(seedLength));
     await seedTakeoffPanel.fillCount(String(seedCount));
     await seedTakeoffPanel.clickCommit();
 
@@ -203,15 +204,9 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
     // ── Step 4 — Verify seeded row in Audit Trail ─────────────────
     const expectedAfterSeed: AuditTrailRowExpectation = {
       text: { origin: "Manual", drawingId: "No drawing" },
-      numeric: { length: Number(seedLength), count: seedCount },
+      numeric: { length: seedLength, count: seedCount },
     };
     let auditTrail = await estimatePage.openAuditTrailTab();
-    await expect
-      .poll(
-        async () => auditTrail.rowByDescription(assemblyDescription).count(),
-        { timeout: 60_000 }
-      )
-      .toBeGreaterThan(0);
     await assertSingleAuditRowMatches(
       auditTrail,
       assemblyDescription,
@@ -276,14 +271,8 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
     auditTrail = await estimatePage.openAuditTrailTab();
     const expectedAfterEdit: AuditTrailRowExpectation = {
       text: { origin: "Manual", drawingId: "No drawing" },
-      numeric: { length: Number(seedLength), count: seedCount },
+      numeric: { length: seedLength, count: seedCount },
     };
-    await expect
-      .poll(
-        async () => auditTrail.rowByDescription(editedDescription).count(),
-        { timeout: 60_000 }
-      )
-      .toBeGreaterThan(0);
     await assertSingleAuditRowMatches(
       auditTrail,
       editedDescription,
@@ -312,7 +301,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
     // Step 5's edit was description-only). Overwrite both fields so the
     // Step 8 audit-trail assertion can distinguish the two rows by both
     // dimensions.
-    await reTakeoffPanel.fillLength(reTakeoffLength);
+    await reTakeoffPanel.fillLength(String(reTakeoffLength));
     await reTakeoffPanel.fillCount(String(reTakeoffCount));
     await reTakeoffPanel.clickCommit();
 
@@ -354,8 +343,8 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
 
     // Assert the length axis across both rows (order-independent).
     await assertRowFieldValuesForDescription(auditTrail, editedDescription, "length", [
-      Number(seedLength),
-      Number(reTakeoffLength),
+      seedLength,
+      reTakeoffLength,
     ]);
 
     // Assert the count axis across both rows (order-independent).
