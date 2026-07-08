@@ -31,9 +31,9 @@
           <div slot="menu">
             @if (file()) {
               <mep-file-status-popup-content
-                [hasUnsavedChanges]="hasMappingChanged()"
+                [hasUnsavedChanges]="hasUnsavedChanges()"
                 [file]="file()!"
-                (stepSelected)="currentStep.set($event)"
+                (stepSelected)="selectStep($event)"
               ></mep-file-status-popup-content>
             }
           </div>

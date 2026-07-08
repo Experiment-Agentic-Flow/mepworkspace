@@ -28,6 +28,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   @Input("allBaseRateRows") set setAllBateRateColumnRows(value: BaseRateColumnRow[]) {
     if (value) {
       this.allBaseRateColumns = value.map(i=> i.baseRateColumn);
+      this.refreshSumToItemsSource();
       this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
     }
   }
@@ -52,6 +53,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   allUserRateColumns: UserRateColumn[] = [];
   allBaseRateColumnRows: BaseRateColumnRow[] = [];
   allBaseRateColumns: BaseRateColumn[] = [];
+  sumToItemsSource: any[] = [];
   checkedBaseRateColumnIds: string[] = [];
   rowlabelTemplate: string;
   customRateColumnValueType = [{ id: LabEqUserRateColumnType.Amount, name: 'Amount' }, { id: LabEqUserRateColumnType.Percent, name: 'Percent' }];
@@ -86,6 +88,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
         if (updatedRateTable) {
           updatedRateTable = cloneDeep(updatedRateTable);
           this.allBaseRateColumns = updatedRateTable.baseRateColumns;
+          this.refreshSumToItemsSource();
           this.allUserRateColumns = updatedRateTable.userRateColumns;
           this.allBaseRateAndCustomRateColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
           this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
@@ -95,8 +98,10 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
           
           if (this.userRateColumnRow?.userRateColumn) {
             const ucr = this.userRateColumnRow.userRateColumn;
+            const wasExpanded = this.userRateColumnRow.isExpanded;
             const col = this.allUserRateColumnRows.find(i => i.userRateColumn.id === ucr.id);
             if (col) {
+              col.isExpanded = wasExpanded;
               this.setUserRateColumnRow = col;
             }
           }
@@ -279,5 +284,11 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
         }
       }
     }
+  }
+
+  private refreshSumToItemsSource(): void {
+    this.sumToItemsSource = this.allBaseRateColumns.length > 0
+      ? [this.includeSelectAllOption as any, ...this.allBaseRateColumns]
+      : [];
   }
 }

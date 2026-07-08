@@ -7,7 +7,7 @@ import { catchError, concatMap, exhaustMap, map, mergeMap, switchMap, tap, withL
 import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
 import { BulkEditService } from '../services/bulkedit-service';
 import * as BulkEditActions from './bulkedit.actions';
-import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BatchUpdateLoadsRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
+import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BatchUpdateDistributionBoardsRequest, BatchUpdateLoadsRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
 import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
@@ -301,6 +301,92 @@ export class BulkEditEffects {
           )
         )
       )
+    )
+  );
+
+  getRowBulkDistributionOptionsWithCurrentState$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.getRowBulkDistributionOptionsWithCurrentState),
+      withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectDistributionBoardRowOptions))),
+      mergeMap(([action, distributionBoardRowOptions]) => {
+        const cached = distributionBoardRowOptions[action.distributionBoardId];
+
+        if (cached?.stateHash === action.stateHash && cached?.options) {
+          return of(BulkEditActions.getRowBulkDistributionOptionsWithCurrentStateSuccess({
+            distributionBoardId: action.distributionBoardId,
+            stateHash: action.stateHash,
+            options: cached.options,
+          }));
+        }
+
+        return this.bulkEditService.getDistributionBoardOptionsWithCurrentState(action.projectId, action.distributionBoardId, action.currentState).pipe(
+          map((response) =>
+            BulkEditActions.getRowBulkDistributionOptionsWithCurrentStateSuccess({
+              distributionBoardId: action.distributionBoardId,
+              stateHash: action.stateHash,
+              options: response.options,
+            })
+          ),
+          catchError((error) =>
+            of(BulkEditActions.getRowBulkDistributionOptionsWithCurrentStateFailure({ distributionBoardId: action.distributionBoardId, error }))
+          )
+        );
+      })
+    )
+  );
+
+  batchUpdateDistributionBoards$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchUpdateDistributionBoards),
+      exhaustMap((action) => {
+        const request: BatchUpdateDistributionBoardsRequest = {
+          distributionBoards: action.distributionBoards,
+          activeDistributionBoardId: null,
+          patch: action.patch,
+        };
+
+        return this.bulkEditService.batchUpdateDistributionBoards(action.projectId, request).pipe(
+          map((response) => BulkEditActions.batchUpdateDistributionBoardsSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchUpdateDistributionBoardsFailure({ error })))
+        );
+      })
+    )
+  );
+
+  batchApplyDistributionBoards$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyDistributionBoards),
+      exhaustMap((action) =>
+        this.bulkEditService.batchApplyDistributionBoards(action.projectId, action.proposedStates).pipe(
+          map((response) => BulkEditActions.batchApplyDistributionBoardsSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchApplyDistributionBoardsFailure({ error })))
+        )
+      )
+    )
+  );
+
+  batchApplyDistributionBoardsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyDistributionBoardsSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitBulkDistributionBoardTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
+      )
+    )
+  );
+
+  emitBulkDistributionBoardTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitBulkDistributionBoardTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds,
+          },
+        });
+
+        return of(BulkEditActions.emitBulkDistributionBoardTriggeredEventsSuccess());
+      })
     )
   );
 
