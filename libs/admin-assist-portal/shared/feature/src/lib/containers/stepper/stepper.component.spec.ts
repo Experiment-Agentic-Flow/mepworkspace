@@ -413,6 +413,21 @@ describe("StepperComponent", () => {
       expect(result!.top).toBeCloseTo(41.5, 4); // 14.5 + 1 * 27
       expect(result!.height).toBeCloseTo(27, 4);
     });
+
+    it("should use stepperItems as default when no items argument is provided", () => {
+      // Arrange
+      component.stepperItems = [
+        { label: "Step 1", status: StepperItemStatus.Completed },
+        { label: "Step 2", status: StepperItemStatus.Current },
+        { label: "Step 3", status: StepperItemStatus.ToDo }
+      ] as StepperItem[];
+
+      // Act
+      const result = (component as any).lastCompletedIndex(2);
+
+      // Assert
+      expect(result).toBe(0);
+    });
   });
 
   describe("getChildOnHoldLineSegment", () => {

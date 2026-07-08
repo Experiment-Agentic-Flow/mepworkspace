@@ -1,12 +1,12 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit } from "@angular/core";
 import { debounceTime, map, Observable, startWith, Subject, takeUntil } from "rxjs";
 import { StateService } from "../../application-services/state.service";
-import { IntegratedDistributorsFilters } from "../../../../../../../../apps/admin-assist-portal/src/app/models/admin-assist-service/responses/integrated-distributors-filter.model";
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors } from "@angular/forms";
 import { TranslocoService } from "@jsverse/transloco";
 import { IntegratedDistributorsTranslocoLoadService } from "../../services/integrated-distributors-transloco-load.service";
 import { DatePipe } from "@angular/common";
 import { FilterTypePipe } from "@hcworkspace/admin-assist-portal/shared/model";
+import { IntegratedDistributorsFilters } from "@hcworkspace/admin-assist-portal/app";
 
 @Component({
   selector: 'mep-filter-panel',
