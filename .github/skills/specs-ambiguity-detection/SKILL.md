@@ -25,11 +25,15 @@ assumptions:
     blocking: false
     confidence: high           # high | medium | low
     text: "Assuming ComponentX owns this feature based on existing routing"
+    resolution: null            # set when the Resolution Attempt Protocol below resolves this before recording
+    evidence: null               # file path / grep result / git log reference that resolved it, if any
   - id: A2
     type: ticket-ambiguity
     blocking: true
     confidence: high
     text: "AC3 targets ComponentY but ComponentY is read-only; no owner identified"
+    resolution: null
+    evidence: null
 ```
 
 ### Field definitions
@@ -44,6 +48,22 @@ assumptions:
 | `confidence` | `high` | Confirmed by direct code inspection or codebase evidence |
 | `confidence` | `medium` | Inferred from indirect evidence; not directly verified |
 | `confidence` | `low` | Speculative; minimal codebase evidence found |
+| `resolution` | free text or `null` | How the item was resolved via the Resolution Attempt Protocol, if it was |
+| `evidence` | file path / grep output / `git log` reference or `null` | The concrete evidence that produced the resolution |
+
+---
+
+## Resolution Attempt Protocol
+
+Before recording **any** assumption/ambiguity entry, attempt to resolve it from the codebase first. Most "open questions" in a ticket are facts sitting somewhere in the workspace — they only stay open when nobody looked.
+
+- **Architectural questions** (which component/service owns a feature, whether a store slice exists): check Nx project `tags` in `project.json` and existing module boundaries before guessing from routing alone.
+- **"Does X exist" / "is X used elsewhere" questions**: grep the codebase for the symbol/pattern rather than assuming based on the current file's context.
+- **Historical-intent questions** (why a pattern was chosen, whether a workaround is still needed): check `git log`/`git blame` on the relevant file for commit messages or linked ticket references before recording as unresolved.
+
+**Cross-service rule**: any question of the form "does anything else depend on X" or "is X used elsewhere" must be checked across **all sibling backend services and the frontend workspace** where they are locally available, not just the current one. Grep scoped to a single service only answers "does this service use it" — it does not answer the actual question being asked.
+
+If resolved: set `resolution` to the answer and `evidence` to the concrete source (file path, grep match, or `git log` reference), and set `confidence: high`. If the protocol is attempted and nothing conclusive is found, record the entry as usual with `resolution: null` and proceed per the matrix below.
 
 ### `blocking` × `confidence` behavior matrix
 

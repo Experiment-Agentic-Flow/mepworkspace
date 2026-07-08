@@ -3,7 +3,7 @@ import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent 
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { EMPTY, filter, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
@@ -279,6 +279,11 @@ describe('SummaryGridColumnDefinition', () => {
               min: 0.0,
               message: 'caption',
             },
+            {
+              type: 'custom',
+              reevaluate: true,
+              validationCallback: expect.any(Function),
+            },
           ],
           allowFiltering: true,
           minWidth: 80,
@@ -454,6 +459,78 @@ describe('SummaryGridColumnDefinition', () => {
       const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
 
       expect(summaryGridColumnDefinition.labor.customizeText({ value: 1.1234 })).toEqual('1.123');
+    });
+  });
+
+  describe('net price Range validation', () => {
+    it('should reject net price values above the derived discount multiplier cap', () => {
+      // Arrange
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+
+      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue('40.00' as any);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((key, params) => {
+        if (key === 'summary.netPriceDiscountMultiplierRange') {
+          return `max=${(params as any)?.maxNetPrice}`;
+        }
+        return key as string;
+      });
+
+      const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const validationRule = summaryGridColumnDefinition.netPrice.validationRules[1];
+      const rule = { message: 'caption' };
+
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { unitPrice: 4 },
+        rule,
+      });
+
+      expect(isValid).toBe(false);
+      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(40, 'decimal', undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      expect(translateSpy).toHaveBeenCalledWith('summary.netPriceDiscountMultiplierRange', {
+        maxNetPrice: '40.00',
+      });
+      expect(rule.message).toBe('max=40.00');
+    });
+
+    it('should skip the discount multiplier range validation when unit price is zero', () => {
+      // Arrange
+      const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const validationRule = summaryGridColumnDefinition.netPrice.validationRules[1];
+      const rule = { message: 'caption' };
+
+      // Act
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { unitPrice: 0 },
+        rule,
+      });
+
+      // Assert
+      expect(isValid).toBe(true);
+      expect(rule.message).toBe('caption');
+    });
+
+    it('should skip the discount multiplier range validation when row is a non-editable designation', () => {
+      // Arrange
+      const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const validationRule = summaryGridColumnDefinition.netPrice.validationRules[1];
+      const rule = { message: 'caption' };
+
+      // Act
+      const isValid = validationRule.validationCallback({
+        value: 100,
+        data: { unitPrice: 4, isDesignation: true, assemblyType: AssemblyType.Length },
+        rule,
+      });
+
+      // Assert
+      expect(isValid).toBe(true);
+      expect(rule.message).toBe('caption');
     });
   });
 

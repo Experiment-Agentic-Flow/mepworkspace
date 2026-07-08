@@ -41,6 +41,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -56,6 +57,11 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { AISchedule, Designation } from '@hcworkspace/shared/estimating/schedules/model';
+import { AutocountDesignationPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 @Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
@@ -90,11 +96,14 @@ describe('GraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
+  let textSearchApiService: TextSearchApiService;
   let drawingsApi: DrawingsApi;
   let drawingsConfigService: DrawingsConfigService;
   let mepAuthenticationApi: AuthenticateApi;
   let gridRefreshService: GridRefreshService;
   let annotationPersistencePreparationService: AnnotationPersistencePreparationService;
+  let autocountApi: AutocountApi;
+  let schedulesApi: SchedulesApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -203,7 +212,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      isSearchTextVisible: signal(false),
       get takeoffInProgress() {
         return signal(undefined);
       },
@@ -230,6 +238,10 @@ describe('GraphicalTakeoffComponent', () => {
       get mergeMode() {
         return signal(false);
       },
+    });
+
+    textSearchApiService = MockService(TextSearchApiService, {
+      isSearchTextVisible: signal(false),
       toggleSearchText: jest.fn(),
       clearTextSearchHighlights: jest.fn(),
     });
@@ -272,6 +284,16 @@ describe('GraphicalTakeoffComponent', () => {
     annotationPersistencePreparationService = MockService(AnnotationPersistencePreparationService);
     spyOnAllFunctions(annotationPersistencePreparationService);
 
+    autocountApi = MockService(AutocountApi, {
+      selectedSearch: signal<SearchResult>(null),
+      registerReviewPanelTemplate: jest.fn(),
+      clearReviewPanelTemplate: jest.fn(),
+    });
+    spyOnAllFunctions(autocountApi);
+
+    schedulesApi = MockService(SchedulesApi, { loadedSchedules: signal<AISchedule[]>([]) });
+    spyOnAllFunctions(schedulesApi);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -291,6 +313,7 @@ describe('GraphicalTakeoffComponent', () => {
         MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
         MockComponent(TakeoffReplaceItemComponent),
+        MockComponent(AutocountDesignationPanelComponent),
         DrawingCompareAlignV2ContainerStubComponent,
       ],
       providers: [
@@ -310,6 +333,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: MepToastService, useValue: toastService },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: TextSearchApiService, useValue: textSearchApiService },
         { provide: StateService, useValue: stateService },
         { provide: TakeoffAutomaticFittingService, useValue: takeoffAutomaticFittingService },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
@@ -319,6 +343,8 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AuthenticateApi, useValue: mepAuthenticationApi },
         { provide: GridRefreshService, useValue: gridRefreshService },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
+        { provide: AutocountApi, useValue: autocountApi },
+        { provide: SchedulesApi, useValue: schedulesApi },
         provideZoneChangeDetection(),
       ],
     })
@@ -2247,7 +2273,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       it('should close search text and clear highlights before opening secondary window when search is visible', () => {
-        sharedGraphicalTakeoffApi.isSearchTextVisible = signal(true);
+        textSearchApiService.isSearchTextVisible = signal(true);
         const mockWindow = { stateOptions: {} };
         jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
         jest.spyOn(TestBed.inject(Router), 'navigate').mockReturnValue(<any>{});
@@ -2258,12 +2284,12 @@ describe('GraphicalTakeoffComponent', () => {
 
         (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-        expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+        expect(textSearchApiService.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
+        expect(textSearchApiService.toggleSearchText).toHaveBeenCalledTimes(1);
       });
 
       it('should not call clearTextSearchHighlights or toggleSearchText when search is not visible on split', () => {
-        sharedGraphicalTakeoffApi.isSearchTextVisible = signal(false);
+        textSearchApiService.isSearchTextVisible = signal(false);
         const mockWindow = { stateOptions: {} };
         jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
         jest.spyOn(TestBed.inject(Router), 'navigate').mockReturnValue(<any>{});
@@ -2274,8 +2300,8 @@ describe('GraphicalTakeoffComponent', () => {
 
         (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-        expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).not.toHaveBeenCalled();
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+        expect(textSearchApiService.clearTextSearchHighlights).not.toHaveBeenCalled();
+        expect(textSearchApiService.toggleSearchText).not.toHaveBeenCalled();
       });
     });
 
@@ -2285,7 +2311,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         createComponent();
 
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+        expect(textSearchApiService.toggleSearchText).toHaveBeenCalledTimes(1);
 
         delete window['returnStateOptions'];
       });
@@ -2295,7 +2321,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         createComponent();
 
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+        expect(textSearchApiService.toggleSearchText).not.toHaveBeenCalled();
 
         delete window['returnStateOptions'];
       });
@@ -2313,7 +2339,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         createComponent();
 
-        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+        expect(textSearchApiService.toggleSearchText).not.toHaveBeenCalled();
       });
     });
 
@@ -2944,5 +2970,153 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.isBottomPanelVisible()).toBe(true);
       });
     });
+  });
+
+  describe('linkedDesignation effect', () => {
+    const testDesignation: Designation = {
+      id: 'designation-1',
+      key: 'PANEL-A',
+      description: 'Panel A',
+    };
+
+    const testSchedule: AISchedule = {
+      id: 'schedule-1',
+      drawingId: 'drawing-1',
+      name: 'Test Schedule',
+      listCategories: ['Estimating:Designations'],
+      designations: [testDesignation],
+    };
+
+    it('should call registerReviewPanelTemplate when a linked designation is found', () => {
+      (autocountApi as any).selectedSearch = signal({ name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult);
+      schedulesApi.loadedSchedules = signal([testSchedule]);
+
+      createComponent();
+
+      expect(autocountApi.registerReviewPanelTemplate).toHaveBeenCalledTimes(1);
+      expect(autocountApi.clearReviewPanelTemplate).not.toHaveBeenCalled();
+    });
+
+    it('should call clearReviewPanelTemplate when selectedSearch is null', () => {
+      (autocountApi as any).selectedSearch = signal(null);
+
+      createComponent();
+
+      expect(autocountApi.clearReviewPanelTemplate).toHaveBeenCalled();
+      expect(autocountApi.registerReviewPanelTemplate).not.toHaveBeenCalled();
+    });
+
+    it('should call clearReviewPanelTemplate when search does not have isAutoScheduleDetection set', () => {
+      (autocountApi as any).selectedSearch = signal({ name: 'PANEL-A', isAutoScheduleDetection: false } as SearchResult);
+      schedulesApi.loadedSchedules = signal([testSchedule]);
+
+      createComponent();
+
+      expect(autocountApi.clearReviewPanelTemplate).toHaveBeenCalled();
+      expect(autocountApi.registerReviewPanelTemplate).not.toHaveBeenCalled();
+    });
+
+    it('should call clearReviewPanelTemplate when no designation key matches the search name', () => {
+      (autocountApi as any).selectedSearch = signal({ name: 'NO-MATCH', isAutoScheduleDetection: true } as SearchResult);
+      schedulesApi.loadedSchedules = signal([testSchedule]);
+
+      createComponent();
+
+      expect(autocountApi.clearReviewPanelTemplate).toHaveBeenCalled();
+      expect(autocountApi.registerReviewPanelTemplate).not.toHaveBeenCalled();
+    });
+
+    it('should call clearReviewPanelTemplate when schedule does not have Estimating:Designations category', () => {
+      (autocountApi as any).selectedSearch = signal({ name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult);
+      schedulesApi.loadedSchedules = signal([{ ...testSchedule, listCategories: ['Other:Category'] }]);
+
+      createComponent();
+
+      expect(autocountApi.clearReviewPanelTemplate).toHaveBeenCalled();
+      expect(autocountApi.registerReviewPanelTemplate).not.toHaveBeenCalled();
+    });
+
+    it('should include the reviewPanelTemplate in the registered template data', () => {
+      (autocountApi as any).selectedSearch = signal({ name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult);
+      schedulesApi.loadedSchedules = signal([testSchedule]);
+
+      createComponent();
+
+      const registeredData = (autocountApi.registerReviewPanelTemplate as jest.Mock).mock.calls[0][0];
+      expect(registeredData.templateRef).toBeDefined();
+    });
+
+    it('should delegate onDrawAndClose callback to the designation panel', () => {
+      (autocountApi as any).selectedSearch = signal({ name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult);
+      schedulesApi.loadedSchedules = signal([testSchedule]);
+
+      createComponent();
+
+      const registeredData = (autocountApi.registerReviewPanelTemplate as jest.Mock).mock.calls[0][0];
+      const mockDesignationPanel = { onDrawAndClose: jest.fn(), onDrawAndContinue: jest.fn() };
+      component['designationPanel'] = mockDesignationPanel as any;
+
+      const resultsToDraw = { drawingId: 'drawing-1' } as any;
+      registeredData.onDrawAndClose(resultsToDraw);
+
+      expect(mockDesignationPanel.onDrawAndClose).toHaveBeenCalledWith(resultsToDraw);
+    });
+
+    it('should delegate onDrawAndContinue callback to the designation panel', () => {
+      (autocountApi as any).selectedSearch = signal({ name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult);
+      schedulesApi.loadedSchedules = signal([testSchedule]);
+
+      createComponent();
+
+      const registeredData = (autocountApi.registerReviewPanelTemplate as jest.Mock).mock.calls[0][0];
+      const mockDesignationPanel = { onDrawAndClose: jest.fn(), onDrawAndContinue: jest.fn() };
+      component['designationPanel'] = mockDesignationPanel as any;
+
+      const resultsToDraw = { drawingId: 'drawing-1' } as any;
+      registeredData.onDrawAndContinue(resultsToDraw);
+
+      expect(mockDesignationPanel.onDrawAndContinue).toHaveBeenCalledWith(resultsToDraw);
+    });
+
+    it('should not throw when designationPanel is null and callback is invoked', () => {
+      (autocountApi as any).selectedSearch = signal({ name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult);
+      schedulesApi.loadedSchedules = signal([testSchedule]);
+
+      createComponent();
+
+      const registeredData = (autocountApi.registerReviewPanelTemplate as jest.Mock).mock.calls[0][0];
+      component['designationPanel'] = null;
+
+      const resultsToDraw = { drawingId: 'drawing-1' } as any;
+      expect(() => registeredData.onDrawAndClose(resultsToDraw)).not.toThrow();
+      expect(() => registeredData.onDrawAndContinue(resultsToDraw)).not.toThrow();
+    });
+
+    it('should set presentation to none when a linked designation is active', fakeAsync(() => {
+      (autocountApi as any).selectedSearch = signal({ name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult);
+      schedulesApi.loadedSchedules = signal([testSchedule]);
+
+      const takeoffStartedSubject = new Subject<ActiveTakeoff>();
+      const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      coreTakeoffApi.takeoffStarted$ = takeoffStartedSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.activeDrawing = { id: 'drawing-1', isDigitalDrawing: true } as any;
+      fixture.detectChanges();
+
+      takeoffStartedSubject.next({
+        id: 'test-takeoff-id',
+        measureType: ItemMeasureType.Count,
+        description: 'test description',
+        mode: TakeoffMode.Add,
+      } as ActiveTakeoff);
+
+      tick();
+
+      expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith(
+        expect.objectContaining({ presentation: 'none' })
+      );
+    }));
   });
 });

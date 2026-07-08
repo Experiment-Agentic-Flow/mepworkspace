@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect, inject, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FilterPanelConfig,
@@ -24,6 +24,7 @@ import {
   MATERIAL_COLORS,
   MOCK_PROJECTS,
   WorkPackagesService,
+  ShopStructureService,
   getAllTagsFromPackages,
   getAllWorkPackageGroupNamesFromPackages,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
@@ -51,6 +52,7 @@ import {
 })
 export class WorkPackagesFilterPanelContentComponent {
   private readonly wpService = inject(WorkPackagesService);
+  private readonly shopStructure = inject(ShopStructureService);
 
   // Inputs
   readonly currentFilter = input<WorkPackageFilter>({});
@@ -58,6 +60,8 @@ export class WorkPackagesFilterPanelContentComponent {
   readonly hideProjectFilter = input<boolean>(false);
   /** When false, hide shop-operations facets for external profiles. */
   readonly showAdvancedFilters = input<boolean>(true);
+  /** Identifies filter context (e.g. global-table, global-board, project-{id}) for rehydration on view switch */
+  readonly filterScope = input<string>('default');
 
   // Outputs
   readonly filterChange = output<WorkPackageFilter>();
@@ -65,7 +69,8 @@ export class WorkPackagesFilterPanelContentComponent {
 
   // Internal filter state - tracks selected values per section
   private filterState = signal<Record<string, string[]>>({});
-  private initialized = false;
+  private lastHydratedScope = '';
+  private lastHydratedFilterJson = '';
 
   // Main search term for filtering sections
   readonly mainSearchTerm = signal<string>('');
@@ -94,79 +99,77 @@ export class WorkPackagesFilterPanelContentComponent {
   readonly fabStartDateFrom = signal<string | null>(null);
   readonly fabStartDateTo = signal<string | null>(null);
 
+  /** When true, forces the Due Date accordion open (e.g. from timeframe "Custom" in filter bar). */
+  readonly dueDateSectionExpanded = signal(false);
+
+  @ViewChild('dueDateSection') private dueDateSectionRef?: ElementRef<HTMLElement>;
+
   constructor() {
-    // Initialize internal state from currentFilter input
     effect(
       () => {
+        const scope = this.filterScope();
         const filter = this.currentFilter();
-        if (filter && !this.initialized) {
-          this.initialized = true;
-          const initialState: Record<string, string[]> = {};
-
-          initialState['project'] = filter.projectIds || [];
-          initialState['status'] = filter.statuses || [];
-          initialState['material'] = filter.materials || [];
-          initialState['workshop'] = filter.workshopSlugs || [];
-          initialState['workArea'] = filter.workAreaSlugs || [];
-          initialState['tags'] = filter.tags || [];
-          initialState['group'] = filter.groupNames || [];
-          initialState['projectType'] = filter.projectTypes || [];
-          initialState['generalContractor'] = filter.generalContractors || [];
-          initialState['projectManager'] = filter.projectManagers || [];
-          initialState['foreman'] = filter.foremen || [];
-          initialState['superintendent'] = filter.superintendents || [];
-
-          this.filterState.set(initialState);
-
-          // Initialize package ID search if present
-          if (filter.packageIdSearch) {
-            this.packageIdSearch.set(filter.packageIdSearch);
-          }
-
-          // Initialize due date range preset if present (from dashboard navigation)
-          if (filter.dueDateRange) {
-            this.dueDateRangeFilter.set(filter.dueDateRange);
-          }
-
-          // Initialize date range if present
-          if (filter.needByDateFrom) {
-            const fromDate = new Date(filter.needByDateFrom);
-            this.needByDateFrom.set(!isNaN(fromDate.getTime()) ? filter.needByDateFrom : null);
-          }
-          if (filter.needByDateTo) {
-            const toDate = new Date(filter.needByDateTo);
-            this.needByDateTo.set(!isNaN(toDate.getTime()) ? filter.needByDateTo : null);
-          }
-
-          // Initialize VDC Due Date range
-          if (filter.vdcDueDateFrom) {
-            this.vdcDueDateFrom.set(filter.vdcDueDateFrom);
-          }
-          if (filter.vdcDueDateTo) {
-            this.vdcDueDateTo.set(filter.vdcDueDateTo);
-          }
-
-          // Initialize Fabrication Start Date range
-          if (filter.fabricationStartDateFrom) {
-            this.fabStartDateFrom.set(filter.fabricationStartDateFrom);
-          }
-          if (filter.fabricationStartDateTo) {
-            this.fabStartDateTo.set(filter.fabricationStartDateTo);
-          }
-
-          // Initialize released to shop filter
-          if (filter.isReleasedToShop !== undefined) {
-            this.releasedToShopFilter.set(filter.isReleasedToShop ? 'yes' : 'no');
-          }
-
-          // Initialize assignment filter
-          if (filter.isAssigned !== undefined) {
-            this.assignmentFilter.set(filter.isAssigned ? 'assigned' : 'unassigned');
-          }
+        const filterJson = JSON.stringify(filter);
+        if (scope === this.lastHydratedScope && filterJson === this.lastHydratedFilterJson) {
+          return;
         }
+        this.lastHydratedScope = scope;
+        this.lastHydratedFilterJson = filterJson;
+        this.hydrateFromFilter(filter);
       },
       { allowSignalWrites: true }
     );
+  }
+
+  private hydrateFromFilter(filter: WorkPackageFilter): void {
+    const initialState: Record<string, string[]> = {
+      project: filter.projectIds || [],
+      status: filter.statuses || [],
+      material: filter.materials || [],
+      workshop: filter.workshopSlugs || [],
+      workArea: filter.workAreaSlugs || [],
+      tags: filter.tags || [],
+      group: filter.groupNames || [],
+      projectType: filter.projectTypes || [],
+      generalContractor: filter.generalContractors || [],
+      projectManager: filter.projectManagers || [],
+      foreman: filter.foremen || [],
+      superintendent: filter.superintendents || [],
+    };
+
+    this.filterState.set(initialState);
+    this.packageIdSearch.set(filter.packageIdSearch ?? '');
+    this.dueDateRangeFilter.set(filter.dueDateRange);
+
+    if (filter.needByDateFrom) {
+      const fromDate = new Date(filter.needByDateFrom);
+      this.needByDateFrom.set(!isNaN(fromDate.getTime()) ? filter.needByDateFrom : null);
+    } else {
+      this.needByDateFrom.set(null);
+    }
+    if (filter.needByDateTo) {
+      const toDate = new Date(filter.needByDateTo);
+      this.needByDateTo.set(!isNaN(toDate.getTime()) ? filter.needByDateTo : null);
+    } else {
+      this.needByDateTo.set(null);
+    }
+
+    this.vdcDueDateFrom.set(filter.vdcDueDateFrom ?? null);
+    this.vdcDueDateTo.set(filter.vdcDueDateTo ?? null);
+    this.fabStartDateFrom.set(filter.fabricationStartDateFrom ?? null);
+    this.fabStartDateTo.set(filter.fabricationStartDateTo ?? null);
+
+    if (filter.isReleasedToShop !== undefined) {
+      this.releasedToShopFilter.set(filter.isReleasedToShop ? 'yes' : 'no');
+    } else {
+      this.releasedToShopFilter.set(undefined);
+    }
+
+    if (filter.isAssigned !== undefined) {
+      this.assignmentFilter.set(filter.isAssigned ? 'assigned' : 'unassigned');
+    } else {
+      this.assignmentFilter.set(undefined);
+    }
   }
 
   // Filter panel configuration - computed from current filter state
@@ -223,13 +226,10 @@ export class WorkPackagesFilterPanelContentComponent {
       });
 
       // Work Area Filter
-      const workAreaOptions = [
-        { value: 'copper', label: 'Copper' },
-        { value: 'carbon-steel', label: 'Carbon Steel' },
-        { value: 'pvc', label: 'PVC' },
-        { value: 'hangers', label: 'Hangers' },
-        { value: 'duct', label: 'Duct' },
-      ];
+      const workAreaOptions = this.shopStructure.allWorkAreas().map((wa) => ({
+        value: wa.slug,
+        label: wa.name,
+      }));
 
       sections.push({
         id: 'workArea',
@@ -433,13 +433,14 @@ export class WorkPackagesFilterPanelContentComponent {
     if (dueDateRange) {
       const dueDateLabels: Record<string, string> = {
         overdue: 'Overdue',
-        'this-week': 'Due This Week',
-        today: 'Due Today',
-        'next-week': 'Due Next Week',
-        'this-month': 'Due This Month',
-        '7days': 'Due in 7 Days',
-        '30days': 'Due in 30 Days',
-        '60days': 'Due in 60 Days',
+        today: 'Due today',
+        'this-week': 'Due this week',
+        'next-week': 'Due next week',
+        'this-month': 'Due this month',
+        '7days': 'Due within 7 days',
+        '10days': 'Due within 10 days',
+        '30days': 'Due within 30 days',
+        '60days': 'Due within 60 days',
       };
       chips.push({
         id: 'dueDateRange-filter',
@@ -865,5 +866,13 @@ export class WorkPackagesFilterPanelContentComponent {
     };
 
     this.filterChange.emit(filter);
+  }
+
+  /** Scroll the filter panel to the Due Date section and expand its accordion. */
+  scrollToDueDate(): void {
+    this.dueDateSectionExpanded.set(true);
+    setTimeout(() => {
+      this.dueDateSectionRef?.nativeElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
   }
 }

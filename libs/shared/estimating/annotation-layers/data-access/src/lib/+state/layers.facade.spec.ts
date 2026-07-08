@@ -610,7 +610,7 @@ describe('LayersFacade', () => {
   });
 
   describe('createLayer', () => {
-    it('should dispatch a addLayerNode action with layer and style id', () => {
+    it('should dispatch a createLayer action with layer and style id', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(LayersFacade);
@@ -618,7 +618,7 @@ describe('LayersFacade', () => {
       subject.createLayer('layer-name', 'style-id');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        LayersActions.addLayerNode({ layerName: 'layer-name', styleId: 'style-id' })
+        LayersActions.createLayer({ layerName: 'layer-name', styleId: 'style-id' })
       );
     });
   });
@@ -685,7 +685,7 @@ describe('LayersFacade', () => {
   });
 
   describe('editLayer', () => {
-    it('should dispatch a editLayerNode action', () => {
+    it('should dispatch a patchLayer action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(LayersFacade);
@@ -693,7 +693,7 @@ describe('LayersFacade', () => {
       subject.editLayer('layer-id', 'layer-name', 'style-id');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'layer-name', styleId: 'style-id' })
+        LayersActions.patchLayer({ layerId: 'layer-id', layerName: 'layer-name', styleId: 'style-id' })
       );
     });
   });
