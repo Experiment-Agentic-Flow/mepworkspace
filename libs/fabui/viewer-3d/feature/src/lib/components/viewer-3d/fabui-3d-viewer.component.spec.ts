@@ -1,13 +1,19 @@
-jest.mock('./fab-3d-remote-loader', () => ({
+// The loader now lives in the data-access barrel; mock ONLY it, keep everything
+// else in the barrel real (service class, config token, contract).
+jest.mock('@hcworkspace/fabui/viewer3D/data-access', () => ({
+  ...jest.requireActual('@hcworkspace/fabui/viewer3D/data-access'),
   loadFab3DRemote: jest.fn(),
 }));
 
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
-import { Viewer3DDataAccessConfig, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
+import {
+  loadFab3DRemote,
+  Viewer3DDataAccessConfig,
+  Viewer3DService,
+} from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';
-import { loadFab3DRemote } from './fab-3d-remote-loader';
 import { Viewer3DComponent } from './fabui-3d-viewer.component';
 
 const mockLoadFab3DRemote = loadFab3DRemote as jest.Mock;
