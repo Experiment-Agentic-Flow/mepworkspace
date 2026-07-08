@@ -4,11 +4,11 @@ import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@jsverse/transloco';
 import { IntegratedDistributorsTranslocoLoadService } from '../../services/integrated-distributors-transloco-load.service';
-import { FilterTypePipe } from '../../../../../../shared/feature/src/lib/pipes/filter-type.pipe';
-import { IntegratedDistributorsFilters } from 'apps/admin-assist-portal/src/app/models/admin-assist-service/responses/integrated-distributors-filter.model';
 import { Subject } from 'rxjs';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { FilterTypePipe } from '@hcworkspace/admin-assist-portal/shared/model';
+import { IntegratedDistributorsFilters } from '@hcworkspace/admin-assist-portal/app';
 
 describe('FilterPanelComponent', () => {
   let component: FilterPanelComponent;

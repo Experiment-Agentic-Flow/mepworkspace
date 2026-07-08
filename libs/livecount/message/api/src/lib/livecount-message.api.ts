@@ -8,4 +8,6 @@ export abstract class LiveCountMessageApi {
    * Replaces default protocol, SignalR (LC Message service).
    */
   abstract useWebView(): void;
+
+  abstract setLoginStabilized(stabilized: boolean): void;
 }
