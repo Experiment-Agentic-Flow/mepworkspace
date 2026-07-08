@@ -1,4 +1,4 @@
-﻿{
+{
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
@@ -90,8 +90,13 @@
     "warningMessage": "At least one property must be selected"
   },
   "mergeTakeoff": {
+    "toolbarIconEnabledTooltip": "Merge takeoff items",
     "toolbarIconDisabledTooltip": "Select two or more takeoff items to merge",
-    "toolbarIconEnabledTooltip": "Merge takeoff items"
+    "mergeTakeoffHeader": "Merge Takeoff Items",
+    "mergeInto": "Merge into",
+    "description": "Merge the selected takeoff items into an existing, or create a new item.",
+    "cancel": "Cancel",
+    "merge": "Merge"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Delete item(s) or element(s)",

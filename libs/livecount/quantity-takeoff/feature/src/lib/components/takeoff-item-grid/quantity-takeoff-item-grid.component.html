@@ -59,3 +59,7 @@
 <ng-template #dividerTemplate>
   <svg-icon [src]="'assets/shared/images/divider.svg'" [class.disabled]="isAddTakeoffWorkflowActive()"></svg-icon>
 </ng-template>
+
+<ng-template #mergeTakeoffItemsButton>
+  <mep-merge-takeoff-items-button [isDisabled]="isMergeDisabled$ | async"></mep-merge-takeoff-items-button>
+</ng-template>
