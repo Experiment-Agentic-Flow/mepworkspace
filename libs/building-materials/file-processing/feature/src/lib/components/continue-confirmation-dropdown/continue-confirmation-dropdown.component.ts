@@ -8,7 +8,7 @@ import { ModusWcButton, ModusWcDropdownMenu, ModusWcIcon } from '@trimble-oss/mo
   styleUrl: './continue-confirmation-dropdown.component.scss',
 })
 export class ContinueConfirmationDropdownComponent {
-  private readonly dropdown = viewChild('dropdown');
+  private readonly dropdown = viewChild<ModusWcDropdownMenu>('dropdown');
   readonly buttonText = input('Continue');
   readonly buttonIcon = input('arrow_next');
   readonly disabled = input(false);
@@ -28,7 +28,7 @@ export class ContinueConfirmationDropdownComponent {
   }
 
   private closeDropdown(): void {
-    const element = this.dropdown() as unknown as { menuVisible: boolean } | undefined;
+    const element = this.dropdown();
     if (element) {
       element.menuVisible = false;
     }

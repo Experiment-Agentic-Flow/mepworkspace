@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { MappingStepStatus } from '@hcworkspace/building-materials/file-processing/model';
 import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
@@ -30,9 +30,7 @@ export class MappingStatusButtonsComponent {
   readonly isRequiredFieldsPopupOpen = signal(false);
   readonly MappingStepStatus = MappingStepStatus;
 
-  get unmappedRequiredCount(): number {
-    return this.unmappedRequiredFields().length;
-  }
+  readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
 
   onFilterClick(status: MappingStepStatus): void {
     this.filterClick.emit(status);

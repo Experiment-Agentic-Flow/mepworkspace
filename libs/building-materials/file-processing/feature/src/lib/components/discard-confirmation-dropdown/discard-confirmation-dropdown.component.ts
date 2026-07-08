@@ -1,11 +1,12 @@
-import { Component, input, output, viewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, input, output, viewChild } from '@angular/core';
 import { ModusWcButton, ModusWcDropdownMenu, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 
 export type DiscardDropdownVariant = 'cancel' | 'back';
 
 @Component({
   selector: 'mep-discard-confirmation-dropdown',
-  imports: [ModusWcDropdownMenu, ModusWcButton, ModusWcIcon],
+  imports: [NgTemplateOutlet, ModusWcDropdownMenu, ModusWcButton, ModusWcIcon],
   templateUrl: './discard-confirmation-dropdown.component.html',
   styleUrl: './discard-confirmation-dropdown.component.scss',
 })
@@ -16,17 +17,15 @@ export class DiscardConfirmationDropdownComponent {
   readonly keepEditing = output<void>();
   readonly discard = output<void>();
 
-  private readonly dropdown = viewChild('dropdown');
+  private readonly dropdown = viewChild<ModusWcDropdownMenu>('dropdown');
 
-  get title(): string {
-    return 'Discard changes';
-  }
+  readonly title = 'Discard changes';
 
-  get message(): string {
-    return this.variant() === 'back'
+  readonly message = computed(() =>
+    this.variant() === 'back'
       ? 'Are you sure you want to go back? All entered data will be discarded.'
-      : 'Are you sure you want to cancel? All entered data will be discarded.';
-  }
+      : 'Are you sure you want to cancel? All entered data will be discarded.'
+  );
 
   onKeepEditing(): void {
     this.closeDropdown();
@@ -39,7 +38,7 @@ export class DiscardConfirmationDropdownComponent {
   }
 
   private closeDropdown(): void {
-    const element = this.dropdown() as unknown as { menuVisible: boolean } | undefined;
+    const element = this.dropdown();
     if (element) {
       element.menuVisible = false;
     }

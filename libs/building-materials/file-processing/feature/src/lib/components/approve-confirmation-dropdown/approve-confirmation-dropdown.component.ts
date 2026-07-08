@@ -16,7 +16,7 @@ export class ApproveConfirmationDropdownComponent {
   readonly cancel = output<void>();
   readonly confirm = output<void>();
 
-  private readonly dropdown = viewChild('dropdown');
+  private readonly dropdown = viewChild<ModusWcDropdownMenu>('dropdown');
 
   onCancel(): void {
     this.closeDropdown();
@@ -29,7 +29,7 @@ export class ApproveConfirmationDropdownComponent {
   }
 
   private closeDropdown(): void {
-    const element = this.dropdown() as unknown as { menuVisible: boolean } | undefined;
+    const element = this.dropdown();
     if (element) {
       element.menuVisible = false;
     }
