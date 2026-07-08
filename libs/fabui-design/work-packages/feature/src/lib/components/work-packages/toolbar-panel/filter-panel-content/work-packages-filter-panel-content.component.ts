@@ -254,7 +254,7 @@ export class WorkPackagesFilterPanelContentComponent {
     });
 
     // Tags Filter
-    const allTags = getAllTagsFromPackages(this.wpService.workPackages());
+    const allTags = getAllTagsFromPackages(this.wpService.workPackagesForList());
     if (allTags.length > 0) {
       sections.push({
         id: 'tags',
@@ -269,7 +269,7 @@ export class WorkPackagesFilterPanelContentComponent {
       });
     }
 
-    const allGroupNames = getAllWorkPackageGroupNamesFromPackages(this.wpService.workPackages());
+    const allGroupNames = getAllWorkPackageGroupNamesFromPackages(this.wpService.workPackagesForList());
     if (allGroupNames.length > 0) {
       sections.push({
         id: 'group',
