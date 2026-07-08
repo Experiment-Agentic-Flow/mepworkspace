@@ -148,7 +148,8 @@ export async function runAssemblyTakeoffFlow(
   // test throws during navigation.
   lineItemCleanup.setEstimateId(sharedTakeoffEstimate.estimateId);
 
-  // Step 2 — Navigate to the Estimate detail page.
+  // Steps 1–2 — Navigate to /all-estimates and wait for the seeded estimate row,
+  // then double-click the estimate to land on /estimate-takeoff.
   const allEstimatesPage = new AllEstimatesPage(page);
   await allEstimatesPage.goto();
   await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
@@ -157,25 +158,25 @@ export async function runAssemblyTakeoffFlow(
   const estimatePage = new EstimatePage(page);
   await estimatePage.waitForReady();
 
-  // Pre-takeoff baseline — capture the row count BEFORE the commit so
-  // the caller can assert a delta. Opened in a temporary tab switch;
+  // Step 3 — Capture the audit-trail row count baseline BEFORE the commit
+  // so the caller can assert a delta. Opened in a temporary tab switch;
   // `openAssembliesTab()` below switches back immediately.
   const auditTrailBefore = await estimatePage.openAuditTrailTab();
   const rowCountBefore = await auditTrailBefore.itemDescriptionCells.count();
 
-  // Step 3 — Open the Assemblies tab.
+  // Step 4 — Open the Assemblies tab.
   const assembliesTab = await estimatePage.openAssembliesTab();
 
-  // Step 4 — Ensure Trimble Assemblies is the selected provider.
+  // Step 5 — Ensure Trimble Assemblies is the selected provider.
   await assembliesTab.ensureTrimbleAssembliesProvider();
 
-  // Step 5 — Search, select by description (fail loudly on reorder),
+  // Step 6 — Search, select by description (fail loudly on reorder),
   // and open the takeoff panel.
   await assembliesTab.search(assemblyName);
   await assembliesTab.selectResultByDescription(assemblyName);
   const panel = await assembliesTab.clickTakeoff();
 
-  // Step 6 — Fill length and/or count as applicable to the assembly
+  // Step 7 — Fill length and/or count as applicable to the assembly
   // type. The helper only calls the relevant fill methods based on
   // what the caller supplied, so a length-only spec never calls
   // `fillCount` and a count-only spec never calls `fillLength`.
@@ -186,8 +187,8 @@ export async function runAssemblyTakeoffFlow(
     await panel.fillCount(count);
   }
 
-  // Register the commit POST listener immediately before the Commit
-  // click (HON-38228 race-prevention pattern).
+  // Step 8 — Register the commit POST listener immediately before the
+  // Commit click (HON-38228 race-prevention pattern).
   //
   // Why here and not earlier (e.g. after ensureTrimbleAssembliesProvider):
   //   Playwright's `waitForResponse` timeout starts the instant it is
@@ -211,7 +212,7 @@ export async function runAssemblyTakeoffFlow(
     { timeout: 60_000 }
   );
 
-  // Click Commit.
+  // Step 9 — Click Commit.
   await panel.clickCommit();
 
   // Unpack the response.
@@ -248,11 +249,11 @@ export async function runAssemblyTakeoffFlow(
   // Stash parent + child ids for cleanup.
   lineItemCleanup.stashIds(created);
 
-  // Stability gate — confirm the panel auto-closes once the create
-  // succeeds so subsequent navigation does not race against stale DOM.
+  // Step 10 — Confirm the panel auto-closes once the create succeeds
+  // so subsequent navigation does not race against stale DOM.
   await expect(panel.panel).toBeHidden({ timeout: 30_000 });
 
-  // Step 7 — Open the Audit Trail tab to reflect the post-commit state.
+  // Step 11 — Open the Audit Trail tab to reflect the post-commit state.
   const auditTrail = await estimatePage.openAuditTrailTab();
 
   // Row-existence gate: produces a clearer error if the parent row
