@@ -179,7 +179,11 @@
             "description": "Beschrijving",
             "discriminator": "Type",
             "id": "ID",
-            "connectionType": "Verbindingstype"
+            "connectionType": "Verbindingstype",
+            "numberOfWays": "Aantal wegen"
+        },
+        "validation": {
+            "numberOfWaysRange": "Aantal wegen moet tussen 1 en 100 liggen."
         }
     }
 }
