@@ -500,19 +500,40 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('calculationRows() — canTogglePk', () => {
-    it('should set canTogglePk to true for server rows that have source fields', async () => {
-      const { component: c } = await setupComponent([
-        {
-          targetField: 'GTIN',
-          dataType: 'string',
-          sourceFields: [{ name: 'UPC', sampleValues: [] }],
-          formula: null,
-          isPrimaryKey: false,
-        },
-      ]);
+    it('should set canTogglePk to true for server rows that have source fields and primaryKeyEligible is true', async () => {
+      const { component: c } = await setupComponent(
+        [
+          {
+            targetField: 'GTIN',
+            dataType: 'string',
+            sourceFields: [{ name: 'UPC', sampleValues: [] }],
+            formula: null,
+            isPrimaryKey: false,
+          },
+        ],
+        { targetFields$: of([{ name: 'GTIN', dataType: 'string', required: false, primaryKeyEligible: true }]) }
+      );
 
       const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
       expect(row.canTogglePk).toBe(true);
+    });
+
+    it('should set canTogglePk to false for server rows that have source fields but primaryKeyEligible is false', async () => {
+      const { component: c } = await setupComponent(
+        [
+          {
+            targetField: 'GTIN',
+            dataType: 'string',
+            sourceFields: [{ name: 'UPC', sampleValues: [] }],
+            formula: null,
+            isPrimaryKey: false,
+          },
+        ],
+        { targetFields$: of([{ name: 'GTIN', dataType: 'string', required: false, primaryKeyEligible: false }]) }
+      );
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.canTogglePk).toBe(false);
     });
 
     it('should set canTogglePk to false for server rows with no source fields', async () => {

@@ -12,6 +12,7 @@
     "common": {
         "yes": "Ja",
         "no": "Nee",
+        "blanks": "(Leeg)",
         "save": "Opslaan",
         "cancel": "Annuleren",
         "loadingEditor": "Editor laden...",
@@ -178,7 +179,8 @@
             "name": "Naam",
             "description": "Beschrijving",
             "discriminator": "Type",
-            "id": "ID"
+            "id": "ID",
+            "connectionType": "Verbindingstype"
         }
     }
 }
