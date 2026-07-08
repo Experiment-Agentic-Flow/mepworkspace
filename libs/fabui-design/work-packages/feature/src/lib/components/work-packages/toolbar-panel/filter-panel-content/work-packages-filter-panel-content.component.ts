@@ -219,7 +219,7 @@ export class WorkPackagesFilterPanelContentComponent {
 
       sections.push({
         id: 'workshop',
-        title: 'Workshop',
+        title: 'Shop',
         options: workshopOptions,
         selectedValues: state['workshop'] || [],
         expanded: false,
