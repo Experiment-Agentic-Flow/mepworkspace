@@ -207,6 +207,10 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     this.applyRowChanges(sourceField, rowIndex, newTargetFields);
   }
 
+  onTagBoxClosed(event: { component: { blur(): void } }): void {
+    event.component.blur();
+  }
+
   onTargetFieldsChanged(sourceField: string, value: string[]): void {
     const rowIndex = this.mappingRows().findIndex((r) => r.sourceField === sourceField);
     if (rowIndex === -1) {

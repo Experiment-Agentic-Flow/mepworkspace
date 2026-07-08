@@ -381,7 +381,10 @@ describe('MappingStepComponent', () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
       fixture.detectChanges();
 
-      const remainingNames = component.rowDropdownItemsMap().get('Source')[2].items.map((i: TargetField) => i.name);
+      const remainingNames = component
+        .rowDropdownItemsMap()
+        .get('Source')[2]
+        .items.map((i: TargetField) => i.name);
 
       expect(remainingNames).not.toContain(AI_FIELD);
       expect(remainingNames).toContain(DEFAULT_FIELD);
@@ -574,6 +577,19 @@ describe('MappingStepComponent', () => {
     });
   });
 
+  describe('onTagBoxClosed()', () => {
+    it('should call blur() on the event component', () => {
+      // Arrange
+      const blurSpy = jest.fn();
+
+      // Act
+      component.onTagBoxClosed({ component: { blur: blurSpy } });
+
+      // Assert
+      expect(blurSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('onTargetFieldsChanged()', () => {
     it('should not dispatch updateMappingRow when sourceField is not found', () => {
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
@@ -597,7 +613,10 @@ describe('MappingStepComponent', () => {
     });
 
     it('should dispatch updateMappingRow only for the specified row', () => {
-      fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ sourceField: 'Row0' }), makeRow({ sourceField: 'Row1', targetFields: ['Row1Field'] })] });
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [makeRow({ sourceField: 'Row0' }), makeRow({ sourceField: 'Row1', targetFields: ['Row1Field'] })],
+      });
       fixture.detectChanges();
 
       component.onTargetFieldsChanged('Row0', ['OnlyForRow0']);
@@ -1128,7 +1147,7 @@ describe('MappingStepComponent', () => {
       const result = component.filteredMappingRows();
 
       expect(result).toHaveLength(2);
-      expect(result.map(r => r.sourceField)).toEqual(expect.arrayContaining(['Mapped', 'Unmapped']));
+      expect(result.map((r) => r.sourceField)).toEqual(expect.arrayContaining(['Mapped', 'Unmapped']));
     });
 
     it('should return all rows when all 3 filters are active', () => {
