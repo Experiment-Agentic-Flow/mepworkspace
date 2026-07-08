@@ -12,6 +12,7 @@
     "common": {
         "yes": "Yes",
         "no": "No",
+        "blanks": "(Blanks)",
         "save": "Save",
         "cancel": "Cancel",
         "loadingEditor": "Loading editor...",
@@ -177,7 +178,7 @@
             "DescriptionDisplayName": "Description",
             "name": "Name",
             "description": "Description",
-            "discriminator": "Type",
+            "connectionType": "Connection Type",
             "id": "ID"
         }
     }

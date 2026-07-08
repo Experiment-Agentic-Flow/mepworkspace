@@ -21,7 +21,6 @@ import {
   DxSliderModule,
   DxTooltipModule,
 } from 'devextreme-angular';
-import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { AutoCountEditableCategoryComponent } from './components/autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from './components/autocount-editable-name/autocount-editable-name.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
@@ -65,7 +64,6 @@ import { DxSwitchModule } from 'devextreme-angular';
     AutoCountEditableNameComponent,
     DrawingFullNamePipe,
     SegmentedToggleButtonComponent,
-    WbsSelectComponent,
   ],
   declarations: [
     AutoCountContainerComponent,

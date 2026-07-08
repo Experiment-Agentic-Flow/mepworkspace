@@ -37,7 +37,7 @@ apps/building-materials-publications/               @@SoftServe
 apps/csui/                                          @@Atom
 apps/ctui/                                          @@Beethoven
 apps/ecui/                                          @@Atom @@Twine
-apps/ecui-e2e                                       @@Atom @@Twine
+apps/ecui-e2e/                                      @@Atom @@Twine
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fabui/                                         @@Corsa
@@ -59,6 +59,7 @@ apps/materials-gpt/                                 @@Fireflies
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 apps/admin-assist-portal/                           @@ConArtist
+apps/admin-assist-portal-e2e/                       @@ConArtist
 apps/asset-iq-portal/                               @@Archers
 
 automation/                                         @@EstimationQAGroup
@@ -72,6 +73,8 @@ assets/estimation/                                  @@EstimationMepGroup
 libs/admin-assist-portal/                           @@ConArtist
 libs/asset-iq-portal/                               @@Archers
 libs/analytics-portal/data-sharing/                 @@Analytics
+libs/building-materials/                            @@SoftServe
+libs/building-materials-publications/               @@SoftServe
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa
 libs/fabui-design/                                  @@Corsa
@@ -81,8 +84,9 @@ libs/ecui/                                          @@Atom @@Twine
 libs/sxui/                                          @@Blaze
 libs/sxmobile/                                      @@Fireflies
 libs/vendorweb3d/                                   @@Fireflies
+libs/materials-gpt/                                 @@Fireflies
+libs/quick-adds-assistant/                          @@Fireflies
 libs/sysque/                                        @@SysQue
-
 libs/electricaldomain/                              @@Rocket
 libs/fmsconnect/                                    @@A-Team
 

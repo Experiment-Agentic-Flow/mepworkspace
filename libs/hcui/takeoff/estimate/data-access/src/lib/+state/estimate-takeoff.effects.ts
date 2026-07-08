@@ -317,7 +317,9 @@ export class EstimateTakeoffEffects {
         this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds, action.estimateId).pipe(
           map((lineItemsFromServer) => {
             const selectedItemsFromMemory = this.selectedItemsSignalService.getSelectedItems();
-            const allSelectedItems = selectedItemsFromMemory.concat(lineItemsFromServer);
+            const memoryItemIds = new Set(selectedItemsFromMemory.map((item) => item.id));
+            const newServerItems = lineItemsFromServer.filter((item) => !memoryItemIds.has(item.id));
+            const allSelectedItems = selectedItemsFromMemory.concat(newServerItems);
             this.selectedItemsSignalService.setSelectedItems(allSelectedItems);
             return EstimateTakeoffActions.typicalItemsLoadedSuccess();
           }),
@@ -336,8 +338,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.loadItemsForTypicalDialog),
       map((action) => {
-        const selectedItemsWithoutAnnotation = action.selectedItems.filter((item) => !item.annotationGroupId);
-        this.selectedItemsSignalService.setSelectedItems(selectedItemsWithoutAnnotation);
+        this.selectedItemsSignalService.setSelectedItems(action.selectedItems);
 
         const validAnnotationGroupIds = Array.from(
           new Set(action.selectedItems.filter((item) => item.annotationGroupId).map((item) => item.annotationGroupId))
