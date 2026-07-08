@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { StepperComponent } from "./stepper.component";
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from "@angular/core";
-import { StepperItem, StepperItemStatus } from "@hcworkspace/admin-assist-portal/shared/data-access";
+import { StepperItem, StepperItemStatus } from "@hcworkspace/admin-assist-portal/shared/model";
 
 describe("StepperComponent", () => {
   let component: StepperComponent;

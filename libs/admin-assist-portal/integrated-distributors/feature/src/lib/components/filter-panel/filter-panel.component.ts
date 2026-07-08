@@ -5,8 +5,8 @@ import { IntegratedDistributorsFilters } from "../../../../../../../../apps/admi
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors } from "@angular/forms";
 import { TranslocoService } from "@jsverse/transloco";
 import { IntegratedDistributorsTranslocoLoadService } from "../../services/integrated-distributors-transloco-load.service";
-import { FilterTypePipe } from "../../../../../../shared/feature/src/lib/pipes/filter-type.pipe";
 import { DatePipe } from "@angular/common";
+import { FilterTypePipe } from "@hcworkspace/admin-assist-portal/shared/model";
 
 @Component({
   selector: 'mep-filter-panel',
