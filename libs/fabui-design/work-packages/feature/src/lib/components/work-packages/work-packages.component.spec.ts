@@ -184,3 +184,101 @@ describe('WorkPackagesComponent filter isolation', () => {
     expect(emitted[0]).toEqual({ statuses: ['Draft'], searchTerm: 'copper' });
   });
 });
+
+describe('WorkPackagesComponent focus navigation', () => {
+  let fixture: ComponentFixture<WorkPackagesComponent>;
+  let component: WorkPackagesComponent;
+  let navigateWorkPackageToFocusPage: jest.Mock;
+
+  const focusableWp = baseWp({ assemblyCount: 2, totalItems: 10 });
+
+  beforeEach(async () => {
+    navigateWorkPackageToFocusPage = jest.fn();
+
+    await TestBed.configureTestingModule({
+      imports: [WorkPackagesComponent],
+      providers: [
+        {
+          provide: WorkPackagesService,
+          useValue: {
+            workPackages: signal([focusableWp]),
+            getProjects: jest.fn().mockReturnValue(of([])),
+            getWorkshops: jest.fn().mockReturnValue(of([])),
+            getWorkPackagesPaginated: jest.fn().mockReturnValue(
+              of({
+                data: [],
+                pagination: {
+                  pageIndex: 0,
+                  pageSize: 25,
+                  totalItems: 0,
+                  totalPages: 0,
+                  hasPrevious: false,
+                  hasNext: false,
+                },
+              })
+            ),
+          },
+        },
+        {
+          provide: ShopStructureService,
+          useValue: {
+            getWorkshopName: jest.fn((slug: string) => slug),
+            getWorkAreaName: jest.fn((slug: string) => slug),
+            allWorkAreas: jest.fn().mockReturnValue([]),
+            workshops: jest.fn().mockReturnValue([]),
+          },
+        },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: MepToastService, useValue: { success: jest.fn(), warning: jest.fn() } },
+        { provide: WpCreationContextService, useValue: { setContext: jest.fn() } },
+        { provide: NavigationOriginService, useValue: { setReturnTarget: jest.fn() } },
+        {
+          provide: WpFocusContextService,
+          useValue: { navigateWorkPackageToFocusPage },
+        },
+        {
+          provide: FeatureVisibilityService,
+          useValue: {
+            isVisible: jest.fn().mockReturnValue(signal(true)),
+          },
+        },
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(WorkPackagesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('returns to /work-packages when opening focus from the standalone page', () => {
+    component.onWorkPackagePrimaryActivate(focusableWp);
+
+    expect(navigateWorkPackageToFocusPage).toHaveBeenCalledWith(
+      focusableWp,
+      undefined,
+      expect.anything(),
+      expect.anything(),
+      { commands: ['/work-packages'] }
+    );
+  });
+
+  it('returns to project work-packages tab when opening focus while embedded', () => {
+    fixture.componentRef.setInput('embedded', true);
+    fixture.componentRef.setInput('projectId', 'project-1');
+    fixture.detectChanges();
+
+    component.onWorkPackagePrimaryActivate(focusableWp);
+
+    expect(navigateWorkPackageToFocusPage).toHaveBeenCalledWith(
+      focusableWp,
+      undefined,
+      expect.anything(),
+      expect.anything(),
+      {
+        commands: ['/projects', 'project-1'],
+        queryParams: { tab: 'work-packages' },
+      }
+    );
+  });
+});

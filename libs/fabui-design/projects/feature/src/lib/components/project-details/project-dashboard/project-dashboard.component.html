@@ -36,108 +36,6 @@
 
   <!-- Main Content Grid -->
   <div class="content-grid">
-    <!-- Work Package Overview Tile -->
-    @if (showProjectDashboardWorkPackages()) {
-      <div class="section-card wp-overview-card">
-      <div class="section-header">
-        <div class="section-title-group">
-          <h2 class="section-title">Work Packages</h2>
-          <modus-wc-badge color="primary" variant="counter" size="sm">
-            {{ totalWorkPackages() }}
-          </modus-wc-badge>
-        </div>
-        <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="onViewAllWorkPackages()">
-          View All
-        </modus-wc-button>
-      </div>
-
-      <div class="wp-list">
-        @for (wp of recentWorkPackages(); track wp.id) {
-          <div class="wp-block">
-            @if (canOpenFocusView(wp)) {
-              <button type="button" class="wp-row wp-row--action" (click)="onOpenWorkPackageInViewer(wp)">
-                <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
-                <div class="wp-id-group">
-                  <div class="wp-package-id">{{ wp.packageId }}</div>
-                  <div class="wp-name">{{ wp.name }}</div>
-                </div>
-                <div class="wp-date" [class.overdue]="isOverdue(wp)">
-                  <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
-                  </modus-wc-icon>
-                  {{ wp.needByDate | date: 'MMM d' }}
-                </div>
-                <span
-                  class="wp-status-badge"
-                  [style.background-color]="statusConfig[wp.status].bgColor"
-                  [style.color]="statusConfig[wp.status].textColor"
-                >{{ statusConfig[wp.status].label }}</span>
-              </button>
-            } @else {
-              <div class="wp-row wp-row--static">
-                <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
-                <div class="wp-id-group">
-                  <div class="wp-package-id wp-package-id--static">{{ wp.packageId }}</div>
-                  <div class="wp-name">{{ wp.name }}</div>
-                </div>
-                <div class="wp-date" [class.overdue]="isOverdue(wp)">
-                  <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
-                  </modus-wc-icon>
-                  {{ wp.needByDate | date: 'MMM d' }}
-                </div>
-                <span
-                  class="wp-status-badge"
-                  [style.background-color]="statusConfig[wp.status].bgColor"
-                  [style.color]="statusConfig[wp.status].textColor"
-                >{{ statusConfig[wp.status].label }}</span>
-              </div>
-            }
-            @if ((wp.groups?.length ?? 0) > 0) {
-              <div class="wp-groups-nested">
-                @for (g of wp.groups!; track g.id) {
-                  <modus-wc-collapse [bordered]="true" [expanded]="false" class="wp-group-collapse">
-                    <div slot="header" class="wp-group-header">
-                      <modus-wc-icon name="folder" decorative size="sm"></modus-wc-icon>
-                      <span class="wp-group-title">{{ g.name }}</span>
-                      <span class="wp-group-meta"
-                        >{{ g.assemblyCount }} asm · {{ g.loosePartCount }} loose</span
-                      >
-                    </div>
-                    <div slot="content" class="wp-group-body">
-                      <span class="wp-group-hint">Open the 3D work packages tab to manage group contents.</span>
-                    </div>
-                  </modus-wc-collapse>
-                }
-              </div>
-            }
-          </div>
-        } @empty {
-          <div class="empty-state">
-            <modus-wc-icon name="clipboard_empty" decorative size="lg"></modus-wc-icon>
-            <p>No work packages yet</p>
-          </div>
-        }
-      </div>
-
-      <!-- Status Summary Bar -->
-      @if (totalWorkPackages() > 0) {
-        <div class="wp-status-summary">
-          <div class="summary-item">
-            <span class="summary-dot active"></span>
-            <span class="summary-label">{{ activeWorkPackages() }} Active</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-dot completed"></span>
-            <span class="summary-label">{{ completedWorkPackages() }} Complete</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-dot remaining"></span>
-            <span class="summary-label">{{ totalWorkPackages() - completedWorkPackages() - activeWorkPackages() }} Other</span>
-          </div>
-        </div>
-      }
-      </div>
-    }
-
     <!-- 3D Viewer Launch Tile -->
     @if (showProjectDashboard3dModels()) {
       <div class="section-card viewer-card">
@@ -351,5 +249,109 @@
       }
       </div>
     }
+
+    <!-- Work Package Overview Tile -->
+    @if (showProjectDashboardWorkPackages()) {
+      <div class="section-card wp-overview-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title">Work Packages</h2>
+          <modus-wc-badge color="primary" variant="counter" size="sm">
+            {{ totalWorkPackages() }}
+          </modus-wc-badge>
+        </div>
+        <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="onViewAllWorkPackages()">
+          View All
+        </modus-wc-button>
+      </div>
+
+      <div class="wp-list">
+        @for (wp of recentWorkPackages(); track wp.id) {
+          <div class="wp-block">
+            @if (canOpenFocusView(wp)) {
+              <button type="button" class="wp-row wp-row--action" (click)="onOpenWorkPackageInViewer(wp)">
+                <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
+                <div class="wp-id-group">
+                  <div class="wp-package-id">{{ wp.packageId }}</div>
+                  <div class="wp-name">{{ wp.name }}</div>
+                </div>
+                <div class="wp-date" [class.overdue]="isOverdue(wp)">
+                  <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+                  </modus-wc-icon>
+                  {{ wp.needByDate | date: 'MMM d' }}
+                </div>
+                <span
+                  class="wp-status-badge"
+                  [style.background-color]="statusConfig[wp.status].bgColor"
+                  [style.color]="statusConfig[wp.status].textColor"
+                >{{ statusConfig[wp.status].label }}</span>
+              </button>
+            } @else {
+              <div class="wp-row wp-row--static">
+                <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
+                <div class="wp-id-group">
+                  <div class="wp-package-id wp-package-id--static">{{ wp.packageId }}</div>
+                  <div class="wp-name">{{ wp.name }}</div>
+                </div>
+                <div class="wp-date" [class.overdue]="isOverdue(wp)">
+                  <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+                  </modus-wc-icon>
+                  {{ wp.needByDate | date: 'MMM d' }}
+                </div>
+                <span
+                  class="wp-status-badge"
+                  [style.background-color]="statusConfig[wp.status].bgColor"
+                  [style.color]="statusConfig[wp.status].textColor"
+                >{{ statusConfig[wp.status].label }}</span>
+              </div>
+            }
+            @if ((wp.groups?.length ?? 0) > 0) {
+              <div class="wp-groups-nested">
+                @for (g of wp.groups!; track g.id) {
+                  <modus-wc-collapse [bordered]="true" [expanded]="false" class="wp-group-collapse">
+                    <div slot="header" class="wp-group-header">
+                      <modus-wc-icon name="folder" decorative size="sm"></modus-wc-icon>
+                      <span class="wp-group-title">{{ g.name }}</span>
+                      <span class="wp-group-meta"
+                        >{{ g.assemblyCount }} asm · {{ g.loosePartCount }} loose</span
+                      >
+                    </div>
+                    <div slot="content" class="wp-group-body">
+                      <span class="wp-group-hint">Open the 3D work packages tab to manage group contents.</span>
+                    </div>
+                  </modus-wc-collapse>
+                }
+              </div>
+            }
+          </div>
+        } @empty {
+          <div class="empty-state">
+            <modus-wc-icon name="clipboard_empty" decorative size="lg"></modus-wc-icon>
+            <p>No work packages yet</p>
+          </div>
+        }
+      </div>
+
+      <!-- Status Summary Bar -->
+      @if (totalWorkPackages() > 0) {
+        <div class="wp-status-summary">
+          <div class="summary-item">
+            <span class="summary-dot active"></span>
+            <span class="summary-label">{{ activeWorkPackages() }} Active</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-dot completed"></span>
+            <span class="summary-label">{{ completedWorkPackages() }} Complete</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-dot remaining"></span>
+            <span class="summary-label">{{ totalWorkPackages() - completedWorkPackages() - activeWorkPackages() }} Other</span>
+          </div>
+        </div>
+      }
+      </div>
+    }
+
+
   </div>
 </div>
