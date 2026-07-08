@@ -17,6 +17,7 @@ import { getMaxCableSizeColumn, getMaxCableSizeDisplayText, isMaxCableSizeEditab
 import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
 import { getDesignCurrentColumn, getDesignCurrentValue, getPowerFactorColumn, getThirdHarmonicColumn, getTruePowerColumn, getTruePowerDisplayValue } from './loading/bulkedit-loading-helper';
 import { getInstalledInLocationWhichRequiresAfddColumn, getIs30mARcdRequiredColumn, getIsDomesticLightingColumn, getLengthToFirstFittingColumn, getLoadTypeColumn, getSocketIsForSpecificEquipmentColumn, getSocketNotInDwellingColumn, getSocketUsedByInstructedOrSkilledPersonColumn, getSocketUsedUnderSupervisionColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
+import { showToast } from '../common/helper';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -904,6 +905,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     if (grid?.hasEditData()) {
       try {
         await grid.saveEditData();
+        // hasEditData() returns true if there are unsaved changes in the grid, which can occur if validation errors prevent the save from completing.
+        if (grid.hasEditData()) {
+          showToast(this.translocoService.translate('bulkedit.common.validation.applyCanceledDueToValidationError'));
+          return;
+        }
         if (this.bulkEditFacade.batchUpdatingLoadsSignal()) {
           await firstValueFrom(
             this.batchUpdating$.pipe(

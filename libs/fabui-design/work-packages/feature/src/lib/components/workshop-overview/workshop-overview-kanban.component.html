@@ -1,6 +1,6 @@
-<section class="kanban-panel" aria-label="Workshop stage kanban">
+<fabui-kanban-panel ariaLabel="Workshop stage kanban">
   @if (workAreas().length > 0) {
-    <div class="kanban-toolbar" role="toolbar" aria-label="Work areas">
+    <div kanbanToolbar class="kanban-toolbar" role="toolbar" aria-label="Work areas">
       <button
         type="button"
         class="area-chip area-chip--all"
@@ -23,9 +23,10 @@
         </button>
       }
     </div>
+  }
 
-    @if (stageData().length > 0) {
-      <div class="kanban-board">
+  @if (workAreas().length > 0 && stageData().length > 0) {
+      <div kanbanBoard #kanbanBoard class="kanban-board">
         @for (stage of stageData(); track stage.checkpoint.id) {
           <div
             class="stage-column"
@@ -119,13 +120,16 @@
           </div>
         }
       </div>
-    } @else {
-      <p class="kanban-empty">No workflow stages configured for this work area.</p>
-    }
-  } @else {
-    <p class="kanban-empty">No work areas available for the selected workshop.</p>
   }
-</section>
+
+  @if (workAreas().length > 0 && stageData().length === 0) {
+    <p kanbanEmpty class="kanban-empty">No workflow stages configured for this work area.</p>
+  }
+
+  @if (workAreas().length === 0) {
+    <p kanbanEmpty class="kanban-empty">No work areas available for the selected workshop.</p>
+  }
+</fabui-kanban-panel>
 
 <ng-template #wpCard let-card>
   @if (assemblyProgressFor(card.workPackage); as progress) {
@@ -169,12 +173,25 @@
               </span>
             </div>
             <div class="wp-meta">
-              <div class="wp-meta-line">
-                <span class="meta-item">
-                  <span class="meta-dot" [style.background-color]="card.projectColor"></span>
-                  <span class="meta-text">{{ card.projectName }}</span>
-                </span>
-              </div>
+              @if (card.projectName || card.dueLabel) {
+                <div
+                  class="wp-meta-line wp-meta-line--primary"
+                  [class.wp-meta-line--due-only]="!card.projectName && card.dueLabel"
+                >
+                  @if (card.projectName) {
+                    <span class="meta-text">{{ card.projectName }}</span>
+                  }
+                  @if (card.dueLabel) {
+                    <span
+                      class="wp-due-label"
+                      [class.due-overdue]="card.dueUrgency === 'overdue'"
+                      [class.due-urgent]="card.dueUrgency === 'urgent'"
+                    >
+                      {{ card.dueLabel }}
+                    </span>
+                  }
+                </div>
+              }
               @if (displayMaterialsFor(card.workPackage).length > 0) {
                 <div class="wp-materials-row">
                   @for (material of displayMaterialsFor(card.workPackage); track material) {
@@ -186,17 +203,6 @@
                       [compact]="true"
                     />
                   }
-                </div>
-              }
-              @if (card.dueLabel) {
-                <div class="wp-meta-line">
-                  <span
-                    class="meta-item meta-due"
-                    [class.due-overdue]="card.dueUrgency === 'overdue'"
-                    [class.due-urgent]="card.dueUrgency === 'urgent'"
-                  >
-                    <span class="meta-text">{{ card.dueLabel }}</span>
-                  </span>
                 </div>
               }
             </div>
@@ -224,7 +230,7 @@
               [class.complete]="progress.percent >= 100"
             ></div>
           </div>
-          <span class="wp-progress-label">{{ progress.completed }}/{{ progress.total }} asm</span>
+          <span class="wp-progress-label">{{ progress.completed }}/{{ progress.total }}</span>
         </div>
       </div>
     </article>

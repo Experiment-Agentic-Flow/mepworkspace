@@ -78,11 +78,7 @@ const TOOLBAR_WIDTH = 48;
 })
 export class WorkPackagesComponent implements OnInit, OnDestroy {
   @ViewChild(WorkPackagesTableComponent) private wpTable?: WorkPackagesTableComponent;
-  private boardRef = viewChild(WorkPackagesBoardComponent);
   private toolbarPanel = viewChild(WorkPackagesToolbarPanelComponent);
-
-  readonly canScrollBoardLeft = computed(() => this.boardRef()?.canScrollLeft() ?? false);
-  readonly canScrollBoardRight = computed(() => this.boardRef()?.canScrollRight() ?? false);
 
   private workPackagesService = inject(WorkPackagesService);
   private shopStructure = inject(ShopStructureService);
@@ -512,10 +508,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   toggleFilterPanel(): void {
     this.isFilterPanelOpen.update((open) => !open);
-  }
-
-  scrollBoard(direction: 'left' | 'right'): void {
-    this.boardRef()?.scrollBoard(direction);
   }
 
   // ============================================
