@@ -1244,10 +1244,42 @@ describe('SchedulesEffects', () => {
       ]);
     });
 
+    it('should exclude schedules with no designations after filtering out assemblies with falsy keys', () => {
+      // Arrange
+      const loadedLists = [
+        { id: 'list-1', description: 'Has Designations' },
+        { id: 'list-2', description: 'All Keys Are Null' },
+        { id: 'list-3', description: 'No Assemblies At All' },
+      ];
+      const assemblies = [
+        { id: 'a-1', listId: 'list-1', key: 'K1', description: 'Valid', scheduleCategory: 'Cat1' },
+        { id: 'a-2', listId: 'list-2', key: null, description: 'Null key', scheduleCategory: 'Cat2' },
+        { id: 'a-3', listId: 'list-2', key: '', description: 'Empty key', scheduleCategory: 'Cat2' },
+      ];
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of(assemblies));
+      const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
+      actions$ = of(
+        SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),
+        success
+      );
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.loadSchedules$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits[0].schedules.length).toBe(1);
+      expect(emits[0].schedules[0].id).toBe('list-1');
+    });
+
     it('should use empty string for category when no matching assembly found', () => {
       // Arrange
       const loadedLists = [{ id: 'list-1', description: 'Schedule 1' }];
-      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of([]));
+      // Assembly has a valid key so the schedule is not filtered out, but scheduleCategory is absent → category defaults to ''
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(
+        of([{ id: 'a-1', listId: 'list-1', key: 'K1', description: 'Desc' }])
+      );
       const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
       actions$ = of(
         SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),
@@ -1343,7 +1375,13 @@ describe('SchedulesEffects', () => {
       // Arrange
       const actionsSubject = new Subject<any>();
       actions$ = actionsSubject;
-      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of([]));
+      // Provide one assembly per list so neither schedule is filtered out by designations.length > 0
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(
+        of([
+          { id: 'a-1', listId: 'list-1', key: 'K1', description: 'Desc A', scheduleCategory: 'Cat1' },
+          { id: 'a-2', listId: 'list-2', key: 'K2', description: 'Desc B', scheduleCategory: 'Cat2' },
+        ])
+      );
 
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
@@ -1392,7 +1430,10 @@ describe('SchedulesEffects', () => {
     it('should set schedule id to the content list id when mapping loaded lists', () => {
       // Arrange
       const loadedLists = [{ id: 'list-abc', description: 'My Schedule' }];
-      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of([]));
+      // Provide an assembly so the schedule is not filtered out by designations.length > 0
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(
+        of([{ id: 'a-1', listId: 'list-abc', key: 'K1', description: 'Desc', scheduleCategory: 'Cat' }])
+      );
       const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
       actions$ = of(
         SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),

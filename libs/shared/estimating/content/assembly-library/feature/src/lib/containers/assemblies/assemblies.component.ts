@@ -194,6 +194,7 @@ export class AssembliesComponent {
       designations: schedule.designations.map(designation => ({
         ...designation,
         scheduleCategory: schedule.category,
+        assemblyCategory: AssemblyCategory.Designation,
       })),
       contentList: {
         description: schedule.name,
