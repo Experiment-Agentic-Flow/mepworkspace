@@ -19,7 +19,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
 import { LcMessageProtocolProvider } from '../lc-message.protocol';
 import * as LiveCountMessageActions from './livecount-message.actions';
 import { LiveCountMessageEffects } from './livecount-message.effects';
@@ -53,12 +53,14 @@ describe('LiveCountMessageEffects', () => {
 
     livecountMessageFacade = MockService(LiveCountMessageFacade, {
       disconnected: signal(false),
+      loginStabilized: signal(true),
     });
 
     livecountMessageSender = MockService(LiveCountMessageSender);
     spyOnAllFunctions(livecountMessageSender);
 
     logger = MockService(Logger, {
+      log: jest.fn(),
       error: jest.fn(),
       debug: jest.fn(),
     });
@@ -161,7 +163,7 @@ describe('LiveCountMessageEffects', () => {
       const store = TestBed.inject(Store);
       const dispatch = jest.spyOn(store, 'dispatch');
 
-      actions$ = hot('-a-b-|', { a: LiveCountMessageActions.ready(), b: LiveCountMessageActions.ready });
+      actions$ = hot('-a-b-|', { a: LiveCountMessageActions.ready(), b: LiveCountMessageActions.ready() });
 
       const livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
@@ -200,6 +202,37 @@ describe('LiveCountMessageEffects', () => {
           })
         );
       });
+    });
+
+    it('should wait for login stabilization before sending connectionReady', async () => {
+      const loginStabilized = signal(false);
+      livecountMessageFacade.loginStabilized = loginStabilized;
+
+      const actionsSubject = new Subject<any>();
+      actions$ = actionsSubject;
+      const livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
+      const emittedActions: any[] = [];
+      livecountMessageEffects.ready$.subscribe((action) => emittedActions.push(action));
+
+      actionsSubject.next(LiveCountMessageActions.ready());
+
+      expect(emittedActions).toEqual([]);
+
+      expect(logger.log).toHaveBeenCalledWith('LC Message: Login is not yet stabilized.');
+
+      loginStabilized.set(true);
+      await TestBed.inject(ApplicationRef).whenStable();
+
+      expect(logger.log).toHaveBeenCalledWith('LC Message: Login stabilized now. Sending connectionReady message.');
+
+      expect(emittedActions).toEqual([
+        LiveCountMessageActions.sendMessage({
+          message: {
+            action: LiveCountMessageName.connectionReady,
+            actionParams: {},
+          },
+        }),
+      ]);
     });
   });
 
