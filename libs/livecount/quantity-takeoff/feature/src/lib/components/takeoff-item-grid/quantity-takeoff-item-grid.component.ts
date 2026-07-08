@@ -1306,8 +1306,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'mergeTakeoffItemsButton',
         location: 'before',
         imageSrc: 'assets/images/Merge_Takeoff_Items.svg',
-        disableItem$: of(true),
-        tooltipText: this.translocoService.translate(featureScopeName + '.mergeTakeoff.toolbarIconDisabledTooltip'),
+        disableItem$: this.isMergeDisabled$(),
+        tooltipText$: this.isMergeDisabled$().pipe(
+          map((isDisabled) =>
+            this.translocoService.translate(
+              `${featureScopeName}.mergeTakeoff.${isDisabled ? 'toolbarIconDisabledTooltip' : 'toolbarIconEnabledTooltip'}`
+            )
+          )
+        ),
         hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
           map((workflow) => !this.isMergeTakeoffItemsEnabled() || workflow !== AddTakeoffWorkflow.None)
         ),
@@ -1640,6 +1646,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
         const parentIds = [...new Set(rows.map((row) => row.parentId ?? row.id))];
         return parentIds.length !== 1;
+      })
+    );
+  }
+
+  private isMergeDisabled$() {
+    return this.quantityTakeoffManagerFacade.selectedRows$.pipe(
+      map((rows) => {
+        // Filter to only takeoff items (rows without parentId)
+        const takeoffItems = rows.filter((row) => !row.parentId);
+        // Disable if less than 2 items selected
+        return takeoffItems.length < 2;
       })
     );
   }
