@@ -29,7 +29,8 @@
     "area": "Area",
     "volume": "Volume",
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "uniqueNameRequired": "Custom property name must be unique"
   },
   "filterDropdown": {
     "selectAll": "Select All",
