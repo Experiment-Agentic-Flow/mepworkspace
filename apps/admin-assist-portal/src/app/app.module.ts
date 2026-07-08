@@ -41,6 +41,7 @@ import { distributorOnboardingReducer } from "./+state/distributor-onboarding/di
 import { DistributorOnboardingEffects } from "./+state/distributor-onboarding/distributor-onboarding.effects";
 import { AdminAssistPortalIntegratedDistributorsFeatureModule, IntegratedDistributorsStateServiceInterface } from "@hcworkspace/admin-assist-portal/integrated-distributors/feature";
 import { AdminAssistPortalDistributorIntegrationsFeatureModule, DistributorIntegrationsStateServiceInterface } from "@hcworkspace/admin-assist-portal/distributor-integrations/feature";
+import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-portal/shared/feature";
 
 @NgModule({
   declarations: [AppComponent],
@@ -120,6 +121,7 @@ import { AdminAssistPortalDistributorIntegrationsFeatureModule, DistributorInteg
     TranslocoModule,
     TranslocoLocaleModule,
     BrowserAnimationsModule,
+    AdminAssistPortalSharedFeatureModule,
     AdminAssistPortalTransitionFeatureModule,
     AdminAssistPortalLoginFeatureModule,
     AdminAssistPortalHomeFeatureModule,
