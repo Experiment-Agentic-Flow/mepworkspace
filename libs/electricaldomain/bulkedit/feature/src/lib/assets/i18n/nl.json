@@ -12,6 +12,7 @@
     "common": {
         "yes": "Ja",
         "no": "Nee",
+        "blanks": "(Leeg)",
         "save": "Opslaan",
         "cancel": "Annuleren",
         "loadingEditor": "Editor laden...",

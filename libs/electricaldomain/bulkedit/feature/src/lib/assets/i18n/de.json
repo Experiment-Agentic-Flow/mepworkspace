@@ -12,6 +12,7 @@
     "common": {
         "yes": "Ja",
         "no": "Nein",
+        "blanks": "(Leerwerte)",
         "save": "Speichern",
         "cancel": "Abbrechen",
         "loadingEditor": "Editor wird geladen...",

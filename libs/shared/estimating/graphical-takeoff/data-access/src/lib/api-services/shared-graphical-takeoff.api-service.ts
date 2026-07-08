@@ -24,6 +24,7 @@ import { DrawingCompareManager } from '../framework/drawing-compare/drawing-comp
 import { ExportService } from '../services/export.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
 import { TextSearchHighlightService } from '../services/text-search-highlight.service';
+import { CanvasManager } from '../framework/canvas-manager';
 
 /**
  * Implements the `SharedGraphicalTakeoffApi` interface that provides access to shared graphical takeoff related state
@@ -133,7 +134,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     private textSearchHighlightService: TextSearchHighlightService,
     private drawingCompareManager: DrawingCompareManager,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private canvasManager: CanvasManager
   ) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
@@ -180,8 +182,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.setSplitMode(splitMode);
   }
 
-  drawSearchResults(resultsToDraw: ResultsToDraw): void {
-    this.sharedGraphicalTakeoffFacade.drawSearchResults(resultsToDraw);
+  drawAndSaveSearchResults(resultsToDraw: ResultsToDraw): void {
+    this.sharedGraphicalTakeoffFacade.drawAndSaveSearchResults(resultsToDraw);
   }
 
   getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Promise<Count[]> {
@@ -264,4 +266,13 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   removeOverlayImage(): void {
     this.drawingCompareManager.removeOverlayImage();
   }
+
+  drawSearchResults(resultsToDraw: ResultsToDraw): AnnotationGroup[] {
+    return this.canvasManager.drawSearchResults(resultsToDraw);
+  }
+
+  completeAutoTakeoff(): void {
+    this.sharedGraphicalTakeoffFacade.completeAutoTakeoff();
+  }
+
 }

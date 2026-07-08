@@ -9,6 +9,9 @@ import {
   AutocountContext,
   MatchSelection,
   PatternSearchArea,
+  SearchResult,
+  ResultsToDraw,
+  AutocountReviewPanelData,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable } from 'rxjs';
 
@@ -47,6 +50,8 @@ export abstract class AutocountApi {
   readonly doneAIDetections$: Observable<AIDetectionStatus[]>;
 
   readonly pendingAIDetections$: Observable<AIDetectionStatus[]>;
+
+  readonly selectedSearch: Signal<SearchResult | undefined>;
 
   /**
    * Toggles between the AddingMissedSymbols and the ReviewOnDrawing context.
@@ -87,4 +92,18 @@ export abstract class AutocountApi {
   abstract patchAISymbols(aiSymbolsPatch: AISymbolsPatch): void;
 
   abstract loadAISymbolCategories(): void;
+
+  abstract drawAndSaveSearchResults(resultsToDraw: ResultsToDraw);
+
+  /**
+   * Data registered by a consumer (e.g. hcui) to render inside the autocount review panel slot.
+   * Set via `registerReviewPanelTemplate()` after view init, matching the `setRightCanvasPanel` pattern.
+   */
+  readonly reviewPanelData: Signal<AutocountReviewPanelData | null>;
+
+  abstract registerReviewPanelTemplate(data: AutocountReviewPanelData): void;
+
+  abstract closeContext(): void;
+
+  abstract clearReviewPanelTemplate(): void;
 }
