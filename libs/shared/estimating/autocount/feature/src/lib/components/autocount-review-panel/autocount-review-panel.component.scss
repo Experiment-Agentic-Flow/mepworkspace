@@ -56,6 +56,9 @@ i[role='button'] {
 #autoCountSidePanelName {
   display: flex;
   align-items: center;
+  min-width: 0;
+  width: 100%;
+  gap: 4px;
 
   .back-btn {
     cursor: pointer;
@@ -66,9 +69,24 @@ i[role='button'] {
 
 #autoCountSidePanelName 
 > ::ng-deep mep-autocount-editable-name > mep-editable-field > span {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
-  margin-left: 8px;
+  text-overflow: ellipsis; 
+  white-space: nowrap;  
+  overflow: hidden;
+  min-width: 0;
+}
+
+#autoCountSidePanelName > ::ng-deep mep-autocount-editable-name > mep-editable-field {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  gap: 8px;
+  max-width: 100%;
 }
 
 #autocountSidePanelHeaderSection {
@@ -88,7 +106,7 @@ i[role='button'] {
   overflow: hidden;
   align-self: center;
   flex-shrink: 0;
-  background: #e0e1e9;
+  background: $col_neutral_gray_0;
 
   .view-toggle-btn {
     display: flex;
@@ -106,7 +124,7 @@ i[role='button'] {
     }
 
     &.active {
-      background: #fff;
+      background: $col_neutral_white;
     }
 
     img {
@@ -232,12 +250,9 @@ hr {
 }
 
 .wbs-designation-card {
-  border: 2px solid #7C3AED;
+  border: 2px solid $col_purple;
   border-radius: 4px;
   padding: 12px;  
-
-  &--active {   
-  }
 
   .wbs-designation-toggle {
     display: flex;
@@ -249,7 +264,7 @@ hr {
       width: 16px;
       height: 16px;
       min-width: 16px;
-      border: 2px solid #7C3AED;
+      border: 2px solid $col_purple;
       border-radius: 3px;
       background-color: transparent;
       cursor: pointer;
@@ -257,8 +272,8 @@ hr {
       flex-shrink: 0;
 
       &:checked {
-        background-color: #7C3AED;
-        border-color: #7C3AED;
+        background-color: $col_purple;
+        border-color: $col_purple;
 
         &::after {
           content: '';
