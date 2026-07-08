@@ -208,7 +208,6 @@
       "eventsource": "2.0.2"
     },
     "cross-spawn": "7.0.5",
-    "fast-xml-parser": "5.3.5",
-    "typescript": "6.0.3"
+    "fast-xml-parser": "5.3.5"
   }
 }
