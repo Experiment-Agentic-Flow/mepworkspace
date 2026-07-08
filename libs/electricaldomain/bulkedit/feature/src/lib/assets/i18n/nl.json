@@ -178,7 +178,8 @@
             "name": "Naam",
             "description": "Beschrijving",
             "discriminator": "Type",
-            "id": "ID"
+            "id": "ID",
+            "connectionType": "Verbindingstype"
         }
     }
 }
