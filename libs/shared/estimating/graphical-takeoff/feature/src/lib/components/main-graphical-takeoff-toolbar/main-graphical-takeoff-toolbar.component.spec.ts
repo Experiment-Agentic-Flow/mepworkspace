@@ -2,7 +2,7 @@ import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -17,6 +17,7 @@ import {
   ToolbarButtonData,
   ToolbarButtonDataGroup,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -39,11 +40,14 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stateService: StateService;
+  let textSearchApiService: TextSearchApiService;
   let toolbarButtonsConfig: ToolbarButtonsConfig;
 
   let scale: Scale;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     scale = {
       drawingLength: 10.0,
       id: 'scale1',
@@ -85,6 +89,10 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     stateService = MockService(StateService, {
       setActiveLayer: jest.fn(),
       setActiveStyle: jest.fn(),
+    });
+
+    textSearchApiService = MockService(TextSearchApiService, {
+      isSearchTextVisible: signal(false),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -171,6 +179,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: StateService, useValue: stateService },
+        { provide: TextSearchApiService, useValue: textSearchApiService },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -341,7 +350,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   describe('setActiveLayerAndStyle', () => {
     it('should set active layer by id', () => {
       const stateService = TestBed.inject(StateService);
-      const layer = { id: 'layer-id', metadata: { styleReferenceId: '1' } } as LayerNode;
+      const layer = { id: 'layer-id', styleId: '1' } as Layer;
 
       createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveLayer).toHaveBeenCalledWith('layer-id');
@@ -349,7 +358,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     it('should set style id if defined', () => {
       const stateService = TestBed.inject(StateService);
-      const layer = { id: 'layer-id', metadata: { styleReferenceId: 'style-id' } } as LayerNode;
+      const layer = { id: 'layer-id', styleId: 'style-id' } as Layer;
 
       createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveStyle).toHaveBeenCalledWith('style-id');
@@ -357,7 +366,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     it('should not set style id if null', () => {
       const stateService = TestBed.inject(StateService);
-      const layer = { id: '1', metadata: { styleReferenceId: null } } as LayerNode;
+      const layer = { id: '1', styleId: null } as Layer;
 
       createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveStyle).not.toHaveBeenCalled();
