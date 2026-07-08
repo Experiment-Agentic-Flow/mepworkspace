@@ -6,8 +6,9 @@ import { Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { PieSection } from '../models/pie-section.model';
 import { filter } from 'rxjs';
-import { InfoModal, SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
+import { SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
 import { TranslocoService } from '@jsverse/transloco';
+import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
 
 @Component({
   selector: 'mep-home',

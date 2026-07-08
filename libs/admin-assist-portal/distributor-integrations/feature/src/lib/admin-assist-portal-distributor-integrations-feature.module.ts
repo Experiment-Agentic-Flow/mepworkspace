@@ -39,7 +39,6 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
     DxTemplateModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepGridModule,
-    AdminAssistPortalSharedDataAccessModule,
     AdminAssistPortalSharedFeatureModule,
     AdminAssistPortalDistributorIntegrationsDataAccessModule,
     RouterModule.forChild(distributorIntegrationsFeatureRoutes)
