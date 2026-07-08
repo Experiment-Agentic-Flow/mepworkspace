@@ -27,7 +27,7 @@ import {
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
   drawPrimarySearch,
-  drawResults,
+  drawAndSaveSearchResults,
   drawSecondarySearch,
   editSearch,
   loadAISymbolCategoriesSuccess,
@@ -275,7 +275,7 @@ const reducer = createReducer(
 
     return state;
   }),
-  on(drawResults, (state, action) => {
+  on(drawAndSaveSearchResults, (state, action) => {
     // optimistically mark the drawn matches as counted so that they are removed from UI
 
     const activeDrawingSearches = [...state.activeDrawingSearches];

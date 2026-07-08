@@ -47,6 +47,46 @@
           </modus-wc-button>
         </modus-wc-button-group>
       </div>
+
+      @if (showShopVisualSettings()) {
+        <hr class="section-divider" />
+
+        <div class="toggle-row">
+          <modus-wc-input-label label-text="Measurements" size="md"></modus-wc-input-label>
+          <modus-wc-switch size="sm" [value]="shopShowMeasurements()" (inputChange)="onShopMeasurementsToggle()">
+          </modus-wc-switch>
+        </div>
+
+        <div class="toggle-row">
+          <modus-wc-input-label label-text="Bounding box" size="md"></modus-wc-input-label>
+          <modus-wc-switch size="sm" [value]="shopShowBoundingBox()" (inputChange)="onShopBoundingBoxToggle()">
+          </modus-wc-switch>
+        </div>
+
+        <div class="toggle-row">
+          <modus-wc-input-label label-text="Adjoining assemblies" size="md"></modus-wc-input-label>
+          <modus-wc-switch size="sm" [value]="shopShowGhosting()" (inputChange)="onShopGhostingToggle()">
+          </modus-wc-switch>
+        </div>
+
+        <div class="legend-section">
+          <button type="button" class="legend-toggle" (click)="toggleLegend()">
+            <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
+            <span>Dimension legend</span>
+            <modus-wc-icon [name]="legendOpen() ? 'expand_less' : 'expand_more'" decorative size="xs"></modus-wc-icon>
+          </button>
+          @if (legendOpen()) {
+            <div class="dimension-legend">
+              @for (item of legendItems; track item.label) {
+                <div class="dimension-legend-row">
+                  <span class="dimension-legend-swatch" [style.background-color]="item.color"></span>
+                  <span>{{ item.label }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
     </div>
   </div>
 }

@@ -12,7 +12,7 @@ import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/gra
 import { CanvasTool, CanvasTooltipInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { HoverPanelComponent } from './hover-panel.component';
 
 describe('HoverPanelComponent', () => {
@@ -219,6 +219,7 @@ describe('HoverPanelComponent', () => {
       const canvasTooltipInfo: CanvasTooltipInfo = {
         coords: new fabric.Point(1, 1),
         display: true,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         multiDrawingLink,
       };
 
@@ -248,6 +249,7 @@ describe('HoverPanelComponent', () => {
       const canvasTooltipInfo: CanvasTooltipInfo = {
         coords: new fabric.Point(1, 1),
         display: true,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         multiDrawingLink: null,
       };
 
@@ -266,6 +268,7 @@ describe('HoverPanelComponent', () => {
       const canvasTooltipInfo: CanvasTooltipInfo = {
         coords: new fabric.Point(1, 1),
         display: true,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         multiDrawingLink: {
           linkRevisionId: 'drawingId',
           allCounts: [],
@@ -355,6 +358,7 @@ describe('HoverPanelComponent', () => {
       const canvasTooltipInfo: CanvasTooltipInfo = {
         coords: new fabric.Point(1, 1),
         display: true,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         multiDrawingLink,
       };
 
@@ -429,6 +433,7 @@ describe('HoverPanelComponent', () => {
       const canvasTooltipInfo: CanvasTooltipInfo = {
         coords: new fabric.Point(1, 1),
         display: true,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         multiDrawingLink,
       };
 
@@ -512,6 +517,7 @@ describe('HoverPanelComponent', () => {
       const canvasTooltipInfo: CanvasTooltipInfo = {
         coords: new fabric.Point(1, 1),
         display: true,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         multiDrawingLink,
       };
 
@@ -522,6 +528,70 @@ describe('HoverPanelComponent', () => {
         { linkData: { drawingId: 'drawingId1', groupId: 'groupId' }, title: '' },
         { linkData: { drawingId: 'drawingId3', groupId: 'groupId3' }, title: '' },
       ]);
+    });
+
+    it('should set linked-view hover info when linked view partner drawing exists', () => {
+      drawingsApi.allActiveDrawings = signal([{ id: 'drawingId1', name: 'drawing name 1' }] as Drawing[]);
+
+      const canvasTooltip = signal<CanvasTooltipInfo>(null);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
+
+      createComponent();
+
+      const canvasTooltipInfo: CanvasTooltipInfo = {
+        coords: new fabric.Point(11, 22),
+        display: true,
+        groupType: AnnotationGroupType.linkedView,
+        linkedView: {
+          linkedViewPartnerDrawingId: 'drawingId1',
+          linkedViewPartnerGroupId: 'groupId1',
+          viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          linkedViewUseRadius: false,
+        },
+      };
+
+      canvasTooltip.set(canvasTooltipInfo);
+      fixture.detectChanges();
+
+      expect(component.hoverInfoList).toEqual([
+        {
+          title: 'drawing name 1',
+          linkData: {
+            drawingId: 'drawingId1',
+            viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          },
+        },
+      ]);
+      expect(component.displayHoverPanel).toBeTruthy();
+      expect(component.hoverPanelPosition.left).toBe('11px');
+      expect(component.hoverPanelPosition.top).toBe('22px');
+    });
+
+    it('should not display panel when linked view partner drawing id is missing', () => {
+      drawingsApi.allActiveDrawings = signal([{ id: 'drawingId1', name: 'drawing name 1' }] as Drawing[]);
+
+      const canvasTooltip = signal<CanvasTooltipInfo>(null);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
+
+      createComponent();
+
+      const canvasTooltipInfo: CanvasTooltipInfo = {
+        coords: new fabric.Point(11, 22),
+        display: true,
+        groupType: AnnotationGroupType.linkedView,
+        linkedView: {
+          linkedViewPartnerDrawingId: null,
+          linkedViewPartnerGroupId: 'groupId1',
+          viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          linkedViewUseRadius: false,
+        },
+      };
+
+      canvasTooltip.set(canvasTooltipInfo);
+      fixture.detectChanges();
+
+      expect(component.hoverInfoList).toBeNull();
+      expect(component.displayHoverPanel).toBeFalsy();
     });
   });
 });

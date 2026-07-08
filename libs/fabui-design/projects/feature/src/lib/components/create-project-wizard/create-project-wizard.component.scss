@@ -1636,6 +1636,46 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  .contact-email {
+    font-weight: 400;
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+  }
+}
+
+.gc-suggestions-dropdown {
+  .gc-no-matches {
+    padding: 0.75rem 1rem 0.5rem;
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    font-style: italic;
+  }
+
+  .gc-create-section {
+    .gc-create-divider {
+      height: 1px;
+      margin: 0.25rem 0;
+      background-color: var(--fab-color-border-default);
+    }
+  }
+
+  .contact-option.create-new {
+    color: var(--modus-wc-color-trimble-blue, #0063a3);
+    gap: 0.5rem;
+
+    modus-wc-icon {
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+      flex-shrink: 0;
+    }
+
+    strong {
+      font-weight: 600;
+    }
+
+    &.highlighted {
+      background-color: var(--fab-color-surface-secondary);
+    }
+  }
 }
 
 .contact-icon {
