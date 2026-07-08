@@ -1,6 +1,6 @@
-import { Subject, Subscription } from "rxjs";
+import { Subject } from "rxjs";
 import { AddSubtractZero, CssStyleOverride, GroupRowFactory, UndoableViewRecManager, ViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
-import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
+import { ViewRec, ViewRecParent, ViewRow } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack, FormatValue, FieldPath, TrackableChange, TrackableChangeDeleteRecord, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import {
   DataType,
