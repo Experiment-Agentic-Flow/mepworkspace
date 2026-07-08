@@ -3,6 +3,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { DxDataGridModule, DxTagBoxModule } from 'devextreme-angular';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
+import { LoadOptions } from 'devextreme/data';
 import {
   IGNORE_TARGET_FIELD,
   MAPPING_STEP_ORIGIN_ICON,
@@ -23,6 +26,8 @@ import { StepStrategyRegistryService } from '../../services/step-strategy-regist
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
+
+type DropdownItem = TargetField & { confidence?: number };
 
 @Component({
   selector: 'mep-mapping-step',
@@ -104,7 +109,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     return new Map(
       (this.originalFileMapping()?.mappings ?? []).map((row) => [
         row.sourceField,
-        this.buildRowDropdownGroups(row, defaults, defaultsByName),
+        this.buildRowDropdownDataSource(this.buildRowDropdownGroups(row, defaults, defaultsByName)),
       ])
     );
   });
@@ -230,17 +235,45 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   }
 
   private buildRowDropdownGroups(row: MappingField, defaults: TargetField[], defaultsByName: Map<string, TargetField>) {
-    const aiNames = new Set<string>();
-    const aiSuggested = (row.suggestedTargetFields ?? []).map((suggested) => {
-      aiNames.add(suggested.name);
-      return { ...suggested, required: defaultsByName.get(suggested.name)?.required ?? false };
-    });
+    const suggestedFields = row.suggestedTargetFields ?? [];
+    const aiNames = new Set(suggestedFields.map((s) => s.name));
+    const aiSuggested = suggestedFields.map((s) => ({
+      ...s,
+      required: defaultsByName.get(s.name)?.required ?? false,
+    }));
     const nonSuggested = defaults.filter((field) => !aiNames.has(field.name)).map((field) => ({ ...field }));
+
     return [
       { key: '', items: [{ ...IGNORE_TARGET_FIELD }] },
       ...(aiSuggested.length > 0 ? [{ key: 'Suggested', items: aiSuggested }] : []),
       { key: '', items: nonSuggested },
     ];
+  }
+
+  private buildRowDropdownDataSource(groups: { key: string; items: DropdownItem[] }[]): DataSource {
+    const itemsByKey = new Map(groups.flatMap((g) => g.items.map((item) => [item.name, item])));
+    const nonIgnoreGroups = groups
+      .map((g) => ({ ...g, items: g.items.filter((item) => item.name !== IGNORE_TARGET_FIELD.name) }))
+      .filter((g) => g.items.length > 0);
+
+    const store = new CustomStore<DropdownItem, string>({
+      load: (loadOptions: LoadOptions) => {
+        const searchValue = loadOptions.searchValue ?? '';
+        if (!searchValue) {
+          return groups;
+        }
+
+        const lower = searchValue.toLowerCase();
+        const matchedGroups = nonIgnoreGroups
+          .map((g) => ({ ...g, items: g.items.filter((item) => item.name.toLowerCase().includes(lower)) }))
+          .filter((g) => g.items.length > 0);
+
+        return matchedGroups.length === 0 ? [] : [{ key: '', items: [{ ...IGNORE_TARGET_FIELD }] }, ...matchedGroups];
+      },
+      byKey: (key: string) => Promise.resolve(itemsByKey.get(key) ?? { name: key, required: false }),
+    });
+
+    return new DataSource({ store });
   }
 
   private resolveTargetFields(currentFields: string[], newValue: string[]): string[] {
