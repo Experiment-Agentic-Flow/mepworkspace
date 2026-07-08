@@ -1,12 +1,17 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   EventEmitter,
+  Input,
   Output,
   ViewChild,
-  ChangeDetectionStrategy,
+  inject,
+  signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -22,12 +27,22 @@ import { PropertyType } from '@hcworkspace/livecount/models/model';
 })
 export class AddCustomPropertyComponent implements AfterViewInit {
   @ViewChild('nameInput') nameInput!: ElementRef<HTMLInputElement>;
+  @Input() existingNames: string[] = [];
   @Output() cancelled = new EventEmitter<void>();
   @Output() confirmed = new EventEmitter<{ name: string; type: PropertyType }>();
 
   readonly PropertyType = PropertyType;
+  isDuplicateCustomProperty = signal(false);
 
   propertyNameControl = new FormControl('', [Validators.required]);
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    this.propertyNameControl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.isDuplicateCustomProperty.set(false));
+  }
 
   typeOptions = [
     { key: PropertyType.StringValue, labelKey: 'descriptive' },
@@ -52,9 +67,12 @@ export class AddCustomPropertyComponent implements AfterViewInit {
   }
 
   onConfirm(): void {
-    this.confirmed.emit({
-      name: this.propertyNameControl.value!.trim(),
-      type: this.selectedType,
-    });
+    const customPropertyName = this.propertyNameControl.value!.trim();
+    if (this.existingNames.some((n) => n === customPropertyName)) {
+      this.isDuplicateCustomProperty.set(true);
+      return;
+    }
+    this.isDuplicateCustomProperty.set(false);
+    this.confirmed.emit({ name: customPropertyName, type: this.selectedType });
   }
 }
