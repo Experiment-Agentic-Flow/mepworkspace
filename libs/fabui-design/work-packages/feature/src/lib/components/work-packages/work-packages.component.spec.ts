@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
@@ -55,6 +55,14 @@ describe('WorkPackagesComponent filter isolation', () => {
 
   const workPackagesServiceMock = {
     workPackages: workPackagesSignal,
+    workPackagesForList: computed(() => workPackagesSignal().filter((wp) => !wp.isSplit)),
+    workPackagesForBoard: computed(() => {
+      const packages = workPackagesSignal();
+      const splitOriginalIds = new Set(
+        packages.filter((wp) => wp.isSplit && wp.splitFromId).map((wp) => wp.splitFromId as string)
+      );
+      return packages.filter((wp) => !splitOriginalIds.has(wp.id));
+    }),
     getProjects: jest.fn().mockReturnValue(of([])),
     getWorkshops: jest.fn().mockReturnValue(of([])),
     getWorkPackagesPaginated: jest.fn().mockReturnValue(
@@ -191,6 +199,7 @@ describe('WorkPackagesComponent focus navigation', () => {
   let navigateWorkPackageToFocusPage: jest.Mock;
 
   const focusableWp = baseWp({ assemblyCount: 2, totalItems: 10 });
+  const focusWorkPackagesSignal = signal([focusableWp]);
 
   beforeEach(async () => {
     navigateWorkPackageToFocusPage = jest.fn();
@@ -201,7 +210,15 @@ describe('WorkPackagesComponent focus navigation', () => {
         {
           provide: WorkPackagesService,
           useValue: {
-            workPackages: signal([focusableWp]),
+            workPackages: focusWorkPackagesSignal,
+            workPackagesForList: computed(() => focusWorkPackagesSignal().filter((wp) => !wp.isSplit)),
+            workPackagesForBoard: computed(() => {
+              const packages = focusWorkPackagesSignal();
+              const splitOriginalIds = new Set(
+                packages.filter((wp) => wp.isSplit && wp.splitFromId).map((wp) => wp.splitFromId as string)
+              );
+              return packages.filter((wp) => !splitOriginalIds.has(wp.id));
+            }),
             getProjects: jest.fn().mockReturnValue(of([])),
             getWorkshops: jest.fn().mockReturnValue(of([])),
             getWorkPackagesPaginated: jest.fn().mockReturnValue(
