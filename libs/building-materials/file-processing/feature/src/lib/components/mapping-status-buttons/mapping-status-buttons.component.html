@@ -41,7 +41,7 @@
     </button>
   </modus-wc-tooltip>
 
-  @if (unmappedRequiredCount > 0) {
+  @if (unmappedRequiredCount()) {
     <div
       class="required-fields-wrapper"
       (mouseenter)="showRequiredFieldsPopup()"
