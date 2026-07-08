@@ -71,7 +71,9 @@ import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
-  ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
+  ItemFormGrandRowComponent,
+  DataEntryComponent } from '@hcworkspace/ecui/shared/components';
+import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -342,6 +344,8 @@ describe(CostLibraryComponent.name, () => {
         UiCommonModule,
         UtilsCommonModule,
         FormatDatePipe,
+        MockComponent(EditAssembliesContainerComponent),
+        MockComponent(ChooseCrewComponent),
       ],
       // Don't declare UiCommonModule's components here
       declarations: [
@@ -351,8 +355,9 @@ describe(CostLibraryComponent.name, () => {
         ItemFormItemRowComponent,
         ItemFormCostRowComponent,
         ItemFormGrandRowComponent,
+        MockComponent(AssembliesContainerComponent),
         MockComponent(CostLibrarySettingsComponent),
-        EditAssembliesContainerComponent,
+        MockComponent(DataEntryComponent),
       ],
       providers: [
         {

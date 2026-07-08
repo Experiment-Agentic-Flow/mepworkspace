@@ -4,7 +4,7 @@ import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -338,7 +338,7 @@ export class LiveCountMessageHandler {
     if (layerName) {
       this.layersFacade.layers$
         .pipe(
-          map((layers) => layers.find((l) => !l.deleted && l.nodeName?.toLowerCase() === layerName.toLowerCase())),
+          map((layers) => layers.find((l) => l.name?.toLowerCase() === layerName.toLowerCase())),
           take(1)
         )
         .subscribe((layer) => {
@@ -354,7 +354,7 @@ export class LiveCountMessageHandler {
   private createLayer(layerName: string) {
     this.layersFacade.layers$
       .pipe(
-        map((layers) => layers.find((l) => !l.deleted && l.nodeName?.toLowerCase() === layerName.toLowerCase())),
+        map((layers) => layers.find((l) => l.name?.toLowerCase() === layerName.toLowerCase())),
         filter((data) => Boolean(data)),
         take(1)
       )
@@ -366,31 +366,31 @@ export class LiveCountMessageHandler {
     this.layersFacade.createLayer(layerName, null);
   }
 
-  private setActiveLayer(layer: LayerNode) {
+  private setActiveLayer(layer: Layer) {
     this.layersFacade.setActiveLayer(layer.id);
 
-    if (layer.metadata?.styleReferenceId) {
-      this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
+    if (layer.styleId) {
+      this.stylesFacade.setActiveStyle(layer.styleId);
     }
   }
 
-  private trySetStyleOnLayerByName(layer: LayerNode) {
+  private trySetStyleOnLayerByName(layer: Layer) {
     this.stylesFacade.jobStyles$
       .pipe(
         take(1),
-        map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase()))
+        map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.name.toLocaleLowerCase()))
       )
       .subscribe((style) => {
         if (style) {
           this.updateLayerStyle(layer, style);
           this.stylesFacade.setActiveStyle(style.id);
         } else {
-          this.stylesFacade.toggleCreateStyleForLayerDialog(layer.id, layer.nodeName);
+          this.stylesFacade.toggleCreateStyleForLayerDialog(layer.id, layer.name);
         }
       });
   }
 
-  private updateLayerStyle(layer: LayerNode, style: Style): void {
-    this.layersFacade.editLayer(layer.id, layer.nodeName, style.id);
+  private updateLayerStyle(layer: Layer, style: Style): void {
+    this.layersFacade.editLayer(layer.id, layer.name, style.id);
   }
 }

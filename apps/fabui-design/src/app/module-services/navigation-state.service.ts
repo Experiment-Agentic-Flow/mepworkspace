@@ -79,6 +79,14 @@ export class NavigationStateService implements StateService {
           items: [],
           dataProductId: 'workPackages',
         },
+        {
+          id: 'workshopOverview',
+          text: 'Workshop Overview',
+          link: '/workshop-overview',
+          icon: 'factory',
+          items: [],
+          dataProductId: 'workshopOverview',
+        },
       ],
       menuBottom: [
         {
@@ -99,6 +107,7 @@ export class NavigationStateService implements StateService {
     settings: 'settingsPage',
     uiComponentsDemo: 'uiComponentsDemo',
     workPackages: 'workPackagesPage',
+    workshopOverview: 'workshopOverview',
   };
 
   private filterMenuByVisibility(menu: MenuOptions): MenuOptions {

@@ -31,7 +31,7 @@ import {
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
   drawPrimarySearch,
-  drawResults,
+  drawAndSaveSearchResults,
   drawSecondarySearch,
   editSearch,
   loadAISymbolCategoriesSuccess,
@@ -670,7 +670,7 @@ describe('Autocount Reducer', () => {
     });
   });
 
-  describe('on drawResults', () => {
+  describe('on drawAndSaveSearchResults', () => {
     it('should optimistically mark the drawn matches as counted so that they are removed from UI and primary search is selected', () => {
       const state = {
         activeDrawingSearches: [
@@ -690,7 +690,7 @@ describe('Autocount Reducer', () => {
 
       const result = autocountReducer(
         state,
-        drawResults({
+        drawAndSaveSearchResults({
           resultsToDraw: {
             searchId: 'search-Id1',
             matches: [
@@ -743,7 +743,7 @@ describe('Autocount Reducer', () => {
 
       const result = autocountReducer(
         state,
-        drawResults({
+        drawAndSaveSearchResults({
           resultsToDraw: {
             searchId: 'sub-search-Id1',
             matches: [

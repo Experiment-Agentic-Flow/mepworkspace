@@ -1,7 +1,10 @@
+import { Department } from './checkpoint.model';
+
 export interface ShopFilterPreferences {
   workshopSlug: string;
   workAreaSlug: string;
-  checkpointId: string;
+  department: Department | 'all';
+  checkpointId: string; // 'all' or a checkpoint id
   searchTerm: string;
   doneWindow: 'today' | '3d' | '7d' | 'all';
 }
