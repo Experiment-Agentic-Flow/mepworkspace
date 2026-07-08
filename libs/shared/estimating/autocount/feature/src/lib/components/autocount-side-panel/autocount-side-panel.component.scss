@@ -107,6 +107,28 @@ details {
 .nameContainer {
   min-width: 0;
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+::ng-deep mep-autocount-editable-name {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+::ng-deep mep-autocount-editable-name > mep-editable-field > span {
+  display: inline-flex;
+  max-width: 100% !important;
+  min-width: 0;
+}
+
+::ng-deep mep-autocount-editable-name > mep-editable-field {
+  display: block;
+  min-width: 0;
+  width: 100%;
 }
 
 .actionsContainer {
