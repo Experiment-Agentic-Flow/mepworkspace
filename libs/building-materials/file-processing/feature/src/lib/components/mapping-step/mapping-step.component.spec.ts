@@ -18,6 +18,7 @@ import { StepStrategyRegistryService } from '../../services/step-strategy-regist
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { FileProcessingPermissionService } from '../../services/file-processing-permission.service';
 
 const AI_FIELD = 'AiField';
 const DEFAULT_FIELD = 'DefaultField';
@@ -47,6 +48,7 @@ describe('MappingStepComponent', () => {
   let getFileMappingFailure$: Subject<void>;
   let mockFacade: Partial<FileProcessingFacade>;
   let mockNavigationService: jest.Mocked<FileProcessingNavigationService>;
+  let mockPermissionService: { isReadOnly: jest.Mock };
 
   const mockActivatedRoute = {
     parent: {
@@ -96,6 +98,10 @@ describe('MappingStepComponent', () => {
       resetSkipGuard: jest.fn(),
     } as unknown as jest.Mocked<FileProcessingNavigationService>;
 
+    mockPermissionService = {
+      isReadOnly: jest.fn().mockReturnValue(false),
+    };
+
     await TestBed.configureTestingModule({
       imports: [MappingStepComponent],
       providers: [
@@ -106,6 +112,7 @@ describe('MappingStepComponent', () => {
         FileProcessingToastService,
         FileProcessingStepLoadingService,
         { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+        { provide: FileProcessingPermissionService, useValue: mockPermissionService },
       ],
     }).compileComponents();
 
@@ -271,6 +278,7 @@ describe('MappingStepComponent', () => {
               resetSkipGuard: jest.fn(),
             },
           },
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
         ],
       }).compileComponents();
 
@@ -433,6 +441,81 @@ describe('MappingStepComponent', () => {
       fixture.detectChanges();
 
       expect(component.rowDropdownItemsMap().get('Source')).toBe(itemsBefore);
+    });
+  });
+
+  describe('getTargetFieldData()', () => {
+    const defaultField: TargetField = { name: DEFAULT_FIELD, required: false };
+    const requiredField: TargetField = { name: 'RequiredField', required: true };
+    const aiSuggested: SuggestedTargetField = { name: AI_FIELD, confidence: 90 };
+
+    beforeEach(() => {
+      targetFields$.next([defaultField, requiredField, { name: AI_FIELD, required: false }]);
+    });
+
+    it('should return null when sourceField is not found in rowDropdownItemsMap', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+      fixture.detectChanges();
+
+      expect(component.getTargetFieldData('NonExistentSource', DEFAULT_FIELD)).toBeNull();
+    });
+
+    it('should return null when originalFileMapping is null', () => {
+      expect(component.getTargetFieldData('Source', DEFAULT_FIELD)).toBeNull();
+    });
+
+    it('should return the field when found in the default group', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+      fixture.detectChanges();
+
+      const result = component.getTargetFieldData('Source', DEFAULT_FIELD);
+
+      expect(result).toEqual(defaultField);
+    });
+
+    it('should return the field when found in the Suggested group', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
+      fixture.detectChanges();
+
+      const result = component.getTargetFieldData('Source', AI_FIELD);
+
+      expect(result).toEqual({ ...aiSuggested, required: false });
+    });
+
+    it('should return IGNORE_TARGET_FIELD when targetFieldName matches', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+      fixture.detectChanges();
+
+      const result = component.getTargetFieldData('Source', IGNORE_TARGET_FIELD.name);
+
+      expect(result).toEqual(IGNORE_TARGET_FIELD);
+    });
+
+    it('should return null when targetFieldName does not match any field in any group', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
+      fixture.detectChanges();
+
+      expect(component.getTargetFieldData('Source', 'NonExistentField')).toBeNull();
+    });
+
+    it('should return the required field with correct required flag', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+      fixture.detectChanges();
+
+      const result = component.getTargetFieldData('Source', 'RequiredField');
+
+      expect(result).toEqual(requiredField);
+      expect(result?.required).toBe(true);
+    });
+
+    it('should return suggested field enriched with required flag from defaults', () => {
+      const requiredSuggested: SuggestedTargetField = { name: 'RequiredField', confidence: 80 };
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [requiredSuggested] })] });
+      fixture.detectChanges();
+
+      const result = component.getTargetFieldData('Source', 'RequiredField');
+
+      expect(result).toEqual({ ...requiredSuggested, required: true });
     });
   });
 
@@ -838,6 +921,7 @@ describe('MappingStepComponent', () => {
             FileProcessingToastService,
             FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           ],
         }).compileComponents();
 
@@ -876,6 +960,7 @@ describe('MappingStepComponent', () => {
             FileProcessingToastService,
             FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           ],
         }).compileComponents();
 
@@ -910,6 +995,7 @@ describe('MappingStepComponent', () => {
             FileProcessingToastService,
             FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           ],
         }).compileComponents();
 
@@ -942,6 +1028,7 @@ describe('MappingStepComponent', () => {
             FileProcessingToastService,
             FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           ],
         }).compileComponents();
 
@@ -975,6 +1062,7 @@ describe('MappingStepComponent', () => {
             FileProcessingToastService,
             FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           ],
         }).compileComponents();
 
