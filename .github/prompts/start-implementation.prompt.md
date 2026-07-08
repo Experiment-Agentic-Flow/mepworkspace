@@ -61,7 +61,7 @@ The orchestrator maintains a workspace-wide lessons system to prevent recurring 
 
 - [implementation-rules/SKILL.md](../skills/implementation-rules/SKILL.md) — Canonical implementation rules (single source of truth)
 - [implementation-workflow-orchestrator.agent.md](../agents/implementation-workflow-orchestrator.agent.md) — Orchestrator implementation, state schema, and agent contracts
-- [testing.instructions.md](../instructions/testing.instructions.md) — Test conventions and 100% coverage mandate
+- [unit-testing/SKILL.md](../skills/unit-testing/SKILL.md) — Test conventions and 100% coverage mandate
 - [nx-patterns/SKILL.md](../skills/nx-patterns/SKILL.md) — Nx layering and naming conventions
 - [security.instructions.md](../instructions/security.instructions.md) — Security rules
 - [specs-error-handling/SKILL.md](../skills/specs-error-handling/SKILL.md) — Error taxonomy

@@ -33,6 +33,7 @@ import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimat
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 import { Guid } from 'guid-typescript';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 const ASSEMBLY_DETAIL_AREA_INDEX = 0;
 const CONTENT_SEARCH_AREA_INDEX = 1;
@@ -106,7 +107,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     private translocoService: TranslocoService,
     private contentListManagementApi: ContentListManagementApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private dialogService: MepDialogService
+    private dialogService: MepDialogService,
+    private schedulesApi: SchedulesApi,
   ) {
     this.currentCustomerId = this.customerApi.selectedCustomerId();
   }
@@ -365,6 +367,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
           assemblyType: this.assemblyType,
         });
       }
+      //clear schedules flag to force reloading schedules when the user navigates back automate takeoff or autocount panel
+      this.schedulesApi.deleteAllSchedules();
     } else {
       if (this.isNewAssembly) {
         this.assembliesFacade.saveNewAssembly(
