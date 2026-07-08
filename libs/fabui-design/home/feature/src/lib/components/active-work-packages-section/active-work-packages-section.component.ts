@@ -43,6 +43,6 @@ export class ActiveWorkPackagesSectionComponent {
   }
 
   isOverdue(wp: DashboardWorkPackage): boolean {
-    return isPastDue(wp.needByDate) && wp.status !== 'Complete';
+    return isPastDue(wp.needByDate) && wp.status !== 'Completed';
   }
 }

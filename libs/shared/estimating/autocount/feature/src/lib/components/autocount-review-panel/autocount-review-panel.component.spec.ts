@@ -1,4 +1,5 @@
-﻿import { provideZoneChangeDetection, signal } from '@angular/core';
+import { TemplateRef, provideZoneChangeDetection, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { DxSwitchComponent } from 'devextreme-angular';
@@ -12,6 +13,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import {
   AutocountContext,
   AutocountContextType,
+  AutocountReviewPanelData,
   Match,
   MatchExtended,
   MatchSelection,
@@ -67,6 +69,7 @@ describe('AutocountReviewPanelComponent', () => {
       areAllUncountedMatchesSelected$: EMPTY,
       isAnyUncountedMatchSelected$: EMPTY,
       matchSelections$: EMPTY,
+      reviewPanelData: signal(null),
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -436,7 +439,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       component.onDrawAndContinue();
 
-      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+      expect(autocountFacade.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'search-id',
         sourceName: 'Recepticle',
         matches: [
@@ -469,7 +472,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       component.onDrawAndContinue();
 
-      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+      expect(autocountFacade.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'search-id',
         matches: [
           { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
@@ -507,7 +510,7 @@ describe('AutocountReviewPanelComponent', () => {
       component.onSelectedAutoCountStyleChanged('style-id');
       component.onDrawAndContinue();
 
-      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+      expect(autocountFacade.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'subSearch-id',
         matches: [
           { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
@@ -544,7 +547,7 @@ describe('AutocountReviewPanelComponent', () => {
       component.onSelectedAutoCountLayerChanged({ id: 'layer-id' } as LayerNode);
       component.onDrawAndContinue();
 
-      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+      expect(autocountFacade.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'subSearch-id',
         matches: [
           { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
@@ -587,7 +590,7 @@ describe('AutocountReviewPanelComponent', () => {
       jest.spyOn(component, 'selectAll');
       component.onDrawAndContinue();
 
-      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+      expect(autocountFacade.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'subSearch-id',
         matches: [
           { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
@@ -618,7 +621,7 @@ describe('AutocountReviewPanelComponent', () => {
       jest.spyOn(component, 'selectAll');
       component.onDrawAndContinue();
 
-      expect(autocountFacade.drawResults).not.toHaveBeenCalled();
+      expect(autocountFacade.drawAndSaveSearchResults).not.toHaveBeenCalled();
       expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
       expect(component.selectAll).not.toHaveBeenCalledWith(false);
     });
@@ -647,9 +650,9 @@ describe('AutocountReviewPanelComponent', () => {
       component.onDrawAndContinue();
 
       expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalledBefore(
-        autocountFacade.drawResults as jest.Mock
+        autocountFacade.drawAndSaveSearchResults as jest.Mock
       );
-      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+      expect(autocountFacade.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'search-id',
         sourceName: 'Recepticle',
         matches: [
@@ -688,7 +691,7 @@ describe('AutocountReviewPanelComponent', () => {
       component.onDrawAndContinue();
 
       expect(autocountFacade.toggleAddingMissedSymbols).not.toHaveBeenCalled();
-      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+      expect(autocountFacade.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'search-id',
         sourceName: 'Recepticle',
         matches: [
@@ -931,7 +934,7 @@ describe('AutocountReviewPanelComponent', () => {
       jest.spyOn(component.close, 'emit');
       component.onDrawAndClose();
 
-      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+      expect(autocountFacade.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'search-id',
         matches: [
           { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
@@ -963,7 +966,7 @@ describe('AutocountReviewPanelComponent', () => {
       jest.spyOn(component.close, 'emit');
       component.onDrawAndClose();
 
-      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+      expect(autocountFacade.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'search-id',
         matches: [
           { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
@@ -1380,6 +1383,9 @@ describe('AutocountReviewPanelComponent', () => {
 
   describe('selectedMatchesCount', () => {
     it('should return the count of selected uncounted matches', () => {
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id' } as SearchResult])
+      );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', selected: true } as MatchExtended,
         { className: 'match2', selected: false } as MatchExtended,
@@ -1391,6 +1397,9 @@ describe('AutocountReviewPanelComponent', () => {
     });
 
     it('should return 0 when no matches are selected', () => {
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id' } as SearchResult])
+      );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', selected: false } as MatchExtended,
       ] as MatchExtended[]);
@@ -1402,6 +1411,9 @@ describe('AutocountReviewPanelComponent', () => {
 
   describe('totalMatchesCount', () => {
     it('should return the total count of uncounted matches', () => {
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id' } as SearchResult])
+      );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', selected: true } as MatchExtended,
         { className: 'match2', selected: false } as MatchExtended,
@@ -1838,33 +1850,212 @@ describe('AutocountReviewPanelComponent', () => {
       // Assert
       expect(component.linkedItemLoading()).toBe(false);
     });
+  });
 
-    it('should initialise useTakeoffDesignation to true when a linked designation is found', () => {
-      // Arrange
-      const search = { searchId: 'search-id', name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult;
-      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([search]));
-      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
-      jest.spyOn(schedulesApi, 'loadedSchedules').mockImplementation(signal([designationSchedule]));
-
-      // Act
+  describe('resolvedReviewPanelTemplate', () => {
+    it('should return undefined when reviewPanelData is null', () => {
+      jest.spyOn(autocountFacade, 'reviewPanelData').mockImplementation(signal(null));
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
-      // Assert
-      expect(component.useTakeoffDesignation()).toBe(true);
+      expect(component.resolvedReviewPanelTemplate()).toBeUndefined();
     });
 
-    it('should initialise useTakeoffDesignation to false when no linked designation is found', () => {
-      // Arrange
-      const search = { searchId: 'search-id', name: 'NO-MATCH', isAutoScheduleDetection: true } as SearchResult;
-      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([search]));
-      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
-      jest.spyOn(schedulesApi, 'loadedSchedules').mockImplementation(signal([designationSchedule]));
-
-      // Act
+    it('should return the templateRef from reviewPanelData when set', () => {
+      const templateRef = {} as TemplateRef<any>;
+      const reviewPanelData: AutocountReviewPanelData = {
+        templateRef,
+        onDrawAndClose: jest.fn(),
+        onDrawAndContinue: jest.fn(),
+      };
+      jest.spyOn(autocountFacade, 'reviewPanelData').mockImplementation(signal(reviewPanelData));
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
-      // Assert
-      expect(component.useTakeoffDesignation()).toBe(false);
+      expect(component.resolvedReviewPanelTemplate()).toBe(templateRef);
+    });
+  });
+
+  describe('onDrawAndContinue with review panel template', () => {
+    function setupDrawWithTemplate(reviewPanelData: AutocountReviewPanelData) {
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Receptacle' } as SearchResult])
+      );
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
+      ]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      jest.spyOn(autocountFacade, 'reviewPanelData').mockImplementation(signal(reviewPanelData));
+      return createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+    }
+
+    it('should call onDrawAndContinue on reviewPanelData and not draw when resolvedReviewPanelTemplate is set', () => {
+      const reviewPanelData: AutocountReviewPanelData = {
+        templateRef: {} as TemplateRef<any>,
+        onDrawAndClose: jest.fn(),
+        onDrawAndContinue: jest.fn(),
+      };
+      setupDrawWithTemplate(reviewPanelData);
+
+      component.onDrawAndContinue();
+
+      expect(reviewPanelData.onDrawAndContinue).toHaveBeenCalledWith(
+        expect.objectContaining({ searchId: 'search-id' })
+      );
+      expect(autocountFacade.drawAndSaveSearchResults).not.toHaveBeenCalled();
+    });
+
+    it('should not call onDrawAndContinue when there are no selected matches and resolvedReviewPanelTemplate is set', () => {
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: false } as MatchExtended,
+      ]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id' } as SearchResult])
+      );
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      const reviewPanelData: AutocountReviewPanelData = {
+        templateRef: {} as TemplateRef<any>,
+        onDrawAndClose: jest.fn(),
+        onDrawAndContinue: jest.fn(),
+      };
+      jest.spyOn(autocountFacade, 'reviewPanelData').mockImplementation(signal(reviewPanelData));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      component.onDrawAndContinue();
+
+      expect(reviewPanelData.onDrawAndContinue).not.toHaveBeenCalled();
+      expect(autocountFacade.drawAndSaveSearchResults).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onDrawAndClose with review panel template', () => {
+    function setupDrawCloseWithTemplate(reviewPanelData: AutocountReviewPanelData) {
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Receptacle' } as SearchResult])
+      );
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
+      ]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      jest.spyOn(autocountFacade, 'reviewPanelData').mockImplementation(signal(reviewPanelData));
+      return createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+    }
+
+    it('should call onDrawAndClose on reviewPanelData and not emit close or draw when resolvedReviewPanelTemplate is set', () => {
+      const reviewPanelData: AutocountReviewPanelData = {
+        templateRef: {} as TemplateRef<any>,
+        onDrawAndClose: jest.fn(),
+        onDrawAndContinue: jest.fn(),
+      };
+      setupDrawCloseWithTemplate(reviewPanelData);
+      jest.spyOn(component.close, 'emit');
+
+      component.onDrawAndClose();
+
+      expect(reviewPanelData.onDrawAndClose).toHaveBeenCalledWith(
+        expect.objectContaining({ searchId: 'search-id' })
+      );
+      expect(autocountFacade.drawAndSaveSearchResults).not.toHaveBeenCalled();
+      expect(component.close.emit).not.toHaveBeenCalled();
+    });
+
+    it('should not call onDrawAndClose when there are no selected matches and resolvedReviewPanelTemplate is set', () => {
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: false } as MatchExtended,
+      ]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id' } as SearchResult])
+      );
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      const reviewPanelData: AutocountReviewPanelData = {
+        templateRef: {} as TemplateRef<any>,
+        onDrawAndClose: jest.fn(),
+        onDrawAndContinue: jest.fn(),
+      };
+      jest.spyOn(autocountFacade, 'reviewPanelData').mockImplementation(signal(reviewPanelData));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.close, 'emit');
+
+      component.onDrawAndClose();
+
+      expect(reviewPanelData.onDrawAndClose).not.toHaveBeenCalled();
+      expect(autocountFacade.drawAndSaveSearchResults).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('template / HTML', () => {
+    it('should render the close button when showCloseButton is true', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      fixture.componentRef.setInput('showCloseButton', true);
+      fixture.detectChanges();
+
+      const closeBtn = fixture.nativeElement.querySelector('#closeAutoCountSidePanelBtn');
+      expect(closeBtn).not.toBeNull();
+    });
+
+    it('should not render the close button when showCloseButton is false', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      fixture.componentRef.setInput('showCloseButton', false);
+      fixture.detectChanges();
+
+      const closeBtn = fixture.nativeElement.querySelector('#closeAutoCountSidePanelBtn');
+      expect(closeBtn).toBeNull();
+    });
+
+    it('should render the back button when showBackButton is true', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      fixture.componentRef.setInput('showBackButton', true);
+      fixture.detectChanges();
+
+      const backBtn = fixture.nativeElement.querySelector('.back-btn');
+      expect(backBtn).not.toBeNull();
+    });
+
+    it('should not render the back button when showBackButton is false', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      fixture.componentRef.setInput('showBackButton', false);
+      fixture.detectChanges();
+
+      const backBtn = fixture.nativeElement.querySelector('.back-btn');
+      expect(backBtn).toBeNull();
+    });
+
+    it('should render the missed symbols toggle when showMissedSymbolsToggle is true', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      fixture.componentRef.setInput('showMissedSymbolsToggle', true);
+      fixture.detectChanges();
+
+      const toggle = fixture.nativeElement.querySelector('#addMissedSymbolsToggle');
+      expect(toggle).not.toBeNull();
+    });
+
+    it('should not render the missed symbols toggle when showMissedSymbolsToggle is false', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      fixture.componentRef.setInput('showMissedSymbolsToggle', false);
+      fixture.detectChanges();
+
+      const toggle = fixture.nativeElement.querySelector('#addMissedSymbolsToggle');
+      expect(toggle).toBeNull();
+    });
+
+    it('should call onDrawAndContinue when the Draw and Continue button is clicked', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component, 'onDrawAndContinue');
+      fixture.detectChanges();
+
+      const btn = fixture.nativeElement.querySelector('#autoCountSearchResultDrawAndContinueButton');
+      btn.click();
+
+      expect(component.onDrawAndContinue).toHaveBeenCalled();
+    });
+
+    it('should call onDrawAndClose when the Draw and Close button is clicked', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component, 'onDrawAndClose');
+      fixture.detectChanges();
+
+      const btn = fixture.nativeElement.querySelector('#autoCountSearchDrawAndCloseResultsButton');
+      btn.click();
+
+      expect(component.onDrawAndClose).toHaveBeenCalled();
     });
   });
 });

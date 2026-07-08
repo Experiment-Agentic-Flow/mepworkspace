@@ -1,46 +1,81 @@
-<div class="stepper-container">
+<div class="stepper-container" *transloco="let t; read: 'shared'">
   <div class="stepper-wrapper">
     <span class="progress-line-background" [style.left.%]="progressOffset" [style.width.%]="100 - progressOffset * 2"></span>
     <span class="progress-line-active" [style.left.%]="progressOffset" [style.width.%]="calculateProgressWidth()"></span>
+    <ng-container *ngIf="getPendingLineSegment(); let pendingLine">
+      <span class="progress-line-pending" [style.left.%]="pendingLine.left" [style.width.%]="pendingLine.width"></span>
+    </ng-container>
+    <ng-container *ngIf="getOnHoldLineSegment(); let onHoldLine">
+      <span class="progress-line-onhold" [style.left.%]="onHoldLine.left" [style.width.%]="onHoldLine.width"></span>
+    </ng-container>
 
     <div *ngFor="let step of stepperItems;" class="step-item">
       <label class="step-top-label">{{ step.label }}</label>
 
-      <modus-wc-button *ngIf="step.status === completedStatus" color="primary" shape="circle" size="sm" variant="filled">
+      <modus-wc-button *ngIf="step.status === StepperItemStatus.Completed" color="primary" shape="circle" size="sm" variant="filled">
         <modus-wc-icon name="check_heavy" size="xs"></modus-wc-icon>
       </modus-wc-button>
 
-      <modus-wc-button *ngIf="step.status === currentStatus" color="primary" shape="circle" size="sm" variant="filled">
+      <modus-wc-button *ngIf="step.status === StepperItemStatus.Current" color="primary" shape="circle" size="sm" variant="filled">
         <modus-wc-icon name="hail" size="sm"></modus-wc-icon>
       </modus-wc-button>
 
-      <modus-wc-button *ngIf="step.status === pendingStatus" color="tertiary" shape="circle" size="sm" variant="filled"></modus-wc-button>
+      <modus-wc-button *ngIf="step.status === StepperItemStatus.Pending" custom-class="purple-btn" shape="circle" size="sm" variant="filled">
+        <modus-wc-icon name="hail" size="sm"></modus-wc-icon>
+      </modus-wc-button>
+
+      <modus-wc-button *ngIf="step.status === StepperItemStatus.OnHold" color="secondary" shape="circle" size="sm" variant="filled">
+        <modus-wc-icon name="pause_circle" size="sm" custom-class="white-color"></modus-wc-icon>
+      </modus-wc-button>
+
+      <modus-wc-button *ngIf="step.status === StepperItemStatus.ToDo" color="tertiary" shape="circle" size="sm" variant="filled"></modus-wc-button>
       
       <div class="step-bottom-content">
-        <div *ngIf="!hasChildren(step)" class="step-duration-container">
+        <div *ngIf="showChildren(step)" class="sub-stepper-container">
+          <span class="progress-line-vertical-bg"></span>
+          <span class="progress-line-vertical-active" [style.height.px]="calculateChildProgressHeight(step)"></span>
+          <ng-container *ngIf="getChildPendingLineSegment(step); let pendingSeg">
+            <span class="progress-line-vertical-pending" [style.top.px]="pendingSeg.top" [style.height.px]="pendingSeg.height"></span>
+          </ng-container>
+          <ng-container *ngIf="getChildOnHoldLineSegment(step); let onHoldSeg">
+            <span class="progress-line-vertical-onhold" [style.top.px]="onHoldSeg.top" [style.height.px]="onHoldSeg.height"></span>
+          </ng-container>
+          
+          <div *ngFor="let childStep of step.children" class="sub-step-row">
+            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.Completed" color="primary"  custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
+              <modus-wc-icon custom-class="custom-icon-size" name="check_heavy" size="xs"></modus-wc-icon>
+            </modus-wc-button>
+
+            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.Current" color="primary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
+              <modus-wc-icon custom-class="custom-icon-size" name="hail" size="sm"></modus-wc-icon>
+            </modus-wc-button>
+
+            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.OnHold" color="secondary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
+              <modus-wc-icon custom-class="custom-icon-size white-color" name="pause_circle" size="sm"></modus-wc-icon>
+            </modus-wc-button>
+
+            <modus-wc-button *ngIf="childStep.status === StepperItemStatus.ToDo" color="tertiary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled"></modus-wc-button>
+          </div>
+        </div>
+
+        <div class="step-duration-container">
           <div *ngIf="step.activeTime" class="step-duration">
             <modus-wc-icon name="timer_countdown" size="xs"></modus-wc-icon>
-            <span>{{ step.activeTime }}</span>
+            <span>{{ step.activeTime | customTimeFormat }}</span>
           </div>
 
           <div *ngIf="step.holdTime" class="step-duration">
             <modus-wc-icon name="pause_circle" size="xs"></modus-wc-icon>
-            <span>{{ step.holdTime }}</span>
+            <span>{{ step.holdTime | customTimeFormat }}</span>
           </div>
-        </div>
 
-        <div *ngIf="hasChildren(step)" class="sub-stepper-container">
-          <span class="progress-line-vertical"></span>
-          
-          <div *ngFor="let childStep of step.children" class="sub-step-row">
-            <modus-wc-button *ngIf="childStep.status === completedStatus" color="primary"  custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
-              <modus-wc-icon custom-class="custom-icon-size" name="check_heavy" size="xs"></modus-wc-icon>
-            </modus-wc-button>
-
-            <modus-wc-button *ngIf="childStep.status === currentStatus" color="primary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
-              <modus-wc-icon custom-class="custom-icon-size" name="hail" size="sm"></modus-wc-icon>
-            </modus-wc-button>
-          </div>
+          <modus-wc-badge
+            *ngIf="step.status === StepperItemStatus.OnHold"
+            color="warning"
+            size="md"
+            variant="outlined">
+              {{ t('onHold') }}
+          </modus-wc-badge>
         </div>
       </div>
     </div>

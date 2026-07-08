@@ -160,6 +160,16 @@ describe('Distributor Onboarding Reducer', () => {
     
       expect(newState.integrationDetails).toEqual(mockIntegrationDetails);
     });
+
+    it('should update the integrations array in state if the LoadIntegrationDetailsSuccess action is dispatched', () => {
+      const initial = distributorOnboardingInitialState;
+      initial.integrations = mockIntegrations;
+      const action = new LoadIntegrationDetailsSuccess(mockIntegrationDetails);
+      const newState = distributorOnboardingReducer(initial, action);
+    
+      expect(newState.integrationDetails).toEqual(mockIntegrationDetails);
+      expect(newState.integrations).toEqual(mockIntegrations);
+    });
   
     it('should clear the integration details object in state if the LoadIntegrationDetailsFailure action is dispatched', () => {
       const fake = new FakeState();

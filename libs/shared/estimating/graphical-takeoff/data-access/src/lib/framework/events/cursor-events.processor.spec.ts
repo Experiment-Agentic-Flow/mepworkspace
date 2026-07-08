@@ -146,11 +146,15 @@ describe('CursorEventsProcessor', () => {
 
       subject.onMouseOver(mouseEvent, target);
 
-      expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith({
-        display: true,
-        coords,
-        multiDrawingLink: undefined,
-      });
+      expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith(
+        expect.objectContaining({
+          display: true,
+          coords,
+          groupType: AnnotationGroupType.linkedView,
+          linkedView: target.linkedView,
+          multiDrawingLink: undefined,
+        })
+      );
     });
     it('should display canvas tooltip if mouse is over multi-drawing link and run is not in progress', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
@@ -172,11 +176,15 @@ describe('CursorEventsProcessor', () => {
 
       subject.onMouseOver(mouseEvent, target);
 
-      expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith({
-        coords,
-        display: true,
-        multiDrawingLink: target.multiDrawingLink,
-      });
+      expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith(
+        expect.objectContaining({
+          coords,
+          display: true,
+          groupType: target.groupType,
+          linkedView: undefined,
+          multiDrawingLink: target.multiDrawingLink,
+        })
+      );
     });
 
     it('should not display canvas tooltip if mouse is over linkedView and run is progress', () => {

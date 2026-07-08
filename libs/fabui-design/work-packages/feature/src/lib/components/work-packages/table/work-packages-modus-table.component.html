@@ -29,10 +29,7 @@
           DUE DATE
           <modus-wc-icon [name]="getSortIcon('dueDate')" decorative size="sm" class="sort-icon"></modus-wc-icon>
         </th>
-        <th class="col-progress sortable" (click)="onSort('progress')">
-          PROGRESS
-          <modus-wc-icon [name]="getSortIcon('progress')" decorative size="sm" class="sort-icon"></modus-wc-icon>
-        </th>
+        <th class="col-workflow">WORKFLOW</th>
         <th class="col-material">MATERIAL</th>
         <th class="col-tags">TAGS</th>
         <th class="col-actions"></th>
@@ -85,11 +82,12 @@
               <div class="skeleton-text skeleton-date"></div>
             </td>
 
-            <!-- Progress Skeleton -->
-            <td class="col-progress">
-              <div class="progress-cell">
-                <div class="skeleton-progress-bar"></div>
-                <div class="skeleton-text skeleton-percent"></div>
+            <!-- Workflow Skeleton -->
+            <td class="col-workflow">
+              <div class="skeleton-pipeline">
+                <div class="skeleton-segment"></div>
+                <div class="skeleton-segment"></div>
+                <div class="skeleton-segment"></div>
               </div>
             </td>
 
@@ -162,7 +160,11 @@
 
             <!-- Status -->
             <td class="col-status" (click)="$event.stopPropagation()">
-              <div class="status-cell">
+              <div
+                class="status-cell"
+                [fabDropdownDismiss]="activeStatusDropdown() === wp.id"
+                (dismissed)="onStatusDropdownDismissed()"
+              >
                 <button
                   class="status-badge"
                   [style.background-color]="getStatusConfig(wp.status).bgColor"
@@ -221,25 +223,27 @@
               </span>
             </td>
 
-            <!-- Progress -->
-            <td class="col-progress">
-              <div class="progress-cell">
-                <div class="progress-bar">
-                  <div
-                    class="progress-fill"
-                    [style.width.%]="getProgress(wp)"
-                    [class.complete]="getProgress(wp) === 100"
-                  ></div>
-                </div>
-                <span class="progress-text">{{ getProgress(wp) }}%</span>
-              </div>
+            <!-- Workflow -->
+            <td class="col-workflow">
+              @if (showWorkflowStatus(wp)) {
+                <fabui-work-package-department-status
+                  [status]="wp.departmentStatus"
+                  [minimal]="true"
+                />
+              } @else {
+                <span class="workflow-empty">—</span>
+              }
             </td>
 
             <!-- Materials -->
             <td class="col-material">
               <div class="material-chips">
                 @for (material of wp.materials?.slice(0, 3); track material) {
-                  <span class="material-chip" [style.background-color]="getMaterialColor(material)">
+                  <span
+                    class="material-chip"
+                    [style.border-color]="getMaterialColor(material)"
+                    [style.color]="getMaterialColor(material)"
+                  >
                     {{ material }}
                   </span>
                 }
