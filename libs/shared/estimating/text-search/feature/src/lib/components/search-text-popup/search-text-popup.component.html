@@ -12,14 +12,14 @@
               (ngModelChange)="searchText.set($event)"
               (keyup.enter)="performSearch()"
               autofocus
-              [disabled]="isTextExtractionInProgress()"
+              [disabled]="isExtractionOverlayVisible()"
             />
             <svg-icon
               src="/assets/estimation/images/search.svg"
               class="search-text-icon"
               aria-hidden="true"
             ></svg-icon>
-            @if (searchText() && !isTextExtractionInProgress()) {
+            @if (searchText() && !isExtractionOverlayVisible()) {
               <button
                 id="btnClear"
                 class="theme-input-icon clear ticons ticons-clear"
@@ -30,7 +30,7 @@
           </div>
         </div>
 
-        @if (isTextExtractionInProgress()) {
+        @if (isExtractionOverlayVisible()) {
           <div class="search-text-extraction-overlay">
             <div class="search-text-extraction-message">
               <span class="search-text-extraction-spinner" aria-hidden="true"></span>
@@ -109,7 +109,7 @@
         id="closeSearchTextContainerBtn"
         type="button"
         class="search-text-close-btn ticons ticons-clear"
-        [attr.data-tooltip]="(isTextExtractionInProgress() ? 'sharedGraphicalTakeoffFeature.canvas.closeWhileAnalyzing' : 'sharedGraphicalTakeoffFeature.canvas.close') | transloco"
+        [attr.data-tooltip]="(isExtractionOverlayVisible() ? 'sharedGraphicalTakeoffFeature.canvas.closeWhileAnalyzing' : 'sharedGraphicalTakeoffFeature.canvas.close') | transloco"
         (click)="closeSearchTextContainer(); $event.stopPropagation()"
       >
       </button>
