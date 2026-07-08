@@ -18,7 +18,7 @@ export const FILE_JOB_STEP_STATUS_ICON: Record<FileJobStepStatus, string> = {
 };
 
 export const FILE_JOB_STEP_STATUS_LABEL: Record<FileJobStepStatus, string> = {
-  [FileJobStepStatus.NotStarted]: 'Not Started',
+  [FileJobStepStatus.NotStarted]: 'Not Started Yet',
   [FileJobStepStatus.Processing]: 'Processing',
   [FileJobStepStatus.InProgress]: 'In Progress',
   [FileJobStepStatus.Completed]: 'Completed',
