@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, forkJoin } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
@@ -212,6 +212,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   private translationLanguageChanged: TranslationLanguageChanged;
   @ViewChild("duplicateItemModal") duplicateItemModal: BsConfirmModalComponent;
 
+  // True once the view has been destroyed; guards detectChanges() against a
+  // destroyed view (the forkJoin is not torn down by takeUntil and can resolve
+  // after the dialog is closed).
+  private viewDestroyed = false;
+
   constructor(
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService,
@@ -220,6 +225,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private userAppSettingManager: UserAppSettingManager,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
+    private readonly changeDetectorRef: ChangeDetectorRef,
   ) {
     this.loadingInit = true;
 
@@ -260,9 +266,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         next: ({costLibraries, wbsHierarchies, costTypes, userDataModelValue}) => {
           this.initializeFromWbsHierarchies(wbsHierarchies);
           this.initializeFromDtos(costLibraries, costTypes, userDataModelValue);
+          this.refreshView();
         },
         error: (error) => {
           this.loadingObservableData = false;
+          this.refreshView();
         }
       });
 
@@ -273,6 +281,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.viewDestroyed = true;
     this.unsubscribe.next();
     this.unsubscribe.complete();
     if (this.translationLanguageChanged) {
@@ -762,9 +771,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           if (afterLoad) {
             afterLoad();
           }
+          this.refreshView();
         },
         error: (error) => {
           this.loadCostLibraryAssembliesFromServiceFailed(error);
+          this.refreshView();
         },
       });
   }
@@ -818,9 +829,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           if (afterLoad) {
             afterLoad();
           }
+          this.refreshView();
         },
         error: (error) => {
           this.loadCostLibraryItemsFromServiceFailed(error);
+          this.refreshView();
         }
       });
   }
@@ -2040,6 +2053,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.flatWbsItems = this.wbsItemsBrowser.flatWbsItems;
       this.selectedWbsItem = this.flatWbsItems.find(wi => wi.id === this.selectedWbsItemId);
       this.displayedItemsOrAssemblies = this.browsingForItems ? this.costLibraryItems : this.costLibraryAssemblies;
+    }
+  }
+
+  /**
+   * Forces this dialog to refresh its own view. The dialog can be hosted inside
+   * an OnPush component (e.g. the lookup-table editor) that projects it via
+   * <ng-content>; in that case the dialog's view is not reliably re-checked when
+   * an async load finishes, leaving the loading spinner spinning even though the
+   * data is ready. Refreshing directly here makes the dialog independent of how
+   * its host runs change detection.
+   */
+  private refreshView() {
+    if (!this.viewDestroyed) {
+      this.changeDetectorRef.detectChanges();
     }
   }
 }

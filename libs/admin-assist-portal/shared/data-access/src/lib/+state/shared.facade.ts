@@ -3,7 +3,7 @@ import { OnCancel, OnSubmit, ResetModal, SharedActionTypes, ShowModal } from "./
 import { SharedState } from "./shared.reducer";
 import { Store } from "@ngrx/store";
 import { sharedQuery } from "./shared.selector";
-import { InfoModal } from "../models/info-modal.model";
+import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
 import { Actions, ofType } from "@ngrx/effects";
 import { Observable } from "rxjs";
 

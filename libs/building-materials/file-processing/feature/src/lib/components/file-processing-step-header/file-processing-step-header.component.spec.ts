@@ -196,7 +196,7 @@ describe('FileProcessingStepHeaderComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             params: of({ fileId: 'file-123' }),
-            firstChild: { snapshot: {} },
+            firstChild: { snapshot: { url: [{ path: ProcessingStep.BusinessRules }] } },
           },
         },
         { provide: Router, useValue: routerStub },
@@ -215,6 +215,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     f.detectChanges();
 
     expect(routerStub.navigate).not.toHaveBeenCalled();
+    expect(f.componentInstance.currentStep()).toBe(ProcessingStep.BusinessRules);
   });
 
   it('should not navigate when file.activeStep is null', () => {
@@ -1237,6 +1238,88 @@ describe('FileProcessingStepHeaderComponent', () => {
         expect(component.isUnmappedFilterActive()).toBe(false);
         expect(component.isIgnoredFilterActive()).toBe(false);
       });
+    });
+  });
+
+  describe('currentStep initialization from active child route (refresh)', () => {
+    const setupWithFirstChild = async (
+      firstChildPath: string | null,
+      fileActiveStep: FileJobStepName | null = null
+    ) => {
+      jest.resetAllMocks();
+      TestBed.resetTestingModule();
+      const routerStub = { navigate: jest.fn() };
+      const facadeStub = {
+        mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
+        unmappedRequiredFields$: of([]),
+        primaryKeyTargetFields$: of([]),
+        pendingCalculationFields$: of([]),
+        fileProcessingJob$: of({
+          activeStep: fileActiveStep,
+          steps: [],
+        } as unknown as FileJob),
+        hasMappingChanged$: EMPTY,
+        comparisonResults$: EMPTY,
+        getFile: jest.fn(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [FileProcessingStepHeaderComponent],
+        providers: [
+          provideRouter([]),
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              params: of({ fileId: 'file-123' }),
+              firstChild: firstChildPath ? { snapshot: { url: [{ path: firstChildPath }] } } : null,
+            },
+          },
+          { provide: Router, useValue: routerStub },
+          { provide: FileProcessingFacade, useValue: facadeStub },
+          StepStrategyRegistryService,
+          FileProcessingToastService,
+          FileProcessingStepLoadingService,
+          {
+            provide: FileProcessingNavigationService,
+            useValue: { skipGuard: jest.fn(), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
+          },
+        ],
+      }).compileComponents();
+      const f = TestBed.createComponent(FileProcessingStepHeaderComponent);
+      f.detectChanges();
+      return { component: f.componentInstance, routerStub };
+    };
+
+    it('should set currentStep to BusinessRules when refreshing on business-rules route', async () => {
+      const { component } = await setupWithFirstChild(ProcessingStep.BusinessRules);
+
+      expect(component.currentStep()).toBe(ProcessingStep.BusinessRules);
+    });
+
+    it('should set currentStep to RawDataTransformation when refreshing on raw-data route', async () => {
+      const { component } = await setupWithFirstChild(ProcessingStep.RawDataTransformation);
+
+      expect(component.currentStep()).toBe(ProcessingStep.RawDataTransformation);
+    });
+
+    it('should set currentStep to MatchingComparison when refreshing on matching-comparison route', async () => {
+      const { component } = await setupWithFirstChild(ProcessingStep.MatchingComparison);
+
+      expect(component.currentStep()).toBe(ProcessingStep.MatchingComparison);
+    });
+
+    it('should keep currentStep as Mapping when firstChild is null (fresh navigation)', async () => {
+      const { component } = await setupWithFirstChild(null);
+
+      expect(component.currentStep()).toBe(ProcessingStep.Mapping);
+    });
+
+    it('should not call router.navigate when file loads and firstChild has an active route path', async () => {
+      const { routerStub } = await setupWithFirstChild(
+        ProcessingStep.BusinessRules,
+        FileJobStepName.BusinessRulesConfiguration
+      );
+
+      expect(routerStub.navigate).not.toHaveBeenCalled();
     });
   });
 });
