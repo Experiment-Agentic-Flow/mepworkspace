@@ -140,8 +140,6 @@
     padding: 16px 8px;
     min-height: 48px;
     min-width: 0;
-    background: #f1f1f6;
-    border-radius: 4px;
     max-width: 885px;
 
     .formula-open-icon {
@@ -152,7 +150,7 @@
     }
 
     .formula-text {
-      color: $col_neutral_gray_6;
+      color: $col_neutral_gray_10;
       font-size: $font-size-14;
       font-weight: $font-weight-regular;
       line-height: 21px;
@@ -161,6 +159,10 @@
       white-space: nowrap;
       min-width: 0;
       width: 100%;
+
+      &.formula-empty {
+        color: $col_neutral_gray_6;
+      }
     }
   }
 
@@ -217,7 +219,7 @@
       }
     }
 
-    &:hover .pk-icon-wrapper {
+    &:hover:not(.pk-disabled) .pk-icon-wrapper {
       background-color: #f1f1f6;
 
       .pk-icon {
@@ -233,6 +235,10 @@
         opacity: 1;
         color: #ffffff;
       }
+    }
+
+    &.pk-disabled {
+      cursor: default;
     }
   }
 }

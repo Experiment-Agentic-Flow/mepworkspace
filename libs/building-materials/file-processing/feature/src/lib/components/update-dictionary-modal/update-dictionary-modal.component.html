@@ -21,16 +21,19 @@
       Confirming will update the Dictionary for
       <strong>all future mappings and configurations, including Primary Key</strong> matching for these <br />
       source columns within this manufacturer.
+
+      @if (showStepResetWarning()) {
+        <span>This will also <strong>impact the next steps and reset their progress.</strong></span>
+      }
     </p>
 
     <div class="info-banner">
       <modus-wc-icon name="info" size="xs"></modus-wc-icon>
       <span>Future uploads containing these columns will automatically map to the new values.</span>
     </div>
-
     <!-- Primary Key Updates -->
     @if (hasPrimaryKeyChanges()) {
-      <div class="changes-section">
+      <div class="changes-section" [class.collapsed]="!pkExpanded()">
         <div class="section-header" (click)="pkExpanded.set(!pkExpanded())">
           <modus-wc-icon [name]="pkExpanded() ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
           <span class="section-title">Primary Key Updates</span>
@@ -66,7 +69,7 @@
             ></dxi-data-grid-column>
 
             <div *dxTemplate="let cellData of 'previousPkTemplate'">
-              @if (cellData.data.previousPrimaryKeys) {
+              @if (cellData.data.previousPrimaryKeys?.length) {
                 @for (pk of cellData.data.previousPrimaryKeys; track pk) {
                   <span class="previous-value-chip"
                     >{{ pk }} <span class="required-asterisk">{{ isRequired(pk) ? '*' : '' }}</span></span
@@ -80,7 +83,7 @@
               <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
             </div>
             <div *dxTemplate="let cellData of 'newPkTemplate'">
-              @if (cellData.data.newPrimaryKeys) {
+              @if (cellData.data.newPrimaryKeys?.length) {
                 @for (pk of cellData.data.newPrimaryKeys; track pk) {
                   <span class="new-value-chip"
                     >{{ pk }} <span class="required-asterisk">{{ isRequired(pk) ? '*' : '' }}</span></span
@@ -97,7 +100,7 @@
 
     <!-- Mapping Updates -->
     @if (hasMappingChanges()) {
-      <div class="changes-section">
+      <div class="changes-section" [class.collapsed]="!mappingExpanded()">
         <div class="section-header" (click)="mappingExpanded.set(!mappingExpanded())">
           <modus-wc-icon [name]="mappingExpanded() ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
           <span class="section-title">Mapping Updates</span>
@@ -169,7 +172,7 @@
 
     <!-- Business Rule Updates -->
     @if (hasBusinessRuleChanges()) {
-      <div class="changes-section">
+      <div class="changes-section" [class.collapsed]="!ruleExpanded()">
         <div class="section-header" (click)="ruleExpanded.set(!ruleExpanded())">
           <modus-wc-icon [name]="ruleExpanded() ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
           <span class="section-title">Business Rule Updates</span>
