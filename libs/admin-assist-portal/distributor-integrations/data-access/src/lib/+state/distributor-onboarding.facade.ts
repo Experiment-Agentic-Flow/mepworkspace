@@ -5,18 +5,25 @@ import { Actions, ofType } from "@ngrx/effects";
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
 import { 
   AddComment, 
+  AddTransition, 
+  AddTransitionStep, 
+  AddTransitionSuccess, 
   DistributorOnboardingActionTypes, 
   GenerateIntegrationsReport, 
   GenerateIntegrationsReportSuccess, 
   LoadActivities,
   LoadIntegrationDetails, 
   LoadIntegrations, 
-  ModifyComment 
+  ModifyComment, 
+  ModifyTransition,
+  ModifyTransitionStep
 } from "./distributor-onboarding.actions";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { map, Observable } from "rxjs";
 import { CreateComment } from "../models/requests/create-comment.model";
-import { UpdateComment } from "../models/requests/update-comment.model";
+import { PatchOperation } from "../models/requests/patch-operation.model";
+import { CreateTransition } from "../models/requests/create-transition.model";
+import { CreateTransitionStep } from "../models/requests/create-transition-step.model";
 
 @Injectable({
   providedIn: 'root',
@@ -33,8 +40,16 @@ export class DistributorOnboardingFacade {
   
   isAddCommentSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddCommentSuccess)) as Observable<void>;
   isAddCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddCommentFailure)) as Observable<void>;
+  isAddTransitionSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionSuccess)) as Observable<AddTransitionSuccess>;
+  isAddTransitionFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionFailure)) as Observable<void>;
+  isAddTransitionStepSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionStepSuccess)) as Observable<void>;
+  isAddTransitionStepFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddTransitionStepFailure)) as Observable<void>;
   isModifyCommentSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentSuccess)) as Observable<void>;
   isModifyCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentFailure)) as Observable<void>;
+  isModifyTransitionSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionSuccess)) as Observable<void>;
+  isModifyTransitionFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionFailure)) as Observable<void>;
+  isModifyTransitionStepSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionStepSuccess)) as Observable<void>;
+  isModifyTransitionStepFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyTransitionStepFailure)) as Observable<void>;
   isLoadIntegrationsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationsFailure)) as Observable<void>;
   isLoadIntegrationDetailsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure)) as Observable<void>;
   isLoadActivitiesFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadActivitiesFailure)) as Observable<void>;
@@ -46,8 +61,24 @@ export class DistributorOnboardingFacade {
     this.store.dispatch(new AddComment(request));
   }
 
-  updateComment(commentId: string, request: Array<UpdateComment>) {
+  createTransition(request: CreateTransition) {
+    this.store.dispatch(new AddTransition(request));
+  }
+
+  createTransitionStep(request: CreateTransitionStep) {
+    this.store.dispatch(new AddTransitionStep(request));
+  }
+
+  updateComment(commentId: string, request: Array<PatchOperation>) {
     this.store.dispatch(new ModifyComment(commentId, request));
+  }
+
+  updateTransition(transitionId: string, request: Array<PatchOperation>) {
+    this.store.dispatch(new ModifyTransition(transitionId, request));
+  }
+
+  updateTransitionStep(transitionStepId: string, request: Array<PatchOperation>) {
+    this.store.dispatch(new ModifyTransitionStep(transitionStepId, request));
   }
 
   getIntegrations() {
