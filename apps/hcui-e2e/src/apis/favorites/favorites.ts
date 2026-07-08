@@ -456,6 +456,169 @@ export class Favorites {
   }
 
   /**
+   * Resolve a Trade Service catalog item by catalog number, then add it to
+   * the supplied favourites list.
+   *
+   * Trade Service items in the NA Electrical context are served by the
+   * **Topaz Component Discovery API** — a different host from the Topaz
+   * Assemblies API:
+   *
+   *   Assemblies:  `https://stg-topaz.mepdevelopment.net/assembly/assemblies`
+   *   Components:  `https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/componentSearches`
+   *
+   * Verified by intercepting page-level network requests during a live run of
+   * `graphical-trade-service-takeoff.spec.ts` (2026-07-02): the UI sends
+   *   `POST https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/componentSearches
+   *   ?pageNumber=1&pageSize=100`
+   * with body `{ filters: [{ property: "ContinentCode", values: ["NA"] },
+   *   { property: "TradeDisciplines", values: ["Electrical"] }],
+   *   search: { mode: "end", text: "TP7102" } }`.
+   * The filter property names differ from the assembly search (`Continent` →
+   * `ContinentCode`, `TradeDiscipline` → `TradeDisciplines`).
+   *
+   * Step 1 — Component search
+   *   `POST https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/componentSearches
+   *   ?pageNumber=1&pageSize=100` with the en-US Electrical NA filter set.
+   *
+   * Step 2 — First-result pick
+   *   A catalog-number search ("TP7102") is deterministic. We take the first
+   *   result and extract its `componentId`, which becomes `sourceIdentifier`.
+   *   The component's product name is used as the list item `description`.
+   *
+   * Step 3 — Add to list
+   *   `POST /contentlist/lists/{listId}/items` with
+   *   `{ description, sourceIdentifier: componentId, source: "TradeService",
+   *     itemProps: { measureType } }`.
+   *
+   * @param favoriteListId - The owning favourites list id (from
+   *   {@link createList}).
+   * @param catalogNumber - Catalog number to search (e.g. `"TP7102"`).
+   * @param measureType - `"count"` (default) or `"length"`.
+   * @returns The created `IFavoriteListItem`.
+   */
+  async addTradeServiceItemById(
+    favoriteListId: string,
+    catalogNumber: string,
+    measureType: "count" | "length" = "count"
+  ): Promise<IFavoriteListItem> {
+    if (!favoriteListId) {
+      throw new Error(
+        "[Favorites API] addTradeServiceItemById requires a non-empty favoriteListId."
+      );
+    }
+    if (!catalogNumber) {
+      throw new Error(
+        "[Favorites API] addTradeServiceItemById requires a non-empty catalogNumber."
+      );
+    }
+
+    // The Topaz Component Discovery API is on a different origin from the
+    // Topaz Assemblies API. Verified by live network capture on 2026-07-02.
+    // `cloud.stage.api.trimblecloud.com` is used by both dev and stg
+    // environments (same staging Trimble Cloud origin).
+    const componentDiscoveryBase =
+      "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3";
+    const searchUrl =
+      `${componentDiscoveryBase}/componentSearches` +
+      `?pageNumber=1&pageSize=100`;
+
+    const searchBody = {
+      // Filter property names differ from the assembly search:
+      //   "Continent" → "ContinentCode"
+      //   "TradeDiscipline" → "TradeDisciplines"
+      // Verified from live network capture.
+      filters: [
+        { property: "ContinentCode", values: ["NA"] },
+        { property: "TradeDisciplines", values: ["Electrical"] },
+      ],
+      search: { mode: "end", text: catalogNumber },
+    };
+
+    // 60 s timeout — same rationale as `searchAssemblyByDescription`.
+    const searchResponse = await this.request.post(searchUrl, {
+      headers: this.topazHeaders,
+      data: searchBody,
+      timeout: 60_000,
+    });
+    await this.assertOk(searchResponse, `POST ${searchUrl}`);
+
+    const parsed = (await searchResponse.json()) as Record<string, unknown>;
+    if (!parsed || !Array.isArray(parsed["items"])) {
+      throw new Error(
+        `[Favorites API] Topaz component search returned a non-paged-shape body. ` +
+          `Expected { totalItems, items }, got: ${JSON.stringify(parsed)}.`
+      );
+    }
+
+    const items = parsed["items"] as Record<string, unknown>[];
+    if (items.length === 0) {
+      throw new Error(
+        `[Favorites API] Topaz component search for "${catalogNumber}" returned 0 ` +
+          `results. Verify the catalog number is correct and the Trade Service ` +
+          `catalog is accessible on this environment.`
+      );
+    }
+
+    // Take the first result — catalog-number searches are deterministic.
+    // Extract `componentId` as the sourceIdentifier and use the product name
+    // as the list item description so the Favourites tab results grid shows a
+    // human-readable label rather than the catalog number.
+    const firstItem = items[0];
+    const componentId =
+      typeof firstItem["componentId"] === "string"
+        ? firstItem["componentId"]
+        : undefined;
+
+    if (!componentId) {
+      throw new Error(
+        `[Favorites API] Topaz component search for "${catalogNumber}" returned ` +
+          `a row with no componentId field. Row: ${JSON.stringify(firstItem)}`
+      );
+    }
+
+    // Prefer the full product name; fall back to componentName then catalog number.
+    const productInfo = firstItem["product"] as Record<string, unknown> | undefined;
+    const itemDescription =
+      (typeof productInfo?.["name"] === "string" && productInfo["name"]) ||
+      (typeof firstItem["componentName"] === "string" && firstItem["componentName"]) ||
+      catalogNumber;
+
+    const body = {
+      description: itemDescription,
+      sourceIdentifier: componentId,
+      // "TradeService" is the Catalog.TradeService enum value (verified
+      // against `libs/data-models/estimate-models/src/lib/models/catalog.ts`).
+      // Used as a string literal (not imported from a Trade Service module) to
+      // keep the Favorites API client module-independent — same discipline as
+      // addCustomLibraryItemById's "ItemLibrary" literal.
+      source: "TradeService" as const,
+      itemProps: { measureType },
+    };
+
+    const url = this.listUrl(
+      `/contentlist/lists/${encodeURIComponent(favoriteListId)}/items`
+    );
+    const response = await this.request.post(url, {
+      headers: this.authHeaders,
+      data: body,
+    });
+    await this.assertOk(
+      response,
+      `POST /contentlist/lists/${favoriteListId}/items (Trade Service item)`
+    );
+
+    const created = (await response.json()) as IFavoriteListItem;
+    if (!created || typeof created.id !== "string" || created.id.length === 0) {
+      throw new Error(
+        `[Favorites API] POST /contentlist/lists/${favoriteListId}/items succeeded ` +
+          `but returned no item id for Trade Service item "${catalogNumber}". ` +
+          `Response body: ${JSON.stringify(created)}`
+      );
+    }
+    return created;
+  }
+
+  /**
    * Search the Topaz Trimble Assemblies catalog for an exact-name
    * assembly. Returns the matching `ITopazAssembly` (the full row,
    * including `group` for the downstream `itemType` enrichment) or
