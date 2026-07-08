@@ -335,6 +335,26 @@ describe('VersionDrawingsLinkComponent', () => {
       drawing = component.getDrawingByIndex([], 0);
       expect(drawing).toBeNull();
     });
+
+    it('should select the next drawing in grid sort order after linking', () => {
+      createComponent();
+      const selectedCurrentDrawing = <any>{ id: '1', numberText: '1', name: 'Alpha' };
+      const nextVisibleDrawing = <any>{ id: '3', numberText: '1', name: 'Bravo' };
+      const otherDrawing = <any>{ id: '2', numberText: '2', name: 'Alpha' };
+      const finalDrawing = <any>{ id: '4', numberText: '2', name: 'Bravo' };
+      const newDrawingSelected = <any>{ id: '5678', name: '5678', showLinkButton: false };
+
+      component.allCurrentDrawings = [selectedCurrentDrawing, otherDrawing, nextVisibleDrawing, finalDrawing];
+      component.availableCurrentDrawings = [...component.allCurrentDrawings];
+      component.availableNewDrawings = [newDrawingSelected];
+      component.selectedCurrentDrawing = selectedCurrentDrawing;
+      component.selectedLinkedDrawings = [];
+      component.drawingsSelectedQuantity = '0';
+
+      component.addLinkedDrawingItem(selectedCurrentDrawing, newDrawingSelected);
+
+      expect(component.selectedCurrentDrawing).toEqual(nextVisibleDrawing);
+    });
   });
 
   describe('onUnlinkDrawingsClicked', () => {
