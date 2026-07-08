@@ -3,7 +3,7 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/segmented-toggle-button/src",
-  "prefix": "lib",
+  "prefix": "mep",
   "tags": ["scope:shared", "type:ui"],
   "targets": {
     "lint": {
