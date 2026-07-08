@@ -3,6 +3,7 @@ import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import {
   ConnectFileOrFolderItem,
   Drawing,
@@ -33,6 +34,7 @@ describe('AddDrawingsComponent', () => {
   let fixture: ComponentFixture<AddDrawingsComponent>;
   let estimatesApi: EstimatesApi;
   let drawingsFacade: DrawingsFacade;
+  let textSearchApiService: TextSearchApiService;
   let projectFilesFacade: ProjectFilesFacade;
   let projectsApi: ProjectsApi;
   let mockDrawings: Drawing[];
@@ -53,9 +55,12 @@ describe('AddDrawingsComponent', () => {
       allActiveAndInactiveDrawings$: of(mockDrawings),
       isAutoRenameEnabled: signal(true),
       runTitleBlockExtraction: signal(false),
-      isTextSearchEnabled: signal(false),
     });
     spyOnAllFunctions(drawingsFacade);
+
+    textSearchApiService = MockService(TextSearchApiService, {
+      isTextSearchEnabled: signal(false),
+    });
 
     projectFilesFacade = MockService(ProjectFilesFacade, {});
     spyOnAllFunctions(projectFilesFacade);
@@ -93,6 +98,7 @@ describe('AddDrawingsComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: TextSearchApiService, useValue: textSearchApiService },
         { provide: ProjectFilesFacade, useValue: projectFilesFacade },
         { provide: ProjectsApi, useValue: projectsApi },
         {
@@ -1080,7 +1086,7 @@ describe('AddDrawingsComponent', () => {
       );
     });
 
-    it('should pass storeFileTextData as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
+    it('should pass storeFileTextData as true when textSearchApiService.isTextSearchEnabled emits true', async () => {
       const fileContent = 'mock content';
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
@@ -1089,7 +1095,7 @@ describe('AddDrawingsComponent', () => {
         Promise.resolve({ connectFileIdPromise: 'connectFileId' })
       );
       jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
-      jest.spyOn(drawingsFacade, 'isTextSearchEnabled').mockImplementation(signal(true));
+      jest.spyOn(textSearchApiService, 'isTextSearchEnabled').mockImplementation(signal(true));
 
       createComponent();
 

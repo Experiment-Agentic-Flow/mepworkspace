@@ -176,8 +176,26 @@
   width: 130px;
 }
 
-.col-workshop {
-  width: 120px;
+.col-workflow {
+  width: 110px;
+}
+
+.workflow-empty {
+  color: var(--modus-wc-color-neutral-60, #6a6e79);
+}
+
+.skeleton-pipeline {
+  display: flex;
+  gap: 3px;
+  width: 4.5rem;
+}
+
+.skeleton-segment {
+  flex: 1;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--modus-wc-color-neutral-20, #e0e1e9);
+  animation: pulse 1.5s ease-in-out infinite;
 }
 
 .col-work-area {
@@ -188,11 +206,11 @@
   width: 130px;
 }
 
-.col-progress {
-  width: 140px;
+.col-material {
+  min-width: 120px;
 }
 
-.col-material {
+.col-workshop {
   min-width: 120px;
 }
 
@@ -420,11 +438,13 @@
   border-radius: var(--fab-radius-sm);
   font-size: var(--modus-wc-font-size-xs);
   font-weight: 600;
-  color: var(--modus-wc-color-white);
+  background-color: transparent;
+  border: 1px solid;
 
   &.overflow {
     background-color: var(--fab-color-surface-tertiary);
     color: var(--fab-color-text-secondary);
+    border-color: var(--fab-color-border-default);
   }
 }
 

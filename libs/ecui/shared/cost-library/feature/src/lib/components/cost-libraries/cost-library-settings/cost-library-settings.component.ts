@@ -139,7 +139,6 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
         }
       },
       (error) => {
-        console.log('Error getting cost libraries', error);
         if (error) {
           this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
           this.showSnackbar(
