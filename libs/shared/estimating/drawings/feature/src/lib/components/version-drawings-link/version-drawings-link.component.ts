@@ -131,6 +131,8 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   addLinkedDrawingItem(currentDrawing: Drawing, newDrawing: ExtendedDrawing, isAutoLinked = false) {
     const arrowRight = '\u2B9E';
+    const sortedCurrentDrawings = this.getSortedCurrentDrawings(this.availableCurrentDrawings);
+    const indexCurrent = sortedCurrentDrawings.indexOf(currentDrawing);
 
     this.selectedLinkedDrawings.push({
       currentDrawing: currentDrawing,
@@ -140,16 +142,37 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       isAutoLinked,
     });
 
-    let indexCurrent = this.availableCurrentDrawings.indexOf(currentDrawing);
-
     this.availableCurrentDrawings = this.getAvailableCurrentDrawings();
-    this.availableNewDrawings.splice(
-      this.availableNewDrawings.findIndex((item) => item.id === newDrawing.id),
-      1
-    );
-    this.selectedCurrentDrawing = this.getDrawingByIndex(this.availableCurrentDrawings, indexCurrent); // keep selection so user can move through drawings
+    const sortedAvailableCurrentDrawings = this.getSortedCurrentDrawings(this.availableCurrentDrawings);
+
+    this.availableNewDrawings = this.availableNewDrawings.filter(item => item.id !== newDrawing.id);
+    this.selectedCurrentDrawing = this.getDrawingByIndex(sortedAvailableCurrentDrawings, indexCurrent);
     this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();
     newDrawing.showLinkButton = false;
+  }
+
+  private getSortedCurrentDrawings(drawings: Drawing[]): Drawing[] {
+    return [...(drawings ?? [])].sort((left, right) => this.compareCurrentDrawings(left, right));
+  }
+
+  private compareCurrentDrawings(left: Drawing, right: Drawing): number {
+    const leftValue = this.getCurrentDrawingSortValue(left);
+    const rightValue = this.getCurrentDrawingSortValue(right);
+
+    if (!leftValue && rightValue) return -1;
+    if (!leftValue && !rightValue) return 0;
+    if (leftValue && !rightValue) return 1;
+
+    return leftValue.localeCompare(rightValue, undefined, { numeric: true, sensitivity: 'base' });
+  }
+
+  private getCurrentDrawingSortValue(drawing: Drawing): string {
+    let name = drawing?.name;
+    if (drawing?.numberText && name) {
+      name = `${drawing.numberText} - ${name}`;
+    }
+
+    return name;
   }
 
   getDrawingByIndex(drawings: Drawing[], index: number): Drawing {
