@@ -21,6 +21,16 @@ import { LibraryTakeoffPanelPage } from "./library-takeoff-panel.page";
  */
 export const FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES = "Trimble Assemblies";
 export const FAVORITES_SOURCE_TRADE_SERVICE = "Trade Service";
+/**
+ * Raw Catalog enum value rendered by the favourites results grid for items
+ * whose `source` was persisted as `"TradeService"` (no space) via the API
+ * (e.g. `addTradeServiceItemById`). The grid's `calculateDisplayValue`
+ * translates known values through Transloco to produce
+ * `FAVORITES_SOURCE_TRADE_SERVICE`, but items created directly via the
+ * content-list-manager API may bypass that path and surface the raw enum
+ * value instead. Both forms map to the `"TradeService"` discriminator.
+ */
+const FAVORITES_SOURCE_TRADE_SERVICE_RAW = "TradeService";
 
 /**
  * Discriminator returned by {@link FavoritesTabPage.getFirstResultRowSource}.
@@ -810,7 +820,10 @@ export class FavoritesTabPage extends BasePage {
     if (rawText === FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES) {
       return "TrimbleAssemblies";
     }
-    if (rawText === FAVORITES_SOURCE_TRADE_SERVICE) {
+    if (
+      rawText === FAVORITES_SOURCE_TRADE_SERVICE ||
+      rawText === FAVORITES_SOURCE_TRADE_SERVICE_RAW
+    ) {
       return "TradeService";
     }
     throw new Error(
