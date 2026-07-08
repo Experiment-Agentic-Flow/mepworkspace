@@ -113,7 +113,7 @@ export class MainGraphicalTakeoffSnackbarComponent {
     }
 
     const takeoffInProgress = this.sharedGraphicalTakeoffApi.takeoffInProgress();
-    if (takeoffInProgress) {
+    if (takeoffInProgress && takeoffInProgress.presentation !== 'none') {
       return {
         id: 'takeoffInProgressSnackbar',
         content: this.translocoService.translate(

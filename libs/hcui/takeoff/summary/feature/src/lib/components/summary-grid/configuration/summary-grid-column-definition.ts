@@ -4,7 +4,13 @@ import {
   NetPriceCellTemplateComponent,
 } from '@hcworkspace/takeoff/shared/ui';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createColumnOptions,
+  createCustomRule,
+  createRangeRule,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createNetPriceRangeValidator } from '@hcworkspace/hcui/takeoff/shared/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
@@ -324,6 +330,19 @@ export class SummaryGridColumnDefinition implements OnDestroy {
           min: 0.0,
           message: this.translocoService.translate('summary.netPrice'),
         }),
+        createCustomRule({
+          reevaluate: true,
+          validationCallback: createNetPriceRangeValidator({
+            message: (args) =>
+              this.translocoService.translate('summary.netPriceDiscountMultiplierRange', {
+                maxNetPrice: this.translocoLocaleService.localizeNumber(args[0], 'decimal', undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }),
+              }),
+            shouldSkip: (data: any) => data?.isDesignation && !this.isEditableDesignation(data),
+          }),
+        }),
       ],
       allowFiltering: true,
       minWidth: 80,
@@ -434,6 +453,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       minimumFractionDigits,
       maximumFractionDigits,
     });
+
 
   formatWbsField(defaultTreeName: string) {
     return defaultTreeName === 'Work Breakdown'

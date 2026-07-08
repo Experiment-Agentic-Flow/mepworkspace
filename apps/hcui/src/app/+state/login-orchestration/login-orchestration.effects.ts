@@ -156,7 +156,6 @@ export class LoginOrchestrationEffects {
         FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         new RequestLoadUserSettings(),
         loadScales(),
-        LayersActions.initializeLayersForest(),
         LayersActions.initializeLayerTemplatesForest(),
       ])
     )

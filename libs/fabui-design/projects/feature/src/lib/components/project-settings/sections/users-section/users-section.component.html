@@ -154,7 +154,12 @@
 
       <!-- User Count -->
       <div class="toolbar-section user-count">
-        <span class="count-text">{{ filteredUsers().length }} of {{ usersCount() }} users</span>
+        <span
+          class="count-text"
+          [attr.aria-label]="formatFilterCountAriaLabel(filteredUsers().length, usersCount(), 'users')"
+        >
+          {{ formatFilterCountDisplay(filteredUsers().length, usersCount()) }}
+        </span>
       </div>
     </div>
   </div>

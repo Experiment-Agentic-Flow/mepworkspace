@@ -2,10 +2,10 @@ import { ColumnChooserComponent } from './column-chooser.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
 import * as cdkDragDrop from '@angular/cdk/drag-drop';
-import { SectionModel } from '../../models/section.model';
 import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
+import { SectionModel } from '@hcworkspace/admin-assist-portal/shared/model';
 
 jest.mock('@angular/cdk/drag-drop', () => {
   const originalModule = jest.requireActual('@angular/cdk/drag-drop');
