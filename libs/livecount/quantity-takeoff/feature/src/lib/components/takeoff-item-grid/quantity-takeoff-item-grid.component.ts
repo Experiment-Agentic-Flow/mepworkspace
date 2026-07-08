@@ -37,7 +37,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { distinctUntilChanged, filter, map, pairwise, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, pairwise, shareReplay, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, fromEvent, merge, of, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -126,7 +126,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   groupingDefinitionsChanged: boolean = false;
   minCountValue = 0;
   readonly isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect');
-  private  isMergeTakeoffItemsEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_MergeTakeoffItems');
+  private  isMergeTakeoffFeatureEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_MergeTakeoffItems');
   readonly isAddTakeoffWorkflowActive = signal(false);
   readonly isTriggeredFromElementGrid = signal(false);
   readonly doNotTriggerSelectionChange = signal(false);
@@ -1307,8 +1307,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'mergeTakeoffItemsButton',
         location: 'before',
         htmlTemplateRef: this.mergeTakeoffItemsButtonTemplate,
-        disableItem$: this.isMergeDisabled$(),
-        tooltipText$: this.isMergeDisabled$().pipe(
+        disableItem$: this.isMergeDisabled$,
+        tooltipText$: this.isMergeDisabled$.pipe(
           map((isDisabled) =>
             this.translocoService.translate(
               `${featureScopeName}.mergeTakeoff.${isDisabled ? 'toolbarIconDisabledTooltip' : 'toolbarIconEnabledTooltip'}`
@@ -1316,7 +1316,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           )
         ),
         hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
-          map((workflow) => !this.isMergeTakeoffItemsEnabled() || workflow !== AddTakeoffWorkflow.None)
+          map((workflow) => !this.isMergeTakeoffFeatureEnabled() || workflow !== AddTakeoffWorkflow.None)
         ),
       },
       {
@@ -1651,16 +1651,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     );
   }
 
-  private isMergeDisabled$() {
-    return this.quantityTakeoffManagerFacade.selectedRows$.pipe(
-      map((rows) => {
-        // Filter to only takeoff items (rows without parentId)
-        const takeoffItems = rows.filter((row) => !row.parentId);
-        // Disable if less than 2 items selected
-        return takeoffItems.length < 2;
-      })
-    );
-  }
+  readonly isMergeDisabled$ = this.quantityTakeoffManagerFacade.selectedRows$.pipe(
+    map((rows) => rows.filter((row) => !row.parentId).length < 2),
+    shareReplay(1)
+  );
 
   ngOnDestroy() {
     this.unsubscribe$.next();
