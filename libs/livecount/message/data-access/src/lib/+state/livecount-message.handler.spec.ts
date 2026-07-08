@@ -813,6 +813,20 @@ describe('LiveCountMessageHandler', () => {
           false
         );
       });
+
+      it('should ignore drawing entries without drawingId', () => {
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.softDeleteTakeoffsOnDrawings,
+          actionParams: [
+            {
+              drawingId: null,
+              takeoffIds: ['takeoffId1'],
+            },
+          ],
+        });
+
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });
     });
 
     describe('deleteMeasurement/restoreMeasurement', () => {
