@@ -1,4 +1,4 @@
-﻿/*!
+/*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
@@ -8,9 +8,11 @@
 import { test, expect } from "../../fixtures/index";
 import type { IEstimateLineItem } from "../../core/configuration/types";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
-import { verifyRowAgainstApi } from "../../utils/audit-trail-assertions";
+import {
+  verifyRowAgainstApi,
+  verifyAssemblyDetailChildren,
+} from "../../utils/audit-trail-assertions";
 
 /**
  * HON-38420 â€” Takeoff a Trimble Assemblies using Drilldowns.
@@ -573,119 +575,15 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // parent grid (no `origin`, no WBS, no `drawingId`; HAS
     // `priceOrigin` and a `catalog` SOURCE column) but the verifier
     // is grid-agnostic.
-    //
-    // Derived-field handling for `length` / `count`
-    //   The detail grid's `length` and `count` columns are NOT
-    //   direct API fields â€” the column definition computes them
-    //   per row from `measureType` + `quantity`:
-    //
-    //     length = measureType === "Length" ? quantity : null
-    //     count  = measureType === "Count"  ? quantity : null
-    //
-    //   Verified against
-    //   `takeoff-audit-trail-assembly-detail-grid-column-definition.ts:85-102`.
-    //
-    //   We pass these as `derivedFields` so the verifier uses the
-    //   computed expected value, not a non-existent API lookup.
-    const lengthCountDerivations: Record<
-      string,
-      (api: Record<string, unknown>) => unknown
-    > = {
-      length: (api) => {
-        const m =
-          typeof api.measureType === "string"
-            ? api.measureType.toLowerCase()
-            : "";
-        return m === "length" && typeof api.quantity === "number"
-          ? api.quantity
-          : null;
-      },
-      count: (api) => {
-        const m =
-          typeof api.measureType === "string"
-            ? api.measureType.toLowerCase()
-            : "";
-        return m === "count" && typeof api.quantity === "number"
-          ? api.quantity
-          : null;
-      },
-    };
 
-    // Per-child verification â€” disambiguation by POSITION, not by
-    // description.
-    //
-    // Why positional matching
-    //   The expansion GET returns assembly components as a JSON
-    //   array in the order the detail grid renders them (both are
-    //   sorted by `priceOrigin`; the cross-check above against the
-    //   create-POST `children[]` already validates the SET of ids
-    //   matches, so position-`i` rows refer to the same line item
-    //   on both sides). Looking children up by description fails
-    //   when the assembly legitimately contains duplicate-description
-    //   components (a real shape â€” e.g. two of the same connector
-    //   in one assembly), because the first-match reader would
-    //   silently bind every duplicate to the first occurrence and
-    //   inflate coverage. Hard-failing on "found N>1" rejected the
-    //   valid-data case as harness noise; positional pairing handles
-    //   it correctly without an `nthOccurrence` plumbing detour.
-    const detailSkipFields = new Set(["catalog", "priceOrigin", "drawingId"]);
-    // The snapshot helper auto-discovers every rendered
-    // `data-test-field` per row (after its own data-arrival gate
-    // has fired), so we no longer pre-supply the field list â€” see
-    // its JSDoc for the "field discovery is self-contained"
-    // rationale. The verifier still respects `skipFields` so the
-    // documented skip set is enforced.
-    const detailSnapshot = await auditTrail.snapshotAllAssemblyDetailRows();
-
-    // Positional cardinality. If the DOM rendered a different number
-    // of rows from what the create POST returned, the rest of the
-    // loop would silently misalign rows. Surface that as a clear
-    // diagnostic before the per-row checks start.
-    expect(
-      detailSnapshot.length,
-      `[TrimbleAssembliesDrilldownTakeoff] Positional cardinality mismatch â€” the create POST returned ${createdChildren.length} children, but the detail grid rendered ${detailSnapshot.length} rows. If the API is the source of truth, either the grid filtered/grouped some rows (a product bug, e.g. a missing render for a specific item type) or our snapshot helper missed rows below the bottom of the virtualised viewport (a harness bug â€” check snapshotAllAssemblyDetailRows's scroll-sweep loop).`
-    ).toBe(createdChildren.length);
-
-    for (let i = 0; i < createdChildren.length; i++) {
-      const child = createdChildren[i];
-      const domRow = detailSnapshot[i];
-
-      const childDescription =
-        typeof child.itemDescription === "string" ? child.itemDescription : "";
-      expect(
-        childDescription,
-        `[TrimbleAssembliesDrilldownTakeoff] Expansion GET item at position ${i} is missing an itemDescription â€” required for the positional sanity-check below. Child id=${JSON.stringify(
-          child.id
-        )} body=${JSON.stringify(child).slice(0, 800)}`
-      ).toBeTruthy();
-
-      // Positional sanity check â€” the DOM row at position `i` MUST
-      // describe the same item as the API child at position `i`.
-      // This catches API/grid sort-order drift (e.g. a future change
-      // that sorts the detail grid by `itemDescription` instead of
-      // `priceOrigin` would break the positional pairing, and we
-      // want a one-line diagnostic instead of N confusing per-field
-      // diffs). Compare AFTER whitespace normalisation, same rule
-      // both sides.
-      const expectedDescription =
-        AuditTrailGridPage.normalizeCellText(childDescription);
-      expect(
-        domRow.itemDescription,
-        `[TrimbleAssembliesDrilldownTakeoff:child[index=${i}]] Positional description mismatch â€” the detail grid row at index ${i} renders "${domRow.itemDescription}" but the expansion GET child at the same index has itemDescription "${expectedDescription}". The detail grid's render order has drifted from the API expansion order; verifyRowAgainstApi below would otherwise compare every cell of API child ${i} against the wrong DOM row.`
-      ).toBe(expectedDescription);
-
-      await verifyRowAgainstApi({
-        auditTrail,
-        apiRecord: child as unknown as Record<string, unknown>,
-        scope: "detail",
-        rowIdentifierValue: childDescription,
-        preSnapshotCells: domRow.cells,
-        skipFields: detailSkipFields,
-        derivedFields: lengthCountDerivations,
-        contextLabel: `TrimbleAssembliesDrilldownTakeoff:child[index=${i},id=${
-          typeof child.id === "string" ? child.id : "?"
-        }]`,
-      });
-    }
+    // Detail-children verification (Comment 8: extracted to shared helper).
+    // lengthCountDerivations, detailSkipFields, and the per-child positional
+    // loop are shared with graphical-assembly-takeoff.spec.ts and
+    // graphical-assemblies-drilldown-takeoff.spec.ts via verifyAssemblyDetailChildren.
+    await verifyAssemblyDetailChildren({
+      auditTrail,
+      children: createdChildren as readonly Record<string, unknown>[],
+      contextLabel: "TrimbleAssembliesDrilldownTakeoff",
+    });
   });
 });
