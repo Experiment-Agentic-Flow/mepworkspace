@@ -148,7 +148,6 @@
       }
 
       .merged-name-input-wrapper {
-        position: relative;
 
         .merged-name-input {
           width: 200px;
@@ -163,18 +162,14 @@
 
         .merged-name-error {
           position: absolute;
-          top: 100%;
-          left: 0;
           display: flex;
           align-items: center;
           gap: 4px;
-          white-space: nowrap;
           margin-top: 1px;
 
           .merged-name-error-icon {
             font-size: 12px;
             color: $col_red;
-            flex-shrink: 0;
           }
         }
       }
