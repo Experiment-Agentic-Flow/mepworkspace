@@ -1,5 +1,11 @@
 **Note:** Focus is strictly on the Workshop Configuration feature for the Corsa fabrication platform (fabui-design).
 
+**Related docs:**
+
+- **Architecture (how shop structure, workflows, and checkpoints relate in code):** [`../architecture/SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md`](../architecture/SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md)
+- **Prioritization board and WP lifecycle:** [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md)
+- **Multi-track status display after routing:** [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md)
+
 # **1. Initiative Definition**
 
 ### **1a. Overview**
@@ -91,6 +97,7 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 | **Configuration Validation** | Validate that every work area has a workflow and every checkpoint has a department before allowing save. | P1 |
 | **Cross-Workshop Configuration View** | Allow Production Managers to view and audit configurations across multiple workshops. | P2 |
 | **Hanger-Specific Rules** | Support special-case routing rules for hangers that may require superseding or property-specific definitions. | P2 |
+| **Guided Manual Assignment** | Step-by-step flow to resolve validation errors (exclamation-mark items) at assembly or loose-part level. | P1 |
 
 # **3. Requirements w/ supporting material**
 
@@ -167,6 +174,13 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 
 - **REQ-39:** Assemblies and loose parts that fail auto-assignment (no match or multiple matches) shall display an exclamation mark indicator in the UI. There is no separate "unassigned" column — unassigned items remain in their current context with a visual flag.
 
+**Guided Manual Assignment (P1)**
+
+- **REQ-41:** When one or more assemblies or loose parts display a validation error (exclamation mark) due to failed auto-assignment, the system shall provide a guided flow to resolve them at the assembly or loose-part level.
+- **REQ-42:** The guided flow shall present each unresolved item sequentially (or in a filterable list), showing which rule(s) matched or failed and prompting the user to select a target work area.
+- **REQ-43:** Upon manual assignment through the guided flow, the exclamation mark indicator shall be cleared for that item and the assignment shall be recorded as a manual override (REQ-33).
+- **REQ-44:** The guided flow shall be accessible from the prioritization board (e.g., via a validation summary banner or action on WPs containing unresolved items) and from the work package detail view.
+
 **Hanger-Specific Rules (P2)**
 
 - **REQ-40:** The system shall support hanger-specific routing rules that may require property definitions unique to hangers or superseding rules that override general material-based assignment logic.
@@ -215,6 +229,7 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 | **2. Workflow & Checkpoint Configuration** | Universal checkpoint pool management, workflow builder for selecting/ordering checkpoint subsets, department assignment per checkpoint. | Establish Workshop Hierarchy, Ship Production-Ready Defaults | Workflow Configuration, Checkpoint Management, Department Assignment |
 | **3. Work Area Assignment Rules** | Rule configuration UI within each work area, auto-assignment engine triggered by WP status change, manual override with tracking. | Automate Work Area Routing | Work Area Assignment Rules, Auto-Assignment Engine, Manual Override, Override Tracking, Unassigned Item Indicator |
 | **4. Default Configuration & Onboarding** | Pre-populated checkpoint definitions, default department mappings, first-run guided experience for new companies. | Ship Production-Ready Defaults, Enable Self-Service Configuration | Default Configuration, Configuration Validation |
+| **5. Guided Manual Assignment** | Validation error summary, step-by-step resolution flow for exclamation-mark items, manual override recording, entry points from prioritization board and WP detail. | Automate Work Area Routing | Guided Manual Assignment |
 
 ### **3e. High-level acceptance criteria**
 
@@ -226,6 +241,8 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 - An assembly matching both "Copper" and "Carbon Steel" work area rules is NOT auto-assigned; instead, it displays an exclamation mark indicator.
 - A Workshop Superintendent can manually override an incorrect auto-assignment, and the system records the original assignment, the override, the user, and the timestamp.
 - A Production Manager can view configurations across multiple workshops to audit completeness.
+- A Workshop Superintendent opening a WP with three unresolved assemblies sees a validation summary and can step through each item to assign a work area; exclamation marks clear upon resolution.
+- Routing rules are configured within each work area's settings context (not a separate generic routing-rules page).
 
 ### **3f. Links to prototypes**
 
@@ -236,7 +253,7 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 ### **4a. Release Plan / Phasing**
 
 - **Phase 1 — Foundation (Next Sprint):** Workshop & Work Area CRUD, universal checkpoint pool with default data, workflow builder UI, department assignment. NgRx state setup, service layer scaffolding, model definitions.
-- **Phase 2 — Routing & Assignment (Q4 2026 MVP):** Work area assignment rule configuration, auto-assignment engine (triggered on WP status change), manual override UI, unassigned item indicator (exclamation mark), inline validation.
+- **Phase 2 — Routing & Assignment (Q4 2026 MVP):** Work area assignment rule configuration (within work area context), auto-assignment engine (triggered on WP status change), manual override UI, unassigned item indicator (exclamation mark), guided manual assignment flow, inline validation.
 - **Phase 3 — Refinement & Analytics (2027):** Manual override tracking analytics, rule effectiveness reporting, hanger-specific rule enhancements, cross-workshop configuration auditing for Production Managers, future AI-driven rule suggestions based on override history.
 
 # **5. Supporting Information**
@@ -276,6 +293,8 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 - **Retroactive Assignment:** When a work area's rules are updated, should existing assignments be re-evaluated, or do changes only apply to future "Ready for Fabrication" transitions?
 - **Cross-Workshop Routing:** Can an assembly be routed to a work area in a different workshop (e.g., specialized welding shop), or is routing strictly within a single workshop?
 - **Checkpoint State Transitions:** Are checkpoint state transitions (Queued → In Progress → Complete) strictly sequential, or can checkpoints be skipped or completed out of order?
+- **Guided assignment UX:** Should the resolution flow be a modal wizard, an inline panel on the prioritization board, or a dedicated "validation queue" view?
+- **Multi-match suggestion:** When multiple work areas match, should the system rank candidates by rule specificity before asking the user to choose?
 
 ---
 

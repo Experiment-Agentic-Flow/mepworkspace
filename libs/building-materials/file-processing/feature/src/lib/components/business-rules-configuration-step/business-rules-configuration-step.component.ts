@@ -69,6 +69,7 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
 
   private readonly calculations = toSignal(this.fileProcessingFacade.calculations$, { initialValue: [] });
   readonly targetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
+  private readonly targetFieldMap = computed(() => new Map(this.targetFields().map((f) => [f.name, f])));
   private readonly addedRows = signal<FileCalculation[]>([]);
   private readonly dismissedServerFields = signal<Set<string>>(new Set());
 
@@ -77,12 +78,14 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   readonly dataTypeLabels = DATA_TYPE_LABELS;
   readonly calculationRows = computed(() => {
     const dismissed = this.dismissedServerFields();
+    const targetFieldMap = this.targetFieldMap();
     const serverRows = (this.calculations() ?? [])
       .filter((r) => !dismissed.has(r.targetField))
       .map((r) => {
         const hasSource = !!r.sourceFields?.length;
         const hasFormula = !!r.formula;
         const hasMultipleSources = (r.sourceFields?.length ?? 0) > 1;
+        const isPrimaryKeyEligible = targetFieldMap.get(r.targetField)?.primaryKeyEligible === true;
         return {
           ...r,
           isPending: false,
@@ -90,6 +93,7 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
           isRequiredRule: hasMultipleSources && !hasFormula,
           canDelete: !hasSource,
           requiresDeleteConfirmation: !hasSource && hasFormula,
+          canTogglePk: hasSource && isPrimaryKeyEligible,
         };
       });
     const added = this.addedRows().map((r) => ({
@@ -100,6 +104,7 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
       isPrimaryKey: false,
       canDelete: true,
       requiresDeleteConfirmation: false,
+      canTogglePk: false,
     }));
     const rows = [...serverRows, ...added].map((calculation) => ({
       ...calculation,

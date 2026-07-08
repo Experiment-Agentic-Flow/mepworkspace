@@ -91,6 +91,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     )
   );
 
+  private readonly blankHeaderFilterLabel = computed(() => this.translocoService.translate('bulkedit.common.blanks'));
+
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
   }
@@ -117,10 +119,10 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     perRowAppliedStates: DisplayableDeviceCombination[],
     selectedKeys: string[],
   } | null = null; 
-  private readonly yesNoLookup = [
-    { value: true, text: 'Yes' },
-    { value: false, text: 'No' },
-  ];
+  readonly yesNoLookup = computed(() => [
+      { value: true, text: this.translocoService.translate('bulkedit.common.yes') },
+      { value: false, text: this.translocoService.translate('bulkedit.common.no') },
+    ]);
   private readonly regulation = computed(() => this.regulationSignal() ?? Regulation.Vde2023);
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
@@ -193,7 +195,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 100,
         minWidth: 80,
         lookup: {
-          dataSource: this.yesNoLookup,
+          dataSource: this.yesNoLookup(),
           valueExpr: 'value',
           displayExpr: 'text',
         },
@@ -730,7 +732,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       const hasDevice = Boolean(cellInfo?.data?.[deviceField]);
 
       container.textContent = '';
-
+container.addEventListener('mouseenter', () => {
+        container.title = span.scrollWidth > container.clientWidth ? value : '';
+      });
       const span = document.createElement('span');
       span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
       span.textContent = value;
@@ -824,24 +828,33 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     };
   }
 
-  private buildDeviceFilterDataSource(displayResolver: (rowData: any) => string | null | undefined) : { text: string; value: string }[] {
+  private buildDeviceFilterDataSource(displayResolver: (rowData: any) => string | null | undefined) : { text: string; value: string | null }[] {
     const rows = this.gridDataSource();
     const seen = new Set<string>();
-    const items: { text: string; value: string }[] = [];
+    const items: { text: string; value: string | null }[] = [];
     let hasBlank = false;
     
     for (const row of rows) {
       const display = displayResolver(row);
-      if (!display || seen.has(display)){
+
+      // If the display value is null or undefined, we treat it as a blank entry. 
+      // We only want to add one blank entry to the filter list, so we use a flag to track if we've already added it.
+      if (!display) {
         hasBlank = true;
         continue;
-      } 
+      }
+
+      // If we've already seen this display value, we skip adding it to the filter list to avoid duplicates.
+      if (seen.has(display)) {
+        continue;
+      }
+
       seen.add(display);
       items.push({ text: display, value: display });
     }
     items.sort((a, b) => a.text.localeCompare(b.text));
     if (hasBlank) {
-      items.push({ text: '(Blanks)', value: null});
+      items.push({ text: this.blankHeaderFilterLabel(), value: null});
     }
     return items;
   }

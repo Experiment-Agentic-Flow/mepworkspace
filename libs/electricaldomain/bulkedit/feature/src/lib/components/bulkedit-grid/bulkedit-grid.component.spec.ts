@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BulkEditGridComponent } from './bulkedit-grid.component';
 import { BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { CellPreparedEvent } from 'devextreme/ui/data_grid';
 
 describe('BulkEditGridComponent', () => {
@@ -10,6 +10,7 @@ describe('BulkEditGridComponent', () => {
   let onGridEditorPreparing: jest.Mock;
   let onGridCellPrepared: jest.Mock;
   let gridOptions: BulkEditGridOptions;
+  let translocoService: TranslocoService;
 
   beforeEach(async () => {
     onGridEditorPreparing = jest.fn();
@@ -23,12 +24,38 @@ describe('BulkEditGridComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [BulkEditGridComponent,
-        TranslocoTestingModule.forRoot({ langs: {}, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } }),
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              bulkedit: {
+                common: {
+                  blanks: '(Blanks)',
+                },
+              },
+            },
+            nl: {
+              bulkedit: {
+                common: {
+                  blanks: '(Leeg)',
+                },
+              },
+            },
+            de: {
+              bulkedit: {
+                common: {
+                  blanks: '(Leerwerte)',
+                },
+              },
+            },
+          },
+          translocoConfig: { availableLangs: ['en', 'nl', 'de'], defaultLang: 'en' },
+        }),
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BulkEditGridComponent);
     component = fixture.componentInstance;
+    translocoService = TestBed.inject(TranslocoService);
     fixture.componentRef.setInput('dataSource', []);
     fixture.componentRef.setInput('gridOptions', gridOptions);
     fixture.detectChanges();
@@ -438,5 +465,68 @@ describe('BulkEditGridComponent', () => {
     expect(options.dataSource.postProcess([])).toEqual([
       { value: null, description: 'Run through joists' },
     ]);
+  });
+
+  describe.each([
+    { lang: 'en', localizedBlank: '(Blanks)' },
+    { lang: 'nl', localizedBlank: '(Leeg)' },
+    { lang: 'de', localizedBlank: '(Leerwerte)' },
+  ])('localized blank normalization', ({ lang, localizedBlank }) => {
+    it(`should normalize blank header filter items for ${lang}`, () => {
+      translocoService.setTranslation(
+        {
+          bulkedit: {
+            common: {
+              blanks: localizedBlank,
+            },
+          },
+        },
+        lang
+      );
+      translocoService.setActiveLang(lang);
+
+      const originalHeaderFilterDataSource = jest.fn((options: any) => {
+        options.dataSource = {
+          postProcess: () => [
+            { value: null, text: localizedBlank },
+          ],
+        };
+      });
+
+      gridOptions = {
+        keyExpr: 'id',
+        columns: [
+          {
+            dataField: 'installationMethodId',
+            caption: 'Installation Method',
+            allowHeaderFiltering: true,
+            lookup: {
+              dataSource: () => [],
+              valueExpr: 'value',
+              displayExpr: 'description',
+            },
+            headerFilter: {
+              dataSource: originalHeaderFilterDataSource,
+            },
+            calculateDisplayValue: (rowData: any) => rowData.installationMethodDescription,
+          },
+        ],
+      };
+
+      fixture.componentRef.setInput('dataSource', [
+        { id: 1, installationMethodId: null, installationMethodDescription: '' },
+      ]);
+      fixture.componentRef.setInput('gridOptions', gridOptions);
+      fixture.detectChanges();
+
+      const column = component.columns()[0];
+      const options: any = {};
+
+      column.headerFilter?.dataSource?.(options);
+
+      expect(options.dataSource.postProcess([])).toEqual([
+        { value: null, text: localizedBlank, description: localizedBlank },
+      ]);
+    });
   });
 });

@@ -5,56 +5,98 @@
 
   <div class="viewer-panel" [style.width.%]="horizontalSplit()">
     @if (hasContext()) {
-      <div class="focus-viewer-back-toolbar">
-        @if (focusType() === 'workPackage' && focusLevel() === 'assembly') {
-          <modus-wc-button
-            type="button"
-            variant="outlined"
-            color="primary"
-            shape="square"
-            size="sm"
-            icon-only
-            aria-label="Back to Work Package"
-            (buttonClick)="backToWpLevel()"
-          >
-            <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
-          </modus-wc-button>
+      <div class="panel-header viewer-panel-header">
+        <div class="viewer-panel-header-leading">
+          @if (focusType() === 'workPackage' && focusLevel() === 'assembly') {
+            <modus-wc-button
+              class="viewer-panel-back-button"
+              type="button"
+              variant="outlined"
+              color="primary"
+              shape="square"
+              size="xs"
+              icon-only
+              aria-label="Back to Work Package"
+              (buttonClick)="backToWpLevel()"
+            >
+              <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
+            </modus-wc-button>
+          } @else {
+            <modus-wc-button
+              class="viewer-panel-back-button"
+              type="button"
+              variant="outlined"
+              color="primary"
+              shape="square"
+              size="xs"
+              icon-only
+              aria-label="Back to previous page"
+              (buttonClick)="navigateBack()"
+            >
+              <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
+            </modus-wc-button>
+          }
+        </div>
+
+        @if (focusType() === 'workPackage') {
+          <div class="viewer-panel-header-title">
+            @if (projectName()) {
+              <span class="viewer-panel-project-name">{{ projectName() }}</span>
+              <span class="viewer-panel-title-sep" aria-hidden="true">·</span>
+            }
+            <span class="panel-title viewer-panel-wp-name">{{ wpName() || focusedWorkPackage()?.name }}</span>
+            @if (isAssemblyLevel()) {
+              <span class="viewer-panel-assembly-counter">
+                Assembly {{ activeAssemblyIndex() + 1 }} / {{ sortedWpAssemblies().length }}
+              </span>
+            }
+          </div>
+
+          @if (isAssemblyLevel()) {
+            <div class="viewer-panel-header-actions">
+              <modus-wc-button
+                variant="outlined"
+                color="primary"
+                size="xs"
+                [disabled]="!canGoPrev()"
+                (buttonClick)="openPreviousAssembly()"
+              >
+                Prev
+              </modus-wc-button>
+              <modus-wc-button
+                variant="outlined"
+                color="primary"
+                size="xs"
+                [disabled]="!canGoNext()"
+                (buttonClick)="openNextAssembly()"
+              >
+                Next
+              </modus-wc-button>
+              <modus-wc-button
+                variant="fill"
+                color="success"
+                size="xs"
+                (buttonClick)="completeActiveAssemblyForCurrentCheckpoint()"
+              >
+                Complete
+              </modus-wc-button>
+            </div>
+          }
         } @else {
-          <modus-wc-button
-            type="button"
-            variant="outlined"
-            color="primary"
-            shape="square"
-            size="sm"
-            icon-only
-            aria-label="Back to previous page"
-            (buttonClick)="navigateBack()"
-          >
-            <modus-wc-icon name="arrow_back" decorative size="sm"></modus-wc-icon>
-          </modus-wc-button>
+          <div class="viewer-panel-header-title">
+            <span class="panel-title">{{ focusedAssembly()?.name ?? 'Assembly Focus' }}</span>
+          </div>
         }
       </div>
-      @if (focusType() === 'workPackage') {
-        <div class="shop-focus-header">
-          <div class="shop-focus-title">
-            <strong>{{ wpName() || focusedWorkPackage()?.name }}</strong>
-            <span>Assembly {{ activeAssemblyIndex() + 1 }} / {{ sortedWpAssemblies().length }}</span>
-          </div>
-          <div class="shop-focus-actions">
-            <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="openPreviousAssembly()">
-              Prev
-            </modus-wc-button>
-            <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="openNextAssembly()">
-              Next
-            </modus-wc-button>
-            <modus-wc-button variant="fill" color="success" size="sm" (buttonClick)="completeActiveAssemblyForCurrentCheckpoint()">
-              Complete
-            </modus-wc-button>
-          </div>
-        </div>
-      }
     }
-    <fabui-viewer-3d [embedded]="true" [focusPage]="true" />
+
+    <div class="viewer-panel-body">
+      <fabui-viewer-3d
+        [embedded]="true"
+        [focusPage]="true"
+        [shopMode]="focusType() === 'workPackage'"
+      />
+    </div>
   </div>
 
   <div
@@ -91,7 +133,14 @@
             [isOpen]="showModeSettings()"
             [currentOverride]="currentModeOverride()"
             [stateDefaults]="currentStateDefaults()"
+            [showShopVisualSettings]="focusType() === 'workPackage'"
+            [shopShowMeasurements]="shopMeasurements.showMeasurements()"
+            [shopShowBoundingBox]="shopMeasurements.showBoundingBox()"
+            [shopShowGhosting]="shopMeasurements.showGhosting()"
             (overrideChanged)="onModeSettingsChanged($event)"
+            (shopMeasurementsToggled)="onShopMeasurementsToggle()"
+            (shopBoundingBoxToggled)="onShopBoundingBoxToggle()"
+            (shopGhostingToggled)="onShopGhostingToggle()"
             (closed)="onModeSettingsClosed()"
           />
         </div>
