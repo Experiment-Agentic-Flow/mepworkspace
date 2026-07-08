@@ -1,7 +1,7 @@
 import { Component, TemplateRef, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -145,11 +145,11 @@ export class AutocountReviewPanelComponent {
     this.selectedAutoCountStyleId.set(styleId);
   }
 
-  onSelectedAutoCountLayerChanged(layer: LayerNode) {
+  onSelectedAutoCountLayerChanged(layer: Layer) {
     this.selectedAutoCountLayerId.set(layer.id);
     
-    if (layer.metadata?.styleReferenceId) {
-      this.selectedAutoCountStyleId.set(layer.metadata.styleReferenceId);
+    if (layer.styleId) {
+      this.selectedAutoCountStyleId.set(layer.styleId);
     }
   }
 
