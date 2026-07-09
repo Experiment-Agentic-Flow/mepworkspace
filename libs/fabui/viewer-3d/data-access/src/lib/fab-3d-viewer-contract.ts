@@ -67,6 +67,17 @@ export interface Fab3DInitParams {
   region: string;
 }
 
+/** A single GUID-identified entity of a loaded model (see `getEntities`). */
+export interface Fab3DEntityInfo {
+  guid: Fab3DGuid;
+  /**
+   * Engine property set, present only when requested via `includeProperties`.
+   * `unknown` deliberately - the shape is engine-specific and NOT part of this
+   * contract (same reasoning as `getProperties`).
+   */
+  properties?: unknown;
+}
+
 /** Material override applied to entities. */
 export interface Fab3DMaterial {
   /** Hex color, e.g. '#RRGGBB'. Omit to leave color unchanged. */
@@ -167,6 +178,16 @@ export interface Fab3DViewerController {
    * stay decoupled from `@technology/web3d`. Resolves `undefined` if unresolved.
    */
   getProperties(modelId: Fab3DModelId, guid: Fab3DGuid): Promise<unknown>;
+
+  /**
+   * Enumerate the GUID-identified entities of a loaded (and indexed) model.
+   * Resolves [] for unknown/unloaded models (best-effort, never throws).
+   * `includeProperties` additionally resolves each entity's engine property
+   * set - EXPENSIVE on large models (one engine query per entity, chunked);
+   * omit it unless the caller needs properties. Entity bounds are deliberately
+   * not exposed yet: no consumer exists (integration plan §8.2).
+   */
+  getEntities(modelId: Fab3DModelId, opts?: { includeProperties?: boolean }): Promise<Fab3DEntityInfo[]>;
 
   /** Detach internal listeners and release references. Called by the remote on teardown. */
   dispose(): void;
