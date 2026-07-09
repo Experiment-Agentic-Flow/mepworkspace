@@ -953,6 +953,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       component.isAlive = true;
       fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       const rowElement = document.createElement('div');
       rowElement.classList.add('dx-command-expand');
@@ -964,10 +965,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
         rowType: 'data',
         data: { isAssembly: false },
         rowElement: rowElement,
-      };
+        component: mepGrid,
+        element: rowElement,
+      } as any;
 
       jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
-      component.onRowPrepared(event);
+      mepGrid.gridOptions.onRowPrepared(event);
 
       expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
     });
@@ -1029,9 +1032,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-      component.onRowUpdated({ key: '123456' });
+      mepGrid.gridOptions.onRowUpdated({ key: '123456' } as any);
 
       expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('123456');
     });
