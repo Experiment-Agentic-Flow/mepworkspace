@@ -12,7 +12,8 @@ import {
 } from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import { FederatedViewerPortService } from '../../services/federated-viewer-port.service';
 import { FederatedViewerHostComponent } from './federated-viewer-host.component';
 
 const mockLoadFab3DRemote = loadFab3DRemote as jest.Mock;
@@ -21,6 +22,12 @@ describe('FederatedViewerHostComponent', () => {
   let fixture: ComponentFixture<FederatedViewerHostComponent>;
   let component: FederatedViewerHostComponent;
   let mockViewerService: Viewer3DService;
+  let portStreams: {
+    ready$: BehaviorSubject<boolean>;
+    selection$: BehaviorSubject<string[]>;
+    loadedModelIds$: BehaviorSubject<string[]>;
+    lastError$: BehaviorSubject<{ modelId: string; error: string } | null>;
+  };
 
   const initComponent = (): void => {
     fixture = TestBed.createComponent(FederatedViewerHostComponent);
@@ -36,12 +43,19 @@ describe('FederatedViewerHostComponent', () => {
       attach: jest.fn(),
       detach: jest.fn(),
     });
+    portStreams = {
+      ready$: new BehaviorSubject<boolean>(false),
+      selection$: new BehaviorSubject<string[]>([]),
+      loadedModelIds$: new BehaviorSubject<string[]>([]),
+      lastError$: new BehaviorSubject<{ modelId: string; error: string } | null>(null),
+    };
 
     await TestBed.configureTestingModule({
       imports: [FederatedViewerHostComponent],
       providers: [
         { provide: MepAuthenticateFacade, useValue: MockService(MepAuthenticateFacade, { token$: EMPTY }) },
         { provide: Viewer3DService, useValue: mockViewerService },
+        { provide: FederatedViewerPortService, useValue: portStreams },
         {
           provide: Viewer3DDataAccessConfig,
           useValue: { corsaApiUrl: '', remoteEntry: 'https://design.example.com/mf-manifest.json' },
@@ -106,6 +120,54 @@ describe('FederatedViewerHostComponent', () => {
       await flush();
 
       expect(component.status()).toBe('ready');
+    });
+  });
+
+  describe('port stream relays', () => {
+    it('emits viewerReady on ready rising edges only', () => {
+      initComponent();
+      const emissions: void[] = [];
+      component.viewerReady.subscribe(() => emissions.push(undefined));
+
+      portStreams.ready$.next(true);
+      portStreams.ready$.next(true); // no change - distinct
+      portStreams.ready$.next(false); // falling edge - no emit
+      portStreams.ready$.next(true); // re-ready - emit again
+
+      expect(emissions).toHaveLength(2);
+    });
+
+    it('relays selection changes as composite ids', () => {
+      initComponent();
+      let latest: string[] = [];
+      component.selectionChanged.subscribe((ids) => (latest = ids));
+
+      portStreams.selection$.next(['m1.trb-g1', 'm1.trb-g2']);
+
+      expect(latest).toEqual(['m1.trb-g1', 'm1.trb-g2']);
+    });
+
+    it('emits modelLoaded once per newly loaded model, re-arming after unload', () => {
+      initComponent();
+      const loaded: string[] = [];
+      component.modelLoaded.subscribe((id) => loaded.push(id));
+
+      portStreams.loadedModelIds$.next(['m1']);
+      portStreams.loadedModelIds$.next(['m1', 'm2']); // only m2 is new
+      portStreams.loadedModelIds$.next(['m2']); // m1 unloaded
+      portStreams.loadedModelIds$.next(['m1', 'm2']); // m1 re-loaded
+
+      expect(loaded).toEqual(['m1', 'm2', 'm1']);
+    });
+
+    it('relays model errors, skipping the initial null', () => {
+      initComponent();
+      const errors: Array<{ modelId: string; error: string }> = [];
+      component.modelError.subscribe((error) => errors.push(error));
+
+      portStreams.lastError$.next({ modelId: 'm1', error: 'boom' });
+
+      expect(errors).toEqual([{ modelId: 'm1', error: 'boom' }]);
     });
   });
 

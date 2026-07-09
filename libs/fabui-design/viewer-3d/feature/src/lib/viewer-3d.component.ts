@@ -54,6 +54,7 @@ import {
   WpFocusContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
+  FederatedViewerPortService,
   ViewerThemeService,
   ViewerKeyboardService,
   ViewerModelLoadingService,
@@ -119,6 +120,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   protected viewerTheme = inject(ViewerThemeService);
   private viewerKeyboard = inject(ViewerKeyboardService);
   private modelLoading = inject(ViewerModelLoadingService);
+  private federatedViewerPort = inject(FederatedViewerPortService);
   private focusNav = inject(ViewerFocusNavigationService);
   // Instantiating this service here ensures its effect() runs while the viewer is alive
   private _assemblyBboxScene = inject(AssemblyBboxSceneService);
@@ -1759,7 +1761,63 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     return files?.find((f) => f.id === modelId)?.nm ?? '';
   }
 
-  /** Handle a model-error event from the iframe. */
+  // ---------------------------------------------------------------------------
+  // Federated (module federation) viewer handlers — integration plan §8.2.
+  // Kept deliberately narrower than the iframe handlers: advanced selection
+  // modes (shift-path, Cmd multi-select, path mode) and per-entity visuals need
+  // the §8.3 identity migration / remaining contract APIs.
+  // ---------------------------------------------------------------------------
+
+  onFederatedViewerReady(): void {
+    this.resolveViewerReady();
+    // Theme/units push is deferred until the contract setDisplayOptions API
+    // lands (plan §8.2 deferred surface).
+  }
+
+  /** Basic click-selection round trip: viewer -> app state. */
+  onFederatedSelectionChanged(elements: string[]): void {
+    if (this.viewerIntegration.isProgrammaticSelection()) return;
+    const intercepted = this.viewerStateMachine.interceptSelection(elements);
+    this.selectedElements.set(intercepted);
+    this.assemblyFacade.setSelectedElements(intercepted);
+  }
+
+  onFederatedModelLoaded(modelId: string): void {
+    this.modelLoading.finishModelLoad(modelId);
+    // Federated loads share the iframe "bridge-loaded" bookkeeping set.
+    this.modelLoading.addToIframeLoadedModels(modelId);
+    this.modelLoading.hasLoadedModel.set(true);
+    this.modelLoading.isModelLoading.set(false);
+    this.modelLoading.loadingModelName.set('');
+    this.modelLoading.downloadProgress.set(0);
+
+    if (this.modelPanel) {
+      const currentVisibility = this.modelPanel.modelVisibility();
+      const newVisibility = new Map(currentVisibility);
+      newVisibility.set(modelId, true);
+      this.modelPanel.modelVisibility.set(newVisibility);
+      this.modelPanel.setModelLoading(modelId, false);
+    }
+
+    // Reference-model visuals: only whole-model opacity is expressible in
+    // federated mode until the contract setModelConfig API lands.
+    const projectId = this.modelPanel?.selectedProject?.()?.id ?? null;
+    const name = this.resolveTrimbleFileName(modelId);
+    const classification = this.modelClassification.getViewerClassification(projectId, modelId, name);
+    if (classification === 'reference') {
+      this.modelLoading.addNonSelectableModel(modelId, this.viewerIntegration);
+      this.federatedViewerPort.setModelOpacity(modelId, this.modelClassification.referenceOpacity());
+    } else {
+      this.modelLoading.removeNonSelectableModel(modelId, this.viewerIntegration);
+      this.federatedViewerPort.setModelOpacity(modelId, 1);
+    }
+
+    // No iframe requester in federated mode: the spool/connectivity scan is
+    // skipped inside, but assemblies/work packages + seed data still load.
+    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, name);
+  }
+
+  /** Handle a model-error event from the iframe (also wired to federated mode). */
   onIframeModelError(event: { modelId: string; error: string }): void {
     this.modelLoading.finishModelLoad(event.modelId);
     this.toastService.error(`Model "${event.modelId}" failed to load: ${event.error}`);
@@ -1849,6 +1907,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   async setModelVisibility(modelId: string, visible: boolean, fileName?: string): Promise<void> {
     await setViewerModelVisibility({
       useIframeMode: this.useIframeMode(),
+      useFederatedMode: this.useFederatedMode(),
+      federatedViewerPort: this.federatedViewerPort,
       modelId,
       visible,
       fileName,

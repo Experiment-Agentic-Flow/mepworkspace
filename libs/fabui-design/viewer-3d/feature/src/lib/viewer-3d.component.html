@@ -51,7 +51,12 @@
             </div>
           }
           @if (useFederatedMode()) {
-            <fabui-federated-viewer-host />
+            <fabui-federated-viewer-host
+              (selectionChanged)="onFederatedSelectionChanged($event)"
+              (modelLoaded)="onFederatedModelLoaded($event)"
+              (modelError)="onIframeModelError($event)"
+              (viewerReady)="onFederatedViewerReady()"
+            />
           } @else if (useIframeMode()) {
             <fabui-fab-viewer-iframe
               [initialTheme]="currentTheme()"

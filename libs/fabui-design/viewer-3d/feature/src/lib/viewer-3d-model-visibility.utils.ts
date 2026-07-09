@@ -7,12 +7,16 @@ import {
   ViewerIntegrationService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { FSObject, type FileEntry, type Project as TcProject } from 'trimble-connect-sdk';
-import { ViewerModelLoadingService, ViewerThemeService } from './services';
+import { FederatedViewerPortService, ViewerModelLoadingService, ViewerThemeService } from './services';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { ErrorLike, TcFabViewerElement, ViewerInstanceLike } from './viewer-3d.types';
 
 export interface SetModelVisibilityOptions {
   useIframeMode: boolean;
+  /** Module-federation mode: load/unload via the ViewerPort; wins over useIframeMode. */
+  useFederatedMode?: boolean;
+  /** Required when useFederatedMode is true. */
+  federatedViewerPort?: FederatedViewerPortService;
   modelId: string;
   visible: boolean;
   fileName?: string;
@@ -66,6 +70,55 @@ function getTrbFormatIfNeeded(fileName?: string): string | undefined {
 export async function setViewerModelVisibility(options: SetModelVisibilityOptions): Promise<void> {
   const { modelId, visible, fileName, modelLoading, assemblyFacade, viewerIntegration, connectedElementSelection } =
     options;
+
+  if (options.useFederatedMode) {
+    const port = options.federatedViewerPort;
+    if (!port) {
+      throw new Error('Federated viewer port not ready');
+    }
+
+    if (visible) {
+      if (!modelLoading.tryStartModelLoad(modelId)) {
+        return;
+      }
+
+      modelLoading.isModelLoading.set(true);
+      modelLoading.loadingModelName.set(fileName || modelId);
+      modelLoading.downloadProgress.set(0);
+
+      // The remote loads the model itself by Trimble Connect file id; the host
+      // only supplies project context (idempotent per project - see the port).
+      // TODO(FAB-611 §8.3): region is assumed 'us' until real project region
+      // context is wired through fabui-design.
+      const tcProjectId = (options.getSelectedProject() as TcProject | null)?.id;
+      if (tcProjectId) {
+        port.ensureInitialized({ projectId: tcProjectId, accountId: '', region: 'us' });
+      }
+
+      port.loadModel(modelId, { fitToView: options.skipPostLoadFitToView !== true });
+      // Completion/failure arrives via the port's loadedModelIds$/lastError$
+      // streams, relayed by FederatedViewerHostComponent outputs.
+    } else {
+      modelLoading.finishModelLoad(modelId);
+      port.unloadModel(modelId);
+      // Federated loads share the iframe bookkeeping set: both are
+      // "bridge-loaded" models that never enter loadedTCModels.
+      modelLoading.deleteFromIframeLoadedModels(modelId);
+      modelLoading.removeNonSelectableModel(modelId, viewerIntegration);
+
+      if (modelLoading.getIframeLoadedModelsSize() === 0) {
+        modelLoading.hasLoadedModel.set(false);
+        connectedElementSelection.clearIndex();
+        modelLoading.clearIndexedEntityIds();
+        assemblyFacade.clearModelData();
+      } else {
+        assemblyFacade.unloadModelData(modelId);
+      }
+
+      options.updateModelPanelVisibility(modelId, false);
+    }
+    return;
+  }
 
   if (options.useIframeMode) {
     if (!options.fabViewerIframe) {
