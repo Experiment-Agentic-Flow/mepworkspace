@@ -31,6 +31,7 @@ describe('StageItemsComponent', () => {
     assemblyFacadeMock = MockService(AssemblyFacade, {
       specializedAccessoriesItems: signal([]),
       specializedWiringItems: signal([]),
+      baseAssemblyLength: signal(0),
       selectedStageHeader: signal(undefined),
       selectedStageHeaderKey: signal(undefined),
       selectedStageItem: signal(undefined),
@@ -473,6 +474,45 @@ describe('StageItemsComponent', () => {
 
       expect(component.measureForm.controls.count.value).toBeNull();
     }));
+
+    it('should disable lengthMultiplier and lengthAddition controls when assembly type is Count', () => {
+      (assemblyFacadeMock.assemblyType as WritableSignal<AssemblyType>).set(AssemblyType.Count);
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Wiring);
+      fixture.detectChanges();
+
+      expect(component.lengthMultiplierControl.disabled).toBe(true);
+      expect(component.lengthAdditionControl.disabled).toBe(true);
+    });
+
+    it('should enable lengthMultiplier and lengthAddition controls when assembly type is not Count', () => {
+      (assemblyFacadeMock.assemblyType as WritableSignal<AssemblyType>).set(AssemblyType.LengthAndCount);
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Wiring);
+      fixture.detectChanges();
+
+      expect(component.lengthMultiplierControl.enabled).toBe(true);
+      expect(component.lengthAdditionControl.enabled).toBe(true);
+    });
+
+    it('should set length to baseAssemblyLength when length is re-enabled for wiring stage', fakeAsync(() => {
+      const assemblyTypeSignal = assemblyFacadeMock.assemblyType as WritableSignal<AssemblyType>;
+      (assemblyFacadeMock.baseAssemblyLength as WritableSignal<number>).set(50);
+      assemblyTypeSignal.set(AssemblyType.Count);
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Wiring);
+      fixture.detectChanges();
+
+      assemblyTypeSignal.set(AssemblyType.LengthAndCount);
+      tick();
+      fixture.detectChanges();
+
+      expect(component.measureForm.controls.length.value).toBe(50);
+      expect(assemblyFacadeMock.stageLengthChanged).toHaveBeenCalledWith(50);
+    }));
   });
 
   describe('isAddDisabled', () => {
@@ -826,6 +866,23 @@ describe('StageItemsComponent', () => {
       const searchComponent = fixture.debugElement.query(By.directive(AssemblyItemSearchComponent));
 
       expect(searchComponent).toBeTruthy();
+    });
+
+    it('should prevent Enter key propagation when library search is visible', () => {
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      component.isLibrarySearchVisible.set(true);
+      fixture.detectChanges();
+
+      const searchComponent = fixture.debugElement.query(By.directive(AssemblyItemSearchComponent));
+      const wrapperDiv = searchComponent.parent;
+      const enterEvent = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+
+      wrapperDiv.nativeElement.dispatchEvent(enterEvent);
+
+      expect(enterEvent.defaultPrevented).toBe(true);
     });
 
     it('should close library search when closeAssemblyItemSearch is emitted', () => {

@@ -14,6 +14,7 @@ export class AssemblyFacade {
   assemblyNumberOfRuns: Signal<number>;
   assemblyLengthMultiplier: Signal<number>;
   assemblyLengthAddition: Signal<number>;
+  baseAssemblyLength: Signal<number>;
   previewAssemblyItems: Signal<AssemblyItem[]>;
   previewTotalPrice: Signal<number>;
   previewTotalLabor: Signal<number>;
@@ -48,6 +49,7 @@ export class AssemblyFacade {
     this.assemblyNumberOfRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyNumberOfRuns);
     this.assemblyLengthMultiplier = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyLengthMultiplier);
     this.assemblyLengthAddition = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyLengthAddition);
+    this.baseAssemblyLength = this.store.selectSignal(AssemblyTakeoffQuery.getBaseAssemblyLength);
     this.assemblyType = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
