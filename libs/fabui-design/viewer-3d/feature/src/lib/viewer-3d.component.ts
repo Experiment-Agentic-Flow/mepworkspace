@@ -448,8 +448,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    // Disconnect iframe color bridge
+    // Disconnect iframe color bridge and federated selection bridge
     this.viewerIntegration.setIframeBridge(null);
+    this.viewerIntegration.setFederatedBridge(null);
 
     // Clean up viewer area resize observer
     this.viewerAreaResizeObserver?.disconnect();
@@ -1774,6 +1775,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   onFederatedViewerReady(): void {
     this.resolveViewerReady();
     this.pushFederatedDisplayOptions();
+    // Wire the port as the selection/camera bridge so programmatic selection
+    // (assembly click, BOM select, focus flows) reaches the federated viewer.
+    this.viewerIntegration.setFederatedBridge(this.federatedViewerPort);
   }
 
   /**

@@ -209,4 +209,122 @@ describe('ViewerIntegrationService', () => {
       expect(result).toBe(DomainType.None);
     });
   });
+
+  describe('federated bridge (module-federation viewer mode)', () => {
+    // Federated composite ids carry a GUID (never numeric) after the last '-'.
+    const guidIds = ['m1.trb-0aF3bZxQvHxAT4mvsq2eCd', 'm1.trb-1kP9cWyRwIyBU5nwtr3fDe'];
+
+    let bridge: {
+      setSelection: jest.Mock;
+      clearSelection: jest.Mock;
+      fitToSelection: jest.Mock;
+    };
+
+    beforeEach(() => {
+      bridge = {
+        setSelection: jest.fn(),
+        clearSelection: jest.fn(),
+        fitToSelection: jest.fn(),
+      };
+      service.setFederatedBridge(bridge);
+    });
+
+    describe('selectElementsInViewer', () => {
+      it('routes composite GUID ids to the bridge and reports success', async () => {
+        const ok = await service.selectElementsInViewer(guidIds);
+
+        expect(ok).toBe(true);
+        expect(bridge.setSelection).toHaveBeenCalledWith(guidIds);
+      });
+
+      it('returns false for empty input without touching the bridge', async () => {
+        const ok = await service.selectElementsInViewer([]);
+
+        expect(ok).toBe(false);
+        expect(bridge.setSelection).not.toHaveBeenCalled();
+      });
+
+      it('prefers the direct viewer instance over the federated bridge', async () => {
+        const selection = { change: jest.fn((cb: () => void) => cb()), clear: jest.fn(), add: jest.fn() };
+        service.setViewerInstance({ selection }, 'm1');
+
+        // Numeric-era ids (direct mode); the bridge must not be used.
+        const ok = await service.selectElementsInViewer(['m1.trb-379']);
+
+        expect(ok).toBe(true);
+        expect(bridge.setSelection).not.toHaveBeenCalled();
+        expect(selection.add).toHaveBeenCalledWith('m1.trb', [379]);
+      });
+
+      it('no longer routes to the bridge after it is cleared', async () => {
+        service.setFederatedBridge(null);
+
+        // GUID ids cannot be grouped numerically, so with no bridge this fails.
+        const ok = await service.selectElementsInViewer(guidIds);
+
+        expect(ok).toBe(false);
+        expect(bridge.setSelection).not.toHaveBeenCalled();
+      });
+    });
+
+    it('clearViewerSelection routes to the bridge', () => {
+      service.clearViewerSelection();
+
+      expect(bridge.clearSelection).toHaveBeenCalled();
+    });
+
+    it('fitToSelection routes to the bridge', () => {
+      service.fitToSelection();
+
+      expect(bridge.fitToSelection).toHaveBeenCalled();
+    });
+
+    describe('zoomToElements', () => {
+      beforeEach(() => jest.useFakeTimers());
+      afterEach(() => jest.useRealTimers());
+
+      it('selects, mirrors app state, fits, and suppresses the selection echo', async () => {
+        const pending = service.zoomToElements(guidIds);
+
+        // Programmatic flag must be up while the echoed selection event can arrive.
+        expect(service.isProgrammaticSelection()).toBe(true);
+        expect(bridge.setSelection).toHaveBeenCalledWith(guidIds);
+        expect(assemblyFacade.setSelectedElements).toHaveBeenCalledWith(guidIds);
+        expect(bridge.fitToSelection).toHaveBeenCalled();
+
+        await jest.runAllTimersAsync();
+        await pending;
+
+        expect(service.isProgrammaticSelection()).toBe(false);
+      });
+    });
+
+    describe('highlightAssembly', () => {
+      beforeEach(() => jest.useFakeTimers());
+      afterEach(() => jest.useRealTimers());
+
+      it('selects the assembly elements and fits the camera via the bridge', async () => {
+        const assembly = { id: 'a1', itemIds: guidIds } as any;
+
+        const pending = service.highlightAssembly(assembly);
+        expect(service.isProgrammaticSelection()).toBe(true);
+
+        // The 500ms settle timer is scheduled after an internal await; the
+        // async timer API flushes microtasks interleaved with timers.
+        await jest.runAllTimersAsync();
+        await pending;
+
+        expect(bridge.setSelection).toHaveBeenCalledWith(guidIds);
+        expect(bridge.fitToSelection).toHaveBeenCalled();
+        expect(service.isProgrammaticSelection()).toBe(false);
+      });
+
+      it('does nothing for an assembly without item ids', async () => {
+        await service.highlightAssembly({ id: 'a1', itemIds: [] } as any);
+
+        expect(bridge.setSelection).not.toHaveBeenCalled();
+        expect(bridge.fitToSelection).not.toHaveBeenCalled();
+      });
+    });
+  });
 });

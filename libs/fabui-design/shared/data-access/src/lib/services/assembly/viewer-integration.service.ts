@@ -58,6 +58,20 @@ export interface ViewerColorBridge {
   fitToSelection?(): void;
 }
 
+/**
+ * Selection/camera surface of the module-federation viewer (federated mode,
+ * integration plan §8.2). Unlike {@link ViewerColorBridge} this speaks the
+ * app's COMPOSITE element ids directly (`<fileId>.trb-<guid>`) — in federated
+ * mode entities are GUID-identified, so ids never split into the
+ * `modelId + numeric entityId` shape the iframe/tarball paths group by.
+ * Implemented by `FederatedViewerPortService` (viewer-3d feature lib).
+ */
+export interface FederatedViewerBridge {
+  setSelection(elementIds: readonly string[]): void;
+  clearSelection(): void;
+  fitToSelection(): void;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ViewerIntegrationService {
   private assemblyFacade = inject(AssemblyFacade);
@@ -68,6 +82,9 @@ export class ViewerIntegrationService {
 
   // Iframe color bridge (federated mode)
   private iframeBridge: ViewerColorBridge | null = null;
+
+  // Module-federation viewer bridge (federated viewer mode)
+  private federatedBridge: FederatedViewerBridge | null = null;
 
   /** Element IDs hidden by the silent filter (focus modes). Tracked for cleanup. */
   private silentFilterHiddenIds = new Set<string>();
@@ -131,6 +148,15 @@ export class ViewerIntegrationService {
    */
   setIframeBridge(bridge: ViewerColorBridge | null): void {
     this.iframeBridge = bridge;
+  }
+
+  /**
+   * Set the module-federation viewer bridge for selection/camera commands in
+   * federated viewer mode. Called by the viewer component when the federated
+   * viewer becomes ready (and cleared with `null` on destroy).
+   */
+  setFederatedBridge(bridge: FederatedViewerBridge | null): void {
+    this.federatedBridge = bridge;
   }
 
   /**
@@ -435,6 +461,11 @@ export class ViewerIntegrationService {
   clearViewerSelection(): void {
     const viewer = this.viewerInstance();
 
+    if (!viewer && this.federatedBridge) {
+      this.federatedBridge.clearSelection();
+      return;
+    }
+
     if (!viewer && this.iframeBridge) {
       this.iframeBridge.clearSelection();
       return;
@@ -451,6 +482,15 @@ export class ViewerIntegrationService {
 
   async selectElementsInViewer(elementIds: string[]): Promise<boolean> {
     if (elementIds.length === 0) return false;
+
+    // ----- Federated (module federation) mode: composite ids pass through -----
+    // Must run BEFORE the numeric grouping below: federated element ids carry a
+    // GUID after the last '-' (never a numeric entity id), so groupElementsByModel
+    // would drop every id and bail out.
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.setSelection(elementIds);
+      return true;
+    }
 
     const modelGroups = this.groupElementsByModel(elementIds);
     if (modelGroups.size === 0) return false;
@@ -2184,6 +2224,23 @@ export class ViewerIntegrationService {
     const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
 
+    // Federated (module federation) mode: select the entities then fit the
+    // camera to the selection. Composite ids go through untouched (GUID-based,
+    // never in modelGroups). The settle delay mirrors the iframe path so the
+    // echoed selection-changed event is still suppressed by the flag.
+    if (!viewer && this.federatedBridge) {
+      this.isProgrammaticSelection.set(true);
+      try {
+        this.federatedBridge.setSelection(elementIds);
+        this.assemblyFacade.setSelectedElements(elementIds);
+        this.federatedBridge.fitToSelection();
+        await new Promise<void>((resolve) => setTimeout(resolve, 300));
+      } finally {
+        this.isProgrammaticSelection.set(false);
+      }
+      return;
+    }
+
     // Federated (iframe) mode: no direct `viewer.camera` — select entities then fit via bridge
     if (!viewer && this.iframeBridge) {
       if (modelGroups.size === 0) return;
@@ -2459,7 +2516,9 @@ export class ViewerIntegrationService {
       const selected = await this.selectElementsInViewer(assembly.itemIds);
 
       // Zoom the camera to fit the selected assembly elements
-      if (this.iframeBridge?.fitToSelection) {
+      if (this.federatedBridge) {
+        this.federatedBridge.fitToSelection();
+      } else if (this.iframeBridge?.fitToSelection) {
         this.iframeBridge.fitToSelection();
       } else {
         await this.zoomToElements(assembly.itemIds);
@@ -2477,6 +2536,10 @@ export class ViewerIntegrationService {
    * Zoom the camera to fit the current selection.
    */
   fitToSelection(): void {
+    if (this.federatedBridge) {
+      this.federatedBridge.fitToSelection();
+      return;
+    }
     if (this.iframeBridge?.fitToSelection) {
       this.iframeBridge.fitToSelection();
       return;
