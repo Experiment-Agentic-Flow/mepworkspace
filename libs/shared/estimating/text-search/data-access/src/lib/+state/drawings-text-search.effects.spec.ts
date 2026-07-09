@@ -121,6 +121,178 @@ describe('DrawingsTextSearchEffects', () => {
 
       expect(effects.searchDrawing$).toBeObservable(expected);
     });
+
+    it('should retry search after delay when post-extraction search returns empty results', () => {
+      jest.useFakeTimers();
+      const drawingId = 'd1';
+      const fileKey = 'key1';
+      const query = 'test';
+      let emittedAction: unknown = null;
+
+      drawingTextSearchService.searchDrawing = jest.fn(() => of([]));
+      actions$ = of(TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 0, isPostExtraction: true }));
+
+      effects.searchDrawing$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      jest.advanceTimersByTime(15000);
+
+      expect(emittedAction).toEqual(
+        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 1, isPostExtraction: true })
+      );
+      jest.useRealTimers();
+    });
+
+    it('should fail with timeout when TEXT_NOT_READY persists at max retries', () => {
+      const textNotReadyError = {
+        status: 202,
+        error: { errorCode: 'TEXT_NOT_READY', message: 'Text extraction is in progress.' },
+      };
+
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => textNotReadyError));
+
+      actions$ = hot('-a', {
+        a: TextSearchActions.searchDrawing({
+          drawingId: 'd1',
+          fileKey: 'key1',
+          query: 'test',
+          retryCount: 12,
+          isPostExtraction: true,
+        }),
+      });
+
+      const expected = cold('-b', {
+        b: TextSearchActions.searchDrawingFailure({
+          error: new Error('OCR extraction timed out. Please try again later.'),
+        }),
+      });
+
+      expect(effects.searchDrawing$).toBeObservable(expected);
+    });
+
+    it('should retry search after delay when TEXT_NOT_READY error occurs before max retries', () => {
+      jest.useFakeTimers();
+      const drawingId = 'd1';
+      const fileKey = 'key1';
+      const query = 'test';
+      let emittedAction: unknown = null;
+      const textNotReadyError = {
+        status: 202,
+        error: { errorCode: 'TEXT_NOT_READY', message: 'Text extraction is in progress.' },
+      };
+
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => textNotReadyError));
+      actions$ = of(TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 2, isPostExtraction: false }));
+
+      effects.searchDrawing$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      jest.advanceTimersByTime(15000);
+
+      expect(emittedAction).toEqual(
+        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 3, isPostExtraction: false })
+      );
+      jest.useRealTimers();
+    });
+
+    it('should treat 202 status without structured code as text-not-ready and retry', () => {
+      jest.useFakeTimers();
+      const drawingId = 'd1';
+      const fileKey = 'key1';
+      const query = 'test';
+      let emittedAction: unknown = null;
+      const statusOnlyError = { status: 202 };
+
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => statusOnlyError));
+      actions$ = of(TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 0 }));
+
+      effects.searchDrawing$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      jest.advanceTimersByTime(15000);
+
+      expect(emittedAction).toEqual(
+        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 1, isPostExtraction: false })
+      );
+      jest.useRealTimers();
+    });
+
+    it('should treat text-not-ready message as text-not-ready and retry', () => {
+      jest.useFakeTimers();
+      const drawingId = 'd1';
+      const fileKey = 'key1';
+      const query = 'test';
+      let emittedAction: unknown = null;
+      const messageOnlyError = {
+        error: { message: 'Backend says still processing OCR' },
+      };
+
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => messageOnlyError));
+      actions$ = of(TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 1 }));
+
+      effects.searchDrawing$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      jest.advanceTimersByTime(15000);
+
+      expect(emittedAction).toEqual(
+        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 2, isPostExtraction: false })
+      );
+      jest.useRealTimers();
+    });
+
+    it('should trigger extraction when backend message indicates drawing is not indexed', () => {
+      const notIndexedByMessageError = {
+        error: { message: 'Drawing is not indexed yet' },
+        status: 'not-a-number',
+      };
+
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => notIndexedByMessageError));
+
+      actions$ = hot('-a', {
+        a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }),
+      });
+
+      const expected = cold('-b', {
+        b: TextSearchActions.triggerTextExtraction({ drawingId: 'd1', fileKey: 'key1', pdfPath: undefined, query: 'test' }),
+      });
+
+      expect(effects.searchDrawing$).toBeObservable(expected);
+    });
+
+    it('should dispatch failure for non-object errors', () => {
+      const primitiveError = 'boom';
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => primitiveError));
+
+      actions$ = hot('-a', {
+        a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }),
+      });
+
+      const expected = cold('-b', {
+        b: TextSearchActions.searchDrawingFailure({ error: primitiveError }),
+      });
+
+      expect(effects.searchDrawing$).toBeObservable(expected);
+    });
+
+    it('should dispatch failure for non-numeric status errors without indexed/not-ready message', () => {
+      const notNumericStatusError = { status: 'abc', error: { message: '' } };
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => notNumericStatusError));
+
+      actions$ = hot('-a', {
+        a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }),
+      });
+
+      const expectedNonNumeric = cold('-b', {
+        b: TextSearchActions.searchDrawingFailure({ error: notNumericStatusError }),
+      });
+
+      expect(effects.searchDrawing$).toBeObservable(expectedNonNumeric);
+    });
   });
 
   describe('triggerTextExtraction$', () => {
