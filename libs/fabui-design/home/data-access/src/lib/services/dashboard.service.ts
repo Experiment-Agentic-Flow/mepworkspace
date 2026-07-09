@@ -55,7 +55,7 @@ export class DashboardService {
    * Canonical work packages list — includes both seeded and runtime-created WPs
    * across all projects. Sourced from {@link WorkPackagesService.workPackages}.
    */
-  readonly allWorkPackages = computed<WorkPackage[]>(() => this.wpService.workPackages());
+  readonly allWorkPackages = computed<WorkPackage[]>(() => this.wpService.workPackagesForList());
 
   readonly metrics = computed<DashboardMetrics>(() => {
     const wps = this.allWorkPackages();

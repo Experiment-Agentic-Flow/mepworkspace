@@ -2320,5 +2320,62 @@ describe('ConnectFileProcessor', () => {
       expect(result[0].itemType).toEqual('other');
       expect(result[1].itemType).toEqual('other');
     });
+
+    it('should exclude IfcGrid elements from results', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          connectFileId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcGrid',
+        },
+        {
+          id: '2',
+          connectFileId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcPipeSegment',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', null);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].id).toEqual('2');
+      expect(result[0].itemType).toEqual('pipe');
+    });
+
+    it('should exclude non-geometric elements case-insensitively', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          connectFileId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IFCGRID',
+        },
+        {
+          id: '2',
+          connectFileId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'ifcgrid',
+        },
+        {
+          id: '3',
+          connectFileId: 'ref3',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcWall',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, undefined, null);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].id).toEqual('3');
+      expect(result[0].itemType).toEqual('wall');
+    });
   });
 });
