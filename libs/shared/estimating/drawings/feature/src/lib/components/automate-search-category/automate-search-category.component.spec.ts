@@ -16,6 +16,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPDialogResult, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxCheckBoxModule, DxTooltipModule } from 'devextreme-angular';
@@ -1177,8 +1178,8 @@ describe('AutomateSearchCategoryComponent', () => {
         [
           {
             designations: [
-              { id: 'd1', name: 'Des 1', scheduleCategory: 'Communications', key: 'k1' },
-              { id: 'd2', name: 'Des 2', scheduleCategory: 'Communications', key: 'k2' },
+              { id: 'd1', name: 'Des 1', scheduleCategory: 'Communications', key: 'k1', assemblyCategory: AssemblyCategory.ScheduleItem },
+              { id: 'd2', name: 'Des 2', scheduleCategory: 'Communications', key: 'k2', assemblyCategory: AssemblyCategory.ScheduleItem },
             ],
             contentList: {
               description: 'Panel A',
