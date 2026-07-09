@@ -46,6 +46,13 @@ export type AuditTrailGridLike = {
 export type AuditTrailNumericField = 'count' | 'length';
 
 /**
+ * The text audit-trail fields that {@link assertRowTextValuesForDescription}
+ * may query. Mirrors {@link AuditTrailNumericField} for compile-time safety.
+ * Extend this union when a new text field is introduced to the grid.
+ */
+export type AuditTrailTextField = 'origin' | 'drawingId';
+
+/**
  * Cell expectations for a single audit-trail row, split by type so the
  * normalisation logic mirrors `verifyRowFromBackend`'s shape (numeric
  * cells normalise empty → 0; text cells compare verbatim).
@@ -182,6 +189,72 @@ export async function assertRowFieldValuesForDescription(
         return {
           found: matchingValues.length,
           values: matchingValues.sort((a, b) => a - b),
+        };
+      },
+      { timeout: 60_000 }
+    )
+    .toEqual({ found: sortedExpected.length, values: sortedExpected });
+}
+
+/**
+ * Assert that the set of text values in `fieldName` across every
+ * audit-trail row matching `description` equals `expectedValues`
+ * (order-independent). Used after a re-takeoff commit alongside
+ * {@link assertRowFieldValuesForDescription} to verify that text
+ * fields such as `origin` and `drawingId` are correct across both
+ * the edited seed row and the freshly created re-takeoff row.
+ *
+ * Order-independent comparison
+ *   Both sides are sorted ascending (lexicographic) before the
+ *   equality check, so a future server-side reordering of the
+ *   audit-trail grid does not flake this assertion as long as the
+ *   multiset of values still matches.
+ *
+ * Per-row atomic read
+ *   Uses the same single `evaluateAll` browser pass as
+ *   {@link assertRowFieldValuesForDescription} — description and
+ *   value are read from the SAME row in the same DOM snapshot,
+ *   eliminating the Playwright microtask gap that a naive double
+ *   `allInnerTexts()` would introduce.
+ */
+export async function assertRowTextValuesForDescription(
+  auditTrail: AuditTrailGridLike,
+  description: string,
+  fieldName: AuditTrailTextField,
+  expectedValues: readonly string[]
+): Promise<void> {
+  const sortedExpected = [...expectedValues].sort();
+
+  await expect
+    .poll(
+      async () => {
+        const rows = await auditTrail.grid
+          .locator(".dx-data-row")
+          .evaluateAll(
+            (rowEls: Element[], targetField: string) =>
+              rowEls.map((row: Element) => ({
+                description: (
+                  row.querySelector('[data-test-field="itemDescription"]')
+                    ?.textContent ?? ""
+                ).trim(),
+                value: (
+                  row
+                    .querySelector(`[data-test-field="${targetField}"]`)
+                    ?.textContent ?? ""
+                ).trim(),
+              })),
+            fieldName
+          );
+
+        const matchingValues: string[] = [];
+        for (const row of rows) {
+          if (row.description === description) {
+            matchingValues.push(row.value);
+          }
+        }
+        return {
+          found: matchingValues.length,
+          values: matchingValues.sort(),
         };
       },
       { timeout: 60_000 }
