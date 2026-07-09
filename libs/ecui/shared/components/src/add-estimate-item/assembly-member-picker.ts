@@ -2,7 +2,6 @@ import { AssemblyMemberType, BrowserSingleSelectData, Item, ItemDto } from "@hcw
 import { AddEstimateTakeoffItem } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { FormatParse } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from "@jsverse/transloco";
 
 export class AssemblyMemberPicker {
 
@@ -18,7 +17,7 @@ export class AssemblyMemberPicker {
 
   constructor(
     public pickAssemblyMembers: {takeoffItem: AddEstimateTakeoffItem, memberIndex: number, memberType: AssemblyMemberType}[], 
-    public translation: TranslocoService,
+    public translate: (key: string, params?: Record<string, unknown>, lang?: string) => string,
     public units: UnitWithCode[],
     public allCostLibraryItems: ItemDto[],
     public allCostLibraryItemsWithDeleted: ItemDto[],
@@ -62,16 +61,12 @@ export class AssemblyMemberPicker {
     }
   }
 
-  private translate(key: string, params?: Record<string, unknown>, lang?: string) {
-    return this.translation.translate("addFromCostLibraryBrowser." + key, params, lang);
-  }
-
   // This will create a BrowserSingleSelectData set up for the pick in question
   public setupPickBrowserSingleSelectData(
     takeoffItem: AddEstimateTakeoffItem, 
     memberIndex: number, 
     memberType: AssemblyMemberType
-  ) {
+  ): void {
     const browserSingleSelectData = new BrowserSingleSelectData();
     
     // show a Cancel Assembly button
@@ -177,7 +172,7 @@ export class AssemblyMemberPicker {
   }
 
   // This will create a BrowserSingleSelectData set up to show what the assembly looks like after all picks are done
-  public setupAssemblySummaryBrowserSingleSelectData(takeoffItem: AddEstimateTakeoffItem) {
+  public setupAssemblySummaryBrowserSingleSelectData(takeoffItem: AddEstimateTakeoffItem): void {
     const browserSingleSelectData = new BrowserSingleSelectData();
     
     // show a Cancel Assembly button
@@ -234,36 +229,36 @@ export class AssemblyMemberPicker {
     return moved;
   }
 
-  pickCurrentMember(takeoffItemPickedId: string) {
-    if (this.pickAssemblyMemberIndex < this.pickAssemblyMembers.length) {
-      const currentPick = this.pickAssemblyMembers[this.pickAssemblyMemberIndex];
-      
-      if (currentPick.memberType !== AssemblyMemberType.Lookup) {
-        let itemDto = this.allCostLibraryItems.find((item) => item.id === takeoffItemPickedId);
-        if (itemDto) {
-          currentPick.takeoffItem.assemblyMembersResolved[currentPick.memberIndex] = itemDto;
-        }
-      } else {
-        // this is a rare case where parseFloat is correct, the id was generated from a number that we did a toString() on, so not localized
-        const choiceCode = takeoffItemPickedId ? parseFloat(takeoffItemPickedId) : undefined;
-        currentPick.takeoffItem.assemblySpecVariablesResolved[currentPick.memberIndex] = choiceCode;
-      }
-    }    
-  }
-  
-  skipCurrentMember() {
-    if (this.pickAssemblyMemberIndex < this.pickAssemblyMembers.length) {
-      const currentPick = this.pickAssemblyMembers[this.pickAssemblyMemberIndex];
-    
-      if (currentPick.memberType !== AssemblyMemberType.Lookup) {
-        currentPick.takeoffItem.assemblyMembersResolved[currentPick.memberIndex] = undefined;
-      } else {
-        currentPick.takeoffItem.assemblySpecVariablesResolved[currentPick.memberIndex] = undefined;
-      }
-    }    
+  currentMemberIsSummary(): boolean {
+    return this.pickAssemblyMemberIndex === this.pickAssemblyMembers.length;
   }
 
-  moveToPreviousMember() {
+  pickCurrentMember(takeoffItemPickedId: string): void {
+    const currentPick = this.pickAssemblyMembers[this.pickAssemblyMemberIndex];
+    
+    if (currentPick.memberType !== AssemblyMemberType.Lookup) {
+      let itemDto = this.allCostLibraryItems.find((item) => item.id === takeoffItemPickedId);
+      if (itemDto) {
+        currentPick.takeoffItem.assemblyMembersResolved[currentPick.memberIndex] = itemDto;
+      }
+    } else {
+      // this is a rare case where parseFloat is correct, the id was generated from a number that we did a toString() on, so not localized
+      const choiceCode = takeoffItemPickedId ? parseFloat(takeoffItemPickedId) : undefined;
+      currentPick.takeoffItem.assemblySpecVariablesResolved[currentPick.memberIndex] = choiceCode;
+    }
+  }
+  
+  skipCurrentMember(): void {
+    const currentPick = this.pickAssemblyMembers[this.pickAssemblyMemberIndex];
+  
+    if (currentPick.memberType !== AssemblyMemberType.Lookup) {
+      currentPick.takeoffItem.assemblyMembersResolved[currentPick.memberIndex] = undefined;
+    } else {
+      currentPick.takeoffItem.assemblySpecVariablesResolved[currentPick.memberIndex] = undefined;
+    }
+  }
+
+  moveToPreviousMember(): void {
     if (this.pickAssemblyMemberIndex) {
       this.pickAssemblyMemberIndex--;
       const nextToPick = this.pickAssemblyMembers[this.pickAssemblyMemberIndex];

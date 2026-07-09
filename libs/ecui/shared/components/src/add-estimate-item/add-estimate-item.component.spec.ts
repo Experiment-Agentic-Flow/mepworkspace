@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ElementRef, provideZoneChangeDetection } from '@angular/core';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { ChangeDetectorRef, ElementRef, provideZoneChangeDetection, SimpleChange } from '@angular/core';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
@@ -22,6 +22,7 @@ import {
   CostLibraryItemService,
   AssemblyMemberItemDto,
   BrowserSingleSelectData,
+  AssemblyMemberType,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import {
@@ -56,6 +57,7 @@ import { WbsHierarchy, WbsItem, WbsType, BrowserListWbsItem } from '@hcworkspace
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { AssemblyMemberPicker } from './assembly-member-picker';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -279,6 +281,29 @@ describe('AddEstimateItemComponent', () => {
       expect((fixture.debugElement.query(By.css('#confirm-dialog-buttonButton')).nativeElement as HTMLButtonElement).title).toEqual("addFromCostLibraryBrowser.addItemsToEstimateButton");
     });
 
+  });
+
+  describe('ngOnChanges', () => {
+    it('should applySingleSelectData when changes include "singleSelectData"', () => {
+      component.singleSelect = false;
+      const changes = { singleSelectData: new SimpleChange(undefined, new BrowserSingleSelectData(), false)};
+      component.ngOnChanges(changes);
+      expect(component.singleSelect).toBe(true);
+    });
+
+    it('should not applySingleSelectData when changes include "singleSelectData" but first', () => {
+      component.singleSelect = false;
+      const changes = { singleSelectData: new SimpleChange(undefined, new BrowserSingleSelectData(), true)};
+      component.ngOnChanges(changes);
+      expect(component.singleSelect).toBe(false);
+    });  
+    
+    it('should not applySingleSelectData when changes do not include "singleSelectData"', () => {
+      component.singleSelect = false;
+      const changes = { not_singleSelectData: new SimpleChange(undefined, new BrowserSingleSelectData(), true)};
+      component.ngOnChanges(changes);
+      expect(component.singleSelect).toBe(false);
+    });      
   });
 
   describe('ngOnInit', () => {
@@ -2219,6 +2244,57 @@ describe('AddEstimateItemComponent', () => {
       expect(component.showAttributeChoices).toBeFalsy();
     });
 
+    it('should set showAttributeChoices to false if the focused element does not start with "attribute-choice"', () => {
+      // Arrange
+      const mockElement = document.createElement('div');
+      mockElement.id = 'some-other-element';
+      jest.spyOn(document, 'activeElement', 'get').mockReturnValue(mockElement);
+  
+      component.showAttributeChoices = true;
+
+      jest.useFakeTimers();      
+
+      // Act
+      component.onBlurAttributeChoice();
+  
+      jest.runAllTimers();
+      expect(component.showAttributeChoices).toBe(false);
+      jest.useRealTimers();
+    });
+  
+    it('should not change showAttributeChoices if the focused element starts with "attribute-choice"', () => {
+      // Arrange
+      const mockElement = document.createElement('div');
+      mockElement.id = 'attribute-choice-1';
+      jest.spyOn(document, 'activeElement', 'get').mockReturnValue(mockElement);
+  
+      component.showAttributeChoices = false;
+
+      jest.useFakeTimers();    
+
+      // Act
+      component.onBlurAttributeChoice();
+  
+      jest.runAllTimers();
+      expect(component.showAttributeChoices).toBe(false);
+      jest.useRealTimers();
+    });
+  
+    it('should not change showAttributeChoices if there is no active element', () => {
+      // Arrange
+      jest.spyOn(document, 'activeElement', 'get').mockReturnValue(null);
+  
+      component.showAttributeChoices = false;
+
+      jest.useFakeTimers();    
+
+      // Act
+      component.onBlurAttributeChoice();
+  
+      jest.runAllTimers();
+      expect(component.showAttributeChoices).toBe(false);
+      jest.useRealTimers();
+    });
   });
 
   describe('lookupItemByIdAndClone', () => {
@@ -2739,6 +2815,18 @@ describe('AddEstimateItemComponent', () => {
 
   });
 
+  describe('onWbsItemDoubleClicked', () => {
+    it('should invoke"', () => {
+      const bli = new BrowserListWbsItem();
+      component.selectedTakeoffItems = [new AddEstimateTakeoffItem()];
+      component.browsingByWbsHierarchy = WbsHierarchy.createSimpleHierarchy("123");
+      expect(typeof ((component as any).onWbsItemDoubleClicked)).toBe('function');
+      (component as any).onWbsItemDoubleClicked(bli);
+      expect(component.selectedTakeoffItems.length).toBe(0);
+    });
+  });
+
+
   describe('onWbsItemClicked', () => {
     xit("on wbs Item Clicked", () => {
       component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Assembly;
@@ -2934,6 +3022,205 @@ describe('AddEstimateItemComponent', () => {
       expect(component.wbsHierarchiesAndNone.length).toBe(0);
     });
 
+  });
+
+  // This test was generated by Copilot
+  describe('pickChooseFinishButtonClicked (protected)', () => {
+    beforeEach(() => {
+      // Mock the protected assemblyMemberPicker
+      (component as any).assemblyMemberPicker = {
+        currentMemberIsSummary: jest.fn(),
+        pickCurrentMember: jest.fn(),
+        moveToNextAssemblyPickMember: jest.fn(),
+      } as any;
+  
+      // Mock the moveToNextAssembly method
+      jest.spyOn(component as any, 'moveToNextAssembly').mockImplementation();
+    });
+  
+    it('should call moveToNextAssembly when currentMemberIsSummary returns true', () => {
+      // Arrange
+      const assemblyMemberPicker = (component as any).assemblyMemberPicker;
+      jest.spyOn(assemblyMemberPicker, 'currentMemberIsSummary').mockReturnValue(true);
+  
+      // Act
+      (component as any).pickChooseFinishButtonClicked({ takeoffItems: [] });
+  
+      // Assert
+      expect(assemblyMemberPicker.currentMemberIsSummary).toHaveBeenCalled();
+      expect((component as any).moveToNextAssembly).toHaveBeenCalled();
+      expect(assemblyMemberPicker.pickCurrentMember).not.toHaveBeenCalled();
+      expect(assemblyMemberPicker.moveToNextAssemblyPickMember).not.toHaveBeenCalled();
+    });
+  
+    it('should call pickCurrentMember and moveToNextAssemblyPickMember when currentMemberIsSummary returns false', () => {
+      // Arrange
+      const assemblyMemberPicker = (component as any).assemblyMemberPicker;
+      jest.spyOn(assemblyMemberPicker, 'currentMemberIsSummary').mockReturnValue(false);
+  
+      // Act
+      (component as any).pickChooseFinishButtonClicked({ takeoffItems: [{ id: 'item1' }] });
+  
+      // Assert
+      expect(assemblyMemberPicker.currentMemberIsSummary).toHaveBeenCalled();
+      expect(assemblyMemberPicker.pickCurrentMember).toHaveBeenCalledWith('item1');
+      expect(assemblyMemberPicker.moveToNextAssemblyPickMember).toHaveBeenCalled();
+      expect((component as any).moveToNextAssembly).not.toHaveBeenCalled();
+    });
+  });  
+  
+  // This test was generated by Copilot
+  describe('skipButtonClicked (protected)', () => {
+    beforeEach(() => {
+      // Mock the protected assemblyMemberPicker
+      (component as any).assemblyMemberPicker = {
+        currentMemberIsSummary: jest.fn(),
+        skipCurrentMember: jest.fn(),
+        moveToNextAssemblyPickMember: jest.fn(),
+      } as any;
+  
+      // Mock the moveToNextAssembly method
+      jest.spyOn(component as any, 'moveToNextAssembly').mockImplementation();
+    });
+  
+    it('should call moveToNextAssembly when currentMemberIsSummary returns true', () => {
+      // Arrange
+      const assemblyMemberPicker = (component as any).assemblyMemberPicker;
+      jest.spyOn(assemblyMemberPicker, 'currentMemberIsSummary').mockReturnValue(true);
+  
+      // Act
+      (component as any).skipButtonClicked();
+  
+      // Assert
+      expect(assemblyMemberPicker.currentMemberIsSummary).toHaveBeenCalled();
+      expect(assemblyMemberPicker.skipCurrentMember).not.toHaveBeenCalled();
+      expect(assemblyMemberPicker.moveToNextAssemblyPickMember).not.toHaveBeenCalled();
+    });
+  
+    it('should call skipCurrentMember and moveToNextAssemblyPickMember when currentMemberIsSummary returns false', () => {
+      // Arrange
+      const assemblyMemberPicker = (component as any).assemblyMemberPicker;
+      jest.spyOn(assemblyMemberPicker, 'currentMemberIsSummary').mockReturnValue(false);
+  
+      // Act
+      (component as any).skipButtonClicked();
+  
+      // Assert
+      expect(assemblyMemberPicker.currentMemberIsSummary).toHaveBeenCalled();
+      expect(assemblyMemberPicker.skipCurrentMember).toHaveBeenCalled();
+      expect(assemblyMemberPicker.moveToNextAssemblyPickMember).toHaveBeenCalled();
+    });
+  });  
+
+  // This test was generated by Copilot
+  describe('onDialogKeyUp (protected)', () => {
+    beforeEach(() => {
+      // Mock the cancelClicked event emitter
+      jest.spyOn(component.cancelClicked, 'emit');
+    });
+  
+    it('should emit cancelClicked when Escape key is pressed and singleSelect is true', () => {
+      // Arrange
+      component.singleSelect = true;
+      const event = new KeyboardEvent('keyup', { key: 'Escape' });
+  
+      // Act
+      (component as any).onDialogKeyUp(event);
+  
+      // Assert
+      expect(component.cancelClicked.emit).toHaveBeenCalled();
+    });
+  
+    it('should do nothing when Escape key is pressed and singleSelect is false', () => {
+      // Arrange
+      component.singleSelect = false;
+      const event = new KeyboardEvent('keyup', { key: 'Escape' });
+  
+      // Act
+      (component as any).onDialogKeyUp(event);
+  
+      // Assert
+      expect(component.cancelClicked.emit).not.toHaveBeenCalled();
+    });
+  
+    it('should do nothing for keys other than Escape', () => {
+      // Arrange
+      component.singleSelect = true;
+      const event = new KeyboardEvent('keyup', { key: 'Enter' });
+  
+      // Act
+      (component as any).onDialogKeyUp(event);
+  
+      // Assert
+      expect(component.cancelClicked.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  // This test was generated by Copilot
+  describe('onCloseDialogButton', () => {
+    beforeEach(() => {
+      // Mock the closeClicked EventEmitter
+      jest.spyOn(component.closeClicked, 'emit');
+    });
+  
+    it('should emit closeClicked when onCloseDialogButton is called', () => {
+      // Act
+      (component as any).onCloseDialogButton();
+  
+      // Assert
+      expect(component.closeClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  // This test was generated by Copilot
+  describe('closePickDialogButtonClicked (protected)', () => {
+    beforeEach(() => {
+       // Mock the closePickDialog method
+      jest.spyOn(component as any, 'closePickDialog').mockImplementation();
+    });
+  
+    it('should call closePickDialog when closePickDialogButtonClicked is invoked', () => {
+      // Act
+      (component as any).closePickDialogButtonClicked();
+  
+      // Assert
+      expect((component as any).closePickDialog).toHaveBeenCalled();
+    });
+  });
+
+  // This test was generated by Copilot
+  describe('onBackDialog (protected)', () => {
+    beforeEach(() => {
+      // Mock the backClicked EventEmitter
+      jest.spyOn(component.backClicked, 'emit');
+    });
+  
+    it('should emit backClicked when onBackDialog is called', () => {
+      // Act
+      (component as any).onBackDialog();
+  
+      // Assert
+      expect(component.backClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onBrowserListItemClicked (protected)', () => {
+    beforeEach(() => {
+      // Mock the rowSelected method
+      jest.spyOn(component, 'rowSelected').mockImplementation();
+    });
+  
+    it('should call rowSelected with the correct arguments', () => {
+      // Arrange
+      const mockEvent = new Event('click') as PointerEvent;
+      const mockItem = new BrowserListItem();
+  
+      // Act
+      (component as any).onBrowserListItemClicked(mockEvent, mockItem);
+  
+      // Assert
+      expect(component.rowSelected).toHaveBeenCalledWith(mockEvent, mockItem);
+    });
   });
 
   afterAll(() => {
