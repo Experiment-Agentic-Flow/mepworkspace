@@ -871,7 +871,9 @@ describe('LabEqRateTableComponent', () => {
       percentColumn.id = 'pc-1';
       percentColumn.name = 'Percent Col';
       percentColumn.valueType = LabEqUserRateColumnType.Percent;
-      component['showPercentColumnsAs'].set(ShowCustomColumnType.Amount);
+      component.labEqRateTable.baseRateColumns = [];
+      component.labEqRateTable.userRateColumns = [];
+      component.onShowAsAmount();
 
       // Act
       const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
@@ -934,12 +936,12 @@ describe('LabEqRateTableComponent', () => {
 
   describe('onShowPercentColumnsAsChanged', () => {
     it('should default showPercentColumnsAs signal to percent', () => {
-      expect(component['showPercentColumnsAs']()).toBe(ShowCustomColumnType.Percent);
+      expect(component.showPercentColumnsAs()).toBe(ShowCustomColumnType.Percent);
     });
 
     it('should not throw when labEqRateTable is null', () => {
       component.labEqRateTable = null as unknown as LabEqRateTable;
-      expect(() => component['onShowPercentColumnsAsChanged']('amount')).not.toThrow();
+      expect(() => component.onShowAsAmount()).not.toThrow();
     });
 
     it('should set signal to amount and trigger grid refresh when called with amount', () => {
@@ -948,9 +950,9 @@ describe('LabEqRateTableComponent', () => {
       component.labEqRateTable.baseRateColumns = [];
       component.labEqRateTable.userRateColumns = [];
 
-      component['onShowPercentColumnsAsChanged']('amount');
+      component.onShowAsAmount();
 
-      expect(component['showPercentColumnsAs']()).toBe(ShowCustomColumnType.Amount);
+      expect(component.showPercentColumnsAs()).toBe(ShowCustomColumnType.Amount);
       expect(component.viewRecManager.showCustomColumnType).toBe(ShowCustomColumnType.Amount);
       expect(initColsSpy).toHaveBeenCalledWith(component.labEqRateTable);
       expect(columnsChangedSpy).toHaveBeenCalledWith(true);
@@ -961,11 +963,11 @@ describe('LabEqRateTableComponent', () => {
       const initColsSpy = jest.spyOn(component, 'initializeColumnsFromRateTable');
       component.labEqRateTable.baseRateColumns = [];
       component.labEqRateTable.userRateColumns = [];
-      component['showPercentColumnsAs'].set(ShowCustomColumnType.Amount);
+      component.onShowAsAmount();
 
-      component['onShowPercentColumnsAsChanged']('percent');
+      component.onShowAsPercent();
 
-      expect(component['showPercentColumnsAs']()).toBe(ShowCustomColumnType.Percent);
+      expect(component.showPercentColumnsAs()).toBe(ShowCustomColumnType.Percent);
       expect(initColsSpy).toHaveBeenCalledWith(component.labEqRateTable);
       expect(columnsChangedSpy).toHaveBeenCalledWith(true);
     });
@@ -975,7 +977,6 @@ describe('LabEqRateTableComponent', () => {
       percentColumn.id = 'pc-1';
       percentColumn.name = 'Percent Col';
       percentColumn.valueType = LabEqUserRateColumnType.Percent;
-      component['showPercentColumnsAs'].set(ShowCustomColumnType.Percent);
 
       const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
 
@@ -988,7 +989,9 @@ describe('LabEqRateTableComponent', () => {
       percentColumn.id = 'pc-1';
       percentColumn.name = 'Percent Col';
       percentColumn.valueType = LabEqUserRateColumnType.Percent;
-      component['showPercentColumnsAs'].set(ShowCustomColumnType.Amount);
+      component.labEqRateTable.baseRateColumns = [];
+      component.labEqRateTable.userRateColumns = [];
+      component.onShowAsAmount();
 
       const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
 
@@ -1000,13 +1003,15 @@ describe('LabEqRateTableComponent', () => {
       amountColumn.id = 'ac-1';
       amountColumn.name = 'Amount Col';
       amountColumn.valueType = LabEqUserRateColumnType.Amount;
+      component.labEqRateTable.baseRateColumns = [];
+      component.labEqRateTable.userRateColumns = [];
 
-      component['showPercentColumnsAs'].set(ShowCustomColumnType.Percent);
+      component.onShowAsPercent();
       const colInfoPercent = component.createUserRateColumnInfo(1, 'Amount Col', amountColumn);
       expect(colInfoPercent.fieldName).toBe('memberUserRates[1].amount');
       expect(colInfoPercent.format).toBe('C2');
 
-      component['showPercentColumnsAs'].set(ShowCustomColumnType.Amount);
+      component.onShowAsAmount();
       const colInfoAmount = component.createUserRateColumnInfo(1, 'Amount Col', amountColumn);
       expect(colInfoAmount.fieldName).toBe('memberUserRates[1].amount');
       expect(colInfoAmount.format).toBe('C2');

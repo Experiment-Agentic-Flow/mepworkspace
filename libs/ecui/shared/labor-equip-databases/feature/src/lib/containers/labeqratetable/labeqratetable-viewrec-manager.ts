@@ -53,7 +53,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
 
   public updateRateTableMember : (row: LabEqRateTableMemberRow | LabEqRateTableMemberRow[]) => void;
 
-  /** Synced from LabEqRateTableComponent whenever the radio-button changes. */
+  // Synced from LabEqRateTableComponent whenever the radio-button changes
   public showCustomColumnType: ShowCustomColumnType = ShowCustomColumnType.Percent;
 
   public trackableChangeHappenedSubject = new Subject<TrackableChange>();
