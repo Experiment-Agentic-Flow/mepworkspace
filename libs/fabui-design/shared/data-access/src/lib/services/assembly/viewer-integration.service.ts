@@ -70,6 +70,12 @@ export interface FederatedViewerBridge {
   setSelection(elementIds: readonly string[]): void;
   clearSelection(): void;
   fitToSelection(): void;
+  /** Material override (color and/or opacity) for the referenced entities. */
+  colorize(elementIds: readonly string[], material: { color?: string; opacity?: number }): void;
+  /** Reset material overrides on the referenced entities. */
+  resetColors(elementIds: readonly string[]): void;
+  /** True per-entity visibility (hides faces AND edges, unlike opacity 0). */
+  setVisibility(elementIds: readonly string[], visible: boolean): void;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -2056,6 +2062,12 @@ export class ViewerIntegrationService {
   async hideElements(elementIds: string[]): Promise<void> {
     if (elementIds.length === 0) return;
 
+    // --- Federated (module federation) mode: true visibility toggle ---
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.setVisibility(elementIds, false);
+      return;
+    }
+
     const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
 
@@ -2109,6 +2121,12 @@ export class ViewerIntegrationService {
    */
   async unhideElements(elementIds: string[]): Promise<void> {
     if (elementIds.length === 0) return;
+
+    // --- Federated (module federation) mode ---
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.setVisibility(elementIds, true);
+      return;
+    }
 
     const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
@@ -2695,6 +2713,20 @@ export class ViewerIntegrationService {
   async colorizeElements(elementIds: string[], color: string, opacity?: number): Promise<void> {
     if (elementIds.length === 0) return;
 
+    // ----- Federated (module federation) mode: composite ids pass through -----
+    // Before the numeric grouping: federated ids are GUID-composites that
+    // groupElementsByModel cannot parse.
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.colorize(elementIds, {
+        color,
+        ...(opacity !== undefined ? { opacity } : {}),
+      });
+      for (const elementId of elementIds) {
+        this.colorizedElements.set(elementId, color);
+      }
+      return;
+    }
+
     const modelGroups = this.groupElementsByModel(elementIds);
     if (modelGroups.size === 0) {
       return;
@@ -2757,6 +2789,15 @@ export class ViewerIntegrationService {
    */
   async clearElementColors(elementIds: string[]): Promise<void> {
     if (elementIds.length === 0) return;
+
+    // ----- Federated (module federation) mode -----
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.resetColors(elementIds);
+      for (const elementId of elementIds) {
+        this.colorizedElements.delete(elementId);
+      }
+      return;
+    }
 
     const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
@@ -2847,6 +2888,15 @@ export class ViewerIntegrationService {
     if (elementIds.length === 0) return;
     const GHOST_COLOR = '#9E9E9E';
     const GHOST_OPACITY = 0.25;
+
+    // ----- Federated (module federation) mode -----
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.colorize(elementIds, { color: GHOST_COLOR, opacity: GHOST_OPACITY });
+      for (const elementId of elementIds) {
+        this.colorizedElements.set(elementId, GHOST_COLOR);
+      }
+      return;
+    }
 
     const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
