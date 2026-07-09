@@ -3,18 +3,18 @@
     <div class="page-header">
       <div class="header-content">
         <div>
-          <h1>Workshop Overview</h1>
+          <h1>Shop Overview</h1>
           <p class="subtitle">Track fabrication, shipping, and field progress across released work packages</p>
         </div>
       </div>
     </div>
 
-    <section class="filter-toolbar" aria-label="Workshop overview filters">
+    <section class="filter-toolbar" aria-label="Shop overview filters">
       <div class="filter-toolbar-main">
       @if (showFilters()) {
         <div class="filter-field workshop-field">
           <modus-wc-select
-            aria-label="Workshop"
+            aria-label="Shop"
             [options]="workshopOptions()"
             [value]="workshopSlug()"
             size="md"
@@ -77,8 +77,8 @@
     } @else {
       <div class="empty-state">
         <modus-wc-icon name="inbox" size="lg" decorative></modus-wc-icon>
-        <h2>Workshop kanban is not enabled</h2>
-        <p>Enable the Workshop Overview Stage Kanban feature to view work packages on the board.</p>
+        <h2>Shop kanban is not enabled</h2>
+        <p>Enable the Shop Overview Stage Kanban feature to view work packages on the board.</p>
       </div>
     }
   </section>
