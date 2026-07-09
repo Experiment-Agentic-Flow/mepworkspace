@@ -46,8 +46,8 @@ export function resolveDesignAllowanceDisplayText(rowData: any): string {
 }
 
 export function resolveTotalLengthDisplayText(rowData: any): string {
-  const v = parseTotalLength(rowData);
-  return v != null ? `${v}` : '';
+  const parsedLength = parseTotalLength(rowData);
+  return parsedLength != null ? `${parsedLength}` : '';
 }
 
 function parseTotalLength(rowData: any): number | null {
@@ -57,12 +57,13 @@ function parseTotalLength(rowData: any): number | null {
 
   const designAllowance = rowData.designAllowance as DesignAllowance;
 
-  if (designAllowance.shouldOverrideDesignAllowance) {
-    if (designAllowance.overrideDesignAllowanceType === AllowanceType.Percentage) {
-      return rowData.length + (rowData.length * designAllowance.overrideDesignAllowance) / 100;
-    }
-    return rowData.length + designAllowance.overrideDesignAllowance;
+  if (!designAllowance.shouldOverrideDesignAllowance) {
+    return rowData.length;
   }
 
-  return rowData.length;
+  if (designAllowance.overrideDesignAllowanceType === AllowanceType.Percentage) {
+    return rowData.length + (rowData.length * designAllowance.overrideDesignAllowance) / 100;
+  }
+
+  return rowData.length + designAllowance.overrideDesignAllowance;
 }
