@@ -1,0 +1,231 @@
+import { TestBed } from '@angular/core/testing';
+import { Fab3DGuidRef, Viewer3DFacade, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
+import { BehaviorSubject } from 'rxjs';
+import { FederatedViewerPortService } from './federated-viewer-port.service';
+
+describe('FederatedViewerPortService', () => {
+  let port: FederatedViewerPortService;
+  let facade: {
+    ready$: BehaviorSubject<boolean>;
+    selection$: BehaviorSubject<Fab3DGuidRef[]>;
+    loadedModelIds$: BehaviorSubject<string[]>;
+    lastError$: BehaviorSubject<{ modelId: string; error: string } | null>;
+    incompatible$: BehaviorSubject<{ hostVersion: string; remoteVersion: string } | null>;
+    setSelection: jest.Mock;
+    addToSelection: jest.Mock;
+    clearSelection: jest.Mock;
+    colorize: jest.Mock;
+    resetColors: jest.Mock;
+    resetAllColors: jest.Mock;
+    setVisibility: jest.Mock;
+    setModelOpacity: jest.Mock;
+    loadModel: jest.Mock;
+    unloadModel: jest.Mock;
+    fitToView: jest.Mock;
+    fitToSelection: jest.Mock;
+  };
+  let viewerService: { getEntities: jest.Mock; getProperties: jest.Mock };
+
+  beforeEach(() => {
+    facade = {
+      ready$: new BehaviorSubject<boolean>(false),
+      selection$: new BehaviorSubject<Fab3DGuidRef[]>([]),
+      loadedModelIds$: new BehaviorSubject<string[]>([]),
+      lastError$: new BehaviorSubject<{ modelId: string; error: string } | null>(null),
+      incompatible$: new BehaviorSubject<{ hostVersion: string; remoteVersion: string } | null>(null),
+      setSelection: jest.fn(),
+      addToSelection: jest.fn(),
+      clearSelection: jest.fn(),
+      colorize: jest.fn(),
+      resetColors: jest.fn(),
+      resetAllColors: jest.fn(),
+      setVisibility: jest.fn(),
+      setModelOpacity: jest.fn(),
+      loadModel: jest.fn(),
+      unloadModel: jest.fn(),
+      fitToView: jest.fn(),
+      fitToSelection: jest.fn(),
+    };
+    viewerService = {
+      getEntities: jest.fn().mockResolvedValue([]),
+      getProperties: jest.fn().mockResolvedValue({ name: 'Pipe' }),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        FederatedViewerPortService,
+        { provide: Viewer3DFacade, useValue: facade },
+        { provide: Viewer3DService, useValue: viewerService },
+      ],
+    });
+
+    port = TestBed.inject(FederatedViewerPortService);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Identity translation
+  // ---------------------------------------------------------------------------
+
+  describe('identity translation', () => {
+    it('mints composite ids in the tarball-compatible <fileId>.trb-<guid> shape', () => {
+      expect(port.toCompositeId('SQgz3V1-Les', '2O2Fr$t4X7Zf8NOew3FLKI')).toBe(
+        'SQgz3V1-Les.trb-2O2Fr$t4X7Zf8NOew3FLKI',
+      );
+    });
+
+    it('round-trips composite ids, including file ids that contain hyphens', () => {
+      const compositeId = port.toCompositeId('SQgz3V1-Les', 'guidA');
+      expect(port.parseCompositeId(compositeId)).toEqual({ modelId: 'SQgz3V1-Les', guid: 'guidA' });
+    });
+
+    it('rejects malformed composite ids', () => {
+      expect(port.parseCompositeId('no-separator-model.trb')).toBeUndefined(); // prefix lacks .trb suffix
+      expect(port.parseCompositeId('missingsuffix-guidA')).toBeUndefined();
+      expect(port.parseCompositeId('nodashatall')).toBeUndefined();
+      expect(port.parseCompositeId('.trb-guidA')).toBeUndefined(); // empty model id
+      expect(port.parseCompositeId('m1.trb-')).toBeUndefined(); // empty guid
+    });
+
+    it('groups composite ids into model-scoped GUID refs, skipping malformed ids', () => {
+      expect(
+        port.toRefs(['m1.trb-g1', 'm2.trb-gX', 'm1.trb-g2', 'garbage']),
+      ).toEqual([
+        { modelId: 'm1', guids: ['g1', 'g2'] },
+        { modelId: 'm2', guids: ['gX'] },
+      ]);
+    });
+
+    it('flattens GUID refs back to composite ids', () => {
+      expect(
+        port.refsToCompositeIds([
+          { modelId: 'm1', guids: ['g1', 'g2'] },
+          { modelId: 'm2', guids: ['gX'] },
+        ]),
+      ).toEqual(['m1.trb-g1', 'm1.trb-g2', 'm2.trb-gX']);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // State streams
+  // ---------------------------------------------------------------------------
+
+  describe('selection$', () => {
+    it('emits the viewer selection as composite ids', () => {
+      let latest: string[] = [];
+      port.selection$.subscribe((ids) => (latest = ids));
+
+      facade.selection$.next([{ modelId: 'm1', guids: ['g1', 'g2'] }]);
+
+      expect(latest).toEqual(['m1.trb-g1', 'm1.trb-g2']);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Command delegation
+  // ---------------------------------------------------------------------------
+
+  describe('command delegation', () => {
+    it('setSelection / addToSelection translate composite ids to refs', () => {
+      port.setSelection(['m1.trb-g1']);
+      port.addToSelection(['m1.trb-g2']);
+
+      expect(facade.setSelection).toHaveBeenCalledWith([{ modelId: 'm1', guids: ['g1'] }]);
+      expect(facade.addToSelection).toHaveBeenCalledWith([{ modelId: 'm1', guids: ['g2'] }]);
+    });
+
+    it('clearSelection / resetAllColors / fitToSelection delegate directly', () => {
+      port.clearSelection();
+      port.resetAllColors();
+      port.fitToSelection();
+
+      expect(facade.clearSelection).toHaveBeenCalled();
+      expect(facade.resetAllColors).toHaveBeenCalled();
+      expect(facade.fitToSelection).toHaveBeenCalled();
+    });
+
+    it('colorize / resetColors / setVisibility translate and forward args', () => {
+      port.colorize(['m1.trb-g1'], { color: '#FF0000', opacity: 0.5 });
+      port.resetColors(['m1.trb-g1']);
+      port.setVisibility(['m1.trb-g1'], false);
+
+      expect(facade.colorize).toHaveBeenCalledWith([{ modelId: 'm1', guids: ['g1'] }], {
+        color: '#FF0000',
+        opacity: 0.5,
+      });
+      expect(facade.resetColors).toHaveBeenCalledWith([{ modelId: 'm1', guids: ['g1'] }]);
+      expect(facade.setVisibility).toHaveBeenCalledWith([{ modelId: 'm1', guids: ['g1'] }], false);
+    });
+
+    it('model commands pass through untranslated (file ids)', () => {
+      port.loadModel('m1', { fitToView: true });
+      port.unloadModel('m1');
+      port.setModelOpacity('m1', 0.3);
+
+      expect(facade.loadModel).toHaveBeenCalledWith('m1', { fitToView: true });
+      expect(facade.unloadModel).toHaveBeenCalledWith('m1');
+      expect(facade.setModelOpacity).toHaveBeenCalledWith('m1', 0.3);
+    });
+
+    it('fitToView handles model id, composite ids, and no target', () => {
+      port.fitToView('m1');
+      expect(facade.fitToView).toHaveBeenLastCalledWith('m1');
+
+      port.fitToView(['m1.trb-g1']);
+      expect(facade.fitToView).toHaveBeenLastCalledWith([{ modelId: 'm1', guids: ['g1'] }]);
+
+      port.fitToView([]);
+      expect(facade.fitToView).toHaveBeenLastCalledWith();
+
+      port.fitToView();
+      expect(facade.fitToView).toHaveBeenLastCalledWith();
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Entities & properties
+  // ---------------------------------------------------------------------------
+
+  describe('getEntityIds', () => {
+    it('builds composite ids from the contract getEntities', async () => {
+      viewerService.getEntities.mockResolvedValue([{ guid: 'g1' }, { guid: 'g2' }]);
+
+      await expect(port.getEntityIds('m1')).resolves.toEqual(['m1.trb-g1', 'm1.trb-g2']);
+      expect(viewerService.getEntities).toHaveBeenCalledWith('m1');
+    });
+
+    it('caches per model until the model unloads', async () => {
+      viewerService.getEntities.mockResolvedValue([{ guid: 'g1' }]);
+      facade.loadedModelIds$.next(['m1']);
+
+      await port.getEntityIds('m1');
+      await port.getEntityIds('m1');
+      expect(viewerService.getEntities).toHaveBeenCalledTimes(1);
+
+      // Model unloads -> cache dropped -> next call re-queries.
+      facade.loadedModelIds$.next([]);
+      await port.getEntityIds('m1');
+      expect(viewerService.getEntities).toHaveBeenCalledTimes(2);
+    });
+
+    it('does NOT cache an empty result (model may not be indexed yet)', async () => {
+      viewerService.getEntities.mockResolvedValue([]);
+
+      await expect(port.getEntityIds('m1')).resolves.toEqual([]);
+      await port.getEntityIds('m1');
+
+      expect(viewerService.getEntities).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('getProperties', () => {
+    it('parses the composite id and queries the service', async () => {
+      await expect(port.getProperties('m1.trb-g1')).resolves.toEqual({ name: 'Pipe' });
+      expect(viewerService.getProperties).toHaveBeenCalledWith('m1', 'g1');
+    });
+
+    it('returns undefined for malformed composite ids', () => {
+      expect(port.getProperties('garbage')).toBeUndefined();
+      expect(viewerService.getProperties).not.toHaveBeenCalled();
+    });
+  });
+});
