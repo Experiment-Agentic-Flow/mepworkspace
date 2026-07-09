@@ -140,3 +140,9 @@ export const getAssemblyCategory = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyCategory
 );
+
+export const getBaseAssemblyLength = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) =>
+    state.stageHeaders[AssemblyCategory.SpecializedBase]?.[0]?.length
+);

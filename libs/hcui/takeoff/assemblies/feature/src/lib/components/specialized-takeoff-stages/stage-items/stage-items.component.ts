@@ -42,7 +42,7 @@ export class StageItemsComponent {
   readonly numberOfRunsControl = new FormControl<number>(this.assemblyFacade.assemblyNumberOfRuns());
   readonly lengthMultiplierControl = new FormControl<number>(this.assemblyFacade.assemblyLengthMultiplier());
   readonly lengthAdditionControl = new FormControl<number>(this.assemblyFacade.assemblyLengthAddition());
-  readonly baseAssemblyLength = this.assemblyFacade.assemblyLength;
+  readonly baseAssemblyLength = this.assemblyFacade.baseAssemblyLength;
 
   readonly isWiringStage = computed(() => this.stageType() === SpecializedTakeoffStages.Wiring);
   readonly isAccessoriesStage = computed(() => this.stageType() === SpecializedTakeoffStages.Accessories);
@@ -154,8 +154,20 @@ export class StageItemsComponent {
         if (disabled) {
           this.measureForm.controls.length.reset(undefined, { emitEvent: false });
           this.measureForm.controls.length.disable({ emitEvent: false });
+          this.lengthMultiplierControl.reset(undefined, { emitEvent: false });
+          this.lengthMultiplierControl.disable({ emitEvent: false });
+          this.lengthAdditionControl.reset(undefined, { emitEvent: false });
+          this.lengthAdditionControl.disable({ emitEvent: false });
         } else {
+          if (this.isWiringStage()) {
+            this.measureForm.controls.length.setValue(this.baseAssemblyLength(), { emitEvent: false });
+            this.assemblyFacade.stageLengthChanged(this.baseAssemblyLength());
+          }
           this.measureForm.controls.length.enable({ emitEvent: false });
+          this.lengthMultiplierControl.setValue(this.defaultLengthMultiplier(), { emitEvent: false });
+          this.lengthMultiplierControl.enable({ emitEvent: true });
+          this.lengthAdditionControl.setValue(this.defaultLengthAddition(), { emitEvent: false });
+          this.lengthAdditionControl.enable({ emitEvent: true });
         }
 
         this.measureForm.updateValueAndValidity({ emitEvent: true });
