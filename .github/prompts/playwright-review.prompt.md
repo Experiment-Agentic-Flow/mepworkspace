@@ -35,7 +35,7 @@ Six static analysis rules from `.github/skills/playwright-static-analyzer/SKILL.
 | `DetectDebugArtifacts()` | `test.only()`, `describe.only()`, `console.log()`, `page.pause()`, `debugger` | 🔴 / 🟠 |
 | `AuditAsyncHygiene()` | Missing `await` on `click()`, `fill()`, `goto()`, `expect()`, `waitFor*()` | 🔴 |
 | `ScanForExposedSecrets()` | Hardcoded passwords, tokens, API keys, base URLs as string literals | 🔴 / 🟠 |
-| `VerifySelectorRobustness()` | Deep CSS chains (3+ levels), absolute XPaths, `nth-child` selectors | 🔴 / 🟠 |
+| `VerifySelectorRobustness()` | Deep CSS chains (3+ levels), absolute XPaths, `nth-child` selectors | 🔴 / 🟠 / 🟡 |
 | `CheckTestIsolation()` | Shared mutable state, missing `afterEach` cleanup, leaked browser contexts | 🔴 / 🟠 |
 | `InspectCodeDuplication()` | Repeated login flows, navigation setup, assertion blocks within the diff | 🟠 / 💡 |
 
