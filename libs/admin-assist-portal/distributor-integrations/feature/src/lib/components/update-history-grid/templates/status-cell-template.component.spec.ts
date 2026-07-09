@@ -13,6 +13,13 @@ class MockIntegrationStatusBadgePipe implements PipeTransform {
   }
 }
 
+@Pipe({ name: 'workflow' })
+class MockWorkflowPipe implements PipeTransform {
+  transform(): string {
+    return 'Transition Status';
+  }
+}
+
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-data-grid-column
@@ -41,7 +48,7 @@ describe('StatusCellTemplate', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, MockIntegrationStatusBadgePipe],
+        imports: [DxDataGridModule, DxTemplateModule, MockIntegrationStatusBadgePipe, MockWorkflowPipe],
         declarations: [WrapperComponent, StatusCellTemplateComponent],
         schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA]
       }).compileComponents();
@@ -72,7 +79,19 @@ describe('StatusCellTemplate', () => {
     tick(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    const viewBranchConfig = cellTemplate.querySelector('modus-wc-badge[id="statusBadge"]') as any;
-    expect(viewBranchConfig.color).toEqual('Fake Status Badge');
+    const badge = cellTemplate.querySelector('modus-wc-badge[id="statusBadge"]') as any;
+    expect(badge.color).toEqual('Fake Status Badge');
+  }));
+
+  it('should display the right stage label based on the provided value', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+  
+    fixture.detectChanges();
+    tick(100);
+  
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const badge = cellTemplate.querySelector('modus-wc-badge[id="statusBadge"]') as any;
+
+    expect(badge.textContent.trim()).toEqual('Transition Status');
   }));
 });

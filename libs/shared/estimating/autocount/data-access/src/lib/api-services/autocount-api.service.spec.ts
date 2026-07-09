@@ -5,8 +5,11 @@ import {
   AISymbolsPatch,
   AutocountContext,
   AutocountContextType,
+  AutocountReviewPanelData,
+  MatchExtended,
   PatternSearchArea,
   PatternSymbolCategory,
+  ResultsToDraw,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -23,6 +26,7 @@ describe('AutocountApiService', () => {
       pendingAIDetections$: of([{ drawingUrl: 'drawingUrl_1', categories: ['category1', 'category2'] }]),
       doneAIDetections$: of([{ drawingUrl: 'drawingUrl_2', categories: ['category3', 'category4'] }]),
       AISymbols: signal<AISymbol[]>([]),
+      reviewPanelData: signal(null),
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -206,6 +210,63 @@ describe('AutocountApiService', () => {
       const api = TestBed.inject(AutocountApiService);
       api.loadAISymbolCategories();
       expect(autocountFacade.loadAISymbolCategories).toHaveBeenCalled();
+    });
+  });
+
+  describe('drawAndSaveSearchResults', () => {
+    it('should call drawAndSaveSearchResults on AutocountFacade with resultsToDraw', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const resultsToDraw: ResultsToDraw = {
+        searchId: 'search-1',
+        matches: [{ className: 'match1' } as MatchExtended],
+        addingMissedSymbols: false,
+      };
+
+      api.drawAndSaveSearchResults(resultsToDraw);
+
+      expect(autocountFacade.drawAndSaveSearchResults).toHaveBeenCalledWith(resultsToDraw);
+    });
+  });
+
+  describe('registerReviewPanelTemplate', () => {
+    it('should call registerReviewPanelTemplate on AutocountFacade with data', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const data: AutocountReviewPanelData = {
+        templateRef: null,
+        onDrawAndClose: jest.fn(),
+        onDrawAndContinue: jest.fn(),
+      };
+
+      api.registerReviewPanelTemplate(data);
+
+      expect(autocountFacade.registerReviewPanelTemplate).toHaveBeenCalledWith(data);
+    });
+  });
+
+  describe('closeContext', () => {
+    it('should call closeContext on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+
+      api.closeContext();
+
+      expect(autocountFacade.closeContext).toHaveBeenCalled();
+    });
+  });
+
+  describe('clearReviewPanelTemplate', () => {
+    it('should call clearReviewPanelTemplate on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+
+      api.clearReviewPanelTemplate();
+
+      expect(autocountFacade.clearReviewPanelTemplate).toHaveBeenCalled();
+    });
+  });
+
+  describe('reviewPanelData', () => {
+    it('should be reviewPanelData from AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      expect(api.reviewPanelData).toBe(autocountFacade.reviewPanelData);
     });
   });
 });
