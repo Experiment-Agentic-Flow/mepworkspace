@@ -21,8 +21,8 @@ export class WorkflowPipe implements PipeTransform {
     [TransitionStatusEnum.Discovery]: 'Discovery',
     [TransitionStatusEnum.BuildAndConfigure]: 'Build and Configure',
     [TransitionStatusEnum.TestingAndValidation]: 'Testing and Validation',
-    [TransitionStatusEnum.GoLive]: 'Go Live',
-    [TransitionStatusEnum.AddToNetwork]: 'Add to Network',
+    [TransitionStatusEnum.GoLive]: 'Go-Live',
+    [TransitionStatusEnum.AddToNetwork]: 'Add to The Network',
     [TransitionStatusEnum.TransitionToSupport]: 'Transition to Support',
     [TransitionStatusEnum.IntegrationCompleted]: 'Integration Complete',
 
