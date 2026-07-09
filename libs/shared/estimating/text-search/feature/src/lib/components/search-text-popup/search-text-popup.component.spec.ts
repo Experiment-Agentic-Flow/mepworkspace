@@ -1736,5 +1736,133 @@ describe('SearchTextPopupComponent', () => {
       const clearButton = fixture.nativeElement.querySelector('#btnClear');
       expect(clearButton).toBeTruthy();
     });
+
+    it('should show extraction overlay when facade signals extraction in progress', () => {
+      showPopup();
+
+      isTextExtractionInProgressSignal.set(true);
+      TestBed.inject(ApplicationRef).tick();
+      fixture.detectChanges();
+
+      expect(component.isExtractionOverlayVisible()).toBe(true);
+    });
+
+    it('should schedule overlay hide when extraction finishes but overlay is still visible', () => {
+      jest.useFakeTimers();
+      showPopup();
+      component.isExtractionOverlayVisible.set(true);
+      isTextExtractionInProgressSignal.set(true);
+      TestBed.inject(ApplicationRef).tick();
+      fixture.detectChanges();
+
+      // Extraction finishes
+      isTextExtractionInProgressSignal.set(false);
+      TestBed.inject(ApplicationRef).tick();
+      fixture.detectChanges();
+
+      // Overlay should still be visible (minimum display time not elapsed yet)
+      expect(component.isExtractionOverlayVisible()).toBe(true);
+
+      // After the minimum display time, overlay should hide
+      jest.advanceTimersByTime(4000);
+      fixture.detectChanges();
+      expect(component.isExtractionOverlayVisible()).toBe(false);
+
+      jest.useRealTimers();
+    });
+
+    it('should not error when clearExtractionOverlayHideTimer is called without an active timer', () => {
+      showPopup();
+      // Calling clearSearch twice should not error - the second call has no timer to clear
+      component.clearSearch();
+      expect(() => component.clearSearch()).not.toThrow();
+    });
+  });
+
+  describe('computed signals', () => {
+    it('should return true for isSearchOrExtractionInProgress when search is in progress', () => {
+      showPopup();
+      component.isTextSearchInProgress.set(true);
+
+      expect(component.isSearchOrExtractionInProgress()).toBe(true);
+    });
+
+    it('should return true for isSearchOrExtractionInProgress when extraction overlay is visible', () => {
+      showPopup();
+      component.isExtractionOverlayVisible.set(true);
+
+      expect(component.isSearchOrExtractionInProgress()).toBe(true);
+    });
+
+    it('should return false for isSearchOrExtractionInProgress when neither is active', () => {
+      showPopup();
+      component.isTextSearchInProgress.set(false);
+      component.isExtractionOverlayVisible.set(false);
+
+      expect(component.isSearchOrExtractionInProgress()).toBe(false);
+    });
+
+    it('should return current drawing id from currentDrawingIdValue', () => {
+      showPopup();
+      loadedDrawingId$.next('test-drawing-123');
+      fixture.detectChanges();
+
+      expect(component.currentDrawingIdValue()).toBe('test-drawing-123');
+    });
+  });
+
+  describe('error handling', () => {
+    it('should reset search state when searchDrawing throws an error', () => {
+      const { throwError } = jest.requireActual('rxjs');
+      (textSearchFacadeMock.searchDrawing as jest.Mock).mockReturnValueOnce(
+        throwError(() => new Error('Search failed'))
+      );
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      expect(component.isTextSearchInProgress()).toBe(false);
+      expect(component.allFilesSearchResult()).toBe(0);
+      expect(component.currentFileSearchResultIndex()).toBe(0);
+    });
+
+    it('should reset searching state when countAllDrawings throws an error', () => {
+      const { throwError } = jest.requireActual('rxjs');
+      (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValueOnce(
+        throwError(() => new Error('Count failed'))
+      );
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+      component.allFilesSearchResult.set(3); // Simulate successful single-drawing search
+
+      component.handleSearchAllDrawingsClick();
+
+      expect(component.isSearchingAllDrawings()).toBe(false);
+    });
+
+    it('should not perform search when currentDrawingId is undefined', () => {
+      loadedDrawingId$.next(undefined as unknown as string);
+      fixture.detectChanges();
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      expect(textSearchFacadeMock.searchDrawing).not.toHaveBeenCalled();
+    });
+
+    it('should not perform search when drawing has no pngPath (fileKey)', () => {
+      allActiveDrawings$.next([{ id: 'DWG-001', name: 'Drawing 1', pngPath: null } as unknown as Drawing]);
+      loadedDrawingId$.next('DWG-001');
+      fixture.detectChanges();
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      expect(textSearchFacadeMock.searchDrawing).not.toHaveBeenCalled();
+    });
   });
 });
