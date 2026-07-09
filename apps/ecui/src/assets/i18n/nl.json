@@ -682,26 +682,29 @@
         "noDialogue": "nl - Details Panel",
         "placeholderForEmptyState": "nl - Detailed information and options related to your card selection will be displayed here"
       },
-      "general": {
+      "member": {
         "normalMemberType": "nl - Normal Item",
         "pickItemMemberType": "nl - Pick Item",
         "pickListMemberType": "nl - Pick List",
-        "lookupMemberType": "nl - Lookup Table Item",        
+        "lookupMemberType": "nl - Lookup Item",        
         "itemLabel": "nl - Item",
-        "defaultItemLabel": "nl - Default Item for Pick",
+        "defaultPickItemLabel": "nl - Default Item for Pick",
         "chooseMemberItem": "nl - Choose Item for this Member...",
         "chooseInitialMemberItem": "nl - Choose Default Item for Pick...",
         "clearInitialMemberItem": "nl - Clear Default Item",
         "itemPlaceholder": "nl - Choose an Item",
         "itemDescriptionLabel": "nl - Member Description",
-        "itemDescriptionPlaceholder": "nl - Enter a Description for this Member",
+        "itemDescriptionPlaceholder": "nl - Enter a Description for this Item Member",
         "itemDescriptionPickItemLabel": "nl - Pick Item Prompt",
         "itemDescriptionPickItemPlaceholder": "nl - Enter a Prompt for this Pick Item Member",
         "itemDescriptionPickListLabel": "nl - Pick List Prompt",
         "itemDescriptionPickListPlaceholder": "nl - Enter a Prompt for this Pick List Member",
         "itemDescriptionLookupLabel": "nl - Lookup Description",
         "itemDescriptionLookupPlaceholder": "nl - Enter a Description for this Lookup Member",
-        "pickListDifferentUnitType": "nl - Warning: The Pick List items do not all have the same Unit Type",        
+        "pickListItemsHaveDifferentUnitType": "nl - Warning: The Pick List items do not all have the same Unit Type",  
+        "lookupItemsHaveDifferentUnitType": "nl - Warning: The Lookup Table items do not all have the same Unit Type"            
+      },
+      "general": {            
         "variableName": "nl - Variable Name",
         "variableNamePlaceHolder": "nl - Enter a name (required)",
         "note": "nl - Note",
@@ -747,9 +750,12 @@
       "deleteConfirmationDescription": "nl - Deleting the selected member will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "deleteVariableModalPopup": {
+      "deleteNotAllowedTitle": "nl - Cannot Delete Variable",      
       "deleteConfirmationTitle": "nl - Confirm Delete Variable",
       "deleteConfirmationDescriptionInUse": "nl - The selected Variable is in use by the Formula Definition. Deleting the selected variable will put that Formula Definition into an error state.",
-      "deleteConfirmationDescriptionInUseMulti": "nl - The selected Variable is in use by one or more Formula Definitions. Deleting the selected variable will put those Formula Definitions into an error state.",
+      "deleteConfirmationDescriptionInUseAssembly": "nl - The selected Variable is in use by the Formula Definition for the Assembly.  You must remove the reference to this variable before you can delete this variable.",
+      "deleteConfirmationDescriptionInUseAssemblyMember": "nl - The selected Variable is in use by the Formula Definition for the Assembly Member #{{memberIndex}}.  You must remove the reference to this variable before you can delete this variable.",
+      "deleteConfirmationDescriptionInUseLookupAssemblyMember": "nl - The selected Variable is in use by the Lookup Table for the Assembly Member #{{memberIndex}}.  You must remove the reference to this variable before you can delete this variable.",
       "deleteConfirmationDescription": "nl - Deleting the selected variable will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "assembliesContainer": {
@@ -1987,11 +1993,24 @@
       "estimate.openDrawings": "nl - Drawings",
       "estimate.settings": "nl - Grid settings",
       "estimate.ManageTotalsPageItems": "nl - Manage",
-      "find.ToggleFind": "nl - Find in estimate",
+      "find.ToggleFind": "nl - Find in spreadsheet",
       "find.FindPrevious": "nl - Previous entry",
       "find.FindNext": "nl - Next entry",
       "find.MatchCase": "nl - Match case",
-      "find.MatchWholeWord": "nl - Match whole word"
+      "find.MatchWholeWord": "nl - Match whole word",
+      "labEqRateTableMemberRowCell": {
+        "ClipboardCut": "nl - Cut",
+        "ClipboardCopy": "nl - Copy",
+        "ClipboardPaste": "nl - Paste",
+        "Delete": "nl - Delete",
+        "Filldown": "nl - Fill Down",
+        "Refresh": "nl - Rebuild Current View",
+        "PrintView": "nl - Print view",
+        "ExportView": "nl - Export view",
+        "Undo": "nl - Undo",
+        "Redo": "nl - Redo",
+        "FindInRateTable": "nl - Find in rate table"
+      }
     },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",

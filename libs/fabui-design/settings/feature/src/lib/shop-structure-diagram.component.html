@@ -1,0 +1,250 @@
+<fabui-modal
+  [visible]="visible()"
+  title="Shop structure overview"
+  subtitle="Explore how shops, work areas, workflows, and routing rules connect"
+  width="min(1040px, 96vw)"
+  (closed)="close()"
+>
+  <div class="diagram-shell">
+    <modus-wc-collapse
+      class="overview-section"
+      collapseId="shop-overview-config"
+      [bordered]="true"
+      [expanded]="configExpanded()"
+      (expandedChange)="onSectionExpandedChange('config', $event)"
+    >
+      <div slot="header" class="section-collapse-header">
+        <span class="section-collapse-title">How it fits together</span>
+        <span class="section-collapse-subtitle">Shop hierarchy and checkpoint pool</span>
+      </div>
+
+      <div slot="content" class="overview-section-content">
+      <section class="concept-overview" aria-label="How shop structure is configured">
+        <div class="config-tree">
+          <div class="config-tree-top">
+            <div class="concept-node">
+              <span class="concept-label">Shop</span>
+              <span class="concept-example">Pipe Shop</span>
+            </div>
+            <modus-wc-icon name="arrow_forward" decorative size="sm" class="concept-arrow"></modus-wc-icon>
+            <div class="concept-node">
+              <span class="concept-label">Work area</span>
+              <span class="concept-example">Copper Area</span>
+            </div>
+          </div>
+
+          <div class="config-tree-branches">
+            <div class="config-branch">
+              <div class="concept-node concept-node-compact">
+                <span class="concept-label">Workflow</span>
+                <span class="concept-example">Ordered checkpoints for this area</span>
+              </div>
+              <modus-wc-icon name="arrow_forward" decorative size="sm" class="concept-arrow"></modus-wc-icon>
+              <div class="pool-box">
+                <span class="concept-label">Checkpoint pool</span>
+                <div class="pool-pills">
+                  @for (checkpoint of poolCheckpoints(); track checkpoint.id) {
+                    <span class="pool-pill">{{ checkpoint.name }}</span>
+                  }
+                  @if (poolCheckpointOverflow() > 0) {
+                    <span class="pool-pill pool-pill-overflow">+{{ poolCheckpointOverflow() }} more</span>
+                  }
+                </div>
+                <p class="pool-hint">
+                  Shop-wide milestones reused across work areas. Configure the full pool in Settings → Workflows.
+                </p>
+              </div>
+            </div>
+
+            <div class="config-branch">
+              <div class="concept-node concept-node-compact">
+                <span class="concept-label">Routing rules</span>
+                <span class="concept-example">Material = Copper</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="concept-note">
+          Routing rules decide <strong>where</strong> work packages go. Workflows define <strong>how</strong> assemblies progress through checkpoints on the shop floor.
+          Per-area rules take priority over global rules; unmatched work packages can be assigned manually.
+        </p>
+      </section>
+      </div>
+    </modus-wc-collapse>
+
+    <modus-wc-collapse
+      class="overview-section"
+      collapseId="shop-overview-runtime"
+      [bordered]="true"
+      [expanded]="runtimeExpanded()"
+      (expandedChange)="onSectionExpandedChange('runtime', $event)"
+    >
+      <div slot="header" class="section-collapse-header">
+        <span class="section-collapse-title">What happens at runtime</span>
+        <span class="section-collapse-subtitle">Release, routing, and department rollup</span>
+      </div>
+
+      <div slot="content" class="overview-section-content">
+      <section class="runtime-overview" aria-label="What happens after release">
+        <div class="runtime-flow">
+          @for (step of runtimeSteps; track step.label; let last = $last) {
+            <div class="runtime-step">
+              <modus-wc-icon [name]="step.icon" decorative size="sm" class="runtime-step-icon"></modus-wc-icon>
+              <span class="runtime-step-label">{{ step.label }}</span>
+              <span class="runtime-step-detail">{{ step.detail }}</span>
+            </div>
+            @if (!last) {
+              <modus-wc-icon name="arrow_forward" decorative size="sm" class="runtime-arrow"></modus-wc-icon>
+            }
+          }
+        </div>
+
+        <div class="runtime-rollup-demo">
+          <span class="rollup-label">Example work package status rollup:</span>
+          <div class="department-tracks-demo">
+            @for (track of rollupTracks; track track.key) {
+              <span
+                class="rollup-chip"
+                [style.background-color]="rollupChipStyle(track.key).backgroundColor"
+                [style.color]="rollupChipStyle(track.key).color"
+              >
+                <span class="rollup-chip-label">{{ track.label }}</span>
+                <span class="rollup-chip-value">{{ exampleDepartmentStatus[track.key] }}</span>
+              </span>
+            }
+          </div>
+        </div>
+
+        <p class="concept-note">
+          Routing assigns <strong>work packages</strong> to work areas. Assemblies then follow the <strong>workflow checkpoints</strong> for that area.
+          Each checkpoint belongs to a department (Fab, Ship, or Field), which rolls up into the three-track status shown on the prioritize board.
+        </p>
+      </section>
+      </div>
+    </modus-wc-collapse>
+
+    <modus-wc-collapse
+      class="overview-section"
+      collapseId="shop-overview-explorer"
+      [bordered]="true"
+      [expanded]="explorerExpanded()"
+      (expandedChange)="onSectionExpandedChange('explorer', $event)"
+    >
+      <div slot="header" class="section-collapse-header">
+        <span class="section-collapse-title">Explore your structure</span>
+        <span class="section-collapse-subtitle">Interactive shop → work area → workflow map</span>
+      </div>
+
+      <div slot="content" class="overview-section-content">
+      <p class="diagram-intro">
+        Click a shop to focus its work areas, then click a work area to see its workflow checkpoints and routing rules.
+      </p>
+
+      <div class="diagram-columns">
+        <section class="diagram-column" aria-label="Shops">
+          <h3>Shops</h3>
+          <div class="node-list">
+            @for (workshop of workshops(); track workshop.id) {
+              <button
+                type="button"
+                class="diagram-node"
+                [class.selected]="selectedWorkshopId() === workshop.id"
+                (click)="selectWorkshop(workshop.id)"
+              >
+                <span class="node-title">{{ workshop.name }}</span>
+                <span class="node-meta">{{ workshop.workAreas.length }} work areas</span>
+                <span class="node-status" [class.is-active]="workshop.status === 'active'">
+                  {{ workshop.status === 'active' ? 'Active' : 'Inactive' }}
+                </span>
+              </button>
+            }
+          </div>
+        </section>
+
+        <div class="diagram-connector" aria-hidden="true">
+          <modus-wc-icon name="chevron_right" decorative size="sm"></modus-wc-icon>
+        </div>
+
+        <section class="diagram-column" aria-label="Work areas">
+          <h3>Work areas</h3>
+          <div class="node-list">
+            @for (workArea of visibleWorkAreas(); track workArea.id) {
+              <button
+                type="button"
+                class="diagram-node"
+                [class.selected]="selectedWorkAreaId() === workArea.id"
+                [style.--node-accent]="workArea.color"
+                (click)="selectWorkArea(workArea.id)"
+              >
+                <span class="node-color" [style.background-color]="workArea.color"></span>
+                <span class="node-title">{{ workArea.name }}</span>
+                <span class="node-meta">{{ shopStructure.getWorkshopById(workArea.workshopId)?.name }}</span>
+              </button>
+            } @empty {
+              <p class="diagram-empty">No work areas configured.</p>
+            }
+          </div>
+        </section>
+
+        <div class="diagram-connector" aria-hidden="true">
+          <modus-wc-icon name="chevron_right" decorative size="sm"></modus-wc-icon>
+        </div>
+
+        <section class="diagram-column diagram-column-wide" aria-label="Workflow and routing">
+          <h3>Workflow &amp; routing</h3>
+          @if (selectedWorkArea(); as workArea) {
+            <div class="detail-panel">
+              <h4>{{ workArea.name }} workflow</h4>
+              @if (workflowCheckpoints().length > 0) {
+                <ol class="checkpoint-flow">
+                  @for (checkpoint of workflowCheckpoints(); track checkpoint.id; let last = $last) {
+                    <li>
+                      <span class="checkpoint-pill">
+                        <span class="checkpoint-name">{{ checkpoint.name }}</span>
+                        <span
+                          class="department-badge"
+                          [style.background-color]="departmentColor(checkpoint.department)"
+                        >
+                          {{ departmentLabel(checkpoint.department) }}
+                        </span>
+                      </span>
+                      @if (!last) {
+                        <modus-wc-icon name="arrow_forward" decorative size="xs" class="flow-arrow"></modus-wc-icon>
+                      }
+                    </li>
+                  }
+                </ol>
+              } @else {
+                <p class="diagram-empty">No workflow checkpoints assigned yet.</p>
+              }
+
+              <h4>Routing rules</h4>
+              @if (routingRules().length > 0) {
+                <ul class="routing-list">
+                  @for (rule of routingRules(); track rule.id) {
+                    <li [class.rule-disabled]="!rule.enabled">
+                      <modus-wc-icon name="route" decorative size="xs"></modus-wc-icon>
+                      <span>
+                        @if (rule.conditionType === 'material') {
+                          Material equals <strong>{{ rule.conditionValue }}</strong>
+                        } @else {
+                          Tag contains <strong>{{ rule.conditionValue }}</strong>
+                        }
+                      </span>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="diagram-empty">No routing rules target this work area.</p>
+              }
+            </div>
+          } @else {
+            <p class="diagram-empty">Select a work area to view its workflow and routing.</p>
+          }
+        </section>
+      </div>
+      </div>
+    </modus-wc-collapse>
+  </div>
+</fabui-modal>

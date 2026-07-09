@@ -1,0 +1,32 @@
+{
+  "name": "admin-assist-portal-shared-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/admin-assist-portal/shared/model/src",
+  "prefix": "mep",
+  "tags": ["scope:admin-assist-portal", "type:model"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/admin-assist-portal/shared/model/**/*.ts",
+          "libs/admin-assist-portal/shared/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/admin-assist-portal/shared/model/jest.config.ts",
+        "tsConfig": "libs/admin-assist-portal/shared/model/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/admin-assist-portal-shared-model"]
+    }
+  }
+}

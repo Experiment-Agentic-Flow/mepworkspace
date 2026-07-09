@@ -187,7 +187,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
         cold('(abc)', {
-          a: LayersActions.initializeEstimateTree(),
+          a: LayersActions.loadLayerNodes(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           c: SchedulesActions.deleteAllSchedules(),
         })
@@ -203,7 +203,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
         cold('(abc)', {
-          a: LayersActions.initializeEstimateTree(),
+          a: LayersActions.loadLayerNodes(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           c: SchedulesActions.deleteAllSchedules(),
         })
@@ -239,7 +239,7 @@ describe('Orchestration effects', () => {
 
     expect(subject.openEstimateOnCreateSuccess$).toBeObservable(
       cold('(abcd)', {
-        a: LayersActions.initializeEstimateTree(),
+        a: LayersActions.loadLayerNodes(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         c: ProjectsActions.selectProject(projectId),
         d: SchedulesActions.deleteAllSchedules(),

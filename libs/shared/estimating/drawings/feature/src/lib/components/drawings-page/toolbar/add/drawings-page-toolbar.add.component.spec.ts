@@ -2,6 +2,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AddDrawingsMode, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoPipe, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
@@ -16,6 +17,7 @@ describe('DrawingsPageToolbarAddComponent', () => {
   let component: DrawingsPageToolbarAddComponent;
   let fixture: ComponentFixture<DrawingsPageToolbarAddComponent>;
   let drawingsFacade: DrawingsFacade;
+  let textSearchApiService: TextSearchApiService;
   let addDrawingsMode: WritableSignal<AddDrawingsMode>;
 
   beforeEach(async () => {
@@ -23,8 +25,11 @@ describe('DrawingsPageToolbarAddComponent', () => {
     addDrawingsMode = signal(AddDrawingsMode.AddDrawings);
     drawingsFacade = MockService(DrawingsFacade, {
       addDrawingsMode,
-      isTextSearchEnabled: signal(true),
       uploadDrawings: jest.fn(),
+    });
+
+    textSearchApiService = MockService(TextSearchApiService, {
+      isTextSearchEnabled: signal(true),
     });
 
     await TestBed.configureTestingModule({
@@ -37,6 +42,7 @@ describe('DrawingsPageToolbarAddComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: TextSearchApiService, useValue: textSearchApiService },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi, { selectedEstimateId: signal('estimate-1') }) },
       ],
     })

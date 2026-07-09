@@ -29,7 +29,7 @@ export type BOMCategory =
  */
 export type BOMItemStatus =
   | 'pending' | 'validated' | 'approved' | 'fabricated' | 'shipped' | 'installed'
-  | 'Draft' | 'Ready' | 'In Progress' | 'At Risk' | 'Complete' | 'Hold';
+  | 'Draft' | 'Ready for Fab' | 'Released to Shop' | 'In Progress' | 'Completed';
 
 /**
  * Grid filter and sort state (minimal - filters + sorting only)

@@ -2,6 +2,7 @@ import {
   AnnotationGroup,
   CountTakeoffAnnotation,
   LengthTakeoffAnnotationGroup,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -32,7 +33,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Toggle Add Image No Project Popup': (showAddImageNoProjectPopup: boolean) => ({ showAddImageNoProjectPopup }),
     'Select Annotations By Takeoff Ids': props<SelectTakeoffsRequest>(),
     'Select Annotations By Group Ids': props<{ groupIds: string[]; isExternal?: boolean }>(),
-    'Draw Search Results': props<{ resultsToDraw: ResultsToDraw }>(),
+    'Draw And Save Search Results': props<{ resultsToDraw: ResultsToDraw }>(),
     'Get Existing Counts': props<{ countableAnnotations: CountTakeoffAnnotation[] }>(),
     'Successfully Calculated Existing Counts': props<{ counts: Count[] }>(),
     Copy: emptyProps(),

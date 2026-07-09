@@ -4,22 +4,22 @@
  * Use getTextColor() to determine white or dark text for any background.
  */
 export const PROJECT_COLOR_PALETTE: string[] = [
-  '#E6194B', // Crimson
-  '#2E7D32', // Green
+  '#7C3AED', // Violet
+  '#0369A1', // Ocean
   '#FFE119', // Yellow
   '#4363D8', // Blue
   '#FF9A40', // Orange
   '#911EB4', // Purple
   '#42D4F4', // Cyan
   '#C020B0', // Magenta
-  '#BFEF45', // Lime
+  '#7DD3FC', // Sky
   '#FABED4', // Pink
   '#2E7570', // Teal
   '#DCBEFF', // Lavender
   '#9A6324', // Brown
   '#FFFAC8', // Beige
-  '#800000', // Maroon
-  '#AAFFC3', // Mint
+  '#312E81', // Indigo
+  '#C7D2FE', // Periwinkle
   '#767600', // Olive
   '#FFD8B1', // Apricot
   '#000075', // Navy
@@ -27,22 +27,22 @@ export const PROJECT_COLOR_PALETTE: string[] = [
 ];
 
 const PROJECT_COLOR_NAMES: Record<string, string> = {
-  '#e6194b': 'Crimson',
-  '#2e7d32': 'Green',
+  '#7c3aed': 'Violet',
+  '#0369a1': 'Ocean',
   '#ffe119': 'Yellow',
   '#4363d8': 'Blue',
   '#ff9a40': 'Orange',
   '#911eb4': 'Purple',
   '#42d4f4': 'Cyan',
   '#c020b0': 'Magenta',
-  '#bfef45': 'Lime',
+  '#7dd3fc': 'Sky',
   '#fabed4': 'Pink',
   '#2e7570': 'Teal',
   '#dcbeff': 'Lavender',
   '#9a6324': 'Brown',
   '#fffac8': 'Beige',
-  '#800000': 'Maroon',
-  '#aaffc3': 'Mint',
+  '#312e81': 'Indigo',
+  '#c7d2fe': 'Periwinkle',
   '#767600': 'Olive',
   '#ffd8b1': 'Apricot',
   '#000075': 'Navy',
