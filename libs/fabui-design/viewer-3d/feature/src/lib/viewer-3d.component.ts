@@ -24,13 +24,14 @@ import { filter, firstValueFrom, take } from 'rxjs';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
+import { FederatedViewerHostComponent } from './components/federated-viewer-host/federated-viewer-host.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
 import { ViewerShortcutsOverlayComponent } from './components/viewer-shortcuts-overlay/viewer-shortcuts-overlay.component';
 import { AssemblyTagsOverlayComponent } from './components/overlays/assembly-tags-overlay/assembly-tags-overlay.component';
 import { AssemblyBoundingBoxOverlayComponent } from './components/overlays/assembly-bounding-box-overlay/assembly-bounding-box-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
-import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
+import { STORAGE_KEYS, ViewerMode } from '@hcworkspace/fabui-design/shared/util';
 import {
   FabUi3DViewerService,
   AssemblyFacade,
@@ -81,6 +82,7 @@ import { FSObject } from 'trimble-connect-sdk';
     CommonModule,
     ModelPanelComponent,
     FabViewerIframeComponent,
+    FederatedViewerHostComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
     ElementSuggestionOverlayComponent,
@@ -138,8 +140,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
   @ViewChild(FabViewerIframeComponent) fabViewerIframe?: FabViewerIframeComponent;
 
-  /** When true, the 3D viewer runs in a separate iframe via fab-viewer-host. */
-  useIframeMode = signal<boolean>(this.getViewerModePreference());
+  /** Which viewer implementation renders: bundled tarball, iframe bridge, or module federation. */
+  viewerMode = signal<ViewerMode>(this.getViewerModePreference());
+  /** True when the 3D viewer runs in a separate iframe via fab-viewer-host. */
+  useIframeMode = computed(() => this.viewerMode() === 'iframe');
+  /** True when the module-federation `<trb-fab-3d-viewer>` renders (integration plan §8.2). */
+  useFederatedMode = computed(() => this.viewerMode() === 'federated');
 
   viewerInstance: ViewerInstanceLike | null = null; // Will hold the Web3D viewer instance
   private themeObserver?: MutationObserver;
@@ -331,15 +337,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * Read the viewer mode preference from localStorage.
-   * Falls back to tarball (bundled) mode if no preference is saved.
+   * Falls back to tarball (bundled) mode if no (or an unknown) preference is saved.
    */
-  private getViewerModePreference(): boolean {
+  private getViewerModePreference(): ViewerMode {
     const saved = localStorage.getItem(STORAGE_KEYS.viewerMode);
-    if (saved !== null) {
-      return saved === 'iframe';
-    }
-    // Default to tarball/bundled mode
-    return false;
+    return saved === 'iframe' || saved === 'federated' ? saved : 'tarball';
   }
 
   ngOnInit(): void {

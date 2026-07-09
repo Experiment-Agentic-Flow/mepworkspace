@@ -50,7 +50,9 @@
               </modus-wc-button>
             </div>
           }
-          @if (useIframeMode()) {
+          @if (useFederatedMode()) {
+            <fabui-federated-viewer-host />
+          } @else if (useIframeMode()) {
             <fabui-fab-viewer-iframe
               [initialTheme]="currentTheme()"
               [initialProjectUnit]="currentProjectUnit()"
@@ -77,7 +79,7 @@
             </tc-fab-viewer-3d>
           }
 
-          @if (!embedded() && hasLoadedModel() && !useIframeMode()) {
+          @if (!embedded() && hasLoadedModel() && !useIframeMode() && !useFederatedMode()) {
             <fabui-assembly-tags-overlay [active]="true" />
             <fabui-assembly-bounding-box-overlay [active]="true" />
           }

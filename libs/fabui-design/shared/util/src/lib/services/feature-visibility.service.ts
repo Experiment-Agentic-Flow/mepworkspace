@@ -388,7 +388,14 @@ const FLAG_KEY_SET = new Set<FeatureFlagKey>(FLAG_DEFS.map((def) => def.key));
 export type FeatureVisibilityPresetId = string;
 
 export type ProjectDataSource = 'mock' | 'live';
-export type ViewerMode = 'iframe' | 'tarball';
+/**
+ * 3D viewer implementation in use:
+ *  - 'tarball'   — bundled `<tc-fab-viewer-3d>` from the @trimble/fab-3d-viewer tgz
+ *  - 'iframe'    — postMessage bridge to an iframed viewer host
+ *  - 'federated' — module-federation `<trb-fab-3d-viewer>` via the shared
+ *                  @hcworkspace/fabui/viewer3D/data-access integration
+ */
+export type ViewerMode = 'iframe' | 'tarball' | 'federated';
 
 export interface DeploymentPreferences {
   projectDataSource?: ProjectDataSource;
@@ -439,7 +446,7 @@ const buildPresetFlagsFromVisibleSet = (visibleFlags: ReadonlySet<FeatureFlagKey
 
 
 const VALID_DATA_SOURCES: ReadonlySet<string> = new Set(['mock', 'live']);
-const VALID_VIEWER_MODES: ReadonlySet<string> = new Set(['iframe', 'tarball']);
+const VALID_VIEWER_MODES: ReadonlySet<string> = new Set(['iframe', 'tarball', 'federated']);
 
 function sanitizePreferences(raw: unknown): DeploymentPreferences | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
@@ -1586,7 +1593,7 @@ export class FeatureVisibilityService {
     return {
       projectDataSource: mockMode === 'false' ? 'live' : 'mock',
       extraMockProjects: extraMock === 'true',
-      viewerMode: viewer === 'iframe' ? 'iframe' : 'tarball',
+      viewerMode: viewer !== null && VALID_VIEWER_MODES.has(viewer) ? (viewer as ViewerMode) : 'tarball',
     };
   }
 
