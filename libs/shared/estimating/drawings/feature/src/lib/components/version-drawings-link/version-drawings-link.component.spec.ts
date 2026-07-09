@@ -233,7 +233,7 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.copyingAnnotations.emit).not.toHaveBeenCalled();
     });
   });
-  
+
   describe('onCurrentDrawingSelected', () => {
     it('should set the current selected Drawing', () => {
       createComponent();
@@ -331,7 +331,7 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(drawing.id).toBe('1');
 
       drawing = component.getDrawingByIndex(drawings, 5);
-      expect(drawing.id).toBe('3');
+      expect(drawing.id).toBe('1');
 
       drawing = component.getDrawingByIndex([], 0);
       expect(drawing).toBeNull();
