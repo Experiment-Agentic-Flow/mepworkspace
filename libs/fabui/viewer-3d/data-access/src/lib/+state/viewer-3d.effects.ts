@@ -72,7 +72,7 @@ export class Viewer3DEffects {
               this.viewer.unloadModel(action.modelId);
               break;
             case Viewer3DActions.fitToView.type:
-              this.viewer.fitToView(action.target);
+              this.viewer.fitToView(action.target, action.opts);
               break;
             case Viewer3DActions.fitToSelection.type:
               this.viewer.fitToSelection();

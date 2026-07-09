@@ -182,7 +182,15 @@ describe('Viewer3DEffects', () => {
       actions$.next(Viewer3DActions.fitToView({ target: 'm1' }));
 
       // Assert
-      expect(viewerService.fitToView).toHaveBeenCalledWith('m1');
+      expect(viewerService.fitToView).toHaveBeenCalledWith('m1', undefined);
+    });
+
+    it('should forward fitToView tightness opts to the service', () => {
+      // Act
+      actions$.next(Viewer3DActions.fitToView({ target: 'm1', opts: { tightness: 2 } }));
+
+      // Assert
+      expect(viewerService.fitToView).toHaveBeenCalledWith('m1', { tightness: 2 });
     });
 
     it('should call fitToSelection when fitToSelection action is dispatched', () => {

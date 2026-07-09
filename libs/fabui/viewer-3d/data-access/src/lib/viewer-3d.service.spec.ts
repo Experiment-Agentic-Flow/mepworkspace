@@ -608,12 +608,17 @@ describe('Viewer3DService', () => {
 
     it('fitToView() with a modelId should call controller.fitToView with that modelId', () => {
       service.fitToView('m1');
-      expect(controller.fitToView).toHaveBeenCalledWith('m1');
+      expect(controller.fitToView).toHaveBeenCalledWith('m1', undefined);
+    });
+
+    it('fitToView() should forward tightness opts to the controller', () => {
+      service.fitToView('m1', { tightness: 2 });
+      expect(controller.fitToView).toHaveBeenCalledWith('m1', { tightness: 2 });
     });
 
     it('fitToView() with no argument should call controller.fitToView with undefined', () => {
       service.fitToView();
-      expect(controller.fitToView).toHaveBeenCalledWith(undefined);
+      expect(controller.fitToView).toHaveBeenCalledWith(undefined, undefined);
     });
 
     it('fitToSelection() should call controller.fitToSelection', () => {

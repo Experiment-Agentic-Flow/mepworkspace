@@ -236,8 +236,12 @@ export interface Fab3DViewerController {
    *   - a whole model     -> pass a modelId string
    *   - a set of entities -> pass Fab3DEntityRef[]
    *   - everything loaded -> pass nothing
+   * `opts.tightness` scales the fit padding (remote default 1.15; larger moves
+   * the camera closer / pads less). Honored for model and entity targets;
+   * ignored by the fit-everything form (the engine's no-target fit takes no
+   * options).
    */
-  fitToView(target?: Fab3DModelId | Fab3DEntityRef[]): Promise<void>;
+  fitToView(target?: Fab3DModelId | Fab3DEntityRef[], opts?: { tightness?: number }): Promise<void>;
   /** Fit the camera to the current selection. */
   fitToSelection(): Promise<void>;
 

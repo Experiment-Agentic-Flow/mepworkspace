@@ -348,16 +348,26 @@ describe('FederatedViewerPortService', () => {
 
     it('fitToView handles model id, composite ids, and no target', () => {
       port.fitToView('m1');
-      expect(facade.fitToView).toHaveBeenLastCalledWith('m1');
+      expect(facade.fitToView).toHaveBeenLastCalledWith('m1', undefined);
 
       port.fitToView(['m1.trb-g1']);
-      expect(facade.fitToView).toHaveBeenLastCalledWith([{ modelId: 'm1', guids: ['g1'] }]);
+      expect(facade.fitToView).toHaveBeenLastCalledWith([{ modelId: 'm1', guids: ['g1'] }], undefined);
 
       port.fitToView([]);
       expect(facade.fitToView).toHaveBeenLastCalledWith();
 
       port.fitToView();
       expect(facade.fitToView).toHaveBeenLastCalledWith();
+    });
+
+    it('fitToView forwards tightness opts for model and entity targets', () => {
+      port.fitToView('m1', { tightness: 2 });
+      expect(facade.fitToView).toHaveBeenLastCalledWith('m1', { tightness: 2 });
+
+      port.fitToView(['m1.trb-g1'], { tightness: 1.5 });
+      expect(facade.fitToView).toHaveBeenLastCalledWith([{ modelId: 'm1', guids: ['g1'] }], {
+        tightness: 1.5,
+      });
     });
   });
 
