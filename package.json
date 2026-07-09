@@ -37,7 +37,6 @@
   },
   "private": true,
   "dependencies": {
-    "@ag-ui/client": "0.0.52",
     "@angular/animations": "21.2.13",
     "@angular/cdk": "21.2.12",
     "@angular/common": "21.2.13",
