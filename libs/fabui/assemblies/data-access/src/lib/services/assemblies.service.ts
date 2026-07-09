@@ -9,15 +9,15 @@ import {
   IPatchAssemblyRequest,
   ISearchAssembliesRequest,
   PaginationMetadata,
-} from '@hcworkspace/fabui/assemblies/model';
+} from '@hcworkspace/fabui/assemblies/models';
 import { Observable } from 'rxjs';
 import { AssembliesDataAccessConfig } from '../config/assemblies.config';
 
-// ─── Assembly keyword search fields (per Swagger spec) ───────────────────────
+// Assembly keyword search fields (per Swagger spec).
 
 const ASSEMBLY_KEYWORD_FIELDS = ['domain', 'name', 'prefix', 'project.name', 'source', 'status'] as const;
 
-// ─── API request types matching Corsa SearchAssembliesRequest schema ──────────
+// API request types matching Corsa SearchAssembliesRequest schema.
 
 interface ApiKeywordSearch {
   value: string;
@@ -53,7 +53,7 @@ interface ApiSearchAssembliesRequest {
   sort?: ApiSortField[] | null;
 }
 
-// ─── Service ─────────────────────────────────────────────────────────────────
+// Service.
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesService {
@@ -114,7 +114,7 @@ export class AssembliesService {
     return this.httpClient.delete<void>(`${this.dataAccessConfig.corsaApiUrl}/assembly/${id}`, options);
   }
 
-  // ─── Private helpers ───────────────────────────────────────────────────────
+  // Private helpers.
 
   private toApiSearchRequest(request: ISearchAssembliesRequest): ApiSearchAssembliesRequest {
     const conditions: ApiFilterElement[] = [];

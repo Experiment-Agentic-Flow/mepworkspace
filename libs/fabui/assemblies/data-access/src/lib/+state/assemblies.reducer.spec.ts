@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { IAssembly } from '@hcworkspace/fabui/assemblies/model';
+import { IAssembly } from '@hcworkspace/fabui/assemblies/models';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, assembliesReducer, initialState } from './assemblies.reducer';
 
@@ -29,7 +29,7 @@ describe('assembliesReducer', () => {
     expect(state).toEqual(initialState);
   });
 
-  // ─── Load assemblies ───────────────────────────────────────────────────────
+  // â”€â”€â”€ Load assemblies â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should set loading on loadAssemblies', () => {
     const state = assembliesReducer(
       initialState,
@@ -61,7 +61,7 @@ describe('assembliesReducer', () => {
     expect(state.error).toBe('boom');
   });
 
-  // ─── Get single ──────────────────────────────────────────────────────────
+  // â”€â”€â”€ Get single â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should set loading on getAssembly', () => {
     const state = assembliesReducer(initialState, AssembliesActions.getAssembly({ id: 'asm-1' }));
     expect(state.loading).toBe(true);
@@ -114,7 +114,7 @@ describe('assembliesReducer', () => {
     expect(state.assemblies.length).toBe(1);
   });
 
-  // ─── Create ───────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Create â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should set loading and clear createSuccess on createAssembly', () => {
     const state = assembliesReducer(
       { ...initialState, createSuccess: createAssembly() },
@@ -141,7 +141,7 @@ describe('assembliesReducer', () => {
     expect(state.loading).toBe(false);
   });
 
-  // ─── Update ───────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Update â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should set loading and clear updateSuccess on updateAssembly', () => {
     const state = assembliesReducer(
       { ...initialState, updateSuccess: createAssembly() },
@@ -168,7 +168,7 @@ describe('assembliesReducer', () => {
     expect(state.updateSuccess).toEqual(updated);
   });
 
-  // ─── Delete ───────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Delete â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should set loading and clear deleteSuccess on deleteAssembly', () => {
     const state = assembliesReducer(
       { ...initialState, deleteSuccess: 'old-id' },
@@ -195,7 +195,7 @@ describe('assembliesReducer', () => {
     expect(state.deleteSuccess).toBe('asm-1');
   });
 
-  // ─── Selection / mode ─────────────────────────────────────────────────────
+  // â”€â”€â”€ Selection / mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should set isCreationMode on enterCreationMode', () => {
     const state = assembliesReducer(initialState, AssembliesActions.enterCreationMode());
     expect(state.isCreationMode).toBe(true);
@@ -266,7 +266,7 @@ describe('assembliesReducer', () => {
     expect(state.selectedPartIds).toEqual([]);
   });
 
-  // ─── Viewer ───────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Viewer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should set activeAssemblyId on setActiveAssembly', () => {
     const state = assembliesReducer(initialState, AssembliesActions.setActiveAssembly({ assemblyId: 'asm-3' }));
     expect(state.activeAssemblyId).toBe('asm-3');
@@ -279,7 +279,7 @@ describe('assembliesReducer', () => {
     expect(state2.showBoundingBox).toBe(false);
   });
 
-  // ─── Settings ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should set colorizeEnabled on setColorizeEnabled', () => {
     const state = assembliesReducer(initialState, AssembliesActions.setColorizeEnabled({ enabled: true }));
     expect(state.colorizeEnabled).toBe(true);
@@ -295,7 +295,7 @@ describe('assembliesReducer', () => {
     expect(state.selectionMode).toBe('parts');
   });
 
-  // ─── Lifecycle ────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should update searchTerm on setSearchTerm', () => {
     const state = assembliesReducer(initialState, AssembliesActions.setSearchTerm({ searchTerm: 'pipe' }));
     expect(state.searchTerm).toBe('pipe');

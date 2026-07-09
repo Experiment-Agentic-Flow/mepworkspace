@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { IAssembly } from '@hcworkspace/fabui/assemblies/model';
+import { IAssembly } from '@hcworkspace/fabui/assemblies/models';
 import { AssembliesState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 

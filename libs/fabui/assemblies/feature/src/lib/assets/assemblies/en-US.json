@@ -49,7 +49,7 @@
   },
   "delete": {
     "modalTitle": "Delete Assembly",
-    "confirmMessage": "Are you sure you want to delete {{name}}? This action cannot be undone. All {{count}} parts will be returned to the unassembled state.",
+    "confirmMessage": "Are you sure you want to delete {{name}}? This action cannot be undone.\nAll {{count}} parts will be returned to the unassembled state.",
     "cancelButton": "Cancel",
     "deleteButton": "Delete"
   },

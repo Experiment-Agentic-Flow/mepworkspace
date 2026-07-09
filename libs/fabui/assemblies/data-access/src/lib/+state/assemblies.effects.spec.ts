@@ -5,7 +5,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { ReplaySubject, firstValueFrom, of, throwError, toArray } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { IAssembly, IAssemblyCreationDefaults } from '@hcworkspace/fabui/assemblies/model';
+import { IAssembly, IAssemblyCreationDefaults } from '@hcworkspace/fabui/assemblies/models';
 import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import { AssembliesService } from '../services/assemblies.service';
 import * as AssembliesActions from './assemblies.actions';
@@ -74,7 +74,7 @@ describe('AssembliesEffects', () => {
     effects = TestBed.inject(AssembliesEffects);
   });
 
-  // ─── loadAssemblies$ ──────────────────────────────────────────────────────
+  // â”€â”€â”€ loadAssemblies$ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should dispatch loadAssembliesSuccess on service success', async () => {
     assembliesService.searchAssemblies.mockReturnValue(
       of({ data: [mockAssembly], pagination: { pageIndex: 0, pageSize: 10, totalItems: 1 } })
@@ -135,7 +135,7 @@ describe('AssembliesEffects', () => {
     );
   });
 
-  // ─── getAssembly$ ─────────────────────────────────────────────────────────
+  // â”€â”€â”€ getAssembly$ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should dispatch getAssemblySuccess on service success', async () => {
     assembliesService.getAssembly.mockReturnValue(of(mockAssembly));
 
@@ -154,7 +154,7 @@ describe('AssembliesEffects', () => {
     expect(result).toEqual(AssembliesActions.getAssemblyFailure({ error: 'Not found' }));
   });
 
-  // ─── getCreationDefaults$ ────────────────────────────────────────────────
+  // â”€â”€â”€ getCreationDefaults$ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should dispatch getCreationDefaultsSuccess on service success', async () => {
     assembliesService.getCreationDefaults.mockReturnValue(of(mockDefaults));
 
@@ -173,7 +173,7 @@ describe('AssembliesEffects', () => {
     expect(result).toEqual(AssembliesActions.getCreationDefaultsFailure({ error: 'Service down' }));
   });
 
-  // ─── createAssembly$ ──────────────────────────────────────────────────────
+  // â”€â”€â”€ createAssembly$ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should dispatch createAssemblySuccess on service success', async () => {
     assembliesService.createAssembly.mockReturnValue(of(mockAssembly));
 
@@ -200,7 +200,7 @@ describe('AssembliesEffects', () => {
     expect(result).toEqual(AssembliesActions.createAssemblyFailure({ error: 'Conflict' }));
   });
 
-  // ─── updateAssembly$ ──────────────────────────────────────────────────────
+  // â”€â”€â”€ updateAssembly$ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should dispatch updateAssemblySuccess on service success', async () => {
     const updated = { ...mockAssembly, color: '#00ff00' };
     assembliesService.patchAssembly.mockReturnValue(of(updated));
@@ -230,7 +230,7 @@ describe('AssembliesEffects', () => {
     expect(result).toEqual(AssembliesActions.updateAssemblyFailure({ error: 'Patch failed' }));
   });
 
-  // ─── deleteAssembly$ ──────────────────────────────────────────────────────
+  // â”€â”€â”€ deleteAssembly$ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should dispatch deleteAssemblySuccess on service success', async () => {
     assembliesService.deleteAssembly.mockReturnValue(of(undefined));
 
@@ -249,7 +249,7 @@ describe('AssembliesEffects', () => {
     expect(result).toEqual(AssembliesActions.deleteAssemblyFailure({ error: 'Delete failed' }));
   });
 
-  // ─── initAssembliesSettings$ ──────────────────────────────────────────────
+  // â”€â”€â”€ initAssembliesSettings$ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should dispatch setColorizeEnabled, setTagsEnabled, setSelectionMode with defaults when nothing stored', async () => {
     webStorageService.get.mockReturnValue(undefined);
 
@@ -275,7 +275,7 @@ describe('AssembliesEffects', () => {
     expect(results).toContainEqual(AssembliesActions.setSelectionMode({ mode: 'parts' }));
   });
 
-  // ─── persistSettings$ ────────────────────────────────────────────────────
+  // â”€â”€â”€ persistSettings$ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   it('should write colorizeEnabled to WebStorageService', async () => {
     actions$.next(AssembliesActions.setColorizeEnabled({ enabled: true }));
     await firstValueFrom(effects.persistSettings$);
