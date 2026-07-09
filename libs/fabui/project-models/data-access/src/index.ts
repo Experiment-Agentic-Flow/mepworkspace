@@ -1,6 +1,5 @@
 export { ProjectModelsDataAccessConfig } from './lib/config/project-models.config';
 export { ProjectModelsService } from './lib/services/project-models.service';
-export { NewModelScanService, NewModelScanState } from './lib/services/new-model-scan.service';
 export { provideProjectModelsState } from './lib/+state/project-models.providers';
 export { FabricationModelsStore, OtherModelsStore } from './lib/stores/project-models-list.store';
 export * from './lib/+state/project-models.actions';
