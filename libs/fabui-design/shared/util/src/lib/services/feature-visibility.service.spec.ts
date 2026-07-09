@@ -719,7 +719,6 @@ describe('FeatureVisibilityService', () => {
       const prefs = service.activePreferences();
       expect(prefs.projectDataSource).toBe('mock');
       expect(prefs.extraMockProjects).toBe(true);
-      expect(prefs.viewerMode).toBe('tarball');
     });
 
     it('should return specific preference via getActivePreference', () => {
@@ -728,7 +727,6 @@ describe('FeatureVisibilityService', () => {
       service.applyPreset('may26-shareout');
       expect(service.getActivePreference('projectDataSource')).toBe('mock');
       expect(service.getActivePreference('extraMockProjects')).toBe(false);
-      expect(service.getActivePreference('viewerMode')).toBe('tarball');
     });
 
     it('should persist preferences to localStorage when applying a preset', () => {
@@ -737,7 +735,6 @@ describe('FeatureVisibilityService', () => {
       service.applyPreset('internal-all');
       expect(localStorage.getItem('fabui-sandbox-mock-data-mode')).toBe('true');
       expect(localStorage.getItem('fabui-extra-mock-projects')).toBe('true');
-      expect(localStorage.getItem('fabui-viewer-mode')).toBe('tarball');
     });
 
     it('should update preset preferences independently', () => {
@@ -765,12 +762,10 @@ describe('FeatureVisibilityService', () => {
       if (!service.canUseLocalOverrides) return;
       localStorage.setItem('fabui-sandbox-mock-data-mode', 'false');
       localStorage.setItem('fabui-extra-mock-projects', 'true');
-      localStorage.setItem('fabui-viewer-mode', 'iframe');
       service.saveCurrentStateToPreset('developer-default');
       const preset = service.presets().find((p) => p.id === 'developer-default');
       expect(preset?.preferences?.projectDataSource).toBe('live');
       expect(preset?.preferences?.extraMockProjects).toBe(true);
-      expect(preset?.preferences?.viewerMode).toBe('iframe');
     });
 
     it('should preserve preferences when loading preset definitions from localStorage', () => {
@@ -778,7 +773,7 @@ describe('FeatureVisibilityService', () => {
         {
           id: 'developer-default',
           overrides: {},
-          preferences: { projectDataSource: 'live', viewerMode: 'iframe' },
+          preferences: { projectDataSource: 'live' },
         },
       ];
       localStorage.setItem('fabui_feature_visibility_preset_definitions', JSON.stringify(storedPresets));
@@ -786,15 +781,16 @@ describe('FeatureVisibilityService', () => {
       if (!service.canUseLocalOverrides) return;
       const preset = service.presets().find((p) => p.id === 'developer-default');
       expect(preset?.preferences?.projectDataSource).toBe('live');
-      expect(preset?.preferences?.viewerMode).toBe('iframe');
     });
 
     it('should ignore invalid preference values from localStorage', () => {
+      // viewerMode was a preference until the FAB-611 §8.4 decommission; a
+      // stale stored value must be dropped like any other unknown field.
       const storedPresets = [
         {
           id: 'developer-default',
           overrides: {},
-          preferences: { projectDataSource: 'invalid', extraMockProjects: 'notbool', viewerMode: 99 },
+          preferences: { projectDataSource: 'invalid', extraMockProjects: 'notbool', viewerMode: 'tarball' },
         },
       ];
       localStorage.setItem('fabui_feature_visibility_preset_definitions', JSON.stringify(storedPresets));
@@ -803,7 +799,7 @@ describe('FeatureVisibilityService', () => {
       const preset = service.presets().find((p) => p.id === 'developer-default');
       expect(preset?.preferences?.projectDataSource).toBe('mock');
       expect(preset?.preferences?.extraMockProjects).toBe(false);
-      expect(preset?.preferences?.viewerMode).toBe('tarball');
+      expect((preset?.preferences as Record<string, unknown> | undefined)?.['viewerMode']).toBeUndefined();
     });
 
     it('should handle missing preferences in stored presets gracefully', () => {
@@ -830,7 +826,7 @@ describe('FeatureVisibilityService', () => {
           id: 'custom-test',
           label: 'Custom Test',
           overrides: FLAG_DEFS.reduce((acc: Record<string, boolean>, d) => { acc[d.key] = true; return acc; }, {}),
-          preferences: { projectDataSource: 'live', viewerMode: 'iframe', extraMockProjects: true },
+          preferences: { projectDataSource: 'live', extraMockProjects: true },
         },
       ];
       localStorage.setItem('fabui_feature_visibility_preset_definitions', JSON.stringify(storedPresets));
@@ -838,7 +834,6 @@ describe('FeatureVisibilityService', () => {
       if (!service.canUseLocalOverrides) return;
       const preset = service.presets().find((p) => p.id === 'custom-test');
       expect(preset?.preferences?.projectDataSource).toBe('live');
-      expect(preset?.preferences?.viewerMode).toBe('iframe');
       expect(preset?.preferences?.extraMockProjects).toBe(true);
     });
 
@@ -849,7 +844,6 @@ describe('FeatureVisibilityService', () => {
       (service as any).persistPreferences(undefined);
       expect(localStorage.getItem('fabui-sandbox-mock-data-mode')).toBeNull();
       expect(localStorage.getItem('fabui-extra-mock-projects')).toBeNull();
-      expect(localStorage.getItem('fabui-viewer-mode')).toBeNull();
     });
 
     it('should read current preferences from storage for save-to-preset', () => {
@@ -857,11 +851,9 @@ describe('FeatureVisibilityService', () => {
       if (!service.canUseLocalOverrides) return;
       localStorage.setItem('fabui-sandbox-mock-data-mode', 'true');
       localStorage.setItem('fabui-extra-mock-projects', 'false');
-      localStorage.setItem('fabui-viewer-mode', 'tarball');
       const prefs = (service as any).readCurrentPreferencesFromStorage();
       expect(prefs.projectDataSource).toBe('mock');
       expect(prefs.extraMockProjects).toBe(false);
-      expect(prefs.viewerMode).toBe('tarball');
     });
 
     it('should not crash updatePresetPreferences when local overrides disabled', () => {
@@ -912,15 +904,6 @@ describe('FeatureVisibilityService', () => {
       (service as any).persistPreferences({ projectDataSource: 'live' });
       expect(localStorage.getItem('fabui-sandbox-mock-data-mode')).toBe('false');
       expect(localStorage.getItem('fabui-extra-mock-projects')).toBeNull();
-      expect(localStorage.getItem('fabui-viewer-mode')).toBeNull();
-    });
-
-    it('should persist iframe viewer mode correctly', () => {
-      service = createService();
-      if (!service.canUseLocalOverrides) return;
-      localStorage.clear();
-      (service as any).persistPreferences({ viewerMode: 'iframe' });
-      expect(localStorage.getItem('fabui-viewer-mode')).toBe('iframe');
     });
 
     it('should create preset with preferences', () => {
@@ -942,8 +925,8 @@ describe('FeatureVisibilityService', () => {
       if (!service.canUseLocalOverrides) return;
       service.applyPreset('developer-default');
       localStorage.clear();
-      service.updatePresetPreferences('developer-default', { viewerMode: 'iframe', extraMockProjects: true });
-      expect(localStorage.getItem('fabui-viewer-mode')).toBe('iframe');
+      service.updatePresetPreferences('developer-default', { projectDataSource: 'live', extraMockProjects: true });
+      expect(localStorage.getItem('fabui-sandbox-mock-data-mode')).toBe('false');
       expect(localStorage.getItem('fabui-extra-mock-projects')).toBe('true');
     });
 
@@ -952,8 +935,8 @@ describe('FeatureVisibilityService', () => {
       if (!service.canUseLocalOverrides) return;
       service.applyPreset('developer-default');
       localStorage.clear();
-      service.updatePresetPreferences('internal-all', { viewerMode: 'iframe' });
-      expect(localStorage.getItem('fabui-viewer-mode')).toBeNull();
+      service.updatePresetPreferences('internal-all', { projectDataSource: 'live' });
+      expect(localStorage.getItem('fabui-sandbox-mock-data-mode')).toBeNull();
     });
   });
 
@@ -971,7 +954,7 @@ describe('FeatureVisibilityService', () => {
     });
 
     it('should round-trip deployment preferences through encoding', () => {
-      const preferences = { projectDataSource: 'live' as const, extraMockProjects: true, viewerMode: 'iframe' as const };
+      const preferences = { projectDataSource: 'live' as const, extraMockProjects: true };
       const encoded = encodeFeatureVisibilityPreferences(preferences);
       expect(encoded).toBeTruthy();
       expect(decodeFeatureVisibilityPreferences(encoded!)).toEqual(preferences);
@@ -1173,7 +1156,6 @@ describe('FeatureVisibilityService', () => {
       const encodedPrefs = encodeFeatureVisibilityPreferences({
         projectDataSource: 'live',
         extraMockProjects: true,
-        viewerMode: 'iframe',
       });
       expect(encodedPrefs).toBeTruthy();
 
@@ -1184,7 +1166,6 @@ describe('FeatureVisibilityService', () => {
 
       expect(window.localStorage.getItem('fabui-sandbox-mock-data-mode')).toBe('false');
       expect(window.localStorage.getItem('fabui-extra-mock-projects')).toBe('true');
-      expect(window.localStorage.getItem('fabui-viewer-mode')).toBe('iframe');
     });
   });
 });

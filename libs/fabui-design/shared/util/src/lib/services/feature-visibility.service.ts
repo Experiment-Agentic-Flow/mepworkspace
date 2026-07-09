@@ -79,7 +79,6 @@ export type FeatureFlagKey =
   | 'settingsDevPreferences'
   | 'settingsProjectDataSource'
   | 'settingsExtraMockProjects'
-  | 'settingsViewerMode'
   | 'settingsShopFloorMode'
   | 'settingsProfile'
   | 'settingsPreferences'
@@ -208,7 +207,6 @@ const FLAG_DEPENDENCIES: Partial<Record<FeatureFlagKey, FeatureFlagKey>> = {
   settingsDevPreferences: 'settingsPage',
   settingsProjectDataSource: 'settingsDevPreferences',
   settingsExtraMockProjects: 'settingsDevPreferences',
-  settingsViewerMode: 'settingsDevPreferences',
   settingsShopFloorMode: 'settingsDevPreferences',
   settingsBackupRecovery: 'settingsPage',
 
@@ -352,7 +350,6 @@ export const FLAG_DEFS: readonly FeatureFlagDefinition[] = [
   { key: 'settingsDevPreferences', label: 'Settings — Dev Preferences', description: 'Shows the developer-only preferences section in Settings.', external: false },
   { key: 'settingsProjectDataSource', label: 'Settings — Project Data Source', description: 'Shows the toggle to switch between mock and live project data in Preferences.', external: false },
   { key: 'settingsExtraMockProjects', label: 'Settings — Extra Mock Projects', description: 'Shows the toggle to load additional mock projects in Preferences.', external: false },
-  { key: 'settingsViewerMode', label: 'Settings — Viewer Mode', description: 'Shows the viewer mode selector toggle in Preferences.', external: false },
   { key: 'settingsShopFloorMode', label: 'Settings — Shop Floor Mode', description: 'Shows the shop floor quick-action mode toggle in Preferences.', external: false },
   { key: 'settingsNotifications', label: 'Settings — Notifications', description: 'Shows the Notifications page in Settings.', external: false },
   { key: 'settingsSecurity', label: 'Settings — Security', description: 'Shows the Security page in Settings.', external: false },
@@ -389,18 +386,20 @@ export type FeatureVisibilityPresetId = string;
 
 export type ProjectDataSource = 'mock' | 'live';
 /**
- * 3D viewer implementation in use:
- *  - 'tarball'   — bundled `<tc-fab-viewer-3d>` from the @trimble/fab-3d-viewer tgz
- *  - 'iframe'    — postMessage bridge to an iframed viewer host
- *  - 'federated' — module-federation `<trb-fab-3d-viewer>` via the shared
- *                  @hcworkspace/fabui/viewer3D/data-access integration
+ * 3D viewer implementation. Since the §8.4 decommission (FAB-611) the ONLY
+ * active mode is 'federated' (module-federation `<trb-fab-3d-viewer>` via the
+ * shared @hcworkspace/fabui/viewer3D/data-access integration); the mode is no
+ * longer a user preference. The legacy literals remain solely so the
+ * not-yet-deleted tarball/iframe code branches keep compiling until their
+ * removal phases land:
+ *  - 'tarball' — bundled `<tc-fab-viewer-3d>` from the @trimble/fab-3d-viewer tgz (REMOVAL PENDING)
+ *  - 'iframe'  — postMessage bridge to an iframed viewer host (REMOVAL PENDING)
  */
 export type ViewerMode = 'iframe' | 'tarball' | 'federated';
 
 export interface DeploymentPreferences {
   projectDataSource?: ProjectDataSource;
   extraMockProjects?: boolean;
-  viewerMode?: ViewerMode;
 }
 
 export interface FeatureVisibilityPreset {
@@ -446,7 +445,6 @@ const buildPresetFlagsFromVisibleSet = (visibleFlags: ReadonlySet<FeatureFlagKey
 
 
 const VALID_DATA_SOURCES: ReadonlySet<string> = new Set(['mock', 'live']);
-const VALID_VIEWER_MODES: ReadonlySet<string> = new Set(['iframe', 'tarball', 'federated']);
 
 function sanitizePreferences(raw: unknown): DeploymentPreferences | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
@@ -457,9 +455,6 @@ function sanitizePreferences(raw: unknown): DeploymentPreferences | undefined {
   }
   if (typeof obj['extraMockProjects'] === 'boolean') {
     result.extraMockProjects = obj['extraMockProjects'];
-  }
-  if (typeof obj['viewerMode'] === 'string' && VALID_VIEWER_MODES.has(obj['viewerMode'])) {
-    result.viewerMode = obj['viewerMode'] as ViewerMode;
   }
   return Object.keys(result).length > 0 ? result : undefined;
 }
@@ -710,7 +705,6 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'settingsShopSetup',
   'settingsShopStructure',
   'settingsStandards',
-  'settingsViewerMode',
   'settingsWorkflows',
   'viewer3d',
   'viewerAppearanceTab',
@@ -811,7 +805,6 @@ const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'settingsTrimbleConnect',
   'settingsUsers',
   'settingsUsersRoles',
-  'settingsViewerMode',
   'settingsWorkflows',
   'shopFloor',
   'shopFloorFiltersPanel',
@@ -916,21 +909,21 @@ const PRESETS: readonly FeatureVisibilityPreset[] = [
     label: 'Internal All',
     description: 'Show every feature flag for internal design and development.',
     overrides: buildPresetFlagsFromVisibleSet(INTERNAL_ALL_VISIBLE_FLAGS),
-    preferences: { projectDataSource: 'mock', extraMockProjects: true, viewerMode: 'tarball' },
+    preferences: { projectDataSource: 'mock', extraMockProjects: true },
   },
   {
     id: 'may26-shareout',
     label: 'May26 Shareout',
     description: 'Curated preset for the May 26 shareout.',
     overrides: buildPresetFlagsFromVisibleSet(MAY26_VISIBLE_FLAGS),
-    preferences: { projectDataSource: 'mock', extraMockProjects: false, viewerMode: 'tarball' },
+    preferences: { projectDataSource: 'mock', extraMockProjects: false },
   },
   {
     id: 'developer-default',
     label: 'Developer Default',
     description: 'Daily internal baseline while preserving advanced controls and WIP routing.',
     overrides: buildPresetFlagsFromVisibleSet(DEVELOPER_DEFAULT_VISIBLE_FLAGS),
-    preferences: { projectDataSource: 'mock', extraMockProjects: false, viewerMode: 'tarball' },
+    preferences: { projectDataSource: 'mock', extraMockProjects: false },
   },
   {
     id: 'may26-shareout-copy',
@@ -1589,11 +1582,9 @@ export class FeatureVisibilityService {
     if (typeof window === 'undefined') return {};
     const mockMode = window.localStorage.getItem(STORAGE_KEYS.mockDataMode);
     const extraMock = window.localStorage.getItem(STORAGE_KEYS.extraMockProjects);
-    const viewer = window.localStorage.getItem(STORAGE_KEYS.viewerMode);
     return {
       projectDataSource: mockMode === 'false' ? 'live' : 'mock',
       extraMockProjects: extraMock === 'true',
-      viewerMode: viewer !== null && VALID_VIEWER_MODES.has(viewer) ? (viewer as ViewerMode) : 'tarball',
     };
   }
 
@@ -1605,9 +1596,6 @@ export class FeatureVisibilityService {
     }
     if (prefs.extraMockProjects !== undefined) {
       window.localStorage.setItem(STORAGE_KEYS.extraMockProjects, String(prefs.extraMockProjects));
-    }
-    if (prefs.viewerMode !== undefined) {
-      window.localStorage.setItem(STORAGE_KEYS.viewerMode, prefs.viewerMode);
     }
   }
 
