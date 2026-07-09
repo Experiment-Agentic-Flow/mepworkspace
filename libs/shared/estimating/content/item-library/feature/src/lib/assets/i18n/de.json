@@ -96,7 +96,8 @@
     },
     "netPrice": {
       "caption": "Net Preis",
-      "minRangeError": "Net price must be a number greater than or equal to 0.00"
+      "minRangeError": "Net price must be a number greater than or equal to 0.00",
+      "netPriceDiscountMultiplierRange": "Net price must be a number between 0.00 and {{maxNetPrice}} to ensure the discount multiplier remains at 10 or below"
     },
     "laborHours": {
       "caption": "Labour 1",

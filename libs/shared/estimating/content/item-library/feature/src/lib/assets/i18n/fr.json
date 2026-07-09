@@ -96,7 +96,8 @@
     },
     "netPrice": {
       "caption": "Prix net",
-      "minRangeError": "Prix net défini doit être un nombre supérieur ou égal à 0.00"
+      "minRangeError": "Le prix net doit être un nombre supérieur ou égal à 0,00",
+      "netPriceDiscountMultiplierRange": "Le prix net doit être un nombre compris entre 0,00 et {{maxNetPrice}} pour garantir que le coefficient multiplicateur de remise reste inférieur ou égal à 10."
     },
     "laborHours": {
       "caption": "Travail 1",
