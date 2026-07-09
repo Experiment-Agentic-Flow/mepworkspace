@@ -34,7 +34,9 @@ UI surface used by this test:
 
 - **Assembly takeoff side panel** (`#assemblyTakeoffPanel`).
   - For a **count-only** assembly, `<mep-takeoff-measure>` mounts with
-    `isMeasureTypeVisible="false"`, so BOTH inputs are rendered in the DOM.
+    `isMeasureTypeVisible="false"` (a plain HTML string attribute, not an
+    Angular property binding — the component reads it via `@Input()` as a
+    string and coerces to boolean internally), so BOTH inputs are rendered in the DOM.
     However the length `dx-number-box` has its form control **disabled**
     (`isLengthDisabled = true` for a count-based `assemblyType`), so only
     the count input is filled. The test does NOT call `fillLength` — the
@@ -92,6 +94,15 @@ Same as HON-38340 / HON-38341. Additionally:
 
 **Steps**
 
+> **Step-numbering note:** This spec lists 13 steps; `runAssemblyTakeoffFlow`
+> in `assembly-takeoff-helpers.ts` documents 11 JSDoc steps. The difference is
+> intentional: the helper collapses spec steps 1–2 (navigate + double-click)
+> into a single JSDoc step and treats the audit-trail baseline capture (step 3
+> here) as its own JSDoc step 3. Steps 6–9 in the spec map to JSDoc steps 6–7
+> (search/select/takeoff and fill). The listener registration (step 10 here) is
+> JSDoc step 8. Steps 11–13 map to JSDoc steps 9–11 (commit, panel close,
+> audit trail).
+
 1. Navigate to `/all-estimates` and wait for the seeded Estimate's row.
 2. Double-click the estimate (lands on `/estimate-takeoff`).
 3. Capture the audit-trail row count baseline (temporary tab switch to the
@@ -99,19 +110,23 @@ Same as HON-38340 / HON-38341. Additionally:
 4. Click the **Assemblies** tab (`#assembliesTakeoff`).
 5. Verify (and if necessary explicitly select) **Trimble Assemblies** in the
    provider dropdown.
-6. Register a `page.waitForResponse(...)` listener for
-   `POST /estimatelineitem/v1/<estimateId>/assemblies/create` **before** the
-   subsequent Commit click — HON-38228 race-prevention pattern.
-7. Type `1 x 15A S/P Switch (1/2" EMT)` into the search input
+6. Type `1 x 15A S/P Switch (1/2" EMT)` into the search input
    (`#contentSearchInput`) and click **Search** (`#btnSearch`).
-8. Select the result row via
-   `selectResultByDescription('1 x 15A S/P Switch (1/2" EMT)')` and wait for
-   the **Takeoff** button to become enabled.
-9. Click **Takeoff**. The assembly takeoff panel opens with the count input
+7. Select the result row via
+   `selectResultByDescription('1 x 15A S/P Switch (1/2" EMT)')`. The
+   **Takeoff** button becomes enabled automatically once a row is selected
+   (`clickTakeoff()` asserts `toBeEnabled` internally before clicking).
+8. Click **Takeoff**. The assembly takeoff panel opens with the count input
    visible and enabled; the length input is visible but **disabled** (this is
    a count-only assembly).
-10. Fill **Count** (`[data-test-input="count"]`) with `5`. The length input
-    is not filled — it is disabled for this assembly type.
+9. Fill **Count** (`[data-test-input="count"]`) with `5`. The length input
+   is not filled — it is disabled for this assembly type.
+10. Register a `page.waitForResponse(...)` listener for
+    `POST /estimatelineitem/v1/<estimateId>/assemblies/create` — HON-38228
+    race-prevention pattern. The listener is registered here, immediately
+    before Commit, so that steps 6–9 (search, select, takeoff, fill) do not
+    erode the 60 s timeout. The `/assemblies/create` POST is only dispatched
+    by the Commit click itself, so this is the earliest safe registration point.
 11. Click **Commit** (`#submitButton` scoped to `#assemblyTakeoffPanel`).
     Capture the response: stash the parent id and all child ids via
     `lineItemCleanup.stashIds`.
@@ -132,7 +147,7 @@ Same as HON-38340 / HON-38341. Additionally:
   | Column      | Expected value | Why                                                      |
   |-------------|----------------|----------------------------------------------------------|
   | `length`    | `0`            | Empty cell normalised to 0 — no length for count-only.   |
-  | `count`     | `5`            | Count typed in step 10.                                  |
+  | `count`     | `5`            | Count typed in step 9.                                   |
   | `origin`    | `Manual`       | No graphical takeoff. Mirrors HON-38253 / HON-38322.     |
   | `drawingId` | `No drawing`   | No drawing linked.                                       |
 
