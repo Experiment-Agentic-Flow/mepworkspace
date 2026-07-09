@@ -364,6 +364,7 @@ export class SearchTextPopupComponent {
 
     this.searchAborted = false;
     this.isSearchingAllDrawings.set(true);
+    /* istanbul ignore if -- temporary mock for testing extraction flow */
     if (this.isReindexSimulationQuery(query)) {
       void this.searchAllDrawingsWithReindexMock(query);
       return;
@@ -372,6 +373,7 @@ export class SearchTextPopupComponent {
     this.allDrawingsSearchTrigger$.next(query);
   }
 
+  /* istanbul ignore next -- temporary mock for testing extraction flow until backend supports batch extraction */
   private async searchAllDrawingsWithReindexMock(query: string): Promise<void> {
     const searchableDrawings = this.allActiveDrawings().filter((d) => d.isDigitalDrawing && !!d.pngPath);
 
@@ -476,6 +478,7 @@ export class SearchTextPopupComponent {
     this.isAllDrawingsDropdownOpen.set(true);
   }
 
+  /* istanbul ignore next -- temporary mock helper */
   private isReindexSimulationQuery(query: string): boolean {
     return query.toLowerCase().includes('reindex');
   }
@@ -497,6 +500,7 @@ export class SearchTextPopupComponent {
   }
 
   /** Clear dev/test simulation flags (sessionStorage) so extraction can be re-triggered on next search. */
+  /* istanbul ignore next -- temporary mock cleanup */
   private clearReindexSimulationFlags(): void {
     const keys = Object.keys(sessionStorage);
     for (const key of keys) {
