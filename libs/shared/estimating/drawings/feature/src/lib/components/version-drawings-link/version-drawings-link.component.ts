@@ -178,6 +178,9 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   getDrawingByIndex(drawings: Drawing[], index: number): Drawing {
     let drawing: Drawing = null;
     if (drawings.length) {
+      if (index < 0) {
+        index = 0;
+      }
       // if off the end, pick the last
       if (index >= drawings.length) {
         index = drawings.length - 1;
