@@ -1,5 +1,5 @@
 import { PipeTransform, Pipe } from '@angular/core';
-import { StatusEnum } from '@hcworkspace/admin-assist-portal/branch-search/feature';
+import { StatusEnum } from '../enums/status.enum';
 
 @Pipe({ name: 'companyStatusBadge', standalone: false })
 export class CompanyStatusFormatPipe implements PipeTransform {

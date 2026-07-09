@@ -1,21 +1,437 @@
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { BulkEditDistributionBoardComponent } from './bulkedit-distributionboard.component';
 
 describe('BulkEditDistributionBoardComponent', () => {
   let component: BulkEditDistributionBoardComponent;
   let fixture: ComponentFixture<BulkEditDistributionBoardComponent>;
+  let bulkDistributionBoardsSignal: WritableSignal<any[]>;
+  let distributionBoardRowOptionsSignal: WritableSignal<Record<string, any>>;
+  let filterProviderMock: Pick<BulkEditFilterProviderService, 'filter$' | 'requestFilter' | 'shouldWaitForFilter'>;
+  let mockParamMap: { get: jest.Mock };
+  let shouldWaitForFilter: boolean;
+  let registeredApplyHandler: () => Promise<void>;
+
+  const bulkEditFacadeMock = {
+    bulkDistributionBoardsSignal: signal<any[]>([]),
+    bulkDistributionBoardsLoadedSignal: signal(false),
+    distributionBoardRowOptionsSignal: signal<Record<string, any>>({}),
+    isWaitingForFilterSignal: signal(false),
+    extraColumnsSignal: signal<any[]>([]),
+    extraColumnsValuesSignal: signal<Record<string, any>>({}),
+    batchUpdateDistributionBoardsSignal: signal(false),
+    batchApplyDistributionBoardsSignal: signal(false),
+    batchUpdateErrorSignal: signal<any>(null),
+    modifiedDistributionBoardIdsSignal: signal<string[]>([]),
+    hasValidationErrorsSignal: signal(false),
+    getBulkDistributionBoards: jest.fn(),
+    getRowBulkDistributionOptionsWithCurrentState: jest.fn(),
+    updateBulkDistributionBoardRow: jest.fn(),
+    batchUpdateDistributionBoards: jest.fn(),
+    batchApplyDistributionBoards: jest.fn(),
+    setValidationErrors: jest.fn(),
+  };
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [BulkEditDistributionBoardComponent],
-    }).compileComponents();
+    jest.resetAllMocks();
+    shouldWaitForFilter = false;
 
+    bulkDistributionBoardsSignal = signal<any[]>([]);
+    distributionBoardRowOptionsSignal = signal<Record<string, any>>({});
+
+    bulkEditFacadeMock.bulkDistributionBoardsSignal = bulkDistributionBoardsSignal;
+    bulkEditFacadeMock.bulkDistributionBoardsLoadedSignal = signal(false);
+    bulkEditFacadeMock.distributionBoardRowOptionsSignal = distributionBoardRowOptionsSignal;
+    bulkEditFacadeMock.isWaitingForFilterSignal = signal(false);
+    bulkEditFacadeMock.extraColumnsSignal = signal<any[]>([]);
+    bulkEditFacadeMock.extraColumnsValuesSignal = signal<Record<string, any>>({});
+    bulkEditFacadeMock.batchUpdateDistributionBoardsSignal = signal(false);
+    bulkEditFacadeMock.batchApplyDistributionBoardsSignal = signal(false);
+    bulkEditFacadeMock.batchUpdateErrorSignal = signal<any>(null);
+    bulkEditFacadeMock.modifiedDistributionBoardIdsSignal = signal<string[]>([]);
+    bulkEditFacadeMock.hasValidationErrorsSignal = signal(false);
+
+    filterProviderMock = {
+      filter$: EMPTY,
+      requestFilter: jest.fn(),
+      get shouldWaitForFilter() {
+        return shouldWaitForFilter;
+      },
+    };
+
+    mockParamMap = { get: jest.fn().mockReturnValue('proj-1') };
+
+    const bulkEditApplyServiceStub = {
+      register: jest.fn((handler: () => Promise<void>) => {
+        registeredApplyHandler = handler;
+      }),
+      unregister: jest.fn(),
+      applyChanges: jest.fn(),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [
+        BulkEditDistributionBoardComponent,
+        TranslocoTestingModule.forRoot({ langs: {}, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } }),
+      ],
+      providers: [
+        { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
+        { provide: BulkEditFilterProviderService, useValue: filterProviderMock },
+        {
+          provide: ActivatedRoute,
+          useValue: { parent: { snapshot: { paramMap: mockParamMap } } },
+        },
+        { provide: BulkEditApplyService, useValue: bulkEditApplyServiceStub },
+      ],
+    }).compileComponents();
+  });
+
+  function createComponent(): void {
     fixture = TestBed.createComponent(BulkEditDistributionBoardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  }
+
+  const createDistributionBoard = (overrides: Record<string, unknown> = {}) => ({
+    id: 'db-1',
+    name: 'DB 1',
+    description: 'Main board',
+    connectionType: 1,
+    connectionTypeDisplayName: 'Single phase',
+    diversityModeDisplayName: 'Auto',
+    ...overrides,
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it('should create', () => {
+    createComponent();
     expect(component).toBeTruthy();
+  });
+
+  it('should request the distributionBoard filter when created', () => {
+    createComponent();
+    expect(filterProviderMock.requestFilter).toHaveBeenCalledWith('distributionBoard');
+  });
+
+  describe('ngOnInit', () => {
+    it('should dispatch getBulkDistributionBoards when projectId is present and waitForFilter is disabled', () => {
+      // Arrange
+      mockParamMap.get.mockReturnValue('proj-1');
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(bulkEditFacadeMock.getBulkDistributionBoards).toHaveBeenCalledWith('proj-1', undefined);
+    });
+
+    it('should register apply handler on init', () => {
+      // Act
+      createComponent();
+
+      // Assert
+      expect(registeredApplyHandler).toBeDefined();
+    });
+  });
+
+  describe('gridDataSource', () => {
+    it('should map connection type display text from connectionTypeDisplayName', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([createDistributionBoard()] as any);
+      createComponent();
+
+      // Act
+      const result = component.gridDataSource();
+
+      // Assert
+      expect(result).toEqual([
+        expect.objectContaining({
+          id: 'db-1',
+          connectionType: 1,
+          connectionTypeDisplay: 'Single phase',
+        }),
+      ]);
+    });
+  });
+
+  describe('onEditorPreparing', () => {
+    it('should configure connection type editor options with dropdown values', async () => {
+      // Arrange
+      distributionBoardRowOptionsSignal.set({
+        'db-1': {
+          loading: false,
+          options: {
+            connectionType: {
+              availableOptions: [
+                { value: 1, displayValue: 'Single phase', available: true },
+                { value: 2, displayValue: 'Three phase', available: true },
+              ],
+            },
+          },
+        },
+      } as any);
+      createComponent();
+
+      const event = {
+        dataField: 'connectionType',
+        parentType: 'dataRow',
+        row: {
+          data: {
+            id: 'db-1',
+            connectionType: 1,
+            connectionTypeDisplay: 'Single phase',
+          },
+        },
+        editorOptions: {},
+      } as any;
+
+      // Act
+      component['onEditorPreparing'](event);
+      const options = await event.editorOptions.dataSource.load();
+      const currentItem = await event.editorOptions.dataSource.byKey(1);
+
+      // Assert
+      expect(event.editorOptions.searchEnabled).toBe(true);
+      expect(options).toEqual([
+        { value: 1, description: 'Single phase', disabled: false },
+        { value: 2, description: 'Three phase', disabled: false },
+      ]);
+      expect(currentItem).toEqual({ value: 1, description: 'Single phase' });
+    });
+  });
+
+  describe('row option loading', () => {
+    it('should request row options when a data row is clicked', () => {
+      // Arrange
+      jest.useFakeTimers();
+      bulkDistributionBoardsSignal.set([createDistributionBoard()] as any);
+      createComponent();
+
+      const event = {
+        rowType: 'data',
+        data: {
+          id: 'db-1',
+          name: 'DB 1',
+          description: 'Main board',
+          connectionType: 1,
+        },
+      } as any;
+
+      // Act
+      component['onRowClick'](event);
+      jest.runAllTimers();
+
+      // Assert
+      expect(bulkEditFacadeMock.getRowBulkDistributionOptionsWithCurrentState).toHaveBeenCalledWith(
+        'proj-1',
+        'db-1',
+        JSON.stringify({ connectionType: 1 }),
+        expect.objectContaining({
+          id: 'db-1',
+          connectionType: 1,
+        })
+      );
+    });
+
+    it('should request row options when editing starts', () => {
+      // Arrange
+      jest.useFakeTimers();
+      bulkDistributionBoardsSignal.set([createDistributionBoard()] as any);
+      createComponent();
+
+      const event = {
+        data: {
+          id: 'db-1',
+          name: 'DB 1',
+          description: 'Main board',
+          connectionType: 2,
+        },
+      } as any;
+
+      // Act
+      component['onEditingStart'](event);
+      jest.runAllTimers();
+
+      // Assert
+      expect(bulkEditFacadeMock.getRowBulkDistributionOptionsWithCurrentState).toHaveBeenCalledWith(
+        'proj-1',
+        'db-1',
+        JSON.stringify({ connectionType: 2 }),
+        expect.objectContaining({
+          id: 'db-1',
+          connectionType: 2,
+        })
+      );
+    });
+  });
+
+  describe('onRowUpdating - connection type', () => {
+    it('should update current row and dispatch batch update for single edit', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([createDistributionBoard()] as any);
+      createComponent();
+
+      const event = {
+        key: 'db-1',
+        newData: { connectionType: 2 },
+      } as any;
+
+      // Act
+      component['onRowUpdating'](event);
+
+      // Assert
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', { connectionType: 2 });
+      expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
+        'proj-1',
+        [expect.objectContaining({ id: 'db-1', connectionType: 1 })],
+        { connectionType: 2 }
+      );
+    });
+
+    it('should propagate multi edit to selected rows and dispatch one batch update', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([
+        createDistributionBoard({ id: 'db-1', connectionType: 1 }),
+        createDistributionBoard({ id: 'db-2', connectionType: 1, name: 'DB 2' }),
+      ] as any);
+      createComponent();
+      component.selectedRowKeys.set(['db-1', 'db-2']);
+
+      const event = {
+        key: 'db-1',
+        newData: { connectionType: 2 },
+      } as any;
+
+      // Act
+      component['onRowUpdating'](event);
+
+      // Assert
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', { connectionType: 2 });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', { connectionType: 2 });
+      expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
+        'proj-1',
+        [
+          expect.objectContaining({ id: 'db-1', connectionType: 1 }),
+          expect.objectContaining({ id: 'db-2', connectionType: 1 }),
+        ],
+        { connectionType: 2 }
+      );
+    });
+  });
+
+  describe('applyDistributionBoardChanges - race condition and guards', () => {
+    it('should not dispatch batchApplyDistributionBoards until batch update completes when there is a pending connection type edit', async () => {
+      // Arrange
+      const distributionBoardIds = ['db-1', 'db-2'];
+      bulkEditFacadeMock.modifiedDistributionBoardIdsSignal.set(distributionBoardIds);
+      bulkEditFacadeMock.bulkDistributionBoardsSignal.set([
+        createDistributionBoard({ id: distributionBoardIds[0], connectionType: 2 }),
+        createDistributionBoard({ id: distributionBoardIds[1], connectionType: 2, name: 'DB 2' }),
+      ] as any);
+      bulkEditFacadeMock.batchUpdateDistributionBoardsSignal.set(true);
+
+      const mockSaveEditData = jest.fn().mockResolvedValue(undefined);
+      createComponent();
+
+      (component as any).bulkEditGrid = signal({
+        gridInstance: {
+          hasEditData: jest.fn().mockReturnValue(true),
+          saveEditData: mockSaveEditData,
+        },
+      });
+
+      const batchUpdatingDistributionBoards$ = new BehaviorSubject<boolean>(true);
+      (component as any).batchUpdatingDistributionBoards$ = batchUpdatingDistributionBoards$.asObservable();
+
+      // Act
+      const applyPromise = registeredApplyHandler();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      // Assert
+      expect(bulkEditFacadeMock.batchApplyDistributionBoards).not.toHaveBeenCalled();
+
+      // Act
+      batchUpdatingDistributionBoards$.next(false);
+      await Promise.resolve();
+      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await applyPromise;
+
+      // Assert
+      expect(mockSaveEditData).toHaveBeenCalled();
+      expect(bulkEditFacadeMock.batchApplyDistributionBoards).toHaveBeenCalledWith('proj-1', [
+        expect.objectContaining({ id: distributionBoardIds[0], connectionType: 2 }),
+        expect.objectContaining({ id: distributionBoardIds[1], connectionType: 2 }),
+      ]);
+    });
+
+    it('should return without applying when validation errors exist', async () => {
+      // Arrange
+      bulkEditFacadeMock.hasValidationErrorsSignal.set(true);
+      createComponent();
+
+      // Act
+      await registeredApplyHandler();
+
+      // Assert
+      expect(bulkEditFacadeMock.batchApplyDistributionBoards).not.toHaveBeenCalled();
+    });
+
+    it('should return without applying when batch update error exists after save', async () => {
+      // Arrange
+      bulkEditFacadeMock.batchUpdateErrorSignal.set('update failed');
+      bulkEditFacadeMock.modifiedDistributionBoardIdsSignal.set(['db-1']);
+      bulkEditFacadeMock.bulkDistributionBoardsSignal.set([createDistributionBoard()] as any);
+      createComponent();
+
+      (component as any).bulkEditGrid = signal({
+        gridInstance: {
+          hasEditData: jest.fn().mockReturnValue(true),
+          saveEditData: jest.fn().mockResolvedValue(undefined),
+        },
+      });
+
+      // Act
+      await registeredApplyHandler();
+
+      // Assert
+      expect(bulkEditFacadeMock.batchApplyDistributionBoards).not.toHaveBeenCalled();
+    });
+
+    it('should rethrow when saveEditData fails and should not call apply', async () => {
+      // Arrange
+      const saveError = new Error('Grid save failed');
+      createComponent();
+
+      (component as any).bulkEditGrid = signal({
+        gridInstance: {
+          hasEditData: jest.fn().mockReturnValue(true),
+          saveEditData: jest.fn().mockRejectedValue(saveError),
+        },
+      });
+
+      // Act & Assert
+      await expect(registeredApplyHandler()).rejects.toThrow('Grid save failed');
+      expect(bulkEditFacadeMock.batchApplyDistributionBoards).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should call setValidationErrors when onValidationErrorsChanged is triggered', () => {
+    // Arrange
+    createComponent();
+
+    // Act
+    component.onValidationErrorsChanged(true);
+
+    // Assert
+    expect(bulkEditFacadeMock.setValidationErrors).toHaveBeenCalledWith(true);
   });
 });
