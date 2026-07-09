@@ -134,7 +134,7 @@ describe('ActionsCellTemplate', () => {
     expect(stateService.openCreateIntegrationModal).toHaveBeenCalledWith(fixture.componentInstance.dataSource[0]);
   }));
 
-  it('should call openWarningModal when Start Distributor Integration is clicked and the distributor is active', fakeAsync(() => {
+  it('should call openWarningModal when Start Distributor Integration is clicked and the distributor is inactive', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
 
     fixture.componentInstance.dataSource[0].companyStatus = StatusEnum.Inactive;
