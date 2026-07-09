@@ -23,7 +23,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, firstValueFrom, take } from 'rxjs';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
-import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { FederatedViewerHostComponent } from './components/federated-viewer-host/federated-viewer-host.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
 import { ViewerShortcutsOverlayComponent } from './components/viewer-shortcuts-overlay/viewer-shortcuts-overlay.component';
@@ -82,7 +81,6 @@ import { FSObject } from 'trimble-connect-sdk';
   imports: [
     CommonModule,
     ModelPanelComponent,
-    FabViewerIframeComponent,
     FederatedViewerHostComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
@@ -140,17 +138,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild('viewerMainArea', { read: ElementRef }) viewerMainAreaRef?: ElementRef<HTMLElement>;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
-  @ViewChild(FabViewerIframeComponent) fabViewerIframe?: FabViewerIframeComponent;
 
   /**
    * Which viewer implementation renders. Hard-set to 'federated' (§8.4
-   * decommission, FAB-611): the mode preference and its Settings UI were
-   * removed; the tarball/iframe branches below are dead code awaiting their
-   * removal phases.
+   * decommission, FAB-563): the mode preference, its Settings UI, and the
+   * iframe path were removed; the tarball branches below are dead code
+   * awaiting their removal phase.
    */
   viewerMode = signal<ViewerMode>('federated');
-  /** True when the 3D viewer runs in a separate iframe via fab-viewer-host. */
-  useIframeMode = computed(() => this.viewerMode() === 'iframe');
   /** True when the module-federation `<trb-fab-3d-viewer>` renders (integration plan §8.2). */
   useFederatedMode = computed(() => this.viewerMode() === 'federated');
 
@@ -171,7 +166,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   };
 
-  /** Resolves once the viewer back-end (web component or iframe) is operational. */
+  /** Resolves once the viewer back-end is operational. */
   private viewerReadyPromise: Promise<void>;
   private resolveViewerReady!: () => void;
 
@@ -414,7 +409,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.modelClassification.visualRefreshRequested.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ modelId, fileName }) => {
-      const isLoaded = this.modelLoading.iframeLoadedModels.has(modelId) || this.modelLoading.loadedTCModels.has(modelId);
+      const isLoaded = this.modelLoading.federatedLoadedModels.has(modelId) || this.modelLoading.loadedTCModels.has(modelId);
       if (isLoaded) {
         this.applyModelClassificationVisuals(modelId, fileName);
       }
@@ -457,8 +452,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    // Disconnect iframe color bridge and federated selection bridge
-    this.viewerIntegration.setIframeBridge(null);
+    // Disconnect the federated viewer bridge
     this.viewerIntegration.setFederatedBridge(null);
 
     // Clean up viewer area resize observer
@@ -581,7 +575,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     await this.viewerReadyPromise;
 
     // Load the model through the normal path — onModelVisibilityChanged →
-    // iframe loadModel → onIframeModelLoaded → requestSpoolIndexAndLoadAssemblies
+    // port.loadModel → onFederatedModelLoaded → requestSpoolIndexAndLoadAssemblies
     // → finishWpCreationFlow.
     this.onModelVisibilityChanged({
       modelId: ctx.modelId,
@@ -1590,130 +1584,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // once we get the assemblyId back from NgRx
   }
 
-  // -------------------------------------------------------------------------
-  // Iframe mode event handlers
-  // -------------------------------------------------------------------------
-
-  /** Called when the fab-viewer-host iframe signals it's ready. */
-  onIframeViewerReady(): void {
-    this.resolveViewerReady();
-    // Send initial settings (theme, units)
-    this.fabViewerIframe?.updateSettings({
-      theme: this.currentTheme(),
-      projectUnit: this.currentProjectUnit(),
-    });
-
-    // Wire the iframe as the colorization bridge for ViewerIntegrationService
-    if (this.fabViewerIframe) {
-      this.viewerIntegration.setIframeBridge(this.fabViewerIframe);
-    }
-  }
-
-  /**
-   * Re-focus the parent viewer area after an iframe selection event.
-   * When the user clicks in the 3D viewer iframe, the iframe captures keyboard
-   * focus. Without re-focusing, subsequent Shift / Cmd presses go to the iframe
-   * and our HostListener never fires. By returning focus to the viewer area,
-   * the next modifier keypress is captured so shift+click path selection and
-   * Cmd/Ctrl multi-select work reliably.
-   */
-  private refocusViewerArea(): void {
-    setTimeout(() => {
-      this.viewerMainAreaRef?.nativeElement?.focus({ preventScroll: true });
-    }, 100);
-  }
-
-  /** Handle selection changes forwarded from the iframe. */
-  onIframeSelectionChanged(elements: string[]): void {
-    // Skip if a programmatic selection (e.g. assembly highlight) is in progress.
-    if (this.viewerIntegration.isProgrammaticSelection()) return;
-
-    const intercepted = this.viewerStateMachine.interceptSelection(elements);
-    const previousElements = this.selectedElements();
-
-    if (this.viewerStateMachine.isAutoSelectionAllowed()) {
-      // Shift+click: select path between first selected element and shift-clicked element
-      if (this.shiftHeld() && previousElements.length > 0 && intercepted.length > 0) {
-        const newElements = intercepted.filter((e) => !previousElements.includes(e));
-        if (newElements.length > 0) {
-          this.shiftHeld.set(false);
-          this.selectPathBetween(previousElements[0], newElements[0]);
-          this.refocusViewerArea();
-          return;
-        }
-      }
-
-      // Cmd/Ctrl+click: additive toggle multi-select
-      if (this.ctrlCmdHeld() && previousElements.length > 0 && intercepted.length > 0) {
-        const merged = this.applyAdditiveSelection(previousElements, intercepted);
-        this.selectedElements.set(merged);
-        this.assemblyFacade.setSelectedElements(merged);
-        if (merged.length === 0) {
-          this.fabViewerIframe?.clearSelection();
-        } else {
-          this.viewerIntegration.selectElementsInViewer(merged);
-        }
-        this.refocusViewerArea();
-        return;
-      }
-    }
-
-    // Mobile: path mode handles end-element tap
-    if (this.pathSelectionMode() && intercepted.length > 0) {
-      const isNewSelection = intercepted.some((e) => !previousElements.includes(e));
-      if (isNewSelection) {
-        this.handleMobilePathSelection(intercepted);
-        this.refocusViewerArea();
-        return;
-      }
-    }
-
-    // Normal selection update (single click replaces selection)
-    if (intercepted.length !== elements.length || !intercepted.every((id, i) => id === elements[i])) {
-      if (intercepted.length === 0) {
-        this.fabViewerIframe?.clearSelection();
-      } else {
-        this.viewerIntegration.selectElementsInViewer(intercepted);
-      }
-    }
-
-    this.selectedElements.set(intercepted);
-    this.assemblyFacade.setSelectedElements(intercepted);
-
-    // Re-focus so next modifier keypress is captured by the parent
-    this.refocusViewerArea();
-  }
-
-  /** Handle a model-loaded event from the iframe. */
-  onIframeModelLoaded(modelId: string): void {
-    this.modelLoading.finishModelLoad(modelId);
-    this.modelLoading.addToIframeLoadedModels(modelId);
-    this.modelLoading.hasLoadedModel.set(true);
-    this.modelLoading.isModelLoading.set(false);
-    this.modelLoading.loadingModelName.set('');
-    this.modelLoading.downloadProgress.set(0);
-
-    if (this.modelPanel) {
-      const currentVisibility = this.modelPanel.modelVisibility();
-      const newVisibility = new Map(currentVisibility);
-      newVisibility.set(modelId, true);
-      this.modelPanel.modelVisibility.set(newVisibility);
-      this.modelPanel.setModelLoading(modelId, false);
-    }
-
-    this.modelLoading.setFabViewerIframe(this.fabViewerIframe);
-    this.applyModelClassificationVisuals(modelId);
-    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, this.resolveTrimbleFileName(modelId)).then(() => {
-      void this.maybeRunWestminsterGrowDiagnostics(modelId);
-    });
-  }
-
   /**
    * Reference models: reduced opacity + non-selectable; Corsa/Other: full opacity + selectable.
-   * Works in both iframe and direct (tarball) viewer modes.
-   *
-   * - Iframe: `fab3d:applyModelConfig` (model-level opacity + selectability).
-   * - Direct: `ViewerIntegrationService.applyModelOpacity` via `setCustomMaterial(null, { opacity })` (one call).
+   * Direct (tarball) mode only — the federated path applies the same rules via
+   * `setModelConfig` in {@link onFederatedModelLoaded}.
    */
   private applyModelClassificationVisuals(modelId: string, fileName?: string): void {
     const projectId = this.modelPanel?.selectedProject?.()?.id ?? null;
@@ -1722,26 +1596,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const refOpacity = this.modelClassification.referenceOpacity();
 
-    if (this.useIframeMode()) {
-      if (!this.fabViewerIframe) return;
-      if (t === 'reference') {
-        this.fabViewerIframe.applyModelConfig(modelId, {
-          opacity: refOpacity,
-          selectable: false,
-        });
-        this.modelLoading.addNonSelectableModel(modelId, this.viewerIntegration);
-      } else {
-        this.fabViewerIframe.applyModelConfig(modelId, { opacity: 1, selectable: true });
-        this.modelLoading.removeNonSelectableModel(modelId, this.viewerIntegration);
-      }
+    if (t === 'reference') {
+      this.modelLoading.addNonSelectableModel(modelId, this.viewerIntegration);
+      void this.viewerIntegration.applyModelOpacity(modelId, refOpacity).catch(() => undefined);
     } else {
-      if (t === 'reference') {
-        this.modelLoading.addNonSelectableModel(modelId, this.viewerIntegration);
-        void this.viewerIntegration.applyModelOpacity(modelId, refOpacity).catch(() => undefined);
-      } else {
-        this.modelLoading.removeNonSelectableModel(modelId, this.viewerIntegration);
-        void this.viewerIntegration.applyModelOpacity(modelId, 1).catch(() => undefined);
-      }
+      this.modelLoading.removeNonSelectableModel(modelId, this.viewerIntegration);
+      void this.viewerIntegration.applyModelOpacity(modelId, 1).catch(() => undefined);
     }
   }
 
@@ -1758,7 +1618,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private reapplyAllReferenceModelVisuals(): void {
     const projectId = this.modelPanel?.selectedProject?.()?.id ?? null;
     const allModelIds = new Set([
-      ...this.modelLoading.iframeLoadedModels,
+      ...this.modelLoading.federatedLoadedModels,
       ...this.modelLoading.loadedTCModels.keys(),
     ]);
     for (const modelId of allModelIds) {
@@ -1776,9 +1636,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // ---------------------------------------------------------------------------
   // Federated (module federation) viewer handlers — integration plan §8.2.
-  // Kept deliberately narrower than the iframe handlers: advanced selection
-  // modes (shift-path, Cmd multi-select, path mode) and per-entity visuals need
-  // the §8.3 identity migration / remaining contract APIs.
+  // Advanced selection modes (shift-path, Cmd multi-select, path mode) and the
+  // connectivity feed are deliberately absent per integration-plan decision D8
+  // (host-owned connectivity design pending).
   // ---------------------------------------------------------------------------
 
   onFederatedViewerReady(): void {
@@ -1807,9 +1667,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // Interception changed the set (assigned-element filter in creation modes,
     // focus filter, assembly/WP expansion): rewrite the ENGINE selection to the
     // accepted set, or the viewer keeps the rejected object highlighted even
-    // though the app never selected it (parity with onIframeSelectionChanged).
-    // The rewrite echoes one more selection-changed with the clean set, which
-    // passes interception unchanged and terminates the loop.
+    // though the app never selected it. The rewrite echoes one more
+    // selection-changed with the clean set, which passes interception
+    // unchanged and terminates the loop.
     if (intercepted.length !== elements.length || !intercepted.every((id, i) => id === elements[i])) {
       if (intercepted.length === 0) {
         this.viewerIntegration.clearViewerSelection();
@@ -1824,8 +1684,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onFederatedModelLoaded(modelId: string): void {
     this.modelLoading.finishModelLoad(modelId);
-    // Federated loads share the iframe "bridge-loaded" bookkeeping set.
-    this.modelLoading.addToIframeLoadedModels(modelId);
+    this.modelLoading.addToFederatedLoadedModels(modelId);
     this.modelLoading.hasLoadedModel.set(true);
     this.modelLoading.isModelLoading.set(false);
     this.modelLoading.loadingModelName.set('');
@@ -1855,12 +1714,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       this.federatedViewerPort.setModelConfig(modelId, { opacity: 1, selectable: true });
     }
 
-    // No iframe requester in federated mode: the spool/connectivity scan is
-    // skipped inside, but assemblies/work packages + seed data still load.
-    // After the seed merges, EAGERLY re-key its numeric-era ids to GUID
-    // composites via the model's full {entityId, guid} map (§8.3): the seed on
-    // disk stays numeric while tarball/iframe modes exist, so this re-runs on
-    // every load - which also makes migrations survive page reloads. The lazy
+    // Load assemblies/work packages + seed data. After the seed merges,
+    // EAGERLY re-key its numeric-era ids to GUID composites via the model's
+    // full {entityId, guid} map (§8.3): the seed on disk stays numeric until
+    // the FAB-563 decommission regenerates it, so this re-runs on every load -
+    // which also makes migrations survive page reloads. The lazy
     // selection-report path remains as fallback for anything not yet indexed.
     void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, name).then(async () => {
       const aliases = await this.federatedViewerPort.getLegacyAliases(modelId);
@@ -1870,8 +1728,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  /** Handle a model-error event from the iframe (also wired to federated mode). */
-  onIframeModelError(event: { modelId: string; error: string }): void {
+  /** Handle a model-error event from the viewer (fab3d:model-error). */
+  onViewerModelError(event: { modelId: string; error: string }): void {
     this.modelLoading.finishModelLoad(event.modelId);
     this.toastService.error(`Model "${event.modelId}" failed to load: ${event.error}`);
     this.modelLoading.isModelLoading.set(false);
@@ -1881,11 +1739,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.modelPanel) {
       this.modelPanel.setModelLoading(event.modelId, false);
     }
-  }
-
-  /** Handle loading progress updates from the iframe. */
-  onIframeLoadingProgress(event: { modelId: string; progress: number }): void {
-    this.modelLoading.downloadProgress.set(event.progress);
   }
 
   /**
@@ -1959,14 +1812,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   async setModelVisibility(modelId: string, visible: boolean, fileName?: string): Promise<void> {
     await setViewerModelVisibility({
-      useIframeMode: this.useIframeMode(),
       useFederatedMode: this.useFederatedMode(),
       federatedViewerPort: this.federatedViewerPort,
       modelId,
       visible,
       fileName,
       skipPostLoadFitToView: this.shouldSkipPostLoadFullModelFit(visible),
-      fabViewerIframe: this.fabViewerIframe,
       viewerElement: this.viewerElement,
       viewerInstance: this.viewerInstance,
       setViewerInstance: (instance) => {

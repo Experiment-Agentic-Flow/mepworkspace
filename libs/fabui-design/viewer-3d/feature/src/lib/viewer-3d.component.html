@@ -54,18 +54,8 @@
             <fabui-federated-viewer-host
               (selectionChanged)="onFederatedSelectionChanged($event)"
               (modelLoaded)="onFederatedModelLoaded($event)"
-              (modelError)="onIframeModelError($event)"
+              (modelError)="onViewerModelError($event)"
               (viewerReady)="onFederatedViewerReady()"
-            />
-          } @else if (useIframeMode()) {
-            <fabui-fab-viewer-iframe
-              [initialTheme]="currentTheme()"
-              [initialProjectUnit]="currentProjectUnit()"
-              (selectionChanged)="onIframeSelectionChanged($event)"
-              (modelLoaded)="onIframeModelLoaded($event)"
-              (modelError)="onIframeModelError($event)"
-              (loadingProgress)="onIframeLoadingProgress($event)"
-              (viewerReady)="onIframeViewerReady()"
             />
           } @else {
             <tc-fab-viewer-3d
@@ -84,7 +74,7 @@
             </tc-fab-viewer-3d>
           }
 
-          @if (!embedded() && hasLoadedModel() && !useIframeMode() && !useFederatedMode()) {
+          @if (!embedded() && hasLoadedModel() && !useFederatedMode()) {
             <fabui-assembly-tags-overlay [active]="true" />
             <fabui-assembly-bounding-box-overlay [active]="true" />
           }
