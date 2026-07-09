@@ -17,7 +17,7 @@ import {
 export class WorkPackageDepartmentStatusComponent {
   status = input<WorkPackageDepartmentStatus>(DEFAULT_DEPARTMENT_STATUS);
   compact = input(false);
-  /** Three-segment pipeline — for dense lists such as Workshop Overview. */
+  /** Three-segment pipeline — for dense lists such as Shop Overview. */
   minimal = input(false);
 
   readonly tracks: Array<{ key: keyof WorkPackageDepartmentStatus; label: string }> = [
