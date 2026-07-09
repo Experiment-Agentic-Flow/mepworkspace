@@ -35,6 +35,7 @@ function createMockController(apiVersion = CONTRACT_VERSION): jest.Mocked<Fab3DV
     fitToView: jest.fn().mockResolvedValue(undefined),
     fitToSelection: jest.fn().mockResolvedValue(undefined),
     getProperties: jest.fn().mockResolvedValue(undefined),
+    getEntities: jest.fn().mockResolvedValue([]),
     dispose: jest.fn(),
   } as jest.Mocked<Fab3DViewerController>;
 }
@@ -599,6 +600,18 @@ describe('Viewer3DService', () => {
       expect(controller.fitToSelection).toHaveBeenCalled();
     });
 
+    it('getEntities() should call controller.getEntities and return its promise', async () => {
+      // Arrange
+      controller.getEntities.mockResolvedValue([{ guid: 'g1' }]);
+
+      // Act
+      const result = await service.getEntities('m1', { includeProperties: true });
+
+      // Assert
+      expect(controller.getEntities).toHaveBeenCalledWith('m1', { includeProperties: true });
+      expect(result).toEqual([{ guid: 'g1' }]);
+    });
+
     it('getProperties() should call controller.getProperties and return its promise', () => {
       // Arrange
       const expected = Promise.resolve({ name: 'Wall' });
@@ -632,6 +645,10 @@ describe('Viewer3DService', () => {
 
     it('getProperties() should return undefined when there is no controller', () => {
       expect(service.getProperties('m1', 'guid-abc')).toBeUndefined();
+    });
+
+    it('getEntities() should resolve [] when there is no controller', async () => {
+      await expect(service.getEntities('m1')).resolves.toEqual([]);
     });
   });
 

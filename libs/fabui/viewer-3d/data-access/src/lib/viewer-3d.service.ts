@@ -5,6 +5,7 @@ import { Viewer3DActions } from './+state/viewer-3d.actions';
 import {
   CONTRACT_VERSION,
   FAB3D_EVENTS,
+  Fab3DEntityInfo,
   Fab3DGuid,
   Fab3DGuidRef,
   Fab3DInitParams,
@@ -211,6 +212,11 @@ export class Viewer3DService {
   getProperties(modelId: Fab3DModelId, guid: Fab3DGuid): Promise<unknown> | undefined {
     this.logCmd('getProperties', modelId, guid);
     return this.controller?.getProperties(modelId, guid);
+  }
+  /** Resolves [] while no controller is bound (matches the contract's best-effort semantics). */
+  getEntities(modelId: Fab3DModelId, opts?: { includeProperties?: boolean }): Promise<Fab3DEntityInfo[]> {
+    this.logCmd('getEntities', modelId, opts);
+    return this.controller?.getEntities(modelId, opts) ?? Promise.resolve([]);
   }
 
   // -- dev instrumentation (silent in production builds) --
