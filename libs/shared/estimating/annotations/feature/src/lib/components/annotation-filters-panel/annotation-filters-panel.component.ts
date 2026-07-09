@@ -101,7 +101,7 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
             continue;
           }
 
-          const layerName = layers.find((layerNode) => layerNode.id === layerId)?.nodeName;
+          const layerName = layers.find((layer) => layer.id === layerId)?.name;
           this.baseFilters.layers[layerId].name = layerName || layerId;
         }
 

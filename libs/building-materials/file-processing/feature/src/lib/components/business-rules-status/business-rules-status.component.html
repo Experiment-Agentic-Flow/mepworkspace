@@ -1,0 +1,22 @@
+<div class="status-buttons">
+  <div
+    class="required-fields-wrapper business-rules-pending"
+    (mouseenter)="showPopup()"
+    (mouseleave)="hidePopup()"
+  >
+    <button class="status-btn status-warning">
+      <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
+      <span>{{ pendingCount() }} business rule{{ pendingCount() === 1 ? '' : 's' }} required</span>
+    </button>
+    @if (isPopupOpen()) {
+      <div class="popup-content">
+        <div class="popup-body">
+          <div class="popup-title">Required EDMS Field Business Rule:</div>
+          @for (field of pendingFields(); track field) {
+            <div class="popup-subtitle">{{ field }}</div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

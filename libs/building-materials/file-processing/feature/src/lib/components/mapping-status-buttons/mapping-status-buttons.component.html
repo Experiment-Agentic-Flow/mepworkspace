@@ -1,0 +1,67 @@
+<div class="status-buttons">
+  <modus-wc-tooltip content="Mapped Source Fields" position="bottom">
+    <button
+      class="status-btn status-success"
+      [class.active]="isMappedFilterActive()"
+      (click)="onFilterClick(MappingStepStatus.Mapped)"
+    >
+      <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
+      <span>{{ statusCounts().mapped }}</span>
+    </button>
+  </modus-wc-tooltip>
+
+  <modus-wc-tooltip content="Unmapped Source Fields" position="bottom">
+    <button
+      class="status-btn status-danger"
+      [class.active]="isUnmappedFilterActive()"
+      (click)="onFilterClick(MappingStepStatus.Unmapped)"
+    >
+      <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
+      <span>{{ statusCounts().unmapped }}</span>
+    </button>
+  </modus-wc-tooltip>
+
+  <modus-wc-tooltip content="Ignored Source Fields" position="bottom">
+    <button
+      class="status-btn status-ignored"
+      [class.active]="isIgnoredFilterActive()"
+      (click)="onFilterClick(MappingStepStatus.Ignored)"
+    >
+      <img
+        src="/assets/images/icons/circle-ignore-outline-icon.svg"
+        alt="Ignored"
+        class="custom-icon ignored-icon-default"
+      />
+      <img
+        src="/assets/images/icons/circle-ignore-outline-white-icon.svg"
+        alt="Ignored"
+        class="custom-icon ignored-icon-hover"
+      />
+      <span>{{ statusCounts().ignored }}</span>
+    </button>
+  </modus-wc-tooltip>
+
+  @if (unmappedRequiredCount()) {
+    <div
+      class="required-fields-wrapper"
+      (mouseenter)="showRequiredFieldsPopup()"
+      (mouseleave)="hideRequiredFieldsPopup()"
+    >
+      <button class="status-btn status-warning">
+        <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
+        <span>{{ unmappedRequiredCount() }} required field(s) unmapped</span>
+      </button>
+
+      @if (isRequiredFieldsPopupOpen()) {
+        <div class="popup-content">
+          <div class="popup-body">
+            <div class="popup-title">Required EDMS Fields Unmapped:</div>
+            @for (field of unmappedRequiredFields(); track field.name) {
+              <div class="popup-subtitle">{{ field.name }}<span class="required-asterisk">*</span></div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
