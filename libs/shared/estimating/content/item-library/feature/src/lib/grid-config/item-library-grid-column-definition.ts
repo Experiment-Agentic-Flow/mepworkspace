@@ -2,6 +2,7 @@ import { inject, Injectable, Signal } from '@angular/core';
 import {
   MEPColumnOptions,
   createColumnOptions,
+  createCustomRule,
   createRangeRule,
   createRequiredRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -10,6 +11,7 @@ import { featureScopeName } from '../transloco.scope';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../item-library-flags';
 import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+import { createNetPriceRangeValidator } from '@hcworkspace/hcui/takeoff/shared/util';
 
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
@@ -190,6 +192,15 @@ export class ItemLibraryGridColumnDefinition {
         createRangeRule({
           min: 0.0,
           message: `${this.translocoService.translate(`${featureScopeName}.columns.netPrice.minRangeError`)}`,
+        }),
+        createCustomRule({
+          reevaluate: true,
+          validationCallback: createNetPriceRangeValidator({
+            message: (args) =>
+              this.translocoService.translate('${featureScopeName}.columns.netPrice.netPriceDiscountMultiplierRange', {
+                maxNetPrice: args[0],
+              }),
+          }),
         }),
       ],
       setCellValue: (newData, value, currentRowData) => {
