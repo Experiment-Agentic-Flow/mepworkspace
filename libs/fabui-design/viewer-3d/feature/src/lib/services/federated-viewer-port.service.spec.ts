@@ -24,7 +24,7 @@ describe('FederatedViewerPortService', () => {
     fitToView: jest.Mock;
     fitToSelection: jest.Mock;
   };
-  let viewerService: { getEntities: jest.Mock; getProperties: jest.Mock };
+  let viewerService: { getEntities: jest.Mock; getProperties: jest.Mock; initialize: jest.Mock };
 
   beforeEach(() => {
     facade = {
@@ -49,6 +49,7 @@ describe('FederatedViewerPortService', () => {
     viewerService = {
       getEntities: jest.fn().mockResolvedValue([]),
       getProperties: jest.fn().mockResolvedValue({ name: 'Pipe' }),
+      initialize: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -117,6 +118,46 @@ describe('FederatedViewerPortService', () => {
       facade.selection$.next([{ modelId: 'm1', guids: ['g1', 'g2'] }]);
 
       expect(latest).toEqual(['m1.trb-g1', 'm1.trb-g2']);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Project initialization
+  // ---------------------------------------------------------------------------
+
+  describe('ensureInitialized', () => {
+    const params = { projectId: 'p1', accountId: '', region: 'us' };
+
+    it('initializes the viewer project context on first call', () => {
+      port.ensureInitialized(params);
+
+      expect(viewerService.initialize).toHaveBeenCalledWith(params);
+    });
+
+    it('is idempotent per projectId (re-init would clear the remote load queues)', () => {
+      port.ensureInitialized(params);
+      port.ensureInitialized(params);
+
+      expect(viewerService.initialize).toHaveBeenCalledTimes(1);
+    });
+
+    it('re-initializes when the project changes', () => {
+      port.ensureInitialized(params);
+      port.ensureInitialized({ ...params, projectId: 'p2' });
+
+      expect(viewerService.initialize).toHaveBeenCalledTimes(2);
+      expect(viewerService.initialize).toHaveBeenLastCalledWith({ ...params, projectId: 'p2' });
+    });
+
+    it('re-initializes after the viewer goes not-ready (dispose/detach/re-mount)', () => {
+      facade.ready$.next(true);
+      port.ensureInitialized(params);
+
+      facade.ready$.next(false);
+      facade.ready$.next(true);
+      port.ensureInitialized(params);
+
+      expect(viewerService.initialize).toHaveBeenCalledTimes(2);
     });
   });
 

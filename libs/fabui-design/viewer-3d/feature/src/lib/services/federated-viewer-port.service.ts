@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import {
   Fab3DGuidRef,
+  Fab3DInitParams,
   Fab3DMaterial,
   Fab3DModelId,
   Viewer3DFacade,
@@ -49,13 +50,20 @@ export class FederatedViewerPortService {
 
   constructor() {
     // Entity caches are only valid while their model stays loaded. Root-scoped
-    // service: the subscription intentionally lives for the app lifetime.
+    // service: the subscriptions intentionally live for the app lifetime.
     this.facade.loadedModelIds$.subscribe((ids) => {
       const loaded = new Set(ids);
       for (const modelId of [...this.entityIdCache.keys()]) {
         if (!loaded.has(modelId)) {
           this.entityIdCache.delete(modelId);
         }
+      }
+    });
+    // A not-ready viewer (disposed / detached / re-mounted) starts from a clean
+    // remote state - the next load must re-initialize the project context.
+    this.facade.ready$.subscribe((ready) => {
+      if (!ready) {
+        this.initializedProjectId = undefined;
       }
     });
   }
@@ -99,6 +107,25 @@ export class FederatedViewerPortService {
 
   refsToCompositeIds(refs: readonly Fab3DGuidRef[]): string[] {
     return refs.flatMap((ref) => ref.guids.map((guid) => this.toCompositeId(ref.modelId, guid)));
+  }
+
+  // -------------------------------------------------------------------------
+  // Project context
+  // -------------------------------------------------------------------------
+
+  /** projectId supplied by the last ensureInitialized() call. */
+  private initializedProjectId: string | undefined;
+
+  /**
+   * Initialize the viewer's project context if it is not already on this
+   * project. Idempotent per projectId: the contract's initialize() clears the
+   * remote's pending-load queues, so calling it before EVERY load would cancel
+   * still-queued loads - only project CHANGES may re-initialize.
+   */
+  ensureInitialized(params: Fab3DInitParams): void {
+    if (this.initializedProjectId === params.projectId) return;
+    this.initializedProjectId = params.projectId;
+    this.viewerService.initialize(params);
   }
 
   // -------------------------------------------------------------------------
