@@ -94,12 +94,6 @@ export class HomePageComponent {
 
   provideContext(): Promise<OnBeforeRunConfig> {
     return Promise.resolve({
-      tools: {
-        runTime: {
-        },
-        global: {
-        },
-      },
       runContext: {
         context: [
           {
