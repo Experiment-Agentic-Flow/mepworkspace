@@ -1,0 +1,206 @@
+import { inject, Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
+import {
+  Fab3DGuidRef,
+  Fab3DMaterial,
+  Fab3DModelId,
+  Viewer3DFacade,
+  Viewer3DService,
+} from '@hcworkspace/fabui/viewer3D/data-access';
+
+/**
+ * Model-name suffix used when minting composite ids, matching the tarball
+ * viewer's internal `<fileId>.trb` model naming so federated composite ids are
+ * shape-compatible with the ids already flowing through the app
+ * (`parseElementId` splits on the LAST '-'; IFC GUIDs contain no '-').
+ */
+const MODEL_SUFFIX = '.trb';
+
+/**
+ * ViewerPort adapter (integration plan §8.2): exposes the operations
+ * fabui-design's viewer integration performs, backed by the shared
+ * module-federation viewer stack (`Viewer3DFacade` commands/state +
+ * `Viewer3DService` queries) instead of the tarball element's internals.
+ *
+ * The port speaks the app's COMPOSITE entity ids on the outside
+ * (`<fileId>.trb-<guid>`) and the contract's model-scoped GUID refs on the
+ * inside. In federated mode the GUID *is* the entity identity - numeric engine
+ * ids never exist host-side.
+ *
+ * Commands issued while `ready$` is false are dropped by the underlying
+ * service; gate on `ready$` (or the facade's state streams) before commanding.
+ */
+@Injectable({ providedIn: 'root' })
+export class FederatedViewerPortService {
+  private readonly facade = inject(Viewer3DFacade);
+  private readonly viewerService = inject(Viewer3DService);
+
+  /** Composite entity ids per loaded model, built lazily from `getEntities`. */
+  private readonly entityIdCache = new Map<Fab3DModelId, string[]>();
+
+  readonly ready$ = this.facade.ready$;
+  readonly loadedModelIds$ = this.facade.loadedModelIds$;
+  readonly lastError$ = this.facade.lastError$;
+  readonly incompatible$ = this.facade.incompatible$;
+  /** Current viewer selection as app-side composite ids. */
+  readonly selection$: Observable<string[]> = this.facade.selection$.pipe(
+    map((refs) => this.refsToCompositeIds(refs)),
+  );
+
+  constructor() {
+    // Entity caches are only valid while their model stays loaded. Root-scoped
+    // service: the subscription intentionally lives for the app lifetime.
+    this.facade.loadedModelIds$.subscribe((ids) => {
+      const loaded = new Set(ids);
+      for (const modelId of [...this.entityIdCache.keys()]) {
+        if (!loaded.has(modelId)) {
+          this.entityIdCache.delete(modelId);
+        }
+      }
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Identity translation (composite id <-> contract GUID ref)
+  // -------------------------------------------------------------------------
+
+  toCompositeId(modelId: Fab3DModelId, guid: string): string {
+    return `${modelId}${MODEL_SUFFIX}-${guid}`;
+  }
+
+  /**
+   * Parse a composite id minted by this port. Returns undefined for ids that
+   * do not match the `<fileId>.trb-<guid>` shape (best-effort, like the
+   * contract itself). File ids may contain '-'; GUIDs never do, so splitting
+   * on the LAST '-' is unambiguous.
+   */
+  parseCompositeId(compositeId: string): { modelId: Fab3DModelId; guid: string } | undefined {
+    const sep = compositeId.lastIndexOf('-');
+    if (sep <= 0) return undefined;
+    const prefix = compositeId.slice(0, sep);
+    const guid = compositeId.slice(sep + 1);
+    if (!guid || !prefix.endsWith(MODEL_SUFFIX)) return undefined;
+    const modelId = prefix.slice(0, -MODEL_SUFFIX.length);
+    return modelId ? { modelId, guid } : undefined;
+  }
+
+  /** Group composite ids into model-scoped GUID refs; malformed ids are skipped. */
+  toRefs(compositeIds: readonly string[]): Fab3DGuidRef[] {
+    const byModel = new Map<Fab3DModelId, string[]>();
+    for (const compositeId of compositeIds) {
+      const parsed = this.parseCompositeId(compositeId);
+      if (!parsed) continue;
+      const guids = byModel.get(parsed.modelId) ?? [];
+      guids.push(parsed.guid);
+      byModel.set(parsed.modelId, guids);
+    }
+    return [...byModel.entries()].map(([modelId, guids]) => ({ modelId, guids }));
+  }
+
+  refsToCompositeIds(refs: readonly Fab3DGuidRef[]): string[] {
+    return refs.flatMap((ref) => ref.guids.map((guid) => this.toCompositeId(ref.modelId, guid)));
+  }
+
+  // -------------------------------------------------------------------------
+  // Models
+  // -------------------------------------------------------------------------
+
+  loadModel(modelId: Fab3DModelId, opts?: { fitToView?: boolean }): void {
+    this.facade.loadModel(modelId, opts);
+  }
+
+  unloadModel(modelId: Fab3DModelId): void {
+    this.facade.unloadModel(modelId);
+  }
+
+  // -------------------------------------------------------------------------
+  // Entities & properties
+  // -------------------------------------------------------------------------
+
+  /**
+   * Composite ids of every GUID-identified entity in a loaded model. Cached per
+   * model until the model unloads; an empty result is NOT cached (it usually
+   * means the model has not finished indexing yet).
+   */
+  async getEntityIds(modelId: Fab3DModelId): Promise<string[]> {
+    const cached = this.entityIdCache.get(modelId);
+    if (cached) return cached;
+    const entities = await this.viewerService.getEntities(modelId);
+    const compositeIds = entities.map((entity) => this.toCompositeId(modelId, entity.guid));
+    if (compositeIds.length > 0) {
+      this.entityIdCache.set(modelId, compositeIds);
+    }
+    return compositeIds;
+  }
+
+  /** Engine property set for one entity; undefined for malformed ids. */
+  getProperties(compositeId: string): Promise<unknown> | undefined {
+    const parsed = this.parseCompositeId(compositeId);
+    if (!parsed) return undefined;
+    return this.viewerService.getProperties(parsed.modelId, parsed.guid);
+  }
+
+  // -------------------------------------------------------------------------
+  // Selection
+  // -------------------------------------------------------------------------
+
+  setSelection(compositeIds: readonly string[]): void {
+    this.facade.setSelection(this.toRefs(compositeIds));
+  }
+
+  addToSelection(compositeIds: readonly string[]): void {
+    this.facade.addToSelection(this.toRefs(compositeIds));
+  }
+
+  clearSelection(): void {
+    this.facade.clearSelection();
+  }
+
+  // -------------------------------------------------------------------------
+  // Appearance & visibility
+  // -------------------------------------------------------------------------
+
+  colorize(compositeIds: readonly string[], material: Fab3DMaterial): void {
+    this.facade.colorize(this.toRefs(compositeIds), material);
+  }
+
+  resetColors(compositeIds: readonly string[]): void {
+    this.facade.resetColors(this.toRefs(compositeIds));
+  }
+
+  resetAllColors(): void {
+    this.facade.resetAllColors();
+  }
+
+  setVisibility(compositeIds: readonly string[], visible: boolean): void {
+    this.facade.setVisibility(this.toRefs(compositeIds), visible);
+  }
+
+  setModelOpacity(modelId: Fab3DModelId, opacity: number): void {
+    this.facade.setModelOpacity(modelId, opacity);
+  }
+
+  // -------------------------------------------------------------------------
+  // Camera
+  // -------------------------------------------------------------------------
+
+  /**
+   * Fit the camera to a whole model (pass a model file id), a set of entities
+   * (pass composite ids), or everything loaded (pass nothing).
+   */
+  fitToView(target?: Fab3DModelId | readonly string[]): void {
+    if (typeof target === 'string') {
+      this.facade.fitToView(target);
+      return;
+    }
+    if (target && target.length > 0) {
+      this.facade.fitToView(this.toRefs(target));
+      return;
+    }
+    this.facade.fitToView();
+  }
+
+  fitToSelection(): void {
+    this.facade.fitToSelection();
+  }
+}
