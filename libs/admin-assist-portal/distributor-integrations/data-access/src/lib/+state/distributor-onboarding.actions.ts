@@ -48,7 +48,9 @@ export enum DistributorOnboardingActionTypes {
 
   GenerateIntegrationsReport = '[Distributor Onboarding] Generate Integrations Report',
   GenerateIntegrationsReportSuccess = '[Distributor Onboarding] Generate Integrations Report Success',
-  GenerateIntegrationsReportFailure = '[Distributor Onboarding] Generate Integrations Report Failure'
+  GenerateIntegrationsReportFailure = '[Distributor Onboarding] Generate Integrations Report Failure',
+
+  ClearCache = '[Distributor Onboarding] Clear Cache'
 }
 
 export class LoadIntegrations implements Action {
@@ -197,6 +199,10 @@ export class GenerateIntegrationsReportFailure implements Action {
   constructor(public error: any) {}
 }
 
+export class ClearCache implements Action {
+  readonly type = DistributorOnboardingActionTypes.ClearCache;
+}
+
 export type DistributorOnboardingActionsUnion =
   | LoadIntegrations
   | LoadIntegrationsSuccess
@@ -227,4 +233,5 @@ export type DistributorOnboardingActionsUnion =
   | ModifyTransitionStepFailure
   | GenerateIntegrationsReport
   | GenerateIntegrationsReportSuccess
-  | GenerateIntegrationsReportFailure;
+  | GenerateIntegrationsReportFailure
+  | ClearCache;
