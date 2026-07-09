@@ -30,7 +30,7 @@ export const Viewer3DActions = createActionGroup({
     'Set Display Options': props<{ options: Fab3DDisplayOptions }>(),
     'Load Model': props<{ modelId: string; opts?: { fitToView?: boolean } }>(),
     'Unload Model': props<{ modelId: string }>(),
-    'Fit To View': props<{ target?: string | Fab3DEntityRef[] }>(),
+    'Fit To View': props<{ target?: string | Fab3DEntityRef[]; opts?: { tightness?: number } }>(),
     'Fit To Selection': emptyProps(),
 
     // -- notifications --

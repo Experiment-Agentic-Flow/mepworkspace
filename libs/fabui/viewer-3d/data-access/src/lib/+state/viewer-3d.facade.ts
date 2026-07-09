@@ -67,8 +67,8 @@ export class Viewer3DFacade {
   unloadModel(modelId: string): void {
     this.store.dispatch(Viewer3DActions.unloadModel({ modelId }));
   }
-  fitToView(target?: string | Fab3DEntityRef[]): void {
-    this.store.dispatch(Viewer3DActions.fitToView({ target }));
+  fitToView(target?: string | Fab3DEntityRef[], opts?: { tightness?: number }): void {
+    this.store.dispatch(Viewer3DActions.fitToView({ target, opts }));
   }
   fitToSelection(): void {
     this.store.dispatch(Viewer3DActions.fitToSelection());

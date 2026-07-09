@@ -310,14 +310,16 @@ export class FederatedViewerPortService {
   /**
    * Fit the camera to a whole model (pass a model file id), a set of entities
    * (pass composite ids), or everything loaded (pass nothing).
+   * `opts.tightness` scales the fit padding (remote default 1.15; larger =
+   * closer); ignored by the fit-everything form.
    */
-  fitToView(target?: Fab3DModelId | readonly string[]): void {
+  fitToView(target?: Fab3DModelId | readonly string[], opts?: { tightness?: number }): void {
     if (typeof target === 'string') {
-      this.facade.fitToView(target);
+      this.facade.fitToView(target, opts);
       return;
     }
     if (target && target.length > 0) {
-      this.facade.fitToView(this.toRefs(target));
+      this.facade.fitToView(this.toRefs(target), opts);
       return;
     }
     this.facade.fitToView();

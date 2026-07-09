@@ -213,8 +213,8 @@ export class Viewer3DService {
   unloadModel(modelId: Fab3DModelId): void {
     this.send('unloadModel', [modelId], (c) => c.unloadModel(modelId));
   }
-  fitToView(target?: Fab3DModelId | Fab3DEntityRef[]): void {
-    this.send('fitToView', [target], (c) => c.fitToView(target));
+  fitToView(target?: Fab3DModelId | Fab3DEntityRef[], opts?: { tightness?: number }): void {
+    this.send('fitToView', [target, opts], (c) => c.fitToView(target, opts));
   }
   fitToSelection(): void {
     this.send('fitToSelection', [], (c) => c.fitToSelection());

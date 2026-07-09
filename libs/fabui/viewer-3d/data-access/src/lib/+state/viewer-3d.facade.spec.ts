@@ -230,6 +230,16 @@ describe('Viewer3DFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.fitToView({ target: 'm1' }));
     });
 
+    it('fitToView should dispatch tightness opts when provided', () => {
+      // Act
+      facade.fitToView('m1', { tightness: 2 });
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(
+        Viewer3DActions.fitToView({ target: 'm1', opts: { tightness: 2 } }),
+      );
+    });
+
     it('fitToView with no argument should dispatch fitToView with undefined target', () => {
       // Act
       facade.fitToView();
