@@ -94,6 +94,8 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.distributorOnboardingFacade.clearCache();
+
     this.isLoading = true;
     this.browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     
