@@ -19,6 +19,7 @@ function createMockController(apiVersion = CONTRACT_VERSION): jest.Mocked<Fab3DV
     apiVersion,
     isReady: true,
     initialize: jest.fn(),
+    setDisplayOptions: jest.fn(),
     setSelection: jest.fn(),
     addToSelection: jest.fn(),
     clearSelection: jest.fn(),
@@ -574,6 +575,11 @@ describe('Viewer3DService', () => {
     it('setModelConfig() should call controller.setModelConfig with modelId and config', () => {
       service.setModelConfig('m1', { opacity: 0.4, selectable: false });
       expect(controller.setModelConfig).toHaveBeenCalledWith('m1', { opacity: 0.4, selectable: false });
+    });
+
+    it('setDisplayOptions() should call controller.setDisplayOptions with the options', () => {
+      service.setDisplayOptions({ theme: 'dark', backgroundColor: '#111' });
+      expect(controller.setDisplayOptions).toHaveBeenCalledWith({ theme: 'dark', backgroundColor: '#111' });
     });
 
     it('loadModel() should call controller.loadModel with modelId', () => {

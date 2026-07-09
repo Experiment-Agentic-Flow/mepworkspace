@@ -186,6 +186,16 @@ describe('Viewer3DFacade', () => {
       );
     });
 
+    it('setDisplayOptions should dispatch the setDisplayOptions action', () => {
+      // Act
+      facade.setDisplayOptions({ theme: 'dark', backgroundColor: '#111' });
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(
+        Viewer3DActions.setDisplayOptions({ options: { theme: 'dark', backgroundColor: '#111' } }),
+      );
+    });
+
     it('loadModel should dispatch the loadModel action', () => {
       // Act
       facade.loadModel('m1');

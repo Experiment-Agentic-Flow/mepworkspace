@@ -5,6 +5,7 @@ import { Viewer3DActions } from './+state/viewer-3d.actions';
 import {
   CONTRACT_VERSION,
   FAB3D_EVENTS,
+  Fab3DDisplayOptions,
   Fab3DEntityInfo,
   Fab3DGuid,
   Fab3DGuidRef,
@@ -173,6 +174,9 @@ export class Viewer3DService {
 
   initialize(params: Fab3DInitParams): void {
     this.send('initialize', [params], (c) => c.initialize(params));
+  }
+  setDisplayOptions(options: Fab3DDisplayOptions): void {
+    this.send('setDisplayOptions', [options], (c) => c.setDisplayOptions(options));
   }
   setSelection(refs: Fab3DGuidRef[]): void {
     this.send('setSelection', [refs], (c) => c.setSelection(refs));

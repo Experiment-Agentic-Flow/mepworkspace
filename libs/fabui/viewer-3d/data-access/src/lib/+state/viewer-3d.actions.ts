@@ -1,5 +1,5 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { Fab3DGuidRef, Fab3DMaterial, Fab3DModelConfig } from '../fab-3d-viewer-contract';
+import { Fab3DDisplayOptions, Fab3DGuidRef, Fab3DMaterial, Fab3DModelConfig } from '../fab-3d-viewer-contract';
 
 /**
  * Viewer-3D actions, split into two disjoint families to prevent feedback loops:
@@ -21,6 +21,7 @@ export const Viewer3DActions = createActionGroup({
     'Set Visibility': props<{ refs: Fab3DGuidRef[]; visible: boolean }>(),
     'Set Model Opacity': props<{ modelId: string; opacity: number }>(),
     'Set Model Config': props<{ modelId: string; config: Fab3DModelConfig }>(),
+    'Set Display Options': props<{ options: Fab3DDisplayOptions }>(),
     'Load Model': props<{ modelId: string; opts?: { fitToView?: boolean } }>(),
     'Unload Model': props<{ modelId: string }>(),
     'Fit To View': props<{ target?: string | Fab3DGuidRef[] }>(),

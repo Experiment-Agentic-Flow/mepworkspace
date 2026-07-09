@@ -86,6 +86,19 @@ export interface Fab3DMaterial {
   opacity?: number;
 }
 
+/**
+ * Host-driven display options (see `setDisplayOptions`).
+ * Unit-system / measurement-formatting options are DELIBERATELY absent: the
+ * remote renders no toolbar or measurement UI (decision D6), so nothing would
+ * consume them. Add them only alongside a consumer.
+ */
+export interface Fab3DDisplayOptions {
+  /** 'dark' switches engine materials to dark-background tuning. Omit to leave unchanged. */
+  theme?: 'light' | 'dark';
+  /** Canvas background color, e.g. '#F9FAFB'. Omit to leave unchanged. */
+  backgroundColor?: string;
+}
+
 /** Per-model display/interaction configuration (see `setModelConfig`). */
 export interface Fab3DModelConfig {
   /** Whole-model opacity 0..1 (same effect as `setModelOpacity`). Omit to leave unchanged. */
@@ -135,6 +148,8 @@ export interface Fab3DViewerController {
    * the project file listing.
    */
   initialize(params: Fab3DInitParams): void;
+  /** Apply display options (theme / background). Idempotent; call any time after ready. */
+  setDisplayOptions(options: Fab3DDisplayOptions): void;
 
   // -- selection (model-scoped GUIDs) --
   /** Replace the entire selection with `refs`. */

@@ -27,6 +27,7 @@ describe('Viewer3DEffects', () => {
       setVisibility: jest.fn(),
       setModelOpacity: jest.fn(),
       setModelConfig: jest.fn(),
+      setDisplayOptions: jest.fn(),
       loadModel: jest.fn(),
       unloadModel: jest.fn(),
       fitToView: jest.fn(),
@@ -142,6 +143,14 @@ describe('Viewer3DEffects', () => {
 
       // Assert
       expect(viewerService.setModelConfig).toHaveBeenCalledWith('m1', { selectable: false });
+    });
+
+    it('should call setDisplayOptions when setDisplayOptions action is dispatched', () => {
+      // Act
+      actions$.next(Viewer3DActions.setDisplayOptions({ options: { theme: 'dark' } }));
+
+      // Assert
+      expect(viewerService.setDisplayOptions).toHaveBeenCalledWith({ theme: 'dark' });
     });
 
     it('should call loadModel when loadModel action is dispatched', () => {
