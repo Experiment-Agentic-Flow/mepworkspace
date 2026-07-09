@@ -3,6 +3,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { AllDrawingsTextSearchActions, TextSearchActions } from './text-search.actions';
@@ -15,6 +16,7 @@ describe('TextSearchFacade', () => {
   let store: MockStore;
   let estimatesApiMock: { selectedEstimateId$: Subject<string> };
   let featureFlagsApiMock: { getFlagStatus: jest.Mock };
+  let actions$: Subject<unknown>;
 
   const mockMatches = [
     {
@@ -34,11 +36,13 @@ describe('TextSearchFacade', () => {
   beforeEach(() => {
     estimatesApiMock = { selectedEstimateId$: new Subject<string>() };
     featureFlagsApiMock = { getFlagStatus: jest.fn().mockReturnValue(of(false)) };
+    actions$ = new Subject<unknown>();
 
     TestBed.configureTestingModule({
       providers: [
         TextSearchFacade,
         provideMockStore({ initialState }),
+        provideMockActions(() => actions$),
         { provide: EstimatesApi, useValue: estimatesApiMock },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
       ],
@@ -250,6 +254,58 @@ describe('TextSearchFacade', () => {
 
       expect(clearSpy).not.toHaveBeenCalled();
       expect(facade.isSearchTextVisible()).toBe(false);
+    });
+  });
+
+  describe('isTextExtractionInProgress', () => {
+    it('should be false initially', () => {
+      expect(facade.isTextExtractionInProgress()).toBe(false);
+    });
+
+    it('should be true when triggerTextExtraction action is dispatched', () => {
+      actions$.next(TextSearchActions.triggerTextExtraction({
+        drawingId: 'd1',
+        fileKey: 'key1',
+        query: 'test'
+      }));
+
+      expect(facade.isTextExtractionInProgress()).toBe(true);
+    });
+
+    it('should be false when triggerTextExtractionSuccess action is dispatched', () => {
+      // First trigger extraction
+      actions$.next(TextSearchActions.triggerTextExtraction({
+        drawingId: 'd1',
+        fileKey: 'key1',
+        query: 'test'
+      }));
+      expect(facade.isTextExtractionInProgress()).toBe(true);
+
+      // Then complete extraction
+      actions$.next(TextSearchActions.triggerTextExtractionSuccess({
+        drawingId: 'd1',
+        fileKey: 'key1',
+        query: 'test'
+      }));
+
+      expect(facade.isTextExtractionInProgress()).toBe(false);
+    });
+
+    it('should be false when triggerTextExtractionFailure action is dispatched', () => {
+      // First trigger extraction
+      actions$.next(TextSearchActions.triggerTextExtraction({
+        drawingId: 'd1',
+        fileKey: 'key1',
+        query: 'test'
+      }));
+      expect(facade.isTextExtractionInProgress()).toBe(true);
+
+      // Then fail extraction
+      actions$.next(TextSearchActions.triggerTextExtractionFailure({
+        error: new Error('Extraction failed')
+      }));
+
+      expect(facade.isTextExtractionInProgress()).toBe(false);
     });
   });
 });
