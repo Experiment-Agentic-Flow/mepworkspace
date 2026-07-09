@@ -981,7 +981,7 @@ describe('LabEqRateTableComponent', () => {
       const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
 
       expect(colInfo.fieldName).toBe('memberUserRates[0].value');
-      expect(colInfo.format).toBe('N2');
+      expect(colInfo.format).toBe('P2:Z-');
     });
 
     it('should always bind memberUserRates[n].value for a Percent column regardless of signal', () => {

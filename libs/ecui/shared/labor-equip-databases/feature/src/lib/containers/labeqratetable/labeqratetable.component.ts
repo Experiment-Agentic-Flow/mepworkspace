@@ -749,7 +749,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       ? FieldPath.nameof<MemberUserRate>('value')
       : FieldPath.nameof<MemberUserRate>('amount');
     const format = isPercent
-      ? 'N2'   // % symbol is appended by formatFieldValue; raw number stored
+      ? 'P2:Z-'   // % symbol included; zero values displayed as blank
       : 'C2';
     const fieldName =
       FieldPath.nameof<LabEqRateTableMemberRow>('memberUserRates') +
