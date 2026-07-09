@@ -122,7 +122,7 @@ describe('AssembliesContainerComponent', () => {
       expect(component.assemblies.length).toBeGreaterThan(0);
     });
 
-    it('should clear loading flag when loaded$', () => {
+    it('should clear isLoading flag when loaded$', () => {
       component.isLoading = true;
       jest.spyOn(assembliesFacadeStub, 'loaded$', 'get').mockReturnValue(of(true) as any);
       jest.useFakeTimers();      

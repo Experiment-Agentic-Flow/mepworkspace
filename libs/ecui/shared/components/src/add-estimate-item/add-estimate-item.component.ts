@@ -220,8 +220,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   protected showingPickBrowserDialog = false;
   protected narrowWbsPanel = false;
   protected get narrowWbsPanelChevrons(): string { return this.narrowWbsPanel ? ">>" : "<<"; }
-  private currentPickUnitTypeName: string;
-  private backButtonVisible = false;
   protected backButtonDisabled = false;
 
   protected assemblyMemberPicker: AssemblyMemberPicker;
@@ -570,14 +568,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
     this.previouslySelectedBrowserListItem = item;
     
     if (this.singleSelectData) {
-      this.singleSelectData.singleSelectStatusMessage = "";
-      if (this.singleSelectData.unitTypeName) {
-        const itemUnit = this.units.find(unit => unit.code === item.unit);
-        const itemUnitTypeName = itemUnit?.unitTypeDisplayName ?? "";
-        if (itemUnitTypeName != this.singleSelectData?.unitTypeName) {
-          this.singleSelectData.singleSelectStatusMessage = this.translate("addFromCostLibraryBrowser.pickUnitMismatch", { unitTypeItem: itemUnitTypeName, unitTypeMember: this.singleSelectData?.unitTypeName });
-        }
-      }
+      this.singleSelectData.setPickUnitMismatchStatus(item.unit, this.units, this.translate);
     }
   }
 
@@ -1394,7 +1385,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   private resolveNextAssembly() {
-    this.assemblyMemberPicker = new AssemblyMemberPicker(this.takeoffResolveList[this.takeoffResolveListIndex].pickAssemblyMembers, this.translation, this.units, this.allCostLibraryItems, this.allCostLibraryItemsWithDeleted, this.selectedCostLibraryId);
+    const translate: (key: string, params?: Record<string, unknown>, lang?: string) => string = 
+      (key, params, lang) => this.translation.translate("addFromCostLibraryBrowser." + key, params, lang);
+        
+    this.assemblyMemberPicker = new AssemblyMemberPicker(this.takeoffResolveList[this.takeoffResolveListIndex].pickAssemblyMembers, translate, this.units, this.allCostLibraryItems, this.allCostLibraryItemsWithDeleted, this.selectedCostLibraryId);
 
     if (this.assemblyMemberPicker.pickAssemblyMembers.length) {
       // if pick browser is not open already, open it
@@ -2442,7 +2436,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   private moveToNextAssembly() {  
-    this.takeoffResolveList[this.takeoffResolveListIndex].pickAssemblyMembers.clear();
+    this.takeoffResolveList[this.takeoffResolveListIndex]?.pickAssemblyMembers.clear();
     const nextToResolve = this.takeoffResolveList.find((entry) => entry.pickAssemblyMembers.length > 0);
     if (nextToResolve) {
       this.takeoffResolveListIndex = this.takeoffResolveList.indexOf(nextToResolve);
@@ -2465,18 +2459,25 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
     }
   }
 
-  protected pickChooseButtonClicked(event: { takeoffItems: BrowserListItem[] }) {
-    this.assemblyMemberPicker.pickCurrentMember(event.takeoffItems[0]?.id);
+  protected pickChooseFinishButtonClicked(event: { takeoffItems: BrowserListItem[] }) {
+    const clickedFinish = this.assemblyMemberPicker.currentMemberIsSummary();
 
-    if (!this.assemblyMemberPicker.moveToNextAssemblyPickMember()) {
+    if (clickedFinish) {
       this.moveToNextAssembly();
+    } else {
+      this.assemblyMemberPicker.pickCurrentMember(event.takeoffItems[0]?.id);
+      this.assemblyMemberPicker.moveToNextAssemblyPickMember();
     }
   }
 
   protected skipButtonClicked() {
-    this.assemblyMemberPicker.skipCurrentMember();
-    if (!this.assemblyMemberPicker.moveToNextAssemblyPickMember()) {
-      this.moveToNextAssembly();      
+    const summaryPage = this.assemblyMemberPicker.currentMemberIsSummary();
+    // the Skip button should be hidden when we are on the summary page, but let's just be sure
+    if (!summaryPage) {
+      this.assemblyMemberPicker.skipCurrentMember();
+      if (!this.assemblyMemberPicker.moveToNextAssemblyPickMember()) {
+        this.moveToNextAssembly();      
+      }
     }
   }
 
