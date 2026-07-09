@@ -188,7 +188,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   public disabled = false;
   //Toggle between showing percent columns as percent or amount
-  protected readonly showPercentColumnsAs = signal<ShowCustomColumnType>(ShowCustomColumnType.Percent);
+  public readonly showPercentColumnsAs = signal<ShowCustomColumnType>(ShowCustomColumnType.Percent);
   protected readonly isShowingAsPercent = computed(() => this.showPercentColumnsAs() === ShowCustomColumnType.Percent);
 
   uniqueNames = [];
@@ -1539,11 +1539,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, cloneDeep(userRate));
   }
 
-  protected onShowAsPercent(): void {
+  onShowAsPercent(): void {
     this.onShowPercentColumnsAsChanged(ShowCustomColumnType.Percent);
   }
 
-  protected onShowAsAmount(): void {
+  onShowAsAmount(): void {
     this.onShowPercentColumnsAsChanged(ShowCustomColumnType.Amount);
   }
 
