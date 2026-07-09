@@ -434,6 +434,43 @@ export class ViewerStateMachineService {
   }
 
   /**
+   * Re-key element ids across the selection-interception structures (assigned
+   * set, focus set, expansion maps) - viewer identity migration (FAB-611 §8.3).
+   *
+   * These structures are SNAPSHOTS taken at mode entry, so the store-level
+   * remap (AssemblyFacade.remapElementIds) does not reach them. Called
+   * alongside it whenever the federated viewer teaches the host new
+   * legacy-numeric -> GUID aliases, so an ALREADY-ACTIVE creation/focus mode
+   * keeps filtering the click that carries the GUID identity.
+   */
+  remapElementIds(aliases: { from: string; to: string }[]): void {
+    if (aliases.length === 0) return;
+    const aliasMap = new Map(aliases.map(({ from, to }) => [from, to]));
+
+    const remapSet = (set: Set<string>): void => {
+      for (const [from, to] of aliasMap) {
+        if (set.delete(from)) set.add(to);
+      }
+    };
+    remapSet(this.assignedElementIds);
+    remapSet(this.focusedElementIdSet);
+
+    for (const [key, ids] of [...this.assemblyExpansionMap]) {
+      const nextIds = ids.some((id) => aliasMap.has(id)) ? ids.map((id) => aliasMap.get(id) ?? id) : ids;
+      const nextKey = aliasMap.get(key);
+      if (nextKey !== undefined) this.assemblyExpansionMap.delete(key);
+      this.assemblyExpansionMap.set(nextKey ?? key, nextIds);
+    }
+    for (const [key, wpId] of [...this.wpExpansionMap]) {
+      const nextKey = aliasMap.get(key);
+      if (nextKey !== undefined) {
+        this.wpExpansionMap.delete(key);
+        this.wpExpansionMap.set(nextKey, wpId);
+      }
+    }
+  }
+
+  /**
    * Intercept a raw viewer selection and transform it based on the current state.
    *
    * - In creation modes, filters out assigned element IDs.

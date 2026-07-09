@@ -437,9 +437,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // numeric-era assembly/work-package record holding that entity, so
     // membership joins (creation-mode interception, highlight ownership)
     // converge on GUID composites. Only ever emits in federated mode.
-    this.federatedViewerPort.newAliases$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((aliases) => this.assemblyFacade.remapElementIds([...aliases]));
+    this.federatedViewerPort.newAliases$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((aliases) => {
+      this.assemblyFacade.remapElementIds([...aliases]);
+      // The state machine's interception structures are snapshots taken at
+      // mode entry - remap them too, or an active creation/focus mode keeps
+      // comparing GUID clicks against numeric ids.
+      this.viewerStateMachine.remapElementIds([...aliases]);
+    });
   }
 
   ngOnDestroy(): void {
@@ -1803,6 +1807,21 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   onFederatedSelectionChanged(elements: string[]): void {
     if (this.viewerIntegration.isProgrammaticSelection()) return;
     const intercepted = this.viewerStateMachine.interceptSelection(elements);
+
+    // Interception changed the set (assigned-element filter in creation modes,
+    // focus filter, assembly/WP expansion): rewrite the ENGINE selection to the
+    // accepted set, or the viewer keeps the rejected object highlighted even
+    // though the app never selected it (parity with onIframeSelectionChanged).
+    // The rewrite echoes one more selection-changed with the clean set, which
+    // passes interception unchanged and terminates the loop.
+    if (intercepted.length !== elements.length || !intercepted.every((id, i) => id === elements[i])) {
+      if (intercepted.length === 0) {
+        this.viewerIntegration.clearViewerSelection();
+      } else {
+        void this.viewerIntegration.selectElementsInViewer(intercepted);
+      }
+    }
+
     this.selectedElements.set(intercepted);
     this.assemblyFacade.setSelectedElements(intercepted);
   }
