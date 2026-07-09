@@ -12,16 +12,20 @@ export class WebViewService {
     document?.addEventListener('messageReceiveEvent', event => {
       let customEvent = event as CustomEvent;
       let messageData = customEvent?.detail as WebViewMessage;
-      if (messageData !== null && messageData !== undefined)
-      {
+      if (messageData !== null && messageData !== undefined) {
         this.webViewMessage.next(messageData);
       }
     });
   }
 
   public postMessage(message: WebViewMessage) {
-    window?.chrome?.webview?.postMessage(message);
-    window.cefSharp?.postMessage(message);
+    if (window?.chrome?.webview?.postMessage) {
+      window.chrome.webview.postMessage(message);
+    }
+
+    if (window?.cefSharp?.postMessage) {
+      window.cefSharp.postMessage(message);
+    }
   }
 }
 

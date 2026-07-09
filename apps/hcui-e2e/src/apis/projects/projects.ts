@@ -102,6 +102,36 @@ export class Projects {
   }
 
   /**
+   * Returns every TC project visible to the authenticated user.
+   *
+   * The Trimble Connect API may return either a plain array `[...]` or a
+   * paginated envelope (`{ projects:[...] }` / `{ data:[...] }` / `{ items:[...] }`).
+   * All known shapes are handled; an unexpected shape logs a warning and
+   * returns an empty array so callers in best-effort cleanup paths do not abort.
+   */
+  async listProjects(): Promise<IProject[]> {
+    const url = `${this.apiBaseUrl}${this.projectsPath}`;
+    const response = await this.request.get(url, { headers: this.authHeaders });
+    if (!response.ok()) {
+      console.warn(
+        `[Projects API] listProjects: GET ${this.projectsPath} returned ${response.status()} — skipping project sweep.`
+      );
+      return [];
+    }
+    const parsed = (await response.json()) as unknown;
+    if (Array.isArray(parsed)) return parsed as IProject[];
+    if (parsed && typeof parsed === 'object') {
+      const env = parsed as Record<string, unknown>;
+      const inner = env['projects'] ?? env['data'] ?? env['items'];
+      if (Array.isArray(inner)) return inner as IProject[];
+    }
+    console.warn(
+      `[Projects API] listProjects: unexpected response shape (typeof=${typeof parsed}). Returning empty list.`
+    );
+    return [];
+  }
+
+  /**
    * Deletes a Project by its id via DELETE.
    *
    * @param id - The server-assigned project identifier.
