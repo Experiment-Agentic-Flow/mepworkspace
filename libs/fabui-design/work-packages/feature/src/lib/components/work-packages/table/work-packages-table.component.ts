@@ -106,7 +106,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
 
   // Bump version when column defs/layout change or saved state becomes corrupt (e.g. 0-width scroll pane).
   readonly gridStorageKey = computed(() =>
-    this.hideProjectColumn() ? 'wp-grid-project-v10' : 'wp-grid-master-v10'
+    this.hideProjectColumn() ? 'wp-grid-project-v11' : 'wp-grid-master-v11'
   );
 
   // Highlighted row for scroll-to animation
