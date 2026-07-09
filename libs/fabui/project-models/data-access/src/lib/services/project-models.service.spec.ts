@@ -16,7 +16,11 @@ describe('ProjectModelsService', () => {
   let httpTestingController: HttpTestingController;
 
   beforeEach(() => {
-    const config: ProjectModelsDataAccessConfig = { corsaApiUrl: 'http://test' };
+    const config: ProjectModelsDataAccessConfig = {
+      corsaApiUrl: 'http://test',
+      modelSyncHubName: 'ModelsHub',
+      modelSyncHubUrl: 'http://test/model/modelshub',
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -33,6 +37,29 @@ describe('ProjectModelsService', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  describe('syncModels', () => {
+    it('should POST to /model/sync and return the response', async () => {
+      const resultPromise = firstValueFrom(service.syncModels('project-123'));
+
+      const req = httpTestingController.expectOne('http://test/model/sync');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ projectId: 'project-123' });
+      req.flush({ projectId: 'project-123' });
+
+      await expect(resultPromise).resolves.toEqual({ projectId: 'project-123' });
+    });
+
+    it('should POST to /model/sync with context when apiMessagesContext is provided', async () => {
+      const resultPromise = firstValueFrom(service.syncModels('project-123', 'sync-context'));
+
+      const req = httpTestingController.expectOne('http://test/model/sync');
+      expect(req.request.body).toEqual({ projectId: 'project-123' });
+      req.flush({ projectId: 'project-123' });
+
+      await resultPromise;
+    });
   });
 
   describe('snapshotModel', () => {
