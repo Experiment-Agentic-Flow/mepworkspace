@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Fab3DGuidRef } from '../fab-3d-viewer-contract';
+import { Fab3DEntityRef, Fab3DSelectionRef } from '../fab-3d-viewer-contract';
 import { Viewer3DActions } from './viewer-3d.actions';
 import { Viewer3DFacade } from './viewer-3d.facade';
 import { initialViewer3DState, VIEWER_3D_FEATURE_KEY } from './viewer-3d.reducer';
@@ -49,12 +49,12 @@ describe('Viewer3DFacade', () => {
 
     it('selection$ should emit the current selection from the store', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DSelectionRef[] = [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }];
       store.overrideSelector(selectViewer3DSelection, refs);
       store.refreshState();
 
       // Assert
-      let result!: Fab3DGuidRef[];
+      let result!: Fab3DSelectionRef[];
       facade.selection$.subscribe((v) => (result = v));
       expect(result).toEqual(refs);
     });
@@ -98,7 +98,7 @@ describe('Viewer3DFacade', () => {
   describe('dispatch methods', () => {
     it('setSelection should dispatch the setSelection action', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
 
       // Act
       facade.setSelection(refs);
@@ -109,7 +109,7 @@ describe('Viewer3DFacade', () => {
 
     it('addToSelection should dispatch the addToSelection action', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
 
       // Act
       facade.addToSelection(refs);
@@ -128,7 +128,7 @@ describe('Viewer3DFacade', () => {
 
     it('colorize should dispatch the colorize action', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
       const material = { color: '#FF0000' };
 
       // Act
@@ -140,7 +140,7 @@ describe('Viewer3DFacade', () => {
 
     it('resetColors should dispatch the resetColors action', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
 
       // Act
       facade.resetColors(refs);
@@ -159,7 +159,7 @@ describe('Viewer3DFacade', () => {
 
     it('setVisibility should dispatch the setVisibility action', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
 
       // Act
       facade.setVisibility(refs, false);

@@ -7,8 +7,8 @@ import {
   FAB3D_EVENTS,
   Fab3DDisplayOptions,
   Fab3DEntityInfo,
+  Fab3DEntityRef,
   Fab3DGuid,
-  Fab3DGuidRef,
   Fab3DInitParams,
   Fab3DMaterial,
   Fab3DModelConfig,
@@ -30,7 +30,9 @@ import {
  *  - forward the remote's element events into NgRx as NOTIFICATION actions,
  *  - expose COMMAND pass-throughs (called by the effects) onto the controller.
  *
- * The host stays entity-id-free: everything here is model-scoped GUID refs.
+ * Entity identity follows the contract's dual-id model (v2): commands carry
+ * model-scoped refs of GUIDs (canonical) and/or engine entityIds (legacy
+ * records); selection notifications report both ids per entity.
  * Commands are best-effort no-ops until the controller is ready.
  */
 @Injectable({ providedIn: 'root' })
@@ -90,7 +92,7 @@ export class Viewer3DService {
     this.addListener(FAB3D_EVENTS.selectionChanged, (event) => {
       const { selection } = (event as CustomEvent<Fab3DSelectionChangedDetail>).detail;
       this.logEvent('selection-changed', {
-        guids: selection.flatMap((ref) => ref.guids),
+        guids: selection.flatMap((ref) => ref.entities.map((entity) => entity.guid)),
         selection,
       });
       this.store.dispatch(Viewer3DActions.viewerSelectionChanged({ refs: selection }));
@@ -178,25 +180,25 @@ export class Viewer3DService {
   setDisplayOptions(options: Fab3DDisplayOptions): void {
     this.send('setDisplayOptions', [options], (c) => c.setDisplayOptions(options));
   }
-  setSelection(refs: Fab3DGuidRef[]): void {
+  setSelection(refs: Fab3DEntityRef[]): void {
     this.send('setSelection', [refs], (c) => c.setSelection(refs));
   }
-  addToSelection(refs: Fab3DGuidRef[]): void {
+  addToSelection(refs: Fab3DEntityRef[]): void {
     this.send('addToSelection', [refs], (c) => c.addToSelection(refs));
   }
   clearSelection(): void {
     this.send('clearSelection', [], (c) => c.clearSelection());
   }
-  colorize(refs: Fab3DGuidRef[], material: Fab3DMaterial): void {
+  colorize(refs: Fab3DEntityRef[], material: Fab3DMaterial): void {
     this.send('colorize', [refs, material], (c) => c.colorize(refs, material));
   }
-  resetColors(refs: Fab3DGuidRef[]): void {
+  resetColors(refs: Fab3DEntityRef[]): void {
     this.send('resetColors', [refs], (c) => c.resetColors(refs));
   }
   resetAllColors(): void {
     this.send('resetAllColors', [], (c) => c.resetAllColors());
   }
-  setVisibility(refs: Fab3DGuidRef[], visible: boolean): void {
+  setVisibility(refs: Fab3DEntityRef[], visible: boolean): void {
     this.send('setVisibility', [refs, visible], (c) => c.setVisibility(refs, visible));
   }
   setModelOpacity(modelId: Fab3DModelId, opacity: number): void {
@@ -211,7 +213,7 @@ export class Viewer3DService {
   unloadModel(modelId: Fab3DModelId): void {
     this.send('unloadModel', [modelId], (c) => c.unloadModel(modelId));
   }
-  fitToView(target?: Fab3DModelId | Fab3DGuidRef[]): void {
+  fitToView(target?: Fab3DModelId | Fab3DEntityRef[]): void {
     this.send('fitToView', [target], (c) => c.fitToView(target));
   }
   fitToSelection(): void {

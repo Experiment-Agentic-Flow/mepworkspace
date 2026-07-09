@@ -4,7 +4,8 @@ import { Viewer3DActions } from './+state/viewer-3d.actions';
 import {
   CONTRACT_VERSION,
   FAB3D_EVENTS,
-  Fab3DGuidRef,
+  Fab3DEntityRef,
+  Fab3DSelectionRef,
   Fab3DViewerController,
   Fab3DViewerElement,
 } from './fab-3d-viewer-contract';
@@ -304,8 +305,16 @@ describe('Viewer3DService', () => {
     });
 
     it('fab3d:selection-changed should dispatch viewerSelectionChanged', () => {
-      // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1', 'g2'] }];
+      // Arrange — the v2 payload pairs both identities per entity.
+      const refs: Fab3DSelectionRef[] = [
+        {
+          modelId: 'm1',
+          entities: [
+            { entityId: 1, guid: 'g1' },
+            { entityId: 2, guid: 'g2' },
+          ],
+        },
+      ];
 
       // Act
       fireEvent(FAB3D_EVENTS.selectionChanged, { selection: refs });
@@ -527,13 +536,13 @@ describe('Viewer3DService', () => {
     });
 
     it('setSelection() should call controller.setSelection with refs', () => {
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
       service.setSelection(refs);
       expect(controller.setSelection).toHaveBeenCalledWith(refs);
     });
 
     it('addToSelection() should call controller.addToSelection with refs', () => {
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
       service.addToSelection(refs);
       expect(controller.addToSelection).toHaveBeenCalledWith(refs);
     });
@@ -544,14 +553,14 @@ describe('Viewer3DService', () => {
     });
 
     it('colorize() should call controller.colorize with refs and material', () => {
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
       const material = { color: '#FF0000', opacity: 0.8 };
       service.colorize(refs, material);
       expect(controller.colorize).toHaveBeenCalledWith(refs, material);
     });
 
     it('resetColors() should call controller.resetColors with refs', () => {
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
       service.resetColors(refs);
       expect(controller.resetColors).toHaveBeenCalledWith(refs);
     });
@@ -562,7 +571,7 @@ describe('Viewer3DService', () => {
     });
 
     it('setVisibility() should call controller.setVisibility with refs and visible flag', () => {
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
       service.setVisibility(refs, false);
       expect(controller.setVisibility).toHaveBeenCalledWith(refs, false);
     });

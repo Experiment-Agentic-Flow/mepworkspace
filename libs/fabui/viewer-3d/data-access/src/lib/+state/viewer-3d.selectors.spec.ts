@@ -47,7 +47,7 @@ describe('viewer-3d selectors', () => {
     });
 
     it('should return the current selection', () => {
-      const selection = [{ modelId: 'm1', guids: ['g1'] }];
+      const selection = [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }];
       expect(selectViewer3DSelection(buildState({ selection }))).toEqual(selection);
     });
   });

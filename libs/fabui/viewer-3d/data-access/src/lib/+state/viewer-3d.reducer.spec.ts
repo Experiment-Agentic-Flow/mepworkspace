@@ -24,7 +24,7 @@ describe('viewer3DReducer', () => {
     });
 
     it('should not change other fields', () => {
-      const state = { ...initialViewer3DState, selection: [{ modelId: 'm1', guids: ['g1'] }] };
+      const state = { ...initialViewer3DState, selection: [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }] };
       const result = viewer3DReducer(state, Viewer3DActions.viewerReady({ apiVersion: '1.0' }));
       expect(result.selection).toEqual(state.selection);
     });
@@ -32,20 +32,20 @@ describe('viewer3DReducer', () => {
 
   describe('viewerSelectionChanged', () => {
     it('should replace the selection with the new refs', () => {
-      const refs = [{ modelId: 'm1', guids: ['g1', 'g2'] }];
+      const refs = [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }, { entityId: 2, guid: 'g2' }] }];
       const result = viewer3DReducer(initialViewer3DState, Viewer3DActions.viewerSelectionChanged({ refs }));
       expect(result.selection).toEqual(refs);
     });
 
     it('should replace a previous selection entirely', () => {
-      const state = { ...initialViewer3DState, selection: [{ modelId: 'm1', guids: ['g1'] }] };
-      const newRefs = [{ modelId: 'm2', guids: ['g2'] }];
+      const state = { ...initialViewer3DState, selection: [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }] };
+      const newRefs = [{ modelId: 'm2', entities: [{ entityId: 2, guid: 'g2' }] }];
       const result = viewer3DReducer(state, Viewer3DActions.viewerSelectionChanged({ refs: newRefs }));
       expect(result.selection).toEqual(newRefs);
     });
 
     it('should clear the selection when refs is an empty array', () => {
-      const state = { ...initialViewer3DState, selection: [{ modelId: 'm1', guids: ['g1'] }] };
+      const state = { ...initialViewer3DState, selection: [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }] };
       const result = viewer3DReducer(state, Viewer3DActions.viewerSelectionChanged({ refs: [] }));
       expect(result.selection).toEqual([]);
     });
@@ -102,7 +102,7 @@ describe('viewer3DReducer', () => {
     const populated = {
       ready: true,
       apiVersion: '2.0.0',
-      selection: [{ modelId: 'm1', guids: ['g1'] }],
+      selection: [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }],
       loadedModelIds: ['m1', 'm2'],
       lastError: { modelId: 'm1', error: 'boom' },
       incompatible: null,

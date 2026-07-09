@@ -2,11 +2,12 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import {
   Fab3DDisplayOptions,
-  Fab3DGuidRef,
+  Fab3DEntityRef,
   Fab3DInitParams,
   Fab3DMaterial,
   Fab3DModelConfig,
   Fab3DModelId,
+  Fab3DSelectionRef,
   Viewer3DFacade,
   Viewer3DService,
 } from '@hcworkspace/fabui/viewer3D/data-access';
@@ -26,9 +27,9 @@ const MODEL_SUFFIX = '.trb';
  * `Viewer3DService` queries) instead of the tarball element's internals.
  *
  * The port speaks the app's COMPOSITE entity ids on the outside
- * (`<fileId>.trb-<guid>`) and the contract's model-scoped GUID refs on the
- * inside. In federated mode the GUID *is* the entity identity - numeric engine
- * ids never exist host-side.
+ * (`<fileId>.trb-<guid>`) and the contract's model-scoped entity refs on the
+ * inside. GUIDs are the canonical identity; selection reports also carry the
+ * engine entityId per entity (contract v2 dual-id model, plan §8.3).
  *
  * Commands issued while `ready$` is false are dropped by the underlying
  * service; gate on `ready$` (or the facade's state streams) before commanding.
@@ -94,8 +95,8 @@ export class FederatedViewerPortService {
     return modelId ? { modelId, guid } : undefined;
   }
 
-  /** Group composite ids into model-scoped GUID refs; malformed ids are skipped. */
-  toRefs(compositeIds: readonly string[]): Fab3DGuidRef[] {
+  /** Group composite ids into model-scoped entity refs; malformed ids are skipped. */
+  toRefs(compositeIds: readonly string[]): Fab3DEntityRef[] {
     const byModel = new Map<Fab3DModelId, string[]>();
     for (const compositeId of compositeIds) {
       const parsed = this.parseCompositeId(compositeId);
@@ -107,8 +108,11 @@ export class FederatedViewerPortService {
     return [...byModel.entries()].map(([modelId, guids]) => ({ modelId, guids }));
   }
 
-  refsToCompositeIds(refs: readonly Fab3DGuidRef[]): string[] {
-    return refs.flatMap((ref) => ref.guids.map((guid) => this.toCompositeId(ref.modelId, guid)));
+  /** Selection reports -> app-side composite ids (GUID composites). */
+  refsToCompositeIds(refs: readonly Fab3DSelectionRef[]): string[] {
+    return refs.flatMap((ref) =>
+      ref.entities.map((entity) => this.toCompositeId(ref.modelId, entity.guid)),
+    );
   }
 
   // -------------------------------------------------------------------------

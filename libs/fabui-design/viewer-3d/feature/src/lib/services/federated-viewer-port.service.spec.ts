@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Fab3DGuidRef, Viewer3DFacade, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
+import { Fab3DSelectionRef, Viewer3DFacade, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
 import { BehaviorSubject } from 'rxjs';
 import { FederatedViewerPortService } from './federated-viewer-port.service';
 
@@ -7,7 +7,7 @@ describe('FederatedViewerPortService', () => {
   let port: FederatedViewerPortService;
   let facade: {
     ready$: BehaviorSubject<boolean>;
-    selection$: BehaviorSubject<Fab3DGuidRef[]>;
+    selection$: BehaviorSubject<Fab3DSelectionRef[]>;
     loadedModelIds$: BehaviorSubject<string[]>;
     lastError$: BehaviorSubject<{ modelId: string; error: string } | null>;
     incompatible$: BehaviorSubject<{ hostVersion: string; remoteVersion: string } | null>;
@@ -31,7 +31,7 @@ describe('FederatedViewerPortService', () => {
   beforeEach(() => {
     facade = {
       ready$: new BehaviorSubject<boolean>(false),
-      selection$: new BehaviorSubject<Fab3DGuidRef[]>([]),
+      selection$: new BehaviorSubject<Fab3DSelectionRef[]>([]),
       loadedModelIds$: new BehaviorSubject<string[]>([]),
       lastError$: new BehaviorSubject<{ modelId: string; error: string } | null>(null),
       incompatible$: new BehaviorSubject<{ hostVersion: string; remoteVersion: string } | null>(null),
@@ -100,11 +100,17 @@ describe('FederatedViewerPortService', () => {
       ]);
     });
 
-    it('flattens GUID refs back to composite ids', () => {
+    it('flattens selection reports back to GUID composite ids', () => {
       expect(
         port.refsToCompositeIds([
-          { modelId: 'm1', guids: ['g1', 'g2'] },
-          { modelId: 'm2', guids: ['gX'] },
+          {
+            modelId: 'm1',
+            entities: [
+              { entityId: 1, guid: 'g1' },
+              { entityId: 2, guid: 'g2' },
+            ],
+          },
+          { modelId: 'm2', entities: [{ entityId: 9, guid: 'gX' }] },
         ]),
       ).toEqual(['m1.trb-g1', 'm1.trb-g2', 'm2.trb-gX']);
     });
@@ -119,7 +125,15 @@ describe('FederatedViewerPortService', () => {
       let latest: string[] = [];
       port.selection$.subscribe((ids) => (latest = ids));
 
-      facade.selection$.next([{ modelId: 'm1', guids: ['g1', 'g2'] }]);
+      facade.selection$.next([
+        {
+          modelId: 'm1',
+          entities: [
+            { entityId: 1, guid: 'g1' },
+            { entityId: 2, guid: 'g2' },
+          ],
+        },
+      ]);
 
       expect(latest).toEqual(['m1.trb-g1', 'm1.trb-g2']);
     });

@@ -32,7 +32,7 @@ export const CONTRACT_VERSION = '2.0.0';
 /**
  * External IFC GlobalId of an element.
  * IMPORTANT: a GUID is unique only WITHIN a model - NOT across models. Therefore
- * every entity-level reference is scoped by `modelId` (see Fab3DGuidRef).
+ * every entity-level reference is scoped by `modelId` (see Fab3DEntityRef).
  */
 export type Fab3DGuid = string;
 
@@ -43,11 +43,46 @@ export type Fab3DGuid = string;
  */
 export type Fab3DModelId = string;
 
-/** A model-scoped set of entities. The ONLY way the host references entities. */
-export interface Fab3DGuidRef {
+/**
+ * A model-scoped set of entities, referenced by GUID and/or engine entity id.
+ * The ONLY way the host references entities in commands (host -> remote).
+ *
+ * GUIDs are the CANONICAL identity. `entityIds` exists so hosts can address
+ * legacy records keyed by the engine's numeric entity ids (v2.0.0): web3d
+ * assigns them deterministically for a given model file content, so ids minted
+ * by one viewer instance resolve in another - but they SHIFT when a model file
+ * is re-exported, which GUIDs survive. New host data should be GUID-keyed.
+ */
+export interface Fab3DEntityRef {
   modelId: Fab3DModelId;
   /** GUIDs within `modelId`. Unknown GUIDs are silently skipped by the remote. */
-  guids: Fab3DGuid[];
+  guids?: Fab3DGuid[];
+  /**
+   * Engine entity ids within `modelId`. Passed to the engine as-is (no GUID
+   * round-trip), so they also reach entities that carry no IFC GlobalId.
+   * Unknown ids are harmless (best-effort, like unknown GUIDs).
+   */
+  entityIds?: number[];
+}
+
+/**
+ * One entity carrying BOTH identities. Selection reports (remote -> host) use
+ * this pairing so hosts can match either namespace and lazily migrate legacy
+ * numeric-id records to GUIDs without ever fetching a global mapping.
+ * Only GUID-identified entities are reported (entities without an IFC GlobalId
+ * are selectable engine-side but never round-trip through events).
+ */
+export interface Fab3DEntityIdentity {
+  /** Engine entity id (see Fab3DEntityRef.entityIds). */
+  entityId: number;
+  /** IFC GlobalId - the canonical identity. */
+  guid: Fab3DGuid;
+}
+
+/** Selection payload: the current selection of one model, both ids per entity. */
+export interface Fab3DSelectionRef {
+  modelId: Fab3DModelId;
+  entities: Fab3DEntityIdentity[];
 }
 
 /**
@@ -70,6 +105,8 @@ export interface Fab3DInitParams {
 /** A single GUID-identified entity of a loaded model (see `getEntities`). */
 export interface Fab3DEntityInfo {
   guid: Fab3DGuid;
+  /** Engine entity id (see Fab3DEntityRef.entityIds). */
+  entityId: number;
   /**
    * Engine property set, present only when requested via `includeProperties`.
    * `unknown` deliberately - the shape is engine-specific and NOT part of this
@@ -120,10 +157,12 @@ export interface Fab3DModelConfig {
  * instance as `element.fab3dApi` once it has initialized (signalled by the
  * `fab3d:ready` event).
  *
- * Hosts NEVER deal in numeric entity ids - the remote owns the per-model
- * GUID <-> runtimeId mapping. All entity-level methods take/return Fab3DGuidRef[].
+ * Identity model (v2.0.0): the remote owns the per-model GUID <-> entity-id
+ * mapping. Commands take Fab3DEntityRef[] (GUIDs canonical, engine entity ids
+ * accepted for legacy records); selection reports return Fab3DSelectionRef[]
+ * carrying BOTH ids per entity so hosts can converge on GUIDs over time.
  *
- * Best-effort semantics: refs whose `modelId` is not loaded, or whose `guids` do
+ * Best-effort semantics: refs whose `modelId` is not loaded, or whose ids do
  * not resolve within that model, are silently ignored (debug-logged), never thrown.
  */
 export interface Fab3DViewerController {
@@ -151,15 +190,15 @@ export interface Fab3DViewerController {
   /** Apply display options (theme / background). Idempotent; call any time after ready. */
   setDisplayOptions(options: Fab3DDisplayOptions): void;
 
-  // -- selection (model-scoped GUIDs) --
+  // -- selection (model-scoped entity refs) --
   /** Replace the entire selection with `refs`. */
-  setSelection(refs: Fab3DGuidRef[]): void;
+  setSelection(refs: Fab3DEntityRef[]): void;
   /** Add `refs` to the current selection. */
-  addToSelection(refs: Fab3DGuidRef[]): void;
+  addToSelection(refs: Fab3DEntityRef[]): void;
   /** Clear the entire selection. */
   clearSelection(): void;
-  /** Current selection, grouped by model. */
-  getSelection(): Fab3DGuidRef[];
+  /** Current selection, grouped by model, both ids per entity. */
+  getSelection(): Fab3DSelectionRef[];
 
   // -- models (host-known modelId) --
   /**
@@ -175,11 +214,11 @@ export interface Fab3DViewerController {
   /** Whether a given model is currently loaded/visible. */
   isModelVisible(modelId: Fab3DModelId): boolean;
 
-  // -- color / material (model-scoped GUIDs) --
+  // -- color / material (model-scoped entity refs) --
   /** Apply a material override to the referenced entities. */
-  colorize(refs: Fab3DGuidRef[], material: Fab3DMaterial): Promise<void>;
+  colorize(refs: Fab3DEntityRef[], material: Fab3DMaterial): Promise<void>;
   /** Reset material overrides on the referenced entities. */
-  resetColors(refs: Fab3DGuidRef[]): Promise<void>;
+  resetColors(refs: Fab3DEntityRef[]): Promise<void>;
   /** Reset all material overrides across all loaded models. */
   resetAllColors(): Promise<void>;
   /** Set whole-model opacity (0..1). */
@@ -187,18 +226,18 @@ export interface Fab3DViewerController {
   /** Apply per-model configuration (opacity and/or selectability). */
   setModelConfig(modelId: Fab3DModelId, config: Fab3DModelConfig): Promise<void>;
 
-  // -- visibility (model-scoped GUIDs) --
+  // -- visibility (model-scoped entity refs) --
   /** Show/hide the referenced entities. */
-  setVisibility(refs: Fab3DGuidRef[], visible: boolean): Promise<void>;
+  setVisibility(refs: Fab3DEntityRef[], visible: boolean): Promise<void>;
 
   // -- camera --
   /**
    * Fit the camera to:
    *   - a whole model     -> pass a modelId string
-   *   - a set of entities -> pass Fab3DGuidRef[]
+   *   - a set of entities -> pass Fab3DEntityRef[]
    *   - everything loaded -> pass nothing
    */
-  fitToView(target?: Fab3DModelId | Fab3DGuidRef[]): Promise<void>;
+  fitToView(target?: Fab3DModelId | Fab3DEntityRef[]): Promise<void>;
   /** Fit the camera to the current selection. */
   fitToSelection(): Promise<void>;
 
@@ -248,8 +287,8 @@ export interface Fab3DReadyDetail {
   apiVersion: string;
 }
 export interface Fab3DSelectionChangedDetail {
-  /** Full current selection, grouped by model. */
-  selection: Fab3DGuidRef[];
+  /** Full current selection, grouped by model, both ids per entity. */
+  selection: Fab3DSelectionRef[];
 }
 export interface Fab3DModelLoadedDetail {
   modelId: Fab3DModelId;
