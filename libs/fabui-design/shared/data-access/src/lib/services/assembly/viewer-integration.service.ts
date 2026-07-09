@@ -46,25 +46,12 @@ export interface SelectionChangeEvent {
 }
 
 /**
- * Lightweight interface for sending colorization commands to the 3D viewer
- * when it runs in an iframe (federated mode). The iframe component implements this.
- */
-export interface ViewerColorBridge {
-  colorizeElements(entries: { modelId: string; entityIds: number[]; color?: string; opacity?: number }[]): void;
-  resetElementColors(entries: { modelId: string; entityIds: number[] }[]): void;
-  resetAllColors(): void;
-  selectElements(modelId: string, entityIds: number[]): void;
-  clearSelection(): void;
-  fitToSelection?(): void;
-}
-
-/**
  * Selection/camera surface of the module-federation viewer (federated mode,
- * integration plan §8.2). Unlike {@link ViewerColorBridge} this speaks the
- * app's COMPOSITE element ids directly (`<fileId>.trb-<guid>`) — in federated
- * mode entities are GUID-identified, so ids never split into the
- * `modelId + numeric entityId` shape the iframe/tarball paths group by.
- * Implemented by `FederatedViewerPortService` (viewer-3d feature lib).
+ * integration plan §8.2). Speaks the app's COMPOSITE element ids directly
+ * (`<fileId>.trb-<guid>`) — in federated mode entities are GUID-identified,
+ * so ids never split into the `modelId + numeric entityId` shape the tarball
+ * path groups by. Implemented by `FederatedViewerPortService` (viewer-3d
+ * feature lib).
  */
 export interface FederatedViewerBridge {
   setSelection(elementIds: readonly string[]): void;
@@ -86,9 +73,6 @@ export class ViewerIntegrationService {
   // Current viewer instance reference (direct/tarball mode)
   private viewerInstance = signal<any>(null);
 
-  // Iframe color bridge (federated mode)
-  private iframeBridge: ViewerColorBridge | null = null;
-
   // Module-federation viewer bridge (federated viewer mode)
   private federatedBridge: FederatedViewerBridge | null = null;
 
@@ -97,7 +81,7 @@ export class ViewerIntegrationService {
 
   /**
    * True while a programmatic selection (e.g. assembly highlight) is in progress.
-   * External consumers (viewer-3d.component) should ignore iframe selection events
+   * External consumers (viewer-3d.component) should ignore viewer selection events
    * while this flag is set to avoid a re-entrancy loop where the selection event
    * triggers another selection call.
    */
@@ -146,14 +130,6 @@ export class ViewerIntegrationService {
   /** Trimble panel file id (tc-fab-viewer host `modelId`) for the active load. */
   getCurrentModelId(): string {
     return this.currentModelId();
-  }
-
-  /**
-   * Set an iframe bridge for colorization commands in federated mode.
-   * Called by the viewer component when using the iframe viewer.
-   */
-  setIframeBridge(bridge: ViewerColorBridge | null): void {
-    this.iframeBridge = bridge;
   }
 
   /**
@@ -456,24 +432,19 @@ export class ViewerIntegrationService {
 
   /**
    * Programmatically select elements in the 3D viewer.
-   * Works in both direct (tarball) and federated (iframe) mode.
+   * Works in both federated and direct (tarball) mode.
    *
    * Uses the web3d viewer.selection API which matches the pattern in
    * fab-viewer-host's selectInViewer(): selection.change(() => { clear; add })
    */
   /**
-   * Clear all selections in the 3D viewer (both direct and iframe modes).
+   * Clear all selections in the 3D viewer (both federated and direct modes).
    */
   clearViewerSelection(): void {
     const viewer = this.viewerInstance();
 
     if (!viewer && this.federatedBridge) {
       this.federatedBridge.clearSelection();
-      return;
-    }
-
-    if (!viewer && this.iframeBridge) {
-      this.iframeBridge.clearSelection();
       return;
     }
 
@@ -502,18 +473,6 @@ export class ViewerIntegrationService {
     if (modelGroups.size === 0) return false;
 
     const viewer = this.viewerInstance();
-
-    // ----- Federated (iframe) mode: use postMessage bridge -----
-    if (!viewer && this.iframeBridge) {
-      this.iframeBridge.clearSelection();
-      // Select the first model group (the iframe select clears + adds)
-      // then for subsequent groups we'd need additive select.
-      // Most assemblies are in a single model, so this covers the main case.
-      for (const [modelId, entityIds] of modelGroups) {
-        this.iframeBridge.selectElements(modelId, entityIds);
-      }
-      return true;
-    }
 
     // ----- Direct (tarball) mode: use viewer.selection API -----
     if (!viewer) {
@@ -2056,7 +2015,7 @@ export class ViewerIntegrationService {
    * Unlike `setCustomMaterial({opacity:0})`, this removes both surfaces
    * AND edges from the render passes.
    *
-   * Falls back to opacity-based hiding for iframe mode and viewers
+   * Falls back to opacity-based hiding for viewers
    * that do not expose `setVisibility`.
    */
   async hideElements(elementIds: string[]): Promise<void> {
@@ -2070,18 +2029,6 @@ export class ViewerIntegrationService {
 
     const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
-
-    // --- Iframe (federated) mode: opacity-based fallback ---
-    if (!viewer && this.iframeBridge) {
-      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
-        modelId,
-        entityIds: ids,
-        color: '#000000',
-        opacity: 0,
-      }));
-      this.iframeBridge.colorizeElements(entries);
-      return;
-    }
 
     if (!viewer) return;
 
@@ -2131,16 +2078,6 @@ export class ViewerIntegrationService {
     const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
 
-    // --- Iframe mode ---
-    if (!viewer && this.iframeBridge) {
-      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
-        modelId,
-        entityIds: ids,
-      }));
-      this.iframeBridge.resetElementColors(entries);
-      return;
-    }
-
     if (!viewer) return;
 
     for (const [modelId, entityIds] of modelGroups) {
@@ -2186,7 +2123,7 @@ export class ViewerIntegrationService {
    * Apply silent filter — truly hide every element NOT in `visibleElementIds`.
    *
    * Uses the web3d model visibility API to remove both surfaces and edges.
-   * Falls back to opacity-based hiding in iframe mode.
+   * Federated mode uses the bridge visibility toggle.
    *
    * @param visibleElementIds Element IDs that should remain visible.
    * @param allElementIds     Full set of known element IDs so we can
@@ -2223,7 +2160,7 @@ export class ViewerIntegrationService {
    * Default is 1; larger values move the camera closer to the bounding volume (less padding).
    *
    * **Tarball / direct `web3d-viewer`:** this is passed on `{ models, tightness }` (see `zoomToElements`).
-   * **Federated iframe:** zoom uses `iframeBridge.fitToSelection()` only; this constant does not apply there.
+   * **Federated:** zoom uses the bridge's `fitToSelection()`; the remote applies its own default.
    */
   private static readonly ZOOM_TO_ELEMENTS_TIGHTNESS = 1.15;
 
@@ -2244,32 +2181,14 @@ export class ViewerIntegrationService {
 
     // Federated (module federation) mode: select the entities then fit the
     // camera to the selection. Composite ids go through untouched (GUID-based,
-    // never in modelGroups). The settle delay mirrors the iframe path so the
-    // echoed selection-changed event is still suppressed by the flag.
+    // never in modelGroups). The settle delay keeps the programmatic flag up
+    // until the echoed selection-changed event has been suppressed.
     if (!viewer && this.federatedBridge) {
       this.isProgrammaticSelection.set(true);
       try {
         this.federatedBridge.setSelection(elementIds);
         this.assemblyFacade.setSelectedElements(elementIds);
         this.federatedBridge.fitToSelection();
-        await new Promise<void>((resolve) => setTimeout(resolve, 300));
-      } finally {
-        this.isProgrammaticSelection.set(false);
-      }
-      return;
-    }
-
-    // Federated (iframe) mode: no direct `viewer.camera` — select entities then fit via bridge
-    if (!viewer && this.iframeBridge) {
-      if (modelGroups.size === 0) return;
-      this.isProgrammaticSelection.set(true);
-      try {
-        this.iframeBridge.clearSelection();
-        for (const [modelId, entityIds] of modelGroups) {
-          this.iframeBridge.selectElements(modelId, entityIds);
-        }
-        this.assemblyFacade.setSelectedElements(elementIds);
-        this.iframeBridge.fitToSelection?.();
         await new Promise<void>((resolve) => setTimeout(resolve, 300));
       } finally {
         this.isProgrammaticSelection.set(false);
@@ -2526,9 +2445,10 @@ export class ViewerIntegrationService {
   async highlightAssembly(assembly: IFabItem): Promise<void> {
     if (!assembly.itemIds || assembly.itemIds.length === 0) return;
 
-    // Set the programmatic selection flag so iframe selection events are suppressed.
-    // Without this, the selection event from the iframe triggers onIframeSelectionChanged
-    // which may filter/re-select, creating a loop that clears the selection.
+    // Set the programmatic selection flag so the echoed viewer selection event
+    // is suppressed. Without this, the echo would re-enter the selection
+    // handler, which may filter/re-select, creating a loop that clears the
+    // selection.
     this.isProgrammaticSelection.set(true);
     try {
       const selected = await this.selectElementsInViewer(assembly.itemIds);
@@ -2536,14 +2456,12 @@ export class ViewerIntegrationService {
       // Zoom the camera to fit the selected assembly elements
       if (this.federatedBridge) {
         this.federatedBridge.fitToSelection();
-      } else if (this.iframeBridge?.fitToSelection) {
-        this.iframeBridge.fitToSelection();
       } else {
         await this.zoomToElements(assembly.itemIds);
       }
 
       // Allow a small delay for the viewer to process the selection before
-      // re-enabling event handling (the iframe fires events asynchronously).
+      // re-enabling event handling (viewer events fire asynchronously).
       await new Promise((resolve) => setTimeout(resolve, 500));
     } finally {
       this.isProgrammaticSelection.set(false);
@@ -2556,10 +2474,6 @@ export class ViewerIntegrationService {
   fitToSelection(): void {
     if (this.federatedBridge) {
       this.federatedBridge.fitToSelection();
-      return;
-    }
-    if (this.iframeBridge?.fitToSelection) {
-      this.iframeBridge.fitToSelection();
       return;
     }
     const viewer = this.viewerInstance();
@@ -2626,7 +2540,7 @@ export class ViewerIntegrationService {
   /**
    * Apply opacity to an entire loaded model in one engine call (direct/tarball mode).
    * Uses `setCustomMaterial(null, { opacity })` — null entity list = whole model — matching
-   * the fab-3d-viewer ghost/transparency path. Iframe mode uses `FabViewerIframe.applyModelConfig` instead.
+   * the fab-3d-viewer ghost/transparency path (direct/tarball mode).
    *
    * @param opacity 0–1 (1 = fully opaque)
    */
@@ -2706,7 +2620,7 @@ export class ViewerIntegrationService {
   /**
    * Colorize elements with a specific color and optional opacity (permanent until cleared).
    * Uses the web3d model.setCustomMaterial API (direct mode) or
-   * postMessage via iframe bridge (federated mode).
+   * the federated bridge (federated mode).
    *
    * @param opacity 0 = fully transparent (hidden), 1 = fully opaque (default)
    */
@@ -2733,22 +2647,6 @@ export class ViewerIntegrationService {
     }
 
     const viewer = this.viewerInstance();
-
-    // ----- Federated (iframe) mode: use postMessage bridge -----
-    if (!viewer && this.iframeBridge) {
-      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
-        modelId,
-        entityIds: ids,
-        color,
-        ...(opacity !== undefined ? { opacity } : {}),
-      }));
-      this.iframeBridge.colorizeElements(entries);
-
-      for (const elementId of elementIds) {
-        this.colorizedElements.set(elementId, color);
-      }
-      return;
-    }
 
     // ----- Direct (tarball) mode: use model.setCustomMaterial -----
     if (!viewer) return;
@@ -2785,7 +2683,7 @@ export class ViewerIntegrationService {
 
   /**
    * Clear colors from specific elements (reset to default).
-   * Uses model.resetCustomMaterials (direct) or postMessage (iframe).
+   * Uses the federated bridge or model.resetCustomMaterials (direct).
    */
   async clearElementColors(elementIds: string[]): Promise<void> {
     if (elementIds.length === 0) return;
@@ -2801,20 +2699,6 @@ export class ViewerIntegrationService {
 
     const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
-
-    // ----- Federated (iframe) mode -----
-    if (!viewer && this.iframeBridge) {
-      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
-        modelId,
-        entityIds: ids,
-      }));
-      this.iframeBridge.resetElementColors(entries);
-
-      for (const elementId of elementIds) {
-        this.colorizedElements.delete(elementId);
-      }
-      return;
-    }
 
     // ----- Direct (tarball) mode -----
     if (!viewer) return;
@@ -2900,22 +2784,6 @@ export class ViewerIntegrationService {
 
     const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
-
-    // ----- Federated (iframe) mode -----
-    if (!viewer && this.iframeBridge) {
-      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
-        modelId,
-        entityIds: ids,
-        color: GHOST_COLOR,
-        opacity: GHOST_OPACITY,
-      }));
-      this.iframeBridge.colorizeElements(entries);
-
-      for (const elementId of elementIds) {
-        this.colorizedElements.set(elementId, GHOST_COLOR);
-      }
-      return;
-    }
 
     // ----- Direct (tarball) mode -----
     if (!viewer) return;

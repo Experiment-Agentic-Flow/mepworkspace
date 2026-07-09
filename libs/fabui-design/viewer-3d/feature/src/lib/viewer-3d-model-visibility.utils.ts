@@ -8,12 +8,10 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { FSObject, type FileEntry, type Project as TcProject } from 'trimble-connect-sdk';
 import { FederatedViewerPortService, ViewerModelLoadingService, ViewerThemeService } from './services';
-import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { ErrorLike, TcFabViewerElement, ViewerInstanceLike } from './viewer-3d.types';
 
 export interface SetModelVisibilityOptions {
-  useIframeMode: boolean;
-  /** Module-federation mode: load/unload via the ViewerPort; wins over useIframeMode. */
+  /** Module-federation mode: load/unload via the ViewerPort. */
   useFederatedMode?: boolean;
   /** Required when useFederatedMode is true. */
   federatedViewerPort?: FederatedViewerPortService;
@@ -27,7 +25,6 @@ export interface SetModelVisibilityOptions {
    * "zoom to the whole model even though the rest is hidden".
    */
   skipPostLoadFitToView?: boolean;
-  fabViewerIframe?: FabViewerIframeComponent;
   viewerElement?: ElementRef;
   viewerInstance: ViewerInstanceLike | null;
   setViewerInstance: (instance: ViewerInstanceLike | null) => void;
@@ -101,63 +98,11 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
     } else {
       modelLoading.finishModelLoad(modelId);
       port.unloadModel(modelId);
-      // Federated loads share the iframe bookkeeping set: both are
-      // "bridge-loaded" models that never enter loadedTCModels.
-      modelLoading.deleteFromIframeLoadedModels(modelId);
+      // Federated loads never enter loadedTCModels (the remote owns the download).
+      modelLoading.deleteFromFederatedLoadedModels(modelId);
       modelLoading.removeNonSelectableModel(modelId, viewerIntegration);
 
-      if (modelLoading.getIframeLoadedModelsSize() === 0) {
-        modelLoading.hasLoadedModel.set(false);
-        connectedElementSelection.clearIndex();
-        modelLoading.clearIndexedEntityIds();
-        assemblyFacade.clearModelData();
-      } else {
-        assemblyFacade.unloadModelData(modelId);
-      }
-
-      options.updateModelPanelVisibility(modelId, false);
-    }
-    return;
-  }
-
-  if (options.useIframeMode) {
-    if (!options.fabViewerIframe) {
-      throw new Error('Iframe viewer not ready');
-    }
-
-    if (visible) {
-      if (!modelLoading.tryStartModelLoad(modelId)) {
-        return;
-      }
-
-      modelLoading.isModelLoading.set(true);
-      modelLoading.loadingModelName.set(fileName || modelId);
-      modelLoading.downloadProgress.set(0);
-
-      const isTCFile = isTrimbleConnectFile(modelId);
-      let modelUrl: string;
-
-      try {
-        if (isTCFile) {
-          const format = getTrbFormatIfNeeded(fileName);
-          const downloadUrlResponse = await options.fabUi3DViewerService.getConnectFileDownloadUrl(modelId, format);
-          modelUrl = downloadUrlResponse.url;
-        } else {
-          modelUrl = window.location.origin + modelId;
-        }
-      } catch (err) {
-        modelLoading.finishModelLoad(modelId);
-        throw err;
-      }
-
-      options.fabViewerIframe.loadModel(modelId, modelUrl, options.skipPostLoadFitToView !== true);
-    } else {
-      modelLoading.finishModelLoad(modelId);
-      options.fabViewerIframe.unloadModel(modelId);
-      modelLoading.deleteFromIframeLoadedModels(modelId);
-      modelLoading.removeNonSelectableModel(modelId, viewerIntegration);
-
-      if (modelLoading.getIframeLoadedModelsSize() === 0) {
+      if (modelLoading.getFederatedLoadedModelsSize() === 0) {
         modelLoading.hasLoadedModel.set(false);
         connectedElementSelection.clearIndex();
         modelLoading.clearIndexedEntityIds();

@@ -52,8 +52,8 @@ export class FederatedViewerHostComponent {
   /** Drives the federation load lifecycle. */
   readonly status = signal<RemoteStatus>('loading');
 
-  // Relay outputs mirroring FabViewerIframeComponent's, so the surrounding
-  // Viewer3DComponent wires federated mode with the same handler shape.
+  // Relay outputs (handler shape inherited from the retired iframe host), so
+  // the surrounding Viewer3DComponent wires federated mode uniformly.
   /** Viewer selection as app-side composite ids. */
   readonly selectionChanged = output<string[]>();
   /** A model finished loading (Trimble Connect file id). */

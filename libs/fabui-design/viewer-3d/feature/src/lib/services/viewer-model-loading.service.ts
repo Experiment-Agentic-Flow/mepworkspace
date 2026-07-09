@@ -32,16 +32,6 @@ interface ViewerInstanceLike {
   getModels?: () => ViewerModelDescriptor[];
 }
 
-interface ConnectivityEntityDataLike {
-  entityId: number;
-  properties: unknown[];
-  bounds: { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } } | null;
-}
-
-interface ConnectivityIndexRequester {
-  requestConnectivityIndex: () => Promise<{ entities: ConnectivityEntityDataLike[] }>;
-}
-
 @Injectable({ providedIn: 'root' })
 export class ViewerModelLoadingService {
   private readonly fabUi3DViewerService = inject(FabUi3DViewerService);
@@ -56,7 +46,13 @@ export class ViewerModelLoadingService {
   readonly downloadProgress = signal<number>(0);
 
   readonly loadedTCModels = new Map<string, { url: string; fileId: string; fileName: string }>();
-  readonly iframeLoadedModels = new Set<string>();
+  /**
+   * Models loaded through the federated viewer (the remote owns the download;
+   * they never enter {@link loadedTCModels}, which tracks host-downloaded
+   * tarball-mode loads). Renamed from `iframeLoadedModels` in the FAB-563
+   * decommission — the iframe bridge originated this bookkeeping.
+   */
+  readonly federatedLoadedModels = new Set<string>();
   private modelLoadChain: Promise<void> = Promise.resolve();
   private indexedEntityIds = new Set<number>();
   private nonSelectableModelIds = new Set<string>();
@@ -74,14 +70,9 @@ export class ViewerModelLoadingService {
   private hasPendingFocusContextFn: () => boolean = () => false;
 
   private _viewerInstance: ViewerInstanceLike | null = null;
-  private _fabViewerIframe: ConnectivityIndexRequester | null = null;
 
   setViewerInstance(instance: ViewerInstanceLike | null): void {
     this._viewerInstance = instance;
-  }
-
-  setFabViewerIframe(iframe: ConnectivityIndexRequester | null): void {
-    this._fabViewerIframe = iframe;
   }
 
   setAssembliesReadyCallback(cb: () => void): void {
@@ -117,7 +108,7 @@ export class ViewerModelLoadingService {
       }
       return false;
     }
-    if (this.iframeLoadedModels.has(modelId) || this.loadedTCModels.has(modelId)) {
+    if (this.federatedLoadedModels.has(modelId) || this.loadedTCModels.has(modelId)) {
       if (isDevMode()) {
         // eslint-disable-next-line no-console -- duplicate load diagnostics
         console.warn(`[ViewerModelLoading] Skipping duplicate load for "${modelId}" (already loaded)`);
@@ -138,8 +129,8 @@ export class ViewerModelLoadingService {
     for (const [modelId, info] of this.loadedTCModels) {
       models.push({ modelId, modelName: info.fileName });
     }
-    // Iframe viewer loads never hit `loadedTCModels`; BOM still needs modelId for full-asset heuristics.
-    for (const modelId of this.iframeLoadedModels) {
+    // Federated loads never hit `loadedTCModels`; BOM still needs modelId for full-asset heuristics.
+    for (const modelId of this.federatedLoadedModels) {
       if (!this.loadedTCModels.has(modelId)) {
         models.push({ modelId, modelName: modelId });
       }
@@ -253,40 +244,15 @@ export class ViewerModelLoadingService {
   }
 
   /**
-   * Request entity data from the iframe, build spool index, then load assemblies.
+   * Load assemblies/work packages + seed data for a loaded model.
+   * (The iframe-era connectivity scan that used to precede this was removed in
+   * the FAB-563 decommission; connectivity is descoped for the federated
+   * viewer per integration-plan decision D8.)
    */
   async requestSpoolIndexAndLoadAssemblies(modelId: string, fileName?: string): Promise<void> {
     if (this.hasPendingFocusContextFn()) {
       await this.onFinishFocusFlow?.();
       return;
-    }
-
-    let builtFromSpools = false;
-
-    try {
-      const iframe = this._fabViewerIframe;
-      if (iframe) {
-        const result = await iframe.requestConnectivityIndex();
-
-        if (result.entities.length > 0) {
-          const newEntities = result.entities.filter((e) => !this.indexedEntityIds.has(e.entityId));
-
-          if (newEntities.length > 0) {
-            this.connectedElementSelection.buildSpoolIndexFromRawData(modelId, newEntities);
-            const newIds: number[] = [];
-            for (const e of newEntities) {
-              this.indexedEntityIds.add(e.entityId);
-              newIds.push(e.entityId);
-            }
-            this.perModelEntityIds.set(modelId, newIds);
-
-            // Auto-detection of assemblies from model spool tags is disabled.
-            // Assemblies are sourced from the seed registry or created manually.
-          }
-        }
-      }
-    } catch {
-      // silently ignored
     }
 
     this.assemblyFacade.loadAssemblyData(modelId);
@@ -438,7 +404,7 @@ export class ViewerModelLoadingService {
    */
   resetForNewSession(): void {
     this.loadedTCModels.clear();
-    this.iframeLoadedModels.clear();
+    this.federatedLoadedModels.clear();
     this.pendingModelLoads.clear();
     this.indexedEntityIds.clear();
     this.perModelEntityIds.clear();
@@ -449,7 +415,6 @@ export class ViewerModelLoadingService {
     this.downloadProgress.set(0);
     this.modelLoadChain = Promise.resolve();
     this._viewerInstance = null;
-    this._fabViewerIframe = null;
   }
 
   addToLoadedTCModels(modelId: string, info: { url: string; fileId: string; fileName: string }): void {
@@ -460,15 +425,15 @@ export class ViewerModelLoadingService {
     this.loadedTCModels.delete(modelId);
   }
 
-  addToIframeLoadedModels(modelId: string): void {
-    this.iframeLoadedModels.add(modelId);
+  addToFederatedLoadedModels(modelId: string): void {
+    this.federatedLoadedModels.add(modelId);
   }
 
-  deleteFromIframeLoadedModels(modelId: string): void {
-    this.iframeLoadedModels.delete(modelId);
+  deleteFromFederatedLoadedModels(modelId: string): void {
+    this.federatedLoadedModels.delete(modelId);
   }
 
-  getIframeLoadedModelsSize(): number {
-    return this.iframeLoadedModels.size;
+  getFederatedLoadedModelsSize(): number {
+    return this.federatedLoadedModels.size;
   }
 }

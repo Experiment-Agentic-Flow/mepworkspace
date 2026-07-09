@@ -9,7 +9,7 @@ import { setViewerModelVisibility, SetModelVisibilityOptions } from './viewer-3d
 
 /**
  * Covers the FEDERATED branch of setViewerModelVisibility (integration plan
- * §8.2). The tarball and iframe branches predate this spec and are exercised
+ * §8.2). The tarball branch predates this spec and is exercised
  * manually / at higher levels.
  */
 describe('setViewerModelVisibility (federated mode)', () => {
@@ -25,9 +25,9 @@ describe('setViewerModelVisibility (federated mode)', () => {
     hasLoadedModel: ReturnType<typeof signal<boolean>>;
     tryStartModelLoad: jest.Mock;
     finishModelLoad: jest.Mock;
-    deleteFromIframeLoadedModels: jest.Mock;
+    deleteFromFederatedLoadedModels: jest.Mock;
     removeNonSelectableModel: jest.Mock;
-    getIframeLoadedModelsSize: jest.Mock;
+    getFederatedLoadedModelsSize: jest.Mock;
     clearIndexedEntityIds: jest.Mock;
   };
   let assemblyFacade: { clearModelData: jest.Mock; unloadModelData: jest.Mock };
@@ -37,7 +37,6 @@ describe('setViewerModelVisibility (federated mode)', () => {
 
   function options(overrides: Partial<SetModelVisibilityOptions> = {}): SetModelVisibilityOptions {
     return {
-      useIframeMode: false,
       useFederatedMode: true,
       federatedViewerPort: port as unknown as FederatedViewerPortService,
       modelId: 'm1',
@@ -76,9 +75,9 @@ describe('setViewerModelVisibility (federated mode)', () => {
       hasLoadedModel: signal(true),
       tryStartModelLoad: jest.fn().mockReturnValue(true),
       finishModelLoad: jest.fn(),
-      deleteFromIframeLoadedModels: jest.fn(),
+      deleteFromFederatedLoadedModels: jest.fn(),
       removeNonSelectableModel: jest.fn(),
-      getIframeLoadedModelsSize: jest.fn().mockReturnValue(0),
+      getFederatedLoadedModelsSize: jest.fn().mockReturnValue(0),
       clearIndexedEntityIds: jest.fn(),
     };
     assemblyFacade = { clearModelData: jest.fn(), unloadModelData: jest.fn() };
@@ -135,13 +134,13 @@ describe('setViewerModelVisibility (federated mode)', () => {
 
   describe('unload (visible = false)', () => {
     it('unloads via the port and clears all state when the last model goes', async () => {
-      modelLoading.getIframeLoadedModelsSize.mockReturnValue(0);
+      modelLoading.getFederatedLoadedModelsSize.mockReturnValue(0);
 
       await setViewerModelVisibility(options({ visible: false }));
 
       expect(modelLoading.finishModelLoad).toHaveBeenCalledWith('m1');
       expect(port.unloadModel).toHaveBeenCalledWith('m1');
-      expect(modelLoading.deleteFromIframeLoadedModels).toHaveBeenCalledWith('m1');
+      expect(modelLoading.deleteFromFederatedLoadedModels).toHaveBeenCalledWith('m1');
       expect(modelLoading.hasLoadedModel()).toBe(false);
       expect(connectedElementSelection.clearIndex).toHaveBeenCalled();
       expect(modelLoading.clearIndexedEntityIds).toHaveBeenCalled();
@@ -150,7 +149,7 @@ describe('setViewerModelVisibility (federated mode)', () => {
     });
 
     it('only unloads the model data when other models remain', async () => {
-      modelLoading.getIframeLoadedModelsSize.mockReturnValue(1);
+      modelLoading.getFederatedLoadedModelsSize.mockReturnValue(1);
 
       await setViewerModelVisibility(options({ visible: false }));
 
