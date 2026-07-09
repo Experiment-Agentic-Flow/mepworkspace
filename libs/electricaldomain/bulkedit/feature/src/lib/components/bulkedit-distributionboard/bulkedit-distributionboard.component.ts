@@ -183,6 +183,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     // TODO
     const relevantFields = {
       connectionType: rowData['connectionType'] ?? null,
+      noOfWays: rowData['numberOfWays'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
