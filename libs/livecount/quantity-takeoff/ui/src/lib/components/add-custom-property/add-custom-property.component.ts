@@ -27,7 +27,7 @@ import { PropertyType } from '@hcworkspace/livecount/models/model';
 })
 export class AddCustomPropertyComponent implements AfterViewInit {
   @ViewChild('nameInput') nameInput!: ElementRef<HTMLInputElement>;
-  @Input() existingNames: string[] = [];
+  @Input() existingCustomFields: string[] = []; 
   @Output() cancelled = new EventEmitter<void>();
   @Output() confirmed = new EventEmitter<{ name: string; type: PropertyType }>();
 
@@ -39,10 +39,13 @@ export class AddCustomPropertyComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    // Reset duplicate error flag whenever user types in the input field.
+    // takeUntilDestroyed ensures the subscription is automatically cleaned up
+    // when the component is destroyed to prevent memory leaks.
     this.propertyNameControl.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.isDuplicateCustomProperty.set(false));
-  }
+  } 
 
   typeOptions = [
     { key: PropertyType.StringValue, labelKey: 'descriptive' },
@@ -67,11 +70,16 @@ export class AddCustomPropertyComponent implements AfterViewInit {
   }
 
   onConfirm(): void {
+    // Validate that the custom property name doesn't already exist.
     const customPropertyName = this.propertyNameControl.value!.trim();
-    if (this.existingNames.some((n) => n === customPropertyName)) {
+    
+    // Check for duplicate name in existing active columns.
+    if (this.existingCustomFields.some((n) => n === customPropertyName)) {
       this.isDuplicateCustomProperty.set(true);
       return;
     }
+    
+    // No duplicate found - emit the new custom property to parent.
     this.isDuplicateCustomProperty.set(false);
     this.confirmed.emit({ name: customPropertyName, type: this.selectedType });
   }
