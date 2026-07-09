@@ -77,7 +77,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(EstimateActions.loadAndSelectEstimateSuccess, EstimateActions.selectEstimate),
       mergeMap(() => [
-        LayersActions.initializeEstimateTree(),
+        LayersActions.loadLayerNodes(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         SchedulesActions.deleteAllSchedules(),
       ])
@@ -183,7 +183,7 @@ export class OrchestrationEffects {
         const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
         this.router.navigate([routePath], { state: { waitForResolver: false } });
         return [
-          LayersActions.initializeEstimateTree(), 
+          LayersActions.loadLayerNodes(), 
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           SchedulesActions.deleteAllSchedules(),
         ];

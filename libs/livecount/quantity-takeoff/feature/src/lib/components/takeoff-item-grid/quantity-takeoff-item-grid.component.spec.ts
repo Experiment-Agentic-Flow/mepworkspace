@@ -47,6 +47,7 @@ import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MergeTakeoffItemsButtonComponent } from '../merge-takeoff-items/merge-takeoff-items-button/merge-takeoff-items-button.component';
 
 jest.mock('jquery', () => {
   return {
@@ -250,7 +251,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     await TestBed.configureTestingModule({
       imports: [CommonModule],
-      declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent), MockDirective(MEPTemplateDirective)],
+      declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent), MockComponent(MergeTakeoffItemsButtonComponent), MockDirective(MEPTemplateDirective)],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
@@ -1263,6 +1264,24 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect((component.itemsGrid.dxGrid.dataSource as DataSource).reload).toHaveBeenCalledTimes(1);
             expect(endCustomLoadingSpy).toHaveBeenCalledTimes(1);
+          });
+        });
+
+        describe('mergeTakeoffItemsButton', () => {
+          it('should exist in the toolbar items', () => {
+            // Arrange / Act
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'mergeTakeoffItemsButton');
+
+            // Assert
+            expect(item).toBeDefined();
+          });
+
+          it('should have htmlTemplateRef defined', () => {
+            // Arrange / Act
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'mergeTakeoffItemsButton');
+
+            // Assert
+            expect(item.htmlTemplateRef).toBeDefined();
           });
         });
 
@@ -4036,36 +4055,153 @@ describe(TakeoffItemGridComponent.name, () => {
             done();
           });
         });
-      });
 
-      it('should have button disabled by default', () => {
-        // Arrange
-        const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
-          (item) => item.id === 'mergeTakeoffItemsButton'
-        );
+        it('should disable button when less than 2 takeoff items are selected', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
 
-        // Act
-        const disableItemObservable = mergeTakeoffItemsButton.disableItem$;
+          // Subscribe first, then emit (Subject doesn't replay)
+          mergeTakeoffItemsButton.disableItem$.pipe(take(1)).subscribe((isDisabled) => {
+            expect(isDisabled).toBe(true);
+            done();
+          });
 
-        // Assert
-        expect(disableItemObservable).toBeDefined();
-        disableItemObservable.subscribe((isDisabled) => {
-          expect(isDisabled).toBe(true);
+          // Only 1 item selected (not enough for merge)
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: '1', parentId: null } as QuantityTakeoffItem
+          ]);
+        });
+
+        it('should enable button when 2+ takeoff items are selected', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Subscribe first, then emit
+          mergeTakeoffItemsButton.disableItem$.pipe(take(1)).subscribe((isDisabled) => {
+            expect(isDisabled).toBe(false);
+            done();
+          });
+
+          // 2 items selected (enough for merge)
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: '1', parentId: null } as QuantityTakeoffItem,
+            { id: '2', parentId: null } as QuantityTakeoffItem
+          ]);
+        });
+
+        it('should show enabled tooltip when 2+ takeoff items are selected', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Subscribe first, then emit
+          mergeTakeoffItemsButton.tooltipText$.pipe(take(1)).subscribe(() => {
+            expect(translocoService.translate).toHaveBeenCalledWith(
+              'quantityTakeoffFeature.mergeTakeoff.toolbarIconEnabledTooltip'
+            );
+            done();
+          });
+
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: '1', parentId: null } as QuantityTakeoffItem,
+            { id: '2', parentId: null } as QuantityTakeoffItem
+          ]);
+        });
+
+        it('should show disabled tooltip when less than 2 items selected', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Subscribe first, then emit
+          mergeTakeoffItemsButton.tooltipText$.pipe(take(1)).subscribe(() => {
+            expect(translocoService.translate).toHaveBeenCalledWith(
+              'quantityTakeoffFeature.mergeTakeoff.toolbarIconDisabledTooltip'
+            );
+            done();
+          });
+
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: '1', parentId: null } as QuantityTakeoffItem
+          ]);
+        });
+
+        it('should enable button when elements are in state but 2+ items without parentId exist', (done) => {
+          // Arrange - This tests that elements in state are filtered out
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Subscribe first, then emit
+          mergeTakeoffItemsButton.disableItem$.pipe(take(1)).subscribe((isDisabled) => {
+            expect(isDisabled).toBe(false);
+            done();
+          });
+
+          // 2 items + 1 element - button should be enabled because we have 2 items
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: '1', parentId: null } as QuantityTakeoffItem,
+            { id: '2', parentId: null } as QuantityTakeoffItem,
+            { id: 'elem1', parentId: 'some-parent' } as QuantityTakeoffItem
+          ]);
+        });
+
+        it('should disable button when only elements are selected', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Subscribe first, then emit
+          mergeTakeoffItemsButton.disableItem$.pipe(take(1)).subscribe((isDisabled) => {
+            expect(isDisabled).toBe(true);
+            done();
+          });
+
+          // Only elements, no items
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: 'elem1', parentId: 'parent1' } as QuantityTakeoffItem,
+            { id: 'elem2', parentId: 'parent2' } as QuantityTakeoffItem
+          ]);
         });
       });
 
-      it('should have correct tooltip text', () => {
+      it('should have button disabled when no rows selected', (done) => {
         // Arrange
-        const expectedTooltip = 'quantityTakeoffFeature.mergeTakeoff.toolbarIconDisabledTooltip';
-
-        // Act
         const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
           (item) => item.id === 'mergeTakeoffItemsButton'
         );
 
-        // Assert
-        expect(mergeTakeoffItemsButton).toBeDefined();
-        expect(translocoService.translate).toHaveBeenCalledWith(expectedTooltip);
+        // Subscribe first, then emit
+        mergeTakeoffItemsButton.disableItem$.pipe(take(1)).subscribe((isDisabled) => {
+          expect(isDisabled).toBe(true);
+          done();
+        });
+
+        (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([]);
+      });
+
+      it('should have correct disabled tooltip text when no rows selected', (done) => {
+        // Arrange
+        const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'mergeTakeoffItemsButton'
+        );
+
+        // Subscribe first, then emit
+        mergeTakeoffItemsButton.tooltipText$.pipe(take(1)).subscribe(() => {
+          expect(translocoService.translate).toHaveBeenCalledWith(
+            'quantityTakeoffFeature.mergeTakeoff.toolbarIconDisabledTooltip'
+          );
+          done();
+        });
+
+        (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([]);
       });
     });
   });
