@@ -176,6 +176,16 @@ describe('Viewer3DFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.setModelOpacity({ modelId: 'm1', opacity: 0.5 }));
     });
 
+    it('setModelConfig should dispatch the setModelConfig action', () => {
+      // Act
+      facade.setModelConfig('m1', { opacity: 0.4, selectable: false });
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(
+        Viewer3DActions.setModelConfig({ modelId: 'm1', config: { opacity: 0.4, selectable: false } }),
+      );
+    });
+
     it('loadModel should dispatch the loadModel action', () => {
       // Act
       facade.loadModel('m1');

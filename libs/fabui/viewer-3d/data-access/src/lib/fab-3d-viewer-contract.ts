@@ -86,6 +86,20 @@ export interface Fab3DMaterial {
   opacity?: number;
 }
 
+/** Per-model display/interaction configuration (see `setModelConfig`). */
+export interface Fab3DModelConfig {
+  /** Whole-model opacity 0..1 (same effect as `setModelOpacity`). Omit to leave unchanged. */
+  opacity?: number;
+  /**
+   * When false, the model's entities are excluded from selection: they never
+   * appear in `getSelection()` or `fab3d:selection-changed`, and engine
+   * selections containing them are pruned. This is selection-level, NOT
+   * picking-level - the engine may briefly highlight an entity before the
+   * prune lands. Omit to leave unchanged; models default to selectable.
+   */
+  selectable?: boolean;
+}
+
 // --------------------------- Controller interface ---------------------------
 
 /**
@@ -155,6 +169,8 @@ export interface Fab3DViewerController {
   resetAllColors(): Promise<void>;
   /** Set whole-model opacity (0..1). */
   setModelOpacity(modelId: Fab3DModelId, opacity: number): Promise<void>;
+  /** Apply per-model configuration (opacity and/or selectability). */
+  setModelConfig(modelId: Fab3DModelId, config: Fab3DModelConfig): Promise<void>;
 
   // -- visibility (model-scoped GUIDs) --
   /** Show/hide the referenced entities. */

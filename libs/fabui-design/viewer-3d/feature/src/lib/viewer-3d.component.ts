@@ -1799,17 +1799,20 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       this.modelPanel.setModelLoading(modelId, false);
     }
 
-    // Reference-model visuals: only whole-model opacity is expressible in
-    // federated mode until the contract setModelConfig API lands.
+    // Reference-model visuals: reduced opacity + selection-excluded (the
+    // remote prunes selections on selectable:false models).
     const projectId = this.modelPanel?.selectedProject?.()?.id ?? null;
     const name = this.resolveTrimbleFileName(modelId);
     const classification = this.modelClassification.getViewerClassification(projectId, modelId, name);
     if (classification === 'reference') {
       this.modelLoading.addNonSelectableModel(modelId, this.viewerIntegration);
-      this.federatedViewerPort.setModelOpacity(modelId, this.modelClassification.referenceOpacity());
+      this.federatedViewerPort.setModelConfig(modelId, {
+        opacity: this.modelClassification.referenceOpacity(),
+        selectable: false,
+      });
     } else {
       this.modelLoading.removeNonSelectableModel(modelId, this.viewerIntegration);
-      this.federatedViewerPort.setModelOpacity(modelId, 1);
+      this.federatedViewerPort.setModelConfig(modelId, { opacity: 1, selectable: true });
     }
 
     // No iframe requester in federated mode: the spool/connectivity scan is

@@ -19,6 +19,7 @@ describe('FederatedViewerPortService', () => {
     resetAllColors: jest.Mock;
     setVisibility: jest.Mock;
     setModelOpacity: jest.Mock;
+    setModelConfig: jest.Mock;
     loadModel: jest.Mock;
     unloadModel: jest.Mock;
     fitToView: jest.Mock;
@@ -41,6 +42,7 @@ describe('FederatedViewerPortService', () => {
       resetAllColors: jest.fn(),
       setVisibility: jest.fn(),
       setModelOpacity: jest.fn(),
+      setModelConfig: jest.fn(),
       loadModel: jest.fn(),
       unloadModel: jest.fn(),
       fitToView: jest.fn(),
@@ -201,10 +203,12 @@ describe('FederatedViewerPortService', () => {
       port.loadModel('m1', { fitToView: true });
       port.unloadModel('m1');
       port.setModelOpacity('m1', 0.3);
+      port.setModelConfig('m1', { opacity: 0.3, selectable: false });
 
       expect(facade.loadModel).toHaveBeenCalledWith('m1', { fitToView: true });
       expect(facade.unloadModel).toHaveBeenCalledWith('m1');
       expect(facade.setModelOpacity).toHaveBeenCalledWith('m1', 0.3);
+      expect(facade.setModelConfig).toHaveBeenCalledWith('m1', { opacity: 0.3, selectable: false });
     });
 
     it('fitToView handles model id, composite ids, and no target', () => {

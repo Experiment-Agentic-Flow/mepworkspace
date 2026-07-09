@@ -31,6 +31,7 @@ function createMockController(apiVersion = CONTRACT_VERSION): jest.Mocked<Fab3DV
     resetColors: jest.fn().mockResolvedValue(undefined),
     resetAllColors: jest.fn().mockResolvedValue(undefined),
     setModelOpacity: jest.fn().mockResolvedValue(undefined),
+    setModelConfig: jest.fn().mockResolvedValue(undefined),
     setVisibility: jest.fn().mockResolvedValue(undefined),
     fitToView: jest.fn().mockResolvedValue(undefined),
     fitToSelection: jest.fn().mockResolvedValue(undefined),
@@ -568,6 +569,11 @@ describe('Viewer3DService', () => {
     it('setModelOpacity() should call controller.setModelOpacity with modelId and opacity', () => {
       service.setModelOpacity('m1', 0.5);
       expect(controller.setModelOpacity).toHaveBeenCalledWith('m1', 0.5);
+    });
+
+    it('setModelConfig() should call controller.setModelConfig with modelId and config', () => {
+      service.setModelConfig('m1', { opacity: 0.4, selectable: false });
+      expect(controller.setModelConfig).toHaveBeenCalledWith('m1', { opacity: 0.4, selectable: false });
     });
 
     it('loadModel() should call controller.loadModel with modelId', () => {
