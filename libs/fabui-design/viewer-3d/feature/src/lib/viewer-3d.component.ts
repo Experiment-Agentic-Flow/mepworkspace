@@ -431,6 +431,15 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.viewerStateMachine.visualRulesApplied.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.reapplyAllReferenceModelVisuals();
     });
+
+    // Lazy legacy-id migration (§8.3): whenever the federated viewer reports an
+    // entity for the first time, its {entityId, guid} pair re-keys any
+    // numeric-era assembly/work-package record holding that entity, so
+    // membership joins (creation-mode interception, highlight ownership)
+    // converge on GUID composites. Only ever emits in federated mode.
+    this.federatedViewerPort.newAliases$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((aliases) => this.assemblyFacade.remapElementIds([...aliases]));
   }
 
   ngOnDestroy(): void {

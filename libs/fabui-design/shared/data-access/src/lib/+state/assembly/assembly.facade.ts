@@ -248,6 +248,15 @@ export class AssemblyFacade {
   }
 
   /**
+   * Re-key element ids across assemblies, work packages, and the current
+   * selection (legacy numeric composites -> GUID composites, §8.3). Driven by
+   * the federated viewer's {entityId, guid} selection reports.
+   */
+  public remapElementIds(aliases: { from: string; to: string }[]): void {
+    this.store.dispatch(AssemblyActions.remapElementIds({ aliases }));
+  }
+
+  /**
    * Add elements to the current selection (for "Add More" functionality)
    */
   public addToSelection(elementIds: string[]): void {
