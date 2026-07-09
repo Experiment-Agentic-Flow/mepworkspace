@@ -107,7 +107,7 @@
               </modus-wc-button>
             }
           } @else if (!fabricationStore.loading()) {
-            <p>{{ t('list.fabrication.empty') }}</p>
+            <p class="project-models--empty">{{ t('list.fabrication.empty') }}</p>
           }
         </div>
       </modus-wc-collapse>
@@ -149,7 +149,7 @@
               </modus-wc-button>
             }
           } @else if (!otherStore.loading()) {
-            <p>{{ t('list.other.empty') }}</p>
+            <p class="project-models--empty">{{ t('list.other.empty') }}</p>
           }
         </div>
       </modus-wc-collapse>

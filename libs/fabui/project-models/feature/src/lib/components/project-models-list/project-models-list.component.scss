@@ -1,3 +1,13 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  // Prevent any descendant's max-content width from propagating to the parent panel.
+  // contain:inline-size guarantees this element's inline size is independent of its content.
+  contain: inline-size;
+}
+
 .gap {
   gap: 1rem;
   @media (max-width: 768px) {
@@ -82,8 +92,19 @@
   & .models--content {
     height: 100%;
     width: 100%;
-    overflow: hidden;
+    overflow-x: hidden;
     overflow-y: auto;
+
+    // modus-wc-accordion and modus-wc-collapse have no element-level display rule in
+    // modus-wc-styles.css, so they default to display:inline. Their inner .modus-wc-collapse
+    // wrapper is display:grid — a grid inside an inline parent auto-sizes to max-content,
+    // causing the parent fabui-layout to grow when accordion content is revealed.
+    modus-wc-accordion,
+    modus-wc-collapse {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
   }
 }
 
@@ -102,6 +123,12 @@
     animation: none;
     transform: translateX(75%);
   }
+}
+
+.project-models--empty {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--fab-color-text-secondary);
 }
 
 :host ::ng-deep .project-models--accordion {
