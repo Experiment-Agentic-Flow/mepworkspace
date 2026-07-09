@@ -828,6 +828,17 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.autoCount.isActive$)).toBeTrue();
     });
 
+    it('should stay active when activeContext is DrawingPrimarySearch', async () => {
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.DrawingPrimarySearch,
+        })
+      );
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeTrue();
+    });
+
     it('should not be active when activeContext is not ListingResults', async () => {
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(of({ type: AutocountContextType.None }));
 

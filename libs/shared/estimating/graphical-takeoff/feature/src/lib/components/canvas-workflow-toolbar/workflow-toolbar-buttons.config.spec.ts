@@ -194,6 +194,40 @@ describe('WorkflowToolbarButtonsConfig', () => {
     });
   });
 
+  describe('autoCount', () => {
+    it('should toggle listing results when clicked', () => {
+      config().autoCount.onClick();
+
+      expect(autocountApi.toggleListingResults).toHaveBeenCalled();
+    });
+
+    [
+      {
+        contextType: AutocountContextType.None,
+        isActive: false,
+        description: 'not be active when autocount is closed',
+      },
+      {
+        contextType: AutocountContextType.ListingResults,
+        isActive: true,
+        description: 'be active when listing results are open',
+      },
+      {
+        contextType: AutocountContextType.DrawingPrimarySearch,
+        isActive: true,
+        description: 'stay active while a new search is being drawn',
+      },
+    ].forEach((data) => {
+      it(`should ${data.description}`, async () => {
+        jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+          of({ type: data.contextType } as AutocountContext)
+        );
+
+        expect(await firstValueFrom(config().autoCount.isActive$)).toBe(data.isActive);
+      });
+    });
+  });
+
   describe('drawingCompare', () => {
     [{ enabled: true }, { enabled: false }].forEach((drawingCompareMode) => {
       it('should toggle drawingCompare mode when clicked', () => {

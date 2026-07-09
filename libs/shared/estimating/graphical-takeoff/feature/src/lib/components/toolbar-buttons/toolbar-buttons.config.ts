@@ -226,7 +226,7 @@ export class ToolbarButtonsConfig {
     },
     isActive$: this.autocountApi.activeContext$.pipe(
       map((context) => {
-        return context.type === AutocountContextType.ListingResults;
+        return context?.type != null && context.type !== AutocountContextType.None;
       })
     ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
