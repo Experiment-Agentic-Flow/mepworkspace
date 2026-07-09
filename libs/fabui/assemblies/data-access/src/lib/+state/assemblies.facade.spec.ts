@@ -4,7 +4,7 @@ import { Actions } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Subject, firstValueFrom } from 'rxjs';
-import { IAssembly } from '@hcworkspace/fabui/assemblies/model';
+import { IAssembly } from '@hcworkspace/fabui/assemblies/models';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { ASSEMBLIES_FEATURE_KEY, initialState } from './assemblies.reducer';

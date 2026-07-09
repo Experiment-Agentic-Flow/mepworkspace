@@ -6,9 +6,9 @@ import {
   IPatchAssemblyRequest,
   ISearchAssembliesRequest,
   PaginationMetadata,
-} from '@hcworkspace/fabui/assemblies/model';
+} from '@hcworkspace/fabui/assemblies/models';
 
-// ─── Query: list ─────────────────────────────────────────────────────────────
+// â”€â”€â”€ Query: list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const loadAssemblies = createAction(
   '[FabAssemblies] Load Assemblies',
@@ -23,7 +23,7 @@ export const loadAssembliesFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── Query: single ────────────────────────────────────────────────────────────
+// â”€â”€â”€ Query: single â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const getAssembly = createAction(
   '[FabAssemblies] Get Assembly',
@@ -38,7 +38,7 @@ export const getAssemblyFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── Query: creation defaults ────────────────────────────────────────────────
+// â”€â”€â”€ Query: creation defaults â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const getCreationDefaults = createAction(
   '[FabAssemblies] Get Creation Defaults',
@@ -53,7 +53,7 @@ export const getCreationDefaultsFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── CRUD: create ─────────────────────────────────────────────────────────────
+// â”€â”€â”€ CRUD: create â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const createAssembly = createAction(
   '[FabAssemblies] Create Assembly',
@@ -68,7 +68,7 @@ export const createAssemblyFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── CRUD: update (patch) ─────────────────────────────────────────────────────
+// â”€â”€â”€ CRUD: update (patch) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const updateAssembly = createAction(
   '[FabAssemblies] Update Assembly',
@@ -83,7 +83,7 @@ export const updateAssemblyFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── CRUD: delete ────────────────────────────────────────────────────────────
+// â”€â”€â”€ CRUD: delete â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const deleteAssembly = createAction(
   '[FabAssemblies] Delete Assembly',
@@ -98,7 +98,7 @@ export const deleteAssemblyFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── Selection / mode ────────────────────────────────────────────────────────
+// â”€â”€â”€ Selection / mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const enterCreationMode = createAction('[FabAssemblies] Enter Creation Mode');
 export const exitCreationMode = createAction('[FabAssemblies] Exit Creation Mode');
@@ -122,7 +122,7 @@ export const removeFromSelection = createAction(
 );
 export const clearSelection = createAction('[FabAssemblies] Clear Selection');
 
-// ─── Viewer ───────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Viewer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const setActiveAssembly = createAction(
   '[FabAssemblies] Set Active Assembly',
@@ -130,7 +130,7 @@ export const setActiveAssembly = createAction(
 );
 export const toggleBoundingBox = createAction('[FabAssemblies] Toggle Bounding Box');
 
-// ─── Settings (persisted to localStorage) ────────────────────────────────────
+// â”€â”€â”€ Settings (persisted to localStorage) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const setColorizeEnabled = createAction(
   '[FabAssemblies] Set Colorize Enabled',
@@ -145,7 +145,7 @@ export const setSelectionMode = createAction(
   props<{ mode: 'assemblies' | 'parts' }>()
 );
 
-// ─── Lifecycle ────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const setSearchTerm = createAction(
   '[FabAssemblies] Set Search Term',

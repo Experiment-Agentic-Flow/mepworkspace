@@ -6,7 +6,7 @@ import {
   IPatchAssemblyRequest,
   ISearchAssembliesRequest,
   PaginationMetadata,
-} from '@hcworkspace/fabui/assemblies/model';
+} from '@hcworkspace/fabui/assemblies/models';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';

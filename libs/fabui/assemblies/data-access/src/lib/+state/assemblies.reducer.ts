@@ -1,4 +1,4 @@
-import { IAssembly, IAssemblyCreationDefaults, PaginationMetadata } from '@hcworkspace/fabui/assemblies/model';
+import { IAssembly, IAssemblyCreationDefaults, PaginationMetadata } from '@hcworkspace/fabui/assemblies/models';
 import { createReducer, on } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 
@@ -51,7 +51,7 @@ export const initialState: AssembliesState = {
 export const assembliesReducer = createReducer(
   initialState,
 
-  // ─── Load assemblies ─────────────────────────────────────────────────────
+  // â”€â”€â”€ Load assemblies â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   on(AssembliesActions.loadAssemblies, (state) => ({
     ...state,
     loading: true,
@@ -70,7 +70,7 @@ export const assembliesReducer = createReducer(
     error,
   })),
 
-  // ─── Get single assembly ─────────────────────────────────────────────────
+  // â”€â”€â”€ Get single assembly â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   on(AssembliesActions.getAssembly, (state) => ({
     ...state,
     loading: true,
@@ -90,7 +90,7 @@ export const assembliesReducer = createReducer(
     error,
   })),
 
-  // ─── Creation defaults ───────────────────────────────────────────────────
+  // â”€â”€â”€ Creation defaults â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   on(AssembliesActions.getCreationDefaults, (state) => ({
     ...state,
     creationDefaultsLoading: true,
@@ -105,7 +105,7 @@ export const assembliesReducer = createReducer(
     creationDefaultsLoading: false,
   })),
 
-  // ─── Create assembly ─────────────────────────────────────────────────────
+  // â”€â”€â”€ Create assembly â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   on(AssembliesActions.createAssembly, (state) => ({
     ...state,
     loading: true,
@@ -125,7 +125,7 @@ export const assembliesReducer = createReducer(
     error,
   })),
 
-  // ─── Update assembly ─────────────────────────────────────────────────────
+  // â”€â”€â”€ Update assembly â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   on(AssembliesActions.updateAssembly, (state) => ({
     ...state,
     loading: true,
@@ -145,7 +145,7 @@ export const assembliesReducer = createReducer(
     error,
   })),
 
-  // ─── Delete assembly ─────────────────────────────────────────────────────
+  // â”€â”€â”€ Delete assembly â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   on(AssembliesActions.deleteAssembly, (state) => ({
     ...state,
     loading: true,
@@ -165,7 +165,7 @@ export const assembliesReducer = createReducer(
     error,
   })),
 
-  // ─── Selection / mode ────────────────────────────────────────────────────
+  // â”€â”€â”€ Selection / mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   on(AssembliesActions.enterCreationMode, (state) => ({
     ...state,
     isCreationMode: true,
@@ -207,7 +207,7 @@ export const assembliesReducer = createReducer(
     selectedPartIds: [],
   })),
 
-  // ─── Viewer ──────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Viewer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   on(AssembliesActions.setActiveAssembly, (state, { assemblyId }) => ({
     ...state,
     activeAssemblyId: assemblyId,
@@ -217,7 +217,7 @@ export const assembliesReducer = createReducer(
     showBoundingBox: !state.showBoundingBox,
   })),
 
-  // ─── Settings ────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   on(AssembliesActions.setColorizeEnabled, (state, { enabled }) => ({
     ...state,
     colorizeEnabled: enabled,
@@ -231,7 +231,7 @@ export const assembliesReducer = createReducer(
     selectionMode: mode,
   })),
 
-  // ─── Lifecycle ────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   on(AssembliesActions.setSearchTerm, (state, { searchTerm }) => ({
     ...state,
     searchTerm,
