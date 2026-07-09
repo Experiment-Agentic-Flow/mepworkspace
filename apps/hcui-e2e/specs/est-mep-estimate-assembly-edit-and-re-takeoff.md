@@ -356,12 +356,18 @@ stable across DOM whitespace normalisation.
    `editedDescription`. Re-open the Audit Trail tab, then:
    1. Wait for exactly 2 rows whose textContent matches the
       description (`.toBe(2)`).
-   2. Via `assertRowCountsForDescription`, assert the multiset
+   2. Via `assertRowFieldValuesForDescription`, assert the multiset
       of `count` cell values across those 2 rows equals
       `[seedCount, reTakeoffCount]`. The comparison is
       **order-independent** (both sides sorted ascending), so a
       future change to the audit-trail's default ordering does
       not flake the assertion as long as the multiset matches.
+   3. Via `assertRowTextValuesForDescription`, assert the multiset
+      of `origin` cell values across those 2 rows equals
+      `["Manual", "Manual"]` (order-independent).
+   4. Via `assertRowTextValuesForDescription`, assert the multiset
+      of `drawingId` cell values across those 2 rows equals
+      `["No drawing", "No drawing"]` (order-independent).
 
 **Expected outcomes**
 
@@ -378,7 +384,8 @@ stable across DOM whitespace normalisation.
   POST returns 2xx with a parent id DISTINCT from the seed's.
 - **Post-re-takeoff (Step 9)** — exactly 2 audit-trail rows match
   the edited description. The multiset of their count cells is
-  `{seedCount, reTakeoffCount}`. Per-row field-by-field
+  `{seedCount, reTakeoffCount}`. Both rows carry `origin = "Manual"`
+  and `drawingId = "No drawing"`. Per-row field-by-field
   identification of which row is the seed vs the re-takeoff is
   **explicitly out of scope** (see *Non-goals* — requires either
   a `data-test-row-id` attribute on the row or a per-row-selector
@@ -408,8 +415,9 @@ stable across DOM whitespace normalisation.
 ## Non-goals for this test
 
 - **Field-by-field verification of the re-takeoff row.** Step 9
-  asserts the multiset of count values across the 2 matching
-  rows but does NOT compare every column of the re-takeoff row
+  asserts the multiset of count values and the multiset of text
+  fields (`origin`, `drawingId`) across the 2 matching rows but
+  does NOT compare every column of the re-takeoff row individually
   against `reTakeoffLineItem`. Reliable per-row identification
   with duplicate descriptions requires either:
   - A `data-test-row-id` attribute on the row (not currently
