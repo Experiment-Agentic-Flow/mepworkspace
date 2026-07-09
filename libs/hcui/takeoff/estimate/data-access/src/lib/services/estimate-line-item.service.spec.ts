@@ -581,29 +581,34 @@ describe('EstimateLineItemService', () => {
     it('should replace the Assembly with correct request payload', () => {
       const requestData = {
         estimateId: 'estimate-123',
-        estimateLineItemId: 'assembly-456',
-        newDescription: 'New Assembly Description',
-        newItemId: 'new-item-789',
-        catalog: Catalog.Assemblies,
-        replaceAll: false,
-        components: [
-          {
-            catalog: Catalog.Custom,
-            discountMultiplier: 1,
-            itemDescription: 'Component 1',
-            itemId: 'comp-1',
-            labor: 10,
-            laborQuantity: 5,
-            measureType: ItemMeasureType.Count,
-            netPrice: 100,
-            origin: Origin.Manual,
-            priceQuantity: 5,
-            unitPrice: 20,
-            calculationBaseType: CalculationBaseType.Count,
-            itemFrequency: 1,
-            itemQuantity: 5,
+        body: {
+          lineItemId: 'assembly-456',
+          replaceAll: false,
+          replacementAssembly: {
+            description: 'New Assembly Description',
+            itemId: 'new-item-789',
+            catalog: Catalog.Assemblies,
+            assemblyType: AssemblyType.Count,
+            components: [
+              {
+                catalog: Catalog.Custom,
+                discountMultiplier: 1,
+                itemDescription: 'Component 1',
+                itemId: 'comp-1',
+                labor: 10,
+                laborQuantity: 5,
+                measureType: ItemMeasureType.Count,
+                netPrice: 100,
+                origin: Origin.Manual,
+                priceQuantity: 5,
+                unitPrice: 20,
+                calculationBaseType: CalculationBaseType.Count,
+                itemFrequency: 1,
+                itemQuantity: 5,
+              },
+            ],
           },
-        ],
+        },
       };
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -612,28 +617,28 @@ describe('EstimateLineItemService', () => {
       subject.replaceAssembly(requestData).subscribe();
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem/replaceAssembly`);
+      const request = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v1/${requestData.estimateId}/assemblies/replace`
+      );
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual(requestData);
-      expect(request.request.body.estimateId).toEqual(requestData.estimateId);
-      expect(request.request.body.estimateLineItemId).toEqual(requestData.estimateLineItemId);
-      expect(request.request.body.newDescription).toEqual(requestData.newDescription);
-      expect(request.request.body.newItemId).toEqual(requestData.newItemId);
-      expect(request.request.body.catalog).toEqual(requestData.catalog);
-      expect(request.request.body.replaceAll).toEqual(requestData.replaceAll);
-      expect(request.request.body.components).toEqual(requestData.components);
+      expect(request.request.body).toEqual(requestData.body);
     });
 
     it('should replace the Assembly with replaceAll flag set to true', () => {
       const requestData = {
         estimateId: 'estimate-999',
-        estimateLineItemId: 'assembly-888',
-        newDescription: 'Replace All Assembly',
-        newItemId: 'new-item-999',
-        catalog: Catalog.Luckins,
-        replaceAll: true,
-        components: [],
+        body: {
+          lineItemId: 'assembly-888',
+          replaceAll: true,
+          replacementAssembly: {
+            description: 'Replace All Assembly',
+            itemId: 'new-item-999',
+            catalog: Catalog.Luckins,
+            assemblyType: AssemblyType.Length,
+            components: [],
+          },
+        },
       };
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -642,7 +647,9 @@ describe('EstimateLineItemService', () => {
       subject.replaceAssembly(requestData).subscribe();
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem/replaceAssembly`);
+      const request = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v1/${requestData.estimateId}/assemblies/replace`
+      );
 
       expect(request.request.method).toEqual('POST');
       expect(request.request.body.replaceAll).toEqual(true);
@@ -651,12 +658,17 @@ describe('EstimateLineItemService', () => {
     it('should call notifyEstimateItemUpdate when request succeeds and contains an estimateLineItemId', () => {
       const requestData = {
         estimateId: 'estimate-123',
-        estimateLineItemId: 'assembly-456',
-        newDescription: 'New Assembly',
-        newItemId: 'new-item-123',
-        catalog: Catalog.Custom,
-        replaceAll: false,
-        components: [],
+        body: {
+          lineItemId: 'assembly-456',
+          replaceAll: false,
+          replacementAssembly: {
+            description: 'New Assembly',
+            itemId: 'new-item-123',
+            catalog: Catalog.Custom,
+            assemblyType: AssemblyType.Count,
+            components: [],
+          },
+        },
       };
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -665,20 +677,28 @@ describe('EstimateLineItemService', () => {
       subject.replaceAssembly(requestData).subscribe();
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem/replaceAssembly`);
+      const request = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v1/${requestData.estimateId}/assemblies/replace`
+      );
       request.flush({ success: true });
 
       expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).toHaveBeenCalledTimes(1);
     });
 
-    it('should not call notifyEstimateItemUpdate when request succeeds but request has no estimateLineItemId', () => {
+    it('should not call notifyEstimateItemUpdate when request succeeds but request has empty lineItemId', () => {
       const requestData = {
         estimateId: 'estimate-123',
-        newDescription: 'New Assembly',
-        newItemId: 'new-item-123',
-        catalog: Catalog.Custom,
-        replaceAll: false,
-        components: [],
+        body: {
+          lineItemId: '',
+          replaceAll: false,
+          replacementAssembly: {
+            description: 'New Assembly',
+            itemId: 'new-item-123',
+            catalog: Catalog.Custom,
+            assemblyType: AssemblyType.Count,
+            components: [],
+          },
+        },
       };
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -687,7 +707,9 @@ describe('EstimateLineItemService', () => {
       subject.replaceAssembly(requestData).subscribe();
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem/replaceAssembly`);
+      const request = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v1/${requestData.estimateId}/assemblies/replace`
+      );
       request.flush({ success: true });
 
       expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).not.toHaveBeenCalled();
@@ -696,12 +718,17 @@ describe('EstimateLineItemService', () => {
     it('should not call notifyEstimateItemUpdate when request fails', () => {
       const requestData = {
         estimateId: 'estimate-123',
-        estimateLineItemId: 'assembly-456',
-        newDescription: 'New Assembly',
-        newItemId: 'new-item-123',
-        catalog: Catalog.Custom,
-        replaceAll: false,
-        components: [],
+        body: {
+          lineItemId: 'assembly-456',
+          replaceAll: false,
+          replacementAssembly: {
+            description: 'New Assembly',
+            itemId: 'new-item-123',
+            catalog: Catalog.Custom,
+            assemblyType: AssemblyType.Count,
+            components: [],
+          },
+        },
       };
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -713,7 +740,9 @@ describe('EstimateLineItemService', () => {
       );
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem/replaceAssembly`);
+      const request = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v1/${requestData.estimateId}/assemblies/replace`
+      );
       request.flush({ message: 'Network error' }, { status: 500, statusText: 'Server Error' });
 
       expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).not.toHaveBeenCalled();
