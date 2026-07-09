@@ -188,6 +188,36 @@ describe('FederatedViewerPortService', () => {
     });
   });
 
+  describe('newAliases$', () => {
+    it('emits first-time pairs only (repeat reports are deduped)', () => {
+      const emissions: ReadonlyArray<{ from: string; to: string }>[] = [];
+      port.newAliases$.subscribe((aliases) => emissions.push(aliases));
+
+      facade.selection$.next([
+        { modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] },
+      ]);
+      // Same entity selected again plus one new -> only the new pair emits.
+      facade.selection$.next([
+        {
+          modelId: 'm1',
+          entities: [
+            { entityId: 379, guid: 'g1' },
+            { entityId: 42, guid: 'g2' },
+          ],
+        },
+      ]);
+      // Nothing new -> no emission at all.
+      facade.selection$.next([
+        { modelId: 'm1', entities: [{ entityId: 42, guid: 'g2' }] },
+      ]);
+
+      expect(emissions).toEqual([
+        [{ from: 'm1.trb-379', to: 'm1.trb-g1' }],
+        [{ from: 'm1.trb-42', to: 'm1.trb-g2' }],
+      ]);
+    });
+  });
+
   // ---------------------------------------------------------------------------
   // Project initialization
   // ---------------------------------------------------------------------------

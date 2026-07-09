@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { map, Observable, Subject } from 'rxjs';
 import {
   Fab3DDisplayOptions,
   Fab3DEntityRef,
@@ -52,6 +52,13 @@ export class FederatedViewerPortService {
    */
   private readonly legacyAliasMap = new Map<string, string>();
 
+  /**
+   * Aliases learned for the FIRST time by the latest selection report (already
+   * deduped against legacyAliasMap). Consumers use this to lazily re-key
+   * numeric-era records the moment their entities are touched (§8.3).
+   */
+  readonly newAliases$ = new Subject<ReadonlyArray<{ from: string; to: string }>>();
+
   readonly ready$ = this.facade.ready$;
   readonly loadedModelIds$ = this.facade.loadedModelIds$;
   readonly lastError$ = this.facade.lastError$;
@@ -79,15 +86,21 @@ export class FederatedViewerPortService {
         this.initializedProjectId = undefined;
       }
     });
-    // Learn legacy-id aliases from every selection report (see legacyAliasMap).
+    // Learn legacy-id aliases from every selection report (see legacyAliasMap),
+    // surfacing first-time pairs on newAliases$ for lazy record re-keying.
     this.facade.selection$.subscribe((refs) => {
+      const learned: { from: string; to: string }[] = [];
       for (const ref of refs) {
         for (const entity of ref.entities) {
-          this.legacyAliasMap.set(
-            this.toCompositeId(ref.modelId, String(entity.entityId)),
-            this.toCompositeId(ref.modelId, entity.guid),
-          );
+          const from = this.toCompositeId(ref.modelId, String(entity.entityId));
+          if (this.legacyAliasMap.has(from)) continue;
+          const to = this.toCompositeId(ref.modelId, entity.guid);
+          this.legacyAliasMap.set(from, to);
+          learned.push({ from, to });
         }
+      }
+      if (learned.length > 0) {
+        this.newAliases$.next(learned);
       }
     });
   }

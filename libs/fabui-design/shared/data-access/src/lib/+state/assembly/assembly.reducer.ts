@@ -178,6 +178,50 @@ function removeAssemblyFromHierarchy(items: IFabItem[], assemblyId: string): IFa
     });
 }
 
+/**
+ * Re-key every element id in an item tree via `aliasMap` (old id -> new id).
+ * Touches `itemIds` arrays only; item ids/names are left alone. Returns the
+ * ORIGINAL array (reference-equal) when nothing matched, so unrelated state
+ * writes are avoided.
+ */
+function remapItemTreeIds(items: IFabItem[], aliasMap: Map<string, string>): IFabItem[] {
+  let changed = false;
+  const next = items.map((item) => {
+    let updated = item;
+
+    const itemIds = item.itemIds;
+    if (itemIds?.some((id) => aliasMap.has(id))) {
+      updated = { ...updated, itemIds: itemIds.map((id) => aliasMap.get(id) ?? id) };
+    }
+
+    if (item.children && item.children.length > 0) {
+      const children = remapItemTreeIds(item.children, aliasMap);
+      if (children !== item.children) {
+        updated = updated === item ? { ...item, children } : { ...updated, children };
+      }
+    }
+
+    if (updated !== item) changed = true;
+    return updated;
+  });
+  return changed ? next : items;
+}
+
+/** remapItemTreeIds over a Record of items (assemblyMap / workPackageMap). */
+function remapItemRecordIds(
+  record: Record<string, IFabItem>,
+  aliasMap: Map<string, string>
+): Record<string, IFabItem> {
+  let changed = false;
+  const next: Record<string, IFabItem> = {};
+  for (const [key, item] of Object.entries(record)) {
+    const [updated] = remapItemTreeIds([item], aliasMap);
+    next[key] = updated;
+    if (updated !== item) changed = true;
+  }
+  return changed ? next : record;
+}
+
 /** Pull loose `lc` rows from a container whose elements intersect `idSet`. */
 function extractLooseComponentsMatching(
   looseContainer: IFabItem,
@@ -977,5 +1021,34 @@ export const assemblyReducer = createReducer(
         [workPackageId]: { ...wp, children: updatedChildren },
       },
     };
+  }),
+
+  // ----------------------------------------
+  // ELEMENT ID MIGRATION (viewer identity, §8.3)
+  // ----------------------------------------
+  // Lazy re-key of legacy numeric composite ids to GUID composites, driven by
+  // the federated viewer's {entityId, guid} selection reports. All holders of
+  // element ids move together so membership joins stay consistent.
+  on(AssemblyActions.remapElementIds, (state, { aliases }) => {
+    if (aliases.length === 0) return state;
+    const aliasMap = new Map(aliases.map(({ from, to }) => [from, to]));
+
+    const modelItems = remapItemTreeIds(state.modelItems, aliasMap);
+    const assemblyMap = remapItemRecordIds(state.assemblyMap, aliasMap);
+    const workPackageMap = remapItemRecordIds(state.workPackageMap, aliasMap);
+    const selectionChanged = state.selectedElementIds.some((id) => aliasMap.has(id));
+    const selectedElementIds = selectionChanged
+      ? state.selectedElementIds.map((id) => aliasMap.get(id) ?? id)
+      : state.selectedElementIds;
+
+    if (
+      modelItems === state.modelItems &&
+      assemblyMap === state.assemblyMap &&
+      workPackageMap === state.workPackageMap &&
+      !selectionChanged
+    ) {
+      return state;
+    }
+    return { ...state, modelItems, assemblyMap, workPackageMap, selectedElementIds };
   })
 );
