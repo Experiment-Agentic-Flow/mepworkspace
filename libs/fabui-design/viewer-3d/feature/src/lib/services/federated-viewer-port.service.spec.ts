@@ -188,6 +188,40 @@ describe('FederatedViewerPortService', () => {
     });
   });
 
+  describe('getLegacyAliases (eager migration)', () => {
+    it('builds the full alias set from getEntities and seeds the alias cache', async () => {
+      viewerService.getEntities.mockResolvedValue([
+        { guid: 'g1', entityId: 379 },
+        { guid: 'g2', entityId: 42 },
+      ]);
+
+      await expect(port.getLegacyAliases('m1')).resolves.toEqual([
+        { from: 'm1.trb-379', to: 'm1.trb-g1' },
+        { from: 'm1.trb-42', to: 'm1.trb-g2' },
+      ]);
+      expect(port.resolveLegacyId('m1.trb-379')).toBe('m1.trb-g1');
+    });
+
+    it('suppresses later lazy newAliases$ emissions for the seeded pairs', async () => {
+      viewerService.getEntities.mockResolvedValue([{ guid: 'g1', entityId: 379 }]);
+      await port.getLegacyAliases('m1');
+
+      const emissions: unknown[] = [];
+      port.newAliases$.subscribe((aliases) => emissions.push(aliases));
+      facade.selection$.next([
+        { modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] },
+      ]);
+
+      expect(emissions).toEqual([]);
+    });
+
+    it('resolves [] for a not-yet-indexed model (best-effort)', async () => {
+      viewerService.getEntities.mockResolvedValue([]);
+
+      await expect(port.getLegacyAliases('m1')).resolves.toEqual([]);
+    });
+  });
+
   describe('newAliases$', () => {
     it('emits first-time pairs only (repeat reports are deduped)', () => {
       const emissions: ReadonlyArray<{ from: string; to: string }>[] = [];

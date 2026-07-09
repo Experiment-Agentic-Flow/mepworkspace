@@ -167,6 +167,27 @@ export class FederatedViewerPortService {
     return this.legacyAliasMap.get(legacyCompositeId);
   }
 
+  /**
+   * The COMPLETE numeric-composite -> GUID-composite alias set of a loaded
+   * model, from one `getEntities` call (§8.3 eager migration). Called after a
+   * model load so seed/persisted records re-key wholesale instead of waiting
+   * for their entities to be clicked. Also seeds legacyAliasMap, so the lazy
+   * selection-report path stops re-announcing these pairs. Resolves [] while
+   * the model is not indexed yet (best-effort; the lazy path remains as
+   * fallback).
+   */
+  async getLegacyAliases(modelId: Fab3DModelId): Promise<{ from: string; to: string }[]> {
+    const entities = await this.viewerService.getEntities(modelId);
+    const aliases = entities.map((entity) => ({
+      from: this.toCompositeId(modelId, String(entity.entityId)),
+      to: this.toCompositeId(modelId, entity.guid),
+    }));
+    for (const { from, to } of aliases) {
+      this.legacyAliasMap.set(from, to);
+    }
+    return aliases;
+  }
+
   /** Selection reports -> app-side composite ids (GUID composites). */
   refsToCompositeIds(refs: readonly Fab3DSelectionRef[]): string[] {
     return refs.flatMap((ref) =>

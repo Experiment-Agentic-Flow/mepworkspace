@@ -1861,7 +1861,17 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // No iframe requester in federated mode: the spool/connectivity scan is
     // skipped inside, but assemblies/work packages + seed data still load.
-    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, name);
+    // After the seed merges, EAGERLY re-key its numeric-era ids to GUID
+    // composites via the model's full {entityId, guid} map (§8.3): the seed on
+    // disk stays numeric while tarball/iframe modes exist, so this re-runs on
+    // every load - which also makes migrations survive page reloads. The lazy
+    // selection-report path remains as fallback for anything not yet indexed.
+    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, name).then(async () => {
+      const aliases = await this.federatedViewerPort.getLegacyAliases(modelId);
+      if (aliases.length === 0) return;
+      this.assemblyFacade.remapElementIds(aliases);
+      this.viewerStateMachine.remapElementIds(aliases);
+    });
   }
 
   /** Handle a model-error event from the iframe (also wired to federated mode). */
