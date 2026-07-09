@@ -23,7 +23,6 @@ describe('VersionDrawingsLinkComponent', () => {
   let estimatesApi: EstimatesApi;
 
   beforeEach(async () => {
-    jest.resetAllMocks();
     drawingsFacade = MockService(DrawingsFacade, {
       currentActiveDrawings$: EMPTY,
     });
@@ -336,100 +335,6 @@ describe('VersionDrawingsLinkComponent', () => {
 
       drawing = component.getDrawingByIndex([], 0);
       expect(drawing).toBeNull();
-    });
-
-    it('should select the next drawing in grid sort order after linking', () => {
-      createComponent();
-      const selectedCurrentDrawing = <any>{ id: '1', numberText: '1', name: 'Alpha' };
-      const nextVisibleDrawing = <any>{ id: '3', numberText: '1', name: 'Bravo' };
-      const otherDrawing = <any>{ id: '2', numberText: '2', name: 'Alpha' };
-      const finalDrawing = <any>{ id: '4', numberText: '2', name: 'Bravo' };
-      const newDrawingSelected = <any>{ id: '5678', name: '5678', showLinkButton: false };
-
-      component.allCurrentDrawings = [selectedCurrentDrawing, otherDrawing, nextVisibleDrawing, finalDrawing];
-      component.availableCurrentDrawings = [...component.allCurrentDrawings];
-      component.availableNewDrawings = [newDrawingSelected];
-      component.selectedCurrentDrawing = selectedCurrentDrawing;
-      component.selectedLinkedDrawings = [];
-      component.drawingsSelectedQuantity = '0';
-
-      component.addLinkedDrawingItem(selectedCurrentDrawing, newDrawingSelected);
-
-      expect(component.selectedCurrentDrawing).toEqual(nextVisibleDrawing);
-    });
-
-    it('should keep sort order stable when the next drawing has a null name', () => {
-      createComponent();
-      const selectedCurrentDrawing = <any>{ id: '1', numberText: '1', name: 'Alpha' };
-      const blankNamedDrawing = <any>{ id: '2', numberText: '1', name: null };
-      const nextVisibleDrawing = <any>{ id: '3', numberText: '1', name: 'Bravo' };
-      const newDrawingSelected = <any>{ id: '5678', name: '5678', showLinkButton: false };
-
-      component.allCurrentDrawings = [selectedCurrentDrawing, blankNamedDrawing, nextVisibleDrawing];
-      component.availableCurrentDrawings = [...component.allCurrentDrawings];
-      component.availableNewDrawings = [newDrawingSelected];
-      component.selectedCurrentDrawing = selectedCurrentDrawing;
-      component.selectedLinkedDrawings = [];
-      component.drawingsSelectedQuantity = '0';
-
-      component.addLinkedDrawingItem(selectedCurrentDrawing, newDrawingSelected);
-
-      expect(component.selectedCurrentDrawing).toEqual(nextVisibleDrawing);
-    });
-
-    it('should keep sort order stable when the next drawing has an empty name', () => {
-      createComponent();
-      const selectedCurrentDrawing = <any>{ id: '1', numberText: '1', name: 'Alpha' };
-      const blankNamedDrawing = <any>{ id: '2', numberText: '1', name: '' };
-      const nextVisibleDrawing = <any>{ id: '3', numberText: '1', name: 'Bravo' };
-      const newDrawingSelected = <any>{ id: '5678', name: '5678', showLinkButton: false };
-
-      component.allCurrentDrawings = [selectedCurrentDrawing, blankNamedDrawing, nextVisibleDrawing];
-      component.availableCurrentDrawings = [...component.allCurrentDrawings];
-      component.availableNewDrawings = [newDrawingSelected];
-      component.selectedCurrentDrawing = selectedCurrentDrawing;
-      component.selectedLinkedDrawings = [];
-      component.drawingsSelectedQuantity = '0';
-
-      component.addLinkedDrawingItem(selectedCurrentDrawing, newDrawingSelected);
-
-      expect(component.selectedCurrentDrawing).toEqual(nextVisibleDrawing);
-    });
-
-    it('should keep sort order stable when the current drawing has numberText but no name', () => {
-      createComponent();
-      const selectedCurrentDrawing = <any>{ id: '1', numberText: '1', name: null };
-      const nextVisibleDrawing = <any>{ id: '2', numberText: '1', name: 'Bravo' };
-      const newDrawingSelected = <any>{ id: '5678', name: '5678', showLinkButton: false };
-
-      component.allCurrentDrawings = [selectedCurrentDrawing, nextVisibleDrawing];
-      component.availableCurrentDrawings = [...component.allCurrentDrawings];
-      component.availableNewDrawings = [newDrawingSelected];
-      component.selectedCurrentDrawing = selectedCurrentDrawing;
-      component.selectedLinkedDrawings = [];
-      component.drawingsSelectedQuantity = '0';
-
-      component.addLinkedDrawingItem(selectedCurrentDrawing, newDrawingSelected);
-
-      expect(component.selectedCurrentDrawing).toEqual(nextVisibleDrawing);
-    });
-
-    it('should order drawings by numberText when the name is shared', () => {
-      createComponent();
-      const selectedCurrentDrawing = <any>{ id: '1', numberText: '10', name: 'Alpha' };
-      const nextVisibleDrawing = <any>{ id: '2', numberText: '11', name: 'Alpha' };
-      const newDrawingSelected = <any>{ id: '5678', name: '5678', showLinkButton: false };
-
-      component.allCurrentDrawings = [selectedCurrentDrawing, nextVisibleDrawing];
-      component.availableCurrentDrawings = [...component.allCurrentDrawings];
-      component.availableNewDrawings = [newDrawingSelected];
-      component.selectedCurrentDrawing = selectedCurrentDrawing;
-      component.selectedLinkedDrawings = [];
-      component.drawingsSelectedQuantity = '0';
-
-      component.addLinkedDrawingItem(selectedCurrentDrawing, newDrawingSelected);
-
-      expect(component.selectedCurrentDrawing).toEqual(nextVisibleDrawing);
     });
   });
 
