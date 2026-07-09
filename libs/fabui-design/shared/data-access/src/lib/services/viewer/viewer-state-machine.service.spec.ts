@@ -339,6 +339,58 @@ describe('ViewerStateMachineService', () => {
   });
 
   // ============================================
+  // ELEMENT ID MIGRATION (viewer identity, §8.3)
+  // ============================================
+
+  describe('remapElementIds', () => {
+    it('re-keys the assigned set so an active creation mode filters GUID clicks', () => {
+      // Creation mode entered while records still carried legacy numeric ids.
+      service.enterAssemblyMode();
+      service.enterAssemblyCreation();
+      service.setAssignedElementIds(new Set(['m1.trb-379']));
+
+      // The federated viewer reports the entity's {entityId, guid} pair.
+      service.remapElementIds([{ from: 'm1.trb-379', to: 'm1.trb-gA' }]);
+
+      expect(service.getAssignedElementIds()).toEqual(new Set(['m1.trb-gA']));
+      // The click arrives under the GUID identity - it must be filtered.
+      expect(service.interceptSelection(['m1.trb-gA', 'm1.trb-free'])).toEqual(['m1.trb-free']);
+    });
+
+    it('leaves unrelated assigned ids alone', () => {
+      service.setAssignedElementIds(new Set(['m1.trb-1', 'm1.trb-2']));
+
+      service.remapElementIds([{ from: 'm1.trb-1', to: 'm1.trb-gA' }]);
+
+      expect(service.getAssignedElementIds()).toEqual(new Set(['m1.trb-gA', 'm1.trb-2']));
+    });
+
+    it('re-keys expansion map keys and values so assembly-level selection expands', () => {
+      const assemblies: IFabItem[] = [
+        { id: 'asm-1', fabItemType: 'assembly', name: 'Spool 1', itemIds: ['m1.trb-1', 'm1.trb-2'] },
+      ];
+      service.updateExpansionMaps(assemblies, []);
+      service.enterAssemblyMode();
+
+      service.remapElementIds([
+        { from: 'm1.trb-1', to: 'm1.trb-gA' },
+        { from: 'm1.trb-2', to: 'm1.trb-gB' },
+      ]);
+
+      // Clicking the re-keyed element expands to the re-keyed assembly set.
+      expect(service.interceptSelection(['m1.trb-gA']).sort()).toEqual(['m1.trb-gA', 'm1.trb-gB']);
+    });
+
+    it('is a no-op for an empty alias list', () => {
+      service.setAssignedElementIds(new Set(['a']));
+
+      service.remapElementIds([]);
+
+      expect(service.getAssignedElementIds()).toEqual(new Set(['a']));
+    });
+  });
+
+  // ============================================
   // BREADCRUMBS
   // ============================================
 
