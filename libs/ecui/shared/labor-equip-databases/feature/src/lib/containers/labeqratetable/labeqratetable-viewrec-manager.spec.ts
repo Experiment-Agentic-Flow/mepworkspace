@@ -324,7 +324,7 @@ describe(LabEqRateTableViewRecManager.name, () => {
   });
 
   describe('formatFieldValue', () => {
-    it('should format value as N2 with percent suffix for Percent-type column in Percent mode', () => {
+    it('should format value with percent suffix for Percent-type column in Percent mode using P2:Z- format', () => {
       // Arrange
       const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
       const rec = recs[0];
@@ -333,7 +333,7 @@ describe(LabEqRateTableViewRecManager.name, () => {
 
       // Act
       const result = labEqRateTableViewRecManager.fieldValueFormatter(
-        rec, 100, 'memberUserRates[1].value', DataType.Number, 'N2', undefined
+        rec, 100, 'memberUserRates[1].value', DataType.Number, 'P2:Z-', undefined
       );
 
       // Assert
@@ -379,11 +379,11 @@ describe(LabEqRateTableViewRecManager.name, () => {
       const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
       const rec = recs[0];
       labEqRateTableViewRecManager.showCustomColumnType = ShowCustomColumnType.Percent;
-      // N2 format hides zeros; undefined resolves to 0 → FormatValue returns '' → no % appended
+      // P2:Z- format blanks zero values natively
 
       // Act
       const result = labEqRateTableViewRecManager.fieldValueFormatter(
-        rec, undefined, 'memberUserRates[1].value', DataType.Number, 'N2', undefined
+        rec, undefined, 'memberUserRates[1].value', DataType.Number, 'P2:Z-', undefined
       );
 
       // Assert

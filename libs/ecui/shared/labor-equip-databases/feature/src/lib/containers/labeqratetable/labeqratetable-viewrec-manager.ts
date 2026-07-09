@@ -143,9 +143,8 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
             const amount = memberUserRate?.amount ?? 0;
             return FormatValue.format(dataItem, amount, fieldName, dataType, 'C2');
           } else {
-            // Display percent value with % symbol appended (percent display mode)
-            const numericText = FormatValue.format(dataItem, value, fieldName, dataType, 'N2');
-            return numericText ? `${numericText}%` : '';
+            // Use the column's format string directly (e.g., 'P2:Z-' includes % and blanks zeros natively)
+            return FormatValue.format(dataItem, value, fieldName, dataType, formatString);
           }
         }
       }
