@@ -19,6 +19,8 @@ import { FileProcessingToastService } from './services/file-processing-toast.ser
 import { StepStrategyRegistryService } from './services/step-strategy-registry.service';
 import { FileProcessingNavigationService } from './services/file-processing-navigation.service';
 import { FileProcessingStepLoadingService } from './services/file-processing-step-loading.service';
+import { FileProcessingStepStateService } from './services/file-processing-step-state.service';
+import { FileProcessingPermissionService } from './services/file-processing-permission.service';
 const canDeactivate: CanDeactivateFn<CanComponentDeactivate> = (component, currentRoute, currentState, nextState) =>
   component ? sharedCanDeactivate(component, currentRoute, currentState, nextState) : true;
 export const fileProcessingRoutes: Route[] = [
@@ -30,6 +32,8 @@ export const fileProcessingRoutes: Route[] = [
       StepStrategyRegistryService,
       FileProcessingNavigationService,
       FileProcessingStepLoadingService,
+      FileProcessingStepStateService,
+      FileProcessingPermissionService,
       importProvidersFrom(
         StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer),
         EffectsModule.forFeature([FileProcessingEffects])
@@ -50,6 +54,7 @@ export const fileProcessingRoutes: Route[] = [
           {
             path: 'business-rules',
             component: BusinessRulesConfigurationStepComponent,
+            canDeactivate: [canDeactivate],
           },
           {
             path: 'raw-data',

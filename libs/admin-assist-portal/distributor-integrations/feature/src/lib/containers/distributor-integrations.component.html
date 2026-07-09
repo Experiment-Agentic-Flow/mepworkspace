@@ -405,9 +405,14 @@
                 <div class="d-flex flex-space-between">
                   <span class="section-title">{{ t('comments', { count: integrationDetails?.comments?.length || 0 }) }}</span>
 
-                  <modus-wc-button color="primary" variant="borderless" size="sm" (buttonClick)="addCommentClick(integrationDetails?.integrationId)">
-                    <modus-wc-icon name="comment_add" variant="outlined" size="xs"></modus-wc-icon>
-                    {{ t('addComment') }}
+                  <modus-wc-button
+                    *ngIf="integrationDetails.currentTransitionStatus !== TransitionStatusEnum.IntegrationCompleted"
+                    color="primary" 
+                    variant="borderless" 
+                    size="sm" 
+                    (buttonClick)="addCommentClick(integrationDetails?.integrationId)">
+                      <modus-wc-icon name="comment_add" variant="outlined" size="xs"></modus-wc-icon>
+                      {{ t('addComment') }}
                   </modus-wc-button>
                 </div>
 
