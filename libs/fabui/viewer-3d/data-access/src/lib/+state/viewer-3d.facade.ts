@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Fab3DGuidRef, Fab3DMaterial, Fab3DModelConfig } from '../fab-3d-viewer-contract';
+import { Fab3DDisplayOptions, Fab3DGuidRef, Fab3DMaterial, Fab3DModelConfig } from '../fab-3d-viewer-contract';
 import { Viewer3DActions } from './viewer-3d.actions';
 import {
   selectViewer3DIncompatible,
@@ -57,6 +57,9 @@ export class Viewer3DFacade {
   }
   setModelConfig(modelId: string, config: Fab3DModelConfig): void {
     this.store.dispatch(Viewer3DActions.setModelConfig({ modelId, config }));
+  }
+  setDisplayOptions(options: Fab3DDisplayOptions): void {
+    this.store.dispatch(Viewer3DActions.setDisplayOptions({ options }));
   }
   loadModel(modelId: string, opts?: { fitToView?: boolean }): void {
     this.store.dispatch(Viewer3DActions.loadModel({ modelId, opts }));

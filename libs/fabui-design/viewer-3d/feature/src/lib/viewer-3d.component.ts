@@ -797,6 +797,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
     this.themeObserver = new MutationObserver(() => {
       this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
+      if (this.useFederatedMode()) {
+        this.pushFederatedDisplayOptions();
+      }
     });
     this.themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -1770,8 +1773,17 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onFederatedViewerReady(): void {
     this.resolveViewerReady();
-    // Theme/units push is deferred until the contract setDisplayOptions API
-    // lands (plan §8.2 deferred surface).
+    this.pushFederatedDisplayOptions();
+  }
+
+  /**
+   * Push the current theme to the federated viewer. Units/formatting are not
+   * part of the contract's display options (no measurement UI remote-side).
+   */
+  private pushFederatedDisplayOptions(): void {
+    this.federatedViewerPort.setDisplayOptions({
+      theme: this.currentTheme() === 'dark' ? 'dark' : 'light',
+    });
   }
 
   /** Basic click-selection round trip: viewer -> app state. */

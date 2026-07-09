@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import {
+  Fab3DDisplayOptions,
   Fab3DGuidRef,
   Fab3DInitParams,
   Fab3DMaterial,
@@ -211,6 +212,11 @@ export class FederatedViewerPortService {
   /** Per-model opacity and/or selectability (see the contract's Fab3DModelConfig). */
   setModelConfig(modelId: Fab3DModelId, config: Fab3DModelConfig): void {
     this.facade.setModelConfig(modelId, config);
+  }
+
+  /** Viewer theme / background (see the contract's Fab3DDisplayOptions). */
+  setDisplayOptions(options: Fab3DDisplayOptions): void {
+    this.facade.setDisplayOptions(options);
   }
 
   // -------------------------------------------------------------------------
