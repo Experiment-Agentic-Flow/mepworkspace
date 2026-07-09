@@ -100,6 +100,19 @@ describe('FederatedViewerPortService', () => {
       ]);
     });
 
+    it('routes all-digit tokens to entityIds (legacy tarball-era composites)', () => {
+      expect(port.toRefs(['m1.trb-379', 'm1.trb-42'])).toEqual([
+        { modelId: 'm1', entityIds: [379, 42] },
+      ]);
+    });
+
+    it('unions guids and legacy entityIds of the same model into one ref', () => {
+      expect(port.toRefs(['m1.trb-g1', 'm1.trb-379', 'm2.trb-7'])).toEqual([
+        { modelId: 'm1', guids: ['g1'], entityIds: [379] },
+        { modelId: 'm2', entityIds: [7] },
+      ]);
+    });
+
     it('flattens selection reports back to GUID composite ids', () => {
       expect(
         port.refsToCompositeIds([
@@ -136,6 +149,42 @@ describe('FederatedViewerPortService', () => {
       ]);
 
       expect(latest).toEqual(['m1.trb-g1', 'm1.trb-g2']);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Legacy alias cache (§8.3)
+  // ---------------------------------------------------------------------------
+
+  describe('resolveLegacyId', () => {
+    it('learns numeric->GUID composite aliases from selection reports', () => {
+      facade.selection$.next([
+        {
+          modelId: 'm1',
+          entities: [
+            { entityId: 379, guid: 'g1' },
+            { entityId: 42, guid: 'g2' },
+          ],
+        },
+      ]);
+
+      expect(port.resolveLegacyId('m1.trb-379')).toBe('m1.trb-g1');
+      expect(port.resolveLegacyId('m1.trb-42')).toBe('m1.trb-g2');
+    });
+
+    it('returns undefined for entities never seen in a selection report', () => {
+      expect(port.resolveLegacyId('m1.trb-999')).toBeUndefined();
+    });
+
+    it('keeps aliases across model unload (entity ids are per-file deterministic)', () => {
+      facade.selection$.next([
+        { modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] },
+      ]);
+
+      facade.loadedModelIds$.next(['m1']);
+      facade.loadedModelIds$.next([]);
+
+      expect(port.resolveLegacyId('m1.trb-379')).toBe('m1.trb-g1');
     });
   });
 
