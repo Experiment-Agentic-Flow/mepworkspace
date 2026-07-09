@@ -10,6 +10,7 @@ import {
   Fab3DGuidRef,
   Fab3DInitParams,
   Fab3DMaterial,
+  Fab3DModelConfig,
   Fab3DModelErrorDetail,
   Fab3DModelId,
   Fab3DModelLoadedDetail,
@@ -196,6 +197,9 @@ export class Viewer3DService {
   }
   setModelOpacity(modelId: Fab3DModelId, opacity: number): void {
     this.send('setModelOpacity', [modelId, opacity], (c) => c.setModelOpacity(modelId, opacity));
+  }
+  setModelConfig(modelId: Fab3DModelId, config: Fab3DModelConfig): void {
+    this.send('setModelConfig', [modelId, config], (c) => c.setModelConfig(modelId, config));
   }
   loadModel(modelId: Fab3DModelId, opts?: { fitToView?: boolean }): void {
     this.send('loadModel', [modelId, opts], (c) => c.loadModel(modelId, opts));

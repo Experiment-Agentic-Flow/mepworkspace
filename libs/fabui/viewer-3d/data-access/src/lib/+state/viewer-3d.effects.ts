@@ -26,6 +26,7 @@ export class Viewer3DEffects {
           Viewer3DActions.resetAllColors,
           Viewer3DActions.setVisibility,
           Viewer3DActions.setModelOpacity,
+          Viewer3DActions.setModelConfig,
           Viewer3DActions.loadModel,
           Viewer3DActions.unloadModel,
           Viewer3DActions.fitToView,
@@ -56,6 +57,9 @@ export class Viewer3DEffects {
               break;
             case Viewer3DActions.setModelOpacity.type:
               this.viewer.setModelOpacity(action.modelId, action.opacity);
+              break;
+            case Viewer3DActions.setModelConfig.type:
+              this.viewer.setModelConfig(action.modelId, action.config);
               break;
             case Viewer3DActions.loadModel.type:
               this.viewer.loadModel(action.modelId, action.opts);

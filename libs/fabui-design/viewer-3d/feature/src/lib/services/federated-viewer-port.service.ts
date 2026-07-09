@@ -4,6 +4,7 @@ import {
   Fab3DGuidRef,
   Fab3DInitParams,
   Fab3DMaterial,
+  Fab3DModelConfig,
   Fab3DModelId,
   Viewer3DFacade,
   Viewer3DService,
@@ -205,6 +206,11 @@ export class FederatedViewerPortService {
 
   setModelOpacity(modelId: Fab3DModelId, opacity: number): void {
     this.facade.setModelOpacity(modelId, opacity);
+  }
+
+  /** Per-model opacity and/or selectability (see the contract's Fab3DModelConfig). */
+  setModelConfig(modelId: Fab3DModelId, config: Fab3DModelConfig): void {
+    this.facade.setModelConfig(modelId, config);
   }
 
   // -------------------------------------------------------------------------

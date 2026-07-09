@@ -26,6 +26,7 @@ describe('Viewer3DEffects', () => {
       resetAllColors: jest.fn(),
       setVisibility: jest.fn(),
       setModelOpacity: jest.fn(),
+      setModelConfig: jest.fn(),
       loadModel: jest.fn(),
       unloadModel: jest.fn(),
       fitToView: jest.fn(),
@@ -133,6 +134,14 @@ describe('Viewer3DEffects', () => {
 
       // Assert
       expect(viewerService.setModelOpacity).toHaveBeenCalledWith('m1', 0.5);
+    });
+
+    it('should call setModelConfig when setModelConfig action is dispatched', () => {
+      // Act
+      actions$.next(Viewer3DActions.setModelConfig({ modelId: 'm1', config: { selectable: false } }));
+
+      // Assert
+      expect(viewerService.setModelConfig).toHaveBeenCalledWith('m1', { selectable: false });
     });
 
     it('should call loadModel when loadModel action is dispatched', () => {
