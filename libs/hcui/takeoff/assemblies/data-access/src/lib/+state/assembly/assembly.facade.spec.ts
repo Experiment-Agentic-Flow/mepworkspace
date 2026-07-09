@@ -412,6 +412,17 @@ describe('AssemblyFacade', () => {
     });
   });
 
+  describe('baseAssemblyLength signal', () => {
+    it('should provide the base assembly length signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getBaseAssemblyLength, 75);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.baseAssemblyLength()).toEqual(75);
+    });
+  });
+
   describe('assemblyLengthMultiplier signal', () => {
     it('should provide the assembly length multiplier signal from state', () => {
       const storeMock = TestBed.inject(MockStore);
