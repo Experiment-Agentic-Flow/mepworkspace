@@ -47,6 +47,7 @@ import {
   STORAGE_KEYS,
   extractModusValue,
   PresetShareTarget,
+  ViewerMode,
 } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -498,10 +499,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // Initialize viewer mode: preset preference > localStorage > default
     const presetViewerMode = this.featureVisibilityService.getActivePreference('viewerMode');
     if (presetViewerMode !== undefined) {
-      this.useIframeViewer.set(presetViewerMode === 'iframe');
+      this.viewerMode.set(presetViewerMode);
     } else {
       const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
-      this.useIframeViewer.set(savedViewerMode === 'iframe');
+      this.viewerMode.set(SettingsComponent.sanitizeViewerMode(savedViewerMode));
     }
 
   }
@@ -815,7 +816,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
   useExtraMockProjects = signal<boolean>(false); // Default to hidden to preserve current prototype behavior
-  useIframeViewer = signal<boolean>(false); // Default to tarball (bundled) viewer mode
+  viewerMode = signal<ViewerMode>('tarball'); // Default to tarball (bundled) viewer mode
+
+  readonly viewerModeOptions = [
+    { label: 'Tarball (bundled)', value: 'tarball' },
+    { label: 'Iframe (postMessage)', value: 'iframe' },
+    { label: 'Module Federation', value: 'federated' },
+  ];
   /** When true, renders Modus CSS icons (`@trimble-oss/modus-icons-css`) for mapped `modus-wc-icon` hosts. */
 
   // Preferences dropdown options
@@ -1872,11 +1879,20 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.toastService.info(`${newValue ? 'Enabled' : 'Disabled'} extra mock projects`);
   }
 
-  onViewerModeToggle(): void {
-    const newValue = !this.useIframeViewer();
-    this.useIframeViewer.set(newValue);
-    localStorage.setItem(STORAGE_KEYS.viewerMode, newValue ? 'iframe' : 'tarball');
-    this.toastService.info(`Switched to ${newValue ? 'federated (iframe)' : 'tarball (bundled)'} viewer`);
+  private static sanitizeViewerMode(value: string | null): ViewerMode {
+    return value === 'iframe' || value === 'federated' ? value : 'tarball';
+  }
+
+  onViewerModeChange(event: CustomEvent<string> | Event): void {
+    const value = SettingsComponent.sanitizeViewerMode(extractModusValue(event));
+    this.viewerMode.set(value);
+    localStorage.setItem(STORAGE_KEYS.viewerMode, value);
+    const labels: Record<ViewerMode, string> = {
+      tarball: 'Tarball (bundled) viewer',
+      iframe: 'Iframe (postMessage) viewer',
+      federated: 'Module Federation viewer',
+    };
+    this.toastService.info(`Switched to ${labels[value]}`);
   }
 
   openShopFloorMode(): void {
@@ -2101,7 +2117,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   onEditingPresetViewerModeChange(event: CustomEvent<string> | Event): void {
     const value = extractModusValue(event);
-    if (value === 'iframe' || value === 'tarball') {
+    if (value === 'iframe' || value === 'tarball' || value === 'federated') {
       this.editingPresetPreferences.update((p) => ({ ...p, viewerMode: value }));
     }
   }

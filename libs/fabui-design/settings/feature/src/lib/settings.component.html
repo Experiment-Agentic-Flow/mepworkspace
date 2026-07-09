@@ -226,17 +226,23 @@
                   <div class="setting-row">
                     <div class="setting-info">
                       <modus-wc-input-label label-text="3D Viewer Mode" size="md"></modus-wc-input-label>
-                      <p class="setting-description">Switch between the bundled viewer and the federated (iframe) viewer</p>
+                      <p class="setting-description">Choose the 3D viewer implementation: bundled tarball, iframe bridge, or module federation</p>
                     </div>
-                    <modus-wc-switch [value]="useIframeViewer()" (inputChange)="onViewerModeToggle()"> </modus-wc-switch>
+                    <modus-wc-select [options]="viewerModeOptions" [value]="viewerMode()" (inputChange)="onViewerModeChange($event)" size="sm"> </modus-wc-select>
                   </div>
                   <div class="setting-details">
                     <p class="setting-helper-text">
                       <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
-                      @if (useIframeViewer()) {
-                        <span>Currently using <strong>Federated viewer</strong> (iframe, requires fab-viewer-host running)</span>
-                      } @else {
-                        <span>Currently using <strong>Tarball viewer</strong> (bundled, no external dependencies)</span>
+                      @switch (viewerMode()) {
+                        @case ('iframe') {
+                          <span>Currently using the <strong>Iframe viewer</strong> (postMessage bridge, requires fab-viewer-host running)</span>
+                        }
+                        @case ('federated') {
+                          <span>Currently using the <strong>Module Federation viewer</strong> (loads the fab-3d-viewer remote at runtime)</span>
+                        }
+                        @default {
+                          <span>Currently using the <strong>Tarball viewer</strong> (bundled, no external dependencies)</span>
+                        }
                       }
                     </p>
                   </div>
@@ -549,10 +555,10 @@
                 <div class="setting-row feature-visibility-row">
                   <div class="setting-info">
                     <modus-wc-input-label label-text="3D Viewer Mode" size="md"></modus-wc-input-label>
-                    <p class="feature-visibility-flag-description">Bundled tarball viewer or federated iframe viewer</p>
+                    <p class="feature-visibility-flag-description">Bundled tarball, iframe bridge, or module-federation viewer</p>
                   </div>
                   <modus-wc-select
-                    [options]="[{ label: 'Tarball (bundled)', value: 'tarball' }, { label: 'Iframe (federated)', value: 'iframe' }]"
+                    [options]="viewerModeOptions"
                     [value]="editingPresetPreferences().viewerMode ?? 'tarball'"
                     (inputChange)="onEditingPresetViewerModeChange($event)"
                     size="sm"
