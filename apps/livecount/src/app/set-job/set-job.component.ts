@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
@@ -24,6 +25,7 @@ export class SetJobComponent {
     private estimateDataService: EstimateDataService,
     private licenseFacade: LicenseFacade,
     private livecountJobsFacade: LivecountJobsFacade,
+    private livecountMessageApi: LiveCountMessageApi,
     private logger: Logger,
     private router: Router
   ) {
@@ -56,6 +58,8 @@ export class SetJobComponent {
         this.router.navigate([`/${ROUTE_PATHS.CUSTOMERS}`], { replaceUrl: true });
       }
     });
+
+    this.livecountMessageApi.setLoginStabilized(true);
   }
 
   private getJob(jobId: string) {

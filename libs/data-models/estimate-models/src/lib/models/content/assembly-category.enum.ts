@@ -3,5 +3,6 @@ export enum AssemblyCategory {
   Designation = 'Designation',
   SpecializedBase = 'SpecializedBase',
   SpecializedAccessories = 'SpecializedAccessories',
-  SpecializedWiring = 'SpecializedWiring'
+  SpecializedWiring = 'SpecializedWiring',
+  ScheduleItem = 'ScheduleItem'
 }

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
 import { EstimateItemsTabPage } from "./estimate-items-tab.page";
 import { AuditTrailGridPage } from "./audit-trail-grid.page";
@@ -355,6 +355,14 @@ export class EstimatePage extends BasePage {
     const grid = new AuditTrailGridPage(this.page);
     const usedTab = await this.auditTrailTabLink.isVisible();
     if (usedTab) {
+      // The tab link carries a `.disabled` CSS class while the toolbar is in
+      // a transitional state (e.g. immediately after a canvas commit). That
+      // class sets `pointer-events: none`, causing the parent
+      // `dx-toolbar-item-content` wrapper to intercept the click. Wait for
+      // the class to be removed before clicking.
+      await expect(this.auditTrailTabLink).not.toHaveClass("disabled", {
+        timeout: 30_000,
+      });
       await this.auditTrailTabLink.click();
     }
     // Diagnostic-rich error matching `waitForReady`'s shape. A bare

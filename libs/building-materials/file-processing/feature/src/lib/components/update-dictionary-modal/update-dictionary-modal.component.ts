@@ -12,6 +12,7 @@ import { ModusWcButton, ModusWcIcon, ModusWcModal } from '@trimble-oss/moduswebc
 export class UpdateDictionaryModalComponent {
   readonly changes = input<CalculationChangesResponse>();
   readonly targetFields = input<TargetField[]>([]);
+  readonly showStepResetWarning = input<boolean>(false);
 
   readonly confirm = output<void>();
 
