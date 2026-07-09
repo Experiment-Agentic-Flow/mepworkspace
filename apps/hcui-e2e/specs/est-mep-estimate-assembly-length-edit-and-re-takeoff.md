@@ -33,7 +33,7 @@ fixtures are required.
 | 6 | Select seeded row → click Edit Assembly → fill new description → click Commit | `POST /estimatelineitem/v2/assemblylineitem/update` returns `{ id }` echo; id === seed id |
 | 7 | Open Audit Trail tab → assert edited row has `length=10`, `count=0`, `origin=Manual`, `drawingId=No drawing` | Same stable-subset check; description cell now shows `editedDescription` |
 | 8 | Open Estimate Assemblies tab → select edited row → click Takeoff → fill **length = 20** → click Commit | `POST /estimatelineitem/v1/{estimateId}/assemblies/create` returns new parent id ≠ seed id |
-| 9 | Open Audit Trail tab → assert row count for `editedDescription` = 2; lengths across both rows = `[10, 20]` (order-independent) | `assertRowLengthsForDescription` passes |
+| 9 | Open Audit Trail tab → assert row count for `editedDescription` = 2; lengths across both rows = `[10, 20]` (order-independent); `origin` across both rows = `["Manual", "Manual"]` (order-independent); `drawingId` across both rows = `["No drawing", "No drawing"]` (order-independent) | `assertRowFieldValuesForDescription` and `assertRowTextValuesForDescription` calls pass |
 | 10 | Explicit in-test delete of all created line item ids via `estimatesApi.deleteLineItems` (happy path); `lineItemCleanup` fixture teardown repeats this if the test fails before Step 10 | Estimate left in its original state |
 
 ---
