@@ -11,6 +11,7 @@ import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import {
   assertRowFieldValuesForDescription,
+  assertRowTextValuesForDescription,
   assertSingleAuditRowMatches,
   type AuditTrailRowExpectation,
 } from "../../utils/audit-trail-assertions";
@@ -484,6 +485,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
         ? { ...reTakeoffRawBody.header, children: reTakeoffRawBody.components ?? [] }
         : reTakeoffRawBody
     ) as IEstimateLineItem;
+    lineItemCleanup.stashIds(reTakeoffLineItem);
     expect(
       reTakeoffLineItem.id,
       "Re-takeoff POST must return a parent line item id distinct from " +
@@ -492,7 +494,6 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
         "estimate."
     ).toBeTruthy();
     expect(reTakeoffLineItem.id).not.toBe(seedLineItem.id);
-    lineItemCleanup.stashIds(reTakeoffLineItem);
 
     // Panel auto-closes once the create succeeds.
     await expect(reTakeoffPanel.panel).toBeHidden({ timeout: 30_000 });
@@ -530,6 +531,14 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     await assertRowFieldValuesForDescription(auditTrail, editedDescription, "count", [
       seedCount,
       reTakeoffCount,
+    ]);
+    await assertRowTextValuesForDescription(auditTrail, editedDescription, "origin", [
+      "Manual",
+      "Manual",
+    ]);
+    await assertRowTextValuesForDescription(auditTrail, editedDescription, "drawingId", [
+      "No drawing",
+      "No drawing",
     ]);
 
     // ── Step 10 — Clean up created line items ─────────────────────

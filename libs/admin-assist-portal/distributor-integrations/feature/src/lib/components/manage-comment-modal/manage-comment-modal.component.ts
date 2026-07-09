@@ -2,7 +2,7 @@ import { Component, Input, OnInit, EventEmitter, Output } from "@angular/core";
 import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { OperationEnum } from "../../assets/enums/operation.enum";
 import { TranslocoService } from "@jsverse/transloco";
-import { CreateComment, DistributorOnboardingFacade, UpdateComment } from "@hcworkspace/admin-assist-portal/distributor-integrations/data-access";
+import { CreateComment, DistributorOnboardingFacade, PatchOperation } from "@hcworkspace/admin-assist-portal/distributor-integrations/data-access";
 import { StateService } from "../../application-services/state.service";
 import { ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { take } from "rxjs";
@@ -127,7 +127,7 @@ export class ManageCommentModalComponent implements OnInit {
         op: "add",
         path: "/CommentText",
         value: this.commentControl?.value.trim()
-      } as UpdateComment;
+      } as PatchOperation;
 
       this.distributorOnboardingFacade.updateComment(this.commentId, [request]);
 

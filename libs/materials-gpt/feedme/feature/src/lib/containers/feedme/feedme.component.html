@@ -2,7 +2,7 @@
   <mep-sidebar></mep-sidebar>
   <div class="uploads-container" [ngClass]="isMiniSidebar ? 'uploads-mini-width' : 'uploads-full-width'">
     <div [mepSpinner]="loading" mepSpinnerSize="large"></div>
-    @if (totalResultCount && !loading) {
+    @if ((totalResultCount || searchEnabled || hasDocumentTypeFilter) && !loading) {
       <div class="uploads-toolbar">
         <h2>Feed Me</h2>
         <div class="uploads-actions">
@@ -25,9 +25,12 @@
     }
     <div>
       <div class="grid-container">
-        <mep-uploads-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-uploads-grid>
+        <mep-uploads-grid
+          (totalResultCountChange)="setTotalResultCount($event)"
+          (hasDocumentTypeFilterChange)="setHasDocumentTypeFilter($event)"
+        ></mep-uploads-grid>
 
-        @if (!totalResultCount && !loading) {
+        @if (!totalResultCount && !loading && !searchEnabled && !hasDocumentTypeFilter) {
           <mep-empty-page [areFilesUploading]="areFilesUploading"></mep-empty-page>
         }
       </div>

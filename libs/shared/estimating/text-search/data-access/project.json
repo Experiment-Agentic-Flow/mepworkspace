@@ -1,0 +1,32 @@
+{
+  "name": "shared-estimating-text-search-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/text-search/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:data-access"],
+  "projectType": "library",
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/text-search/data-access/**/*.ts",
+          "libs/shared/estimating/text-search/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/text-search/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/text-search/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-text-search-data-access"]
+    }
+  }
+}

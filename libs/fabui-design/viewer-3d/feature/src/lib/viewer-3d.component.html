@@ -23,6 +23,7 @@
       class="viewer-main-area"
       #viewerMainArea
       tabindex="-1"
+      [class.shop-toolbar-mode]="shopMode()"
       [class.animations-enabled]="viewerAnimationsEnabled()"
       [class.panel-closing]="modelPanelClosing()"
       [style.margin-right.px]="viewerRightMargin()"
@@ -70,14 +71,14 @@
               show-toolbar="true"
               show-contextual-toolbar="false"
               use-connect-toolbar="true"
-              toolbar-preset="full"
+              [attr.toolbar-preset]="toolbarPreset()"
               toolbar-position="floating"
               [attr.fit-to-view]="nativeViewerFitToViewAttr()"
             >
             </tc-fab-viewer-3d>
           }
 
-          @if (!embedded() && hasLoadedModel() && !useIframeMode()) {
+          @if ((!embedded() || shopMode()) && hasLoadedModel() && !useIframeMode()) {
             <fabui-assembly-tags-overlay [active]="true" />
             <fabui-assembly-bounding-box-overlay [active]="true" />
           }

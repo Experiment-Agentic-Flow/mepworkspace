@@ -37,7 +37,7 @@ argument-hint: "describe the C4 level and scope, or reference a design document"
    - Use `System_Boundary`, `Container_Boundary`, or `Boundary` to group elements
    - Every element must have a **short label** and a **technology/description** tag
 
-5. **Wrap output** in a fenced code block with ` ```mermaid ` so it renders in Markdown previews.
+5. **Wrap output** in a fenced code block with ` ```mermaid ` and apply the Pre-Write Validation checklist from `.github/skills/mermaid/SKILL.md` before writing.
 
 6. **Add a legend section** below the diagram briefly listing each element and its technology choice, if not obvious from the diagram labels.
 
@@ -103,8 +103,7 @@ classDiagram
 ## Style Guidelines
 
 - **One diagram per level.** Do not mix System Context elements with Container-level detail in the same diagram.
-- **Keep diagrams under ~20 elements.** If larger, split into focused views (e.g., one Container diagram per bounded context).
-- **Label all relationships** with the action/message and protocol (e.g., `"Sends booking event"`, `"HTTPS/JSON"`).
+- **Label all relationships** with the action/message and protocol (e.g., `"Sends booking event"`, `"HTTPS/JSON"`). Node-count limits and split-diagram guidance are covered by `.github/skills/mermaid/SKILL.md` § Style Guidelines — apply the same ~20-element threshold here.
 - **Use `_Ext` suffixes** for all systems outside the team's control.
 - **Technology tags are mandatory** on Level 2 and Level 3 elements (e.g., `".NET 8 Web API"`, `"PostgreSQL"`, `"RabbitMQ"`).
 - **Title every diagram** using the pattern: `<Level Name> — <Scope>`.

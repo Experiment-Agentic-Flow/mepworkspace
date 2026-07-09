@@ -27,7 +27,7 @@ Act as a **Senior Software Engineer** and use the spec file as the **absolute so
 
 ## 3. Verification & Definition of Done
 
-- **Test Generation:** Create a comprehensive test suite using the repository's existing testing framework, matching the style and structure of current tests. Follow `.github/instructions/testing.instructions.md`.
+- **Test Generation:** Create a comprehensive test suite using the repository's existing testing framework, matching the style and structure of current tests. Follow `.github/skills/unit-testing/SKILL.md`.
 - **Execution:** Run tests via the terminal.
 - **Success Criteria:** The task is complete ONLY when:
     1. The code is fully functional per the spec.
