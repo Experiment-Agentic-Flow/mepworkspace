@@ -17,8 +17,10 @@ import {
  *
  * IMPORTANT: commands dispatched while `ready$` is false are DROPPED by the
  * underlying service (logged in dev builds, silent in prod). Consumers must gate
- * command dispatches on `ready$`. Selective buffering of idempotent commands is
- * planned once the first real consumer needs it (integration plan §7.3).
+ * command dispatches on `ready$`. Service-level buffering was considered and
+ * ABANDONED (integration plan §7.3, 2026-07-09): consumers should re-derive and
+ * re-push from their own state when `ready$`/model-loaded fire (the established
+ * pattern), and gate user-initiated actions on `ready$` in the UI.
  */
 @Injectable({ providedIn: 'root' })
 export class Viewer3DFacade {
