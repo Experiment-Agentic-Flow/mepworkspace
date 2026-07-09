@@ -199,29 +199,28 @@
     <div
       *dxTemplate="let cellData of 'pkCellTemplate'"
       class="pk-cell"
-      [class]="{ 'pk-assigned': cellData.data.isPrimaryKey, 'pk-disabled': !cellData.data.canTogglePk || isReadOnly() }"
-      (click)="cellData.data.canTogglePk ? togglePk(cellData.data.targetField) : null"
+      [class.pk-assigned]="cellData.data.isPrimaryKey"
+      [class.pk-disabled]="!cellData.data.canTogglePk || isReadOnly()"
+      (click)="cellData.data.canTogglePk && !isReadOnly() ? togglePk(cellData.data.targetField) : null"
     >
-      @if (!isReadOnly()) {
-        @if (cellData.data.canTogglePk) {
-          <div class="pk-icon-wrapper">
-            <modus-wc-icon
-              name="key"
-              size="xs"
-              class="pk-icon"
-              [attr.variant]="cellData.data.isPrimaryKey ? 'solid' : 'outlined'"
-            >
-            </modus-wc-icon>
-          </div>
-        } @else {
-          <modus-wc-tooltip
-            content="This attribute type is not valid for use as a Primary Key"
-            position="top"
-            custom-class="pk-disabled-tooltip"
+      @if (cellData.data.canTogglePk || isReadOnly()) {
+        <div class="pk-icon-wrapper">
+          <modus-wc-icon
+            name="key"
+            size="xs"
+            class="pk-icon"
+            [attr.variant]="cellData.data.isPrimaryKey ? 'solid' : 'outlined'"
           >
-            <div class="pk-icon-wrapper"></div>
-          </modus-wc-tooltip>
-        }
+          </modus-wc-icon>
+        </div>
+      } @else {
+        <modus-wc-tooltip
+          content="This attribute type is not valid for use as a Primary Key"
+          position="top"
+          custom-class="pk-disabled-tooltip"
+        >
+          <div class="pk-icon-wrapper"></div>
+        </modus-wc-tooltip>
       }
     </div>
   </dx-data-grid>
