@@ -1,29 +1,68 @@
-.concept-overview {
+.diagram-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.25rem 0 0.5rem;
+}
+
+.overview-section {
+  display: block;
+}
+
+.overview-section-content {
+  padding: 0.75rem 0.25rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.section-collapse-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.section-collapse-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--fab-color-text-primary, var(--modus-wc-color-base-content, #171c1e));
+}
+
+.section-collapse-subtitle {
+  font-size: 0.75rem;
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
+}
+
+.concept-overview,
+.runtime-overview {
   padding: 0.875rem 1rem;
   border: 1px solid var(--fab-color-border-default, #e0e1e9);
   border-radius: 8px;
   background: var(--fab-color-surface-secondary, #f8f9fc);
 }
 
-.concept-title {
-  margin: 0 0 0.625rem;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--fab-color-text-primary);
+.config-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 0.625rem;
 }
 
-.concept-flow {
+.config-tree-top,
+.config-branch {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.625rem;
 }
 
-.concept-split {
+.config-tree-branches {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--fab-color-border-default, #e0e1e9);
 }
 
 .concept-node {
@@ -46,38 +85,151 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--fab-color-text-secondary);
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
 }
 
 .concept-example {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--fab-color-text-primary);
+  color: var(--fab-color-text-primary, var(--modus-wc-color-base-content, #171c1e));
 }
 
 .concept-arrow {
-  color: var(--fab-color-text-secondary);
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
   flex-shrink: 0;
+}
+
+.pool-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 6px;
+  background: var(--fab-color-surface-primary, #fff);
+  border: 1px dashed var(--fab-color-border-default, #e0e1e9);
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.pool-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.pool-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-primary, #0063a3);
+  background: rgba(0, 99, 163, 0.1);
+}
+
+.pool-pill-overflow {
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
+  background: var(--fab-color-surface-secondary, #f8f9fc);
+}
+
+.pool-hint {
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
 }
 
 .concept-note {
   margin: 0;
   font-size: 0.75rem;
   line-height: 1.45;
-  color: var(--fab-color-text-secondary);
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
 }
 
-.diagram-shell {
+.runtime-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.runtime-step {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  min-height: 0;
+  gap: 0.125rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 6px;
+  background: var(--fab-color-surface-primary, #fff);
+  border: 1px solid var(--fab-color-border-default, #e0e1e9);
+  min-width: 6.5rem;
+  flex: 1 1 6.5rem;
+}
+
+.runtime-step-icon {
+  color: var(--modus-wc-color-primary, #0063a3);
+}
+
+.runtime-step-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--fab-color-text-primary, var(--modus-wc-color-base-content, #171c1e));
+}
+
+.runtime-step-detail {
+  font-size: 0.6875rem;
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
+}
+
+.runtime-arrow {
+  align-self: center;
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
+  flex-shrink: 0;
+}
+
+.runtime-rollup-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.625rem;
+}
+
+.rollup-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fab-color-text-primary, var(--modus-wc-color-base-content, #171c1e));
+}
+
+.department-tracks-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.rollup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.rollup-chip-label {
+  font-weight: 700;
+}
+
+.rollup-chip-value {
+  font-weight: 500;
 }
 
 .diagram-intro {
-  margin: 0;
+  margin: 0 0 0.75rem;
   font-size: 0.875rem;
-  color: var(--fab-color-text-secondary);
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
 }
 
 .diagram-columns {
@@ -99,7 +251,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--fab-color-text-secondary);
+    color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
   }
 }
 
@@ -112,7 +264,7 @@
   align-items: center;
   justify-content: center;
   padding-top: 2rem;
-  color: var(--fab-color-text-secondary);
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
 }
 
 .node-list {
@@ -158,12 +310,12 @@
 .node-title {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--fab-color-text-primary);
+  color: var(--fab-color-text-primary, var(--modus-wc-color-base-content, #171c1e));
 }
 
 .node-meta {
   font-size: 0.75rem;
-  color: var(--fab-color-text-secondary);
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
 }
 
 .node-status {
@@ -171,7 +323,7 @@
   justify-self: start;
   font-size: 0.6875rem;
   font-weight: 600;
-  color: var(--fab-color-text-secondary);
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
 
   &.is-active {
     color: var(--modus-semantic-success, #1e8a4c);
@@ -191,7 +343,7 @@
     margin: 0;
     font-size: 0.8125rem;
     font-weight: 700;
-    color: var(--fab-color-text-primary);
+    color: var(--fab-color-text-primary, var(--modus-wc-color-base-content, #171c1e));
   }
 }
 
@@ -214,6 +366,7 @@
 .checkpoint-pill {
   display: inline-flex;
   align-items: center;
+  gap: 0.375rem;
   padding: 0.25rem 0.5rem;
   border-radius: 999px;
   font-size: 0.75rem;
@@ -222,8 +375,23 @@
   background: rgba(0, 99, 163, 0.1);
 }
 
+.checkpoint-name {
+  white-space: nowrap;
+}
+
+.department-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+}
+
 .flow-arrow {
-  color: var(--fab-color-text-secondary);
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
 }
 
 .routing-list {
@@ -239,7 +407,7 @@
     align-items: flex-start;
     gap: 0.375rem;
     font-size: 0.8125rem;
-    color: var(--fab-color-text-primary);
+    color: var(--fab-color-text-primary, var(--modus-wc-color-base-content, #171c1e));
 
     &.rule-disabled {
       opacity: 0.55;
@@ -250,7 +418,7 @@
 .diagram-empty {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--fab-color-text-secondary);
+  color: var(--fab-color-text-secondary, var(--modus-wc-color-base-content-secondary, #6a6e79));
 }
 
 @media (max-width: 768px) {
@@ -260,5 +428,18 @@
 
   .diagram-connector {
     display: none;
+  }
+
+  .config-tree-branches {
+    padding-left: 0.5rem;
+  }
+
+  .runtime-flow {
+    flex-direction: column;
+  }
+
+  .runtime-arrow {
+    transform: rotate(90deg);
+    align-self: center;
   }
 }

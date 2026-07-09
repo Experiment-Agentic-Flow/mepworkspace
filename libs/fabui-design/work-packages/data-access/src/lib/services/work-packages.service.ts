@@ -232,6 +232,19 @@ export class WorkPackagesService {
     return all.filter((wp) => ids.has(wp.projectId));
   }
 
+  /** Table, home, and project-details views — one row per logical WP (no split portions). */
+  private packagesForList(packages: WorkPackage[]): WorkPackage[] {
+    return packages.filter((wp) => !wp.isSplit);
+  }
+
+  /** Prioritization board — split portions only; originals that were split are hidden. */
+  private packagesForBoard(packages: WorkPackage[]): WorkPackage[] {
+    const splitOriginalIds = new Set(
+      packages.filter((wp) => wp.isSplit && wp.splitFromId).map((wp) => wp.splitFromId as string)
+    );
+    return packages.filter((wp) => !splitOriginalIds.has(wp.id));
+  }
+
   private getVisibleProjectIds$(): Observable<ReadonlySet<string>> {
     const current = this.visiblePrototypeProjectIds();
     if (current !== undefined) {
@@ -311,6 +324,19 @@ export class WorkPackagesService {
             : [];
         result.push(syncWorkPackageReleasedFlag({ ...wp, workAreaSlugs, workshopAssignments }));
       } else {
+        const allWorkshopAssignments = this.deriveWorkshopAssignments(
+          workAreaSlugs,
+          wp.workshopAssignments,
+          now
+        );
+        result.push(
+          syncWorkPackageReleasedFlag({
+            ...wp,
+            workAreaSlugs,
+            workshopAssignments: allWorkshopAssignments,
+          })
+        );
+
         workAreaSlugs.forEach((slug, index) => {
           const workshopAssignments = this.deriveWorkshopAssignments(
             [slug],
@@ -355,6 +381,8 @@ export class WorkPackagesService {
 
   // Public readonly signals
   readonly workPackages = computed(() => this.gatedPackagesSnapshot());
+  readonly workPackagesForList = computed(() => this.packagesForList(this.gatedPackagesSnapshot()));
+  readonly workPackagesForBoard = computed(() => this.packagesForBoard(this.gatedPackagesSnapshot()));
   readonly projects = this.projectsSignal.asReadonly();
   /** Workshops from the centralized shop structure */
   readonly workshops = this.shopStructure.workshops;
@@ -433,7 +461,7 @@ export class WorkPackagesService {
   getWorkPackages(filter?: WorkPackageFilter): Observable<WorkPackage[]> {
     return this.getVisibleProjectIds$().pipe(
       concatMap(() => {
-        let packages = [...this.gatedPackagesSnapshot()];
+        let packages = this.packagesForList([...this.gatedPackagesSnapshot()]);
 
         if (filter) {
           packages = this.applyFilters(packages, filter);
@@ -455,7 +483,7 @@ export class WorkPackagesService {
   ): Observable<SearchResponse<WorkPackage>> {
     return this.getVisibleProjectIds$().pipe(
       concatMap(() => {
-        let packages = [...this.gatedPackagesSnapshot()];
+        let packages = this.packagesForList([...this.gatedPackagesSnapshot()]);
 
         if (filter) {
           packages = this.applyFilters(packages, filter);
@@ -1284,8 +1312,7 @@ export class WorkPackagesService {
       splits.push(this.createSplitPortion(wp, originalId, i + 1, now));
     }
 
-    const newPackages = packages.filter((p) => p.id !== id);
-    newPackages.push(...splits);
+    const newPackages = [...packages, ...splits];
     this.workPackagesSignal.set(newPackages);
 
     return this.simulateDelay(splits);
@@ -1361,10 +1388,10 @@ export class WorkPackagesService {
       return this.simulateDelay(undefined);
     }
 
-    // Create merged WP — restore the original ID
     const now = new Date();
+    const existingOriginal = packages.find((p) => p.id === originalId && !p.isSplit);
     const merged: WorkPackage = {
-      ...toMerge[0],
+      ...(existingOriginal ?? toMerge[0]),
       id: originalId,
       packageId: toMerge[0].packageId,
       isSplit: false,
@@ -1374,8 +1401,10 @@ export class WorkPackagesService {
       updatedAt: now,
     };
 
-    // Remove splits and add merged
-    const newPackages = packages.filter((p) => !ids.includes(p.id));
+    const newPackages = packages
+      .filter((p) => !ids.includes(p.id))
+      .filter((p) => !(p.isSplit && p.splitFromId === originalId))
+      .filter((p) => p.id !== originalId);
     newPackages.push(merged);
     this.workPackagesSignal.set(newPackages);
 

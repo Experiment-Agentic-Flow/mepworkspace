@@ -81,7 +81,7 @@ export class NavigationStateService implements StateService {
         },
         {
           id: 'workshopOverview',
-          text: 'Workshop Overview',
+          text: 'Shop Overview',
           link: '/workshop-overview',
           icon: 'factory',
           items: [],
