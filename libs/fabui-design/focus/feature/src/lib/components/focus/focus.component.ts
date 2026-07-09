@@ -353,6 +353,23 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
 
+    // When navigating from the home page the focus context carries the Corsa
+    // dashboard WP ID, which may not match the seed-registry ID loaded into the
+    // store.  Once finishFocusFlow() resolves and calls
+    // viewerStateMachine.focusWorkPackage(), the state machine holds the correct
+    // store ID.  Sync focusedWpId to that resolved ID so all downstream
+    // computeds (focusedWorkPackage, wpContainedAssemblies, …) can find the WP.
+    effect(() => {
+      const resolvedId = this.viewerStateMachine.focusedWorkPackageId();
+      if (!resolvedId) return;
+      const currentId = this.focusedWpId();
+      if (!currentId || currentId === resolvedId) return;
+      const isInStore = this.storeWorkPackages().some((wp) => wp.id === currentId);
+      if (!isInStore) {
+        untracked(() => this.focusedWpId.set(resolvedId));
+      }
+    });
+
     effect(() => {
       if (this.focusType() !== 'workPackage') return;
       this.shopMeasurements.showBoundingBox();

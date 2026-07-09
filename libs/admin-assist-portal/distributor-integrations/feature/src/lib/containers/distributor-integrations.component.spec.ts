@@ -76,6 +76,7 @@ describe('DistributorIntegrationsComponent', () => {
       createTransition: jest.fn(),
       updateTransition: jest.fn(),
       createTransitionStep: jest.fn(),
+      clearCache: jest.fn(),
       integrations$: integrationsSubject.asObservable(),
       isModifyCommentSuccess$: succeedSubject.asObservable(),
       isModifyCommentFailure$: failureSubject.asObservable(),
@@ -122,6 +123,15 @@ describe('DistributorIntegrationsComponent', () => {
 
   it('should create component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should clear cache when the component is initialized', () => {
+    let distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
+    let clearCacheSpy = jest.spyOn(distributorOnboardingFacade, 'clearCache');
+
+    component.ngOnInit();
+
+    expect(clearCacheSpy).toHaveBeenCalled();
   });
 
   it('should show spinner on init and load integrations', () => {
