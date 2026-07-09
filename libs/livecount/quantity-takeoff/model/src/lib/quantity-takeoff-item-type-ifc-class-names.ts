@@ -150,3 +150,12 @@ export const getIfcClassNamesMapByItemTypes = (itemTypes: Array<string>): Map<st
 
   return ifcClassToItemTypesMap;
 };
+
+/**
+ * IFC classes representing non-geometric elements that should be excluded from 3D takeoff.
+ * These elements lack physical dimensions (Length, Area, Volume) and are not quantifiable.
+ * Stored in lowercase for case-insensitive comparison.
+ */
+export const EXCLUDED_NON_GEOMETRIC_IFC_CLASSES: ReadonlySet<string> = new Set([
+  'ifcgrid',
+]);
