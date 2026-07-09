@@ -42,6 +42,7 @@ describe('SearchTextPopupComponent', () => {
   let fixture: ComponentFixture<SearchTextPopupComponent>;
   let component: SearchTextPopupComponent;
   const isSearchTextVisibleSignal = signal(false);
+  const isTextExtractionInProgressSignal = signal(false);
   const loadedDrawingId$ = new BehaviorSubject<string>('DWG-001');
   const allActiveDrawings$ = new BehaviorSubject<Drawing[]>([createMockDrawing('DWG-001', 'Drawing 1')]);
 
@@ -56,6 +57,7 @@ describe('SearchTextPopupComponent', () => {
 
   const textSearchFacadeMock = MockService(TextSearchFacade, {
     isSearchTextVisible: isSearchTextVisibleSignal,
+    isTextExtractionInProgress: isTextExtractionInProgressSignal,
     toggleSearchText: jest.fn(),
     highlightTextSearchResults: jest.fn(),
     clearTextSearchHighlights: jest.fn(),
@@ -78,6 +80,8 @@ describe('SearchTextPopupComponent', () => {
               sharedGraphicalTakeoffFeature: {
                 canvas: {
                   close: 'Close',
+                  closeWhileAnalyzing: 'Close (analysis will continue)',
+                  analyzingText: 'Analyzing text...',
                   nextResult: 'Next result',
                   of: 'of',
                   previousResult: 'Previous result',
@@ -118,6 +122,7 @@ describe('SearchTextPopupComponent', () => {
   afterEach(() => {
     jest.clearAllMocks();
     isSearchTextVisibleSignal.set(false);
+    isTextExtractionInProgressSignal.set(false);
   });
 
   function showPopup(): void {
@@ -322,7 +327,7 @@ describe('SearchTextPopupComponent', () => {
     const closeButton = fixture.nativeElement.querySelector('#closeSearchTextContainerBtn');
 
     expect(closeButton).toBeTruthy();
-    expect(closeButton.getAttribute('title')).toBe('Close');
+    expect(closeButton.getAttribute('data-tooltip')).toBe('Close');
   });
 
   describe('performSearch', () => {
@@ -1680,6 +1685,56 @@ describe('SearchTextPopupComponent', () => {
           expect(item.getAttribute('role')).toBe('menuitem');
         });
       });
+    });
+  });
+
+  describe('extraction overlay', () => {
+    it('should show extraction overlay when isExtractionOverlayVisible is true', () => {
+      showPopup();
+      component.isExtractionOverlayVisible.set(true);
+      fixture.detectChanges();
+
+      const overlay = fixture.nativeElement.querySelector('.search-text-extraction-overlay');
+      expect(overlay).toBeTruthy();
+    });
+
+    it('should display "Analyzing text..." message in extraction overlay', () => {
+      showPopup();
+      component.isExtractionOverlayVisible.set(true);
+      fixture.detectChanges();
+
+      const message = fixture.nativeElement.querySelector('.search-text-extraction-text');
+      expect(message).toBeTruthy();
+      expect(message.textContent.trim()).toBe('Analyzing text...');
+    });
+
+    it('should hide clear button when extraction overlay is visible', () => {
+      showPopup();
+      component.searchText.set('panel');
+      component.isExtractionOverlayVisible.set(true);
+      fixture.detectChanges();
+
+      const clearButton = fixture.nativeElement.querySelector('#btnClear');
+      expect(clearButton).toBeNull();
+    });
+
+    it('should not show extraction overlay when isExtractionOverlayVisible is false', () => {
+      showPopup();
+      component.isExtractionOverlayVisible.set(false);
+      fixture.detectChanges();
+
+      const overlay = fixture.nativeElement.querySelector('.search-text-extraction-overlay');
+      expect(overlay).toBeNull();
+    });
+
+    it('should show clear button when text is entered and extraction overlay is not visible', () => {
+      showPopup();
+      component.searchText.set('panel');
+      component.isExtractionOverlayVisible.set(false);
+      fixture.detectChanges();
+
+      const clearButton = fixture.nativeElement.querySelector('#btnClear');
+      expect(clearButton).toBeTruthy();
     });
   });
 });

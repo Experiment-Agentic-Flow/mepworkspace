@@ -34,6 +34,17 @@ export class DrawingTextSearchService {
       observe: 'response',
     }).pipe(
       switchMap((response: HttpResponse<FileTextSearchResult[]>) => {
+        // 202 Accepted = extraction in progress, need to poll
+        if (response.status === 202) {
+          const notReadyError = {
+            status: 202,
+            error: {
+              errorCode: 'TEXT_NOT_READY',
+              message: 'Text extraction is in progress.',
+            },
+          };
+          return throwError(() => notReadyError);
+        }
         // 204 No Content = drawing not indexed, trigger extraction
         if (response.status === 204) {
           const notIndexedError = {
@@ -50,20 +61,6 @@ export class DrawingTextSearchService {
           return of([]);
         }
         return of(response.body);
-      }),
-      catchError((error: unknown) => {
-        // 202 Accepted = extraction in progress, need to poll
-        if (error instanceof Object && 'status' in error && error.status === 202) {
-          const notReadyError = {
-            status: 202,
-            error: {
-              errorCode: 'TEXT_NOT_READY',
-              message: 'Text extraction is in progress.',
-            },
-          };
-          return throwError(() => notReadyError);
-        }
-        return throwError(() => error);
       })
     );
   }
