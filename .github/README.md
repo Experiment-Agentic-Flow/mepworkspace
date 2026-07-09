@@ -11,7 +11,7 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 ├── agents/                                           # Specialized AI agent definitions (14 harness agents + 3 Playwright)
 ├── instructions/                                     # Scoped coding standards & guardrails
 │   ├── security.instructions.md                      # Security practices (scoped to .ts/.html)
-│   ├── testing.instructions.md                       # Jest conventions & 100% coverage mandate
+│   ├── testing.instructions.md                       # Prohibited rules & 100% coverage mandate (full conventions in skills/unit-testing/SKILL.md)
 │   └── fabui.instructions.md                         # FabUI app/lib rules (scoped to apps/fabui, libs/fabui)
 ├── prompts/                                          # Entry prompts / slash commands (12 commands)
 └── skills/                                           # Domain-specific knowledge modules (22 skills)
@@ -72,7 +72,7 @@ Instruction files apply coding standards automatically to matching files via `ap
 | File | Scope | Purpose |
 | --------- | --------- | --------- |
 | **[security.instructions.md](instructions/security.instructions.md)** | `**/*.ts`, `**/*.html` | XSS/CSRF prevention, `bypassSecurityTrust*` prohibition, `takeUntilDestroyed()` mandate |
-| **[testing.instructions.md](instructions/testing.instructions.md)** | `**/*.spec.ts` | Jest/Jasmine conventions, AAA structure, mock lifecycle, 100% coverage mandate |
+| **[testing.instructions.md](instructions/testing.instructions.md)** | `**/*.spec.ts` | Prohibited rules & 100% coverage mandate. Full conventions in [skills/unit-testing/SKILL.md](skills/unit-testing/SKILL.md) |
 | **[fabui.instructions.md](instructions/fabui.instructions.md)** | `apps/fabui/**`, `libs/fabui/**` | FabUI-specific component, service, and state rules |
 
 ## Skills
@@ -115,7 +115,7 @@ Skills are domain knowledge modules loaded on demand by agents.
 - **[copilot-instructions.md](copilot-instructions.md)** — Core tech stack versions, workspace structure, and naming conventions.
 - **[AGENTS.md](../AGENTS.md)** — Nx command conventions, MCP tooling instructions, and daily workflow.
 - **[instructions/security.instructions.md](instructions/security.instructions.md)** — Secure coding guardrails for TS/HTML changes.
-- **[instructions/testing.instructions.md](instructions/testing.instructions.md)** — Jest conventions and 100% coverage mandate.
+- **[skills/unit-testing/SKILL.md](skills/unit-testing/SKILL.md)** — Jest conventions, mock lifecycle, AAA structure, artifact expectations, and 100% coverage mandate.
 - **[prompts/create-impact-map.prompt.md](prompts/create-impact-map.prompt.md)** — Architecture impact-map generation from Jira Epics.
 - **[prompts/create-high-level-design.prompt.md](prompts/create-high-level-design.prompt.md)** — High-level design and ADR generation aligned with impact maps.
 - **[prompts/create-specs.prompt.md](prompts/create-specs.prompt.md)** — Specs workflow entry point.

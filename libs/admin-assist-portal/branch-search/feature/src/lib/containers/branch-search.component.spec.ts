@@ -6,14 +6,13 @@ import { StateService } from '../application-services/state.service';
 import { of, Subject } from 'rxjs';
 import { TextFilterSourceEnum } from '../enums/text-filter-source.enum';
 import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
-import { StatusEnum } from '../enums/status.enum';
 import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
 import { TypeEnum } from '../enums/type.enum';
 import { Navigation, Router } from '@angular/router';
 import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { TranslocoService } from '@jsverse/transloco';
-import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { StatusEnum, UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/model';
 
 describe('BranchSearchComponent', () => {
   let failureSubject: Subject<any>;
