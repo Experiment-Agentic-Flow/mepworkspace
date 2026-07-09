@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
@@ -105,6 +105,14 @@ describe('WorkshopOverviewKanbanComponent', () => {
 
   const workPackagesServiceMock = {
     workPackages: workPackagesSignal,
+    workPackagesForList: computed(() => workPackagesSignal().filter((wp) => !wp.isSplit)),
+    workPackagesForBoard: computed(() => {
+      const packages = workPackagesSignal();
+      const splitOriginalIds = new Set(
+        packages.filter((wp) => wp.isSplit && wp.splitFromId).map((wp) => wp.splitFromId as string)
+      );
+      return packages.filter((wp) => !splitOriginalIds.has(wp.id));
+    }),
     getProjectById: jest.fn().mockReturnValue({ id: 'project-1', name: 'Miller Works', color: '#0063a3' }),
   };
 
