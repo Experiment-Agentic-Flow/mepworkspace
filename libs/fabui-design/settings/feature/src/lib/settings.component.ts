@@ -496,13 +496,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.useMockData.set(this.dataAccessFacade.mockDataMode());
     this.useExtraMockProjects.set(this.dataAccessFacade.extraMockProjectsMode());
 
-    // Initialize viewer mode: preset preference > localStorage > default
-    const presetViewerMode = this.featureVisibilityService.getActivePreference('viewerMode');
-    if (presetViewerMode !== undefined) {
-      this.viewerMode.set(presetViewerMode);
-    } else {
-      const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
+    // Initialize viewer mode: localStorage > preset preference > default.
+    // localStorage is what the VIEWER actually reads (an explicit user switch
+    // writes it), so it must win here - displaying the preset's value while
+    // localStorage differs shows "Tarball" with the federated viewer running.
+    const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
+    if (savedViewerMode !== null) {
       this.viewerMode.set(SettingsComponent.sanitizeViewerMode(savedViewerMode));
+    } else {
+      const presetViewerMode = this.featureVisibilityService.getActivePreference('viewerMode');
+      this.viewerMode.set(presetViewerMode ?? 'tarball');
     }
 
   }
