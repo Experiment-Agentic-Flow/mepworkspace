@@ -120,6 +120,18 @@
         <div class="search-all-drawings-filter-wrapper">
           <div class="search-all-drawings-filter-input-wrapper">
             <svg-icon
+              src="/assets/estimation/images/search.svg"
+              class="search-all-drawings-filter-icon"
+              aria-hidden="true"
+            ></svg-icon>
+            <input
+              #filterInput
+              type="text"
+              class="search-all-drawings-filter-input"
+              [placeholder]="'sharedGraphicalTakeoffFeature.canvas.filterDrawings' | transloco"
+              [ngModel]="allDrawingsFilter()"
+              (ngModelChange)="allDrawingsFilter.set($event)"
+              (keydown)="handleDropdownFilterKeydown($event)"
             />
             @if (allDrawingsFilter()) {
               <button
