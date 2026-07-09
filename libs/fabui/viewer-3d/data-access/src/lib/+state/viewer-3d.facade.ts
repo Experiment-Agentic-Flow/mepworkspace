@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Fab3DDisplayOptions, Fab3DGuidRef, Fab3DMaterial, Fab3DModelConfig } from '../fab-3d-viewer-contract';
+import { Fab3DDisplayOptions, Fab3DEntityRef, Fab3DMaterial, Fab3DModelConfig } from '../fab-3d-viewer-contract';
 import { Viewer3DActions } from './viewer-3d.actions';
 import {
   selectViewer3DIncompatible,
@@ -31,25 +31,25 @@ export class Viewer3DFacade {
   /** Non-null when the strict contract handshake failed (viewer unusable). */
   readonly incompatible$ = this.store.select(selectViewer3DIncompatible);
 
-  setSelection(refs: Fab3DGuidRef[]): void {
+  setSelection(refs: Fab3DEntityRef[]): void {
     this.store.dispatch(Viewer3DActions.setSelection({ refs }));
   }
-  addToSelection(refs: Fab3DGuidRef[]): void {
+  addToSelection(refs: Fab3DEntityRef[]): void {
     this.store.dispatch(Viewer3DActions.addToSelection({ refs }));
   }
   clearSelection(): void {
     this.store.dispatch(Viewer3DActions.clearSelection());
   }
-  colorize(refs: Fab3DGuidRef[], material: Fab3DMaterial): void {
+  colorize(refs: Fab3DEntityRef[], material: Fab3DMaterial): void {
     this.store.dispatch(Viewer3DActions.colorize({ refs, material }));
   }
-  resetColors(refs: Fab3DGuidRef[]): void {
+  resetColors(refs: Fab3DEntityRef[]): void {
     this.store.dispatch(Viewer3DActions.resetColors({ refs }));
   }
   resetAllColors(): void {
     this.store.dispatch(Viewer3DActions.resetAllColors());
   }
-  setVisibility(refs: Fab3DGuidRef[], visible: boolean): void {
+  setVisibility(refs: Fab3DEntityRef[], visible: boolean): void {
     this.store.dispatch(Viewer3DActions.setVisibility({ refs, visible }));
   }
   setModelOpacity(modelId: string, opacity: number): void {
@@ -67,7 +67,7 @@ export class Viewer3DFacade {
   unloadModel(modelId: string): void {
     this.store.dispatch(Viewer3DActions.unloadModel({ modelId }));
   }
-  fitToView(target?: string | Fab3DGuidRef[]): void {
+  fitToView(target?: string | Fab3DEntityRef[]): void {
     this.store.dispatch(Viewer3DActions.fitToView({ target }));
   }
   fitToSelection(): void {

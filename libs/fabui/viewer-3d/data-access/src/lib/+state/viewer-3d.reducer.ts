@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import { Fab3DGuidRef } from '../fab-3d-viewer-contract';
+import { Fab3DSelectionRef } from '../fab-3d-viewer-contract';
 import { Viewer3DActions } from './viewer-3d.actions';
 
 export const VIEWER_3D_FEATURE_KEY = 'fabuiViewer3d';
@@ -8,7 +8,7 @@ export interface Viewer3DState {
   ready: boolean;
   apiVersion: string | null;
   /** Mirror of the viewer's selection (the viewer is the source of truth). */
-  selection: Fab3DGuidRef[];
+  selection: Fab3DSelectionRef[];
   loadedModelIds: string[];
   lastError: { modelId: string; error: string } | null;
   /** Set when the strict contract handshake fails; the controller was not bound. */
