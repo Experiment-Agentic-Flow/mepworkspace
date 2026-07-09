@@ -329,16 +329,18 @@ export class SchedulesEffects {
             return this.schedulesService.getAiDesignationsByListIds(loadedLists.map((list) => list.id)).pipe(
               map((assemblies) =>
                 SchedulesActions.loadSchedulesSuccess({
-                  schedules: loadedListsWithCategory.map(({ list, category }) => ({
-                    id: list.id,
-                    drawingId: '',
-                    listCategories: category,
-                    designations: assemblies
-                      .filter((assembly) => assembly.listId === list.id && !!assembly.key)
-                      .map((assembly) => ({ id: assembly.id, key: assembly.key, description: assembly.description })),
-                    name: list.description,
-                    category: assemblies.find((assembly) => assembly.listId === list.id)?.scheduleCategory || '',
-                  } as AISchedule)),
+                  schedules: loadedListsWithCategory
+                    .map(({ list, category }) => ({
+                      id: list.id,
+                      drawingId: '',
+                      listCategories: category,
+                      designations: assemblies
+                        .filter((assembly) => assembly.listId === list.id && !!assembly.key)
+                        .map((assembly) => ({ id: assembly.id, key: assembly.key, description: assembly.description })),
+                      name: list.description,
+                      category: assemblies.find((assembly) => assembly.listId === list.id)?.scheduleCategory || '',
+                    } as AISchedule))
+                    .filter((schedule) => schedule.designations.length > 0),
                 })
               ),
               catchError(() => {

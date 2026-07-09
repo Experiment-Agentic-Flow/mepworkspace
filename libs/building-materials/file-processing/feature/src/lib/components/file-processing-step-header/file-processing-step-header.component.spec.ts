@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, Signal } from '@angular/core';
 import {
   ProcessingStep,
   FileJobStepName,
@@ -20,6 +20,8 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { FileProcessingStepStateService } from '../../services/file-processing-step-state.service';
+import { FileProcessingPermissionService } from '../../services/file-processing-permission.service';
 
 function createMockStrategy(overrides?: Partial<FileProcessingStepStrategy>): FileProcessingStepStrategy {
   return {
@@ -76,6 +78,15 @@ describe('FileProcessingStepHeaderComponent', () => {
   let registry: StepStrategyRegistryService;
   let primaryKeyTargetFieldsSubject: BehaviorSubject<string[]>;
   let pendingCalculationFieldsSubject: BehaviorSubject<string[]>;
+  let hasBusinessRulesChangedSubject: BehaviorSubject<boolean>;
+  let stepStateService: {
+    currentStep: Signal<ProcessingStep>;
+    currentStepStatus: Signal<FileJobStepStatus | null>;
+    setCurrentStep: jest.Mock;
+    setCurrentStepStatus: (status: FileJobStepStatus | null) => void;
+    isStepCompleted: Signal<boolean>;
+  };
+  let permissionService: { isReadOnly: ReturnType<typeof signal>; canEdit: ReturnType<typeof signal> };
 
   const initComponent = () => {
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
@@ -88,6 +99,21 @@ describe('FileProcessingStepHeaderComponent', () => {
     jest.resetAllMocks();
     primaryKeyTargetFieldsSubject = new BehaviorSubject<string[]>([]);
     pendingCalculationFieldsSubject = new BehaviorSubject<string[]>([]);
+    hasBusinessRulesChangedSubject = new BehaviorSubject<boolean>(false);
+
+    const _currentStep = signal(ProcessingStep.Mapping);
+    const _currentStepStatus = signal<FileJobStepStatus | null>(null);
+    stepStateService = {
+      currentStep: _currentStep.asReadonly(),
+      currentStepStatus: _currentStepStatus.asReadonly(),
+      setCurrentStep: jest.fn().mockImplementation((step: ProcessingStep) => _currentStep.set(step)),
+      setCurrentStepStatus: (status: FileJobStepStatus | null) => _currentStepStatus.set(status),
+      isStepCompleted: signal(false),
+    };
+    permissionService = {
+      isReadOnly: signal(false),
+      canEdit: signal(true),
+    };
 
     const routerStub = { navigate: jest.fn() };
     const facadeStub = {
@@ -97,6 +123,7 @@ describe('FileProcessingStepHeaderComponent', () => {
       pendingCalculationFields$: pendingCalculationFieldsSubject.asObservable(),
       fileProcessingJob$: EMPTY,
       hasMappingChanged$: EMPTY,
+      hasBusinessRulesChanged$: hasBusinessRulesChangedSubject.asObservable(),
       comparisonResults$: EMPTY,
       setPendingCalculationFields: jest.fn(),
       getFile: jest.fn(),
@@ -112,6 +139,8 @@ describe('FileProcessingStepHeaderComponent', () => {
         StepStrategyRegistryService,
         FileProcessingToastService,
         FileProcessingStepLoadingService,
+        { provide: FileProcessingStepStateService, useValue: stepStateService },
+        { provide: FileProcessingPermissionService, useValue: permissionService },
         {
           provide: FileProcessingNavigationService,
           useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
@@ -185,6 +214,7 @@ describe('FileProcessingStepHeaderComponent', () => {
       pendingCalculationFields$: pendingCalculationFieldsSubject.asObservable(),
       fileProcessingJob$: of(fileJob),
       hasMappingChanged$: EMPTY,
+      hasBusinessRulesChanged$: EMPTY,
       comparisonResults$: EMPTY,
       getFile: jest.fn(),
     };
@@ -204,6 +234,8 @@ describe('FileProcessingStepHeaderComponent', () => {
         StepStrategyRegistryService,
         FileProcessingToastService,
         FileProcessingStepLoadingService,
+        { provide: FileProcessingStepStateService, useValue: stepStateService },
+        { provide: FileProcessingPermissionService, useValue: permissionService },
         {
           provide: FileProcessingNavigationService,
           useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
@@ -320,7 +352,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
     it('should refresh file but not navigate when currentStep is null when actionSuccess$ emits', () => {
       initComponent();
-      component.currentStep.set(null as any);
+      stepStateService.setCurrentStep(null as any);
       router.navigate.mockClear();
       mockFacade.getFile.mockClear();
 
@@ -333,12 +365,8 @@ describe('FileProcessingStepHeaderComponent', () => {
 
   describe('onContinue()', () => {
     it('should call strategy onContinue when step status is InProgress', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
       initComponent();
+      stepStateService.setCurrentStepStatus(FileJobStepStatus.InProgress);
       const mockStrategy = createMockStrategy();
       registry.register(mockStrategy);
       router.navigate.mockClear();
@@ -350,12 +378,8 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
 
     it('should call strategy onContinue when step status is Warning', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Warning }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
       initComponent();
+      stepStateService.setCurrentStepStatus(FileJobStepStatus.Warning);
       const mockStrategy = createMockStrategy();
       registry.register(mockStrategy);
       router.navigate.mockClear();
@@ -367,12 +391,8 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
 
     it('should navigate to next step when step status is Completed', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
       initComponent();
+      stepStateService.setCurrentStepStatus(FileJobStepStatus.Completed);
       router.navigate.mockClear();
 
       component.onContinue();
@@ -383,12 +403,7 @@ describe('FileProcessingStepHeaderComponent', () => {
       );
     });
 
-    it('should navigate to next step when file has no matching step (status is undefined)', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [],
-      } as unknown as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
+    it('should navigate to next step when file has no matching step (status is null)', () => {
       initComponent();
       router.navigate.mockClear();
 
@@ -554,88 +569,60 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
 
     it('should return the status of the current step', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
       initComponent();
+      stepStateService.setCurrentStepStatus(FileJobStepStatus.InProgress);
 
       expect(component.currentStepStatus()).toBe(FileJobStepStatus.InProgress);
     });
 
-    it('should return undefined when step is not found in file steps', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [],
-      } as unknown as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
+    it('should return null when step is not found in file steps', () => {
       initComponent();
 
-      expect(component.currentStepStatus()).toBeUndefined();
+      expect(component.currentStepStatus()).toBeNull();
     });
   });
 
   describe('isSaveDisabled', () => {
-    it('should return false when file is null', () => {
+    it('should return false when file is null and hasMappingChanged is true', () => {
       mockFacade.hasMappingChanged$ = of(true);
       initComponent();
 
       expect(component.isSaveDisabled()).toBe(false);
     });
 
-    it('should return false when step status is InProgress', () => {
+    it('should return false when step status is InProgress and hasMappingChanged is true', () => {
       mockFacade.hasMappingChanged$ = of(true);
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
       initComponent();
+      stepStateService.setCurrentStepStatus(FileJobStepStatus.InProgress);
 
       expect(component.isSaveDisabled()).toBe(false);
     });
 
-    it('should return true when step status is Completed', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
+    it('should return true when step status is Completed and isReadOnly', () => {
+      permissionService.isReadOnly = signal(true);
       initComponent();
+      stepStateService.setCurrentStepStatus(FileJobStepStatus.Completed);
 
       expect(component.isSaveDisabled()).toBe(true);
     });
 
     it('should return true when current step is MatchingComparison regardless of status', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.MatchingAndComparison,
-        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
       initComponent();
+      component.selectStep(ProcessingStep.MatchingComparison);
 
       expect(component.isSaveDisabled()).toBe(true);
     });
 
-    it('should return true when current step is BusinessRules regardless of status', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.BusinessRulesConfiguration,
-        steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
+    it('should return true when current step is BusinessRules and hasBusinessRulesChanged is false', () => {
+      hasBusinessRulesChangedSubject.next(false);
       initComponent();
+      component.selectStep(ProcessingStep.BusinessRules);
 
       expect(component.isSaveDisabled()).toBe(true);
     });
 
     it('should return true when on Mapping step and hasMappingChanged is false', () => {
       mockFacade.hasMappingChanged$ = of(false);
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
       initComponent();
 
       expect(component.isSaveDisabled()).toBe(true);
@@ -643,11 +630,6 @@ describe('FileProcessingStepHeaderComponent', () => {
 
     it('should return false when on Mapping step and hasMappingChanged is true', () => {
       mockFacade.hasMappingChanged$ = of(true);
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
       initComponent();
 
       expect(component.isSaveDisabled()).toBe(false);
@@ -662,42 +644,6 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
   });
 
-  describe('showRequiredFieldsPopup() and hideRequiredFieldsPopup()', () => {
-    it('should set isRequiredFieldsPopupOpen to true when showRequiredFieldsPopup is called', () => {
-      initComponent();
-
-      component.showRequiredFieldsPopup();
-
-      expect(component.isRequiredFieldsPopupOpen()).toBe(true);
-    });
-
-    it('should set isRequiredFieldsPopupOpen to false when hideRequiredFieldsPopup is called', () => {
-      initComponent();
-      component.showRequiredFieldsPopup();
-
-      component.hideRequiredFieldsPopup();
-
-      expect(component.isRequiredFieldsPopupOpen()).toBe(false);
-    });
-  });
-
-  describe('isPendingFieldsPopupOpen() and hidePendingFieldsPopup()', () => {
-    it('should set isPendingFieldsPopupOpen to true when showPendingFieldsPopup is called', () => {
-      initComponent();
-
-      component.showPendingFieldsPopup();
-      expect(component.isPendingFieldsPopupOpen()).toBe(true);
-    });
-
-    it('should set isPendingFieldsPopupOpen to false when hidePendingFieldsPopup is called', () => {
-      initComponent();
-      component.showPendingFieldsPopup();
-
-      component.hidePendingFieldsPopup();
-      expect(component.isPendingFieldsPopupOpen()).toBe(false);
-    });
-  });
-
   describe('onDiscard()', () => {
     it('should navigate to dashboard', () => {
       initComponent();
@@ -706,36 +652,6 @@ describe('FileProcessingStepHeaderComponent', () => {
       component.onDiscard();
 
       expect(router.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
-    });
-  });
-
-  describe('onKeepEditing()', () => {
-    it('should not navigate when called', () => {
-      initComponent();
-      router.navigate.mockClear();
-
-      component.onKeepEditing();
-
-      expect(router.navigate).not.toHaveBeenCalled();
-    });
-
-    it('should not throw when discardDropdown is absent', () => {
-      initComponent();
-
-      expect(() => component.onKeepEditing()).not.toThrow();
-    });
-
-    it('should set menuVisible to false on discardDropdown when it is present', () => {
-      initComponent();
-      const fakeEl = { menuVisible: true } as Record<string, unknown>;
-      Object.defineProperty(component, 'discardDropdown', {
-        value: () => ({ nativeElement: fakeEl }),
-        configurable: true,
-      });
-
-      component.onKeepEditing();
-
-      expect(fakeEl['menuVisible']).toBe(false);
     });
   });
 
@@ -763,11 +679,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
 
     it('should not call strategy onSaveDraft when isSaveDisabled is true', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
+      mockFacade.hasMappingChanged$ = of(false);
       initComponent();
       const mockStrategy = createMockStrategy();
       registry.register(mockStrategy);
@@ -784,61 +696,17 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
   });
 
-  describe('onCancelApproval()', () => {
-    it('should not throw when approveDropdown is absent', () => {
-      initComponent();
-
-      expect(() => component.onCancelApproval()).not.toThrow();
-    });
-
-    it('should set menuVisible to false on the approveDropdown element when it is rendered', () => {
-      initComponent();
-      const fakeEl = { menuVisible: true } as Record<string, unknown>;
-      Object.defineProperty(component, 'approveDropdown', {
-        value: () => ({ nativeElement: fakeEl }),
-        configurable: true,
-      });
-
-      component.onCancelApproval();
-
-      expect(fakeEl['menuVisible']).toBe(false);
-    });
-  });
-
   describe('onConfirmApproval()', () => {
     it('should call strategy onContinue when step status is InProgress', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.MatchingAndComparison,
-        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
       initComponent();
-      component.currentStep.set(ProcessingStep.MatchingComparison);
+      stepStateService.setCurrentStep(ProcessingStep.MatchingComparison);
+      stepStateService.setCurrentStepStatus(FileJobStepStatus.InProgress);
       const mockStrategy = createMockStrategy();
       registry.register(mockStrategy);
 
       component.onConfirmApproval();
 
       expect(mockStrategy.onContinue).toHaveBeenCalled();
-    });
-
-    it('should not throw when approveDropdown is absent', () => {
-      initComponent();
-
-      expect(() => component.onConfirmApproval()).not.toThrow();
-    });
-
-    it('should set menuVisible to false on the approveDropdown element when it is rendered', () => {
-      initComponent();
-      const fakeEl = { menuVisible: true } as Record<string, unknown>;
-      Object.defineProperty(component, 'approveDropdown', {
-        value: () => ({ nativeElement: fakeEl }),
-        configurable: true,
-      });
-
-      component.onConfirmApproval();
-
-      expect(fakeEl['menuVisible']).toBe(false);
     });
   });
 
@@ -960,6 +828,7 @@ describe('FileProcessingStepHeaderComponent', () => {
               primaryKeyTargetFields$: of([]),
               fileProcessingJob$: EMPTY,
               hasMappingChanged$: EMPTY,
+              hasBusinessRulesChanged$: EMPTY,
               comparisonResults$: EMPTY,
               pendingCalculationFields$: pendingCalculationFieldsSubject.asObservable(),
               setPendingCalculationFields: jest.fn(),
@@ -969,6 +838,8 @@ describe('FileProcessingStepHeaderComponent', () => {
           StepStrategyRegistryService,
           FileProcessingToastService,
           FileProcessingStepLoadingService,
+          { provide: FileProcessingStepStateService, useValue: stepStateService },
+          { provide: FileProcessingPermissionService, useValue: permissionService },
           {
             provide: FileProcessingNavigationService,
             useValue: { skipGuard: jest.fn(), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
@@ -1241,6 +1112,185 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
   });
 
+  describe('isReadOnly', () => {
+    it('should return false when permissionService.isReadOnly is false', () => {
+      permissionService.isReadOnly = signal(false);
+      initComponent();
+
+      expect(component.isReadOnly()).toBe(false);
+    });
+
+    it('should return true when permissionService.isReadOnly is true', () => {
+      permissionService.isReadOnly = signal(true);
+      initComponent();
+
+      expect(component.isReadOnly()).toBe(true);
+    });
+  });
+
+  describe('hasBusinessRulesChanged', () => {
+    it('should return false when facade emits false', () => {
+      hasBusinessRulesChangedSubject.next(false);
+      initComponent();
+
+      expect(component.hasBusinessRulesChanged()).toBe(false);
+    });
+
+    it('should return true when facade emits true', () => {
+      hasBusinessRulesChangedSubject.next(true);
+      initComponent();
+
+      expect(component.hasBusinessRulesChanged()).toBe(true);
+    });
+
+    it('should update reactively when facade emits new value', () => {
+      initComponent();
+
+      hasBusinessRulesChangedSubject.next(true);
+
+      expect(component.hasBusinessRulesChanged()).toBe(true);
+    });
+  });
+
+  describe('hasUnsavedChanges', () => {
+    it('should return hasMappingChanged when on Mapping step', () => {
+      mockFacade.hasMappingChanged$ = of(true);
+      initComponent();
+
+      expect(component.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('should return false when on Mapping step and hasMappingChanged is false', () => {
+      mockFacade.hasMappingChanged$ = of(false);
+      initComponent();
+
+      expect(component.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('should return hasBusinessRulesChanged when on BusinessRules step', () => {
+      hasBusinessRulesChangedSubject.next(true);
+      initComponent();
+      component.selectStep(ProcessingStep.BusinessRules);
+
+      expect(component.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('should return false when on BusinessRules step and hasBusinessRulesChanged is false', () => {
+      hasBusinessRulesChangedSubject.next(false);
+      initComponent();
+      component.selectStep(ProcessingStep.BusinessRules);
+
+      expect(component.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('should return false when on MatchingComparison step', () => {
+      mockFacade.hasMappingChanged$ = of(true);
+      hasBusinessRulesChangedSubject.next(true);
+      initComponent();
+      component.selectStep(ProcessingStep.MatchingComparison);
+
+      expect(component.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('should return false when on RawDataTransformation step', () => {
+      mockFacade.hasMappingChanged$ = of(true);
+      hasBusinessRulesChangedSubject.next(true);
+      initComponent();
+      component.selectStep(ProcessingStep.RawDataTransformation);
+
+      expect(component.hasUnsavedChanges()).toBe(false);
+    });
+  });
+
+  describe('onConfirmBack()', () => {
+    it('should call setSkipGuard and navigate to previous step', () => {
+      initComponent();
+      component.selectStep(ProcessingStep.BusinessRules);
+      router.navigate.mockClear();
+      const navService = TestBed.inject(FileProcessingNavigationService);
+      (navService.setSkipGuard as jest.Mock).mockClear();
+
+      component.onConfirmBack();
+
+      expect(navService.setSkipGuard).toHaveBeenCalled();
+      expect(component.currentStep()).toBe(ProcessingStep.Mapping);
+    });
+
+    it('should not navigate when on Mapping step', () => {
+      initComponent();
+      router.navigate.mockClear();
+
+      component.onConfirmBack();
+
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onConfirmContinue()', () => {
+    it('should call onContinue', () => {
+      initComponent();
+      stepStateService.setCurrentStepStatus(FileJobStepStatus.InProgress);
+      const mockStrategy = createMockStrategy();
+      registry.register(mockStrategy);
+
+      component.onConfirmContinue();
+
+      expect(mockStrategy.onContinue).toHaveBeenCalled();
+    });
+  });
+
+  describe('isSaveDisabled - BusinessRules step', () => {
+    it('should return false when on BusinessRules step and hasBusinessRulesChanged is true', () => {
+      hasBusinessRulesChangedSubject.next(true);
+      initComponent();
+      component.selectStep(ProcessingStep.BusinessRules);
+
+      expect(component.isSaveDisabled()).toBe(false);
+    });
+
+    it('should return true when on BusinessRules step and hasBusinessRulesChanged is false', () => {
+      hasBusinessRulesChangedSubject.next(false);
+      initComponent();
+      component.selectStep(ProcessingStep.BusinessRules);
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+  });
+
+  describe('onContinue() with hasUnsavedChanges', () => {
+    it('should call strategy onContinue when status is Completed but hasUnsavedChanges is true and not readOnly', () => {
+      mockFacade.hasMappingChanged$ = of(true);
+      permissionService.isReadOnly = signal(false);
+      initComponent();
+      stepStateService.setCurrentStepStatus(FileJobStepStatus.Completed);
+      const mockStrategy = createMockStrategy();
+      registry.register(mockStrategy);
+      router.navigate.mockClear();
+
+      component.onContinue();
+
+      expect(mockStrategy.onContinue).toHaveBeenCalled();
+    });
+
+    it('should navigate to next step when status is Completed and isReadOnly is true', () => {
+      mockFacade.hasMappingChanged$ = of(true);
+      permissionService.isReadOnly = signal(true);
+      initComponent();
+      stepStateService.setCurrentStepStatus(FileJobStepStatus.Completed);
+      const mockStrategy = createMockStrategy();
+      registry.register(mockStrategy);
+      router.navigate.mockClear();
+
+      component.onContinue();
+
+      expect(mockStrategy.onContinue).not.toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.BusinessRules],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+  });
+
   describe('currentStep initialization from active child route (refresh)', () => {
     const setupWithFirstChild = async (
       firstChildPath: string | null,
@@ -1259,8 +1309,16 @@ describe('FileProcessingStepHeaderComponent', () => {
           steps: [],
         } as unknown as FileJob),
         hasMappingChanged$: EMPTY,
+        hasBusinessRulesChanged$: EMPTY,
         comparisonResults$: EMPTY,
         getFile: jest.fn(),
+      };
+      const _currentStep = signal(ProcessingStep.Mapping);
+      const localStepStateService = {
+        currentStep: _currentStep.asReadonly(),
+        currentStepStatus: signal<FileJobStepStatus | null>(null).asReadonly(),
+        setCurrentStep: jest.fn().mockImplementation((step: ProcessingStep) => _currentStep.set(step)),
+        isStepCompleted: signal(false),
       };
       await TestBed.configureTestingModule({
         imports: [FileProcessingStepHeaderComponent],
@@ -1278,6 +1336,8 @@ describe('FileProcessingStepHeaderComponent', () => {
           StepStrategyRegistryService,
           FileProcessingToastService,
           FileProcessingStepLoadingService,
+          { provide: FileProcessingStepStateService, useValue: localStepStateService },
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: signal(false), canEdit: signal(true) } },
           {
             provide: FileProcessingNavigationService,
             useValue: { skipGuard: jest.fn(), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
