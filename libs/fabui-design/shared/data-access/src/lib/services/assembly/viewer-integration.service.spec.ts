@@ -218,6 +218,9 @@ describe('ViewerIntegrationService', () => {
       setSelection: jest.Mock;
       clearSelection: jest.Mock;
       fitToSelection: jest.Mock;
+      colorize: jest.Mock;
+      resetColors: jest.Mock;
+      setVisibility: jest.Mock;
     };
 
     beforeEach(() => {
@@ -225,6 +228,9 @@ describe('ViewerIntegrationService', () => {
         setSelection: jest.fn(),
         clearSelection: jest.fn(),
         fitToSelection: jest.fn(),
+        colorize: jest.fn(),
+        resetColors: jest.fn(),
+        setVisibility: jest.fn(),
       };
       service.setFederatedBridge(bridge);
     });
@@ -324,6 +330,60 @@ describe('ViewerIntegrationService', () => {
 
         expect(bridge.setSelection).not.toHaveBeenCalled();
         expect(bridge.fitToSelection).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('colorization', () => {
+      it('colorizeElements routes composite ids and the material to the bridge', async () => {
+        await service.colorizeElements(guidIds, '#ff0000');
+
+        expect(bridge.colorize).toHaveBeenCalledWith(guidIds, { color: '#ff0000' });
+      });
+
+      it('colorizeElements includes opacity only when provided', async () => {
+        await service.colorizeElements(guidIds, '#ff0000', 0.5);
+
+        expect(bridge.colorize).toHaveBeenCalledWith(guidIds, { color: '#ff0000', opacity: 0.5 });
+      });
+
+      it('colorizeAssemblyElements applies the assembly color via the bridge', async () => {
+        await service.colorizeAssemblyElements({ id: 'a1', itemIds: guidIds, assemblyColor: '#00ff00' } as any);
+
+        expect(bridge.colorize).toHaveBeenCalledWith(guidIds, { color: '#00ff00' });
+      });
+
+      it('clearElementColors routes to resetColors', async () => {
+        await service.clearElementColors(guidIds);
+
+        expect(bridge.resetColors).toHaveBeenCalledWith(guidIds);
+      });
+
+      it('clearAllColors resets exactly the previously colorized ids', async () => {
+        await service.colorizeElements(guidIds, '#ff0000');
+
+        await service.clearAllColors();
+
+        expect(bridge.resetColors).toHaveBeenCalledWith(guidIds);
+      });
+
+      it('setElementsGhosted applies grey + semi-transparent via the bridge', async () => {
+        await service.setElementsGhosted(guidIds);
+
+        expect(bridge.colorize).toHaveBeenCalledWith(guidIds, { color: '#9E9E9E', opacity: 0.25 });
+      });
+    });
+
+    describe('visibility', () => {
+      it('hideElements uses the true visibility toggle', async () => {
+        await service.hideElements(guidIds);
+
+        expect(bridge.setVisibility).toHaveBeenCalledWith(guidIds, false);
+      });
+
+      it('unhideElements restores visibility', async () => {
+        await service.unhideElements(guidIds);
+
+        expect(bridge.setVisibility).toHaveBeenCalledWith(guidIds, true);
       });
     });
   });
