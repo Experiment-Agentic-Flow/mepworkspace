@@ -44,10 +44,8 @@ import {
   DeploymentPreferences,
   ThemeService,
   ThemePreference,
-  STORAGE_KEYS,
   extractModusValue,
   PresetShareTarget,
-  ViewerMode,
 } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -386,7 +384,6 @@ const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
       'settingsDevPreferences',
       'settingsProjectDataSource',
       'settingsExtraMockProjects',
-      'settingsViewerMode',
       'settingsShopFloorMode',
       'settingsNotifications',
       'settingsSecurity',
@@ -495,19 +492,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // writes and can race the facade constructor.
     this.useMockData.set(this.dataAccessFacade.mockDataMode());
     this.useExtraMockProjects.set(this.dataAccessFacade.extraMockProjectsMode());
-
-    // Initialize viewer mode: localStorage > preset preference > default.
-    // localStorage is what the VIEWER actually reads (an explicit user switch
-    // writes it), so it must win here - displaying the preset's value while
-    // localStorage differs shows "Tarball" with the federated viewer running.
-    const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
-    if (savedViewerMode !== null) {
-      this.viewerMode.set(SettingsComponent.sanitizeViewerMode(savedViewerMode));
-    } else {
-      const presetViewerMode = this.featureVisibilityService.getActivePreference('viewerMode');
-      this.viewerMode.set(presetViewerMode ?? 'tarball');
-    }
-
   }
 
   ngOnInit(): void {
@@ -583,7 +567,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly showSettingsDevPreferences = this.featureVisibilityService.isVisible('settingsDevPreferences');
   readonly showSettingsProjectDataSource = this.featureVisibilityService.isVisible('settingsProjectDataSource');
   readonly showSettingsExtraMockProjects = this.featureVisibilityService.isVisible('settingsExtraMockProjects');
-  readonly showSettingsViewerMode = this.featureVisibilityService.isVisible('settingsViewerMode');
   readonly showSettingsShopFloorMode = this.featureVisibilityService.isVisible('settingsShopFloorMode');
   readonly showSettingsProfile = this.featureVisibilityService.isVisible('settingsProfile');
   readonly showSettingsPreferences = this.featureVisibilityService.isVisible('settingsPreferences');
@@ -819,13 +802,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
   useExtraMockProjects = signal<boolean>(false); // Default to hidden to preserve current prototype behavior
-  viewerMode = signal<ViewerMode>('tarball'); // Default to tarball (bundled) viewer mode
-
-  readonly viewerModeOptions = [
-    { label: 'Tarball (bundled)', value: 'tarball' },
-    { label: 'Iframe (postMessage)', value: 'iframe' },
-    { label: 'Module Federation', value: 'federated' },
-  ];
   /** When true, renders Modus CSS icons (`@trimble-oss/modus-icons-css`) for mapped `modus-wc-icon` hosts. */
 
   // Preferences dropdown options
@@ -1882,22 +1858,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.toastService.info(`${newValue ? 'Enabled' : 'Disabled'} extra mock projects`);
   }
 
-  private static sanitizeViewerMode(value: string | null): ViewerMode {
-    return value === 'iframe' || value === 'federated' ? value : 'tarball';
-  }
-
-  onViewerModeChange(event: CustomEvent<string> | Event): void {
-    const value = SettingsComponent.sanitizeViewerMode(extractModusValue(event));
-    this.viewerMode.set(value);
-    localStorage.setItem(STORAGE_KEYS.viewerMode, value);
-    const labels: Record<ViewerMode, string> = {
-      tarball: 'Tarball (bundled) viewer',
-      iframe: 'Iframe (postMessage) viewer',
-      federated: 'Module Federation viewer',
-    };
-    this.toastService.info(`Switched to ${labels[value]}`);
-  }
-
   openShopFloorMode(): void {
     if (!this.featureVisibilityService.isVisible('shopFloor')()) {
       this.toastService.info('Shop Floor is hidden in the current visibility profile');
@@ -2116,13 +2076,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   onEditingPresetExtraMockToggle(): void {
     this.editingPresetPreferences.update((p) => ({ ...p, extraMockProjects: !p.extraMockProjects }));
-  }
-
-  onEditingPresetViewerModeChange(event: CustomEvent<string> | Event): void {
-    const value = extractModusValue(event);
-    if (value === 'iframe' || value === 'tarball' || value === 'federated') {
-      this.editingPresetPreferences.update((p) => ({ ...p, viewerMode: value }));
-    }
   }
 
   onSaveEditedPreset(): void {

@@ -222,31 +222,6 @@
                     </p>
                   </div>
                 }
-                @if (showViewer3d() && showSettingsViewerMode()) {
-                  <div class="setting-row">
-                    <div class="setting-info">
-                      <modus-wc-input-label label-text="3D Viewer Mode" size="md"></modus-wc-input-label>
-                      <p class="setting-description">Choose the 3D viewer implementation: bundled tarball, iframe bridge, or module federation</p>
-                    </div>
-                    <modus-wc-select [options]="viewerModeOptions" [value]="viewerMode()" (inputChange)="onViewerModeChange($event)" size="sm"> </modus-wc-select>
-                  </div>
-                  <div class="setting-details">
-                    <p class="setting-helper-text">
-                      <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
-                      @switch (viewerMode()) {
-                        @case ('iframe') {
-                          <span>Currently using the <strong>Iframe viewer</strong> (postMessage bridge, requires fab-viewer-host running)</span>
-                        }
-                        @case ('federated') {
-                          <span>Currently using the <strong>Module Federation viewer</strong> (loads the fab-3d-viewer remote at runtime)</span>
-                        }
-                        @default {
-                          <span>Currently using the <strong>Tarball viewer</strong> (bundled, no external dependencies)</span>
-                        }
-                      }
-                    </p>
-                  </div>
-                }
                 @if (showShopFloor() && showSettingsShopFloorMode()) {
                   <div class="setting-row">
                     <div class="setting-info">
@@ -357,7 +332,7 @@
                         </p>
                         @if (preset.preferences) {
                           <p class="feature-visibility-deployment-summary">
-                            {{ preset.preferences.projectDataSource ?? 'mock' }} data · {{ preset.preferences.extraMockProjects ? '+extras' : 'no extras' }} · {{ preset.preferences.viewerMode ?? 'tarball' }} viewer
+                            {{ preset.preferences.projectDataSource ?? 'mock' }} data · {{ preset.preferences.extraMockProjects ? '+extras' : 'no extras' }}
                           </p>
                         }
                       </div>
@@ -552,19 +527,6 @@
                     (inputChange)="onEditingPresetExtraMockToggle()"
                   ></modus-wc-switch>
                 </div>
-                <div class="setting-row feature-visibility-row">
-                  <div class="setting-info">
-                    <modus-wc-input-label label-text="3D Viewer Mode" size="md"></modus-wc-input-label>
-                    <p class="feature-visibility-flag-description">Bundled tarball, iframe bridge, or module-federation viewer</p>
-                  </div>
-                  <modus-wc-select
-                    [options]="viewerModeOptions"
-                    [value]="editingPresetPreferences().viewerMode ?? 'tarball'"
-                    (inputChange)="onEditingPresetViewerModeChange($event)"
-                    size="sm"
-                  ></modus-wc-select>
-                </div>
-
                 <div class="settings-inline-actions settings-inline-actions--feature-visibility">
                   <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCancelEditPreset()">Cancel</modus-wc-button>
                   <modus-wc-button variant="filled" color="primary" size="sm" (buttonClick)="onSaveEditedPreset()">Save Preset</modus-wc-button>

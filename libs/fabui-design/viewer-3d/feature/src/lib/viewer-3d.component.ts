@@ -31,7 +31,7 @@ import { AssemblyTagsOverlayComponent } from './components/overlays/assembly-tag
 import { AssemblyBoundingBoxOverlayComponent } from './components/overlays/assembly-bounding-box-overlay/assembly-bounding-box-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
-import { STORAGE_KEYS, ViewerMode } from '@hcworkspace/fabui-design/shared/util';
+import { ViewerMode } from '@hcworkspace/fabui-design/shared/util';
 import {
   FabUi3DViewerService,
   AssemblyFacade,
@@ -142,8 +142,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
   @ViewChild(FabViewerIframeComponent) fabViewerIframe?: FabViewerIframeComponent;
 
-  /** Which viewer implementation renders: bundled tarball, iframe bridge, or module federation. */
-  viewerMode = signal<ViewerMode>(this.getViewerModePreference());
+  /**
+   * Which viewer implementation renders. Hard-set to 'federated' (§8.4
+   * decommission, FAB-611): the mode preference and its Settings UI were
+   * removed; the tarball/iframe branches below are dead code awaiting their
+   * removal phases.
+   */
+  viewerMode = signal<ViewerMode>('federated');
   /** True when the 3D viewer runs in a separate iframe via fab-viewer-host. */
   useIframeMode = computed(() => this.viewerMode() === 'iframe');
   /** True when the module-federation `<trb-fab-3d-viewer>` renders (integration plan §8.2). */
@@ -335,15 +340,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         });
       }
     });
-  }
-
-  /**
-   * Read the viewer mode preference from localStorage.
-   * Falls back to tarball (bundled) mode if no (or an unknown) preference is saved.
-   */
-  private getViewerModePreference(): ViewerMode {
-    const saved = localStorage.getItem(STORAGE_KEYS.viewerMode);
-    return saved === 'iframe' || saved === 'federated' ? saved : 'tarball';
   }
 
   ngOnInit(): void {
