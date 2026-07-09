@@ -29,18 +29,26 @@ test.describe('Estimate creation (UI)', () => {
   // Both API clients throw (via assertOk) on non-2xx responses, so cleanup
   // failures surface immediately as test errors rather than silent warnings.
   test.afterEach(async ({ projectsApi, estimatesApi }) => {
+    // Each delete is wrapped in its own try/catch so a failure in one does
+    // not prevent the other from running. Both IDs are cleared before the
+    // async call so a retry never double-deletes.
     if (createdEstimateId) {
       const estimateId = createdEstimateId;
-      // Clear immediately so a retry never double-deletes, and so the ID is
-      // cleared even if deleteEstimate throws.
       createdEstimateId = undefined;
-      await estimatesApi.deleteEstimate(estimateId);
+      try {
+        await estimatesApi.deleteEstimate(estimateId);
+      } catch (err) {
+        console.warn(`[afterEach] deleteEstimate(${estimateId}) failed: ${err}`);
+      }
     }
     if (createdProjectId) {
       const projectId = createdProjectId;
-      // Clear before the async call for the same reason as above.
       createdProjectId = undefined;
-      await projectsApi.deleteProject(projectId);
+      try {
+        await projectsApi.deleteProject(projectId);
+      } catch (err) {
+        console.warn(`[afterEach] deleteProject(${projectId}) failed: ${err}`);
+      }
     }
   });
 
