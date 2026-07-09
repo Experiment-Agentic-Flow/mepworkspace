@@ -1545,12 +1545,13 @@ describe('SearchTextPopupComponent', () => {
     });
 
     describe('filter input auto-focus', () => {
-      it('should focus the filter input when the all-drawings dropdown opens', () => {
+      it('should focus the filter input when the all-drawings dropdown opens', async () => {
         openDropdown();
         const filterEl = fixture.nativeElement.querySelector('.search-all-drawings-filter-input') as HTMLInputElement;
         const focusSpy = jest.spyOn(filterEl, 'focus');
 
-        TestBed.inject(ApplicationRef).tick(); // flush afterNextRender
+        await fixture.whenStable();
+        fixture.detectChanges();
 
         expect(focusSpy).toHaveBeenCalledTimes(1);
       });
@@ -1639,9 +1640,10 @@ describe('SearchTextPopupComponent', () => {
         expect(focusSpy).toHaveBeenCalledTimes(1);
       });
 
-      it('should focus the filter input when ArrowUp is pressed on the first drawing item', () => {
+      it('should focus the filter input when ArrowUp is pressed on the first drawing item', async () => {
         openDropdown();
-        TestBed.inject(ApplicationRef).tick(); // flush pending afterNextRender (auto-focus effect)
+        await fixture.whenStable();
+        fixture.detectChanges();
         const filterEl = fixture.nativeElement.querySelector('.search-all-drawings-filter-input') as HTMLInputElement;
         const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
         const focusSpy = jest.spyOn(filterEl, 'focus');
@@ -1741,7 +1743,6 @@ describe('SearchTextPopupComponent', () => {
       showPopup();
 
       isTextExtractionInProgressSignal.set(true);
-      TestBed.inject(ApplicationRef).tick();
       fixture.detectChanges();
 
       expect(component.isExtractionOverlayVisible()).toBe(true);
@@ -1752,12 +1753,10 @@ describe('SearchTextPopupComponent', () => {
       showPopup();
       component.isExtractionOverlayVisible.set(true);
       isTextExtractionInProgressSignal.set(true);
-      TestBed.inject(ApplicationRef).tick();
       fixture.detectChanges();
 
       // Extraction finishes
       isTextExtractionInProgressSignal.set(false);
-      TestBed.inject(ApplicationRef).tick();
       fixture.detectChanges();
 
       // Overlay should still be visible (minimum display time not elapsed yet)
