@@ -42,6 +42,16 @@ export class FederatedViewerPortService {
   /** Composite entity ids per loaded model, built lazily from `getEntities`. */
   private readonly entityIdCache = new Map<Fab3DModelId, string[]>();
 
+  /**
+   * Legacy numeric composite (`<fileId>.trb-<entityId>`) -> GUID composite,
+   * learned from the {entityId, guid} pairs the viewer reports on every
+   * selection (contract v2). Backs the lazy §8.3 record re-key: any entity the
+   * user touches teaches the host its GUID without a global mapping fetch.
+   * Engine entity ids are deterministic per model file content, so aliases stay
+   * valid across unload/reload of the same file and are kept for the session.
+   */
+  private readonly legacyAliasMap = new Map<string, string>();
+
   readonly ready$ = this.facade.ready$;
   readonly loadedModelIds$ = this.facade.loadedModelIds$;
   readonly lastError$ = this.facade.lastError$;
@@ -67,6 +77,17 @@ export class FederatedViewerPortService {
     this.facade.ready$.subscribe((ready) => {
       if (!ready) {
         this.initializedProjectId = undefined;
+      }
+    });
+    // Learn legacy-id aliases from every selection report (see legacyAliasMap).
+    this.facade.selection$.subscribe((refs) => {
+      for (const ref of refs) {
+        for (const entity of ref.entities) {
+          this.legacyAliasMap.set(
+            this.toCompositeId(ref.modelId, String(entity.entityId)),
+            this.toCompositeId(ref.modelId, entity.guid),
+          );
+        }
       }
     });
   }
@@ -95,17 +116,42 @@ export class FederatedViewerPortService {
     return modelId ? { modelId, guid } : undefined;
   }
 
-  /** Group composite ids into model-scoped entity refs; malformed ids are skipped. */
+  /**
+   * Group composite ids into model-scoped entity refs; malformed ids are
+   * skipped. An all-digit token is a LEGACY numeric composite (tarball-era
+   * engine entity id, e.g. `m1.trb-379`) and is routed to the ref's
+   * `entityIds` - the remote resolves those directly (contract v2), which is
+   * what lets pre-migration records reach the federated viewer. IFC GUIDs are
+   * 22-char base64, so the all-digit test cannot misfire on a real GUID.
+   */
   toRefs(compositeIds: readonly string[]): Fab3DEntityRef[] {
-    const byModel = new Map<Fab3DModelId, string[]>();
+    const byModel = new Map<Fab3DModelId, { guids: string[]; entityIds: number[] }>();
     for (const compositeId of compositeIds) {
       const parsed = this.parseCompositeId(compositeId);
       if (!parsed) continue;
-      const guids = byModel.get(parsed.modelId) ?? [];
-      guids.push(parsed.guid);
-      byModel.set(parsed.modelId, guids);
+      const entry = byModel.get(parsed.modelId) ?? { guids: [], entityIds: [] };
+      if (/^\d+$/.test(parsed.guid)) {
+        entry.entityIds.push(Number(parsed.guid));
+      } else {
+        entry.guids.push(parsed.guid);
+      }
+      byModel.set(parsed.modelId, entry);
     }
-    return [...byModel.entries()].map(([modelId, guids]) => ({ modelId, guids }));
+    return [...byModel.entries()].map(([modelId, { guids, entityIds }]) => ({
+      modelId,
+      ...(guids.length > 0 ? { guids } : {}),
+      ...(entityIds.length > 0 ? { entityIds } : {}),
+    }));
+  }
+
+  /**
+   * GUID composite for a legacy numeric composite, if the entity has appeared
+   * in a selection report this session (see legacyAliasMap); undefined
+   * otherwise. Consumers use this to lazily re-key numeric-era records
+   * (assemblies / work packages) to canonical GUID composites (§8.3).
+   */
+  resolveLegacyId(legacyCompositeId: string): string | undefined {
+    return this.legacyAliasMap.get(legacyCompositeId);
   }
 
   /** Selection reports -> app-side composite ids (GUID composites). */
