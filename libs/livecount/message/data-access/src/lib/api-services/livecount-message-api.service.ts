@@ -15,4 +15,8 @@ export class LiveCountMessageApiService implements LiveCountMessageApi {
   useWebView(): void {
     this.lcMessageProtocolProvider.webViewMessageEnabled.set(true);
   }
+
+  setLoginStabilized(stabilized: boolean): void {
+    this.livecountMessageFacade.loginStabilized.set(stabilized);
+  }
 }

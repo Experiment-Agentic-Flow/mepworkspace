@@ -15,6 +15,6 @@ import { SharedApiService } from './api/shared-api.service';
   providers: [
     SharedFacade,
     { provide: SharedApi, useExisting: SharedApiService }
-  ],
+  ]
 })
 export class AdminAssistPortalSharedDataAccessModule { }

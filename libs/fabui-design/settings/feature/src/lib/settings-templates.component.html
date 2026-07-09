@@ -58,7 +58,12 @@
       </div>
     </div>
 
-    <div class="results-info">Showing {{ filteredTemplates().length }} of {{ templates().length }} templates</div>
+    <div
+      class="results-info"
+      [attr.aria-label]="formatFilterCountAriaLabel(filteredTemplates().length, templates().length, 'templates')"
+    >
+      {{ formatFilterCountDisplay(filteredTemplates().length, templates().length) }}
+    </div>
 
     @if (filteredTemplates().length > 0) {
       @for (typeGroup of groupedTemplates(); track typeGroup.type) {

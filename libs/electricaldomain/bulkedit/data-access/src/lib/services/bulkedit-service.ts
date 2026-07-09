@@ -2,10 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { TranslocoService } from "@jsverse/transloco";
 import { DeviceCombination } from "@hcworkspace/electricaldomain/common/data-access";
 import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ProtectiveDeviceCombinationBulkResponse } from "../+state/bulkedit.models";
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleDistributionBoards, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateDistributionBoardsRequest, BatchUpdateDistributionBoardsResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ProtectiveDeviceCombinationBulkResponse } from "../+state/bulkedit.models";
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
 import { DisplayableDistributionBoard, DistributionBoardEntity } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -207,6 +208,27 @@ export class BulkEditService{
         );
       })
     );
+  }
+
+  getDistributionBoardOptionsWithCurrentState(projectId: string, distributionBoardId: string, currentState: ViewDistributionBoard): Observable<DistributionBoardEntity> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    const url = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/${projectId}/${distributionBoardId}`;
+
+    return this.httpClient.post<DistributionBoardEntity>(url, currentState, { headers: { 'Accept-Language': lang } });
+  }
+
+  batchUpdateDistributionBoards(projectId: string, request: BatchUpdateDistributionBoardsRequest): Observable<BatchUpdateDistributionBoardsResponse> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    const url = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/batchupdate/${projectId}`;
+
+    return this.httpClient.patch<BatchUpdateDistributionBoardsResponse>(url, request, { headers: { 'Accept-Language': lang } });
+  }
+
+  batchApplyDistributionBoards(projectId: string, proposedStates: ViewDistributionBoard[]): Observable<ApplyResponseForMultipleDistributionBoards> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    const url = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/batchapply/${projectId}`;
+    
+    return this.httpClient.post<ApplyResponseForMultipleDistributionBoards>(url, proposedStates, { headers: { 'Accept-Language': lang } });
   }
 
   //#region Private methods

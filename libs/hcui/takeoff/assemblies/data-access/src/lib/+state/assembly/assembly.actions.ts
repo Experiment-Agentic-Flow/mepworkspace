@@ -1,5 +1,6 @@
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
 export const assemblyLoaded = createAction('[Assembly Takeoff] Assembly Loaded', props<{ assembly: Assembly }>());
@@ -99,4 +100,9 @@ export const specializedStageItemDeselected = createAction('[Assembly Takeoff] S
 export const assemblyCategoryChanged = createAction(
   '[Assembly Takeoff] Assembly Category Changed',
   props<{ category: AssemblyCategory }>()
+);
+
+export const designationDrawAndCommit = createAction(
+  '[Assembly Takeoff] Designation Draw And Commit',
+  props<{ resultsToDraw: ResultsToDraw; itemId: string; name: string }>()
 );
