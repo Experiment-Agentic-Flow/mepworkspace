@@ -221,6 +221,7 @@ describe('ViewerIntegrationService', () => {
       colorize: jest.Mock;
       resetColors: jest.Mock;
       setVisibility: jest.Mock;
+      getEntityIds: jest.Mock;
     };
 
     beforeEach(() => {
@@ -231,6 +232,7 @@ describe('ViewerIntegrationService', () => {
         colorize: jest.fn(),
         resetColors: jest.fn(),
         setVisibility: jest.fn(),
+        getEntityIds: jest.fn().mockResolvedValue([]),
       };
       service.setFederatedBridge(bridge);
     });
@@ -370,6 +372,39 @@ describe('ViewerIntegrationService', () => {
         await service.setElementsGhosted(guidIds);
 
         expect(bridge.colorize).toHaveBeenCalledWith(guidIds, { color: '#9E9E9E', opacity: 0.25 });
+      });
+    });
+
+    describe('getAvailableElementIds (federated element enumeration, review A3)', () => {
+      it('aggregates entity ids across every loaded federated model', async () => {
+        service.setLoadedFederatedModels(['m1', 'm2']);
+        bridge.getEntityIds.mockImplementation((modelId: string) =>
+          Promise.resolve([`${modelId}.trb-0aF3bZxQvHxAT4mvsq2eCd`])
+        );
+
+        const ids = await service.getAvailableElementIds();
+
+        expect(bridge.getEntityIds).toHaveBeenCalledWith('m1');
+        expect(bridge.getEntityIds).toHaveBeenCalledWith('m2');
+        expect(ids).toEqual(['m1.trb-0aF3bZxQvHxAT4mvsq2eCd', 'm2.trb-0aF3bZxQvHxAT4mvsq2eCd']);
+      });
+
+      it('returns [] when no federated model is loaded', async () => {
+        service.setLoadedFederatedModels([]);
+
+        expect(await service.getAvailableElementIds()).toEqual([]);
+        expect(bridge.getEntityIds).not.toHaveBeenCalled();
+      });
+
+      it('keeps other models best-effort when one model fails to enumerate', async () => {
+        service.setLoadedFederatedModels(['bad', 'good']);
+        bridge.getEntityIds.mockImplementation((modelId: string) =>
+          modelId === 'bad'
+            ? Promise.reject(new Error('not indexed'))
+            : Promise.resolve(['good.trb-0aF3bZxQvHxAT4mvsq2eCd'])
+        );
+
+        expect(await service.getAvailableElementIds()).toEqual(['good.trb-0aF3bZxQvHxAT4mvsq2eCd']);
       });
     });
 
