@@ -1,0 +1,31 @@
+{
+  "environment": "dev",
+  "baseUrl": "https://dev-ecui.trimbleplatform.ninja",
+  "region": null,
+  "productName": "",
+  "componentName": "",
+  "linuxLogFolder": null,
+  "mongoDbSettings": {
+    "databaseName": ""
+  },
+  "mepAuthorizationSettings": {
+    "transformClaims": true
+  },
+  "automationLogin": true,
+  "projectsApiBaseUrl": "https://app.stage.connect.trimble.com",
+  "platformServicesApiBaseUrl": "https://dev-services.trimbleplatform.ninja",
+  "layersApiBaseUrl": "https://org-api.us-east-1.stage.connect.trimble.com",
+  "users": {
+    "userList": [
+      {
+        "companyName": "ProjectOwner",
+        "credentialsKey": "E2ETestUser:Primary:Password",
+        "password": "k3ncE8ZE6OIi8foahkUcRytBfeFCa9Dk",
+        "regionIndustryId": "ProjectOwner",
+        "userAccountType": "automation",
+        "userName": "ecui-buildagent-primary@trimbleautomation.com",
+        "additionalUrlQueryParams": []
+      }
+    ]
+  }
+}
