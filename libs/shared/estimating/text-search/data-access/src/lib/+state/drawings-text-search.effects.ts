@@ -156,8 +156,6 @@ export class DrawingsTextSearchEffects {
     )
   );
 
-  constructor() {}
-
   private isExtractionRequiredError(error: unknown): boolean {
     const code = this.getErrorCode(error);
     if (code && EXTRACTION_REQUIRED_ERROR_CODES.has(code)) {
