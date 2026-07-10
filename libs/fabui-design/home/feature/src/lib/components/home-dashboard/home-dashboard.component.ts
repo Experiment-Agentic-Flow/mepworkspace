@@ -77,6 +77,8 @@ export class HomeDashboardComponent implements OnInit {
       return;
     }
     const parent = this.dashboardService.resolveWpFocusParent(wp.projectId);
-    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, parent, this.router, this.toastService);
+    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, parent, this.router, this.toastService, {
+      commands: ['/home'],
+    });
   }
 }
