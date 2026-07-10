@@ -1,7 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 
 @Injectable()
 export class Viewer3DDataAccessConfig {
   corsaApiUrl: string = '';
-  //...
+  remoteEntry: string = '';
 }

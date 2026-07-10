@@ -1,9 +1,16 @@
-import { provideZoneChangeDetection, signal, NO_ERRORS_SCHEMA } from '@angular/core';
+import { provideZoneChangeDetection, signal, WritableSignal, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownComponent } from './bid-breakdown.component';
-import { AllocationMethod, BidBreakdown } from '@hcworkspace/hcui/bid-breakdowns/model';
+import {
+  AllocationMethod,
+  BidBreakdown,
+  BidBreakdownDefinition,
+  BidBreakdownGroupBy,
+  CalculationStatusState,
+  LoadBidBreakdownState,
+} from '@hcworkspace/hcui/bid-breakdowns/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { BidBreakdownGridComponent } from '../../components/bid-breakdown-grid/bid-breakdown-grid.component';
 
@@ -11,25 +18,29 @@ describe('BidBreakdownComponent', () => {
   let component: BidBreakdownComponent;
   let fixture: ComponentFixture<BidBreakdownComponent>;
   let bidBreakdownFacade: BidBreakdownFacade;
+  let loadBidBreakdownState: WritableSignal<LoadBidBreakdownState>;
+  let calculationStatus: WritableSignal<CalculationStatusState>;
   const mockBreakdowns = [
     {
       description: 'Test Breakdown',
     },
   ] as BidBreakdown[];
   beforeEach(async () => {
+    loadBidBreakdownState = signal<LoadBidBreakdownState>('Loading');
+    calculationStatus = signal<CalculationStatusState>('PendingCalculation');
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
-      loadBidBreakdowns: jest.fn(),
+      initBidBreakdownView: jest.fn(),
       selectedBidBreakdownDefinition: signal({
         id: '123',
         estimateId: '456',
         name: 'System',
-        unallocatedCost: 9999,
-        groupedBy: ['System'],
+        groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
         roundTotal: 10,
         autoAllocationMethod: 'Material' as AllocationMethod,
-      }),
-      bidBreakdownsLoaded: signal(true),
+      } as BidBreakdownDefinition),
       bidBreakdowns: signal(mockBreakdowns),
+      loadBidBreakdownState,
+      calculationStatus,
     });
     spyOnAllFunctions(bidBreakdownFacade);
 
@@ -52,17 +63,47 @@ describe('BidBreakdownComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should call loadBidBreakdowns from BidBreakdownFacade', () => {
+    it('should call initBidBreakdownView from BidBreakdownFacade', () => {
       fixture.detectChanges();
 
-      expect(bidBreakdownFacade.loadBidBreakdowns).toHaveBeenCalledTimes(1);
-      expect(bidBreakdownFacade.loadBidBreakdowns).toHaveBeenCalledWith('123');
+      expect(bidBreakdownFacade.initBidBreakdownView).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe('bidBreakdownsLoaded', () => {
-    it('should reflect bidBreakdownsLoaded signal from BidBreakdownFacade', () => {
-      expect(component.bidBreakdownsLoaded()).toBe(true);
+  describe('ngOnDestroy', () => {
+    it('should call stopBidBreakdownCalculationHub when component is destroyed', () => {
+      fixture.destroy();
+
+      expect(bidBreakdownFacade.stopBidBreakdownCalculationHub).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('isLoading', () => {
+    ['Loading', 'Calculating'].forEach((state) => {
+      it(`should return true when loadBidBreakdownState is ${state}`, () => {
+        loadBidBreakdownState.set(state as LoadBidBreakdownState);
+        expect(component.isLoading()).toBe(true);
+      });
+    });
+    ['Success', 'Error', 'Init'].forEach((state) => {
+      it(`should return false when loadBidBreakdownState is ${state}`, () => {
+        loadBidBreakdownState.set(state as LoadBidBreakdownState);
+        expect(component.isLoading()).toBe(false);
+      });
+    });
+  });
+
+  describe('isSuccess', () => {
+    it('should return true when loadBidBreakdownState is Success', () => {
+      loadBidBreakdownState.set('Success');
+      expect(component.isSuccess()).toBe(true);
+    });
+
+    ['Loading', 'Calculating', 'Error', 'Init'].forEach((state) => {
+      it(`should return false when loadBidBreakdownState is ${state}`, () => {
+        loadBidBreakdownState.set(state as LoadBidBreakdownState);
+        expect(component.isSuccess()).toBe(false);
+      });
     });
   });
 

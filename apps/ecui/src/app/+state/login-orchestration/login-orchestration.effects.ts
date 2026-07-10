@@ -101,7 +101,6 @@ export class LoginOrchestrationEffects {
       mergeMap(() => [
         FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         loadScales(),
-        LayersActions.initializeLayersForest(),
         LayersActions.initializeLayerTemplatesForest(),
       ])
     )

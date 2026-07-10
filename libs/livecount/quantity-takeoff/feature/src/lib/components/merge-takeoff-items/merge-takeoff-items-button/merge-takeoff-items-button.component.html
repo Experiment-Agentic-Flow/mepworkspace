@@ -1,0 +1,31 @@
+<div *transloco="let t" class="merge-takeoff-items-wrapper">
+  <button
+    id="mergeTakeoffItemsButton"
+    class="btn image-button"
+    type="button"
+    (click)="openDialog()"
+    [disabled]="isDisabled"
+  >
+    <img src="assets/images/Merge_Takeoff_Items.svg" alt="" />
+  </button>
+
+  @if (showPopup()) {
+    <dx-popup
+      [title]="t('quantityTakeoffFeature.mergeTakeoff.mergeTakeoffHeader')"
+      [visible]="true"
+      [width]="'516px'"
+      [height]="'376px'"
+      [minWidth]="'300px'"
+      [dragEnabled]="false"
+      [showCloseButton]="true"
+      [hideOnOutsideClick]="false"
+      [showTitle]="true"
+      [wrapperAttr]="{ class: 'merge-takeoff-items-dialog' }"
+      (onHiding)="closeDialog()"
+    >
+      <mep-merge-takeoff-items-dialog
+        (close)="closeDialog()"
+      ></mep-merge-takeoff-items-dialog>
+    </dx-popup>
+  }
+</div>

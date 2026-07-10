@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AISymbolsPatch,
+  AutocountReviewPanelData,
   Count,
   CreateAISymbolsRequest,
   Match,
@@ -73,7 +74,7 @@ describe('AutocountFacade', () => {
     });
   });
 
-   describe('closeContext', () => {
+  describe('closeContext', () => {
     it('should dispatch closeContext', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.closeContext();
@@ -110,6 +111,37 @@ describe('AutocountFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(
         AutocountActions.createPatternSearch({
+          template: {
+            x: 3,
+            y: 4,
+            height: 1,
+            width: 2,
+            confidence: 0.01,
+            rotations: [0],
+            url: 'test-png-url',
+            name: '',
+            points: undefined,
+            delta: 0,
+          } as SearchTemplate,
+          isV2: true,
+        })
+      );
+    });
+
+    it('should call createPatternSearch with isV2 true when autocountAI flag is on', () => {
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-url' } as Drawing);
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const createPatternSearchSpy = jest
+        .spyOn(autocountFacade, 'createPatternSearch')
+        .mockImplementation(() => undefined);
+
+      const area = { patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4 } as PatternSearchArea;
+
+      autocountFacade.definePrimarySearch(area);
+
+      expect(createPatternSearchSpy).toHaveBeenCalledWith(
+        {
           x: 3,
           y: 4,
           height: 1,
@@ -120,7 +152,8 @@ describe('AutocountFacade', () => {
           name: '',
           points: undefined,
           delta: 0,
-        } as SearchTemplate)
+        } as SearchTemplate,
+        true
       );
     });
 
@@ -137,7 +170,21 @@ describe('AutocountFacade', () => {
       autocountFacade.definePrimarySearch(area);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AutocountActions.createPatternSearch(expect.objectContaining({ points }))
+        AutocountActions.createPatternSearch({
+          template: {
+            x: 3,
+            y: 4,
+            height: 1,
+            width: 2,
+            confidence: 0.01,
+            rotations: [0],
+            url: 'test-png-url',
+            name: '',
+            points,
+            delta: 0,
+          } as SearchTemplate,
+          isV2: true,
+        })
       );
     });
   });
@@ -195,15 +242,28 @@ describe('AutocountFacade', () => {
   });
 
   describe('createPatternSearch', () => {
-    it('should dispatch create action', () => {
+    it('should dispatch create action with isV2 true', () => {
       const template = {
         name: 'template',
       } as SearchTemplate;
+      const isV2 = true;
       autocountFacade = TestBed.inject(AutocountFacade);
 
-      autocountFacade.createPatternSearch(template);
+      autocountFacade.createPatternSearch(template, isV2);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.createPatternSearch(template));
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.createPatternSearch({ template, isV2 }));
+    });
+
+    it('should dispatch create action with isV2 false', () => {
+      const template = {
+        name: 'template',
+      } as SearchTemplate;
+      const isV2 = false;
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.createPatternSearch(template, isV2);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.createPatternSearch({ template, isV2 }));
     });
   });
 
@@ -382,7 +442,7 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('drawResults', () => {
+  describe('drawAndSaveSearchResults', () => {
     it('should dispatch draw result action', () => {
       const resultsToDraw = {
         searchId: 'results-to-draw-id',
@@ -393,9 +453,9 @@ describe('AutocountFacade', () => {
       } as ResultsToDraw;
       autocountFacade = TestBed.inject(AutocountFacade);
 
-      autocountFacade.drawResults(resultsToDraw);
+      autocountFacade.drawAndSaveSearchResults(resultsToDraw);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawResults({ resultsToDraw }));
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawAndSaveSearchResults({ resultsToDraw }));
     });
   });
 
@@ -440,7 +500,7 @@ describe('AutocountFacade', () => {
             pdfDrawingUrl: 'pdfDrawingUrl1',
           },
         ],
-        ['category1', 'category2'],
+        [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
         [{ key: 'scheduleItem1', category: PatternSymbolCategory.LightingFixtures }]
       );
       expect(store.dispatch).toHaveBeenCalledWith(
@@ -452,7 +512,7 @@ describe('AutocountFacade', () => {
               pdfDrawingUrl: 'pdfDrawingUrl1',
             },
           ],
-          categories: ['category1', 'category2'],
+          categories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
           scheduleItems: [{ key: 'scheduleItem1', category: PatternSymbolCategory.LightingFixtures }],
         })
       );
@@ -618,6 +678,37 @@ describe('AutocountFacade', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.loadAISymbolCategories();
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadAISymbolCategories());
+    });
+  });
+
+  describe('registerReviewPanelTemplate', () => {
+    it('should set reviewPanelData to the provided data', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const data: AutocountReviewPanelData = {
+        templateRef: null,
+        onDrawAndClose: jest.fn(),
+        onDrawAndContinue: jest.fn(),
+      };
+
+      autocountFacade.registerReviewPanelTemplate(data);
+
+      expect(autocountFacade.reviewPanelData()).toBe(data);
+    });
+  });
+
+  describe('clearReviewPanelTemplate', () => {
+    it('should set reviewPanelData to null', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const data: AutocountReviewPanelData = {
+        templateRef: null,
+        onDrawAndClose: jest.fn(),
+        onDrawAndContinue: jest.fn(),
+      };
+      autocountFacade.registerReviewPanelTemplate(data);
+
+      autocountFacade.clearReviewPanelTemplate();
+
+      expect(autocountFacade.reviewPanelData()).toBeNull();
     });
   });
 });

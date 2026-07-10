@@ -1,0 +1,31 @@
+@if (overflowCount() > 0) {
+  <span class="material-overflow-wrap" [class.compact]="compact()">
+    <span
+      #trigger
+      class="material-overflow-chip"
+      tabindex="0"
+      [attr.aria-label]="overflowAriaLabel()"
+      (mouseenter)="onTriggerEnter()"
+      (mouseleave)="onTriggerLeave()"
+      (focusin)="onTriggerEnter()"
+      (focusout)="onTriggerLeave()"
+    >
+      +{{ overflowCount() }}
+    </span>
+  </span>
+}
+
+<ng-template #dropdownTpl>
+  <div
+    class="material-overflow-dropdown"
+    role="tooltip"
+    [class.compact]="compact()"
+    [attr.aria-label]="overflowAriaLabel()"
+    (mouseenter)="onOverlayEnter()"
+    (mouseleave)="onOverlayLeave()"
+  >
+    @for (material of overflowMaterials(); track material) {
+      <span class="material-tag" [attr.data-material]="material.toLowerCase()">{{ material }}</span>
+    }
+  </div>
+</ng-template>

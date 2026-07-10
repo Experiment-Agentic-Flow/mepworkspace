@@ -1,15 +1,23 @@
 import { Injectable } from '@angular/core';
-import { CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import {
   Assembly,
-  AssemblyItem,
-  NewAssemblyComponent,
-  AssemblyDefinition,
   AssemblyComponentDefinition,
+  AssemblyDefinition,
+  AssemblyItem,
   AssemblyView,
   AssemblyViewComponent,
+  SpecializedCategory,
+  SpecializedStageItem,
+  SpecializedItemContentType,
+  NewAssemblyComponent,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import {
+  ContentList,
+  ContentListItem,
+  MeasureType,
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
 
@@ -91,7 +99,7 @@ export class AssemblyMapperService {
       size: lineItem.sizeString,
       totalQuantity: lineItem.quantity,
       unitPrice: lineItem.unitPrice,
-      netPrice: lineItem.netPrice
+      netPrice: lineItem.netPrice,
     };
 
     return assemblyItem;
@@ -419,5 +427,36 @@ export class AssemblyMapperService {
     return assemblyView.components.map((component) =>
       this.mapAssemblyViewComponentToEstimateLineItem(assemblyView, component)
     );
+  }
+
+  mapContentListItemToSpecializedStageItem(item: ContentListItem, listId?: string): SpecializedStageItem {
+    return {
+      id: item.id,
+      contentType: SpecializedItemContentType.Item,
+      description: item.description,
+      category: item.itemProps?.itemCategory as SpecializedCategory,
+      itemId: item.sourceIdentifier,
+      listId: listId,
+    };
+  }
+
+  mapLengthCountAssemblyDetailToSpecializedStageAssembly(assembly: LengthCountAssemblyDetail, listId?: string): SpecializedStageItem {
+    return {
+      id: assembly.assemblyId,
+      contentType: SpecializedItemContentType.Assembly,
+      description: assembly.name,
+      category: assembly.assemblyCategory as SpecializedCategory,
+      listId: listId,
+    };
+  }
+
+  mapContentListToSpecializedStageList(list: ContentList, listId?: string): SpecializedStageItem {
+    return {
+      id: list.id,
+      contentType: SpecializedItemContentType.List,
+      description: list.description,
+      category: AssemblyCategory.SpecializedWiring as SpecializedCategory,
+      listId: listId,
+    };
   }
 }

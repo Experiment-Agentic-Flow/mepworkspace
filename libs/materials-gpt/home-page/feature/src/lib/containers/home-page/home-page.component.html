@@ -3,8 +3,5 @@
   <div class="chat-iframe-container">
     <div [mepSpinner]="loading" mepSpinnerSize="large"></div>
     <iframe #chatIframe [src]="iframeUrl" width="100%" height="100%" style="border: none" title="Agentic Chat"></iframe>
-    <!-- <div *ngIf="!loading" class="context-filters-container">
-    <mep-context-filters (contextSelected)="setContext($event)"></mep-context-filters>
-  </div>  -->
   </div>
 </div>

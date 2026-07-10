@@ -5,7 +5,7 @@ import { BehaviorSubject, combineLatest, take } from 'rxjs';
 
 import * as FileProcessingActions from './file-processing.actions';
 import * as FileProcessingSelectors from './file-processing.selectors';
-import { FileMetadata, MappingField } from '@hcworkspace/building-materials/file-processing/model';
+import { FileMetadata, MappingField, FileCalculation } from '@hcworkspace/building-materials/file-processing/model';
 
 @Injectable()
 export class FileProcessingFacade {
@@ -22,6 +22,8 @@ export class FileProcessingFacade {
   fileProcessingJob$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJob));
   calculations$ = this.store.pipe(select(FileProcessingSelectors.selectCalculationsWithPk));
   primaryKeyTargetFields$ = this.store.pipe(select(FileProcessingSelectors.selectPrimaryKeyTargetFields));
+  addedCalculationRows$ = this.store.pipe(select(FileProcessingSelectors.selectAddedCalculationRows));
+  dismissedCalculationFields$ = this.store.pipe(select(FileProcessingSelectors.selectDismissedCalculationFields));
   comparisonResults$ = this.store.pipe(select(FileProcessingSelectors.selectComparisonResults));
 
   uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
@@ -32,6 +34,7 @@ export class FileProcessingFacade {
   mappingStatusCounts$ = this.store.pipe(select(FileProcessingSelectors.selectMappingStatusCounts));
   unmappedRequiredFields$ = this.store.pipe(select(FileProcessingSelectors.selectUnmappedRequiredFields));
   hasMappingChanged$ = this.store.pipe(select(FileProcessingSelectors.selectHasMappingChanged));
+  hasBusinessRulesChanged$ = this.store.pipe(select(FileProcessingSelectors.selectHasBusinessRulesChanged));
   getTargetFieldsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getTargetFieldsSuccess));
   getTargetFieldsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getTargetFieldsFailure));
   getFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getFileMappingSuccess));
@@ -42,12 +45,10 @@ export class FileProcessingFacade {
   confirmSaveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingFailure));
   getCalculationsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationsSuccess));
   getCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationsFailure));
-  saveAndConfirmCalculationsSuccess$ = this.actions$.pipe(
-    ofType(FileProcessingActions.saveAndConfirmCalculationsSuccess)
-  );
-  saveAndConfirmCalculationsFailure$ = this.actions$.pipe(
-    ofType(FileProcessingActions.saveAndConfirmCalculationsFailure)
-  );
+  saveCalculationsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.saveCalculationsSuccess));
+  saveCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.saveCalculationsFailure));
+  confirmCalculationsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsSuccess));
+  confirmCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsFailure));
   getComparisonResultsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsSuccess));
   getComparisonResultsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsFailure));
   confirmTransformationSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationSuccess));
@@ -62,6 +63,9 @@ export class FileProcessingFacade {
   );
   downloadRawFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.downloadRawFileSuccess));
   downloadRawFileFailure$ = this.actions$.pipe(ofType(FileProcessingActions.downloadRawFileFailure));
+  calculationChanges$ = this.store.pipe(select(FileProcessingSelectors.selectCalculationChanges));
+  getCalculationChangesSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationChangesSuccess));
+  getCalculationChangesFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationChangesFailure));
 
   private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
   readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
@@ -153,14 +157,37 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.togglePrimaryKeyTargetField({ targetField }));
   }
 
-  saveAndConfirmCalculations(fileId: string): void {
-    combineLatest([this.store.pipe(select(FileProcessingSelectors.selectCalculations)), this.primaryKeyTargetFields$])
+  addCalculationRow(calculation: FileCalculation): void {
+    this.store.dispatch(FileProcessingActions.addCalculationRow({ calculation }));
+  }
+
+  removeCalculationRow(targetField: string): void {
+    this.store.dispatch(FileProcessingActions.removeCalculationRow({ targetField }));
+  }
+
+  saveCalculations(fileId: string, excludedFields: string[] = []): void {
+    combineLatest([
+      this.store.pipe(select(FileProcessingSelectors.selectCalculations)),
+      this.store.pipe(select(FileProcessingSelectors.selectAddedCalculationRows)),
+      this.primaryKeyTargetFields$,
+    ])
       .pipe(take(1))
-      .subscribe(([calculations, primaryKeyTargetFields]) => {
+      .subscribe(([calculations, addedRows, primaryKeyTargetFields]) => {
+        const allCalculations = [...calculations, ...addedRows];
+        const filteredCalculations = allCalculations.filter((c) => !excludedFields.includes(c.targetField));
+        const filteredPrimaryKeyFields = primaryKeyTargetFields.filter((f) => !excludedFields.includes(f));
         this.store.dispatch(
-          FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields })
+          FileProcessingActions.saveCalculations({
+            fileId,
+            calculations: filteredCalculations,
+            primaryKeyTargetFields: filteredPrimaryKeyFields,
+          })
         );
       });
+  }
+
+  confirmCalculations(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.confirmCalculations({ fileId }));
   }
 
   loadComparisonResults(fileId: string, pageNumber: number, pageSize: number, status?: string): void {
@@ -181,5 +208,9 @@ export class FileProcessingFacade {
 
   downloadRawFile(fileId: string): void {
     this.store.dispatch(FileProcessingActions.downloadRawFile({ fileId }));
+  }
+
+  getCalculationChanges(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getCalculationChanges({ fileId }));
   }
 }

@@ -13,6 +13,7 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  fab3dRemoteEntry: 'https://dev-fabshop3d.mepdevelopment.net/mf-manifest.json',
   agenticPlatformAgentId: 'b2254a00-4375-41e7-ae13-a0ca29f58cdb', // TAS stage agent — TAS dev is unstable, stage used for all envs
   agenticPlatformEnvironment: 'stage',
   agenticPlatformEnableLocalUiTools: false,

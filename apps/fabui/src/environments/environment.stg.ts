@@ -13,6 +13,7 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  fab3dRemoteEntry: 'https://dev-fabshop3d.mepdevelopment.net/mf-manifest.json',
   agenticPlatformAgentId: 'b2254a00-4375-41e7-ae13-a0ca29f58cdb',
   agenticPlatformEnvironment: 'stage',
   agenticPlatformEnableLocalUiTools: false,

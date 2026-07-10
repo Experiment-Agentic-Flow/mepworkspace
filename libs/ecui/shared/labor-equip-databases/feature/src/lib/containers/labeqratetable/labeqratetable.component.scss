@@ -53,6 +53,52 @@
   top: 8px;
 }
 
+.toolbar-row {
+  border: 0.5px solid #E2E2E7;
+}
+
+.percent-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 6px;
+  margin-right: 12px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.percent-toggle-label {
+  flex-shrink: 0;
+  color: #6A6976;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.percent-toggle-option {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.percent-toggle-option input {
+  margin: 0;
+  accent-color: #0063A3;
+}
+
+.percent-toggle-option label {
+  margin-left: 0;
+  margin-bottom: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  color: #6A6976;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
 .header-row {
   background-color: #F1F1F6;
   height: 48px;

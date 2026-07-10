@@ -1,12 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BusinessRulesConfigurationStepComponent } from './business-rules-configuration-step.component';
-import { DATA_TYPE_LABELS, FileCalculation, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  CalculationChangesResponse,
+  DATA_TYPE_LABELS,
+  FileCalculation,
+  ToastNotificationType,
+} from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { EMPTY, Observable, Subject, of } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { FileProcessingPermissionService } from '../../services/file-processing-permission.service';
+import { FileProcessingStepStateService } from '../../services/file-processing-step-state.service';
+import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 
 describe('BusinessRulesConfigurationStepComponent', () => {
   let component: BusinessRulesConfigurationStepComponent;
@@ -67,34 +75,66 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   async function setupComponent(
     calculations: CalcWithPk[] | null = mockCalculations,
     overrides?: {
-      saveAndConfirmCalculationsSuccess$?: Subject<void>;
-      saveAndConfirmCalculationsFailure$?: Subject<{ error: string }>;
       getCalculationsSuccess$?: Subject<void>;
       getCalculationsFailure$?: Subject<void>;
+      getCalculationChangesSuccess$?: Subject<{ changes: CalculationChangesResponse }>;
+      getCalculationChangesFailure$?: Subject<{ error: string }>;
+      confirmCalculationsSuccess$?: Subject<void>;
+      confirmCalculationsFailure$?: Subject<{ error: string }>;
+      calculationChanges$?: Observable<CalculationChangesResponse | null>;
       primaryKeyTargetFields$?: Observable<string[]>;
-      targetFields$?: Observable<{ name: string }[]>;
+      targetFields$?: Observable<{ name: string; dataType?: string }[]>;
       fileId?: string | null;
+      saveAndConfirmCalculationsFailure$?: Subject<{ error: string }>;
+      addedCalculationRows$?: Observable<FileCalculation[]>;
     }
   ) {
-    const saveAndConfirmCalculationsSuccess$ = overrides?.saveAndConfirmCalculationsSuccess$ ?? new Subject<void>();
-    const saveAndConfirmCalculationsFailure$ =
-      overrides?.saveAndConfirmCalculationsFailure$ ?? new Subject<{ error: string }>();
     const getCalculationsSuccess$ = overrides?.getCalculationsSuccess$ ?? new Subject<void>();
     const getCalculationsFailure$ = overrides?.getCalculationsFailure$ ?? new Subject<void>();
+    const getCalculationChangesSuccess$ =
+      overrides?.getCalculationChangesSuccess$ ?? new Subject<{ changes: CalculationChangesResponse }>();
+    const getCalculationChangesFailure$ = overrides?.getCalculationChangesFailure$ ?? new Subject<{ error: string }>();
+    const confirmCalculationsSuccess$ = overrides?.confirmCalculationsSuccess$ ?? new Subject<void>();
+    const saveAndConfirmCalculationsFailure$ = overrides?.saveAndConfirmCalculationsFailure$ ?? new Subject<{ error: string }>();
+    const confirmCalculationsFailure$ = overrides?.confirmCalculationsFailure$ ?? new Subject<{ error: string }>();
     const fileId = overrides?.fileId !== undefined ? overrides.fileId : 'test-file-id';
     const mockFacade = {
       calculations$: of(calculations),
       getCalculations: jest.fn(),
-      saveAndConfirmCalculations: jest.fn(),
       togglePrimaryKey: jest.fn(),
-      saveAndConfirmCalculationsSuccess$: saveAndConfirmCalculationsSuccess$.asObservable(),
-      saveAndConfirmCalculationsFailure$: saveAndConfirmCalculationsFailure$.asObservable(),
       getCalculationsSuccess$: getCalculationsSuccess$.asObservable() as any,
       getCalculationsFailure$: getCalculationsFailure$.asObservable() as any,
+      getCalculationChanges: jest.fn(),
+      getCalculationChangesSuccess$: getCalculationChangesSuccess$.asObservable(),
+      getCalculationChangesFailure$: getCalculationChangesFailure$.asObservable(),
+      confirmCalculationsSuccess$: confirmCalculationsSuccess$.asObservable(),
+      confirmCalculationsFailure$: confirmCalculationsFailure$.asObservable(),
+      calculationChanges$:
+        overrides?.calculationChanges$ ??
+        of({
+          hasChanges: false,
+          fileId: '',
+          primaryKeyChanges: [],
+          mappingChanges: [],
+          calculationChanges: [],
+        }),
       primaryKeyTargetFields$: overrides?.primaryKeyTargetFields$ ?? of([]),
       targetFields$: overrides?.targetFields$ ?? of([]),
       setPendingCalculationFields: jest.fn(),
       getTargetFields: jest.fn(),
+      fileProcessingJob$: of(null),
+      addedCalculationRows$: overrides?.addedCalculationRows$ ?? of([]),
+      dismissedCalculationFields$: of([]),
+      saveAndConfirmCalculations: jest.fn(),
+      saveAndConfirmCalculationsSuccess$: EMPTY,
+      saveAndConfirmCalculationsFailure$: saveAndConfirmCalculationsFailure$.asObservable(),
+      saveCalculationsFailure$: EMPTY,
+      saveCalculationsSuccess$: EMPTY,
+      hasBusinessRulesChanged$: of(false),
+      addCalculationRow: jest.fn(),
+      removeCalculationRow: jest.fn(),
+      saveCalculations: jest.fn(),
+      confirmCalculations: jest.fn(),
     } as unknown as jest.Mocked<FileProcessingFacade>;
 
     TestBed.resetTestingModule();
@@ -117,6 +157,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         StepStrategyRegistryService,
         FileProcessingStepLoadingService,
         FileProcessingToastService,
+        { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+        { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+        { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
       ],
     }).compileComponents();
 
@@ -128,10 +171,13 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       fixture: testFixture,
       component: testComponent,
       mockFacade,
-      saveAndConfirmCalculationsSuccess$,
-      saveAndConfirmCalculationsFailure$,
       getCalculationsSuccess$,
       getCalculationsFailure$,
+      getCalculationChangesSuccess$,
+      getCalculationChangesFailure$,
+      confirmCalculationsSuccess$,
+      confirmCalculationsFailure$,
+      saveAndConfirmCalculationsFailure$,
     };
   }
 
@@ -274,18 +320,19 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       expect(c.isContinueDisabled()).toBe(true);
     });
 
-    it('should have isContinueDisabled as false when at least one PK field is selected', async () => {
-      const { component: c } = await setupComponent(mockCalculations, {
-        primaryKeyTargetFields$: of(['GTIN']),
-      });
+    it('should have isContinueDisabled as false when at least one PK field is selected and no pending rows', async () => {
+      const { component: c } = await setupComponent(
+        [{ targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false }],
+        { primaryKeyTargetFields$: of(['COMPLETE']) }
+      );
 
       expect(c.isContinueDisabled()).toBe(false);
     });
 
-    it('should have hasDraftSave as false', async () => {
+    it('should have hasDraftSave as true', async () => {
       const { component: c } = await setupComponent();
 
-      expect(c.hasDraftSave()).toBe(false);
+      expect(c.hasDraftSave()).toBe(true);
     });
 
     it('should have collapsedSampleValues as empty object by default', async () => {
@@ -311,49 +358,24 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('onContinue()', () => {
-    it('should set isSaving to true and call saveAndConfirmCalculations with fileId', async () => {
+    it('should set isSaving to true and call saveCalculations with fileId', async () => {
       const { component: c, mockFacade } = await setupComponent();
 
       c.onContinue();
 
       expect(c.isSaving()).toBe(true);
-      expect(mockFacade.saveAndConfirmCalculations).toHaveBeenCalledWith('test-file-id');
+      expect(mockFacade.saveCalculations).toHaveBeenCalledWith('test-file-id', []);
     });
 
-    it('should not call saveAndConfirmCalculations when fileId is null', async () => {
+    it('should not set isSaving or call saveCalculations when fileId is null', async () => {
       const { component: c, mockFacade } = await setupComponent(mockCalculations, { fileId: null });
+
+      expect(c.isSaving()).toBe(false);
 
       c.onContinue();
 
-      expect(mockFacade.saveAndConfirmCalculations).not.toHaveBeenCalled();
       expect(c.isSaving()).toBe(false);
-    });
-  });
-
-  describe('saveAndConfirmCalculationsSuccess$ subscription', () => {
-    it('should set isSaving to false and notify registry when success emits', async () => {
-      const saveAndConfirmCalculationsSuccess$ = new Subject<void>();
-      const { component: c } = await setupComponent(mockCalculations, { saveAndConfirmCalculationsSuccess$ });
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      const notifySpy = jest.spyOn(registry, 'notifySuccess');
-      c.isSaving.set(true);
-
-      saveAndConfirmCalculationsSuccess$.next();
-
-      expect(c.isSaving()).toBe(false);
-      expect(notifySpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('saveAndConfirmCalculationsFailure$ subscription', () => {
-    it('should set isSaving to false when failure emits', async () => {
-      const saveAndConfirmCalculationsFailure$ = new Subject<{ error: string }>();
-      const { component: c } = await setupComponent(mockCalculations, { saveAndConfirmCalculationsFailure$ });
-      c.isSaving.set(true);
-
-      saveAndConfirmCalculationsFailure$.next({ error: 'test error' });
-
-      expect(c.isSaving()).toBe(false);
+      expect(mockFacade.saveCalculations).not.toHaveBeenCalled();
     });
   });
 
@@ -451,6 +473,81 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       expect(rows[0].targetField).toBe('GTIN');
       expect(rows[1].targetField).toBe('VENDOR_CATALOG_NO');
     });
+
+    it('should place the most recently assigned PK at the top of the PK group', async () => {
+      const calcs: CalcWithPk[] = [
+        { targetField: 'GTIN', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: true },
+        { targetField: 'UPC', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: true },
+        { targetField: 'Price', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ];
+
+      // GTIN was assigned first, UPC was assigned most recently (last in array = highest index)
+      const { component: c } = await setupComponent(calcs, {
+        primaryKeyTargetFields$: of(['GTIN', 'UPC']),
+      });
+      const rows = c.calculationRows();
+
+      expect(rows[0].targetField).toBe('UPC');
+      expect(rows[1].targetField).toBe('GTIN');
+      expect(rows[2].targetField).toBe('Price');
+    });
+  });
+
+  describe('calculationRows() — canTogglePk', () => {
+    it('should set canTogglePk to true for server rows that have source fields and primaryKeyEligible is true', async () => {
+      const { component: c } = await setupComponent(
+        [
+          {
+            targetField: 'GTIN',
+            dataType: 'string',
+            sourceFields: [{ name: 'UPC', sampleValues: [] }],
+            formula: null,
+            isPrimaryKey: false,
+          },
+        ],
+        { targetFields$: of([{ name: 'GTIN', dataType: 'string', required: false, primaryKeyEligible: true }]) }
+      );
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.canTogglePk).toBe(true);
+    });
+
+    it('should set canTogglePk to false for server rows that have source fields but primaryKeyEligible is false', async () => {
+      const { component: c } = await setupComponent(
+        [
+          {
+            targetField: 'GTIN',
+            dataType: 'string',
+            sourceFields: [{ name: 'UPC', sampleValues: [] }],
+            formula: null,
+            isPrimaryKey: false,
+          },
+        ],
+        { targetFields$: of([{ name: 'GTIN', dataType: 'string', required: false, primaryKeyEligible: false }]) }
+      );
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.canTogglePk).toBe(false);
+    });
+
+    it('should set canTogglePk to false for server rows with no source fields', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'EMPTY', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ]);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'EMPTY')!;
+      expect(row.canTogglePk).toBe(false);
+    });
+
+    it('should set canTogglePk to false for added rows', async () => {
+      const addedCalculationRows$ = of([
+        { targetField: 'NEW_FIELD', dataType: 'string', sourceFields: [], formula: null },
+      ] as FileCalculation[]);
+      const { component: c } = await setupComponent([], { addedCalculationRows$ });
+
+      const row = c.calculationRows().find((r) => r.targetField === 'NEW_FIELD')!;
+      expect(row.canTogglePk).toBe(false);
+    });
   });
 
   describe('isContinueDisabled() — pending rows', () => {
@@ -476,20 +573,23 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     });
 
     it('should be false when PK is assigned and no pending rows exist', async () => {
-      const { component: c } = await setupComponent(mockCalculations, {
-        primaryKeyTargetFields$: of(['GTIN']),
-      });
+      const { component: c } = await setupComponent(
+        [{ targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false }],
+        { primaryKeyTargetFields$: of(['COMPLETE']) }
+      );
 
       expect(c.pendingRows().length).toBe(0);
       expect(c.isContinueDisabled()).toBe(false);
     });
 
     it('should be true when an added row exists even when a PK is assigned', async () => {
-      const { component: c } = await setupComponent(mockCalculations, {
-        primaryKeyTargetFields$: of(['GTIN']),
-      });
-
-      c.addTargetField('NEW_FIELD');
+      const addedCalculationRows$ = of([
+        { targetField: 'NEW_FIELD', dataType: 'string', sourceFields: [], formula: null },
+      ] as FileCalculation[]);
+      const { component: c } = await setupComponent(
+        [{ targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false }],
+        { primaryKeyTargetFields$: of(['COMPLETE']), addedCalculationRows$ }
+      );
 
       expect(c.isContinueDisabled()).toBe(true);
     });
@@ -535,17 +635,26 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('pendingRows() and pendingCount()', () => {
-    it('should return empty array and zero count when no rows are pending or required', () => {
-      expect(component.pendingRows()).toEqual([]);
-      expect(component.pendingCount()).toBe(0);
+    it('should return empty array and zero count when no rows are pending or required', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
+      ]);
+      expect(c.pendingRows()).toEqual([]);
+      expect(c.pendingCount()).toBe(0);
     });
 
-    it('should include added rows with isPending true', () => {
-      component.addTargetField('NEW_TARGET');
+    it('should include added rows with isPending true', async () => {
+      const addedCalculationRows$ = of([
+        { targetField: 'NEW_TARGET', dataType: 'string', sourceFields: [], formula: null },
+      ] as FileCalculation[]);
+      const { component: c } = await setupComponent(
+        [{ targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false }],
+        { addedCalculationRows$ }
+      );
 
-      expect(component.pendingRows().length).toBe(1);
-      expect(component.pendingRows()[0].targetField).toBe('NEW_TARGET');
-      expect(component.pendingCount()).toBe(1);
+      expect(c.pendingRows().length).toBe(1);
+      expect(c.pendingRows()[0].targetField).toBe('NEW_TARGET');
+      expect(c.pendingCount()).toBe(1);
     });
 
     it('should include rows with multiple source fields and no formula as required rule', async () => {
@@ -575,54 +684,99 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('addTargetField()', () => {
-    it('should add a row with isPending true and isPrimaryKey false', () => {
-      component.addTargetField('NEW_FIELD');
+    it('should add a row with isPending true, isPrimaryKey false, and canTogglePk false', async () => {
+      const addedCalculationRows$ = of([
+        { targetField: 'NEW_FIELD', dataType: 'string', sourceFields: [], formula: null },
+      ] as FileCalculation[]);
+      const { component: c } = await setupComponent([], { addedCalculationRows$ });
 
-      const row = component.calculationRows().find((r) => r.targetField === 'NEW_FIELD');
+      const row = c.calculationRows().find((r) => r.targetField === 'NEW_FIELD');
       expect(row).toBeDefined();
       expect(row!.isPending).toBe(true);
       expect(row!.isPrimaryKey).toBe(false);
+      expect(row!.canTogglePk).toBe(false);
     });
 
-    it('should add multiple fields independently', () => {
-      component.addTargetField('FIELD_A');
-      component.addTargetField('FIELD_B');
+    it('should call addCalculationRow multiple times independently', async () => {
+      const { component: c, mockFacade } = await setupComponent();
+      c.addTargetField('FIELD_A');
+      c.addTargetField('FIELD_B');
 
-      const pendingRows = component.calculationRows().filter((r) => r.isPending);
-      expect(pendingRows.length).toBe(2);
+      expect(mockFacade.addCalculationRow).toHaveBeenCalledTimes(2);
     });
 
-    it('should set empty sourceFields, empty dataType, and null formula on the added row', () => {
-      component.addTargetField('FRESH_FIELD');
+    it('should call addCalculationRow with empty sourceFields and null formula', async () => {
+      const targetFieldsList = [{ name: 'FRESH_FIELD', dataType: '' }];
+      const { component: c, mockFacade } = await setupComponent(mockCalculations, {
+        targetFields$: of(targetFieldsList),
+      });
 
-      const row = component.calculationRows().find((r) => r.targetField === 'FRESH_FIELD')!;
-      expect(row.sourceFields).toEqual([]);
-      expect(row.dataType).toBe('');
-      expect(row.formula).toBeNull();
+      c.addTargetField('FRESH_FIELD');
+
+      expect(mockFacade.addCalculationRow).toHaveBeenCalledWith({
+        targetField: 'FRESH_FIELD',
+        dataType: '',
+        sourceFields: [],
+        formula: null,
+      });
+    });
+
+    it('should populate dataType from targetFields when field is found', async () => {
+      const { component: c, mockFacade } = await setupComponent([], {
+        targetFields$: of([{ name: 'FIELD_WITH_TYPE', dataType: 'number' }] as { name: string; dataType?: string }[]),
+      });
+
+      c.addTargetField('FIELD_WITH_TYPE');
+
+      expect(mockFacade.addCalculationRow).toHaveBeenCalledWith({
+        targetField: 'FIELD_WITH_TYPE',
+        dataType: 'number',
+        sourceFields: [],
+        formula: null,
+      });
+    });
+
+    it('should set empty dataType when field is not found in targetFields', async () => {
+      const { component: c, mockFacade } = await setupComponent([], {
+        targetFields$: of([{ name: 'OTHER_FIELD', dataType: 'string' }] as { name: string; dataType?: string }[]),
+      });
+
+      c.addTargetField('NOT_IN_TARGET_FIELDS');
+
+      expect(mockFacade.addCalculationRow).toHaveBeenCalledWith({
+        targetField: 'NOT_IN_TARGET_FIELDS',
+        dataType: '',
+        sourceFields: [],
+        formula: null,
+      });
     });
   });
 
-  describe('deleteAddedRow()', () => {
-    it('should remove the added row from calculationRows', () => {
-      component.addTargetField('TO_DELETE');
+  describe('deleteRow()', () => {
+    it('should call removeCalculationRow for pending row', async () => {
+      const { component: c, mockFacade } = await setupComponent();
 
-      component.deleteAddedRow('TO_DELETE');
+      c.deleteRow({ targetField: 'TO_DELETE', isPending: true });
 
-      expect(component.calculationRows().find((r) => r.targetField === 'TO_DELETE')).toBeUndefined();
+      expect(mockFacade.removeCalculationRow).toHaveBeenCalledWith('TO_DELETE');
     });
 
-    it('should not affect server-side rows', () => {
-      component.deleteAddedRow('GTIN');
+    it('should call removeCalculationRow for server-side row', async () => {
+      const { component: c, mockFacade } = await setupComponent([
+        { targetField: 'SERVER_ROW', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ]);
 
-      expect(component.calculationRows().find((r) => r.targetField === 'GTIN')).toBeDefined();
+      c.deleteRow({ targetField: 'SERVER_ROW', isPending: false });
+
+      expect(mockFacade.removeCalculationRow).toHaveBeenCalledWith('SERVER_ROW');
     });
 
-    it('should show a success toast with the field name and removal message', () => {
+    it('should show a success toast with the field name and removal message', async () => {
+      const { component: c } = await setupComponent();
       const toastService = TestBed.inject(FileProcessingToastService);
       const showSpy = jest.spyOn(toastService, 'show');
-      component.addTargetField('TO_DELETE');
 
-      component.deleteAddedRow('TO_DELETE');
+      c.deleteRow({ targetField: 'TO_DELETE', isPending: true });
 
       expect(showSpy).toHaveBeenCalledWith({
         fieldName: 'TO_DELETE',
@@ -633,139 +787,48 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('deleteRequiredRow()', () => {
-    it('should hide the server row from calculationRows', async () => {
-      const { component: c } = await setupComponent([
+    it('should call removeCalculationRow with the target field', async () => {
+      const { component: c, mockFacade } = await setupComponent([
         { targetField: 'SERVER_ROW', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
       ]);
 
       c.deleteRequiredRow('SERVER_ROW');
 
-      expect(c.calculationRows().find((r) => r.targetField === 'SERVER_ROW')).toBeUndefined();
+      expect(mockFacade.removeCalculationRow).toHaveBeenCalledWith('SERVER_ROW');
     });
 
-    it('should not affect other server rows', async () => {
-      const { component: c } = await setupComponent([
+    it('should only call removeCalculationRow for the specified field', async () => {
+      const { component: c, mockFacade } = await setupComponent([
         { targetField: 'KEEP', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
         { targetField: 'REMOVE', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
       ]);
 
       c.deleteRequiredRow('REMOVE');
 
-      expect(c.calculationRows().find((r) => r.targetField === 'KEEP')).toBeDefined();
-      expect(c.calculationRows().find((r) => r.targetField === 'REMOVE')).toBeUndefined();
-    });
-  });
-
-  describe('requestDeleteRequiredRow()', () => {
-    it('should set fieldPendingDelete to the targetField', () => {
-      const mockEvent = {
-        target: document.createElement('div'),
-        clientX: 200,
-        clientY: 300,
-      } as unknown as MouseEvent;
-
-      component.requestDeleteRequiredRow('GTIN', mockEvent);
-
-      expect(component.fieldPendingDelete()).toBe('GTIN');
-    });
-
-    it('should compute numeric top and left values for popupPosition', () => {
-      const mockEvent = {
-        target: document.createElement('div'),
-        clientX: 200,
-        clientY: 300,
-      } as unknown as MouseEvent;
-
-      component.requestDeleteRequiredRow('GTIN', mockEvent);
-
-      const pos = component.popupPosition();
-      expect(typeof pos.top).toBe('number');
-      expect(typeof pos.left).toBe('number');
-    });
-
-    it('should position popup above and left when there is not enough space below or to the right', () => {
-      const originalInnerHeight = window.innerHeight;
-      const originalInnerWidth = window.innerWidth;
-      try {
-        Object.defineProperty(window, 'innerHeight', { configurable: true, value: 500 });
-        Object.defineProperty(window, 'innerWidth', { configurable: true, value: 700 });
-
-        const btn = document.createElement('button');
-        btn.className = 'row-delete-btn';
-        jest.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
-          top: 420,
-          bottom: 440,
-          left: 500,
-          right: 520,
-          width: 20,
-          height: 20,
-          x: 500,
-          y: 420,
-          toJSON: jest.fn(),
-        });
-        const mockEvent = { target: btn, clientX: 520, clientY: 440 } as unknown as MouseEvent;
-
-        component.requestDeleteRequiredRow('GTIN', mockEvent);
-
-        expect(component.popupPosition()).toEqual({ top: 256, left: 133 });
-      } finally {
-        Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalInnerHeight });
-        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
-      }
-    });
-
-    it('should use getBoundingClientRect when target has .row-delete-btn class', () => {
-      const btn = document.createElement('button');
-      btn.className = 'row-delete-btn';
-      jest.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
-        top: 400, bottom: 420, left: 600, right: 640, width: 40, height: 20, x: 600, y: 400, toJSON: jest.fn(),
-      });
-      const mockEvent = { target: btn, clientX: 620, clientY: 410 } as unknown as MouseEvent;
-
-      component.requestDeleteRequiredRow('VENDOR_CATALOG_NO', mockEvent);
-
-      expect(component.fieldPendingDelete()).toBe('VENDOR_CATALOG_NO');
-      const pos = component.popupPosition();
-      expect(typeof pos.top).toBe('number');
-      expect(typeof pos.left).toBe('number');
-    });
-  });
-
-  describe('onWindowScroll()', () => {
-    it('should clear fieldPendingDelete when it is set', () => {
-      component.fieldPendingDelete.set('GTIN');
-
-      component.onWindowScroll();
-
-      expect(component.fieldPendingDelete()).toBeNull();
-    });
-
-    it('should not throw when fieldPendingDelete is already null', () => {
-      component.fieldPendingDelete.set(null);
-
-      expect(() => component.onWindowScroll()).not.toThrow();
-      expect(component.fieldPendingDelete()).toBeNull();
+      expect(mockFacade.removeCalculationRow).toHaveBeenCalledWith('REMOVE');
+      expect(mockFacade.removeCalculationRow).not.toHaveBeenCalledWith('KEEP');
     });
   });
 
   describe('confirmDeleteRequiredRow()', () => {
-    it('should dismiss the server row from calculationRows', async () => {
-      const { component: c } = await setupComponent([
-        { targetField: 'SERVER_ROW', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+    it('should call removeCalculationRow with the target field', async () => {
+      const { component: c, mockFacade } = await setupComponent([
+        { targetField: 'SERVER_ROW', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
       ]);
-      c.fieldPendingDelete.set('SERVER_ROW');
 
-      c.confirmDeleteRequiredRow();
+      c.confirmDeleteRequiredRow('SERVER_ROW');
 
-      expect(c.calculationRows().find((r) => r.targetField === 'SERVER_ROW')).toBeUndefined();
+      expect(mockFacade.removeCalculationRow).toHaveBeenCalledWith('SERVER_ROW');
     });
 
-    it('should show a success toast with fieldName and removal message', () => {
+    it('should show a success toast with fieldName and removal message', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'GTIN', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
+      ]);
       const toastService = TestBed.inject(FileProcessingToastService);
       const showSpy = jest.spyOn(toastService, 'show');
-      component.fieldPendingDelete.set('GTIN');
 
-      component.confirmDeleteRequiredRow();
+      c.confirmDeleteRequiredRow('GTIN');
 
       expect(showSpy).toHaveBeenCalledWith({
         fieldName: 'GTIN',
@@ -774,62 +837,93 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       });
     });
 
-    it('should clear fieldPendingDelete after confirmation', () => {
-      component.fieldPendingDelete.set('GTIN');
+    it('should close the dropdown menu by setting menuVisible to false', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'DROPDOWN_TEST', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
+      ]);
+      const mockDropdown = document.createElement('div') as unknown as HTMLElement & { menuVisible: boolean };
+      mockDropdown.setAttribute('data-field', 'DROPDOWN_TEST');
+      mockDropdown.menuVisible = true;
+      jest.spyOn(document, 'querySelector').mockReturnValue(mockDropdown);
 
-      component.confirmDeleteRequiredRow();
+      c.confirmDeleteRequiredRow('DROPDOWN_TEST');
 
-      expect(component.fieldPendingDelete()).toBeNull();
+      expect(mockDropdown.menuVisible).toBe(false);
     });
 
-    it('should not show toast or remove rows when fieldPendingDelete is null', () => {
-      const toastService = TestBed.inject(FileProcessingToastService);
-      const showSpy = jest.spyOn(toastService, 'show');
-      component.fieldPendingDelete.set(null);
-
-      component.confirmDeleteRequiredRow();
-
-      expect(showSpy).not.toHaveBeenCalled();
+    afterEach(() => {
+      jest.restoreAllMocks();
     });
   });
 
   describe('cancelDeleteRequiredRow()', () => {
-    it('should clear fieldPendingDelete', () => {
-      component.fieldPendingDelete.set('GTIN');
+    it('should not throw when called with targetField', () => {
+      expect(() => component.cancelDeleteRequiredRow('GTIN')).not.toThrow();
+    });
 
-      component.cancelDeleteRequiredRow();
+    it('should close the dropdown menu by setting menuVisible to false', () => {
+      const mockDropdown = document.createElement('div') as unknown as HTMLElement & { menuVisible: boolean };
+      mockDropdown.setAttribute('data-field', 'CANCEL_TEST');
+      mockDropdown.menuVisible = true;
+      jest.spyOn(document, 'querySelector').mockReturnValue(mockDropdown);
 
-      expect(component.fieldPendingDelete()).toBeNull();
+      component.cancelDeleteRequiredRow('CANCEL_TEST');
+
+      expect(mockDropdown.menuVisible).toBe(false);
+    });
+
+    it('should not throw when dropdown is not found', () => {
+      jest.spyOn(document, 'querySelector').mockReturnValue(null);
+
+      expect(() => component.cancelDeleteRequiredRow('NON_EXISTENT')).not.toThrow();
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
     });
   });
 
-  describe('saveAndConfirmCalculationsFailure$ — error toast', () => {
+  describe('confirmCalculationsFailure$ — error toast', () => {
     it('should show an error toast with the failure message', async () => {
-      const saveAndConfirmCalculationsFailure$ = new Subject<{ error: string }>();
-      await setupComponent(mockCalculations, { saveAndConfirmCalculationsFailure$ });
+      const { confirmCalculationsFailure$ } = await setupComponent();
       const toastService = TestBed.inject(FileProcessingToastService);
       const showSpy = jest.spyOn(toastService, 'show');
 
-      saveAndConfirmCalculationsFailure$.next({ error: 'Server error' });
+      confirmCalculationsFailure$.next({ error: 'Server error' });
 
       expect(showSpy).toHaveBeenCalledWith({
         message: 'Server error',
         type: ToastNotificationType.Error,
       });
     });
+
+    it('should set isSaving to false on failure', async () => {
+      const { component: c, confirmCalculationsFailure$ } = await setupComponent();
+
+      c.onConfirmDictionaryUpdate();
+      expect(c.isSaving()).toBe(true);
+
+      confirmCalculationsFailure$.next({ error: 'Network error' });
+
+      expect(c.isSaving()).toBe(false);
+    });
   });
 
   describe('effect — setPendingCalculationFields', () => {
     it('should call setPendingCalculationFields with empty array on init when no pending rows', async () => {
-      const { mockFacade } = await setupComponent();
+      const { mockFacade } = await setupComponent([
+        { targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
+      ]);
 
       expect(mockFacade.setPendingCalculationFields).toHaveBeenCalledWith([]);
     });
 
-    it('should update setPendingCalculationFields with pending field names when a row is added', async () => {
-      const { component: c, fixture: f, mockFacade } = await setupComponent();
+    it('should update setPendingCalculationFields with pending field names when added rows exist', async () => {
+      const addedCalculationRows$ = of([
+        { targetField: 'PENDING_FIELD', dataType: 'string', sourceFields: [], formula: null },
+      ] as FileCalculation[]);
+      const { mockFacade, fixture: f } = await setupComponent([], { addedCalculationRows$ });
 
-      c.addTargetField('PENDING_FIELD');
       f.detectChanges();
 
       const calls = (mockFacade.setPendingCalculationFields as jest.Mock).mock.calls;
@@ -849,6 +943,1165 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       const { mockFacade } = await setupComponent(mockCalculations, { fileId: null });
 
       expect(mockFacade.getTargetFields).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getCalculationChangesSuccess$ — with changes', () => {
+    it('should set isSaving to false when changes are received', async () => {
+      const getCalculationChangesSuccess$ = new Subject<{ changes: CalculationChangesResponse }>();
+      const { component: c } = await setupComponent(mockCalculations, { getCalculationChangesSuccess$ });
+
+      c.onContinue();
+      expect(c.isSaving()).toBe(true);
+
+      getCalculationChangesSuccess$.next({
+        changes: {
+          hasChanges: true,
+          fileId: 'test-file-id',
+          primaryKeyChanges: [],
+          mappingChanges: [],
+          calculationChanges: [],
+        },
+      });
+
+      expect(c.isSaving()).toBe(false);
+    });
+
+    it('should open update dictionary modal when hasChanges is true', async () => {
+      const getCalculationChangesSuccess$ = new Subject<{ changes: CalculationChangesResponse }>();
+      const { component: c, fixture: f } = await setupComponent(mockCalculations, { getCalculationChangesSuccess$ });
+
+      const mockModal = { openModal: jest.fn() };
+      jest.spyOn(c, 'updateDictionaryModal').mockReturnValue(mockModal as any);
+
+      getCalculationChangesSuccess$.next({
+        changes: {
+          hasChanges: true,
+          fileId: 'test-file-id',
+          primaryKeyChanges: [{ previousPrimaryKeys: ['OldPK'], newPrimaryKey: ['NewPK'] }],
+          mappingChanges: [],
+          calculationChanges: [],
+        },
+      });
+
+      expect(mockModal.openModal).toHaveBeenCalled();
+    });
+
+    it('should proceed with save directly when hasChanges is false', async () => {
+      const getCalculationChangesSuccess$ = new Subject<{ changes: CalculationChangesResponse }>();
+      const { component: c, mockFacade } = await setupComponent(mockCalculations, { getCalculationChangesSuccess$ });
+
+      getCalculationChangesSuccess$.next({
+        changes: {
+          hasChanges: false,
+          fileId: 'test-file-id',
+          primaryKeyChanges: [],
+          mappingChanges: [],
+          calculationChanges: [],
+        },
+      });
+
+      expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('test-file-id');
+    });
+  });
+
+  describe('getCalculationChangesFailure$ — error toast', () => {
+    it('should show an error toast with the failure message', async () => {
+      const getCalculationChangesFailure$ = new Subject<{ error: string }>();
+      await setupComponent(mockCalculations, { getCalculationChangesFailure$ });
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showSpy = jest.spyOn(toastService, 'show');
+
+      getCalculationChangesFailure$.next({ error: 'Failed to get calculation changes' });
+
+      expect(showSpy).toHaveBeenCalledWith({
+        message: 'Failed to get calculation changes',
+        type: ToastNotificationType.Error,
+      });
+    });
+
+    it('should set isSaving to false on failure', async () => {
+      const getCalculationChangesFailure$ = new Subject<{ error: string }>();
+      const { component: c } = await setupComponent(mockCalculations, { getCalculationChangesFailure$ });
+
+      c.onContinue();
+      expect(c.isSaving()).toBe(true);
+
+      getCalculationChangesFailure$.next({ error: 'Network error' });
+
+      expect(c.isSaving()).toBe(false);
+    });
+  });
+
+  describe('onConfirmDictionaryUpdate()', () => {
+    it('should call confirmCalculations with fileId', async () => {
+      const { component: c, mockFacade } = await setupComponent();
+
+      c.onConfirmDictionaryUpdate();
+
+      expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('test-file-id');
+    });
+
+    it('should set isSaving to true when proceeding with save', async () => {
+      const { component: c } = await setupComponent();
+
+      c.onConfirmDictionaryUpdate();
+
+      expect(c.isSaving()).toBe(true);
+    });
+
+    it('should call confirmCalculations after deleting a row', async () => {
+      const { component: c, mockFacade } = await setupComponent();
+
+      c.deleteRow({ targetField: 'GTIN', isPending: false });
+      c.onConfirmDictionaryUpdate();
+
+      expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('test-file-id');
+    });
+
+    it('should not call confirmCalculations or set isSaving when fileId is null', async () => {
+      const { component: c, mockFacade } = await setupComponent(mockCalculations, { fileId: null });
+
+      expect(c.isSaving()).toBe(false);
+
+      c.onConfirmDictionaryUpdate();
+
+      expect(c.isSaving()).toBe(false);
+      expect(mockFacade.confirmCalculations).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('needsBusinessRule and isRequiredRule flags', () => {
+    it('should set needsBusinessRule to true for single source field without formula', async () => {
+      const calcWithSingleSource: CalcWithPk[] = [
+        {
+          targetField: 'SINGLE_SOURCE',
+          dataType: 'string',
+          sourceFields: [{ name: 'Field1', sampleValues: ['a', 'b'] }],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSingleSource);
+      const row = c.calculationRows().find((r) => r.targetField === 'SINGLE_SOURCE')!;
+
+      expect(row.needsBusinessRule).toBe(true);
+    });
+
+    it('should set isRequiredRule to false for single source field without formula', async () => {
+      const calcWithSingleSource: CalcWithPk[] = [
+        {
+          targetField: 'SINGLE_SOURCE',
+          dataType: 'string',
+          sourceFields: [{ name: 'Field1', sampleValues: ['a', 'b'] }],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSingleSource);
+      const row = c.calculationRows().find((r) => r.targetField === 'SINGLE_SOURCE')!;
+
+      expect(row.isRequiredRule).toBe(false);
+    });
+
+    it('should set needsBusinessRule to true for multiple source fields without formula', async () => {
+      const calcWithMultipleSources: CalcWithPk[] = [
+        {
+          targetField: 'MULTI_SOURCE',
+          dataType: 'string',
+          sourceFields: [
+            { name: 'Field1', sampleValues: ['a'] },
+            { name: 'Field2', sampleValues: ['b'] },
+          ],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithMultipleSources);
+      const row = c.calculationRows().find((r) => r.targetField === 'MULTI_SOURCE')!;
+
+      expect(row.needsBusinessRule).toBe(true);
+    });
+
+    it('should set isRequiredRule to true for multiple source fields without formula', async () => {
+      const calcWithMultipleSources: CalcWithPk[] = [
+        {
+          targetField: 'MULTI_SOURCE',
+          dataType: 'string',
+          sourceFields: [
+            { name: 'Field1', sampleValues: ['a'] },
+            { name: 'Field2', sampleValues: ['b'] },
+          ],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithMultipleSources);
+      const row = c.calculationRows().find((r) => r.targetField === 'MULTI_SOURCE')!;
+
+      expect(row.isRequiredRule).toBe(true);
+    });
+
+    it('should set needsBusinessRule to false when formula exists', async () => {
+      const calcWithFormula: CalcWithPk[] = [
+        {
+          targetField: 'WITH_FORMULA',
+          dataType: 'string',
+          sourceFields: [{ name: 'Field1', sampleValues: ['a'] }],
+          formula: 'TRIM(Field1)',
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithFormula);
+      const row = c.calculationRows().find((r) => r.targetField === 'WITH_FORMULA')!;
+
+      expect(row.needsBusinessRule).toBe(false);
+    });
+
+    it('should set isRequiredRule to false when formula exists even with multiple sources', async () => {
+      const calcWithFormula: CalcWithPk[] = [
+        {
+          targetField: 'MULTI_WITH_FORMULA',
+          dataType: 'string',
+          sourceFields: [
+            { name: 'Field1', sampleValues: ['a'] },
+            { name: 'Field2', sampleValues: ['b'] },
+          ],
+          formula: 'CONCAT(Field1, Field2)',
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithFormula);
+      const row = c.calculationRows().find((r) => r.targetField === 'MULTI_WITH_FORMULA')!;
+
+      expect(row.isRequiredRule).toBe(false);
+    });
+
+    it('should set needsBusinessRule to false when no source fields', async () => {
+      const calcWithNoSource: CalcWithPk[] = [
+        {
+          targetField: 'NO_SOURCE',
+          dataType: 'string',
+          sourceFields: [],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithNoSource);
+      const row = c.calculationRows().find((r) => r.targetField === 'NO_SOURCE')!;
+
+      expect(row.needsBusinessRule).toBe(false);
+    });
+
+    it('should call addCalculationRow with correct params when addTargetField is called', async () => {
+      const targetFieldsList = [{ name: 'NEW_FIELD', dataType: 'string' }];
+      const { component: c, mockFacade } = await setupComponent(mockCalculations, {
+        targetFields$: of(targetFieldsList),
+      });
+
+      c.addTargetField('NEW_FIELD');
+
+      expect(mockFacade.addCalculationRow).toHaveBeenCalledWith({
+        targetField: 'NEW_FIELD',
+        dataType: 'string',
+        sourceFields: [],
+        formula: null,
+      });
+    });
+
+    it('should not include single-source rows without formula in pendingRows', async () => {
+      const calcWithSingleSource: CalcWithPk[] = [
+        {
+          targetField: 'SINGLE_SOURCE',
+          dataType: 'string',
+          sourceFields: [{ name: 'Field1', sampleValues: ['a'] }],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSingleSource);
+
+      const pendingTargetFields = c.pendingRows().map((r) => r.targetField);
+      expect(pendingTargetFields).not.toContain('SINGLE_SOURCE');
+    });
+
+    it('should include multi-source rows without formula in pendingRows', async () => {
+      const calcWithMultipleSources: CalcWithPk[] = [
+        {
+          targetField: 'MULTI_SOURCE',
+          dataType: 'string',
+          sourceFields: [
+            { name: 'Field1', sampleValues: ['a'] },
+            { name: 'Field2', sampleValues: ['b'] },
+          ],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithMultipleSources);
+
+      const pendingTargetFields = c.pendingRows().map((r) => r.targetField);
+      expect(pendingTargetFields).toContain('MULTI_SOURCE');
+    });
+  });
+
+  describe('canDelete and requiresDeleteConfirmation flags', () => {
+    it('should set canDelete to true when no source fields', async () => {
+      const calcNoSource: CalcWithPk[] = [
+        { targetField: 'NO_SOURCE', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ];
+      const { component: c } = await setupComponent(calcNoSource);
+      const row = c.calculationRows().find((r) => r.targetField === 'NO_SOURCE')!;
+
+      expect(row.canDelete).toBe(true);
+    });
+
+    it('should set canDelete to false when source fields exist', async () => {
+      const calcWithSource: CalcWithPk[] = [
+        {
+          targetField: 'WITH_SOURCE',
+          dataType: 'string',
+          sourceFields: [{ name: 'Field1', sampleValues: ['a'] }],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSource);
+      const row = c.calculationRows().find((r) => r.targetField === 'WITH_SOURCE')!;
+
+      expect(row.canDelete).toBe(false);
+    });
+
+    it('should set requiresDeleteConfirmation to true when no source but has formula', async () => {
+      const calcNoSourceWithFormula: CalcWithPk[] = [
+        { targetField: 'NO_SOURCE_FORMULA', dataType: 'string', sourceFields: [], formula: 'TRIM(Field)', isPrimaryKey: false },
+      ];
+      const { component: c } = await setupComponent(calcNoSourceWithFormula);
+      const row = c.calculationRows().find((r) => r.targetField === 'NO_SOURCE_FORMULA')!;
+
+      expect(row.requiresDeleteConfirmation).toBe(true);
+    });
+
+    it('should set requiresDeleteConfirmation to false when has source fields', async () => {
+      const calcWithSource: CalcWithPk[] = [
+        {
+          targetField: 'WITH_SOURCE',
+          dataType: 'string',
+          sourceFields: [{ name: 'Field1', sampleValues: ['a'] }],
+          formula: 'TRIM(Field1)',
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSource);
+      const row = c.calculationRows().find((r) => r.targetField === 'WITH_SOURCE')!;
+
+      expect(row.requiresDeleteConfirmation).toBe(false);
+    });
+
+    it('should set requiresDeleteConfirmation to false when no source and no formula', async () => {
+      const calcNoSourceNoFormula: CalcWithPk[] = [
+        { targetField: 'NO_SOURCE_NO_FORMULA', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ];
+      const { component: c } = await setupComponent(calcNoSourceNoFormula);
+      const row = c.calculationRows().find((r) => r.targetField === 'NO_SOURCE_NO_FORMULA')!;
+
+      expect(row.requiresDeleteConfirmation).toBe(false);
+    });
+  });
+
+  describe('onBeforeUnload()', () => {
+    it('should call event.preventDefault when hasBusinessRulesChanged is true', async () => {
+      TestBed.resetTestingModule();
+      const hasBusinessRulesChanged$ = of(true);
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          {
+            provide: FileProcessingFacade,
+            useValue: {
+              calculations$: of([]),
+              getCalculations: jest.fn(),
+              togglePrimaryKey: jest.fn(),
+              getCalculationsSuccess$: EMPTY,
+              getCalculationsFailure$: EMPTY,
+              getCalculationChanges: jest.fn(),
+              getCalculationChangesSuccess$: EMPTY,
+              getCalculationChangesFailure$: EMPTY,
+              confirmCalculationsSuccess$: EMPTY,
+              confirmCalculationsFailure$: EMPTY,
+              calculationChanges$: of(null),
+              primaryKeyTargetFields$: of([]),
+              targetFields$: of([]),
+              setPendingCalculationFields: jest.fn(),
+              getTargetFields: jest.fn(),
+              fileProcessingJob$: of(null),
+              addedCalculationRows$: of([]),
+              dismissedCalculationFields$: of([]),
+              saveAndConfirmCalculations: jest.fn(),
+              saveAndConfirmCalculationsSuccess$: EMPTY,
+              saveAndConfirmCalculationsFailure$: EMPTY,
+              saveCalculationsFailure$: EMPTY,
+              saveCalculationsSuccess$: EMPTY,
+              hasBusinessRulesChanged$,
+              addCalculationRow: jest.fn(),
+              removeCalculationRow: jest.fn(),
+              saveCalculations: jest.fn(),
+              confirmCalculations: jest.fn(),
+            },
+          },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const event = { preventDefault: jest.fn() } as unknown as BeforeUnloadEvent;
+      testComponent.onBeforeUnload(event);
+
+      expect(event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should not call event.preventDefault when hasBusinessRulesChanged is false', async () => {
+      const event = { preventDefault: jest.fn() } as unknown as BeforeUnloadEvent;
+      component.onBeforeUnload(event);
+
+      expect(event.preventDefault).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('canDeactivate()', () => {
+    it('should return true when skipGuard returns true', async () => {
+      const mockNavService = TestBed.inject(FileProcessingNavigationService) as jest.Mocked<FileProcessingNavigationService>;
+      (mockNavService.skipGuard as jest.Mock).mockReturnValue(true);
+
+      expect(component.canDeactivate()).toBe(true);
+    });
+
+    it('should return true when hasBusinessRulesChanged is false', async () => {
+      const mockNavService = TestBed.inject(FileProcessingNavigationService) as jest.Mocked<FileProcessingNavigationService>;
+      (mockNavService.skipGuard as jest.Mock).mockReturnValue(false);
+
+      expect(component.canDeactivate()).toBe(true);
+    });
+
+    it('should return Observable and open modal when hasBusinessRulesChanged is true', async () => {
+      TestBed.resetTestingModule();
+      const hasBusinessRulesChanged$ = of(true);
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          {
+            provide: FileProcessingFacade,
+            useValue: {
+              calculations$: of([]),
+              getCalculations: jest.fn(),
+              togglePrimaryKey: jest.fn(),
+              getCalculationsSuccess$: EMPTY,
+              getCalculationsFailure$: EMPTY,
+              getCalculationChanges: jest.fn(),
+              getCalculationChangesSuccess$: EMPTY,
+              getCalculationChangesFailure$: EMPTY,
+              confirmCalculationsSuccess$: EMPTY,
+              confirmCalculationsFailure$: EMPTY,
+              calculationChanges$: of(null),
+              primaryKeyTargetFields$: of([]),
+              targetFields$: of([]),
+              setPendingCalculationFields: jest.fn(),
+              getTargetFields: jest.fn(),
+              fileProcessingJob$: of(null),
+              addedCalculationRows$: of([]),
+              dismissedCalculationFields$: of([]),
+              saveAndConfirmCalculations: jest.fn(),
+              saveAndConfirmCalculationsSuccess$: EMPTY,
+              saveAndConfirmCalculationsFailure$: EMPTY,
+              saveCalculationsFailure$: EMPTY,
+              saveCalculationsSuccess$: EMPTY,
+              hasBusinessRulesChanged$,
+              addCalculationRow: jest.fn(),
+              removeCalculationRow: jest.fn(),
+              saveCalculations: jest.fn(),
+              confirmCalculations: jest.fn(),
+            },
+          },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const result = testComponent.canDeactivate();
+      expect(typeof result).not.toBe('boolean');
+
+      // Simulate user confirming to leave
+      let emittedValue: boolean | undefined;
+      (result as Observable<boolean>).subscribe((value) => {
+        emittedValue = value;
+      });
+      testComponent.onLeaveConfirmation(true);
+      expect(emittedValue).toBe(true);
+    });
+
+    it('should emit false from Observable when user cancels leaving', async () => {
+      TestBed.resetTestingModule();
+      const hasBusinessRulesChanged$ = of(true);
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          {
+            provide: FileProcessingFacade,
+            useValue: {
+              calculations$: of([]),
+              getCalculations: jest.fn(),
+              togglePrimaryKey: jest.fn(),
+              getCalculationsSuccess$: EMPTY,
+              getCalculationsFailure$: EMPTY,
+              getCalculationChanges: jest.fn(),
+              getCalculationChangesSuccess$: EMPTY,
+              getCalculationChangesFailure$: EMPTY,
+              confirmCalculationsSuccess$: EMPTY,
+              confirmCalculationsFailure$: EMPTY,
+              calculationChanges$: of(null),
+              primaryKeyTargetFields$: of([]),
+              targetFields$: of([]),
+              setPendingCalculationFields: jest.fn(),
+              getTargetFields: jest.fn(),
+              fileProcessingJob$: of(null),
+              addedCalculationRows$: of([]),
+              dismissedCalculationFields$: of([]),
+              saveAndConfirmCalculations: jest.fn(),
+              saveAndConfirmCalculationsSuccess$: EMPTY,
+              saveAndConfirmCalculationsFailure$: EMPTY,
+              saveCalculationsFailure$: EMPTY,
+              saveCalculationsSuccess$: EMPTY,
+              hasBusinessRulesChanged$,
+              addCalculationRow: jest.fn(),
+              removeCalculationRow: jest.fn(),
+              saveCalculations: jest.fn(),
+              confirmCalculations: jest.fn(),
+            },
+          },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const result = testComponent.canDeactivate();
+      let emittedValue: boolean | undefined;
+      (result as Observable<boolean>).subscribe((value) => {
+        emittedValue = value;
+      });
+      testComponent.onLeaveConfirmation(false);
+      expect(emittedValue).toBe(false);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+  });
+
+  describe('onSaveDraft()', () => {
+    it('should call saveCalculations with fileId and dismissed fields', async () => {
+      const { component: c, mockFacade } = await setupComponent();
+
+      c.onSaveDraft();
+
+      expect(mockFacade.saveCalculations).toHaveBeenCalledWith('test-file-id', []);
+    });
+
+    it('should not call saveCalculations when fileId is null', async () => {
+      const { component: c, mockFacade } = await setupComponent(mockCalculations, { fileId: null });
+
+      c.onSaveDraft();
+
+      expect(mockFacade.saveCalculations).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('saveCalculationsSuccess$ subscription', () => {
+    it('should call getCalculationChanges when isContinueMode is true', async () => {
+      const saveCalculationsSuccess$ = new Subject<void>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of({ fileName: 'test.csv' }),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: saveCalculationsSuccess$.asObservable(),
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      testComponent.onContinue();
+      saveCalculationsSuccess$.next();
+
+      expect(mockFacade.getCalculationChanges).toHaveBeenCalledWith('test-file-id');
+    });
+
+    it('should navigate to dashboard and show toast when isContinueMode is false', async () => {
+      const saveCalculationsSuccess$ = new Subject<void>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of({ fileName: 'test.csv' }),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: saveCalculationsSuccess$.asObservable(),
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+      };
+      const mockRouter = { navigate: jest.fn() };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          { provide: Router, useValue: mockRouter },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showSpy = jest.spyOn(toastService, 'show');
+
+      testComponent.onSaveDraft();
+      saveCalculationsSuccess$.next();
+
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
+      expect(showSpy).toHaveBeenCalledWith({
+        message: 'Job test.csv was saved.',
+        type: ToastNotificationType.Success,
+      });
+    });
+
+    it('should use "file" as default fileName when fileProcessingJob is null', async () => {
+      const saveCalculationsSuccess$ = new Subject<void>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: saveCalculationsSuccess$.asObservable(),
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+      };
+      const mockRouter = { navigate: jest.fn() };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          { provide: Router, useValue: mockRouter },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showSpy = jest.spyOn(toastService, 'show');
+
+      testComponent.onSaveDraft();
+      saveCalculationsSuccess$.next();
+
+      expect(showSpy).toHaveBeenCalledWith({
+        message: 'Job file was saved.',
+        type: ToastNotificationType.Success,
+      });
+    });
+  });
+
+  describe('saveCalculationsFailure$ subscription', () => {
+    it('should show error toast and reset isSaving on failure', async () => {
+      const saveCalculationsFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: saveCalculationsFailure$.asObservable(),
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showSpy = jest.spyOn(toastService, 'show');
+
+      testComponent.onContinue();
+      expect(testComponent.isSaving()).toBe(true);
+
+      saveCalculationsFailure$.next({ error: 'Save failed' });
+
+      expect(testComponent.isSaving()).toBe(false);
+      expect(showSpy).toHaveBeenCalledWith({
+        message: 'Save failed',
+        type: ToastNotificationType.Error,
+      });
+    });
+  });
+
+  describe('confirmCalculationsSuccess$ subscription', () => {
+    it('should set isSaving to false and call notifySuccess', async () => {
+      const confirmCalculationsSuccess$ = new Subject<void>();
+      const { component: c } = await setupComponent(mockCalculations, { confirmCalculationsSuccess$ });
+      const registry = TestBed.inject(StepStrategyRegistryService);
+      const notifySuccessSpy = jest.spyOn(registry, 'notifySuccess');
+
+      c.onConfirmDictionaryUpdate();
+      expect(c.isSaving()).toBe(true);
+
+      confirmCalculationsSuccess$.next();
+
+      expect(c.isSaving()).toBe(false);
+      expect(notifySuccessSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('isReadOnly affecting isContinueDisabled', () => {
+    it('should return false for isContinueDisabled when isReadOnly is true regardless of PK', async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          {
+            provide: FileProcessingFacade,
+            useValue: {
+              calculations$: of([]),
+              getCalculations: jest.fn(),
+              togglePrimaryKey: jest.fn(),
+              getCalculationsSuccess$: EMPTY,
+              getCalculationsFailure$: EMPTY,
+              getCalculationChanges: jest.fn(),
+              getCalculationChangesSuccess$: EMPTY,
+              getCalculationChangesFailure$: EMPTY,
+              confirmCalculationsSuccess$: EMPTY,
+              confirmCalculationsFailure$: EMPTY,
+              calculationChanges$: of(null),
+              primaryKeyTargetFields$: of([]),
+              targetFields$: of([]),
+              setPendingCalculationFields: jest.fn(),
+              getTargetFields: jest.fn(),
+              fileProcessingJob$: of(null),
+              addedCalculationRows$: of([]),
+              dismissedCalculationFields$: of([]),
+              saveAndConfirmCalculations: jest.fn(),
+              saveAndConfirmCalculationsSuccess$: EMPTY,
+              saveAndConfirmCalculationsFailure$: EMPTY,
+              saveCalculationsFailure$: EMPTY,
+              saveCalculationsSuccess$: EMPTY,
+              hasBusinessRulesChanged$: of(false),
+              addCalculationRow: jest.fn(),
+              removeCalculationRow: jest.fn(),
+              saveCalculations: jest.fn(),
+              confirmCalculations: jest.fn(),
+            },
+          },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(true) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(testComponent.isContinueDisabled()).toBe(false);
+    });
+  });
+
+  describe('isReadOnly and isStepCompleted signals', () => {
+    it('should expose isReadOnly from permission service', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.isReadOnly()).toBe(false);
+    });
+
+    it('should expose isStepCompleted from step state service', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.isStepCompleted()).toBe(false);
+    });
+  });
+
+  describe('calculationChanges signal', () => {
+    it('should expose calculationChanges from facade', async () => {
+      const changes: CalculationChangesResponse = {
+        hasChanges: true,
+        fileId: 'test',
+        primaryKeyChanges: [],
+        mappingChanges: [],
+        calculationChanges: [],
+      };
+      const { component: c } = await setupComponent(mockCalculations, {
+        calculationChanges$: of(changes),
+      });
+
+      expect(c.calculationChanges()).toEqual(changes);
+    });
+  });
+
+  describe('targetFields signal', () => {
+    it('should expose targetFields from facade', async () => {
+      const fields = [{ name: 'Field1', dataType: 'string' }];
+      const { component: c } = await setupComponent(mockCalculations, {
+        targetFields$: of(fields),
+      });
+
+      expect(c.targetFields()).toEqual(fields);
+    });
+  });
+
+  describe('ngOnInit — resetSkipGuard', () => {
+    it('should call resetSkipGuard on navigation service', async () => {
+      await setupComponent();
+      const navService = TestBed.inject(FileProcessingNavigationService) as jest.Mocked<FileProcessingNavigationService>;
+
+      expect(navService.resetSkipGuard).toHaveBeenCalled();
+    });
+  });
+
+  describe('saveCalculationsSuccess$ with null fileId in continue mode', () => {
+    it('should not call getCalculationChanges when fileId becomes null in continue mode', async () => {
+      const saveCalculationsSuccess$ = new Subject<void>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: saveCalculationsSuccess$.asObservable(),
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      // Call onContinue to set isContinueMode = true
+      testComponent.onContinue();
+      expect(mockFacade.saveCalculations).toHaveBeenCalled();
+
+      // Simulate fileId becoming null before success callback
+      (testComponent as any).fileId = null;
+
+      // Emit success - isContinueMode is true but fileId is null
+      saveCalculationsSuccess$.next();
+
+      // getCalculationChanges should NOT be called because fileId is null
+      expect(mockFacade.getCalculationChanges).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('collapsedSampleValues and visibleValuesCount signals', () => {
+    it('should allow setting collapsedSampleValues', async () => {
+      const { component: c } = await setupComponent();
+
+      c.collapsedSampleValues.set({ 'GTIN': true });
+
+      expect(c.collapsedSampleValues()).toEqual({ 'GTIN': true });
+    });
+
+    it('should allow setting visibleValuesCount', async () => {
+      const { component: c } = await setupComponent();
+
+      c.visibleValuesCount.set({ 'GTIN': 3 });
+
+      expect(c.visibleValuesCount()).toEqual({ 'GTIN': 3 });
+    });
+  });
+
+  describe('updateDictionaryModal viewChild', () => {
+    it('should have updateDictionaryModal viewChild', async () => {
+      const { component: c, fixture: f } = await setupComponent();
+      f.detectChanges();
+
+      // The viewChild may be undefined if the modal is not rendered in the test
+      // This test just verifies the viewChild accessor exists
+      expect(c.updateDictionaryModal).toBeDefined();
+    });
+  });
+
+  describe('isSaving signal', () => {
+    it('should allow setting isSaving directly', async () => {
+      const { component: c } = await setupComponent();
+
+      c.isSaving.set(true);
+      expect(c.isSaving()).toBe(true);
+
+      c.isSaving.set(false);
+      expect(c.isSaving()).toBe(false);
+    });
+  });
+
+  describe('hasDraftSave signal', () => {
+    it('should allow setting hasDraftSave', async () => {
+      const { component: c } = await setupComponent();
+
+      c.hasDraftSave.set(false);
+      expect(c.hasDraftSave()).toBe(false);
+
+      c.hasDraftSave.set(true);
+      expect(c.hasDraftSave()).toBe(true);
+    });
+  });
+
+  describe('added rows with isPrimaryKey false', () => {
+    it('should set isPrimaryKey to false for all added rows', async () => {
+      const addedCalculationRows$ = of([
+        { targetField: 'ADDED1', dataType: 'string', sourceFields: [], formula: null },
+        { targetField: 'ADDED2', dataType: 'number', sourceFields: [], formula: null },
+      ] as FileCalculation[]);
+      const { component: c } = await setupComponent([], { addedCalculationRows$ });
+
+      const addedRows = c.calculationRows().filter((r) => r.isPending);
+      expect(addedRows).toHaveLength(2);
+      addedRows.forEach((row) => {
+        expect(row.isPrimaryKey).toBe(false);
+        expect(row.canDelete).toBe(true);
+        expect(row.requiresDeleteConfirmation).toBe(false);
+        expect(row.isRequiredRule).toBe(true);
+        expect(row.needsBusinessRule).toBe(false);
+      });
+    });
+  });
+
+  describe('toastService exposure', () => {
+    it('should expose toastService as protected', async () => {
+      const { component: c } = await setupComponent();
+      // toastService is protected so we access it through the component
+      expect((c as any).toastService).toBeDefined();
+    });
+  });
+
+  describe('dataTypeLabels constant', () => {
+    it('should expose dataTypeLabels', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.dataTypeLabels).toBe(DATA_TYPE_LABELS);
     });
   });
 });

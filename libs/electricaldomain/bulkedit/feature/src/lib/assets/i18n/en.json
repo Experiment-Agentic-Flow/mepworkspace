@@ -12,6 +12,7 @@
     "common": {
         "yes": "Yes",
         "no": "No",
+        "blanks": "(Blanks)",
         "save": "Save",
         "cancel": "Cancel",
         "loadingEditor": "Loading editor...",
@@ -20,7 +21,8 @@
         "validation": {
             "required": "{{propertyName}} is required.",
             "mustBeNumber": "{{propertyName}} must be a valid number.",
-            "mustBeInteger": "{{propertyName}} must be a whole number."
+            "mustBeInteger": "{{propertyName}} must be a whole number.",
+            "applyCanceledDueToValidationError": "Changes not applied. Please fix the invalid value to continue."
         }
     },
     "protectiveDevice": {
@@ -165,6 +167,19 @@
         "dutyOrStandby": {
             "duty": "Duty",
             "standby": "Standby"
+        }
+    },
+    "distributionBoard": {
+        "emptyState": "No distribution boards found for this project.",
+        "loadingState": "Loading distribution boards...",
+        "columns": {
+            "ConnectionTypeDisplayName": "Connection Name",
+            "DiversityModeDisplayName": "Diversity Mode",
+            "DescriptionDisplayName": "Description",
+            "name": "Name",
+            "description": "Description",
+            "connectionType": "Connection Type",
+            "id": "ID"
         }
     }
 }

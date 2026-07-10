@@ -1,0 +1,120 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  // overflow:hidden clips the row fabui-layout's white-space:nowrap text before it
+  // can contribute max-content width to the parent layout chain.
+  overflow: hidden;
+
+  & fabui-layout.project-models--list-item {
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    cursor: pointer;
+    background-color: var(--fab-color-surface-primary);
+
+    &:hover {
+      background-color: var(--fab-color-surface-secondary);
+
+      & .project-models--list-item-actions {
+        & .project-models--list-item-action-link {
+          visibility: visible;
+        }
+        & .project-models--list-item-action-load {
+          visibility: visible;
+        }
+        & .project-models--list-item-action-unload {
+          visibility: visible;
+        }
+      }
+    }
+
+    & .project-models--list-item-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      & .image-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 1px solid var(--fab-color-border-default);
+        border-radius: var(--fab-radius-sm);
+      }
+    }
+
+    & .project-models--list-item-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+      flex-grow: 1;
+      overflow: hidden;
+
+      & .project-models--list-item-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--fab-color-text-primary);
+        text-overflow: ellipsis;
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      & .project-models--list-item-description {
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: var(--fab-color-text-secondary);
+        text-overflow: ellipsis;
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+    }
+
+    & .project-models--list-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 0;
+
+      & modus-wc-dropdown-menu.modus-wc-dropdown-menu.project-models--list-item-action-menu {
+        background-color: transparent;
+        cursor: default;
+      }
+
+      //--- match modus button sm styles (modus-wc-link will become available in the future)
+      & .project-models--list-item-action-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--rounded-btn, 0.5rem);
+        font-size: 0.875rem;
+        width: var(--modus-wc-size-sm);
+        height: var(--modus-wc-size-sm);
+        color: var(--fab-color-text-primary);
+        visibility: hidden;
+        @media (hover: none) {
+          visibility: visible;
+        }
+        cursor: pointer;
+        &:hover {
+          color: var(--fab-color-interactive-primary);
+        }
+      }
+
+      & .project-models--list-item-action-load {
+        visibility: hidden;
+        @media (hover: none) {
+          visibility: visible;
+        }
+      }
+      
+      & .project-models--list-item-action-unload {
+        //visibility: hidden;
+        //--- for now, we will keep the unload button visible, we don't have a "loaded" visual state just yet
+        visibility: visible;
+        @media (hover: none) {
+          visibility: visible;
+        }
+      }
+
+    }
+  }
+}
