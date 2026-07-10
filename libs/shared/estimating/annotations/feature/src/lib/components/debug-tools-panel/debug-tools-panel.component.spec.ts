@@ -103,9 +103,9 @@ describe('DebugToolsPanelComponent', () => {
   describe('classification', () => {
     const mockDrawingWithClassification: Partial<Drawing> = {
       id: 'drawing-1',
-      classificationDiscipline: 'Mechanical',
-      classificationSubcategories: ['HVAC'],
-      classificationDocumentTypes: ['Floor Plan'],
+      discipline: 'Mechanical',
+      subcategories: ['HVAC'],
+      documentTypes: ['Floor Plan'],
     };
     const expectedClassification = {
       discipline: 'Mechanical',
