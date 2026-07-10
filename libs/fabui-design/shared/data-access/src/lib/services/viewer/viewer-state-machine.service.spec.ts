@@ -728,5 +728,30 @@ describe('ViewerStateMachineService', () => {
       // asm-2 → colored ghost at 0.25 opacity
       expect(viewer.colorizeElements).toHaveBeenCalledWith(['c', 'd'], '#00ff00', 0.25);
     });
+
+    it('does NOT ghost the unassigned remainder in plain AssemblyMode', async () => {
+      // AssemblyMode (non-focus, non-creation): color the assemblies but leave
+      // everything else at full opacity. Regression guard for the bug where
+      // canceling assembly creation ghosted all unassigned geometry.
+      service.enterAssemblyMode();
+
+      const viewer = makeViewer();
+      await service.applyVisualRules(viewer, assemblies, []);
+
+      expect(viewer.colorizeByAssemblies).toHaveBeenCalledWith(assemblies, ['a', 'b', 'c', 'd', 'e'], undefined, false);
+    });
+
+    it('ghosts the unassigned remainder in WorkPackageFocus (silent-filter state)', async () => {
+      service.enterWorkPackageMode();
+      service.focusWorkPackage('wp-1', 'WP 1');
+
+      const viewer = makeViewer();
+      await service.applyVisualRules(viewer, assemblies, []);
+
+      // Focus states pass ghostUnassigned=true (4th arg) so the non-focused
+      // remainder is dimmed.
+      const call = (viewer.colorizeByAssemblies as jest.Mock).mock.calls[0];
+      expect(call?.[3]).toBe(true);
+    });
   });
 });

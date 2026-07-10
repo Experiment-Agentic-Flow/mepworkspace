@@ -2878,14 +2878,20 @@ export class ViewerIntegrationService {
   /**
    * Colorize the model by assembly colors.
    * Each assembly's elements get the assembly's color.
-   * Unassigned elements are ghosted (grey + semi-transparent).
    * When `loosePartIds` is provided (e.g. WP Focus), those IDs are colored with
-   * {@link LOOSE_COMPONENTS_COLOR} instead of being ghosted; only remaining unassigned IDs are ghosted.
+   * {@link LOOSE_COMPONENTS_COLOR} instead of being ghosted.
+   *
+   * @param ghostUnassigned When true (default), unassigned elements are ghosted
+   *   (grey + semi-transparent). Pass false to leave them at full opacity — used
+   *   by the plain AssemblyMode visual rules, where dimming the rest of the model
+   *   is not wanted (only focus/silent-filter states and explicit "Color by"
+   *   actions ghost the unassigned remainder).
    */
   async colorizeByAssemblies(
     assemblies: IFabItem[],
     allElementIds: string[],
-    loosePartIds?: string[]
+    loosePartIds?: string[],
+    ghostUnassigned = true
   ): Promise<void> {
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
@@ -2908,10 +2914,10 @@ export class ViewerIntegrationService {
       if (looseVisible.length > 0) {
         await this.colorizeElements(looseVisible, LOOSE_COMPONENTS_COLOR);
       }
-      if (trueUnassigned.length > 0) {
+      if (ghostUnassigned && trueUnassigned.length > 0) {
         await this.setElementsGhosted(trueUnassigned);
       }
-    } else if (unassignedIds.length > 0) {
+    } else if (ghostUnassigned && unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }
   }
@@ -2921,12 +2927,16 @@ export class ViewerIntegrationService {
    * Each WP's elements are colored with the WP's own color. This includes:
    *  - Assembly elements (assemblies assigned to the WP)
    *  - Loose part elements (elements directly in the WP, not in any assembly)
-   * Unassigned elements are ghosted (grey + semi-transparent).
+   *
+   * @param ghostUnassigned When true (default), elements in no WP are ghosted
+   *   (grey + semi-transparent). Pass false to leave them at full opacity — see
+   *   {@link colorizeByAssemblies} for the rationale (plain WorkPackageMode).
    */
   async colorizeByWorkPackages(
     workPackages: IFabItem[],
     assemblies: IFabItem[],
-    allElementIds: string[]
+    allElementIds: string[],
+    ghostUnassigned = true
   ): Promise<void> {
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
@@ -2969,7 +2979,7 @@ export class ViewerIntegrationService {
 
     // Ghost unassigned elements
     const unassignedIds = allElementIds.filter((id) => !assignedIds.has(id));
-    if (unassignedIds.length > 0) {
+    if (ghostUnassigned && unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }
   }

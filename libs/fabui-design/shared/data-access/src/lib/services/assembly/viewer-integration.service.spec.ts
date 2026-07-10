@@ -373,6 +373,36 @@ describe('ViewerIntegrationService', () => {
 
         expect(bridge.colorize).toHaveBeenCalledWith(guidIds, { color: '#9E9E9E', opacity: 0.25 });
       });
+
+      describe('unassigned ghosting toggle', () => {
+        const GHOST = { color: '#9E9E9E', opacity: 0.25 };
+        const assembly = { id: 'a1', itemIds: [guidIds[0]], assemblyColor: '#00ff00' } as any;
+
+        it('colorizeByAssemblies ghosts the unassigned remainder by default', async () => {
+          await service.colorizeByAssemblies([assembly], guidIds);
+
+          expect(bridge.colorize).toHaveBeenCalledWith([guidIds[0]], { color: '#00ff00' });
+          expect(bridge.colorize).toHaveBeenCalledWith([guidIds[1]], GHOST);
+        });
+
+        it('colorizeByAssemblies leaves the unassigned remainder opaque when ghostUnassigned=false', async () => {
+          await service.colorizeByAssemblies([assembly], guidIds, undefined, false);
+
+          expect(bridge.colorize).toHaveBeenCalledWith([guidIds[0]], { color: '#00ff00' });
+          // The unassigned id is never ghosted.
+          expect(bridge.colorize).not.toHaveBeenCalledWith([guidIds[1]], GHOST);
+        });
+
+        it('colorizeByWorkPackages leaves the unassigned remainder opaque when ghostUnassigned=false', async () => {
+          const wp = { id: 'wp1', workPackageColor: '#0000ff', children: [] } as any;
+          const wpAssembly = { id: 'a1', workPackageId: 'wp1', itemIds: [guidIds[0]] } as any;
+
+          await service.colorizeByWorkPackages([wp], [wpAssembly], guidIds, false);
+
+          expect(bridge.colorize).toHaveBeenCalledWith([guidIds[0]], { color: '#0000ff' });
+          expect(bridge.colorize).not.toHaveBeenCalledWith([guidIds[1]], GHOST);
+        });
+      });
     });
 
     describe('current model id (federated flow, review A7)', () => {
