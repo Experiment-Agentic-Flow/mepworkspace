@@ -11,13 +11,11 @@ import {
   CpcOptions,
 } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { resolveCpcDisplayText } from '../../bulkedit-cable/cpc/bulkedit-cpc-helper';
 import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
-import { BulkEditFacade } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFacade, DisplayableCpc } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { NumberWithUnitsPipe } from 'libs/electricaldomain/common/pipes/numberWithUnits.pipe';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
-import { isEqual } from 'lodash';
 
 defineCustomElements();
 
@@ -93,14 +91,9 @@ export class CustomCpcEditorComponent implements OnInit {
     // Compute the display text for the updated CPC value so DevExtreme
     // renders the correct text immediately after the editor closes.
     const separateSizeDisplayName = this.resolveSeparateSizeDisplayName();
-    const rowData = {
-      cpc: this.cpc,
-      cpcDisplayName: { separateConductorSizeDisplayName: separateSizeDisplayName },
-      calculatedSeparateCpcSizeDisplay: this.cellInfoIp().data?.calculatedSeparateCpcSizeDisplay ?? null,
-    };
-    const displayText = resolveCpcDisplayText(rowData, this.translocoService);
+    const displayableCpc: DisplayableCpc = separateSizeDisplayName !== null ? { separateConductorSizeDisplayName: separateSizeDisplayName } : null;
 
-    this.cellInfoIp().setValue(this.cpc, displayText); // This causes the RowUpdating event to fire in the grid.
+    this.cellInfoIp().setValue({ cpc: this.cpc, displayableCpc: { separateConductorSizeDisplayName: separateSizeDisplayName } as DisplayableCpc }); // This causes the RowUpdating event to fire in the grid.
     this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
   }
 
