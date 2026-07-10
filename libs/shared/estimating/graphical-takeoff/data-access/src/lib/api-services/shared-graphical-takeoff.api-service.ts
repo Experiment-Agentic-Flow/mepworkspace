@@ -150,6 +150,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.commit();
   }
 
+  hideRightCanvasPanel(): void {
+    this.sharedGraphicalTakeoffFacade.hideRightCanvasPanel();
+  }
+
   clearTakeoffInProgress(): void {
     this.sharedGraphicalTakeoffFacade.clearTakeoffInProgress();
   }
