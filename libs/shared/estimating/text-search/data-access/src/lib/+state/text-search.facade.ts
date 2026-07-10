@@ -1,9 +1,8 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Injectable, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FileCountResult, FileSearchMatch, TextSearchHighlight } from '@hcworkspace/shared/estimating/text-search/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
@@ -15,8 +14,6 @@ import { textSearchQuery } from './text-search.selectors';
 })
 export class TextSearchFacade {
   private readonly store = inject(Store) as Store<any>;
-  private readonly actions$ = inject(Actions);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
 
@@ -26,32 +23,10 @@ export class TextSearchFacade {
   readonly activeTextHighlightIndex = signal<number>(-1);
 
   /** True while text extraction/indexing is being performed by the backend. */
-  readonly isTextExtractionInProgress = signal<boolean>(false);
-
-  constructor() {
-    // Monitor extraction start
-    this.actions$
-      .pipe(
-        ofType(TextSearchActions.triggerTextExtraction),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(() => {
-        this.isTextExtractionInProgress.set(true);
-      });
-
-    // Monitor extraction completion (success or failure)
-    this.actions$
-      .pipe(
-        ofType(
-          TextSearchActions.triggerTextExtractionSuccess,
-          TextSearchActions.triggerTextExtractionFailure
-        ),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(() => {
-        this.isTextExtractionInProgress.set(false);
-      });
-  }
+  readonly isTextExtractionInProgress = toSignal(
+    this.store.select(textSearchQuery.getIsTextExtractionInProgress),
+    { initialValue: false }
+  );
 
   /**
    * Dispatches an OCR text search for the given drawing file key, waits for the result,

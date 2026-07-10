@@ -76,8 +76,6 @@ export class SearchTextPopupComponent {
     () => this.isTextSearchInProgress() || this.isExtractionOverlayVisible()
   );
 
-  readonly currentDrawingIdValue = computed(() => this.currentDrawingId());
-
   readonly filteredDrawingsWithResults = computed(() => {
     const filter = this.allDrawingsFilter().toLowerCase();
     if (!filter) {

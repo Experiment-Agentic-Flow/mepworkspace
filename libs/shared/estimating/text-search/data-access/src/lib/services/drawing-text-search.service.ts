@@ -1,7 +1,6 @@
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { FileCountResult, FileTextSearchResult } from '@hcworkspace/shared/estimating/text-search/model';
-// import { TEXT_SEARCH_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';

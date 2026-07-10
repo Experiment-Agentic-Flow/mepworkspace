@@ -5,6 +5,7 @@ describe('textSearchReducer', () => {
   const initialState: TextSearchFeatureState = {
     textSearch: {
       status: 'idle',
+      isTextExtractionInProgress: false,
       drawingId: null,
       query: null,
       matches: [],
@@ -77,6 +78,7 @@ describe('textSearchReducer', () => {
         ...initialState,
         textSearch: {
           status: 'success',
+          isTextExtractionInProgress: false,
           drawingId: 'd1',
           query: 'pipe',
           matches: [],
@@ -86,6 +88,32 @@ describe('textSearchReducer', () => {
       const state = textSearchReducer(loaded, TextSearchActions.clearTextSearch());
       expect(state.textSearch.status).toBe('idle');
       expect(state.textSearch.drawingId).toBeNull();
+    });
+
+    it('should set extraction progress true on triggerTextExtraction', () => {
+      const action = TextSearchActions.triggerTextExtraction({ drawingId: 'd1', fileKey: 'k1', query: 'pipe' });
+      const state = textSearchReducer(initialState, action);
+      expect(state.textSearch.isTextExtractionInProgress).toBe(true);
+    });
+
+    it('should set extraction progress false on triggerTextExtractionSuccess', () => {
+      const loading: TextSearchFeatureState = {
+        ...initialState,
+        textSearch: { ...initialState.textSearch, isTextExtractionInProgress: true },
+      };
+      const action = TextSearchActions.triggerTextExtractionSuccess({ drawingId: 'd1', fileKey: 'k1', query: 'pipe' });
+      const state = textSearchReducer(loading, action);
+      expect(state.textSearch.isTextExtractionInProgress).toBe(false);
+    });
+
+    it('should set extraction progress false on triggerTextExtractionFailure', () => {
+      const loading: TextSearchFeatureState = {
+        ...initialState,
+        textSearch: { ...initialState.textSearch, isTextExtractionInProgress: true },
+      };
+      const action = TextSearchActions.triggerTextExtractionFailure({ error: new Error('fail') });
+      const state = textSearchReducer(loading, action);
+      expect(state.textSearch.isTextExtractionInProgress).toBe(false);
     });
   });
 

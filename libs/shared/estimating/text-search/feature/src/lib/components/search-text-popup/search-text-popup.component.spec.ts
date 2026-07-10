@@ -1800,14 +1800,6 @@ describe('SearchTextPopupComponent', () => {
 
       expect(component.isSearchOrExtractionInProgress()).toBe(false);
     });
-
-    it('should return current drawing id from currentDrawingIdValue', () => {
-      showPopup();
-      loadedDrawingId$.next('test-drawing-123');
-      fixture.detectChanges();
-
-      expect(component.currentDrawingIdValue()).toBe('test-drawing-123');
-    });
   });
 
   describe('error handling', () => {
