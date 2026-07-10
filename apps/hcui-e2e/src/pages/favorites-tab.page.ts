@@ -825,4 +825,47 @@ export class FavoritesTabPage extends BasePage {
         `would silently break the audit-trail verification.`
     );
   }
+
+  /**
+   * Read the description text of the first row in the favourites results
+   * grid (`#resultsGrid`).
+   *
+   * Returns the trimmed `textContent` of the `[data-test-field="description"]`
+   * cell on the first row, or `""` when the cell is absent. Callers such as
+   * `graphical-trimble-recommendations-drilldown-takeoff.spec.ts` treat an
+   * empty return as a signal to fall back to the 3-field fingerprint
+   * (catalog + count + drawingId) rather than the 4-field fingerprint that
+   * adds the item description as a run-scoped anchor.
+   *
+   * Why `"description"` rather than `"itemDescription"`
+   *   The favourites results grid's column factory (at
+   *   `libs/shared/estimating/content-provider/favorite-lists/feature/src/
+   *   lib/search-config/columns/column.factory.ts`) uses `dataField: 'description'`
+   *   for the item-name column — NOT `dataField: 'itemDescription'`, which is
+   *   the audit-trail grid's column name for the same concept. The `mep-grid`
+   *   cell template stamps `data-test-field` directly from `dataField`, so the
+   *   correct selector inside a result row is `[data-test-field="description"]`.
+   *
+   * Why the 3-field fallback is safe
+   *   `workers=1` is enforced at runtime by `loggedInContext`, so a 3-field
+   *   fingerprint is always sufficient in practice. The 4th field (item
+   *   description) future-proofs multi-worker support: when two workers both
+   *   commit a "Trade Service" row in the same run, the description anchor
+   *   scopes each worker's scan to its own specific item without hardcoding a
+   *   catalog number.
+   *
+   * @returns Trimmed description of the first result row, or `""` when the
+   *   description cell is absent from the rendered grid.
+   */
+  async getFirstResultRowDescription(): Promise<string> {
+    const firstRow = this.resultRows.first();
+    const rowVisible = await firstRow.isVisible().catch(() => false);
+    if (!rowVisible) return "";
+
+    const descCell = firstRow.locator('[data-test-field="description"]');
+    const count = await descCell.count();
+    if (count === 0) return "";
+
+    return ((await descCell.first().textContent()) ?? "").trim();
+  }
 }
