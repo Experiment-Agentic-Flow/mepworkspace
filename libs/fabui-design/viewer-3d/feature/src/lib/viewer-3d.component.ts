@@ -18,9 +18,9 @@ import {
   isDevMode,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, firstValueFrom, take } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FederatedViewerHostComponent } from './components/federated-viewer-host/federated-viewer-host.component';
@@ -30,7 +30,6 @@ import { ColorByMode } from './components/model-panel/appearance-tab/appearance.
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import {
   AssemblyFacade,
-  AssemblyCreateRequest,
   ViewerIntegrationService,
   ViewerStateMachineService,
   ConnectedElementSelectionService,
@@ -704,10 +703,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  onLayersButtonClick(): void {
-    this.modelPanel?.toggle();
-  }
-
   /**
    * Hide an ingesting model from the 3D view so the user can load others
    * while the simulated ingestion continues in the background. The ingestion
@@ -1054,36 +1049,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  onAssembliesButtonClick(): void {
-    this.modelPanel?.openAssembliesTab();
-  }
-
-  onPropertiesButtonClick(): void {
-    // The fab-3d-viewer handles showing the floating properties panel internally.
-    // No additional action needed on the Angular side for now.
-  }
-
-  /**
-   * The fab viewer's Fit / Zoom toolbar actions call `camera.fitToView()` with no models,
-   * which frames the whole scene — including geometry hidden by the Focus silent filter.
-   * After that runs, re-frame to the focused WP/assembly element set when appropriate.
-   */
-  private async onToolbarFitOrZoomClicked(): Promise<void> {
-    if (!this.viewerStateMachine.silentFilterActive() || !this.viewerStateMachine.autoZoom()) {
-      return;
-    }
-    try {
-      const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
-      const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
-      const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages);
-      if (focusedIds && focusedIds.length > 0) {
-        await this.viewerIntegration.zoomToElements(focusedIds);
-      }
-    } catch {
-      /* best-effort */
-    }
-  }
-
   /**
    * Handle color-by mode change from the overlay button.
    * Applies the colorization directly via ViewerIntegrationService (works
@@ -1116,45 +1081,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     } catch (error) {
       this.toastService.warning(this.getErrorMessage(error, 'Failed to apply color-by mode'));
     }
-  }
-
-  // ============================================
-  // ASSEMBLY PANEL EVENT HANDLERS
-  // ============================================
-
-  async onAssemblySelected(_assemblyId: string): Promise<void> {
-    // Zoom to the assembly when selected
-    // TODO: In production, get assembly from state and zoom to it
-    // const assembly = await this.getAssembly(assemblyId);
-    // if (assembly) {
-    //   await this.viewerIntegration.zoomToAssembly(assembly);
-    // }
-  }
-
-  async onHighlightAssembly(_event: { assemblyId: string; color?: string }): Promise<void> {
-    // Highlight the assembly elements in the viewer
-    // TODO: In production:
-    // const assembly = await this.getAssembly(event.assemblyId);
-    // if (assembly) {
-    //   await this.viewerIntegration.highlightAssembly(assembly);
-    // }
-  }
-
-  async onIsolateAssembly(_assemblyId: string): Promise<void> {
-    // Isolate the assembly elements (hide everything else)
-    // TODO: In production:
-    // const assembly = await this.getAssembly(assemblyId);
-    // if (assembly) {
-    //   await this.viewerIntegration.isolateAssembly(assembly);
-    // }
-  }
-
-  async onCreateAssemblyFromSelection(_request: AssemblyCreateRequest): Promise<void> {
-    // When an assembly is created, clear the selection in the viewer.
-    this.viewerIntegration.clearViewerSelection();
-
-    // TODO: In production, show success animation or highlight the new assembly
-    // once we get the assemblyId back from NgRx
   }
 
   /**
