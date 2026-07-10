@@ -22,7 +22,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byConfirmImportButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byConfirmLayerDelete = By.Id("modalSubmit");
     private By _byCreateLayerButton = By.CssSelector(".btn-primary");
+<<<<<<< Updated upstream
     private By _byCustomLayer = By.XPath("//div[@data-test-field='name' and normalize-space(text())='LCN Auto Layer']");
+=======
+    private By _byCustomLayer = By.CssSelector("[title='LCN Auto Layer']");
+>>>>>>> Stashed changes
     private By _byCustomLayerNoStyle = By.XPath("//div[@data-test-field='nodeName' and contains(text(), 'LCN Auto Layer No Style')]");
     private By _byDefaultStyleComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");
     private By _byDefaultStyleDropdown = By.Id("default-style-selector");
