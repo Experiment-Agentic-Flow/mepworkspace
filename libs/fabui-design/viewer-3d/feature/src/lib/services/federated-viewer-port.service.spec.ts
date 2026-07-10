@@ -377,14 +377,17 @@ describe('FederatedViewerPortService', () => {
 
   describe('getEntityIds', () => {
     it('builds composite ids from the contract getEntities', async () => {
-      viewerService.getEntities.mockResolvedValue([{ guid: 'g1' }, { guid: 'g2' }]);
+      viewerService.getEntities.mockResolvedValue([
+        { guid: 'g1', entityId: 1 },
+        { guid: 'g2', entityId: 2 },
+      ]);
 
       await expect(port.getEntityIds('m1')).resolves.toEqual(['m1.trb-g1', 'm1.trb-g2']);
       expect(viewerService.getEntities).toHaveBeenCalledWith('m1');
     });
 
     it('caches per model until the model unloads', async () => {
-      viewerService.getEntities.mockResolvedValue([{ guid: 'g1' }]);
+      viewerService.getEntities.mockResolvedValue([{ guid: 'g1', entityId: 1 }]);
       facade.loadedModelIds$.next(['m1']);
 
       await port.getEntityIds('m1');
