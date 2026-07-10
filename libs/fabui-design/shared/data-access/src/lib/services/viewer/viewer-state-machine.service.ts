@@ -849,8 +849,18 @@ export class ViewerStateMachineService {
   async applyVisualRules(
     viewer: {
       clearAllColors(): Promise<void>;
-      colorizeByAssemblies(assemblies: IFabItem[], allElementIds: string[], loosePartIds?: string[]): Promise<void>;
-      colorizeByWorkPackages(workPackages: IFabItem[], assemblies: IFabItem[], allElementIds: string[]): Promise<void>;
+      colorizeByAssemblies(
+        assemblies: IFabItem[],
+        allElementIds: string[],
+        loosePartIds?: string[],
+        ghostUnassigned?: boolean
+      ): Promise<void>;
+      colorizeByWorkPackages(
+        workPackages: IFabItem[],
+        assemblies: IFabItem[],
+        allElementIds: string[],
+        ghostUnassigned?: boolean
+      ): Promise<void>;
       colorizeByStatus(assemblies: IFabItem[], allElementIds: string[]): Promise<void>;
       colorizeElements(elementIds: string[], color: string, opacity?: number): Promise<void>;
       setElementsGhosted(elementIds: string[]): Promise<void>;
@@ -906,6 +916,13 @@ export class ViewerStateMachineService {
     // because colorizeByAssemblies ghosts unassigned parts (which must stay full brightness
     // in creation mode).
     const colorHandledByTransparencyRule = config.transparencyRule && effectiveColor !== 'default';
+    // Only ghost the unassigned remainder in focus/silent-filter states, where
+    // dimming everything outside the focused set is the intent. Plain
+    // AssemblyMode / WorkPackageMode color the assigned elements but leave the
+    // rest at full opacity (matches the pre-federated behavior; ghosting the
+    // whole-model remainder there was an unintended side effect of enabling
+    // element enumeration).
+    const ghostUnassigned = config.silentFilter;
     if (!colorHandledByTransparencyRule) {
       switch (effectiveColor) {
         case 'assemblies': {
@@ -914,11 +931,11 @@ export class ViewerStateMachineService {
             const loose = this.getLoosePartIdsForFocusedWp(workPackages);
             if (loose.length > 0) loosePartIds = loose;
           }
-          await viewer.colorizeByAssemblies(assemblies, colorableIds, loosePartIds);
+          await viewer.colorizeByAssemblies(assemblies, colorableIds, loosePartIds, ghostUnassigned);
           break;
         }
         case 'workPackages':
-          await viewer.colorizeByWorkPackages(workPackages, assemblies, colorableIds);
+          await viewer.colorizeByWorkPackages(workPackages, assemblies, colorableIds, ghostUnassigned);
           break;
         case 'status':
           await viewer.colorizeByStatus(assemblies, colorableIds);
