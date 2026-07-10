@@ -598,7 +598,11 @@ export class ModelPanelContentComponent {
     if (parts.length === 0) return;
 
     const revitIds = getVisibleElementIdsForFilters(parts, filterState);
-    const viewerElementIds = this.connectivityIndex.toViewerElementIds(revitIds);
+    // Revit UniqueIds -> GUID composites via the export-id derivation (the
+    // BOM->3D resolver, review A1/A2). Replaces the descoped connectivity
+    // index lookup, which always returned [] and degraded every filter to
+    // show-all.
+    const viewerElementIds = this.viewerIntegration.resolveToViewerIds(revitIds);
     if (shouldApplyViewerFilter(filterState)) {
       await this.viewerIntegration.applyFilter(viewerElementIds);
     } else {
