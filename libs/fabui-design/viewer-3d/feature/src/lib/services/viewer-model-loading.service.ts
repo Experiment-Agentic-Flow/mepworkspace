@@ -1,18 +1,11 @@
-import { Injectable, signal, inject, WritableSignal, isDevMode } from '@angular/core';
+import { Injectable, signal, inject, isDevMode } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
 import { catchError, timeout } from 'rxjs/operators';
 import {
-  FabUi3DViewerService,
   AssemblyFacade,
   ViewerIntegrationService,
-  ConnectedElementSelectionService,
-  IFabItem,
-  DomainType,
-  getNextAssemblyColor,
-  ModelCacheService,
   FocusNavigationContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { VIEWER_TIMING } from '@hcworkspace/fabui-design/shared/util';
 
 export interface LoadedModelInfo {
   modelId: string;
@@ -21,23 +14,9 @@ export interface LoadedModelInfo {
   classification?: 'corsa' | 'reference' | 'other';
 }
 
-interface ViewerModelDescriptor {
-  modelId?: string;
-  root?: {
-    children?: unknown[];
-  };
-}
-
-interface ViewerInstanceLike {
-  getModels?: () => ViewerModelDescriptor[];
-}
-
 @Injectable({ providedIn: 'root' })
 export class ViewerModelLoadingService {
-  private readonly fabUi3DViewerService = inject(FabUi3DViewerService);
-  private readonly modelCache = inject(ModelCacheService);
   private readonly assemblyFacade = inject(AssemblyFacade);
-  private readonly connectedElementSelection = inject(ConnectedElementSelectionService);
   private readonly focusNavContext = inject(FocusNavigationContextService);
 
   readonly hasLoadedModel = signal<boolean>(false);
@@ -45,15 +24,19 @@ export class ViewerModelLoadingService {
   readonly loadingModelName = signal<string>('');
   readonly downloadProgress = signal<number>(0);
 
+  /**
+   * Host-downloaded tarball-era loads. Always EMPTY since the FAB-563
+   * decommission (the federated remote owns model downloads); the field
+   * survives because BOM full-asset heuristics and reference-visual sweeps
+   * still read it. Remove with the dormant consumers in a later cleanup.
+   */
   readonly loadedTCModels = new Map<string, { url: string; fileId: string; fileName: string }>();
   /**
    * Models loaded through the federated viewer (the remote owns the download;
-   * they never enter {@link loadedTCModels}, which tracks host-downloaded
-   * tarball-mode loads). Renamed from `iframeLoadedModels` in the FAB-563
-   * decommission — the iframe bridge originated this bookkeeping.
+   * they never enter {@link loadedTCModels}). Renamed from
+   * `iframeLoadedModels` in the FAB-563 decommission.
    */
   readonly federatedLoadedModels = new Set<string>();
-  private modelLoadChain: Promise<void> = Promise.resolve();
   private indexedEntityIds = new Set<number>();
   private nonSelectableModelIds = new Set<string>();
   /** Entity IDs tracked per model — populated during connectivity index scans. */
@@ -68,12 +51,6 @@ export class ViewerModelLoadingService {
   private onAssembliesReadyCallback: (() => void) | null = null;
   private onFinishFocusFlow: (() => void | Promise<void>) | null = null;
   private hasPendingFocusContextFn: () => boolean = () => false;
-
-  private _viewerInstance: ViewerInstanceLike | null = null;
-
-  setViewerInstance(instance: ViewerInstanceLike | null): void {
-    this._viewerInstance = instance;
-  }
 
   setAssembliesReadyCallback(cb: () => void): void {
     this.onAssembliesReadyCallback = cb;
@@ -142,14 +119,6 @@ export class ViewerModelLoadingService {
     return this.indexedEntityIds;
   }
 
-  getModelLoadChain(): Promise<void> {
-    return this.modelLoadChain;
-  }
-
-  setModelLoadChain(chain: Promise<void>): void {
-    this.modelLoadChain = chain;
-  }
-
   getNonSelectableModelIds(): Set<string> {
     return this.nonSelectableModelIds;
   }
@@ -168,79 +137,6 @@ export class ViewerModelLoadingService {
   removeNonSelectableModel(modelId: string, viewerIntegration: ViewerIntegrationService): void {
     this.nonSelectableModelIds.delete(modelId);
     viewerIntegration.setNonSelectableModels(new Set(this.nonSelectableModelIds));
-  }
-
-  /**
-   * Fetch model with progress tracking using XMLHttpRequest
-   */
-  fetchModelWithProgress(url: string): Promise<ArrayBuffer> {
-    return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open('GET', url, true);
-      xhr.responseType = 'arraybuffer';
-
-      xhr.onprogress = (event) => {
-        if (event.lengthComputable) {
-          const percentComplete = Math.round((event.loaded / event.total) * 100);
-          this.downloadProgress.set(percentComplete);
-        } else {
-          const estimatedTotal = 50 * 1024 * 1024;
-          const percentComplete = Math.min(Math.round((event.loaded / estimatedTotal) * 100), 95);
-          this.downloadProgress.set(percentComplete);
-        }
-      };
-
-      xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          this.downloadProgress.set(100);
-          resolve(xhr.response as ArrayBuffer);
-        } else {
-          reject(new Error(`Failed to fetch model: ${xhr.status} ${xhr.statusText}`));
-        }
-      };
-
-      xhr.onerror = () => reject(new Error('Network error while fetching model'));
-
-      xhr.send();
-    });
-  }
-
-  /**
-   * Wait for the TrimbimWorker to finish processing geometry
-   */
-  async waitForGeometryStabilization(): Promise<void> {
-    const viewer = this._viewerInstance;
-    if (!viewer) return;
-
-    const maxWaitMs = VIEWER_TIMING.geometryStabilizationMaxWaitMs;
-    const pollIntervalMs = VIEWER_TIMING.geometryStabilizationPollMs;
-    let elapsed = 0;
-    let lastChildrenCount = -1;
-    let stableCount = 0;
-    const stableThreshold = VIEWER_TIMING.geometryStabilizationStableReadings;
-
-    while (elapsed < maxWaitMs) {
-      await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
-      elapsed += pollIntervalMs;
-
-      try {
-        const models = viewer.getModels?.() || [];
-        const nonMarkup = models.filter((m) => m.modelId !== 'markup');
-        const totalChildren = nonMarkup.reduce((acc: number, m) => acc + (m.root?.children?.length ?? 0), 0);
-
-        if (totalChildren === lastChildrenCount) {
-          stableCount++;
-          if (stableCount >= stableThreshold) {
-            return;
-          }
-        } else {
-          stableCount = 0;
-          lastChildrenCount = totalChildren;
-        }
-      } catch {
-        // Ignore polling errors
-      }
-    }
   }
 
   /**
@@ -272,127 +168,6 @@ export class ViewerModelLoadingService {
     await this.onFinishFocusFlow?.();
   }
 
-  buildAssembliesFromSpoolCache(modelId: string): IFabItem[] {
-    const detectedSpools = this.connectedElementSelection.getDetectedSpools();
-    const assemblies: IFabItem[] = [];
-    const usedColors: string[] = [];
-    const viewerModelId = modelId.endsWith('.trb') ? modelId : modelId + '.trb';
-
-    for (const [spoolTag, entityIds] of detectedSpools) {
-      const entitiesWithGeometry = entityIds.filter((eid) => this.connectedElementSelection.entityHasGeometry(eid));
-      if (entitiesWithGeometry.length === 0) {
-        continue;
-      }
-
-      const itemIds = entitiesWithGeometry.map((eid) => `${viewerModelId}-${eid}`);
-      const domain = this.inferDomainFromEntities(entitiesWithGeometry);
-      const color = getNextAssemblyColor(usedColors);
-      usedColors.push(color);
-
-      assemblies.push({
-        fabItemType: 'assembly',
-        id: `${modelId}::drawing-spool:${spoolTag}`,
-        name: spoolTag,
-        domain,
-        itemIds,
-        assemblyColor: color,
-        fabDataAssembly: { ready: false, assemblyStatus: undefined },
-        modelInfo: { modelId, versionId: '', name: modelId, isLoaded: true },
-      });
-    }
-
-    return assemblies;
-  }
-
-  async buildSpoolIndexAndLoadAssembliesForModel(modelId: string, viewerModelId: string, fileName?: string): Promise<void> {
-    if (this.hasPendingFocusContextFn()) {
-      await this.onFinishFocusFlow?.();
-      return;
-    }
-
-    try {
-      const viewer = this._viewerInstance;
-      if (!viewer) {
-        this.assemblyFacade.loadAssemblyData(modelId);
-        this.assemblyFacade.loadWorkPackageData(modelId);
-        await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
-        this.mergeRegistrySeedForLoadedModel(modelId, fileName);
-        this.onAssembliesReadyCallback?.();
-        return;
-      }
-
-      const models = viewer.getModels?.() || [];
-      const model = models.find(
-        (m) =>
-          m.modelId === viewerModelId ||
-          m.modelId === modelId ||
-          m.modelId === `${modelId}.trb` ||
-          m.modelId?.includes(modelId)
-      );
-
-      if (!model) {
-        this.assemblyFacade.loadAssemblyData(modelId);
-        this.assemblyFacade.loadWorkPackageData(modelId);
-        await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
-        this.mergeRegistrySeedForLoadedModel(modelId, fileName);
-        this.onAssembliesReadyCallback?.();
-        return;
-      }
-
-      const actualModelId = model.modelId || modelId;
-      await this.connectedElementSelection.buildIndex(model, actualModelId);
-
-      const validIds = this.connectedElementSelection.getValidEntityIds();
-      if (validIds.size > 0 && !this.perModelEntityIds.has(modelId)) {
-        const ids = Array.from(validIds);
-        for (const eid of ids) {
-          this.indexedEntityIds.add(eid);
-        }
-        this.perModelEntityIds.set(modelId, ids);
-      }
-
-      // Auto-detection of assemblies from model spool tags is disabled.
-      // Assemblies are sourced from the seed registry or created manually.
-      this.assemblyFacade.loadAssemblyData(modelId);
-
-      this.assemblyFacade.loadWorkPackageData(modelId);
-    } catch {
-      this.assemblyFacade.loadAssemblyData(modelId);
-      this.assemblyFacade.loadWorkPackageData(modelId);
-    }
-
-    await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
-    this.mergeRegistrySeedForLoadedModel(modelId, fileName);
-    this.onAssembliesReadyCallback?.();
-  }
-
-  inferDomainFromEntities(entityIds: number[]): DomainType {
-    const domainCounts = new Map<DomainType, number>();
-    for (const entityId of entityIds) {
-      const domain = this.connectedElementSelection.getCachedDomain(entityId);
-      if (domain && domain !== DomainType.None) {
-        domainCounts.set(domain, (domainCounts.get(domain) || 0) + 1);
-      }
-    }
-    let bestDomain = DomainType.Pipe;
-    let bestCount = 0;
-    for (const [domain, count] of domainCounts) {
-      if (count > bestCount) {
-        bestCount = count;
-        bestDomain = domain;
-      }
-    }
-    return bestDomain;
-  }
-
-  getFabUi3DViewerService(): FabUi3DViewerService {
-    return this.fabUi3DViewerService;
-  }
-
-  getModelCache(): ModelCacheService {
-    return this.modelCache;
-  }
-
   clearIndexedEntityIds(): void {
     this.indexedEntityIds.clear();
     this.perModelEntityIds.clear();
@@ -413,16 +188,6 @@ export class ViewerModelLoadingService {
     this.isModelLoading.set(false);
     this.loadingModelName.set('');
     this.downloadProgress.set(0);
-    this.modelLoadChain = Promise.resolve();
-    this._viewerInstance = null;
-  }
-
-  addToLoadedTCModels(modelId: string, info: { url: string; fileId: string; fileName: string }): void {
-    this.loadedTCModels.set(modelId, info);
-  }
-
-  deleteFromLoadedTCModels(modelId: string): void {
-    this.loadedTCModels.delete(modelId);
   }
 
   addToFederatedLoadedModels(modelId: string): void {

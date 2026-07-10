@@ -8,11 +8,10 @@ import type { FederatedViewerPortService, ViewerModelLoadingService } from './se
 import { setViewerModelVisibility, SetModelVisibilityOptions } from './viewer-3d-model-visibility.utils';
 
 /**
- * Covers the FEDERATED branch of setViewerModelVisibility (integration plan
- * §8.2). The tarball branch predates this spec and is exercised
- * manually / at higher levels.
+ * setViewerModelVisibility loads/unloads exclusively through the federated
+ * ViewerPort since the FAB-563 decommission (tarball and iframe paths removed).
  */
-describe('setViewerModelVisibility (federated mode)', () => {
+describe('setViewerModelVisibility', () => {
   let port: {
     ensureInitialized: jest.Mock;
     loadModel: jest.Mock;
@@ -37,27 +36,16 @@ describe('setViewerModelVisibility (federated mode)', () => {
 
   function options(overrides: Partial<SetModelVisibilityOptions> = {}): SetModelVisibilityOptions {
     return {
-      useFederatedMode: true,
       federatedViewerPort: port as unknown as FederatedViewerPortService,
       modelId: 'm1',
       visible: true,
       fileName: 'model-a.ifc',
-      viewerInstance: null,
-      setViewerInstance: jest.fn(),
-      fabUi3DViewerService: {} as never,
-      modelCache: {} as never,
       assemblyFacade: assemblyFacade as unknown as AssemblyFacade,
       viewerIntegration: {} as unknown as ViewerIntegrationService,
       connectedElementSelection: connectedElementSelection as unknown as ConnectedElementSelectionService,
-      viewerTheme: {} as never,
       modelLoading: modelLoading as unknown as ViewerModelLoadingService,
       getSelectedProject: () => selectedProject,
-      getTcFiles: () => undefined,
       updateModelPanelVisibility,
-      getContinuousRenderingTimer: () => null,
-      setContinuousRenderingTimer: jest.fn(),
-      getErrorMessage: (_e, fallback) => fallback,
-      toastError: jest.fn(),
       ...overrides,
     };
   }
@@ -84,12 +72,6 @@ describe('setViewerModelVisibility (federated mode)', () => {
     connectedElementSelection = { clearIndex: jest.fn() };
     updateModelPanelVisibility = jest.fn();
     selectedProject = { id: 'tc-project-1' };
-  });
-
-  it('throws when the port is missing', async () => {
-    await expect(
-      setViewerModelVisibility(options({ federatedViewerPort: undefined })),
-    ).rejects.toThrow('Federated viewer port not ready');
   });
 
   describe('load (visible = true)', () => {
