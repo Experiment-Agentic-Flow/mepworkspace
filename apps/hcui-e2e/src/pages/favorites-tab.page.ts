@@ -827,45 +827,56 @@ export class FavoritesTabPage extends BasePage {
   }
 
   /**
-   * Read the description text of the first row in the favourites results
-   * grid (`#resultsGrid`).
+   * Read the concrete item description from the first row of `#resultsGrid`.
    *
-   * Returns the trimmed `textContent` of the `[data-test-field="description"]`
-   * cell on the first row, or `""` when the cell is absent. Callers such as
-   * `graphical-trimble-recommendations-drilldown-takeoff.spec.ts` treat an
-   * empty return as a signal to fall back to the 3-field fingerprint
-   * (catalog + count + drawingId) rather than the 4-field fingerprint that
-   * adds the item description as a run-scoped anchor.
+   * The favourites results grid stamps `data-test-field` from each column's
+   * `dataField` (via `mep-grid-cell.component.ts`). The description column
+   * uses `dataField: 'description'` in the column factory at
+   * `libs/shared/estimating/content-provider/favorite-lists/feature/src/lib/
+   * search-config/columns/column.factory.ts`.
    *
-   * Why `"description"` rather than `"itemDescription"`
-   *   The favourites results grid's column factory (at
-   *   `libs/shared/estimating/content-provider/favorite-lists/feature/src/
-   *   lib/search-config/columns/column.factory.ts`) uses `dataField: 'description'`
-   *   for the item-name column — NOT `dataField: 'itemDescription'`, which is
-   *   the audit-trail grid's column name for the same concept. The `mep-grid`
-   *   cell template stamps `data-test-field` directly from `dataField`, so the
-   *   correct selector inside a result row is `[data-test-field="description"]`.
+   * Distinct from the `leafDescription` returned by
+   * `drillToFirstLeafFromRoot` — that value is a category label (e.g.
+   * "Distribution") from the filter tree, while this value is the concrete
+   * item name (e.g. "30A 480V Disconnect") that the audit trail records as
+   * `itemDescription` after commit. Using this value as a 4th fingerprint
+   * field in Stage-2 audit-trail scans makes the fingerprint run-scoped,
+   * preventing cross-worker collisions if the suite is ever scaled beyond
+   * `workers=1`.
    *
-   * Why the 3-field fallback is safe
-   *   `workers=1` is enforced at runtime by `loggedInContext`, so a 3-field
-   *   fingerprint is always sufficient in practice. The 4th field (item
-   *   description) future-proofs multi-worker support: when two workers both
-   *   commit a "Trade Service" row in the same run, the description anchor
-   *   scopes each worker's scan to its own specific item without hardcoding a
-   *   catalog number.
+   * Returns an empty string if the `[data-test-field="description"]` cell
+   * is absent (e.g. the column factory has changed). Callers that use this
+   * value as a fingerprint filter should treat an empty return as a signal
+   * to fall back to the 3-field fingerprint rather than failing immediately.
    *
-   * @returns Trimmed description of the first result row, or `""` when the
-   *   description cell is absent from the rendered grid.
+   * Must be called BEFORE `selectFirstResult` while the row is still
+   * in its unselected state (the same constraint as `getFirstResultRowSource`).
    */
   async getFirstResultRowDescription(): Promise<string> {
     const firstRow = this.resultRows.first();
-    const rowVisible = await firstRow.isVisible().catch(() => false);
-    if (!rowVisible) return "";
+    await expect(firstRow, {
+      message:
+        "[FavoritesTabPage.getFirstResultRowDescription] No result row to " +
+        "read the description from. Did the caller forget to invoke " +
+        "`drillToFirstLeafFromRoot` (or `selectFavoriteList`) before this " +
+        "method?",
+    }).toBeVisible({ timeout: 15_000 });
 
-    const descCell = firstRow.locator('[data-test-field="description"]');
-    const count = await descCell.count();
-    if (count === 0) return "";
-
-    return ((await descCell.first().textContent()) ?? "").trim();
+    const descriptionCell = firstRow.locator('[data-test-field="description"]');
+    const isVisible = await descriptionCell.isVisible();
+    if (!isVisible) {
+      // The column may be absent on some grid configurations; return empty
+      // so callers can fall back to the 3-field fingerprint gracefully.
+      console.warn(
+        "[FavoritesTabPage.getFirstResultRowDescription] " +
+          "[data-test-field=\"description\"] cell is not visible on the first " +
+          "result row. The column factory may have changed (see " +
+          "`favorite-lists/feature/src/lib/search-config/columns/" +
+          "column.factory.ts`). Returning empty string — Stage-2 fingerprint " +
+          "will fall back to 3-field mode (catalog + count + drawingId)."
+      );
+      return "";
+    }
+    return ((await descriptionCell.textContent()) ?? "").trim();
   }
 }
