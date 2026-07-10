@@ -495,20 +495,6 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Manually update selected elements (for testing or external triggers)
-   */
-  updateSelection(elementIds: string[]): void {
-    this.assemblyFacade.setSelectedElements(elementIds);
-  }
-
-  /**
-   * Programmatically select elements in the 3D viewer.
-   * Works in both federated and direct (tarball) mode.
-   *
-   * Uses the web3d viewer.selection API which matches the pattern in
-   * fab-viewer-host's selectInViewer(): selection.change(() => { clear; add })
-   */
-  /**
    * Clear all selections in the 3D viewer (both federated and direct modes).
    */
   clearViewerSelection(): void {
@@ -644,43 +630,6 @@ export class ViewerIntegrationService {
     } catch (e) {
       // highlightConnectedElements error - swallow
     }
-  }
-
-  /**
-   * Get information about the current viewer state for debugging
-   */
-  getViewerDebugInfo(): Record<string, any> {
-    const viewer = this.viewerInstance();
-    if (!viewer) {
-      return { status: 'no viewer instance' };
-    }
-
-    const models = viewer.getModels?.() || [];
-    const modelInfo = models.map((m: any) => ({
-      id: m.modelId || m.id,
-      entityCount: m.entityCount || m.objectCount || 'unknown',
-      hasRoot: !!m.root,
-    }));
-
-    const selectionInfo = viewer.selection
-      ? {
-          type: typeof viewer.selection,
-          hasSelectedModels: viewer.selection?.selectedModels instanceof Map,
-          selectedModelsSize: viewer.selection?.selectedModels?.size || 0,
-          methods: Object.keys(viewer.selection || {}).filter((k) => typeof viewer.selection[k] === 'function'),
-        }
-      : 'no selection object';
-
-    return {
-      viewerType: viewer.constructor?.name || 'unknown',
-      hasGetModels: typeof viewer.getModels === 'function',
-      modelCount: models.length,
-      models: modelInfo,
-      selection: selectionInfo,
-      viewerMethods: Object.keys(viewer)
-        .filter((k) => typeof viewer[k] === 'function')
-        .slice(0, 30),
-    };
   }
 
   /**
@@ -2505,44 +2454,10 @@ export class ViewerIntegrationService {
   // ============================================
 
   /**
-   * Enter assembly creation mode.
-   * Delegates to the state machine for state tracking and to this service
-   * for visual effects (ghosting assigned elements).
-   */
-  /**
    * Whether assembly creation mode is currently active.
    */
   isCreationModeActive(): boolean {
     return this.stateMachine.isCreationMode();
-  }
-
-  /**
-   * Filter selection events during creation mode.
-   * @deprecated Use stateMachine.interceptSelection() instead.
-   */
-  filterSelectionForCreationMode(elementIds: string[]): string[] {
-    return this.stateMachine.interceptSelection(elementIds);
-  }
-
-  /**
-   * @deprecated Use stateMachine.updateExpansionMaps() instead.
-   */
-  setWpAssemblyExpansionMap(assemblies: IFabItem[], editingWpId: string | null): void {
-    this.stateMachine.updateExpansionMaps(assemblies, []);
-  }
-
-  /**
-   * @deprecated Use stateMachine.updateExpansionMaps() instead.
-   */
-  clearWpAssemblyExpansionMap(): void {
-    this.stateMachine.updateExpansionMaps([], []);
-  }
-
-  /**
-   * @deprecated Use stateMachine.interceptSelection() instead.
-   */
-  expandSelectionForWpAssemblies(elementIds: string[]): string[] {
-    return this.stateMachine.interceptSelection(elementIds);
   }
 
   /**
@@ -3100,26 +3015,6 @@ export class ViewerIntegrationService {
    */
   getElementColor(elementId: string): string | undefined {
     return this.colorizedElements.get(elementId);
-  }
-
-  // ============================================
-  // CLEANUP
-  // ============================================
-
-  /**
-   * Clear all cached data
-   */
-  clearCache(): void {
-    this.elementMappings.clear();
-  }
-
-  /**
-   * Disconnect from viewer
-   */
-  disconnect(): void {
-    this.viewerInstance.set(null);
-    this.currentModelId.set('');
-    this.clearCache();
   }
 
   // ============================================
