@@ -7,7 +7,8 @@ import { of } from 'rxjs';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { Store } from '@ngrx/store';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
-import { DocumentTypeHeaderFilter } from '@hcworkspace/materials-gpt/feedme/model';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { DocumentTypeApiFilterMap, DocumentTypeHeaderFilter } from '@hcworkspace/materials-gpt/feedme/model';
 
 describe('UploadsGridComponent', () => {
   let component: UploadsGridComponent;
@@ -193,12 +194,41 @@ describe('UploadsGridComponent', () => {
     jest.useRealTimers();
   });
 
-  it('should call getGridDataSource with searchText and update dataSource', () => {
+  it('should call getGridDataSource with searchText, totalResultCountChange callback, and document type getter, and update dataSource', () => {
     component.dataSource = undefined;
     uploadsFacade.getGridDataSource.mockReturnValue('mockDataSource');
     component.searchTextChange('testsearch');
-    expect(uploadsFacade.getGridDataSource).toHaveBeenCalledWith(undefined, 'testsearch');
+    expect(uploadsFacade.getGridDataSource).toHaveBeenCalledWith(
+      expect.any(Function),
+      'testsearch',
+      expect.any(Function)
+    );
     expect(component.dataSource).toBe('mockDataSource');
+  });
+
+  it('should invoke extractDocumentTypeFilter via the getter passed in searchTextChange', () => {
+    const extractSpy = jest.spyOn(component, 'extractDocumentTypeFilter').mockReturnValue(undefined);
+    uploadsFacade.getGridDataSource.mockImplementation(
+      (_cb: unknown, _search: unknown, getDocumentTypes?: () => string | undefined) => {
+        getDocumentTypes?.();
+        return 'mockDataSource' as any;
+      }
+    );
+    component.searchTextChange('testsearch');
+    expect(extractSpy).toHaveBeenCalled();
+  });
+
+  it('should emit totalResultCountChange via the callback passed in searchTextChange', () => {
+    const emitSpy = jest.spyOn(component.totalResultCountChange, 'emit');
+    uploadsFacade.getGridDataSource.mockImplementation(
+      (cb?: (count: number) => void) => {
+        cb?.(7);
+        return 'mockDataSource' as any;
+      }
+    );
+    component.searchTextChange('testsearch');
+    expect(component.totalResultCount).toBe(7);
+    expect(emitSpy).toHaveBeenCalledWith(7);
   });
 
   it('should set showPdfPreviewPopup, call uploadsFacade.previewFile, and set previewFileName on preview()', () => {
@@ -273,15 +303,90 @@ describe('UploadsGridComponent', () => {
       expect(component.extractDocumentTypeFilter()).toBeUndefined();
     });
 
-    it('should build query params for included document types based on excluded values', () => {
-      const excluded = ['Catalogs', 'Invoices']; // adjust to real values if needed
+    it('should build query params for included document types using integer API filter values', () => {
+      const excluded = [DocumentType.Invoice]; // exclude Invoice → include PO and Quote
       component.dataGrid = createGridMock(excluded);
 
-      const expected = DocumentTypeHeaderFilter.filter((f) => !excluded.includes(f.value))
-        .map((f) => `documentTypes=${encodeURIComponent(f.value)}`)
-        .join('&');
+      const expected = `documentTypes=${DocumentTypeApiFilterMap[DocumentType.PurchaseOrder]}&documentTypes=${DocumentTypeApiFilterMap[DocumentType.Quote]}`;
 
       expect(component.extractDocumentTypeFilter()).toBe(expected);
+    });
+
+    it('should return a single documentTypes param when only one type is included', () => {
+      const excluded = [DocumentType.Invoice, DocumentType.PurchaseOrder];
+      component.dataGrid = createGridMock(excluded);
+
+      expect(component.extractDocumentTypeFilter()).toBe(`documentTypes=${DocumentTypeApiFilterMap[DocumentType.Quote]}`);
+    });
+
+    it('should not emit hasDocumentTypeFilterChange immediately, only mark the change as pending', () => {
+      const emitSpy = jest.spyOn(component.hasDocumentTypeFilterChange, 'emit');
+      component.hasDocumentTypeFilter = false;
+      component.dataGrid = createGridMock([DocumentType.Invoice]);
+
+      component.extractDocumentTypeFilter();
+
+      expect(component.hasDocumentTypeFilter).toBe(false);
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should commit and emit hasDocumentTypeFilterChange(true) together with the result count via searchTextChange', () => {
+      const emitSpy = jest.spyOn(component.hasDocumentTypeFilterChange, 'emit');
+      const totalResultCountSpy = jest.spyOn(component.totalResultCountChange, 'emit');
+      component.hasDocumentTypeFilter = false;
+      component.dataGrid = createGridMock([DocumentType.Invoice]);
+
+      uploadsFacade.getGridDataSource.mockImplementation(
+        (cb: (count: number) => void, _search: unknown, getDocumentTypes?: () => string | undefined) => {
+          getDocumentTypes?.();
+          cb(0);
+          return 'mockDataSource' as any;
+        }
+      );
+
+      component.searchTextChange('nomatches');
+
+      expect(component.hasDocumentTypeFilter).toBe(true);
+      expect(emitSpy).toHaveBeenCalledWith(true);
+      expect(totalResultCountSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should commit and emit hasDocumentTypeFilterChange(false) together with the result count when the filter is cleared', () => {
+      const emitSpy = jest.spyOn(component.hasDocumentTypeFilterChange, 'emit');
+      component.hasDocumentTypeFilter = true;
+
+      uploadsFacade.getGridDataSource.mockImplementation(
+        (cb: (count: number) => void, _search: unknown, getDocumentTypes?: () => string | undefined) => {
+          component.dataGrid = createGridMock([]);
+          getDocumentTypes?.();
+          cb(5);
+          return 'mockDataSource' as any;
+        }
+      );
+
+      component.searchTextChange('');
+
+      expect(component.hasDocumentTypeFilter).toBe(false);
+      expect(emitSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should not emit hasDocumentTypeFilterChange when the committed active state is unchanged', () => {
+      const emitSpy = jest.spyOn(component.hasDocumentTypeFilterChange, 'emit');
+      component.hasDocumentTypeFilter = true;
+
+      uploadsFacade.getGridDataSource.mockImplementation(
+        (cb: (count: number) => void, _search: unknown, getDocumentTypes?: () => string | undefined) => {
+          component.dataGrid = createGridMock([DocumentType.Invoice]);
+          getDocumentTypes?.();
+          cb(0);
+          return 'mockDataSource' as any;
+        }
+      );
+
+      component.searchTextChange('nomatches');
+
+      expect(component.hasDocumentTypeFilter).toBe(true);
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 });

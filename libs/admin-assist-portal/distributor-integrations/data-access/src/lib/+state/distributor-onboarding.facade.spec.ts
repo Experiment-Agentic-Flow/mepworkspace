@@ -8,6 +8,7 @@ import {
   AddComment, 
   AddTransition, 
   AddTransitionStep, 
+  ClearCache, 
   GenerateIntegrationsReport, 
   LoadActivities, 
   LoadIntegrationDetails, 
@@ -217,6 +218,17 @@ describe('Distributor Onboarding Facade', () => {
     getTestScheduler().flush();
 
     expect(dispatchSpy).toHaveBeenCalledWith(new GenerateIntegrationsReport(undefined as any));
+  });
+
+  it(`should dispatch 'ClearCache' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    component.clearCache();
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new ClearCache());
   });
 
   it('should provide integrations from the store session', () => {

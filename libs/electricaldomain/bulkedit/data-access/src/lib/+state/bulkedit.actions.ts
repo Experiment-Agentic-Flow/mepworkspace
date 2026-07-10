@@ -135,11 +135,11 @@ export const batchCalculateCurrent = createAction(
 );
 export const batchCalculateCurrentSuccess = createAction(
   '[BulkEdit] Batch Calculate Current Success',
-  props<{ response: BatchCalculateCurrentResponse }>()
+  props<{ response: BatchCalculateCurrentResponse; requestItems: BatchCalculateCurrentRequest['items'] }>()
 );
 export const batchCalculateCurrentFailure = createAction(
   '[BulkEdit] Batch Calculate Current Failure',
-  props<{ error: any }>()
+  props<{ error: any; requestItems: BatchCalculateCurrentRequest['items'] }>()
 );
 
 // Batch apply actions for loads
