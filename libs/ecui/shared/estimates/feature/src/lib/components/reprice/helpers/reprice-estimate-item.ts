@@ -114,14 +114,10 @@ export class RepriceEstimateItem {
         data.fieldNames.forEach((fieldName: string) => {
           let fields: string[] = fieldName.split('.');
           if (EstimateItem.isCostItemFieldName(fieldName)) {
+            const estimateItemCostCenterId: string = this.getEstimateItemCostCenter(estimateItem, fields[1]);
             const sourceValue = this.getSourceItemCostsDetail(item, fields[1], estimateItem);
-            if (sourceValue) {
-              let getPropertyName = fields[2] === 'conversionByUnit' ? 'conversion' : fields[2];
-              this.costsRepricing(estimateItem, fieldName, sourceValue, getPropertyName);
-              if (!this.repriceComplete) {
-                this.repriceComplete = true;
-              }
-            } else {
+
+            if (!sourceValue && this.costCenterId && this.costCenterId !== estimateItemCostCenterId) {
               this.repriceComplete = false;
               const data1 = new BaseModalData();
               data1.modalClass = 'modal-lg';
@@ -135,23 +131,44 @@ export class RepriceEstimateItem {
               data1.okText = this.translation.translate('ok');
               const modalAdapter = this.modalAdapters?.find((ma) => ma.id === 'simpleModal');
               if (modalAdapter) {
-                  modalAdapter.init(data1);
-                  modalAdapter.show();
-                  modalAdapter.confirmClicked = () => {
-                      this.repriceComplete = true;
-                      result.estimateItems = this.estimateItems;
-                      result.repricedItemIds = this.repricedItemIds;
-                      result.selectedItemIds = this.selectedItemIds;
-                      this.getRepricedEstItemsSubject.next(result);
-                      this.getRepricedEstItemsSubject.complete();
-                    };
+                modalAdapter.init(data1);
+                modalAdapter.show();
+                modalAdapter.confirmClicked = () => {
+                  this.repriceComplete = true;
+                  result.estimateItems = this.estimateItems;
+                  result.repricedItemIds = this.repricedItemIds;
+                  result.selectedItemIds = this.selectedItemIds;
+                  this.getRepricedEstItemsSubject.next(result);
+                  this.getRepricedEstItemsSubject.complete();
+                };
               }
+            } else {
+              if (!sourceValue && estimateItem.costItemsByCode[fields[1]]) {
+                estimateItem.deleteCostItem(estimateItem.costItemsByCode[fields[1]]);
+              } else {
+                // the unit cost might not be present in the cost library item, so calculate it now
+                if (sourceValue?.rate) {
+                  if (sourceValue?.conversion) {
+                    // for cost types like labor or equipment
+                    sourceValue.unitCost = sourceValue.conversion * sourceValue.rate;
+                  } else {
+                    // for cost types like material
+                    sourceValue.unitCost = sourceValue.rate;
+                  }
+                }
+
+                let getPropertyName = fields[2] === 'conversionByUnit' ? 'conversion' : fields[2];
+                let getFieldName = fields[2] === 'conversionByUnit' ? fields[0] + '.' + fields[1] + '.conversion' : fieldName;
+                this.costsRepricing(estimateItem, getFieldName, sourceValue, getPropertyName);
+                this.repriceComplete = true;
+              }
+
+              this.itemRepriced = true;
             }
           } else if (EstimateItem.isWbsItemFieldName(fieldName)) {
             this.wbsRepricing(estimateItem, fieldName, item);
-            if (!this.repriceComplete) {
-              this.repriceComplete = true;
-            }
+            this.itemRepriced = true;
+            this.repriceComplete = true;
           } else {
             // to update other than costs and wbs fields
             fieldName = fieldName === 'formulaName' ? 'formulaId' : fieldName;
@@ -162,6 +179,7 @@ export class RepriceEstimateItem {
               estimateItem.setFieldValue(fieldName, newValue);
               const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
             }
+            this.repriceComplete = true;
           }
         });
       }
@@ -238,7 +256,7 @@ export class RepriceEstimateItem {
     if (this.libraryId === this.originalCLId || (this.costCenterId && this.costCenterId === estimateItemCostCenterId)) {
       for (const x of Object.keys(item.costs)) {
         const itemCostType = x.split('@')[0];
-        if (item.costs[x].costCenterId === estimateItemCostCenterId && itemCostType === costTypeName) {
+        if (((!item.costs[x].costCenterId && !estimateItemCostCenterId) || item.costs[x].costCenterId === estimateItemCostCenterId) && itemCostType === costTypeName) {
           return item.costs[x];
         }
       }
