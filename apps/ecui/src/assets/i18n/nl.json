@@ -2391,7 +2391,7 @@
       "sumTo": "nl - Sum to",
       "allBaseRateColumns": "nl - All Base Rate columns",
       "type": "nl - Type",
-      "percentRate": "nl - % Rate",
+      "percentRate": "nl - Column %",
       "applyTo": "nl - Percent of",
       "name": "nl - Name",
       "chooseRateColumns": "nl - Choose rate columns"

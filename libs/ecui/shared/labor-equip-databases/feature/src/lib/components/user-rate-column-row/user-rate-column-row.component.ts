@@ -42,6 +42,11 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       allBaseRateAndCustomRateColumns.remove(value.userRateColumn); // why???
       this.allBaseRateAndCustomRateColumns = allBaseRateAndCustomRateColumns;
       this.updateSumToColumnName(value.userRateColumn.sumTo);
+      if (value.columnPercentLogic) {
+        value.columnPercentLogic.value = value.userRateColumn.value != null && value.userRateColumn.value !== 0
+          ? String(value.userRateColumn.value)
+          : '';
+      }
     }
   }
 
@@ -215,6 +220,18 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
     this.userRateColumnRow.nameLogic.localeChanged();
   }
 
+  columnPercentChanged() {
+    const rawValue = this.userRateColumnRow.columnPercentLogic?.value;
+    const parsed = parseFloat(rawValue);
+    const newValue = isNaN(parsed) ? 0 : parsed;
+    if (newValue !== this.userRateColumnRow.userRateColumn.value) {
+      this.userRateColumnRow.userRateColumn.value = newValue;
+      if (this.rowUpdated) {
+        this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>('value') });
+      }
+    }
+  }
+
   typeChanged(key: string) {
     if (key === undefined) {
       return;
@@ -226,6 +243,10 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       if (type.id === LabEqUserRateColumnType.Amount) {
         this.userRateColumnRow.userRateColumn.applyTo = '';
         this.selectedRateColumn = undefined;
+        this.userRateColumnRow.userRateColumn.value = 0;
+        if (this.userRateColumnRow.columnPercentLogic) {
+          this.userRateColumnRow.columnPercentLogic.value = '';
+        }
       }
       if (this.rowUpdated) {
         this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>("valueType") });

@@ -760,7 +760,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     const fieldDisplayName = userRateColumnName ?? this.defaultUserRateColumnDisplayName();
 
     const isColumnPercentNonZero =
-      isPercent && userRateColumn?.applyToEntireColumn && (userRateColumn?.value ?? 0) !== 0;
+      isPercent && (userRateColumn?.value ?? 0) !== 0;
 
     const rateColumnInfo = new ViewColumnInfo(fieldName, fieldDisplayName, DataType.Number, 80, 'right', format);
     rateColumnInfo.dataEntryMode = isColumnPercentNonZero ? DataEntryMode.None : DataEntryMode.TextInput;
@@ -2042,7 +2042,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           this.refreshGrid();
         }
       }
-      if (fieldName === FieldPath.nameof<UserRateColumn>('valueType')) {
+      if (fieldName === FieldPath.nameof<UserRateColumn>('valueType') ||
+          fieldName === FieldPath.nameof<UserRateColumn>('value')) {
         this.initializeColumnsFromRateTable(this.labEqRateTable);
         this.viewState.columnsChanged(true);
       }

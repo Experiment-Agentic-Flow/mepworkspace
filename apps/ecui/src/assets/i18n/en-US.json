@@ -2417,7 +2417,7 @@
       "sumTo": "Sum to",
       "allBaseRateColumns": "All Base Rate columns",
       "type": "Type",
-      "percentRate": "% Rate",
+      "percentRate": "Column %",
       "applyTo": "Percent of",
       "name": "Name",
       "chooseRateColumns": "Choose rate columns"

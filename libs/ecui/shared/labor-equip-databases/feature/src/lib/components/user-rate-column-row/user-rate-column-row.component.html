@@ -70,6 +70,32 @@
               </bs-combo-box>
             </div>
           </div>
+          <!-- Column Percent (visible only when Type = Percent) -->
+          @if (selectedType?.id == valueTypeIsPercent) {
+            <div class="row justify-content-between align-items-center restrict-cost-types mb-3">
+              <div class="col">
+                <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.percentRate')" inputId="percent-rate-label"
+                  [hasValue]="true">
+                </input-label>
+              </div>
+              <div class="col-10">
+                <text-input
+                  [id]="percentRateInputPrefix + userRateColumnRow.id"
+                  [label]="tl('labEqRateTable.customRateSidePanelLabels.percentRate')"
+                  [textInput]="userRateColumnRow.columnPercentLogic"
+                  [isCssMedium]="true"
+                  [isBubbleErrorToolTip]="true"
+                  placeHolder=""
+                  [maxLength]="10"
+                  [escapeKeyReverts]="true"
+                  [restoreFocusOnError]="false"
+                  [simulateNextInputControlOnEnter]="false"
+                  [isEditingComplete]="true"
+                  (editingComplete)="columnPercentChanged()">
+                </text-input>
+              </div>
+            </div>
+          }
           <!-- Apply to -->
           @if (selectedType?.id == valueTypeIsPercent) {
             <div class="row justify-content-between align-items-center restrict-cost-types mb-3">
