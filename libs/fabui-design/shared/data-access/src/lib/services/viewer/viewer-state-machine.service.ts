@@ -601,7 +601,8 @@ export class ViewerStateMachineService {
   /**
    * Collect every element ID we know about from assembly and work-package data.
    * Used as a fallback when the viewer can't enumerate its own entities
-   * (e.g. iframe mode where `getAvailableElementIds` returns []).
+   * (e.g. before the federated model has finished indexing, when
+   * `getAvailableElementIds` returns []).
    */
   private collectKnownElementIds(assemblies: IFabItem[], workPackages: IFabItem[]): string[] {
     const ids = new Set<string>();
