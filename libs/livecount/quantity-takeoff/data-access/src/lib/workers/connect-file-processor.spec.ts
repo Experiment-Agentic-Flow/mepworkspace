@@ -1526,6 +1526,54 @@ describe('ConnectFileProcessor', () => {
       });
     });
 
+    it('should resolve property type from estimateCustomProperties for header-level custom property changesets', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          connectFileId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_TestProduct',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'cp-001', value: '25' }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+        estimateCustomProperties: [
+          { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure },
+        ],
+        changeSetDetails,
+      } as ConnectFileProcessingRequest;
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const header = result.find((item) => item.parentId === null);
+
+      expect(header['cp-001']).toEqual({
+        isManuallyEdited: true,
+        originalValue: null,
+        propertyType: PropertyType.LengthMeasure,
+        annotationId: null,
+        hasAnnotation: false,
+        quantityTakeoffId: null,
+        value: 25,
+      });
+    });
+
     it('should update existing PropertyDetail values and set isManuallyEdited flag', () => {
       const items: ConnectFileItem[] = [
         {
