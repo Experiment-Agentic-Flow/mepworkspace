@@ -36,7 +36,7 @@ import { RESOLVED_CONFIG_PATH } from "./src/core/configuration/fixtures";
 import { AUTH_FILE } from "./src/auth/constants";
 import { readTokenExpiry } from "./src/auth/token-helper";
 import { loginToSite } from "./src/auth/login-helper";
-import { CostLibrariesPage } from "./src/pages/cost-libraries.page";
+import { EstimatesPage } from "./src/pages/estimates.page";
 import { restrictAuthFilePermissions } from "./src/utils/secure-auth-file";
 
 /**
@@ -144,9 +144,9 @@ async function ensureAuthState(): Promise<void> {
     const page = await context.newPage();
     await loginToSite(page, login, config.baseUrl, config.automationLogin ?? true);
 
-    const librariesPage = new CostLibrariesPage(page);
-    await librariesPage.goto();
-    await librariesPage.expectListingPage();
+    const estimatesPage = new EstimatesPage(page);
+    await estimatesPage.goto();
+    await estimatesPage.expectListingPage();
 
     const authDir = path.dirname(AUTH_FILE);
     if (!fs.existsSync(authDir)) {
