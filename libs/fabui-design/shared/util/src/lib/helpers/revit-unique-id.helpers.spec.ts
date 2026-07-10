@@ -48,12 +48,27 @@ describe('revit-unique-id.helpers', () => {
   });
 
   describe('revitUniqueIdToIfcGuid', () => {
-    it('derives the export id (episode guid low 32 bits replaced by the suffix) and encodes it', () => {
-      // Episode hex: be4a15aabd184c0da9d15c6333a350c8, suffix 000f0361
-      // Export hex : be4a15aabd184c0da9d15c63 + 000f0361
+    it('derives the export id (episode guid low 32 bits XOR element id) and encodes it', () => {
+      // Episode hex: be4a15aabd184c0da9d15c6333a350c8, element id 000f0361
+      // Export hex : be4a15aabd184c0da9d15c63 + (33a350c8 ^ 000f0361 = 33ac53a9)
       const guid = revitUniqueIdToIfcGuid('be4a15aa-bd18-4c0d-a9d1-5c6333a350c8-000f0361');
       expect(guid).toHaveLength(22);
-      expect(ifcGuidToHex(guid as string)).toBe('be4a15aabd184c0da9d15c63000f0361');
+      expect(ifcGuidToHex(guid as string)).toBe('be4a15aabd184c0da9d15c6333ac53a9');
+    });
+
+    it('matches LIVE-VERIFIED viewer GUIDs (sampled from a loaded TRB model, FAB-563)', () => {
+      // Ground truth captured via the bomLink derivation diagnostic: each pair is
+      // an entity's "Element Unique ID" property and its ACTUAL viewer GUID.
+      const vectors: Array<[uniqueId: string, ifcGuid: string]> = [
+        ['c3cb7a17-a1f1-4ec2-b61b-75209fa47499-0025503e', '33oteNeV5EmhORTI2VWIId'],
+        ['60ed2d8c-3943-4e8a-a334-fd947d5d9a5a-00255160', '1WxIsCEKDEYgCq$PHzUCiw'],
+        ['60ed2d8c-3943-4e8a-a334-fd947d5d9a5a-002551bb', '1WxIsCEKDEYgCq$PHzUClX'],
+        ['92e22fcf-8585-4110-8ae6-3599490b554d-00880174', '2IuY$FXOL148hcDPb9WrGv'],
+        ['92e22fcf-8585-4110-8ae6-3599490b554d-00880175', '2IuY$FXOL148hcDPb9WrGu'],
+      ];
+      for (const [uniqueId, expected] of vectors) {
+        expect(revitUniqueIdToIfcGuid(uniqueId)).toBe(expected);
+      }
     });
 
     it('is deterministic and distinguishes elements of the same document', () => {
