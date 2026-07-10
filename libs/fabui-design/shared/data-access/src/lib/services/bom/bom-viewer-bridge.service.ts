@@ -8,14 +8,12 @@ import { Subscription } from 'rxjs';
 import { BomStateService } from './bom-state.service';
 import { AssemblyFacade } from '../../+state/assembly/assembly.facade';
 import { ViewerIntegrationService } from '../assembly/viewer-integration.service';
-import { ConnectivityIndexService } from '../assembly/connectivity-index.service';
 
 @Injectable({ providedIn: 'root' })
 export class BomViewerBridgeService {
   private readonly bomState = inject(BomStateService);
   private readonly assemblyFacade = inject(AssemblyFacade);
   private readonly viewerIntegration = inject(ViewerIntegrationService);
-  private readonly connectivityIndex = inject(ConnectivityIndexService);
 
   private readonly active = signal(false);
   private facadeSub: Subscription | null = null;
@@ -88,19 +86,14 @@ export class BomViewerBridgeService {
 
   private async applyDetachedViewerSelect(elementIds: string[], requestTimestamp: number): Promise<void> {
     try {
-      const resolved = this.connectivityIndex.toViewerElementIds(elementIds);
-      const idsForViewer = resolved.length > 0 ? resolved : elementIds;
+      // Revit ids from BOM rows resolve to GUID composites by derivation
+      // (no connectivity index needed - FAB-563 review item A1).
+      const idsForViewer = this.viewerIntegration.resolveToViewerIds(elementIds);
 
       this.assemblyFacade.setSelectedElements(idsForViewer);
       this.viewerIntegration.isProgrammaticSelection.set(true);
       try {
-        let ok = await this.viewerIntegration.selectElementsInViewer(idsForViewer);
-        if (!ok) {
-          ok = await this.viewerIntegration.simulateViewerSelection(idsForViewer);
-        }
-        if (!ok) {
-          await this.viewerIntegration.highlightElements(idsForViewer, '#0063a3');
-        }
+        await this.viewerIntegration.selectElementsInViewer(idsForViewer);
       } finally {
         this.viewerIntegration.isProgrammaticSelection.set(false);
       }

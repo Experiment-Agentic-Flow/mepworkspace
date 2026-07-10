@@ -17,11 +17,13 @@ describe('setViewerModelVisibility', () => {
     loadModel: jest.Mock;
     unloadModel: jest.Mock;
   };
+  let viewerIntegration: { setLoadedFederatedModels: jest.Mock };
   let modelLoading: {
     isModelLoading: ReturnType<typeof signal<boolean>>;
     loadingModelName: ReturnType<typeof signal<string>>;
     downloadProgress: ReturnType<typeof signal<number>>;
     hasLoadedModel: ReturnType<typeof signal<boolean>>;
+    federatedLoadedModels: Set<string>;
     tryStartModelLoad: jest.Mock;
     finishModelLoad: jest.Mock;
     deleteFromFederatedLoadedModels: jest.Mock;
@@ -41,7 +43,7 @@ describe('setViewerModelVisibility', () => {
       visible: true,
       fileName: 'model-a.ifc',
       assemblyFacade: assemblyFacade as unknown as AssemblyFacade,
-      viewerIntegration: {} as unknown as ViewerIntegrationService,
+      viewerIntegration: viewerIntegration as unknown as ViewerIntegrationService,
       connectedElementSelection: connectedElementSelection as unknown as ConnectedElementSelectionService,
       modelLoading: modelLoading as unknown as ViewerModelLoadingService,
       getSelectedProject: () => selectedProject,
@@ -56,11 +58,13 @@ describe('setViewerModelVisibility', () => {
       loadModel: jest.fn(),
       unloadModel: jest.fn(),
     };
+    viewerIntegration = { setLoadedFederatedModels: jest.fn() };
     modelLoading = {
       isModelLoading: signal(false),
       loadingModelName: signal(''),
       downloadProgress: signal(0),
       hasLoadedModel: signal(true),
+      federatedLoadedModels: new Set<string>(),
       tryStartModelLoad: jest.fn().mockReturnValue(true),
       finishModelLoad: jest.fn(),
       deleteFromFederatedLoadedModels: jest.fn(),
@@ -123,6 +127,9 @@ describe('setViewerModelVisibility', () => {
       expect(modelLoading.finishModelLoad).toHaveBeenCalledWith('m1');
       expect(port.unloadModel).toHaveBeenCalledWith('m1');
       expect(modelLoading.deleteFromFederatedLoadedModels).toHaveBeenCalledWith('m1');
+      // The integration service's model registry (used to mint GUID composites
+      // from BOM Revit ids) must track the unload.
+      expect(viewerIntegration.setLoadedFederatedModels).toHaveBeenCalledWith(modelLoading.federatedLoadedModels);
       expect(modelLoading.hasLoadedModel()).toBe(false);
       expect(connectedElementSelection.clearIndex).toHaveBeenCalled();
       expect(modelLoading.clearIndexedEntityIds).toHaveBeenCalled();
