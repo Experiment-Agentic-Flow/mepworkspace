@@ -166,19 +166,21 @@ export class SchedulesEffects {
           }>('CreateAiDesignationsAndContentListSuccess')
           .pipe(
               switchMap((result) => {
-                const contentList = {
-                  id: result.listId,
-                  description: result.description,
-                  parentId: null,
-                  hasChildren: result.hasChildren,
-                  isSeeded: result.isSeeded,
-                  orderKey: result.orderKey,
-                  entityId: result.entityId
+                const actions = [];
+                if (result.listId != null) {
+                  const contentList = {
+                    id: result.listId,
+                    description: result.description,
+                    parentId: null,
+                    hasChildren: result.hasChildren,
+                    isSeeded: result.isSeeded,
+                    orderKey: result.orderKey,
+                    entityId: result.entityId
+                  };
+                  actions.push(ContentListManagementCommands.listAdded({ list: contentList }));
                 }
-                return [
-                  ContentListManagementCommands.listAdded({ list: contentList }),
-                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description, listId: result.listId})
-                ]
+                actions.push(SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description, listId: result.listId}));
+                return actions;
           }));
           
         const onCreateAiDesignationsAndContentListFailed$ = hub
