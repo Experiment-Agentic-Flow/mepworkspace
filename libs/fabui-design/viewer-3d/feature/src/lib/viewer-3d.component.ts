@@ -1245,8 +1245,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.modelLoading.finishModelLoad(modelId);
     this.modelLoading.addToFederatedLoadedModels(modelId);
     // Keep the integration service's model registry in sync (it mints
-    // GUID composites from BOM Revit ids against the loaded models).
+    // GUID composites from BOM Revit ids against the loaded models). The
+    // just-loaded model becomes the "current" one for panel-keyed consumers.
     this.viewerIntegration.setLoadedFederatedModels(this.modelLoading.federatedLoadedModels);
+    this.viewerIntegration.updateCurrentModelId(modelId);
     this.modelLoading.hasLoadedModel.set(true);
     this.modelLoading.isModelLoading.set(false);
     this.modelLoading.loadingModelName.set('');
