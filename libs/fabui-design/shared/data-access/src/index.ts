@@ -16,7 +16,6 @@ export * from './lib/+state/assembly';
 // apps); re-exported so existing fabui-design imports keep working.
 // Dependency direction is ONE-WAY: fabui-design -> fabui. Never the reverse.
 export { FabUi3DViewerService } from '@hcworkspace/fabui/viewer3D/data-access';
-export * from './lib/services/model-cache.service';
 export * from './lib/services/assembly';
 export * from './lib/services/bom';
 export * from './lib/services/viewer';
