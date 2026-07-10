@@ -7,12 +7,15 @@
  * GlobalId mechanically from the UniqueId (the `ExportUtils.GetExportId`
  * algorithm), so the mapping needs NO model scan:
  *
- *   1. The UniqueId suffix is `(low 32 bits of episode guid) XOR (element id)`.
- *   2. The "export id" GUID is the episode guid with its low 32 bits replaced
- *      by that suffix.
+ *   1. The UniqueId suffix is the Revit element id in hex.
+ *   2. The "export id" GUID is the episode guid with its low 32 bits XORed
+ *      with that element id.
  *   3. The IFC GlobalId is the export id encoded as 22 characters of the IFC
  *      base64 alphabet (128 bits, most-significant first, so the first
  *      character is always 0-3).
+ *
+ * Verified live (FAB-563) against TRB models: sampled entities' "Element
+ * Unique ID" properties derive to their actual viewer GUIDs.
  */
 
 const IFC_GUID_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
@@ -33,9 +36,10 @@ export function revitUniqueIdToIfcGuid(uniqueId: string): string | null {
   if (!isRevitUniqueId(uniqueId)) return null;
 
   const episodeHex = uniqueId.slice(0, 36).replace(/-/g, '').toLowerCase(); // 32 hex chars
-  const suffixHex = uniqueId.slice(37).toLowerCase(); // 8 hex chars
-  // Export id = episode guid with its low 32 bits replaced by the suffix.
-  const exportHex = episodeHex.slice(0, 24) + suffixHex;
+  const suffixHex = uniqueId.slice(37).toLowerCase(); // 8 hex chars (the element id)
+  // Export id = episode guid with its low 32 bits XORed with the element id.
+  const exportLow = (parseInt(episodeHex.slice(24), 16) ^ parseInt(suffixHex, 16)) >>> 0;
+  const exportHex = episodeHex.slice(0, 24) + exportLow.toString(16).padStart(8, '0');
 
   return hexToIfcGuid(exportHex);
 }
