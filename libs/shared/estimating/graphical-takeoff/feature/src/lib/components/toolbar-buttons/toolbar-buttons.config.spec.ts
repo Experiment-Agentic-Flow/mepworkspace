@@ -28,6 +28,7 @@ import { ToolbarButtonsConfig } from './toolbar-buttons.config';
 
 describe('ToolbarButtonsConfig', () => {
   let autocountApi: AutocountApi;
+  let autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
   let drawingsApi: DrawingsApi;
   let linkedViewService: LinkedViewService;
   let measurementsApi: MeasurementsApi;
@@ -42,8 +43,11 @@ describe('ToolbarButtonsConfig', () => {
   let textSearchApiService: TextSearchApiService;
 
   beforeEach(() => {
+    autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
+
     autocountApi = MockService(AutocountApi, {
       toggleListingResults: jest.fn(),
+      activeContext: autocountActiveContext,
       get activeContext$() {
         return of({
           type: AutocountContextType.None,
@@ -69,6 +73,7 @@ describe('ToolbarButtonsConfig', () => {
       pointText: signal(false),
       takeoffEditingDisabled: signal(false),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
+      hideRightCanvasPanel: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -815,6 +820,16 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.autoCount.onClick();
       expect(autocountApi.toggleListingResults).toHaveBeenCalled();
+    });
+
+    it('should toggle the right panel when clicked during a search', () => {
+      autocountActiveContext.set({ type: AutocountContextType.DrawingPrimarySearch } as AutocountContext);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.autoCount.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleRightCanvasPanel).toHaveBeenCalled();
+      expect(autocountApi.toggleListingResults).not.toHaveBeenCalled();
     });
 
     it('should be active when activeContext is ListingResults', async () => {

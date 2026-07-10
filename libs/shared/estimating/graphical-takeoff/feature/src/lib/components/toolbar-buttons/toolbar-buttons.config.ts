@@ -222,7 +222,14 @@ export class ToolbarButtonsConfig {
 
   readonly autoCount: ToolbarButtonData = {
     onClick: () => {
-      this.autocountApi.toggleListingResults();
+      const activeContextType = this.autocountApi.activeContext().type;
+
+      if (activeContextType === AutocountContextType.None) {
+        this.autocountApi.toggleListingResults();
+        return;
+      }
+
+      this.sharedGraphicalTakeoffFacade.toggleRightCanvasPanel();
     },
     isActive$: this.autocountApi.activeContext$.pipe(
       map((context) => {

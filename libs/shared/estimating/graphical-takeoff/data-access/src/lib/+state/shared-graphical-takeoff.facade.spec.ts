@@ -2197,6 +2197,49 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('hideRightCanvasPanel()', () => {
+    it('should clear the right canvas panel without invoking onClose', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const initialPanelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: () => mockOnClose,
+      } as RightCanvasPanelData;
+
+      facade.setRightCanvasPanel(initialPanelData);
+      facade.hideRightCanvasPanel();
+
+      expect(facade.rightCanvasPanelData()).toBeUndefined();
+      expect(mockOnClose).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleRightCanvasPanel()', () => {
+    it('should hide the open right canvas panel and restore it on the next toggle', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const initialPanelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: () => mockOnClose,
+      } as RightCanvasPanelData;
+
+      facade.setRightCanvasPanel(initialPanelData);
+
+      facade.toggleRightCanvasPanel();
+
+      expect(facade.rightCanvasPanelData()).toBeUndefined();
+      expect(mockOnClose).not.toHaveBeenCalled();
+
+      facade.toggleRightCanvasPanel();
+
+      expect(facade.rightCanvasPanelData()).toEqual(initialPanelData);
+    });
+  });
+
   describe('setShowAddEndpointPopup()', () => {
     it('should set showAddEndpointPopup', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);

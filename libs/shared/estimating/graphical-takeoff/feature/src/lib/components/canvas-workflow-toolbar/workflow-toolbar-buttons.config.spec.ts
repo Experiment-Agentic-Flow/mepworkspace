@@ -21,12 +21,15 @@ describe('WorkflowToolbarButtonsConfig', () => {
   let annotationLayersApi: AnnotationLayersApi;
   let annotationsApi: AnnotationsApi;
   let autocountApi: AutocountApi;
+  let autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let translocoService: TranslocoService;
 
   beforeEach(() => {
+    autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
+
     annotationLayersApi = MockService(AnnotationLayersApi, {
       toggleManageLayers: jest.fn(),
     });
@@ -40,6 +43,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
 
     autocountApi = MockService(AutocountApi, {
       toggleListingResults: jest.fn(),
+      activeContext: autocountActiveContext,
       get activeContext$() {
         return of({
           type: AutocountContextType.None,
@@ -63,6 +67,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       isDigitalDrawingLoaded$: of(false),
       rightCanvasPanelData: signal(undefined),
+      toggleRightCanvasPanel: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -199,6 +204,15 @@ describe('WorkflowToolbarButtonsConfig', () => {
       config().autoCount.onClick();
 
       expect(autocountApi.toggleListingResults).toHaveBeenCalled();
+    });
+
+    it('should toggle the right panel when clicked during a search', () => {
+      autocountActiveContext.set({ type: AutocountContextType.DrawingPrimarySearch } as AutocountContext);
+
+      config().autoCount.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleRightCanvasPanel).toHaveBeenCalled();
+      expect(autocountApi.toggleListingResults).not.toHaveBeenCalled();
     });
 
     [
