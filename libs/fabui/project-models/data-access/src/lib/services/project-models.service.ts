@@ -18,6 +18,15 @@ export class ProjectModelsService {
   private readonly httpClient = inject(HttpClient);
   private readonly dataAccessConfig = inject(ProjectModelsDataAccessConfig);
 
+  syncModels(projectId: string, apiMessagesContext?: string): Observable<{ projectId: string }> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.post<{ projectId: string }>(
+      `${this.dataAccessConfig.corsaApiUrl}/model/sync`,
+      { projectId },
+      options
+    );
+  }
+
   snapshotModel(request: ISnapshotModelRequest, apiMessagesContext?: string): Observable<ISnapshotModelResponse> {
     const options = this.buildContextOptions(apiMessagesContext);
     return this.httpClient.post<ISnapshotModelResponse>(

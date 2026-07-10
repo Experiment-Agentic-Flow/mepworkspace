@@ -1,5 +1,5 @@
-<div class="grid-container" [class.hidden]="!totalResultCount">
-  @if (totalResultCount) {
+<div class="grid-container" [class.hidden]="!totalResultCount && !searchEnabled && !hasDocumentTypeFilter">
+  @if (totalResultCount || searchEnabled || hasDocumentTypeFilter) {
     <p class="files-count">
       {{ totalResultCount }}
       <ng-container [ngPlural]="totalResultCount.toString()">

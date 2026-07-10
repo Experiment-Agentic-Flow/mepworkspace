@@ -24,11 +24,11 @@
           </modus-wc-tooltip>
         </div>
         <p class="section-description">
-          Configure your workshop hierarchy: workshops and work areas. Select a work area to edit its workflow and routing rules.
+          Configure your shop hierarchy: shops and work areas. Select a work area to edit its workflow and routing rules.
         </p>
       </div>
       <modus-wc-button color="primary" [fullWidth]="isMobileViewport()" (buttonClick)="onAddWorkshop()">
-        Add Workshop
+        Add Shop
       </modus-wc-button>
     </div>
 
@@ -85,7 +85,7 @@
                 </div>
 
                 <div class="workshop-header-right">
-                  <modus-wc-tooltip content="Active workshops appear on the Prioritize board">
+                  <modus-wc-tooltip content="Active shops appear on the Prioritize board">
                     <div class="workshop-active-toggle" (click)="$event.stopPropagation()">
                       <modus-wc-switch
                         [value]="workshopNode.workshop.status === 'active'"
@@ -107,7 +107,7 @@
                         variant="filled"
                         color="primary"
                         size="sm"
-                        aria-label="Save workshop changes"
+                        aria-label="Save shop changes"
                         (click)="$event.stopPropagation()"
                         (buttonClick)="onSaveWorkshop(workshopNode)"
                       >
@@ -117,7 +117,7 @@
                         variant="outlined"
                         color="tertiary"
                         size="sm"
-                        aria-label="Cancel workshop changes"
+                        aria-label="Cancel shop changes"
                         (click)="$event.stopPropagation()"
                         (buttonClick)="onCancelWorkshop(workshopNode)"
                       >
@@ -140,26 +140,26 @@
                     </modus-wc-tooltip>
 
                     <div class="row-icon-actions">
-                      <modus-wc-tooltip content="Rename workshop">
+                      <modus-wc-tooltip content="Rename shop">
                         <modus-wc-button
                           variant="borderless"
                           color="tertiary"
                           size="xs"
                           shape="square"
-                          aria-label="Rename workshop"
+                          aria-label="Rename shop"
                           (click)="$event.stopPropagation()"
                           (buttonClick)="onEditWorkshop(workshopNode, $event)"
                         >
                           <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
                         </modus-wc-button>
                       </modus-wc-tooltip>
-                      <modus-wc-tooltip content="Delete workshop">
+                      <modus-wc-tooltip content="Delete shop">
                         <modus-wc-button
                           variant="borderless"
                           color="danger"
                           size="xs"
                           shape="square"
-                          aria-label="Delete workshop"
+                          aria-label="Delete shop"
                           (click)="$event.stopPropagation()"
                           (buttonClick)="onDeleteWorkshop(workshopNode.workshop, $event)"
                         >
@@ -348,10 +348,10 @@
       @if (treeData().length === 0) {
         <div class="empty-state">
           <modus-wc-icon name="warehouse" size="lg"></modus-wc-icon>
-          <h3>No workshops configured</h3>
-          <p>Add a workshop to start organizing your shop floor.</p>
+          <h3>No shops configured</h3>
+          <p>Add a shop to start organizing your shop floor.</p>
           <modus-wc-button color="primary" (buttonClick)="onAddWorkshop()">
-            Add Workshop
+            Add Shop
           </modus-wc-button>
         </div>
       }
@@ -363,7 +363,7 @@
 @if (deleteConfirmation(); as dc) {
   <fabui-modal
     [visible]="true"
-    [title]="dc.type === 'workshop' ? 'Delete Workshop' : 'Delete Work Area'"
+    [title]="dc.type === 'workshop' ? 'Delete Shop' : 'Delete Work Area'"
     width="440px"
     (closed)="onCancelDelete()"
   >

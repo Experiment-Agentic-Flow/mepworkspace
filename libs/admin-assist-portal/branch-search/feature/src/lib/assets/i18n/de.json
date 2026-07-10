@@ -49,5 +49,10 @@
     "title": "Access Denied",
     "message": "Developer Branch Configuration Page can only be accessed by users with {{role}} role assigned.",
     "closeBtn": "Ok"
+  },
+  "warningModal": {
+    "title": "Integration Unavailable",
+    "message": "This distributor branch is currently inactive. Activate the branch to enable integration.",
+    "closeBtn": "Close"
   }
 }
