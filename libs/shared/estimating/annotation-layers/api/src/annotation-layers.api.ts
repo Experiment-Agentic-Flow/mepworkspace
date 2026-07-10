@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Observable } from 'rxjs';
 
 /**
@@ -9,7 +9,7 @@ export abstract class AnnotationLayersApi {
   /*
    * Returns all layers sorted alphabetically
    */
-  abstract layers$: Observable<LayerNode[]>;
+  abstract layers$: Observable<Layer[]>;
 
   abstract activeLayerId: Signal<string>;
 

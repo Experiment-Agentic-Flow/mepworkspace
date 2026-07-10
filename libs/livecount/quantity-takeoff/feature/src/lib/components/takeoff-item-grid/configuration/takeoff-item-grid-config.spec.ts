@@ -10,13 +10,14 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { StateService } from '../../../application-services/state.service';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { Mock, MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
   QuantityTakeoffService,
   QuantityTakeoffOPFSService,
   QuantityTakeoffManagerFacade,
+  CustomPropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { AdditionalPsets, Model3D, ProductPsetProperties, PropertyType } from '@hcworkspace/livecount/models/model';
@@ -30,6 +31,7 @@ import { signal } from '@angular/core';
 describe('TakeoffItemGridConfig', () => {
   let mockModelsApi: ModelsApi;
   let estimatesApi: EstimatesApi;
+  let customPropertiesFacadeMock: CustomPropertiesFacade;
 
   let stateServiceStub = MockService(StateService, {
     userId$: of('1'),
@@ -106,6 +108,10 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   beforeEach(() => {
+    customPropertiesFacadeMock = MockService(CustomPropertiesFacade, {
+      customProperties: signal([]),
+      loadCustomProperties: jest.fn(),
+    });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -128,6 +134,7 @@ describe('TakeoffItemGridConfig', () => {
         { provide: Store, useValue: storeMock },
         { provide: ModelsApi, useValue: mockModelsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: CustomPropertiesFacade, useFactory: () => customPropertiesFacadeMock },
       ],
     });
   });
@@ -1020,6 +1027,171 @@ describe('TakeoffItemGridConfig', () => {
       ]);
 
       expect(config[`modelsList`]).toEqual(originalModelsList);
+    });
+  });
+
+  describe('getAllApplicableColumns — custom properties', () => {
+    it('should include custom property columns after 3D property columns', () => {
+      // Arrange
+      const cp: PsetDefinition = {
+        id: 'cp-001',
+        propertyName: 'Wall Thickness',
+        pSetName: '',
+        propertyType: PropertyType.LengthMeasure,
+        activatedDate: new Date('2024-01-01'),
+      };
+      customPropertiesFacadeMock.customProperties = signal([cp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+
+      // Assert: 5 base columns + 1 custom property column
+      expect(columns.length).toBe(6);
+      expect(columns[5].name).toBe('cp-001');
+    });
+
+    it('should use cp.id as column name for custom properties', () => {
+      // Arrange
+      const cp: PsetDefinition = {
+        id: 'cp-unique-id',
+        propertyName: 'Duct Width',
+        pSetName: '',
+        propertyType: PropertyType.LengthMeasure,
+        activatedDate: new Date('2024-01-01'),
+      };
+      customPropertiesFacadeMock.customProperties = signal([cp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const customCol = columns.find((c) => c.name === 'cp-unique-id');
+
+      // Assert
+      expect(customCol).toBeDefined();
+      expect(customCol.dataField).toBe('cp-unique-id.value');
+    });
+
+    it('should use cp.propertyName as caption base for custom properties', () => {
+      // Arrange
+      const cp: PsetDefinition = {
+        id: 'cp-001',
+        propertyName: 'Wall Thickness',
+        pSetName: '',
+        propertyType: PropertyType.LengthMeasure,
+        activatedDate: new Date('2024-01-01'),
+      };
+      customPropertiesFacadeMock.customProperties = signal([cp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+      estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
+      config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const customCol = columns.find((c) => c.name === 'cp-001');
+
+      // Assert
+      expect(customCol.caption).toContain('Wall Thickness');
+    });
+
+    it('should apply correct unit suffix for quantitative custom properties when metric', () => {
+      // Arrange
+      const cp: PsetDefinition = {
+        id: 'cp-length',
+        propertyName: 'Wall Thickness',
+        pSetName: '',
+        propertyType: PropertyType.LengthMeasure,
+        activatedDate: new Date('2024-01-01'),
+      };
+      customPropertiesFacadeMock.customProperties = signal([cp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+      config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const customCol = columns.find((c) => c.name === 'cp-length');
+
+      // Assert
+      expect(customCol.caption).toBe('Wall Thickness (m)');
+      expect(customCol.dataType).toBe('number');
+      expect(customCol.alignment).toBe('right');
+    });
+
+    it('should apply empty unit suffix for non-quantitative custom properties', () => {
+      // Arrange
+      const cp: PsetDefinition = {
+        id: 'cp-string',
+        propertyName: 'Material Grade',
+        pSetName: '',
+        propertyType: PropertyType.StringValue,
+        activatedDate: new Date('2024-01-01'),
+      };
+      customPropertiesFacadeMock.customProperties = signal([cp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const customCol = columns.find((c) => c.name === 'cp-string');
+
+      // Assert
+      expect(customCol.caption).toBe('Material Grade');
+      expect(customCol.dataType).toBe('string');
+      expect(customCol.alignment).toBe('left');
+    });
+
+    it('should sort custom property columns by activatedDate ascending', () => {
+      // Arrange — provide in reverse date order to verify sorting
+      const cpOlder: PsetDefinition = {
+        id: 'cp-older',
+        propertyName: 'Older Property',
+        pSetName: '',
+        propertyType: PropertyType.StringValue,
+        activatedDate: new Date('2024-01-01'),
+      };
+      const cpNewer: PsetDefinition = {
+        id: 'cp-newer',
+        propertyName: 'Newer Property',
+        pSetName: '',
+        propertyType: PropertyType.StringValue,
+        activatedDate: new Date('2024-06-01'),
+      };
+      customPropertiesFacadeMock.customProperties = signal([cpNewer, cpOlder]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const customCols = columns.filter((c) => c.name === 'cp-older' || c.name === 'cp-newer');
+
+      // Assert: older activatedDate appears first
+      expect(customCols[0].name).toBe('cp-older');
+      expect(customCols[1].name).toBe('cp-newer');
+    });
+
+    it('should not filter custom property columns when their id matches 3D property column names', () => {
+      // Arrange — custom property whose id coincides with a 3D property column name pattern
+      const cp: PsetDefinition = {
+        id: 'Length,Dims',
+        propertyName: 'Length',
+        pSetName: 'Dims',
+        propertyType: PropertyType.LengthMeasure,
+        activatedDate: new Date('2024-01-01'),
+      };
+      customPropertiesFacadeMock.customProperties = signal([cp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const customCol = columns.find((c) => c.name === 'Length,Dims');
+
+      // Assert: custom property appears regardless of overlap with 3D property names
+      expect(customCol).toBeDefined();
     });
   });
 });
