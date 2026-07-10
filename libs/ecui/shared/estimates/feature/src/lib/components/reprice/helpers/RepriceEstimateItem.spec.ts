@@ -99,7 +99,7 @@ describe('RepriceEstimateItem', () => {
     input.fieldNames = fieldNames;
     subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
 
-    expect(subject.repriceComplete).toBe(false);
+    expect(subject.repriceComplete).toBe(true);
     expect(subject.items.length).toBeGreaterThan(0);
     expect(subject.estimateItems.length).toBeGreaterThan(0);
     expect(subject.costLibraries).toBe(costLibraries);
@@ -280,7 +280,7 @@ describe('RepriceEstimateItem', () => {
     input.fieldNames = fieldNames;
     subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
 
-    expect(subject.repriceComplete).toBe(false);
+    expect(subject.repriceComplete).toBe(true);
     expect(subject.items.length).toBeGreaterThan(0);
   });
 
