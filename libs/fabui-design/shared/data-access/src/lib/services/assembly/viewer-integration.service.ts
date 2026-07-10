@@ -64,6 +64,13 @@ export interface FederatedViewerBridge {
   resetColors(elementIds: readonly string[]): void;
   /** True per-entity visibility (hides faces AND edges, unlike opacity 0). */
   setVisibility(elementIds: readonly string[], visible: boolean): void;
+  /**
+   * Composite ids of every GUID-identified entity in a loaded model. Used to
+   * enumerate the full element population (ghosting unassigned geometry,
+   * computing the silent-filter complement). Empty until the model finishes
+   * indexing.
+   */
+  getEntityIds(modelId: string): Promise<string[]>;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -668,10 +675,26 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Get all available element IDs from the viewer (for fake selection)
+   * Get every renderable element id known to the viewer. Consumers use this as
+   * the full element population: color-by modes ghost the ids NOT assigned to
+   * any assembly/WP, and the silent filter hides the complement of the focused
+   * set (review A3).
    */
   async getAvailableElementIds(): Promise<string[]> {
     const viewer = this.viewerInstance();
+
+    // ----- Federated (module federation) mode -----
+    if (!viewer && this.federatedBridge) {
+      const allIds: string[] = [];
+      for (const modelId of this.loadedFederatedModelIds) {
+        try {
+          allIds.push(...(await this.federatedBridge.getEntityIds(modelId)));
+        } catch {
+          // Best-effort per model; a model that fails to enumerate contributes nothing.
+        }
+      }
+      return allIds;
+    }
 
     if (!viewer) {
       return [];
