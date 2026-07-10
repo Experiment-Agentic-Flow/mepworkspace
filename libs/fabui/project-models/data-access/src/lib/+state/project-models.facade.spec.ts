@@ -66,6 +66,11 @@ describe('ProjectModelsFacade', () => {
               snapshotSuccess: false,
               ingestSuccess: false,
               pagination: { pageIndex: 0, pageSize: 10, totalItems: 3, totalPages: 1 },
+              activeSyncProjectId: 'project-001',
+              modelSyncState: 'idle',
+              modelSyncAddedCount: 0,
+              modelSyncDeletedCount: 0,
+              modelSyncError: null,
             },
           },
         }),
@@ -84,6 +89,10 @@ describe('ProjectModelsFacade', () => {
     await expect(firstValueFrom(facade.error$)).resolves.toBeNull();
     await expect(firstValueFrom(facade.snapshotSuccess$)).resolves.toBe(false);
     await expect(firstValueFrom(facade.ingestSuccess$)).resolves.toBe(false);
+    await expect(firstValueFrom(facade.modelSyncState$)).resolves.toBe('idle');
+    await expect(firstValueFrom(facade.modelSyncError$)).resolves.toBeNull();
+    await expect(firstValueFrom(facade.modelSyncAddedCount$)).resolves.toBe(0);
+    await expect(firstValueFrom(facade.modelSyncDeletedCount$)).resolves.toBe(0);
     await expect(firstValueFrom(facade.pagination$)).resolves.toEqual({
       pageIndex: 0,
       pageSize: 10,
@@ -99,6 +108,9 @@ describe('ProjectModelsFacade', () => {
     facade.searchModelsByProject('project-001', searchRequest);
     facade.snapshotModel({ projectId: 'proj-1', modelId: 'model-1' });
     facade.ingestModel({ projectId: 'proj-1', modelId: 'model-1', versionId: 'v1' });
+    facade.createModelSyncSignalR('project-001');
+    facade.disconnectModelSyncSignalR('project-001');
+    facade.startModelSync('project-001');
     facade.resetMutationState();
 
     expect(store.dispatch).toHaveBeenCalledWith(
@@ -113,6 +125,15 @@ describe('ProjectModelsFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(
       ProjectModelsActions.ingestModel({ request: { projectId: 'proj-1', modelId: 'model-1', versionId: 'v1' } })
     );
+    expect(store.dispatch).toHaveBeenCalledWith(
+      ProjectModelsActions.createModelSyncSignalR({ projectId: 'project-001' })
+    );
+    expect(store.dispatch).toHaveBeenCalledWith(
+      ProjectModelsActions.disconnectModelSyncSignalR({ projectId: 'project-001' })
+    );
+    expect(store.dispatch).toHaveBeenCalledWith(
+      ProjectModelsActions.startModelSync({ projectId: 'project-001' })
+    );
     expect(store.dispatch).toHaveBeenCalledWith(ProjectModelsActions.resetProjectModelsMutationState());
   });
 
@@ -123,6 +144,7 @@ describe('ProjectModelsFacade', () => {
     facade.searchModelsByProject('project-001', searchRequest, 'search-by-project-context');
     facade.snapshotModel({ projectId: 'proj-1', modelId: 'model-1' }, 'snapshot-context');
     facade.ingestModel({ projectId: 'proj-1', modelId: 'model-1', versionId: 'v1' }, 'ingest-context');
+    facade.startModelSync('project-001', 'sync-context');
 
     expect(store.dispatch).toHaveBeenCalledWith(
       ProjectModelsActions.searchModels({ request: searchRequest, apiMessagesContext: 'search-context' })
@@ -145,6 +167,9 @@ describe('ProjectModelsFacade', () => {
         request: { projectId: 'proj-1', modelId: 'model-1', versionId: 'v1' },
         apiMessagesContext: 'ingest-context',
       })
+    );
+    expect(store.dispatch).toHaveBeenCalledWith(
+      ProjectModelsActions.startModelSync({ projectId: 'project-001', apiMessagesContext: 'sync-context' })
     );
   });
 
@@ -207,5 +232,26 @@ describe('ProjectModelsFacade', () => {
 
     await expect(snapshotFailurePromise).resolves.toEqual(snapshotFailure);
     await expect(ingestFailurePromise).resolves.toEqual(ingestFailure);
+  });
+
+  it('should emit modelSyncCompleted$ and modelSyncErrored$ action streams', async () => {
+    const modelSyncCompleted = ProjectModelsActions.modelSyncCompleted({
+      projectId: 'project-001',
+      addedCount: 4,
+      deletedCount: 2,
+    });
+    const modelSyncErrored = ProjectModelsActions.modelSyncErrored({
+      projectId: 'project-001',
+      error: 'sync error',
+    });
+
+    const completedPromise = firstValueFrom(facade.modelSyncCompleted$);
+    const erroredPromise = firstValueFrom(facade.modelSyncErrored$);
+
+    actionsSubject.next(modelSyncCompleted);
+    actionsSubject.next(modelSyncErrored);
+
+    await expect(completedPromise).resolves.toEqual(modelSyncCompleted);
+    await expect(erroredPromise).resolves.toEqual(modelSyncErrored);
   });
 });
