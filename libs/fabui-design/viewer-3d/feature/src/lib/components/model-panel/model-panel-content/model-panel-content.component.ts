@@ -385,36 +385,30 @@ export class ModelPanelContentComponent {
       });
     });
 
-    // Stamp `workPackageId` onto BOM rows by cross-referencing WP children entity IDs
-    // with the connectivity index. Runs when WPs change or the index finishes building.
+    // Stamp `workPackageId` onto BOM rows by matching derived GUIDs against
+    // the WP children element ids (review A8). Runs when WPs change.
     effect(() => {
       const wps = this.allWorkPackages();
-      const mappingCount = this.connectivityIndex.elementIdMappingCount();
-      if (wps.length === 0 || mappingCount === 0) return;
+      if (wps.length === 0) return;
       untracked(() => {
         const current = this.bomParts();
         if (current.length === 0) return;
-        const enriched = enrichBomPartsWithWorkPackages(
-          current, wps, this.connectivityIndex.uniqueIdToEntityId,
-        );
+        const enriched = enrichBomPartsWithWorkPackages(current, wps);
         if (enriched.some((p, i) => p.workPackageId !== current[i].workPackageId)) {
           this.bomParts.set(enriched);
         }
       });
     });
 
-    // Stamp `assemblyId` onto BOM rows by cross-referencing assembly children entity IDs
-    // with the connectivity index. Runs when assemblies change or the index finishes building.
+    // Stamp `assemblyId` onto BOM rows by matching derived GUIDs against the
+    // assembly element ids (review A8). Runs when assemblies change.
     effect(() => {
       const assemblies = this.allAssemblies();
-      const mappingCount = this.connectivityIndex.elementIdMappingCount();
-      if (assemblies.length === 0 || mappingCount === 0) return;
+      if (assemblies.length === 0) return;
       untracked(() => {
         const current = this.bomParts();
         if (current.length === 0) return;
-        const enriched = enrichBomPartsWithAssemblies(
-          current, assemblies, this.connectivityIndex.uniqueIdToEntityId,
-        );
+        const enriched = enrichBomPartsWithAssemblies(current, assemblies);
         if (enriched.some((p, i) => p.assemblyId !== current[i].assemblyId)) {
           this.bomParts.set(enriched);
         }
@@ -629,12 +623,8 @@ export class ModelPanelContentComponent {
 
   private enrichBomParts(parts: ModelPanelBomPart[]): ModelPanelBomPart[] {
     let enriched = this.enrichWithSystemNames(parts);
-    enriched = enrichBomPartsWithWorkPackages(
-      enriched, this.allWorkPackages(), this.connectivityIndex.uniqueIdToEntityId,
-    );
-    enriched = enrichBomPartsWithAssemblies(
-      enriched, this.allAssemblies(), this.connectivityIndex.uniqueIdToEntityId,
-    );
+    enriched = enrichBomPartsWithWorkPackages(enriched, this.allWorkPackages());
+    enriched = enrichBomPartsWithAssemblies(enriched, this.allAssemblies());
     return enriched;
   }
 

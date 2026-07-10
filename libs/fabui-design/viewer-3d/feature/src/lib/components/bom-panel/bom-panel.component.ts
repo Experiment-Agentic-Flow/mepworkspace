@@ -33,6 +33,7 @@ import {
   BomViewerBridgeService,
   ModelClassificationService,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { revitUniqueIdToIfcGuid } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import type { FSObject } from 'trimble-connect-sdk';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -212,11 +213,8 @@ export class BomPanelComponent implements OnInit, OnDestroy {
     const storeAssemblies = this.storeAssemblies();
     if (storeWps.length === 0 && storeAssemblies.length === 0) return items;
 
-    this.connectivityIndex.elementIdMappingCount();
-    const entityToUniqueId = this.connectivityIndex.entityIdToUniqueId;
-
-    const wpElementMap = this.buildElementToFabItemMap(storeWps, entityToUniqueId);
-    const assyElementMap = this.buildElementToFabItemMap(storeAssemblies, entityToUniqueId);
+    const wpElementMap = this.buildElementToFabItemMap(storeWps);
+    const assyElementMap = this.buildElementToFabItemMap(storeAssemblies);
     if (wpElementMap.size === 0 && assyElementMap.size === 0) return items;
 
     return items.map((item) => {
@@ -224,15 +222,18 @@ export class BomPanelComponent implements OnInit, OnDestroy {
       if (!rids?.length) return item;
       let patch: Partial<BOMItem> | null = null;
       for (const rid of rids) {
+        // Match by the GUID the Revit UniqueId derives to (review A1/A8).
+        const guid = revitUniqueIdToIfcGuid(rid);
+        if (!guid) continue;
         if (!item.workPackageId) {
-          const wp = wpElementMap.get(rid);
+          const wp = wpElementMap.get(guid);
           if (wp) {
             const wpStatus = wp.fabDataWorkPackage?.status as BOMItem['status'];
             patch = { ...patch, workPackageId: wp.id, workPackageName: wp.name, ...(wpStatus ? { status: wpStatus } : {}) };
           }
         }
         if (!item.spoolId) {
-          const assy = assyElementMap.get(rid);
+          const assy = assyElementMap.get(guid);
           if (assy) {
             patch = { ...patch, spoolId: assy.id, spoolName: assy.name, assemblyId: assy.id, assemblyName: assy.name };
           }
@@ -1332,29 +1333,20 @@ export class BomPanelComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Build a map from Revit Unique ID → IFabItem for fast BOM enrichment.
-   * Panel items store viewer element IDs ("modelId-entityId"); this resolves
-   * them to Revit Unique IDs via the connectivity index so they can be matched
-   * against BOM item `revitElementIds`.
+   * Build a map from viewer element-id token → IFabItem for fast BOM
+   * enrichment. Panel items store composite viewer ids
+   * (`<fileId>.trb-<guid|entityId>`); the GUID tokens match the GUIDs that
+   * BOM rows' Revit UniqueIds derive to (export-id derivation, review A1/A8).
+   * Replaces the descoped connectivity-index resolution (decision D8).
    */
-  private buildElementToFabItemMap(
-    fabItems: IFabItem[],
-    entityToUniqueId: ReadonlyMap<number, string>,
-  ): Map<string, IFabItem> {
+  private buildElementToFabItemMap(fabItems: IFabItem[]): Map<string, IFabItem> {
     const result = new Map<string, IFabItem>();
     for (const fab of fabItems) {
       const allIds = this.collectItemIds(fab);
       for (const eid of allIds) {
         const dash = eid.lastIndexOf('-');
         if (dash < 0) continue;
-        const entityId = parseInt(eid.slice(dash + 1), 10);
-        if (isNaN(entityId)) continue;
-        const uniqueId = entityToUniqueId.get(entityId);
-        if (uniqueId) {
-          result.set(uniqueId, fab);
-          const sDash = uniqueId.lastIndexOf('-');
-          if (sDash >= 0) result.set(uniqueId.slice(sDash + 1), fab);
-        }
+        result.set(eid.slice(dash + 1), fab);
       }
     }
     return result;
