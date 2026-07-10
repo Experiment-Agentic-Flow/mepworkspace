@@ -63,7 +63,6 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
     if (modelLoading.getFederatedLoadedModelsSize() === 0) {
       modelLoading.hasLoadedModel.set(false);
       connectedElementSelection.clearIndex();
-      modelLoading.clearIndexedEntityIds();
       assemblyFacade.clearModelData();
     } else {
       assemblyFacade.unloadModelData(modelId);

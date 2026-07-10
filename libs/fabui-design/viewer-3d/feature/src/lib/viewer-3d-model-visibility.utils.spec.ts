@@ -29,7 +29,6 @@ describe('setViewerModelVisibility', () => {
     deleteFromFederatedLoadedModels: jest.Mock;
     removeNonSelectableModel: jest.Mock;
     getFederatedLoadedModelsSize: jest.Mock;
-    clearIndexedEntityIds: jest.Mock;
   };
   let assemblyFacade: { clearModelData: jest.Mock; unloadModelData: jest.Mock };
   let connectedElementSelection: { clearIndex: jest.Mock };
@@ -70,7 +69,6 @@ describe('setViewerModelVisibility', () => {
       deleteFromFederatedLoadedModels: jest.fn(),
       removeNonSelectableModel: jest.fn(),
       getFederatedLoadedModelsSize: jest.fn().mockReturnValue(0),
-      clearIndexedEntityIds: jest.fn(),
     };
     assemblyFacade = { clearModelData: jest.fn(), unloadModelData: jest.fn() };
     connectedElementSelection = { clearIndex: jest.fn() };
@@ -132,7 +130,6 @@ describe('setViewerModelVisibility', () => {
       expect(viewerIntegration.setLoadedFederatedModels).toHaveBeenCalledWith(modelLoading.federatedLoadedModels);
       expect(modelLoading.hasLoadedModel()).toBe(false);
       expect(connectedElementSelection.clearIndex).toHaveBeenCalled();
-      expect(modelLoading.clearIndexedEntityIds).toHaveBeenCalled();
       expect(assemblyFacade.clearModelData).toHaveBeenCalled();
       expect(updateModelPanelVisibility).toHaveBeenCalledWith('m1', false);
     });
