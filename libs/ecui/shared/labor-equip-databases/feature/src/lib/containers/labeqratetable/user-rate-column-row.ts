@@ -11,6 +11,7 @@ export class UserRateColumnRow {
   public id: string; // this is just used for unique element ids, the record has no id of its own
 
   public nameLogic: TextInputLogic;
+  public columnPercentLogic: TextInputLogic;
 
   constructor(userRateColumn: UserRateColumn, memberUserRate?: MemberUserRate) {
     this.id = userRateColumn.id; // this is just used for unique element ids, the record has no id of its own
@@ -18,6 +19,8 @@ export class UserRateColumnRow {
     this.memberUserRate = memberUserRate;
     this.nameLogic = new TextInputLogic();
     this.nameLogic.setInitialValue(userRateColumn.name);
+    this.columnPercentLogic = new TextInputLogic();
+    this.columnPercentLogic.setInitialValue(userRateColumn.value != null && userRateColumn.value !== 0 ? String(userRateColumn.value) : '');
     this.nameLogic.validatorKey = () => this.validateNameKey();
     this.nameLogic.validatorBlur = () => this.validateNameBlur();
   }
