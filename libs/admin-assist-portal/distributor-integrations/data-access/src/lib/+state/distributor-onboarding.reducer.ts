@@ -79,6 +79,14 @@ export function distributorOnboardingReducer(
         activities: null
       };
 
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.ClearCache:
+      return {
+        ...state,
+        integrationDetails: null,
+        activities: null,
+        integrations: null
+      };
+
     default:
       return state;
   }

@@ -1,7 +1,7 @@
 import { ElementRef, provideZoneChangeDetection, Signal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -140,7 +140,7 @@ describe('MeasurementSummaryComponent', () => {
   describe('gridOptions', () => {
     beforeEach(() => {
       drawingsApi.allActiveDrawings = signal([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
-      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
       estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
       jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
         signal([
@@ -466,7 +466,7 @@ describe('MeasurementSummaryComponent', () => {
 
         // Create component with mock data
         drawingsApi.allActiveDrawings = signal(testDrawings);
-        annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+        annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
         estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
 
         // Setup measurement with multiple drawing IDs - should use first one in array for display
@@ -506,7 +506,7 @@ describe('MeasurementSummaryComponent', () => {
         ];
 
         drawingsApi.allActiveDrawings = signal(testDrawings);
-        annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+        annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
         estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
 
         jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
@@ -573,7 +573,7 @@ describe('MeasurementSummaryComponent', () => {
         const columns = component.gridOptions().columns;
         const layerIdColumn = columns.find((column) => column.dataField === 'layerId');
 
-        const layerDisplayValue = (layerIdColumn.lookup.dataSource as Signal<LayerNode[]>)().find(
+        const layerDisplayValue = (layerIdColumn.lookup.dataSource as Signal<Layer[]>)().find(
           (layer) => layer[layerIdColumn.lookup.valueExpr] === 'layer-id'
         )?.[layerIdColumn.lookup.displayExpr as string];
 
@@ -799,7 +799,7 @@ describe('MeasurementSummaryComponent', () => {
   describe('isDownloadDisabled', () => {
     beforeEach(() => {
       drawingsApi.allActiveDrawings = signal([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
-      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
       estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
     });
 
@@ -1116,7 +1116,7 @@ describe('MeasurementSummaryComponent', () => {
 
       // Create component with mock data
       drawingsApi.allActiveDrawings = signal(testDrawings);
-      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
       estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
     });
 
@@ -1166,7 +1166,7 @@ describe('MeasurementSummaryComponent', () => {
       ];
 
       drawingsApi.allActiveDrawings = signal(testDrawings);
-      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
       estimatesApi.selectedEstimate$ = of({
         id: 'estimate-id',
         name: 'Estimate',
@@ -1227,7 +1227,7 @@ describe('MeasurementSummaryComponent', () => {
       ];
 
       drawingsApi.allActiveDrawings = signal(testDrawings);
-      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
       estimatesApi.selectedEstimate$ = of({
         id: 'estimate-id',
         name: 'Estimate',
@@ -1280,7 +1280,7 @@ describe('MeasurementSummaryComponent', () => {
       const testDrawings = [{ id: 'drawing1', name: 'Test Plan', numberText: 'X-999' } as Drawing];
 
       drawingsApi.allActiveDrawings = signal(testDrawings);
-      annotationLayersApi.layers$ = of([{ id: 'layer1', nodeName: 'Layer 1' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer1', name: 'Layer 1' } as Layer]);
       estimatesApi.selectedEstimate$ = of({
         id: 'estimate-id',
         name: 'Estimate',

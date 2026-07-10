@@ -26,6 +26,7 @@ import { DrawingCompareManager } from '../framework/drawing-compare/drawing-comp
 import { ExportService } from '../services/export.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
 import { TextSearchHighlightService } from '../services/text-search-highlight.service';
+import { CanvasManager } from '../framework/canvas-manager';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 
 describe('SharedGraphicalTakeoffApiService', () => {
@@ -38,6 +39,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
   let drawingCompareManager: DrawingCompareManager;
   let workspaceUtil: WorkspaceUtil;
+  let canvasManager: CanvasManager;
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -104,6 +106,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       getWorkspaceByPatternPoint: jest.fn(),
     });
 
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
+
     exportService = MockService(ExportService, {
       exportDrawings() {
         return Promise.resolve();
@@ -127,6 +132,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         { provide: TextSearchHighlightService, useValue: textSearchHighlightService },
         { provide: DrawingCompareManager, useValue: drawingCompareManager },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: CanvasManager, useValue: canvasManager },
       ],
     });
   });
@@ -585,12 +591,24 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(sharedGraphicalTakeoffFacade.setSplitMode).toHaveBeenCalledWith(true);
   });
 
-  it('drawSearchResults should call facade', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    const resultsToDraw = { searchId: 'testID', matches: [] } as ResultsToDraw;
-    api.drawSearchResults(resultsToDraw);
+  describe('drawSearchResults', () => {
+    it('should call canvasManager.drawSearchResults', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const resultsToDraw = { searchId: 'testID', matches: [] } as ResultsToDraw;
+      api.drawSearchResults(resultsToDraw);
 
-    expect(sharedGraphicalTakeoffFacade.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
+      expect(canvasManager.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
+    });
+  });
+
+  describe('drawAndSaveSearchResults', () => {
+    it('should call sharedGraphicalTakeoffFacade.drawAndSaveSearchResults', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const resultsToDraw = { searchId: 'testID', matches: [] } as ResultsToDraw;
+      api.drawAndSaveSearchResults(resultsToDraw);
+
+      expect(sharedGraphicalTakeoffFacade.drawAndSaveSearchResults).toHaveBeenCalledWith(resultsToDraw);
+    });
   });
 
   it('drawSearchResults should call facade', async () => {
@@ -836,5 +854,14 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
+  describe('completeAutoTakeoff()', () => {
+    it('should call completeAutoTakeoff from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+      api.completeAutoTakeoff();
+
+      expect(sharedGraphicalTakeoffFacade.completeAutoTakeoff).toHaveBeenCalled();
+    });
+  });
 });
 
