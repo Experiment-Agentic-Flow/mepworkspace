@@ -58,9 +58,9 @@ export class DebugToolsPanelComponent implements OnDestroy {
       this.drawingId = drawing?.id;
       this.classification = drawing
         ? {
-            discipline: drawing.classificationDiscipline,
-            subcategories: drawing.classificationSubcategories,
-            documentTypes: drawing.classificationDocumentTypes,
+            discipline: drawing.discipline,
+            subcategories: drawing.subcategories,
+            documentTypes: drawing.documentTypes,
           }
         : null;
     });
