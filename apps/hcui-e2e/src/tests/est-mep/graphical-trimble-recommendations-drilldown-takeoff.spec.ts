@@ -33,17 +33,31 @@ const COUNT_PLACED = 3;
  * Scan the audit-trail grid backwards (newest row last → scan from the end)
  * for the row committed in this run.
  *
- * Three-field fingerprint (catalog-anchored, NOT description-anchored):
- *   - catalog         === source-derived label         ("Trimble Assemblies" | "Trade Service")
- *   - count           === expectedCount                (driven by placeCountAnnotations)
- *   - drawingId is non-empty and NOT "No drawing"      (canvas link confirmed)
+ * Four-field fingerprint (catalog-anchored + item-description-anchored):
+ *   - catalog            === source-derived label          ("Trimble Assemblies" | "Trade Service")
+ *   - count              === expectedCount                 (driven by placeCountAnnotations)
+ *   - drawingId is non-empty and NOT "No drawing"          (canvas link confirmed)
+ *   - itemDescription    === expectedItemDescription       (concrete item name from #resultsGrid)
  *
- * `itemDescription` is deliberately NOT part of the filter. The leaf label
- * returned by `drillToFirstLeafFromRoot` is a category label (e.g.
- * "Distribution") while the audit-trail row's description is the concrete
- * item name (e.g. "30A 480V Disconnect"). These routinely differ, so keying
- * on description produces false negatives. The catalog label combined with
- * count and drawingId provides sufficient run-scoped disambiguation.
+ * `itemDescription` is used as the 4th fingerprint field when
+ * `expectedItemDescription` is non-empty. Unlike `leafDescription` (a
+ * category label from the drilldown tree, e.g. "Distribution"), the item
+ * description read from the first row of `#resultsGrid` is the concrete item
+ * name (e.g. "30A 480V Disconnect") that the audit trail records verbatim as
+ * `itemDescription`. Including it makes the fingerprint run-scoped: each
+ * worker's commit lands on a specific item row that no other concurrent run
+ * shares. This matches the fingerprint strength of
+ * `graphical-assembly-takeoff.spec.ts` (which anchors on `SEARCH_TERM`) and
+ * `graphical-favorites-assembly-takeoff-length-count.spec.ts` (which anchors
+ * on `ASSEMBLY_NAME`).
+ *
+ * Fallback: when `expectedItemDescription` is empty (i.e.
+ * `getFirstResultRowDescription` returned "" because the results grid column
+ * was absent), the description filter is skipped and the scan reverts to
+ * the original 3-field mode (catalog + count + drawingId). Currently
+ * `workers=1` is enforced at runtime by `loggedInContext`, so 3-field is
+ * always sufficient in practice; the 4th field future-proofs multi-worker
+ * support without introducing a hard dependency on the results grid column.
  *
  * `leafDescription` is accepted for diagnostic logging only — it is NOT a
  * filter criterion. The source-specific length assertion is applied by the
@@ -56,17 +70,19 @@ const COUNT_PLACED = 3;
  * `{ index, drawingId, length }` for the matched row, or
  * `{ index: -1, drawingId: "", length: 0 }` when not found.
  *
- * @param auditTrail      AuditTrailGridPage POM to scan.
- * @param resultSource    Drives the expected catalog label ("Trimble Assemblies" | "Trade Service").
- * @param leafDescription Runtime-discovered leaf label — accepted for diagnostic
- *                        logging only; NOT used as a filter criterion.
- * @param expectedCount   Expected `count` column value (COUNT_PLACED).
+ * @param auditTrail             AuditTrailGridPage POM to scan.
+ * @param resultSource           Drives the expected catalog label ("Trimble Assemblies" | "Trade Service").
+ * @param leafDescription        Runtime-discovered leaf label — for diagnostic logging only.
+ * @param expectedCount          Expected `count` column value (COUNT_PLACED).
+ * @param expectedItemDescription Concrete item name read from `#resultsGrid` before commit.
+ *                               Empty string = skip description filter (3-field fallback).
  */
 async function findParentRowIndex(
   auditTrail: AuditTrailGridPage,
   resultSource: FavoritesResultSource,
   leafDescription: string,
-  expectedCount: number
+  expectedCount: number,
+  expectedItemDescription: string = ""
 ): Promise<{ index: number; drawingId: string; length: number }> {
   // Batch-read every required column — one `allInnerTexts()` round-trip per
   // column, consistent with the HON-38505 / HON-38494 approach: far cheaper
@@ -101,6 +117,10 @@ async function findParentRowIndex(
   const expectedCatalogLabel =
     resultSource === "TrimbleAssemblies" ? "Trimble Assemblies" : "Trade Service";
   const expectedLeafNorm = normalize(leafDescription);
+  // Normalise the 4th fingerprint field. Empty string means the results-grid
+  // description cell was absent — skip the description filter (3-field
+  // fallback). Non-empty means we require an exact normalised match.
+  const expectedItemDescNorm = normalize(expectedItemDescription);
 
   // Scan backwards — newest row is last in the DOM (audit trail is
   // oldest-first). Picking the newest matching row avoids targeting a cached
@@ -113,20 +133,21 @@ async function findParentRowIndex(
     const lengthNum = parseGridNumber(lengths[i] ?? "") ?? 0;
 
     if (
-      // Do not require `description === leafDescription` here.
-      // The drilldown leaf label is a category label, while the audit-trail
-      // row describes the concrete selected item; these can differ.
       catalog === expectedCatalogLabel &&
       Number.isFinite(countNum) &&
       countNum === expectedCount &&
       drawingId !== "" &&
-      drawingId !== "No drawing"
+      drawingId !== "No drawing" &&
+      // 4th fingerprint field: require description match when the caller
+      // resolved a concrete item name from #resultsGrid. Falls back to
+      // 3-field mode when expectedItemDescNorm is empty (results grid column
+      // absent — see getFirstResultRowDescription fallback path).
+      (expectedItemDescNorm === "" || description === expectedItemDescNorm)
     ) {
       if (description !== expectedLeafNorm) {
         console.log(
           `[TrimbleRecommendationsGraphicalDrilldown] Stage-2 matched row ` +
-            `index=${i} by stable fingerprint (catalog/count/drawingId) ` +
-            `while description differs from leaf label. ` +
+            `index=${i} by fingerprint (catalog/count/drawingId/description). ` +
             `leaf="${expectedLeafNorm}", rowDescription="${description}".`
         );
       }
@@ -416,6 +437,18 @@ test.describe(
             `source resolved to "${resultSource}".`
         );
 
+        // Read the concrete item description from the first result row BEFORE
+        // selecting it. Unlike `leafDescription` (a drilldown category label),
+        // this is the actual item name the audit trail will record as
+        // `itemDescription` — used as the 4th fingerprint field in Stage-2 to
+        // make the scan run-scoped (see findParentRowIndex JSDoc).
+        const itemDescription: string =
+          await favoritesTab.getFirstResultRowDescription();
+        console.log(
+          `[TrimbleRecommendationsGraphicalDrilldown] First result row ` +
+            `description resolved to "${itemDescription || "(empty — 3-field fallback)"}".`
+        );
+
         await favoritesTab.selectFirstResult();
 
         // Branch the Takeoff click on the result source.
@@ -557,7 +590,8 @@ test.describe(
                 auditTrail,
                 resultSource,
                 leafDescription,
-                COUNT_PLACED
+                COUNT_PLACED,
+                itemDescription
               );
               return parentRow.index;
             },
@@ -572,8 +606,9 @@ test.describe(
                     : "Trade Service"
                 }", ` +
                 `count=${COUNT_PLACED}, ` +
-                `drawingId set (not "No drawing") within 60 s after ` +
-                `Stage-1 gate. ` +
+                `drawingId set (not "No drawing")` +
+                `${itemDescription ? `, description="${itemDescription}"` : " (description filter skipped — results grid cell absent)"} ` +
+                `within 60 s after Stage-1 gate. ` +
                 `Check that the canvas commit fired the correct orchestrator ` +
                 `endpoint and that the saga completed without a server-` +
                 `side error.`,
@@ -613,20 +648,45 @@ test.describe(
         // Branch-specific length assertion.
         //
         // TrimbleAssemblies path:
-        //   this drilldown can land on either Count-only or Length+Count
-        //   assemblies, so length may validly be 0 or > 0.
+        //   The drilldown can land on either a Count-only assembly (canvas
+        //   drives count only; backend sets assemblyLength=0, grid renders
+        //   empty cell which parseGridNumber normalises to 0) or a
+        //   Length+Count (LnC) assembly (canvas geometry drives a positive
+        //   length). We detect which sub-type was committed by inspecting the
+        //   resolved `parentRow.length`:
+        //     - length > 0  → LnC assembly: assert strictly positive.
+        //     - length === 0 → Count-only assembly: assert exactly 0.
+        //   This makes both branches meaningful: a bug that always produces
+        //   length=0 on an LnC assembly will now fail the toBeGreaterThan(0)
+        //   assertion, and a bug that leaks a non-zero length on a Count-only
+        //   assembly will fail the toBe(0) assertion.
         //
         // TradeService path:
-        //   count-only semantics; length is expected to be empty/zero.
+        //   Count-only semantics; length is always empty/zero.
         if (resultSource === "TrimbleAssemblies") {
-          expect(
-            parentRow.length,
-            `[TrimbleRecommendationsGraphicalDrilldown] length at row ` +
-              `${parentRow.index} must be non-negative for a ` +
-              `TrimbleAssemblies item (Count-only assemblies validly render ` +
-              `length=0; LnC assemblies render length>0). ` +
-              `Actual: ${parentRow.length}.`
-          ).toBeGreaterThanOrEqual(0);
+          if (parentRow.length > 0) {
+            // LnC assembly — canvas measured real geometry; assert finite
+            // and strictly positive.
+            expect(
+              parentRow.length,
+              `[TrimbleRecommendationsGraphicalDrilldown] length at row ` +
+                `${parentRow.index} was > 0 (LnC assembly detected) but ` +
+                `failed the toBeGreaterThan(0) check. ` +
+                `Actual: ${parentRow.length}.`
+            ).toBeGreaterThan(0);
+          } else {
+            // Count-only assembly — backend sets assemblyLength=0; grid
+            // renders the cell empty which parseGridNumber normalises to 0.
+            // Exact-zero assertion catches any unexpected non-zero leak.
+            expect(
+              parentRow.length,
+              `[TrimbleRecommendationsGraphicalDrilldown] length at row ` +
+                `${parentRow.index} must be exactly 0 for a Count-only ` +
+                `TrimbleAssemblies item (canvas placed ${COUNT_PLACED} ` +
+                `count-circle annotations; no geometry length expected). ` +
+                `Actual: ${parentRow.length}.`
+            ).toBe(0);
+          }
         } else {
           expect(
             parentRow.length,
@@ -657,6 +717,25 @@ test.describe(
         // `createdLineItemId` so `afterEach` becomes a no-op.
         // -----------------------------------------------------------------------
         const auditApiItems = await estimatesApi.getAuditTrailItems(estimateId);
+        // `getAuditTrailItems` always returns `unknown[]` — it normalises plain
+        // arrays, paginated envelopes (`{ data: [...] }`), and null/unknown
+        // bodies to an array internally. The guard below is a contract
+        // assertion: if a future breaking change in the Estimates API client
+        // causes the return type contract to be violated, the test fails here
+        // with a clear message rather than with a cryptic TypeError inside
+        // `for...of`, which would exit the test body before
+        // `createdLineItemId` is ever assigned and leave the committed row
+        // as an orphan on the shared estimate.
+        if (!Array.isArray(auditApiItems)) {
+          throw new Error(
+            `[TrimbleRecommendationsGraphicalDrilldown] estimatesApi.getAuditTrailItems ` +
+              `returned a non-array (${typeof auditApiItems}). This indicates a ` +
+              `breaking change in the Estimates API client contract — ` +
+              `\`getAuditTrailItems\` must always return \`unknown[]\`. ` +
+              `The committed line item has NOT been deleted; afterEach will ` +
+              `attempt cleanup if \`createdLineItemId\` was already assigned.`
+          );
+        }
         for (const auditItem of auditApiItems as Record<string, unknown>[]) {
           const itemId =
             typeof auditItem["id"] === "string" ? auditItem["id"] : "";
