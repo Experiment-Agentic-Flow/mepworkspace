@@ -60,6 +60,7 @@ const VIEWER_DATACY_OVERRIDES: ReadonlyMap<string, string> = new Map([
  */
 const VIEWER_DATACY_FORCE_NAME: ReadonlyMap<string, string> = new Map([
   ['pan', 'hand'],
+  ['orbit', 'object_rotate'],
 ]);
 
 /**

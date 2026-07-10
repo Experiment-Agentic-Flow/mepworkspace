@@ -187,7 +187,7 @@
             [library]="library"
             [selectGeneralTab]="selectedMemberIsNew"
             (itemSet)="onSetMemberItem($event)"
-            (itemUpdate)="onUpdateMemberItem($event)"
+            (memberUpdate)="onUpdateMemberItem($event)"
             (fieldChanged)="onChangeMember($event)"
             (tabSelectionReset)="selectedMemberIsNew = $event"
             [isAssemblyNameHasError]="isDisableButton"

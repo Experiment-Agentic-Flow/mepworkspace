@@ -1,26 +1,26 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router, RoutesRecognized } from '@angular/router';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
-import * as moment from 'moment';
+import moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { filter, pairwise } from 'rxjs/operators';
@@ -37,7 +37,7 @@ import { AccountViewModel } from '../models/responses/account-view-model';
 import { CustomerFeatureType } from '../models/customer-feature-type';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class StateService {
   public readonly accessToken$: Observable<string>;
@@ -75,8 +75,11 @@ export class StateService {
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
 
   constructor(
-    public modalService: ModalService, public customerService: CustomerService, private router: Router,
-    public storageService: StorageService) {
+    public modalService: ModalService,
+    public customerService: CustomerService,
+    private router: Router,
+    public storageService: StorageService
+  ) {
     this.accessToken$ = this.subjectAccessToken.asObservable();
     this.currentUser$ = this.subjectCurrentUser.asObservable();
     this.dataSharingAccepted$ = this.subjectDataSharingAccepted.asObservable();
@@ -87,7 +90,6 @@ export class StateService {
     this.alerts$ = this.subjectAlerts.asObservable();
     this.tokenTimeout$ = this.subjectTokenTimeout.asObservable();
   }
-
 
   public get accessToken(): string {
     return this.subjectAccessToken.getValue();
@@ -108,14 +110,14 @@ export class StateService {
   public get hasValidToken(): boolean {
     return this.subjectHasValidToken.getValue();
   }
- /**
-  *Check if user has access to child companies
-  *to show/hide choose company options.
-  *
-  * @readonly
-  * @type {boolean}
-  * @memberof StateService
-  */
+  /**
+   *Check if user has access to child companies
+   *to show/hide choose company options.
+   *
+   * @readonly
+   * @type {boolean}
+   * @memberof StateService
+   */
   public get hasChildren(): boolean {
     return this.subjectHasChildren.getValue();
   }
@@ -144,18 +146,16 @@ export class StateService {
   }
 
   public get effectiveRole(): string {
-    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+    if (this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()) {
       if (this.subjectSelectedRole.getValue() === null) {
-        if(this.storageService.getReportRoleChoice() === null){
+        if (this.storageService.getReportRoleChoice() === null) {
           this.subjectSelectedRole.next(this.currentUser.customerRole.toLowerCase());
-        }
-        else{
+        } else {
           this.subjectSelectedRole.next(this.storageService.getReportRoleChoice());
         }
       }
       return this.subjectSelectedRole.getValue();
-    }
-    else{
+    } else {
       return this.currentUser.customerRole;
     }
   }
@@ -168,41 +168,38 @@ export class StateService {
    */
   public get effectiveParentCustomer(): CustomerModel {
     this.clearBadStorage();
-    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+    if (this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()) {
       //FOR INTERNAL
       if (this.subjectSelectedParentCustomer.getValue() === null) {
-        if(this.storageService.getParentCustomerId() === null){
+        if (this.storageService.getParentCustomerId() === null) {
           // no parent id is set or stored
           this.subjectSelectedParentCustomer.next(this.currentUserCustomer);
-        }
-        else{
+        } else {
           // parent id is not set but one is stored
           this.subjectSelectedParentCustomer.next(this.parentCustomerFromStorage);
         }
       }
       // parent id is set
       return this.subjectSelectedParentCustomer.getValue();
-    }
-    else{
+    } else {
       // FOR NON INTERNAL
       return this.currentUserCustomer;
     }
   }
- /**
-  *The selected child customer from choose company.
-  *
-  * @readonly
-  * @type {CustomerModel}
-  * @memberof StateService
-  */
+  /**
+   *The selected child customer from choose company.
+   *
+   * @readonly
+   * @type {CustomerModel}
+   * @memberof StateService
+   */
   public get effectiveChildCustomer(): CustomerModel {
     this.clearBadStorage();
     if (this.subjectSelectedChildCustomer.getValue() === null) {
-      if(this.storageService.getChildCustomerId() === null){
+      if (this.storageService.getChildCustomerId() === null) {
         // no child id is set or stored
         this.subjectSelectedChildCustomer.next(this.currentUserCustomer);
-      }
-      else{
+      } else {
         // child id is not set but one is stored
         this.subjectSelectedChildCustomer.next(this.childCustomerFromStorage);
       }
@@ -218,12 +215,11 @@ export class StateService {
    * @type {CustomerModel}
    * @memberof StateService
    */
-  private get currentUserCustomer(): CustomerModel{
+  private get currentUserCustomer(): CustomerModel {
     return {
       id: this.currentUser.customerId,
       name: this.currentUser.customerCName,
-      role:
-        this.customerService.getCustomerRoleFromString(this.currentUser.customerRole) as CustomerRole
+      role: this.customerService.getCustomerRoleFromString(this.currentUser.customerRole) as CustomerRole,
     } as CustomerModel;
   }
   /**
@@ -234,26 +230,26 @@ export class StateService {
    * @type {CustomerModel}
    * @memberof StateService
    */
-  private get parentCustomerFromStorage(): CustomerModel{
+  private get parentCustomerFromStorage(): CustomerModel {
     return {
       id: +this.storageService.getParentCustomerId(),
       name: this.storageService.getParentCustomerName(),
-      role: this.storageService.getReportRoleChoice()
+      role: this.storageService.getReportRoleChoice(),
     } as CustomerModel;
   }
-/**
- * Retrieve stored child customer selection.
- *
- * @readonly
- * @private
- * @type {CustomerModel}
- * @memberof StateService
- */
-private get childCustomerFromStorage(): CustomerModel{
+  /**
+   * Retrieve stored child customer selection.
+   *
+   * @readonly
+   * @private
+   * @type {CustomerModel}
+   * @memberof StateService
+   */
+  private get childCustomerFromStorage(): CustomerModel {
     return {
       id: +this.storageService.getChildCustomerId(),
       name: this.storageService.getChildCustomerName(),
-      role: this.storageService.getReportRoleChoice()
+      role: this.storageService.getReportRoleChoice(),
     } as CustomerModel;
   }
 
@@ -281,13 +277,13 @@ private get childCustomerFromStorage(): CustomerModel{
     this.subjectAlerts.next(alerts);
   }
 
-  public setLicenseAccounts(accounts: AccountViewModel[]){
+  public setLicenseAccounts(accounts: AccountViewModel[]) {
     this.subjectLicenseAccounts.next(accounts);
   }
 
-  public deleteAlert(alert: AlertViewModel){
+  public deleteAlert(alert: AlertViewModel) {
     let alertList = this.alerts;
-    alertList = alertList.filter((x) =>  x.alertDefinitionId !== alert.alertDefinitionId);
+    alertList = alertList.filter((x) => x.alertDefinitionId !== alert.alertDefinitionId);
     this.setAlerts(alertList);
   }
 
@@ -320,17 +316,17 @@ private get childCustomerFromStorage(): CustomerModel{
     this.subjectIsAuthenticated.next(isAuthenticated);
   }
 
-  public setContractorLicense(licensed: boolean){
+  public setContractorLicense(licensed: boolean) {
     this.subjectHasContractorLicense.next(licensed);
   }
-/**
- *True if the process of changing the custom claims still needs to be completed.
- *False if it has been completed.
- *
- * @param  settingClaims
- * @memberof StateService
- */
-public setSettingClaims(settingClaims: boolean) {
+  /**
+   *True if the process of changing the custom claims still needs to be completed.
+   *False if it has been completed.
+   *
+   * @param  settingClaims
+   * @memberof StateService
+   */
+  public setSettingClaims(settingClaims: boolean) {
     this.settingClaims.next(settingClaims);
   }
 
@@ -356,7 +352,10 @@ public setSettingClaims(settingClaims: boolean) {
 
   public initBackButtonBehavior() {
     this.router.events
-      .pipe(filter((evt: any) => evt instanceof RoutesRecognized), pairwise())
+      .pipe(
+        filter((evt: any) => evt instanceof RoutesRecognized),
+        pairwise()
+      )
       .subscribe((events: RoutesRecognized[]) => {
         this.previousUrl = events[0].urlAfterRedirects;
       });
@@ -364,54 +363,53 @@ public setSettingClaims(settingClaims: boolean) {
 
   public getDefaultRouterPath(): string {
     const role = this.customerService.getCustomerRoleFromString(this.currentUser.customerRole);
-    const isPremium = (this.currentUser.customerFeatureType === CustomerFeatureType.premium);
+    const isPremium = this.currentUser.customerFeatureType === CustomerFeatureType.premium;
     return role === CustomerRole.manufacturer && isPremium ? '/home' : environment.defaultRouterPath;
   }
 
-  public setEffectiveRole(role: string){
+  public setEffectiveRole(role: string) {
     this.subjectSelectedRole.next(role);
   }
 
- /**
-  *Select a parent customer other than that of the user.
-  *
-  * @param  parentCustomer
-  * @memberof StateService
-  */
-  public setEffectiveParentCustomer(parentCustomer: CustomerModel){
+  /**
+   *Select a parent customer other than that of the user.
+   *
+   * @param  parentCustomer
+   * @memberof StateService
+   */
+  public setEffectiveParentCustomer(parentCustomer: CustomerModel) {
     this.subjectSelectedParentCustomer.next(parentCustomer);
   }
- /**
-  *Select a child customer other than that of the user.
-  *
-  * @param childCustomer
-  * @memberof StateService
-  */
-  public setEffectiveChildCustomer(childCustomer: CustomerModel){
+  /**
+   *Select a child customer other than that of the user.
+   *
+   * @param childCustomer
+   * @memberof StateService
+   */
+  public setEffectiveChildCustomer(childCustomer: CustomerModel) {
     this.subjectSelectedChildCustomer.next(childCustomer);
   }
 
- /**
-  *Reset storage if the customer choice doesn't make sense for the current user.
-  *
-  * @private
-  * @memberof StateService
-  */
-  private clearBadStorage(){
+  /**
+   *Reset storage if the customer choice doesn't make sense for the current user.
+   *
+   * @private
+   * @memberof StateService
+   */
+  private clearBadStorage() {
     //if user isn't internal and the stored parent is not their own
-    if((this.currentUser.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase()
-    && this.currentUser.customerId !== +this.storageService.getParentCustomerId()) ||
-    // or they are internal but there's no role
-    (this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase() &&
-      this.storageService.getReportRoleChoice() === null) ||
-    //or they're a contractor
-    (this.currentUser.customerRole.toLowerCase() === CustomerRole.contractor.toLowerCase())
-      ){
-
+    if (
+      (this.currentUser.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase() &&
+        this.currentUser.customerId !== +this.storageService.getParentCustomerId()) ||
+      // or they are internal but there's no role
+      (this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase() &&
+        this.storageService.getReportRoleChoice() === null) ||
+      //or they're a contractor
+      this.currentUser.customerRole.toLowerCase() === CustomerRole.contractor.toLowerCase()
+    ) {
       this.storageService.clearReportRoleChoice();
       this.storageService.clearParentCustomer();
       this.storageService.clearChildCustomer();
     }
   }
-
 }

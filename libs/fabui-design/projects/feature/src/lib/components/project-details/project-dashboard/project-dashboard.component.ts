@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { WorkPackage, STATUS_CONFIG, WorkPackageStatus, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
+import { findRuntimeModelKeyForWorkPackageId, findSeedForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 
 interface MetricTile {
   label: string;
@@ -205,14 +205,6 @@ export class ProjectDashboardComponent {
     return dot >= 0 ? name.substring(dot + 1).toUpperCase() : '';
   }
 
-  /** Returns the CORSA / REF pill label for a model, or null for unclassified rows. */
-  getClassificationBadge(model: DashboardModel): 'CORSA' | 'REF' | null {
-    const t = this.modelClassification.getEffectiveClassification(this.tcProjectId(), model.id, model.name);
-    if (t === 'corsa') return 'CORSA';
-    if (t === 'reference' && !this.simplifiedIngestion()) return 'REF';
-    return null;
-  }
-
   getMetricValue(index: number): string {
     switch (index) {
       case 0:
@@ -231,7 +223,7 @@ export class ProjectDashboardComponent {
   projectColor = computed(() => this.project()?.color ?? '#0063a3');
 
   isOverdue(wp: WorkPackage): boolean {
-    if (!wp.needByDate || wp.status === 'Complete') return false;
+    if (!wp.needByDate || wp.status === 'Completed') return false;
     return new Date(wp.needByDate) < new Date();
   }
 
@@ -257,7 +249,11 @@ export class ProjectDashboardComponent {
   }
 
   canOpenFocusView(wp: WorkPackage): boolean {
-    return canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id));
+    return canOpenWorkPackageFocusView(
+      wp,
+      findRuntimeModelKeyForWorkPackageId(wp.id),
+      findSeedForWorkPackageId(wp.id) != null
+    );
   }
 
   onFetchNewModels(): void {

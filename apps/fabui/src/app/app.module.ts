@@ -64,17 +64,17 @@ import { FabuiTagsDataAccessModule, TagsDataAccessConfig } from '@hcworkspace/fa
 import { FabuiViewer3DDataAccessModule, Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error.interceptor';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
 import { API_SERVICE_BASE_URI } from './tokens';
 import {
   WorkPackagesDataAccessConfig,
 } from '@hcworkspace/fabui/work-packages/data-access';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { ProjectModelsDataAccessConfig } from '@hcworkspace/fabui/project-models/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -126,7 +126,6 @@ import {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
 
     { provide: ProjectsConfig, useValue: projectsConfig },
 
@@ -158,13 +157,33 @@ import {
     },
     {
       provide: Viewer3DDataAccessConfig,
-      useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({ corsaApiUrl }),
+      useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({
+        corsaApiUrl,
+        remoteEntry: environment.fab3dRemoteEntry,
+      }),
       deps: [API_SERVICE_BASE_URI],
     },
     {
       provide: WorkPackagesDataAccessConfig,
       useFactory: (corsaApiUrl: string): WorkPackagesDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
+    },
+    {
+      provide: ProjectModelsDataAccessConfig,
+      useFactory: (corsaApiUrl: string): ProjectModelsDataAccessConfig => {
+        const serviceBaseUrl = corsaApiUrl.replace(/\/corsaservice$/, '');
+
+        return {
+          corsaApiUrl,
+          modelSyncHubName: 'ModelsHub',
+          modelSyncHubUrl: `${serviceBaseUrl}/model/modelshub`,
+        };
+      },
+      deps: [API_SERVICE_BASE_URI],
+    },
+    { 
+      provide: LOGIN_ORCHESTRATION_SKU, 
+      useValue: 'corsaSku' 
     },
     provideWebStorage(webStorageConfig),
   ],

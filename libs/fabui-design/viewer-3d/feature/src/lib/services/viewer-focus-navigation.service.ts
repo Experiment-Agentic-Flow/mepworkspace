@@ -129,7 +129,22 @@ export class ViewerFocusNavigationService {
     this.ngrxStore.dispatch(ProjectsActions.selectProject(ctx.trimbleConnectProjectId));
     this.loadProjectsFn();
 
-    await viewerReadyPromise;
+    // Race the viewer-ready signal against a 35s safety timeout so we never
+    // hang silently if the viewer bundle fails to expose its API in time.
+    const viewerReadyWithTimeout = Promise.race([
+      viewerReadyPromise,
+      new Promise<void>((_, reject) =>
+        setTimeout(() => reject(new Error('Viewer did not become ready within 35s — the 3D viewer web component may not have loaded correctly.')), 35_000)
+      ),
+    ]);
+
+    try {
+      await viewerReadyWithTimeout;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Viewer failed to initialize.';
+      this.toastService.error(`Cannot load model: ${msg}`);
+      return;
+    }
 
     const loadChain = ctx.models.reduce(
       (chain, model) =>
@@ -229,6 +244,7 @@ export class ViewerFocusNavigationService {
     const ctx: FocusNavigationContext = {
       focusType: 'assembly',
       trimbleConnectProjectId: project.id,
+      projectName: 'name' in project ? (project as { name?: string }).name : undefined,
       models,
       bomScheduleModels: this.collectLoadedModelsFn(),
       assemblyId: assembly.id,
@@ -291,6 +307,7 @@ export class ViewerFocusNavigationService {
     const ctx: FocusNavigationContext = {
       focusType: 'workPackage',
       trimbleConnectProjectId: project.id,
+      projectName: 'name' in project ? (project as { name?: string }).name : undefined,
       models,
       bomScheduleModels: this.collectLoadedModelsFn(),
       workPackageId: wp.id,

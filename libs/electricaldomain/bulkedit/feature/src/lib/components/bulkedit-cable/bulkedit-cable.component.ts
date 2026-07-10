@@ -15,7 +15,7 @@ import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
-import { createLookupFilterExpression, validateNumber } from '../common/helper';
+import { createLookupFilterExpression, validateNumber, showToast } from '../common/helper';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
 
@@ -404,7 +404,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         cssClass: 'column-header',
         allowEditing: true,
         width: 200,
-        minWidth: 150,
+        minWidth: 150,        
         calculateDisplayValue: (rowData: any) => this.resolveEuroClassificationDisplayText(rowData),
         editCellTemplate: 'euroClassCellTemplate',
       },
@@ -1265,6 +1265,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       localChanges['description'] = newData.description;
     }
 
+    if('euroClassification' in newData && newData.euroClassification && newData.euroClassification.displayValue) {
+      localChanges['euroClassificationDisplayValue'] = newData.euroClassification.displayValue;
+    }
+
     // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
       this.bulkEditFacade.updateBulkCableRow(cableId, localChanges);
@@ -1426,8 +1430,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
-    if('euroClassification' in newData) {
-      patch.euroClassification = newData.euroClassification as CableEuroClassification | null;
+    if ('euroClassification' in newData) {
+      patch.euroClassification =
+        newData.euroClassification != null ? (newData.euroClassification.ec as CableEuroClassification | null) : null;
     }
 
     // Configuration
@@ -2028,6 +2033,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     if (grid?.hasEditData()) {
       try {
         await grid.saveEditData();
+        // hasEditData() returns true if there are unsaved changes in the grid, which can occur if validation errors prevent the save from completing.
+        if (grid.hasEditData()) {
+          showToast(this.translocoService.translate('bulkedit.common.validation.applyCanceledDueToValidationError'));
+          return;
+        }
         if (this.bulkEditFacade.batchUpdatingSignal()) {
           await firstValueFrom(
             this.batchUpdating$.pipe(

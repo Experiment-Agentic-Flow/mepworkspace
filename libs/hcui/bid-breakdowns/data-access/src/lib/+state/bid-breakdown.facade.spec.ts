@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { AllocationMethod, BidBreakdown, BidBreakdownDefinition, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
+import {
+  AllocationMethod,
+  BidBreakdown,
+  BidBreakdownDefinition,
+  BidBreakdownGroupBy,
+} from '@hcworkspace/hcui/bid-breakdowns/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { BidBreakdownFacade } from './bid-breakdown.facade';
@@ -15,17 +20,17 @@ describe('BidBreakdownFacade', () => {
       id: '1',
       estimateId: 'est-1',
       name: 'System',
-      groupedBy: ['System'],
+      groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
       roundTotal: 10,
-      autoAllocationMethod: 'Labour',
+      autoAllocationMethod: 'Labour' as AllocationMethod,
     },
     {
       id: '2',
       estimateId: 'est-1',
       name: 'Unit',
-      groupedBy: ['UnitPrice'],
+      groupedBy: [{ fieldName: 'UnitPrice' }] as BidBreakdownGroupBy[],
       roundTotal: 1000,
-      autoAllocationMethod: 'Material',
+      autoAllocationMethod: 'Material' as AllocationMethod,
     },
   ];
 
@@ -79,9 +84,9 @@ describe('BidBreakdownFacade', () => {
         id: '2',
         estimateId: 'est-1',
         name: 'Unit',
-        groupedBy: ['UnitPrice'],
+        groupedBy: [{ fieldName: 'UnitPrice' }] as BidBreakdownGroupBy[],
         roundTotal: 1000,
-        autoAllocationMethod: 'Material',
+        autoAllocationMethod: 'Material' as AllocationMethod,
       };
       store.overrideSelector(bidBreakdownQuery.getSelectedBidBreakdownDefinition, selectedItem);
       store.refreshState();
@@ -102,7 +107,7 @@ describe('BidBreakdownFacade', () => {
         id: '1',
         estimateId: 'est-1',
         name: 'System',
-        groupedBy: ['System'],
+        groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
         roundTotal: 10,
         autoAllocationMethod: 'Labour' as AllocationMethod,
       };
@@ -114,20 +119,13 @@ describe('BidBreakdownFacade', () => {
       );
     });
 
-    it('should select bidBreakdownsLoaded state as false', () => {
-      store.overrideSelector(bidBreakdownQuery.getBidBreakdownsLoaded, false);
-      store.refreshState();
-
-      expect(facade.bidBreakdownsLoaded()).toBe(false);
-    });
-
     it('should select bidBreakdowns', () => {
       const mockBreakdowns = [
         {
           id: 'bd-1',
           description: 'Test Breakdown',
-        },
-      ] as BidBreakdown[];
+        } as BidBreakdown,
+      ];
       store.overrideSelector(bidBreakdownQuery.getBidBreakdowns, mockBreakdowns);
       store.refreshState();
 
@@ -142,32 +140,23 @@ describe('BidBreakdownFacade', () => {
     });
   });
 
-  describe('loadBidBreakdowns', () => {
-    it('should dispatch loadBidBreakdowns action with the provided bidBreakdownDefinitionId', () => {
+  describe('stopBidBreakdownCalculationHub', () => {
+    it('should dispatch stopBidBreakdownCalculationHub action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const bidBreakdownDefinitionId = 'definition-1';
 
-      facade.loadBidBreakdowns(bidBreakdownDefinitionId);
+      facade.stopBidBreakdownCalculationHub();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
+      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.stopBidBreakdownCalculationHub());
     });
   });
 
-  describe('getCalculationStatus', () => {
-    it('should dispatch getCalculationStatus action', () => {
+  describe('initBidBreakdownView', () => {
+    it('should dispatch initBidBreakdownView action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.getCalculationStatus();
+      facade.initBidBreakdownView();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.getCalculationStatus());
-    });
-
-    it('should select calculationStatus from store', () => {
-      const mockStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Completed' };
-      store.overrideSelector(bidBreakdownQuery.getCalculationStatus, mockStatus);
-      store.refreshState();
-
-      expect(facade.calculationStatus()).toEqual(mockStatus);
+      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.initBidBreakdownView());
     });
   });
 });

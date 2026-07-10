@@ -61,4 +61,30 @@ describe('TokenExpirationInterceptorService', () => {
     expect(mockMepAuthenticateFacade.logout).toHaveBeenCalled();
     expect(service.isLoggingOut).toBe(true);
   });
+
+  it('should not call logout when token is null', () => {
+    const httpRequest = new HttpRequest('GET', '/test');
+    mockMepAuthenticateFacade.sessionToken$ = of(null as unknown as SessionToken);
+    mockHttpHandler.handle.mockReturnValue(of({} as HttpEvent<HttpSentEvent>));
+
+    service.intercept(httpRequest, mockHttpHandler).subscribe();
+
+    expect(mockMepAuthenticateFacade.logout).not.toHaveBeenCalled();
+  });
+
+  it('should not call logout again when already logging out', () => {
+    const expiredToken = {
+      expires: new Date(Date.now() - 10000).toISOString(),
+      name: 'Test-Name',
+      email: 'Test-Email',
+    } as SessionToken;
+    const httpRequest = new HttpRequest('GET', '/test');
+    mockMepAuthenticateFacade.sessionToken$ = of(expiredToken);
+    mockHttpHandler.handle.mockReturnValue(of({} as HttpEvent<HttpSentEvent>));
+    service.isLoggingOut = true;
+
+    service.intercept(httpRequest, mockHttpHandler).subscribe();
+
+    expect(mockMepAuthenticateFacade.logout).not.toHaveBeenCalled();
+  });
 });
