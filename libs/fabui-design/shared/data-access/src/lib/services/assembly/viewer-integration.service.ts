@@ -2018,9 +2018,23 @@ export class ViewerIntegrationService {
   // ============================================
 
   /**
-   * Highlight elements in the viewer by manually changing their material colors
+   * Highlight elements with a temporary color override (visual feedback, not
+   * permanent coloring — cleared by {@link clearHighlights}).
    */
   async highlightElements(elementIds: string[], color?: string): Promise<void> {
+    if (elementIds.length === 0) return;
+
+    // ----- Federated (module federation) mode -----
+    if (!this.viewerInstance() && this.federatedBridge) {
+      const ids = this.resolveToViewerIds(elementIds);
+      if (ids.length === 0) return;
+      this.federatedBridge.colorize(ids, { color: color || this.SELECTION_HIGHLIGHT_COLOR });
+      for (const id of ids) {
+        this.highlightedElementIds.add(id);
+      }
+      return;
+    }
+
     const viewer = this.viewerInstance();
 
     if (!viewer) {
@@ -2054,9 +2068,36 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Clear highlights
+   * Clear highlights applied by {@link highlightElements}. In federated mode
+   * this resets ONLY the highlighted elements and re-applies any color-by
+   * color they carried before the highlight overrode it.
    */
   async clearHighlights(): Promise<void> {
+    // ----- Federated (module federation) mode -----
+    if (!this.viewerInstance() && this.federatedBridge) {
+      if (this.highlightedElementIds.size === 0) return;
+      const ids = Array.from(this.highlightedElementIds);
+      this.highlightedElementIds.clear();
+      this.federatedBridge.resetColors(ids);
+
+      // Restore prior color-by colors the highlight temporarily overwrote.
+      const byColor = new Map<string, string[]>();
+      for (const id of ids) {
+        const priorColor = this.colorizedElements.get(id);
+        if (!priorColor) continue;
+        const bucket = byColor.get(priorColor);
+        if (bucket) {
+          bucket.push(id);
+        } else {
+          byColor.set(priorColor, [id]);
+        }
+      }
+      for (const [priorColor, colorIds] of byColor) {
+        this.federatedBridge.colorize(colorIds, { color: priorColor });
+      }
+      return;
+    }
+
     const viewer = this.viewerInstance();
     if (!viewer) return;
 
@@ -2073,6 +2114,15 @@ export class ViewerIntegrationService {
    * Isolate elements (hide everything else)
    */
   async isolateElements(elementIds: string[]): Promise<void> {
+    // ----- Federated (module federation) mode: true isolate via the silent
+    // filter (hides the complement; restored by showAllElements). -----
+    if (!this.viewerInstance() && this.federatedBridge) {
+      const ids = this.resolveToViewerIds(elementIds);
+      if (ids.length === 0) return;
+      await this.applyFilter(ids);
+      return;
+    }
+
     const viewer = this.viewerInstance();
     if (!viewer) return;
 
@@ -2666,6 +2716,9 @@ export class ViewerIntegrationService {
 
   /** Track colorized elements for cleanup */
   private colorizedElements = new Map<string, string>(); // elementId -> color
+
+  /** Elements carrying a temporary highlight override (federated mode). */
+  private highlightedElementIds = new Set<string>();
 
   /**
    * Highlight currently selected elements with selection color

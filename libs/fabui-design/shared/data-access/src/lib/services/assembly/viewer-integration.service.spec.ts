@@ -375,6 +375,69 @@ describe('ViewerIntegrationService', () => {
       });
     });
 
+    describe('highlight / isolate (federated branches, review A4)', () => {
+      it('highlightElements colorizes via the bridge with the default selection color', async () => {
+        await service.highlightElements(guidIds);
+
+        expect(bridge.colorize).toHaveBeenCalledWith(guidIds, { color: '#4da6ff' });
+      });
+
+      it('highlightElements honors an explicit color', async () => {
+        await service.highlightElements(guidIds, '#ff0000');
+
+        expect(bridge.colorize).toHaveBeenCalledWith(guidIds, { color: '#ff0000' });
+      });
+
+      it('clearHighlights resets only highlighted elements', async () => {
+        await service.highlightElements(guidIds);
+        await service.clearHighlights();
+
+        expect(bridge.resetColors).toHaveBeenCalledWith(guidIds);
+        // Nothing further once the highlight set is drained.
+        bridge.resetColors.mockClear();
+        await service.clearHighlights();
+        expect(bridge.resetColors).not.toHaveBeenCalled();
+      });
+
+      it('clearHighlights re-applies the color-by color a highlight overrode', async () => {
+        await service.colorizeElements([guidIds[0]], '#00ff00');
+        await service.highlightElements(guidIds);
+        bridge.colorize.mockClear();
+
+        await service.clearHighlights();
+
+        expect(bridge.resetColors).toHaveBeenCalledWith(guidIds);
+        expect(bridge.colorize).toHaveBeenCalledWith([guidIds[0]], { color: '#00ff00' });
+      });
+
+      it('isolateElements hides the complement of the isolated set', async () => {
+        const others = ['m1.trb-2kP9cWyRwIyBU5nwtr3fDe', 'm1.trb-3lQ0dXzSxJzCV6oxus4gEf'];
+        service.setLoadedFederatedModels(['m1']);
+        bridge.getEntityIds.mockResolvedValue([...guidIds, ...others]);
+
+        await service.isolateElements([guidIds[0], guidIds[1]]);
+
+        expect(bridge.setVisibility).toHaveBeenCalledWith(others, false);
+
+        // showAllElements restores exactly what the isolate hid.
+        await service.showAllElements();
+        expect(bridge.setVisibility).toHaveBeenCalledWith(others, true);
+      });
+
+      it('isolateElements resolves Revit UniqueIds before isolating', async () => {
+        const REVIT_ID = 'be4a15aa-bd18-4c0d-a9d1-5c6333a350c8-000f0361';
+        service.setLoadedFederatedModels(['m1']);
+        // The model contains the element the Revit id derives to, plus others.
+        const resolved = service.resolveToViewerIds([REVIT_ID]);
+        bridge.getEntityIds.mockResolvedValue([...resolved, ...guidIds]);
+
+        await service.isolateElements([REVIT_ID]);
+
+        // Only the OTHER elements hide - the derived composite stays visible.
+        expect(bridge.setVisibility).toHaveBeenCalledWith(guidIds, false);
+      });
+    });
+
     describe('getAvailableElementIds (federated element enumeration, review A3)', () => {
       it('aggregates entity ids across every loaded federated model', async () => {
         service.setLoadedFederatedModels(['m1', 'm2']);
