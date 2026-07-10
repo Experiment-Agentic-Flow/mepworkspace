@@ -62,6 +62,7 @@
     "discountMultiplierGreater": "Value must be between 0 and 10",
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be a number greater than or equal to 0.00",
+    "netPriceDiscountMultiplierRange": "Net price must be a number between 0.00 and {{maxNetPrice}} to ensure the discount multiplier remains at 10 or below",
     "netPriceARequiredValue": "Net price is a required value",
     "laborGreater": "Labour must be a value of 0.0 or greater",
     "laborNumber": "Labour must be a number",

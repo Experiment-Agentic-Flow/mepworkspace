@@ -221,11 +221,11 @@ export class MeasurementSummaryComponent {
         lookup: {
           dataSource: this.layers,
           valueExpr: 'id',
-          displayExpr: 'nodeName',
+          displayExpr: 'name',
         },
         allowSorting: true,
         calculateSortValue: (rowData: MeasurementRowData) => {
-          return layers.find((layer) => layer.id === rowData.layerId)?.nodeName;
+          return layers.find((layer) => layer.id === rowData.layerId)?.name;
         },
         sortOrder: 'asc',
         sortIndex: 1,

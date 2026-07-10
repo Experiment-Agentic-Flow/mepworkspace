@@ -16,7 +16,7 @@ describe('feature-visibility-groups', () => {
     expect(unassigned).toEqual([]);
   });
 
-  it('should place workshop overview sub-flags in the Workshop Overview group', () => {
+  it('should place shop overview sub-flags in the Shop Overview group', () => {
     const groups = buildFeatureVisibilityGroups(FLAG_DEFS.map((flag) => ({ ...flag, visible: true })));
     const workshopGroup = groups.find((group) => group.id === 'workshop-overview');
 

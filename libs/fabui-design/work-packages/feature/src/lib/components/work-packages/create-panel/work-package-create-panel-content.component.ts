@@ -279,7 +279,7 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
     if (this.status() !== 'Ready for Fab') return [];
     const errors: string[] = [];
     if (!this.dueDate()) errors.push('Due Date is required for Ready status');
-    if (!this.workshopSlug()) errors.push('Workshop is required for Ready status');
+    if (!this.workshopSlug()) errors.push('Shop is required for Ready status');
     return errors;
   });
 
