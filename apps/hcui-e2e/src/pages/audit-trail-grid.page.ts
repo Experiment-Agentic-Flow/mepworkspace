@@ -86,7 +86,7 @@ export interface ParentRowFingerprint {
  * @returns Normalised number, or `null` when `raw` is non-empty but does
  *   not represent a finite number.
  */
-function parseGridNumber(raw: string): number | null {
+export function parseGridNumber(raw: string): number | null {
   if (raw === "") return 0;
   // Detect parenthetical-accounting negatives BEFORE the digit-only
   // strip so the sign survives. We use the trimmed string as the
