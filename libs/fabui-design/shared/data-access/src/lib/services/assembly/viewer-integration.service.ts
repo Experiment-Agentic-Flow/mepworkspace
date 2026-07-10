@@ -6,6 +6,7 @@
  */
 
 import { Injectable, inject, signal } from '@angular/core';
+import { revitUniqueIdToIfcGuid } from '@hcworkspace/fabui-design/shared/util';
 import { AssemblyFacade } from '../../+state/assembly/assembly.facade';
 import {
   DomainType,
@@ -76,6 +77,14 @@ export class ViewerIntegrationService {
   // Module-federation viewer bridge (federated viewer mode)
   private federatedBridge: FederatedViewerBridge | null = null;
 
+  /**
+   * Trimble Connect file ids of the models currently loaded in the federated
+   * viewer. Kept in sync by the viewer component / visibility utils; used to
+   * mint composite ids when resolving Revit UniqueIds (see
+   * {@link resolveToViewerIds}).
+   */
+  private loadedFederatedModelIds = new Set<string>();
+
   /** Element IDs hidden by the silent filter (focus modes). Tracked for cleanup. */
   private silentFilterHiddenIds = new Set<string>();
 
@@ -139,6 +148,52 @@ export class ViewerIntegrationService {
    */
   setFederatedBridge(bridge: FederatedViewerBridge | null): void {
     this.federatedBridge = bridge;
+  }
+
+  /** Sync the set of models loaded in the federated viewer (file ids). */
+  setLoadedFederatedModels(modelIds: Iterable<string>): void {
+    this.loadedFederatedModelIds = new Set(modelIds);
+  }
+
+  /**
+   * Resolve app/BOM element ids to viewer-selectable composite ids.
+   *
+   * Composite ids (`<fileId>.trb-<guid|entityId>`) pass through untouched.
+   * Revit "Element Unique IDs" (`<episode guid>-<8 hex>`, the id shape BOM rows
+   * carry) are converted to IFC GlobalIds via Revit's own export-id derivation
+   * and minted against EVERY loaded model — GUIDs are model-scoped and the
+   * contract silently skips refs that don't resolve, so best-effort fan-out is
+   * correct. Unrecognized ids pass through (best-effort, like the contract).
+   *
+   * This replaces the connectivity-index `uniqueIdToEntityId` lookup that the
+   * BOM→3D path used before the index feed was descoped (decision D8).
+   */
+  resolveToViewerIds(elementIds: string[]): string[] {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    const push = (id: string): void => {
+      if (!seen.has(id)) {
+        seen.add(id);
+        out.push(id);
+      }
+    };
+
+    for (const id of elementIds) {
+      const guid = revitUniqueIdToIfcGuid(id);
+      if (guid === null) {
+        push(id);
+        continue;
+      }
+      if (this.loadedFederatedModelIds.size === 0) {
+        // No loaded model to scope the GUID to — keep the raw id (best-effort).
+        push(id);
+        continue;
+      }
+      for (const modelId of this.loadedFederatedModelIds) {
+        push(`${modelId}.trb-${guid}`);
+      }
+    }
+    return out;
   }
 
   /**
@@ -463,9 +518,10 @@ export class ViewerIntegrationService {
     // ----- Federated (module federation) mode: composite ids pass through -----
     // Must run BEFORE the numeric grouping below: federated element ids carry a
     // GUID after the last '-' (never a numeric entity id), so groupElementsByModel
-    // would drop every id and bail out.
+    // would drop every id and bail out. Revit UniqueIds (BOM rows) are resolved
+    // to GUID composites first (idempotent for ids already in composite form).
     if (!this.viewerInstance() && this.federatedBridge) {
-      this.federatedBridge.setSelection(elementIds);
+      this.federatedBridge.setSelection(this.resolveToViewerIds(elementIds));
       return true;
     }
 
@@ -2186,8 +2242,9 @@ export class ViewerIntegrationService {
     if (!viewer && this.federatedBridge) {
       this.isProgrammaticSelection.set(true);
       try {
-        this.federatedBridge.setSelection(elementIds);
-        this.assemblyFacade.setSelectedElements(elementIds);
+        const resolved = this.resolveToViewerIds(elementIds);
+        this.federatedBridge.setSelection(resolved);
+        this.assemblyFacade.setSelectedElements(resolved);
         this.federatedBridge.fitToSelection();
         await new Promise<void>((resolve) => setTimeout(resolve, 300));
       } finally {

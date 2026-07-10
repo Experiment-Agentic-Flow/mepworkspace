@@ -373,6 +373,67 @@ describe('ViewerIntegrationService', () => {
       });
     });
 
+    describe('resolveToViewerIds (BOM Revit ids -> GUID composites)', () => {
+      const REVIT_ID = 'be4a15aa-bd18-4c0d-a9d1-5c6333a350c8-000f0361';
+
+      it('mints derived-GUID composites against every loaded federated model', () => {
+        service.setLoadedFederatedModels(['m1', 'm2']);
+
+        const resolved = service.resolveToViewerIds([REVIT_ID]);
+
+        expect(resolved).toHaveLength(2);
+        expect(resolved[0]).toMatch(/^m1\.trb-[0-9A-Za-z_$]{22}$/);
+        expect(resolved[1]).toMatch(/^m2\.trb-[0-9A-Za-z_$]{22}$/);
+        // Same derivation both times - only the model scope differs.
+        expect(resolved[0].split('.trb-')[1]).toBe(resolved[1].split('.trb-')[1]);
+      });
+
+      it('passes composite ids through untouched (idempotent)', () => {
+        service.setLoadedFederatedModels(['m1']);
+
+        const ids = ['m1.trb-379', 'm1.trb-2O2Fr$t4X7Zf8NOew3FLKI'];
+
+        expect(service.resolveToViewerIds(ids)).toEqual(ids);
+      });
+
+      it('keeps raw Revit ids when no model is loaded (best-effort)', () => {
+        service.setLoadedFederatedModels([]);
+
+        expect(service.resolveToViewerIds([REVIT_ID])).toEqual([REVIT_ID]);
+      });
+
+      it('dedupes repeated inputs', () => {
+        service.setLoadedFederatedModels(['m1']);
+
+        expect(service.resolveToViewerIds([REVIT_ID, REVIT_ID])).toHaveLength(1);
+      });
+
+      it('selectElementsInViewer resolves Revit ids before hitting the bridge', async () => {
+        service.setLoadedFederatedModels(['m1']);
+
+        await service.selectElementsInViewer([REVIT_ID]);
+
+        const sent = bridge.setSelection.mock.calls[0][0] as string[];
+        expect(sent).toHaveLength(1);
+        expect(sent[0]).toMatch(/^m1\.trb-[0-9A-Za-z_$]{22}$/);
+      });
+
+      it('zoomToElements resolves Revit ids and mirrors the RESOLVED ids to app state', async () => {
+        service.setLoadedFederatedModels(['m1']);
+        jest.useFakeTimers();
+        try {
+          const pending = service.zoomToElements([REVIT_ID]);
+          const sent = bridge.setSelection.mock.calls[0][0] as string[];
+          expect(sent[0]).toMatch(/^m1\.trb-[0-9A-Za-z_$]{22}$/);
+          expect(assemblyFacade.setSelectedElements).toHaveBeenCalledWith(sent);
+          await jest.runAllTimersAsync();
+          await pending;
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+    });
+
     describe('visibility', () => {
       it('hideElements uses the true visibility toggle', async () => {
         await service.hideElements(guidIds);

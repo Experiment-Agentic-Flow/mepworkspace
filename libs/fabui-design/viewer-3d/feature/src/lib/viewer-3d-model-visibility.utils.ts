@@ -57,6 +57,7 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
     modelLoading.finishModelLoad(modelId);
     port.unloadModel(modelId);
     modelLoading.deleteFromFederatedLoadedModels(modelId);
+    viewerIntegration.setLoadedFederatedModels(modelLoading.federatedLoadedModels);
     modelLoading.removeNonSelectableModel(modelId, viewerIntegration);
 
     if (modelLoading.getFederatedLoadedModelsSize() === 0) {
