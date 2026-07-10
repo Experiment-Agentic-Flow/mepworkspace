@@ -207,6 +207,14 @@ const schedulesReducer = createReducer(
       return state;
     }
 
+    if (action.listId == null) {
+      return {
+        ...state,
+        aiSchedulesPending: state.aiSchedulesPending.filter((schedule) => schedule.name !== action.description),
+        showAISchedulesPreviewPanel: false,
+      };
+    }
+
     const updatedSchedule = { ...foundSchedule, id: action.listId, status: AIScheduleStatus.success };
 
     return {
