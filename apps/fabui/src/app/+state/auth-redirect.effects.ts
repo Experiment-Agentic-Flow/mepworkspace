@@ -6,7 +6,8 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, switchMap, take, tap } from 'rxjs/operators';
+import { filter, switchMap, take, tap, timeout, catchError } from 'rxjs/operators';
+import { EMPTY } from 'rxjs';
 
 @Injectable()
 export class AuthRedirectEffects {
@@ -54,8 +55,11 @@ export class AuthRedirectEffects {
         filter(() => this.router.url.includes('/login')),
         switchMap(() =>
           this.authFacade.validAuthentication$.pipe(
-            take(1),
+            // filter BEFORE take so a transient false emission never silently aborts navigation.
             filter((isValid) => isValid),
+            take(1),
+            timeout(10_000),
+            catchError(() => EMPTY),
             tap(() => {
               // Ensure login callback URLs never become a terminal route in FABUI.
               this.router.navigateByUrl('/customers');

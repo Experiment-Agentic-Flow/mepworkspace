@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -34,8 +34,9 @@ import { SettingsShopStructureComponent } from './settings-shop-structure.compon
 import { SettingsRoutingRulesComponent } from './settings-routing-rules.component';
 import { SettingsTeamMembersComponent } from './settings-team-members.component';
 import { SettingsTagsComponent } from './settings-tags.component';
-import { SettingsTemplatesComponent } from './settings-templates.component';
 import { SettingsTagStorybookComponent } from './settings-tag-storybook.component';
+import { SettingsTemplatesComponent } from './settings-templates.component';
+import { SettingsWorkflowsComponent } from './settings-workflows.component';
 import {
   FeatureFlagViewModel,
   FeatureFlagKey,
@@ -47,10 +48,14 @@ import {
   STORAGE_KEYS,
   extractModusValue,
   PresetShareTarget,
+  FEATURE_VISIBILITY_GROUP_DEFINITIONS,
+  buildFeatureVisibilityGroups,
+  type FeatureVisibilityGroupViewModel,
 } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { SettingsShopSetupNavigationService } from './settings-shop-setup-navigation.service';
 
 type SettingsSection =
   | 'profile'
@@ -249,188 +254,11 @@ interface PermissionMatrix {
   };
 }
 
-interface FeatureVisibilityVariantGroupDefinition {
-  label: string;
-  description?: string;
-  keys: FeatureFlagKey[];
-}
+type FeatureVisibilityGroup = FeatureVisibilityGroupViewModel;
 
-interface FeatureVisibilityGroupDefinition {
-  id: string;
-  label: string;
-  description?: string;
-  isScenarios?: boolean;
-  keys: FeatureFlagKey[];
-  variantGroups?: FeatureVisibilityVariantGroupDefinition[];
-}
-
-interface FeatureVisibilityVariantGroup {
-  label: string;
-  description?: string;
-  flags: FeatureFlagViewModel[];
-}
-
-interface FeatureVisibilityGroup {
-  id: string;
-  label: string;
-  description?: string;
-  isScenarios: boolean;
-  flags: FeatureFlagViewModel[];
-  variantGroups: FeatureVisibilityVariantGroup[];
-}
-
-const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
-  {
-    id: 'home-layout',
-    label: 'Home + Layout',
-    keys: ['homePage', 'homeStats', 'homeActiveProjects', 'homeActiveWorkPackages', 'homeIssuesWidget', 'homeIssuesContent', 'navbarNotifications'],
-  },
-  {
-    id: 'projects',
-    label: 'Projects',
-    keys: [
-      'projectsPage',
-      'projectsToolbarPanel',
-      'projectsSideFilters',
-      'projectsSettings',
-      'projectsFilterBar',
-      'projectsCardView',
-      'projectsTableView',
-      'projectsCardEdit',
-      'projectsCardPreview',
-      'projectDetails',
-      'projectDetailsDashboard',
-      'projectDetailsDashboardStatusBanner',
-      'projectDetailsDashboardStats',
-      'projectDetailsDashboardWorkPackages',
-      'projectDetailsDashboard3dModels',
-      'projectDetailsCorsaViews',
-      'projectDetailsFilesTab',
-      'projectDetailsWorkPackages',
-      'projectDetailsBomTab',
-      'projectDetailsActivityTab',
-      'projectDetailsInfoPanel',
-      'projectDetailsEdit',
-      'projectSettingsIntegrations',
-    ],
-  },
-  {
-    id: 'project-wizard',
-    label: 'Project Wizard',
-    keys: ['projectCreate', 'projectWizardDecisionPage', 'projectWizardConnectExisting', 'projectWizardIntegrations', 'projectWizardTags', 'projectWizardLocation', 'projectWizardContacts'],
-  },
-  {
-    id: 'project-settings',
-    label: 'Project Settings',
-    keys: [
-      'projectSettings',
-      'projectSettingsGeneral',
-      'projectSettingsLocation',
-      'projectSettingsKeyContacts',
-      'projectSettingsTags',
-      'projectSettingsMoreDetails',
-      'projectSettingsNotifications',
-      'projectSettingsDangerZone',
-    ],
-  },
-  {
-    id: 'work-packages',
-    label: 'Work Packages',
-    keys: [
-      'workPackagesPage',
-      'workPackagesToolbarPanel',
-      'workPackagesCreate',
-      'workPackagesFilterToolbar',
-      'workPackagesSettingsToolbar',
-      'workPackagesFilterBar',
-      'workPackagesTableView',
-      'workPackagesBoardView',
-      'workPackagesReleaseToShop',
-      'workPackagesEdit',
-      'workPackagesDelete',
-    ],
-  },
-  {
-    id: 'viewer-3d',
-    label: 'Viewer 3D',
-    keys: [
-      'viewer3d',
-      'viewerAssembliesPanel',
-      'viewerWorkPackagesPanel',
-      'viewerProjectDataPanel',
-      'viewerBomTab',
-      'viewerFiltersTab',
-      'viewerAppearanceTab',
-    ],
-    variantGroups: [
-      {
-        label: 'Ingestion Mode',
-        description: 'At most one ingestion mode can be active at a time. Enabling one disables the other.',
-        keys: ['viewerModelIngestion', 'viewerSimplifiedIngestion'],
-      },
-    ],
-  },
-  {
-    id: 'shop-floor',
-    label: 'Shop Floor',
-    keys: ['shopFloor', 'shopFloorKanban', 'shopFloorFocusView', 'shopFloorFiltersPanel'],
-  },
-  {
-    id: 'app-settings',
-    label: 'App Settings',
-    keys: [
-      'settingsPage',
-      'settingsProfile',
-      'settingsPreferences',
-      'settingsDevPreferences',
-      'settingsProjectDataSource',
-      'settingsExtraMockProjects',
-      'settingsViewerMode',
-      'settingsShopFloorMode',
-      'settingsNotifications',
-      'settingsSecurity',
-      'settingsStandards',
-      'settingsTags',
-      'settingsTemplates',
-      'settingsTagStorybook',
-      'settingsShopSetup',
-      'settingsShopStructure',
-      'settingsRoutingRules',
-      'settingsTeamMembers',
-      'settingsWorkflows',
-      'settingsUsersRoles',
-      'settingsUsers',
-      'settingsRolesPermissions',
-      'settingsPermissionsMatrix',
-      'settingsLicensing',
-      'settingsAiConfig',
-      'settingsAiFeatures',
-      'settingsAiBehavior',
-      'settingsAiTraining',
-      'settingsAiApi',
-      'settingsIntegrations',
-      'settingsCadBim',
-      'settingsTrimbleConnect',
-      'settingsProjectSight',
-      'settingsBackupRecovery',
-      'featureVisibilityControls',
-    ],
-  },
-  {
-    id: 'standalone-routes',
-    label: 'Standalone Routes',
-    keys: ['focus', 'uiComponentsDemo'],
-  },
-  {
-    id: 'scenarios',
-    label: 'Scenarios',
-    description: 'Demo hooks that simulate product states for previewing features before they are fully implemented. Can be included in deployment presets for stakeholder demos.',
-    isScenarios: true,
-    keys: ['viewerNewModelDemo', 'viewerOutdatedModelDemo'],
-  },
-];
-
-const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(FEATURE_VISIBILITY_GROUPS.map((group) => group.id));
+const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(
+  FEATURE_VISIBILITY_GROUP_DEFINITIONS.map((group) => group.id),
+);
 
 @Component({
   selector: 'fabui-settings',
@@ -465,6 +293,7 @@ const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(FEATURE_VISIBILITY_GROUPS
     SettingsTagsComponent,
     SettingsTemplatesComponent,
     SettingsTagStorybookComponent,
+    SettingsWorkflowsComponent,
   ],
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
@@ -479,6 +308,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private toastService = inject(MepToastService);
   private shopStructure = inject(ShopStructureService);
   private featureVisibilityService = inject(FeatureVisibilityService);
+  private shopSetupNav = inject(SettingsShopSetupNavigationService);
 
   // Mobile viewport detection (for full-width buttons on mobile)
   isMobileViewport = signal<boolean>(false);
@@ -504,6 +334,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.useIframeViewer.set(savedViewerMode === 'iframe');
     }
 
+    effect(() => {
+      const request = this.shopSetupNav.pending();
+      if (request) {
+        this.setActiveSection(request.section);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -626,8 +462,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
           children: [
             ...(this.showSettingsShopStructure() ? [{ id: 'shop-structure', label: 'Shop Structure', icon: '' }] : []),
             ...(this.showSettingsRoutingRules() ? [{ id: 'routing-rules', label: 'Routing Rules', icon: '' }] : []),
-            ...(this.showSettingsTeamMembers() ? [{ id: 'team-members', label: 'Team Members', icon: '' }] : []),
             ...(this.showSettingsWorkflows() ? [{ id: 'workflows', label: 'Workflows', icon: '' }] : []),
+            ...(this.showSettingsTeamMembers() ? [{ id: 'team-members', label: 'Team Members', icon: '' }] : []),
           ],
         }]
       : []),
@@ -635,7 +471,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       ? [{
           id: 'users-roles',
           label: 'Users & Roles',
-          icon: 'user_permissions',
+          icon: 'person_account',
           children: [
             ...(this.showSettingsUsers() ? [{ id: 'users', label: 'Users', icon: '' }] : []),
             ...(this.showSettingsRolesPermissions() ? [{ id: 'roles-permissions', label: 'Roles & Permissions', icon: '' }] : []),
@@ -695,40 +531,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
   ]);
   readonly collapsedVisibilityGroups = signal<Set<string>>(new Set(DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS));
   readonly featureVisibilityFlags = computed(() => this.featureVisibilityService.flags());
-  readonly featureVisibilityGroups = computed<FeatureVisibilityGroup[]>(() => {
-    const flags = this.featureVisibilityFlags();
-    const byKey = new Map(flags.map((flag) => [flag.key, flag]));
-    const grouped = FEATURE_VISIBILITY_GROUPS.map((group) => ({
-      id: group.id,
-      label: group.label,
-      description: group.description,
-      isScenarios: group.isScenarios ?? false,
-      flags: group.keys.map((key) => byKey.get(key)).filter((flag): flag is FeatureFlagViewModel => !!flag),
-      variantGroups: (group.variantGroups ?? []).map((vg) => ({
-        label: vg.label,
-        description: vg.description,
-        flags: vg.keys.map((key) => byKey.get(key)).filter((flag): flag is FeatureFlagViewModel => !!flag),
-      })).filter((vg) => vg.flags.length > 0),
-    })).filter((group) => group.flags.length > 0 || (group.variantGroups?.length ?? 0) > 0);
-
-    const groupedKeys = new Set([
-      ...grouped.flatMap((group) => group.flags.map((flag) => flag.key)),
-      ...grouped.flatMap((group) => group.variantGroups.flatMap((vg) => vg.flags.map((flag) => flag.key))),
-    ]);
-    const ungrouped = flags.filter((flag) => !groupedKeys.has(flag.key));
-    if (ungrouped.length > 0) {
-      grouped.push({
-        id: 'other',
-        label: 'Other',
-        description: undefined,
-        isScenarios: false,
-        flags: ungrouped,
-        variantGroups: [],
-      });
-    }
-
-    return grouped;
-  });
+  readonly featureVisibilityGroups = computed<FeatureVisibilityGroup[]>(() =>
+    buildFeatureVisibilityGroups(this.featureVisibilityFlags()),
+  );
   readonly featureVisibilityModeLabel = computed(() => (this.featureVisibilityService.isExternalMode() ? 'External' : 'Internal'));
   readonly featureVisibilityPresets = this.featureVisibilityService.presets;
   readonly activeFeatureVisibilityPreset = this.featureVisibilityService.activePreset;
@@ -768,6 +573,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly editingPresetId = signal<string | null>(null);
   readonly editingPresetOverrides = signal<Record<FeatureFlagKey, boolean> | null>(null);
   readonly editingPresetPreferences = signal<DeploymentPreferences>({});
+  readonly editingPresetLabel = signal('');
+  readonly editingPresetDescription = signal('');
   readonly newPresetId = signal('');
   readonly newPresetLabel = signal('');
   readonly newPresetDescription = signal('');
@@ -1965,21 +1772,37 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const preset = this.activeFeatureVisibilityPreset();
     if (!preset) return;
     this.featureVisibilityService.saveCurrentStateToPreset(preset.id);
-    this.toastService.success(`Saved current visibility to "${preset.label}"`);
-    this.syncPresetToDevServer(preset.id, preset.overrides);
+    const updatedPreset = this.featureVisibilityPresets().find((p) => p.id === preset.id);
+    this.toastService.success(`Saved current visibility to "${updatedPreset?.label ?? preset.label}"`);
+    this.syncPresetToDevServer(preset.id, updatedPreset?.overrides ?? preset.overrides, {
+      label: updatedPreset?.label,
+      description: updatedPreset?.description,
+    });
   }
 
-  private syncPresetToDevServer(presetId: string, overrides: Record<FeatureFlagKey, boolean>): void {
+  private syncPresetToDevServer(
+    presetId: string,
+    overrides: Record<FeatureFlagKey, boolean>,
+    metadata?: { label?: string; description?: string },
+  ): void {
     const payloadOverrides = Object.entries(overrides).reduce<Record<string, boolean>>((acc, [key, value]) => {
       acc[key] = value;
       return acc;
     }, {});
 
+    const payload: Record<string, unknown> = { id: presetId, overrides: payloadOverrides };
+    if (metadata?.label !== undefined) {
+      payload['label'] = metadata.label;
+    }
+    if (metadata?.description !== undefined) {
+      payload['description'] = metadata.description;
+    }
+
     const FV_SYNC_SERVER = 'http://localhost:4250/fv/sync-preset';
     fetch(FV_SYNC_SERVER, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: presetId, overrides: payloadOverrides }),
+      body: JSON.stringify(payload),
     })
       .then((res) => {
         if (res.ok) {
@@ -2006,6 +1829,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.editingPresetId.set(preset.id);
     this.editingPresetOverrides.set({ ...preset.overrides });
     this.editingPresetPreferences.set({ ...preset.preferences });
+    this.editingPresetLabel.set(preset.label);
+    this.editingPresetDescription.set(preset.description ?? '');
   }
 
   onCancelEditPreset(): void {
@@ -2018,6 +1843,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.editingPresetId.set(null);
     this.editingPresetOverrides.set(null);
     this.editingPresetPreferences.set({});
+    this.editingPresetLabel.set('');
+    this.editingPresetDescription.set('');
   }
 
   onToggleEditingPresetFlag(flagKey: FeatureFlagKey): void {
@@ -2030,7 +1857,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // When enabling a flag that belongs to a variant group, auto-disable siblings
     // so at most one member of the group is active at a time.
     if (newValue) {
-      for (const group of FEATURE_VISIBILITY_GROUPS) {
+      for (const group of FEATURE_VISIBILITY_GROUP_DEFINITIONS) {
         for (const vg of group.variantGroups ?? []) {
           if (vg.keys.includes(flagKey)) {
             for (const sibling of vg.keys) {
@@ -2051,7 +1878,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (isActivePreset) {
       this.featureVisibilityService.setOverride(flagKey, newValue);
       if (newValue) {
-        for (const group of FEATURE_VISIBILITY_GROUPS) {
+        for (const group of FEATURE_VISIBILITY_GROUP_DEFINITIONS) {
           for (const vg of group.variantGroups ?? []) {
             if (vg.keys.includes(flagKey)) {
               for (const sibling of vg.keys) {
@@ -2089,11 +1916,23 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const overrides = this.editingPresetOverrides();
     if (!preset || !overrides) return;
 
+    const label = this.editingPresetLabel().trim() || preset.id;
+    const description = this.editingPresetDescription().trim();
+
+    this.featureVisibilityService.updatePresetMetadata(preset.id, label, description);
     this.featureVisibilityService.updatePresetOverrides(preset.id, overrides);
     this.featureVisibilityService.updatePresetPreferences(preset.id, this.editingPresetPreferences());
-    this.syncPresetToDevServer(preset.id, overrides);
-    this.toastService.success(`Saved "${preset.label}" preset`);
+    this.syncPresetToDevServer(preset.id, overrides, { label, description });
+    this.toastService.success(`Saved "${label}" preset`);
     this.onCancelEditPreset();
+  }
+
+  onEditingPresetLabelChange(event: CustomEvent<string> | Event): void {
+    this.editingPresetLabel.set(extractModusValue(event));
+  }
+
+  onEditingPresetDescriptionChange(event: CustomEvent<string> | Event): void {
+    this.editingPresetDescription.set(extractModusValue(event));
   }
 
   onCreatePresetFromActive(): void {
@@ -2114,7 +1953,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.newPresetDescription().trim() || `Custom preset based on ${sourcePreset?.label ?? 'current visibility'}`,
       overrides
     );
-    this.syncPresetToDevServer(presetId, overrides);
+    const label = this.newPresetLabel().trim() || presetId;
+    const description =
+      this.newPresetDescription().trim() || `Custom preset based on ${sourcePreset?.label ?? 'current visibility'}`;
+    this.syncPresetToDevServer(presetId, overrides, { label, description });
     this.toastService.success(`Created "${this.newPresetLabel().trim() || presetId}" preset`);
     this.newPresetId.set('');
     this.newPresetLabel.set('');
@@ -2154,7 +1996,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
       `Duplicate of ${preset.label}`,
       { ...preset.overrides }
     );
-    this.syncPresetToDevServer(duplicateId, preset.overrides);
+    this.syncPresetToDevServer(duplicateId, preset.overrides, {
+      label: `${preset.label} Copy`,
+      description: `Duplicate of ${preset.label}`,
+    });
     this.toastService.success(`Duplicated "${preset.label}"`);
   }
 

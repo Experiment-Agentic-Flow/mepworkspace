@@ -15,7 +15,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_runceanu@trimble.com andrew_rutter@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
-@@@BlackPanthers          gayathri_manivannan@trimble.com vijayabaskar_e@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
+@@@BlackPanthers          gayathri_manivannan@trimble.com vijayabaskar_e@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com mohamed_haaris@trimble.com sreevarshine_b@trimble.com
 @@@SysQue                 mallikarjuna_dronadula@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
 @@@Fireflies              marius_golea@trimble.com stefania_bariz@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com stefan_cristea@trimble.com
 @@@SoftServe              anastasiia_derkach@trimble.com vitalii_politylo@trimble.com rostyslav_kurylo@trimble.com
@@ -37,7 +37,7 @@ apps/building-materials-publications/               @@SoftServe
 apps/csui/                                          @@Atom
 apps/ctui/                                          @@Beethoven
 apps/ecui/                                          @@Atom @@Twine
-apps/ecui-e2e                                       @@Atom @@Twine
+apps/ecui-e2e/                                      @@Atom @@Twine
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fabui/                                         @@Corsa
@@ -59,6 +59,7 @@ apps/materials-gpt/                                 @@Fireflies
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 apps/admin-assist-portal/                           @@ConArtist
+apps/admin-assist-portal-e2e/                       @@ConArtist
 apps/asset-iq-portal/                               @@Archers
 
 automation/                                         @@EstimationQAGroup
@@ -72,6 +73,8 @@ assets/estimation/                                  @@EstimationMepGroup
 libs/admin-assist-portal/                           @@ConArtist
 libs/asset-iq-portal/                               @@Archers
 libs/analytics-portal/data-sharing/                 @@Analytics
+libs/building-materials/                            @@SoftServe
+libs/building-materials-publications/               @@SoftServe
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa
 libs/fabui-design/                                  @@Corsa
@@ -81,8 +84,9 @@ libs/ecui/                                          @@Atom @@Twine
 libs/sxui/                                          @@Blaze
 libs/sxmobile/                                      @@Fireflies
 libs/vendorweb3d/                                   @@Fireflies
+libs/materials-gpt/                                 @@Fireflies
+libs/quick-adds-assistant/                          @@Fireflies
 libs/sysque/                                        @@SysQue
-
 libs/electricaldomain/                              @@Rocket
 libs/fmsconnect/                                    @@A-Team
 

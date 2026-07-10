@@ -372,6 +372,90 @@ export class Favorites {
   }
 
   /**
+   * Add a Custom Library (ItemLibrary) item to an existing Favourites list.
+   *
+   * Custom Library items differ from assembly favourites in two key ways:
+   *   1. No Topaz catalog search is needed — the item already exists in the
+   *      List Management service with a known id from
+   *      `CustomLibraries.createCountBasedCustomLibrary` (or `.addItem`).
+   *   2. The `source` field is `"ItemLibrary"` (not `"Assemblies"`), which
+   *      causes the HCUI Favourites tab to route the Takeoff click into
+   *      `<mep-library-takeoff-panel>` via
+   *      `FavoritesTabPage.clickTakeoffAsLibraryItem()` rather than the
+   *      assembly panel.
+   *
+   * The `itemProps` payload mirrors the resolver default shape used by the
+   * Item Library feature
+   * (`libs/shared/estimating/content/item-library/feature/src/lib/services/`
+   * `item-library-list-item.resolver.ts`). Only `measureType` is sent —
+   * the remaining pricing / labor fields are resolved by the takeoff
+   * orchestrator from the source catalog item at commit time.
+   *
+   * @param favoriteListId - ID of the favourites list to add the item to
+   *   (from {@link createList}).
+   * @param customLibraryItemId - ID of the Custom Library item in the List
+   *   Management service (the `item.id` returned by
+   *   `CustomLibraries.createCountBasedCustomLibrary`).
+   * @param description - Human-readable item description. Should match
+   *   the Custom Library item's `description` so the results grid in the
+   *   Favourites tab and the audit-trail row display consistent text.
+   * @param measureType - `"count"` (default) or `"length"`. Determines
+   *   which input the Library Takeoff Panel exposes after the user clicks
+   *   Takeoff in the Favourites tab.
+   * @returns The created `IFavoriteListItem` from the content-list-manager
+   *   POST response.
+   */
+  async addCustomLibraryItemById(
+    favoriteListId: string,
+    customLibraryItemId: string,
+    description: string,
+    measureType: "count" | "length" = "count"
+  ): Promise<IFavoriteListItem> {
+    if (!favoriteListId) {
+      throw new Error(
+        "[Favorites API] addCustomLibraryItemById requires a non-empty favoriteListId."
+      );
+    }
+    if (!customLibraryItemId) {
+      throw new Error(
+        "[Favorites API] addCustomLibraryItemById requires a non-empty customLibraryItemId."
+      );
+    }
+    const body = {
+      description,
+      sourceIdentifier: customLibraryItemId,
+      // "ItemLibrary" is the Catalog.ItemLibrary enum value — mirrors the
+      // CustomLibraries.ITEM_SOURCE constant. The string literal is used
+      // here deliberately rather than importing from CustomLibraries so the
+      // two API clients remain independent at the module level; the value
+      // is a stable protocol constant (verified against
+      // `libs/data-models/estimate-models/src/lib/models/catalog.ts`).
+      source: "ItemLibrary" as const,
+      itemProps: { measureType },
+    };
+    const url = this.listUrl(
+      `/contentlist/lists/${encodeURIComponent(favoriteListId)}/items`
+    );
+    const response = await this.request.post(url, {
+      headers: this.authHeaders,
+      data: body,
+    });
+    await this.assertOk(
+      response,
+      `POST /contentlist/lists/${favoriteListId}/items (Custom Library item)`
+    );
+    const created = (await response.json()) as IFavoriteListItem;
+    if (!created || typeof created.id !== "string" || created.id.length === 0) {
+      throw new Error(
+        `[Favorites API] POST /contentlist/lists/${favoriteListId}/items succeeded ` +
+          `but returned no item id for Custom Library item "${description}". ` +
+          `Response body: ${JSON.stringify(created)}`
+      );
+    }
+    return created;
+  }
+
+  /**
    * Search the Topaz Trimble Assemblies catalog for an exact-name
    * assembly. Returns the matching `ITopazAssembly` (the full row,
    * including `group` for the downstream `itemType` enrichment) or
@@ -413,21 +497,42 @@ export class Favorites {
       ],
       search: { mode: "end", text: description },
     };
-    // Explicit 60 s timeout — the Topaz catalog search routinely exceeds
-    // Playwright's default 10 s `actionTimeout` on cold-start Stage
-    // workers (empirically reproduced on the first HON-38428 run: a
-    // single uncached search timed out at exactly 10 000 ms while the
-    // backend had not yet returned). Matches the pattern HON-38421 /
-    // HON-38417 use on `POST /estimateorchestrator/estimate` and other
-    // slow Platform Services calls — when an upstream is documented
-    // as occasionally slow, set the per-request timeout explicitly
-    // rather than relying on the test-level `actionTimeout` ceiling.
-    const response = await this.request.post(url, {
-      headers: this.topazHeaders,
-      data: body,
-      timeout: 60_000,
-    });
-    await this.assertOk(response, `POST ${url}`);
+    // Explicit 60 s timeout per attempt — the Topaz catalog search routinely
+    // exceeds Playwright's default 10 s `actionTimeout` on cold-start Stage
+    // workers (empirically reproduced on the first HON-38428 run: a single
+    // uncached search timed out at exactly 10 000 ms while the backend had
+    // not yet returned). Matches the pattern HON-38421 / HON-38417 use on
+    // `POST /estimateorchestrator/estimate` and other slow Platform Services
+    // calls — when an upstream is documented as occasionally slow, set the
+    // per-request timeout explicitly rather than relying on the test-level
+    // `actionTimeout` ceiling.
+    //
+    // Up to 3 attempts with a 5 s back-off between retries. The Topaz
+    // Azure Application Gateway returns 504 during cold-start warm-up; a
+    // single retry typically succeeds once the upstream container is ready.
+    const MAX_ATTEMPTS = 3;
+    const RETRY_DELAY_MS = 5_000;
+    let response: import("@playwright/test").APIResponse | undefined;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      response = await this.request.post(url, {
+        headers: this.topazHeaders,
+        data: body,
+        timeout: 60_000,
+      });
+      if (response.ok()) break;
+      const status = response.status();
+      // Retry only on gateway / server-overload errors. Auth failures (401),
+      // not-found (404), bad-request (400), etc. are not transient and should
+      // surface immediately so the caller sees the real error.
+      const isTransient = status === 502 || status === 503 || status === 504;
+      if (!isTransient || attempt === MAX_ATTEMPTS) break;
+      console.warn(
+        `[Favorites API] POST ${url} returned ${status} on attempt ${attempt}/${MAX_ATTEMPTS}. ` +
+          `Retrying in ${RETRY_DELAY_MS / 1000} s…`
+      );
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    }
+    await this.assertOk(response!, `POST ${url}`);
 
     const parsed = (await response.json()) as ITopazAssemblySearchResponse;
     if (!parsed || !Array.isArray(parsed.items)) {

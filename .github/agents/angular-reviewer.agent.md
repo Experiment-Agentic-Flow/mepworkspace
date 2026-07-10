@@ -113,9 +113,10 @@ Architecture: no ui→feature/data-access; no data-access→feature/ui; no cross
 Angular: standalone, @if/@for/@defer, required inputs, `inject()` usage where suitable.
 Signals: `signal()` local state, `computed()` for derivations, `effect()` minimal & idempotent.
 RxJS: no nested subscribes; managed lifecycles (`takeUntilDestroyed()`); avoid redundant multicasting.
+NgRx: actions use `createAction`/`createActionGroup`; reducers are pure functions (no side effects); selectors use `createSelector` (memoized); entity adapter used for collections.
 Performance: track functions in @for; apply @defer to non-critical content; precompute heavy values.
-Security: sanitized HTML only; no secrets; safe URL binding.
-Testing: specs for new services/components/effects; edge cases covered; reducers/effects tests updated.
+Security: sanitized HTML only; no secrets; safe URL binding; new auth-required routes have `canActivate: [authGuard]`.
+Testing: specs for new services/components/effects; edge cases covered; reducers/effects tests updated; new services have a spec using `HttpClientTestingModule` with `httpMock.verify()` in `afterEach`.
 
 ## Constraints
 

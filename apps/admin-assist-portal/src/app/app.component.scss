@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
 .layout-with-navbar {
   display: flex;
   flex-direction: column;
@@ -7,11 +12,13 @@
 .main-content-row {
   display: flex;
   flex: 1;
+  min-height: 0;
 }
 
 .page-content {
   width: 100%;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   margin-left: 4rem;

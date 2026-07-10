@@ -88,7 +88,15 @@ export default async function globalSetup(): Promise<void> {
 
   // Headless Cognito login so AUTH_FILE exists before workers start and API
   // fixtures can read a bearer token even if fixture ordering changes.
-  await ensureAuthState();
+  try {
+    await ensureAuthState();
+  } catch (e) {
+    console.warn(
+      `[global-setup] Failed to pre-warm auth state: ` +
+        `${e instanceof Error ? e.message : String(e)}. ` +
+        `Proceeding without pre-warmed auth; worker fixtures will attempt live login.`
+    );
+  }
 }
 
 const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;

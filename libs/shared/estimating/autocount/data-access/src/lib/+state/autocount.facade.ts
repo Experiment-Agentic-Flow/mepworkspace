@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   AiDrawing,
@@ -15,6 +15,7 @@ import {
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
+  AutocountReviewPanelData,
   SearchPatch,
   SearchTemplate,
   SecondarySearchArea,
@@ -59,7 +60,10 @@ export class AutocountFacade {
   AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
   AISymbolCategories = this.store.selectSignal(AutocountSelectors.getAISymbolCategories);
 
-  drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
+  drawAndSaveSearchResults$ = this.actions$.pipe(ofType(AutocountActions.drawAndSaveSearchResults));
+
+  private readonly _reviewPanelData = signal<AutocountReviewPanelData | null>(null);
+  readonly reviewPanelData: Signal<AutocountReviewPanelData | null> = this._reviewPanelData.asReadonly();
 
   constructor(
     private readonly store: Store<AutocountPartialState>,
@@ -74,6 +78,14 @@ export class AutocountFacade {
 
   closeContext() {
     this.store.dispatch(AutocountActions.closeContext());
+  }
+
+  registerReviewPanelTemplate(data: AutocountReviewPanelData): void {
+    this._reviewPanelData.set(data);
+  }
+
+  clearReviewPanelTemplate(): void {
+    this._reviewPanelData.set(null);
   }
 
   resetContext() {
@@ -104,7 +116,7 @@ export class AutocountFacade {
         points: area.points?.length ? area.points : undefined,
         delta: 0,
       };
-      this.createPatternSearch(template);
+      this.createPatternSearch(template, true);
     } else {
       this.store.dispatch(AutocountActions.definePrimarySearch(area));
     }
@@ -130,8 +142,8 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.loadSearches(drawingUrl));
   }
 
-  createPatternSearch(template: SearchTemplate) {
-    this.store.dispatch(AutocountActions.createPatternSearch(template));
+  createPatternSearch(template: SearchTemplate, isV2: boolean) {
+    this.store.dispatch(AutocountActions.createPatternSearch({ template, isV2 }));
   }
 
   deletePatternSearch(searchId: string) {
@@ -238,8 +250,8 @@ export class AutocountFacade {
     });
   }
 
-  drawResults(resultsToDraw: ResultsToDraw) {
-    this.store.dispatch(AutocountActions.drawResults({ resultsToDraw }));
+  drawAndSaveSearchResults(resultsToDraw: ResultsToDraw) {
+    this.store.dispatch(AutocountActions.drawAndSaveSearchResults({ resultsToDraw }));
   }
 
   loadDoneAIDetectionsForEstimate(estimateId: string) {

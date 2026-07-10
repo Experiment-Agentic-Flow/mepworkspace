@@ -61,6 +61,7 @@ export class FeedmeComponent implements OnInit {
   loading: boolean;
   isMiniSidebar: boolean = false;
   searchEnabled: boolean = false;
+  hasDocumentTypeFilter: boolean = false;
 
   constructor(
     private store: Store,
@@ -274,6 +275,10 @@ export class FeedmeComponent implements OnInit {
   setTotalResultCount(totalResultCount: number): void {
     this.totalResultCount = totalResultCount;
     this.loading = false;
+  }
+
+  setHasDocumentTypeFilter(hasDocumentTypeFilter: boolean): void {
+    this.hasDocumentTypeFilter = hasDocumentTypeFilter;
   }
 
   toggleSearch(): void {

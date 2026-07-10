@@ -15,7 +15,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -59,6 +59,7 @@ import {
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
@@ -149,8 +150,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   isMetric = defaultKnownLength.uom.isMetric;
   isCalibratePaneVisible = false;
 
-  layers: LayerNode[];
-  annotationLayers: LayerNode[] = [];
+  layers: Layer[];
+  annotationLayers: Layer[] = [];
 
   readonly isCreateStylePopupVisible$ = this.stylesFacade.activePopupType$.pipe(
     map((activePopupType) => activePopupType === PopupType.CreateStyleDialog)
@@ -289,6 +290,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
+    private textSearchApi: TextSearchApiService,
     private translocoService: TranslocoService
   ) {
     effect(() => {
@@ -577,6 +579,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   ngOnDestroy(): void {
     this.unsubscribe.next();
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
+    this.textSearchApi.closeSearchText();
   }
 
   cancelRun() {

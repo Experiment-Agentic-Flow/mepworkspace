@@ -1,15 +1,29 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly.actions';
 import { AssemblyFacade } from './assembly.facade';
 
 describe('AssemblyFacade', () => {
+  let sharedGraphicalTakeoffApiMock: SharedGraphicalTakeoffApi;
+
   beforeEach(() => {
+
+    sharedGraphicalTakeoffApiMock = MockService(SharedGraphicalTakeoffApi,{
+      completeAutoTakeoff: jest.fn(),
+    });
+
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [],
-      providers: [AssemblyFacade, provideMockStore({})],
+      providers: [
+        AssemblyFacade,
+        provideMockStore({}),
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApiMock },
+      ],
     });
   });
 
@@ -305,6 +319,42 @@ describe('AssemblyFacade', () => {
     });
   });
 
+  describe('specializedItems', () => {
+    it('should provide the specialized items signal from state', () => {
+      const specializedItems = <any>[
+        { id: 'item-1', description: 'Item 1', contentType: 'Item' },
+        { id: 'item-2', description: 'Item 2', contentType: 'Item' },
+      ];
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSpecializedItems, specializedItems);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.specializedItems()).toEqual(specializedItems);
+    });
+  });
+
+  describe('selectedStageItem', () => {
+    it('should provide the selected stage item signal from state', () => {
+      const selectedItem = <any>{ id: 'stage-1', description: 'Stage Item', contentType: 'List' };
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSelectedStageItem, selectedItem);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.selectedStageItem()).toEqual(selectedItem);
+    });
+
+    it('should provide undefined when no stage item is selected', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSelectedStageItem, undefined);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.selectedStageItem()).toBeUndefined();
+    });
+  });
+
   describe('previewTotalPrice', () => {
     it('should provide the preview total price signal from state', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -371,6 +421,30 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
 
       expect(subject.assemblyCategory()).toEqual(AssemblyCategory.SpecializedAccessories);
+    });
+  });
+
+  describe('commitDesignationTakeoff', () => {
+    it('should dispatch the designationDrawAndCommit action with resultsToDraw, itemId and name', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+      const resultsToDraw = { drawingId: 'drawing-1' } as any;
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.commitDesignationTakeoff(resultsToDraw, 'item-1', 'my-assembly');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.designationDrawAndCommit({ resultsToDraw, itemId: 'item-1', name: 'my-assembly' })
+      );
+    });
+  });
+
+  describe('notifyDesignationCommitCompleted', () => {
+    it('should call completeAutoTakeoff on the shared graphical takeoff api', () => {
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.notifyDesignationCommitCompleted();
+
+      expect(sharedGraphicalTakeoffApiMock.completeAutoTakeoff).toHaveBeenCalledTimes(1);
     });
   });
 
