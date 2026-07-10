@@ -294,6 +294,63 @@ describe('SchedulesEffects', () => {
       ]);
     });
 
+    it(`should start hub, handle "onCreateAiDesignationsAndContentListSuccess" event, dispatch only createAiDesignationsSuccess when listId is null`, () => {
+      const userId = 'userId';
+      const estimateId = '1098765';
+
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'CreateAiDesignationsAndContentListSuccess') {
+            return of({
+              drawingId: 'Test_1234',
+              correlationId: 'corr-1234',
+              listId: null,
+              description: 'AI Generated List',
+              hasChildren: false,
+              isSeeded: false,
+              orderKey: 1,
+              entityId: 'est-123',
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: '@ngrx/signalr/startHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+      });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.createAiDesignationsSuccess({
+          drawingId: 'Test_1234',
+          description: 'AI Generated List',
+          listId: null,
+        }),
+        expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
+      ]);
+    });
+
     it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, and dispatch getAiDesignationsReturned action
       if designations are returned
       and set descriptions on designations to description and show the schedule name if present`, () => {
