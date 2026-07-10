@@ -29,6 +29,32 @@
     }
   }
 
+  ::ng-deep modus-wc-dropdown-menu.delete-dropdown {
+    background-color: transparent;
+
+    .modus-wc-btn:not(.delete-confirmation .modus-wc-btn) {
+      padding: 0;
+      min-width: 28px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      transition:
+        background 0.15s ease,
+        color 0.15s ease;
+
+      &:hover {
+        background: $col_red_pale;
+        color: $col_red_dark;
+      }
+    }
+
+    .modus-wc-icon {
+      font-size: $font-size-18;
+    }
+  }
+
   .target-field-cell {
     display: flex;
     flex-direction: row;
@@ -54,10 +80,6 @@
         font-weight: $font-weight-regular;
         line-height: 20px;
       }
-    }
-
-    .row-delete-wrapper {
-      position: relative;
     }
   }
 
@@ -118,8 +140,6 @@
     padding: 16px 8px;
     min-height: 48px;
     min-width: 0;
-    background: #f1f1f6;
-    border-radius: 4px;
     max-width: 885px;
 
     .formula-open-icon {
@@ -130,7 +150,7 @@
     }
 
     .formula-text {
-      color: $col_neutral_gray_6;
+      color: $col_neutral_gray_10;
       font-size: $font-size-14;
       font-weight: $font-weight-regular;
       line-height: 21px;
@@ -139,6 +159,10 @@
       white-space: nowrap;
       min-width: 0;
       width: 100%;
+
+      &.formula-empty {
+        color: $col_neutral_gray_6;
+      }
     }
   }
 
@@ -147,15 +171,9 @@
     margin: 14px 0 18px 5px;
   }
 
-  .delete-confirmation-popup {
-    position: fixed;
-    z-index: 9999;
-    width: 370px;
-    background: $col_neutral_white;
-    border-radius: 16px;
-    box-shadow: 0px 4px 6px -4px #0000001a;
-    box-shadow: 0px 10px 15px -3px #0000001a;
+  .delete-confirmation {
     padding: 24px;
+    width: 370px;
 
     .delete-confirmation-title {
       font-size: $font-size-18;
@@ -201,13 +219,17 @@
       }
     }
 
-    &:hover .pk-icon-wrapper {
-      background-color: #f1f1f6;
+    &:hover:not(.pk-disabled) .pk-icon-wrapper {
+      background-color: $col_neutral_gray_light;
 
       .pk-icon {
         opacity: 1;
-        color: #6a6e79;
+        color: $col_neutral_gray_6;
       }
+    }
+
+    &.pk-disabled {
+      cursor: not-allowed;
     }
 
     &.pk-assigned .pk-icon-wrapper {
@@ -215,8 +237,18 @@
 
       .pk-icon {
         opacity: 1;
-        color: #ffffff;
+        color: $col_neutral_white;
       }
     }
+
+    &.pk-disabled {
+      cursor: default;
+    }
   }
+}
+
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+::ng-deep .pk-disabled-tooltip {
+  white-space: nowrap;
+  max-width: none;
 }

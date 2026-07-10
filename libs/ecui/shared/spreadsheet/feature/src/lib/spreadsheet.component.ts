@@ -82,6 +82,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() customAutoCompleteEditor: AutoCompleteCustomEditor;
   @Input() moreMenuVisible = true;
   @Input() allowColumnReorder = false;
+  @Input() selectionMode = SelectionMode.MultiRange;
 
   // the spreadsaheet should be notifiing its parent, and not handle much on it's own
   @Output() cellClicked = new EventEmitter<{ event: MouseEvent, rowIndex: number, columnIndex: number}>();
@@ -875,14 +876,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  get selectionMode(): SelectionMode {
-    return SelectionMode.MultiRange;
-  }
-
   get keyActionTab(): KeyAction {
     return KeyAction.MoveAcross;
   }
-
 
   // Key event handler; move it out when the right place is ready
   onKeyUpGrid(event: KeyboardEvent) {

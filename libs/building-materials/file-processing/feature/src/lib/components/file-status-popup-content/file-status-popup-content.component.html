@@ -1,7 +1,7 @@
 <div class="status-popup-content d-flex flex-column">
   @for (step of file().steps; track step.name) {
-    <modus-wc-tooltip [content]="getStepTooltip(step)" position="right">
-      <div [class]="'step-row d-flex p-1 ' + (step.status?.toLowerCase() || '')">
+    <modus-wc-tooltip [content]="step | fileJobStatusTooltip" position="right">
+      <div [class]="'step-row d-flex ' + (step.status?.toLowerCase() || '')" (click)="onStepClick(step)">
         <modus-wc-icon
           custom-class="mr-2"
           size="xs"
@@ -13,3 +13,12 @@
     </modus-wc-tooltip>
   }
 </div>
+
+<mep-confirmation-modal
+  heading="Unsaved Changes"
+  message="You have unsaved changes. Are you sure you want to leave?"
+  confirmButtonText="Ok"
+  cancelButtonText="Cancel"
+  confirmButtonColor="primary"
+  (confirmed)="onDiscardConfirmed($event)"
+/>

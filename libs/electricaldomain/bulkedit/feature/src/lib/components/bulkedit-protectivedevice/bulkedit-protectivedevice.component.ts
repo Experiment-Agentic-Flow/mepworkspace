@@ -17,7 +17,6 @@ import {
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditComponent, BulkEditGridComponent, getTranslatedColumnCaption } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
-  DefaultRegulation,
   DeviceCombinationOptions,
   getCircuitProtectionDeviceType,
   getDeviceName,
@@ -27,9 +26,8 @@ import {
   LV_RCD_USE_CASE,
   ProtectiveDevice,
   ProtectivedeviceSelectorNavigationService,
-  Regulation
+  Regulation,
 } from '@hcworkspace/electricaldomain/common/data-access';
-import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { CellClickEvent, CellPreparedEvent, ContentReadyEvent, EditingStartEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
@@ -49,11 +47,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly navigationService = inject(ProtectivedeviceSelectorNavigationService);
   private readonly router = inject(Router);
-  private readonly projectFacade = inject(ProjectFacade);
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase(), 'earthFaultSelectivity'];
-  private readonly linkableDeviceFields = new Set([OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase()]);
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
   private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingProtectiveDevicesSignal);
@@ -95,6 +91,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     )
   );
 
+  private readonly blankHeaderFilterLabel = computed(() => this.translocoService.translate('bulkedit.common.blanks'));
+
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
   }
@@ -114,17 +112,18 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
   private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
+  private readonly regulationSignal = this.bulkEditFacade.regulationSignal;
   
-  private regulation: Regulation = DefaultRegulation;
   private pendingBatchUpdate : {
     devices: DisplayableDeviceCombination[],
     perRowAppliedStates: DisplayableDeviceCombination[],
     selectedKeys: string[],
   } | null = null; 
-  private readonly yesNoLookup = [
-    { value: true, text: 'Yes' },
-    { value: false, text: 'No' },
-  ];
+  readonly yesNoLookup = computed(() => [
+      { value: true, text: this.translocoService.translate('bulkedit.common.yes') },
+      { value: false, text: this.translocoService.translate('bulkedit.common.no') },
+    ]);
+  private readonly regulation = computed(() => this.regulationSignal() ?? Regulation.Vde2023);
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
@@ -196,7 +195,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 100,
         minWidth: 80,
         lookup: {
-          dataSource: this.yesNoLookup,
+          dataSource: this.yesNoLookup(),
           valueExpr: 'value',
           displayExpr: 'text',
         },
@@ -306,13 +305,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as DeviceOwnershipFilter[] | undefined;
       // Only when the filter is received we should call the API to get the protective devices.
-      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
+      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal() && this.navigationService.shouldLoadFresh()) {
         this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, this.bulkEditFilter);
       }
      })
 
-    // Find alternative for getting the regulation
-    this.projectFacade.fetchedProject$.pipe(takeUntilDestroyed()).subscribe(project => {this.regulation = project?.regulation ?? DefaultRegulation});
     this.navigationService.deviceCallerPath = `/bulkedit/${this.projectId}/pd`;
 
     if (this.navigationService.isReturningWithSelection()) {
@@ -669,7 +666,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       }
       
       this.router.navigate(['/pd/selector'], {
-        queryParams: { reg: this.regulation },
+        queryParams: { reg: this.regulation() },
         queryParamsHandling: 'merge'
       });
     }
@@ -735,7 +732,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       const hasDevice = Boolean(cellInfo?.data?.[deviceField]);
 
       container.textContent = '';
-
+container.addEventListener('mouseenter', () => {
+        container.title = span.scrollWidth > container.clientWidth ? value : '';
+      });
       const span = document.createElement('span');
       span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
       span.textContent = value;
@@ -829,24 +828,33 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     };
   }
 
-  private buildDeviceFilterDataSource(displayResolver: (rowData: any) => string | null | undefined) : { text: string; value: string }[] {
+  private buildDeviceFilterDataSource(displayResolver: (rowData: any) => string | null | undefined) : { text: string; value: string | null }[] {
     const rows = this.gridDataSource();
     const seen = new Set<string>();
-    const items: { text: string; value: string }[] = [];
+    const items: { text: string; value: string | null }[] = [];
     let hasBlank = false;
     
     for (const row of rows) {
       const display = displayResolver(row);
-      if (!display || seen.has(display)){
+
+      // If the display value is null or undefined, we treat it as a blank entry. 
+      // We only want to add one blank entry to the filter list, so we use a flag to track if we've already added it.
+      if (!display) {
         hasBlank = true;
         continue;
-      } 
+      }
+
+      // If we've already seen this display value, we skip adding it to the filter list to avoid duplicates.
+      if (seen.has(display)) {
+        continue;
+      }
+
       seen.add(display);
       items.push({ text: display, value: display });
     }
     items.sort((a, b) => a.text.localeCompare(b.text));
     if (hasBlank) {
-      items.push({ text: '(Blanks)', value: null});
+      items.push({ text: this.blankHeaderFilterLabel(), value: null});
     }
     return items;
   }

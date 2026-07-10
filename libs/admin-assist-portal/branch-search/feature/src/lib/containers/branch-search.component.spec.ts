@@ -6,17 +6,20 @@ import { StateService } from '../application-services/state.service';
 import { of, Subject } from 'rxjs';
 import { TextFilterSourceEnum } from '../enums/text-filter-source.enum';
 import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
-import { StatusEnum } from '../enums/status.enum';
 import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
 import { TypeEnum } from '../enums/type.enum';
 import { Navigation, Router } from '@angular/router';
-import { UserRoleTypeDisplayPipe } from '../../../../../shared/feature/src/lib/pipes/user-role-type-display.pipe';
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { TranslocoService } from '@jsverse/transloco';
+import { StatusEnum, UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/model';
 
 describe('BranchSearchComponent', () => {
   let failureSubject: Subject<any>;
   let routerStub: Partial<Router>;
   let stateServiceStub: Partial<StateService>;
+  let translocoServiceStub: Partial<TranslocoService>;
+  let sharedApiServiceStub: Partial<SharedApiService>;
   let UserRoleTypeDisplayPipeStub: Partial<UserRoleTypeDisplayPipe>;
 
   let component: BranchSearchComponent;
@@ -26,6 +29,14 @@ describe('BranchSearchComponent', () => {
 
   beforeEach(() => {
     failureSubject = new Subject();
+
+    sharedApiServiceStub = { 
+      showModal: jest.fn(),
+    } as Partial<SharedApiService>;
+
+    translocoServiceStub = {
+      translate: jest.fn()
+    } as Partial<TranslocoService>;
 
     stateServiceStub = {
       resetSearchRequestCache: jest.fn(),
@@ -54,6 +65,8 @@ describe('BranchSearchComponent', () => {
         { provide: StateService, useValue: stateServiceStub },
         { provide: Router, useValue: routerStub },
         { provide: UserRoleTypeDisplayPipe, useValue: UserRoleTypeDisplayPipeStub },
+        { provide: SharedApiService, useValue: sharedApiServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
         provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
@@ -90,13 +103,43 @@ describe('BranchSearchComponent', () => {
   describe('checkAccess', () => {
     [true, false].forEach((isNotInternalDeveloper) => {
       it(`should emit access declined event when isNotInternalDeveloper is ${isNotInternalDeveloper}`, () => {
+        let sharedApiService = TestBed.inject(SharedApiService);
+        let showModalSpy = jest.spyOn(sharedApiService, 'showModal');
+
         jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(isNotInternalDeveloper.toString());
-        const emitSpy = jest.spyOn(component.openAccessDeclinedModalEvent, 'emit');
 
         component.checkAccess();
 
-        expect(emitSpy).toHaveBeenCalledTimes(isNotInternalDeveloper ? 1 : 0);
+        expect(showModalSpy).toHaveBeenCalledTimes(isNotInternalDeveloper ? 1 : 0);
       });
+    });
+    
+    it('should call showModal with the correct InfoModal settings when access is declined', () => {
+      let sharedApiService = TestBed.inject(SharedApiService);
+      let translocoService = TestBed.inject(TranslocoService);
+      let showModalSpy = jest.spyOn(sharedApiService, 'showModal');
+
+      const translations: Record<string, string> = {
+        'branchSearch.accessDeniedModal.title': 'Access Declined',
+        'branchSearch.accessDeniedModal.message': 'Fake Message',
+        'branchSearch.accessDeniedModal.closeBtn': 'Close'
+      };
+
+      jest.spyOn(translocoService, 'translate').mockImplementation(
+        (key: string) => translations[key] ?? key
+      );
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('true');
+
+      component.checkAccess();
+
+      expect(showModalSpy).toHaveBeenCalledWith(expect.objectContaining({
+        id: 'infoModal',
+        title: 'Access Declined',
+        subtitle: 'Fake Message',
+        primaryBtnText: 'Close',
+        secondaryBtnText: undefined,
+        useEvents: false
+      }));
     });
   });
 

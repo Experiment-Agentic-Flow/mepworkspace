@@ -1,7 +1,9 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "ignoreDeprecations": "6.0",
     "outDir": "../../dist/out-tsc/apps/ecui",
+    "rootDir": "../../",
     "types": ["node"],
     "resolveJsonModule": true,
     "target": "ES2022",

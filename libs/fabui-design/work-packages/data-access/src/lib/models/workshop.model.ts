@@ -1,7 +1,7 @@
 /**
  * Workshop status lifecycle
  */
-export type WorkshopStatus = 'planning' | 'active' | 'maintenance' | 'inactive';
+export type WorkshopStatus = 'active' | 'inactive';
 
 /**
  * Workshop - A top-level fabrication area/team that contains work areas.
@@ -65,6 +65,12 @@ export interface WorkArea {
 
   /** Sort order within the parent workshop */
   sortOrder: number;
+
+  /** Assigned workflow for this work area */
+  workflowId?: string;
+
+  /** Per-work-area routing rules (take priority over global rules) */
+  routingRules: RoutingRule[];
 }
 
 /**
@@ -106,37 +112,54 @@ export const DEFAULT_WORKSHOPS: Workshop[] = [
         id: 'wa-copper',
         workshopId: 'ws-pipe-shop',
         slug: 'copper',
-        name: 'Copper',
+        name: 'Copper Area',
         code: 'CU',
         color: '#ea580c',
         sortOrder: 1,
+        workflowId: 'wf-copper',
+        routingRules: [
+          { id: 'wa-rule-copper-1', conditionType: 'material', conditionValue: 'Copper', targetWorkAreaSlug: 'copper', enabled: true, sortOrder: 1 },
+        ],
       },
       {
         id: 'wa-carbon-steel',
         workshopId: 'ws-pipe-shop',
         slug: 'carbon-steel',
-        name: 'Carbon Steel',
+        name: 'Carbon Steel Area',
         code: 'CS',
         color: '#475569',
         sortOrder: 2,
+        workflowId: 'wf-carbon-steel',
+        routingRules: [
+          { id: 'wa-rule-cs-1', conditionType: 'material', conditionValue: 'Carbon', targetWorkAreaSlug: 'carbon-steel', enabled: true, sortOrder: 1 },
+          { id: 'wa-rule-cs-2', conditionType: 'material', conditionValue: 'Stainless', targetWorkAreaSlug: 'carbon-steel', enabled: true, sortOrder: 2 },
+        ],
       },
       {
         id: 'wa-pvc',
         workshopId: 'ws-pipe-shop',
         slug: 'pvc',
-        name: 'PVC',
+        name: 'PVC Area',
         code: 'PVC',
         color: '#16a34a',
         sortOrder: 3,
+        workflowId: 'wf-pvc',
+        routingRules: [
+          { id: 'wa-rule-pvc-1', conditionType: 'material', conditionValue: 'PVC', targetWorkAreaSlug: 'pvc', enabled: true, sortOrder: 1 },
+        ],
       },
       {
         id: 'wa-hangers',
         workshopId: 'ws-pipe-shop',
         slug: 'hangers',
-        name: 'Hangers',
+        name: 'Hangers Area',
         code: 'HNG',
         color: '#7c3aed',
         sortOrder: 4,
+        workflowId: 'wf-hangers',
+        routingRules: [
+          { id: 'wa-rule-hng-1', conditionType: 'tag', conditionValue: 'hanger', targetWorkAreaSlug: 'hangers', enabled: true, sortOrder: 1 },
+        ],
       },
     ],
   },
@@ -153,10 +176,14 @@ export const DEFAULT_WORKSHOPS: Workshop[] = [
         id: 'wa-duct',
         workshopId: 'ws-sheet-shop',
         slug: 'duct',
-        name: 'Duct',
+        name: 'Duct Area',
         code: 'DCT',
         color: '#0284c7',
         sortOrder: 1,
+        workflowId: 'wf-duct',
+        routingRules: [
+          { id: 'wa-rule-duct-1', conditionType: 'tag', conditionValue: 'duct', targetWorkAreaSlug: 'duct', enabled: true, sortOrder: 1 },
+        ],
       },
     ],
   },

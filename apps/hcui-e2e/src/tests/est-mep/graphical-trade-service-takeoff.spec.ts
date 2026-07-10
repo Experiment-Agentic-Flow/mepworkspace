@@ -258,10 +258,14 @@ test.describe("Graphical Trade Service Item Takeoff — Drawing-Bearing Estimate
         .locator('[data-test-field="length"]')
         .allInnerTexts();
 
+      // Include lengths.length in the guard so it cannot be read past its own
+      // bounds — previously excluded, which allowed undefined → "" → 0 to
+      // silently satisfy the length ≈ 0 criterion on short columns.
       const rowCount = Math.min(
         catalogs.length,
         drawingIds.length,
-        counts.length
+        counts.length,
+        lengths.length
       );
 
       // Scan from the last row backwards so we always prefer the most

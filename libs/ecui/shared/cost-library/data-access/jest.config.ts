@@ -3,10 +3,10 @@ import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 export default jestConfigBuilder('ecui/shared/cost-library/data-access', {
   coverageThreshold: {
     global: {
-      statements: 82,
-      branches: 57,
-      functions: 77,
-      lines: 83,
+      statements: 87,
+      branches: 71,
+      functions: 82,
+      lines: 88,
     },
   },
 });

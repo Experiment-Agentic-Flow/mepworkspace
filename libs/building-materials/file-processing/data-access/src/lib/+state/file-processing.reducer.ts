@@ -11,6 +11,7 @@ import {
   FileMapping,
   FileCalculation,
   GetComparisonResultsResponse,
+  CalculationChangesResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const FILE_PROCESSING_FEATURE_KEY = 'fileProcessing';
@@ -30,8 +31,13 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   fileMapping: FileMapping | null;
   originalFileMapping: FileMapping | null;
   calculations: FileCalculation[] | null;
+  originalCalculations: FileCalculation[] | null;
+  addedCalculationRows: FileCalculation[];
+  dismissedCalculationFields: string[];
   primaryKeyTargetFields: string[];
+  originalPrimaryKeyTargetFields: string[];
   comparisonResults: GetComparisonResultsResponse | null;
+  calculationChanges: CalculationChangesResponse | null;
 }
 
 export interface FileProcessingPartialState {
@@ -53,8 +59,13 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   fileMapping: null,
   originalFileMapping: null,
   calculations: null,
+  originalCalculations: null,
+  addedCalculationRows: [],
+  dismissedCalculationFields: [],
   primaryKeyTargetFields: [],
+  originalPrimaryKeyTargetFields: [],
   comparisonResults: null,
+  calculationChanges: null,
 });
 
 const reducer = createReducer(
@@ -183,12 +194,20 @@ const reducer = createReducer(
   on(FileProcessingActions.getCalculations, (state) => ({
     ...state,
     calculations: null,
+    originalCalculations: null,
+    addedCalculationRows: [],
+    dismissedCalculationFields: [],
     primaryKeyTargetFields: [],
+    originalPrimaryKeyTargetFields: [],
   })),
   on(FileProcessingActions.getCalculationsSuccess, (state, { calculations, primaryKeyTargetFields }) => ({
     ...state,
     calculations,
+    originalCalculations: calculations,
+    addedCalculationRows: [],
+    dismissedCalculationFields: [],
     primaryKeyTargetFields,
+    originalPrimaryKeyTargetFields: primaryKeyTargetFields,
   })),
   on(FileProcessingActions.togglePrimaryKeyTargetField, (state, { targetField }) => ({
     ...state,
@@ -196,19 +215,29 @@ const reducer = createReducer(
       ? state.primaryKeyTargetFields.filter((f) => f !== targetField)
       : [...state.primaryKeyTargetFields, targetField],
   })),
+  on(FileProcessingActions.addCalculationRow, (state, { calculation }) => ({
+    ...state,
+    addedCalculationRows: [...state.addedCalculationRows, calculation],
+  })),
+  on(FileProcessingActions.removeCalculationRow, (state, { targetField }) => {
+    const isAddedRow = state.addedCalculationRows.some((r) => r.targetField === targetField);
+    if (isAddedRow) {
+      return {
+        ...state,
+        addedCalculationRows: state.addedCalculationRows.filter((r) => r.targetField !== targetField),
+      };
+    }
+    if (state.dismissedCalculationFields.includes(targetField)) {
+      return state;
+    }
+    return {
+      ...state,
+      dismissedCalculationFields: [...state.dismissedCalculationFields, targetField],
+    };
+  }),
   on(FileProcessingActions.getCalculationsFailure, (state, { error }) => ({
     ...state,
     calculations: null,
-    error,
-  })),
-  on(FileProcessingActions.saveAndConfirmCalculations, (state) => ({
-    ...state,
-  })),
-  on(FileProcessingActions.saveAndConfirmCalculationsSuccess, (state) => ({
-    ...state,
-  })),
-  on(FileProcessingActions.saveAndConfirmCalculationsFailure, (state, { error }) => ({
-    ...state,
     error,
   })),
   on(FileProcessingActions.getComparisonResultsSuccess, (state, { results }) => ({
@@ -255,6 +284,21 @@ const reducer = createReducer(
   on(FileProcessingActions.downloadRawFileFailure, (state, { error }) => ({
     ...state,
     error,
+  })),
+
+  on(FileProcessingActions.getCalculationChanges, (state) => ({
+    ...state,
+    calculationChanges: null,
+  })),
+
+  on(FileProcessingActions.getCalculationChangesSuccess, (state, { changes }) => ({
+    ...state,
+    calculationChanges: changes,
+  })),
+  on(FileProcessingActions.getCalculationChangesFailure, (state, { error }) => ({
+    ...state,
+    error,
+    calculationChanges: null,
   }))
 );
 

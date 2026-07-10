@@ -178,8 +178,7 @@ describe('NavigationStateService', () => {
       service.menuOptions$.subscribe((menuOptions) => {
         const homeItem = menuOptions.menuTop.find((item: Menu) => item.id === 'home');
         expect(homeItem).toBeDefined();
-        // When translations aren't loaded, getMenuLabel returns fallback 'menu.{key}'
-        expect(homeItem?.text).toBe('menu.home');
+        expect(homeItem?.text).toBe('Home');
         expect(homeItem?.link).toBe('/home');
         expect(homeItem?.icon).toBe('home.svg');
         expect(homeItem?.dataProductId).toBe('home');
@@ -191,7 +190,7 @@ describe('NavigationStateService', () => {
       service.menuOptions$.subscribe((menuOptions) => {
         const settingsItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'settings');
         expect(settingsItem).toBeDefined();
-        expect(settingsItem?.text).toBe('menu.settings');
+        expect(settingsItem?.text).toBe('Settings');
         expect(settingsItem?.link).toBe('/settings');
         expect(settingsItem?.icon).toBe('settings');
         done();
@@ -202,7 +201,7 @@ describe('NavigationStateService', () => {
       service.menuOptions$.subscribe((menuOptions) => {
         const projectsItem = menuOptions.menuTop.find((item: Menu) => item.id === 'projects');
         expect(projectsItem).toBeDefined();
-        expect(projectsItem?.text).toBe('menu.projects');
+        expect(projectsItem?.text).toBe('Projects');
         expect(projectsItem?.link).toBe('/projects');
         expect(projectsItem?.icon).toBe('icon-project.svg');
         expect(projectsItem?.dataProductId).toBe('projects');
@@ -214,7 +213,7 @@ describe('NavigationStateService', () => {
       service.menuOptions$.subscribe((menuOptions) => {
         const workPackagesItem = menuOptions.menuTop.find((item: Menu) => item.id === 'workPackages');
         expect(workPackagesItem).toBeDefined();
-        expect(workPackagesItem?.text).toBe('menu.workPackages');
+        expect(workPackagesItem?.text).toBe('Work Packages');
         expect(workPackagesItem?.link).toBe('/work-packages');
         expect(workPackagesItem?.icon).toBe('package');
         expect(workPackagesItem?.dataProductId).toBe('workPackages');
@@ -224,8 +223,8 @@ describe('NavigationStateService', () => {
 
     it('should translate menu items correctly from translation file', (done) => {
       service.menuOptions$.subscribe((menuOptions) => {
-        // Verify all menu items have menu keys (fallback behavior when translations not loaded)
-        expect(menuOptions.menuTop.every((item: Menu) => item.text.startsWith('menu.'))).toBe(true);
+        // Verify all menu items have non-empty translated text
+        expect(menuOptions.menuTop.every((item: Menu) => item.text.length > 0)).toBe(true);
         done();
       });
     });

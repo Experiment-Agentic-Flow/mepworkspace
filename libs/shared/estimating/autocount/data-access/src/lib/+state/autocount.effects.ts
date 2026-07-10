@@ -68,7 +68,7 @@ export class AutocountEffects {
       ofType(AutocountActions.createPatternSearch),
       concatMap((action) => {
         const drawingUrl = action.template.url;
-        return this.autocountService.createPatternSearch(action.template).pipe(
+        return this.autocountService.createPatternSearch(action.template, action.isV2).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
             this.mepToastService.success(message);
@@ -185,20 +185,19 @@ export class AutocountEffects {
   deleteSelectedMatches$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountActions.deleteSelectedMatches),
-      concatMap(() => {
-        return this.autoCountFacade.matchSelections$.pipe(
-          take(1),
-          map((matchSelections) => {
-            const matchesToDelete = matchSelections.filter((match) => match.selected);
-            if (matchesToDelete.length < 1) {
-              return AutocountActions.noSelectedMatchesToDelete();
-            }
-
-            const searchId = matchesToDelete[0].searchId;
-            const matchClassNames = matchesToDelete.map((match) => match.className);
-            return AutocountActions.deletePatternSearchMatches(searchId, matchClassNames);
-          })
+      withLatestFrom(this.autoCountFacade.matchSelections$, this.autoCountFacade.uncountedMatches$),
+      map(([_, matchSelections, uncountedMatches]) => {
+        const uncountedMatchClassNames = new Set(uncountedMatches.map((match) => match.className));
+        const matchesToDelete = matchSelections.filter(
+          (match) => match.selected && uncountedMatchClassNames.has(match.className)
         );
+        if (matchesToDelete.length < 1) {
+          return AutocountActions.noSelectedMatchesToDelete();
+        }
+
+        const searchId = matchesToDelete[0].searchId;
+        const matchClassNames = [...new Set(matchesToDelete.map((match) => match.className))];
+        return AutocountActions.deletePatternSearchMatches(searchId, matchClassNames);
       })
     )
   );

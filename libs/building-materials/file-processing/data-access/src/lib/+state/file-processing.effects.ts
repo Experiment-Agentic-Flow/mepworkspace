@@ -233,27 +233,52 @@ export class FileProcessingEffects {
     )
   );
 
-  saveAndConfirmCalculations$ = createEffect(() =>
+  saveCalculations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FileProcessingActions.saveAndConfirmCalculations),
+      ofType(FileProcessingActions.saveCalculations),
       exhaustMap(({ fileId, calculations, primaryKeyTargetFields }) =>
         this.calculationsService.saveCalculations({ fileId, calculations, primaryKeyTargetFields }).pipe(
-          concatMap(() =>
-            this.calculationsService.confirmCalculations(fileId).pipe(
-              map(() => FileProcessingActions.saveAndConfirmCalculationsSuccess()),
-              catchError((error) =>
-                of(
-                  FileProcessingActions.saveAndConfirmCalculationsFailure({
-                    error: error?.message ?? 'Failed to confirm calculations',
-                  })
-                )
-              )
-            )
-          ),
+          map(() => FileProcessingActions.saveCalculationsSuccess()),
           catchError((error) =>
             of(
-              FileProcessingActions.saveAndConfirmCalculationsFailure({
+              FileProcessingActions.saveCalculationsFailure({
                 error: error?.message ?? 'Failed to save calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmCalculations),
+      exhaustMap(({ fileId }) =>
+        this.calculationsService.confirmCalculations(fileId).pipe(
+          map(() => FileProcessingActions.confirmCalculationsSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmCalculationsFailure({
+                error: error?.message ?? 'Failed to confirm calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getCalculationChanges$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getCalculationChanges),
+      switchMap(({ fileId }) =>
+        this.calculationsService.getCalculationChanges(fileId).pipe(
+          map((changes) => FileProcessingActions.getCalculationChangesSuccess({ changes })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getCalculationChangesFailure({
+                error: error?.message ?? 'Failed to get calculation changes',
               })
             )
           )

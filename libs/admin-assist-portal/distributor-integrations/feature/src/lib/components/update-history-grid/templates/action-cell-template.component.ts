@@ -8,7 +8,7 @@ import { Component } from "@angular/core";
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <span id="action">{{ cell.data.action | action }}</span>
+      <span id="action">{{ cell.data | action }}</span>
     </div>
   `,
   styles: [],

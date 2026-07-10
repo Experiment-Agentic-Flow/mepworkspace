@@ -133,6 +133,11 @@ Omit this section entirely if there are no open questions.
 - [ ] {Feature-specific security criterion}
 ```
 
+**Bug / Regression Bug**: Add one additional criterion under **Functional** confirming the fix:
+```markdown
+- [ ] {specific regression scenario} no longer reproduces
+```
+
 ---
 
 ## Section 5 — Security Notes

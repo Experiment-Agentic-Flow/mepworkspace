@@ -2,9 +2,9 @@
   <div class="panel-body">
     <div id="autocountSidePanelHeaderSection">
       <span id="autoCountSidePanelName">
-        @if (showBackButton()){
-           <i class="modus-icons back-btn" role="button" (click)="close.emit()">chevron_left</i>
-        }        
+        @if (showBackButton()) {
+          <i class="modus-icons back-btn" role="button" (click)="close.emit()">chevron_left</i>
+        }
         <mep-autocount-editable-name
           [search]="selectedSearch()"
           [primarySearchId]="primarySearchId()"
@@ -30,7 +30,12 @@
           >
             <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
           </button>
-          <dx-tooltip [target]="reviewOnDrawingButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <dx-tooltip
+            [target]="reviewOnDrawingButton"
+            position="bottom"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
             <div>{{ t('reviewOnDrawingButtonTooltip') }}</div>
           </dx-tooltip>
         </div>
@@ -40,8 +45,6 @@
       </span>
     </div>
     <div id="autoCountSidePanelCategorySection">
-     
-
       <mep-autocount-editable-category [primarySearchId]="primarySearchId()" />
     </div>
 
@@ -103,6 +106,11 @@
           <div class="label-font">{{ currentConfidence }}%</div>
         </div>
       </div>
+      <mep-autocount-workspace-selection
+        [searchResults]="searchResult()?.matches ?? []"
+        [searchId]="searchResult()?.searchId ?? ''"
+        [currentConfidence]="currentConfidence"
+      ></mep-autocount-workspace-selection>
     </div>
     <hr />
     <div id="annotationOptions">
@@ -128,45 +136,8 @@
         ></mep-style-selector>
       </div>
 
-      @if (designationLinkAutocount() && isLinkedItem()) {
-        <hr class="wbs-designation-separator" />
-
-        <div id="autoCountWbsDesignation" class="wbs-designation-card" [class.wbs-designation-card--active]="useTakeoffDesignation()">
-          <div class="wbs-designation-toggle">
-            <input
-              type="checkbox"
-              id="useTakeoffDesignationCheckbox"
-              [ngModel]="useTakeoffDesignation()"
-              (ngModelChange)="useTakeoffDesignation.set($event)"
-            />
-            <label for="useTakeoffDesignationCheckbox" class="wbs-designation-toggle__label">{{ t('takeoffDesignationLabel') }}</label>
-          </div>
-          @if (useTakeoffDesignation()) {
-            @if (linkedItemLoading()) {
-              <span [mepSpinner]="true" [mepSpinnerSize]="'small'"></span>
-            } @else {
-            <table class="designation-info-table">
-              <thead>
-                <tr>
-                  <th>{{ t('designationKeyHeader') }}</th>
-                  <th>{{ t('designationDescriptionHeader') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>{{ linkedItemKey() }}</td>
-                  <td>{{ linkedItemDescription() }}</td>
-                </tr>
-              </tbody>
-            </table>
-            <mep-wbs-select 
-              [isTitleVisible]="false" 
-              [useSuggestedTags]="true">
-            </mep-wbs-select>
-            }
-          }
-        </div>
-      }
+      <ng-container *ngTemplateOutlet="resolvedReviewPanelTemplate()"></ng-container>
+      
     </div>
   </div>
   <footer id="autoCountSearchResultButtons">
@@ -182,12 +153,7 @@
         ></dx-switch>
         <span class="switch-label">{{ t('addClassToAILibrary') }}</span>
         <i #aiLibraryTooltipIcon class="modus-icons">help_outlined</i>
-        <dx-tooltip
-          [target]="aiLibraryTooltipIcon"
-          position="top"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-        >
+        <dx-tooltip [target]="aiLibraryTooltipIcon" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div style="max-width: 272px; text-wrap: wrap">{{ t('addClassToAILibraryTooltip') }}</div>
         </dx-tooltip>
       </div>

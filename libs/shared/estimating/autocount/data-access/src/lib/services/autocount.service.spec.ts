@@ -34,42 +34,92 @@ describe('AutocountService', () => {
 
   describe('createPatternSearch', () => {
     it('should throw if given height is negative', () => {
-      const result = autocountService.createPatternSearch({
-        height: -1,
-      } as SearchTemplate);
+      const result = autocountService.createPatternSearch(
+        {
+          height: -1,
+        } as SearchTemplate,
+        false
+      );
 
       expect(result).toBeObservable(cold('#', null, 'Error invalid template height or width'));
     });
 
     it('should throw if given width is negative', () => {
-      const result = autocountService.createPatternSearch({
-        width: -1,
-      } as SearchTemplate);
+      const result = autocountService.createPatternSearch(
+        {
+          width: -1,
+        } as SearchTemplate,
+        false
+      );
 
       httpTestingController.expectNone(`${patternBaseUri}/pattern`);
+      httpTestingController.expectNone(`${patternBaseUri}/v2/pattern`);
 
       expect(result).toBeObservable(cold('#', null, 'Error invalid template height or width'));
     });
 
     it('should return result of POST with valid template to /pattern', (done) => {
       autocountService
-        .createPatternSearch({
-          x: 10.2,
-          y: 30.45,
-          width: 50.243,
-          height: 30.23,
-          confidence: 0.8,
-          rotations: [0],
-          url: 'test-url',
-          name: 'My Fixture',
-          delta: 100,
-        })
+        .createPatternSearch(
+          {
+            x: 10.2,
+            y: 30.45,
+            width: 50.243,
+            height: 30.23,
+            confidence: 0.8,
+            rotations: [0],
+            url: 'test-url',
+            name: 'My Fixture',
+            delta: 100,
+          },
+          false
+        )
         .subscribe((result) => {
           expect(result).toEqual({ data: true });
           done();
         });
 
       const req = httpTestingController.expectOne(`${patternBaseUri}/pattern`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        searchId: undefined,
+        centerx: 10.2,
+        centery: 30.45,
+        width: 50,
+        height: 30,
+        confidence: 0.8,
+        rotations: [0],
+        imageurl: 'test-url',
+        name: 'My Fixture',
+        delta: 100,
+        points: undefined,
+        styleId: undefined,
+      });
+      req.flush({ data: true });
+    });
+
+    it('should return result of POST with valid template to /v2/pattern when isV2 is true', (done) => {
+      autocountService
+        .createPatternSearch(
+          {
+            x: 10.2,
+            y: 30.45,
+            width: 50.243,
+            height: 30.23,
+            confidence: 0.8,
+            rotations: [0],
+            url: 'test-url',
+            name: 'My Fixture',
+            delta: 100,
+          },
+          true
+        )
+        .subscribe((result) => {
+          expect(result).toEqual({ data: true });
+          done();
+        });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/v2/pattern`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
         searchId: undefined,

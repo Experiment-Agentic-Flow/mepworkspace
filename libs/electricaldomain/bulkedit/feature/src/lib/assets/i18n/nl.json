@@ -12,6 +12,7 @@
     "common": {
         "yes": "Ja",
         "no": "Nee",
+        "blanks": "(Leeg)",
         "save": "Opslaan",
         "cancel": "Annuleren",
         "loadingEditor": "Editor laden...",
@@ -20,7 +21,8 @@
         "validation": {
             "required": "{{propertyName}} is verplicht.",
             "mustBeNumber": "{{propertyName}} moet een geldig nummer zijn.",
-            "mustBeInteger": "{{propertyName}} moet een geheel getal zijn."
+            "mustBeInteger": "{{propertyName}} moet een geheel getal zijn.",
+            "applyCanceledDueToValidationError": "Wijzigingen niet toegepast: Corrigeer de ongeldige waarde om door te gaan."
         }
     },
     "protectiveDevice": {  
@@ -165,6 +167,20 @@
         "dutyOrStandby": {
             "duty": "Dienst",
             "standby": "Standby"
+        }
+    },
+    "distributionBoard": {
+        "emptyState": "Geen verdeelborden gevonden voor dit project.",
+        "loadingState": "Verdeelborden laden...",
+        "columns": {
+            "ConnectionTypeDisplayName": "Verbindingsnaam",
+            "DiversityModeDisplayName": "Diversiteitsmodus",
+            "DescriptionDisplayName": "Beschrijving",
+            "name": "Naam",
+            "description": "Beschrijving",
+            "discriminator": "Type",
+            "id": "ID",
+            "connectionType": "Verbindingstype"
         }
     }
 }

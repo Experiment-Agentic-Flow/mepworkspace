@@ -87,11 +87,9 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
       this.polarSettings = polarSettings;
     });
 
-    this.sharedUserCompanySettingsApi.canvasSettings$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((canvasSettings) => {
-        this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
-      });
+    this.sharedUserCompanySettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((canvasSettings) => {
+      this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
+    });
 
     inject(IntervalUtils).intervalUntilDestroyed(() => {
       this.captureLogRocketCanvas();
@@ -221,6 +219,9 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const { width, height } = backgroundCanvasElement;
+    if (width === 0 || height === 0) {
+      return;
+    }
 
     const combinedCanvas = document.createElement('canvas');
     combinedCanvas.width = width;

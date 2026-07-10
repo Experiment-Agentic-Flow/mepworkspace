@@ -2,7 +2,14 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 93vw;
+  max-width: calc(100vw - 135px);
+  height: 100%;
+  overflow: hidden;
+}
+
+.grid {
+  display: flex;
+  height: 100%;
 }
 
 .display-column {
@@ -84,6 +91,7 @@
 :host ::ng-deep {
   #mepGrid {
     max-width: fit-content !important;
+    height: 100% !important;
   }
 
   modus-wc-dropdown-menu .menu-wrapper {

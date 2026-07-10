@@ -220,7 +220,9 @@ export class DetachedBOMPanelComponent implements OnInit {
     }
   }
 
-  onHeaderToolSelected(event: { id: ToolbarToolId }): void {
+  onHeaderToolSelected(event: { id: ToolbarToolId } | null): void {
+    if (!event) return;
+
     switch (event.id) {
       case 'attach':
         this.attachPanel();

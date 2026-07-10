@@ -6,6 +6,9 @@ import { Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { PieSection } from '../models/pie-section.model';
 import { filter } from 'rxjs';
+import { SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
+import { TranslocoService } from '@jsverse/transloco';
+import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
 
 @Component({
   selector: 'mep-home',
@@ -34,7 +37,12 @@ export class HomeComponent implements OnInit {
   relationshipsApprovedPercentage: number = 0;
   newlyApprovedRelationshipsPercentage: number = 0;
 
-  constructor(private router: Router, private stateService: StateService) {}
+  constructor(
+    private router: Router, 
+    private translocoService: TranslocoService,
+    private sharedApiService: SharedApiService,
+    private stateService: StateService
+  ) {}
 
   ngOnInit() {
     this.showSkeleton = true;
@@ -93,6 +101,20 @@ export class HomeComponent implements OnInit {
 
   onGoToSourcingClick() {
     window.open(this.stateService.sourcingReportsUrl, '_blank');
+  }
+
+  comingSoonWarning() {
+    let infoModal = new InfoModal();
+    infoModal = {
+      ...infoModal,
+      title: this.translocoService.translate('home.infoModal.title'),
+      subtitle: this.translocoService.translate('home.infoModal.subtitle'),
+      primaryBtnText: this.translocoService.translate('home.infoModal.confirmBtn'),
+      secondaryBtnText: undefined,
+      useEvents: false
+    } as InfoModal;
+
+    this.sharedApiService.showModal(infoModal);
   }
 
   private populatePie() {

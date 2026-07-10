@@ -1,5 +1,5 @@
-import { Component, computed, DestroyRef, ElementRef, inject, signal, OnInit, viewChild } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, computed, DestroyRef, inject, signal, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -23,19 +23,44 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
-import { ModusWcDropdownMenu, ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
+import { FileProcessingStepStateService } from '../../services/file-processing-step-state.service';
+import { FileProcessingPermissionService } from '../../services/file-processing-permission.service';
+import {
+  ModusWcAlert,
+  ModusWcButton,
+  ModusWcDropdownMenu,
+  ModusWcIcon,
+  ModusWcMenuItem,
+  ModusWcToast,
+  ModusWcTooltip,
+} from '@trimble-oss/moduswebcomponents-angular';
+import { MappingStatusButtonsComponent } from '../mapping-status-buttons/mapping-status-buttons.component';
+import { BusinessRulesStatusComponent } from '../business-rules-status/business-rules-status.component';
+import { ComparisonStatusTagsComponent } from '../comparison-status-tags/comparison-status-tags.component';
+import { DiscardConfirmationDropdownComponent } from '../discard-confirmation-dropdown/discard-confirmation-dropdown.component';
+import { ApproveConfirmationDropdownComponent } from '../approve-confirmation-dropdown/approve-confirmation-dropdown.component';
+import { ContinueConfirmationDropdownComponent } from '../continue-confirmation-dropdown/continue-confirmation-dropdown.component';
 
 @Component({
   selector: 'mep-file-processing-step-header',
   imports: [
     DatePipe,
-    DecimalPipe,
     RouterOutlet,
     SharedUserInterfaceMepSpinnerModule,
     FileStatusPopupContentComponent,
     ModusWcDropdownMenu,
     ModusWcIcon,
     ModusWcTooltip,
+    ModusWcButton,
+    ModusWcAlert,
+    ModusWcToast,
+    ModusWcMenuItem,
+    MappingStatusButtonsComponent,
+    BusinessRulesStatusComponent,
+    ComparisonStatusTagsComponent,
+    DiscardConfirmationDropdownComponent,
+    ApproveConfirmationDropdownComponent,
+    ContinueConfirmationDropdownComponent,
   ],
   templateUrl: './file-processing-step-header.component.html',
   styleUrls: ['./file-processing-step-header.component.scss'],
@@ -49,6 +74,10 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly toastService = inject(FileProcessingToastService);
   private readonly navigationService = inject(FileProcessingNavigationService);
   readonly stepLoadingService = inject(FileProcessingStepLoadingService);
+  private readonly stepStateService = inject(FileProcessingStepStateService);
+  private readonly permissionService = inject(FileProcessingPermissionService);
+
+  readonly isReadOnly = this.permissionService.isReadOnly;
 
   readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
     initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
@@ -70,16 +99,23 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly fileId = toSignal(this.route.params);
   readonly file = signal<FileJob | null>(null);
   readonly isFileLoading = signal(false);
-  readonly currentStep = signal<ProcessingStep>(ProcessingStep.Mapping);
-  readonly isRequiredFieldsPopupOpen = signal(false);
+  readonly currentStep = this.stepStateService.currentStep;
   readonly hasMappingChanged = toSignal(this.fileProcessingFacade.hasMappingChanged$, { initialValue: false });
-  private readonly discardDropdown = viewChild<ElementRef>('discardDropdown');
-  private readonly approveDropdown = viewChild<ElementRef>('approveDropdown');
+  readonly hasBusinessRulesChanged = toSignal(this.fileProcessingFacade.hasBusinessRulesChanged$, { initialValue: false });
+  readonly hasUnsavedChanges = computed(() => {
+    const step = this.currentStep();
+    if (step === ProcessingStep.Mapping) {
+      return this.hasMappingChanged();
+    }
+    if (step === ProcessingStep.BusinessRules) {
+      return this.hasBusinessRulesChanged();
+    }
+    return false;
+  });
   readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
   readonly isComparisonStep = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
   readonly isBusinessRulesStep = computed(() => this.currentStep() === ProcessingStep.BusinessRules);
-  readonly isPendingFieldsPopupOpen = signal(false);
   readonly comparisonSummary = toSignal(this.fileProcessingFacade.comparisonResults$);
   readonly continueButton = computed(() =>
     this.isComparisonStep()
@@ -90,29 +126,12 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
   readonly ComparisonProductStatus = ComparisonProductStatus;
   readonly MappingStepStatus = MappingStepStatus;
-  readonly currentStepStatus = computed(() => {
-    const file = this.file();
-    const currentStep = this.currentStep();
-    if (!file) {
-      return null;
-    }
-
-    const stepNameMap: Record<ProcessingStep, FileJobStepName> = {
-      [ProcessingStep.Mapping]: FileJobStepName.Mapping,
-      [ProcessingStep.BusinessRules]: FileJobStepName.BusinessRulesConfiguration,
-      [ProcessingStep.RawDataTransformation]: FileJobStepName.RawDataTransformation,
-      [ProcessingStep.MatchingComparison]: FileJobStepName.MatchingAndComparison,
-    };
-
-    const stepName = stepNameMap[currentStep];
-    const step = file.steps.find((s) => s.name === stepName);
-    return step?.status;
-  });
+  readonly currentStepStatus = this.stepStateService.currentStepStatus;
   readonly isSaveDisabled = computed(
     () =>
-      this.currentStepStatus() === FileJobStepStatus.Completed ||
+      (this.currentStepStatus() === FileJobStepStatus.Completed && this.isReadOnly()) ||
       this.currentStep() === ProcessingStep.MatchingComparison ||
-      this.currentStep() === ProcessingStep.BusinessRules ||
+      (this.currentStep() === ProcessingStep.BusinessRules && !this.hasBusinessRulesChanged()) ||
       (this.currentStep() === ProcessingStep.Mapping && !this.hasMappingChanged())
   );
 
@@ -155,6 +174,11 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly steps = WORKFLOW_STEPS_METADATA;
 
   ngOnInit(): void {
+    const existingPath = this.route.firstChild?.snapshot.url[0]?.path as ProcessingStep;
+    if (existingPath) {
+      this.stepStateService.setCurrentStep(existingPath);
+    }
+
     this.route.params
       .pipe(
         switchMap(({ fileId }) => {
@@ -169,7 +193,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       .subscribe((file) => {
         this.isFileLoading.set(false);
         this.file.set(file);
-        if (file.activeStep) {
+        if (!this.route.firstChild && file.activeStep) {
           const step = STEP_ROUTE_MAP[file.activeStep];
           this.navigateToStep(step);
         }
@@ -197,63 +221,34 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     const currentIndex = this.workflowSteps.indexOf(this.currentStep());
     const strategy = this.registry.currentStrategy();
 
-    if (
+    const needsSave =
       this.currentStepStatus() === FileJobStepStatus.InProgress ||
-      this.currentStepStatus() === FileJobStepStatus.Warning
-    ) {
+      this.currentStepStatus() === FileJobStepStatus.Warning ||
+      (!this.isReadOnly() && this.hasUnsavedChanges());
+
+    if (needsSave) {
       strategy?.onContinue();
     } else {
       this.navigateToStep(this.workflowSteps[currentIndex + 1]);
     }
   }
 
-  showRequiredFieldsPopup(): void {
-    this.isRequiredFieldsPopupOpen.set(true);
-  }
-
-  hideRequiredFieldsPopup(): void {
-    this.isRequiredFieldsPopupOpen.set(false);
-  }
-
-  showPendingFieldsPopup(): void {
-    this.isPendingFieldsPopupOpen.set(true);
-  }
-
-  hidePendingFieldsPopup(): void {
-    this.isPendingFieldsPopupOpen.set(false);
-  }
-
-  onKeepEditing(): void {
-    this.closeDiscardDropdown();
-  }
-
   onDiscard(): void {
-    this.closeDiscardDropdown();
     this.navigationService.setSkipGuard();
     this.router.navigate(['/file-processing/dashboard']);
   }
 
-  onCancelApproval(): void {
-    this.closeApproveDropdown();
+  onConfirmBack(): void {
+    this.navigationService.setSkipGuard();
+    this.onBack();
   }
 
   onConfirmApproval(): void {
-    this.closeApproveDropdown();
     this.onContinue();
   }
 
-  private closeDiscardDropdown(): void {
-    const element = this.discardDropdown()?.nativeElement;
-    if (element) {
-      element.menuVisible = false;
-    }
-  }
-
-  private closeApproveDropdown(): void {
-    const element = this.approveDropdown()?.nativeElement;
-    if (element) {
-      element.menuVisible = false;
-    }
+  onConfirmContinue(): void {
+    this.onContinue();
   }
 
   onSaveDraft(): void {
@@ -268,7 +263,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   }
 
   private navigateToStep(step: ProcessingStep): void {
-    this.currentStep.set(step);
+    this.stepStateService.setCurrentStep(step);
     this.navigationService.setSkipGuard();
     this.router.navigate([step], { relativeTo: this.route });
   }
