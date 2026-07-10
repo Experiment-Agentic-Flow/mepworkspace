@@ -4,6 +4,8 @@ import { test as base, expect } from "@playwright/test";
 import type { IEnvironmentConfiguration, ILogin } from "./types";
 import { ConfigurationHelper } from "./configuration-helper";
 
+const ECUI_E2E_ROOT = path.resolve(__dirname, "..", "..", "..");
+
 /**
  * Path where global-setup.ts writes the fully-resolved environment configuration.
  * Each Playwright worker reads this file once instead of re-running the Azure
@@ -12,7 +14,7 @@ import { ConfigurationHelper } from "./configuration-helper";
  * The .auth/ folder is gitignored — this file is never committed.
  */
 export const RESOLVED_CONFIG_PATH = path.resolve(
-  process.cwd(),
+  ECUI_E2E_ROOT,
   ".auth",
   "resolved-config.json"
 );
