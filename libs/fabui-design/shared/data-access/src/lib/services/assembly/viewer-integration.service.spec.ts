@@ -375,6 +375,35 @@ describe('ViewerIntegrationService', () => {
       });
     });
 
+    describe('current model id (federated flow, review A7)', () => {
+      it('keeps an explicitly set current model while it stays loaded', () => {
+        service.setLoadedFederatedModels(['m1', 'm2']);
+        service.updateCurrentModelId('m2');
+
+        service.setLoadedFederatedModels(['m1', 'm2']);
+
+        expect(service.getCurrentModelId()).toBe('m2');
+      });
+
+      it('falls back to a remaining model when the current one unloads', () => {
+        service.setLoadedFederatedModels(['m1', 'm2']);
+        service.updateCurrentModelId('m2');
+
+        service.setLoadedFederatedModels(['m1']);
+
+        expect(service.getCurrentModelId()).toBe('m1');
+      });
+
+      it('clears the current model when the last model unloads', () => {
+        service.setLoadedFederatedModels(['m1']);
+        service.updateCurrentModelId('m1');
+
+        service.setLoadedFederatedModels([]);
+
+        expect(service.getCurrentModelId()).toBe('');
+      });
+    });
+
     describe('highlight / isolate (federated branches, review A4)', () => {
       it('highlightElements colorizes via the bridge with the default selection color', async () => {
         await service.highlightElements(guidIds);

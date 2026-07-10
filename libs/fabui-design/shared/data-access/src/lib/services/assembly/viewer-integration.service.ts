@@ -160,6 +160,15 @@ export class ViewerIntegrationService {
   /** Sync the set of models loaded in the federated viewer (file ids). */
   setLoadedFederatedModels(modelIds: Iterable<string>): void {
     this.loadedFederatedModelIds = new Set(modelIds);
+
+    // Keep the "current model" consistent with what is actually loaded: when
+    // the current model unloads, fall back to another loaded model (or '').
+    // Consumers (e.g. work-packages-tab panel sync) key runtime registries on
+    // this id (review A7).
+    if (!this.loadedFederatedModelIds.has(this.currentModelId())) {
+      const [first] = this.loadedFederatedModelIds;
+      this.currentModelId.set(first ?? '');
+    }
   }
 
   /**
