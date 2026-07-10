@@ -138,7 +138,7 @@
               [pathSelectionMode]="pathSelectionMode()"
               [isMobileViewport]="isMobileViewport()"
               [shiftHeld]="shiftHeld()"
-              [showShortcuts]="viewerStateMachine.isAutoSelectionAllowed() && viewerStateMachine.isCreationMode()"
+              [showShortcuts]="connectedSelectionAvailable && viewerStateMachine.isAutoSelectionAllowed() && viewerStateMachine.isCreationMode()"
               (growForward)="growSelection('forward')"
               (growBackward)="growSelection('backward')"
               (pathToggle)="togglePathSelectionMode()"
@@ -151,6 +151,7 @@
             <fabui-viewer-shortcuts-overlay
               [isCompact]="isOverlayCompact()"
               [showAutoSelectionShortcuts]="viewerStateMachine.isAutoSelectionAllowed()"
+              [showConnectedSelectionShortcuts]="connectedSelectionAvailable"
             />
           }
 

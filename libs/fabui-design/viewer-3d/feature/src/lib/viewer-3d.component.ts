@@ -163,6 +163,16 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly shiftHeld = this.viewerKeyboard.shiftHeld;
   readonly ctrlCmdHeld = this.viewerKeyboard.ctrlCmdHeld;
 
+  /**
+   * Connected-element selection (Tab grow, Shift+Click path) is DORMANT until
+   * the host application owns connectivity context (FAB-563 decision D8) —
+   * the connectivity index that powered it is no longer fed. This flag gates
+   * every UI affordance that advertises those modes so the viewer does not
+   * offer capability that silently does nothing (review A5/A6). Flip it when
+   * the connectivity redesign lands.
+   */
+  readonly connectedSelectionAvailable = false;
+
   // Inline status for the auto-select overlay (replaces toasts for selection feedback)
   overlayStatusMessage = signal<string>('');
   overlayStatusType = signal<'info' | 'success' | 'error'>('info');
