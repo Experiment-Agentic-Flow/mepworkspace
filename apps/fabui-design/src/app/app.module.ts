@@ -44,7 +44,6 @@ import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
 import {
-  FABUI_DESIGN_3D_VIEWER_REMOTE_URL,
   FEATURE_VISIBILITY_ENV_TYPE,
   FABUI_DESIGN_CORSA_API_URI,
   FeatureVisibilityService,
@@ -159,7 +158,6 @@ function initIconMode(iconMode: IconModeService): () => void {
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
     { provide: FEATURE_VISIBILITY_ENV_TYPE, useValue: environment.type },
     { provide: FABUI_DESIGN_CORSA_API_URI, useValue: environment.corsaURI },
-    { provide: FABUI_DESIGN_3D_VIEWER_REMOTE_URL, useValue: environment.fab3dViewerRemoteUrl ?? 'http://localhost:4202' },
     {
       // Config for the shared fab-3d-viewer MF integration. The remote entry
       // derives from the same deployment the iframe mode points at (that host

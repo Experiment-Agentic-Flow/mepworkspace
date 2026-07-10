@@ -385,18 +385,6 @@ const FLAG_KEY_SET = new Set<FeatureFlagKey>(FLAG_DEFS.map((def) => def.key));
 export type FeatureVisibilityPresetId = string;
 
 export type ProjectDataSource = 'mock' | 'live';
-/**
- * 3D viewer implementation. Since the §8.4 decommission (FAB-611) the ONLY
- * active mode is 'federated' (module-federation `<trb-fab-3d-viewer>` via the
- * shared @hcworkspace/fabui/viewer3D/data-access integration); the mode is no
- * longer a user preference. The legacy literals remain solely so the
- * not-yet-deleted tarball/iframe code branches keep compiling until their
- * removal phases land:
- *  - 'tarball' — bundled `<tc-fab-viewer-3d>` from the @trimble/fab-3d-viewer tgz (REMOVAL PENDING)
- *  - 'iframe'  — postMessage bridge to an iframed viewer host (REMOVAL PENDING)
- */
-export type ViewerMode = 'iframe' | 'tarball' | 'federated';
-
 export interface DeploymentPreferences {
   projectDataSource?: ProjectDataSource;
   extraMockProjects?: boolean;

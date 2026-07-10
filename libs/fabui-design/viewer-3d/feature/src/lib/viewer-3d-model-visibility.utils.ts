@@ -56,7 +56,6 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
   } else {
     modelLoading.finishModelLoad(modelId);
     port.unloadModel(modelId);
-    // Federated loads never enter loadedTCModels (the remote owns the download).
     modelLoading.deleteFromFederatedLoadedModels(modelId);
     modelLoading.removeNonSelectableModel(modelId, viewerIntegration);
 
