@@ -442,9 +442,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   /**
    * Phase 1 of "Create + Add 3D": store the context and kick off the model
    * load.  The rest happens in {@link finishWpCreationFlow} which is called
-   * by {@link requestSpoolIndexAndLoadAssemblies} after the model's
-   * assemblies are ready — i.e. the *exact same* point in the lifecycle
-   * as the normal manual flow.
+   * by {@link ViewerModelLoadingService.loadAssembliesAndSeed} after the
+   * model's assemblies are ready — i.e. the *exact same* point in the
+   * lifecycle as the normal manual flow.
    */
   private async initFromWpCreationContext(): Promise<void> {
     const ctx = this.wpCreationContext.getAndClear();
@@ -469,7 +469,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     await this.viewerReadyPromise;
 
     // Load the model through the normal path — onModelVisibilityChanged →
-    // port.loadModel → onFederatedModelLoaded → requestSpoolIndexAndLoadAssemblies
+    // port.loadModel → onFederatedModelLoaded → loadAssembliesAndSeed
     // → finishWpCreationFlow.
     this.onModelVisibilityChanged({
       modelId: ctx.modelId,
@@ -483,7 +483,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * Phase 2 of "Create + Add 3D": called at the end of
-   * {@link requestSpoolIndexAndLoadAssemblies} when assemblies are ready.
+   * {@link ViewerModelLoadingService.loadAssembliesAndSeed} when assemblies
+   * are ready.
    *
    * Imports the new work package into the assembly store but leaves the panel
    * on the Models tab so the user continues in the loaded model (edit WP from
@@ -1211,7 +1212,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // re-runs on every load, which also makes migrations survive reloads. The
     // lazy selection-report path remains as fallback for anything not yet
     // indexed.
-    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, name).then(async () => {
+    void this.modelLoading.loadAssembliesAndSeed(modelId, name).then(async () => {
       const aliases = await this.federatedViewerPort.getLegacyAliases(modelId);
       if (aliases.length === 0) return;
       this.assemblyFacade.remapElementIds(aliases);

@@ -29,10 +29,7 @@ export class ViewerModelLoadingService {
    * Renamed from `iframeLoadedModels` in the FAB-563 decommission.
    */
   readonly federatedLoadedModels = new Set<string>();
-  private indexedEntityIds = new Set<number>();
   private nonSelectableModelIds = new Set<string>();
-  /** Entity IDs tracked per model — populated during connectivity index scans. */
-  private perModelEntityIds = new Map<string, number[]>();
 
   /**
    * Models currently in-flight (loading). Guards against duplicate
@@ -99,17 +96,8 @@ export class ViewerModelLoadingService {
     return [...this.federatedLoadedModels].map((modelId) => ({ modelId, modelName: modelId }));
   }
 
-  getIndexedEntityIds(): Set<number> {
-    return this.indexedEntityIds;
-  }
-
   getNonSelectableModelIds(): Set<string> {
     return this.nonSelectableModelIds;
-  }
-
-  /** Entity IDs discovered during connectivity index scans, grouped by model. */
-  getEntityIdsForModel(modelId: string): number[] {
-    return this.perModelEntityIds.get(modelId) ?? [];
   }
 
   /** Mark a loaded model as non-selectable (reference overlay) and sync integration. */
@@ -127,9 +115,10 @@ export class ViewerModelLoadingService {
    * Load assemblies/work packages + seed data for a loaded model.
    * (The iframe-era connectivity scan that used to precede this was removed in
    * the FAB-563 decommission; connectivity is descoped for the federated
-   * viewer per integration-plan decision D8.)
+   * viewer per integration-plan decision D8. Renamed from the misleading
+   * `requestSpoolIndexAndLoadAssemblies` — it builds no spool index.)
    */
-  async requestSpoolIndexAndLoadAssemblies(modelId: string, fileName?: string): Promise<void> {
+  async loadAssembliesAndSeed(modelId: string, fileName?: string): Promise<void> {
     if (this.hasPendingFocusContextFn()) {
       await this.onFinishFocusFlow?.();
       return;
@@ -152,11 +141,6 @@ export class ViewerModelLoadingService {
     await this.onFinishFocusFlow?.();
   }
 
-  clearIndexedEntityIds(): void {
-    this.indexedEntityIds.clear();
-    this.perModelEntityIds.clear();
-  }
-
   /**
    * Reset all tracked state so a fresh Viewer3dComponent instance
    * (e.g. on the Focus page) can re-load the same models.
@@ -164,8 +148,6 @@ export class ViewerModelLoadingService {
   resetForNewSession(): void {
     this.federatedLoadedModels.clear();
     this.pendingModelLoads.clear();
-    this.indexedEntityIds.clear();
-    this.perModelEntityIds.clear();
     this.nonSelectableModelIds.clear();
     this.hasLoadedModel.set(false);
     this.isModelLoading.set(false);
