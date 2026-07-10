@@ -81,7 +81,7 @@ export class DrawingTextSearchService {
   triggerTextExtraction(estimateId: string, pngPath: string, pdfPath?: string | null): Observable<void> {
     const body = {
       EstimateId: estimateId,
-      DrawingPathMaps: [
+      Drawings: [
         {
           PngPath: pngPath,
           PdfPath: pdfPath ?? '',
