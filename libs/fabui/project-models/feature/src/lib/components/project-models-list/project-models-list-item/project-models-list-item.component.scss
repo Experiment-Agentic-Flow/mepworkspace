@@ -1,5 +1,10 @@
 :host {
+  display: block;
   width: 100%;
+  min-width: 0;
+  // overflow:hidden clips the row fabui-layout's white-space:nowrap text before it
+  // can contribute max-content width to the parent layout chain.
+  overflow: hidden;
 
   & fabui-layout.project-models--list-item {
     align-items: center;
