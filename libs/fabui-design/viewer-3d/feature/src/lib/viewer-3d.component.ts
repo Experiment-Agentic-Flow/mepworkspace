@@ -695,6 +695,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Re-push the theme to the federated viewer whenever the app theme flips.
     this.themeObserver = new MutationObserver(() => {
+      this.viewerTheme.refreshFromDocument();
       this.pushFederatedDisplayOptions();
     });
     this.themeObserver.observe(document.documentElement, {
