@@ -57,7 +57,8 @@ export class FederatedViewerPortService {
    * deduped against legacyAliasMap). Consumers use this to lazily re-key
    * numeric-era records the moment their entities are touched (§8.3).
    */
-  readonly newAliases$ = new Subject<ReadonlyArray<{ from: string; to: string }>>();
+  private readonly newAliasesSubject = new Subject<ReadonlyArray<{ from: string; to: string }>>();
+  readonly newAliases$ = this.newAliasesSubject.asObservable();
 
   readonly ready$ = this.facade.ready$;
   readonly loadedModelIds$ = this.facade.loadedModelIds$;
@@ -100,7 +101,7 @@ export class FederatedViewerPortService {
         }
       }
       if (learned.length > 0) {
-        this.newAliases$.next(learned);
+        this.newAliasesSubject.next(learned);
       }
     });
   }

@@ -185,8 +185,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private selectionChain: string[] = [];
   private growthStack: Array<{ direction: 'forward' | 'backward'; elements: string[] }> = [];
 
-  /** Avoid duplicate console dumps when `?debugGrow=1` and Westminster model loads more than once. */
-
   // Stable reference to the last non-empty selection.
   private lastNonEmptySelection: string[] = [];
 
