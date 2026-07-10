@@ -4,6 +4,9 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
 import { CompanySummary, UserProfile, UserRoleTypeEnum } from "@hcworkspace/admin-assist-portal/app";
 import { StateService } from "../../../application-services/state.service";
+import { SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
+import { InfoModal, StatusEnum } from "@hcworkspace/admin-assist-portal/shared/model";
+import { TranslocoService } from "@jsverse/transloco";
 
 @Component({
   selector: 'mep-actions-cell-template',
@@ -34,7 +37,12 @@ import { StateService } from "../../../application-services/state.service";
 export class ActionsCellTemplateComponent implements OnInit {
   isInternalDeveloper: boolean = false;
 
-  constructor(private router: Router, private stateService: StateService) {}
+  constructor(
+    private router: Router,
+    private stateService: StateService,
+    private translocoService: TranslocoService,
+    private sharedApiService: SharedApiService
+  ) {}
 
   ngOnInit() {
     this.stateService.userProfile$.subscribe((userProfile: UserProfile) => {
@@ -60,6 +68,20 @@ export class ActionsCellTemplateComponent implements OnInit {
   }
 
   startNewIntegration(data: CompanySummary) {
-    this.stateService.openCreateIntegrationModal(data);
+    if(data.companyStatus === StatusEnum.Active) {
+      this.stateService.openCreateIntegrationModal(data);
+    } else {
+      let infoModal = new InfoModal();
+      infoModal = {
+        ...infoModal,
+        title: this.translocoService.translate('branchSearch.warningModal.title'),
+        subtitle: this.translocoService.translate('branchSearch.warningModal.message'),
+        primaryBtnText: this.translocoService.translate('branchSearch.warningModal.closeBtn'),
+        secondaryBtnText: undefined,
+        useEvents: false
+      } as InfoModal;
+
+      this.sharedApiService.showModal(infoModal);
+    }
   }
 }
