@@ -1,7 +1,0 @@
-<div class="chip-container">
-  @for (chip of chips; track chip) {
-    <span class="chip" [class.selected]="chip.value === selectedValue" (click)="selectContext(chip)">
-      {{ chip.label }}
-    </span>
-  }
-</div>

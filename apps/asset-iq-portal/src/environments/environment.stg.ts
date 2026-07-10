@@ -9,7 +9,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   region: 'NA',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  redirectUrl: 'https://asset-iq.staging.mepdevelopment.net/transition',
+  redirectUrl: 'https://asset-iq-staging.mepdevelopment.net/transition',
   tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20asset-iq-portal-ui-stg&response_type=code&redirect_uri=',
   type: 'stg',
 };

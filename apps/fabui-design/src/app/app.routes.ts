@@ -107,17 +107,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'apiError',
-    loadChildren: () =>
-      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: false,
-    },
+    redirectTo: 'login',
   },
   {
     path: 'home',
@@ -150,6 +140,23 @@ export const appRoutes: Route[] = [
       isSidebarShown: true,
       menuType: menuType.home,
       menuItemIds: ['workPackages'],
+    },
+  },
+  {
+    path: 'workshop-overview',
+    loadComponent: () =>
+      import('@hcworkspace/fabui-design/work-packages/feature').then((m) => m.WorkshopOverviewPageComponent),
+    canActivate: [...appAuthGuards, canActivateFeature('workshopOverview')],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+      menuItemIds: ['workshopOverview'],
     },
   },
   {

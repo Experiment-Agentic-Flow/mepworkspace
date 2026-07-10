@@ -2,9 +2,11 @@ import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
-import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
+import { map, Observable } from 'rxjs';
 import * as AssemblyAction from './assembly.actions';
+import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
+import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Injectable()
 export class AssemblyFacade {
@@ -20,6 +22,8 @@ export class AssemblyFacade {
   assemblyKey$: Observable<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
   specializedAssemblyDescription: Signal<string>;
+  specializedItems: Signal<SpecializedStageItem[]>;
+  selectedStageItem: Signal<SpecializedStageItem | undefined>;
   specializedAccessoriesItems: Signal<SpecializedStageItem[]>;
   specializedWiringItems: Signal<SpecializedStageItem[]>;
   assemblyCategory: Signal<AssemblyCategory | undefined>;
@@ -36,7 +40,10 @@ export class AssemblyFacade {
    */
   isAssemblyDefinitionChanged$: Observable<boolean>;
 
-  constructor(private store: Store<any>) {
+  constructor(
+    private store: Store<any>,
+    private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
+  ) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyNumberOfRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyNumberOfRuns);
@@ -50,6 +57,8 @@ export class AssemblyFacade {
     this.specializedAssemblyDescription = this.store.selectSignal(
       AssemblyTakeoffQuery.getSpecializedAssemblyDescription
     );
+    this.specializedItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedItems);
+    this.selectedStageItem = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageItem);
     this.specializedAccessoriesItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedAccessoriesItems);
     this.specializedWiringItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedWiringItems);
     this.previewAssemblyItems = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewAssemblyItems);
@@ -120,5 +129,13 @@ export class AssemblyFacade {
 
   stageItemAddedToPreview(itemId: string, totalPrice?: number, totalLabor?: number) {
     this.store.dispatch(AssemblyAction.stageItemAddedToPreview({ itemId, totalPrice, totalLabor }));
+  }
+
+  commitDesignationTakeoff(resultsToDraw: ResultsToDraw, itemId: string, name: string) {
+    this.store.dispatch(AssemblyAction.designationDrawAndCommit({ resultsToDraw, itemId, name }));
+  }
+
+  notifyDesignationCommitCompleted() {
+    this.sharedGraphicalTakeoffApi.completeAutoTakeoff();
   }
 }

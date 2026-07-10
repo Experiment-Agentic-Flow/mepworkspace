@@ -40,10 +40,39 @@
   }
 }
 
-.fabui-panel-resizable {
+:host ::ng-deep .fabui-panel-resizable {
   overflow: hidden;
   pointer-events: auto;
   position: absolute !important;
+
+  .dx-resizable-handle-left,
+  .dx-resizable-handle-right,
+  .dx-resizable-handle-top,
+  .dx-resizable-handle-bottom {
+    background: transparent !important;
+    transition: background-color 0.2s ease;
+  }
+
+  .dx-resizable-handle-left,
+  .dx-resizable-handle-right {
+    min-width: 6px;
+  }
+
+  .dx-resizable-handle-top,
+  .dx-resizable-handle-bottom {
+    min-height: 6px;
+  }
+
+  .dx-resizable-handle-left:hover,
+  .dx-resizable-handle-right:hover,
+  .dx-resizable-handle-top:hover,
+  .dx-resizable-handle-bottom:hover,
+  .dx-resizable-handle-left:active,
+  .dx-resizable-handle-right:active,
+  .dx-resizable-handle-top:active,
+  .dx-resizable-handle-bottom:active {
+    background: var(--fab-color-interactive-pale) !important;
+  }
 }
 
 .fabui-panel-host--pos-left .fabui-panel-resizable,

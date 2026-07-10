@@ -10,6 +10,7 @@ import {
   MappingField,
   FileCalculation,
   GetComparisonResultsResponse,
+  CalculationChangesResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -149,15 +150,50 @@ export const togglePrimaryKeyTargetField = createAction(
   props<{ targetField: string }>()
 );
 
-export const saveAndConfirmCalculations = createAction(
-  '[FileProcessing Calculations Step] Save And Confirm Calculations',
+export const addCalculationRow = createAction(
+  '[FileProcessing Calculations Step] Add Calculation Row',
+  props<{ calculation: FileCalculation }>()
+);
+
+export const removeCalculationRow = createAction(
+  '[FileProcessing Calculations Step] Remove Calculation Row',
+  props<{ targetField: string }>()
+);
+
+export const confirmCalculations = createAction(
+  '[FileProcessing Calculations Step] Confirm Calculations',
+  props<{ fileId: string }>()
+);
+export const confirmCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Confirm Calculations Success'
+);
+export const confirmCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Confirm Calculations Failure',
+  props<{ error: string }>()
+);
+
+export const saveCalculations = createAction(
+  '[FileProcessing Calculations Step] Save Calculations',
   props<{ fileId: string; calculations: FileCalculation[]; primaryKeyTargetFields: string[] }>()
 );
-export const saveAndConfirmCalculationsSuccess = createAction(
-  '[FileProcessing Calculations Step Page] Save And Confirm Calculations Success'
+export const saveCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Save Calculations Success'
 );
-export const saveAndConfirmCalculationsFailure = createAction(
-  '[FileProcessing Calculations Step Page] Save And Confirm Calculations Failure',
+export const saveCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Save Calculations Failure',
+  props<{ error: string }>()
+);
+
+export const getCalculationChanges = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculation Changes',
+  props<{ fileId: string }>()
+);
+export const getCalculationChangesSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculation Changes Success',
+  props<{ changes: CalculationChangesResponse }>()
+);
+export const getCalculationChangesFailure = createAction(
+  '[FileProcessing Calculations Step Page] Get Calculation Changes Failure',
   props<{ error: string }>()
 );
 

@@ -43,6 +43,7 @@ export class StageItemsComponent {
   readonly isCountDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Length);
   readonly isLengthDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Count);
   readonly selectedStageHeader = this.assemblyFacade.selectedStageHeader;
+  readonly selectedStageItem = this.assemblyFacade.selectedStageItem;
   readonly defaultRunsToFill = this.assemblyFacade.assemblyNumberOfRuns;
 
   readonly assemblyCategory = computed<AssemblyCategory>(() => {
@@ -84,6 +85,7 @@ export class StageItemsComponent {
     this.handleFormValueChanges();
     this.handleStateValueChanges();
     this.resetOnStageItemChange();
+    this.resetOnAssemblyCategoryChange();
     this.syncFormControlDisabledState();
     this.trackFormValidity();
   }
@@ -100,7 +102,9 @@ export class StageItemsComponent {
   }
 
   onBackClicked() {
-    this.measureForm.reset();
+    if (this.selectedStageHeader()) {
+      this.measureForm.reset();
+    }
     this.assemblyFacade.specializedStageItemDeselected();
   }
 
@@ -189,6 +193,16 @@ export class StageItemsComponent {
         takeUntilDestroyed()
       )
       .subscribe((length) => this.measureForm.controls.length.setValue(length, { emitEvent: false }));
+  }
+
+  private resetOnAssemblyCategoryChange() {
+    toObservable(this.assemblyFacade.assemblyCategory)
+      .pipe(skip(1), distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe(() => {
+        this.measureForm.reset(undefined, { emitEvent: false });
+        this.numberOfRunsControl.setValue(this.defaultRunsToFill(), { emitEvent: false });
+        this.assemblyFacade.specializedStageItemDeselected();
+      });
   }
 
   private resetOnStageItemChange() {

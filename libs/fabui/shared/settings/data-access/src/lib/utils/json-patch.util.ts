@@ -1,11 +1,6 @@
-export type JsonPatchOperationType = 'add' | 'remove' | 'replace' | 'move' | 'copy' | 'test';
+import type { IJsonPatchOperation } from '@hcworkspace/fabui/shared/common/models';
 
-export interface IJsonPatchOperation {
-  op: JsonPatchOperationType;
-  path: string;
-  value?: unknown;
-  from?: string;
-}
+export type { JsonPatchOperationType, IJsonPatchOperation } from '@hcworkspace/fabui/shared/common/models';
 
 export const JSON_PATCH_CONTENT_TYPE = 'application/json-patch+json';
 
@@ -22,3 +17,4 @@ export function createReplaceJsonPatchOperation(path: string, value: unknown): I
     value,
   };
 }
+

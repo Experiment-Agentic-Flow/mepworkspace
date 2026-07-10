@@ -10,6 +10,3 @@ export interface LayerNode {
 export interface LayerMetadata {
   styleReferenceId?: string;
 }
-
-export const DEFAULT_LAYER_ID = 'default';
-export const DEFAULT_LAYER_NAME = 'Default';

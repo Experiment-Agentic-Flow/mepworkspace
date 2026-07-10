@@ -22,6 +22,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { Guid } from 'guid-typescript';
@@ -50,6 +51,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly mepDialogService = inject(MepDialogService);
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
+  private readonly textSearchApiService = inject(TextSearchApiService);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly takeoffAutomaticFittingService = inject(TakeoffAutomaticFittingService);
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -83,9 +85,9 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
     const isSearchTextVisible = window['stateOptions']?.isSearchTextVisible;
     if (
       typeof isSearchTextVisible === 'boolean' &&
-      this.sharedGraphicalTakeoffApi.isSearchTextVisible() !== isSearchTextVisible
+      this.textSearchApiService.isSearchTextVisible() !== isSearchTextVisible
     ) {
-      this.sharedGraphicalTakeoffApi.toggleSearchText();
+      this.textSearchApiService.toggleSearchText();
     }
 
     this.prepareAnnotationLink();

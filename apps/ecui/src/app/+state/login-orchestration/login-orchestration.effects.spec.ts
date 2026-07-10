@@ -184,11 +184,10 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: new SessionAcquired() });
 
       expect(subject.loadFeatureFlags$).toBeObservable(
-        hot('(abcd)', {
+        hot('(abc)', {
           a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null } as any),
           b: loadScales(),
-          c: LayersActions.initializeLayersForest(),
-          d: LayersActions.initializeLayerTemplatesForest(),
+          c: LayersActions.initializeLayerTemplatesForest(),
         })
       );
     });
