@@ -25,16 +25,8 @@ export class ViewerModelLoadingService {
   readonly downloadProgress = signal<number>(0);
 
   /**
-   * Host-downloaded tarball-era loads. Always EMPTY since the FAB-563
-   * decommission (the federated remote owns model downloads); the field
-   * survives because BOM full-asset heuristics and reference-visual sweeps
-   * still read it. Remove with the dormant consumers in a later cleanup.
-   */
-  readonly loadedTCModels = new Map<string, { url: string; fileId: string; fileName: string }>();
-  /**
-   * Models loaded through the federated viewer (the remote owns the download;
-   * they never enter {@link loadedTCModels}). Renamed from
-   * `iframeLoadedModels` in the FAB-563 decommission.
+   * Models loaded through the federated viewer (the remote owns the download).
+   * Renamed from `iframeLoadedModels` in the FAB-563 decommission.
    */
   readonly federatedLoadedModels = new Set<string>();
   private indexedEntityIds = new Set<number>();
@@ -85,7 +77,7 @@ export class ViewerModelLoadingService {
       }
       return false;
     }
-    if (this.federatedLoadedModels.has(modelId) || this.loadedTCModels.has(modelId)) {
+    if (this.federatedLoadedModels.has(modelId)) {
       if (isDevMode()) {
         // eslint-disable-next-line no-console -- duplicate load diagnostics
         console.warn(`[ViewerModelLoading] Skipping duplicate load for "${modelId}" (already loaded)`);
@@ -102,17 +94,9 @@ export class ViewerModelLoadingService {
   }
 
   getLoadedModels(): LoadedModelInfo[] {
-    const models: LoadedModelInfo[] = [];
-    for (const [modelId, info] of this.loadedTCModels) {
-      models.push({ modelId, modelName: info.fileName });
-    }
-    // Federated loads never hit `loadedTCModels`; BOM still needs modelId for full-asset heuristics.
-    for (const modelId of this.federatedLoadedModels) {
-      if (!this.loadedTCModels.has(modelId)) {
-        models.push({ modelId, modelName: modelId });
-      }
-    }
-    return models;
+    // BOM full-asset heuristics key off the model id; the remote owns file
+    // names, so the id doubles as the display name here.
+    return [...this.federatedLoadedModels].map((modelId) => ({ modelId, modelName: modelId }));
   }
 
   getIndexedEntityIds(): Set<number> {
@@ -178,7 +162,6 @@ export class ViewerModelLoadingService {
    * (e.g. on the Focus page) can re-load the same models.
    */
   resetForNewSession(): void {
-    this.loadedTCModels.clear();
     this.federatedLoadedModels.clear();
     this.pendingModelLoads.clear();
     this.indexedEntityIds.clear();

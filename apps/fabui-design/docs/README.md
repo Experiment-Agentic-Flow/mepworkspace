@@ -56,12 +56,10 @@ docs/
 - [BOM Checklist](./features/BOM_IMPLEMENTATION_CHECKLIST.md) - Step-by-step BOM re-implementation
 - [Connected Element Selection](./features/CONNECTED-ELEMENT-SELECTION.md) - MEP element selection in 3D viewer
 - [Work Packages Panel](./features/WORK-PACKAGES-PANEL-2026-02-12.md) - Work packages in 3D viewer
-- [Web3D Dark Mode Request](./features/WEB3D-DARK-MODE-REQUEST.md) - Dark mode spec for 3D viewer
 - [Corsa Feature Flags Guide](./features/corsa-feature-flags-guide.md) - Feature flag system
 
 ### Troubleshooting & Fixes
 
-- [3D Viewer Black Screen Fix](./troubleshooting/3D-VIEWER-BLACK-SCREEN-FIX.md) - Missing web3d packages
 - [Production local OAuth (`prod-local`)](./troubleshooting/PROD_LOCAL_OAUTH.md) - `invalid_grant` redirect_uri on localhost
 - [Modus 2.0 Fix](./troubleshooting/MODUS-2.0-FIX.md) - DOMException / duplicate custom element
 - [Shared Library Refactor Rollback](./troubleshooting/ROLLBACK-shared-library-refactor.md) - Rollback steps

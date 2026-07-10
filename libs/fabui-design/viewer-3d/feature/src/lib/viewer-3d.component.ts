@@ -359,8 +359,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.modelClassification.visualRefreshRequested.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ modelId, fileName }) => {
-      const isLoaded = this.modelLoading.federatedLoadedModels.has(modelId) || this.modelLoading.loadedTCModels.has(modelId);
-      if (isLoaded) {
+      if (this.modelLoading.federatedLoadedModels.has(modelId)) {
         this.applyModelClassificationVisuals(modelId, fileName);
       }
     });
@@ -1181,11 +1180,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   private reapplyAllReferenceModelVisuals(): void {
     const projectId = this.modelPanel?.selectedProject?.()?.id ?? null;
-    const allModelIds = new Set([
-      ...this.modelLoading.federatedLoadedModels,
-      ...this.modelLoading.loadedTCModels.keys(),
-    ]);
-    for (const modelId of allModelIds) {
+    for (const modelId of this.modelLoading.federatedLoadedModels) {
       const name = this.resolveTrimbleFileName(modelId);
       const classification = this.modelClassification.getViewerClassification(projectId, modelId, name);
       if (classification !== 'reference') continue;
@@ -1268,10 +1263,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Load assemblies/work packages + seed data. After the seed merges,
     // EAGERLY re-key its numeric-era ids to GUID composites via the model's
-    // full {entityId, guid} map (§8.3): the seed on disk stays numeric until
-    // the FAB-563 decommission regenerates it, so this re-runs on every load -
-    // which also makes migrations survive page reloads. The lazy
-    // selection-report path remains as fallback for anything not yet indexed.
+    // full {entityId, guid} map (§8.3). The seed stays numeric-keyed on disk
+    // BY DESIGN (FAB-563 decision: the dual-identity contract keeps those ids
+    // permanently valid, and the seed is a D7 prototyping artifact) - so this
+    // re-runs on every load, which also makes migrations survive reloads. The
+    // lazy selection-report path remains as fallback for anything not yet
+    // indexed.
     void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, name).then(async () => {
       const aliases = await this.federatedViewerPort.getLegacyAliases(modelId);
       if (aliases.length === 0) return;
