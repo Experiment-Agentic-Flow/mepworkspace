@@ -912,13 +912,10 @@ export class BomPanelComponent implements OnInit, OnDestroy {
     const idsForViewer = this.viewerIntegration.resolveToViewerIds(elementIds);
 
     this.assemblyFacade.setSelectedElements(idsForViewer);
-    this.viewerIntegration.isProgrammaticSelection.set(true);
-    try {
+    await this.viewerIntegration.runProgrammaticSelection(async () => {
       await this.viewerIntegration.selectElementsInViewer(idsForViewer);
       await new Promise((resolve) => setTimeout(resolve, 150));
-    } finally {
-      this.viewerIntegration.isProgrammaticSelection.set(false);
-    }
+    });
 
     this.itemsHighlighted.emit(idsForViewer);
   }

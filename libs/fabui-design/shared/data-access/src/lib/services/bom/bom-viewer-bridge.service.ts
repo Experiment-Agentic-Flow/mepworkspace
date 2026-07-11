@@ -91,12 +91,9 @@ export class BomViewerBridgeService {
       const idsForViewer = this.viewerIntegration.resolveToViewerIds(elementIds);
 
       this.assemblyFacade.setSelectedElements(idsForViewer);
-      this.viewerIntegration.isProgrammaticSelection.set(true);
-      try {
-        await this.viewerIntegration.selectElementsInViewer(idsForViewer);
-      } finally {
-        this.viewerIntegration.isProgrammaticSelection.set(false);
-      }
+      await this.viewerIntegration.runProgrammaticSelection(() =>
+        this.viewerIntegration.selectElementsInViewer(idsForViewer)
+      );
     } finally {
       const current = this.bomState.viewerSelectRequest();
       if (current?.timestamp === requestTimestamp) {
