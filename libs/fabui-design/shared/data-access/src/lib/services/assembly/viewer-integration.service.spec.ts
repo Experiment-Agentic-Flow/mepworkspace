@@ -335,6 +335,61 @@ describe('ViewerIntegrationService', () => {
       });
     });
 
+    describe('programmatic-selection guard (ref-counted, review C1)', () => {
+      it('stays raised until the LAST overlapping operation settles', async () => {
+        jest.useFakeTimers();
+        try {
+          // Two guarded ops overlap: a 500ms one and a 150ms one.
+          const outer = service.runProgrammaticSelection(
+            () => new Promise<void>((resolve) => setTimeout(resolve, 500))
+          );
+          const inner = service.runProgrammaticSelection(
+            () => new Promise<void>((resolve) => setTimeout(resolve, 150))
+          );
+          expect(service.isProgrammaticSelection()).toBe(true);
+
+          // Inner (150ms) settles first — the guard must remain up (a boolean
+          // flag would have been cleared here, leaking the outer op's echo).
+          await jest.advanceTimersByTimeAsync(150);
+          await inner;
+          expect(service.isProgrammaticSelection()).toBe(true);
+
+          // Only once the outer op settles does the guard drop.
+          await jest.advanceTimersByTimeAsync(350);
+          await outer;
+          expect(service.isProgrammaticSelection()).toBe(false);
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+
+      it('lowers the guard even when the block throws', async () => {
+        await expect(
+          service.runProgrammaticSelection(() => {
+            throw new Error('boom');
+          })
+        ).rejects.toThrow('boom');
+        expect(service.isProgrammaticSelection()).toBe(false);
+      });
+    });
+
+    describe('selectAndZoomToElements (review C2)', () => {
+      beforeEach(() => jest.useFakeTimers());
+      afterEach(() => jest.useRealTimers());
+
+      it('sends the selection exactly once (no unguarded pre-select)', async () => {
+        const pending = service.selectAndZoomToElements(guidIds);
+        await jest.runAllTimersAsync();
+        await pending;
+
+        // zoomToElements is the single send; a separate pre-select would have
+        // made this 2 and leaked an echo outside the guard.
+        expect(bridge.setSelection).toHaveBeenCalledTimes(1);
+        expect(bridge.setSelection).toHaveBeenCalledWith(guidIds);
+        expect(service.isProgrammaticSelection()).toBe(false);
+      });
+    });
+
     describe('colorization', () => {
       it('colorizeElements routes composite ids and the material to the bridge', async () => {
         await service.colorizeElements(guidIds, '#ff0000');

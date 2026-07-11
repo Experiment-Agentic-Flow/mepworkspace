@@ -5,7 +5,7 @@
  * This service bridges viewer events (selection, highlighting) with the assembly facade.
  */
 
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
 import { revitUniqueIdToIfcGuid } from '@hcworkspace/fabui-design/shared/util';
 import { AssemblyFacade } from '../../+state/assembly/assembly.facade';
 import {
@@ -96,12 +96,36 @@ export class ViewerIntegrationService {
   private silentFilterHiddenIds = new Set<string>();
 
   /**
-   * True while a programmatic selection (e.g. assembly highlight) is in progress.
-   * External consumers (viewer-3d.component) should ignore viewer selection events
-   * while this flag is set to avoid a re-entrancy loop where the selection event
-   * triggers another selection call.
+   * Ref-count of in-flight programmatic selections. A plain boolean broke when
+   * two guarded operations overlapped (or nested): the first to finish cleared
+   * the flag while the second was still settling, leaking an unsuppressed echo.
+   * Counting keeps the guard raised until EVERY operation has settled.
    */
-  readonly isProgrammaticSelection = signal(false);
+  private programmaticSelectionDepth = signal(0);
+
+  /**
+   * True while any programmatic selection (e.g. assembly highlight, BOM→3D
+   * select) is in progress. External consumers (viewer-3d.component) ignore
+   * viewer selection events while this is true to avoid a re-entrancy loop
+   * where the echoed selection event triggers another selection call.
+   * Raise/lower it only through {@link runProgrammaticSelection}.
+   */
+  readonly isProgrammaticSelection = computed(() => this.programmaticSelectionDepth() > 0);
+
+  /**
+   * Run a programmatic selection under the re-entrancy guard. The guard is
+   * ref-counted, so nested or overlapping calls each hold it until their own
+   * block (including any settle delay awaited inside) completes — unlike the
+   * former boolean, which an inner/earlier op could clear too soon.
+   */
+  async runProgrammaticSelection<T>(block: () => Promise<T> | T): Promise<T> {
+    this.programmaticSelectionDepth.update((d) => d + 1);
+    try {
+      return await block();
+    } finally {
+      this.programmaticSelectionDepth.update((d) => Math.max(0, d - 1));
+    }
+  }
 
   /**
    * "Ghost unassigned" appearance preference (Appearance tab toggle, default
@@ -2279,16 +2303,13 @@ export class ViewerIntegrationService {
     // never in modelGroups). The settle delay keeps the programmatic flag up
     // until the echoed selection-changed event has been suppressed.
     if (!viewer && this.federatedBridge) {
-      this.isProgrammaticSelection.set(true);
-      try {
+      await this.runProgrammaticSelection(async () => {
         const resolved = this.resolveToViewerIds(elementIds);
-        this.federatedBridge.setSelection(resolved);
+        this.federatedBridge!.setSelection(resolved);
         this.assemblyFacade.setSelectedElements(resolved);
-        this.federatedBridge.fitToSelection();
+        this.federatedBridge!.fitToSelection();
         await new Promise<void>((resolve) => setTimeout(resolve, 300));
-      } finally {
-        this.isProgrammaticSelection.set(false);
-      }
+      });
       return;
     }
 
@@ -2453,7 +2474,9 @@ export class ViewerIntegrationService {
    */
   async selectAndZoomToElements(elementIds: string[]): Promise<void> {
     if (!elementIds.length) return;
-    await this.selectElementsInViewer(elementIds);
+    // zoomToElements already selects the entities and mirrors app state under
+    // the programmatic-selection guard before fitting the camera. A separate
+    // select here only double-sent the selection and leaked an unguarded echo.
     await this.zoomToElements(elementIds);
   }
 
@@ -2507,27 +2530,25 @@ export class ViewerIntegrationService {
   async highlightAssembly(assembly: IFabItem): Promise<void> {
     if (!assembly.itemIds || assembly.itemIds.length === 0) return;
 
-    // Set the programmatic selection flag so the echoed viewer selection event
-    // is suppressed. Without this, the echo would re-enter the selection
-    // handler, which may filter/re-select, creating a loop that clears the
-    // selection.
-    this.isProgrammaticSelection.set(true);
-    try {
-      const selected = await this.selectElementsInViewer(assembly.itemIds);
+    // Run under the re-entrancy guard so the echoed viewer selection event is
+    // suppressed. Without this, the echo would re-enter the selection handler,
+    // which may filter/re-select, creating a loop that clears the selection.
+    // The guard is ref-counted, so the nested zoomToElements call (tarball
+    // path) no longer clears it early.
+    await this.runProgrammaticSelection(async () => {
+      await this.selectElementsInViewer(assembly.itemIds!);
 
       // Zoom the camera to fit the selected assembly elements
       if (this.federatedBridge) {
         this.federatedBridge.fitToSelection();
       } else {
-        await this.zoomToElements(assembly.itemIds);
+        await this.zoomToElements(assembly.itemIds!);
       }
 
       // Allow a small delay for the viewer to process the selection before
       // re-enabling event handling (viewer events fire asynchronously).
       await new Promise((resolve) => setTimeout(resolve, 500));
-    } finally {
-      this.isProgrammaticSelection.set(false);
-    }
+    });
   }
 
   /**
