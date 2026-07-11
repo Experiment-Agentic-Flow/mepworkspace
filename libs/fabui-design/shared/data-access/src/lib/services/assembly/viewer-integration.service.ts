@@ -103,6 +103,14 @@ export class ViewerIntegrationService {
    */
   readonly isProgrammaticSelection = signal(false);
 
+  /**
+   * "Ghost unassigned" appearance preference (Appearance tab toggle, default
+   * off). When on, color-by modes dim the unassigned remainder; when off, only
+   * focus/silent-filter states dim it. Read by the color-by apply paths and by
+   * {@link ViewerStateMachineService.applyVisualRules}.
+   */
+  readonly ghostUnassigned = signal<boolean>(false);
+
   // Current model ID
   private currentModelId = signal<string>('');
 

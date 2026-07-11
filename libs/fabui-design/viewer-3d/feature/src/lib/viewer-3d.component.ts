@@ -291,6 +291,22 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         });
       }
     });
+
+    // Re-apply the active color-by when the "ghost unassigned" appearance
+    // toggle flips so the change shows immediately. The Appearance tab runs in
+    // the Default state (the tab-sync exits assembly/WP modes for non-list
+    // tabs), so the explicit color path is the one in effect; focus states
+    // force ghosting regardless and must not be disturbed here.
+    effect(() => {
+      this.viewerIntegration.ghostUnassigned();
+      untracked(() => {
+        if (!this.modelLoading.hasLoadedModel()) return;
+        if (this.viewerStateMachine.silentFilterActive()) return;
+        const mode = this.modelPanel?.colorByMode() ?? 'default';
+        if (mode === 'default') return;
+        void this.onColorByModeChanged(mode);
+      });
+    });
   }
 
   ngOnInit(): void {
@@ -1062,16 +1078,17 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       const allElementIds = await this.viewerIntegration.getAvailableElementIds();
       const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
       const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+      const ghostUnassigned = this.viewerIntegration.ghostUnassigned();
 
       switch (mode) {
         case 'default':
           await this.viewerIntegration.clearAllColors();
           break;
         case 'assemblies':
-          await this.viewerIntegration.colorizeByAssemblies(assemblies, allElementIds);
+          await this.viewerIntegration.colorizeByAssemblies(assemblies, allElementIds, undefined, ghostUnassigned);
           break;
         case 'workPackages':
-          await this.viewerIntegration.colorizeByWorkPackages(workPackages, assemblies, allElementIds);
+          await this.viewerIntegration.colorizeByWorkPackages(workPackages, assemblies, allElementIds, ghostUnassigned);
           break;
         case 'status':
           await this.viewerIntegration.colorizeByStatus(assemblies, allElementIds);
