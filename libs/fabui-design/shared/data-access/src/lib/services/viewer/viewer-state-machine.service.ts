@@ -862,6 +862,8 @@ export class ViewerStateMachineService {
         ghostUnassigned?: boolean
       ): Promise<void>;
       colorizeByStatus(assemblies: IFabItem[], allElementIds: string[]): Promise<void>;
+      /** "Ghost unassigned" appearance preference (Appearance tab toggle). */
+      ghostUnassigned(): boolean;
       colorizeElements(elementIds: string[], color: string, opacity?: number): Promise<void>;
       setElementsGhosted(elementIds: string[]): Promise<void>;
       applyFilter(visibleElementIds: string[], allElementIds?: string[]): Promise<void>;
@@ -916,13 +918,13 @@ export class ViewerStateMachineService {
     // because colorizeByAssemblies ghosts unassigned parts (which must stay full brightness
     // in creation mode).
     const colorHandledByTransparencyRule = config.transparencyRule && effectiveColor !== 'default';
-    // Only ghost the unassigned remainder in focus/silent-filter states, where
-    // dimming everything outside the focused set is the intent. Plain
-    // AssemblyMode / WorkPackageMode color the assigned elements but leave the
-    // rest at full opacity (matches the pre-federated behavior; ghosting the
-    // whole-model remainder there was an unintended side effect of enabling
-    // element enumeration).
-    const ghostUnassigned = config.silentFilter;
+    // Ghost the unassigned remainder in focus/silent-filter states (where
+    // dimming everything outside the focused set is the intent) OR when the
+    // user has enabled the "ghost unassigned" appearance toggle. Plain
+    // AssemblyMode / WorkPackageMode otherwise leave the rest at full opacity
+    // (ghosting the whole-model remainder there was an unintended side effect
+    // of enabling element enumeration).
+    const ghostUnassigned = config.silentFilter || viewer.ghostUnassigned();
     if (!colorHandledByTransparencyRule) {
       switch (effectiveColor) {
         case 'assemblies': {

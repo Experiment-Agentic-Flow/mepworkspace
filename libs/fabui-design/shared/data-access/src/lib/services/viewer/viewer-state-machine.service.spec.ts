@@ -649,6 +649,7 @@ describe('ViewerStateMachineService', () => {
         colorizeByAssemblies: jest.fn().mockResolvedValue(undefined),
         colorizeByWorkPackages: jest.fn().mockResolvedValue(undefined),
         colorizeByStatus: jest.fn().mockResolvedValue(undefined),
+        ghostUnassigned: jest.fn().mockReturnValue(false),
         colorizeElements: jest.fn().mockResolvedValue(undefined),
         setElementsGhosted: jest.fn().mockResolvedValue(undefined),
         applyFilter: jest.fn().mockResolvedValue(undefined),
@@ -739,6 +740,16 @@ describe('ViewerStateMachineService', () => {
       await service.applyVisualRules(viewer, assemblies, []);
 
       expect(viewer.colorizeByAssemblies).toHaveBeenCalledWith(assemblies, ['a', 'b', 'c', 'd', 'e'], undefined, false);
+    });
+
+    it('ghosts the unassigned remainder in AssemblyMode when the ghost-unassigned toggle is on', async () => {
+      service.enterAssemblyMode();
+
+      const viewer = makeViewer();
+      viewer.ghostUnassigned.mockReturnValue(true);
+      await service.applyVisualRules(viewer, assemblies, []);
+
+      expect(viewer.colorizeByAssemblies).toHaveBeenCalledWith(assemblies, ['a', 'b', 'c', 'd', 'e'], undefined, true);
     });
 
     it('ghosts the unassigned remainder in WorkPackageFocus (silent-filter state)', async () => {
