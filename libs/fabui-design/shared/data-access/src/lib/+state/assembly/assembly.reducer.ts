@@ -6,6 +6,7 @@
  */
 
 import { createReducer, on } from '@ngrx/store';
+import { buildElementIdAliasMap, remapElementIdArray } from '@hcworkspace/fabui-design/shared/util';
 import { IFabItem, AssemblyPreview, AssemblySuggestion } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 
@@ -190,8 +191,11 @@ function remapItemTreeIds(items: IFabItem[], aliasMap: Map<string, string>): IFa
     let updated = item;
 
     const itemIds = item.itemIds;
-    if (itemIds?.some((id) => aliasMap.has(id))) {
-      updated = { ...updated, itemIds: itemIds.map((id) => aliasMap.get(id) ?? id) };
+    if (itemIds) {
+      const nextItemIds = remapElementIdArray(itemIds, aliasMap);
+      if (nextItemIds !== itemIds) {
+        updated = { ...updated, itemIds: nextItemIds };
+      }
     }
 
     if (item.children && item.children.length > 0) {
@@ -1031,15 +1035,13 @@ export const assemblyReducer = createReducer(
   // element ids move together so membership joins stay consistent.
   on(AssemblyActions.remapElementIds, (state, { aliases }) => {
     if (aliases.length === 0) return state;
-    const aliasMap = new Map(aliases.map(({ from, to }) => [from, to]));
+    const aliasMap = buildElementIdAliasMap(aliases);
 
     const modelItems = remapItemTreeIds(state.modelItems, aliasMap);
     const assemblyMap = remapItemRecordIds(state.assemblyMap, aliasMap);
     const workPackageMap = remapItemRecordIds(state.workPackageMap, aliasMap);
-    const selectionChanged = state.selectedElementIds.some((id) => aliasMap.has(id));
-    const selectedElementIds = selectionChanged
-      ? state.selectedElementIds.map((id) => aliasMap.get(id) ?? id)
-      : state.selectedElementIds;
+    const selectedElementIds = remapElementIdArray(state.selectedElementIds, aliasMap);
+    const selectionChanged = selectedElementIds !== state.selectedElementIds;
 
     if (
       modelItems === state.modelItems &&
