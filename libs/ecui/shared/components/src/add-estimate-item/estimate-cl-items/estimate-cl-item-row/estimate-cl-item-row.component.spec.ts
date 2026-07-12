@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, SimpleChange } from '@angular/core';
 import { BrowserListItem, CostDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -173,4 +173,30 @@ describe('EstimateClItemRowComponent', () => {
       expect(component.iconNames.length).toBe(0);
     });
   });
+
+  describe('ngOnChanges', () => {
+    it('should update defaultTabIndex when "disabled" gets changed to true', () => {
+      component.defaultTabIndex = '0';
+      component.disabled = true;
+      const changes = { disabled: new SimpleChange(!component.disabled, component.disabled, false)};
+      component.ngOnChanges(changes);
+      expect(component.defaultTabIndex).toBe('-1');
+    });  
+
+    it('should update defaultTabIndex when "disabled" gets changed to false', () => {
+      component.defaultTabIndex = '-1';
+      component.disabled = false;
+      const changes = { disabled: new SimpleChange(!component.disabled, component.disabled, false)};
+      component.ngOnChanges(changes);
+      expect(component.defaultTabIndex).toBe('0');
+    }); 
+
+    it('should not update defaultTabIndex when something other thab "disabled" gets changed', () => {
+      component.defaultTabIndex = '0';
+      component.disabled = true;
+      const changes = { not_disabled: new SimpleChange(!component.disabled, component.disabled, false)};
+      component.ngOnChanges(changes);
+      expect(component.defaultTabIndex).toBe('0');
+    });  
+  });    
 });

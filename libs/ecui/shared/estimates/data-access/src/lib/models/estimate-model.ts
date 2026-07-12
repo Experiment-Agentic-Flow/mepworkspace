@@ -103,14 +103,14 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
         const assemblyMember = members[index];
         const memberItemDto = this.assemblyMembersResolved[index];
 
-        // TODO: Find out why memberItemDto can be undefined
+        // the memberItemDto can be undefined to indicate the user skipped resolving that member
         if (memberItemDto) {
           const estimateItemMember = new EstimateItem(estimate, '');
           estimateItemMember.fromDto(memberItemDto);
           
           if (assemblyMember.memberType === AssemblyMemberType.Item) {
-          //rewriting member description, since assemblyMember.description contains the updated value
-          estimateItemMember.description = assemblyMember.description;
+            //rewriting member description, since assemblyMember.description contains the updated value
+            estimateItemMember.description = assemblyMember.description;
           }
 
           estimateItemMember.estimateId = estimate.id;
@@ -204,16 +204,18 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 
     estimateTakeoffItem.costLibraryId = costLibraryId;
     if (browserListItem.isAssembly) {
-      const assemblyDto = takeoffItem.dto as AssemblyDto;
-      const members = assemblyDto.members ?? [];
-      members.forEach((member) => {
+      const members = estimateTakeoffItem.getAssemblyMembers();
+      estimateTakeoffItem.assemblyMembersResolved =[...members.map((member) => undefined)];
+      members.forEach((member, index) => {
         if (member.items && member.items.length > 0) {
           let itemDto = costLibraryItemLookup(member.items[0].itemId);
           if (!itemDto) {
             itemDto = costLibraryItemLookup(member.items[0].itemId, true); // true - cost library item got deleted in CL items page (source)
           } 
 
-          estimateTakeoffItem.assemblyMembersResolved.push(itemDto);
+          if (itemDto) {
+            estimateTakeoffItem.assemblyMembersResolved[index] = itemDto;
+          }
         }
       });
     }
