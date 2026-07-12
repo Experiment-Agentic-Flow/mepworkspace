@@ -9,6 +9,7 @@ import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/
 import {
   loadFab3DRemote,
   Viewer3DDataAccessConfig,
+  Viewer3DFacade,
   Viewer3DService,
 } from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -23,6 +24,7 @@ describe('Viewer3DComponent', () => {
   let component: Viewer3DComponent;
   let mockAuthFacade: MepAuthenticateFacade;
   let mockViewerService: Viewer3DService;
+  let mockViewer3DFacade: Viewer3DFacade;
   let mockConfig: Viewer3DDataAccessConfig;
 
   const initComponent = () => {
@@ -39,6 +41,8 @@ describe('Viewer3DComponent', () => {
       detach: jest.fn(),
       whenReady: jest.fn().mockResolvedValue(undefined),
       initialize: jest.fn(),
+    });
+    mockViewer3DFacade = MockService(Viewer3DFacade, {
       loadModel: jest.fn(),
     });
     mockConfig = MockService(Viewer3DDataAccessConfig, {
@@ -54,6 +58,7 @@ describe('Viewer3DComponent', () => {
         { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
         { provide: Viewer3DDataAccessConfig, useValue: mockConfig },
         { provide: Viewer3DService, useValue: mockViewerService },
+        { provide: Viewer3DFacade, useValue: mockViewer3DFacade },
       ],
     }).compileComponents();
   });
@@ -119,14 +124,14 @@ describe('Viewer3DComponent', () => {
       });
     });
 
-    it('should call viewerService.loadModel with hardcoded model ids', async () => {
+    it('should load the hardcoded model ids through the Viewer3DFacade (NgRx command path)', async () => {
       // Act
       initComponent();
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      // Assert
-      expect(mockViewerService.loadModel).toHaveBeenCalledWith('Qmb6_PsR2PM');
-      expect(mockViewerService.loadModel).toHaveBeenCalledWith('QvnKt7Ps8xY');
+      // Assert — commands go through the facade, not the service directly.
+      expect(mockViewer3DFacade.loadModel).toHaveBeenCalledWith('Qmb6_PsR2PM');
+      expect(mockViewer3DFacade.loadModel).toHaveBeenCalledWith('QvnKt7Ps8xY');
     });
 
     it('should set status to error when loadFab3DRemote rejects', async () => {
@@ -305,7 +310,7 @@ describe('Viewer3DComponent', () => {
 
       // Assert — the dead mount's load() chain must not command the controller
       expect(mockViewerService.initialize).not.toHaveBeenCalled();
-      expect(mockViewerService.loadModel).not.toHaveBeenCalled();
+      expect(mockViewer3DFacade.loadModel).not.toHaveBeenCalled();
     });
   });
 
