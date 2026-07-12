@@ -3273,11 +3273,6 @@ export class ViewerIntegrationService {
 
         const createdDate = properties.createdDate || properties.createdAt || properties.dateCreated || undefined;
 
-        const MOCK_MATERIALS = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Aluminum', 'PVC', 'Alloy'];
-        const matCount = 1 + Math.floor(Math.random() * 2);
-        const shuffled = [...MOCK_MATERIALS].sort(() => Math.random() - 0.5);
-        const materials = shuffled.slice(0, matCount);
-
         const assembly: IFabItem = {
           fabItemType: 'assembly',
           id: `${modelId}::${String(assemblyId)}`,
@@ -3289,7 +3284,6 @@ export class ViewerIntegrationService {
             ready: ready,
             assemblyStatus: status as any,
           },
-          materials,
           workPackageId: workPackageId ? String(workPackageId) : undefined,
           createdBy: createdBy ? String(createdBy) : undefined,
           createdDate: createdDate ? new Date(createdDate) : undefined,
