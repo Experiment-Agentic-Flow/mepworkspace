@@ -187,21 +187,6 @@ export const remapElementIds = createAction(
 );
 
 // ============================================
-// ASSEMBLY VISUALIZATION
-// ============================================
-
-export const highlightAssembly = createAction(
-  '[Assembly] Highlight Assembly',
-  props<{ assemblyId: string; color?: string }>()
-);
-
-export const clearHighlight = createAction('[Assembly] Clear Highlight');
-
-export const isolateAssembly = createAction('[Assembly] Isolate Assembly', props<{ assemblyId: string }>());
-
-export const showAllAssemblies = createAction('[Assembly] Show All Assemblies');
-
-// ============================================
 // ASSEMBLY VIEW MODE
 // ============================================
 

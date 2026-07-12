@@ -37,11 +37,6 @@ export interface AssemblyState {
   panelType: AssemblyActions.AssemblyPanelType;
   pendingAssemblyName: string;
 
-  // Visualization
-  highlightedAssemblyId: string | null;
-  highlightColor: string | null;
-  isolatedAssemblyId: string | null;
-
   // Loading states
   loading: boolean;
   workPackageLoading: boolean;
@@ -74,10 +69,6 @@ export const initialAssemblyState: AssemblyState = {
   viewMode: 'tree',
   panelType: 'none',
   pendingAssemblyName: '',
-
-  highlightedAssemblyId: null,
-  highlightColor: null,
-  isolatedAssemblyId: null,
 
   loading: false,
   workPackageLoading: false,
@@ -466,9 +457,6 @@ export const assemblyReducer = createReducer(
       modelItems,
       assemblyMap,
       activeAssemblyId: state.activeAssemblyId === previousId ? assembly.id : state.activeAssemblyId,
-      highlightedAssemblyId:
-        state.highlightedAssemblyId === previousId ? assembly.id : state.highlightedAssemblyId,
-      isolatedAssemblyId: state.isolatedAssemblyId === previousId ? assembly.id : state.isolatedAssemblyId,
       loading: false,
       error: null,
     };
@@ -553,31 +541,6 @@ export const assemblyReducer = createReducer(
   on(AssemblyActions.clearSuggestedAssemblies, (state) => ({
     ...state,
     suggestions: [],
-  })),
-
-  // ----------------------------------------
-  // VISUALIZATION
-  // ----------------------------------------
-  on(AssemblyActions.highlightAssembly, (state, { assemblyId, color }) => ({
-    ...state,
-    highlightedAssemblyId: assemblyId,
-    highlightColor: color || null,
-  })),
-
-  on(AssemblyActions.clearHighlight, (state) => ({
-    ...state,
-    highlightedAssemblyId: null,
-    highlightColor: null,
-  })),
-
-  on(AssemblyActions.isolateAssembly, (state, { assemblyId }) => ({
-    ...state,
-    isolatedAssemblyId: assemblyId,
-  })),
-
-  on(AssemblyActions.showAllAssemblies, (state) => ({
-    ...state,
-    isolatedAssemblyId: null,
   })),
 
   // ----------------------------------------

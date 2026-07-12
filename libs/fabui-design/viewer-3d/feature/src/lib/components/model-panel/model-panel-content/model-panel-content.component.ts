@@ -1144,14 +1144,6 @@ export class ModelPanelContentComponent {
   }
 
   /**
-   * Show all assemblies
-   */
-  onShowAllAssemblies(): void {
-    this.assemblyFacade.showAllAssemblies();
-    this.assemblyFacade.clearHighlight();
-  }
-
-  /**
    * Handle assembly create request
    */
   onAssemblyCreateRequest(_request: AssemblyCreateRequest): void {

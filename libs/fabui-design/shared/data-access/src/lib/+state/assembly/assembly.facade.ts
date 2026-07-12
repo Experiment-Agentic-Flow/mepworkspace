@@ -63,11 +63,6 @@ export class AssemblyFacade {
   public readonly panelType$: Observable<AssemblyActions.AssemblyPanelType>;
   public readonly pendingAssemblyName$: Observable<string>;
 
-  // Visualization
-  public readonly highlightedAssemblyId$: Observable<string | null>;
-  public readonly highlightColor$: Observable<string | null>;
-  public readonly isolatedAssemblyId$: Observable<string | null>;
-
   // Loading & Errors
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<string | null>;
@@ -134,10 +129,6 @@ export class AssemblyFacade {
     this.viewMode$ = this.store.pipe(select(assemblyQuery.selectViewMode));
     this.panelType$ = this.store.pipe(select(assemblyQuery.selectPanelType));
     this.pendingAssemblyName$ = this.store.pipe(select(assemblyQuery.selectPendingAssemblyName));
-
-    this.highlightedAssemblyId$ = this.store.pipe(select(assemblyQuery.selectHighlightedAssemblyId));
-    this.highlightColor$ = this.store.pipe(select(assemblyQuery.selectHighlightColor));
-    this.isolatedAssemblyId$ = this.store.pipe(select(assemblyQuery.selectIsolatedAssemblyId));
 
     this.loading$ = this.store.pipe(select(assemblyQuery.selectLoading));
     this.error$ = this.store.pipe(select(assemblyQuery.selectError));
@@ -316,26 +307,6 @@ export class AssemblyFacade {
 
   public clearSuggestedAssemblies(): void {
     this.store.dispatch(AssemblyActions.clearSuggestedAssemblies());
-  }
-
-  // ============================================
-  // VISUALIZATION
-  // ============================================
-
-  public highlightAssembly(assemblyId: string, color?: string): void {
-    this.store.dispatch(AssemblyActions.highlightAssembly({ assemblyId, color }));
-  }
-
-  public clearHighlight(): void {
-    this.store.dispatch(AssemblyActions.clearHighlight());
-  }
-
-  public isolateAssembly(assemblyId: string): void {
-    this.store.dispatch(AssemblyActions.isolateAssembly({ assemblyId }));
-  }
-
-  public showAllAssemblies(): void {
-    this.store.dispatch(AssemblyActions.showAllAssemblies());
   }
 
   // ============================================
