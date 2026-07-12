@@ -3,6 +3,7 @@ export * from './lib/helpers/format-helpers';
 export * from './lib/helpers/modus-event-helpers';
 export * from './lib/helpers/environment-mode.helper';
 export * from './lib/helpers/revit-unique-id.helpers';
+export * from './lib/helpers/element-id-remap.helpers';
 export * from './lib/services/theme.service';
 export * from './lib/services/icon-mode.service';
 export * from './lib/services/feature-visibility.service';

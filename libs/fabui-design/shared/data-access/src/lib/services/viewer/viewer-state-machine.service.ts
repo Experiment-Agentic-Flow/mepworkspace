@@ -12,6 +12,11 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import {
+  buildElementIdAliasMap,
+  ElementIdAlias,
+  remapElementIdArray,
+} from '@hcworkspace/fabui-design/shared/util';
+import {
   ViewerState,
   ViewerStateContext,
   ViewerStateConfig,
@@ -443,9 +448,9 @@ export class ViewerStateMachineService {
    * legacy-numeric -> GUID aliases, so an ALREADY-ACTIVE creation/focus mode
    * keeps filtering the click that carries the GUID identity.
    */
-  remapElementIds(aliases: { from: string; to: string }[]): void {
+  remapElementIds(aliases: ElementIdAlias[]): void {
     if (aliases.length === 0) return;
-    const aliasMap = new Map(aliases.map(({ from, to }) => [from, to]));
+    const aliasMap = buildElementIdAliasMap(aliases);
 
     const remapSet = (set: Set<string>): void => {
       for (const [from, to] of aliasMap) {
@@ -456,7 +461,7 @@ export class ViewerStateMachineService {
     remapSet(this.focusedElementIdSet);
 
     for (const [key, ids] of [...this.assemblyExpansionMap]) {
-      const nextIds = ids.some((id) => aliasMap.has(id)) ? ids.map((id) => aliasMap.get(id) ?? id) : ids;
+      const nextIds = remapElementIdArray(ids, aliasMap);
       const nextKey = aliasMap.get(key);
       if (nextKey !== undefined) this.assemblyExpansionMap.delete(key);
       this.assemblyExpansionMap.set(nextKey ?? key, nextIds);
