@@ -62,6 +62,7 @@ import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structu
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ViewPortHelper } from './viewport-helper';
 
 // TODO:  This AddEstimateItemComponent component is not really named correctly.
 //        It does not "add" EstimateItems.
@@ -262,6 +263,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   private takeoffResolveList: {takeoffItem: AddEstimateTakeoffItem, pickAssemblyMembers: {takeoffItem: AddEstimateTakeoffItem, memberIndex: number, memberType: AssemblyMemberType}[]}[] = [];
   private takeoffResolveListIndex = 0;
 
+  //private assemblyResolver: AssemblyResolver;
+
   protected maxCharItemsOrAssemblies: string = "";
   public itemCodeStyleWidth: number;
   private selectedTakeoffItemIndex = -1;
@@ -297,7 +300,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   // destroyed view (the forkJoin is not torn down by takeUntil and can resolve
   // after the dialog is closed).
   private viewDestroyed = false;
-  private scrollPollIntervalId: ReturnType<typeof setInterval> | undefined;
+  //private scrollPollIntervalId: ReturnType<typeof setInterval> | undefined;
+  private viewPortHelper: ViewPortHelper;
 
   constructor(
     private costLibraryService: CostLibraryService,
@@ -341,6 +345,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
         this.initializeSelectionToItemId(select.initializeToItemId);
       }
     });
+
+    // this.assemblyResolver = new AssemblyResolver((resolvedItems) => {
+    //   this.takeoffList = [...this.takeoffList, ...resolvedItems];
+    //   this.refreshView();
+    // });    
   }
 
   public ngOnInit() {
@@ -386,8 +395,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   public ngOnDestroy() {
+    this.viewPortHelper?.clearScrollPollInterval();
     this.viewDestroyed = true;
-    this.clearScrollPollInterval();
     this.unsubscribe.next();
     this.unsubscribe.complete();
     if (this.translationLanguageChanged) {
@@ -396,6 +405,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   public ngAfterViewInit() {
+    this.viewPortHelper = new ViewPortHelper(this.viewPort);
+
     // in the rare case that we want to initialize selection to an itemId and the item is scrolled off the list, we want
     // to scroll the list tpo bring it into view.  But we can't do that until the view is actually available.  
     // So ngAfterViewInit is part of our things-to-wait-for.
@@ -1419,7 +1430,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
     this.takeoffResolveListIndex = 0;
 
     for (const item of items) {
-      const takeoffItem: AddEstimateTakeoffItem = this.createFromBrowserListItem(item, costLibraryId);
+      const takeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
+        item, 
+        costLibraryId,
+        (id: string, itemGotDeleted: boolean) => this.lookupItemByIdAndClone(id, itemGotDeleted));
       const resolveEntry = { takeoffItem: takeoffItem, pickAssemblyMembers: []};
       const specVariables = takeoffItem.getAssemblySpecVariables();
       const members = takeoffItem.getAssemblyMembers();
@@ -1886,11 +1900,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
 
       this.selectedBrowserListItems = [];
       this.previouslySelectedBrowserListItem = undefined;
-    
-      if (this.singleSelect) {
+    } else {
         this.takeoffList = [];
         this.selectedBrowserListItems = [];
-      }
     }
   }
 
@@ -2485,29 +2497,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
     this.assemblyMemberPicker.moveToPreviousMember();
   }
 
-  // borrowed this code from similar cases elsewhere
-  private scrollItemsOrAssemblyListToIndex(index: number) {
-    const intervalMilli = 500;
-    let count = 5000 / intervalMilli;
-    // Guard against stacking: each wizard step can re-trigger this, so clear any poll already running.
-    this.clearScrollPollInterval();
-    this.scrollPollIntervalId = setInterval(() => {
-      if (this.viewPort || count <= 0) {
-        this.clearScrollPollInterval();
-        if (this.viewPort)
-          this.viewPort.scrollToIndex(index ? index-1 : index, "smooth");
-        }
-        --count;
-    }, intervalMilli);
-  }
-
-  private clearScrollPollInterval() {
-    if (this.scrollPollIntervalId !== undefined) {
-      clearInterval(this.scrollPollIntervalId);
-      this.scrollPollIntervalId = undefined;
-    }
-  }
-
   private initializeSelectionToItemId(initializeToItemId: string) {
     const costLibraryItem = this.allCostLibraryItems.find((item) => item.id === initializeToItemId);
 
@@ -2537,49 +2526,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
         this.selectedBrowserListItems = [browserListItem];
         const index = this.displayedItemsOrAssemblies.indexOf(browserListItem);
         if (index >= 0) {
-          this.scrollItemsOrAssemblyListToIndex(index);
+          this.viewPortHelper.scrollToIndex(index);
         }
       }
     }
-  }
-
-  private createFromBrowserListItem(
-    browserListItem: BrowserListItem,
-    costLibraryId: string,
-  ): AddEstimateTakeoffItem {
-    let takeoffItem = new AddEstimateTakeoffItem();
-    takeoffItem.loadFromBrowserListItem(browserListItem);
-
-    //deep clone the Takeoff item
-    takeoffItem = cloneDeep(takeoffItem);
-
-    takeoffItem.costLibraryId = costLibraryId;
-    if (takeoffItem.isAssembly) {
-      const members = takeoffItem.getAssemblyMembers();
-      takeoffItem.assemblyMembersResolved =[...members.map((member) => undefined)];
-      members.forEach((member, index) => {
-        if (member.items && member.items.length > 0) {
-          if (member.memberType === AssemblyMemberType.Item || member.memberType === AssemblyMemberType.PickItem || member.memberType === AssemblyMemberType.PickList) {
-            let itemId = member.items[0].itemId;
-            let itemDto: ItemDto;
-            if (itemId) {
-              itemDto = this.lookupItemByIdAndClone(member.items[0].itemId, false);
-              if ( ! itemDto) {
-                itemDto = this.lookupItemByIdAndClone(member.items[0].itemId, true); // true - cost library item got deleted in CL items page (source)
-              }
-            }
-
-            if (itemDto)
-              takeoffItem.assemblyMembersResolved[index] = itemDto;
-          }
-        }
-      });
-    } 
-
-    if (browserListItem.workBreakDownIds)
-      Object.assign(takeoffItem.workBreakDownIds, browserListItem.workBreakDownIds);
-
-    return takeoffItem;
   }
 
   /**

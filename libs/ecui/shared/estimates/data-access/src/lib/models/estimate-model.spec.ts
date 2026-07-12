@@ -306,7 +306,7 @@ describe('AddEstimateTakeoffItem', () => {
       expect(dup.assemblyMembersResolved[0]).toBe(itemDto);
     });
 
-    it('should produce empty assemblyMembersResolved when createFromBrowserListItem is called with empty member items', () => {
+    it('should produce single undefined entry to assemblyMembersResolved when createFromBrowserListItem is called with empty member items', () => {
       const itemDto = new ItemDto();
       itemDto.id = 'a';
 
@@ -329,7 +329,8 @@ describe('AddEstimateTakeoffItem', () => {
       const dup = AddEstimateTakeoffItem.createFromBrowserListItem(addEstimateTakeoffItem, '', (id: string) => itemDto);
 
       expect(dup).toBeDefined();
-      expect(dup.assemblyMembersResolved.length).toBe(0);
+      expect(dup.assemblyMembersResolved.length).toBe(1);
+      expect(dup.assemblyMembersResolved[0]).toBeUndefined();
     });
 
     it('should create BrowserListItem with empty values when created from empty WbsItemDto', () => {

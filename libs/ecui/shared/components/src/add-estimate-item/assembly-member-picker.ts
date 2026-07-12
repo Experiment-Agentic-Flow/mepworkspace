@@ -50,9 +50,6 @@ export class AssemblyMemberPicker {
 
             if (specsMatch.length && specsMatch.length === item.specifications.length) {
               takeoffItem.assemblyMembersResolved[index] = allCostLibraryItems.find((itemDto) => itemDto.id === item.itemId);
-            }
-          
-            if (specsMatch.length === item.specifications.length) {
               break;
             }
           }
@@ -238,6 +235,11 @@ export class AssemblyMemberPicker {
     
     if (currentPick.memberType !== AssemblyMemberType.Lookup) {
       let itemDto = this.allCostLibraryItems.find((item) => item.id === takeoffItemPickedId);
+      
+      if (!itemDto) {
+        itemDto = this.allCostLibraryItemsWithDeleted.find((item) => item.id === takeoffItemPickedId);
+      }
+      
       if (itemDto) {
         currentPick.takeoffItem.assemblyMembersResolved[currentPick.memberIndex] = itemDto;
       }

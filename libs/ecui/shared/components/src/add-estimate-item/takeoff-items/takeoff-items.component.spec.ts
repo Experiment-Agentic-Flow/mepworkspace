@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, ElementRef, provideZoneChangeDetection } from '@angular/core';
+import { ChangeDetectorRef, ElementRef, provideZoneChangeDetection, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -7,7 +7,6 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { StoreModule } from '@ngrx/store';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
-import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TakeoffItemsComponent } from './takeoff-items.component';
 
@@ -60,6 +59,32 @@ describe('TakeoffItemsComponent', () => {
       expect(component).toBeTruthy();
     });
   });
+
+  describe('ngOnChanges', () => {
+    it('should update defaultTabIndex when "disabled" gets changed to true', () => {
+      component.defaultTabIndex = '0';
+      component.disabled = true;
+      const changes = { disabled: new SimpleChange(!component.disabled, component.disabled, false)};
+      component.ngOnChanges(changes);
+      expect(component.defaultTabIndex).toBe('-1');
+    });  
+
+    it('should update defaultTabIndex when "disabled" gets changed to false', () => {
+      component.defaultTabIndex = '-1';
+      component.disabled = false;
+      const changes = { disabled: new SimpleChange(!component.disabled, component.disabled, false)};
+      component.ngOnChanges(changes);
+      expect(component.defaultTabIndex).toBe('0');
+    }); 
+
+    it('should not update defaultTabIndex when something other thab "disabled" gets changed', () => {
+      component.defaultTabIndex = '0';
+      component.disabled = true;
+      const changes = { not_disabled: new SimpleChange(!component.disabled, component.disabled, false)};
+      component.ngOnChanges(changes);
+      expect(component.defaultTabIndex).toBe('0');
+    });  
+  });  
 
   describe('onKeyupRemoveTakeoffItems', () => {
     it('should not emit TakeoffItemRemoveEvent if component is disabled', () => {
@@ -335,15 +360,33 @@ describe('TakeoffItemsComponent', () => {
       jest.runAllTimers();
 
       expect(component.descriptionInput).toBeUndefined();
+
+      jest.useRealTimers();
     });
   });
 
   describe('onEditIconClick', () => {
     it('should not focus Description on edit oof component is disabled', () => { 
+      jest.useFakeTimers();
+
       component.disabled = true;
       component.onEditIconClick(component.item, { key: KeyboardEventKey.Enter } as KeyboardEvent);
+      jest.runAllTimers();
+
       expect(component.item.onEditDesc).toBeFalsy();
+      jest.useRealTimers();
     });
+
+    it('focus Description on edit', () => {
+      jest.useFakeTimers();
+
+      component.onEditIconClick(component.item, { key: KeyboardEventKey.Enter } as KeyboardEvent);
+      jest.runAllTimers();
+
+      expect(component.item.onEditDesc).toBeTruthy();
+
+      jest.useRealTimers();
+    });  
 
     it('focus Description on edit', () => { // COVERAGE_ONLY
       component.onEditIconClick(undefined, undefined);
