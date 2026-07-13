@@ -1,12 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
 import {
-  LayerMetadata,
   LayerNode,
   LayerTemplate,
   LayerTemplateMetadata,
   LayerTemplateTreeToCreate,
   LayerTemplateTreeToUpdate,
-  LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
@@ -14,25 +12,23 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
-import { fetch } from '@ngrx/router-store/data-persistence';
 import { Action } from '@ngrx/store';
-import { of } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { NodeResponse } from 'trimble-connect-sdk';
 import { LayersConfig } from '../config/layersConfig';
+import { AnnotationLayersService } from '../services/annotation-layers.service';
 import { LayersOrganizerService } from '../services/layers-organizer.service';
 import * as LayersActions from './layers.actions';
 import { LayersFacade } from './layers.facade';
 
 @Injectable()
 export class LayersEffects implements OnInitEffects {
-  LAYERS_FOREST_KEY = 'MepLayersCustomerForest';
   LAYER_TEMPLATES_FOREST_KEY = 'MepLayerTemplatesCustomerForest';
-  LAYERS_TREE_KEY = 'LayersTree';
-  LAYER_TEMPLATES_TREE_KEY = 'LayerTemplatesTree';
 
   constructor(
     private actions$: Actions<LayersActions.layersActionsUnion>,
+    private annotationLayersService: AnnotationLayersService,
     private organizerService: LayersOrganizerService,
     private layersFacade: LayersFacade,
     private toastService: MepToastService,
@@ -46,309 +42,80 @@ export class LayersEffects implements OnInitEffects {
     return { type: LayersActions.layersEffectsInit.type };
   }
 
-  initializeLayersForest$ = createEffect(() =>
+  createLayer$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LayersActions.initializeLayersForest),
-      withLatestFrom(this.customerApi.customerId$),
-      fetch({
-        run: (action, customerId) => {
-          const customerLayersForestId = `${this.LAYERS_FOREST_KEY}_${customerId}_${this.layersConfig.environmentType}`;
-          return LayersActions.initializeLayersForestSuccess({ forestId: customerLayersForestId });
-        },
-        onError: (action, error) => {
-          this.toastService.error('Something went wrong. Please try again later.');
-          return LayersActions.initializeLayersForestFailure({ error });
-        },
-      })
-    )
-  );
-
-  initializeEstimateTree$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.initializeEstimateTree),
+      ofType(LayersActions.createLayer),
       withLatestFrom(this.estimatesApi.selectedEstimateId$),
-      fetch({
-        run: (action, estimateId) => {
-          const estimateTreeId = `${this.LAYERS_TREE_KEY}_${estimateId}`;
-          return LayersActions.initializeEstimateTreeSuccess({ treeId: estimateTreeId });
-        },
-        onError: (action, error) => {
-          this.toastService.error('Something went wrong. Please try again later.');
-          return LayersActions.initializeEstimateTreeFailure({ error });
-        },
-      })
-    )
-  );
-
-  initializeEstimateTreeSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.initializeEstimateTreeSuccess),
-      withLatestFrom(this.layersFacade.activeForestId$),
-      switchMap(([action, forestId]) => {
-        return of(LayersActions.checkAndCreateLayersTree({ forestId: forestId, treeId: action.treeId }));
-      })
-    )
-  );
-
-  checkAndCreateLayersTree$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.checkAndCreateLayersTree),
-      withLatestFrom(this.customerApi.customerId$),
-      switchMap(([action, customerId]) => {
-        return this.organizerService.getTree(action.forestId, action.treeId).pipe(
-          map((result) => {
-            if (result.response.ok) {
-              return LayersActions.checkAndCreateLayersTreeSuccess({
-                treeDetail: result.data,
-              });
-            }
-
-            return LayersActions.createLayerTree({
-              forestId: action.forestId,
-              treeId: action.treeId,
-              customerId: customerId,
-            });
-          }),
-          catchError((error) => {
-            if (error.errorCode === 'DELETED') {
-              return of(LayersActions.restoreLayerTree({ forestId: action.forestId, treeId: action.treeId }));
-            }
-
-            if (error.response?.status === 404) {
-              return of(
-                LayersActions.createLayerTree({
-                  forestId: action.forestId,
-                  treeId: action.treeId,
-                  customerId: customerId,
-                })
-              );
-            }
-            this.toastService.error('Something went wrong. Please try again later.');
-            return of(LayersActions.checkAndCreateLayersTreeFailure({ error }));
-          })
-        );
-      })
-    )
-  );
-
-  createLayerTree$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.createLayerTree),
-      switchMap((action) => {
-        const treeToCreate: LayerTreeToCreate = {
-          forestId: action.forestId,
-          id: action.treeId,
-          treeName: action.treeId,
-          accountPolicyClaim: action.customerId,
-        };
-
-        return this.organizerService.createTreeWithRetry(treeToCreate).pipe(
-          map((result) => {
-            if (result.response.ok) {
-              return LayersActions.createLayerTreeSuccess({
-                treeDetail: result.data,
-              });
-            }
-            return LayersActions.createLayerTreeFailure({
-              error: result.response.statusText,
-            });
-          }),
-          catchError((error) => of(LayersActions.createLayerTreeFailure({ error })))
-        );
-      })
-    )
-  );
-
-  restoreLayerTree$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.restoreLayerTree),
-      switchMap((action) => {
-        return this.organizerService.restoreTree(action.forestId, action.treeId).pipe(
-          map((tree) => {
-            if (tree) {
-              return LayersActions.restoreLayerTreeSuccess({
-                treeDetail: tree,
-              });
-            }
-
-            return LayersActions.restoreLayerTreeFailure({ error: 'Tree not found' });
-          }),
-          catchError((error) => of(LayersActions.restoreLayerTreeFailure({ error })))
-        );
-      })
-    )
-  );
-
-  createNode$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.addLayerNode),
-      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
-      switchMap(([action, forestId, treeId]) => {
-        const nodeToCreate: LayerNode = <LayerNode>{
-          forestId: forestId,
-          treeId: treeId,
-          nodeName: action.layerName,
-          metadata: <LayerMetadata>{
-            styleReferenceId: action.styleId,
-          },
-        };
-
-        return this.organizerService.createNode(nodeToCreate).pipe(
-          map((result) => {
-            if (result.response.ok) {
-              const resultNode: LayerNode = {
-                forestId: result.data.forestId,
-                treeId: result.data.treeId,
-                id: result.data.id,
-                nodeName: result.data.name ? result.data.name : result.data.id,
-                metadata: nodeToCreate.metadata,
-              };
-
-              resultNode.deleted = result.data.deleted !== undefined ? result.data.deleted : false;
-
-              return LayersActions.addLayerNodeSuccess({ node: resultNode });
-            } else {
-              const statusText = result.response.statusText;
+      switchMap(([action, estimateId]) => {
+        return this.annotationLayersService
+          .create({ name: action.layerName, estimateId, styleId: action.styleId })
+          .pipe(
+            map((layer) => LayersActions.createLayerSuccess({ layer })),
+            catchError((error) => {
               this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.addLayerNodeFailure({ error: statusText });
-            }
-          }),
-          catchError((error) => {
-            this.toastService.error('Something went wrong. Please try again later.');
-            return of(LayersActions.addLayerNodeFailure({ error }));
-          })
-        );
+              return of(LayersActions.createLayerFailure({ error }));
+            })
+          );
       })
     )
   );
 
-  editLayerNode$ = createEffect(() =>
+  editLayer$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LayersActions.editLayerNode),
-      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
-      switchMap(([action, forestId, treeId]) => {
-        const nodeToCreate: LayerNode = <LayerNode>{
-          forestId: forestId,
-          treeId: treeId,
-          id: action.layerId,
-          nodeName: action.layerName,
-          metadata: <LayerMetadata>{
-            styleReferenceId: action.styleId,
-          },
-        };
-
-        return this.organizerService.editNode(nodeToCreate).pipe(
-          map((result) => {
-            if (result.response.ok) {
-              const resultNode: LayerNode = {
-                forestId: result.data.forestId,
-                treeId: result.data.treeId,
-                id: result.data.id,
-                nodeName: result.data.name ? result.data.name : result.data.id,
-                metadata: nodeToCreate.metadata,
-              };
-              return LayersActions.editLayerNodeSuccess({ node: resultNode });
-            } else {
-              const statusText = result.response.statusText;
+      ofType(LayersActions.patchLayer),
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
+      switchMap(([action, estimateId]) => {
+        return this.annotationLayersService
+          .patch(action.layerId, estimateId, {
+            name: action.layerName,
+            // explicit null to reset styleId value per RFC 7396 - JSON Merge Patch
+            styleId: action.styleId || null,
+          })
+          .pipe(
+            map((layer) => LayersActions.patchLayerSuccess({ layer })),
+            catchError((error) => {
               this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.editLayerNodeFailure({ error: statusText });
-            }
-          }),
-          catchError((error) => {
-            this.toastService.error('Something went wrong. Please try again later.');
-            return of(LayersActions.editLayerNodeFailure({ error }));
-          })
-        );
+              return of(LayersActions.patchLayerFailure({ error }));
+            })
+          );
       })
     )
   );
 
-  bulkUpdateLayerNodesStyles$ = createEffect(() =>
+  bulkUpdateLayerStyles$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LayersActions.bulkUpdateLayerNodesStyles),
-      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$, this.layersFacade.layers$),
-      switchMap(([action, forestId, treeId, layers]) => {
+      ofType(LayersActions.bulkUpdateLayerStyles),
+      withLatestFrom(this.layersFacade.layers$, this.estimatesApi.selectedEstimateId$),
+      switchMap(([action, layers, estimateId]) => {
         const stylesMap = action.stylesMap;
-        const updatedNodes = layers
-          .filter((layer) => !!layer.metadata?.styleReferenceId)
-          .map((layer) => {
-            const styleReferenceId = layer.metadata?.styleReferenceId;
-            const newStyleId = stylesMap[styleReferenceId];
-            return {
-              ...layer,
-              metadata: <LayerMetadata>{
-                styleReferenceId: newStyleId,
-              },
-            };
-          });
+        const updates = layers
+          .filter((layer) => !!layer.styleId && stylesMap[layer.styleId])
+          .map((layer) =>
+            // TODO: Consider a batch endpoint
+            this.annotationLayersService.patch(layer.id, estimateId, { styleId: stylesMap[layer.styleId] })
+          );
 
-        if (updatedNodes.length === 0) {
-          return of(LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: [] }));
+        if (updates.length < 1) {
+          return of(LayersActions.bulkUpdateLayerStylesSuccess({ layers: [] }));
         }
 
-        return this.organizerService.bulkUpdateNodes(updatedNodes, forestId, treeId).pipe(
-          retryRequestWithIncrementalDelay(3, 300),
-          map((result) => {
-            if (result.response.ok) {
-              return LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: updatedNodes });
-            } else {
-              const statusText = result.response.statusText;
-              this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.bulkUpdateLayerNodesStylesFailure({ error: statusText });
-            }
-          }),
+        return forkJoin(updates).pipe(
+          map((updatedLayers) => LayersActions.bulkUpdateLayerStylesSuccess({ layers: updatedLayers })),
           catchError((error) => {
             this.toastService.error('Something went wrong. Please try again later.');
-            return of(LayersActions.bulkUpdateLayerNodesStylesFailure({ error }));
+            return of(LayersActions.bulkUpdateLayerStylesFailure({ error }));
           })
         );
       })
     )
   );
 
-  bulkUpdateLayerNodesStylesSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.bulkUpdateLayerNodesStylesSuccess),
-      filter((action) => action.layerNodes.length > 0),
-      map(() => LayersActions.loadLayerNodes())
-    )
-  );
-
-  checkAndCreateLayersTreeSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.checkAndCreateLayersTreeSuccess, LayersActions.createLayerTreeSuccess),
-      switchMap((action) => {
-        return of(LayersActions.loadLayerNodes());
-      })
-    )
-  );
-
-  loadLayerNodes$ = createEffect(() =>
+  loadLayers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.loadLayerNodes),
-      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
-      switchMap(([_, forestId, treeId]) => {
-        return this.organizerService.listNodes(forestId, treeId, false).pipe(
-          retryRequestWithIncrementalDelay(3, 100),
-          map((result) => {
-            if (result.response.ok) {
-              const resultNode: LayerNode[] = result.data.items.map((item) => {
-                return {
-                  forestId: item.forestId,
-                  id: item.id,
-                  nodeName: item.name ? item.name : item.id,
-                  treeId: item.treeId,
-                  deleted: item.deleted,
-                  metadata: item.metadata,
-                };
-              });
-              return LayersActions.loadLayerNodesSuccess({ layerNodes: resultNode });
-            } else {
-              const statusText = result.response.statusText;
-              this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.loadLayerNodesFailure({ error: statusText });
-            }
-          }),
+      switchMap(() => {
+        return this.annotationLayersService.getByEstimateId(this.estimatesApi.selectedEstimateId()).pipe(
+          map((layers) => LayersActions.loadLayerNodesSuccess({ layers })),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('layersDataAccess.loadLayersFailed'));
             return of(LayersActions.loadLayerNodesFailure({ error }));
@@ -361,28 +128,10 @@ export class LayersEffects implements OnInitEffects {
   deleteLayer$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.deleteLayer),
-      withLatestFrom(
-        this.layersFacade.activeForestId$,
-        this.layersFacade.activeTreeId$,
-        this.layersFacade.selectedLayerId$
-      ),
-      switchMap(([action, forestId, treeId, layerId]) => {
-        return this.organizerService.deleteNode(forestId, treeId, layerId).pipe(
-          map((result) => {
-            if (result.response.ok) {
-              const resultNode: LayerNode = <LayerNode>{
-                forestId: result.data.forestId,
-                treeId: result.data.treeId,
-                id: result.data.id,
-                nodeName: result.data.name,
-              };
-              return LayersActions.deleteLayerSuccess({ node: resultNode });
-            } else {
-              const statusText = result.response.statusText;
-              this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.deleteLayerFailure({ error: statusText });
-            }
-          }),
+      switchMap(() => {
+        const layerId = this.layersFacade.selectedLayerId();
+        return this.annotationLayersService.delete(layerId, this.estimatesApi.selectedEstimateId()).pipe(
+          map(() => LayersActions.deleteLayerSuccess({ layerId })),
           catchError((error) => {
             this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.deleteLayerFailure({ error }));
@@ -395,42 +144,16 @@ export class LayersEffects implements OnInitEffects {
   editStyleForLayer$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.setLayerStyle),
-      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
-      switchMap(([action, forestId, treeId]) => {
-        const nodeToCreate: LayerNode = <LayerNode>{
-          forestId: forestId,
-          treeId: treeId,
-          id: action.layerId,
-          nodeName: action.layerName,
-          metadata: <LayerMetadata>{
-            styleReferenceId: action.styleId,
-          },
-        };
-        return this.organizerService.editNode(nodeToCreate).pipe(
-          map((result) => {
-            if (result.response.ok) {
-              const resultNode: LayerNode = {
-                forestId: result.data.forestId,
-                treeId: result.data.treeId,
-                id: result.data.id,
-                nodeName: result.data.name,
-                metadata: nodeToCreate.metadata,
-              };
-              return LayersActions.setLayerStyleSuccess({
-                layerId: resultNode.id,
-                styleId: resultNode.metadata.styleReferenceId,
-              });
-            } else {
-              const statusText = result.response.statusText;
+      switchMap((action) => {
+        return this.annotationLayersService
+          .patch(action.layerId, this.estimatesApi.selectedEstimateId(), { styleId: action.styleId })
+          .pipe(
+            map((layer) => LayersActions.setLayerStyleSuccess({ layerId: layer.id, styleId: layer.styleId })),
+            catchError((error) => {
               this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.setLayerStyleFailure({ error: statusText });
-            }
-          }),
-          catchError((error) => {
-            this.toastService.error('Something went wrong. Please try again later.');
-            return of(LayersActions.setLayerStyleFailure({ error }));
-          })
-        );
+              return of(LayersActions.setLayerStyleFailure({ error }));
+            })
+          );
       })
     )
   );
@@ -679,44 +402,25 @@ export class LayersEffects implements OnInitEffects {
   importLayersFromLayerTemplate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.importLayersFromLayerTemplate),
-      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
-      switchMap(([action, forestId, treeId]) => {
-        const layersToImport: LayerNode[] = action.layersToImport.map((layer) => {
-          return {
-            id: undefined,
-            forestId: forestId,
-            treeId,
-            nodeName: layer.name,
-            metadata: layer.metadata,
-          };
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
+      switchMap(([action, estimateId]) => {
+        const creates = action.layersToImport.map((layer) => {
+          // TODO: Consider a batch endpoint
+          return this.annotationLayersService.create({
+            name: layer.name,
+            estimateId,
+            styleId: layer.metadata?.styleReferenceId,
+          });
         });
 
-        return this.organizerService.bulkUpdateNodes(layersToImport, forestId, treeId).pipe(
-          retryRequestWithIncrementalDelay(3, 300),
-          map((result) => {
-            if (result.response.ok) {
-              const layerNodes: LayerNode[] = this.mapNodesResponseIntoLayerNodes(result.data.nodes);
-
-              return LayersActions.importLayersFromLayerTemplateSuccess({ importedLayers: layerNodes });
-            } else {
-              const statusText = result.response.statusText;
-              this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.importLayersFromLayerTemplateFailure({ error: statusText });
-            }
-          }),
+        return forkJoin(creates).pipe(
+          map((importedLayers) => LayersActions.importLayersFromLayerTemplateSuccess({ importedLayers })),
           catchError((error) => {
             this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.importLayersFromLayerTemplateFailure({ error }));
           })
         );
       })
-    )
-  );
-
-  importLayersFromLayerTemplateSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.importLayersFromLayerTemplateSuccess),
-      map((_) => LayersActions.loadLayerNodes())
     )
   );
 

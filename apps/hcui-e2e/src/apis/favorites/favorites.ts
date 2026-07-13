@@ -497,21 +497,42 @@ export class Favorites {
       ],
       search: { mode: "end", text: description },
     };
-    // Explicit 60 s timeout — the Topaz catalog search routinely exceeds
-    // Playwright's default 10 s `actionTimeout` on cold-start Stage
-    // workers (empirically reproduced on the first HON-38428 run: a
-    // single uncached search timed out at exactly 10 000 ms while the
-    // backend had not yet returned). Matches the pattern HON-38421 /
-    // HON-38417 use on `POST /estimateorchestrator/estimate` and other
-    // slow Platform Services calls — when an upstream is documented
-    // as occasionally slow, set the per-request timeout explicitly
-    // rather than relying on the test-level `actionTimeout` ceiling.
-    const response = await this.request.post(url, {
-      headers: this.topazHeaders,
-      data: body,
-      timeout: 60_000,
-    });
-    await this.assertOk(response, `POST ${url}`);
+    // Explicit 60 s timeout per attempt — the Topaz catalog search routinely
+    // exceeds Playwright's default 10 s `actionTimeout` on cold-start Stage
+    // workers (empirically reproduced on the first HON-38428 run: a single
+    // uncached search timed out at exactly 10 000 ms while the backend had
+    // not yet returned). Matches the pattern HON-38421 / HON-38417 use on
+    // `POST /estimateorchestrator/estimate` and other slow Platform Services
+    // calls — when an upstream is documented as occasionally slow, set the
+    // per-request timeout explicitly rather than relying on the test-level
+    // `actionTimeout` ceiling.
+    //
+    // Up to 3 attempts with a 5 s back-off between retries. The Topaz
+    // Azure Application Gateway returns 504 during cold-start warm-up; a
+    // single retry typically succeeds once the upstream container is ready.
+    const MAX_ATTEMPTS = 3;
+    const RETRY_DELAY_MS = 5_000;
+    let response: import("@playwright/test").APIResponse | undefined;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      response = await this.request.post(url, {
+        headers: this.topazHeaders,
+        data: body,
+        timeout: 60_000,
+      });
+      if (response.ok()) break;
+      const status = response.status();
+      // Retry only on gateway / server-overload errors. Auth failures (401),
+      // not-found (404), bad-request (400), etc. are not transient and should
+      // surface immediately so the caller sees the real error.
+      const isTransient = status === 502 || status === 503 || status === 504;
+      if (!isTransient || attempt === MAX_ATTEMPTS) break;
+      console.warn(
+        `[Favorites API] POST ${url} returned ${status} on attempt ${attempt}/${MAX_ATTEMPTS}. ` +
+          `Retrying in ${RETRY_DELAY_MS / 1000} s…`
+      );
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    }
+    await this.assertOk(response!, `POST ${url}`);
 
     const parsed = (await response.json()) as ITopazAssemblySearchResponse;
     if (!parsed || !Array.isArray(parsed.items)) {

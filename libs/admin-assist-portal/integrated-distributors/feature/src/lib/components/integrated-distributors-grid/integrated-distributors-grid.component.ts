@@ -2,7 +2,7 @@ import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from "@angular/
 import { IntegratedDistributorsGridConfig } from "./configuration/integrated-distributors-grid-config";
 import { IntegratedDistributorsGridColumnDefinition } from "./configuration/integrated-distributors-grid-column-definition";
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
-import { ColumnChooserConfigModel, SectionModel } from "@hcworkspace/admin-assist-portal/shared/feature";
+import { ColumnChooserConfigModel, SectionModel } from "@hcworkspace/admin-assist-portal/shared/model";
 import { Subject, takeUntil } from "rxjs";
 import { StateService } from "../../application-services/state.service";
 import { IntegratedDistributorsTranslocoLoadService } from "../../services/integrated-distributors-transloco-load.service";

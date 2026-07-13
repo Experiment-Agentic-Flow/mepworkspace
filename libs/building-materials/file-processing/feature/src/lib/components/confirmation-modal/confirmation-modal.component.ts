@@ -10,7 +10,7 @@
 export class ConfirmationModalComponent {
   private readonly modalElement = viewChild<ElementRef<HTMLElement>>('modalElement');
 
-  readonly title = input<string>('');
+  readonly heading = input<string>('');
   readonly message = input<string>('');
   readonly confirmButtonText = input<string>('OK');
   readonly cancelButtonText = input<string>('Cancel');

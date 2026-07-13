@@ -1648,8 +1648,6 @@ describe('CanvasManager', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.drawSearchResults(resultsToDraw);
 
-        const options = { actionType: ActionType.createGroup };
-
         resultsToDraw.matches.forEach((result) => {
           const options: Partial<FabricAutoCountTakeoffAnnotation> = {
             baseFill: 'red',
@@ -1677,7 +1675,7 @@ describe('CanvasManager', () => {
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(expect.anything(), options);
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
 
       it('should set the sourceName on the shape from the results to draw', () => {
@@ -1799,6 +1797,32 @@ describe('CanvasManager', () => {
         const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0] as FabricAutoCountTakeoffAnnotation;
 
         expect(addedCircle.workspaceId).toEqual('workspaceId');
+      });
+    });
+
+    describe('drawAndSaveSearchResults', () => {
+      beforeEach(() => {
+        fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
+        (objectFactory.buildCircle as jest.Mock).mockReturnValue(fabricCircle);
+
+        jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({ workspaceId: '' });
+      });
+
+      it('should draw and save search results when there are matches', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        canvasManager.drawAndSaveSearchResults(resultsToDraw);
+
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(
+          expect.anything(),
+          { actionType: ActionType.createGroup }
+        );
+      });
+
+      it('should not save if there are no matches to draw', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        canvasManager.drawAndSaveSearchResults({ ...resultsToDraw, matches: [] });
+
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
     });
 

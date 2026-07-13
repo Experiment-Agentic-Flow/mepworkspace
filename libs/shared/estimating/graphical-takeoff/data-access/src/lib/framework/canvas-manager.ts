@@ -910,7 +910,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
   }
 
-  drawSearchResults(results: ResultsToDraw) {
+  drawSearchResultObjects(results: ResultsToDraw): any[] {
     const matches = results.matches;
 
     const style = results.style;
@@ -961,13 +961,24 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.requestRenderAll();
 
+    return resultsToSave;
+  }
+
+
+  drawSearchResults(results: ResultsToDraw): AnnotationGroup[] {
+    const resultsToSave = this.drawSearchResultObjects(results);
+    const groups = this.fabricAnnotationConverter.toAnnotationGroups(resultsToSave);
+
+    return groups;
+  }
+
+  drawAndSaveSearchResults(results: ResultsToDraw) {
+    const resultsToSave = this.drawSearchResultObjects(results);
     if (resultsToSave.length > 0) {
       this.annotationSaveProcessor.saveAnnotationObjects(resultsToSave, {
         actionType: ActionType.createGroup,
       });
     }
-
-    resultsToSave.length = 0;
   }
 
   drawReviewResults(results: ResultsToDraw) {

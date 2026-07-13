@@ -12,13 +12,12 @@ import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { StateService } from '../application-services/state.service';
 import { TypeEnum } from '../enums/type.enum';
 import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
-import { StatusEnum } from '../enums/status.enum';
 import { BranchSearchGridComponent } from '../components/branch-search-grid/branch-search-grid.component';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
-import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/feature';
-import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { TranslocoService } from '@jsverse/transloco';
+import { InfoModal, UserRoleTypeDisplayPipe, StatusEnum } from '@hcworkspace/admin-assist-portal/shared/model';
 
 @Component({
   selector: 'mep-branch-search',

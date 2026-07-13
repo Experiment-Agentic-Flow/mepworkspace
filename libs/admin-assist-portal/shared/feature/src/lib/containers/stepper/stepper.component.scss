@@ -16,7 +16,10 @@ $grey-color: #666;
   min-width: 900px;
 }
 
-.progress-line-background, .progress-line-active {
+.progress-line-background, 
+.progress-line-active, 
+.progress-line-pending, 
+.progress-line-onhold {
   margin-top: 11px;
   position: absolute;
   top: 53px;
@@ -36,6 +39,16 @@ $grey-color: #666;
   transition: width 0.3s ease; 
 }
 
+.progress-line-pending {
+  background-color: #4C1D95;
+  transition: width 0.3s ease;
+}
+
+.progress-line-onhold {
+  background-color: #FBAD26;
+  transition: width 0.3s ease;
+}
+
 .step-item {
   flex: 1;
   display: flex;
@@ -49,7 +62,8 @@ $grey-color: #666;
     font-size: 14px;
     font-weight: 700;
     color: #171C1E;
-    min-height: 36px;
+    height: 36px;
+    overflow: visible;
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -72,6 +86,7 @@ $grey-color: #666;
   font-weight: 400;
   color: $grey-color;
   margin-top: 4px;
+  gap: 4px;
 
   .step-duration {
     display: flex; 
@@ -87,14 +102,34 @@ $grey-color: #666;
   min-width: 150px;
 }
 
-.progress-line-vertical {
+.progress-line-vertical-bg,
+.progress-line-vertical-active,
+.progress-line-vertical-pending,
+.progress-line-vertical-onhold {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   width: 4px;
-  height: calc(100% - 10px);
-  background-color: $blue-color;
+  top: 0;
   z-index: 1;
+  transition: height 0.3s ease;
+}
+
+.progress-line-vertical-bg {
+  height: calc(100% - 10px);
+  background-color: #cbcdd6;
+}
+
+.progress-line-vertical-active {
+  background-color: $blue-color;
+}
+
+.progress-line-vertical-pending {
+  background-color: #4C1D95;
+}
+
+.progress-line-vertical-onhold {
+  background-color: #FBAD26;
 }
 
 .sub-step-row {
@@ -109,6 +144,15 @@ $grey-color: #666;
 }
 
 :host ::ng-deep {
+  .purple-btn {
+    background-color: #4C1D95;
+    border-color: #4C1D95;
+  }
+
+  .white-color {
+    color: #fff !important;
+  }
+  
   .custom-button-size {
     width: 18px;
     height: 18px;

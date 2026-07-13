@@ -1,84 +1,156 @@
 <div class="filter-toolbar">
   <div class="filter-toolbar-main">
-    <!-- View Toggle - wrapped to prevent initial flicker -->
-    @if (showViewToggle() && viewMode(); as vm) {
-      <modus-wc-button-group
-        [class.view-toggle-group]="true"
-        selection-type="single"
-        variant="outlined"
-        color="primary"
-      >
-        <modus-wc-button [pressed]="vm === 'table'" ariaLabel="Table view" (buttonClick)="onViewModeClick('table')">
-          <modus-wc-icon [name]="tableViewIconName()" decorative></modus-wc-icon>
-        </modus-wc-button>
-        <modus-wc-button
-          [pressed]="vm === 'board'"
-          ariaLabel="Prioritize view"
-          [disabled]="!canShowBoardView()"
-          (buttonClick)="onViewModeClick('board')"
+    <div class="filter-toolbar-leading">
+      @if (showViewToggle() && viewMode(); as vm) {
+        <modus-wc-button-group
+          [class.view-toggle-group]="true"
+          selection-type="single"
+          variant="outlined"
+          color="primary"
         >
-          <modus-wc-icon [name]="boardPrioritizeIconName()" decorative></modus-wc-icon>
-        </modus-wc-button>
-      </modus-wc-button-group>
-    }
+          <modus-wc-tooltip content="Work package list">
+            <modus-wc-button [pressed]="vm === 'table'" ariaLabel="Table view" (buttonClick)="onViewModeClick('table')">
+              <modus-wc-icon [name]="tableViewIconName()" decorative></modus-wc-icon>
+            </modus-wc-button>
+          </modus-wc-tooltip>
+          <modus-wc-tooltip content="Prioritize">
+            <modus-wc-button
+              [pressed]="vm === 'board'"
+              ariaLabel="Prioritize view"
+              [disabled]="!canShowBoardView()"
+              (buttonClick)="onViewModeClick('board')"
+            >
+              <modus-wc-icon [name]="boardPrioritizeIconName()" decorative></modus-wc-icon>
+            </modus-wc-button>
+          </modus-wc-tooltip>
+        </modus-wc-button-group>
+      }
 
-    <!-- Quick Search Input -->
-    <div class="search-input-wrapper">
-      <modus-wc-text-input
-        placeholder="Search work packages..."
-        [value]="searchTerm()"
-        include-search
-        include-clear
-        size="md"
-        (inputChange)="onSearchInput($event)"
-      >
-      </modus-wc-text-input>
+      @if (viewMode() === 'board') {
+        <div class="filter-field workshop-field">
+          <modus-wc-select
+            aria-label="Shop"
+            [options]="workshopOptions()"
+            [value]="selectedWorkshopId() ?? ''"
+            size="md"
+            (inputChange)="onWorkshopChange($event)"
+          ></modus-wc-select>
+        </div>
+      }
+
+      <!-- Quick Search Input -->
+      <div class="search-input-wrapper">
+        <modus-wc-text-input
+          placeholder="Search work packages..."
+          [value]="searchTerm()"
+          include-search
+          include-clear
+          size="md"
+          (inputChange)="onSearchInput($event)"
+        >
+        </modus-wc-text-input>
+      </div>
+
+      @if (viewMode() === 'board') {
+        <modus-wc-select
+          [options]="timeframeOptions"
+          [value]="timeframeSelectValue()"
+          (inputChange)="onTimeframeSelect($event)"
+          size="md"
+          class="timeframe-select"
+          aria-label="Due date timeframe"
+        >
+        </modus-wc-select>
+      }
     </div>
 
-    <!-- Work Package Count -->
-    <span class="count-text">
-      @if (totalCount() > 0) {
-        Showing {{ currentCount() }} of {{ totalCount() }} work packages
-      } @else {
-        {{ currentCount() }} work packages
-      }
-    </span>
-
-    <!-- Column Chooser Button -->
-    @if (viewMode() === 'table') {
-      <modus-wc-button
-        variant="borderless"
-        color="primary"
-        size="sm"
-        shape="square"
-        ariaLabel="Show/Hide Columns"
-        title="Show/Hide Columns"
-        (buttonClick)="onShowColumnChooser()"
+    <div class="filter-toolbar-trailing">
+      <!-- Work Package Count -->
+      <span
+        class="count-text"
+        [attr.aria-label]="formatFilterCountAriaLabel(currentCount(), totalCount(), 'work packages')"
       >
-        <modus-wc-icon [name]="columnChooserIconName()" decorative size="sm"></modus-wc-icon>
-      </modus-wc-button>
-    }
+        {{ formatFilterCountDisplay(currentCount(), totalCount()) }}
+      </span>
 
-    <!-- Bulk Actions (when items selected) -->
-    @if (selectedCount() > 0) {
-      <div class="selection-actions">
-        <span class="selection-count">{{ selectedCount() }} selected</span>
-        <modus-wc-button variant="borderless" size="sm" (buttonClick)="onClearSelection()"> Clear </modus-wc-button>
-        <!-- Release/Unrelease buttons only in Table view (not in Prioritize/board view) -->
-        @if (viewMode() === 'table' && canUseReleaseActions()) {
-          @if (selectedReleasableCount() > 0) {
-            <modus-wc-button variant="fill" color="primary" size="sm" (buttonClick)="onReleaseToShop()">
-              Release to Shop
+      <!-- Column Chooser Button -->
+      @if (viewMode() === 'table') {
+        <modus-wc-button
+          variant="borderless"
+          color="primary"
+          size="sm"
+          shape="square"
+          ariaLabel="Show/Hide Columns"
+          title="Show/Hide Columns"
+          (buttonClick)="onShowColumnChooser()"
+        >
+          <modus-wc-icon [name]="columnChooserIconName()" decorative size="sm"></modus-wc-icon>
+        </modus-wc-button>
+      }
+
+      <!-- Bulk Actions (table view only — prioritize board does not use selection) -->
+      @if (viewMode() === 'table' && selectedCount() > 0) {
+        <div class="selection-actions">
+          <span class="selection-count" [attr.aria-label]="selectedCount() + ' work packages selected'">
+            <span class="label-full">{{ selectedCount() }} selected</span>
+            <span class="label-short">{{ selectedCount() }}</span>
+          </span>
+          <modus-wc-button
+            variant="borderless"
+            [size]="bulkActionButtonSize()"
+            class="bulk-action-btn"
+            ariaLabel="Clear selection"
+            (buttonClick)="onClearSelection()"
+          >
+            Clear
+          </modus-wc-button>
+          <!-- Release/Unrelease buttons only in Table view (not in Prioritize/board view) -->
+          @if (viewMode() === 'table' && canUseReleaseActions()) {
+            @if (selectedReleasableCount() > 0) {
+              <modus-wc-button
+                variant="fill"
+                color="primary"
+                [size]="bulkActionButtonSize()"
+                class="bulk-action-btn"
+                ariaLabel="Release to Shop"
+                (buttonClick)="onReleaseToShop()"
+              >
+                <span class="label-full">Release to Shop</span>
+                <span class="label-short">Release</span>
+              </modus-wc-button>
+            }
+            @if (selectedReleasedCount() > 0) {
+              <modus-wc-button
+                variant="outlined"
+                [size]="bulkActionButtonSize()"
+                class="bulk-action-btn"
+                ariaLabel="Unrelease from Shop"
+                (buttonClick)="onUnreleaseFromShop()"
+              >
+                <span class="label-full">Unrelease from Shop</span>
+                <span class="label-short">Unrelease</span>
+              </modus-wc-button>
+            }
+            <modus-wc-button
+              variant="outlined"
+              [size]="bulkActionButtonSize()"
+              class="bulk-action-btn"
+              ariaLabel="Put on Hold"
+              (buttonClick)="onPutOnHold()"
+            >
+              <span class="label-full">Put on Hold</span>
+              <span class="label-short">Hold</span>
             </modus-wc-button>
           }
-          @if (selectedReleasedCount() > 0) {
-            <modus-wc-button variant="outlined" size="sm" (buttonClick)="onUnreleaseFromShop()">
-              Unrelease from Shop
-            </modus-wc-button>
-          }
-          <modus-wc-button variant="outlined" size="sm" (buttonClick)="onPutOnHold()"> Put on Hold </modus-wc-button>
-        }
-      </div>
-    }
+        </div>
+      }
+
+      @if (showCreate()) {
+        <modus-wc-button class="create-button" color="primary" size="sm" (buttonClick)="onCreateClick()">
+          <modus-wc-icon name="add" decorative></modus-wc-icon>
+          New WP
+        </modus-wc-button>
+      }
+    </div>
   </div>
 </div>
