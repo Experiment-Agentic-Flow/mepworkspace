@@ -79,7 +79,7 @@
       "company": "Company",
       "createdat": "Create Date",
       "description": "Description",
-      "estimatedcompletion": "Estimated Completion",
+      "estimatedcompletion": "End Date",
       "generalContractor": "General Contractor",
       "jobsitecity": "Jobsite City",
       "jobsitecountry": "Jobsite Country",
@@ -158,7 +158,7 @@
     "projectNameRequired": "Project name is required",
     "projectTypeRequired": "Project type is required",
     "startDateRequired": "Start date is required",
-    "estimatedCompletionRequired": "Estimated completion is required",
+    "estimatedCompletionRequired": "End date is required",
     "regionLocationRequired": "Region/Location is required",
     "sequenceRequired": "Sequence is required",
     "requiredFieldsIncomplete": "Please complete all required fields"
