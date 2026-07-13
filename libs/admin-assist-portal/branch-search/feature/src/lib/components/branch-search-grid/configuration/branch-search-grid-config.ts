@@ -27,7 +27,7 @@ export class BranchSearchGridConfig {
         customLoad: createLocalStorageLoad({ storageKey: this.gridStoreKey })
       },
       wordWrapEnabled: true,
-      height: '33vh',
+      height: '100%',
       width: '100%',
       scrolling: { showScrollbar: 'onHover' },
       hoverStateEnabled: true,

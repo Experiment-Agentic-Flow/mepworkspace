@@ -22,7 +22,8 @@ import { OperationEnum } from '../assets/enums/operation.enum';
 import { Comment } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access'
 import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
 import { TranslocoService } from '@jsverse/transloco';
-import { CustomTimeFormatPipe, InfoModal, SharedApiService, StepperItem, StepperItemStatus } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { StepperItem, StepperItemStatus, CustomTimeFormatPipe, InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { isValid, parse } from 'date-fns';
 import { MatExpansionPanel } from '@angular/material/expansion';
 
@@ -93,6 +94,8 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.distributorOnboardingFacade.clearCache();
+
     this.isLoading = true;
     this.browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     

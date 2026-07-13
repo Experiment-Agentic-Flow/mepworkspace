@@ -1,4 +1,4 @@
-import { DEFAULT_LAYER_ID, LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { DEFAULT_LAYER_ID, Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LAYERS_FEATURE_KEY, LayersPartialState, LayersState } from './layers.reducer';
 
@@ -13,13 +13,11 @@ const getCurrentTree = createSelector(getLayersState, (state: LayersState) => st
 
 const getAllSortedLayers = createSelector(getLayersState, (state: LayersState) => {
   const layers = [...state.layers];
-  layers.sort((a, b) => ((a && a.nodeName) || 'Z').localeCompare((b && b.nodeName) || 'Z'));
+  layers.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
   return layers;
 });
 
-const getActiveLayers = createSelector(getAllSortedLayers, (sortedLayers: LayerNode[]) =>
-  sortedLayers.filter((layer) => !layer.deleted)
-);
+const getActiveLayers = createSelector(getAllSortedLayers, (sortedLayers: Layer[]) => sortedLayers);
 
 const isCreateOrEditLayerPopupVisible = createSelector(
   getLayersState,
@@ -46,7 +44,7 @@ const getActiveLayerName = createSelector(getLayersState, (state: LayersState) =
 
 const getActiveLayer = createSelector(getActiveLayers, getActiveLayerName, (activeLayers, activeLayerName) => {
   return (
-    activeLayers.find((x) => x.nodeName === activeLayerName) ||
+    activeLayers.find((x) => x.name === activeLayerName) ||
     activeLayers.find((x) => x.id === DEFAULT_LAYER_ID) ||
     null
   );

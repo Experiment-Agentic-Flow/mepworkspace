@@ -257,6 +257,17 @@ export class ViewerModelLoadingService {
    */
   async requestSpoolIndexAndLoadAssemblies(modelId: string, fileName?: string): Promise<void> {
     if (this.hasPendingFocusContextFn()) {
+      // On a clean start the NgRx store is empty; load WP/assembly data first so
+      // finishFocusFlow can resolve the focused WP from the store.
+      this.assemblyFacade.loadAssemblyData(modelId);
+      this.assemblyFacade.loadWorkPackageData(modelId);
+      await firstValueFrom(
+        this.assemblyFacade.workPackageLoadComplete$().pipe(
+          timeout(4000),
+          catchError(() => of(undefined)),
+        )
+      );
+      this.mergeRegistrySeedForLoadedModel(modelId, fileName);
       await this.onFinishFocusFlow?.();
       return;
     }
@@ -340,6 +351,17 @@ export class ViewerModelLoadingService {
 
   async buildSpoolIndexAndLoadAssembliesForModel(modelId: string, viewerModelId: string, fileName?: string): Promise<void> {
     if (this.hasPendingFocusContextFn()) {
+      // On a clean start the NgRx store is empty; load WP/assembly data first so
+      // finishFocusFlow can resolve the focused WP from the store.
+      this.assemblyFacade.loadAssemblyData(modelId);
+      this.assemblyFacade.loadWorkPackageData(modelId);
+      await firstValueFrom(
+        this.assemblyFacade.workPackageLoadComplete$().pipe(
+          timeout(4000),
+          catchError(() => of(undefined)),
+        )
+      );
+      this.mergeRegistrySeedForLoadedModel(modelId, fileName);
       await this.onFinishFocusFlow?.();
       return;
     }

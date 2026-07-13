@@ -7,7 +7,7 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { forkJoin, Observable, of, throwError } from 'rxjs';
-import { catchError, concatMap, debounceTime, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, debounceTime, filter, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
 import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
@@ -16,7 +16,6 @@ import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import {
-  SpecializedCategory,
   SpecializedStageItem,
   SpecializedItemContentType,
   UpdateAssemblyLineItemRequest,
@@ -33,10 +32,17 @@ import {
   TrimbleLibraryContentProvider,
   TrimbleLibrarySeededWorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { AssemblyFacade } from './assembly/assembly.facade';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
   private wsbUpdateGenerator = inject(WbsUpdateGeneratorService);
+  private sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
 
   constructor(
     private estimatesApi: EstimatesApi,
@@ -47,7 +53,10 @@ export class AssemblyTakeoffEffects {
     private store: Store,
     private wbsApi: HcuiWbsApi,
     private translocoService: TranslocoService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
+    private assemblyFacade: AssemblyFacade,
+    private coreTakeoffApi: CoreTakeoffApi
   ) {}
 
   private specializedStageService = inject(SpecializedStageService);
@@ -66,6 +75,42 @@ export class AssemblyTakeoffEffects {
         })
       )
     )
+  );
+
+  designationDrawAndCommit$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.designationDrawAndCommit),
+      switchMap(({ resultsToDraw, itemId, name }) => {
+        const annotationGroups = this.sharedGraphicalTakeoffApi.drawSearchResults(resultsToDraw);
+       
+        this.takeoffOrchestratorApi.setTakeoffAnnotationGroups(annotationGroups as TakeoffAnnotationGroup[]);
+        this.assemblyFacade.assemblySelectedForTakeoff(WORKBENCH_ASSEMBLIES_PROVIDER_KEY, itemId,name,AssemblyCategory.Designation);
+
+        return this.actions$.pipe(
+            ofType(AssemblyAction.assemblyLoaded),
+            take(1),
+            map(() => {
+              this.coreTakeoffApi.updateTakeoffCount(resultsToDraw.matches.length);
+              return AssemblyAction.takeoffCommitted();
+            })
+          );
+      })
+    )
+  );
+
+  designationCommitCompleted$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssemblyAction.designationDrawAndCommit),
+        switchMap(() =>
+          this.actions$.pipe(
+            ofType(CoreTakeoffAction.takeoffCommitSuccess),
+            take(1),
+            tap(() => this.assemblyFacade.notifyDesignationCommitCompleted())
+          )
+        )
+      ),
+    { dispatch: false }
   );
 
   loadAssembly$ = createEffect(() =>
@@ -268,7 +313,7 @@ export class AssemblyTakeoffEffects {
         this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState),
         this.store.select(CoreTakeoffQuery.getTakeoff)
       ),
-      map(([action, assemblyTakeoff, coreTakeoff]) => {
+      map(([, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
         const line: Partial<EstimateLineItem> = {
           itemDescription: assemblyTakeoff.key
@@ -355,6 +400,8 @@ export class AssemblyTakeoffEffects {
         AssemblyAction.stageCountChanged,
         AssemblyAction.stageLengthChanged,
         AssemblyAction.numberOfRunsChanged,
+        AssemblyAction.lengthMultiplierChanged,
+        AssemblyAction.lengthAdditionChanged,
         AssemblyAction.specializedStageItemDetailsLoaded,
         AssemblyItemAction.addedStageItemDetailsLoaded,
         AssemblyItemAction.assemblyItemHowManyChanged,
@@ -431,7 +478,7 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyFavoriteItemAdded,
         AssemblyItemAction.assemblyLibraryItemAdded
       ),
-      map((action) => CoreTakeoffAction.generateNewItemId())
+      map(() => CoreTakeoffAction.generateNewItemId())
     )
   );
 

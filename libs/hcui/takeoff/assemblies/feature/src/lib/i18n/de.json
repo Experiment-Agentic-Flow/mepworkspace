@@ -68,10 +68,13 @@
     "wiringTitle": "Verkabelung",
     "back": "Zurück",
     "count": "Anzahl",
+    "conduitLength": "Conduit Length",
     "length": "Länge",
     "countPlaceholder": "Anzahl eingeben",
     "lengthPlaceholder": "Länge eingeben",
     "runsToFill": "Anzahl der Läufe zum Füllen",
+    "lengthMultiplier": "Number of conductors",
+    "lengthAddition": "Wire makeup length",
     "add": "Hinzufügen",
     "addFromLibrary": "Aus Bibliothek hinzufügen"
   },

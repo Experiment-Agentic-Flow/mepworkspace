@@ -33,7 +33,7 @@ export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 /** Map of StageHeader arrays keyed by AssemblyCategory */
 type StageHeadersMap = Record<string, StageHeader[]>;
 
- /** Default length addition for assemblies */
+/** Default length addition for assemblies */
 const DEFAULT_LENGTH_ADDITION = 15;
 
 export interface AssemblyTakeoffState {
@@ -140,7 +140,9 @@ export const assemblyTakeoffReducer = createReducer(
         item,
         action.assembly.count,
         action.assembly.length,
-        action.assembly.parallelRuns ?? 1
+        action.assembly.parallelRuns ?? 1,
+        1,
+        0
       ),
       priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
       laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
@@ -176,7 +178,9 @@ export const assemblyTakeoffReducer = createReducer(
             item,
             action.count,
             state.assemblyLength,
-            state.numberOfRuns
+            state.numberOfRuns,
+            1,
+            0
           ),
         };
       }),
@@ -204,7 +208,9 @@ export const assemblyTakeoffReducer = createReducer(
             item,
             state.assemblyCount,
             action.length,
-            state.numberOfRuns
+            state.numberOfRuns,
+            1,
+            0
           ),
         };
       }),
@@ -219,7 +225,9 @@ export const assemblyTakeoffReducer = createReducer(
         item,
         state.assemblyCount,
         state.assemblyLength,
-        action.parallelRuns
+        action.parallelRuns,
+        1,
+        0
       ),
     })),
   })),
@@ -233,7 +241,9 @@ export const assemblyTakeoffReducer = createReducer(
       item,
       state.assemblyCount,
       state.assemblyLength,
-      header ? header.numberOfRuns : state.numberOfRuns
+      header ? header.numberOfRuns : state.numberOfRuns,
+      header?.lengthMultiplier ?? 1,
+      header?.lengthAddition ?? 0
     );
     item.quantityManuallyChanged = true;
 
@@ -261,7 +271,9 @@ export const assemblyTakeoffReducer = createReducer(
         item,
         state.assemblyCount,
         state.assemblyLength,
-        header ? header.numberOfRuns : state.numberOfRuns
+        header ? header.numberOfRuns : state.numberOfRuns,
+        header?.lengthMultiplier ?? 1,
+        header?.lengthAddition ?? 0
       );
     }
 
@@ -293,7 +305,9 @@ export const assemblyTakeoffReducer = createReducer(
       item,
       state.assemblyCount,
       state.assemblyLength,
-      header ? header.numberOfRuns : state.numberOfRuns
+      header ? header.numberOfRuns : state.numberOfRuns,
+      header?.lengthMultiplier ?? 1,
+      header?.lengthAddition ?? 0
     );
 
     var assemblyChanges = trackComponentUpdated(state.assemblyChanges, {
@@ -334,7 +348,9 @@ export const assemblyTakeoffReducer = createReducer(
         assemblyItem,
         state.assemblyCount,
         state.assemblyLength,
-        header ? header.numberOfRuns : state.numberOfRuns
+        header ? header.numberOfRuns : state.numberOfRuns,
+        header?.lengthMultiplier ?? 1,
+        header?.lengthAddition ?? 0
       );
 
       items.unshift(assemblyItem);
@@ -417,7 +433,9 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyItem,
       state.assemblyCount,
       state.assemblyLength,
-      header ? header.numberOfRuns : state.numberOfRuns
+      header ? header.numberOfRuns : state.numberOfRuns,
+      header?.lengthMultiplier ?? 1,
+      header?.lengthAddition ?? 0
     );
     items.unshift(assemblyItem);
 
@@ -551,6 +569,7 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.stageCountChanged, (state, { count }) => {
     if (!state.selectedStageItem && !state.selectedStageHeaderKey) return state;
     const header = findSelectedStageHeader(state);
+    const isWiring = state.assemblyCategory === AssemblyCategory.SpecializedWiring;
     return {
       ...state,
       assemblyCount: count,
@@ -563,7 +582,14 @@ export const assemblyTakeoffReducer = createReducer(
         }
         return {
           ...item,
-          totalQuantity: calculateAssemblyItemTotalQuantity(item, count, header.length ?? 0, header.numberOfRuns),
+          totalQuantity: calculateAssemblyItemTotalQuantity(
+            item,
+            count,
+            header.length ?? 0,
+            header?.numberOfRuns ?? state.numberOfRuns,
+            isWiring ? (header?.lengthMultiplier ?? state.lengthMultiplier) : 1,
+            isWiring ? (header?.lengthAddition ?? state.lengthAddition) : 0
+          ),
         };
       }),
     };
@@ -571,6 +597,7 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.stageLengthChanged, (state, { length }) => {
     if (!state.selectedStageItem && !state.selectedStageHeaderKey) return state;
     const header = findSelectedStageHeader(state);
+    const isWiring = state.assemblyCategory === AssemblyCategory.SpecializedWiring;
     return {
       ...state,
       assemblyLength: length,
@@ -583,13 +610,21 @@ export const assemblyTakeoffReducer = createReducer(
         }
         return {
           ...item,
-          totalQuantity: calculateAssemblyItemTotalQuantity(item, header.count ?? 0, length, header.numberOfRuns),
+          totalQuantity: calculateAssemblyItemTotalQuantity(
+            item,
+            header.count ?? 0,
+            length,
+            header?.numberOfRuns ?? state.numberOfRuns,
+            isWiring ? (header?.lengthMultiplier ?? state.lengthMultiplier) : 1,
+            isWiring ? (header?.lengthAddition ?? state.lengthAddition) : 0
+          ),
         };
       }),
     };
   }),
   on(AssemblyAction.numberOfRunsChanged, (state, { numberOfRuns }) => {
     const header = findSelectedStageHeader(state);
+    const isWiring = state.assemblyCategory === AssemblyCategory.SpecializedWiring;
     const updatedHeaders = state.selectedStageHeaderKey
       ? updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, { numberOfRuns: numberOfRuns })
       : state.stageHeaders;
@@ -602,7 +637,60 @@ export const assemblyTakeoffReducer = createReducer(
       stageHeaders: updatedHeaders,
       assemblyItems: state.assemblyItems.map((item) => ({
         ...item,
-        totalQuantity: calculateAssemblyItemTotalQuantity(item, header?.count, header?.length, numberOfRuns),
+        totalQuantity: calculateAssemblyItemTotalQuantity(
+          item,
+          header?.count,
+          header?.length,
+          numberOfRuns,
+          isWiring ? (header?.lengthMultiplier ?? state.lengthMultiplier) : 1,
+          isWiring ? (header?.lengthAddition ?? state.lengthAddition) : 0
+        ),
+      })),
+    };
+  }),
+  on(AssemblyAction.lengthMultiplierChanged, (state, { lengthMultiplier }) => {
+    const header = findSelectedStageHeader(state);
+    const updatedHeaders = state.selectedStageHeaderKey
+      ? updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, { lengthMultiplier: lengthMultiplier })
+      : state.stageHeaders;
+
+    return {
+      ...state,
+      lengthMultiplier,
+      stageHeaders: updatedHeaders,
+      assemblyItems: state.assemblyItems.map((item) => ({
+        ...item,
+        totalQuantity: calculateAssemblyItemTotalQuantity(
+          item,
+          header?.count,
+          header?.length,
+          header?.numberOfRuns ?? state.numberOfRuns,
+          lengthMultiplier,
+          header?.lengthAddition ?? state.lengthAddition
+        ),
+      })),
+    };
+  }),
+  on(AssemblyAction.lengthAdditionChanged, (state, { lengthAddition }) => {
+    const header = findSelectedStageHeader(state);
+    const updatedHeaders = state.selectedStageHeaderKey
+      ? updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, { lengthAddition: lengthAddition })
+      : state.stageHeaders;
+
+    return {
+      ...state,
+      lengthAddition,
+      stageHeaders: updatedHeaders,
+      assemblyItems: state.assemblyItems.map((item) => ({
+        ...item,
+        totalQuantity: calculateAssemblyItemTotalQuantity(
+          item,
+          header?.count,
+          header?.length,
+          header?.numberOfRuns ?? state.numberOfRuns,
+          header?.lengthMultiplier ?? state.lengthMultiplier,
+          lengthAddition
+        ),
       })),
     };
   }),
@@ -741,9 +829,16 @@ const calculateAssemblyItemTotalQuantity = (
   item: AssemblyItem,
   assemblyCount: number,
   assemblyLength: number,
-  parallelRuns: number
+  parallelRuns: number,
+  lengthMultiplier: number,
+  lengthAddition: number
 ) => {
   const safeParallelRuns = parallelRuns > 0 ? parallelRuns : 1;
+  const safelengthMultiplier = lengthMultiplier > 0 ? lengthMultiplier : 1;
+  const safelengthAddition =
+    typeof lengthAddition === 'number' && !Number.isNaN(lengthAddition) && lengthAddition >= 0
+      ? lengthAddition
+      : 0;
   const safeFrequency = item.frequency > 0 ? item.frequency : 1;
   const ratio = (item.quantity ?? 0) / safeFrequency;
 
@@ -754,7 +849,7 @@ const calculateAssemblyItemTotalQuantity = (
 
   if (item.calculationBase === CalculationBaseType.Length) {
     const safeLength = typeof assemblyLength === 'number' && !Number.isNaN(assemblyLength) ? assemblyLength : 0;
-    return safeLength * ratio * safeParallelRuns;
+    return (safeLength + safelengthAddition) * ratio * safeParallelRuns * safelengthMultiplier;
   }
 
   if (item.calculationBase === CalculationBaseType.Absolute) {
@@ -781,6 +876,8 @@ const createStageHeader = (
   count: state.assemblyCount,
   length: state.assemblyLength,
   numberOfRuns: state.numberOfRuns,
+  lengthMultiplier: state.lengthMultiplier,
+  lengthAddition: state.lengthAddition,
   category,
   assemblyType: state.assemblyType,
   totalPrice,

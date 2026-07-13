@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { StepperComponent } from "./stepper.component";
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from "@angular/core";
-import { StepperItem, StepperItemStatus } from "@hcworkspace/admin-assist-portal/shared/data-access";
+import { StepperItem, StepperItemStatus } from "@hcworkspace/admin-assist-portal/shared/model";
 
 describe("StepperComponent", () => {
   let component: StepperComponent;
@@ -412,6 +412,21 @@ describe("StepperComponent", () => {
       expect(result).not.toBeNull();
       expect(result!.top).toBeCloseTo(41.5, 4); // 14.5 + 1 * 27
       expect(result!.height).toBeCloseTo(27, 4);
+    });
+
+    it("should use stepperItems as default when no items argument is provided", () => {
+      // Arrange
+      component.stepperItems = [
+        { label: "Step 1", status: StepperItemStatus.Completed },
+        { label: "Step 2", status: StepperItemStatus.Current },
+        { label: "Step 3", status: StepperItemStatus.ToDo }
+      ] as StepperItem[];
+
+      // Act
+      const result = (component as any).lastCompletedIndex(2);
+
+      // Assert
+      expect(result).toBe(0);
     });
   });
 

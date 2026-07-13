@@ -116,6 +116,15 @@ describe('FeedmeComponent', () => {
     expect(component.loading).toBe(false);
   });
 
+  it('setHasDocumentTypeFilter should update hasDocumentTypeFilter', () => {
+    component.hasDocumentTypeFilter = false;
+    component.setHasDocumentTypeFilter(true);
+    expect(component.hasDocumentTypeFilter).toBe(true);
+
+    component.setHasDocumentTypeFilter(false);
+    expect(component.hasDocumentTypeFilter).toBe(false);
+  });
+
   it('should update isMiniSidebar when sidebarFacade emits true', () => {
     component.isMiniSidebar = false;
     component['subscribeToToggleSidebar']();

@@ -207,6 +207,55 @@ describe('projectModelsReducer', () => {
     expect(state.error).toBe('ingest failed');
   });
 
+  // --- Model Sync -----------------------------------------------------------
+
+  it('should set scan state to scanning on startModelSync', () => {
+    const state = projectModelsReducer(
+      { ...initialState, modelSyncState: 'idle', modelSyncError: 'stale error' },
+      ProjectModelsActions.startModelSync({ projectId: 'project-001' })
+    );
+
+    expect(state.activeSyncProjectId).toBe('project-001');
+    expect(state.modelSyncState).toBe('scanning');
+    expect(state.modelSyncError).toBeNull();
+    expect(state.modelSyncAddedCount).toBe(0);
+    expect(state.modelSyncDeletedCount).toBe(0);
+  });
+
+  it('should set scan state to scanned and update counts on modelSyncCompleted', () => {
+    const state = projectModelsReducer(
+      { ...initialState, modelSyncState: 'scanning', activeSyncProjectId: 'project-001' },
+      ProjectModelsActions.modelSyncCompleted({ projectId: 'project-001', addedCount: 6, deletedCount: 2 })
+    );
+
+    expect(state.activeSyncProjectId).toBe('project-001');
+    expect(state.modelSyncState).toBe('scanned');
+    expect(state.modelSyncAddedCount).toBe(6);
+    expect(state.modelSyncDeletedCount).toBe(2);
+    expect(state.modelSyncError).toBeNull();
+  });
+
+  it('should set scan state to error on modelSyncErrored', () => {
+    const state = projectModelsReducer(
+      { ...initialState, modelSyncState: 'scanning' },
+      ProjectModelsActions.modelSyncErrored({ projectId: 'project-001', error: 'sync failed' })
+    );
+
+    expect(state.activeSyncProjectId).toBe('project-001');
+    expect(state.modelSyncState).toBe('error');
+    expect(state.modelSyncError).toBe('sync failed');
+  });
+
+  it('should set scan state to error on startModelSyncFailure', () => {
+    const state = projectModelsReducer(
+      { ...initialState, modelSyncState: 'scanning' },
+      ProjectModelsActions.startModelSyncFailure({ projectId: 'project-001', error: 'start failed' })
+    );
+
+    expect(state.modelSyncState).toBe('error');
+    expect(state.modelSyncError).toBe('start failed');
+  });
+
   // --- Lifecycle ------------------------------------------------------------
 
   it('should reset snapshotSuccess, ingestSuccess, and error on resetProjectModelsMutationState', () => {
@@ -215,6 +264,10 @@ describe('projectModelsReducer', () => {
       snapshotSuccess: true,
       ingestSuccess: true,
       error: 'stale error',
+      modelSyncState: 'error',
+      modelSyncError: 'sync failed',
+      modelSyncAddedCount: 3,
+      modelSyncDeletedCount: 1,
     };
 
     const state = projectModelsReducer(populatedState, ProjectModelsActions.resetProjectModelsMutationState());
@@ -222,6 +275,10 @@ describe('projectModelsReducer', () => {
     expect(state.snapshotSuccess).toBe(false);
     expect(state.ingestSuccess).toBe(false);
     expect(state.error).toBeNull();
+    expect(state.modelSyncState).toBe('idle');
+    expect(state.modelSyncError).toBeNull();
+    expect(state.modelSyncAddedCount).toBe(0);
+    expect(state.modelSyncDeletedCount).toBe(0);
   });
 
   it('should preserve models and pagination when resetting mutation state', () => {

@@ -6,7 +6,6 @@ import { SharedFacade } from './+state/shared.facade';
 import { AdminAssistPortalConstants } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants";
 import { SharedApi } from './api/shared-api';
 import { SharedApiService } from './api/shared-api.service';
-import { CustomTimeFormatPipe } from './pipes/date-time.pipe';
 
 @NgModule({
   imports: [
@@ -16,8 +15,6 @@ import { CustomTimeFormatPipe } from './pipes/date-time.pipe';
   providers: [
     SharedFacade,
     { provide: SharedApi, useExisting: SharedApiService }
-  ],
-  declarations: [CustomTimeFormatPipe],
-  exports: [CustomTimeFormatPipe]
+  ]
 })
 export class AdminAssistPortalSharedDataAccessModule { }

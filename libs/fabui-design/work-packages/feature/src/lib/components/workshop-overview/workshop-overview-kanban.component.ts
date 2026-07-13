@@ -557,7 +557,7 @@ export class WorkshopOverviewKanbanComponent {
     const areaSlugs = new Set(this.workAreas().map((area) => area.slug));
 
     return this.wpService
-      .workPackages()
+      .workPackagesForList()
       .filter((wp) => wp.status === 'Released to Shop' || wp.status === 'In Progress')
       .filter((wp) =>
         workAreaSlug

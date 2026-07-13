@@ -11,6 +11,7 @@ import {
   SETUP_INVARIANT_EXPECTATIONS,
 } from "./audit-trail-fields";
 import type { IEstimateLineItem } from "../core/configuration/types";
+import { normalizeCellText as normalizeCellTextUtil } from "../utils/audit-trail-assertions";
 
 /**
  * Traverse a dotted path on an object and return the value, or `undefined`
@@ -27,6 +28,24 @@ function getDottedField(obj: unknown, path: string): unknown {
     }
     return (acc as Record<string, unknown>)[key];
   }, obj);
+}
+
+/**
+ * Multi-field fingerprint used by {@link AuditTrailGridPage.findParentRowIndex}
+ * to locate a specific parent assembly row in the audit-trail grid.
+ */
+export interface ParentRowFingerprint {
+  /** `itemDescription` cell value to match (normalized before comparison). */
+  readonly description: string;
+  /** `catalog` cell value to match exactly (normalized before comparison). */
+  readonly catalog: string;
+  /** `count` cell value to match as a number. */
+  readonly count: number;
+  /**
+   * When `true`, the row's `drawingId` cell must be non-empty and not equal
+   * to `"No drawing"`. When `false` (default), `drawingId` is not checked.
+   */
+  readonly requiresDrawing?: boolean;
 }
 
 /**
@@ -67,7 +86,7 @@ function getDottedField(obj: unknown, path: string): unknown {
  * @returns Normalised number, or `null` when `raw` is non-empty but does
  *   not represent a finite number.
  */
-function parseGridNumber(raw: string): number | null {
+export function parseGridNumber(raw: string): number | null {
   if (raw === "") return 0;
   // Detect parenthetical-accounting negatives BEFORE the digit-only
   // strip so the sign survives. We use the trimmed string as the
@@ -1285,9 +1304,73 @@ export class AuditTrailGridPage extends BasePage {
    * even though the helper itself normalises the actual side.
    * Replaces NBSP (`\u00a0`) and any other whitespace with a single
    * regular space, then trims.
+   *
+   * Delegates to the exported {@link normalizeCellTextUtil} from
+   * `audit-trail-assertions.ts` — that module is the canonical source.
    */
   static normalizeCellText(value: string): string {
-    return value.replace(/\s+/g, " ").trim();
+    return normalizeCellTextUtil(value);
+  }
+
+  /**
+   * Backward DOM scan over `.dx-data-row` elements using a single atomic
+   * `evaluateAll` browser pass (no TOCTOU gap between field reads).
+   * Returns the index of the last (newest) row matching all fields in
+   * `fingerprint`, or `-1` if no row matches.
+   *
+   * Use inside `expect.poll()` to retry until the row materialises:
+   * ```typescript
+   * let parentRowIndex = -1;
+   * await expect
+   *   .poll(async () => { parentRowIndex = await auditTrail.findParentRowIndex(fp); return parentRowIndex; })
+   *   .toBeGreaterThanOrEqual(0);
+   * ```
+   */
+  async findParentRowIndex(fingerprint: ParentRowFingerprint): Promise<number> {
+    const rows = await this.grid
+      .locator(".dx-data-row")
+      .evaluateAll((rowEls: Element[]) =>
+        rowEls.map((row) => ({
+          description: (
+            row
+              .querySelector('[data-test-field="itemDescription"]')
+              ?.textContent ?? ""
+          ).trim(),
+          catalog: (
+            row.querySelector('[data-test-field="catalog"]')?.textContent ?? ""
+          ).trim(),
+          count: (
+            row.querySelector('[data-test-field="count"]')?.textContent ?? ""
+          ).trim(),
+          drawingId: (
+            row.querySelector('[data-test-field="drawingId"]')?.textContent ??
+            ""
+          ).trim(),
+        }))
+      );
+
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const description = AuditTrailGridPage.normalizeCellText(
+        rows[i].description
+      );
+      const catalog = AuditTrailGridPage.normalizeCellText(rows[i].catalog);
+      const drawingId = AuditTrailGridPage.normalizeCellText(rows[i].drawingId);
+      const count =
+        rows[i].count === "" ? 0 : Number(rows[i].count.replace(/,/g, ""));
+
+      const descriptionMatch =
+        description ===
+        AuditTrailGridPage.normalizeCellText(fingerprint.description);
+      const catalogMatch = catalog === fingerprint.catalog;
+      const countMatch = Number.isFinite(count) && count === fingerprint.count;
+      const drawingMatch =
+        !fingerprint.requiresDrawing ||
+        (drawingId !== "" && drawingId !== "No drawing");
+
+      if (descriptionMatch && catalogMatch && countMatch && drawingMatch)
+        return i;
+    }
+    return -1;
   }
 
   /**
