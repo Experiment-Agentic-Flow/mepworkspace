@@ -1,8 +1,11 @@
 ---
-agent: 'Playwright Local Auditor'
+name: Playwright Local Auditor
+description: Scan local modifications for debugging traces, lingering focus blocks, or unawaited promises prior to generating a PR
 tools: ['agent', 'search/changes', 'read/readFile', 'execute']
-description: 'Scan local modifications for debugging traces, lingering focus blocks, or unawaited promises prior to generating a PR'
 argument-hint: '[base-branch]'
+user-invocable: true
+disable-model-invocation: false
+handoffs: []
 ---
 
 ## Purpose & Persona

@@ -134,8 +134,7 @@ Skills are domain knowledge modules loaded on demand by agents.
 - **[prompts/feedback-spec.prompt.md](prompts/feedback-spec.prompt.md)** — Record developer implementation feedback; logs to METRICS.md.
 - **[prompts/review-harness-health.prompt.md](prompts/review-harness-health.prompt.md)** — Analyze spec quality metrics and propose improvements.
 - **[prompts/playwright-review.prompt.md](prompts/playwright-review.prompt.md)** — Pre-commit Playwright hygiene audit (author self-review before PR).
-- **[prompts/playwright-pr-review-test.prompt.md](prompts/playwright-pr-review-test.prompt.md)** — Deep architectural peer review of Playwright automation PRs.
-- **[docs/playwright-review-agents.md](docs/playwright-review-agents.md)** — Complete usage guide for the Playwright QA Review Agent System.
+- **[prompts/playwright-pr-review.prompt.md](prompts/playwright-pr-review.prompt.md)** — Deep architectural peer review of Playwright automation PRs.
 
 ---
 
