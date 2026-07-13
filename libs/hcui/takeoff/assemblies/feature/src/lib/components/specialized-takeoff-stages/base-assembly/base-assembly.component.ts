@@ -65,10 +65,14 @@ export class BaseAssemblyComponent {
   }
 
   onLengthChange(length: number) {
-    this.assemblyFacade.lengthChanged(length);
+    if (!this.assemblyFacade.isBaseAssemblyCreated()) {
+      this.assemblyFacade.lengthChanged(length);
+    }
   }
 
   onCountChange(count: number) {
-    this.assemblyFacade.countChanged(count);
+    if (!this.assemblyFacade.isBaseAssemblyCreated()) {
+      this.assemblyFacade.countChanged(count);
+    }
   }
 }

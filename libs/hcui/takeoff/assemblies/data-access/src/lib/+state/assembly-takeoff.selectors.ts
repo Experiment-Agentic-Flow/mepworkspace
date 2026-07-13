@@ -113,3 +113,7 @@ export const getAssemblyCategory = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyCategory
 );
+
+export const isBaseAssemblyCreated = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
+  return (state.stageHeaders[AssemblyCategory.SpecializedBase]?.length ?? 0) > 0;
+});
