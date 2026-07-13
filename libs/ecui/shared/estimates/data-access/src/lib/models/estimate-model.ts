@@ -107,12 +107,6 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
         if (memberItemDto) {
           const estimateItemMember = new EstimateItem(estimate, '');
           estimateItemMember.fromDto(memberItemDto);
-          
-          if (assemblyMember.memberType === AssemblyMemberType.Item) {
-            //rewriting member description, since assemblyMember.description contains the updated value
-            estimateItemMember.description = assemblyMember.description;
-          }
-
           estimateItemMember.estimateId = estimate.id;
           estimateItemMember.id = Guid.create().toString();
           estimateItemMember.parentItemId = estimateItem.id;

@@ -77,18 +77,6 @@ describe('AddEstimateTakeoffItem', () => {
       expect(estItem.description).toEqual(assemblyDto.description);
     });
 
-    it('should set child item description from assemblyMember description when converting assembly (MEPTW-2914)', () => {
-      const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ""));
-      addEstimateTakeoffItem.assemblyMembersResolved = [itemDto];
-
-      const estItem = addEstimateTakeoffItem.toEstimateItem(estimate);
-
-      expect(estItem.childItems[0].description).toEqual(assemblyMember.description);
-      expect(estItem.childItems[0].estimateId).toEqual(estimate.id);
-      expect(estItem.childItems[0].costLibraryItemId).toEqual(itemDto.id);
-    });
-
     it('should set all fields to empty values when loading from undefined assembly BrowserListItem', () => {
       const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
       addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(undefined, ""));
