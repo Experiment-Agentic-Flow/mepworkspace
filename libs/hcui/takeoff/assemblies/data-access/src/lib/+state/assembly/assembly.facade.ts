@@ -28,6 +28,7 @@ export class AssemblyFacade {
   specializedWiringItems: Signal<SpecializedStageItem[]>;
   assemblyCategory: Signal<AssemblyCategory | undefined>;
   selectedStageHeader: Signal<StageHeader | undefined>;
+  isBaseAssemblyCreated: Signal<boolean>;
 
   /**
    * Indicates whether any pending changes for assembly takeoff exist
@@ -65,6 +66,7 @@ export class AssemblyFacade {
     this.previewTotalLabor = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalLabor);
     this.assemblyCategory = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCategory);
     this.selectedStageHeader = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageHeader);
+    this.isBaseAssemblyCreated = this.store.selectSignal(AssemblyTakeoffQuery.isBaseAssemblyCreated);
   }
 
   assemblySelectedForTakeoff(
