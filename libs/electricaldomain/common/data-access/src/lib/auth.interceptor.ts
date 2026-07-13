@@ -1,8 +1,20 @@
 import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from "@angular/common/http";
 import { Injectable } from "@angular/core";
-import { Observable, throwError } from "rxjs";
+import { Observable, RetryConfig, retry, throwError, timer } from "rxjs";
 import { catchError, switchMap, take, tap, timeout } from 'rxjs/operators';
 import { ElectricalDomainAuthService } from "./auth.services";
+
+export const shouldRetry = (error: HttpErrorResponse, retryCount: number): Observable<number> => {
+  console.log("shouldRetry retryCount", retryCount);
+  console.log("shouldRetry error", error);
+  return timer(retryCount * 1000);
+};
+
+export const retryConfig: RetryConfig = {
+  count: 4,
+  delay: shouldRetry,
+  resetOnSuccess: false,
+};
 
 @Injectable()
 export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
@@ -13,19 +25,30 @@ export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = this.authService.getAccessToken();
-
-    const authReq = token
-      ? req.clone({ setHeaders: { 'Authorization': `Bearer ${token}` } })
-      : req;
-
-    return next.handle(authReq).pipe(
-      catchError((error: HttpErrorResponse) => {
-        if (error.status === 401) {
-          return this.handle401Error(req, next);
-        }
-        return throwError(() => error);
-      })
-    );
+    if (token) {
+      const authReq = req.clone({ setHeaders: { 'Authorization': `Bearer ${token}` } });
+      return next.handle(authReq).pipe(
+        tap((httpEvent) => console.log("HttpEvent", httpEvent)),
+        retry(retryConfig),
+        catchError((error: HttpErrorResponse) => {
+          if (error.status === 401) {
+            return this.handle401Error(req, next);
+          }
+          return throwError(() => error);
+        })
+      );
+    } else {
+      return next.handle(req).pipe(
+        tap((nullAccessTokenHttpEvent) => console.log("NullAccessToken HttpEvent", nullAccessTokenHttpEvent)),
+        retry(retryConfig),
+        catchError((error: HttpErrorResponse) => {
+          if (error.status === 401) {
+            return this.handle401Error(req, next);
+          }
+          return throwError(() => error);
+        })
+      );
+    }
   }
 
   private handle401Error(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
@@ -49,8 +72,8 @@ export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
     return this.authService.tokenRefreshed$.pipe(
       take(1),
       timeout(this.TOKEN_REQUEST_TIMEOUT_MS),
-      tap((token) => { 
-        this.isRefreshingToken = false; 
+      tap(() => {
+        this.isRefreshingToken = false;
       }),
       switchMap((newToken) => {
         return this.retryWithToken(req, next, newToken);
