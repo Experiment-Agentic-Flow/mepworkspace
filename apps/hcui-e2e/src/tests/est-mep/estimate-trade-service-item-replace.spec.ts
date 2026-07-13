@@ -12,6 +12,7 @@ import { EstimatePage } from "../../pages/estimate.page";
 import { AUTH_FILE } from "../../auth/constants";
 import { extractBearerToken, readConnectLicenseId, readUserApplicationSettings } from "../../auth/token-helper";
 import { EstimateWithTakeoffItem } from "../../apis/estimates/estimateWithTakeoffItem";
+import { v4 as uuidv4 } from "uuid";
 
 /**
  * Replace a count-based Trade Service item from the audit trail via the
@@ -23,7 +24,7 @@ import { EstimateWithTakeoffItem } from "../../apis/estimates/estimateWithTakeof
  * in afterEach so any created line item is removed even when the test fails.
  */
 
-test.describe("Audit trail - Trade Service Replace Item (Single instance)", () => {
+test.describe("Audit trail - Trade Service Replace Item (Single instance)", async () => {
   test.setTimeout(300_000);
 
   /** Captured from the line-item create POST so afterEach can delete it. */
@@ -38,7 +39,7 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
     estimateIdForCleanup = undefined;
   });
 
-  test.afterEach(async ({ estimatesApi }) => {
+  await test.afterEach(async ({ estimatesApi }) => {
     if (createdLineItemId && estimateIdForCleanup) {
       try {
         await estimatesApi.deleteLineItem(
@@ -81,9 +82,13 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", () =
       envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
       envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL
     );
-
+    // We create a fresh estimate for this test rather than reusing
+    // sharedTakeoffEstimate directly — only its projectId/projectName are
+    // pulled from the shared fixture (to takeoff into an existing project),
+    // while the estimate itself is created (and torn down) per test run so
+    // this scenario can't collide with other tests sharing that estimate
     const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem(
-      `Estimate-${Date.now()}`,
+      `Estimate-${uuidv4()}`,
       sharedTakeoffEstimate.projectId,
       sharedTakeoffEstimate.projectName,
       licenseId,
