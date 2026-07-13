@@ -147,7 +147,7 @@ Produce the structured **Playwright Local Audit Report** defined in the Output F
 
 ---
 
-### � Blocking Issues (Must Fix Before Opening PR)
+### 🔴 Blocking Issues (Must Fix Before Opening PR)
 
 | # | Rule | File | Line | Detail |
 |---|------|------|------|--------|
