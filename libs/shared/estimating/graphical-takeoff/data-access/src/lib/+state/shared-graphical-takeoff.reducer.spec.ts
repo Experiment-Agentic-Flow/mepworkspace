@@ -412,6 +412,16 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('togglePointText', () => {
+    it('should toggle isPointTextHidden', () => {
+      const action = SharedGraphicalTakeoffActions.togglePointText();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.isPointTextHidden).toBe(!initialSharedGraphicalTakeoffState.isPointTextHidden);
+    });
+  });
+
   describe('setTakeoffInProgress', () => {
     it('should set takeoffInProgress', () => {
       const action = SharedGraphicalTakeoffActions.setTakeoffInProgress({

@@ -21,6 +21,7 @@ import { LocalizationUtilities } from './localization-utilities';
 import { ObjectUtils } from './utilities.object';
 import { CanvasSettings, PointTexts, SegmentLengths, VerticalLengths } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { signal } from '@angular/core';
 
 describe('Decoration', () => {
@@ -28,6 +29,7 @@ describe('Decoration', () => {
   let decoration: Decoration;
   let localizationUtilities: LocalizationUtilities;
   let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -50,6 +52,10 @@ describe('Decoration', () => {
     });
     spyOnAllFunctions(sharedUserCompanySettingsApi);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      isPointTextHidden: signal(false),
+    });
+
     decoration = TestBed.configureTestingModule({
       providers: [
         {
@@ -63,6 +69,10 @@ describe('Decoration', () => {
         {
           provide: SharedUserCompanySettingsApi,
           useValue: sharedUserCompanySettingsApi,
+        },
+        {
+          provide: SharedGraphicalTakeoffFacade,
+          useValue: sharedGraphicalTakeoffFacade,
         },
       ],
     }).inject(Decoration);
@@ -348,6 +358,22 @@ describe('Decoration', () => {
             expect(decorations[0].visible).toBe(true);
             expect(decorations[0].isVisible).toBe(true);
             expect(decorations[0].hidden).toBe(false);
+          });
+
+          it('hide text decoration when point text is hidden via the toolbar toggle even if showPointText is "always"', function () {
+            objWithDecorations.elevation = 1;
+            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showAlways } as CanvasSettings));
+            (sharedGraphicalTakeoffFacade.isPointTextHidden as ReturnType<typeof signal<boolean>>).set(true);
+
+            objWithDecorations.decorations.length = 1;
+            decorations[0].specialType = 'textDecoration';
+
+            objWithDecorations.showDecorations(true);
+
+            expect(objWithDecorations.canvas.add).not.toHaveBeenCalledWith(decorations[0]);
+            expect(decorations[0].visible).toBe(false);
+            expect(decorations[0].isVisible).toBe(false);
+            expect(decorations[0].hidden).toBe(true);
           });
 
           it('show text decoration when showPointText is "whenSelected" and object is selected', function () {

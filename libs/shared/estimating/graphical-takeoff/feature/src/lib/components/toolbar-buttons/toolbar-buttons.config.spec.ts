@@ -9,7 +9,7 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { CanvasSettings, KeyboardShortcuts, PointTexts } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
@@ -63,6 +63,7 @@ describe('ToolbarButtonsConfig', () => {
       canvasTool$: EMPTY,
       loadedDrawing$: EMPTY,
       areAnnotationsHidden$: EMPTY,
+      isPointTextHidden$: EMPTY,
       isSearchTextVisible: signal(false),
       takeoffEditingDisabled: signal(false),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
@@ -2463,31 +2464,20 @@ describe('ToolbarButtonsConfig', () => {
   });
 
   describe('pointText', () => {
-    [
-      { current: PointTexts.showAlways, next: PointTexts.showNever },
-      { current: PointTexts.showWhenSelected, next: PointTexts.showNever },
-      { current: PointTexts.showNever, next: PointTexts.showAlways },
-    ].forEach(({ current, next }) => {
-      it(`should call updateUserSettings with ${next} when current is ${current}`, () => {
-        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
-          signal({ showPointText: current } as CanvasSettings)
-        );
-        const config = TestBed.inject(ToolbarButtonsConfig);
+    it('should toggle point text visibility when clicked', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
 
-        config.pointText.onClick();
+      config.pointText.onClick();
 
-        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('canvasSettings.showPointText', next);
-      });
+      expect(sharedGraphicalTakeoffFacade.togglePointText).toHaveBeenCalled();
     });
 
     [
-      { value: PointTexts.showAlways as const, isActive: true, description: 'always' },
-      { value: PointTexts.showWhenSelected as const, isActive: true, description: 'whenSelected' },
-      { value: PointTexts.showNever as const, isActive: false, description: 'never' },
-    ].forEach(({ value, isActive, description }) => {
-      it(`isActive$ should be ${isActive} when pointText is "${description}"`, async () => {
-
-        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of({ showPointText: value } as CanvasSettings));
+      { isPointTextHidden: false, isActive: true, description: 'shown' },
+      { isPointTextHidden: true, isActive: false, description: 'hidden' },
+    ].forEach(({ isPointTextHidden, isActive, description }) => {
+      it(`isActive$ should be ${isActive} when point text is ${description}`, async () => {
+        sharedGraphicalTakeoffFacade.isPointTextHidden$ = of(isPointTextHidden);
         const config = TestBed.inject(ToolbarButtonsConfig);
 
         expect(await firstValueFrom(config.pointText.isActive$)).toBe(isActive);
@@ -2548,12 +2538,11 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     [
-      { value: PointTexts.showNever as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showPointText' },
-      { value: PointTexts.showWhenSelected as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
-      { value: PointTexts.showAlways as const, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
-    ].forEach(({ value, tooltip }) => {
-      it(`should have the correct tooltip when pointText is "${value}"`, async () => {
-        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of({ showPointText: value } as CanvasSettings));
+      { isPointTextHidden: true, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showPointText' },
+      { isPointTextHidden: false, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
+    ].forEach(({ isPointTextHidden, tooltip }) => {
+      it(`should have the correct tooltip when point text is ${isPointTextHidden ? 'hidden' : 'shown'}`, async () => {
+        sharedGraphicalTakeoffFacade.isPointTextHidden$ = of(isPointTextHidden);
         const config = TestBed.inject(ToolbarButtonsConfig);
 
         expect(await firstValueFrom(config.pointText.tooltipText$)).toBe(tooltip);

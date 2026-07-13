@@ -125,6 +125,9 @@ export class SharedGraphicalTakeoffFacade {
   areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
   areAnnotationsHidden = toSignal(this.areAnnotationsHidden$);
 
+  isPointTextHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsPointTextHidden);
+  isPointTextHidden = toSignal(this.isPointTextHidden$, { initialValue: false });
+
   mergeMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getMergeMode)));
 
   splitMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getSplitMode)));
@@ -550,6 +553,10 @@ export class SharedGraphicalTakeoffFacade {
 
   toggleAnnotations() {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAnnotations());
+  }
+
+  togglePointText() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.togglePointText());
   }
 
   openLayerSelector() {

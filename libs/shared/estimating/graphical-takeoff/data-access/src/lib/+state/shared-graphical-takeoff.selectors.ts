@@ -101,6 +101,11 @@ export const getAreAnnotationsHidden = createSelector(
   (state: SharedGraphicalTakeoffState) => state.areAnnotationsHidden
 );
 
+export const getIsPointTextHidden = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.isPointTextHidden
+);
+
 export const getTakeoffInProgress = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.takeoffInProgress
