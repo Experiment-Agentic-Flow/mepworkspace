@@ -31,7 +31,6 @@ import { QuantityTakeoffGridsCoordinatorService } from '../../../services/quanti
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../services/quantity-takeoff-grids-new-row-management.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ItemSelection } from '../../../models/item-selection.model';
 
 @Component({
@@ -58,34 +57,18 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
   @Output() elementGridUpdating: EventEmitter<string> = new EventEmitter();
-  @Output() isOnlyRemainingElement: EventEmitter<boolean> = new EventEmitter();
   @Output() parentSelected: EventEmitter<ItemSelection> = new EventEmitter();
 
   private doNotTriggerSelectionChange = signal(false);
   private isGridInitialized = signal(false);
-  private isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect');
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private quantityTakeoffGridsCoordinatorService: QuantityTakeoffGridsCoordinatorService,
-    private quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService,
-    private featureFlagsApi: FeatureFlagsApi
+    private quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService
   ) {
     this.setUpAddElementSubscription();
-
-    if (!this.isMultiselectEnabled()) {
-      this.quantityTakeoffManagerFacade.rowsSelected$
-        .pipe(
-          filter(({ parentId }) => this.isGridInitialized() && (!parentId || parentId !== this.parentId)),
-          takeUntilDestroyed()
-        )
-        .subscribe(() => {
-          this.doNotTriggerSelectionChange.set(true);
-          this.elementGrid.dxGrid.instance.deselectAll();
-          this.doNotTriggerSelectionChange.set(false);
-        });
-    }
 
     this.quantityTakeoffManagerFacade.clearRowsSelection$
       .pipe(
@@ -203,16 +186,12 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
     this.gridOptions.onToolbarPreparing = (e) => {
       e.toolbarOptions.visible = false;
     };
-    if (this.isMultiselectEnabled()) {
-      this.gridOptions.selection = createSelectionOptions({
-        mode: 'multiple',
-        allowSelectAll: true,
-        showCheckBoxesMode: 'onClick',
-        selectAllMode: 'allPages',
-      });
-    } else {
-      this.gridOptions.selection.showRowSelector = true;
-    }
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      allowSelectAll: true,
+      showCheckBoxesMode: 'onClick',
+      selectAllMode: 'allPages',
+    });
   }
 
   private onInitNewRow(e): void {
@@ -262,22 +241,17 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
   }
 
   private onSelectionChanged(e) {
-    this.quantityTakeoffManagerFacade.rowsSelected(e.selectedRowsData, this.parentId, this.isMultiselectEnabled());
+    this.quantityTakeoffManagerFacade.rowsSelected(e.selectedRowsData, this.parentId);
 
     const totalCount = this.elementGrid.dxGrid.instance.getDataSource().totalCount();
     const isParentSelected = this.quantityTakeoffManagerFacade.selectedRows().some((row) => row.id === this.parentId);
+    const parentSelection = e.selectedRowKeys.length === totalCount;
 
-    if (this.isMultiselectEnabled()) {
-      const parentSelection = e.selectedRowKeys.length === totalCount;
-
-      if (parentSelection !== isParentSelected) {
-        this.parentSelected.emit({
-          itemId: this.parentId,
-          isSelected: parentSelection,
-        });
-      }
-    } else {
-      this.isOnlyRemainingElement.emit(totalCount === 1);
+    if (parentSelection !== isParentSelected) {
+      this.parentSelected.emit({
+        itemId: this.parentId,
+        isSelected: parentSelection,
+      });
     }
   }
 
@@ -299,13 +273,11 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
           this.doNotTriggerSelectionChange.set(false);
         }
 
-        if (this.isMultiselectEnabled()) {
-          const isParentSelected = selectedRows.some((row) => row.id && row.id === this.parentId);
-          const elementsDataSource = this.elementGrid.dxGrid.instance.getDataSource();
+        const isParentSelected = selectedRows.some((row) => row.id && row.id === this.parentId);
+        const elementsDataSource = this.elementGrid.dxGrid.instance.getDataSource();
 
-          if (isParentSelected && elementsDataSource.totalCount() !== selectedElementRowKeys.length) {
-            this.elementGrid.dxGrid.instance.selectAll();
-          }
+        if (isParentSelected && elementsDataSource.totalCount() !== selectedElementRowKeys.length) {
+          this.elementGrid.dxGrid.instance.selectAll();
         }
       }
     }

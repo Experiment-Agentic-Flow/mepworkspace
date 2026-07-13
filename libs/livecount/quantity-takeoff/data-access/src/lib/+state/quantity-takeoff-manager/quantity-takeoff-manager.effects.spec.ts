@@ -154,7 +154,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [], parentId: null, multiselectEnabled: true }));
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [], parentId: null }));
       await flushPromises();
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.clearObjects3DIdentifiers());
@@ -175,9 +175,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        QuantityTakeoffAction.rowsSelected({ items: [manualItem], parentId: null, multiselectEnabled: true })
-      );
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [manualItem], parentId: null }));
       await flushPromises();
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.clearObjects3DIdentifiers());
@@ -203,9 +201,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null, multiselectEnabled: true })
-      );
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null }));
       await flushPromises();
 
       expect(quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$).toHaveBeenCalledWith('item-1');
@@ -232,9 +228,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        QuantityTakeoffAction.rowsSelected({ items: [childElement], parentId: 'parent-1', multiselectEnabled: true })
-      );
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [childElement], parentId: 'parent-1' }));
       await flushPromises();
 
       expect(emits[0]).toEqual(
@@ -270,9 +264,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        QuantityTakeoffAction.rowsSelected({ items: [item1, item2], parentId: null, multiselectEnabled: true })
-      );
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [item1, item2], parentId: null }));
       await flushPromises();
 
       expect(emits[0]).toEqual(
@@ -300,9 +292,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null, multiselectEnabled: true })
-      );
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null }));
       await flushPromises();
 
       expect(emits[0]).toEqual(
