@@ -7,7 +7,7 @@ import { DxNumberBoxModule } from 'devextreme-angular';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { distinctUntilChanged, filter } from 'rxjs';
+import { distinctUntilChanged, filter, map } from 'rxjs';
 
 @Component({
   selector: 'mep-base-assembly',
@@ -46,19 +46,21 @@ export class BaseAssemblyComponent {
     this.parallelRunsControl.valueChanges
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((parallelRuns) => {
-        this.assemblyFacade.parallelRunsChanged(parallelRuns);
+        this.assemblyFacade.numberOfRunsChanged(parallelRuns);
       });
   }
 
   private syncNumberOfRunsToFormControl() {
-    toObservable(this.assemblyFacade.assemblyNumberOfRuns)
+    toObservable(this.assemblyFacade.selectedStageHeader)
       .pipe(
-        filter((parallelRuns) => parallelRuns >= 1 && parallelRuns != this.parallelRunsControl.value),
-        distinctUntilChanged(),
+        distinctUntilChanged((a, b) => a?.headerKey === b?.headerKey),
+        filter((header) => !!header),
+        map((header) => header.numberOfRuns),
+        filter((numberOfRuns) => numberOfRuns >= 1 && numberOfRuns !== this.parallelRunsControl.value),
         takeUntilDestroyed()
       )
-      .subscribe((parallelRuns) => {
-        this.parallelRunsControl.setValue(parallelRuns, { emitEvent: false });
+      .subscribe((numberOfRuns) => {
+        this.parallelRunsControl.setValue(numberOfRuns, { emitEvent: false });
       });
   }
 
