@@ -788,6 +788,22 @@ export interface IEnvironmentConfiguration {
    */
   topazAssembliesApiBaseUrl?: string;
   /**
+   * Base URL for the Topaz Component Discovery API used to resolve Trade
+   * Service catalog items by catalog number, e.g.
+   * "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3".
+   *
+   * Used by the `favoritesApi` fixture to look up a Trade Service item's
+   * `componentId` before posting it to a favourites list. Filter property
+   * names on this endpoint differ from the Assemblies API (`ContinentCode`
+   * vs `Continent`, `TradeDisciplines` vs `TradeDiscipline`).
+   *
+   * Falls back to the default stage host when omitted.
+   *
+   * ⚠ Do NOT set this to a production hostname. The `favoritesApi`
+   * fixture applies the same allowlist guard as `projectsApi` / `estimatesApi`.
+   */
+  topazComponentDiscoveryBaseUrl?: string;
+  /**
    * Base URL for the Trimble Connect Organisation API that hosts the
    * customer's per-estimate LayersTree forest, e.g.
    * "https://org-api.us-east-1.stage.connect.trimble.com".

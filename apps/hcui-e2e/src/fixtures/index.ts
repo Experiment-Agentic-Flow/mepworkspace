@@ -83,6 +83,15 @@ const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
   "https://stg-topaz.mepdevelopment.net/assembly";
 
 /**
+ * Default base URL for the Topaz Component Discovery API. Shared by dev, stg,
+ * and local environments — all three point at the same staging Trimble Cloud
+ * origin. Environments that override it set `topazComponentDiscoveryBaseUrl`
+ * in their env JSON.
+ */
+const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL =
+  "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3";
+
+/**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
  * Centralised here so the same guard protects both `projectsApi`,
  * `estimatesApi`, and `sharedTakeoffEstimate` — anything that creates,
@@ -904,6 +913,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL;
     assertNonProdHost(topazAssembliesBaseUrl, "favoritesApi (topaz)");
 
+    const topazComponentDiscoveryBaseUrl =
+      envConfig.topazComponentDiscoveryBaseUrl ??
+      DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL;
+    assertNonProdHost(topazComponentDiscoveryBaseUrl, "favoritesApi (topaz component discovery)");
+
     // Region is read from the same `applicationSettings` slice
     // `sharedTakeoffEstimate` reads for the orchestrator payload — the
     // favourites list MUST be tagged with the user's region category
@@ -918,6 +932,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       token,
       apiBaseUrl,
       topazAssembliesBaseUrl,
+      topazComponentDiscoveryBaseUrl,
       userSettings.region
     );
     await use(api);
