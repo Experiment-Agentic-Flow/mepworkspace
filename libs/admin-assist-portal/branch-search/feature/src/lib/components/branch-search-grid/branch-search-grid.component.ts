@@ -5,7 +5,7 @@ import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcwork
 import { filter, Subject, take, takeUntil } from 'rxjs';
 import { BranchSearchTranslocoLoadService } from '../../services/branch-search-transloco-load.service';
 import { StateService } from '../../application-services/state.service';
-import { ColumnChooserConfigModel, SectionModel } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { ColumnChooserConfigModel, SectionModel } from '@hcworkspace/admin-assist-portal/shared/model';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { SearchDistributorBranches, SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
 import { SortByPropertyEnum } from '../../enums/sort-by-property.enum';
