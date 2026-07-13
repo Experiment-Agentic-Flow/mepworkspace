@@ -139,6 +139,7 @@
     "gridColumns": {
       "discountMultiplierGreater": "Value must be between 0 and 10",
       "netPriceGreater": "Net price must be a number greater than or equal to 0.00",
+      "netPriceDiscountMultiplierRange": "Net price must be a number between 0.00 and {{maxNetPrice}} to ensure the discount multiplier remains at 10 or below",
       "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben"
     }
   }
