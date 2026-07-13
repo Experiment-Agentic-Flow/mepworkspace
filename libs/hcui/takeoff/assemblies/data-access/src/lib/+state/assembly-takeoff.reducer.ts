@@ -278,23 +278,32 @@ export const assemblyTakeoffReducer = createReducer(
       item.frequencyManuallyChanged = false;
     }
 
+    const newAssemblyType = AssemblyCalc.recalculateAssemblyTypeCalculationBase(items);
+
+    // update count/length values for the selectedStageHeader based on the new assembly type
+    const updatedSelectedStageHeader = updateStageHeaderCountLengthValues(state, newAssemblyType);
+    const updatedAssemblyCount = updatedSelectedStageHeader ? updatedSelectedStageHeader.count : state.assemblyCount;
+    const updatedAssemblyLength = updatedSelectedStageHeader ? updatedSelectedStageHeader.length : state.assemblyLength;
+
     item.totalQuantity = calculateAssemblyItemTotalQuantity(
       item,
-      state.assemblyCount,
-      state.assemblyLength,
-      state.selectedStageHeader?.numberOfRuns,
-      state.selectedStageHeader?.lengthMultiplier,
-      state.selectedStageHeader?.lengthAddition
+      updatedAssemblyCount,
+      updatedAssemblyLength,
+      updatedSelectedStageHeader?.numberOfRuns,
+      updatedSelectedStageHeader?.lengthMultiplier,
+      updatedSelectedStageHeader?.lengthAddition
     );
 
     var assemblyChanges = trackComponentUpdated(state.assemblyChanges, {
       lineItemId: item.assemblyItemId,
       calculationBaseType: action.calculationBase,
     });
-    const newAssemblyType = AssemblyCalc.recalculateAssemblyTypeCalculationBase(items);
     return {
       ...state,
       assemblyChanges,
+      assemblyCount: updatedAssemblyCount,
+      assemblyLength: updatedAssemblyLength,
+      selectedStageHeader: updatedSelectedStageHeader,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: newAssemblyType,
@@ -745,9 +754,9 @@ const createStageHeader = (
   totalPrice: 0,
   totalLabor: 0,
   isEditing,
-  metadata:{
+  metadata: {
     createdDate: new Date(),
-  }
+  },
 });
 
 /** Add a new header to the stageHeaders map, replacing an existing one if the headerKey matches */
@@ -762,6 +771,41 @@ const addStageHeader = (stageHeaders: StageHeadersMap, newHeader: StageHeader): 
       ? existingHeaders.map((h) => (h.headerKey === newHeader.headerKey ? newHeader : h))
       : [...existingHeaders, newHeader],
   };
+};
+
+const updateStageHeaderCountLengthValues = (state: AssemblyTakeoffState, assemblyType: AssemblyType): StageHeader => {
+  if (state.selectedStageHeader === undefined) {
+    return undefined;
+  }
+  let updatedSelectedStageHeader = { ...state.selectedStageHeader, assemblyType } as StageHeader;
+  switch (assemblyType) {
+    case AssemblyType.Count:
+      updatedSelectedStageHeader = {
+        ...updatedSelectedStageHeader,
+        length: undefined,
+        lengthMultiplier: undefined,
+        lengthAddition: undefined,
+      } as StageHeader;
+      break;
+    case AssemblyType.Length:
+      updatedSelectedStageHeader = {
+        ...updatedSelectedStageHeader,
+        count: undefined,
+        length: getLength(state),
+        lengthMultiplier: DEFAULT_LENGTH_MULTIPLIER,
+        lengthAddition: getLengthAddition(state),
+      } as StageHeader;
+      break;
+    case AssemblyType.LengthAndCount:
+      updatedSelectedStageHeader = {
+        ...updatedSelectedStageHeader,
+        length: state.assemblyLength ?? getLength(state),
+        lengthMultiplier: updatedSelectedStageHeader?.lengthMultiplier ?? DEFAULT_LENGTH_MULTIPLIER,
+        lengthAddition: updatedSelectedStageHeader?.lengthAddition ?? getLengthAddition(state),
+      } as StageHeader;
+      break;
+  }
+  return updatedSelectedStageHeader;
 };
 
 const mergeSpecializedItems = (
@@ -805,7 +849,11 @@ const getNumberOfRuns = (state: AssemblyTakeoffState): number | undefined => {
   }
   // try to use the number of runs from the last created header if it exists and is not the default value
   const lastCreatedHeader = getLastCreatedHeader(state);
-  if (lastCreatedHeader && lastCreatedHeader.numberOfRuns != 1 && DEFAULT_NUMBER_OF_RUNS !== lastCreatedHeader.numberOfRuns) {
+  if (
+    lastCreatedHeader &&
+    lastCreatedHeader.numberOfRuns != 1 &&
+    DEFAULT_NUMBER_OF_RUNS !== lastCreatedHeader.numberOfRuns
+  ) {
     return lastCreatedHeader?.numberOfRuns;
   }
   // if there are any headers for the SpecializedBase category, use the number of runs from the last one
@@ -820,7 +868,11 @@ const getLengthAddition = (state: AssemblyTakeoffState): number | undefined => {
   }
   // try to use the length addition from the last created header if it exists and is not the default value
   const lastCreatedHeader = getLastCreatedHeader(state);
-  if (lastCreatedHeader && lastCreatedHeader.lengthAddition> 0 && DEFAULT_LENGTH_ADDITION !== lastCreatedHeader.lengthAddition) {
+  if (
+    lastCreatedHeader &&
+    lastCreatedHeader.lengthAddition > 0 &&
+    DEFAULT_LENGTH_ADDITION !== lastCreatedHeader.lengthAddition
+  ) {
     return lastCreatedHeader?.lengthAddition;
   }
   return DEFAULT_LENGTH_ADDITION;
