@@ -1,8 +1,6 @@
-import { TestBed } from '@angular/core/testing';
-import { ROOT_EFFECTS_INIT } from '@ngrx/effects';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { BehaviorSubject, Observable, of } from 'rxjs';
-import { skip } from 'rxjs/operators';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { WebStorageIdentityService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import {
   ClearToken,
   GetSession,
@@ -11,14 +9,17 @@ import {
   SessionToken,
   SetToken,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { FabuiSessionPersistenceEffects } from './fabui-session-persistence.effects';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { ROOT_EFFECTS_INIT } from '@ngrx/effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { skip } from 'rxjs/operators';
 import {
   FabuiSessionRestoreService,
   RestoredSessionValidationStatus,
 } from '../module-services/fabui-session-restore.service';
-import { WebStorageIdentityService } from '@hcworkspace/fabui/shared/web-storage/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { FabuiSessionPersistenceEffects } from './fabui-session-persistence.effects';
 
 describe('FabuiSessionPersistenceEffects', () => {
   let actions$: Observable<unknown>;
@@ -71,6 +72,7 @@ describe('FabuiSessionPersistenceEffects', () => {
         { provide: MepAuthenticateFacade, useValue: authFacadeMock },
         { provide: WebStorageIdentityService, useValue: webStorageIdentity },
         { provide: CustomerFacade, useValue: customerFacadeMock },
+        { provide: Router, useValue: { url: '/' } },
       ],
     });
 
@@ -322,6 +324,7 @@ describe('resetValidationOnFreshLoginToken$', () => {
         { provide: MepAuthenticateFacade, useValue: authFacadeMock },
         { provide: WebStorageIdentityService, useValue: new WebStorageIdentityService() },
         { provide: CustomerFacade, useValue: customerFacadeMock },
+        { provide: Router, useValue: { url: '/' } },
       ],
     });
 
@@ -362,7 +365,9 @@ describe('resetValidationOnFreshLoginToken$', () => {
     actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: freshToken } as SetToken);
 
     effects.resetValidationOnFreshLoginToken$.subscribe({
-      next: () => { throw new Error('Expected no emission'); },
+      next: () => {
+        throw new Error('Expected no emission');
+      },
       complete: () => {
         expect(sessionRestore.cancelPendingOrInvalidRestoreValidation).not.toHaveBeenCalled();
         done();
@@ -376,7 +381,9 @@ describe('resetValidationOnFreshLoginToken$', () => {
     actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: restoredToken } as SetToken);
 
     effects.resetValidationOnFreshLoginToken$.subscribe({
-      next: () => { throw new Error('Expected no emission for restore SetToken'); },
+      next: () => {
+        throw new Error('Expected no emission for restore SetToken');
+      },
       complete: () => {
         expect(sessionRestore.cancelPendingOrInvalidRestoreValidation).not.toHaveBeenCalled();
         done();
@@ -390,7 +397,9 @@ describe('resetValidationOnFreshLoginToken$', () => {
     actions$ = of({ type: MepAuthenticateActionTypes.SetToken, payload: freshToken } as SetToken);
 
     effects.resetValidationOnFreshLoginToken$.subscribe({
-      next: () => { throw new Error('Expected no emission when status is not-required'); },
+      next: () => {
+        throw new Error('Expected no emission when status is not-required');
+      },
       complete: () => {
         expect(sessionRestore.cancelPendingOrInvalidRestoreValidation).not.toHaveBeenCalled();
         done();
@@ -442,6 +451,7 @@ describe('clearInvalidRestoredSession$ (guarded)', () => {
         { provide: MepAuthenticateFacade, useValue: authFacadeMock },
         { provide: WebStorageIdentityService, useValue: new WebStorageIdentityService() },
         { provide: CustomerFacade, useValue: { customer$: new BehaviorSubject(null).asObservable() } },
+        { provide: Router, useValue: { url: '/' } },
       ],
     });
 
@@ -460,7 +470,9 @@ describe('clearInvalidRestoredSession$ (guarded)', () => {
     actions$ = of({ type: MepAuthenticateActionTypes.GetSessionError });
 
     effects.clearInvalidRestoredSession$.subscribe({
-      next: () => { throw new Error('ClearToken should not be dispatched for a fresh login token'); },
+      next: () => {
+        throw new Error('ClearToken should not be dispatched for a fresh login token');
+      },
       complete: () => {
         expect(sessionRestore.markRestoredSessionValidationInvalid).not.toHaveBeenCalled();
         done();
@@ -483,4 +495,142 @@ describe('clearInvalidRestoredSession$ (guarded)', () => {
       done();
     });
   });
+});
+
+describe('reloadOnSessionErrorWithCode$', () => {
+  let actions$: Observable<unknown>;
+  let effects: FabuiSessionPersistenceEffects;
+  let sessionToken$: BehaviorSubject<SessionToken | null>;
+  let mockRouter: { url: string };
+
+  const restoredToken = {
+    uuid: 'token-old',
+    expires: '2099-01-01T00:00:00.000Z',
+    accessToken: 'old-access-token',
+    name: 'Old User',
+    ownerCode: 'owner',
+    profileCode: 'profile',
+    profileType: 'type',
+  } as unknown as SessionToken;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    sessionToken$ = new BehaviorSubject<SessionToken | null>(null);
+    mockRouter = { url: '/' };
+
+    const sessionRestoreMock: Partial<jest.Mocked<FabuiSessionRestoreService>> = {
+      restoreSessionToken: jest.fn().mockReturnValue(restoredToken),
+      saveSessionToken: jest.fn(),
+      clearSessionToken: jest.fn(),
+      markRestoredSessionValidationValid: jest.fn(),
+      markRestoredSessionValidationInvalid: jest.fn(),
+      cancelPendingOrInvalidRestoreValidation: jest.fn(),
+      restoredSessionValidationStatus$: new BehaviorSubject<RestoredSessionValidationStatus>(
+        'not-required'
+      ).asObservable(),
+    };
+
+    const authFacadeMock: Partial<MepAuthenticateFacade> = {
+      sessionToken$: sessionToken$.asObservable(),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        FabuiSessionPersistenceEffects,
+        provideMockActions(() => actions$),
+        { provide: FabuiSessionRestoreService, useValue: sessionRestoreMock },
+        { provide: MepAuthenticateFacade, useValue: authFacadeMock },
+        { provide: WebStorageIdentityService, useValue: new WebStorageIdentityService() },
+        { provide: CustomerFacade, useValue: { customer$: new BehaviorSubject(null).asObservable() } },
+        { provide: Router, useValue: mockRouter },
+      ],
+    });
+
+    effects = TestBed.inject(FabuiSessionPersistenceEffects);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+    jest.restoreAllMocks();
+  });
+
+  it('should reload when GetSessionError fires, token matches restored token, and URL is login callback', fakeAsync(() => {
+    // Arrange
+    const reloadSpy = jest.spyOn(effects, 'reloadPage').mockImplementation(() => {});
+    (effects as any).restoredAccessToken = restoredToken.accessToken;
+    sessionToken$.next(restoredToken);
+    mockRouter.url = '/login?code=tpaas-code-xyz';
+    actions$ = of({ type: MepAuthenticateActionTypes.GetSessionError });
+
+    // Act
+    effects.reloadOnSessionErrorWithCode$.subscribe();
+    tick(0);
+
+    // Assert
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
+  }));
+
+  it('should reload when token store is empty (already cleared) and URL is login callback', fakeAsync(() => {
+    // Arrange — token is null (cleared by clearInvalidRestoredSession$ before this fires)
+    const reloadSpy = jest.spyOn(effects, 'reloadPage').mockImplementation(() => {});
+    (effects as any).restoredAccessToken = restoredToken.accessToken;
+    sessionToken$.next(null);
+    mockRouter.url = '/login?code=tpaas-code-xyz';
+    actions$ = of({ type: MepAuthenticateActionTypes.GetSessionError });
+
+    // Act
+    effects.reloadOnSessionErrorWithCode$.subscribe();
+    tick(0);
+
+    // Assert
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
+  }));
+
+  it('should not reload when a fresh token is in the store', fakeAsync(() => {
+    // Arrange — store already has a fresh token, so this is NOT the restored-session failure path
+    const reloadSpy = jest.spyOn(effects, 'reloadPage').mockImplementation(() => {});
+    (effects as any).restoredAccessToken = restoredToken.accessToken;
+    sessionToken$.next({ ...restoredToken, accessToken: 'fresh-access-token' } as unknown as SessionToken);
+    mockRouter.url = '/login?code=tpaas-code-xyz';
+    actions$ = of({ type: MepAuthenticateActionTypes.GetSessionError });
+
+    // Act
+    effects.reloadOnSessionErrorWithCode$.subscribe();
+    tick(0);
+
+    // Assert
+    expect(reloadSpy).not.toHaveBeenCalled();
+  }));
+
+  it('should not reload when URL has no code query parameter', fakeAsync(() => {
+    // Arrange
+    const reloadSpy = jest.spyOn(effects, 'reloadPage').mockImplementation(() => {});
+    (effects as any).restoredAccessToken = restoredToken.accessToken;
+    sessionToken$.next(restoredToken);
+    mockRouter.url = '/login';
+    actions$ = of({ type: MepAuthenticateActionTypes.GetSessionError });
+
+    // Act
+    effects.reloadOnSessionErrorWithCode$.subscribe();
+    tick(0);
+
+    // Assert
+    expect(reloadSpy).not.toHaveBeenCalled();
+  }));
+
+  it('should not reload when URL is not the login route', fakeAsync(() => {
+    // Arrange
+    const reloadSpy = jest.spyOn(effects, 'reloadPage').mockImplementation(() => {});
+    (effects as any).restoredAccessToken = restoredToken.accessToken;
+    sessionToken$.next(restoredToken);
+    mockRouter.url = '/home?code=some-code';
+    actions$ = of({ type: MepAuthenticateActionTypes.GetSessionError });
+
+    // Act
+    effects.reloadOnSessionErrorWithCode$.subscribe();
+    tick(0);
+
+    // Assert
+    expect(reloadSpy).not.toHaveBeenCalled();
+  }));
 });
