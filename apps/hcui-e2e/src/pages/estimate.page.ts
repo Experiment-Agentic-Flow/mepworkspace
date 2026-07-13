@@ -10,6 +10,7 @@ import { AssembliesTabPage } from "./assemblies-tab.page";
 import { EstimateAssembliesTabPage } from "./estimate-assemblies-tab.page";
 import { FavoritesTabPage } from "./favorites-tab.page";
 import { LibraryTabPage } from "./library-tab.page";
+import { OVERLAY_WAIT_TIMEOUT_MS } from "../utils/timeouts";
 
 /**
  * Page Object Model for the Estimate detail page (`/estimate-takeoff`).
@@ -353,6 +354,25 @@ export class EstimatePage extends BasePage {
    */
   async openAuditTrailTab(): Promise<AuditTrailGridPage> {
     const grid = new AuditTrailGridPage(this.page);
+
+    // Drain any active overlays before interacting with the layout.
+    // In the adaptive split-pane layout these locators are absent from the
+    // DOM, so all three waitFor({ state: "hidden" }) calls resolve immediately
+    // (Playwright treats a non-existent element as hidden). In the legacy tab
+    // layout they prevent the spinner from intercepting the tab click.
+    await this.page
+      .locator(".mep-spinner-background")
+      .first()
+      .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
+    await this.page
+      .locator(".dx-loadpanel")
+      .first()
+      .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
+    await this.page
+      .locator("mep-connection-interrupted")
+      .first()
+      .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
+
     const usedTab = await this.auditTrailTabLink.isVisible();
     if (usedTab) {
       // The tab link carries a `.disabled` CSS class while the toolbar is in

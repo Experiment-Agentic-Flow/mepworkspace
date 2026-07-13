@@ -65,10 +65,13 @@
     "wiringTitle": "Câblage",
     "back": "Retour",
     "count": "Nombre",
+    "conduitLength": "Conduit Length",
     "length": "Longueur",
     "countPlaceholder": "Entrer un nombre",
     "lengthPlaceholder": "Entrer une longueur",
     "runsToFill": "Nombre de runs à remplir",
+    "lengthMultiplier": "Number of conductors",
+    "lengthAddition": "Wire makeup length",
     "add": "Ajouter",
     "addFromLibrary": "Ajouter depuis la bibliothèque"
   },

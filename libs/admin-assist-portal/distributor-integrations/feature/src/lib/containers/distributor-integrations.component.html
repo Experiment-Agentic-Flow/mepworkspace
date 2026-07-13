@@ -419,7 +419,7 @@
                 <div *ngIf="integrationDetails?.comments?.length > 0; else noComments" class="comments-container">
                   <div *ngFor="let comment of integrationDetails?.comments; let isFirst = first; let isLast = last" class="padding-15">
                     <div class="d-flex flex-row flex-space-between gap-30" [ngClass]="{ 'margin-top-20': isFirst, 'margin-bottom-20': isLast }">
-                      <div class="d-flex flex-column gap-5">
+                      <div class="d-flex flex-column gap-5 max-width-79">
                         <div class="d-flex flex-row gap-10">
                           <span class="bold-text">{{ comment.addedBy | shortName }}</span>
 
@@ -480,11 +480,9 @@
         <span class="info-message" [innerHTML]="noIntegrationsMessage"></span>
       </div>
     </ng-template>
-
-    <mep-workflow-transition [openModalEvent]="openWorkflowTransitionModalEvent" (operationCompleted)="onOperationCompleted()"></mep-workflow-transition>
-
-    <mep-manage-comment [openModalEvent]="openManageCommentModalEvent" (operationCompleted)="onOperationCompleted()"></mep-manage-comment>
-
-    <mep-update-history [openModalEvent]="openUpdateHistoryModalEvent"></mep-update-history>
   </div>
+
+  <mep-workflow-transition [openModalEvent]="openWorkflowTransitionModalEvent" (operationCompleted)="onOperationCompleted()"></mep-workflow-transition>
+  <mep-manage-comment [openModalEvent]="openManageCommentModalEvent" (operationCompleted)="onOperationCompleted()"></mep-manage-comment>
+  <mep-update-history [openModalEvent]="openUpdateHistoryModalEvent"></mep-update-history>
 </div>
