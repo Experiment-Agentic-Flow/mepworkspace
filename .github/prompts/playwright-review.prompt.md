@@ -203,4 +203,4 @@ This simulates exactly what the **PR Gatekeeper** will report when a peer review
 
 - `.github/skills/playwright-static-analyzer/SKILL.md` — full detection rule definitions
 - `.github/agents/playwright-local-auditor.agent.md` — agent contract and workflow
-- `.github/prompts/playwright-pr-review-test.prompt.md` — deep architectural peer review prompt
+- `.github/prompts/playwright-pr-review.prompt.md` — deep architectural peer review prompt
