@@ -1,7 +1,7 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy, AfterViewInit, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Subject, forkJoin } from 'rxjs';
-import { takeUntil, take, combineLatestWith, map  } from 'rxjs/operators';
+import { takeUntil, take, combineLatestWith  } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { AssemblyMemberPicker} from './assembly-member-picker';
 
@@ -1814,8 +1814,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   protected closePickDialogButtonClicked() {
-    // this is meant as cancel the whole picker and discard the changes
-    // so we need to do that
+    // Cancel Assembly discards the assemblies that still need resolution, but plain items and
+    // assemblies from the same drag that are already fully resolved must not be lost with them.
+    // (entries whose pickAssemblyMembers is empty either never needed resolution or have finished
+    // the wizard - moveToNextAssembly() clears the list when an assembly completes).
+    // MEPTW-6640 will refine this into a per-assembly cancel with a confirmation modal.
+    const resolvedTakeoffItems = this.takeoffResolveList
+      .filter((entry) => entry.pickAssemblyMembers.length === 0)
+      .map((entry) => entry.takeoffItem);
+
+    if (resolvedTakeoffItems.length) {
+      this.takeoffList = [...this.takeoffList, ...resolvedTakeoffItems];
+    }
+
+    this.takeoffResolveList = [];
     this.closePickDialog();
   }
 
@@ -1843,9 +1855,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
           AssemblyMemberPicker.resolveLookupMembers(takeoffItem, this.allCostLibraryItems);
         }
 
-        // the pick process will leave an empty itemDto or undefined in places where a skip occured.  Strip those out.
+        // the pick process will leave an empty itemDto or undefined in places where a skip occured.
+        // Normalize those to undefined but keep the array aligned with the assembly members -
+        // toEstimateItem() pairs members[index] with assemblyMembersResolved[index] positionally
+        // and skips undefined entries, so compacting the array here would attach items to the wrong members.
         if (takeoffItem.isAssembly && takeoffItem.assemblyMembersResolved.length) {
-          takeoffItem.assemblyMembersResolved = takeoffItem.assemblyMembersResolved.filter(member => !!member?.id);
+          takeoffItem.assemblyMembersResolved = takeoffItem.assemblyMembersResolved.map(member => member?.id ? member : undefined);
         }
 
         this.resolveItemCostCenters(takeoffItem);
