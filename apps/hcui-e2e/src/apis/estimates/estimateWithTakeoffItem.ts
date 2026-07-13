@@ -45,7 +45,9 @@ export class EstimateWithTakeoffItem {
     industry: string,
     region: string,
     catalogNumber: string,
-    count: number
+    count: number,
+    continentCode: string = "NA",
+    tradeDiscipline: string = "Electrical"
   ): Promise<IEstimateWithTakeoffItem> {
     const estimate = await this.estimatesApi.createEstimate(
       this.buildCreateEstimateRequest(
@@ -62,7 +64,9 @@ export class EstimateWithTakeoffItem {
     const lineItem = await this.takeoffTradeServiceItem(
       estimate.id,
       catalogNumber,
-      count
+      count,
+      continentCode,
+      tradeDiscipline
     );
 
     return { estimate, lineItem };
@@ -71,21 +75,25 @@ export class EstimateWithTakeoffItem {
   private async takeoffTradeServiceItem(
     estimateId: string,
     catalogNumber: string,
-    count: number
+    count: number,
+    continentCode: string,
+    tradeDiscipline: string
   ): Promise<IEstimateLineItem> {
-    const item = await this.searchTopazDiscoveryItem(catalogNumber);
+    const item = await this.searchTopazDiscoveryItem(catalogNumber, continentCode, tradeDiscipline);
     const payload = this.mapDiscoveryItemToCreatePayload(item, estimateId, count);
     return this.createComponentLineItem(payload);
   }
 
   private async searchTopazDiscoveryItem(
-    searchText: string
+    searchText: string,
+    continentCode: string,
+    tradeDiscipline: string
   ): Promise<Record<string, unknown>> {
     const url = `${this.topazDiscoveryBaseUrl}/v3/componentSearches?pageNumber=1&pageSize=10`;
     const body = {
       filters: [
-        { property: "ContinentCode", values: ["NA"] },
-        { property: "TradeDisciplines", values: ["Electrical"] },
+        { property: "ContinentCode", values: [continentCode] },
+        { property: "TradeDisciplines", values: [tradeDiscipline] },
       ],
       search: { mode: "end", text: searchText },
     };
