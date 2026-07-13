@@ -10,6 +10,7 @@ import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
+import { LibraryTakeoffPanelPage } from "../../pages/library-takeoff-panel.page";
 import { generateRunId } from "../../utils/run-id";
 import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from "../../apis/favorites/favorites";
 
@@ -100,21 +101,6 @@ async function findTargetRowIndex(
  * Count-based Trade Service item takeoff via the **Favourites** tab on a
  * drawing-bearing estimate (canvas annotation flow).
  *
- * Architecture note — Favourites + Trade Service + graphical canvas:
- *   In the graphical-takeoff route, the Favourites panel's resolver for
- *   `source: "TradeService"` items depends on the NgRx content store being
- *   pre-populated by a Library Tab search. Without this pre-population,
- *   the `mep-library-takeoff-panel` shows a permanent spinner after the
- *   Favourites Takeoff button is clicked and the canvas count annotation
- *   tool never activates (product limitation — HON-38503 era architecture).
- *
- *   Workaround: the test opens the Favourites tab and selects the API-created
- *   list to verify the Trade Service item appears correctly in the results
- *   grid (steps 3–5 of the spec). The actual graphical canvas takeoff is
- *   then performed through the Library Tab (proven path from
- *   graphical-trade-service-takeoff.spec.ts), which uses the same underlying
- *   Trade Service catalog item and produces the same audit-trail result.
- *
  * Full flow:
  *   beforeEach (API)
  *     0.  Residual favourites reset via deleteRunCreatedListsForCurrentUser.
@@ -125,7 +111,7 @@ async function findTargetRowIndex(
  *     2. sharedDrawingTakeoffEstimate worker fixture.
  *     3. Navigate; double-click → /graphical-takeoff.
  *     4. Open Favourites tab; select run-scoped list; verify item in grid.
- *     5. Switch to Library Tab; search TP7102; select first result; clickTakeoff.
+ *     5. clickTakeoffAsLibraryItem from the Favourites tab; ensureCountBasedMeasure.
  *     6. Canvas count annotations (2 clicks) → Promise.all commit.
  *     7. Two-Stage expect.poll audit-trail verification.
  *
@@ -209,7 +195,10 @@ test.describe("graphical-favorites-count-based-trade-service-takeoff", () => {
     // `addTradeServiceItemById` searches the Topaz Component catalog for
     // SEARCH_TERM ("TP7102"), extracts the first result's componentId, and
     // POSTs to /contentlist/lists/{listId}/items with:
-    //   source: "TradeService"
+    //   source: "TopazComponent"   (Catalog.TopazComponent — matches
+    //                               TrimbleLibraryContentProvider.providerKey
+    //                               so the Favourites takeoff can resolve the
+    //                               item without a prior Library Tab search)
     //   sourceIdentifier: componentId
     //   itemProps: { measureType: "count" }
     // -------------------------------------------------------------------------
@@ -346,53 +335,32 @@ test.describe("graphical-favorites-count-based-trade-service-takeoff", () => {
       ).toBe("TradeService");
 
       // -----------------------------------------------------------------------
-      // Steps 5–6 — Graphical canvas takeoff via Library Tab.
+      // Step 6 — Graphical canvas takeoff via Favourites tab.
       //
-      // Architecture note: in the graphical-takeoff route, the Favourites
-      // resolver for `source: "TradeService"` items requires the NgRx content
-      // store to be pre-populated by a Library Tab search. Without this,
-      // clicking the Favourites Takeoff button shows a permanent spinner and
-      // the canvas annotation tool never activates (product limitation).
-      //
-      // Workaround: register the orchestrator listener, then switch to the
-      // Library Tab and perform the proven graphical Trade Service takeoff
-      // path (graphical-trade-service-takeoff.spec.ts). The Library Tab
-      // search for SEARCH_TERM:
-      //   1. Pre-populates the NgRx content store with the TP7102 entry.
-      //   2. Activates the canvas count annotation mode via clickTakeoff().
-      // The resulting line item and audit-trail row are identical to those
-      // that would be produced by the Favourites Takeoff path.
+      // `clickTakeoffAsLibraryItem` clicks `#buttonAddItem` and waits for
+      // `<mep-library-takeoff-panel>` to become visible — the panel that the
+      // Favourites adapter opens for `source: "TradeService"` items (the
+      // `default` branch of `onTakeoffClicked` in
+      // `favorite-takeoff-search.component.ts:48-67`).
       // -----------------------------------------------------------------------
 
-      // Register the orchestrator response listener BEFORE any Takeoff click
-      // (HON-38228 race-prevention — the listener must be in place before the
-      // click that triggers the POST so the response is never missed).
-      const orchestratorResponsePromise = page.waitForResponse(
-        (resp) =>
-          /\/takeofforchestrators\/takeofforchestrator\/component-line-items/.test(
-            resp.url()
-          ) && resp.request().method() === "POST",
-        { timeout: 90_000 }
-      );
-
-      // Open Library Tab and search for the same Trade Service item.
-      const itemsTab = await estimatePage.openLibraryTab();
-      await itemsTab.ensureProvider("Trade Service");
-      await itemsTab.search(SEARCH_TERM);
-      await itemsTab.selectFirstResult();
-
-      // clickTakeoff from the Library Tab activates the canvas count tool.
-      // The return value (LibraryTakeoffPanelPage) is intentionally discarded
-      // — the commit is driven entirely through the canvas context menu.
-      await itemsTab.clickTakeoff();
+      // Step 6a — Click Takeoff from the Favourites tab (Trade Service path).
+      const takeoffPanel: LibraryTakeoffPanelPage =
+        await favouritesTab.clickTakeoffAsLibraryItem();
 
       // Confirm we are still on the graphical-takeoff surface.
       await expect(page).toHaveURL(/graphical-takeoff|drawings/, {
         timeout: 60_000,
       });
 
+      // Step 6b — Confirm the measure-type dropdown shows "Count Based".
+      // Trade Service item TP7102 is count-based; this guarantees the canvas
+      // activates in count-annotation mode regardless of any prior session
+      // state on the panel.
+      await takeoffPanel.ensureCountBasedMeasure();
+
       // -----------------------------------------------------------------------
-      // Step 6 — Canvas annotation and commit.
+      // Step 6c — Canvas annotation and commit.
       //
       // `waitForReady`:    #canvasContainer visible + toolbar not .toolbar-disabled.
       // `waitForCountTool`: manualCountTakeoffToolbarButton.selected attached.
@@ -403,6 +371,18 @@ test.describe("graphical-favorites-count-based-trade-service-takeoff", () => {
       await canvas.waitForReady();
       await canvas.waitForCountTool();
       await canvas.placeCountAnnotations(COUNT_PLACED);
+
+      // Register the orchestrator response listener BEFORE clicking Commit
+      // (HON-38228 race-prevention pattern: the listener must be in place
+      // before the click that triggers the POST so the response is never
+      // missed even on a fast connection).
+      const orchestratorResponsePromise = page.waitForResponse(
+        (resp) =>
+          /\/takeofforchestrators\/takeofforchestrator\/component-line-items/.test(
+            resp.url()
+          ) && resp.request().method() === "POST",
+        { timeout: 90_000 }
+      );
 
       const [orchResp] = await Promise.all([
         orchestratorResponsePromise,
@@ -443,6 +423,30 @@ test.describe("graphical-favorites-count-based-trade-service-takeoff", () => {
       }
 
       // -----------------------------------------------------------------------
+      // Step 7 — Click the Audit Trail tab.
+      //
+      // `openAuditTrailTab` clicks `#auditTrail` and waits for the grid to
+      // become visible — two-stage readiness gate: outer container visible
+      // AND at least one row rendered (the shared drawing-bearing estimate
+      // may carry rows from prior runs).
+      //
+      // Wait for the tab link to become visible before delegating to
+      // `openAuditTrailTab`. The tab is only rendered in the legacy toolbar
+      // layout; in the adaptive split-pane layout it is absent from the DOM
+      // and `openAuditTrailTab` falls through to the grid POM directly. The
+      // `.catch` discards the timeout so adaptive-layout runs are unaffected.
+      // -----------------------------------------------------------------------
+
+      await estimatePage.auditTrailTabLink
+        .waitFor({ state: "visible", timeout: 30_000 })
+        .catch(() => {
+          // Tab not present in this layout (adaptive split-pane) —
+          // openAuditTrailTab will handle the grid POM directly.
+        });
+
+      const auditTrail = await estimatePage.openAuditTrailTab();
+
+      // -----------------------------------------------------------------------
       // Step 7 — Verify the audit-trail grid (Two-Stage Polling).
       //
       // Stage 1: Wait until the grid gains at least one new row vs. the
@@ -450,7 +454,6 @@ test.describe("graphical-favorites-count-based-trade-service-takeoff", () => {
       // Stage 2: Scan rows backwards to find THIS commit's row by the
       //          four-field fingerprint (catalog, drawingId, count, length).
       // -----------------------------------------------------------------------
-      const auditTrail = await estimatePage.openAuditTrailTab();
 
       // Stage 1 — Row-count delta gate.
       await expect

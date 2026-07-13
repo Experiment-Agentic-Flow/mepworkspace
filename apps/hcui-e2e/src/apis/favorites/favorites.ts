@@ -114,6 +114,7 @@ export class Favorites {
   private readonly bearerToken: string;
   private readonly apiBaseUrl: string;
   private readonly topazAssembliesBaseUrl: string;
+  private readonly topazComponentDiscoveryBaseUrl: string;
   private readonly region: string;
 
   /**
@@ -151,6 +152,7 @@ export class Favorites {
     bearerToken: string,
     apiBaseUrl: string,
     topazAssembliesBaseUrl: string,
+    topazComponentDiscoveryBaseUrl: string,
     region: string
   ) {
     if (!region) {
@@ -167,6 +169,7 @@ export class Favorites {
     // sibling API clients.
     this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
     this.topazAssembliesBaseUrl = topazAssembliesBaseUrl.replace(/\/$/, "");
+    this.topazComponentDiscoveryBaseUrl = topazComponentDiscoveryBaseUrl.replace(/\/$/, "");
     this.region = region;
   }
 
@@ -513,11 +516,10 @@ export class Favorites {
     }
 
     // The Topaz Component Discovery API is on a different origin from the
-    // Topaz Assemblies API. Verified by live network capture on 2026-07-02.
-    // `cloud.stage.api.trimblecloud.com` is used by both dev and stg
-    // environments (same staging Trimble Cloud origin).
-    const componentDiscoveryBase =
-      "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3";
+    // Topaz Assemblies API. Base URL is injected via the constructor so it
+    // flows from the env JSON → IEnvironmentConfiguration → fixture guard
+    // rather than being hardcoded here.
+    const componentDiscoveryBase = this.topazComponentDiscoveryBaseUrl;
     const searchUrl =
       `${componentDiscoveryBase}/componentSearches` +
       `?pageNumber=1&pageSize=100`;
@@ -586,12 +588,16 @@ export class Favorites {
     const body = {
       description: itemDescription,
       sourceIdentifier: componentId,
-      // "TradeService" is the Catalog.TradeService enum value (verified
-      // against `libs/data-models/estimate-models/src/lib/models/catalog.ts`).
-      // Used as a string literal (not imported from a Trade Service module) to
-      // keep the Favorites API client module-independent — same discipline as
-      // addCustomLibraryItemById's "ItemLibrary" literal.
-      source: "TradeService" as const,
+      // "TopazComponent" is the Catalog.TopazComponent enum value and the
+      // providerKey used by TrimbleLibraryContentProvider — the content
+      // provider that LibraryTakeoffEffects.loadContent$ resolves when
+      // the Favourites tab's onTakeoffClicked dispatches takeoffLibraryContent.
+      // Contrast with addCustomLibraryItemById which uses "ItemLibrary" to
+      // match ItemLibraryContentProvider.providerKey. Using "TradeService"
+      // here would cause the effect to call
+      // `providers.find(p => p.providerKey === "TradeService")` which returns
+      // undefined — surfacing as a permanent spinner in #libraryTakeoffPanel.
+      source: "TopazComponent" as const,
       itemProps: { measureType },
     };
 

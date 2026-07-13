@@ -35,14 +35,14 @@ The distinguishing combination is routing a Trade Service item pinned inside a
 
 ```
 Favourites list  (categories: ["Estimating:Favorites", <region>])
-└── Item  (POST /contentlistmanager/contentlist/lists/{listId}/items)
-         source: "TradeService"
-         sourceIdentifier: <tradeServiceItemId>
+└── Item  (POST /contentlist/lists/{listId}/items)
+         source: "TopazComponent"
+         sourceIdentifier: <componentId>
 ```
 
-The `sourceIdentifier` must be the catalog-level identifier for the Trade
-Service item (resolved by the Trade Service catalog search API before the
-list item is POSTed). This mirrors the assembly path in
+The `sourceIdentifier` must be the Topaz Component catalog's `componentId`
+for the Trade Service item (resolved by the Topaz Component catalog search
+API before the list item is POSTed). This mirrors the assembly path in
 `Favorites.addAssemblyByDescription` where the Topaz `assemblyId` is
 fetched before the list item POST.
 
@@ -65,18 +65,17 @@ fetched before the list item POST.
   there is no collision with sibling runs.
 - **Step 1b** calls `favoritesApi.addTradeServiceItemById`, which
   internally:
-  1. Searches the Trade Service catalog for the item matching `SEARCH_TERM`
-     to resolve its `sourceIdentifier`.
-  2. POSTs to `POST /contentlistmanager/contentlist/lists/{listId}/items`
-     with `{ description: SEARCH_TERM, sourceIdentifier, source: "TradeService",
+  1. Searches the Topaz Component catalog for the item matching `SEARCH_TERM`
+     to resolve its `componentId`.
+  2. POSTs to `POST /contentlist/lists/{listId}/items`
+     with `{ description: SEARCH_TERM, sourceIdentifier: componentId, source: "TopazComponent",
      itemProps: { measureType: "count" } }`.
   3. Returns the created `IFavoriteListItem` (captures `favoriteItemId` for
      teardown).
 
-#### `favoritesApi.addTradeServiceItemById` — new method
+#### `favoritesApi.addTradeServiceItemById` — implemented in `src/apis/favorites/favorites.ts`
 
-This method does not yet exist in `src/apis/favorites/favorites.ts` and
-must be implemented as part of this ticket. Contract:
+Contract:
 
 ```typescript
 async addTradeServiceItemById(
@@ -86,19 +85,16 @@ async addTradeServiceItemById(
 ): Promise<IFavoriteListItem>
 ```
 
-- **Step 1** — Search the Trade Service catalog API to resolve the
-  item's `sourceIdentifier`. The exact endpoint is environment-specific
-  (configured in the environment JSON under `tradeServiceBaseUrl` or
-  equivalent). Verify the search shape against the product's
-  Trade Service content-provider adapter at
-  `libs/shared/estimating/content-provider/trade-service/feature/src/`.
+- **Step 1** — Search the Topaz Component catalog API to resolve the
+  item's `componentId` (`sourceIdentifier`).
 - **Step 2** — POST the item to the favourites list with
-  `{ description, sourceIdentifier, source: "TradeService", itemProps: { measureType } }`.
-  The `source` value `"TradeService"` is the `Catalog.TradeService` enum
-  value (verified against
-  `libs/data-models/estimate-models/src/lib/models/catalog.ts`).
-  Use a string literal rather than importing from the trade-service
-  package to keep the Favorites API client module-independent.
+  `{ description, sourceIdentifier: componentId, source: "TopazComponent", itemProps: { measureType } }`.
+  The `source` value `"TopazComponent"` is the `Catalog.TopazComponent` enum
+  value — this is what the Favourites takeoff adapter uses internally to
+  resolve the item via `TrimbleLibraryContentProvider` without requiring a
+  prior Library Tab search. Use a string literal in the API client body
+  (not an import from the trade-service package) to keep the Favorites API
+  client module-independent.
 
 #### Orchestrator endpoint (canvas commit)
 
@@ -184,8 +180,10 @@ environment by `drawing-seed.spec.ts`.
 
 9. **(UI — Step 6 — pre-flight)** Register `page.waitForResponse` for
    `POST /takeofforchestrators/takeofforchestrator/component-line-items`
-   **before** any takeoff click to prevent the HON-38228 race where the
-   orchestrator responds before Playwright installs the listener.
+   **after** placing canvas annotations and **before** the Commit click
+   (HON-38228 race-prevention: the listener must be in place before the
+   click that triggers the POST — annotations alone do not fire the
+   orchestrator).
 
 10. **(UI — Step 6a)** `favouritesTab.clickTakeoffAsLibraryItem()` — clicks
     `#buttonAddItem`. Returns a `LibraryTakeoffPanelPage` handle. Assert the
@@ -217,23 +215,24 @@ environment by `drawing-seed.spec.ts`.
     - `orchestratorResponsePromise` resolves when the network response for
       the orchestrator POST arrives.
 
-15. Assert `orchResp.ok()` and `orchResp.status() === 202`. Parse body for
+15. Assert `orchResp.ok()` (non-2xx throws immediately). Parse body for
     `id` (→ `createdLineItemId`) and `annotationGroupId`
     (→ `createdAnnotationGroupId`). If the body is empty or these fields are
     absent, fall back to `estimatesApi.getAuditTrailItems(estimateId)` to
     scan for the newly created row and extract the ids from there.
 
-16. **(UI — Step 7, Stage 1)** `expect.poll(() => auditTrail.itemDescriptionCells.count())`
-    resolves to `≥ rowCountBefore + 1` within 60 s. This confirms at least
-    one new row has appeared in the Audit Trail grid.
+16. **(UI — Step 7)** `estimatePage.openAuditTrailTab()` — reopens the Audit
+    Trail tab (the Favourites tab was the active right-panel tab during takeoff).
+    Then `expect.poll(() => auditTrail.itemDescriptionCells.count())` resolves
+    to `≥ rowCountBefore + 1` within 60 s. This confirms at least one new row
+    has appeared in the Audit Trail grid.
 
-17. **(UI — Step 7, Stage 2)** `expect.poll(() => findTargetRowIndex(auditTrail, SEARCH_TERM))`
+17. **(UI — Step 7, Stage 2)** `expect.poll(() => findTargetRowIndex(auditTrail, COUNT_PLACED))`
     resolves to `≥ 0` within 60 s. Match criteria (all values via
     `normalizeCellText`):
     - `catalog === "Trade Service"`
-    - `itemDescription` contains `SEARCH_TERM` (`"TP7102"`)
     - `drawingId !== ""` AND `!== "No drawing"`
-    - `count === 2`
+    - `count === COUNT_PLACED` (`2`)
     - `Math.abs(length) < 0.005` (count-based; grid renders length as empty)
 
 18. Assert the matched row's `drawingId` cell (normalized) contains
@@ -286,12 +285,13 @@ failure in the first block does not skip the second:
 
 ## Notes for reviewers
 
-- `Favorites.addTradeServiceItemById` is the key new API method introduced
-  by this ticket. Its `source: "TradeService"` value is a stable protocol
-  constant — verify against
-  `libs/data-models/estimate-models/src/lib/models/catalog.ts`. Use a
-  string literal in the API client body (not an import from a Trade Service
-  module) to keep the two API clients module-independent.
+- `Favorites.addTradeServiceItemById` uses `source: "TopazComponent"` (not
+  `"TradeService"`) in the favourites list-item POST body. The Favourites
+  takeoff adapter resolves items via `TrimbleLibraryContentProvider`
+  (`providerKey: "TopazComponent"`) so pinning with `source: "TopazComponent"`
+  allows the takeoff to resolve the item without a prior Library Tab search.
+  Use a string literal in the API client body (not an import from the
+  trade-service package) to keep the Favorites API client module-independent.
 - The canvas commit path (`commitViaContextMenu`) is identical to the
   Custom Library graphical canvas spec. Do NOT use `element.click({ force: true })`
   on `#commitRunMenuItem` — DevExtreme needs the full native pointer event
