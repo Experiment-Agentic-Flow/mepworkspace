@@ -254,7 +254,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       ValidateCircleAnnotationForPolygonWorkspace("22.34 ft²", "16.76 ft");
       ValidateRectangleAnnotationForPolygonWorkspace("142.22 ft²", "64.00 ft");
       ValidatePolygonAnnotationForPolygonWorkspace("85.33 ft²", "37.33 ft");
-      ValidateAreaAnnotationForPolygonWorkspace("177.38 ft²", "54.67 ft");
+      ValidateAreaAnnotationForPolygonWorkspace("142.22 ft²", "49.26 ft");
     }
 
     [Then(@"the estimator draws annotations within the custom scaled polygon workspace")]
@@ -267,7 +267,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       ValidateCircleAnnotationForPolygonWorkspace("357.44 ft²", "67.02 ft");
       ValidateRectangleAnnotationForPolygonWorkspace("2,275.56 ft²", "256.00 ft");
       ValidatePolygonAnnotationForPolygonWorkspace("1,365.33 ft²", "149.33 ft");
-      ValidateAreaAnnotationForPolygonWorkspace("2,838.10 ft²", "218.67 ft");
+      ValidateAreaAnnotationForPolygonWorkspace("2,275.56 ft²", "197.04 ft");
     }
 
     [When(@"the estimator draws a polygon workspace with default name and custom scale on default layer with default style")]
@@ -295,11 +295,15 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       PointCoords[] calibrationCoords = { new(450, 50), new(625, 50) };
 
       _polygonWorkspaceHelper.CalibrateExistingPolygonWorkspace(selectWSCoords, calibrationCoords, "25");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("10.08 m");
       ValidateDimensionAnnotationForPolygonWorkspace("6.72 m");
       ValidateCircleAnnotationForPolygonWorkspace("35.49 m²", "21.12 m");
       ValidateRectangleAnnotationForPolygonWorkspace("225.96 m²", "80.67 m");
       ValidatePolygonAnnotationForPolygonWorkspace("135.58 m²", "47.06 m");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateAreaAnnotationForPolygonWorkspace("225.96 m²", "62.09 m");
     }
 
@@ -312,12 +316,15 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("metric");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
-
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("1.27 m");
       ValidateDimensionAnnotationForPolygonWorkspace("0.85 m");
       ValidateCircleAnnotationForPolygonWorkspace("0.56 m²", "2.66 m");
       ValidateRectangleAnnotationForPolygonWorkspace("3.58 m²", "10.16 m");
       ValidatePolygonAnnotationForPolygonWorkspace("2.15 m²", "5.93 m");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateAreaAnnotationForPolygonWorkspace("3.58 m²", "7.82 m");
     }
 
@@ -383,8 +390,13 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     private void ValidateAreaAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
     {
       PointCoords[] selectAreaCoords = { new(850, 400) };
+      PointCoords[] deSelectAreaCoords = { new(85, 50) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedAreaText(expectedArea);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedPerimeterText(expectedPerimeter);
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
@@ -457,12 +469,15 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(clickAndDragCoordsHorizontalBottomRightCorner);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
-
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("32.00 ft");
       ValidateDimensionAnnotationForPolygonWorkspace("21.33 ft");
       ValidateCircleAnnotationForPolygonWorkspace("357.44 ft²", "67.02 ft");
       ValidateRectangleAnnotationForPolygonWorkspace("2,275.56 ft²", "256.00 ft");
       ValidatePolygonAnnotationForPolygonWorkspace("1,365.33 ft²", "149.33 ft");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       ValidateAreaAnnotationForPolygonWorkspace("2,275.56 ft²", "197.04 ft");
     }
 

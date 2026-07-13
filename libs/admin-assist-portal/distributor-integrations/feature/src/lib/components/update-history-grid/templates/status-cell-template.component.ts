@@ -15,7 +15,7 @@ import { Component } from "@angular/core";
         [color]="cell.data.integrationStatus | integrationStatusBadge" 
         size="md" 
         variant="outlined">
-          {{ cell.data.integrationStatus }}
+          {{ cell.data.integrationStatus | workflow }}
       </modus-wc-badge>
     </div>
   `,

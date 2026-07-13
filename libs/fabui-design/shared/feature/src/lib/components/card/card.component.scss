@@ -4,10 +4,10 @@
   // grid item keeps its default `min-width: auto` = intrinsic min-content width,
   // which means a single long unbreakable chip/word propagates up and inflates
   // the grid track, collapsing auto-fill to 1 column and pushing the card past
-  // the viewport. overflow:hidden also clips any content that stays wider than
-  // the track after breakable text has broken.
+  // the viewport. Keep overflow visible so hover box-shadows are not clipped;
+  // inner card elements handle their own text/image overflow.
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
 
   &.list-view {
     grid-template-columns: 1fr;

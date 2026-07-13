@@ -9,7 +9,12 @@ import { test, expect } from "../../fixtures/index";
 import type { IEstimateLineItem } from "../../core/configuration/types";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { EstimatePage } from "../../pages/estimate.page";
-import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
+import {
+  assertRowFieldValuesForDescription,
+  assertRowTextValuesForDescription,
+  assertSingleAuditRowMatches,
+  type AuditTrailRowExpectation,
+} from "../../utils/audit-trail-assertions";
 
 /**
  * HON-38421 — Edit a count-based Trimble assembly takeoff and re-take it off
@@ -118,137 +123,40 @@ import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
  */
 
 /**
- * Cell expectations for a single audit-trail row, split by type so the
- * normalisation logic mirrors `verifyRowFromBackend`'s shape (numeric
- * cells normalise empty → 0 + currency stripping; text cells compare
- * verbatim).
+ * Map a create-response body to `IEstimateLineItem`.
+ *
+ * The dev endpoint (`/v1/{estimateId}/assemblies/create`) returns
+ * `{ header: { id, itemDescription, … }, components: […] }`.  The
+ * stage endpoint (`/v2/assemblylineitem`) returns the flat
+ * `IEstimateLineItem` shape directly.  This helper normalises both so
+ * the seed and re-takeoff call sites stay in sync.
+ *
+ * NOTE: intentionally NOT shared with the length spec
+ * (`estimate-assembly-length-edit-and-re-takeoff.spec.ts`), which uses
+ * the v1-only endpoint exclusively. That spec's simpler version handles
+ * only `{ header, components }`. This version must also handle the flat
+ * v2 shape returned on stage via the fallback branch.
  */
-interface AuditTrailRowExpectation {
-  readonly text: Readonly<Record<string, string>>;
-  readonly numeric: Readonly<Record<string, number>>;
-}
-
-/**
- * Assert that the **single** audit-trail row matching `description`
- * carries the expected cell values. Polls until the snapshot matches
- * within the timeout; mirrors HON-38340's inline check but factored out
- * so the three audit-trail checks in this spec stay readable.
- *
- * Caller contract: the description must match **exactly one** row at
- * call time. The internal poll uses `getCellValuesForRow` which returns
- * the FIRST match, so callers must not invoke this helper when the
- * audit trail carries duplicate rows (use
- * {@link assertRowCountsForDescription} for the 2-row case after
- * re-takeoff).
- */
-async function assertSingleAuditRowMatches(
-  auditTrail: AuditTrailGridPage,
-  description: string,
-  expected: AuditTrailRowExpectation
-): Promise<void> {
-  const textFields = Object.keys(expected.text);
-  const numericFields = Object.keys(expected.numeric);
-  const allFields = [...textFields, ...numericFields];
-
-  await expect
-    .poll(
-      async () => {
-        const snapshot = await auditTrail.getCellValuesForRow(
-          description,
-          allFields
-        );
-        if (snapshot === null) return null;
-        const normalised: Record<string, string | number> = {};
-        for (const field of textFields) {
-          normalised[field] = snapshot[field];
-        }
-        for (const field of numericFields) {
-          // Empty cell normalises to 0 (mirrors the contract HON-38253 /
-          // HON-38322 / HON-38340 use).
-          normalised[field] =
-            snapshot[field] === "" ? 0 : Number(snapshot[field]);
-        }
-        return normalised;
-      },
-      { timeout: 60_000 }
-    )
-    .toEqual({ ...expected.text, ...expected.numeric });
-}
-
-/**
- * Assert that the set of `count` values across every audit-trail row
- * matching `description` equals `expectedCounts` (compared
- * order-independently). Used after the re-takeoff commit, when the
- * description matches two rows — the edited seed and the freshly
- * created re-takeoff — and the test needs to prove the right count
- * landed on each row.
- *
- * Order-independent comparison
- *   The audit-trail's row ordering is the orchestrator's responsibility
- *   (currently descending by `lastUpdatedDate`, but the spec does not
- *   want to couple to that contract). Both sides are sorted ascending
- *   before the equality check, so a future server-side reordering does
- *   not flake this assertion as long as the multiset of counts still
- *   matches.
- *
- * Per-row atomic read
- *   We iterate `.dx-data-row` and read both
- *   `[data-test-field="itemDescription"]` and
- *   `[data-test-field="count"]` from the SAME row inside a single
- *   `evaluateAll` browser pass. A naive zip of two independent
- *   `allInnerTexts()` calls would leave a Playwright microtask gap
- *   between the description read and the count read — if DevExtreme
- *   re-renders the grid in that gap (background refresh, virtualization
- *   tick, change-detection cycle, SignalR push), the row at index `i`
- *   in the description list may no longer correspond to the row at
- *   index `i` in the count list. Atomic per-row reads close that
- *   window: every `(description, count)` pair always comes from the
- *   same DOM snapshot of the same row.
- *
- * DevExtreme column-fix note
- *   This grid does not currently fix any columns, so each logical row
- *   maps to exactly one `.dx-data-row`. If the audit-trail grid ever
- *   adopts pinned columns (left- or right-fixed), each logical row
- *   would render as TWO sibling `.dx-data-row` elements — one per
- *   table — and `row.querySelector(...)` for a cell living in the
- *   other table would return null. In that case re-key the
- *   `evaluateAll` by `aria-rowindex` (a logical id stable across
- *   tables) and merge the two halves before reading.
- */
-async function assertRowCountsForDescription(
-  auditTrail: AuditTrailGridPage,
-  description: string,
-  expectedCounts: readonly number[]
-): Promise<void> {
-  const sortedExpected = [...expectedCounts].sort((a, b) => a - b);
-  await expect
-    .poll(
-      async () => {
-        const rows = await auditTrail.grid
-          .locator(".dx-data-row")
-          .evaluateAll((rowEls) =>
-            rowEls.map((row) => ({
-              description: (
-                row.querySelector('[data-test-field="itemDescription"]')
-                  ?.textContent ?? ""
-              ).trim(),
-              count: (
-                row.querySelector('[data-test-field="count"]')?.textContent ??
-                ""
-              ).trim(),
-            }))
-          );
-        const matchingCounts: number[] = [];
-        for (const row of rows) {
-          if (row.description === description) {
-            matchingCounts.push(row.count === "" ? 0 : Number(row.count));
-          }
-        }
-        return matchingCounts.sort((a, b) => a - b);
-      },
-      { timeout: 60_000 }
-    )
-    .toEqual(sortedExpected);
+function normaliseLineItemResponse(
+  raw:
+    | { header?: { id?: string; itemDescription?: string }; components?: readonly { id?: string }[] }
+    | IEstimateLineItem,
+  estimateId: string
+): IEstimateLineItem {
+  if (raw && "header" in raw && raw.header && typeof raw.header === "object") {
+    const h = raw.header as { id?: string; itemDescription?: string };
+    const components = Array.isArray((raw as { components?: unknown }).components)
+      ? ((raw as { components: readonly { id?: string }[] }).components)
+      : [];
+    return {
+      id: h.id ?? "",
+      estimateId,
+      itemDescription: h.itemDescription,
+      children: components.map((c) => ({ id: c.id ?? "", estimateId })),
+    };
+  }
+  // Flat v2 shape (stage): response body is already IEstimateLineItem.
+  return raw as IEstimateLineItem;
 }
 
 test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
@@ -257,93 +165,15 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
   // same as HON-38340 (initial dblclick + tab switches + panel mounts).
   test.setTimeout(300_000);
 
-  /**
-   * Aggregated ids of EVERY line item we created during the test, so
-   * the `afterEach` bulk-delete is safe even if either the edit
-   * (in-place mutation, server may renumber children) or the
-   * re-takeoff (new parent + new children) fails partway through.
-   *
-   * Why a `Set` rather than an array
-   *   The edit POST can return the parent's existing children with the
-   *   same ids — the seed and edit responses then both list the same
-   *   child line items. Deduping via a Set keeps the delete payload
-   *   minimal and matches the orchestrator's idempotent contract for
-   *   already-deleted ids.
-   */
-  let lineItemIdsForCleanup: Set<string> | undefined;
-  let estimateIdForCleanup: string | undefined;
-
-  test.beforeEach(() => {
-    lineItemIdsForCleanup = new Set();
-    estimateIdForCleanup = undefined;
-  });
-
-  test.afterEach(async ({ estimatesApi }) => {
-    if (
-      lineItemIdsForCleanup &&
-      lineItemIdsForCleanup.size > 0 &&
-      estimateIdForCleanup
-    ) {
-      const ids = Array.from(lineItemIdsForCleanup);
-      try {
-        await estimatesApi.deleteLineItems(estimateIdForCleanup, ids);
-      } catch (e) {
-        // Log loudly (see HON-38340's spec for the rationale on
-        // `console.error` vs `console.warn`). Cleanup failures must
-        // be visible without failing the test result — stale line
-        // items only matter in aggregate.
-        console.error(
-          `[EstimateAssemblyEditAndReTakeoff] Failed to delete line items ` +
-            `${JSON.stringify(ids)} from estimate ${estimateIdForCleanup}: ` +
-            `${e instanceof Error ? e.message : String(e)}`
-        );
-      }
-    }
-    lineItemIdsForCleanup = undefined;
-    estimateIdForCleanup = undefined;
-  });
-
-  /**
-   * Drain a parent `EstimateLineItem` (the parent id + every child id)
-   * into the cleanup set so the `afterEach` DELETE covers it. The
-   * orchestrator's delete saga cascades from parent to children
-   * server-side, but passing both explicitly remains safe (the saga
-   * dedupes already-deleted ids) and is more robust against future
-   * changes to the cascade contract.
-   */
-  function stashIdsForCleanup(lineItem: IEstimateLineItem): void {
-    if (!lineItemIdsForCleanup) {
-      throw new Error(
-        "[EstimateAssemblyEditAndReTakeoff] stashIdsForCleanup() called " +
-          "before beforeEach initialised the cleanup Set. Did a test " +
-          "skip beforeEach?"
-      );
-    }
-    lineItemIdsForCleanup.add(lineItem.id);
-    // `children` is now typed on `IEstimateLineItem` as
-    // `readonly IEstimateLineItem[] | undefined`, so the loop iterates
-    // typed `IEstimateLineItem` values directly — no per-call cast or
-    // ad-hoc `{ id?: unknown }` narrowing. The `child.id` guard stays
-    // because the interface lists `id` as a required string while
-    // orchestrator responses have historically returned empty-string
-    // ids on partially-failed sagas (truthy check excludes both empty
-    // strings and the impossible-but-cheap-to-check missing case).
-    if (lineItem.children) {
-      for (const child of lineItem.children) {
-        if (child.id) {
-          lineItemIdsForCleanup.add(child.id);
-        }
-      }
-    }
-  }
-
   test("edit a count assembly takeoff and re-take it off from Estimate Assemblies tab", async ({
     page,
     sharedTakeoffEstimate,
+    estimatesApi,
+    lineItemCleanup,
   }) => {
-    // Assigned before any side-effects so `afterEach` can still run
-    // even if the seed below fails partway through.
-    estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
+    // Assigned before any side-effects so fixture teardown can still
+    // delete even if the seed below fails partway through.
+    lineItemCleanup.setEstimateId(sharedTakeoffEstimate.estimateId);
 
     // Per-step constants — collected here so reviewers can see the
     // entire test's data shape in one place.
@@ -412,14 +242,13 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // Endpoint
     //   The Commit click dispatches the unified
     //   `assemblySelectedForTakeoff` action which eventually fires
-    //   `POST .../v2/assemblylineitem` (the same endpoint the
-    //   audit-trail Re-takeoff in Step 8 uses). We capture the
+    //   `POST .../v1/<estimateId>/assemblies/create` (the same endpoint
+    //   the audit-trail Re-takeoff in Step 8 uses). We capture the
     //   response body so cleanup has the parent + child ids.
     //
     // Anchor
-    //   `(?:\?|$)` keeps the regex from matching the
-    //   `/v2/assemblylineitem/update` or `/calculate-pricelabor`
-    //   siblings.
+    //   `(?:\?|$)` keeps the regex from matching any sibling paths
+    //   that share the `/assemblies/` prefix.
     const assembliesTab = await estimatePage.openAssembliesTab();
     await assembliesTab.ensureTrimbleAssembliesProvider();
     await assembliesTab.search(assemblyDescription);
@@ -427,7 +256,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
 
     const seedResponsePromise = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) &&
+        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
         resp.request().method() === "POST",
       { timeout: 60_000 }
     );
@@ -446,13 +275,19 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
           `${seedRawResponse.status()} ${seedRawResponse.statusText()} — ${body}`
       );
     }
-    const seedLineItem =
-      (await seedRawResponse.json()) as IEstimateLineItem;
-    stashIdsForCleanup(seedLineItem);
+    const seedRawBody = await seedRawResponse.json();
+    // v1 endpoint returns { header: {...}, components: [...] }; normalise to
+    // the flat IEstimateLineItem shape the rest of the test expects.
+    const seedLineItem = (
+      seedRawBody?.header != null
+        ? { ...seedRawBody.header, children: seedRawBody.components ?? [] }
+        : seedRawBody
+    ) as IEstimateLineItem;
+    lineItemCleanup.stashIds(seedLineItem);
 
     expect(
       seedLineItem.id,
-      "Seed takeoff POST must return a parent line item id."
+      `Seed takeoff POST must return a parent line item id. Actual body: ${JSON.stringify(seedRawBody).slice(0, 2000)}`
     ).toBeTruthy();
     expect(seedLineItem.itemDescription).toBe(assemblyDescription);
 
@@ -605,18 +440,17 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // the estimate. Selecting our edited row and clicking Takeoff
     // commits a NEW assembly line item (fresh parent + children)
     // using the existing assembly's definition as the template,
-    // via a fresh `POST /v2/assemblylineitem` (create endpoint —
-    // NOT `/replace`).
+    // via `POST /v1/<estimateId>/assemblies/create` (same endpoint
+    // as the seed in Step 3 — NOT `/replace`).
     const estimateAssembliesTab =
       await estimatePage.openEstimateAssembliesTab();
     await estimateAssembliesTab.selectRowByDescription(editedDescription);
 
-    // Register the create-POST listener for the re-takeoff. Same
-    // end-of-path anchor we use everywhere else (`(?:\?|$)`) so the
-    // price-labor and replace siblings do not match.
+    // Register the create-POST listener for the re-takeoff — same
+    // v1 endpoint as the seed (see Step 3 listener comment above).
     const reTakeoffResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem(?:\?|$)/.test(resp.url()) &&
+        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
         resp.request().method() === "POST",
       { timeout: 60_000 }
     );
@@ -644,8 +478,14 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
           `${reTakeoffRawResponse.status()} ${reTakeoffRawResponse.statusText()} — ${body}`
       );
     }
-    const reTakeoffLineItem =
-      (await reTakeoffRawResponse.json()) as IEstimateLineItem;
+    const reTakeoffRawBody = await reTakeoffRawResponse.json();
+    // v1 endpoint returns { header: {...}, components: [...] }; normalise to flat shape.
+    const reTakeoffLineItem = (
+      reTakeoffRawBody?.header != null
+        ? { ...reTakeoffRawBody.header, children: reTakeoffRawBody.components ?? [] }
+        : reTakeoffRawBody
+    ) as IEstimateLineItem;
+    lineItemCleanup.stashIds(reTakeoffLineItem);
     expect(
       reTakeoffLineItem.id,
       "Re-takeoff POST must return a parent line item id distinct from " +
@@ -654,7 +494,6 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
         "estimate."
     ).toBeTruthy();
     expect(reTakeoffLineItem.id).not.toBe(seedLineItem.id);
-    stashIdsForCleanup(reTakeoffLineItem);
 
     // Panel auto-closes once the create succeeds.
     await expect(reTakeoffPanel.panel).toBeHidden({ timeout: 30_000 });
@@ -689,9 +528,22 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
         { timeout: 60_000 }
       )
       .toBe(2);
-    await assertRowCountsForDescription(auditTrail, editedDescription, [
+    await assertRowFieldValuesForDescription(auditTrail, editedDescription, "count", [
       seedCount,
       reTakeoffCount,
     ]);
+    await assertRowTextValuesForDescription(auditTrail, editedDescription, "origin", [
+      "Manual",
+      "Manual",
+    ]);
+    await assertRowTextValuesForDescription(auditTrail, editedDescription, "drawingId", [
+      "No drawing",
+      "No drawing",
+    ]);
+
+    // ── Step 10 — Clean up created line items ─────────────────────
+    // Happy-path explicit delete; the lineItemCleanup fixture will also
+    // attempt this in teardown if the test fails before reaching here.
+    await lineItemCleanup.deleteAll(estimatesApi);
   });
 });
