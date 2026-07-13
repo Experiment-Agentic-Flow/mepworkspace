@@ -10,6 +10,8 @@ import {
   CreateAssemblyRequest,
   CreateComponentLineItemRequest,
   EstimateLineItem,
+  ReplaceAssemblyRequest,
+  ReplaceAssemblyResponse,
 } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
@@ -78,15 +80,20 @@ export class EstimateLineItemService {
     );
   }
 
-  replaceAssembly(request) {
-    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v2/assemblylineitem/replaceAssembly`, request).pipe(
-      tap(() => {
-        // Notify when an assembly was replaced
-        if (request && request.estimateLineItemId) {
-          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
-        }
-      })
-    );
+  replaceAssembly(request: ReplaceAssemblyRequest) {
+    return this.httpClient
+      .post<ReplaceAssemblyResponse>(
+        `${this.estimateLineItemBaseURI}/v1/${request.estimateId}/assemblies/replace`,
+        request.body
+      )
+      .pipe(
+        tap(() => {
+          // Notify when an assembly was replaced
+          if (request?.body?.lineItemId) {
+            this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
+          }
+        })
+      );
   }
 
   getItemsCount(estimateId: string, lineItemId: string) {
