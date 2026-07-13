@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TrimbleContentExplorerGridColumnDefinition } from './trimble-content-explorer-grid-column-definition';
 import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
@@ -138,6 +138,11 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
               message: 'itemLibrary.trimbleContentExplorer.gridColumns.netPriceGreater',
               type: 'range',
             },
+            {
+              type: 'custom',
+              reevaluate: true,
+              validationCallback: expect.any(Function),
+            },
           ],
         })
       );
@@ -154,6 +159,60 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
           },
         })
       );
+    });
+  });
+
+  describe('net price Range validation', () => {
+    it('should reject net price values above the derived discount multiplier cap', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((key, params) => {
+        if (key === 'itemLibrary.trimbleContentExplorer.gridColumns.netPriceDiscountMultiplierRange') {
+          return `max=${(params as any)?.maxNetPrice}` as any;
+        }
+        return key as any;
+      });
+
+      const validationRule = subject.netPrice.validationRules[1];
+      const rule = { message: '' };
+
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { unitPrice: 4 },
+        rule,
+      });
+
+      expect(isValid).toBe(false);
+      expect(translateSpy).toHaveBeenCalledWith(
+        'itemLibrary.trimbleContentExplorer.gridColumns.netPriceDiscountMultiplierRange',
+        { maxNetPrice: 40 }
+      );
+      expect(rule.message).toBe('max=40');
+    });
+
+    it('should accept net price values within the derived discount multiplier cap', () => {
+      const validationRule = subject.netPrice.validationRules[1];
+      const rule = { message: '' };
+
+      const isValid = validationRule.validationCallback({
+        value: 39,
+        data: { unitPrice: 4 },
+        rule,
+      });
+
+      expect(isValid).toBe(true);
+    });
+
+    it('should skip the discount multiplier range validation when unit price is zero', () => {
+      const validationRule = subject.netPrice.validationRules[1];
+      const rule = { message: '' };
+
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { unitPrice: 0 },
+        rule,
+      });
+
+      expect(isValid).toBe(true);
     });
   });
 

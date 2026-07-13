@@ -196,8 +196,9 @@ export class ItemLibraryGridColumnDefinition {
         createCustomRule({
           reevaluate: true,
           validationCallback: createNetPriceRangeValidator({
+            getUnitPrice: (data: any) => data?.itemProps?.unitPrice,
             message: (args) =>
-              this.translocoService.translate('${featureScopeName}.columns.netPrice.netPriceDiscountMultiplierRange', {
+              this.translocoService.translate(`${featureScopeName}.columns.netPrice.netPriceDiscountMultiplierRange`, {
                 maxNetPrice: args[0],
               }),
           }),
