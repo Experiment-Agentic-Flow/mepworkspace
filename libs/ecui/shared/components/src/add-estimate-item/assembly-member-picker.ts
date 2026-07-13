@@ -36,8 +36,19 @@ export class AssemblyMemberPicker {
       const specVariables = takeoffItem.getAssemblySpecVariables();
       members.forEach((member, index) => {
         if (member.memberType === AssemblyMemberType.Lookup) {
+          // clear any previous resolution first - the user can go Back and change a choice to a
+          // combination that matches no lookup row, and in that case no item may stay resolved
+          // (MEPTW-5430 AC14).  Without this, the previously matched item would survive.
+          takeoffItem.assemblyMembersResolved[index] = undefined;
+
           for (const item of member.items ?? []) {
-            const specsMatch = item.specifications.filter((spec) => { 
+            // a row without specifications can never be matched to the chosen variables; skip it
+            // instead of letting the zero-length comparison below terminate the scan early
+            if (!item.specifications?.length) {
+              continue;
+            }
+
+            const specsMatch = item.specifications.filter((spec) => {
               const variable = specVariables.find(av => (av.name === spec.variableName));
               if (variable) {
                 const variableIndex = specVariables.indexOf(variable);
@@ -48,7 +59,7 @@ export class AssemblyMemberPicker {
               return undefined;
             });
 
-            if (specsMatch.length && specsMatch.length === item.specifications.length) {
+            if (specsMatch.length === item.specifications.length) {
               takeoffItem.assemblyMembersResolved[index] = allCostLibraryItems.find((itemDto) => itemDto.id === item.itemId);
               break;
             }
