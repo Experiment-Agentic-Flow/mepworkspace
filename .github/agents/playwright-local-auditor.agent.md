@@ -48,9 +48,18 @@ git fetch origin
 git diff --name-only origin/${BASE_BRANCH}...HEAD
 ```
 
+Before filtering, check for accidentally staged `.env` files:
+
+```bash
+git diff --name-only origin/${BASE_BRANCH}...HEAD | grep -E '^\.env'
+```
+
+If any `.env*` filename appears, **immediately report a 🔴 Blocking finding** and continue the rest of the audit — do not stop.
+
 Filter the result to Playwright automation files only:
 - `*.spec.ts`, `*.test.ts`
 - `*.page.ts`, `*.fixture.ts`, `*.helper.ts`
+- `playwright.config.ts`
 - Any `.ts` file under `tests/`, `e2e/`, `automation/`, `playwright/`
 
 If no matching files are found, report:
@@ -67,7 +76,7 @@ Retrieve the complete diff for automation files using both extension-based and p
 
 ```bash
 # Extension-based patterns (named convention files)
-git diff origin/${BASE_BRANCH}...HEAD -- "*.spec.ts" "*.test.ts" "*.page.ts" "*.helper.ts" "*.fixture.ts"
+git diff origin/${BASE_BRANCH}...HEAD -- "*.spec.ts" "*.test.ts" "*.page.ts" "*.helper.ts" "*.fixture.ts" "playwright.config.ts"
 
 # Path-based patterns (any .ts under known automation directories)
 git diff origin/${BASE_BRANCH}...HEAD -- "tests/**/*.ts" "e2e/**/*.ts" "automation/**/*.ts" "playwright/**/*.ts"
@@ -138,7 +147,7 @@ Produce the structured **Playwright Local Audit Report** defined in the Output F
 
 ---
 
-### 🚫 Blocking Issues (Must Fix Before Opening PR)
+### � Blocking Issues (Must Fix Before Opening PR)
 
 | # | Rule | File | Line | Detail |
 |---|------|------|------|--------|
@@ -151,7 +160,7 @@ Produce the structured **Playwright Local Audit Report** defined in the Output F
 |---|------|------|------|--------|
 | 1 | Exposed Secret | `tests/api.spec.ts` | 14 | Hardcoded `password` string literal — use `process.env.TEST_PASSWORD` |
 
-### 🟡 Warnings (Should Address)
+### 🟡 Medium (Should Address)
 
 | # | Rule | File | Line | Detail |
 |---|------|------|------|--------|
@@ -173,14 +182,14 @@ Produce the structured **Playwright Local Audit Report** defined in the Output F
 
 | Category | Status | Findings |
 |---|---|---|
-| Debug Artifacts | 🚫 / ✅ | N |
-| Async Hygiene | 🚫 / ✅ | N |
+| Debug Artifacts | � / ✅ | N |
+| Async Hygiene | 🔴 / ✅ | N |
 | Exposed Secrets | 🟠 / ✅ | N |
 | Selector Fragility | 🟡 / ✅ | N |
 | Test Isolation | 🟡 / ✅ | N |
 | Code Duplication | 💡 / ✅ | N |
 
-**Next Step**: Fix all 🚫 Blocking Issues, then re-run `/playwright-review [base-branch]` to confirm clean state.
+**Next Step**: Fix all 🔴 Blocking Issues, then re-run `/playwright-review [base-branch]` to confirm clean state.
 ```
 
 ## Error Handling
