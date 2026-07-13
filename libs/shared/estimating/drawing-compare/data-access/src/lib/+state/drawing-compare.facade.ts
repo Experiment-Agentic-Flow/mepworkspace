@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import * as DrawingCompareActions from './drawing-compare.actions';
@@ -16,9 +16,8 @@ export class DrawingCompareFacade {
   drawingCompareMode$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMode);
   drawingCompareMode = toSignal(this.drawingCompareMode$);
 
-  drawingComparePanelVisible = signal(false);
-  activeOverlay = signal<DrawingOverlay>(null);
-
+  drawingComparePanelVisible = this.store.selectSignal(DrawingCompareSelectors.getDrawingComparePanelVisible);
+  activeOverlay = this.store.selectSignal(DrawingCompareSelectors.getActiveOverlay);
   drawingCompareConfig = this.store.selectSignal(DrawingCompareSelectors.getDrawingCompareConfig);
   realignDrawingOverlay = this.store.selectSignal(DrawingCompareSelectors.getRealignDrawingOverlay);
   showNewVersionToast = this.store.selectSignal(DrawingCompareSelectors.getShowNewVersionToast);
@@ -70,11 +69,11 @@ export class DrawingCompareFacade {
   }
 
   showDrawingCompareSidePanel() {
-    this.drawingComparePanelVisible.set(true);
+    this.store.dispatch(DrawingCompareActions.setDrawingComparePanelVisible({ visible: true }));
   }
 
   hideDrawingCompareSidePanel() {
-    this.drawingComparePanelVisible.set(false);
+    this.store.dispatch(DrawingCompareActions.setDrawingComparePanelVisible({ visible: false }));
   }
 
   manuallyAlignDrawings(drawingPoints: Array<{ key: string; value: number }>) {
@@ -82,7 +81,7 @@ export class DrawingCompareFacade {
   }
 
   setActiveOverlay(overlay: DrawingOverlay): void {
-    this.activeOverlay.set(overlay);
+    this.store.dispatch(DrawingCompareActions.setActiveOverlay({ overlay }));
   }
 
   automaticallyAlignDrawings(

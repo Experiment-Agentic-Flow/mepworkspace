@@ -187,4 +187,26 @@ describe('DrawingCompare Selectors', () => {
       expect(result).toBe(true);
     });
   });
+
+  describe('getDrawingComparePanelVisible()', () => {
+    it('should return false by default', () => {
+      const result = DrawingCompareSelectors.getDrawingComparePanelVisible(state);
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('getActiveOverlay()', () => {
+    it('should return null by default', () => {
+      const result = DrawingCompareSelectors.getActiveOverlay(state);
+      expect(result).toBeNull();
+    });
+    
+    it('should return the current active overlay', () => {
+      const activeOverlay = {id: 'overlay1'} as DrawingOverlay;
+      state.drawingCompare.activeOverlay = activeOverlay;
+      const result = DrawingCompareSelectors.getActiveOverlay(state);
+      expect(result).toEqual(activeOverlay);
+    });
+  });
+  
 });

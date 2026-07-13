@@ -16,7 +16,6 @@ import { DrawingCompareSidePanelComponent } from '../../components/compare-drawi
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { DrawingCompareSetupContainerComponent } from './drawing-compare-setup-container.component';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 describe('DrawingCompareSetupContainerComponent ', () => {
   let component: DrawingCompareSetupContainerComponent;
@@ -25,7 +24,6 @@ describe('DrawingCompareSetupContainerComponent ', () => {
   let estimatesApi: EstimatesApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let fixture: ComponentFixture<DrawingCompareSetupContainerComponent>;
-  let drawingCompareApi: DrawingCompareApi;
 
   beforeEach(async () => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
@@ -37,6 +35,9 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       drawingCompareConfig: signal<DrawingCompareConfig>(null),
       realignDrawingOverlay: signal<DrawingOverlay>(null),
       showNewVersionToast: signal<boolean>(false),
+      hideDrawingCompareSidePanel: jest.fn(),
+      showDrawingCompareSidePanel: jest.fn(),
+      drawingComparePanelVisible: signal<boolean>(false),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -55,12 +56,6 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       selectedDrawing$: EMPTY,
       getDrawingsWithAnnotations: jest.fn(),
       getDrawingOverlays: jest.fn(),
-    });
-
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      hideDrawingCompareSidePanel: jest.fn(),
-      showDrawingCompareSidePanel: jest.fn(),
-      drawingComparePanelVisible: signal<boolean>(false),
     });
 
     await TestBed.configureTestingModule({
@@ -86,7 +81,6 @@ describe('DrawingCompareSetupContainerComponent ', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -160,7 +154,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
     it('should set the right canvas panel with drawing compare side panel', () => {
       const panelVisible = signal(false);
-      (drawingCompareApi as any).drawingComparePanelVisible = panelVisible;
+      (drawingCompareFacade as any).drawingComparePanelVisible = panelVisible;
 
       createComponent();
 
@@ -178,12 +172,12 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
       const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
       onClose();
-      expect(drawingCompareApi.hideDrawingCompareSidePanel).toHaveBeenCalled();
+      expect(drawingCompareFacade.hideDrawingCompareSidePanel).toHaveBeenCalled();
     });
 
     it('should not disable drawing compare mode or remove overlay when panel is replaced by another panel', () => {
       const panelVisible = signal(false);
-      (drawingCompareApi as any).drawingComparePanelVisible = panelVisible;
+      (drawingCompareFacade as any).drawingComparePanelVisible = panelVisible;
 
       createComponent();
       panelVisible.set(true);
