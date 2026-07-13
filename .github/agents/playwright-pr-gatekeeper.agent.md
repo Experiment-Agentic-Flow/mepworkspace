@@ -208,7 +208,7 @@ Produce the structured **Playwright PR Gatekeeper Report** defined in the Output
 
 ---
 
-### � Blocking Issues (Merge Blocked Until Resolved)
+### 🔴 Blocking Issues (Merge Blocked Until Resolved)
 
 **[Category]**: [Issue description]
 - **Location:** `tests/checkout.spec.ts:42`
