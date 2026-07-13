@@ -1,7 +1,7 @@
 ---
 name: Playwright PR Gatekeeper
 description: Review incoming automation Pull Requests for architectural isolation, assertion health, and code duplication before merge
-tools: [vscode, execute, read, agent, edit, search, web, browser, 'etools/*']
+tools: [vscode, execute, read, agent, search, 'etools/*']
 argument-hint: '<pr-number-or-branch-name>'
 user-invocable: true
 disable-model-invocation: false
@@ -272,7 +272,7 @@ Produce the structured **Playwright PR Gatekeeper Report** defined in the Output
 ## Skill & Prompt References
 
 - `.github/skills/playwright-static-analyzer/SKILL.md` — all detection rule definitions, severity thresholds, and remediation guidance
-- `.github/prompts/playwright-pr-review-test.prompt.md` — user-facing invocation guide with architectural checklist
+- `.github/prompts/playwright-pr-review.prompt.md` — user-facing invocation guide with architectural checklist
 - `.github/agents/playwright-local-auditor.agent.md` — the preceding self-review stage (should be run by the author before this review)
 
 ## Error Handling
