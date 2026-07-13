@@ -54,4 +54,50 @@ describe('ModelsApiService', () => {
 
     expect(facadeMock.updateModels).toHaveBeenCalledWith(updateRequests);
   });
+
+    it('should call handleDeleteModelsSignalRSuccess on the facade', () => {
+    facadeMock.handleDeleteModelsSignalRSuccess = jest.fn();
+    const modelIds = ['model1', 'model2'];
+
+    service.handleDeleteModelsSignalRSuccess(modelIds);
+
+    expect(facadeMock.handleDeleteModelsSignalRSuccess).toHaveBeenCalledWith(modelIds);
+  });
+
+  it('should call handleDeleteModelsSignalRFailure on the facade', () => {
+    facadeMock.handleDeleteModelsSignalRFailure = jest.fn();
+    const error = 'Failed to delete models';
+
+    service.handleDeleteModelsSignalRFailure(error);
+
+    expect(facadeMock.handleDeleteModelsSignalRFailure).toHaveBeenCalledWith(error);
+  });
+
+  it('should call handleModelConversionSuccess on the facade', () => {
+    facadeMock.handleModelConversionSuccess = jest.fn();
+    const jobModelId = 'job-123';
+
+    service.handleModelConversionSuccess(jobModelId);
+
+    expect(facadeMock.handleModelConversionSuccess).toHaveBeenCalledWith(jobModelId);
+  });
+
+  it('should call handleModelConversionFailure on the facade', () => {
+    facadeMock.handleModelConversionFailure = jest.fn();
+    const jobModelId = 'job-456';
+
+    service.handleModelConversionFailure(jobModelId);
+
+    expect(facadeMock.handleModelConversionFailure).toHaveBeenCalledWith(jobModelId);
+  });
+
+  it('should call updateModelConversionInProgress on the facade', () => {
+    facadeMock.updateModelConversionInProgress = jest.fn();
+    const percentage = 75;
+
+    service.updateModelConversionInProgress(percentage);
+
+    expect(facadeMock.updateModelConversionInProgress).toHaveBeenCalledWith(percentage);
+  });
+  
 });
