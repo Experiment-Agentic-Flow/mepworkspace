@@ -7,6 +7,8 @@ import {
   MatchSelection,
   PatternSearchArea,
   PatternSymbolCategory,
+  ResultsToDraw,
+  AutocountReviewPanelData,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountFacade } from '../+state/autocount.facade';
 
@@ -34,6 +36,10 @@ export class AutocountApiService implements AutocountApi {
   readonly AISymbols = this.autocountFacade.AISymbols;
 
   readonly AISymbolCategories = this.autocountFacade.AISymbolCategories;
+
+  readonly selectedSearch = this.autocountFacade.selectedSearch;
+
+  readonly reviewPanelData = this.autocountFacade.reviewPanelData;
 
   constructor(private autocountFacade: AutocountFacade) {}
 
@@ -92,5 +98,21 @@ export class AutocountApiService implements AutocountApi {
 
   loadAISymbolCategories(): void {
     this.autocountFacade.loadAISymbolCategories();
+  }
+
+  drawAndSaveSearchResults(resultsToDraw: ResultsToDraw) {
+    this.autocountFacade.drawAndSaveSearchResults(resultsToDraw);
+  }
+
+  registerReviewPanelTemplate(data: AutocountReviewPanelData): void {
+    this.autocountFacade.registerReviewPanelTemplate(data);
+  }
+
+  closeContext() {
+    this.autocountFacade.closeContext();
+  }
+
+  clearReviewPanelTemplate() {
+    this.autocountFacade.clearReviewPanelTemplate();
   }
 }

@@ -1,4 +1,5 @@
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotationsFailure = createAction(
@@ -17,4 +18,9 @@ export const updateTakeoff = createAction(
   props<{
     updateTakeoffInformation: UpdateTakeoffSagaRequest;
   }>()
+);
+
+export const designationDrawAndCommit = createAction(
+  '[AutoCount] Designation Draw And Commit',
+  props<{ resultsToDraw: ResultsToDraw; itemId: string; name: string }>()
 );

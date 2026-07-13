@@ -1,9 +1,9 @@
 import { fakeAsync } from '@angular/core/testing';
 import {
+  Layer,
   LayerNode,
   LayerTemplate,
   LayerTemplateToCreate,
-  LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import * as LayersActions from './layers.actions';
 import { LayersState, initialState, reducer } from './layers.reducer';
@@ -62,31 +62,30 @@ describe('Layers Reducer', () => {
       })
     );
 
-    it('addLayerNodeSuccess should add new node with existing nodes', fakeAsync(() => {
+    it('createLayerSuccess should add new layer with existing layers', fakeAsync(() => {
       const state = {
         layers: [],
         isLayerSaveInProgress: true,
         isCreateOrEditLayerPopupVisible: true,
       };
 
-      const newNode = <LayerNode>{
-        forestId: 'forest-id',
-        treeId: 'tree-id',
+      const newLayer: Layer = {
         id: 'id',
-        nodeName: 'nodeName',
+        name: 'layerName',
+        estimateId: 'est-1',
+        styleId: 'style-1',
       };
 
-      const result = reducer(<any>state, LayersActions.addLayerNodeSuccess({ node: newNode }));
-      const expectedLayers = <LayerNode[]>[newNode];
+      const result = reducer(<any>state, LayersActions.createLayerSuccess({ layer: newLayer }));
 
-      expect(result.layers).toEqual(expectedLayers);
+      expect(result.layers).toEqual([newLayer]);
       expect(result.isLayerSaveInProgress).toBeFalsy();
       expect(result.isCreateOrEditLayerPopupVisible).toBeFalsy();
     }));
 
-    it('addLayerNode should isLayerSaveInProgress to true', fakeAsync(() => {
+    it('createLayer should isLayerSaveInProgress to true', fakeAsync(() => {
       const state = { isLayerSaveInProgress: false };
-      const result = reducer(<any>state, LayersActions.addLayerNode({ layerName: 'layerName', styleId: 'style-id' }));
+      const result = reducer(<any>state, LayersActions.createLayer({ layerName: 'layerName', styleId: 'style-id' }));
       expect(result.isLayerSaveInProgress).toBeTruthy();
     }));
 
@@ -100,210 +99,108 @@ describe('Layers Reducer', () => {
     }));
 
     describe('loadLayerNodesSuccess', () => {
-      it('loadLayerNodesSuccess should nodesLoaded to true & set layers', fakeAsync(() => {
+      it('should set nodesLoaded to true & set layers with default prepended', fakeAsync(() => {
         const state = {
           layers: [],
           nodesLoaded: false,
         };
-        const mockPayload: LayerNode[] = <any>[
-          {
-            id: 'id-1',
-            nodeName: 'Test',
-            metadata: { styleReferenceId: 'test-id' },
-            treeId: null,
-            forestId: null,
-            deleted: false,
-          },
-        ];
-        const defaultLayerNode: LayerNode = {
+        const mockPayload: Layer[] = [{ id: 'id-1', name: 'Test', estimateId: 'est-1', styleId: 'test-id' }];
+        const defaultLayer: Layer = {
           id: 'default',
-          nodeName: 'Default',
-          metadata: { styleReferenceId: null },
-          treeId: null,
-          forestId: null,
-          deleted: false,
+          name: 'Default',
+          estimateId: null,
+          styleId: null,
         };
-        const allLayerNodes = [defaultLayerNode, ...mockPayload];
-        const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
+        const allLayers = [defaultLayer, ...mockPayload];
+        const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layers: mockPayload }));
 
         expect(result.nodesLoaded).toBeTruthy();
-        expect(result.layers).toEqual(allLayerNodes);
+        expect(result.layers).toEqual(allLayers);
       }));
 
-      it('loadLayerNodesSuccess should not load default layer node when layers contain default', fakeAsync(() => {
+      it('should not load default layer when layers already contain Default', fakeAsync(() => {
         const state = {
           layers: [],
           nodesLoaded: false,
         };
-        const mockPayload: LayerNode[] = <any>[
-          {
-            id: 'id-1',
-            nodeName: 'Test',
-            metadata: { styleReferenceId: 'test-id' },
-            treeId: null,
-            forestId: null,
-            deleted: false,
-          },
-          {
-            id: 'id-2',
-            nodeName: 'Default',
-            metadata: { styleReferenceId: 'test-id-2' },
-            treeId: null,
-            forestId: null,
-            deleted: false,
-          },
+        const mockPayload: Layer[] = [
+          { id: 'id-1', name: 'Test', estimateId: 'est-1', styleId: 'test-id' },
+          { id: 'id-2', name: 'Default', estimateId: 'est-1', styleId: 'test-id-2' },
         ];
-        const allLayerNodes = [...mockPayload];
-        const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
+        const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layers: mockPayload }));
 
         expect(result.nodesLoaded).toBeTruthy();
-        expect(result.layers).toEqual(allLayerNodes);
+        expect(result.layers).toEqual(mockPayload);
       }));
 
-      it('loadLayerNodesSuccess should not load default layer node when layers contain default & change the selected', fakeAsync(() => {
+      it('should handle case-insensitive default layer detection', fakeAsync(() => {
         const state = {
           layers: [],
           nodesLoaded: false,
         };
-        const mockPayload: LayerNode[] = <any>[
-          {
-            id: 'id-1',
-            nodeName: 'Test',
-            metadata: { styleReferenceId: 'test-id' },
-            treeId: null,
-            forestId: null,
-            deleted: false,
-          },
-          {
-            id: 'id-2',
-            nodeName: 'Default',
-            metadata: { styleReferenceId: 'test-id-2' },
-            treeId: null,
-            forestId: null,
-            deleted: false,
-          },
+        const mockPayload: Layer[] = [
+          { id: 'id-1', name: 'Test', estimateId: 'est-1', styleId: 'test-id' },
+          { id: 'id-2', name: 'default', estimateId: 'est-1', styleId: 'test-id-2' },
         ];
-        const allLayerNodes = [...mockPayload];
-        const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
+        const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layers: mockPayload }));
 
         expect(result.nodesLoaded).toBeTruthy();
-        expect(result.layers).toEqual(allLayerNodes);
+        expect(result.layers).toEqual(mockPayload);
+      }));
+
+      it('should prepend imported layers and keep non-imported existing layers', fakeAsync(() => {
+        const state = {
+          layers: [
+            { id: 'default', name: 'Default', estimateId: null, styleId: null },
+            { id: 'existing-1', name: 'Existing 1', estimateId: 'est-1', styleId: null },
+            { id: 'existing-2', name: 'Existing 2', estimateId: 'est-1', styleId: null },
+          ],
+        };
+
+        const importedLayers: Layer[] = [
+          { id: 'imported-1', name: 'Imported 1', estimateId: 'est-1', styleId: 's-1' },
+          { id: 'imported-2', name: 'Imported 2', estimateId: 'est-1', styleId: null },
+        ];
+
+        const result = reducer(<any>state, LayersActions.importLayersFromLayerTemplateSuccess({ importedLayers }));
+
+        expect(result.layers).toEqual([
+          importedLayers[0],
+          importedLayers[1],
+          { id: 'default', name: 'Default', estimateId: null, styleId: null },
+          { id: 'existing-1', name: 'Existing 1', estimateId: 'est-1', styleId: null },
+          { id: 'existing-2', name: 'Existing 2', estimateId: 'est-1', styleId: null },
+        ]);
+      }));
+
+      it('should replace existing layers when imported layer ids overlap', fakeAsync(() => {
+        const state = {
+          layers: [
+            { id: 'layer-1', name: 'Old Name', estimateId: 'est-1', styleId: 'old-style' },
+            { id: 'layer-2', name: 'Layer 2', estimateId: 'est-1', styleId: null },
+          ],
+        };
+
+        const importedLayers: Layer[] = [
+          { id: 'layer-1', name: 'New Name', estimateId: 'est-1', styleId: 'new-style' },
+        ];
+
+        const result = reducer(<any>state, LayersActions.importLayersFromLayerTemplateSuccess({ importedLayers }));
+
+        expect(result.layers).toEqual([
+          { id: 'layer-1', name: 'New Name', estimateId: 'est-1', styleId: 'new-style' },
+          { id: 'layer-2', name: 'Layer 2', estimateId: 'est-1', styleId: null },
+        ]);
       }));
     });
 
-    it('loadLayerNodes should nodesLoaded to false & clear layers', fakeAsync(() => {
+    it('loadLayerNodes should nodesLoaded to false', fakeAsync(() => {
       const state = {
         layers: [],
-        nodesLoaded: false,
+        nodesLoaded: true,
       };
       const result = reducer(<any>state, LayersActions.loadLayerNodes());
       expect(result.nodesLoaded).toBeFalsy();
-      expect(result.layers).toEqual([]);
-    }));
-
-    it('createLayerTreeSuccess should set treeLoaded as true, currentTree & isCreateOrEditLayerPopupVisible as false', fakeAsync(() => {
-      const state = {
-        currentTree: null,
-        treeLoaded: false,
-        isCreateOrEditLayerPopupVisible: false,
-      };
-      const treeInfo = <LayerTreeResponse>{
-        forestId: 'forest-id',
-        treeId: 'tree-id',
-        id: '1',
-        createdAt: 'date',
-        createdBy: 'created-id',
-        modifiedBy: 'user-id',
-        modifiedAt: 'modified-at',
-        v: 1,
-        name: 'estimate layer tree',
-        type: 'MEP Layer Tree',
-      };
-      const result = reducer(<any>state, LayersActions.createLayerTreeSuccess({ treeDetail: treeInfo }));
-      expect(result.treeLoaded).toBeTruthy();
-      expect(result.currentTree).toEqual(treeInfo);
-    }));
-
-    it('checkAndCreateLayersTreeSuccess should set treeLoaded as true, currentTree & isCreateOrEditLayerPopupVisible as false', fakeAsync(() => {
-      const state = {
-        currentTree: null,
-        treeLoaded: false,
-        isCreateOrEditLayerPopupVisible: false,
-      };
-      const treeInfo = <LayerTreeResponse>{
-        forestId: 'forest-id',
-        treeId: 'tree-id',
-        id: '1',
-        createdAt: 'date',
-        createdBy: 'created-id',
-        modifiedBy: 'user-id',
-        modifiedAt: 'modified-at',
-        v: 1,
-        name: 'estimate layer tree',
-        type: 'MEP Layer Tree',
-      };
-      const result = reducer(<any>state, LayersActions.checkAndCreateLayersTreeSuccess({ treeDetail: treeInfo }));
-      expect(result.treeLoaded).toBeTruthy();
-      expect(result.currentTree).toEqual(treeInfo);
-    }));
-
-    it('checkAndCreateLayersTree should set treeLoaded as true, currentTree as null & set dialog/slider/saveinProgress as false', fakeAsync(() => {
-      const treeInfo = <LayerTreeResponse>{
-        forestId: 'forest-id',
-        treeId: 'tree-id',
-        id: '1',
-        createdAt: 'date',
-        createdBy: 'created-id',
-        modifiedBy: 'user-id',
-        modifiedAt: 'modified-at',
-        v: 1,
-        name: 'estimate layer tree',
-        type: 'MEP Layer Tree',
-      };
-
-      const state = {
-        currentTree: treeInfo,
-        treeLoaded: true,
-        layers: [],
-        isCreateOrEditLayerPopupVisible: true,
-        isLayerSaveInProgress: true,
-        manageLayersVisible: true,
-      };
-
-      const result = reducer(
-        <any>state,
-        LayersActions.checkAndCreateLayersTree({ forestId: 'forest-id', treeId: 'tree-id' })
-      );
-
-      expect(result.currentTree).toBeNull();
-      expect(result.treeLoaded).toBeFalsy();
-      expect(result.isCreateOrEditLayerPopupVisible).toBeFalsy();
-      expect(result.isLayerSaveInProgress).toBeFalsy();
-      expect(result.manageLayersVisible).toBeFalsy();
-    }));
-
-    it('initializeEstimateTreeFailure should set estimateTreeId as null', fakeAsync(() => {
-      const state = { estimateTreeId: 'some-id' };
-      const result = reducer(<any>state, LayersActions.initializeEstimateTreeFailure({ error: <any>{} }));
-      expect(result.estimateTreeId).toBeNull();
-    }));
-
-    it('initializeEstimateTreeSuccess should set estimateTreeId as given', fakeAsync(() => {
-      const state = { estimateTreeId: null };
-      const result = reducer(<any>state, LayersActions.initializeEstimateTreeSuccess({ treeId: 'new-tree-id' }));
-      expect(result.estimateTreeId).toEqual('new-tree-id');
-    }));
-
-    it('initializeLayersForestFailure should set customerForestId as null', fakeAsync(() => {
-      const state = { customerForestId: 'some-id' };
-      const result = reducer(<any>state, LayersActions.initializeLayersForestFailure({ error: <any>{} }));
-      expect(result.customerLayerForestId).toBeNull();
-    }));
-
-    it('initializeLayersForestSuccess should set customerForestId as given', fakeAsync(() => {
-      const state = { customerForestId: null };
-      const result = reducer(<any>state, LayersActions.initializeLayersForestSuccess({ forestId: 'new-forest-id' }));
-      expect(result.customerLayerForestId).toEqual('new-forest-id');
     }));
 
     it('isLayerDeleteInProgress should set true when deleteLayer is received', fakeAsync(() => {
@@ -312,7 +209,7 @@ describe('Layers Reducer', () => {
       expect(result.isLayerDeleteInProgress).toBeTruthy();
     }));
 
-    it('isLayerDeleteInProgress should set true when deleteLayerFailure is received', fakeAsync(() => {
+    it('isLayerDeleteInProgress should set false when deleteLayerFailure is received', fakeAsync(() => {
       const state = { isLayerDeleteInProgress: true };
       const result = reducer(<any>state, LayersActions.deleteLayerFailure(<any>{}));
       expect(result.isLayerDeleteInProgress).toBeFalsy();
@@ -332,107 +229,60 @@ describe('Layers Reducer', () => {
       expect(result.selectedLayerId).toBeNull();
     }));
 
-    it('should update deleted as true when deleteLayerSuccess is received', fakeAsync(() => {
+    it('should remove layer when deleteLayerSuccess is received', fakeAsync(() => {
       const state = {
         layers: [
-          <LayerNode>{
-            forestId: 'forest-id',
-            treeId: 'tree-id',
-            id: 'layer-1',
-            nodeName: 'nodeName',
-            deleted: false,
-          },
+          <Layer>{ id: 'layer-1', name: 'Layer 1', estimateId: 'est-1', styleId: null },
+          <Layer>{ id: 'layer-2', name: 'Layer 2', estimateId: 'est-1', styleId: null },
         ],
         selectedLayerId: 'layer-1',
         isLayerDeleteInProgress: true,
       };
 
-      const treeInfo = <LayerNode>{
-        forestId: 'forest-id',
-        treeId: 'tree-id',
-        id: 'layer-1',
-      };
-      const result = reducer(<any>state, LayersActions.deleteLayerSuccess({ node: treeInfo }));
+      const result = reducer(<any>state, LayersActions.deleteLayerSuccess({ layerId: 'layer-1' }));
 
-      const expected = <any>{
-        layers: [
-          <LayerNode>{
-            forestId: 'forest-id',
-            treeId: 'tree-id',
-            id: 'layer-1',
-            nodeName: 'nodeName',
-            deleted: true,
-          },
-        ],
-        selectedLayerId: null,
-        isLayerDeleteInProgress: false,
-      };
-      expect(result).toEqual(expected);
+      expect(result.layers.length).toBe(1);
+      expect(result.layers[0].id).toBe('layer-2');
+      expect(result.selectedLayerId).toBeNull();
+      expect(result.isLayerDeleteInProgress).toBeFalse();
     }));
 
-    it('isLayerSaveInProgress should set true when editLayerNode is received', fakeAsync(() => {
+    it('isLayerSaveInProgress should set true when patchLayer is received', fakeAsync(() => {
       const state = { isLayerSaveInProgress: false };
       const result = reducer(
         <any>state,
-        LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'layerName', styleId: 'style-id' })
+        LayersActions.patchLayer({ layerId: 'layer-id', layerName: 'layerName', styleId: 'style-id' })
       );
       expect(result.isLayerSaveInProgress).toBeTruthy();
     }));
 
-    it('isLayerSaveInProgress should set true when editLayerNodeFailure is received', fakeAsync(() => {
+    it('isLayerSaveInProgress should set false when patchLayerFailure is received', fakeAsync(() => {
       const state = { isLayerSaveInProgress: true };
-      const result = reducer(<any>state, LayersActions.editLayerNodeFailure(<any>{}));
+      const result = reducer(<any>state, LayersActions.patchLayerFailure(<any>{}));
       expect(result.isLayerSaveInProgress).toBeFalsy();
     }));
 
-    it('should update isLayerSaveInProgress as false when editLayerNodeSuccess is received', fakeAsync(() => {
+    it('should update layer when patchLayerSuccess is received', fakeAsync(() => {
       const state = {
-        layers: [
-          <LayerNode>{
-            forestId: 'forest-id',
-            treeId: 'tree-id',
-            id: 'layer-1',
-            nodeName: 'nodeName',
-          },
-        ],
+        layers: [<Layer>{ id: 'layer-1', name: 'Old Name', estimateId: 'est-1', styleId: 'old-style' }],
         selectedLayerId: 'layer-1',
         isLayerSaveInProgress: true,
       };
 
-      const treeInfo = <LayerNode>{
-        forestId: 'forest-id',
-        treeId: 'tree-id',
-        id: 'layer-1',
-      };
-      const result = reducer(<any>state, LayersActions.editLayerNodeSuccess({ node: treeInfo }));
+      const updatedLayer: Layer = { id: 'layer-1', name: 'New Name', estimateId: 'est-1', styleId: 'new-style' };
+      const result = reducer(<any>state, LayersActions.patchLayerSuccess({ layer: updatedLayer }));
 
-      const expected = <any>{
-        layers: [
-          <LayerNode>{
-            forestId: 'forest-id',
-            treeId: 'tree-id',
-            id: 'layer-1',
-            nodeName: 'nodeName',
-          },
-        ],
-        selectedLayerId: null,
-        isLayerSaveInProgress: false,
-        isCreateOrEditLayerPopupVisible: false,
-      };
-      expect(result).toEqual(expected);
+      expect(result.layers[0]).toEqual(updatedLayer);
+      expect(result.selectedLayerId).toBeNull();
+      expect(result.isLayerSaveInProgress).toBeFalse();
+      expect(result.isCreateOrEditLayerPopupVisible).toBeFalse();
     }));
 
     it('should update layer style when setLayerStyleSuccess is received', fakeAsync(() => {
-      const initialState = {
+      const state = {
         layers: [
-          <LayerNode>{
-            id: 'layer-1',
-            metadata: {},
-          },
-          <LayerNode>{
-            id: 'layer-2',
-            metadata: {},
-          },
+          <Layer>{ id: 'layer-1', name: 'Layer 1', estimateId: 'est-1', styleId: null },
+          <Layer>{ id: 'layer-2', name: 'Layer 2', estimateId: 'est-1', styleId: null },
         ],
       };
       const action = LayersActions.setLayerStyleSuccess({
@@ -440,32 +290,18 @@ describe('Layers Reducer', () => {
         styleId: 'new-style-id',
       });
 
-      const result = reducer(<any>initialState, action);
+      const result = reducer(<any>state, action);
 
-      const expectedState = {
-        layers: [
-          <LayerNode>{
-            id: 'layer-1',
-            metadata: {
-              styleReferenceId: 'new-style-id',
-            },
-          },
-          <LayerNode>{
-            id: 'layer-2',
-            metadata: {},
-          },
-        ],
-      };
-
-      expect(result).toEqual(expectedState);
+      expect(result.layers[0].styleId).toEqual('new-style-id');
+      expect(result.layers[1].styleId).toBeNull();
     }));
 
     it('setActiveLayer should set the activeLayerName when layer found', () => {
       const state = {
         ...initialState,
         layers: [
-          { id: 'id-1', nodeName: 'layer-name-1' } as LayerNode,
-          { id: 'id-2', nodeName: 'layer-name-2' } as LayerNode,
+          { id: 'id-1', name: 'layer-name-1', estimateId: 'est-1', styleId: null } as Layer,
+          { id: 'id-2', name: 'layer-name-2', estimateId: 'est-1', styleId: null } as Layer,
         ],
       };
       const result: LayersState = reducer(state, LayersActions.setActiveLayer({ layerId: 'id-1' }));
@@ -476,7 +312,7 @@ describe('Layers Reducer', () => {
     it('setActiveLayer should not change state when layer not found', () => {
       const state = {
         ...initialState,
-        layers: [{ id: 'id', nodeName: 'layer-name' } as LayerNode],
+        layers: [{ id: 'id', name: 'layer-name', estimateId: 'est-1', styleId: null } as Layer],
         activeLayerName: 'layer-name',
       };
       const result: LayersState = reducer(state, LayersActions.setActiveLayer({ layerId: 'other-id' }));
@@ -615,7 +451,7 @@ describe('Layers Reducer', () => {
         { id: 'layerNodeId_3', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 3' },
       ];
 
-      const sortedLayerNodesByNodeName = layerNodes.sort((a, b) =>
+      const sortedLayerNodesByNodeName = [...layerNodes].sort((a, b) =>
         a.nodeName.localeCompare(b.nodeName, undefined, { sensitivity: 'base' })
       );
 
@@ -705,38 +541,6 @@ describe('Layers Reducer', () => {
       expect(result.layerTemplates.length).toBe(2);
       expect(result.layerTemplates[0].layers).toBe(undefined);
       expect(result.layerTemplates[1].layers).toEqual(layerNodes);
-    }));
-
-    it('should update the layer template with layer nodes and sort them', fakeAsync(() => {
-      const layerTemplateId_2 = 'layerTemplateId_2';
-      const state = {
-        layerTemplates: [
-          { id: 'layerTemplateId_1', name: 'layerTemplateId_1' } as LayerTemplate,
-          { id: layerTemplateId_2, name: 'layerTemplateId_2' } as LayerTemplate,
-        ],
-      };
-
-      const layerNodes: LayerNode[] = [
-        { id: 'layerNodeId_2', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 2' },
-        { id: 'layerNodeId_1', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 1' },
-        { id: 'layerNodeId_3', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 3' },
-      ];
-
-      const sortedLayerNodesByNodeName = layerNodes.sort((a, b) =>
-        a.nodeName.localeCompare(b.nodeName, undefined, { sensitivity: 'base' })
-      );
-
-      const result = reducer(
-        <any>state,
-        LayersActions.changeLayerTemplateLayerNodesSuccess({
-          layerTemplateId: layerTemplateId_2,
-          layerNodes: layerNodes,
-        })
-      );
-
-      expect(result.layerTemplates.length).toBe(2);
-      expect(result.layerTemplates[0].layers).toBe(undefined);
-      expect(result.layerTemplates[1].layers).toEqual(sortedLayerNodesByNodeName);
     }));
   });
 

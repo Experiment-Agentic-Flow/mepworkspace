@@ -8,7 +8,9 @@
 
 @import '../styles/variables.scss';
 
-.dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
+.dx-tooltip-wrapper.dx-popup-wrapper .dx-overlay-content .dx-popup-content {
   text-align: left;
   white-space: pre;
+  padding: 8px 0 !important;
+  margin: 0 !important;
 }
