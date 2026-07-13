@@ -412,6 +412,43 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
+  describe('getBaseAssemblyLength', () => {
+    it('should return the length from the first SpecializedBase header when it exists', () => {
+      const baseHeader = {
+        headerKey: 'base-1',
+        length: 75,
+        category: AssemblyCategory.SpecializedBase,
+      } as any;
+      featureState.stageHeaders = {
+        [AssemblyCategory.SpecializedBase]: [baseHeader],
+      };
+
+      const result = AssemblyTakeoffSelectors.getBaseAssemblyLength(storeState);
+
+      expect(result).toEqual(75);
+    });
+
+    it('should return undefined when no SpecializedBase headers exist', () => {
+      featureState.stageHeaders = {
+        [AssemblyCategory.SpecializedWiring]: [
+          { headerKey: 'wire-1', length: 50, category: AssemblyCategory.SpecializedWiring } as any,
+        ],
+      };
+
+      const result = AssemblyTakeoffSelectors.getBaseAssemblyLength(storeState);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined when stageHeaders is empty', () => {
+      featureState.stageHeaders = {};
+
+      const result = AssemblyTakeoffSelectors.getBaseAssemblyLength(storeState);
+
+      expect(result).toBeUndefined();
+    });
+  });
+
   describe('getAssemblyKey', () => {
     it('should return the assembly key', () => {
       featureState.key = 'My assembly key';
@@ -529,6 +566,26 @@ describe('Assembly Takeoff Selectors', () => {
       const result = AssemblyTakeoffSelectors.getSelectedStageItem(storeState);
 
       expect(result).toEqual(item);
+    });
+  });
+
+  describe('getAssemblyLengthMultiplier', () => {
+    it('should return the assembly length multiplier', () => {
+      featureState.lengthMultiplier = 2.5;
+
+      const result = AssemblyTakeoffSelectors.getAssemblyLengthMultiplier(storeState);
+
+      expect(result).toEqual(2.5);
+    });
+  });
+
+  describe('getAssemblyLengthAddition', () => {
+    it('should return the assembly length addition', () => {
+      featureState.lengthAddition = 15;
+
+      const result = AssemblyTakeoffSelectors.getAssemblyLengthAddition(storeState);
+
+      expect(result).toEqual(15);
     });
   });
 });
