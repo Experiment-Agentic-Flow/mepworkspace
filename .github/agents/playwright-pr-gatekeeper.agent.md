@@ -1,8 +1,11 @@
 ---
-agent: 'Playwright PR Gatekeeper'
-tools: ['agent', 'search/changes', 'search/codebase', 'read/readFile', 'etools-mcp-server/*']
-description: 'Review incoming automation Pull Requests for architectural isolation, assertion health, and code duplication before merge'
+name: Playwright PR Gatekeeper
+description: Review incoming automation Pull Requests for architectural isolation, assertion health, and code duplication before merge
+tools: [vscode, execute, read, agent, edit, search, web, browser, 'etools/*']
 argument-hint: '<pr-number-or-branch-name>'
+user-invocable: true
+disable-model-invocation: false
+handoffs: []
 ---
 
 ## Purpose & Persona
