@@ -11,7 +11,6 @@ export * from './lib/components/work-packages/table/work-packages-table.componen
 export * from './lib/components/work-packages/table/work-packages-modus-table.component';
 export * from './lib/components/work-packages/table/cells/work-package-status-cell.component';
 export * from './lib/components/work-packages/table/cells/work-package-project-cell.component';
-export * from './lib/components/work-packages/table/cells/work-package-progress-cell.component';
 export * from './lib/components/work-packages/table/cells/work-package-materials-cell.component';
 export * from './lib/components/work-packages/table/cells/work-package-tags-cell.component';
 export * from './lib/components/work-packages/table/cells/work-package-workshops-cell.component';
@@ -28,3 +27,9 @@ export * from './lib/components/work-packages/toolbar-panel/filter-panel-content
 
 // Work Packages Feature - Modals
 export * from './lib/components/work-packages/modals/release-to-shop-modal.component';
+export * from './lib/components/work-packages/modals/manage-portions-modal.component';
+
+// Department status + workshop overview
+export * from './lib/components/work-packages/shared/work-package-department-status.component';
+export * from './lib/components/workshop-overview/workshop-overview.component';
+export * from './lib/components/workshop-overview/workshop-overview-page.component';

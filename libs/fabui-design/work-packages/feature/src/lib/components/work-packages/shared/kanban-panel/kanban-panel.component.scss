@@ -1,0 +1,112 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: visible;
+}
+
+.kanban-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 0;
+  padding: 0.75rem 1rem;
+  background: var(--fab-color-surface-primary, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  border-radius: var(--fab-radius-lg, 0.5rem);
+  box-shadow: var(--fab-shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+  overflow: visible;
+}
+
+::ng-deep [kanbanToolbar].kanban-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  overflow-x: auto;
+  flex-shrink: 0;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
+
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 2px;
+    background: var(--fab-color-border-default, #c4c6d0);
+  }
+}
+
+.kanban-board-shell {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  margin: 0 -1rem;
+  overflow: visible;
+}
+
+.board-scroll-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 1rem;
+  overflow: hidden;
+}
+
+.board-scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--fab-color-border-default, #e0e1e9);
+  border-radius: var(--fab-radius-full, 999px);
+  background-color: var(--fab-color-surface-primary, #fff);
+  color: var(--fab-color-text-secondary, #6a6e79);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  opacity: 1;
+  transition:
+    opacity 200ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+
+  &:hover {
+    background-color: var(--fab-color-surface-secondary, #f1f1f6);
+    color: var(--fab-color-text-primary, #171c1e);
+  }
+
+  &:active {
+    transform: translateY(-50%) scale(0.94);
+  }
+
+  &.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &.board-scroll-left {
+    left: -1.125rem;
+  }
+
+  &.board-scroll-right {
+    right: -1.125rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .kanban-panel {
+    padding: 0.625rem 0.75rem;
+  }
+}

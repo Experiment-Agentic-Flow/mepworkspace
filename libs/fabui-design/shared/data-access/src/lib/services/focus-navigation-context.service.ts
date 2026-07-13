@@ -14,6 +14,8 @@ export interface FocusAssemblyInfo {
 export interface FocusNavigationContext {
   focusType: FocusType;
   trimbleConnectProjectId: string;
+  /** Corsa / Trimble Connect display name for the parent project (shop focus header). */
+  projectName?: string;
   models: { modelId: string; modelName: string }[];
 
   /**

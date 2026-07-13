@@ -2,7 +2,7 @@ import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationFilterState,
@@ -96,7 +96,7 @@ describe('AnnotationFiltersPanelComponent', () => {
             user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
           } as AnnotationGroup,
         ] as AnnotationGroup[]);
-        const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+        const layer = { id: layerId, name: 'layer-name' } as Layer;
         annotationLayersApi.layers$ = of([layer]);
         annotationsFacade.anyFilterTakeoffIds$ = of(value);
 
@@ -136,7 +136,7 @@ describe('AnnotationFiltersPanelComponent', () => {
             user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
           } as AnnotationGroup,
         ] as AnnotationGroup[]);
-        const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+        const layer = { id: layerId, name: 'layer-name' } as Layer;
         annotationLayersApi.layers$ = of([layer]);
         annotationsFacade.isEstimatingFilteringEnabled$ = of(value);
 
@@ -181,7 +181,7 @@ describe('AnnotationFiltersPanelComponent', () => {
             user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
           } as AnnotationGroup,
         ] as AnnotationGroup[]);
-        const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+        const layer = { id: layerId, name: 'layer-name' } as Layer;
         annotationLayersApi.layers$ = of([layer]);
         annotationsFacade.anyFilterTakeoffIds$ = of(anyFilterTakeoffIds);
         annotationsFacade.isEstimatingFilteringEnabled$ = of(isEstimatingFilteringEnabled);
@@ -520,8 +520,8 @@ describe('AnnotationFiltersPanelComponent', () => {
         } as AnnotationGroup,
       ] as AnnotationGroup[]);
       annotationLayersApi.layers$ = of([
-        { id: 'layerId1', nodeName: 'layer-name-1' } as LayerNode,
-        { id: 'layerId2', nodeName: 'layer-name-2' } as LayerNode,
+        { id: 'layerId1', name: 'layer-name-1' } as Layer,
+        { id: 'layerId2', nodeName: 'layer-name-2' } as Layer,
       ]);
 
       const localeCompare = createComponent().keyValueLayerNamesComparator(
@@ -562,8 +562,8 @@ describe('AnnotationFiltersPanelComponent', () => {
         } as AnnotationGroup,
       ] as AnnotationGroup[]);
       annotationLayersApi.layers$ = of([
-        { id: 'layerId1', nodeName: 'layer-name-1' } as LayerNode,
-        { id: 'layerId2', nodeName: 'layer-name-2' } as LayerNode,
+        { id: 'layerId1', name: 'layer-name-1' } as Layer,
+        { id: 'layerId2', nodeName: 'layer-name-2' } as Layer,
       ]);
 
       createComponent();
@@ -604,7 +604,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
         } as AnnotationGroup,
       ] as AnnotationGroup[]);
-      const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+      const layer = { id: layerId, name: 'layer-name' } as Layer;
       annotationLayersApi.layers$ = of([layer]);
       jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
 
@@ -642,7 +642,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
         } as AnnotationGroup,
       ] as AnnotationGroup[]);
-      const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+      const layer = { id: layerId, name: 'layer-name' } as Layer;
       annotationLayersApi.layers$ = of([layer]);
       jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
 
@@ -681,7 +681,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
         } as AnnotationGroup,
       ] as AnnotationGroup[]);
-      const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+      const layer = { id: layerId, name: 'layer-name' } as Layer;
       annotationLayersApi.layers$ = of([layer]);
       jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
 
@@ -757,7 +757,7 @@ describe('AnnotationFiltersPanelComponent', () => {
             user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
           } as AnnotationGroup,
         ] as AnnotationGroup[]);
-        const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+        const layer = { id: layerId, name: 'layer-name' } as Layer;
         annotationLayersApi.layers$ = of([layer]);
         jest.spyOn(annotationsFacade, 'toggleEstimatingFilters');
 
