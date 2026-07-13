@@ -146,14 +146,18 @@ export class RepriceEstimateItem {
               if (!sourceValue && estimateItem.costItemsByCode[fields[1]]) {
                 estimateItem.deleteCostItem(estimateItem.costItemsByCode[fields[1]]);
               } else {
+
                 // the unit cost might not be present in the cost library item, so calculate it now
-                if (sourceValue?.rate) {
-                  if (sourceValue?.conversion) {
-                    // for cost types like labor or equipment
-                    sourceValue.unitCost = sourceValue.conversion * sourceValue.rate;
-                  } else {
-                    // for cost types like material
-                    sourceValue.unitCost = sourceValue.rate;
+                // TODO: remove this logic when the rs means cost library item data is updated to always include unit cost
+                if (!sourceValue?.unitCost) {
+                  if (sourceValue?.rate) {
+                    if (sourceValue?.conversion) {
+                      // for cost types like labor or equipment
+                      sourceValue.unitCost = sourceValue.conversion * sourceValue.rate;
+                    } else {
+                      // for cost types like material
+                      sourceValue.unitCost = sourceValue.rate;
+                    }
                   }
                 }
 
