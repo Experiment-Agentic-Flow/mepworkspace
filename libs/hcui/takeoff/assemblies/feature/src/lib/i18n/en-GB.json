@@ -73,10 +73,13 @@
     "wiringTitle": "Wiring",
     "back": "Back",
     "count": "Count",
+    "conduitLength": "Conduit Length",
     "length": "Length",
     "countPlaceholder": "Enter Count",
     "lengthPlaceholder": "Enter Length",
     "runsToFill": "Number of runs to fill",
+    "lengthMultiplier": "Number of conductors",
+    "lengthAddition": "Wire makeup length",
     "add": "Add",
     "addFromLibrary": "Add from Library"
   },

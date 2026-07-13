@@ -144,6 +144,19 @@ describe('LiveCountMessageSender', () => {
       });
     });
 
+    it('should not send "cancelTakeoff" signalR message on external cancel run', () => {
+      const cancelRunSubject = new Subject<{ isExternal: boolean }>();
+      jest.spyOn(graphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSubject);
+
+      notificationsSender.initialize(sendMessage);
+      cancelRunSubject.next({ isExternal: true });
+
+      expect(sendMessage).not.toHaveBeenCalledWith({
+        action: LiveCountMessageName.cancelTakeoff,
+        actionParams: {},
+      });
+    });
+
     describe('updateTakeoffData', () => {
       it('should be sent when a linked group is saved', () => {
         const takeoffQtyOrLinkChangedSubject = new Subject<{

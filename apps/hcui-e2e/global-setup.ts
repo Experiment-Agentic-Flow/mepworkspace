@@ -30,13 +30,24 @@
 
 import * as fs from "fs";
 import * as path from "path";
-import { chromium } from "@playwright/test";
+import { chromium, request as apiRequest } from "@playwright/test";
 import { ConfigurationHelper } from "./src/core/configuration/configuration-helper";
 import { RESOLVED_CONFIG_PATH } from "./src/core/configuration/fixtures";
 import { AUTH_FILE } from "./src/auth/constants";
-import { readTokenExpiry } from "./src/auth/token-helper";
+import {
+  extractBearerToken,
+  readTokenExpiry,
+} from "./src/auth/token-helper";
 import { loginToSite } from "./src/auth/login-helper";
 import { AllEstimatesPage } from "./src/pages/all-estimates.page";
+import { Estimates } from "./src/apis/estimates/estimates";
+import { Projects } from "./src/apis/projects/projects";
+import {
+  getOrphanProjectRegistryPath,
+  readOrphanProjectIds,
+  unregisterOrphanProject,
+} from "./src/utils/orphan-project-registry";
+import { purgeAutomationEstimates } from "./src/utils/purge-automation-estimates";
 
 /**
  * Playwright global setup — runs once before the first test in the main process.
@@ -90,6 +101,10 @@ export default async function globalSetup(): Promise<void> {
   // project) means the --headed CLI flag never affects this step, so only one
   // visible window opens during a headed test run.
   await ensureAuthState();
+
+  // Hard reset any stale worker-scoped projects that survived a previous
+  // force-cancelled run. Uses the same typed API clients as fixtures/teardown.
+  await purgeOrphanedSuiteProjects();
 }
 
 const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
@@ -146,5 +161,122 @@ async function ensureAuthState(): Promise<void> {
     console.log(`[global-setup] Saved auth state to "${AUTH_FILE}".`);
   } finally {
     await browser.close();
+  }
+}
+
+function readRuntimeDrawingProjectId(): string | undefined {
+  const runtimePath = path.resolve(
+    process.cwd(),
+    "config",
+    "environments",
+    ".runtime-ids.json"
+  );
+  if (!fs.existsSync(runtimePath)) return undefined;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(runtimePath, "utf-8")) as {
+      SharedDrawingTakeoffProjectId?: string;
+    };
+    return parsed.SharedDrawingTakeoffProjectId;
+  } catch {
+    return undefined;
+  }
+}
+
+function clearRuntimeDrawingIdsFile(): void {
+  const runtimePath = path.resolve(
+    process.cwd(),
+    "config",
+    "environments",
+    ".runtime-ids.json"
+  );
+  if (!fs.existsSync(runtimePath)) return;
+  fs.unlinkSync(runtimePath);
+}
+
+async function purgeOrphanedSuiteProjects(): Promise<void> {
+  const config = ConfigurationHelper.environmentConfiguration;
+  const estimatesBaseUrl =
+    config.estimatesApiBaseUrl ?? config.projectsApiBaseUrl ?? config.baseUrl;
+  const projectsBaseUrl = config.projectsApiBaseUrl ?? config.baseUrl;
+
+  const orphanIds = new Set<string>();
+  for (const id of readOrphanProjectIds()) orphanIds.add(id);
+  const runtimeDrawingProjectId = readRuntimeDrawingProjectId();
+  if (runtimeDrawingProjectId) orphanIds.add(runtimeDrawingProjectId);
+
+  // Fast-path: if neither the orphan registry nor the runtime IDs file
+  // carries any stale IDs, the environment is already clean. Skip the
+  // expensive API loops entirely to protect CI execution speeds.
+  if (orphanIds.size === 0 && !runtimeDrawingProjectId) {
+    console.log(
+      `[global-setup] Pre-suite check: no orphaned projects or stale drawing IDs detected — ` +
+        `skipping hard-reset sweep.`
+    );
+    return;
+  }
+
+  // Always attempt the pre-suite purge (registry + name-prefix sweep) as long as
+  // auth is available — even when the registry is empty, force-killed prior runs
+  // may have left automation estimates whose projects were never registered.
+  if (!fs.existsSync(AUTH_FILE)) {
+    console.warn(
+      `[global-setup] Skipping stale project hard reset because AUTH_FILE is missing: ${AUTH_FILE}`
+    );
+    return;
+  }
+
+  let token: string;
+  try {
+    token = extractBearerToken(AUTH_FILE);
+  } catch (err) {
+    console.warn(
+      `[global-setup] Skipping stale project hard reset because bearer token could not be read: ` +
+        `${err instanceof Error ? err.message : String(err)}`
+    );
+    return;
+  }
+
+  const ctx = await apiRequest.newContext();
+  try {
+    const estimatesApi = new Estimates(ctx, token, estimatesBaseUrl);
+    const projectsApi = new Projects(ctx, token, projectsBaseUrl);
+
+    // ── 1. Registry-based purge ────────────────────────────────────────────
+    if (orphanIds.size > 0) {
+      console.log(
+        `[global-setup] Pre-suite hard reset: deleting ${orphanIds.size} orphaned project(s) from previous interrupted runs.`
+      );
+      for (const projectId of orphanIds) {
+        await estimatesApi.deleteAllEstimatesForProject(projectId).catch((err) => {
+          console.warn(
+            `[global-setup] deleteAllEstimatesForProject(${projectId}) failed: ` +
+              `${err instanceof Error ? err.message : String(err)}`
+          );
+        });
+        await projectsApi.deleteProject(projectId).catch((err) => {
+          console.warn(
+            `[global-setup] deleteProject(${projectId}) failed: ` +
+              `${err instanceof Error ? err.message : String(err)}`
+          );
+        });
+        unregisterOrphanProject(projectId);
+      }
+    }
+
+    // ── 2. Name-prefix sweep ───────────────────────────────────────────────
+    // Catch any automation estimates/projects that weren't captured in the
+    // registry because the worker was force-killed before
+    // registerOrphanProject() could run (or because the registry write
+    // itself failed). Uses the same shared utility as global-teardown so
+    // both sides of the lifecycle stay in sync with the same prefix list.
+    console.log(`[global-setup] Pre-suite orphan sweep via automation prefix list…`);
+    await purgeAutomationEstimates(estimatesApi, projectsApi, "[global-setup]");
+
+    clearRuntimeDrawingIdsFile();
+    console.log(
+      `[global-setup] Pre-suite hard reset complete. Registry: ${getOrphanProjectRegistryPath()}`
+    );
+  } finally {
+    await ctx.dispose();
   }
 }

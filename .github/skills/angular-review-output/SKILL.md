@@ -66,6 +66,18 @@ description: Mandatory output template for Angular code review reports. All angu
 
 - **Note:** [Explanation or acknowledgment of good practices]
 
+### Architecture Check
+
+- [ ] No `ui` library imports from `data-access` or `feature`
+- [ ] No cross-domain `feature` → `feature` imports
+- [ ] New Nx libraries have correct `tags` in `project.json`
+
+### Security Check
+
+- [ ] No `bypassSecurityTrust*` without justification comment
+- [ ] No secrets in `environment.ts`
+- [ ] Auth guard (`canActivate`/`canMatch`) present on new sensitive routes
+
 ### Metrics
 
 - **Lines Added:** [N] | **Lines Removed:** [M]
@@ -73,11 +85,12 @@ description: Mandatory output template for Angular code review reports. All angu
 - **Test Coverage:** [X% estimated or "Not measured"]
 - **Violations:** [Total count by severity: Critical: X, High: Y, Medium: Z]
 
-### Follow-up Actions
+### Follow-up Checklist
 
-- [ ] [Specific actionable item 1]
-- [ ] [Specific actionable item 2]
-- [ ] [Specific actionable item 3]
+- [ ] Fix all Critical findings before merge — merge is blocked until resolved
+- [ ] Fix all High findings before merge (or create a tracking ticket if deferring)
+- [ ] Medium findings logged in backlog
+- [ ] Low findings are optional — address at author's discretion
 
 ### Additional Notes
 

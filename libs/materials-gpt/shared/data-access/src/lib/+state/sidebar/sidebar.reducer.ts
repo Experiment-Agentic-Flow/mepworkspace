@@ -5,8 +5,6 @@ export const SIDEBAR_FEATURE_KEY = 'sidebar';
 
 export interface SidebarState {
   toggleSidebar: boolean;
-  threadId: string | null;
-  threads: Array<{ id: string; name: string }>;
 }
 
 export interface SidebarPartialState {
@@ -15,14 +13,10 @@ export interface SidebarPartialState {
 
 export const initialState: SidebarState = {
   toggleSidebar: false,
-  threadId: null,
-  threads: [],
 };
 
 const emptyStateCopy: SidebarState = {
   toggleSidebar: false,
-  threadId: null,
-  threads: [],
 };
 
 export const sidebarReducer = createReducer(
@@ -41,17 +35,5 @@ export const sidebarReducer = createReducer(
   on(SidebarActions.resetToggleSidebar, (state) => ({
     ...state,
     toggleSidebar: emptyStateCopy.toggleSidebar,
-  })),
-  on(SidebarActions.openThread, (state, { id }) => ({
-    ...state,
-    threadId: id,
-  })),
-  on(SidebarActions.resetThread, (state) => ({
-    ...state,
-    threadId: null,
-  })),
-  on(SidebarActions.loadThreadsSuccess, (state, { threads }) => ({
-    ...state,
-    threads,
   }))
 );
