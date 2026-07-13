@@ -318,7 +318,7 @@ describe('AddEstimateItemComponent', () => {
     it('should selectedCostLibraryChanged when singleSelectData includes "costLibraryItems"', () => {
       const spy = jest.spyOn(component, 'selectedCostLibraryChanged');
       component.singleSelect = true;
-      singleSelectData.costLibraryItems = []];
+      singleSelectData.costLibraryItems = [];
       const changes = { singleSelectData: new SimpleChange(undefined, singleSelectData, false)};
       component.ngOnChanges(changes);
       expect(spy).toHaveBeenCalled();

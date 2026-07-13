@@ -1,0 +1,542 @@
+{
+  "userSettings": {
+    "addItemsToEstimateBrowser": {
+      "selectedCostLibraryId": "lib-concrete",
+      "selectedCostCenterId": "",
+      "browsingForAssemblies": false,
+      "browseItemsByWbsHierarchyId": "~I-am-the-none-id~",
+      "selectedItemsWbsItemId": "",
+      "browseAssembliesByWbsHierarchyId": "~I-am-the-none-id~",
+      "selectedAssembliesWbsItemId": "",
+      "search": {
+        "matchCase": false,
+        "matchWholeWord": false,
+        "recentTexts": []
+      }
+    }
+  },
+  "costLibraries": [
+    {
+      "id": "lib-concrete",
+      "name": "Concrete & Structures Cost Library",
+      "isOnline": true,
+      "isDefault": true,
+      "workBreakdownTypeIds": ["wbsh-csi"],
+      "costCenters": []
+    },
+    {
+      "id": "lib-finishes",
+      "name": "Finishes Cost Library",
+      "isOnline": true,
+      "isDefault": false,
+      "workBreakdownTypeIds": ["wbsh-csi"],
+      "costCenters": [
+        {
+          "id": "cc-east",
+          "libraryId": "lib-finishes",
+          "name": "East"
+        }
+      ]
+    }
+  ],
+  "itemsByLibraryId": {
+    "lib-concrete": [
+      {
+        "id": "item-concrete-slab",
+        "libraryId": "lib-concrete",
+        "code": "0330",
+        "description": "Cast-in-place concrete slab on grade, 4 inch, 3000 psi",
+        "takeoffUnit": "SF",
+        "keyQuantityType": "Area",
+        "partNumber": "SLAB-4-3000",
+        "priceCode": "PC-SLAB",
+        "note": "Slab on grade",
+        "memo": "Verify vapor barrier",
+        "isTaxable": true,
+        "isDeleted": false,
+        "costs": {
+          "Labor": {
+            "code": "CONC",
+            "conversion": 0.012,
+            "unit": "",
+            "rate": 78.0,
+            "quantityAdjustment": 0.0,
+            "unitCost": 0.936,
+            "flags": 0,
+            "jobCostCategoryId": null,
+            "costTypeId": "ct-labor",
+            "costCenterId": ""
+          },
+          "Material": {
+            "code": "",
+            "conversion": 0.0,
+            "unit": "",
+            "rate": 0.0,
+            "quantityAdjustment": 0.0,
+            "unitCost": 3.85,
+            "flags": 0,
+            "jobCostCategoryId": null,
+            "costTypeId": "ct-material",
+            "costCenterId": ""
+          }
+        },
+        "workBreakDownIds": {
+          "CSI#1": "wbs-div-03"
+        }
+      },
+      {
+        "id": "item-rebar",
+        "libraryId": "lib-concrete",
+        "code": "0320",
+        "description": "Reinforcing bars, #4, grade 60, epoxy coated",
+        "takeoffUnit": "LB",
+        "keyQuantityType": "Weight",
+        "partNumber": "RB-4-G60",
+        "priceCode": "PC-REBAR",
+        "note": "Slab reinforcement",
+        "memo": "Epoxy coated per spec 03 20 00",
+        "isTaxable": false,
+        "isDeleted": false,
+        "costs": {
+          "Labor": {
+            "code": "IRON",
+            "conversion": 0.006,
+            "unit": "",
+            "rate": 85.0,
+            "quantityAdjustment": 0.0,
+            "unitCost": 0.51,
+            "flags": 0,
+            "jobCostCategoryId": null,
+            "costTypeId": "ct-labor",
+            "costCenterId": ""
+          },
+          "Material": {
+            "code": "",
+            "conversion": 0.0,
+            "unit": "",
+            "rate": 0.0,
+            "quantityAdjustment": 0.0,
+            "unitCost": 0.62,
+            "flags": 0,
+            "jobCostCategoryId": null,
+            "costTypeId": "ct-material",
+            "costCenterId": ""
+          }
+        },
+        "workBreakDownIds": {
+          "CSI#1": "wbs-div-03"
+        }
+      },
+      {
+        "id": "item-roof-membrane",
+        "libraryId": "lib-concrete",
+        "code": "0752",
+        "description": "TPO roofing membrane, 60 mil, mechanically attached",
+        "takeoffUnit": "SF",
+        "isDeleted": false,
+        "costs": {
+          "Labor": {
+            "code": "ROOF",
+            "conversion": 0.02,
+            "unit": "",
+            "rate": 72.0,
+            "quantityAdjustment": 0.0,
+            "unitCost": 1.44,
+            "flags": 0,
+            "jobCostCategoryId": null,
+            "costTypeId": "ct-labor",
+            "costCenterId": ""
+          },
+          "Material": {
+            "code": "",
+            "conversion": 0.0,
+            "unit": "",
+            "rate": 0.0,
+            "quantityAdjustment": 0.0,
+            "unitCost": 2.15,
+            "flags": 0,
+            "jobCostCategoryId": null,
+            "costTypeId": "ct-material",
+            "costCenterId": ""
+          }
+        },
+        "workBreakDownIds": {
+          "CSI#1": "wbs-div-07"
+        }
+      },
+      {
+        "id": "item-concrete-3000",
+        "libraryId": "lib-concrete",
+        "code": "0331",
+        "description": "Ready-mix concrete, 3000 psi, 3/4 inch aggregate",
+        "takeoffUnit": "CY",
+        "keyQuantityType": "Volume",
+        "isDeleted": false,
+        "costs": {
+          "Material": {
+            "code": "",
+            "conversion": 0.0,
+            "unit": "",
+            "rate": 0.0,
+            "quantityAdjustment": 0.0,
+            "unitCost": 145.0,
+            "flags": 0,
+            "jobCostCategoryId": null,
+            "costTypeId": "ct-material",
+            "costCenterId": ""
+          }
+        },
+        "workBreakDownIds": {
+          "CSI#1": "wbs-div-03"
+        }
+      },
+      {
+        "id": "item-concrete-4000",
+        "libraryId": "lib-concrete",
+        "code": "0332",
+        "description": "Ready-mix concrete, 4000 psi, 3/4 inch aggregate",
+        "takeoffUnit": "CY",
+        "keyQuantityType": "Volume",
+        "isDeleted": false,
+        "costs": {
+          "Material": {
+            "code": "",
+            "conversion": 0.0,
+            "unit": "",
+            "rate": 0.0,
+            "quantityAdjustment": 0.0,
+            "unitCost": 158.0,
+            "flags": 0,
+            "jobCostCategoryId": null,
+            "costTypeId": "ct-material",
+            "costCenterId": ""
+          }
+        },
+        "workBreakDownIds": {
+          "CSI#1": "wbs-div-03"
+        }
+      }
+    ],
+    "lib-finishes": [
+      {
+        "id": "item-vct-floor",
+        "libraryId": "lib-finishes",
+        "code": "0965",
+        "description": "VCT flooring, 12x12 vinyl composition tile",
+        "takeoffUnit": "SF",
+        "isDeleted": false,
+        "costs": {
+          "Material": {
+            "code": "",
+            "conversion": 0.0,
+            "unit": "",
+            "rate": 0.0,
+            "quantityAdjustment": 0.0,
+            "unitCost": 1.95,
+            "flags": 0,
+            "jobCostCategoryId": null,
+            "costTypeId": "ct-material",
+            "costCenterId": ""
+          }
+        },
+        "workBreakDownIds": {
+          "CSI#1": "wbs-div-09"
+        }
+      }
+    ]
+  },
+  "assembliesByLibraryId": {
+    "lib-concrete": [
+      {
+        "id": "asm-slab-on-grade",
+        "libraryId": "lib-concrete",
+        "code": "A-100",
+        "description": "Slab-on-grade assembly",
+        "unit": "SF",
+        "isDeleted": false,
+        "workBreakDownIds": {
+          "CSI#1": "wbs-div-03"
+        },
+        "members": [
+          {
+            "id": "asm-slab-on-grade-m1",
+            "order": 0,
+            "code": "",
+            "description": "Slab concrete",
+            "unit": "SF",
+            "memberType": 0,
+            "lookupVariables": [],
+            "items": [
+              { "itemId": "item-concrete-slab", "specifications": [] }
+            ]
+          },
+          {
+            "id": "asm-slab-on-grade-m2",
+            "order": 1,
+            "code": "",
+            "description": "Slab reinforcement",
+            "unit": "LB",
+            "memberType": 0,
+            "lookupVariables": [],
+            "items": [
+              { "itemId": "item-rebar", "specifications": [] }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "asm-foundation-kit",
+        "libraryId": "lib-concrete",
+        "code": "A-200",
+        "description": "Foundation forming kit",
+        "unit": "EA",
+        "isDeleted": false,
+        "workBreakDownIds": {
+          "CSI#1": "wbs-div-03"
+        },
+        "members": [
+          {
+            "id": "asm-foundation-kit-m-pick",
+            "order": 0,
+            "code": "",
+            "description": "Select slab type",
+            "unit": "SF",
+            "memberType": 1,
+            "lookupVariables": [],
+            "items": [
+              { "itemId": "item-concrete-slab", "specifications": [] }
+            ]
+          },
+          {
+            "id": "asm-foundation-kit-m-list",
+            "order": 1,
+            "code": "",
+            "description": "Select accessory",
+            "unit": "LB",
+            "memberType": 2,
+            "lookupVariables": [],
+            "items": [
+              { "itemId": "item-rebar", "specifications": [] },
+              { "itemId": "item-roof-membrane", "specifications": [] }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "asm-concrete-mix",
+        "libraryId": "lib-concrete",
+        "code": "A-300",
+        "description": "Concrete mix design",
+        "unit": "CY",
+        "isDeleted": false,
+        "workBreakDownIds": {
+          "CSI#1": "wbs-div-03"
+        },
+        "variables": [
+          {
+            "id": "var-strength",
+            "order": 0,
+            "isDeleted": false,
+            "name": "Strength",
+            "unit": "psi",
+            "note": "",
+            "initialValue": 3000,
+            "minimum": 0,
+            "maximum": 0,
+            "rounding": 0,
+            "choices": [
+              { "order": 0, "code": 3000, "name": "3000 psi" },
+              { "order": 1, "code": 4000, "name": "4000 psi" }
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "asm-concrete-mix-m-lookup",
+            "order": 0,
+            "code": "",
+            "description": "Ready-mix concrete",
+            "unit": "CY",
+            "memberType": 3,
+            "lookupVariables": ["Strength"],
+            "items": [
+              {
+                "itemId": "item-concrete-3000",
+                "specifications": [
+                  { "variableName": "Strength", "choiceCode": 3000, "choiceName": "3000 psi" }
+                ]
+              },
+              {
+                "itemId": "item-concrete-4000",
+                "specifications": [
+                  { "variableName": "Strength", "choiceCode": 4000, "choiceName": "4000 psi" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "asm-curtain-wall",
+        "libraryId": "lib-concrete",
+        "code": "A-400",
+        "description": "Curtain wall panel kit",
+        "unit": "EA",
+        "isDeleted": false,
+        "workBreakDownIds": {
+          "CSI#1": "wbs-div-07"
+        },
+        "members": [
+          {
+            "id": "asm-curtain-wall-m-panel",
+            "order": 0,
+            "code": "",
+            "description": "Panel membrane",
+            "unit": "SF",
+            "memberType": 0,
+            "lookupVariables": [],
+            "items": [
+              { "itemId": "item-roof-membrane", "specifications": [] }
+            ]
+          },
+          {
+            "id": "asm-curtain-wall-m-gasket",
+            "order": 1,
+            "code": "",
+            "description": "Select gasket",
+            "unit": "LF",
+            "memberType": 2,
+            "lookupVariables": [],
+            "items": [
+              { "itemId": "missing-gasket-a", "specifications": [] },
+              { "itemId": "missing-gasket-b", "specifications": [] }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "wbsTypeDtos": [
+    {
+      "id": "wbsh-csi",
+      "code": "CSI",
+      "name": "CSI Divisions",
+      "order": 0,
+      "isOnline": true,
+      "wbsTypeClient": 0,
+      "clientId": "",
+      "isJobCostCategory": false,
+      "rootWorkBreakDownTypeId": "wbsh-csi"
+    },
+    {
+      "id": "wbst-division",
+      "code": "CSI#1",
+      "name": "Division",
+      "order": 1,
+      "isOnline": true,
+      "wbsTypeClient": 0,
+      "clientId": "",
+      "isJobCostCategory": false,
+      "parentWorkBreakDownTypeId": "wbsh-csi",
+      "rootWorkBreakDownTypeId": "wbsh-csi"
+    }
+  ],
+  "wbsItemDtos": [
+    {
+      "id": "wbs-div-03",
+      "code": "03",
+      "name": "Concrete",
+      "unit": "",
+      "keyQuantityType": "",
+      "workBreakDownTypeId": "wbst-division",
+      "rootWorkBreakDownTypeId": "wbsh-csi"
+    },
+    {
+      "id": "wbs-div-07",
+      "code": "07",
+      "name": "Thermal and Moisture Protection",
+      "unit": "",
+      "keyQuantityType": "",
+      "workBreakDownTypeId": "wbst-division",
+      "rootWorkBreakDownTypeId": "wbsh-csi"
+    },
+    {
+      "id": "wbs-div-09",
+      "code": "09",
+      "name": "Finishes",
+      "unit": "",
+      "keyQuantityType": "",
+      "workBreakDownTypeId": "wbst-division",
+      "rootWorkBreakDownTypeId": "wbsh-csi"
+    }
+  ],
+  "costTypes": [
+    {
+      "id": "ct-labor",
+      "code": "Labor",
+      "costCategory": "labor",
+      "name": "Labor",
+      "order": 1,
+      "quantityAdjustmentMethod": 1,
+      "costAdjustmentMethod": 1,
+      "conversionFlags": 8,
+      "displayNameCode": "Crew",
+      "displayNameConversion": "Productivity",
+      "displayNameConversionUnit": "Productivity Unit",
+      "displayNameConversionAdjusted": "Productivity - Adjusted",
+      "displayNameQuantity": "Hours",
+      "displayNameQuantityAdjustment": "Factor",
+      "displayNameQuantityAdjustmentMethod": "",
+      "displayNameQuantityAdjusted": "Hours - Factored",
+      "displayNameRate": "Rate",
+      "displayNameCostAdjustment": "Adjustment",
+      "displayNameCostAdjustmentMethod": "Adjustment Method",
+      "displayNameRateAdjusted": "Rate - Adjusted",
+      "displayNameUnitCost": "Unit Cost",
+      "displayNameUnitCostAdjusted": "Unit Cost - Adjusted",
+      "displayNameTotal": "Total",
+      "displayNameTotalAdjusted": "Total - Adjusted",
+      "displayNameGrossUnitCost": "Gross Unit Cost",
+      "displayNameGrossTotal": "Gross Total",
+      "displayNameRateTableDatabaseName": "Rate Table Database Name",
+      "displayNameRateTableName": "Rate Table Name",
+      "displayNameRateTableColumnName": "Rate Table Column Name",
+      "isDeleted": false,
+      "iconName": "user"
+    },
+    {
+      "id": "ct-material",
+      "code": "Material",
+      "costCategory": "material",
+      "name": "Material",
+      "order": 3,
+      "quantityAdjustmentMethod": 2,
+      "costAdjustmentMethod": 1,
+      "conversionFlags": 23,
+      "displayNameCode": "Price Link",
+      "displayNameConversion": "Conversion",
+      "displayNameConversionAdjusted": "Conversion - Adjusted",
+      "displayNameQuantity": "Quantity",
+      "displayNameQuantityAdjustment": "Waste",
+      "displayNameQuantityAdjustmentMethod": "",
+      "displayNameQuantityAdjusted": "Quantity - Adjusted",
+      "displayNameUnit": "Unit",
+      "displayNameRate": "Price",
+      "displayNameCostAdjustment": "Adjustment",
+      "displayNameCostAdjustmentMethod": "Adjustment Method",
+      "displayNameRateAdjusted": "Price - Adjusted",
+      "displayNameUnitCost": "Unit Cost",
+      "displayNameUnitCostAdjusted": "Unit Cost - Adjusted",
+      "displayNameTotal": "Total",
+      "displayNameTotalAdjusted": "Total - Adjusted",
+      "displayNameGrossUnitCost": "Gross Unit Cost",
+      "displayNameGrossTotal": "Gross Total",
+      "displayNameRateTableDatabaseName": "",
+      "displayNameRateTableName": "",
+      "displayNameRateTableColumnName": "",
+      "isDeleted": false,
+      "iconName": "material_cost"
+    }
+  ],
+  "units": []
+}
