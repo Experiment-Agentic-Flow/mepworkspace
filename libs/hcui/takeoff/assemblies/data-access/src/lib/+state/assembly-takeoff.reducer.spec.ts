@@ -112,7 +112,7 @@ describe('AssemblyTakeoffReducer ', () => {
 
       const result = assemblyTakeoffReducer(
         populatedState,
-        AssemblyAction.specializedStageItemsLoaded({ items: newItems, append: true, parentListId: 'parent-1' })
+        AssemblyAction.specializedStageItemsLoaded({ items: newItems, append: true, listId: 'parent-1' })
       );
 
       // Should merge new items with existing items
@@ -4002,6 +4002,44 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyCount).toBe(5);
       expect(result.stageHeaders).toEqual({});
     });
+
+    it('should execute wiring branch and fallback to state multiplier/addition when header values are missing', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 2,
+        lengthMultiplier: 4,
+        lengthAddition: 12,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedWiring } as any,
+        selectedStageHeaderKey: headerKey,
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Count, quantity: 3, frequency: 1, totalQuantity: 0 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 0,
+              length: 5,
+              numberOfRuns: 2,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.Count,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            } as any,
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageCountChanged({ count: 2 }));
+
+      // Count formula remains count * ratio * runs; this assertion ensures wiring path executes without header multiplier/addition.
+      expect(result.assemblyItems[0].totalQuantity).toBe(12);
+    });
   });
 
   describe('stageLengthChanged', () => {
@@ -4133,6 +4171,8 @@ describe('AssemblyTakeoffReducer ', () => {
               count: 3,
               length: 0,
               numberOfRuns: 1,
+              lengthMultiplier: 1,
+              lengthAddition: 0,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.LengthAndCount,
               totalPrice: 0,
@@ -4162,6 +4202,81 @@ describe('AssemblyTakeoffReducer ', () => {
 
       expect(result.assemblyLength).toBe(10);
       expect(result.stageHeaders).toEqual({});
+    });
+
+    it('should use non-wiring defaults (multiplier=1, addition=0) for accessories stage', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedAccessories,
+        lengthMultiplier: 9,
+        lengthAddition: 99,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
+        selectedStageHeaderKey: headerKey,
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 2, frequency: 1, totalQuantity: 0 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedAccessories]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 1,
+              length: 0,
+              numberOfRuns: 3,
+              category: AssemblyCategory.SpecializedAccessories,
+              assemblyType: AssemblyType.Length,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            } as any,
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageLengthChanged({ length: 4 }));
+
+      // Non-wiring path must ignore state/header multiplier and addition.
+      expect(result.assemblyItems[0].totalQuantity).toBe(24);
+    });
+
+    it('should use wiring fallbacks from state when header multiplier/addition are missing', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        numberOfRuns: 2,
+        lengthMultiplier: 3,
+        lengthAddition: 5,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedWiring } as any,
+        selectedStageHeaderKey: headerKey,
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 2, frequency: 1, totalQuantity: 0 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 1,
+              length: 0,
+              numberOfRuns: 2,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.Length,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            } as any,
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageLengthChanged({ length: 4 }));
+
+      // (length + addition) * ratio * runs * multiplier = (4 + 5) * 2 * 2 * 3
+      expect(result.assemblyItems[0].totalQuantity).toBe(108);
     });
   });
 
@@ -4232,6 +4347,8 @@ describe('AssemblyTakeoffReducer ', () => {
               count: 2,
               length: 5,
               numberOfRuns: 1,
+              lengthMultiplier: 1,
+              lengthAddition: 0,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.LengthAndCount,
               totalPrice: 0,
@@ -4330,6 +4447,424 @@ describe('AssemblyTakeoffReducer ', () => {
 
       // safeFrequency = 1 (since 0 is not > 0), ratio = 4/1 = 4, count: 2, runs: 2, total = 2 * 4 * 2 = 16
       expect(result.assemblyItems[0].totalQuantity).toBe(16);
+    });
+
+    it('should use wiring header lengthMultiplier and lengthAddition when assemblyCategory is SpecializedWiring', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        numberOfRuns: 1,
+        lengthMultiplier: 9,
+        lengthAddition: 99,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedWiring } as any,
+        selectedStageHeaderKey: headerKey,
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 2, frequency: 1, totalQuantity: 0 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 1,
+              length: 4,
+              numberOfRuns: 1,
+              lengthMultiplier: 3,
+              lengthAddition: 5,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.Length,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.numberOfRunsChanged({ numberOfRuns: 2 }));
+
+      // Wiring branch should use header values: (4 + 5) * 2 * 2 * 3 = 108
+      expect(result.assemblyItems[0].totalQuantity).toBe(108);
+    });
+
+    it('should fallback to state lengthMultiplier and lengthAddition for wiring when selected header is missing', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        numberOfRuns: 1,
+        lengthMultiplier: 2,
+        lengthAddition: 7,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedWiring } as any,
+        selectedStageHeaderKey: 'missing-header-key',
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 2, frequency: 1, totalQuantity: 0 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey: 'different-key',
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 1,
+              length: 4,
+              numberOfRuns: 1,
+              lengthMultiplier: 10,
+              lengthAddition: 50,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.Length,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.numberOfRunsChanged({ numberOfRuns: 3 }));
+
+      // Missing selected header -> header?.length is undefined (safe 0), multiplier/addition fallback to state:
+      // (0 + 7) * 2 * 3 * 2 = 84
+      expect(result.assemblyItems[0].totalQuantity).toBe(84);
+    });
+  });
+
+  describe('lengthMultiplierChanged', () => {
+    it('should update lengthMultiplier in state and selected stageHeader', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        lengthMultiplier: 1,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedWiring } as any,
+        selectedStageHeaderKey: headerKey,
+        assemblyItems: [],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 2,
+              length: 5,
+              numberOfRuns: 1,
+              lengthMultiplier: 1,
+              lengthAddition: 0,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.LengthAndCount,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.lengthMultiplierChanged({ lengthMultiplier: 3 }));
+
+      expect(result.lengthMultiplier).toBe(3);
+      expect(result.stageHeaders[AssemblyCategory.SpecializedWiring][0].lengthMultiplier).toBe(3);
+    });
+
+    it('should recalculate totalQuantity for length-based items using new lengthMultiplier', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 1,
+        lengthMultiplier: 1,
+        lengthAddition: 0,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedWiring } as any,
+        selectedStageHeaderKey: headerKey,
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 2, frequency: 1, totalQuantity: 10 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 2,
+              length: 5,
+              numberOfRuns: 1,
+              lengthMultiplier: 1,
+              lengthAddition: 0,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.LengthAndCount,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.lengthMultiplierChanged({ lengthMultiplier: 3 }));
+
+      // (length + lengthAddition) * ratio * parallelRuns * lengthMultiplier = (5 + 0) * 2 * 1 * 3 = 30
+      expect(result.assemblyItems[0].totalQuantity).toBe(30);
+    });
+
+    it('should not update stageHeaders when selectedStageHeaderKey is undefined', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        lengthMultiplier: 1,
+        selectedStageHeaderKey: undefined,
+        assemblyItems: [],
+        stageHeaders: {},
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.lengthMultiplierChanged({ lengthMultiplier: 2 }));
+
+      expect(result.lengthMultiplier).toBe(2);
+      expect(result.stageHeaders).toEqual({});
+    });
+
+    it('should fallback to state numberOfRuns and lengthAddition when selected header is not found', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 3,
+        lengthAddition: 7,
+        selectedStageHeaderKey: 'missing-header-key',
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 2, frequency: 1, totalQuantity: 0 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey: 'different-key',
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 1,
+              length: 5,
+              numberOfRuns: 1,
+              lengthMultiplier: 1,
+              lengthAddition: 0,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.Length,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.lengthMultiplierChanged({ lengthMultiplier: 2 }));
+
+      // Header is undefined -> length defaults to 0, runs/addition fallback to state values.
+      // (0 + 7) * 2 * 3 * 2 = 84
+      expect(result.assemblyItems[0].totalQuantity).toBe(84);
+    });
+
+    it('should default invalid lengthMultiplier to 1 in total quantity calculation', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 2,
+        lengthAddition: 5,
+        selectedStageHeaderKey: headerKey,
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 2, frequency: 1, totalQuantity: 0 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 1,
+              length: 4,
+              numberOfRuns: 2,
+              lengthMultiplier: 1,
+              lengthAddition: 5,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.Length,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.lengthMultiplierChanged({ lengthMultiplier: 0 }));
+
+      // safe multiplier = 1 => (4 + 5) * 2 * 2 * 1 = 36
+      expect(result.assemblyItems[0].totalQuantity).toBe(36);
+    });
+  });
+
+  describe('lengthAdditionChanged', () => {
+    it('should update lengthAddition in state and selected stageHeader', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        lengthAddition: 0,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedWiring } as any,
+        selectedStageHeaderKey: headerKey,
+        assemblyItems: [],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 2,
+              length: 5,
+              numberOfRuns: 1,
+              lengthMultiplier: 1,
+              lengthAddition: 0,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.LengthAndCount,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.lengthAdditionChanged({ lengthAddition: 10 }));
+
+      expect(result.lengthAddition).toBe(10);
+      expect(result.stageHeaders[AssemblyCategory.SpecializedWiring][0].lengthAddition).toBe(10);
+    });
+
+    it('should recalculate totalQuantity for length-based items using new lengthAddition', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 1,
+        lengthMultiplier: 1,
+        lengthAddition: 0,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedWiring } as any,
+        selectedStageHeaderKey: headerKey,
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 2, frequency: 1, totalQuantity: 10 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 2,
+              length: 5,
+              numberOfRuns: 1,
+              lengthMultiplier: 1,
+              lengthAddition: 0,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.LengthAndCount,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.lengthAdditionChanged({ lengthAddition: 10 }));
+
+      // (length + lengthAddition) * ratio * parallelRuns * lengthMultiplier = (5 + 10) * 2 * 1 * 1 = 30
+      expect(result.assemblyItems[0].totalQuantity).toBe(30);
+    });
+
+    it('should not update stageHeaders when selectedStageHeaderKey is undefined', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        lengthAddition: 15,
+        selectedStageHeaderKey: undefined,
+        assemblyItems: [],
+        stageHeaders: {},
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.lengthAdditionChanged({ lengthAddition: 20 }));
+
+      expect(result.lengthAddition).toBe(20);
+      expect(result.stageHeaders).toEqual({});
+    });
+
+    it('should fallback to state numberOfRuns and lengthMultiplier when selected header is not found', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 2,
+        lengthMultiplier: 4,
+        selectedStageHeaderKey: 'missing-header-key',
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 2, frequency: 1, totalQuantity: 0 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey: 'different-key',
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 1,
+              length: 5,
+              numberOfRuns: 1,
+              lengthMultiplier: 1,
+              lengthAddition: 0,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.Length,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.lengthAdditionChanged({ lengthAddition: 5 }));
+
+      // Header is undefined -> length defaults to 0, runs/multiplier fallback to state values.
+      // (0 + 5) * 2 * 2 * 4 = 80
+      expect(result.assemblyItems[0].totalQuantity).toBe(80);
+    });
+
+    it('should default invalid lengthAddition to 0 in total quantity calculation', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 2,
+        lengthMultiplier: 3,
+        lengthAddition: 15,
+        selectedStageHeaderKey: headerKey,
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 2, frequency: 1, totalQuantity: 0 },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedWiring]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 1,
+              length: 4,
+              numberOfRuns: 2,
+              lengthMultiplier: 3,
+              lengthAddition: 15,
+              category: AssemblyCategory.SpecializedWiring,
+              assemblyType: AssemblyType.Length,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyAction.lengthAdditionChanged({ lengthAddition: -1 as any })
+      );
+
+      // safe addition = 0 => (4 + 0) * 2 * 2 * 3 = 48
+      expect(result.assemblyItems[0].totalQuantity).toBe(48);
     });
   });
 
@@ -4944,17 +5479,12 @@ describe('AssemblyTakeoffReducer ', () => {
         } as any,
         selectedStageHeaderKey: 'header-1',
         stageHeaders: {
-          [AssemblyCategory.SpecializedWiring]: [
-            { headerKey: 'header-1', description: 'Header 1' } as any,
-          ],
+          [AssemblyCategory.SpecializedWiring]: [{ headerKey: 'header-1', description: 'Header 1' } as any],
         },
         assemblyItems: [{ id: 'item' } as any],
       };
 
-      const result = assemblyTakeoffReducer(
-        testState,
-        AssemblyAction.specializedStageItemDeselected()
-      );
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDeselected());
 
       expect(result.selectedStageItem).toBeUndefined();
       expect(result.assemblyItems).toEqual([]);
@@ -4981,17 +5511,12 @@ describe('AssemblyTakeoffReducer ', () => {
         specializedItems: [parentListItem],
         selectedStageHeaderKey: 'header-1',
         stageHeaders: {
-          [AssemblyCategory.SpecializedWiring]: [
-            { headerKey: 'header-1', description: 'Header 1' } as any,
-          ],
+          [AssemblyCategory.SpecializedWiring]: [{ headerKey: 'header-1', description: 'Header 1' } as any],
         },
         assemblyItems: [{ id: 'item' } as any],
       };
 
-      const result = assemblyTakeoffReducer(
-        testState,
-        AssemblyAction.specializedStageItemDeselected()
-      );
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDeselected());
 
       expect(result.selectedStageItem).toEqual(parentListItem);
       expect(result.assemblyItems).toEqual([]);
@@ -5011,21 +5536,15 @@ describe('AssemblyTakeoffReducer ', () => {
         specializedItems: [],
         selectedStageHeaderKey: 'header-1',
         stageHeaders: {
-          [AssemblyCategory.SpecializedWiring]: [
-            { headerKey: 'header-1', description: 'Header 1' } as any,
-          ],
+          [AssemblyCategory.SpecializedWiring]: [{ headerKey: 'header-1', description: 'Header 1' } as any],
         },
         assemblyItems: [{ id: 'item' } as any],
       };
 
-      const result = assemblyTakeoffReducer(
-        testState,
-        AssemblyAction.specializedStageItemDeselected()
-      );
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDeselected());
 
       expect(result.selectedStageItem).toBeUndefined();
       expect(result.assemblyItems).toEqual([]);
     });
   });
 });
-
