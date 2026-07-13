@@ -59,8 +59,6 @@ export class QuantityTakeoffManagerFacade {
 
   takeoffManagerLoadedSuccess$ = this.actions$.pipe(ofType(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess));
 
-  rowsSelected$ = this.actions$.pipe(ofType(quantityTakeoffManagerAction.rowsSelected));
-
   clearRowsSelection$ = this.actions$.pipe(ofType(quantityTakeoffManagerAction.clearRowsSelection));
 
   constructor(
@@ -146,8 +144,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess({ parentId }));
   }
 
-  rowsSelected(items: Array<QuantityTakeoffItem>, parentId: string, multiselectEnabled: boolean) {
-    this.store.dispatch(quantityTakeoffManagerAction.rowsSelected({ items, parentId, multiselectEnabled }));
+  rowsSelected(items: Array<QuantityTakeoffItem>, parentId: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.rowsSelected({ items, parentId }));
   }
 
   clearRowsSelection() {
