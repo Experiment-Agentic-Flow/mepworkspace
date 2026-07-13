@@ -339,40 +339,68 @@ describe('DrawingCompareFacade', () => {
   });
 
   describe('drawingComparePanelVisible', () => {
-    it('should default to false', () => {
+    it('should provide the drawing compare panel visible state as signal', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(DrawingCompareSelectors.getDrawingComparePanelVisible, true);
+      store.refreshState();
       const subject = TestBed.inject(DrawingCompareFacade);
-
-      expect(subject.drawingComparePanelVisible()).toBe(false);
-    });
-  });
-
-  describe('showDrawingCompareSidePanel', () => {
-    it('should set drawingComparePanelVisible to true', () => {
-      const subject = TestBed.inject(DrawingCompareFacade);
-
-      subject.showDrawingCompareSidePanel();
 
       expect(subject.drawingComparePanelVisible()).toBe(true);
     });
   });
 
-  describe('hideDrawingCompareSidePanel', () => {
-    it('should set drawingComparePanelVisible to false', () => {
+  describe('showDrawingCompareSidePanel', () => {
+    it('should dispatch set panel visible action with true', () => {
+      const store = TestBed.inject(MockStore);
       const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
       subject.showDrawingCompareSidePanel();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        DrawingCompareActions.setDrawingComparePanelVisible({ visible: true })
+      );
+    });
+  });
+
+  describe('hideDrawingCompareSidePanel', () => {
+    it('should dispatch set panel visible action with false', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       subject.hideDrawingCompareSidePanel();
 
-      expect(subject.drawingComparePanelVisible()).toBe(false);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        DrawingCompareActions.setDrawingComparePanelVisible({ visible: false })
+      );
+    });
+  });
+
+  describe('activeOverlay', () => {
+    it('should provide the active overlay as signal', () => {
+      const store = TestBed.inject(MockStore);
+      const mockOverlay = { id: 'overlay1' } as DrawingOverlay;
+      store.overrideSelector(DrawingCompareSelectors.getActiveOverlay, mockOverlay);
+      store.refreshState();
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      expect(subject.activeOverlay()).toEqual(mockOverlay);
     });
   });
 
   describe('setActiveOverlay', () => {
-    it('should set the active overlay signal', () => {
+    it('should dispatch set active overlay action with the overlay', () => {
+      const store = TestBed.inject(MockStore);
       const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const overlay: DrawingOverlay = { id: 'overlay1' } as DrawingOverlay;
+
       subject.setActiveOverlay(overlay);
-      expect(subject.activeOverlay()).toBe(overlay);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        DrawingCompareActions.setActiveOverlay({ overlay })
+      );
     });
   });
 });

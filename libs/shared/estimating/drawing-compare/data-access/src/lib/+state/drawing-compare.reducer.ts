@@ -15,6 +15,8 @@ export interface DrawingCompareState {
   currentDrawingCompareMatrix: TransformMatrix | {};
   isAutoAlignComplete: boolean;
   isDrawingAlignError: boolean;
+  drawingComparePanelVisible: boolean;
+  activeOverlay: DrawingOverlay;
 }
 
 export interface DrawingComparePartialState {
@@ -31,6 +33,8 @@ export const initialDrawingCompareState: DrawingCompareState = {
   currentDrawingCompareMatrix: null,
   isAutoAlignComplete: false,
   isDrawingAlignError: false,
+  drawingComparePanelVisible: false,
+  activeOverlay: null,
 };
 
 const reducer = createReducer(
@@ -112,6 +116,14 @@ const reducer = createReducer(
     currentDrawingCompareMatrix: null,
     isAutoAlignComplete: false,
     isDrawingAlignError: false,
+  })),
+  on(DrawingCompareActions.setDrawingComparePanelVisible, (state, action) => ({
+    ...state,
+    drawingComparePanelVisible: action.visible,
+  })),
+  on(DrawingCompareActions.setActiveOverlay, (state, action) => ({
+    ...state,
+    activeOverlay: action.overlay,
   })),
 );
 

@@ -81,3 +81,13 @@ export const manualAlignComplete = createAction(
   '[Drawing Compare] Manual Align Complete',
   props<{matrix: TransformMatrix}>()
 );
+
+export const setDrawingComparePanelVisible = createAction(
+  '[Drawing Compare] Set Panel Visible',
+  props<{ visible: boolean }>()
+);
+
+export const setActiveOverlay = createAction(
+  '[Drawing Compare] Set Active Overlay',
+  props<{ overlay: DrawingOverlay }>()
+);
