@@ -1,7 +1,7 @@
 ---
 name: Playwright PR Gatekeeper
 description: Review incoming automation Pull Requests for architectural isolation, assertion health, and code duplication before merge
-tools: [vscode, execute, read, agent, search, 'etools/*']
+tools: ['vscode', 'execute', 'read/readFile', 'agent', 'search/codebase', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff']
 argument-hint: '<pr-number-or-branch-name>'
 user-invocable: true
 disable-model-invocation: false
@@ -49,8 +49,10 @@ git diff origin/develop...origin/<branch-name>
 2. Call `etools/bitbucket_get-pr-diff` — same parameters
 3. If etools MCP is unavailable, fall back to `git diff` using the source branch name and note MCP unavailability in the report header
 
+Before filtering, check the full file list for accidentally staged `.env` files — if any `.env*` filename appears, report a 🔴 Blocking finding immediately and continue the review.
+
 Extract from the result:
-- All changed file paths (filter to `.spec.ts`, `.test.ts`, `.page.ts`, `.helper.ts`, `.fixture.ts`)
+- All changed file paths (filter to `.spec.ts`, `.test.ts`, `.page.ts`, `.helper.ts`, `.fixture.ts`, `playwright.config.ts`)
 - Full diff content per file
 - PR title, description, and author (if available via MCP)
 
@@ -158,6 +160,7 @@ Produce the structured **Playwright PR Gatekeeper Report** defined in the Output
 - Missing `await` on any Playwright action
 - A `test()` block with zero `expect()` assertions
 - `debugger` statement or `page.pause()` call
+- Accidentally staged `.env` file in the diff
 
 **High Priority — must fix before merge** (🟠):
 
@@ -205,7 +208,7 @@ Produce the structured **Playwright PR Gatekeeper Report** defined in the Output
 
 ---
 
-### 🚫 Blocking Issues (Merge Blocked Until Resolved)
+### � Blocking Issues (Merge Blocked Until Resolved)
 
 **[Category]**: [Issue description]
 - **Location:** `tests/checkout.spec.ts:42`
