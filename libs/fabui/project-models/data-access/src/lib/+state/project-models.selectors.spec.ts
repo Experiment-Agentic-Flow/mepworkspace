@@ -47,6 +47,11 @@ describe('projectModelsQuery', () => {
     snapshotSuccess: true,
     ingestSuccess: true,
     pagination: { pageIndex: 0, pageSize: 10, totalItems: 3, totalPages: 1 },
+    activeSyncProjectId: 'project-001',
+    modelSyncState: 'scanned',
+    modelSyncAddedCount: 4,
+    modelSyncDeletedCount: 1,
+    modelSyncError: null,
   };
 
   it('should select the models list', () => {
@@ -76,6 +81,19 @@ describe('projectModelsQuery', () => {
       totalItems: 3,
       totalPages: 1,
     });
+  });
+
+  it('should select model sync state', () => {
+    expect(projectModelsQuery.getModelSyncState.projector(state)).toBe('scanned');
+  });
+
+  it('should select model sync added/deleted counts', () => {
+    expect(projectModelsQuery.getModelSyncAddedCount.projector(state)).toBe(4);
+    expect(projectModelsQuery.getModelSyncDeletedCount.projector(state)).toBe(1);
+  });
+
+  it('should select model sync error', () => {
+    expect(projectModelsQuery.getModelSyncError.projector(state)).toBeNull();
   });
 
   it('should select model by id', () => {

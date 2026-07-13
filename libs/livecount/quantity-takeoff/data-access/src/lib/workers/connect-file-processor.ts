@@ -14,6 +14,7 @@ import {
 } from '../models/data-processor';
 import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
 import {
+  EXCLUDED_NON_GEOMETRIC_IFC_CLASSES,
   getIfcClassNamesMapByItemTypes,
   getItemTypesByIndustry,
   OriginType,
@@ -712,6 +713,12 @@ export class ConnectFileProcessor {
 
     return items.reduce<ConnectFileItem[]>((result, item) => {
       const ifcClassName = this.resolveIfcClassName(item);
+
+      // Exclude non-geometric elements (grids, annotations, etc.) that lack physical dimensions
+      if (ifcClassName && EXCLUDED_NON_GEOMETRIC_IFC_CLASSES.has(ifcClassName)) {
+        return result;
+      }
+
       const matchedTypes = this.getMatchingItemTypes(ifcClassName, ifcClassToItemTypesMap, selectedItemTypes);
 
       if (matchedTypes.length > 0) {

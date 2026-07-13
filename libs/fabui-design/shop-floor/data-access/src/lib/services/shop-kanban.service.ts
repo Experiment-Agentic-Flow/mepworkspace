@@ -37,7 +37,7 @@ export class ShopKanbanService {
   ): ShopKanbanTile[] {
     const normalizedTerm = filters.searchTerm.trim().toLowerCase();
     return this.workPackagesService
-      .workPackages()
+      .workPackagesForList()
       .filter((workPackage) => workPackage.isReleasedToShop)
       .filter((workPackage) =>
         filters.workshopSlug === 'all' ? true : workPackage.workshopAssignments.some((a) => a.workshopSlug === filters.workshopSlug)
