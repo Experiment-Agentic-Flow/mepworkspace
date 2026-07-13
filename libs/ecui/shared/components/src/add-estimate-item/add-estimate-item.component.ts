@@ -263,8 +263,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   private takeoffResolveList: {takeoffItem: AddEstimateTakeoffItem, pickAssemblyMembers: {takeoffItem: AddEstimateTakeoffItem, memberIndex: number, memberType: AssemblyMemberType}[]}[] = [];
   private takeoffResolveListIndex = 0;
 
-  //private assemblyResolver: AssemblyResolver;
-
   protected maxCharItemsOrAssemblies: string = "";
   public itemCodeStyleWidth: number;
   private selectedTakeoffItemIndex = -1;
@@ -345,11 +343,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
         this.initializeSelectionToItemId(select.initializeToItemId);
       }
     });
-
-    // this.assemblyResolver = new AssemblyResolver((resolvedItems) => {
-    //   this.takeoffList = [...this.takeoffList, ...resolvedItems];
-    //   this.refreshView();
-    // });    
   }
 
   public ngOnInit() {
