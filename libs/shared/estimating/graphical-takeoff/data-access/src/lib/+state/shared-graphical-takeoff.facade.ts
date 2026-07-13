@@ -379,13 +379,9 @@ export class SharedGraphicalTakeoffFacade {
     });
   }
 
-  hideRightCanvasPanel() {
-    this.rightCanvasPanelData.set(undefined);
-  }
-
   toggleRightCanvasPanel() {
     if (this.rightCanvasPanelData()) {
-      this.hideRightCanvasPanel();
+      this.closeRightCanvasPanel();
       return;
     }
 

@@ -73,7 +73,6 @@ describe('ToolbarButtonsConfig', () => {
       pointText: signal(false),
       takeoffEditingDisabled: signal(false),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
-      hideRightCanvasPanel: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
