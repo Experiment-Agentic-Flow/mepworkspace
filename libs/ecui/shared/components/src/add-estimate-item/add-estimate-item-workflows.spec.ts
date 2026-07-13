@@ -439,9 +439,8 @@ describe('AddEstimateItemComponent workflows', () => {
     checkWorkflowOutputs('browser1-scenario14-assembly-lookup-skip', emitted, data.costTypes);
   }));
 
-  // Phase 5: browsing/editing/dialog behaviors that don't warrant a full two-layer baseline -
-  // they assert component state or emissions directly (search, remove, dialog buttons, multi-select,
-  // WBS double-click, attribute removal, load failure, and the browse-mode/single-select inputs).
+  // browsing/editing/dialog action behaviors that don't need an expectation json
+  // they assert component state or emissions directly.
   describe('browsing, editing and dialog actions', () => {
     it('searching while organized by a hierarchy groups results under WBS header rows, and a header jumps to that node', fakeAsync(() => {
       const { component } = loadAddEstimateItemFixture('scenarios/browser1', 'estimate-1');
@@ -689,7 +688,7 @@ describe('AddEstimateItemComponent workflows', () => {
     }));
   });
 
-  // Phase 4: invariants for actions the UI prevents by disabling/hiding a control. Handler-level
+  // Actions the UI prevents by disabling/hiding a control. Handler-level
   // tests bypass the DOM, so "the button won't click" is not self-enforcing. Each invariant is
   // checked two ways where a bypass could corrupt state: (A) assert the guard STATE the template
   // binds to (proving the control is disabled/hidden), and (B) invoke the guarded handler anyway
