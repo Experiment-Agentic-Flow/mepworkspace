@@ -87,7 +87,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
         return signal({ type: LeftCanvasPanelType.None });
       },
       showAddEndpointPopup: signal(false),
-      hideRightCanvasPanel: jest.fn().mockName('hideRightCanvasPanel'),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -698,16 +697,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
       api.closeRightCanvasPanel(idToClose);
 
       expect(sharedGraphicalTakeoffFacade.closeRightCanvasPanel).toHaveBeenCalledWith(idToClose);
-    });
-  });
-
-  describe('hideRightCanvasPanel()', () => {
-    it('should call hideRightCanvasPanel from facade', () => {
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-
-      api.hideRightCanvasPanel();
-
-      expect(sharedGraphicalTakeoffFacade.hideRightCanvasPanel).toHaveBeenCalled();
     });
   });
 

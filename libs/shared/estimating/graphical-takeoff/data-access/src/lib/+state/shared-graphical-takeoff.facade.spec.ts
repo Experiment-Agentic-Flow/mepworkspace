@@ -2129,7 +2129,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
 
@@ -2148,7 +2148,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       const id = 'test-panel';
       facade.setRightCanvasPanel(initialPanelData);
@@ -2167,7 +2167,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       facade.setRightCanvasPanel(initialPanelData);
       const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
@@ -2185,7 +2185,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       const id = 'test-panel-wrong';
       facade.setRightCanvasPanel(initialPanelData);
@@ -2197,34 +2197,15 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('hideRightCanvasPanel()', () => {
-    it('should clear the right canvas panel without invoking onClose', () => {
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const mockOnClose = jest.fn();
-      const initialPanelData = {
-        id: 'test-panel',
-        title: 'Test Panel',
-        templateRef: null,
-        onClose: () => mockOnClose,
-      } as RightCanvasPanelData;
-
-      facade.setRightCanvasPanel(initialPanelData);
-      facade.hideRightCanvasPanel();
-
-      expect(facade.rightCanvasPanelData()).toBeUndefined();
-      expect(mockOnClose).not.toHaveBeenCalled();
-    });
-  });
-
   describe('toggleRightCanvasPanel()', () => {
-    it('should hide the open right canvas panel and restore it on the next toggle', () => {
+    it('should close the open right canvas panel and restore it on the next toggle', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       const mockOnClose = jest.fn();
       const initialPanelData = {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
 
       facade.setRightCanvasPanel(initialPanelData);
@@ -2232,7 +2213,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       facade.toggleRightCanvasPanel();
 
       expect(facade.rightCanvasPanelData()).toBeUndefined();
-      expect(mockOnClose).not.toHaveBeenCalled();
+      expect(mockOnClose).toHaveBeenCalled();
 
       facade.toggleRightCanvasPanel();
 

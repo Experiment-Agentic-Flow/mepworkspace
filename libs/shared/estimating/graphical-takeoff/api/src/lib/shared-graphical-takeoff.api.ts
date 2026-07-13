@@ -328,8 +328,6 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract cancelCreateEndpointOnDrawing(): void;
 
-  abstract hideRightCanvasPanel(): void;
-
   /**
    * Resolves a workspace label from pattern coordinates.
    * Returns undefined when no workspace contains the point.
