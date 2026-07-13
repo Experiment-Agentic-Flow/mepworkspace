@@ -1,6 +1,15 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Fab3DDisplayOptions, Fab3DEntityRef, Fab3DMaterial, Fab3DModelConfig } from '../fab-3d-viewer-contract';
+import {
+  Fab3DDisplayOptions,
+  Fab3DEntityInfo,
+  Fab3DEntityRef,
+  Fab3DGuid,
+  Fab3DMaterial,
+  Fab3DModelConfig,
+  Fab3DModelId,
+} from '../fab-3d-viewer-contract';
+import { Viewer3DService } from '../viewer-3d.service';
 import { Viewer3DActions } from './viewer-3d.actions';
 import {
   selectViewer3DIncompatible,
@@ -25,6 +34,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class Viewer3DFacade {
   private readonly store = inject(Store);
+  private readonly viewerService = inject(Viewer3DService);
 
   readonly ready$ = this.store.select(selectViewer3DReady);
   readonly selection$ = this.store.select(selectViewer3DSelection);
@@ -74,5 +84,18 @@ export class Viewer3DFacade {
   }
   fitToSelection(): void {
     this.store.dispatch(Viewer3DActions.fitToSelection());
+  }
+
+  // -------------------------------------------------------------------------
+  // Queries — on-demand reads that return data rather than mutate the viewer.
+  // These don't belong in the store (they aren't state), so they delegate to
+  // the service directly; consumers still go through the facade, never the
+  // controller. `selection$` remains the reactive read for current selection.
+  // -------------------------------------------------------------------------
+  getEntities(modelId: Fab3DModelId, opts?: { includeProperties?: boolean }): Promise<Fab3DEntityInfo[]> {
+    return this.viewerService.getEntities(modelId, opts);
+  }
+  getProperties(modelId: Fab3DModelId, guid: Fab3DGuid): Promise<unknown> | undefined {
+    return this.viewerService.getProperties(modelId, guid);
   }
 }

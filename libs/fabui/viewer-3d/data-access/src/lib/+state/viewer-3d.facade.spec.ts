@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Fab3DEntityRef, Fab3DSelectionRef } from '../fab-3d-viewer-contract';
+import { Viewer3DService } from '../viewer-3d.service';
 import { Viewer3DActions } from './viewer-3d.actions';
 import { Viewer3DFacade } from './viewer-3d.facade';
 import { initialViewer3DState, VIEWER_3D_FEATURE_KEY } from './viewer-3d.reducer';
@@ -15,14 +16,18 @@ import {
 describe('Viewer3DFacade', () => {
   let facade: Viewer3DFacade;
   let store: MockStore;
+  let mockViewerService: { getEntities: jest.Mock; getProperties: jest.Mock };
 
   beforeEach(() => {
     jest.resetAllMocks();
+
+    mockViewerService = { getEntities: jest.fn(), getProperties: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
         Viewer3DFacade,
         provideMockStore({ initialState: { [VIEWER_3D_FEATURE_KEY]: initialViewer3DState } }),
+        { provide: Viewer3DService, useValue: mockViewerService },
       ],
     });
 
@@ -254,6 +259,36 @@ describe('Viewer3DFacade', () => {
 
       // Assert
       expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.fitToSelection());
+    });
+  });
+
+  describe('queries', () => {
+    it('getEntities delegates to the service (not the store) and returns its result', async () => {
+      // Arrange
+      const entities = [{ entityId: 1, guid: 'g1' }];
+      mockViewerService.getEntities.mockResolvedValue(entities);
+
+      // Act
+      const result = await facade.getEntities('m1', { includeProperties: true });
+
+      // Assert
+      expect(mockViewerService.getEntities).toHaveBeenCalledWith('m1', { includeProperties: true });
+      expect(result).toEqual(entities);
+      expect(store.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('getProperties delegates to the service (not the store) and returns its result', async () => {
+      // Arrange
+      const props = { category: 'Pipe' };
+      mockViewerService.getProperties.mockResolvedValue(props);
+
+      // Act
+      const result = await facade.getProperties('m1', 'g1');
+
+      // Assert
+      expect(mockViewerService.getProperties).toHaveBeenCalledWith('m1', 'g1');
+      expect(result).toEqual(props);
+      expect(store.dispatch).not.toHaveBeenCalled();
     });
   });
 });
