@@ -393,6 +393,53 @@ export class Estimates {
   }
 
   /**
+   * Fetches every estimate visible to the authenticated user from the
+   * lightweight `/estimateinfo/allEstimates` endpoint (same source the All
+   * Estimates page grid loads from).
+   *
+   * Returns an empty array instead of throwing on network / non-2xx errors —
+   * callers in best-effort cleanup paths (global-setup purge) should not abort
+   * the whole setup phase because of a transient 5xx.
+   */
+  async listAllEstimates(): Promise<IEstimate[]> {
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimateinfo/allEstimates`;
+    const response = await this.request.get(url, { headers: this.authHeaders });
+    // Throw on any non-2xx so callers (purge utilities, global-setup) see the
+    // real error rather than silently receiving an empty list. A 401 here
+    // almost always means the bearer token has expired — the error message
+    // surfaces that clearly so the operator knows to refresh auth state.
+    await this.assertOk(response, `GET ${this.estimateDataPath}/estimateinfo/allEstimates`);
+    const parsed = (await response.json()) as unknown;
+    // Handle both plain-array (current format) and paginated-envelope formats.
+    // The `create-estimate.spec.ts` response handler already accounts for
+    // `{ data: [...] }` — keep this in sync if the envelope key ever changes.
+    let result: IEstimate[];
+    if (Array.isArray(parsed)) {
+      result = parsed as IEstimate[];
+    } else if (parsed && typeof parsed === 'object') {
+      const env = parsed as Record<string, unknown>;
+      const inner = env['data'] ?? env['items'] ?? env['estimates'];
+      if (Array.isArray(inner)) {
+        result = inner as IEstimate[];
+      } else {
+        console.warn(
+          `[Estimates API] listAllEstimates: unexpected response shape ` +
+            `(typeof=${typeof parsed}, keys=${Object.keys(env).join(',')}).`
+        );
+        result = [];
+      }
+    } else {
+      console.warn(
+        `[Estimates API] listAllEstimates: unexpected response shape ` +
+          `(typeof=${typeof parsed}). Returning empty list.`
+      );
+      result = [];
+    }
+    console.log(`[Estimates API] listAllEstimates: returned ${result.length} estimate(s).`);
+    return result;
+  }
+
+  /**
    * Retrieves an Estimate by id. Useful as a smoke check before the UI
    * starts driving against the resource, and to extract server-side fields
    * (status, currency, etc.) when the test needs them.

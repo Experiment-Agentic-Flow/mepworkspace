@@ -583,6 +583,13 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   onStep2GeneralContractorChange(name: string): void {
     this.generalContractor.set(name);
+    this.updateProjectField('generalContractor', name);
+  }
+
+  onStep2GeneralContractorCommitted(name: string): void {
+    this.generalContractor.set(name);
+    this.updateProjectField('generalContractor', name);
+    this.saveContact(name, 'gc');
   }
 
   onStep3ValueChange(data: TagsFormData): void {

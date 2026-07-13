@@ -67,6 +67,11 @@ import {
   ViewerModelLike,
 } from './viewer-3d.types';
 import { setViewerModelVisibility } from './viewer-3d-model-visibility.utils';
+import {
+  applyShopToolbarRestrictions,
+  collectToolbarSearchRoots,
+  isShopToolbarButtonBlocked,
+} from './shop-toolbar-restrictions.utils';
 import { BomDataService } from './components/bom-panel/bom-data.service';
 import { WESTMINSTER_PIPE_DEMO_MODEL_ID } from './components/bom-panel/bom-westminster.constants';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
@@ -133,6 +138,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   focusPage = input<boolean>(false);
 
+  /** When true, uses the reduced fabrication toolbar preset for shop worker focus. */
+  shopMode = input<boolean>(false);
+
+  readonly toolbarPreset = computed(() => (this.shopMode() ? 'fabrication' : 'full'));
+
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild('viewerMainArea', { read: ElementRef }) viewerMainAreaRef?: ElementRef<HTMLElement>;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
@@ -148,6 +158,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly boundToolbarClickHandler = (event: Event) => {
     const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId ?? '';
+    if (this.shopMode() && isShopToolbarButtonBlocked(buttonId)) {
+      event.stopImmediatePropagation();
+      return;
+    }
     const rootId = buttonId.includes('.') ? buttonId.slice(0, buttonId.indexOf('.')) : buttonId;
     if (buttonId === 'assembly' || rootId === 'assembly') {
       this.onAssembliesButtonClick();
@@ -327,6 +341,21 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         });
       }
     });
+
+    effect(() => {
+      if (!this.shopMode()) {
+        return;
+      }
+      const viewer = this.viewerElement?.nativeElement;
+      if (!viewer) {
+        return;
+      }
+      untracked(() => {
+        for (const root of collectToolbarSearchRoots(viewer)) {
+          applyShopToolbarRestrictions(root);
+        }
+      });
+    });
   }
 
   /**
@@ -472,6 +501,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private patchToolbarIcons(viewer: HTMLElement): void {
     const ICON_REPLACEMENTS: Record<string, string> = {
       box_select: 'polygon_drag_rectangle',
+      tc_icon_orbit: 'object_rotate',
+      'tc-icon-orbit': 'object_rotate',
+      orbit: 'object_rotate',
     };
 
     const patchIcons = (root: ParentNode): boolean => {
@@ -487,15 +519,30 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       return patched;
     };
 
-    const startObserving = (root: ParentNode & Node): void => {
+    const getRoots = (): ParentNode[] => collectToolbarSearchRoots(viewer);
+
+    const patchToolbar = (): boolean => {
+      let patched = false;
+      for (const root of getRoots()) {
+        patched = patchIcons(root) || patched;
+        if (this.shopMode()) {
+          applyShopToolbarRestrictions(root);
+        }
+      }
+      return patched;
+    };
+
+    const startObserving = (roots: ParentNode[]): void => {
       this.toolbarIconPatchObserver?.disconnect();
-      this.toolbarIconPatchObserver = new MutationObserver(() => patchIcons(root));
-      this.toolbarIconPatchObserver.observe(root, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['name'],
-      });
+      this.toolbarIconPatchObserver = new MutationObserver(() => patchToolbar());
+      for (const root of roots) {
+        this.toolbarIconPatchObserver.observe(root as Node, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['name', 'class', 'style', 'data-cy'],
+        });
+      }
     };
 
     // Poll until patched (toolbar renders asynchronously via SolidJS),
@@ -503,17 +550,16 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     let attempts = 0;
     this.toolbarIconPatchInterval = setInterval(() => {
       attempts++;
-      const root = viewer.shadowRoot ?? viewer;
-      const patched = patchIcons(root);
-      if (patched) {
+      const patched = patchToolbar();
+      if (patched || this.shopMode()) {
         clearInterval(this.toolbarIconPatchInterval!);
         this.toolbarIconPatchInterval = undefined;
-        startObserving(root);
+        startObserving(getRoots());
       } else if (attempts > 50) {
         clearInterval(this.toolbarIconPatchInterval!);
         this.toolbarIconPatchInterval = undefined;
         // Toolbar never appeared — observe anyway so late renders are caught
-        startObserving(root);
+        startObserving(getRoots());
       }
     }, 200);
   }
@@ -810,90 +856,180 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.viewerElement) {
       const viewer = this.viewerElement.nativeElement;
 
-      // Poll for the web3d-viewer element in the light DOM
+      // tc-fab-viewer-3d is a SolidJS web component that renders in light DOM
+      // (no shadow root). The internal web3d-viewer is nested inside a container
+      // div, NOT as a direct child. We use multiple strategies to detect when
+      // the viewer API is ready; whichever fires first wins.
+
+      // Strategy 1 (primary): set onViewerReady property on the host element.
+      // SolidJS custom elements observe property setters directly.
+      (viewer as TcFabViewerElement & { onViewerReady?: (v: ViewerInstanceLike) => void }).onViewerReady = (
+        viewerApi: ViewerInstanceLike
+      ) => {
+        if (this.viewerInstance) return;
+        if (viewerApi && typeof viewerApi.getModels === 'function') {
+          this.viewerInstance = viewerApi;
+          this.completeViewerInit(viewer);
+        }
+      };
+
+      // Strategy 2a: listen on the host element for viewer-ready events that
+      // bubble through the light DOM (tc-fab-viewer-3d has no shadow root).
+      viewer.addEventListener(
+        'viewer-ready',
+        (event: Event) => {
+          if (this.viewerInstance) return;
+          const detail = (event as CustomEvent).detail;
+          const api = detail?.viewer as ViewerInstanceLike | undefined;
+          if (api && typeof api.getModels === 'function') {
+            this.viewerInstance = api;
+            this.completeViewerInit(viewer);
+          }
+        },
+        { once: true }
+      );
+
+      // Strategy 2b: listen for the viewer-ready event on the shadow root
+      // (for elements that DO use shadow DOM).
+      const listenOnShadowRoot = () => {
+        const sr = viewer.shadowRoot;
+        if (!sr) return false;
+        sr.addEventListener(
+          'viewer-ready',
+          (event: Event) => {
+            if (this.viewerInstance) return;
+            const detail = (event as CustomEvent).detail;
+            const api = detail?.viewer as ViewerInstanceLike | undefined;
+            if (api && typeof api.getModels === 'function') {
+              this.viewerInstance = api;
+              this.completeViewerInit(viewer);
+            }
+          },
+          { once: true }
+        );
+        return true;
+      };
+      // Shadow root may not exist yet; try immediately, retry in polling below.
+      let shadowListenerAttached = listenOnShadowRoot();
+
+      // The web3d engine deduplicates its custom element registration: if
+      // "web3d-viewer" is already defined it appends a numeric suffix
+      // ("web3d-viewer1", "web3d-viewer2", …). Scan the full subtree by
+      // tag prefix so we match any variant regardless of nesting depth
+      // (tc-fab-viewer-3d renders in light DOM, placing web3d-viewer
+      // inside a container div rather than as a direct child).
+      const findWeb3dViewer = (root: ParentNode): ViewerInstanceLike | null => {
+        const allElements = root.querySelectorAll('*');
+        for (const el of Array.from(allElements)) {
+          if (el.tagName.toLowerCase().startsWith('web3d-viewer')) {
+            const api = el as Element & ViewerInstanceLike;
+            if (typeof api.getModels === 'function') return api;
+          }
+        }
+        return null;
+      };
+
+      // Strategy 3 (fallback): poll for the viewer API via DOM traversal.
       let attempts = 0;
       const maxAttempts = 300; // 30 seconds max
       const pollInterval = setInterval(() => {
+        if (this.viewerInstance) {
+          clearInterval(pollInterval);
+          return;
+        }
         attempts++;
 
-        // Look for web3d-viewer element in light DOM (regular children)
-        const web3dElement = viewer.querySelector('web3d-viewer');
+        // Attach shadow-root event listener once the shadow root appears.
+        if (!shadowListenerAttached) {
+          shadowListenerAttached = listenOnShadowRoot();
+        }
 
-        if (web3dElement && !this.viewerInstance) {
-          // The web3d-viewer element itself should be the API
-          const viewerApi = web3dElement as Element & ViewerInstanceLike;
-          if (typeof viewerApi.getModels === 'function') {
-            this.viewerInstance = viewerApi;
+        // Check host-element properties
+        const tcFabHost = viewer as TcFabViewerElement;
+        const directApi = tcFabHost.viewer ?? tcFabHost._viewer ?? tcFabHost.viewerInstance ?? null;
+        if (directApi && typeof directApi.getModels === 'function') {
+          this.viewerInstance = directApi;
+        }
 
-            this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
+        if (!this.viewerInstance) {
+          this.viewerInstance = findWeb3dViewer(viewer) ?? null;
+        }
+        if (!this.viewerInstance && viewer.shadowRoot) {
+          this.viewerInstance = findWeb3dViewer(viewer.shadowRoot) ?? null;
+        }
 
-            // Force tc-fab-viewer-3d into "loaded" state to show toolbar
-            const tcFabViewer = viewer as TcFabViewerElement;
-            try {
-              if ('state' in tcFabViewer) {
-                tcFabViewer.state = 'loaded';
-              }
-              tcFabViewer.showToolbar = true;
-              this.patchToolbarIcons(viewer);
-
-              // Set default formatting settings for measurements
-              const defaultFormattingSettings = {
-                unitSystem: 'imperial',
-                lengthUnit: 'in',
-                lengthDecimals: 1,
-                lengthMeasurementUnit: 'in',
-                lengthMeasurementDecimals: 1,
-                lengthFormatting: 'decimal',
-                lengthFractions: 4,
-                lengthMeasurementFormatting: 'decimal',
-                lengthMeasurementFractions: 4,
-                areaUnit: 'ft2',
-                areaDecimals: 2,
-                volumeUnit: 'yd3',
-                volumeDecimals: 3,
-                massUnit: 'ton',
-                massDecimals: 3,
-                angleUnit: 'deg',
-                angleDecimals: 3,
-                genericDecimals: 3,
-              };
-              tcFabViewer.formattingSettings = defaultFormattingSettings;
-
-              // Dispatch a custom event to trigger re-render
-              tcFabViewer.dispatchEvent(new CustomEvent('model-loaded', { detail: { loaded: true } }));
-            } catch {
-              // Ignore errors - toolbar visibility not critical
-            }
-
-            clearInterval(pollInterval);
-            this.resolveViewerReady();
-
-            this.modelLoading.setViewerInstance(this.viewerInstance);
-            this.setupViewerIntegration();
-
-            // NOTE: Gradient removal and DOM manipulation disabled - fab-3d-viewer now handles its own theming
-            // this.removeToolbarGradients();
-            // this.setupGradientRemovalObserver();
-
-            // Check for existing models
-            try {
-              const models = this.viewerInstance.getModels();
-              if (models && Array.isArray(models)) {
-                const nonMarkupModels = models.filter((m) => !String(m.modelId ?? '').includes('markup'));
-                if (nonMarkupModels.length > 0) {
-                  this.modelLoading.hasLoadedModel.set(true);
-                }
-              }
-            } catch {
-              // Ignore - models not available yet
-            }
-          }
+        if (this.viewerInstance) {
+          clearInterval(pollInterval);
+          this.completeViewerInit(viewer);
+          return;
         }
 
         if (attempts >= maxAttempts) {
           clearInterval(pollInterval);
+          // eslint-disable-next-line no-console -- diagnostic: viewer API not available after 30s
+          console.warn('[fabui-design viewer] Polling for web3d-viewer timed out after 30s. The viewer element was not found or its getModels API was not available. Model loading will not proceed.');
         }
       }, 100);
+    }
+  }
+
+  /**
+   * Finish viewer initialisation once a valid `ViewerInstanceLike` has been
+   * obtained (from event listener or DOM polling).
+   */
+  private completeViewerInit(viewer: HTMLElement): void {
+    this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
+
+    const tcFabViewer = viewer as TcFabViewerElement;
+    try {
+      if ('state' in tcFabViewer) {
+        tcFabViewer.state = 'loaded';
+      }
+      tcFabViewer.showToolbar = true;
+      this.patchToolbarIcons(viewer);
+
+      const defaultFormattingSettings = {
+        unitSystem: 'imperial',
+        lengthUnit: 'in',
+        lengthDecimals: 1,
+        lengthMeasurementUnit: 'in',
+        lengthMeasurementDecimals: 1,
+        lengthFormatting: 'decimal',
+        lengthFractions: 4,
+        lengthMeasurementFormatting: 'decimal',
+        lengthMeasurementFractions: 4,
+        areaUnit: 'ft2',
+        areaDecimals: 2,
+        volumeUnit: 'yd3',
+        volumeDecimals: 3,
+        massUnit: 'ton',
+        massDecimals: 3,
+        angleUnit: 'deg',
+        angleDecimals: 3,
+        genericDecimals: 3,
+      };
+      tcFabViewer.formattingSettings = defaultFormattingSettings;
+
+      tcFabViewer.dispatchEvent(new CustomEvent('model-loaded', { detail: { loaded: true } }));
+    } catch {
+      // Ignore errors - toolbar visibility not critical
+    }
+
+    this.resolveViewerReady();
+
+    this.modelLoading.setViewerInstance(this.viewerInstance);
+    this.setupViewerIntegration();
+
+    try {
+      const models = this.viewerInstance!.getModels!();
+      if (models && Array.isArray(models)) {
+        const nonMarkupModels = models.filter((m) => !String(m.modelId ?? '').includes('markup'));
+        if (nonMarkupModels.length > 0) {
+          this.modelLoading.hasLoadedModel.set(true);
+        }
+      }
+    } catch {
+      // Ignore - models not available yet
     }
   }
 
@@ -1580,10 +1716,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Called when the fab-viewer-host iframe signals it's ready. */
   onIframeViewerReady(): void {
     this.resolveViewerReady();
-    // Send initial settings (theme, units)
+    // Send initial settings (theme, units, toolbar)
     this.fabViewerIframe?.updateSettings({
       theme: this.currentTheme(),
       projectUnit: this.currentProjectUnit(),
+      toolbarPreset: this.toolbarPreset(),
     });
 
     // Wire the iframe as the colorization bridge for ViewerIntegrationService
@@ -1797,8 +1934,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         newVisibility.set(event.modelId, event.visible);
         this.modelPanel.modelVisibility.set(newVisibility);
       }
-    } catch {
-      // Error handled in setModelVisibility
+    } catch (err) {
+      // Surface failures that originate from the focus-context load chain.
+      // Without this the error is silently swallowed and the user sees nothing.
+      if (event.visible && (this.focusPage() || this.focusNav.hasPendingFocusContext())) {
+        const detail = err instanceof Error ? err.message : String(err);
+        this.toastService.error(`Could not load model "${event.fileName ?? event.modelId}": ${detail}`);
+      }
+      throw err;
     } finally {
       // Clear loading state
       if (this.modelPanel) {

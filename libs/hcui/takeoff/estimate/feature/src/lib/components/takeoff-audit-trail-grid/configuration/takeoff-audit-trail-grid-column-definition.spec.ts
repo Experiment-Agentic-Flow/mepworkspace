@@ -27,9 +27,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let hcuiWbsApi: HcuiWbsApi;
   let hcuiEstimatesApi: HcuiEstimatesApi;
   let drawingsApi: DrawingsApi;
-  const translocoLocaleServiceStub = <any>{
-    localizeNumber() {},
-  };
+  let translocoLocaleServiceStub: TranslocoLocaleService;
 
   beforeEach(() => {
     translocoService = MockService(TranslocoService, {
@@ -49,6 +47,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       allActiveDrawings: signal([]),
+    });
+    translocoLocaleServiceStub = MockService(TranslocoLocaleService, {
+      localizeNumber: jest.fn(),
     });
     const wbsColumnFactory = MockService(WbsColumnFactory, {
       createColumns: () => [],
@@ -273,6 +274,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
               min: 0.0,
               message: 'caption',
             },
+            {
+              type: 'custom',
+              reevaluate: true,
+              validationCallback: expect.any(Function),
+            },
           ],
           width: 50,
           allowSorting: false,
@@ -409,6 +415,85 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(columnOptions.alignment).toBe('left');
       expect(columnOptions.cellTemplate).toBe('defaultCell');
       expect(columnOptions.dataField).toBe('drawingId');
+    });
+
+    it('should reject net price values above the derived discount multiplier cap', () => {
+      // Arrange
+      jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('40.00' as any);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((key: string, params: any) => {
+        if (key === 'estimateTakeoffFeature.netPriceDiscountMultiplierRange') {
+          return `max=${params?.maxNetPrice}` as any;
+        }
+        return key as any;
+      });
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const validationRule = definitions.netPrice.validationRules[1];
+      const rule = { message: 'caption' };
+
+      // Act
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { unitPrice: 4 },
+        rule,
+      });
+
+      // Assert
+      expect(isValid).toBe(false);
+      expect(translocoLocaleServiceStub.localizeNumber).toHaveBeenCalledWith(40, 'decimal', undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.netPriceDiscountMultiplierRange', {
+        maxNetPrice: '40.00',
+      });
+      expect(rule.message).toBe('max=40.00');
+    });
+
+    it('should skip the discount multiplier range validation when unit price is zero', () => {
+      // Arrange
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const validationRule = definitions.netPrice.validationRules[1];
+      const rule = { message: 'caption' };
+
+      // Act
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { unitPrice: 0 },
+        rule,
+      });
+
+      // Assert
+      expect(isValid).toBe(true);
+      expect(rule.message).toBe('caption');
+    });
+  });
+
+  describe('customize text', () => {
+    it('should format net price with two decimal places', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const localizeNumberSpy = jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('1.12');
+
+      const result = definitions.netPrice.customizeText({ value: 1.1234 });
+
+      expect(localizeNumberSpy).toHaveBeenCalledWith(1.1234, 'decimal', undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      expect(result).toBe('1.12');
+    });
+
+    it('should format labor with three decimal places', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const localizeNumberSpy = jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('1.123');
+
+      const result = definitions.labor.customizeText({ value: 1.1234 });
+
+      expect(localizeNumberSpy).toHaveBeenCalledWith(1.1234, 'decimal', undefined, {
+        minimumFractionDigits: 3,
+        maximumFractionDigits: 3,
+      });
+      expect(result).toBe('1.123');
     });
   });
 

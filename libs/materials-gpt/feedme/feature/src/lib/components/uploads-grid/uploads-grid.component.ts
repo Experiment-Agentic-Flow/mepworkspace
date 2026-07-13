@@ -4,7 +4,7 @@ import {
   getReloadFileUploadsGrid,
   MaterialsGptUploadsFacade,
 } from '@hcworkspace/materials-gpt/feedme/data-access';
-import { DocumentTypeHeaderFilter, UploadStatus } from '@hcworkspace/materials-gpt/feedme/model';
+import { DocumentTypeApiFilterMap, DocumentTypeHeaderFilter, UploadStatus } from '@hcworkspace/materials-gpt/feedme/model';
 import { Store } from '@ngrx/store';
 import { DxDataGridComponent, DxTooltipModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
@@ -39,6 +39,7 @@ import { PdfPreviewPopupComponent } from '../pdf-preview-popup/pdf-preview-popup
 })
 export class UploadsGridComponent implements OnInit {
   @Output() totalResultCountChange = new EventEmitter<number>();
+  @Output() hasDocumentTypeFilterChange = new EventEmitter<boolean>();
   @ViewChild('dataGrid', { static: true }) dataGrid: DxDataGridComponent;
 
   uploadStatus = UploadStatus;
@@ -49,16 +50,18 @@ export class UploadsGridComponent implements OnInit {
   selectedFileId: number;
   searchEnabled: boolean = false;
   searchText: string = '';
+  hasDocumentTypeFilter: boolean = false;
   showPdfPreviewPopup: boolean = false;
   pdfBytes: ArrayBuffer | null = null;
   previewFileName: string | null = null;
   documentTypeHeaderFilter = DocumentTypeHeaderFilter;
+  private pendingHasDocumentTypeFilter: boolean = false;
 
   constructor(
     private uploadsFacade: MaterialsGptUploadsFacade,
     private store: Store,
     private destroyRef: DestroyRef
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();
@@ -68,6 +71,7 @@ export class UploadsGridComponent implements OnInit {
       (count) => {
         this.totalResultCount = count;
         this.totalResultCountChange.emit(count);
+        this.commitPendingDocumentTypeFilter();
       },
       undefined,
       () => this.extractDocumentTypeFilter()
@@ -99,7 +103,15 @@ export class UploadsGridComponent implements OnInit {
 
   searchTextChange(searchText: string): void {
     this.searchText = searchText;
-    this.dataSource = this.uploadsFacade.getGridDataSource(undefined, searchText);
+    this.dataSource = this.uploadsFacade.getGridDataSource(
+      (count) => {
+        this.totalResultCount = count;
+        this.totalResultCountChange.emit(count);
+        this.commitPendingDocumentTypeFilter();
+      },
+      searchText,
+      () => this.extractDocumentTypeFilter()
+    );
   }
 
   preview(event: RowClickEvent): void {
@@ -146,6 +158,8 @@ export class UploadsGridComponent implements OnInit {
       | null
       | undefined;
 
+    this.pendingHasDocumentTypeFilter = !!excluded?.length;
+
     if (!excluded?.length) {
       return;
     }
@@ -155,7 +169,20 @@ export class UploadsGridComponent implements OnInit {
       return;
     }
 
-    return included.map((filter) => `documentTypes=${encodeURIComponent(filter.value)}`).join('&');
+    return included.map((filter) => `documentTypes=${DocumentTypeApiFilterMap[filter.value]}`).join('&');
+  }
+
+  private commitPendingDocumentTypeFilter(): void {
+    this.setHasDocumentTypeFilter(this.pendingHasDocumentTypeFilter);
+  }
+
+  private setHasDocumentTypeFilter(hasDocumentTypeFilter: boolean): void {
+    if (this.hasDocumentTypeFilter === hasDocumentTypeFilter) {
+      return;
+    }
+
+    this.hasDocumentTypeFilter = hasDocumentTypeFilter;
+    this.hasDocumentTypeFilterChange.emit(hasDocumentTypeFilter);
   }
 
   closePdfPreviewPopup(): void {

@@ -22,6 +22,7 @@ import { SampleValuesOverflowDirective } from '../../directives/sample-values-ov
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { FileProcessingPermissionService } from '../../services/file-processing-permission.service';
 import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
@@ -39,6 +40,9 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   private readonly destroyRef = inject(DestroyRef);
   private readonly navigationService = inject(FileProcessingNavigationService);
   private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
+  private readonly permissionService = inject(FileProcessingPermissionService);
+
+  readonly isReadOnly = this.permissionService.isReadOnly;
 
   private readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
     initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
@@ -205,6 +209,20 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     }
     const newTargetFields = this.mappingRows()[rowIndex].targetFields.filter((f) => f !== tagValue);
     this.applyRowChanges(sourceField, rowIndex, newTargetFields);
+  }
+
+  getTargetFieldData(sourceField: string, targetFieldName: string): TargetField | null {
+    const groups = this.rowDropdownItemsMap().get(sourceField);
+    if (!groups) {
+      return null;
+    }
+    for (const group of groups) {
+      const field = group.items.find((item: TargetField) => item.name === targetFieldName);
+      if (field) {
+        return field;
+      };
+    }
+    return null;
   }
 
   onTargetFieldsChanged(sourceField: string, value: string[]): void {

@@ -233,27 +233,34 @@ export class FileProcessingEffects {
     )
   );
 
-  saveAndConfirmCalculations$ = createEffect(() =>
+  saveCalculations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FileProcessingActions.saveAndConfirmCalculations),
+      ofType(FileProcessingActions.saveCalculations),
       exhaustMap(({ fileId, calculations, primaryKeyTargetFields }) =>
         this.calculationsService.saveCalculations({ fileId, calculations, primaryKeyTargetFields }).pipe(
-          concatMap(() =>
-            this.calculationsService.confirmCalculations(fileId).pipe(
-              map(() => FileProcessingActions.saveAndConfirmCalculationsSuccess()),
-              catchError((error) =>
-                of(
-                  FileProcessingActions.saveAndConfirmCalculationsFailure({
-                    error: error?.message ?? 'Failed to confirm calculations',
-                  })
-                )
-              )
-            )
-          ),
+          map(() => FileProcessingActions.saveCalculationsSuccess()),
           catchError((error) =>
             of(
-              FileProcessingActions.saveAndConfirmCalculationsFailure({
+              FileProcessingActions.saveCalculationsFailure({
                 error: error?.message ?? 'Failed to save calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmCalculations),
+      exhaustMap(({ fileId }) =>
+        this.calculationsService.confirmCalculations(fileId).pipe(
+          map(() => FileProcessingActions.confirmCalculationsSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmCalculationsFailure({
+                error: error?.message ?? 'Failed to confirm calculations',
               })
             )
           )

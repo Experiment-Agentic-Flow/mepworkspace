@@ -117,6 +117,9 @@ namespace liveCount_e2e.Steps.DrawingLegend
     [Then(@"the estimator validates the drawing legend position, size and orientation")]
     public void ThenTheEstimatorValidatesTheDrawingLegendPositionSizeAndOrientation()
     {
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendModified.webp",
@@ -145,6 +148,8 @@ namespace liveCount_e2e.Steps.DrawingLegend
     [Then(@"the estimator validates the item and annotation descriptions in the drawing legend")]
     public void ThenTheEstimatorValidatesTheItemAndAnnotationDescriptionsInTheDrawingLegend()
     {
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare("baselineDrawingLegendDescriptions.webp", "actualDrawingLegendDescriptions.webp", "croppedDrawingLegendDescriptions.webp"));
     }
 
@@ -191,6 +196,8 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorUpdateScaleThenVerifiesUpdatedImperialQuantitiesOnTheDrawingLegend()
     {
       _canvasSetupHelper.SetScale("3/16\" = 1'", "canvas");
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendUpdatedImperial.webp",
@@ -205,6 +212,8 @@ namespace liveCount_e2e.Steps.DrawingLegend
       PointCoords[] moveCoords = { new(300,300) };
       _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(moveCoords);
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendImperial.webp",
@@ -266,6 +275,8 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorUpdateScaleThenVerifiesUpdatedMetricQuantitiesOnTheDrawingLegend()
     {
       _canvasSetupHelper.SetScale("1 : 75", "canvas");
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendUpdatedMetric.webp",
@@ -278,7 +289,8 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorVerifiesMetricQuantitiesOnTheDrawingLegend()
     {
       _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
-
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendMetric.webp",
@@ -313,7 +325,8 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorVerifiesManualCountQuantitiesOnTheDrawingLegend()
     {
       _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
-
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineManualCount.webp",
@@ -367,7 +380,8 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorFiltersOutAnnotationsByLayer()
     {
       _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(5);
-
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendLayerFilter.webp",
@@ -402,7 +416,8 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void WhenTheEstimatorFiltersOutAnnotationsByLinkedState()
     {
       _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(3);
-
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendLinkedFilter.webp",

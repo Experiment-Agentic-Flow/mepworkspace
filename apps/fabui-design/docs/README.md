@@ -44,6 +44,7 @@ docs/
 ### Architecture & Integration
 
 - [Integration Notes](./architecture/integration-notes.md) - Auth, NgRx, Transloco, navigation
+- [Shop Structure, Workflows & Checkpoints](./architecture/SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md) - Shop hierarchy, routing, checkpoint pool, runtime flow
 - [3D Viewer Service Refactor](./architecture/3d-viewer-service-refactor-summary.md) - FAB-owned 3D viewer services
 - [Trimble Connect Files Analysis](./architecture/trimble-connect-files-integration-analysis.md) - TC file loading feasibility
 - [Localization Parity Fixes](./architecture/localization-parity-fixes.md) - i18n alignment with HCUI
@@ -76,6 +77,7 @@ docs/
 ### Feature Requirements Documents (FRDs)
 
 - [FRDs README](./frds/README.md) - FRD folder conventions
+- [Workshop Configuration FRD](./frds/WORKSHOP_CONFIGURATION_FRD.md) - Shop structure, workflows, checkpoints, routing
 - [Assembly Creation & Management FRD](./frds/ASSEMBLY_CREATION_AND_MANAGEMENT_FRD.md)
 
 ### Architecture Decision Records (ADRs)

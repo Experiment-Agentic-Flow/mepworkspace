@@ -3,8 +3,6 @@
   backdrop="static"
   custom-class="update-dictionary-modal"
   fullscreen="false"
-  [modalId]="'update-dictionary-modal'"
-  [attr.modal-id]="'update-dictionary-modal'"
   modal-id="update-dictionary-modal"
   position="center"
   show-close="false"
@@ -15,7 +13,7 @@
     <modus-wc-icon name="close" size="md" custom-class="close-modal p-0" (click)="onCancel()"></modus-wc-icon>
   </div>
 
-  <div slot="content" class="p-0 modal-content">
+  <div slot="content" class="p-0 dictionary-modal-content">
     <p class="modal-description">
       You have manually overridden mappings and business rule configurations that exist in the
       <strong>Dictionary</strong>.
@@ -23,16 +21,19 @@
       Confirming will update the Dictionary for
       <strong>all future mappings and configurations, including Primary Key</strong> matching for these <br />
       source columns within this manufacturer.
+
+      @if (showStepResetWarning()) {
+        <span>This will also <strong>impact the next steps and reset their progress.</strong></span>
+      }
     </p>
 
     <div class="info-banner">
       <modus-wc-icon name="info" size="xs"></modus-wc-icon>
       <span>Future uploads containing these columns will automatically map to the new values.</span>
     </div>
-
     <!-- Primary Key Updates -->
     @if (hasPrimaryKeyChanges()) {
-      <div class="changes-section">
+      <div class="changes-section" [class.collapsed]="!pkExpanded()">
         <div class="section-header" (click)="pkExpanded.set(!pkExpanded())">
           <modus-wc-icon [name]="pkExpanded() ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
           <span class="section-title">Primary Key Updates</span>
@@ -68,7 +69,7 @@
             ></dxi-data-grid-column>
 
             <div *dxTemplate="let cellData of 'previousPkTemplate'">
-              @if (cellData.data.previousPrimaryKeys) {
+              @if (cellData.data.previousPrimaryKeys?.length) {
                 @for (pk of cellData.data.previousPrimaryKeys; track pk) {
                   <span class="previous-value-chip"
                     >{{ pk }} <span class="required-asterisk">{{ isRequired(pk) ? '*' : '' }}</span></span
@@ -82,7 +83,7 @@
               <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
             </div>
             <div *dxTemplate="let cellData of 'newPkTemplate'">
-              @if (cellData.data.newPrimaryKeys) {
+              @if (cellData.data.newPrimaryKeys?.length) {
                 @for (pk of cellData.data.newPrimaryKeys; track pk) {
                   <span class="new-value-chip"
                     >{{ pk }} <span class="required-asterisk">{{ isRequired(pk) ? '*' : '' }}</span></span
@@ -99,7 +100,7 @@
 
     <!-- Mapping Updates -->
     @if (hasMappingChanges()) {
-      <div class="changes-section">
+      <div class="changes-section" [class.collapsed]="!mappingExpanded()">
         <div class="section-header" (click)="mappingExpanded.set(!mappingExpanded())">
           <modus-wc-icon [name]="mappingExpanded() ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
           <span class="section-title">Mapping Updates</span>
@@ -117,7 +118,7 @@
             <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
             <dxi-data-grid-column
               dataField="sourceField"
-              caption="Source File Field"
+              headerCellTemplate="sourceFieldHeaderTemplate"
               width="309"
             ></dxi-data-grid-column>
             <dxi-data-grid-column
@@ -139,6 +140,9 @@
               width="310"
             ></dxi-data-grid-column>
 
+            <div *dxTemplate="let cellData of 'sourceFieldHeaderTemplate'">
+              Source File Field <span class="header-count">({{ mappingChangesCount() }})</span>
+            </div>
             <div *dxTemplate="let cellData of 'prevMappingTemplate'">
               @if (cellData.data.previousTargetFields?.length) {
                 @for (mapping of cellData.data.previousTargetFields; track mapping) {
@@ -171,7 +175,7 @@
 
     <!-- Business Rule Updates -->
     @if (hasBusinessRuleChanges()) {
-      <div class="changes-section">
+      <div class="changes-section" [class.collapsed]="!ruleExpanded()">
         <div class="section-header" (click)="ruleExpanded.set(!ruleExpanded())">
           <modus-wc-icon [name]="ruleExpanded() ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
           <span class="section-title">Business Rule Updates</span>
@@ -189,7 +193,8 @@
             <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
             <dxi-data-grid-column
               dataField="targetField"
-              caption="EDMS Target Field"
+              headerCellTemplate="targetFieldRuleHeaderTemplate"
+              cellTemplate="targetFieldRuleTemplate"
               width="208"
             ></dxi-data-grid-column>
             <dxi-data-grid-column
@@ -211,6 +216,15 @@
               width="360"
             ></dxi-data-grid-column>
 
+            <div *dxTemplate="let cellData of 'targetFieldRuleHeaderTemplate'">
+              EDMS Target Field <span class="header-count">({{ calculationChangesCount() }})</span>
+            </div>
+            <div *dxTemplate="let cellData of 'targetFieldRuleTemplate'">
+              <span
+                >{{ cellData.data.targetField
+                }}<span class="required-asterisk">{{ isRequired(cellData.data.targetField) ? '*' : '' }}</span></span
+              >
+            </div>
             <div *dxTemplate="let cellData of 'prevRuleTemplate'">
               @if (cellData.data.previousFormula) {
                 <span class="previous-value-chip">{{ cellData.data.previousFormula }}</span>
@@ -223,9 +237,7 @@
             </div>
             <div *dxTemplate="let cellData of 'newRuleTemplate'">
               @if (cellData.data.newFormula) {
-                <span class="new-value-chip"
-                  >{{ cellData.data.newFormula }}{{ isRequired(cellData.data.targetField) ? '*' : '' }}</span
-                >
+                <span class="new-value-chip">{{ cellData.data.newFormula }}</span>
               } @else {
                 <span>-</span>
               }
