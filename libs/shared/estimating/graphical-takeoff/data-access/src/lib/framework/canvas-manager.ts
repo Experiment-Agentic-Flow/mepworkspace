@@ -155,6 +155,7 @@ export class CanvasManager {
 
     effect(() => {
       this.sharedUserCompanySettingsApi.canvasSettings();
+      this.sharedGraphicalTakeoffFacade.isPointTextHidden();
 
       const objects = ActiveCanvas.canvas?.getObjects();
       if (objects?.length > 0) {

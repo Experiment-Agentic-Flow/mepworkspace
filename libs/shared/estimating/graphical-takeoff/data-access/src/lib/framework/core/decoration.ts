@@ -25,6 +25,7 @@ import { LocalizationUtilities } from './localization-utilities';
 import { ObjectUtils } from './utilities.object';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { PointTexts, SegmentLengths, VerticalLengths } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 @Injectable({
   providedIn: 'root',
@@ -33,7 +34,8 @@ export default class Decoration {
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private localizationUtilities: LocalizationUtilities,
-    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
 
   private _sessionOverrides?: {
@@ -58,6 +60,9 @@ export default class Decoration {
   }
 
   get showPointText(): 'always' | 'whenSelected' | 'never' {
+    if (this.sharedGraphicalTakeoffFacade.isPointTextHidden()) {
+      return 'never';
+    }
     const v = this.sharedUserCompanySettingsApi.canvasSettings().showPointText;
     return v === PointTexts.showAlways ? 'always' : v === PointTexts.showWhenSelected ? 'whenSelected' : 'never';
   }

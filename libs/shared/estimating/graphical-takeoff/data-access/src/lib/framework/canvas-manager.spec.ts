@@ -220,6 +220,9 @@ describe('CanvasManager', () => {
       get areAnnotationsHidden() {
         return signal(false);
       },
+      get isPointTextHidden() {
+        return signal(false);
+      },
       get takeoffInProgress() {
         return signal(undefined);
       },
