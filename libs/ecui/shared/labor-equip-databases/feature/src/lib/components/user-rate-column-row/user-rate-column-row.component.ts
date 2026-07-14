@@ -107,7 +107,6 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
             const col = this.allUserRateColumnRows.find(i => i.userRateColumn.id === ucr.id);
             if (col) {
               col.isExpanded = wasExpanded;
-              this.setUserRateColumnRow = col;
             }
           }
 
@@ -172,7 +171,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
     const newName = this.userRateColumnRow.nameLogic.value.trim();
     // this.userRateColumnRow.name = newName;
     const oldValue = this.userRateColumnRow.name;
-    const dupName = this.allUserRateColumnRows.find((ucr) => ucr != this.userRateColumnRow && ucr.name.toLowerCase() == newName.toLowerCase());
+    const dupName = this.allUserRateColumnRows.find((ucr) => ucr.userRateColumn.id !== this.userRateColumnRow.userRateColumn.id && ucr.name.toLowerCase() == newName.toLowerCase());
     if (oldValue !== newName) {
       if (this.rowUpdated) {
         this.rowUpdated.emit({row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumnRow>("name"), oldValue: oldValue});
