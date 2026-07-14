@@ -6,6 +6,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { WritableSignal, signal } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+import { provideTranslocoLocale, TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 describe('ItemLibraryGridColumnDefinition', () => {
   let subject: ItemLibraryGridColumnDefinition;
@@ -33,6 +34,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
           provide: FeatureFlagsApi,
           useValue: mockFeatureFlagsApi,
         },
+        provideTranslocoLocale(),
       ],
     });
 
@@ -298,6 +300,9 @@ describe('ItemLibraryGridColumnDefinition', () => {
   describe('net price Range validation', () => {
     it('should reject net price values above the derived discount multiplier cap', () => {
       const translocoService = TestBed.inject(TranslocoService);
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      
+      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue('40.00' as any);
       const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((key, params) => {
         if (key === 'itemLibrary.columns.netPrice.netPriceDiscountMultiplierRange') {
           return `max=${(params as any)?.maxNetPrice}` as any;
@@ -317,9 +322,9 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
       expect(isValid).toBe(false);
       expect(translateSpy).toHaveBeenCalledWith('itemLibrary.columns.netPrice.netPriceDiscountMultiplierRange', {
-        maxNetPrice: 40,
+        maxNetPrice: '40.00',
       });
-      expect(rule.message).toBe('max=40');
+      expect(rule.message).toBe('max=40.00');
     });
 
     it('should accept net price values within the derived discount multiplier cap', () => {
