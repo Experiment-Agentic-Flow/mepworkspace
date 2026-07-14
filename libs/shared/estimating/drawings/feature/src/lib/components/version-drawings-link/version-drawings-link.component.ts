@@ -131,6 +131,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   addLinkedDrawingItem(currentDrawing: Drawing, newDrawing: ExtendedDrawing, isAutoLinked = false) {
     const arrowRight = '\u2B9E';
+
     this.selectedLinkedDrawings.push({
       currentDrawing: currentDrawing,
       newDrawing: newDrawing,
@@ -154,7 +155,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   getDrawingByIndex(drawings: Drawing[], index: number): Drawing {
     let drawing: Drawing = null;
     if (drawings.length) {
-      // if off the end, pick the first
+      // if off the end, pick the last
       if (index >= drawings.length) {
         index = drawings.length - 1;
       }
