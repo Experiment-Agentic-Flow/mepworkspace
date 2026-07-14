@@ -67,6 +67,43 @@ export const ingestModelFailure = createAction(
   props<{ error: string }>()
 );
 
+// --- Sync / SignalR ---------------------------------------------------------
+
+export const createModelSyncSignalR = createAction(
+  '[FabProjectModels] Create Model Sync SignalR',
+  props<{ projectId: string }>()
+);
+
+export const disconnectModelSyncSignalR = createAction(
+  '[FabProjectModels] Disconnect Model Sync SignalR',
+  props<{ projectId: string }>()
+);
+
+export const startModelSync = createAction(
+  '[FabProjectModels] Start Model Sync',
+  props<{ projectId: string; apiMessagesContext?: string }>()
+);
+
+export const startModelSyncSuccess = createAction(
+  '[FabProjectModels] Start Model Sync Success',
+  props<{ projectId: string }>()
+);
+
+export const startModelSyncFailure = createAction(
+  '[FabProjectModels] Start Model Sync Failure',
+  props<{ projectId: string; error: string }>()
+);
+
+export const modelSyncCompleted = createAction(
+  '[FabProjectModels] Model Sync Completed',
+  props<{ projectId: string; addedCount: number; deletedCount: number }>()
+);
+
+export const modelSyncErrored = createAction(
+  '[FabProjectModels] Model Sync Errored',
+  props<{ projectId: string; error: string }>()
+);
+
 // --- Lifecycle ---------------------------------------------------------------
 
 export const resetProjectModelsMutationState = createAction(

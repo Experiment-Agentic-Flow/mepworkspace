@@ -34,6 +34,7 @@ import {
   WpCreationContextService,
   WpFocusContextService,
   WpFocusParentProjectRef,
+  WpFocusReturnTarget,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcSkeletonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
@@ -409,7 +410,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   private filterNonDraftBoardPackages(filter: WorkPackageFilter): WorkPackage[] {
-    return applyWorkPackageFilters(this.workPackagesService.workPackages(), filter, this.boardFilterContext()).filter(
+    return applyWorkPackageFilters(this.workPackagesService.workPackagesForBoard(), filter, this.boardFilterContext()).filter(
       (wp) => wp.status !== 'Draft'
     );
   }
@@ -1056,7 +1057,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   onPortionsConfirm(): void {
-    this.workPackages.set(this.workPackagesService.workPackages());
+    this.loadWorkPackages();
     this.showPortionsModal.set(false);
     this.portionsModalWp.set(null);
     this.toastService.success('Work package split updated');
@@ -1082,6 +1083,17 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     };
   }
 
+  private resolveFocusReturnTarget(): WpFocusReturnTarget {
+    const projId = this.projectId();
+    if (this.embedded() && projId) {
+      return {
+        commands: ['/projects', projId],
+        queryParams: { tab: 'work-packages' },
+      };
+    }
+    return { commands: ['/work-packages'] };
+  }
+
   /** Row primary action: open Focus when the WP has model scope. */
   onWorkPackagePrimaryActivate(wp: WorkPackage): void {
     if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))) {
@@ -1092,6 +1104,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     const focusWp = wp.isSplit && wp.splitFromId
       ? { ...wp, id: wp.splitFromId }
       : wp;
-    this.wpFocusContext.navigateWorkPackageToFocusPage(focusWp, this.resolveFocusParent(wp), this.router, this.toastService);
+    this.wpFocusContext.navigateWorkPackageToFocusPage(
+      focusWp,
+      this.resolveFocusParent(wp),
+      this.router,
+      this.toastService,
+      this.resolveFocusReturnTarget()
+    );
   }
 }

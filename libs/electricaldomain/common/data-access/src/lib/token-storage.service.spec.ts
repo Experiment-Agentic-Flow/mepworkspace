@@ -9,18 +9,32 @@ describe('TokenStorageService', () => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(TokenStorageService);
 
-    // Ensure localStorage is clean before each test
-    const store: { [key: string]: string } = {};
+    // Ensure browser storage is clean before each test
+    const localStore: { [key: string]: string } = {};
+    const sessionStore: { [key: string]: string } = {};
     const mockLocalStorage = {
-      getItem: (key: string) => store[key] || null,
+      getItem: (key: string) => localStore[key] || null,
       setItem: (key: string, value: string) => {
-        store[key] = value.toString();
+        localStore[key] = value.toString();
       },
       removeItem: (key: string) => {
-        delete store[key];
+        delete localStore[key];
       },
       clear: () => {
-        Object.keys(store).forEach((key) => delete store[key]);
+        Object.keys(localStore).forEach((key) => delete localStore[key]);
+      },
+    };
+
+    const mockSessionStorage = {
+      getItem: (key: string) => sessionStore[key] || null,
+      setItem: (key: string, value: string) => {
+        sessionStore[key] = value.toString();
+      },
+      removeItem: (key: string) => {
+        delete sessionStore[key];
+      },
+      clear: () => {
+        Object.keys(sessionStore).forEach((key) => delete sessionStore[key]);
       },
     };
 
@@ -28,10 +42,20 @@ describe('TokenStorageService', () => {
       value: mockLocalStorage,
       writable: true,
     });
+
+    Object.defineProperty(window, 'sessionStorage', {
+      value: mockSessionStorage,
+      writable: true,
+    });
+
+    // TokenStorageService is provided in root; clear any leaked in-memory state across tests
+    service.clearToken();
   });
 
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
+    service.clearToken();
   });
 
   describe('setToken', () => {
@@ -53,6 +77,8 @@ describe('TokenStorageService', () => {
 
       // localStorage should be empty
       expect(localStorage.getItem(accessTokenConstant)).toBeNull();
+      // sessionStorage should contain the current token
+      expect(sessionStorage.getItem(accessTokenConstant)).toBe(newToken);
       // In-memory should have new token
       expect(service.getToken()).toBe(newToken);
     });
@@ -75,16 +101,28 @@ describe('TokenStorageService', () => {
       expect(service.getToken()).toBe(testToken);
     });
 
-    it('should prefer in-memory over localStorage', () => {
+    it('should prefer in-memory over localStorage and sessionStorage', () => {
       const inMemoryToken = 'in-memory-token';
       const legacyStorageToken = 'legacy-storage-token';
+      const sessionToken = 'session-storage-token';
 
       // Set both in-memory and legacy localStorage
       service.setToken(inMemoryToken);
       localStorage.setItem(accessTokenConstant, legacyStorageToken);
+      sessionStorage.setItem(accessTokenConstant, sessionToken);
 
-      // Should return in-memory token, not localStorage
+      // Should return in-memory token, not browser storage
       expect(service.getToken()).toBe(inMemoryToken);
+    });
+  });
+
+  describe('getToken - sessionStorage path', () => {
+    it('should restore token from sessionStorage when in-memory is empty', () => {
+      const persistedToken = 'session-storage-token-123';
+      sessionStorage.setItem(accessTokenConstant, persistedToken);
+
+      expect(service.getToken()).toBe(persistedToken);
+      expect(service.getToken()).toBe(persistedToken);
     });
   });
 
@@ -99,6 +137,8 @@ describe('TokenStorageService', () => {
       expect(retrieved).toBe(legacyToken);
       // Legacy token should be cleared from localStorage after retrieval
       expect(localStorage.getItem(accessTokenConstant)).toBeNull();
+      // Legacy token should be promoted to sessionStorage
+      expect(sessionStorage.getItem(accessTokenConstant)).toBe(legacyToken);
       // Subsequent calls should return from in-memory
       expect(service.getToken()).toBe(legacyToken);
     });
@@ -113,6 +153,7 @@ describe('TokenStorageService', () => {
 
       // Verify localStorage is now empty (migrated away)
       expect(localStorage.getItem(accessTokenConstant)).toBeNull();
+      expect(sessionStorage.getItem(accessTokenConstant)).toBe(legacyToken);
 
       // Second call: should return from in-memory (not localStorage)
       // This test verifies migration is sticky
@@ -120,7 +161,7 @@ describe('TokenStorageService', () => {
       expect(secondCall).toBe(legacyToken);
     });
 
-    it('should return null when neither in-memory nor localStorage has token', () => {
+    it('should return null when memory, sessionStorage and localStorage have no token', () => {
       expect(service.getToken()).toBeNull();
     });
   });
@@ -145,18 +186,21 @@ describe('TokenStorageService', () => {
       expect(service.getToken()).toBeNull();
     });
 
-    it('should clear both in-memory and localStorage when both contain tokens', () => {
+    it('should clear in-memory, sessionStorage and localStorage when all contain tokens', () => {
       const inMemoryToken = 'in-memory-token';
       const legacyToken = 'legacy-token';
+      const sessionToken = 'session-token';
 
       service.setToken(inMemoryToken);
       localStorage.setItem(accessTokenConstant, legacyToken);
+      sessionStorage.setItem(accessTokenConstant, sessionToken);
 
       service.clearToken();
 
-      // Both should be empty
+      // All stores should be empty
       expect(service.getToken()).toBeNull();
       expect(localStorage.getItem(accessTokenConstant)).toBeNull();
+      expect(sessionStorage.getItem(accessTokenConstant)).toBeNull();
     });
 
     it('should be idempotent (clearing twice should be safe)', () => {
@@ -225,15 +269,15 @@ describe('TokenStorageService', () => {
   });
 
   describe('security concerns', () => {
-    it('should store token in-memory, NOT in localStorage or sessionStorage', () => {
+    it('should store token in-memory and sessionStorage, NOT in localStorage', () => {
       service.setToken('secret-token');
 
       // Token should be retrievable via the service
       expect(service.getToken()).toBe('secret-token');
 
-      // But token should NOT be in any Browser Storage API (this is the real security concern)
+      // Token should not be in localStorage
       expect(localStorage.getItem(accessTokenConstant)).toBeNull();
-      expect(sessionStorage.getItem(accessTokenConstant)).toBeNull();
+      expect(sessionStorage.getItem(accessTokenConstant)).toBe('secret-token');
     });
 
     it('should clean up legacy localStorage on every migration', () => {

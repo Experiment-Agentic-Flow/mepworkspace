@@ -183,6 +183,12 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
     this.isInlineEditInProgress.set(false);
   }
 
+  getExistingCustomPropertyNames(): string[] {
+    // Only check for duplicates against existing custom properties (isCustomProperty flag),
+    // not against model properties (e.g. NAME, MATERIAL) from the inactive list.
+    return this.activeColumnsList.filter((col) => col.isCustomProperty).map((col) => col.name);
+  }
+
   onInlineEditConfirmed(event: { name: string; type: number }): void {
     // Create PropertyInfo object for custom property
     const customProperty: PropertyInfo = {

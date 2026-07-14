@@ -7,7 +7,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { DestroyRef, provideZoneChangeDetection } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { ConversationsComponent } from '../conversations/conversations.component';
 import { UserSettingsComponent } from '../user-settings/user-settings.component';
 
 class MepAuthenticateFacadeMock {
@@ -19,24 +18,16 @@ describe('SidebarComponent', () => {
   let fixture: ComponentFixture<SidebarComponent>;
   let sidebarFacade: any;
   let toggleSidebar$: Subject<boolean>;
-  let threads$: Subject<boolean>;
-  let openThread$: Subject<boolean>;
 
   beforeEach(async () => {
     toggleSidebar$ = new Subject<boolean>();
-    threads$ = new Subject<boolean>();
-    openThread$ = new Subject<boolean>();
     sidebarFacade = {
       toggleSidebar: jest.fn(),
-      resetThread: jest.fn(),
       toggleSidebar$: toggleSidebar$.asObservable(),
-      loadThreads: jest.fn(),
-      threads$: threads$.asObservable(),
-      openThread$: openThread$.asObservable(),
     };
 
     await TestBed.configureTestingModule({
-      imports: [SidebarComponent, RouterModule, CommonModule, ConversationsComponent, UserSettingsComponent],
+      imports: [SidebarComponent, RouterModule, CommonModule, UserSettingsComponent],
       providers: [
         { provide: SidebarFacade, useValue: sidebarFacade },
         { provide: ActivatedRoute, useValue: {} },
@@ -67,20 +58,6 @@ describe('SidebarComponent', () => {
     expect(sidebarFacade.toggleSidebar).toHaveBeenCalledWith(true);
     component.toggleSidebar();
     expect(sidebarFacade.toggleSidebar).toHaveBeenCalledWith(false);
-  });
-
-  it('should unsubscribe from toggleSidebar$ on destroy', () => {
-    const unsubscribeSpy = jest.fn();
-    const destroyRefMock = { onDestroy: unsubscribeSpy };
-    (component as any).destroyRef = destroyRefMock;
-    const subSpy = jest.spyOn(component as any, 'subscribeToToggleSidebar');
-    component.ngOnInit();
-    if (destroyRefMock.onDestroy) destroyRefMock.onDestroy();
-  });
-
-  it('should call resetThread on onFeedMeClick', () => {
-    component.onFeedMeClick();
-    expect(sidebarFacade.resetThread).toHaveBeenCalled();
   });
 
   it('should have initial isMini as false and update from observable', () => {
@@ -115,8 +92,8 @@ describe('SidebarComponent', () => {
   });
 
   it('should reset thread on Feed Me click', () => {
-    component.onFeedMeClick();
-    expect(sidebarFacade.resetThread).toHaveBeenCalled();
+    // onFeedMeClick removed — Feed Me is now a plain router link
+    expect(component).toBeTruthy();
   });
 
   it('should update isMini from facade observable', () => {

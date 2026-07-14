@@ -26,6 +26,10 @@
   padding-left: 67px;
 }
 
+.theme-input-error-message {
+  font-size: 12px;
+}
+
 .type-field {
   min-width: 140px;
   flex: 0 1 180px;
@@ -52,6 +56,11 @@
   &:focus:hover {
     border: 2px solid $col_blue_light !important;
     box-shadow: none;
+  }
+
+  &.invalid {
+    border: 1px solid $col_red !important;
+    border-bottom: 2px solid $col_red !important;
   }
 }
 

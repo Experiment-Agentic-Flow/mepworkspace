@@ -9,6 +9,18 @@ import { TranslocoService } from '@jsverse/transloco';
 export class ItemPreviewGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
+  colorIndicator = createColumnOptions({
+    alignment: 'center',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'assemblyCategory',
+    caption: '',
+    width: 1,
+    cellTemplate: 'defaultCell',
+  });
+
   description = createColumnOptions({
     alignment: 'left',
     allowEditing: false,
@@ -17,7 +29,7 @@ export class ItemPreviewGridColumnDefinition {
     allowReordering: false,
     dataField: 'itemDescription',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.description'),
-    width: '40%',
+    width: 400,
   });
 
   size = createColumnOptions({
@@ -28,19 +40,73 @@ export class ItemPreviewGridColumnDefinition {
     allowReordering: false,
     dataField: 'size',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.size'),
-    width: '15%',
+    width: 90,
   });
 
-  base = createColumnOptions({
-    alignment: 'left',
+  count = createColumnOptions({
+    alignment: 'right',
     allowEditing: false,
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    dataField: 'calculationBase',
-    calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
-    width: '15%',
+    dataField: 'count',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.count'),
+    width: 90,
+  });
+
+  length = createColumnOptions({
+    alignment: 'right',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'length',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.length'),
+    width: 90,
+  });
+
+  parallelRuns = createColumnOptions({
+    alignment: 'right',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'parallelRuns',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.parallelRuns'),
+    width: 90,
+  });
+
+  runsToFill = createColumnOptions({
+    alignment: 'right',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'runsToFill',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.runsToFill'),
+    width: 90,
+  });
+
+  lengthMultiplier = createColumnOptions({
+    alignment: 'right',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'lengthMultiplier',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthMultiplier'),
+    width: 90,
+  });
+
+  lengthAddition = createColumnOptions({
+    alignment: 'right',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'lengthAddition',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthAddition'),
+    width: 90,
   });
 
   quantity = createColumnOptions({
@@ -51,8 +117,21 @@ export class ItemPreviewGridColumnDefinition {
     allowReordering: false,
     dataField: 'totalQuantity',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.quantity'),
-    width: '15%',
+    width: 90,
     cellTemplate: 'precisionOneCell',
+  });
+
+  labor = createColumnOptions({
+    alignment: 'right',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'laborHours',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.labor'),
+    width: 90,
+    cellTemplate: 'precisionTwoCell',
+    calculateDisplayValue: (rowData) => rowData.laborHours ?? 0,
   });
 
   price = createColumnOptions({
@@ -63,9 +142,33 @@ export class ItemPreviewGridColumnDefinition {
     allowReordering: false,
     dataField: 'unitPrice',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.price'),
-    width: '15%',
+    width: 90,
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
+    calculateDisplayValue: (rowData) => rowData.unitPrice ?? 0,
+  });
+
+  howMany = createColumnOptions({
+    alignment: 'right',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'quantity',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.howMany'),
+    width: 90,
+  });
+
+  howOften = createColumnOptions({
+    alignment: 'right',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'frequency',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.howOften'),
+    width: 90,
+    calculateDisplayValue: this.howOftenCalculateDisplayValue.bind(this),
   });
 
   baseCalculateDisplayValue(lineItem) {
@@ -77,5 +180,12 @@ export class ItemPreviewGridColumnDefinition {
     } else {
       return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
     }
+  }
+
+  private howOftenCalculateDisplayValue(lineItem) {
+    if (lineItem.calculationBase === CalculationBaseType.Absolute) {
+      return 1;
+    }
+    return lineItem.frequency;
   }
 }

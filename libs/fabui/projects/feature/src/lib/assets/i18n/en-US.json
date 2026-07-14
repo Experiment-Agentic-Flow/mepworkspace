@@ -203,19 +203,19 @@
       "tags": "Tags"
     },
     "sections": {
-      "basics":{
+      "basics": {
         "title": "Basics",
         "subtitle": "Configure basic project information and settings"
       },
-      "siteAddress":{
+      "siteAddress": {
         "title": "Site Address",
         "subtitle": "Configure project site address information"
       },
-      "integrations":{
+      "integrations": {
         "title": "Integrations",
         "subtitle": "Choose which platforms to integrate with your project (optional)"
       },
-      "tags":{
+      "tags": {
         "title": "Project Tags",
         "subtitle": "Add tags to categorize and organize your project (optional)"
       }
@@ -378,7 +378,7 @@
     "unexpectedError": "An unexpected error occurred. Please try again later.",
     "wizardStepsAriaLabel": "Wizard steps"
   },
-  "workPackages":{
+  "workPackages": {
     "deleteDialog": {
       "primaryText": "Delete work package {{packageId}}?",
       "secondaryText": "This action cannot be undone.",
