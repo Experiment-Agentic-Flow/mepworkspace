@@ -63,8 +63,10 @@ export default class Decoration {
     if (this.sharedGraphicalTakeoffFacade.isPointTextHidden()) {
       return 'never';
     }
+    // The "Show Point Text" toolbar toggle overrides a "Never" user setting so point text can be
+    // shown on demand without changing the persisted setting; only the toggle can hide it.
     const v = this.sharedUserCompanySettingsApi.canvasSettings().showPointText;
-    return v === PointTexts.showAlways ? 'always' : v === PointTexts.showWhenSelected ? 'whenSelected' : 'never';
+    return v === PointTexts.showWhenSelected ? 'whenSelected' : 'always';
   }
 
   static getDefaultOptions() {
