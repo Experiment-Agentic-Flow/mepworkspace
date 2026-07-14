@@ -202,7 +202,7 @@ export class ItemLibraryGridColumnDefinition {
                   maxNetPrice: args[0],
                 }),
             },
-            (data: any) => data?.itemProps?.unitPrice
+            (data: { itemProps?: { unitPrice?: number } }) => data?.itemProps?.unitPrice
           ),
         }),
       ],
