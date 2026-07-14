@@ -160,6 +160,9 @@ export class CanvasManager {
       const objects = ActiveCanvas.canvas?.getObjects();
       if (objects?.length > 0) {
         this.bindObjectDecorations();
+        if (ActiveCanvas.activeSelectionGroupId) {
+          this.utilities.selectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
+        }
         ActiveCanvas.canvas.requestRenderAll();
       }
     });
