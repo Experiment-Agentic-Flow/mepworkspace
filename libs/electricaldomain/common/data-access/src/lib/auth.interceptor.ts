@@ -4,17 +4,30 @@ import { Observable, RetryConfig, retry, throwError, timer } from "rxjs";
 import { catchError, switchMap, take, tap, timeout } from 'rxjs/operators';
 import { ElectricalDomainAuthService } from "./auth.services";
 
-export const shouldRetry = (error: HttpErrorResponse, retryCount: number): Observable<number> => {
-  console.log("shouldRetry retryCount", retryCount);
-  console.log("shouldRetry error", error);
+const IDEMPOTENT_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+const TRANSIENT_RETRY_STATUS_CODES = new Set([408, 429, 500, 502, 503, 504]);
+
+export const shouldRetry = (method: string) => (error: HttpErrorResponse, retryCount: number): Observable<number> => {
+  if (error.status === 401) {
+    return throwError(() => error);
+  }
+
+  if (!IDEMPOTENT_METHODS.has(method.toUpperCase())) {
+    return throwError(() => error);
+  }
+
+  if (!TRANSIENT_RETRY_STATUS_CODES.has(error.status)) {
+    return throwError(() => error);
+  }
+
   return timer(retryCount * 1000);
 };
 
-export const retryConfig: RetryConfig = {
+export const buildRetryConfig = (method: string): RetryConfig => ({
   count: 4,
-  delay: shouldRetry,
+  delay: shouldRetry(method),
   resetOnSuccess: false,
-};
+});
 
 @Injectable()
 export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
@@ -25,10 +38,10 @@ export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = this.authService.getAccessToken();
+    const retryConfig = buildRetryConfig(req.method);
     if (token) {
       const authReq = req.clone({ setHeaders: { 'Authorization': `Bearer ${token}` } });
       return next.handle(authReq).pipe(
-        tap((httpEvent) => console.log("HttpEvent", httpEvent)),
         retry(retryConfig),
         catchError((error: HttpErrorResponse) => {
           if (error.status === 401) {
@@ -39,7 +52,6 @@ export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
       );
     } else {
       return next.handle(req).pipe(
-        tap((nullAccessTokenHttpEvent) => console.log("NullAccessToken HttpEvent", nullAccessTokenHttpEvent)),
         retry(retryConfig),
         catchError((error: HttpErrorResponse) => {
           if (error.status === 401) {
