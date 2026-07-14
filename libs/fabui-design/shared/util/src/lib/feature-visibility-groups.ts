@@ -229,7 +229,7 @@ export const FEATURE_VISIBILITY_GROUP_DEFINITIONS: readonly FeatureVisibilityGro
   },
   {
     id: 'workshop-overview',
-    label: 'Workshop Overview',
+    label: 'Shop Overview',
     keys: [
       'workshopOverview',
       'workshopOverviewFilters',

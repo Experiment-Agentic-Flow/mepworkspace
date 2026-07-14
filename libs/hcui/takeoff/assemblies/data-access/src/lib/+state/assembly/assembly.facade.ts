@@ -1,6 +1,6 @@
 import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyItem, SpecializedPreviewAssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
 import * as AssemblyAction from './assembly.actions';
@@ -10,10 +10,14 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 
 @Injectable()
 export class AssemblyFacade {
+  assemblyLength: Signal<number>;
   assemblyCount$: Observable<number>;
   assemblyLength$: Observable<number>;
   assemblyNumberOfRuns: Signal<number>;
-  previewAssemblyItems: Signal<AssemblyItem[]>;
+  assemblyLengthMultiplier: Signal<number>;
+  assemblyLengthAddition: Signal<number>;
+  baseAssemblyLength: Signal<number>;
+  previewAssemblyItems: Signal<SpecializedPreviewAssemblyItem[]>;
   previewTotalPrice: Signal<number>;
   previewTotalLabor: Signal<number>;
   assemblyType: Signal<AssemblyType>;
@@ -46,7 +50,11 @@ export class AssemblyFacade {
   ) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
+    this.assemblyLength = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyNumberOfRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyNumberOfRuns);
+    this.assemblyLengthMultiplier = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyLengthMultiplier);
+    this.assemblyLengthAddition = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyLengthAddition);
+    this.baseAssemblyLength = this.store.selectSignal(AssemblyTakeoffQuery.getBaseAssemblyLength);
     this.assemblyType = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
@@ -125,6 +133,14 @@ export class AssemblyFacade {
 
   numberOfRunsChanged(numberOfRuns: number) {
     this.store.dispatch(AssemblyAction.numberOfRunsChanged({ numberOfRuns }));
+  }
+
+  lengthMultiplierChanged(lengthMultiplier: number) {
+    this.store.dispatch(AssemblyAction.lengthMultiplierChanged({ lengthMultiplier }));
+  }
+
+  lengthAdditionChanged(lengthAddition: number) {
+    this.store.dispatch(AssemblyAction.lengthAdditionChanged({ lengthAddition }));
   }
 
   stageItemAddedToPreview(itemId: string, totalPrice?: number, totalLabor?: number) {

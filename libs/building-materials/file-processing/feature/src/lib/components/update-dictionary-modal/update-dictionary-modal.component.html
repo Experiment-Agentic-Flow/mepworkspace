@@ -118,7 +118,7 @@
             <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
             <dxi-data-grid-column
               dataField="sourceField"
-              caption="Source File Field"
+              headerCellTemplate="sourceFieldHeaderTemplate"
               width="309"
             ></dxi-data-grid-column>
             <dxi-data-grid-column
@@ -140,6 +140,9 @@
               width="310"
             ></dxi-data-grid-column>
 
+            <div *dxTemplate="let cellData of 'sourceFieldHeaderTemplate'">
+              Source File Field <span class="header-count">({{ mappingChangesCount() }})</span>
+            </div>
             <div *dxTemplate="let cellData of 'prevMappingTemplate'">
               @if (cellData.data.previousTargetFields?.length) {
                 @for (mapping of cellData.data.previousTargetFields; track mapping) {
@@ -190,7 +193,8 @@
             <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
             <dxi-data-grid-column
               dataField="targetField"
-              caption="EDMS Target Field"
+              headerCellTemplate="targetFieldRuleHeaderTemplate"
+              cellTemplate="targetFieldRuleTemplate"
               width="208"
             ></dxi-data-grid-column>
             <dxi-data-grid-column
@@ -212,6 +216,15 @@
               width="360"
             ></dxi-data-grid-column>
 
+            <div *dxTemplate="let cellData of 'targetFieldRuleHeaderTemplate'">
+              EDMS Target Field <span class="header-count">({{ calculationChangesCount() }})</span>
+            </div>
+            <div *dxTemplate="let cellData of 'targetFieldRuleTemplate'">
+              <span
+                >{{ cellData.data.targetField
+                }}<span class="required-asterisk">{{ isRequired(cellData.data.targetField) ? '*' : '' }}</span></span
+              >
+            </div>
             <div *dxTemplate="let cellData of 'prevRuleTemplate'">
               @if (cellData.data.previousFormula) {
                 <span class="previous-value-chip">{{ cellData.data.previousFormula }}</span>
@@ -224,9 +237,7 @@
             </div>
             <div *dxTemplate="let cellData of 'newRuleTemplate'">
               @if (cellData.data.newFormula) {
-                <span class="new-value-chip"
-                  >{{ cellData.data.newFormula }}{{ isRequired(cellData.data.targetField) ? '*' : '' }}</span
-                >
+                <span class="new-value-chip">{{ cellData.data.newFormula }}</span>
               } @else {
                 <span>-</span>
               }

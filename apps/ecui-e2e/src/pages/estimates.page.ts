@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Page, type Locator } from '@playwright/test';
+import { type Page, type Locator, expect } from '@playwright/test';
 import { BasePage } from './base.page';
 import { generateRunId } from '../utils/run-id';
 
@@ -39,8 +39,16 @@ export class EstimatesPage extends BasePage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto('/estimates');
+    await this.page.goto(ESTIMATES.path);
     await this.content.waitFor({ state: 'visible' });
+  }
+
+  /**
+   * Assert the authenticated estimates listing page rendered — used as the
+   * post-login smoke check by fixtures and global setup.
+   */
+  async expectListingPage(): Promise<void> {
+    await expect(this.createEstimateButton).toBeVisible();
   }
 
   /**
