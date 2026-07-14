@@ -1091,8 +1091,26 @@ describe('Decoration', () => {
         expect(annotationObject.showDecorations).not.toHaveBeenCalled();
       });
 
-      it('should not attach pointText decoration when showPointText is "never"', () => {
+      it('should attach pointText decoration when showPointText is "never" but the toolbar toggle is showing', () => {
         jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showNever } as CanvasSettings));
+        const annotationObject = {
+          type: AnnotationType.circle,
+          id: 'aid',
+          pointText: 'sample text',
+          showDecorations: jest.fn() as any,
+          updateDecorations: jest.fn() as any,
+        } as FabricLengthTakeoffCircleAnnotation & Decorated;
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawText).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalledWith(annotationObject, expect.anything(), true);
+        expect(annotationObject.showDecorations).toHaveBeenCalled();
+      });
+
+      it('should not attach pointText decoration when the toolbar toggle hides point text', () => {
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showAlways } as CanvasSettings));
+        (sharedGraphicalTakeoffFacade.isPointTextHidden as ReturnType<typeof signal<boolean>>).set(true);
         const annotationObject = {
           type: AnnotationType.circle,
           id: 'aid',
