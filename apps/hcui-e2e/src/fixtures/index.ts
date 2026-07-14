@@ -239,6 +239,12 @@ export type AppFixtures = {
    */
   estimatesApi: Estimates;
   /**
+   * Pre-configured helper that creates a new estimate and immediately seeds
+   * it with a Trade Service line item via API. Use this helper directly in
+   * tests instead of through a custom fixture.
+   */
+  // TODO(HON-38725): wire up `estimateWithTakeoffItemApi` fixture when needed.
+  /**
    * Pre-configured Custom Libraries API client (List Management service)
    * authenticated with the current session's Bearer token.
    *
@@ -1382,7 +1388,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         const needsProvision = !estimateId || !projectId;
         let estimate: Awaited<ReturnType<typeof estimatesApi.getEstimate>> | undefined;
 
-        if (!needsProvision) {
+        if (!needsProvision && estimateId) {
           try {
             estimate = await estimatesApi.getEstimate(estimateId!);
           } catch (err) {
@@ -1419,10 +1425,15 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
+          if (!estimateId) {
+            throw new Error(
+              "[sharedDrawingTakeoffEstimate] Auto-provision returned no estimateId."
+            );
+          }
           estimate = await estimatesApi.getEstimate(estimateId);
         }
 
-        if (!estimate?.id) {
+        if (!estimate?.id || !estimateId || !projectId) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] GET /estimate/${estimateId} returned no ` +
               `usable estimate after auto-provision attempt.`
