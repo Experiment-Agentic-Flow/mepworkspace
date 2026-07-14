@@ -87,10 +87,10 @@ describe('cell-validator.util', () => {
     });
 
     it('should use custom getUnitPrice to resolve unit price from nested data', () => {
-      const validator = createNetPriceRangeValidator({
-        message: messageMock,
-        getUnitPrice: (data: any) => data?.itemProps?.unitPrice,
-      });
+      const validator = createNetPriceRangeValidator(
+        { message: messageMock },
+        (data: any) => data?.itemProps?.unitPrice
+      );
       const rule = { message: '' };
 
       const result = validator({ value: 41, data: { itemProps: { unitPrice: 4 } }, rule } as any);
@@ -101,10 +101,10 @@ describe('cell-validator.util', () => {
     });
 
     it('should skip validation when custom getUnitPrice returns zero', () => {
-      const validator = createNetPriceRangeValidator({
-        message: messageMock,
-        getUnitPrice: (data: any) => data?.itemProps?.unitPrice,
-      });
+      const validator = createNetPriceRangeValidator(
+        { message: messageMock },
+        (data: any) => data?.itemProps?.unitPrice
+      );
 
       const result = validator({ value: 41, data: { itemProps: { unitPrice: 0 } }, rule: { message: '' } } as any);
 

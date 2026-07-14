@@ -195,13 +195,15 @@ export class ItemLibraryGridColumnDefinition {
         }),
         createCustomRule({
           reevaluate: true,
-          validationCallback: createNetPriceRangeValidator({
-            getUnitPrice: (data: any) => data?.itemProps?.unitPrice,
-            message: (args) =>
-              this.translocoService.translate(`${featureScopeName}.columns.netPrice.netPriceDiscountMultiplierRange`, {
-                maxNetPrice: args[0],
-              }),
-          }),
+          validationCallback: createNetPriceRangeValidator(
+            {
+              message: (args) =>
+                this.translocoService.translate(`${featureScopeName}.columns.netPrice.netPriceDiscountMultiplierRange`, {
+                  maxNetPrice: args[0],
+                }),
+            },
+            (data: any) => data?.itemProps?.unitPrice
+          ),
         }),
       ],
       setCellValue: (newData, value, currentRowData) => {
