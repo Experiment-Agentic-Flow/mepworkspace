@@ -29,7 +29,8 @@
     "area": "Gebied",
     "volume": "Volume",
     "cancel": "Annuleren",
-    "confirm": "Bevestigen"
+    "confirm": "Bevestigen",
+    "uniqueNameRequired": "De naam van de aangepaste eigenschap moet uniek zijn"
   },
   "filterDropdown": {
     "selectAll": "Alles selecteren",
