@@ -1,7 +1,6 @@
 import { Injectable, DestroyRef } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { BehaviorSubject, interval, ReplaySubject } from "rxjs";
-import { take } from "rxjs/operators";
 import { ClientAppInfo, WebViewMessage, WebViewService } from "./web-view-service";
 import { MepAuthenticateFacade } from "libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade";
 import { TokenStorageService } from "./token-storage.service";
@@ -87,15 +86,7 @@ export class ElectricalDomainAuthService {
     }
 
     private getMepAuthToken(): string | null {
-        let token = this.tokenStorageService.getToken();
-        if (token == null || token == undefined) {
-            this.mepAuthFacade.token$.pipe(take(1)).subscribe(x => token = x);
-
-            if (token != null && token != undefined) {
-                this.tokenStorageService.setToken(token);
-            }
-        }
-        return token;
+        return this.tokenStorageService.getToken();
     }
 }
 
