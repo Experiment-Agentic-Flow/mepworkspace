@@ -24,15 +24,24 @@ import {
   TextSearchHighlight,
 } from '@hcworkspace/shared/estimating/text-search/model';
 import { TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { EMPTY, Subject, firstValueFrom } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-search-text-popup',
   templateUrl: './search-text-popup.component.html',
   styleUrls: ['./search-text-popup.component.scss'],
   imports: [AngularSvgIconModule, FormsModule, TranslocoModule],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class SearchTextPopupComponent {
   private static readonly EXTRACTION_OVERLAY_MIN_DISPLAY_MS = 4000;

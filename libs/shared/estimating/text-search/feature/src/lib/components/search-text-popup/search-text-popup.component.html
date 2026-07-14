@@ -34,7 +34,7 @@
           <div class="search-text-extraction-overlay">
             <div class="search-text-extraction-message">
               <span class="search-text-extraction-spinner" aria-hidden="true"></span>
-              <span class="search-text-extraction-text">{{ 'sharedGraphicalTakeoffFeature.canvas.analyzingText' | transloco }}</span>
+              <span class="search-text-extraction-text">{{ 'textSearchFeature.scanningText' | transloco }}</span>
             </div>
           </div>
         } @else {
@@ -42,12 +42,12 @@
             @if (isTextSearchInProgress()) {
               <span class="search-result-spinner" aria-hidden="true"></span>
             } @else if (hasSearchBeenPerformed()) {
-              <span class="search-result-count">{{ currentFileSearchResultIndex() }} {{ 'sharedGraphicalTakeoffFeature.canvas.of' | transloco }} {{ allFilesSearchResult() }}</span>
+              <span class="search-result-count">{{ currentFileSearchResultIndex() }} {{ 'textSearchFeature.of' | transloco }} {{ allFilesSearchResult() }}</span>
             }
             <button
               type="button"
               class="search-text-nav-btn"
-              [title]="'sharedGraphicalTakeoffFeature.canvas.previousResult' | transloco"
+              [title]="'textSearchFeature.previousResult' | transloco"
               [disabled]="!hasSearchResults() || isTextSearchInProgress()"
               (click)="navigatePrevious()"
             >
@@ -61,7 +61,7 @@
             <button
               type="button"
               class="search-text-nav-btn"
-              [title]="'sharedGraphicalTakeoffFeature.canvas.nextResult' | transloco"
+              [title]="'textSearchFeature.nextResult' | transloco"
               [disabled]="!hasSearchResults() || isTextSearchInProgress()"
               (click)="navigateNext()"
             >
@@ -81,7 +81,7 @@
               type="button"
               class="search-text-nav-btn search-all-drawings-btn"
               [class.search-all-drawings-btn--active]="isAllDrawingsDropdownOpen()"
-              [title]="'sharedGraphicalTakeoffFeature.canvas.searchAllDrawings' | transloco"
+              [title]="'textSearchFeature.searchAllDrawings' | transloco"
               [disabled]="!hasSearchBeenPerformed() || isTextSearchInProgress()"
               aria-haspopup="menu"
               (click)="handleSearchAllDrawingsClick(); $event.stopPropagation()"
@@ -109,7 +109,7 @@
         id="closeSearchTextContainerBtn"
         type="button"
         class="search-text-close-btn ticons ticons-clear"
-        [attr.data-tooltip]="(isExtractionOverlayVisible() ? 'sharedGraphicalTakeoffFeature.canvas.closeWhileAnalyzing' : 'sharedGraphicalTakeoffFeature.canvas.close') | transloco"
+        [attr.data-tooltip]="(isExtractionOverlayVisible() ? 'textSearchFeature.closeWhileAnalyzing' : 'textSearchFeature.close') | transloco"
         (click)="closeSearchTextContainer(); $event.stopPropagation()"
       >
       </button>
@@ -128,7 +128,7 @@
               #filterInput
               type="text"
               class="search-all-drawings-filter-input"
-              [placeholder]="'sharedGraphicalTakeoffFeature.canvas.filterDrawings' | transloco"
+              [placeholder]="'textSearchFeature.filterDrawings' | transloco"
               [ngModel]="allDrawingsFilter()"
               (ngModelChange)="allDrawingsFilter.set($event)"
               (keydown)="handleDropdownFilterKeydown($event)"
@@ -153,13 +153,13 @@
         }
 
         <div class="search-all-drawings-header">
-          {{ 'sharedGraphicalTakeoffFeature.canvas.resultsOnAllDrawings' | transloco }}
+          {{ 'textSearchFeature.resultsOnAllDrawings' | transloco }}
         </div>
         <ul
           #allDrawingsList
           class="search-all-drawings-list"
           role="menu"
-          [attr.aria-label]="'sharedGraphicalTakeoffFeature.canvas.resultsOnAllDrawings' | transloco"
+          [attr.aria-label]="'textSearchFeature.resultsOnAllDrawings' | transloco"
         >
           @for (result of filteredDrawingsWithResults(); track result.drawing.id) {
             <li
@@ -177,7 +177,7 @@
           } @empty {
             @if (!isAllDrawingsAnalysisInProgress()) {
               <li class="search-all-drawings-no-results">
-                {{ 'sharedGraphicalTakeoffFeature.canvas.noDrawingsFound' | transloco }}
+                {{ 'textSearchFeature.noDrawingsFound' | transloco }}
               </li>
             }
           }

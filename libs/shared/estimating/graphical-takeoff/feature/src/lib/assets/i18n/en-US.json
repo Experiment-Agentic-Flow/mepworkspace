@@ -186,16 +186,6 @@
     "showPointText": "Show Point Text",
     "hidePointText": "Hide Point Text",
     "searchText": "Text search",
-    "close": "Close",
-    "previousResult": "Previous result",
-    "nextResult": "Next result",
-    "searchAllDrawings": "Search all drawings",
-    "resultsOnAllDrawings": "Results on all drawings",
-    "filterDrawings": "Filter drawings",
-    "noDrawingsFound": "No results found. Try adjusting your filter criteria.",
-    "of": "of",
-    "analyzingText": "Analyzing text. Search will be available momentarily...",
-    "closeWhileAnalyzing": "Close text search. Analysis will continue in the background.",
     "toast": {
       "warning": {
         "mustBeSameType": "Merge cannot be completed. Select same annotation type to complete the merge.",
