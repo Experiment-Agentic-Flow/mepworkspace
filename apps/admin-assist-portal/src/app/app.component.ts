@@ -11,8 +11,9 @@ import { ToastMessageFacade } from './+state/toast-message/toast-message.facade'
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import * as env from '../environments/environment';
-import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { TranslocoService } from '@jsverse/transloco';
+import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
 
 validateDevExtremeLicense();
 

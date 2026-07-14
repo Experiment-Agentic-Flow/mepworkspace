@@ -41,6 +41,8 @@ export class Viewer3DService {
 
   private controller?: Fab3DViewerController;
   private element?: Fab3DViewerElement;
+  private visibilityQueue: Array<{ controller: Fab3DViewerController; refs: Fab3DEntityRef[]; visible: boolean }> = [];
+  private visibilityInFlight = false;
   /**
    * Current controller, or undefined between mounts. A BehaviorSubject (not a
    * ReplaySubject) so detach() can clear it — otherwise a re-mounted host would
@@ -116,6 +118,7 @@ export class Viewer3DService {
       // The remote tore down its controller; drop it and go not-ready until the
       // next fab3d:ready (the ready listener stays registered on the element).
       this.logEvent('disposed');
+      this.resetVisibilityQueue();
       this.controller = undefined;
       this.ready$.next(undefined);
       this.store.dispatch(Viewer3DActions.viewerDisposed());
@@ -132,6 +135,7 @@ export class Viewer3DService {
     }
     this.listeners.length = 0;
     this.element = undefined;
+    this.resetVisibilityQueue();
     this.controller = undefined;
     this.ready$.next(undefined);
     if (el) {
@@ -199,7 +203,15 @@ export class Viewer3DService {
     this.send('resetAllColors', [], (c) => c.resetAllColors());
   }
   setVisibility(refs: Fab3DEntityRef[], visible: boolean): void {
-    this.send('setVisibility', [refs, visible], (c) => c.setVisibility(refs, visible));
+    this.logCmd('setVisibility', refs, visible);
+    const controller = this.controller;
+    if (!controller) return;
+
+    this.visibilityQueue.push({ controller, refs, visible });
+    if (!this.visibilityInFlight) {
+      this.visibilityInFlight = true;
+      void this.flushVisibilityQueue();
+    }
   }
   setModelOpacity(modelId: Fab3DModelId, opacity: number): void {
     this.send('setModelOpacity', [modelId, opacity], (c) => c.setModelOpacity(modelId, opacity));
@@ -242,5 +254,34 @@ export class Viewer3DService {
     // Use the standard DOM signature (cast away the contract's typed overloads).
     (this.element as HTMLElement | undefined)?.addEventListener(type, listener);
     this.listeners.push([type, listener]);
+  }
+
+  private async flushVisibilityQueue(): Promise<void> {
+    try {
+      while (this.visibilityQueue.length > 0) {
+        const next = this.visibilityQueue.shift();
+        if (!next) break;
+
+        // If the viewer remounted/replaced controllers, skip stale work.
+        if (next.controller !== this.controller) continue;
+
+        try {
+          await next.controller.setVisibility(next.refs, next.visible);
+        } catch (error) {
+          console.warn('[Viewer3D] command setVisibility failed', error);
+        }
+      }
+    } finally {
+      this.visibilityInFlight = false;
+      if (this.visibilityQueue.length > 0 && this.controller) {
+        this.visibilityInFlight = true;
+        void this.flushVisibilityQueue();
+      }
+    }
+  }
+
+  private resetVisibilityQueue(): void {
+    this.visibilityQueue = [];
+    this.visibilityInFlight = false;
   }
 }

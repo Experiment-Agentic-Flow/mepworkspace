@@ -5,9 +5,9 @@ import { WorkPackageFilter, DueDateRange } from '@hcworkspace/fabui-design/work-
 import { WorkPackagesComponent } from './work-packages.component';
 
 const DASHBOARD_FILTER_MAP: Record<string, WorkPackageFilter> = {
-  notReleased: { statuses: ['Ready'], isReleasedToShop: false },
+  notReleased: { statuses: ['Ready for Fab'], isReleasedToShop: false },
   dueThisWeek: { dueDateRange: 'this-week' as DueDateRange },
-  onHold: { statuses: ['Hold'] },
+  onHold: { isOnHold: true },
   overdue: { dueDateRange: 'overdue' as DueDateRange },
 };
 

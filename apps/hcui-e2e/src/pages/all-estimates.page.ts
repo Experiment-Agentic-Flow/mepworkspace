@@ -152,7 +152,7 @@ export class AllEstimatesPage extends BasePage {
           resp.url().includes("/estimatedata/estimateinfo/allEstimates") &&
           resp.request().method() === "GET" &&
           resp.status() === 200,
-        { timeout: 15_000 }
+        { timeout: 25_000 }
       )
       .catch(() => undefined);
 

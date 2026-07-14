@@ -23,12 +23,43 @@
   width: 50%;
 }
 
-:host ::ng-deep .measure-container {
-  display: flex;
+:host ::ng-deep .header-details-container {
+  display: grid;
   gap: 8px;
 
-  > * {
-    flex: 1;
+  .field-length {
+    grid-area: length;
+  }
+
+  .field-count {
+    grid-area: count;
+  }
+
+  .field-number-of-runs {
+    grid-area: runs;
+  }
+
+  .field-length-multiplier {
+    grid-area: multiplier;
+  }
+
+  .field-length-addition {
+    grid-area: addition;
+  }
+
+  &.accessories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'length count'
+      'runs runs';
+  }
+
+  &.wiring-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'length count'
+      'multiplier runs'
+      'addition addition';
   }
 
   .clear-button {

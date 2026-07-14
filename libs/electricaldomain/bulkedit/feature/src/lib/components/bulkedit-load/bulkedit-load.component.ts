@@ -17,6 +17,7 @@ import { getMaxCableSizeColumn, getMaxCableSizeDisplayText, isMaxCableSizeEditab
 import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
 import { getDesignCurrentColumn, getDesignCurrentValue, getPowerFactorColumn, getThirdHarmonicColumn, getTruePowerColumn, getTruePowerDisplayValue } from './loading/bulkedit-loading-helper';
 import { getInstalledInLocationWhichRequiresAfddColumn, getIs30mARcdRequiredColumn, getIsDomesticLightingColumn, getLengthToFirstFittingColumn, getLoadTypeColumn, getSocketIsForSpecificEquipmentColumn, getSocketNotInDwellingColumn, getSocketUsedByInstructedOrSkilledPersonColumn, getSocketUsedUnderSupervisionColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
+import { showToast } from '../common/helper';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -551,13 +552,6 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       localChanges[LOAD_COLUMNS.description] = newData.description;
     }
 
-    // True Power
-    if (LOAD_COLUMNS.truePower in newData) {
-      // No need to patch the true power using the batchUpdateLoads endpoint
-      // (calling "bulkEditFacade.updateBulkLoadRow" is sufficient)
-      localChanges[LOAD_COLUMNS.truePower] = newData.truePower;
-    }
-
     // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
       this.bulkEditFacade.updateBulkLoadRow(loadId, localChanges);
@@ -712,8 +706,6 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
           // Track other load IDs for truePower batch calculate current (multi-edit)
           if (LOAD_COLUMNS.truePower in newData) {
-            otherLocalChanges[LOAD_COLUMNS.truePower] = newData.truePower;
-
             const otherLoad = this.bulkLoadsSignal().find((l) => l.id === otherKey);
             if (otherLoad?.displayableTruePower?.available) {
               batchCalculateCurrentRequestItems.push(this.buildBatchCalculateCurrentItem(otherKey, newData.truePower, otherLoad));
@@ -904,6 +896,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     if (grid?.hasEditData()) {
       try {
         await grid.saveEditData();
+        // hasEditData() returns true if there are unsaved changes in the grid, which can occur if validation errors prevent the save from completing.
+        if (grid.hasEditData()) {
+          showToast(this.translocoService.translate('bulkedit.common.validation.applyCanceledDueToValidationError'));
+          return;
+        }
         if (this.bulkEditFacade.batchUpdatingLoadsSignal()) {
           await firstValueFrom(
             this.batchUpdating$.pipe(

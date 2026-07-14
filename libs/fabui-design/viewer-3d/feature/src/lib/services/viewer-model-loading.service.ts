@@ -39,6 +39,7 @@ export class ViewerModelLoadingService {
 
   private onAssembliesReadyCallback: (() => void) | null = null;
   private onFinishFocusFlow: (() => void | Promise<void>) | null = null;
+  private preFocusFlowRemap: ((modelId: string) => Promise<void>) | null = null;
   private hasPendingFocusContextFn: () => boolean = () => false;
 
   setAssembliesReadyCallback(cb: () => void): void {
@@ -47,6 +48,10 @@ export class ViewerModelLoadingService {
 
   setFinishFocusFlow(fn: () => void | Promise<void>): void {
     this.onFinishFocusFlow = fn;
+  }
+
+  setPreFocusFlowRemap(fn: (modelId: string) => Promise<void>): void {
+    this.preFocusFlowRemap = fn;
   }
 
   setHasPendingFocusContext(fn: () => boolean): void {
@@ -120,6 +125,18 @@ export class ViewerModelLoadingService {
    */
   async loadAssembliesAndSeed(modelId: string, fileName?: string): Promise<void> {
     if (this.hasPendingFocusContextFn()) {
+      // On a clean start the NgRx store is empty; load WP/assembly data first so
+      // finishFocusFlow can resolve the focused WP from the store.
+      this.assemblyFacade.loadAssemblyData(modelId);
+      this.assemblyFacade.loadWorkPackageData(modelId);
+      await firstValueFrom(
+        this.assemblyFacade.workPackageLoadComplete$().pipe(
+          timeout(4000),
+          catchError(() => of(undefined)),
+        )
+      );
+      this.mergeRegistrySeedForLoadedModel(modelId, fileName);
+      await this.preFocusFlowRemap?.(modelId);
       await this.onFinishFocusFlow?.();
       return;
     }

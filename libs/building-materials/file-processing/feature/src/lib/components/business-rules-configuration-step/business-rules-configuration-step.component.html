@@ -45,13 +45,13 @@
         <div class="source-field-name">{{ cellData.data.targetField }}</div>
         <div class="sample-values">{{ dataTypeLabels[cellData.data.dataType] || cellData.data.dataType }}</div>
       </div>
-      @if (cellData.data.canDelete && !cellData.data.requiresDeleteConfirmation) {
+      @if (!isReadOnly() && cellData.data.canDelete && !cellData.data.requiresDeleteConfirmation) {
         <modus-wc-tooltip content="Remove field" position="top">
           <button class="row-delete-btn" (click)="deleteRow(cellData.data)">
             <modus-wc-icon name="delete" size="xs"></modus-wc-icon>
           </button>
         </modus-wc-tooltip>
-      } @else if (cellData.data.canDelete && cellData.data.requiresDeleteConfirmation) {
+      } @else if (!isReadOnly() && cellData.data.canDelete && cellData.data.requiresDeleteConfirmation) {
         <modus-wc-tooltip content="Remove field" position="top">
           <modus-wc-dropdown-menu
             [attr.data-field]="cellData.data.targetField"
@@ -160,7 +160,7 @@
     </div>
 
     <div *dxTemplate="let cellData of 'formulaCellTemplate'">
-      @if (cellData.data.isPending || cellData.data.needsBusinessRule) {
+      @if (!isReadOnly() && (cellData.data.isPending || cellData.data.needsBusinessRule)) {
         <modus-wc-button color="primary" size="sm" variant="borderless">
           <modus-wc-icon name="add" size="xs"></modus-wc-icon>
           Create New Business Rule
@@ -170,8 +170,8 @@
         </modus-wc-button>
       } @else {
         <div class="formula-readonly-box">
-          <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
           @if (cellData.data.formula) {
+            <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
             <span
               mepTextOverflow
               #formulaOverflow="textOverflow"
@@ -189,6 +189,8 @@
                 <div *dxTemplate="let d of 'content'">{{ cellData.data.formula }}</div>
               </dx-tooltip>
             }
+          } @else {
+            <span class="formula-text formula-empty">No rule configured</span>
           }
         </div>
       }
@@ -198,24 +200,56 @@
       *dxTemplate="let cellData of 'pkCellTemplate'"
       class="pk-cell"
       [class.pk-assigned]="cellData.data.isPrimaryKey"
-      (click)="togglePk(cellData.data.targetField)"
+      [class.pk-disabled]="!cellData.data.canTogglePk || isReadOnly()"
+      (click)="cellData.data.canTogglePk && !isReadOnly() ? togglePk(cellData.data.targetField) : null"
     >
-      <div class="pk-icon-wrapper">
-        <modus-wc-icon name="key" size="xs" class="pk-icon"> </modus-wc-icon>
-      </div>
+      @if (cellData.data.canTogglePk || isReadOnly()) {
+        <div class="pk-icon-wrapper">
+          <modus-wc-icon
+            name="key"
+            size="xs"
+            class="pk-icon"
+            [attr.variant]="cellData.data.isPrimaryKey ? 'solid' : 'outlined'"
+          >
+          </modus-wc-icon>
+        </div>
+      } @else {
+        <modus-wc-tooltip
+          content="This attribute type is not valid for use as a Primary Key"
+          position="top"
+          custom-class="pk-disabled-tooltip"
+        >
+          <div class="pk-icon-wrapper"></div>
+        </modus-wc-tooltip>
+      }
     </div>
   </dx-data-grid>
-  <div class="grid-actions">
-    <mep-target-field-dropdown
-      [options]="availableTargetFields()"
-      [disabled]="addButtonDisabled()"
-      (fieldSelected)="addTargetField($event)"
-    />
-  </div>
+  @if (!isReadOnly()) {
+    <div class="grid-actions">
+      <mep-target-field-dropdown
+        [options]="availableTargetFields()"
+        [disabled]="addButtonDisabled()"
+        (fieldSelected)="addTargetField($event)"
+      />
+    </div>
+  }
 </div>
 
 <mep-update-dictionary-modal
   [changes]="calculationChanges()"
   [targetFields]="targetFields()"
-  (confirm)="onConfirmDictionaryUpdate()">
+  [showStepResetWarning]="isStepCompleted()"
+  (confirm)="onConfirmDictionaryUpdate()"
+>
 </mep-update-dictionary-modal>
+
+<mep-confirmation-modal
+  #leaveConfirmationModal
+  heading="Unsaved Changes"
+  message="You have unsaved changes. Are you sure you want to leave?"
+  confirmButtonText="Leave"
+  cancelButtonText="Stay"
+  confirmButtonColor="danger"
+  (confirmed)="onLeaveConfirmation($event)"
+>
+</mep-confirmation-modal>

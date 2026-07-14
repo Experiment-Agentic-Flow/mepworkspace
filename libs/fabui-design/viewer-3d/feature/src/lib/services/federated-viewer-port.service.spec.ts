@@ -113,6 +113,16 @@ describe('FederatedViewerPortService', () => {
       ]);
     });
 
+    it('prefers runtime entityIds for GUID composites learned from selection reports', () => {
+      facade.selection$.next([
+        { modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] },
+      ]);
+
+      expect(port.toRefs(['m1.trb-g1'])).toEqual([
+        { modelId: 'm1', entityIds: [379] },
+      ]);
+    });
+
     it('flattens selection reports back to GUID composite ids', () => {
       expect(
         port.refsToCompositeIds([
@@ -200,6 +210,9 @@ describe('FederatedViewerPortService', () => {
         { from: 'm1.trb-42', to: 'm1.trb-g2' },
       ]);
       expect(port.resolveLegacyId('m1.trb-379')).toBe('m1.trb-g1');
+      expect(port.toRefs(['m1.trb-g1'])).toEqual([
+        { modelId: 'm1', entityIds: [379] },
+      ]);
     });
 
     it('suppresses later lazy newAliases$ emissions for the seeded pairs', async () => {
