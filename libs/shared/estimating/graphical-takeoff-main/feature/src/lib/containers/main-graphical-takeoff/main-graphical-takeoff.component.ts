@@ -407,7 +407,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
         }
 
         if (shouldCancelRun) {
-          this.canvasManager.cancelRun(null);
+          // Pass `false` (not external) so that `handleCancelRunSuccess` in the takeoff container
+          // treats this the same as an explicit user cancel and closes the takeoff panel.
+          this.canvasManager.cancelRun(false);
         }
 
         if (drawingChanged) {

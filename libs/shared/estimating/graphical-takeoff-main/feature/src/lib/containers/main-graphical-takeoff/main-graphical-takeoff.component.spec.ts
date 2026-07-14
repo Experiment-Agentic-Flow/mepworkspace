@@ -712,7 +712,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         scaleId: 'test-scale-id',
       } as Drawing);
 
-      expect(canvasManager.cancelRun).toHaveBeenCalled();
+      // isExternal must be `false` (not `null`) so `cancelRunSuccess` handlers treat this as a
+      // definitive cancel and close the takeoff panel.
+      expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
     });
 
     it('should not cancel run when scale changed, but no scale was previously set', () => {
@@ -1268,7 +1270,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
       selectedDrawingSubject.next({ id: 'new-drawing-id' } as Drawing);
-      expect(canvasManager.cancelRun).toHaveBeenCalled();
+      // isExternal must be `false` (not `null`) so `cancelRunSuccess` handlers treat this as a
+      // definitive cancel and close the takeoff panel.
+      expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
     });
 
     describe('drawing changed', () => {
