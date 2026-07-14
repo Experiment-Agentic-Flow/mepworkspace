@@ -14,6 +14,10 @@ const getTextSearchState = createSelector(
 );
 const getTextSearchMatches = createSelector(getTextSearchState, (s) => s.matches);
 const getTextSearchStatus = createSelector(getTextSearchState, (s) => s.status);
+const getIsTextExtractionInProgress = createSelector(
+  getTextSearchState,
+  (s) => s.isTextExtractionInProgress
+);
 
 const getAllDrawingsTextSearchState = createSelector(
   getTextSearchFeatureState,
@@ -26,6 +30,7 @@ export const textSearchQuery = {
   getTextSearchState,
   getTextSearchMatches,
   getTextSearchStatus,
+  getIsTextExtractionInProgress,
   getAllDrawingsTextSearchState,
   getAllDrawingsTextSearchCountStatus,
   getAllDrawingsTextSearchCounts,

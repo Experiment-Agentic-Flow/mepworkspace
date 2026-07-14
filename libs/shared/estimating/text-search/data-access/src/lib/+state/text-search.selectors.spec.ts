@@ -6,6 +6,7 @@ describe('textSearchQuery selectors', () => {
     [TEXT_SEARCH_FEATURE_KEY]: {
       textSearch: {
         status: 'success',
+        isTextExtractionInProgress: true,
         drawingId: 'd1',
         query: 'pipe',
         matches: [
@@ -46,6 +47,10 @@ describe('textSearchQuery selectors', () => {
 
   it('getTextSearchStatus should select status', () => {
     expect(textSearchQuery.getTextSearchStatus(state)).toBe('success');
+  });
+
+  it('getIsTextExtractionInProgress should select extraction progress', () => {
+    expect(textSearchQuery.getIsTextExtractionInProgress(state)).toBe(true);
   });
 
   it('getAllDrawingsTextSearchState should select allDrawingsTextSearch slice', () => {
