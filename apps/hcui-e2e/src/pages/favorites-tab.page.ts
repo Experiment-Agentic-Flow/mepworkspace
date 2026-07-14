@@ -21,6 +21,16 @@ import { LibraryTakeoffPanelPage } from "./library-takeoff-panel.page";
  */
 export const FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES = "Trimble Assemblies";
 export const FAVORITES_SOURCE_TRADE_SERVICE = "Trade Service";
+/**
+ * Raw Catalog enum value that COULD appear if a Favourites item was pinned
+ * via a third-party tool or an older API call using `source: "TradeService"`.
+ * Items pinned by the current `addTradeServiceItemById` implementation use
+ * `source: "TopazComponent"` (which the Transloco column factory translates
+ * to `FAVORITES_SOURCE_TRADE_SERVICE`). This fallback is retained so that
+ * `getFirstResultRowSource` remains resilient to legacy data or future
+ * catalog-key changes, but it is not exercised by any current test.
+ */
+const FAVORITES_SOURCE_TRADE_SERVICE_RAW = "TradeService";
 
 /**
  * Discriminator returned by {@link FavoritesTabPage.getFirstResultRowSource}.
@@ -810,7 +820,10 @@ export class FavoritesTabPage extends BasePage {
     if (rawText === FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES) {
       return "TrimbleAssemblies";
     }
-    if (rawText === FAVORITES_SOURCE_TRADE_SERVICE) {
+    if (
+      rawText === FAVORITES_SOURCE_TRADE_SERVICE ||
+      rawText === FAVORITES_SOURCE_TRADE_SERVICE_RAW
+    ) {
       return "TradeService";
     }
     throw new Error(
