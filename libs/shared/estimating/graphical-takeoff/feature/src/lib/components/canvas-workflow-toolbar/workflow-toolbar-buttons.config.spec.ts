@@ -21,12 +21,15 @@ describe('WorkflowToolbarButtonsConfig', () => {
   let annotationLayersApi: AnnotationLayersApi;
   let annotationsApi: AnnotationsApi;
   let autocountApi: AutocountApi;
+  let autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let translocoService: TranslocoService;
 
   beforeEach(() => {
+    autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
+
     annotationLayersApi = MockService(AnnotationLayersApi, {
       toggleManageLayers: jest.fn(),
     });
@@ -40,6 +43,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
 
     autocountApi = MockService(AutocountApi, {
       toggleListingResults: jest.fn(),
+      activeContext: autocountActiveContext,
       get activeContext$() {
         return of({
           type: AutocountContextType.None,
@@ -63,6 +67,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       isDigitalDrawingLoaded$: of(false),
       rightCanvasPanelData: signal(undefined),
+      toggleRightCanvasPanel: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -191,6 +196,49 @@ describe('WorkflowToolbarButtonsConfig', () => {
 
     it('should have correct dataTestId', () => {
       expect(config().annotationDetails.dataTestId).toBe('annotationDetails');
+    });
+  });
+
+  describe('autoCount', () => {
+    it('should toggle listing results when clicked', () => {
+      config().autoCount.onClick();
+
+      expect(autocountApi.toggleListingResults).toHaveBeenCalled();
+    });
+
+    it('should toggle the right panel when clicked during a search', () => {
+      autocountActiveContext.set({ type: AutocountContextType.DrawingPrimarySearch } as AutocountContext);
+
+      config().autoCount.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleRightCanvasPanel).toHaveBeenCalled();
+      expect(autocountApi.toggleListingResults).not.toHaveBeenCalled();
+    });
+
+    [
+      {
+        contextType: AutocountContextType.None,
+        isActive: false,
+        description: 'not be active when autocount is closed',
+      },
+      {
+        contextType: AutocountContextType.ListingResults,
+        isActive: true,
+        description: 'be active when listing results are open',
+      },
+      {
+        contextType: AutocountContextType.DrawingPrimarySearch,
+        isActive: true,
+        description: 'stay active while a new search is being drawn',
+      },
+    ].forEach((data) => {
+      it(`should ${data.description}`, async () => {
+        jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+          of({ type: data.contextType } as AutocountContext)
+        );
+
+        expect(await firstValueFrom(config().autoCount.isActive$)).toBe(data.isActive);
+      });
     });
   });
 
