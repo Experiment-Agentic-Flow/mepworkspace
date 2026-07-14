@@ -246,8 +246,9 @@ export class CustomPropertiesService {
         return from(
           this.psetServiceClient.updatePSet(link, libId, defId, {
             v: response.data.v,
-            // schemaV: response.data.schemaV,
             props: updatedProps,
+            // NOTE: Previously included `schemaV: response.data.schemaV`, but removed due to stale schema version causing aggregation errors.
+            // Server uses current schema, client should not send schemaV.
           })
         );
       }),
