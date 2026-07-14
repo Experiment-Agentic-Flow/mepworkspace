@@ -512,6 +512,28 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
 
+    it('should reselect the active selection group after binding decorations when a group is selected', async () => {
+      (ActiveCanvas.canvas.getObjects as jest.Mock).mockImplementation(() => [{ id: 'someObjectId' }]);
+      ActiveCanvas.activeSelectionGroupId = 'groupId';
+
+      TestBed.inject(CanvasManager);
+
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(utilities.selectObjectsByGroup).toHaveBeenCalledWith('groupId');
+
+      ActiveCanvas.activeSelectionGroupId = null;
+    });
+
+    it('should not reselect a group when there is no active selection group', async () => {
+      (ActiveCanvas.canvas.getObjects as jest.Mock).mockImplementation(() => [{ id: 'someObjectId' }]);
+      ActiveCanvas.activeSelectionGroupId = null;
+
+      TestBed.inject(CanvasManager);
+
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(utilities.selectObjectsByGroup).not.toHaveBeenCalled();
+    });
+
     it('should enable drawing mode on foreground canvas for pen and freehand highlighter', async () => {
       const canvasTool = signal<CanvasTool>(undefined);
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
