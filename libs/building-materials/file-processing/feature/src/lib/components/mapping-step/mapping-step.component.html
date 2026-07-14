@@ -65,67 +65,90 @@
       </div>
       <div *dxTemplate="let cellData of 'targetFieldsCellTemplate'">
         <div class="target-field-cell">
-          <dx-tag-box
-            class="target-multiselect"
-            displayExpr="name"
-            groupTemplate="customGroupTemplate"
-            itemTemplate="customItemTemplate"
-            noDataText="No results found"
-            placeholder="Select target field"
-            tagTemplate="customTagTemplate"
-            valueExpr="name"
-            [grouped]="true"
-            [dataSource]="rowDropdownItemsMap().get(cellData.data.sourceField)"
-            [multiline]="true"
-            [showDropDownButton]="true"
-            [searchEnabled]="true"
-            [showSelectionControls]="false"
-            [value]="cellData.data.targetFields"
-            [dropDownOptions]="{ showScrollbar: 'always' }"
-            (onClosed)="onTagBoxClosed($event)"
-            (onValueChanged)="onTargetFieldsChanged(cellData.data.sourceField, $event.value)"
-          >
-            <div *dxTemplate="let group of 'customGroupTemplate'">
-              @if (group.key) {
-                <span class="tag-box-group-label">{{ group.key }}</span>
-              }
-            </div>
-
-            <div *dxTemplate="let item of 'customItemTemplate'" class="tag-box-item">
-              @if (item.name === IGNORE_TARGET_FIELD.name) {
-                <span class="ignore-field-icon"></span>
-              }
-              <span class="item-name">{{ item.name }}</span>
-              @if (item.required) {
-                <span class="required-asterisk">*</span>
-              }
-              @if (item.confidence) {
-                <span [class]="'confidence-chip ' + getConfidenceClass(item.confidence)">
-                  <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
-                  <span>{{ item.confidence }}%</span>
+          @if (isReadOnly()) {
+            <div class="target-field-readonly">
+              @for (field of cellData.data.targetFields; track field; let isLast = $last) {
+                @let fieldData = getTargetFieldData(cellData.data.sourceField, field);
+                <span class="readonly-field-tag">
+                  @if (field === IGNORE_TARGET_FIELD.name) {
+                    <span class="ignore-field-icon"></span>
+                  }
+                  <span>{{ field }}</span>
+                  @if (fieldData?.required) {
+                    <span class="required-asterisk">*</span>
+                  }
+                  @if (fieldData?.confidence) {
+                    <span [class]="'confidence-chip ' + getConfidenceClass(fieldData.confidence)">
+                      <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
+                      <span>{{ fieldData.confidence }}%</span>
+                    </span>
+                  }
                 </span>
               }
             </div>
+          } @else {
+            <dx-tag-box
+              class="target-multiselect"
+              displayExpr="name"
+              groupTemplate="customGroupTemplate"
+              itemTemplate="customItemTemplate"
+              noDataText="No results found"
+              placeholder="Select target field"
+              tagTemplate="customTagTemplate"
+              valueExpr="name"
+              [grouped]="true"
+              [dataSource]="rowDropdownItemsMap().get(cellData.data.sourceField)"
+              [multiline]="true"
+              [showDropDownButton]="true"
+              [searchEnabled]="true"
+              [showSelectionControls]="false"
+              [value]="cellData.data.targetFields"
+              [dropDownOptions]="{ showScrollbar: 'always' }"
+              (onClosed)="onTagBoxClosed($event)"
+              (onValueChanged)="onTargetFieldsChanged(cellData.data.sourceField, $event.value)"
+            >
+              <div *dxTemplate="let group of 'customGroupTemplate'">
+                @if (group.key) {
+                  <span class="tag-box-group-label">{{ group.key }}</span>
+                }
+              </div>
 
-            <div *dxTemplate="let tag of 'customTagTemplate'" class="dx-tag-content d-flex flex-row">
-              <span>{{ tag.name }}</span>
-              @if (tag.required) {
-                <span class="required-asterisk">*</span>
-              }
-              @if (tag.confidence) {
-                <span [class]="'confidence-chip ' + getConfidenceClass(tag.confidence)">
-                  <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
-                  <span>{{ tag.confidence }}%</span>
-                </span>
-              }
-              <modus-wc-icon
-                class="tag-close-icon"
-                name="close"
-                size="xs"
-                (click)="removeTag(cellData.data.sourceField, tag.name, $event)"
-              ></modus-wc-icon>
-            </div>
-          </dx-tag-box>
+              <div *dxTemplate="let item of 'customItemTemplate'" class="tag-box-item">
+                @if (item.name === IGNORE_TARGET_FIELD.name) {
+                  <span class="ignore-field-icon"></span>
+                }
+                <span class="item-name">{{ item.name }}</span>
+                @if (item.required) {
+                  <span class="required-asterisk">*</span>
+                }
+                @if (item.confidence) {
+                  <span [class]="'confidence-chip ' + getConfidenceClass(item.confidence)">
+                    <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
+                    <span>{{ item.confidence }}%</span>
+                  </span>
+                }
+              </div>
+
+              <div *dxTemplate="let tag of 'customTagTemplate'" class="dx-tag-content d-flex flex-row">
+                <span>{{ tag.name }}</span>
+                @if (tag.required) {
+                  <span class="required-asterisk">*</span>
+                }
+                @if (tag.confidence) {
+                  <span [class]="'confidence-chip ' + getConfidenceClass(tag.confidence)">
+                    <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
+                    <span>{{ tag.confidence }}%</span>
+                  </span>
+                }
+                <modus-wc-icon
+                  class="tag-close-icon"
+                  name="close"
+                  size="xs"
+                  (click)="removeTag(cellData.data.sourceField, tag.name, $event)"
+                ></modus-wc-icon>
+              </div>
+            </dx-tag-box>
+          }
         </div>
       </div>
 

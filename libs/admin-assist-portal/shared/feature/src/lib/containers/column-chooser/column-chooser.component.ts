@@ -1,12 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
-import { SectionModel } from "../../models/section.model";
 import { dxDataGridColumn } from "devextreme/ui/data_grid";
 import { CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
-import { ColumnChooserConfigModel } from "../../models/column-chooser-config.model";
 import { MEPGridComponent } from "@hcworkspace/shared/user-interface/mep-grid";
 import { SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
-import { InfoModal } from "@hcworkspace/admin-assist-portal/shared/data-access";
 import { TranslocoService } from "@jsverse/transloco";
+import { ColumnChooserConfigModel, InfoModal, SectionModel } from "@hcworkspace/admin-assist-portal/shared/model";
 
 @Component({
   selector: 'mep-column-chooser',
