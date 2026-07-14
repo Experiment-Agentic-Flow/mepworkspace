@@ -230,10 +230,14 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
 
   getTargetFieldData(sourceField: string, targetFieldName: string): DropdownItem | null {
     const groups = this.rowDropdownGroupsMap().get(sourceField);
-    if (!groups) return null;
+    if (!groups) {
+      return null;
+    }
     for (const group of groups) {
       const field = group.items.find((item) => item.name === targetFieldName);
-      if (field) return field;
+      if (field) {
+        return field;
+      }
     }
     return null;
   }
