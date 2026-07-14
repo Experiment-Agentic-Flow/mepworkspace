@@ -620,6 +620,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowHeaderFiltering: true,
         width: 140,
         minWidth: 110,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
         calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveCableNeutralDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveCableNeutralDisplayText(rowData)
       },
@@ -1791,38 +1796,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   /**
    * Resolves the display text for the neutral setting.
-   * Dynamically looks up the composite value against cached row options,
-   * falling back to the pre-computed display string from the backend.
    */
   private resolveCableNeutralDisplayText(rowData: any): string {
     if (!rowData?.cableNeutralSettingAvailable) return '';
 
-    const compositeValue = rowData.cableNeutralSettingValue as string | null;
-    if (!compositeValue) return rowData.cableNeutralSettingDisplay ?? '';
-
-    // Try to resolve from cached row options (handles freshly-selected values)
-    const cableId = rowData.id as string;
-    if (cableId) {
-      const neutralOpts = this.bulkEditFacade.rowOptionsSignal()[cableId]?.options?.cableNeutralSetting;
-      if (neutralOpts) {
-        const decoded = this.decodeCableNeutralValue(compositeValue);
-
-        if (decoded.reducedNeutral === ReducedNeutral.Auto) {
-          const autoOpt = neutralOpts.reducedNeutral?.availableOptions?.find((o: any) => o.value === ReducedNeutral.Auto);
-          const autoLabel = autoOpt?.displayValue ?? '';
-          return this.getAutoWithCalculatedSizeLabel(autoLabel, rowData.calculatedNeutralSizeDisplay);
-        }
-
-        if (decoded.reducedNeutral === ReducedNeutral.Double) {
-          const doubleOpt = neutralOpts.reducedNeutral?.availableOptions?.find((o: any) => o.value === ReducedNeutral.Double);
-          if (doubleOpt) return doubleOpt.displayValue ?? '';
-        }
-
-        // Manual size
-        const sizeOpt = neutralOpts.reducedNeutralSizeId?.availableOptions?.find((o: any) => o.value === decoded.reducedNeutralSizeId);
-        if (sizeOpt) return sizeOpt.displayValue ?? '';
-      }
-    }
 
     // Fallback to the pre-computed display text from the backend
     return rowData.cableNeutralSettingDisplay ?? '';
