@@ -1799,9 +1799,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
   private resolveCableNeutralDisplayText(rowData: any): string {
     if (!rowData?.cableNeutralSettingAvailable) return '';
-
-
-    // Fallback to the pre-computed display text from the backend
     return rowData.cableNeutralSettingDisplay ?? '';
   }
 
