@@ -323,18 +323,57 @@ describe('VersionDrawingsLinkComponent', () => {
       ]);
     });
 
-    it('should getDrawingByIndex', () => {
+    it('should advance to the next available drawing after linking the current one', () => {
       createComponent();
-      let drawings = [{ id: '1' }, { id: '2' }, { id: '3' }] as Drawing[];
+      const currentDrawings = [{ id: '1' }, { id: '2' }, { id: '3' }] as Drawing[];
+      const newDrawingSelected = { id: '10', name: 'new', showLinkButton: false } as ExtendedDrawing;
 
-      let drawing = component.getDrawingByIndex(drawings, 0);
-      expect(drawing.id).toBe('1');
+      component.allCurrentDrawings = [...currentDrawings];
+      component.availableCurrentDrawings = [...currentDrawings];
+      component.availableNewDrawings = [newDrawingSelected];
+      component.selectedCurrentDrawing = currentDrawings[1];
+      component.selectedLinkedDrawings = [];
+      component.drawingsSelectedQuantity = '0';
 
-      drawing = component.getDrawingByIndex(drawings, 5);
-      expect(drawing.id).toBe('1');
+      component.addLinkedDrawingItem(currentDrawings[1], newDrawingSelected);
 
-      drawing = component.getDrawingByIndex([], 0);
-      expect(drawing).toBeNull();
+      expect(component.selectedCurrentDrawing).toBe(currentDrawings[2]);
+    });
+
+    it('should advance using the visible title order when the source drawings arrive out of order', () => {
+      createComponent();
+      const currentDrawings = [
+        { id: '4', numberText: 'E4.01', name: 'LEVEL 1 POWER PLAN' },
+        { id: '5', numberText: 'E4.01', name: 'LEVEL 1 POWER PLAN (1)' },
+        { id: '6', numberText: 'E3.03', name: 'LEVEL 3 LIGHTING PLAN' },
+        { id: '1', numberText: 'E0.00', name: 'ELECTRICAL COVER SHEET' },
+        { id: '2', numberText: 'E0.01', name: 'LUMINAIRE SCHEDULES' },
+        { id: '3', numberText: 'E0.02', name: 'EQUIPMENT SCHEDULE & SHORT CIRCUIT CALCULATION' },
+      ] as Drawing[];
+      const newDrawingSelected = { id: '10', name: 'new', showLinkButton: false } as ExtendedDrawing;
+
+      component.selectedDrawings = [...currentDrawings];
+      drawingsFacade.currentActiveDrawings$ = of([]);
+      component.ngOnInit();
+
+      component.availableNewDrawings = [newDrawingSelected];
+      component.selectedCurrentDrawing = currentDrawings[5];
+      component.selectedLinkedDrawings = [];
+      component.drawingsSelectedQuantity = '0';
+
+      component.addLinkedDrawingItem(currentDrawings[5], newDrawingSelected);
+
+      expect(component.selectedCurrentDrawing).toBe(currentDrawings[2]);
+    });
+
+    it('should handle display-order helper edge cases', () => {
+      createComponent();
+
+      expect((component as any).compareDisplayLabels(null, 'A')).toBe(-1);
+      expect((component as any).compareDisplayLabels(null, null)).toBe(0);
+      expect((component as any).compareDisplayLabels('A', null)).toBe(1);
+      expect((component as any).compareDisplayLabels('E1.1 - Alpha', 'E1.1 - Beta')).toBeLessThan(0);
+      expect((component as any).getNextDrawingByDisplayOrder({ id: '1' } as Drawing, [])).toBeNull();
     });
   });
 
