@@ -8,5 +8,5 @@
   "noDrawingsFound": "No results found. Try adjusting your filter criteria.",
   "of": "of",
   "scanningText": "Scanning text. Search will be available momentarily...",
-  "closeWhileAnalyzing": "Close text search. Scanning will continue in the background."
+  "closeWhileScanning": "Close text search. Scanning will continue in the background."
 }
