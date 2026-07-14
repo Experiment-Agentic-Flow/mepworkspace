@@ -83,6 +83,21 @@ const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
   "https://stg-topaz.mepdevelopment.net/assembly";
 
 /**
+ * Default Topaz Discovery API host (Trade Service / BuildingData catalog)
+ * used by the estimates fixture when the active environment JSON does not
+ * specify a `topazDiscoveryApiBaseUrl`.
+ *
+ * Derived from `TRIMBLE_CLOUD_API_URI_FACTORY('stg') + '/topaz/discovery'`
+ * in `libs/shared/platform/tokens.ts:122` —
+ * the factory resolves to `https://cloud.stage.api.trimblecloud.com` for
+ * both `dev` and `stg` (the two share the stage Trimble Cloud instance).
+ * Environments whose Trimble Cloud host differs should set
+ * `topazDiscoveryApiBaseUrl` in their environment JSON to override.
+ */
+export const DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL =
+  "https://cloud.stage.api.trimblecloud.com/topaz/discovery";
+
+/**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
  * Centralised here so the same guard protects both `projectsApi`,
  * `estimatesApi`, and `sharedTakeoffEstimate` — anything that creates,
@@ -229,6 +244,12 @@ export type AppFixtures = {
    * guard.
    */
   estimatesApi: Estimates;
+  /**
+   * Pre-configured helper that creates a new estimate and immediately seeds
+   * it with a Trade Service line item via API. Use this helper directly in
+   * tests instead of through a custom fixture.
+   */
+  // TODO(HON-38725): wire up `estimateWithTakeoffItemApi` fixture when needed.
   /**
    * Pre-configured Custom Libraries API client (List Management service)
    * authenticated with the current session's Bearer token.
@@ -1367,7 +1388,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         const needsProvision = !estimateId || !projectId;
         let estimate: Awaited<ReturnType<typeof estimatesApi.getEstimate>> | undefined;
 
-        if (!needsProvision) {
+        if (!needsProvision && estimateId) {
           try {
             estimate = await estimatesApi.getEstimate(estimateId!);
           } catch (err) {
@@ -1404,10 +1425,15 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
+          if (!estimateId) {
+            throw new Error(
+              "[sharedDrawingTakeoffEstimate] Auto-provision returned no estimateId."
+            );
+          }
           estimate = await estimatesApi.getEstimate(estimateId);
         }
 
-        if (!estimate?.id) {
+        if (!estimate?.id || !estimateId || !projectId) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] GET /estimate/${estimateId} returned no ` +
               `usable estimate after auto-provision attempt.`
