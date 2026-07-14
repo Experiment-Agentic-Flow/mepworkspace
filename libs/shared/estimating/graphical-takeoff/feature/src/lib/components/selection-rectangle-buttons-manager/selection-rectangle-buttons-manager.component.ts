@@ -1,10 +1,9 @@
 import { Component, effect, EventEmitter, input, Output, signal, untracked } from '@angular/core';
-import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SelectionRectangleService, SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Actions, ofType } from '@ngrx/effects';
-import { getAiDesignationsSuccess } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { filter } from 'rxjs';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
@@ -122,7 +121,7 @@ export class SelectionRectangleButtonsManagerComponent {
     });
 
     this.actions$.pipe(
-      ofType(getAiDesignationsSuccess), //Todo: change this to a more generic action see tech debt https://jira.trimble.tools/browse/HON-35344
+      ofType(SharedGraphicalTakeoffActions.selectionRectangleComplete),
       filter(() => this.selectionRectangleInProgress !== null),
       takeUntilDestroyed()
     ).subscribe((action) => {
@@ -141,7 +140,7 @@ export class SelectionRectangleButtonsManagerComponent {
         SelectionRectangleStatus.Success,
         this.selectionRectangleInProgress.id,
         scheduleTitle,
-        action.scheduleId //Todo: change this to item id see tech debt https://jira.trimble.tools/browse/HON-35344
+        action.itemId
       );
     });
 

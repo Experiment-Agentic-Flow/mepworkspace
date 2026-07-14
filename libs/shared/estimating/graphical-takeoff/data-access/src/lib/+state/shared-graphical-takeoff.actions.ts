@@ -96,6 +96,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
       text?: string;
       itemId?: string;
     }>(),
+    'Selection Rectangle Complete': props<{ listName: string; itemId?: string }>(),
     'Highlight Annotation Group On Hover': props<{ id: string }>(),
     'Clear Annotation Group Highlight': emptyProps(),
   },
