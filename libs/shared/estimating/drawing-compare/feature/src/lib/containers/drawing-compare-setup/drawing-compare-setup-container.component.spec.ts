@@ -38,6 +38,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       hideDrawingCompareSidePanel: jest.fn(),
       showDrawingCompareSidePanel: jest.fn(),
       drawingComparePanelVisible: signal<boolean>(false),
+      setActiveOverlay: jest.fn(),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -194,6 +195,17 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       createComponent();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith('drawingCompare');
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should clear the active overlay when leaving the page', () => {
+      createComponent();
+      jest.spyOn(drawingCompareFacade, 'setActiveOverlay');
+
+      component.ngOnDestroy();
+
+      expect(drawingCompareFacade.setActiveOverlay).toHaveBeenCalledWith(null);
     });
   });
 

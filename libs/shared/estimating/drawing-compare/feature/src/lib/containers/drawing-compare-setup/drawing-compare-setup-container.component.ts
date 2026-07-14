@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, effect, EventEmitter, OnDestroy, Output, TemplateRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
@@ -16,7 +16,7 @@ import { filter, take } from 'rxjs/operators';
   styleUrls: ['./drawing-compare-setup-container.component.scss'],
   standalone: false,
 })
-export class DrawingCompareSetupContainerComponent {
+export class DrawingCompareSetupContainerComponent implements OnDestroy {
   @Output() activateDrawingCompareMode = new EventEmitter<any>();
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
@@ -87,6 +87,10 @@ export class DrawingCompareSetupContainerComponent {
         this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(drawingCompareCanvasPanelId);
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.drawingCompareFacade.setActiveOverlay(null);
   }
 
   cancelDrawingCompareDialog() {
