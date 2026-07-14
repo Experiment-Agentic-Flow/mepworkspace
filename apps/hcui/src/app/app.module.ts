@@ -149,7 +149,6 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -194,7 +193,6 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
-import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -273,7 +271,6 @@ const providers: EnvironmentProviders | Provider = [
   { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
   { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
   { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-  { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
   { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
   { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
   { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },

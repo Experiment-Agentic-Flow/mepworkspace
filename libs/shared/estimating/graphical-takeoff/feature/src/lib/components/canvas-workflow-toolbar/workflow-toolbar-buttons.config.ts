@@ -62,6 +62,19 @@ export class WorkflowToolbarButtonsConfig {
   
   readonly autoCount: ToolbarButtonData = {
     ...this.config.autoCount,
+    onClick: () => {
+      const activeContextType = this.autocountApi.activeContext().type;
+
+      if (activeContextType === AutocountContextType.None) {
+        this.autocountApi.toggleListingResults();
+        return;
+      }
+
+      this.sharedGraphicalTakeoffFacade.toggleRightCanvasPanel();
+    },
+    isActive$: this.autocountApi.activeContext$.pipe(
+      map((context) => context?.type != null && context.type !== AutocountContextType.None)
+    ),
     dataProductId: 'autoCountRightToolbarButton',
   };
 
