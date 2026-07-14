@@ -38,7 +38,6 @@ import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-acce
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
@@ -57,10 +56,7 @@ import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '
 import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import {
-  StateService as SharedAnnonationsDataAccessStateServiceInterface,
-  SharedAnnotationsDataAccessModule,
-} from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
@@ -151,7 +147,6 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -196,10 +191,7 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
-import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
@@ -225,6 +217,8 @@ import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
+
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -279,9 +273,7 @@ const providers: EnvironmentProviders | Provider = [
   { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
   { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
   { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-  { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
   { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
-  { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
   { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
   { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
   { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
@@ -374,6 +366,10 @@ const providers: EnvironmentProviders | Provider = [
     provide: NAVIGATION_STATE_SERVICE,
     useExisting: NavigationStateService,
   },
+  { 
+    provide: LOGIN_ORCHESTRATION_SKU, 
+    useValue: 'estimationmepSku' 
+  },
   {
     provide: EstimatesConfig,
     useValue: estimatesConfig,
@@ -390,7 +386,6 @@ const providers: EnvironmentProviders | Provider = [
     provide: MepEmailConfig,
     useValue: mepEmailConfig,
   },
-  { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   OrchestrationFacade,
   MenuConfigFactory,
   { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },

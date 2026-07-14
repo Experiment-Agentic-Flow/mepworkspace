@@ -3,6 +3,7 @@ import { Integration } from "../models/responses/integration.model";
 import { Transition } from "../models/responses/transition.model";
 import { Comment } from "../models/responses/comment.model";
 import { 
+  ClearCache,
   LoadActivities, 
   LoadActivitiesFailure, 
   LoadActivitiesSuccess, 
@@ -160,6 +161,16 @@ describe('Distributor Onboarding Reducer', () => {
     
       expect(newState.integrationDetails).toEqual(mockIntegrationDetails);
     });
+
+    it('should update the integrations array in state if the LoadIntegrationDetailsSuccess action is dispatched', () => {
+      const initial = distributorOnboardingInitialState;
+      initial.integrations = mockIntegrations;
+      const action = new LoadIntegrationDetailsSuccess(mockIntegrationDetails);
+      const newState = distributorOnboardingReducer(initial, action);
+    
+      expect(newState.integrationDetails).toEqual(mockIntegrationDetails);
+      expect(newState.integrations).toEqual(mockIntegrations);
+    });
   
     it('should clear the integration details object in state if the LoadIntegrationDetailsFailure action is dispatched', () => {
       const fake = new FakeState();
@@ -170,5 +181,19 @@ describe('Distributor Onboarding Reducer', () => {
     
       expect(newState.integrationDetails).toEqual(null);
     });
+  });
+
+  it('should clear the state if the ClearCache action is dispatched', () => {
+    const fake = new FakeState();
+    fake.integrationDetails = mockIntegrationDetails;
+    fake.activities = mockActivities;
+    fake.integrations = mockIntegrations;
+  
+    const action = new ClearCache();
+    const newState = distributorOnboardingReducer(fake, action);
+  
+    expect(newState.integrationDetails).toEqual(null);
+    expect(newState.activities).toEqual(null);
+    expect(newState.integrations).toEqual(null);
   });
 });

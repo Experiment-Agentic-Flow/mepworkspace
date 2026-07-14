@@ -16,7 +16,6 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CancelRunData,
-  TextSearchHighlight,
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -43,8 +42,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
-import { AutoBranchingRoutesInfo } from '../..';
-import { FeatureFlags } from '../../../../graphical-takeoff-flags';
+import { AutoBranchingRoutesInfo } from '../framework/auto-branching/auto-branching.manager';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
@@ -86,10 +84,7 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
-  cancelAllSelectionRectangles$ = this.actions$.pipe(
-    ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles)
-  );
-
+  cancelAllSelectionRectangles$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles));
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
 
@@ -221,6 +216,7 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
   readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
+  private readonly lastRightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
 
   readonly showAddEndpointPopup = signal(false);
 
@@ -229,12 +225,6 @@ export class SharedGraphicalTakeoffFacade {
   readonly isSelectingEndpointOnDrawing = signal(false);
   readonly isCreatingEndpointOnDrawing = signal(false);
   readonly startPointsForConnection = signal<string[]>([]);
-
-  readonly isSearchTextVisible = signal<boolean>(false);
-
-  readonly textSearchHighlights = signal<TextSearchHighlight[]>([]);
-
-  readonly activeTextHighlightIndex = signal<number>(-1);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -266,8 +256,8 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.clearAnnotationGroupHighlight());
   }
 
-  drawSearchResults(resultsToDraw: ResultsToDraw) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.drawSearchResults({ resultsToDraw }));
+  drawAndSaveSearchResults(resultsToDraw: ResultsToDraw) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.drawAndSaveSearchResults({ resultsToDraw }));
   }
 
   getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Promise<Count[]> {
@@ -364,6 +354,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   setRightCanvasPanel(rightCanvasPanelData: RightCanvasPanelData) {
+    this.lastRightCanvasPanelData.set(rightCanvasPanelData);
     this.rightCanvasPanelData.update((existingNav) => {
       if (existingNav && existingNav.id !== rightCanvasPanelData.id) {
         existingNav.onClose();
@@ -388,9 +379,19 @@ export class SharedGraphicalTakeoffFacade {
     });
   }
 
-  startTakeoff(takeoff: TakeoffInProgress) {
-    this.closeSearchText();
+  toggleRightCanvasPanel() {
+    if (this.rightCanvasPanelData()) {
+      this.closeRightCanvasPanel();
+      return;
+    }
 
+    const lastRightCanvasPanelData = this.lastRightCanvasPanelData();
+    if (lastRightCanvasPanelData) {
+      this.rightCanvasPanelData.set(lastRightCanvasPanelData);
+    }
+  }
+
+  startTakeoff(takeoff: TakeoffInProgress) {
     // TODO: startTakeoff is currently also used to clear the run (cancel then set the tool again). When we'll
     // have a dedicated clearRun method, clients should use that instead and here we can just call setCanvasTool
     // directly (which would not reset the run if it's the same tool)
@@ -431,7 +432,7 @@ export class SharedGraphicalTakeoffFacade {
 
     if (annotation.groupType === AnnotationGroupType.lengthTakeoff) {
       const branchLengthTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-        FeatureFlags.TruEst_LC_BranchLengthTakeoff
+        'TruEst_LC_BranchLengthTakeoff'
       );
       this.setCanvasTool(
         {
@@ -768,24 +769,8 @@ export class SharedGraphicalTakeoffFacade {
     this.startPointsForConnection.set([]);
   }
 
-  toggleSearchText() {
-    this.isSearchTextVisible.set(!this.isSearchTextVisible());
+  completeAutoTakeoff(): void {
+    this.clearTakeoffInProgress();
   }
 
-  closeSearchText(): void {
-    if (this.isSearchTextVisible()) {
-      this.clearTextSearchHighlights();
-      this.isSearchTextVisible.set(false);
-    }
-  }
-
-  highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {
-    this.textSearchHighlights.set(highlights);
-    this.activeTextHighlightIndex.set(activeIndex);
-  }
-
-  clearTextSearchHighlights(): void {
-    this.textSearchHighlights.set([]);
-    this.activeTextHighlightIndex.set(-1);
-  }
 }

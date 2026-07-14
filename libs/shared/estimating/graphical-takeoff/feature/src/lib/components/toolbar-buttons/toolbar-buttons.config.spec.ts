@@ -8,6 +8,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
@@ -27,6 +28,7 @@ import { ToolbarButtonsConfig } from './toolbar-buttons.config';
 
 describe('ToolbarButtonsConfig', () => {
   let autocountApi: AutocountApi;
+  let autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
   let drawingsApi: DrawingsApi;
   let linkedViewService: LinkedViewService;
   let measurementsApi: MeasurementsApi;
@@ -38,10 +40,14 @@ describe('ToolbarButtonsConfig', () => {
   let detachedWindowService: DetachedWindowService;
   let featureFlagsApi: FeatureFlagsApi;
   let userSettingsApi: UserSettingsApi;
+  let textSearchApiService: TextSearchApiService;
 
   beforeEach(() => {
+    autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
+
     autocountApi = MockService(AutocountApi, {
       toggleListingResults: jest.fn(),
+      activeContext: autocountActiveContext,
       get activeContext$() {
         return of({
           type: AutocountContextType.None,
@@ -65,11 +71,15 @@ describe('ToolbarButtonsConfig', () => {
       areAnnotationsHidden$: EMPTY,
       pointText$: EMPTY,
       pointText: signal(false),
-      isSearchTextVisible: signal(false),
       takeoffEditingDisabled: signal(false),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    textSearchApiService = MockService(TextSearchApiService, {
+      isSearchTextVisible: signal(false),
+      toggleSearchText: jest.fn(),
+    });
 
     stateService = MockService(StateService, {
       keyboardShortcuts$: EMPTY,
@@ -121,6 +131,7 @@ describe('ToolbarButtonsConfig', () => {
         { provide: MeasurementsApi, useValue: measurementsApi },
         { provide: MeasurementsFeatures, useValue: measurementsFeatures },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: TextSearchApiService, useValue: textSearchApiService },
         { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
@@ -810,10 +821,31 @@ describe('ToolbarButtonsConfig', () => {
       expect(autocountApi.toggleListingResults).toHaveBeenCalled();
     });
 
+    it('should toggle the right panel when clicked during a search', () => {
+      autocountActiveContext.set({ type: AutocountContextType.DrawingPrimarySearch } as AutocountContext);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.autoCount.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleRightCanvasPanel).toHaveBeenCalled();
+      expect(autocountApi.toggleListingResults).not.toHaveBeenCalled();
+    });
+
     it('should be active when activeContext is ListingResults', async () => {
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.ListingResults,
+        })
+      );
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeTrue();
+    });
+
+    it('should stay active when activeContext is DrawingPrimarySearch', async () => {
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.DrawingPrimarySearch,
         })
       );
 
@@ -3258,11 +3290,11 @@ describe('ToolbarButtonsConfig', () => {
 
       config.searchText.onClick();
 
-      expect(sharedGraphicalTakeoffFacade.toggleSearchText).toHaveBeenCalledTimes(1);
+      expect(textSearchApiService.toggleSearchText).toHaveBeenCalledTimes(1);
     });
 
     it('should be active when isSearchTextVisible is true', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'isSearchTextVisible').mockReturnValue(true);
+      jest.spyOn(textSearchApiService, 'isSearchTextVisible').mockReturnValue(true);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 
@@ -3270,7 +3302,7 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     it('should not be active when isSearchTextVisible is false', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'isSearchTextVisible').mockReturnValue(false);
+      jest.spyOn(textSearchApiService, 'isSearchTextVisible').mockReturnValue(false);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 

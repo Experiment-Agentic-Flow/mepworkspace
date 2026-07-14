@@ -231,12 +231,11 @@ describe('LoginEffects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
     const effects = TestBed.inject(LoginEffects);
     expect(effects.sessionAcquired$).toBeObservable(
-      hot('(abcde)', {
+      hot('(abcd)', {
         a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
-        d: LayersActions.initializeLayersForest(),
-        e: LayersActions.initializeLayerTemplatesForest(),
+        d: LayersActions.initializeLayerTemplatesForest(),
       })
     );
   });

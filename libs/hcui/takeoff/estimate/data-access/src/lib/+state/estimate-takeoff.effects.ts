@@ -6,7 +6,7 @@ import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model
 import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
+import { ReplaceAssemblyRequest, ReplaceAssemblyResponse } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -238,27 +238,26 @@ export class EstimateTakeoffEffects {
 
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
           estimateId: originalAssembly.estimateId,
-
-          estimateLineItemId: originalAssembly.id, //only to replace the original assembly
-
-          newDescription: selectedAssemblyUpdate.itemDescription, //the new description of the assembly from the replacing assembly
-
-          newItemId: selectedAssemblyUpdate.itemId, //the new item line item id created from the replacing assembly
-
-          catalog: selectedAssemblyUpdate.catalog, //from the replacing assembly
-
-          replaceAll: action.isReplaceAllEnabled,
-
-          components: replaceAssemblyComponents, // create a new model that is the same with AssemblyReplaceComponent from the ELI Service
+          body: {
+            lineItemId: originalAssembly.id,
+            replaceAll: action.isReplaceAllEnabled,
+            replacementAssembly: {
+              description: selectedAssemblyUpdate.itemDescription,
+              itemId: selectedAssemblyUpdate.itemId,
+              catalog: selectedAssemblyUpdate.catalog,
+              assemblyType: selectedAssemblyUpdate.assemblyType,
+              components: replaceAssemblyComponents,
+            },
+          },
         };
 
         return this.estimateItemService.replaceAssembly(replaceAssemblyRequest).pipe(
-          map((response: any) => {
+          map((response: ReplaceAssemblyResponse) => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.replaceAssembly.successReplace')
             );
             return EstimateTakeoffActions.replaceAssemblySuccess({
-              takeoffIds: response.message.assemblyHeaderIds,
+              takeoffIds: response.assemblyHeaderIds,
               newDescription: selectedAssemblyUpdate.itemDescription,
             });
           }),
@@ -317,7 +316,9 @@ export class EstimateTakeoffEffects {
         this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds, action.estimateId).pipe(
           map((lineItemsFromServer) => {
             const selectedItemsFromMemory = this.selectedItemsSignalService.getSelectedItems();
-            const allSelectedItems = selectedItemsFromMemory.concat(lineItemsFromServer);
+            const memoryItemIds = new Set(selectedItemsFromMemory.map((item) => item.id));
+            const newServerItems = lineItemsFromServer.filter((item) => !memoryItemIds.has(item.id));
+            const allSelectedItems = selectedItemsFromMemory.concat(newServerItems);
             this.selectedItemsSignalService.setSelectedItems(allSelectedItems);
             return EstimateTakeoffActions.typicalItemsLoadedSuccess();
           }),
@@ -336,8 +337,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.loadItemsForTypicalDialog),
       map((action) => {
-        const selectedItemsWithoutAnnotation = action.selectedItems.filter((item) => !item.annotationGroupId);
-        this.selectedItemsSignalService.setSelectedItems(selectedItemsWithoutAnnotation);
+        this.selectedItemsSignalService.setSelectedItems(action.selectedItems);
 
         const validAnnotationGroupIds = Array.from(
           new Set(action.selectedItems.filter((item) => item.annotationGroupId).map((item) => item.annotationGroupId))

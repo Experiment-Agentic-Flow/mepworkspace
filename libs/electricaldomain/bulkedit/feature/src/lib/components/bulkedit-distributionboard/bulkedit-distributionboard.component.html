@@ -9,6 +9,9 @@
     <bulkedit-grid
         [gridOptions]="gridOptions()"
         [dataSource]="gridDataSource()"
+          [loading]="gridLoadingMessage()"
+          [locked]="gridLocked()"
+          (onValidationErrorsChanged)="onValidationErrorsChanged($event)"
     ></bulkedit-grid>
      }
       } @loading {
