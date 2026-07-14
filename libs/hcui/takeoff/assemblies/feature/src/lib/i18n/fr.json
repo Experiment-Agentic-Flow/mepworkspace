@@ -26,7 +26,14 @@
       "howMany": "Combien",
       "howOften": "Fréquence",
       "quantity": "Quantité",
-      "price": "Prix"
+      "price": "Prix",
+      "count": "Nombre",
+      "length": "Longueur",
+      "labor": "Main d'œuvre (h)",
+      "lengthMultiplier": "# Conducteurs",
+      "lengthAddition": "Allocation de fil (ft)",
+      "runsToFill": "# runs à remplir",
+      "parallelRuns": "Runs parallèles"
     },
     "gridColumnTooltips": {
       "base": "Valeur de saisie (longueur ou nombre) sur lequel le calcul de la «quantité» sera basé pour chaque article",
