@@ -83,19 +83,13 @@ const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
   "https://stg-topaz.mepdevelopment.net/assembly";
 
 /**
- * Default Topaz Discovery API host (Trade Service / BuildingData catalog)
- * used by the estimates fixture when the active environment JSON does not
- * specify a `topazDiscoveryApiBaseUrl`.
- *
- * Derived from `TRIMBLE_CLOUD_API_URI_FACTORY('stg') + '/topaz/discovery'`
- * in `libs/shared/platform/tokens.ts:122` —
- * the factory resolves to `https://cloud.stage.api.trimblecloud.com` for
- * both `dev` and `stg` (the two share the stage Trimble Cloud instance).
- * Environments whose Trimble Cloud host differs should set
- * `topazDiscoveryApiBaseUrl` in their environment JSON to override.
+ * Default base URL for the Topaz Component Discovery API. Shared by dev, stg,
+ * and local environments — all three point at the same staging Trimble Cloud
+ * origin. Environments that override it set `topazComponentDiscoveryBaseUrl`
+ * in their env JSON.
  */
-export const DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL =
-  "https://cloud.stage.api.trimblecloud.com/topaz/discovery";
+const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL =
+  "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3";
 
 /**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
@@ -925,6 +919,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL;
     assertNonProdHost(topazAssembliesBaseUrl, "favoritesApi (topaz)");
 
+    const topazComponentDiscoveryBaseUrl =
+      envConfig.topazComponentDiscoveryBaseUrl ??
+      DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL;
+    assertNonProdHost(topazComponentDiscoveryBaseUrl, "favoritesApi (topaz component discovery)");
+
     // Region is read from the same `applicationSettings` slice
     // `sharedTakeoffEstimate` reads for the orchestrator payload — the
     // favourites list MUST be tagged with the user's region category
@@ -939,6 +938,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       token,
       apiBaseUrl,
       topazAssembliesBaseUrl,
+      topazComponentDiscoveryBaseUrl,
       userSettings.region
     );
     await use(api);
