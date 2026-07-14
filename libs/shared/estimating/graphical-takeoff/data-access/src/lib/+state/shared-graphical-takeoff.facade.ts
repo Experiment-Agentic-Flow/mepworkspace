@@ -216,6 +216,7 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
   readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
+  private readonly lastRightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
 
   readonly showAddEndpointPopup = signal(false);
 
@@ -353,6 +354,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   setRightCanvasPanel(rightCanvasPanelData: RightCanvasPanelData) {
+    this.lastRightCanvasPanelData.set(rightCanvasPanelData);
     this.rightCanvasPanelData.update((existingNav) => {
       if (existingNav && existingNav.id !== rightCanvasPanelData.id) {
         existingNav.onClose();
@@ -375,6 +377,18 @@ export class SharedGraphicalTakeoffFacade {
       existingNav.onClose();
       return undefined;
     });
+  }
+
+  toggleRightCanvasPanel() {
+    if (this.rightCanvasPanelData()) {
+      this.closeRightCanvasPanel();
+      return;
+    }
+
+    const lastRightCanvasPanelData = this.lastRightCanvasPanelData();
+    if (lastRightCanvasPanelData) {
+      this.rightCanvasPanelData.set(lastRightCanvasPanelData);
+    }
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
