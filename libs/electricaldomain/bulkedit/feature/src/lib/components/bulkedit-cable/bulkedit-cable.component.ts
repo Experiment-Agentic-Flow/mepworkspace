@@ -65,7 +65,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'cpc', 'connectionType',
     'cableNeutralSettingValue', 'length', 'designAllowance', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
-    'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'biccThermalResistivityValue', 'groundThermalResistivityValue',
+    'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'biccThermalResistivity', 'groundThermalResistivity',
     'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup', 'groupingArrangementValue',
     'noOfSupports', 'spacing'] as const;
 
@@ -212,11 +212,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         : null,
       depthOfLayAvailable: cable.displayableInGroundProperties?.depthOfLayAvailable ?? false,
       depthOfLayValidation: cable.displayableInGroundProperties?.depthOfLayValidation ?? null,
-      biccThermalResistivityValue: biccThermalResistivityAvailable
+
+      biccThermalResistivity: biccThermalResistivityAvailable
         ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
         : null,
       biccThermalResistivityAvailable,
-      groundThermalResistivityValue: groundThermalResistivityAvailable
+      biccSoilThermalResistivityValidation: cable.displayableInGroundProperties?.biccSoilThermalResistivityValidation ?? null,
+      groundThermalResistivity: groundThermalResistivityAvailable
         ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
         : null,
       groundThermalResistivityAvailable,
@@ -319,8 +321,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     conduitTrunkingMaterialValue: this.translocoService.translate('bulkedit.cable.columns.conduitTrunkingMaterialValue'),
     depthOfLay: this.translocoService.translate('bulkedit.cable.columns.depthOfLay'),
     soilThermalResistivityGroup: this.translocoService.translate('bulkedit.cable.columns.soilThermalResistivityGroup'),
-    biccThermalResistivityValue: this.translocoService.translate('bulkedit.cable.columns.biccThermalResistivityValue'),
-    groundThermalResistivityValue: this.translocoService.translate('bulkedit.cable.columns.groundThermalResistivityValue'),
+    biccThermalResistivity: this.translocoService.translate('bulkedit.cable.columns.biccThermalResistivity'),
+    groundThermalResistivity: this.translocoService.translate('bulkedit.cable.columns.groundThermalResistivity'),
     isInGroundDisplay: this.translocoService.translate('bulkedit.cable.columns.isInGroundDisplay'),
     temperature: this.translocoService.translate('bulkedit.cable.columns.temperature'),
     earthFaultValue: this.translocoService.translate('bulkedit.cable.columns.earthFaultValue'),
@@ -498,8 +500,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         cssClass: 'group-column-header',
         columns: [
           {
-            dataField: 'biccThermalResistivityValue',
-            caption: this.columnStrings.biccThermalResistivityValue,
+            dataField: 'biccThermalResistivity',
+            caption: this.columnStrings.biccThermalResistivity,
             cssClass: 'column-header',
             allowEditing: true,
             dataType: 'number',
@@ -509,28 +511,19 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             validationRules: [
               {
                 type: 'custom',
-                // Custom validation rule for biccThermalResistivityValue
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
-                  // No validation needed if biccThermalResistivityAvailable is false
                   if (!options.data?.biccThermalResistivityAvailable) {
                     return true;
                   }
-                  
-                  // Validate the input value using the validateNumber function with the provided validation rules
-                  return validateNumber(
-                    options.value,
-                    this.biccThermalResistivityValidation,
-                    this.columnStrings.biccThermalResistivityValue,
-                    options.rule,
-                    this.translocoService
-                  );
+                  const validation = options.data?.biccSoilThermalResistivityValidation as NumberValidation | null;
+                  return validateNumber(options.value, validation, this.columnStrings.biccThermalResistivity, options.rule, this.translocoService);
                 }
               },
             ],
           },
           {
-            dataField: 'groundThermalResistivityValue',
-            caption: this.columnStrings.groundThermalResistivityValue,
+            dataField: 'groundThermalResistivity',
+            caption: this.columnStrings.groundThermalResistivity,
             cssClass: 'column-header',
             allowEditing: true,
             lookup: {
@@ -544,21 +537,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             validationRules: [
               {
                 type: 'custom',
-                // Custom validation rule for groundThermalResistivityValue
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
-                  // No validation needed if groundThermalResistivityAvailable is false
                   if (!options.data?.groundThermalResistivityAvailable) {
                     return true;
                   }
-
-                  // Validate that the value is not empty (undefined, null, or empty string)
+                  
                   if (options.value === undefined || options.value === null || options.value === '') {
-                    // Set a custom error message for the validation rule
                     options.rule.message = this.translocoService.translate('bulkedit.common.validation.required', {
-                      propertyName: this.columnStrings.groundThermalResistivityValue,
+                      propertyName: this.columnStrings.groundThermalResistivity,
                     });
-
-                    // Return false to indicate validation failure
                     return false;
                   }
 
@@ -1167,20 +1154,20 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (event.dataField === 'biccThermalResistivityValue') {
+    if (event.dataField === 'biccThermalResistivity') {
       if (!event.row?.data?.biccThermalResistivityAvailable) {
         event.cancel = true;
         return;
       }
     }
 
-    if (event.dataField === 'groundThermalResistivityValue') {
+    if (event.dataField === 'groundThermalResistivity') {
       if (!event.row?.data?.groundThermalResistivityAvailable) {
         event.cancel = true;
         return;
       }
 
-      const currentSoilValue = event.row?.data?.groundThermalResistivityValue as number | null;
+      const currentSoilValue = event.row?.data?.groundThermalResistivity as number | null;
       const currentSoilDisplayText = this.resolveGroundThermalResistivityDisplayText(event.row?.data);
 
       event.editorOptions = {
@@ -1417,9 +1404,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }
 
     // Soil Thermal Resistivity
-    const editedThermalResistivity = 'biccThermalResistivityValue' in newData
-      ? newData.biccThermalResistivityValue
-      : ('groundThermalResistivityValue' in newData ? newData.groundThermalResistivityValue : undefined);
+    const editedThermalResistivity = 'biccThermalResistivity' in newData
+      ? newData.biccThermalResistivity
+      : ('groundThermalResistivity' in newData ? newData.groundThermalResistivity : undefined);
 
     if (editedThermalResistivity !== undefined) {
       patch.inGroundProperties = { ...patch.inGroundProperties, soilThermalResistivity: editedThermalResistivity };
@@ -1584,10 +1571,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           if ('depthOfLay' in newData && !otherCable.displayableInGroundProperties?.depthOfLayAvailable) continue;
 
           // Skip rows where Soil Thermal Resistivity is not available
-          if ('groundThermalResistivityValue' in newData && !this.isGroundThermalResistivityAvailable(otherCable, otherRowOptions)) continue;
+          if ('groundThermalResistivity' in newData && !this.isGroundThermalResistivityAvailable(otherCable, otherRowOptions)) continue;
 
           // Skip rows where BICC Thermal Resistivity is not available
-          if ('biccThermalResistivityValue' in newData && !this.isBiccThermalResistivityAvailable(otherCable, otherRowOptions)) continue;
+          if ('biccThermalResistivity' in newData && !this.isBiccThermalResistivityAvailable(otherCable, otherRowOptions)) continue;
 
           // Skip rows where Thermal Settings is not available
           if ('temperature' in newData && !otherCable.cableThermalSettingsDisplayName?.available) continue;
@@ -1964,16 +1951,16 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       deratingOverrides: originalCable?.deratingOverrides,
       inGroundProperties: (rowData['depthOfLay'] != null
         || rowData['soilThermalResistivityValue'] != null
-        || rowData['biccThermalResistivityValue'] != null
-        || rowData['groundThermalResistivityValue'] != null)
+        || rowData['biccThermalResistivity'] != null
+        || rowData['groundThermalResistivity'] != null)
         ? {
           ...originalCable?.inGroundProperties,
           // Conditional spread: if rowData['depthOfLay'] is set, spread { depthOfLay } into the object;
           // otherwise "&&"" short-circuits to false and spreading false is a no-op.
           ...(rowData['depthOfLay'] != null && { depthOfLay: rowData['depthOfLay'] }),
-          ...((rowData['biccThermalResistivityValue'] != null || rowData['groundThermalResistivityValue'] != null || rowData['soilThermalResistivityValue'] != null) && {
-            soilThermalResistivity: rowData['biccThermalResistivityValue']
-              ?? rowData['groundThermalResistivityValue']
+          ...((rowData['biccThermalResistivity'] != null || rowData['groundThermalResistivity'] != null || rowData['soilThermalResistivityValue'] != null) && {
+            soilThermalResistivity: rowData['biccThermalResistivity']
+              ?? rowData['groundThermalResistivity']
               ?? rowData['soilThermalResistivityValue']
           }),
         }
@@ -2266,9 +2253,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       localChanges['euroClassificationDisplayValue'] = newData['euroClassification'].displayValue;
     }
 
-    const editedThermalResistivity = 'biccThermalResistivityValue' in newData
-      ? newData['biccThermalResistivityValue']
-      : ('groundThermalResistivityValue' in newData ? newData['groundThermalResistivityValue'] : undefined);
+    const editedThermalResistivity = 'biccThermalResistivity' in newData
+      ? newData['biccThermalResistivity']
+      : ('groundThermalResistivity' in newData ? newData['groundThermalResistivity'] : undefined);
 
     if (editedThermalResistivity !== undefined) {
       localChanges['inGroundProperties'] = {
@@ -2280,16 +2267,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return localChanges;
   }
 
-  //
-  // Soil Thermal Resistivity helpers
-  //
-
-  private readonly biccThermalResistivityValidation: NumberValidation = {
-    minValue: 0.8,
-    minValueInclusive: true,
-    maxValue: 2.5,
-    maxValueInclusive: true,
-  };
+  //#region Soil Thermal Resistivity helpers
 
   private applyThermalResistivityColumnVisibility(columns: BulkEditColumnOptions[]): BulkEditColumnOptions[] {
     return columns.map((column) => {
@@ -2300,7 +2278,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
         // Check if any of the nested columns are thermal resistivity columns
         const isThermalResistivityGroup = nestedColumns.some(
-          (nestedColumn) => nestedColumn.dataField === 'biccThermalResistivityValue' || nestedColumn.dataField === 'groundThermalResistivityValue'
+          (nestedColumn) => nestedColumn.dataField === 'biccThermalResistivity' || nestedColumn.dataField === 'groundThermalResistivity'
         );
 
         // If the group contains thermal resistivity columns, 
@@ -2315,12 +2293,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       }
 
       // If the column is a thermal resistivity column, apply visibility rules
-      if (column.dataField === 'biccThermalResistivityValue') {
+      if (column.dataField === 'biccThermalResistivity') {
         return { ...column, visible: this.showBiccThermalResistivityColumn() };
       }
 
       // If the column is a ground thermal resistivity column, apply visibility rules
-      if (column.dataField === 'groundThermalResistivityValue') {
+      if (column.dataField === 'groundThermalResistivity') {
         return { ...column, visible: this.showGroundThermalResistivityColumn() };
       }
 
@@ -2382,7 +2360,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       return '';
     }
 
-    return rowData.biccThermalResistivityValue ?? '';
+    return rowData.biccThermalResistivity ?? '';
   }
 
   /**
@@ -2393,8 +2371,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       return '';
     }
 
-    return rowData.groundThermalResistivityValue ?? '';
+    return rowData.groundThermalResistivity ?? '';
   }
+
+  //#endregion
 
   //
   // Configuration helpers
