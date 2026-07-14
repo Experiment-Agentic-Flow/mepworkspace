@@ -2129,7 +2129,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
 
@@ -2148,7 +2148,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       const id = 'test-panel';
       facade.setRightCanvasPanel(initialPanelData);
@@ -2167,7 +2167,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       facade.setRightCanvasPanel(initialPanelData);
       const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
@@ -2185,7 +2185,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       const id = 'test-panel-wrong';
       facade.setRightCanvasPanel(initialPanelData);
@@ -2194,6 +2194,30 @@ describe('SharedGraphicalTakeoffFacade', () => {
       facade.closeRightCanvasPanel(id);
 
       expect(facade.rightCanvasPanelData()).toBe(initialPanelData);
+    });
+  });
+
+  describe('toggleRightCanvasPanel()', () => {
+    it('should close the open right canvas panel and restore it on the next toggle', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const initialPanelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: mockOnClose,
+      } as RightCanvasPanelData;
+
+      facade.setRightCanvasPanel(initialPanelData);
+
+      facade.toggleRightCanvasPanel();
+
+      expect(facade.rightCanvasPanelData()).toBeUndefined();
+      expect(mockOnClose).toHaveBeenCalled();
+
+      facade.toggleRightCanvasPanel();
+
+      expect(facade.rightCanvasPanelData()).toEqual(initialPanelData);
     });
   });
 

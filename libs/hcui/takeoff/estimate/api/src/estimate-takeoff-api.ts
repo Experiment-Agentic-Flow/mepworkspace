@@ -15,4 +15,6 @@ export abstract class EstimateTakeoffApi {
   abstract getSelectedItems(): EstimateLineItem[];
   abstract setSelectedItems(items: EstimateLineItem[]): void;
   abstract deleteSelectedItems(deleteItemIds: string[]): void;
+  abstract isLineItemReplaced$: Observable<boolean>;
+  abstract selectedLineItem$: Observable<EstimateLineItem>;
 }

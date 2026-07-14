@@ -117,7 +117,14 @@ export class ClipboardRulesService {
 
   scaleAllowsObjectsPasted(scale: Scale, objects: Array<any>): RuleResult {
     const isIsometricDrawing = scale.scaleType === ScaleType.NoScale;
-    const restrictedGroupTypes = [AnnotationGroupType.pathway, AnnotationGroupType.avoidanceArea];
+    const restrictedGroupTypes = [
+      AnnotationGroupType.avoidanceArea,
+      AnnotationGroupType.circle,
+      AnnotationGroupType.dimension,
+      AnnotationGroupType.pathway,
+      AnnotationGroupType.polygon,
+      AnnotationGroupType.rectangle,
+    ];
     let reason: string;
 
     const canPaste = objects.every((obj) => {
