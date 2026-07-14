@@ -8,4 +8,11 @@ export abstract class ModelsApi {
 
   // Methods
   abstract updateModels(update3DModelRequest: Update3DModelRequest[]): void;
+
+  // SignalR notification handlers — called by the centralized SignalR effects
+  abstract handleDeleteModelsSignalRSuccess(modelIds: string[]): void;
+  abstract handleDeleteModelsSignalRFailure(error: string): void;
+  abstract handleModelConversionSuccess(jobModelId: string): void;
+  abstract handleModelConversionFailure(jobModelId: string): void;
+  abstract updateModelConversionInProgress(percentage: number): void;
 }

@@ -29,7 +29,8 @@
     "area": "Gebied",
     "volume": "Volume",
     "cancel": "Annuleren",
-    "confirm": "Bevestigen"
+    "confirm": "Bevestigen",
+    "uniqueNameRequired": "De naam van de aangepaste eigenschap moet uniek zijn"
   },
   "filterDropdown": {
     "selectAll": "Alles selecteren",
@@ -46,6 +47,7 @@
     "mergePropertiesHeader": "Eigenschappen samenvoegen",
     "description": "Selecteer hieronder de eigenschappen die u wilt samenvoegen. Alleen eigenschappen van overeenkomende typen kunnen worden samengevoegd.",
     "mergedName": "Samengevoegde naam",
+    "propertyNameRequired": "Eigenschapsnaam is vereist",
     "cancel": "Annuleren",
     "merge": "Samenvoegen",
     "propertyTypeLabels": {
