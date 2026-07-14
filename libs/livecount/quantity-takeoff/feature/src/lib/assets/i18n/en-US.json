@@ -1,4 +1,4 @@
-﻿{
+{
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
@@ -43,7 +43,7 @@
     "switchesAndSensors": "Switches and Sensors",
     "tanksAndStorage": "Tanks and Storage",
     "terminalUnit": "Terminal Unit",
-    "trapsAndDrains":"Traps and Drains",
+    "trapsAndDrains": "Traps and Drains",
     "valve": "Valve",
     "wall": "Wall",
     "window": "Window"
@@ -90,7 +90,13 @@
     "warningMessage": "At least one property must be selected"
   },
   "mergeTakeoff": {
-    "toolbarIconDisabledTooltip": "Select two or more takeoff items to merge"
+    "toolbarIconEnabledTooltip": "Merge takeoff items",
+    "toolbarIconDisabledTooltip": "Select two or more takeoff items to merge",
+    "mergeTakeoffHeader": "Merge Takeoff Items",
+    "mergeInto": "Merge into",
+    "description": "Merge the selected takeoff items into an existing, or create a new item.",
+    "cancel": "Cancel",
+    "merge": "Merge"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Delete item(s) or element(s)",
@@ -130,5 +136,9 @@
     "label": "Takeoff Items"
   },
   "varies": "Varies",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "customProperties": {
+    "saveSuccessful": "Custom properties saved successfully",
+    "saveFailed": "Failed to save custom properties"
+  }
 }

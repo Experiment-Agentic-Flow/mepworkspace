@@ -1,4 +1,4 @@
-import { Component, computed, effect, OnDestroy, Signal, TemplateRef, ViewChild } from '@angular/core';
+import { Component, computed, effect, Input, OnDestroy, Signal, TemplateRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -115,8 +115,8 @@ export class AutoCountContainerComponent implements OnDestroy {
     private annotationsFacade: AnnotationsFacade,
     private annotationObjectInfo: AnnotationObjectInfo,
   ) {
-    this.autocountFacade.drawResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
-      this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
+    this.autocountFacade.drawAndSaveSearchResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
+      this.sharedGraphicalTakeoffApi.drawAndSaveSearchResults(action.resultsToDraw);
     });
 
     this.sharedGraphicalTakeoffApi.takeoffInProgress$.pipe(takeUntilDestroyed()).subscribe((takeoffInProgress) => {
@@ -302,6 +302,18 @@ export class AutoCountContainerComponent implements OnDestroy {
             title: this.translocoService.translate('autoCount.panel.autoCount'),
             templateRef: this.rightCanvasPanelTemplate,
             onClose: () => {
+              const activeContextType = this.autocountFacade.activeContext()?.type;
+
+              if (
+                activeContextType === AutocountContextType.DrawingPrimarySearch ||
+                activeContextType === AutocountContextType.DefiningPrimarySearch ||
+                activeContextType === AutocountContextType.DrawingSecondarySearch ||
+                activeContextType === AutocountContextType.DefiningSecondarySearch ||
+                activeContextType === AutocountContextType.DefiningRepeatSearch
+              ) {
+                return;
+              }
+
               this.autocountFacade.resetContext();
             },
           });

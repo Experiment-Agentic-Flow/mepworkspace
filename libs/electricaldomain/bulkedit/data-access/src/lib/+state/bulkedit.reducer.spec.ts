@@ -11,7 +11,7 @@ import {
   DisplayableViewLoad,
 } from './bulkedit.models';
 import { BulkEditState, initialBulkEditState, bulkEditReducer } from './bulkedit.reducer';
-import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombinationEntity, Regulation } from '@hcworkspace/electricaldomain/common/data-access';
 
 describe('BulkEdit Reducer', () => {
   const createBulkEditEntity = (id: string, name = ''): BulkEditEntity => ({
@@ -123,6 +123,7 @@ describe('BulkEdit Reducer', () => {
 
       expect(result.bulkProtectiveDevicesLoaded).toBe(false);
       expect(result.bulkProtectiveDevicesError).toBeNull();
+      expect(result.regulation).toBeNull();
     });
 
     it('should store protective devices and reset modified keys on getBulkProtectiveDevicesSuccess', () => {
@@ -131,10 +132,12 @@ describe('BulkEdit Reducer', () => {
         ...initialBulkEditState,
         modifiedProtectiveDeviceKeys: ['owner-1|loc-1'],
       };
+      const response = { devices, regulation: Regulation.Vde2023 };
 
-      const result = bulkEditReducer(state, BulkEditActions.getBulkProtectiveDevicesSuccess({ devices }));
+      const result = bulkEditReducer(state, BulkEditActions.getBulkProtectiveDevicesSuccess({ response }));
 
-      expect(result.bulkProtectiveDevices).toEqual(devices);
+      expect(result.bulkProtectiveDevices).toEqual(response.devices);
+      expect(result.regulation).toEqual(response.regulation);
       expect(result.bulkProtectiveDevicesLoaded).toBe(true);
       expect(result.modifiedProtectiveDeviceKeys).toEqual([]);
     });
@@ -477,5 +480,145 @@ describe('BulkEdit Reducer', () => {
       expect(result.bulkProtectiveDevices[0].rcdOptions).toEqual(rcdOptions);
       expect(result.bulkProtectiveDevices[0].ocpdOptions).toEqual(ocpdOptions);
       });
+  });
+
+  describe('batchCalculateCurrent actions', () => {
+    const createLoadWithDisplayable = (id: string): DisplayableViewLoad =>
+      ({
+        id,
+        loading: { current: 0 },
+        displayableLoading: { currentIsCalculated: false },
+        displayableTruePower: {
+          calculatedTruePowerValue: 0,
+          calculatedTruePowerDisplayValue: 0,
+        },
+      } as unknown as DisplayableViewLoad);
+
+    it('batchCalculateCurrent should set batchUpdatingLoads and track new load IDs', () => {
+      // Arrange
+      const state: BulkEditState = {
+        ...initialBulkEditState,
+        modifiedLoadIds: ['load-existing'],
+      };
+      const action = BulkEditActions.batchCalculateCurrent({
+        request: {
+          items: [
+            { loadId: 'load-1', truePower: 100, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any },
+            { loadId: 'load-existing', truePower: 50, powerFactor: 0.8, nominalVoltage: 230, connectionType: null as any },
+          ],
+        },
+      });
+
+      // Act
+      const result = bulkEditReducer(state, action);
+
+      // Assert
+      expect(result.batchUpdatingLoads).toBe(true);
+      expect(result.modifiedLoadIds).toContain('load-1');
+      expect(result.modifiedLoadIds).toContain('load-existing');
+      expect(result.modifiedLoadIds.filter((id) => id === 'load-existing').length).toBe(1); // no duplicate
+    });
+
+    it('batchCalculateCurrentSuccess should update loading.current and set currentIsCalculated to true', () => {
+      // Arrange
+      const state: BulkEditState = {
+        ...initialBulkEditState,
+        batchUpdatingLoads: true,
+        bulkLoads: [createLoadWithDisplayable('load-1'), createLoadWithDisplayable('load-2')],
+      };
+      const action = BulkEditActions.batchCalculateCurrentSuccess({
+        response: { results: [{ loadId: 'load-1', currentValue: 10 }] },
+        requestItems: [{ loadId: 'load-1', truePower: 500, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any }],
+      });
+
+      // Act
+      const result = bulkEditReducer(state, action);
+
+      // Assert
+      expect(result.batchUpdatingLoads).toBe(false);
+      expect((result.bulkLoads[0] as any).loading.current).toBe(10);
+      expect((result.bulkLoads[0] as any).displayableLoading.currentIsCalculated).toBe(true);
+    });
+
+    it('batchCalculateCurrentSuccess should update displayableTruePower when pendingItem is found', () => {
+      // Arrange
+      const state: BulkEditState = {
+        ...initialBulkEditState,
+        batchUpdatingLoads: true,
+        bulkLoads: [createLoadWithDisplayable('load-1')],
+      };
+      const action = BulkEditActions.batchCalculateCurrentSuccess({
+        response: { results: [{ loadId: 'load-1', currentValue: 10 }] },
+        requestItems: [{ loadId: 'load-1', truePower: 5, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any }],
+      });
+
+      // Act
+      const result = bulkEditReducer(state, action);
+
+      // Assert
+      expect((result.bulkLoads[0] as any).displayableTruePower.calculatedTruePowerValue).toBe(5);
+      expect((result.bulkLoads[0] as any).displayableTruePower.calculatedTruePowerDisplayValue).toBe(5);
+    });
+
+    it('batchCalculateCurrentSuccess should NOT update displayableTruePower when pendingItem is not found', () => {
+      // Arrange
+      const load = createLoadWithDisplayable('load-1');
+      (load as any).displayableTruePower = { calculatedTruePowerValue: 99, calculatedTruePowerDisplayValue: 99 };
+      const state: BulkEditState = {
+        ...initialBulkEditState,
+        batchUpdatingLoads: true,
+        bulkLoads: [load],
+      };
+      const action = BulkEditActions.batchCalculateCurrentSuccess({
+        response: { results: [{ loadId: 'load-1', currentValue: 10 }] },
+        requestItems: [], // no matching pendingItem
+      });
+
+      // Act
+      const result = bulkEditReducer(state, action);
+
+      // Assert
+      expect((result.bulkLoads[0] as any).displayableTruePower.calculatedTruePowerValue).toBe(99); // unchanged
+      expect((result.bulkLoads[0] as any).displayableTruePower.calculatedTruePowerDisplayValue).toBe(99); // unchanged
+    });
+
+    it('batchCalculateCurrentSuccess should not change loads with no matching result', () => {
+      // Arrange
+      const load = createLoadWithDisplayable('load-unaffected');
+      const state: BulkEditState = {
+        ...initialBulkEditState,
+        batchUpdatingLoads: true,
+        bulkLoads: [load],
+      };
+      const action = BulkEditActions.batchCalculateCurrentSuccess({
+        response: { results: [{ loadId: 'load-other', currentValue: 10 }] },
+        requestItems: [{ loadId: 'load-other', truePower: 5, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any }],
+      });
+
+      // Act
+      const result = bulkEditReducer(state, action);
+
+      // Assert
+      expect(result.bulkLoads[0]).toBe(load); // same reference, not mutated
+    });
+
+    it('batchCalculateCurrentFailure should clear batchUpdatingLoads and store error', () => {
+      // Arrange
+      const state: BulkEditState = {
+        ...initialBulkEditState,
+        batchUpdatingLoads: true,
+      };
+      const action = BulkEditActions.batchCalculateCurrentFailure({
+        error: 'calculation failed',
+        requestItems: [{ loadId: 'load-1', truePower: 5, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any }],
+      });
+
+      // Act
+      const result = bulkEditReducer(state, action);
+
+      // Assert
+      expect(result.batchUpdatingLoads).toBe(false);
+      expect(result.batchUpdateError).toBe('calculation failed');
+    });
   });
 });

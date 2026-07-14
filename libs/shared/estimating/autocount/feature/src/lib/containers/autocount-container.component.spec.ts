@@ -62,7 +62,7 @@ describe('AutoCountContainerComponent', () => {
       activeContext: signal<AutocountContext>({ type: AutocountContextType.None }),
       activeDrawingSearches$: EMPTY,
       activeDrawingSearches: signal([]),
-      drawResults$: EMPTY,
+      drawAndSaveSearchResults$: EMPTY,
       isCountedUpdated$: EMPTY,
       selectedSearchId: signal(undefined),
       selectedSearch: signal(undefined),
@@ -204,16 +204,16 @@ describe('AutoCountContainerComponent', () => {
     });
   });
 
-  describe('drawResults$', () => {
+  describe('drawAndSaveSearchResults$', () => {
     it('should draw results', () => {
       const drawResultsS = new Subject<any>();
-      autocountFacade.drawResults$ = drawResultsS.asObservable();
-      sharedGraphicalTakeoffApi.drawSearchResults = jest.fn().mockName('drawSearchResults');
+      autocountFacade.drawAndSaveSearchResults$ = drawResultsS.asObservable();
+      sharedGraphicalTakeoffApi.drawAndSaveSearchResults = jest.fn().mockName('drawAndSaveSearchResults');
 
       createComponent();
       drawResultsS.next({ resultsToDraw: { searchId: 'searchId' } as ResultsToDraw });
 
-      expect(sharedGraphicalTakeoffApi.drawSearchResults).toHaveBeenCalledWith({
+      expect(sharedGraphicalTakeoffApi.drawAndSaveSearchResults).toHaveBeenCalledWith({
         searchId: 'searchId',
       } as ResultsToDraw);
     });
@@ -544,6 +544,39 @@ describe('AutoCountContainerComponent', () => {
 
         // initialize popup
         expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith('test-png-path', area, 270);
+      });
+    });
+
+    describe.each([
+      AutocountContextType.DrawingPrimarySearch,
+      AutocountContextType.DefiningPrimarySearch,
+    ])('on %s', (contextType) => {
+      it('should keep the autocount search active even when the panel is closed', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext = activeContext;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.ListingResults });
+        activeContext.set({ type: AutocountContextType.ListingResults });
+
+        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
+
+        if (contextType === AutocountContextType.DefiningPrimarySearch) {
+          const area = { source: 'test' } as PatternSearchArea;
+          activeContext$.next({ type: contextType, area });
+          activeContext.set({ type: contextType, area });
+        } else {
+          const context = { type: contextType } as AutocountContext;
+          activeContext$.next(context);
+          activeContext.set(context);
+        }
+
+        onClose();
+
+        expect(autocountFacade.resetContext).not.toHaveBeenCalled();
       });
     });
 

@@ -54,7 +54,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
       ofType(StylesActions.copyCompanyStylesToJobSuccess),
       filter((action) => !!action.stylesMap),
       map((action) => {
-        return LayersActions.bulkUpdateLayerNodesStyles({ stylesMap: action.stylesMap });
+        return LayersActions.bulkUpdateLayerStyles({ stylesMap: action.stylesMap });
       })
     )
   );
@@ -71,7 +71,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
 
   migrateCompanyStylesSuccess$ = createEffect(() =>
     zip(
-      this.actions$.pipe(ofType(LayersActions.bulkUpdateLayerNodesStylesSuccess)),
+      this.actions$.pipe(ofType(LayersActions.bulkUpdateLayerStylesSuccess)),
       this.actions$.pipe(ofType(AnnotationsActions.updateAnnotationStylesSuccess))
     ).pipe(switchMap(() => of(SharedGraphicalTakeoffActions.migrateCompanyStylesSuccess())))
   );
@@ -80,7 +80,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(
         StylesActions.copyCompanyStylesToJobFailure,
-        LayersActions.bulkUpdateLayerNodesStylesFailure,
+        LayersActions.bulkUpdateLayerStylesFailure,
         AnnotationsActions.updateAnnotationStylesFailure
       ),
       map((_) => {

@@ -24,6 +24,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
 @@@Archers                florin_minecuta@trimble.com ana_pantelemon@trimble.com daniel_stutz@trimble.com nolan_brown@trimble.com
+@@@Tron                   stuart_darby@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com marian_stefan@trimble.com
 
 CODEOWNERS                                          @@CoreOwnersGroup
 *                                                   @@IncompleteCodeowners
@@ -37,7 +38,7 @@ apps/building-materials-publications/               @@SoftServe
 apps/csui/                                          @@Atom
 apps/ctui/                                          @@Beethoven
 apps/ecui/                                          @@Atom @@Twine
-apps/ecui-e2e                                       @@Atom @@Twine
+apps/ecui-e2e/                                      @@Atom @@Twine
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fabui/                                         @@Corsa
@@ -59,6 +60,7 @@ apps/materials-gpt/                                 @@Fireflies
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 apps/admin-assist-portal/                           @@ConArtist
+apps/admin-assist-portal-e2e/                       @@ConArtist
 apps/asset-iq-portal/                               @@Archers
 
 automation/                                         @@EstimationQAGroup
@@ -72,6 +74,8 @@ assets/estimation/                                  @@EstimationMepGroup
 libs/admin-assist-portal/                           @@ConArtist
 libs/asset-iq-portal/                               @@Archers
 libs/analytics-portal/data-sharing/                 @@Analytics
+libs/building-materials/                            @@SoftServe
+libs/building-materials-publications/               @@SoftServe
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa
 libs/fabui-design/                                  @@Corsa
@@ -81,8 +85,9 @@ libs/ecui/                                          @@Atom @@Twine
 libs/sxui/                                          @@Blaze
 libs/sxmobile/                                      @@Fireflies
 libs/vendorweb3d/                                   @@Fireflies
+libs/materials-gpt/                                 @@Fireflies
+libs/quick-adds-assistant/                          @@Fireflies
 libs/sysque/                                        @@SysQue
-
 libs/electricaldomain/                              @@Rocket
 libs/fmsconnect/                                    @@A-Team
 
@@ -186,5 +191,7 @@ libs/spdui/                                         @@Atom
 package.json                                        @@CoreDependenciesGroup
 package-lock.json                                   @@CoreDependenciesGroup
 
-AGENTS.md                                           @@CoreDependenciesGroup
-/.github/                                           @@CoreDependenciesGroup
+AGENTS.md                                           @@Tron
+CLAUDE.md                                           @@Tron
+/.github/                                           @@Tron
+/.claude/                                           @@Tron

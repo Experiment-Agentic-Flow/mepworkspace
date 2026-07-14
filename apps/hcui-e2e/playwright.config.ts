@@ -151,21 +151,29 @@ export default defineConfig({
       testIgnore: /est-mep[\\/]/,
     },
 
-    // EstMep tests — each worker drives a fresh Cognito UI login on
-    // first use (see the `loggedInContext` worker fixture in
-    // `src/fixtures/index.ts`) and reuses the resulting BrowserContext
-    // + Page for every test in the worker. We deliberately do NOT set
-    // `storageState` here: the previous `storageState`-replay design
-    // restored cookies + localStorage but lost the in-memory NgRx
-    // state populated by the login bootstrap chain, which the takeoff
-    // route resolver depends on. Keeping the live login context alive
-    // for the worker's lifetime is what the legacy Selenium suite does
-    // and is what makes the dblclick → takeoff navigation reliable.
+    // EstMep tests — each worker uses the `loggedInContext` worker fixture
+    // (see `src/fixtures/index.ts`) which reuses the cached
+    // `.auth/ProjectOwner.json` session when the token is still valid, and
+    // falls back to a full Cognito UI login only when it has expired. The
+    // resulting BrowserContext + Page are kept alive for the worker's
+    // lifetime and reused by every test in the worker, preserving the
+    // in-memory NgRx state that the takeoff route resolver depends on.
+    // We deliberately do NOT set `storageState` here: the project-level
+    // storageState option would create a new context per test (losing the
+    // in-memory NgRx state); session management is handled entirely by the
+    // `loggedInContext` fixture instead.
     {
       name: 'EstMep-ProjectOwner',
       testMatch: /est-mep[\\/].*\.spec\.ts/,
-      testIgnore: /est-mep[\\/].*\.seed\.spec\.ts/,
-      use: {
+      testIgnore: /est-mep[\\/].*\.seed\.spec\.ts/,      // Override the global 30 s timeout for every EstMep test.
+      // The worker-scoped `loggedInContext` fixture performs a full
+      // Cognito UI login (60–120 s) and `sharedDrawingTakeoffEstimate`
+      // may additionally run auto-provisioning API calls. Both phases
+      // count against the FIRST test's timeout in a fresh worker.
+      // 300 s is the safe floor; individual specs that need longer
+      // (e.g. graphical assembly edit/re-takeoff) still call
+      // `test.setTimeout(600_000)` to extend beyond this baseline.
+      timeout: 300_000,      use: {
         ...devices['Desktop Chrome'],
         channel: 'chrome',
         viewport: { width: 1920, height: 1080 },

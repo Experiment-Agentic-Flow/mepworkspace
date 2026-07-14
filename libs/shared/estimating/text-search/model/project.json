@@ -1,0 +1,24 @@
+{
+  "name": "shared-estimating-text-search-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/text-search/model/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:model"],
+  "projectType": "library",
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/text-search/model/**/*.ts",
+          "libs/shared/estimating/text-search/model/**/*.html"
+        ]
+      }
+    }
+  }
+}

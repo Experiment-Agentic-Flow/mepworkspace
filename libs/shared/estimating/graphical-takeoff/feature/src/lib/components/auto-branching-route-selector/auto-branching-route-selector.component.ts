@@ -22,7 +22,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
   imports: [CommonModule, FormsModule, NgSelectModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (pathwaysInfo().length) {
+    @if (routesInfo().length) {
       <div
         [ngStyle]="{
           left: coords().x + 'px',
@@ -32,43 +32,70 @@ import { NgSelectModule } from '@ng-select/ng-select';
       >
         <h6>{{ t('chooseRoute') }}</h6>
 
-        <ng-select
-          [items]="pathwaysInfo()"
-          bindValue="id"
-          bindLabel="description"
-          [clearable]="false"
-          [searchable]="false"
-          [placeholder]="routeType()"
-        >
-          <ng-template ng-option-tmp let-item="item">
-            <label
-              (mouseenter)="onPathwayHover(item.id)"
-              (mouseleave)="onPathwayLeave()"
-              (click)="drawPathwayRoute(item.id)"
-            >
-              {{ item.description }}
-
-              <span>
-                @if (item.length) {
-                  {{ item.length }} {{ uom() }}
-                }
-                <span class="pathway-preview">
-                  <span class="color-circle" [style.background-color]="item.color"></span>
+        @if (pathwayRoutesDataSource().length > 0) {
+          <ng-select
+            [items]="pathwayRoutesDataSource()"
+            bindValue="id"
+            bindLabel="description"
+            [clearable]="false"
+            [searchable]="false"
+            [placeholder]="routeType()"
+          >
+            <ng-template ng-option-tmp let-item="item">
+              <label
+                (mouseenter)="onPathwayHover(item.id)"
+                (mouseleave)="onPathwayLeave()"
+                (click)="drawPathwayRoute(item.id)"
+              >
+                {{ item.description }}
+                <span>
+                  @if (item.length) {
+                    {{ item.length }} {{ uom() }}
+                  }
+                  <span class="pathway-preview">
+                    <span class="color-circle" [style.background-color]="item.color"></span>
+                  </span>
+                  <i class="modus-icons" [class.selected]="item.selected">check</i>
                 </span>
+              </label>
+            </ng-template>
+
+            <ng-template ng-footer-tmp>
+              <hr />
+
+              <h6 class="footerTitle">{{ t('ignorePathways') }}</h6>
+
+              <label (click)="drawOrthogonalRoute()"
+                >{{ t('orthogonalRoute') }}
+                @if (defaultRouteType() === 'orthogonal') {
+                  <i class="modus-icons" [class.selected]="true">check</i>
+                }
+              </label>
+              <label (click)="drawDirectRoute()"
+                >{{ t('directRoute') }}
+                @if (defaultRouteType() === 'direct') {
+                  <i class="modus-icons" [class.selected]="true">check</i>
+                }
+              </label>
+            </ng-template>
+          </ng-select>
+        } @else if (noPathwayRoutesDataSource().length > 0) {
+          <ng-select
+            [items]="noPathwayRoutesDataSource()"
+            bindValue="id"
+            bindLabel="description"
+            [clearable]="false"
+            [searchable]="false"
+            [placeholder]="routeType()"
+          >
+            <ng-template ng-option-tmp let-item="item">
+              <label (click)="drawNoPathwayRoute(item); $event.stopPropagation()">
+                {{ item.description }}
                 <i class="modus-icons" [class.selected]="item.selected">check</i>
-              </span>
-            </label>
-          </ng-template>
-
-          <ng-template ng-footer-tmp>
-            <hr />
-
-            <h6 class="footerTitle">{{ t('ignorePathways') }}</h6>
-
-            <label (click)="drawOrthogonalRoute()">{{ t('orthogonalRoute') }}</label>
-            <label (click)="drawDirectRoute()">{{ t('directRoute') }}</label>
-          </ng-template>
-        </ng-select>
+              </label>
+            </ng-template>
+          </ng-select>
+        }
       </div>
     }
   `,
@@ -87,6 +114,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
   private hideOnOutsideClickListener: { remove: () => void };
 
   readonly autoBranchingRoutesInfo = this.sharedGraphicalTakeoffFacade.autoBranchingRoutesInfo;
+  readonly defaultRouteType = computed(() => this.autoBranchingRoutesInfo()?.defaultRouteType);
   readonly coords = computed(() => this.autoBranchingRoutesInfo()?.pointer);
 
   readonly pathways = computed(() => {
@@ -98,7 +126,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
   });
 
   readonly routeType = computed(() => {
-    const routeType = this.autoBranchingRoutesInfo()?.defaultRouteType;
+    const routeType = this.defaultRouteType();
     switch (routeType) {
       case 'mix':
         return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.multipleRoutes');
@@ -113,46 +141,84 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
   });
 
   private readonly selectedPathwayId = computed(() => {
-    const routeType = this.autoBranchingRoutesInfo()?.defaultRouteType;
+    const routeType = this.defaultRouteType();
     return typeof routeType === 'object' ? routeType.pathwayId : undefined;
   });
 
-  readonly pathwaysInfo = computed(() => {
+  readonly routesInfo = computed(() => {
     try {
-      const firstRoute = this.allRoutes()?.[0];
-      if (!firstRoute) {
+      const firstRoutes = this.allRoutes()?.[0]; // all routes for first selected start point
+      if (!firstRoutes) {
         return [];
       }
 
-      const pathwaysInfo = firstRoute
+      const allRoutesInfo: {
+        id: string | undefined;
+        type: 'pathway' | 'orthogonal' | 'direct';
+        description: string;
+        length: string | undefined;
+        selected: boolean;
+        color: string | undefined;
+      }[] = firstRoutes
         .filter((route) => route.pathwayId)
         .map((route) => {
           const pathway = this.pathways().find((p) => p.id === route.pathwayId);
 
           return {
             id: route.pathwayId,
+            type: 'pathway',
             description: pathway.customDescription,
             length:
               this.allRoutes().length > 1
                 ? undefined
                 : (route.length * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier()).toFixed(2),
-            selected: Boolean(this.selectedPathwayId() && this.selectedPathwayId() === route.pathwayId),
+            selected: Boolean(this.selectedPathwayId() === route.pathwayId),
             color: this.getPathwayColor(route.pathwayId),
           };
         });
 
-      return pathwaysInfo;
+      const defaultRouteType = this.defaultRouteType();
+
+      allRoutesInfo.push({
+        id: undefined,
+        type: 'orthogonal',
+        description: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.autoBranchingRoutes.orthogonalRoute'
+        ),
+        length: undefined,
+        selected: Boolean(defaultRouteType === 'orthogonal'),
+        color: undefined,
+      });
+
+      allRoutesInfo.push({
+        id: undefined,
+        type: 'direct',
+        description: this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.directRoute'),
+        length: undefined,
+        selected: Boolean(defaultRouteType === 'direct'),
+        color: undefined,
+      });
+
+      return allRoutesInfo;
     } catch {
       // known issue: pathways will not be found if changing drawings via keyboard shortcut before this component is hidden
       return [];
     }
   });
 
+  readonly pathwayRoutesDataSource = computed(() => {
+    return this.routesInfo().filter((route) => route.type === 'pathway');
+  });
+
+  readonly noPathwayRoutesDataSource = computed(() => {
+    return this.routesInfo().filter((route) => route.type !== 'pathway');
+  });
+
   readonly uom = computed(() => this.sharedGraphicalTakeoffFacade.loadedDrawing().scale?.drawingUoM?.abbreviation);
 
   constructor() {
     effect(() => {
-      if (this.pathwaysInfo().length) {
+      if (this.routesInfo().length) {
         this.hideOnOutsideClickListener?.remove();
         this.hideOnOutsideClickListener = this.outsideClickService.listenToOutsideClick(
           () => this.elementRef.nativeElement,
@@ -161,7 +227,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
           }
         );
       } else {
-        // if no pathways, we don't show this component (user cannot choose)
+        // if no route, we don't show this component (user cannot choose)
         this.hide();
       }
     });
@@ -173,6 +239,17 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
 
   onPathwayLeave() {
     this.sharedGraphicalTakeoffFacade.clearAnnotationGroupHighlight();
+  }
+
+  drawNoPathwayRoute(selectedRoute: { id: string; type: 'pathway' | 'orthogonal' | 'direct' }) {
+    switch (selectedRoute.type) {
+      case 'orthogonal':
+        this.drawOrthogonalRoute();
+        break;
+      case 'direct':
+        this.drawDirectRoute();
+        break;
+    }
   }
 
   drawPathwayRoute(pathwayId: string) {
@@ -226,7 +303,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
 
   private updateDefaultRouteType(routeType: AutoBranchingRoutesInfo['defaultRouteType']) {
     const current = this.autoBranchingRoutesInfo();
-    if (current) {
+    if (current && current.defaultRouteType !== routeType) {
       this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({ ...current, defaultRouteType: routeType });
     }
   }

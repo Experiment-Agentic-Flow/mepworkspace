@@ -37,6 +37,20 @@
       "options": {
         "lintFilePatterns": ["apps/hcui-e2e/**/*.ts"]
       }
+    },
+    "lint-shared-fixture-guard": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{workspaceRoot}/apps/hcui-e2e",
+        "command": "node ./scripts/run-shared-fixture-guard.cjs"
+      }
+    },
+    "purge-automation-data": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{workspaceRoot}/apps/hcui-e2e",
+        "command": "npx ts-node --project tsconfig.scripts.json scripts/purge-automation-data.ts"
+      }
     }
   }
 }

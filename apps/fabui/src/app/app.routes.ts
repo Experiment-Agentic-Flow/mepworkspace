@@ -1,5 +1,6 @@
 import { Route } from '@angular/router';
 import { provideWorkPackagesState } from '@hcworkspace/fabui/work-packages/data-access';
+import { provideProjectModelsState } from '@hcworkspace/fabui/project-models/data-access';
 import {
   LoginComponent,
   LogoutComponent,
@@ -13,9 +14,13 @@ import { canActivateDetachedBom } from './guards/detached-bom-auth.guard';
 import { canDeactivateDetachedBomStay } from './guards/detached-bom-stay.guard';
 import { canActivateDetachedLoginRedirect } from './guards/detached-login-redirect.guard';
 import { canCaptureReturnUrl } from './guards/return-url.guard';
+import { canActivateAfterSessionValidation } from './guards/session-validation.guard';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 import { modusPreloadResolver } from './module-services/modus-preload.resolver';
+
+const protectedRouteGuards = [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication];
+const protectedRouteGuardsWithoutReturnUrl = [canActivateAfterSessionValidation, canActivateWithValidAuthentication];
 
 export const appRoutes: Route[] = [
   {
@@ -39,7 +44,7 @@ export const appRoutes: Route[] = [
   {
     path: 'customers',
     component: MepCustomerComponent,
-    canActivate: [canActivateWithValidAuthentication],
+    canActivate: protectedRouteGuardsWithoutReturnUrl,
     resolve: { CustomerResolverService },
     data: {
       breadcrumb: { skip: true },
@@ -114,7 +119,7 @@ export const appRoutes: Route[] = [
   {
     path: 'home',
     loadComponent: () => import('@hcworkspace/fabui/home/feature').then((m) => m.HomePageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: protectedRouteGuards,
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -129,7 +134,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects',
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectListPageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: protectedRouteGuards,
     resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
@@ -145,7 +150,7 @@ export const appRoutes: Route[] = [
   {
     path: 'work-packages',
     loadComponent: () => import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackageListPageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: protectedRouteGuards,
     providers: [provideWorkPackagesState()],
     resolve: { modusReady: modusPreloadResolver },
     data: {
@@ -162,7 +167,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/new/wizard',
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectWizardPageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: protectedRouteGuards,
     resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
@@ -178,7 +183,8 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:projectId',
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectDetailsPageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: protectedRouteGuards,
+    providers: [provideWorkPackagesState(), provideProjectModelsState()],
     resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
@@ -194,7 +200,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:projectId/editor',
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectEditorPageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: protectedRouteGuards,
     resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
@@ -210,7 +216,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:projectId/viewer-3d',
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.Viewer3DPageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: protectedRouteGuards,
     resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
@@ -226,7 +232,7 @@ export const appRoutes: Route[] = [
   {
     path: '3Dviewer',
     loadComponent: () => import('@hcworkspace/fabui/viewer3D/feature').then((m) => m.Viewer3DComponentContainer),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: protectedRouteGuards,
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -263,7 +269,7 @@ export const appRoutes: Route[] = [
   {
     path: 'settings',
     loadComponent: () => import('@hcworkspace/fabui/settings/feature').then((m) => m.SettingsPageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: protectedRouteGuards,
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,

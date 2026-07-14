@@ -119,12 +119,12 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  drawSearchResults$ = createEffect(
+  drawAndSaveSearchResults$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.drawSearchResults),
+        ofType(SharedGraphicalTakeoffActions.drawAndSaveSearchResults),
         map(({ resultsToDraw }) => {
-          this.canvasManager.drawSearchResults(resultsToDraw);
+          this.canvasManager.drawAndSaveSearchResults(resultsToDraw);
         })
       ),
     { dispatch: false }

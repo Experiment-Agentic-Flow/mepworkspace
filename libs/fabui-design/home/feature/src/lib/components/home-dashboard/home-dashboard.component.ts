@@ -16,10 +16,10 @@ import { ActiveWorkPackagesSectionComponent } from '../active-work-packages-sect
 import { IssuesSectionComponent } from '../issues-section/issues-section.component';
 
 const METRIC_STATUS_MAP: Record<string, string[]> = {
-  notReleased: ['Ready'],
-  dueThisWeek: ['Ready', 'In Progress', 'At Risk'],
-  onHold: ['Hold'],
-  overdue: ['Ready', 'In Progress', 'At Risk'],
+  notReleased: ['Ready for Fab'],
+  dueThisWeek: ['Ready for Fab', 'Released to Shop', 'In Progress'],
+  onHold: [],
+  overdue: ['Ready for Fab', 'Released to Shop', 'In Progress'],
 };
 
 @Component({
@@ -77,6 +77,8 @@ export class HomeDashboardComponent implements OnInit {
       return;
     }
     const parent = this.dashboardService.resolveWpFocusParent(wp.projectId);
-    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, parent, this.router, this.toastService);
+    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, parent, this.router, this.toastService, {
+      commands: ['/home'],
+    });
   }
 }
