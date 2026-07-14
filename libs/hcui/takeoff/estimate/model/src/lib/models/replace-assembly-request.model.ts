@@ -1,18 +1,21 @@
-import { NewAssemblyComponent } from "@hcworkspace/hcui/takeoff/assemblies/model";
+import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 export interface ReplaceAssemblyRequest {
   estimateId: string;
+  body: ReplaceAssemblyBody;
+}
 
-  estimateLineItemId: string; //only to replace the original assembly
-  
-  newDescription: string; //the new description of the assembly from the replacing assembly
-
-  newItemId: string; //the new item line item id created from the replacing assembly
-
-  catalog: string; //from the replacing assembly
-
+export interface ReplaceAssemblyBody {
+  lineItemId: string;
   replaceAll: boolean;
+  replacementAssembly: ReplacementAssembly;
+}
 
-  components: NewAssemblyComponent[]; // a model that is the same with AssemblyReplaceComponent from the ELI Service 
-  
+export interface ReplacementAssembly {
+  description: string;
+  itemId: string;
+  catalog: Catalog;
+  assemblyType: AssemblyType;
+  components: NewAssemblyComponent[];
 }

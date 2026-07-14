@@ -622,6 +622,38 @@ describe('Assemblies Reducer', () => {
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ]);
     });
+
+    it('should remove schedule from aiSchedulesPending and close preview panel when listId is null', () => {
+      initialState.aiSchedulesPending = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+      initialState.loadedSchedules = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+      ];
+      initialState.showAISchedulesPreviewPanel = true;
+
+      const action = SchedulesActions.createAiDesignationsSuccess({ drawingId: 'drawing-456', description: 'Schedule 9', listId: null });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedulesPending.length).toBe(1);
+      expect(result.aiSchedulesPending).toEqual([{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' }]);
+      expect(result.aiSchedulesCreated.length).toBe(0);
+      expect(result.loadedSchedules.length).toBe(1);
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+    });
+
+    it('should return state unchanged when listId is null and schedule is not found in pending', () => {
+      initialState.aiSchedulesPending = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+      ];
+      initialState.showAISchedulesPreviewPanel = true;
+
+      const action = SchedulesActions.createAiDesignationsSuccess({ drawingId: 'drawing-456', description: 'Schedule 99', listId: null });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result).toEqual(initialState);
+    });
   });
   
   describe('createAiDesignationsFailed', () => {

@@ -33,14 +33,8 @@ export class BulkEditFilterProviderService {
   */
   constructor() {
     this.route.queryParams.subscribe((params) => {
-      if (params['waitForFilter'] === 'true') {
-        this.shouldWaitForFilter = true;
-        this.bulkEditFacade.waitForFilter();
-        this.subscribeToFilterProvider();
-      } else {
-        this.shouldWaitForFilter = false; // Refresh the flag in case the query params change
-      }
-    });    
+      this.shouldWaitForFilter = params['waitForFilter'] === 'true';
+    });  
   }
 
   /**
@@ -49,8 +43,11 @@ export class BulkEditFilterProviderService {
    * @returns 
    */
   requestFilter(discriminator: string) {
-    if(!this.shouldWaitForFilter) { return; }
+    if (!this.shouldWaitForFilter) { return; }
+    // Reset the behavior subject for a new session(this.navigationService.shouldLoadFresh() in bulkedit-protectivedevice.component.ts signifies a new session)
+    this.filterBehaviorSubject.next(undefined);
     this.bulkEditFacade.waitForFilter();
+    this.subscribeToFilterProvider();
     this.webViewService.postMessage({ type: 'getfilter', data: discriminator });
   }
 
@@ -66,7 +63,8 @@ export class BulkEditFilterProviderService {
         return;
       }
       this.bulkEditFacade.waitForFilterCompleted();
-      this.filterBehaviorSubject.next(message.data); 
+      this.filterBehaviorSubject.next(message.data);
     });
   }
 }
+

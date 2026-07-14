@@ -400,6 +400,8 @@ export class AssemblyTakeoffEffects {
         AssemblyAction.stageCountChanged,
         AssemblyAction.stageLengthChanged,
         AssemblyAction.numberOfRunsChanged,
+        AssemblyAction.lengthMultiplierChanged,
+        AssemblyAction.lengthAdditionChanged,
         AssemblyAction.specializedStageItemDetailsLoaded,
         AssemblyItemAction.addedStageItemDetailsLoaded,
         AssemblyItemAction.assemblyItemHowManyChanged,

@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { ShopStructureService, WorkPackagesService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackagesFilterPanelContentComponent } from './work-packages-filter-panel-content.component';
 
@@ -8,8 +8,17 @@ describe('WorkPackagesFilterPanelContentComponent', () => {
   let fixture: ComponentFixture<WorkPackagesFilterPanelContentComponent>;
   let component: WorkPackagesFilterPanelContentComponent;
 
+  const workPackagesSignal = signal([]);
   const workPackagesServiceMock = {
-    workPackages: signal([]),
+    workPackages: workPackagesSignal,
+    workPackagesForList: computed(() => workPackagesSignal().filter((wp) => !wp.isSplit)),
+    workPackagesForBoard: computed(() => {
+      const packages = workPackagesSignal();
+      const splitOriginalIds = new Set(
+        packages.filter((wp) => wp.isSplit && wp.splitFromId).map((wp) => wp.splitFromId as string)
+      );
+      return packages.filter((wp) => !splitOriginalIds.has(wp.id));
+    }),
   };
 
   const shopStructureMock = {
