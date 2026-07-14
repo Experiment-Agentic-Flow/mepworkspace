@@ -246,7 +246,7 @@ export class CustomPropertiesService {
         return from(
           this.psetServiceClient.updatePSet(link, libId, defId, {
             v: response.data.v,
-            schemaV: response.data.schemaV,
+            // schemaV: response.data.schemaV,
             props: updatedProps,
           })
         );

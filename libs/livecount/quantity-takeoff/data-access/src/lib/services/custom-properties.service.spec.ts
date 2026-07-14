@@ -7,6 +7,7 @@ import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PsetServiceClient } from './pset-service.client';
 import { CustomPropertiesService } from './custom-properties.service';
+import { firstValueFrom } from 'rxjs';
 
 describe('CustomPropertiesService', () => {
   let service: CustomPropertiesService;
@@ -444,31 +445,106 @@ describe('CustomPropertiesService', () => {
       // Assert
       expect(psetServiceClient.listPSetsByDefinition).toHaveBeenCalledWith('lib:project-123', 'def:estimate-456');
     });
-  });
 
-  describe('patchCustomPropertyData', () => {
-    it('should get existing PSet and update with new property value', (done) => {
+    it('should rethrow non-404 errors from listPSetsByDefinition', (done) => {
       // Arrange
-      const getPSetResponse = {
-        data: { v: 3, schemaV: 1, props: { 'cp-001': 'old-value' } },
-      };
-      const updatePSetResponse = { data: {} };
-      psetServiceClient.getPSet = jest.fn().mockResolvedValue(getPSetResponse);
-      psetServiceClient.updatePSet = jest.fn().mockResolvedValue(updatePSetResponse);
+      const serverError = { response: { status: 500 } };
+      psetServiceClient.listPSetsByDefinition = jest.fn().mockRejectedValue(serverError);
 
       // Act
-      service.patchCustomPropertyData('elem-001', 'cp-001', 'new-value').subscribe((result) => {
-        expect(result).toBe(true);
-        expect(psetServiceClient.getPSet).toHaveBeenCalledWith(
-          'frn:object:elem-001', 'lib:project-123', 'def:estimate-456'
-        );
-        expect(psetServiceClient.updatePSet).toHaveBeenCalledWith(
-          'frn:object:elem-001', 'lib:project-123', 'def:estimate-456',
-          { v: 3, schemaV: 1, props: { 'cp-001': 'new-value' } }
-        );
+      service.getAllCustomPropertyValuesByEstimate().subscribe({
+        next: () => fail('expected error'),
+        error: (err) => {
+          // Assert - error is rethrown
+          expect(err).toEqual(serverError);
+          done();
+        },
+      });
+    });
+
+    it('should handle null items in first page response', (done) => {
+      // Arrange
+      const response = {
+        data: { items: null },
+        hasNextPage: () => false,
+      };
+      psetServiceClient.listPSetsByDefinition = jest.fn().mockResolvedValue(response);
+
+      // Act
+      service.getAllCustomPropertyValuesByEstimate().subscribe((result) => {
+        expect(result).toEqual([]);
         done();
       });
     });
+
+    it('should handle null items in subsequent pages during pagination', (done) => {
+      // Arrange
+      const page2Response = {
+        data: { items: null },
+        hasNextPage: () => false,
+      };
+      const page1Response = {
+        data: { items: [{ link: 'frn:object:elem-001', props: { 'cp-001': 10 } }] },
+        hasNextPage: () => true,
+        nextPage: jest.fn().mockResolvedValue(page2Response),
+      };
+      psetServiceClient.listPSetsByDefinition = jest.fn().mockResolvedValue(page1Response);
+
+      // Act
+      service.getAllCustomPropertyValuesByEstimate().subscribe((result) => {
+        expect(result).toHaveLength(1);
+        expect(result[0].elementId).toBe('elem-001');
+        done();
+      });
+    });
+  });
+
+  describe('extractElementIdFromLink', () => {
+    it('should extract element ID when link starts with frn:object: prefix', () => {
+      // Act
+      const result = (service as any).extractElementIdFromLink('frn:object:elem-12345');
+
+      // Assert
+      expect(result).toBe('elem-12345');
+    });
+
+    it('should return link unchanged when prefix not found', () => {
+      // Arrange
+      const link = 'some-other-link-format';
+
+      // Act
+      const result = (service as any).extractElementIdFromLink(link);
+
+      // Assert
+      expect(result).toBe('some-other-link-format');
+    });
+  });
+
+  describe('patchCustomPropertyData', () => {
+    it('should get existing PSet and update with new property value', async () => {
+  // Arrange
+  const getPSetResponse = {
+    data: { v: 3, schemaV: 1, props: { 'cp-001': 'old-value' } },
+  };
+  const updatePSetResponse = { data: {} };
+  psetServiceClient.getPSet = jest.fn().mockResolvedValue(getPSetResponse);
+  psetServiceClient.updatePSet = jest.fn().mockResolvedValue(updatePSetResponse);
+
+  // Act
+  const result = await firstValueFrom(
+    service.patchCustomPropertyData('elem-001', 'cp-001', 'new-value')
+  );
+
+  // Assert
+  expect(result).toBe(true);
+  expect(psetServiceClient.getPSet).toHaveBeenCalledWith(
+    'frn:object:elem-001', 'lib:project-123', 'def:estimate-456'
+  );
+  expect(psetServiceClient.updatePSet).toHaveBeenCalledWith(
+    'frn:object:elem-001', 'lib:project-123', 'def:estimate-456',
+    { v: 3, props: { 'cp-001': 'new-value' } }
+  );
+});
 
     it('should preserve existing properties when updating a single property', (done) => {
       // Arrange

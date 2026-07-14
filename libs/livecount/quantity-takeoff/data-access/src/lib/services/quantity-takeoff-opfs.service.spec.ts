@@ -33,6 +33,7 @@ describe('QuantityTakeoffOPFSService', () => {
   let estimatesApiMock: jest.Mocked<EstimatesApi>;
   let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
   let featureFlagsApiMock: jest.Mocked<FeatureFlagsApi>;
+  let customPropertiesServiceMock: jest.Mocked<CustomPropertiesService>;
   let originalConsoleError: typeof console.error;
   let originalConsoleWarn: typeof console.warn;
   let originalConsoleInfo: typeof console.info;
@@ -139,6 +140,10 @@ describe('QuantityTakeoffOPFSService', () => {
       featureFlagData$: of({ LC_3dQuantityTakeoff: true }),
     } as unknown as jest.Mocked<FeatureFlagsApi>;
 
+    customPropertiesServiceMock = {
+    getAllCustomPropertyValuesByEstimate: jest.fn().mockReturnValue(of([])),
+    } as unknown as jest.Mocked<CustomPropertiesService>;
+
     TestBed.configureTestingModule({
       providers: [
         QuantityTakeoffOPFSService,
@@ -146,7 +151,7 @@ describe('QuantityTakeoffOPFSService', () => {
         { provide: OPFSService, useValue: opfsServiceMock },
         { provide: QuantityTakeoffService, useValue: quantityTakeoffService },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
-        { provide: CustomPropertiesService, useValue: { getAllCustomPropertyValuesByEstimate: jest.fn().mockReturnValue(of([])) } },
+        { provide: CustomPropertiesService, useValue: customPropertiesServiceMock },
         { provide: CustomPropertiesFacade, useValue: { customProperties: signal([]) } },
       ],
     });
@@ -819,6 +824,22 @@ describe('QuantityTakeoffOPFSService', () => {
         expect(customPropertiesService.getAllCustomPropertyValuesByEstimate).toHaveBeenCalled();
         expect(opfsServiceMock.saveCustomPropertiesData).toHaveBeenCalledWith(mockEstimateId, mockCustomData);
         expect(result).toBe(true);
+        done();
+      });
+    });
+
+    it('should return empty customPropertiesData when getAllCustomPropertyValuesByEstimate fails', (done) => {
+      // Arrange
+      const error = new Error('Custom properties service failed');
+      customPropertiesServiceMock.getAllCustomPropertyValuesByEstimate.mockReturnValue(throwError(() => error));
+
+      jest.spyOn(quantityTakeoffService, 'getPsetDefinitions').mockReturnValue(of([]));
+      jest.spyOn(quantityTakeoffService, 'getChangeSetsForEstimate').mockReturnValue(of([]));
+      jest.spyOn(quantityTakeoffService, 'getManualTakeoffEntries').mockReturnValue(of([]));
+
+      // Act & Assert
+      (quantityTakeoffOPFSService as any).fetchFreshData(true, []).subscribe((result: any) => {
+        expect(result.customPropertiesData).toEqual([]);
         done();
       });
     });
