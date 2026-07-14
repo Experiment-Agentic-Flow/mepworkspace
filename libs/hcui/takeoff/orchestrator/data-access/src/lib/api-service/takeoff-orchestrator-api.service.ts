@@ -1,6 +1,6 @@
 import { inject, Injectable, signal, Signal } from '@angular/core';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
@@ -66,6 +66,20 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
+  linkLineItemAnnotation(linkItem: {
+    estimateLineItemId: string;
+    measurementId: string;
+    estimateId: string;
+    count: number;
+    length: number;
+    itemDescription: string;
+    annotationSourceName: string;
+    drawingId: string;
+    annotationGroupsToSave?: AnnotationGroup[];
+  }) {
+    this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
+  }
+  
   setTakeoffAnnotationGroups(annotationGroups: TakeoffAnnotationGroup[]) {
     this.takeoffOrchestratorFacade.setTakeoffAnnotationGroups(annotationGroups);
   }

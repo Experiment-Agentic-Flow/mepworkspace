@@ -41,7 +41,7 @@ export class CustomItemGridColumnDefinition {
         }),
         createAsyncRule({
           type: 'async',
-          message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
+          message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionMustBeUnique'),
           validationCallback: this.validateItemUnique.bind(this),
           reevaluate: false,
         }),

@@ -24,6 +24,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
 @@@Archers                florin_minecuta@trimble.com ana_pantelemon@trimble.com daniel_stutz@trimble.com nolan_brown@trimble.com
+@@@Tron                   stuart_darby@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com marian_stefan@trimble.com
 
 CODEOWNERS                                          @@CoreOwnersGroup
 *                                                   @@IncompleteCodeowners
@@ -191,5 +192,7 @@ libs/spdui/                                         @@Atom
 package.json                                        @@CoreDependenciesGroup
 package-lock.json                                   @@CoreDependenciesGroup
 
-AGENTS.md                                           @@CoreDependenciesGroup
-/.github/                                           @@CoreDependenciesGroup
+AGENTS.md                                           @@Tron
+CLAUDE.md                                           @@Tron
+/.github/                                           @@Tron
+/.claude/                                           @@Tron

@@ -56,6 +56,9 @@ i[role='button'] {
 #autoCountSidePanelName {
   display: flex;
   align-items: center;
+  min-width: 0;
+  width: 100%;
+  gap: 4px;
 
   .back-btn {
     cursor: pointer;
@@ -66,14 +69,33 @@ i[role='button'] {
 
 #autoCountSidePanelName 
 > ::ng-deep mep-autocount-editable-name > mep-editable-field > span {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
-  margin-left: 8px;
+  text-overflow: ellipsis; 
+  white-space: nowrap;  
+  overflow: hidden;
+  min-width: 0;
+}
+
+#autoCountSidePanelName > ::ng-deep mep-autocount-editable-name > mep-editable-field {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  gap: 8px;
+  max-width: 100%;
 }
 
 #autocountSidePanelHeaderSection {
   padding: 8px 16px 8px 8px;
   border-bottom: 1px solid $col_neutral_gray_2;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: $col_neutral_white;
 }
 
 #closeAutoCountSidePanelBtn{

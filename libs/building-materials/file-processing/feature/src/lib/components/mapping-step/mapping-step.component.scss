@@ -38,6 +38,33 @@
   display: flex;
   flex-direction: column;
 
+  .target-field-readonly {
+    align-content: center;
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    height: 100%;
+    min-height: 48px;
+
+    .readonly-field-tag {
+      align-items: center;
+      background-color: $col_neutral_gray_light;
+      border-radius: 8px;
+      display: flex;
+      font-size: $font-size-14;
+      font-weight: $font-weight-semi-bold;
+      gap: 4px;
+      height: 32px;
+      line-height: 14px;
+      padding: 8px 12px;
+
+      .ignore-field-icon {
+        flex-shrink: 0;
+      }
+    }
+  }
+
   ::ng-deep {
     .target-multiselect {
       border: 1px solid $col_neutral_gray_6;
@@ -97,41 +124,6 @@
                 flex-shrink: 0;
                 margin-left: 6px;
               }
-
-              .required-asterisk {
-                color: $col_red_dark;
-                font-weight: $font-weight-bold;
-              }
-
-              .confidence-chip {
-                align-items: center;
-                border-radius: 4px;
-                display: flex;
-                font-size: $font-size-12;
-                gap: 2px;
-                height: 24px;
-                margin-left: 4px;
-                padding: 0 8px;
-
-                &.high {
-                  background-color: #{$col_green_pale}cc;
-                  color: $col_green_dark;
-                }
-
-                &.medium {
-                  background-color: #{$col_yellow_pale}99;
-                  color: $col_yellow_dark;
-                }
-
-                &.low {
-                  background-color: $col_neutral_gray_light;
-                  color: $col_neutral_gray_6;
-                }
-
-                modus-wc-icon .modus-wc-icon--xs {
-                  font-size: $font-size-12;
-                }
-              }
             }
           }
         }
@@ -169,6 +161,41 @@
       &.dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-button .dx-dropdowneditor-icon {
         background-color: transparent;
       }
+    }
+  }
+
+  .required-asterisk {
+    color: $col_red_dark;
+    font-weight: $font-weight-bold;
+  }
+
+  .confidence-chip {
+    align-items: center;
+    border-radius: 4px;
+    display: flex;
+    font-size: $font-size-12;
+    gap: 2px;
+    height: 24px;
+    margin-left: 4px;
+    padding: 0 8px;
+
+    &.high {
+      background-color: #{$col_green_pale}cc;
+      color: $col_green_dark;
+    }
+
+    &.medium {
+      background-color: #{$col_yellow_pale}99;
+      color: $col_yellow_dark;
+    }
+
+    &.low {
+      background-color: $col_neutral_gray_light;
+      color: $col_neutral_gray_6;
+    }
+
+    modus-wc-icon .modus-wc-icon--xs {
+      font-size: $font-size-12;
     }
   }
 }
@@ -291,6 +318,11 @@
         .dx-datagrid-content tr.dx-data-row {
           td {
             vertical-align: top;
+
+            &:has(.target-field-readonly) {
+              vertical-align: middle;
+            }
+
             div.dx-template-wrapper:not(.dx-tag-content) {
               height: auto;
 

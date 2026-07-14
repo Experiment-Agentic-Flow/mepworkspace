@@ -1,8 +1,8 @@
 {
   "enabledReplaceButtonTooltip": "Replace Item",
   "disabledReplaceButtonTooltip": "To replace an item, select a row first",
-  "itemDescriptionAndSizeMustBeUnique": "The combination of the Item description and Size must be unique. Please enter a different item description or size",
-  "itemDescriptionAndSizeMustBeUniqueShort": "The combination of Description and Size must be unique",
+  "itemDescriptionMustBeUnique": "The Item description must be unique. Please enter a different Item description",
+  "itemDescriptionMustBeUniqueShort": "Item Description must be unique",
   "laborGreater": "Labour must be a value of 0.000 or greater",
   "itemDescriptionRequired": "Description is required",
   "priceValidationMessage": "Net price must be a number greater than or equal to 0.00",

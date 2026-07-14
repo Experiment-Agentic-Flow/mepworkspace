@@ -3,6 +3,7 @@ import { Integration } from "../models/responses/integration.model";
 import { Transition } from "../models/responses/transition.model";
 import { Comment } from "../models/responses/comment.model";
 import { 
+  ClearCache,
   LoadActivities, 
   LoadActivitiesFailure, 
   LoadActivitiesSuccess, 
@@ -180,5 +181,19 @@ describe('Distributor Onboarding Reducer', () => {
     
       expect(newState.integrationDetails).toEqual(null);
     });
+  });
+
+  it('should clear the state if the ClearCache action is dispatched', () => {
+    const fake = new FakeState();
+    fake.integrationDetails = mockIntegrationDetails;
+    fake.activities = mockActivities;
+    fake.integrations = mockIntegrations;
+  
+    const action = new ClearCache();
+    const newState = distributorOnboardingReducer(fake, action);
+  
+    expect(newState.integrationDetails).toEqual(null);
+    expect(newState.activities).toEqual(null);
+    expect(newState.integrations).toEqual(null);
   });
 });

@@ -498,14 +498,13 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   });
 
   describe('initial data loading', () => {
-    it('should request the cable filter and load protective devices once on initialization', () => {
-      navigationServiceMock.shouldLoadFresh.mockReturnValue(true);
-      fixture.detectChanges();
 
-      expect(filterProviderMock.requestFilter).toHaveBeenCalledWith('pd');
-      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledTimes(1);
-      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId, null);
-    });
+    const createFreshLoadComponent = () => {
+      fixture.destroy();
+      navigationServiceMock.shouldLoadFresh.mockReturnValue(true);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+    };
 
     it('should not call getBulkProtectiveDevices when projectId is empty', () => {
       paramMapGetMock.mockReturnValue('');
@@ -546,6 +545,88 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledTimes(1);
       expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId, ownershipFilter);
+    });
+    
+    it('should not load data when not loading fresh', () => {
+      // shouldLoadFresh returns false by default in beforeEach
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).not.toHaveBeenCalled();
+      expect(filterProviderMock.requestFilter).not.toHaveBeenCalled();
+    });
+
+    it('should load devices immediately without requesting a filter when filter wait is not needed', () => {
+      // Arrange — shouldWaitForFilter defaults to false
+      createFreshLoadComponent();
+    
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId, null);
+      expect(filterProviderMock.requestFilter).not.toHaveBeenCalled();
+    });
+  
+    it('should request filter and defer loading when filter wait is active', () => {
+      // Arrange
+      filterProviderMock.shouldWaitForFilter = true;
+      createFreshLoadComponent();
+    
+      expect(filterProviderMock.requestFilter).toHaveBeenCalledWith('pd');
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).not.toHaveBeenCalled();
+    });
+  
+    it('should not load devices when filter$ emits undefined', () => {
+      // Arrange
+      filterProviderMock.shouldWaitForFilter = true;
+      createFreshLoadComponent();
+    
+      // Act — BehaviorSubject already emitted undefined on subscribe; emit again explicitly
+      filterSubject.next(undefined);
+    
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).not.toHaveBeenCalled();
+    });
+
+    it('should load devices with the filter include array when filter arrives', () => {
+      // Arrange
+      const ownershipFilter = [{ ownerId: 'owner-1' }] as DeviceOwnershipFilter[];
+      filterProviderMock.shouldWaitForFilter = true;
+      createFreshLoadComponent();
+
+      // Act
+      filterSubject.next({ include: ownershipFilter });
+
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId, ownershipFilter);
+    });
+
+    it('should load devices with null when filter arrives without an include array', () => {
+      // Arrange
+      filterProviderMock.shouldWaitForFilter = true;
+      createFreshLoadComponent();
+
+      // Act
+      filterSubject.next({});
+
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId, null);
+    });
+
+    it('should load devices only once when filter$ emits multiple times', () => {
+      // Arrange
+      const ownershipFilter = [{ ownerId: 'owner-1' }] as DeviceOwnershipFilter[];
+      filterProviderMock.shouldWaitForFilter = true;
+      createFreshLoadComponent();
+
+      // Act
+      filterSubject.next({ include: ownershipFilter });
+      filterSubject.next({ include: ownershipFilter });
+
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not load devices when component is destroyed before filter arrives', () => {
+      // Arrange
+      filterProviderMock.shouldWaitForFilter = true;
+      createFreshLoadComponent();
+
+      // Act — destroy before filter arrives
+      fixture.destroy();
+      filterSubject.next({ include: [{ ownerId: 'owner-1' }] as DeviceOwnershipFilter[] });
+
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).not.toHaveBeenCalled();
     });
   });
 

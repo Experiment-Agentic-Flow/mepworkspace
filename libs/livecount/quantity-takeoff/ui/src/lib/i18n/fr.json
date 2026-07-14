@@ -32,7 +32,8 @@
       "area": "Zone",
       "volume": "Volume",
       "cancel": "Annuler",
-      "confirm": "Confirmer"
+      "confirm": "Confirmer",
+      "uniqueNameRequired": "Nom de propriété unique obligatoire"
     },
     "filterDropdown": {
     "selectAll": "Sélectionner tout",
@@ -49,6 +50,7 @@
     "mergePropertiesHeader": "Fusionner les propriétés",
     "description": "Sélectionnez les propriétés ci-dessous que vous souhaitez fusionner. Seuls les types de propriétés correspondants peuvent être fusionnés.",
     "mergedName": "Nom fusionné",
+    "propertyNameRequired": "Le nom de propriété est requis",
     "cancel": "Annuler",
     "merge": "Fusionner",
     "propertyTypeLabels": {
