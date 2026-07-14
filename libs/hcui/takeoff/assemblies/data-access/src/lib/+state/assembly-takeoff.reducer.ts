@@ -8,6 +8,7 @@ import {
 import {
   AssemblyChangeTracking,
   AssemblyItem,
+  SpecializedPreviewAssemblyItem,
   SpecializedItemContentType,
   SpecializedStageItem,
   StageHeader,
@@ -45,7 +46,7 @@ export interface AssemblyTakeoffState {
   selectedStageHeaderKey: string | undefined;
   selectedStageItem: SpecializedStageItem | undefined;
   assemblyItems: AssemblyItem[] | undefined;
-  previewItems: AssemblyItem[];
+  previewItems: SpecializedPreviewAssemblyItem[];
   previewTotalPrice: number;
   previewTotalLabor: number;
   assemblyCount: number;
@@ -721,9 +722,22 @@ export const assemblyTakeoffReducer = createReducer(
     const previewTotalPrice = allHeaders.reduce((sum, h) => sum + h.totalPrice, 0);
     const previewTotalLabor = allHeaders.reduce((sum, h) => sum + h.totalLabor, 0);
 
+    const currentCategory = state.assemblyCategory;
+
+    const committedItems: SpecializedPreviewAssemblyItem[] = (state.assemblyItems ?? []).map((item) => ({
+      ...item,
+      assemblyCategory: currentCategory,
+      count: state.assemblyCount,
+      length: state.assemblyLength,
+      lengthMultiplier: currentCategory === AssemblyCategory.SpecializedWiring ? state.lengthMultiplier : undefined,
+      lengthAddition: currentCategory === AssemblyCategory.SpecializedWiring ? state.lengthAddition : undefined,
+      parallelRuns: currentCategory === AssemblyCategory.SpecializedBase ? state.numberOfRuns : undefined,
+      runsToFill: currentCategory !== AssemblyCategory.SpecializedBase ? state.numberOfRuns : undefined,
+    }));
+
     return {
       ...state,
-      previewItems: cloneDeep(state.previewItems.concat(state.assemblyItems)),
+      previewItems: cloneDeep([...state.previewItems, ...committedItems]),
       assemblyItems: [],
       assemblyCount: undefined,
       assemblyLength: undefined,
@@ -859,8 +873,8 @@ const createStageHeader = (
   headerKey: Guid.create().toString(),
   assemblyHeaderId: headerId,
   description,
-  count: state.assemblyCount ?? 0,
-  length: state.assemblyLength ?? 0,
+  count: state.assemblyCount,
+  length: state.assemblyLength,
   numberOfRuns: state.numberOfRuns,
   lengthMultiplier: state.lengthMultiplier,
   lengthAddition: state.lengthAddition,
