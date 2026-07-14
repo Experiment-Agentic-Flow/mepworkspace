@@ -140,30 +140,60 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       isAutoLinked,
     });
 
-    let indexCurrent = this.availableCurrentDrawings.indexOf(currentDrawing);
-
     this.availableCurrentDrawings = this.getAvailableCurrentDrawings();
     this.availableNewDrawings.splice(
       this.availableNewDrawings.findIndex((item) => item.id === newDrawing.id),
       1
     );
-    this.selectedCurrentDrawing = this.getDrawingByIndex(this.availableCurrentDrawings, indexCurrent); // keep selection so user can move through drawings
+    this.selectedCurrentDrawing = this.getNextDrawingByDisplayOrder(currentDrawing, this.availableCurrentDrawings); // keep selection so user can move through drawings
     this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();
     newDrawing.showLinkButton = false;
   }
-
-  getDrawingByIndex(drawings: Drawing[], index: number): Drawing {
-    let drawing: Drawing = null;
-    if (drawings.length) {
-      // if off the end, pick the first
-      if (index >= drawings.length) {
-        index = 0;
-      }
-
-      drawing = drawings[index];
+  
+  private getNextDrawingByDisplayOrder(currentDrawing: Drawing, drawings: Drawing[]): Drawing {
+    if (!drawings.length) {
+      return null;
     }
 
-    return drawing;
+    let nextDrawing: Drawing = null;
+    let firstDrawing: Drawing = drawings[0];
+
+    for (const drawing of drawings) {
+      if (this.compareDrawingsByDisplayOrder(drawing, firstDrawing) < 0) {
+        firstDrawing = drawing;
+      }
+
+      if (this.compareDrawingsByDisplayOrder(drawing, currentDrawing) > 0) {
+        if (!nextDrawing || this.compareDrawingsByDisplayOrder(drawing, nextDrawing) < 0) {
+          nextDrawing = drawing;
+        }
+      }
+    }
+
+    return nextDrawing ?? firstDrawing;
+  }
+
+  private getDisplayLabel(drawing: Drawing): string {
+    const name = drawing?.name ?? '';
+
+    return drawing?.numberText ? `${drawing.numberText} - ${name}` : name;
+  }
+
+  private compareDrawingsByDisplayOrder(left: Drawing, right: Drawing): number {
+    const labelComparison = this.compareDisplayLabels(this.getDisplayLabel(left), this.getDisplayLabel(right));
+    if (labelComparison !== 0) {
+      return labelComparison;
+    }
+
+    return this.allCurrentDrawings.indexOf(left) - this.allCurrentDrawings.indexOf(right);
+  }
+
+  private compareDisplayLabels(left: string, right: string): number {
+    if (!left && right) return -1;
+    if (!left && !right) return 0;
+    if (left && !right) return 1;
+
+    return left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' });
   }
 
   copyAnnotationsToNewVersions() {
