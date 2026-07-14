@@ -21,7 +21,7 @@ import {
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { map, switchMap } from 'rxjs/operators';
-import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI, MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI } from '@hcworkspace/livecount/models/tokens';
+import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -30,59 +30,39 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   providedIn: 'root',
 })
 export class ModelsService {
-  private readonly addModelsGroupId: Signal<string>;
-  private readonly deleteModelsGroupId: Signal<string>;
+  private readonly groupId: Signal<string>;
 
   constructor(
     @Inject(ProjectsConfig) private projectsConfig: ProjectsConfig,
     private httpClient: HttpClient,
-    @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string,
-    @Inject(MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI) private modelSagaHubURI,
+    @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private authenticateApi: AuthenticateApi,
     private customerApi: CustomerApi,
     private estimatesApi: EstimatesApi
   ) {
-    this.addModelsGroupId = computed(
+    this.groupId = computed(
       () =>
-        `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_ADD_MODEL`
+        `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}`
     );
-    this.deleteModelsGroupId = computed(
-      () =>
-        `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_DELETE_MODELS`
-    );
-  }
-
-  getAddModelsHub() {
-    return {
-      url: `${this.modelSagaHubURI.url}?groupId=${this.addModelsGroupId()}`,
-      hubName: this.modelSagaHubURI.hubName,
-    };
-  }
-
-  getDeleteModelsHub() {
-    return {
-      url: `${this.model3DQuantityTakeoffBaseURI}/deletemodelshub?groupId=${this.deleteModelsGroupId()}`,
-      hubName: 'DeleteModelsHub',
-    };
   }
 
   loadModels(estimateId: string, includeFileDownloadURL: boolean): Observable<Model3D[]> {
     const params = new HttpParams().set('includeFileDownloadURL', String(includeFileDownloadURL));
     return this.httpClient.get<Model3D[]>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`,
+      `${this.quantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`,
       { params }
     );
   }
 
   deleteModels(jobId: string, modelIds: string[]): Observable<void> {
     let params = new HttpParams();
-    params = params.append('groupId', this.deleteModelsGroupId());
+    params = params.append('groupId', this.groupId());
     params = params.append('jobId', jobId);
     modelIds.forEach((id) => {
       params = params.append('modelIds', id);
     });
 
-    return this.httpClient.delete<void>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`, { params });
+    return this.httpClient.delete<void>(`${this.quantityTakeoffBaseURI}/Connect3DModel`, { params });
   }
 
   addModel(model3D: AddModelDetails): Observable<Model3D> {
@@ -98,10 +78,10 @@ export class ModelsService {
       activeProperties: model3D.activeProperties,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
-      notificationGroupId: this.addModelsGroupId()
+      notificationGroupId: this.groupId()
     };
 
-    return this.httpClient.post<Model3D>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`, request);
+    return this.httpClient.post<Model3D>(`${this.quantityTakeoffBaseURI}/Connect3DModel`, request);
   }
 
   addModelVersion(details: AddModelVersionDetails): Observable<Model3D> {
@@ -110,11 +90,11 @@ export class ModelsService {
       versionId: details.versionId,
       name: details.name,
       thumbnailPath: details.thumbnailPath,
-      notificationGroupId: this.addModelsGroupId()
+      notificationGroupId: this.groupId()
     };
 
     return this.httpClient.post<Model3D>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${details.modelId}/version`,
+      `${this.quantityTakeoffBaseURI}/Connect3DModel/${details.modelId}/version`,
       request
     );
   }
@@ -131,7 +111,7 @@ export class ModelsService {
     };
 
     return this.httpClient.patch<ModelVersionConfig>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${updateModelVersionRequest.modelId}/version`,
+      `${this.quantityTakeoffBaseURI}/Connect3DModel/${updateModelVersionRequest.modelId}/version`,
       updateRequest
     );
   }
@@ -145,7 +125,7 @@ export class ModelsService {
       updates: updateModelsRequest,
     };
     return this.httpClient.patch<boolean>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel`,
+      `${this.quantityTakeoffBaseURI}/Connect3DModel/3DModel`,
       updateModelsRequestCollection
     );
   }
