@@ -89,7 +89,7 @@ describe('FileStatusPopupContentComponent', () => {
   });
 
   describe('onStepClick()', () => {
-    it('should return if step is Not Started', () => {
+    it('should return if step is Not Started Yet', () => {
       fixture.componentRef.setInput('file', makeFile());
       fixture.detectChanges();
       const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted };
@@ -99,13 +99,13 @@ describe('FileStatusPopupContentComponent', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should trigger discard changes modal', () => {
+    it('should trigger discard changes modal when navigating to a different step', () => {
       fixture.componentRef.setInput('file', makeFile());
       fixture.componentRef.setInput('hasUnsavedChanges', true);
       const confirmationModal = (component as any).confirmationModalComponent() as any;
       const openSpy = jest.spyOn(confirmationModal, 'open').mockImplementation(() => {});
       fixture.detectChanges();
-      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+      const step = { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress };
 
       const result = component.onStepClick(step as any);
 
@@ -113,11 +113,24 @@ describe('FileStatusPopupContentComponent', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should redirect to step', () => {
+    it('should not open discard changes modal when clicking the current step', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.componentRef.setInput('hasUnsavedChanges', true);
+      fixture.detectChanges();
+      const confirmationModal = (component as any).confirmationModalComponent() as any;
+      const openSpy = jest.spyOn(confirmationModal, 'open').mockImplementation(() => {});
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+
+      component.onStepClick(step as any);
+
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it('should redirect to step when navigating to a different step', () => {
       fixture.componentRef.setInput('file', makeFile());
       const redirectToStepSpy = jest.spyOn(component as any, 'redirectToStep').mockImplementation(() => {});
       fixture.detectChanges();
-      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+      const step = { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress };
 
       const result = component.onStepClick(step as any);
 

@@ -49,6 +49,7 @@
     "mergePropertiesHeader": "Fusionner les propriétés",
     "description": "Sélectionnez les propriétés ci-dessous que vous souhaitez fusionner. Seuls les types de propriétés correspondants peuvent être fusionnés.",
     "mergedName": "Nom fusionné",
+    "propertyNameRequired": "Le nom de propriété est requis",
     "cancel": "Annuler",
     "merge": "Fusionner",
     "propertyTypeLabels": {
