@@ -1719,6 +1719,30 @@ describe('QuantityTakeoffManagerEffects', () => {
         });
       });
     });
+
+    describe('extractElementId', () => {
+      it('should extract element ID when itemId contains underscore', () => {
+        // Arrange
+        const itemId = 'modelId_elementId';
+
+        // Act
+        const result = (effects as any).extractElementId(itemId);
+
+        // Assert
+        expect(result).toBe('elementId');
+      });
+
+      it('should return itemId as-is when no underscore found', () => {
+        // Arrange
+        const itemId = 'elementId';
+
+        // Act
+        const result = (effects as any).extractElementId(itemId);
+
+        // Assert
+        expect(result).toBe('elementId');
+      });
+    });
   });
 
   describe('autoPublishTakeoffData$', () => {

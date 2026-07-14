@@ -449,6 +449,40 @@ describe('TakeoffItemDataSourceConfig', () => {
         );
         expect(result).toBe(true);
       });
+
+      it('should resolve custom property type from customPropertiesFacade', () => {
+        // Arrange
+        const customPropId = 'custom-color';
+        const customPropType = PropertyType.StringValue;
+
+        const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+        jest.spyOn(customPropertiesFacade, 'customProperties').mockReturnValue([
+          { id: customPropId, propertyType: customPropType } as PsetDefinition,
+          { id: 'custom-size', propertyType: PropertyType.LengthMeasure } as PsetDefinition,
+        ]);
+
+        // Act
+        const result = config['getPropertyTypeForItemProperty'](customPropId);
+
+        // Assert
+        expect(result).toBe(customPropType);
+        expect(customPropertiesFacade.customProperties).toHaveBeenCalled();
+      });
+
+      it('should return true when property name matches a custom property id', () => {
+        // Arrange
+        const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+        jest.spyOn(customPropertiesFacade, 'customProperties').mockReturnValue([
+          { id: 'custom-color', propertyType: PropertyType.StringValue} as PsetDefinition,
+          { id: 'custom-size', propertyType: PropertyType.LengthMeasure} as PsetDefinition,
+        ]);
+
+        // Act
+        const result = config['isCustomProperty']('custom-color');
+
+        // Assert
+        expect(result).toBe(true);
+      });
     });
 
     describe('Element updates (with parent)', () => {
@@ -607,6 +641,8 @@ describe('TakeoffItemDataSourceConfig', () => {
         await expect((ds as any).store().update(itemId, { count: { value: 5 } })).rejects.toThrow('Facade error');
       });
     });
+
+
   });
 
   describe('handleGridInsert', () => {
