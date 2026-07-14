@@ -72,11 +72,11 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.updateModelConversionInProgress({ percentage }));
   }
 
-  createDeleteModelsSignalRConnection() {
-    this.store.dispatch(ModelsActions.createDeleteModelsSignalRConnection());
+  handleDeleteModelsSignalRSuccess(modelIds: string[]) {
+    this.store.dispatch(ModelsActions.deleteModelsSuccess({ modelIds }));
   }
 
-  disconnectDeleteModelsSignalR() {
-    this.store.dispatch(ModelsActions.disconnectDeleteModelsSignalR());
+  handleDeleteModelsSignalRFailure(error: string) {
+    this.store.dispatch(ModelsActions.deleteModelsFailure({ error: new Error(error) }));
   }
 }

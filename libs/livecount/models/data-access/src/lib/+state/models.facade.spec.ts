@@ -342,27 +342,29 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('createDeleteModelsSignalRConnection', () => {
-    it('should dispatch a createDeleteModelsSignalRConnection action', () => {
+  describe('handleDeleteModelsSignalRSuccess', () => {
+    it('should dispatch a deleteModelsSuccess action with the modelIds', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
+      const modelIds = ['model1', 'model2'];
 
-      subject.createDeleteModelsSignalRConnection();
+      subject.handleDeleteModelsSignalRSuccess(modelIds);
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.createDeleteModelsSignalRConnection());
+      expect(action).toEqual(ModelsAction.deleteModelsSuccess({ modelIds }));
     });
   });
 
-  describe('disconnectDeleteModelsSignalR', () => {
-    it('should dispatch a disconnectDeleteModelsSignalR action', () => {
+  describe('handleDeleteModelsSignalRFailure', () => {
+    it('should dispatch a deleteModelsFailure action with the error', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
+      const errorMessage = 'Failed to delete models';
 
-      subject.disconnectDeleteModelsSignalR();
+      subject.handleDeleteModelsSignalRFailure(errorMessage);
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.disconnectDeleteModelsSignalR());
+      expect(action).toEqual(ModelsAction.deleteModelsFailure({ error: new Error(errorMessage) }));
     });
   });
 
