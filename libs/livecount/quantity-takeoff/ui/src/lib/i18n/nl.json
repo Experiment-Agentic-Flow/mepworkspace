@@ -46,6 +46,7 @@
     "mergePropertiesHeader": "Eigenschappen samenvoegen",
     "description": "Selecteer hieronder de eigenschappen die u wilt samenvoegen. Alleen eigenschappen van overeenkomende typen kunnen worden samengevoegd.",
     "mergedName": "Samengevoegde naam",
+    "propertyNameRequired": "Eigenschapsnaam is vereist",
     "cancel": "Annuleren",
     "merge": "Samenvoegen",
     "propertyTypeLabels": {
