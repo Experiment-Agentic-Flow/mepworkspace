@@ -11,11 +11,14 @@ import { DxTooltipComponent } from 'devextreme-angular';
 export class SegmentedToggleButtonComponent {
   readonly isActive = input<boolean>(false);
   readonly leftIcon = input.required<string>();
-  readonly leftTooltip = input.required<string>();
   readonly rightIcon = input.required<string>();
-  readonly rightTooltip = input.required<string>();
-
+  readonly activeTooltip = input.required<string>();
+  readonly inactiveTooltip = input<string>('');
   readonly toggleChange = output<boolean>();
+
+  get tooltipText(): string {
+    return this.isActive() ? this.activeTooltip() : this.inactiveTooltip();
+  }
 
   onToggleClick(): void {
     this.toggleChange.emit(!this.isActive());
