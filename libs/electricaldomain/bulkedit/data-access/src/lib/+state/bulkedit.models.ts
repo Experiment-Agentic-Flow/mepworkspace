@@ -278,6 +278,7 @@ export interface DisplayableInGroundProperties {
   depthOfLayAvailable?: boolean | null;
   depthOfLayValidation?: NumberValidation | null;
   soilThermalResistivitySelOptionsAvailable?: boolean | null;
+  biccSoilThermalResistivityValidation?: NumberValidation | null;
 }
 
 export interface DisplayableConfiguration {
