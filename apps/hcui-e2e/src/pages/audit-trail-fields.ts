@@ -96,7 +96,8 @@
  * `estimate-trade-service-item-takeoff.spec.ts` and running the spec once.
  *
  * @see audit-trail-grid.page.ts — `verifyRowFromBackend` consumes this map.
- * @see estimate-trade-service-item-takeoff.spec.ts — sole caller as of this PR.
+ * @see estimate-trade-service-item-takeoff.spec.ts
+ * @see replace-item-trade-service-item.spec.ts
  */
 export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
   // Identity mappings — same name on both sides.
@@ -322,4 +323,60 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  */
 export const SETUP_INVARIANT_EXPECTATIONS: Readonly<Record<string, string>> = {
   drawingId: "No drawing",
+};
+
+/**
+ * Backend → grid field mapping for **replace-POST payload** verification.
+ *
+ * @remarks
+ * The replace endpoint (`POST /estimatelineitem/v1/{estimateId}/components/replace`)
+ * returns an **empty body**, so verification must be driven from the
+ * **request payload** (`replacementComponent`) rather than the response.
+ *
+ * The payload shape differs from the create-POST response (`IEstimateLineItem`)
+ * in one key way: `installationType`, `material`, `color`, and `finish` are
+ * sent as **flat top-level fields** instead of being nested under
+ * `componentProperties`. All other mapped fields are identical.
+ *
+ * Differences from {@link BACKEND_TO_GRID_FIELD}:
+ *
+ *   - `installationType`  → `componentProperties.installationType` (flat in payload)
+ *   - `material`          → `componentProperties.material`          (flat in payload)
+ *   - `color`             → `componentProperties.color`             (absent in payload → `""`)
+ *   - `finish`            → `componentProperties.finish`            (absent in payload → `""`)
+ *   - `quantity` / `assemblyLength` are absent from the payload — they are
+ *     numeric fields and will be silently skipped per the numeric-null rule.
+ *
+ * Used by {@link AuditTrailGridPage.verifyRowAfterReplace}.
+ */
+export const BACKEND_TO_GRID_FIELD_AFTER_REPLACE: Readonly<
+  Record<string, string>
+> = {
+  // Identity mappings — same fields present in the replace payload.
+  itemDescription: "itemDescription",
+  catalogNumber: "catalogNumber",
+  manufacturer: "manufacturer",
+  sizeString: "sizeString",
+  unitPrice: "unitPrice",
+  labor: "labor",
+  priceQuantity: "priceQuantity",
+  laborQuantity: "laborQuantity",
+  netPrice: "netPrice",
+  priceTotal: "priceTotal",
+  laborTotal: "laborTotal",
+  discountMultiplier: "discountMultiplier",
+  origin: "origin",
+
+  // Flat → nested remaps.
+  // The replace payload sends these at the top level while the grid
+  // renders them under the `componentProperties.*` data-test-field.
+  installationType: "componentProperties.installationType",
+  material: "componentProperties.material",
+
+  // These are absent from the replace payload entirely.
+  // `getDottedField` returns `undefined` → text-null rule → Expected `""`.
+  // This actively asserts the "absent → empty cell" rendering contract,
+  // mirroring what BACKEND_TO_GRID_FIELD does for null text fields.
+  color: "componentProperties.color",
+  finish: "componentProperties.finish",
 };
