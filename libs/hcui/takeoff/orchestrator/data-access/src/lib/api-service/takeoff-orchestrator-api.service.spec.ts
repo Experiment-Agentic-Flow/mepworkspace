@@ -127,6 +127,27 @@ describe('TakeoffOrchestratorApiService', () => {
     });
   });
 
+  describe('linkLineItemAnnotation', () => {
+    it('should call linkLineItemAnnotation() from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const linkItem = {
+        estimateLineItemId: 'item1',
+        measurementId: 'measurement1',
+        count: 1,
+        length: 1,
+        estimateId: 'estimateId',
+        itemDescription: 'description',
+        annotationSourceName: 'sourceName',
+        drawingId: 'drawingId',
+        annotationGroupsToSave: [],
+      };
+
+      takeoffOrchestratorApi.linkLineItemAnnotation(linkItem);
+
+      expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkItem);
+    });
+  });
+
   describe('setTakeoffAnnotationGroups', () => {
     it('should call setTakeoffAnnotationGroups() from the facade', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
