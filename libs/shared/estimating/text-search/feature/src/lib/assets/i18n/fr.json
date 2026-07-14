@@ -8,5 +8,5 @@
   "noDrawingsFound": "Aucun résultat trouvé. Essayez de modifier vos critères de filtrage.",
   "of": "sur",
   "scanningText": "Analyse du texte en cours. La recherche sera disponible sous peu...",
-  "closeWhileAnalyzing": "Fermer la recherche textuelle. L'analyse se poursuivra en arrière-plan."
+  "closeWhileScanning": "Fermer la recherche textuelle. L'analyse se poursuivra en arrière-plan."
 }
