@@ -32,7 +32,8 @@
       "area": "Zone",
       "volume": "Volume",
       "cancel": "Annuler",
-      "confirm": "Confirmer"
+      "confirm": "Confirmer",
+      "uniqueNameRequired": "Nom de propriété unique obligatoire"
     },
     "filterDropdown": {
     "selectAll": "Sélectionner tout",
