@@ -107,15 +107,23 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   readonly mappingStepStatus = MappingStepStatus;
   readonly IGNORE_TARGET_FIELD = IGNORE_TARGET_FIELD;
 
-  readonly rowDropdownItemsMap = computed(() => {
+  private readonly rowDropdownGroupsMap = computed(() => {
     const defaults = this.defaultTargetFields();
     const defaultsByName = new Map(defaults.map((field) => [field.name, field]));
     return new Map(
       (this.originalFileMapping()?.mappings ?? []).map((row) => [
         row.sourceField,
-        this.buildRowDropdownDataSource(this.buildRowDropdownGroups(row, defaults, defaultsByName)),
+        this.buildRowDropdownGroups(row, defaults, defaultsByName),
       ])
     );
+  });
+
+  readonly rowDropdownItemsMap = computed(() => {
+    const map = new Map<string, DataSource>();
+    for (const [sourceField, groups] of this.rowDropdownGroupsMap()) {
+      map.set(sourceField, this.buildRowDropdownDataSource(groups));
+    }
+    return map;
   });
 
   @HostListener('window:beforeunload', ['$event'])
@@ -220,16 +228,12 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     event.component.blur();
   }
 
-  getTargetFieldData(sourceField: string, targetFieldName: string): TargetField | null {
-    const groups = this.rowDropdownItemsMap().get(sourceField);
-    if (!groups) {
-      return null;
-    }
+  getTargetFieldData(sourceField: string, targetFieldName: string): DropdownItem | null {
+    const groups = this.rowDropdownGroupsMap().get(sourceField);
+    if (!groups) return null;
     for (const group of groups) {
-      const field = group.items.find((item: TargetField) => item.name === targetFieldName);
-      if (field) {
-        return field;
-      }
+      const field = group.items.find((item) => item.name === targetFieldName);
+      if (field) return field;
     }
     return null;
   }
