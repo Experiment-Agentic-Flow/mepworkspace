@@ -15,9 +15,9 @@
           class = "segmented-toggle-button"
           [isActive]="isReviewingOnDrawing()"
           [leftIcon]="'assets/estimation/images/grid-view.svg'"
-          [leftTooltip]="t('reviewInGridButtonTootltip')"
+          [activeTooltip]="t('reviewInGridButtonTootltip')"
           [rightIcon]="'assets/estimation/images/drawings.svg'"
-          [rightTooltip]="t('reviewOnDrawingButtonTooltip')"
+          [inactiveTooltip]="t('reviewOnDrawingButtonTooltip')"
           (toggleChange)="onSegmentedToggleChanged($event)"
         ></mep-segmented-toggle-button>
 

@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { SegmentedToggleButtonComponent } from './segmented-toggle-button.component';
 import { beforeEach, describe, jest, expect, it } from '@jest/globals';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DevextremeTestDoublesModule, DxTooltipTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 describe('SegmentedToggleButtonComponent', () => {
 	let component: SegmentedToggleButtonComponent;
@@ -24,9 +25,9 @@ describe('SegmentedToggleButtonComponent', () => {
 		component = fixture.componentInstance;
 		fixture.componentRef.setInput('isActive', false);
 		fixture.componentRef.setInput('leftIcon', 'left-icon.svg');
-		fixture.componentRef.setInput('leftTooltip', 'left tooltip');
+		fixture.componentRef.setInput('inactiveTooltip', 'tooltip one');
 		fixture.componentRef.setInput('rightIcon', 'right-icon.svg');
-		fixture.componentRef.setInput('rightTooltip', 'right tooltip');
+		fixture.componentRef.setInput('activeTooltip', 'tooltip two');
 		fixture.detectChanges();
 	});
 
@@ -65,5 +66,25 @@ describe('SegmentedToggleButtonComponent', () => {
 		const btn = fixture.nativeElement.querySelector('.view-toggle-btn');
 
 		expect(btn.classList).not.toContain('active');
+	});
+
+	it('should show the first tooltip when inactive and the second tooltip when active', () => {
+		let tooltipText = fixture.nativeElement.querySelector('dx-tooltip div')?.textContent?.trim();
+
+		expect(tooltipText).toBe('tooltip one');
+
+		fixture.componentRef.setInput('isActive', true);
+		fixture.detectChanges();
+
+		tooltipText = fixture.nativeElement.querySelector('dx-tooltip div')?.textContent?.trim();
+
+		expect(tooltipText).toBe('tooltip two');
+	});
+
+	it('should target the tooltip to the full button', () => {
+		const tooltipDebugElement = fixture.debugElement.query(By.directive(DxTooltipTestDoubleComponent));
+		const button = fixture.nativeElement.querySelector('.view-toggle-btn');
+
+		expect(tooltipDebugElement.componentInstance.target).toBe(button);
 	});
 });
