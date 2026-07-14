@@ -51,6 +51,8 @@ export class FederatedViewerPortService {
    * valid across unload/reload of the same file and are kept for the session.
    */
   private readonly legacyAliasMap = new Map<string, string>();
+  /** Reverse lookup (GUID composite -> runtime entityId) used as a fallback ref path. */
+  private readonly guidToEntityIdMap = new Map<string, number>();
 
   /**
    * Aliases learned for the FIRST time by the latest selection report (already
@@ -97,6 +99,7 @@ export class FederatedViewerPortService {
           if (this.legacyAliasMap.has(from)) continue;
           const to = this.toCompositeId(ref.modelId, entity.guid);
           this.legacyAliasMap.set(from, to);
+          this.guidToEntityIdMap.set(to, entity.entityId);
           learned.push({ from, to });
         }
       }
@@ -137,6 +140,11 @@ export class FederatedViewerPortService {
    * `entityIds` - the remote resolves those directly (contract v2), which is
    * what lets pre-migration records reach the federated viewer. IFC GUIDs are
    * 22-char base64, so the all-digit test cannot misfire on a real GUID.
+   *
+   * For GUID composites, prefer the numeric runtime id when we have learned
+   * it (via getLegacyAliases/selection reports). This avoids sending both
+   * identities for the same entity in one ref, which can duplicate engine
+   * operations in some command paths.
    */
   toRefs(compositeIds: readonly string[]): Fab3DEntityRef[] {
     const byModel = new Map<Fab3DModelId, { guids: string[]; entityIds: number[] }>();
@@ -147,7 +155,12 @@ export class FederatedViewerPortService {
       if (/^\d+$/.test(parsed.guid)) {
         entry.entityIds.push(Number(parsed.guid));
       } else {
-        entry.guids.push(parsed.guid);
+        const runtimeId = this.guidToEntityIdMap.get(compositeId);
+        if (runtimeId !== undefined) {
+          entry.entityIds.push(runtimeId);
+        } else {
+          entry.guids.push(parsed.guid);
+        }
       }
       byModel.set(parsed.modelId, entry);
     }
@@ -185,6 +198,10 @@ export class FederatedViewerPortService {
     }));
     for (const { from, to } of aliases) {
       this.legacyAliasMap.set(from, to);
+      const parsed = this.parseCompositeId(from);
+      if (parsed && /^\d+$/.test(parsed.guid)) {
+        this.guidToEntityIdMap.set(to, Number(parsed.guid));
+      }
     }
     return aliases;
   }
@@ -202,6 +219,17 @@ export class FederatedViewerPortService {
 
   /** projectId supplied by the last ensureInitialized() call. */
   private initializedProjectId: string | undefined;
+
+  /**
+   * Force the next `ensureInitialized()` to re-send `initialize` regardless
+   * of the projectId. Called by `Viewer3dComponent.ngOnInit` so that a fresh
+   * viewer instance (after route transition) always receives project context —
+   * NgRx may batch intermediate `ready$ = false` emissions, preventing the
+   * constructor subscription from clearing `initializedProjectId` in time.
+   */
+  resetProjectContext(): void {
+    this.initializedProjectId = undefined;
+  }
 
   /**
    * Initialize the viewer's project context if it is not already on this

@@ -576,6 +576,31 @@ describe('Viewer3DService', () => {
       expect(controller.setVisibility).toHaveBeenCalledWith(refs, false);
     });
 
+    it('setVisibility() should serialize visibility commands', async () => {
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      let resolveFirst!: () => void;
+      const firstVisibility = new Promise<void>((resolve) => {
+        resolveFirst = resolve;
+      });
+
+      controller.setVisibility
+        .mockImplementationOnce(() => firstVisibility)
+        .mockResolvedValueOnce(undefined);
+
+      service.setVisibility(refs, false);
+      service.setVisibility(refs, true);
+
+      expect(controller.setVisibility).toHaveBeenCalledTimes(1);
+      expect(controller.setVisibility).toHaveBeenNthCalledWith(1, refs, false);
+
+      resolveFirst();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(controller.setVisibility).toHaveBeenCalledTimes(2);
+      expect(controller.setVisibility).toHaveBeenNthCalledWith(2, refs, true);
+    });
+
     it('setModelOpacity() should call controller.setModelOpacity with modelId and opacity', () => {
       service.setModelOpacity('m1', 0.5);
       expect(controller.setModelOpacity).toHaveBeenCalledWith('m1', 0.5);

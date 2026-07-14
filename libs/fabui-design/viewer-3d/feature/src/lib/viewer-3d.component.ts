@@ -116,6 +116,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   focusPage = input<boolean>(false);
 
+  /** When true, uses the reduced fabrication toolbar preset for shop worker focus. */
+  shopMode = input<boolean>(false);
+
   @ViewChild('viewerMainArea', { read: ElementRef }) viewerMainAreaRef?: ElementRef<HTMLElement>;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
 
@@ -314,6 +317,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // instance can load models cleanly (e.g. focus page → 3D viewer page).
     this.modelLoading.resetForNewSession();
 
+    // Force re-initialization of the remote viewer's project context on the
+    // next ensureInitialized() call. A fresh viewer element (created after
+    // route transition) has no project context — the idempotency check in
+    // ensureInitialized() must not skip the call based on stale state.
+    this.federatedViewerPort.resetProjectContext();
+
     this.initMobileDetection();
 
     this.viewerKeyboard.setContext({
@@ -336,6 +345,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.modelLoading.setAssembliesReadyCallback(() => this.finishWpCreationFlow());
     this.modelLoading.setHasPendingFocusContext(() => this.focusNav.hasPendingFocusContext());
     this.modelLoading.setFinishFocusFlow(() => this.focusNav.finishFocusFlow());
+    this.modelLoading.setPreFocusFlowRemap(async (modelId: string) => {
+      const aliases = await this.federatedViewerPort.getLegacyAliases(modelId);
+      if (aliases.length === 0) return;
+      this.assemblyFacade.remapElementIds(aliases);
+      this.viewerStateMachine.remapElementIds(aliases);
+    });
 
     // Subscribe to selected elements from the facade
     this.assemblyFacade.selectedElementIds$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((elements) => {
@@ -1270,8 +1285,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         newVisibility.set(event.modelId, event.visible);
         this.modelPanel.modelVisibility.set(newVisibility);
       }
-    } catch {
-      // Error handled in setModelVisibility
+    } catch (err) {
+      // Surface failures that originate from the focus-context load chain.
+      // Without this the error is silently swallowed and the user sees nothing.
+      if (event.visible && (this.focusPage() || this.focusNav.hasPendingFocusContext())) {
+        const detail = err instanceof Error ? err.message : String(err);
+        this.toastService.error(`Could not load model "${event.fileName ?? event.modelId}": ${detail}`);
+      }
+      throw err;
     } finally {
       // Clear loading state
       if (this.modelPanel) {

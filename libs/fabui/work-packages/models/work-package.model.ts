@@ -1,10 +1,8 @@
-// ─── Associations ────────────────────────────────────────────────────────────
+import { IProjectAssociation } from '@hcworkspace/fabui/shared/common/models';
 
-export interface IProjectAssociation {
-  id: string;
-  name: string;
-  color: string;
-}
+export type { IProjectAssociation };
+
+// ─── Associations ────────────────────────────────────────────────────────────
 
 export interface IWorkshopAssociation {
   id: string;

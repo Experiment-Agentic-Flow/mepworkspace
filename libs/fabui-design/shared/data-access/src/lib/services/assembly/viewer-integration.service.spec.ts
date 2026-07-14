@@ -222,6 +222,7 @@ describe('ViewerIntegrationService', () => {
       resetColors: jest.Mock;
       setVisibility: jest.Mock;
       getEntityIds: jest.Mock;
+      resolveLegacyId: jest.Mock;
     };
 
     beforeEach(() => {
@@ -233,6 +234,7 @@ describe('ViewerIntegrationService', () => {
         resetColors: jest.fn(),
         setVisibility: jest.fn(),
         getEntityIds: jest.fn().mockResolvedValue([]),
+        resolveLegacyId: jest.fn((id: string) => id),
       };
       service.setFederatedBridge(bridge);
     });
@@ -303,6 +305,7 @@ describe('ViewerIntegrationService', () => {
         await jest.runAllTimersAsync();
         await pending;
 
+        expect(bridge.setVisibility).toHaveBeenCalledWith(guidIds, true);
         expect(service.isProgrammaticSelection()).toBe(false);
       });
     });
@@ -531,6 +534,7 @@ describe('ViewerIntegrationService', () => {
 
         await service.isolateElements([guidIds[0], guidIds[1]]);
 
+        // Only the complement is hidden (focused elements stay visible from model load)
         expect(bridge.setVisibility).toHaveBeenCalledWith(others, false);
 
         // showAllElements restores exactly what the isolate hid.
@@ -606,6 +610,24 @@ describe('ViewerIntegrationService', () => {
         const ids = ['m1.trb-379', 'm1.trb-2O2Fr$t4X7Zf8NOew3FLKI'];
 
         expect(service.resolveToViewerIds(ids)).toEqual(ids);
+      });
+
+      it('normalizes legacy numeric composites to GUID composites when alias exists', () => {
+        service.setLoadedFederatedModels(['m1']);
+        bridge.resolveLegacyId.mockImplementation((id: string) =>
+          id === 'm1.trb-379' ? 'm1.trb-2WtyWiXibBUhNqJaGfbFsM' : id,
+        );
+
+        expect(service.resolveToViewerIds(['m1.trb-379'])).toEqual(['m1.trb-2WtyWiXibBUhNqJaGfbFsM']);
+      });
+
+      it('normalizes bare legacy numeric ids through model-scoped aliases when available', () => {
+        service.setLoadedFederatedModels(['m1']);
+        bridge.resolveLegacyId.mockImplementation((id: string) =>
+          id === 'm1.trb-379' ? 'm1.trb-2WtyWiXibBUhNqJaGfbFsM' : id,
+        );
+
+        expect(service.resolveToViewerIds(['379'])).toEqual(['m1.trb-2WtyWiXibBUhNqJaGfbFsM']);
       });
 
       it('keeps raw Revit ids when no model is loaded (best-effort)', () => {

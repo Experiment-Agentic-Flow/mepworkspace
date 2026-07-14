@@ -1,0 +1,23 @@
+@use 'trimbleThemes/core/colors.scss' as *;
+
+:host ::ng-deep .panel-resizable {
+  position: absolute !important;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  background-color: $col_neutral_white;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  transform: translateX(0) !important;
+
+  .dx-resizable-handle-left {
+    min-width: 6px;
+    cursor: ew-resize;
+    background-color: transparent;
+
+    &:hover {
+      background-color: transparent;
+    }
+  }
+}

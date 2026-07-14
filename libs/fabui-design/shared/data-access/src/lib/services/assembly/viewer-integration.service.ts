@@ -71,6 +71,8 @@ export interface FederatedViewerBridge {
    * indexing.
    */
   getEntityIds(modelId: string): Promise<string[]>;
+  /** Optional: map legacy numeric composites (`model.trb-123`) to GUID composites. */
+  resolveLegacyId?(legacyCompositeId: string): string | undefined;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -229,7 +231,39 @@ export class ViewerIntegrationService {
     for (const id of elementIds) {
       const guid = revitUniqueIdToIfcGuid(id);
       if (guid === null) {
-        push(id);
+        // Already a composite id (e.g. "modelId.trb-guid") — pass through.
+        if (id.includes('.trb-')) {
+          const sep = id.lastIndexOf('.trb-');
+          const tail = sep >= 0 ? id.slice(sep + 5) : '';
+          // Legacy numeric composite ids can still exist in pre-remap records.
+          // Normalize them through the bridge alias map when available so
+          // filters compare against the canonical GUID composites returned by
+          // getEntityIds().
+          if (/^\d+$/.test(tail)) {
+            const canonical = this.federatedBridge?.resolveLegacyId?.(id);
+            push(canonical ?? id);
+          } else {
+            push(id);
+          }
+        } else if (this.loadedFederatedModelIds.size > 0) {
+          // Raw IFC GUID — mint composite ids against every loaded model so
+          // downstream consumers (toRefs, setVisibility, setSelection) can
+          // parse them. Same fan-out logic as the Revit UniqueId branch.
+          for (const modelId of this.loadedFederatedModelIds) {
+            const composite = `${modelId}.trb-${id}`;
+            // Legacy numeric bare ids may still surface from pre-remap records.
+            // Normalize them through the alias map when possible so filter
+            // comparisons line up with canonical GUID composites.
+            if (/^\d+$/.test(id)) {
+              const canonical = this.federatedBridge?.resolveLegacyId?.(composite);
+              push(canonical ?? composite);
+            } else {
+              push(composite);
+            }
+          }
+        } else {
+          push(id);
+        }
         continue;
       }
       if (this.loadedFederatedModelIds.size === 0) {
@@ -2254,17 +2288,47 @@ export class ViewerIntegrationService {
       return;
     }
 
-    const visibleSet = new Set(visibleElementIds);
-
     const all = allElementIds?.length ? allElementIds : await this.getAvailableElementIds();
-
-    const toHide = all.filter((id) => !visibleSet.has(id));
 
     // Restore any previous silent-filter hidden elements first
     if (this.silentFilterHiddenIds.size > 0) {
       await this.unhideElements(Array.from(this.silentFilterHiddenIds));
       this.silentFilterHiddenIds.clear();
     }
+
+    // In federated mode, assembly itemIds may be raw IFC GUIDs (e.g.
+    // "2WtyWiXibBUhNqJaGfbFsM") while allElementIds are composite IDs
+    // ("modelId.trb-2WtyWiXibBUhNqJaGfbFsM"). Compare by extracting the
+    // GUID suffix from composite IDs to match against visibleElementIds.
+    if (!this.viewerInstance() && this.federatedBridge) {
+      const visibleSet = new Set(visibleElementIds);
+      // Also add resolved composite forms so callers passing composite IDs work
+      const resolved = this.resolveToViewerIds(visibleElementIds);
+      for (const id of resolved) visibleSet.add(id);
+
+      const toHide = all.filter((id) => {
+        if (visibleSet.has(id)) return false;
+        // Extract GUID suffix from composite format "modelId.trb-{guid}"
+        const sep = id.indexOf('.trb-');
+        if (sep !== -1) {
+          const guid = id.substring(sep + 5);
+          if (visibleSet.has(guid)) return false;
+        }
+        return true;
+      });
+
+      if (toHide.length > 0) {
+        await this.hideElements(toHide);
+        for (const id of toHide) {
+          this.silentFilterHiddenIds.add(id);
+        }
+      }
+      return;
+    }
+
+    // Direct (tarball) mode: compute set difference and hide the complement
+    const visibleSet = new Set(visibleElementIds);
+    const toHide = all.filter((id) => !visibleSet.has(id));
 
     if (toHide.length > 0) {
       await this.hideElements(toHide);
@@ -2309,6 +2373,10 @@ export class ViewerIntegrationService {
         this.assemblyFacade.setSelectedElements(resolved);
         this.federatedBridge!.fitToSelection();
         await new Promise<void>((resolve) => setTimeout(resolve, 300));
+        // Keep focus targets visible after a silent-filter hide phase even when
+        // GUID-only resolution is incomplete; the port may enrich refs with
+        // entityIds from recent selection reports.
+        this.federatedBridge!.setVisibility(resolved, true);
       });
       return;
     }

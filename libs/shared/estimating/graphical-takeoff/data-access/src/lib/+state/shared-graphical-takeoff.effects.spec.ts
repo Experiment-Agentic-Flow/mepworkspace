@@ -182,7 +182,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
       expect(effects.updateLayerStyles$).toBeObservable(
         hot('-a-|', {
-          a: LayerActions.bulkUpdateLayerNodesStyles({ stylesMap }),
+          a: LayerActions.bulkUpdateLayerStyles({ stylesMap }),
         })
       );
     });
@@ -213,7 +213,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
     it('should dispatch an action to indicate migrate styles success when annotations and layers were successfully updated', () => {
       actions = hot('-ab-|', {
         a: AnnotationActions.updateAnnotationStylesSuccess({ updatedAnnotationGroupIds: [], stylesMap: {} }),
-        b: LayerActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: [] }),
+        b: LayerActions.bulkUpdateLayerStylesSuccess({ layers: [] }),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
@@ -229,7 +229,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
   describe('migrateCompanyStylesFailure$', () => {
     [
       StyleActions.copyCompanyStylesToJobFailure,
-      LayerActions.bulkUpdateLayerNodesStylesFailure,
+      LayerActions.bulkUpdateLayerStylesFailure,
       AnnotationActions.updateAnnotationStylesFailure,
     ].forEach((action) =>
       it(`should dispatch migrate company styles failure and display error toast when ${action.type}`, () => {
