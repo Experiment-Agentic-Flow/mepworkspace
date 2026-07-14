@@ -1,0 +1,32 @@
+{
+  "name": "livecount-quantity-takeoff-signalr-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/livecount/quantity-takeoff-signalr/data-access/src",
+  "prefix": "mep",
+  "tags": ["domain:livecount", "type:data-access", "scope:lib"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/livecount/quantity-takeoff-signalr/data-access/**/*.ts",
+          "libs/livecount/quantity-takeoff-signalr/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/livecount/quantity-takeoff-signalr/data-access/jest.config.ts",
+        "tsConfig": "libs/livecount/quantity-takeoff-signalr/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/livecount-quantity-takeoff-signalr-data-access"]
+    }
+  }
+}
