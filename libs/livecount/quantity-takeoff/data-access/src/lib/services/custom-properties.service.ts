@@ -21,8 +21,8 @@ export class CustomPropertiesService {
 
   loadCustomProperties(): Observable<{ customProperties: PsetDefinition[]; isStorageCreated: boolean }> {
     // selectedProject is guaranteed non-null here: loadCustomProperties is only dispatched
-    // via CustomPropertiesResolver which runs after project selection (route guards ensure
-    // a project is selected before the resolver chain executes).
+    // once a project has been selected (route guards ensure a project is selected before
+    // this is invoked).
     const selectedProject = this.projectsApi.selectedProject();
     const selectedEstimateId = this.estimatesApi.selectedEstimateId();
 
@@ -82,8 +82,8 @@ export class CustomPropertiesService {
 
   saveCustomProperties(customProperties: PsetDefinition[], isStorageCreated: boolean): Observable<PsetDefinition[]> {
     // selectedProject is guaranteed non-null here: saveCustomProperties is only dispatched
-    // after the route resolves (CustomPropertiesResolver + QuantityTakeoffResolver both run
-    // after project selection), so the project signal is always populated at this point.
+    // once a project has been selected (route guards ensure a project is selected before
+    // this is invoked), so the project signal is always populated at this point.
     const selectedProject = this.projectsApi.selectedProject();
     const selectedEstimate = this.estimatesApi.selectedEstimate();
     const selectedEstimateId = this.estimatesApi.selectedEstimateId();

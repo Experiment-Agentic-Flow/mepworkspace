@@ -1625,6 +1625,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           estimateId: 'est1',
           origin: OriginType.model3D,
           parentId: 'model-1_parent-1',
+          jobModelId: 'model-1',
           'cp-001': { value: 42 },
         } as ConnectFileItem;
         const action = QuantityTakeoffAction.updateTakeoffEntry({
@@ -1693,6 +1694,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           estimateId: 'est1',
           origin: OriginType.model3D,
           parentId: 'my-model_parent',
+          jobModelId: 'my-model',
           'cp-002': { value: 'Steel' },
         } as ConnectFileItem;
         const action = QuantityTakeoffAction.updateTakeoffEntry({
@@ -1720,23 +1722,45 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
 
     describe('extractElementId', () => {
-      it('should extract element ID when itemId contains underscore', () => {
+      it('should strip the jobModelId prefix when id starts with it', () => {
         // Arrange
-        const itemId = 'modelId_elementId';
+        const item = { id: 'modelId_elementId', jobModelId: 'modelId' } as ConnectFileItem;
 
         // Act
-        const result = (effects as any).extractElementId(itemId);
+        const result = (effects as any).extractElementId(item);
 
         // Assert
         expect(result).toBe('elementId');
       });
 
-      it('should return itemId as-is when no underscore found', () => {
+      it('should not truncate element IDs that themselves contain underscores', () => {
         // Arrange
-        const itemId = 'elementId';
+        const item = { id: 'modelId_element_with_underscores', jobModelId: 'modelId' } as ConnectFileItem;
 
         // Act
-        const result = (effects as any).extractElementId(itemId);
+        const result = (effects as any).extractElementId(item);
+
+        // Assert
+        expect(result).toBe('element_with_underscores');
+      });
+
+      it('should return id as-is when jobModelId is not set', () => {
+        // Arrange
+        const item = { id: 'elementId' } as ConnectFileItem;
+
+        // Act
+        const result = (effects as any).extractElementId(item);
+
+        // Assert
+        expect(result).toBe('elementId');
+      });
+
+      it('should return id as-is when id does not start with the jobModelId prefix', () => {
+        // Arrange
+        const item = { id: 'elementId', jobModelId: 'someOtherModel' } as ConnectFileItem;
+
+        // Act
+        const result = (effects as any).extractElementId(item);
 
         // Assert
         expect(result).toBe('elementId');

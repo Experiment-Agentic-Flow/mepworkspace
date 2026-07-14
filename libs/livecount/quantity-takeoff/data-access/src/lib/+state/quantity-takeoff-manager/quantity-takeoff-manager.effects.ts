@@ -470,8 +470,8 @@ export class QuantityTakeoffManagerEffects {
    * Executes API call to save custom property value to PSet service
    */
   private executeCustomPropertyUpdate(itemToUpdate: ConnectFileItem, propertyName: string): Observable<boolean> {
-    // Extract element ID from item ID (format: modelId_elementId → elementId)
-    const elementId = this.extractElementId(itemToUpdate.id!);
+    // Extract element ID from item ID (format: jobModelId_elementId → elementId)
+    const elementId = this.extractElementId(itemToUpdate);
     const propertyValue = this.extractPrimitiveValue(itemToUpdate[propertyName]);
 
     return this.customPropertiesService.patchCustomPropertyData(elementId, propertyName, propertyValue);
@@ -479,14 +479,18 @@ export class QuantityTakeoffManagerEffects {
 
   /**
    * Extracts the element ID from a composite item ID
-   * Item IDs are formatted as "modelId_elementId" — we need just the elementId part
+   * Item IDs are formatted as "jobModelId_elementId" — we strip the known jobModelId prefix
+   * (rather than splitting on the first underscore) so element IDs that themselves contain
+   * underscores are not truncated.
    */
-  private extractElementId(itemId: string): string {
-    const underscoreIndex = itemId.indexOf('_');
-    if (underscoreIndex !== -1) {
-      return itemId.slice(underscoreIndex + 1);
+  private extractElementId(item: ConnectFileItem): string {
+    const modelId = item.jobModelId;
+    if (!modelId) {
+      return item.id!;
     }
-    return itemId;
+
+    const prefix = `${modelId}_`;
+    return item.id!.startsWith(prefix) ? item.id!.slice(prefix.length) : item.id!;
   }
 
   /**

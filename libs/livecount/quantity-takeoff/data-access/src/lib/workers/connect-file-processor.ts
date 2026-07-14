@@ -51,8 +51,11 @@ export class ConnectFileProcessor {
       ])
     );
 
+    // Prepare custom property definitions for O(1) lookup by ID
+    const customPropertiesMap = new Map((processingRequest.estimateCustomProperties ?? []).map((cp) => [cp.id, cp]));
+
     // Group items by composite key
-    const groups = this.normalizeUnitsAndGroupItemsByProperties(processingRequest, psetDefMap);
+    const groups = this.normalizeUnitsAndGroupItemsByProperties(processingRequest, psetDefMap, customPropertiesMap);
 
     // Create result array with headers and children
     return this.createHeadersAndChildItems(
@@ -60,7 +63,7 @@ export class ConnectFileProcessor {
       processingRequest.modelId,
       processingRequest.changeSetDetails,
       psetDefMap,
-      processingRequest.estimateCustomProperties
+      customPropertiesMap
     );
   }
 
@@ -73,7 +76,8 @@ export class ConnectFileProcessor {
    */
   private normalizeUnitsAndGroupItemsByProperties(
     processingRequest: ConnectFileProcessingRequest,
-    psetDefMap: Map<string, PsetDefinition>
+    psetDefMap: Map<string, PsetDefinition>,
+    customPropertiesMap: Map<string, PsetDefinition>
   ): Map<string, ConnectFileItem[]> {
     let groups = new Map<string, ConnectFileItem[]>();
     const manualElements: ConnectFileItem[] = [];
@@ -96,12 +100,7 @@ export class ConnectFileProcessor {
         const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
 
         // Apply custom property values from PSet service
-        this.applyCustomPropertyValues(
-          convertedItem,
-          customPropsDataMap,
-          processingRequest.estimateCustomProperties,
-          processingRequest.isMetricJob
-        );
+        this.applyCustomPropertyValues(convertedItem, customPropsDataMap, customPropertiesMap, processingRequest.isMetricJob);
 
         groups = this.addItemToGroup(
           convertedItem,
@@ -171,13 +170,13 @@ export class ConnectFileProcessor {
    * Matches the item's original ID against custom properties data and creates PropertyDetail objects
    * @param item The converted ConnectFileItem to apply custom property values to
    * @param customPropsDataMap Map of element ID → property values
-   * @param estimateCustomProperties Custom property definitions loaded from NgRx state (for type/unit info)
+   * @param customPropertiesMap Map of custom property ID → definition, loaded from NgRx state (for type/unit info)
    * @param isMetricJob Whether the job uses metric (true) or imperial (false) units
    */
   private applyCustomPropertyValues(
     item: ConnectFileItem,
     customPropsDataMap: Map<string, Record<string, string | number>>,
-    estimateCustomProperties: PsetDefinition[],
+    customPropertiesMap: Map<string, PsetDefinition>,
     isMetricJob: boolean
   ): void {
     if (customPropsDataMap.size === 0 || !item.id) {
@@ -191,7 +190,7 @@ export class ConnectFileProcessor {
 
     for (const [propertyId, value] of Object.entries(elementProps)) {
       // Look up the custom property definition to determine the type
-      const customPropDef = estimateCustomProperties.find((cp) => cp.id === propertyId);
+      const customPropDef = customPropertiesMap.get(propertyId);
       const propertyType = customPropDef?.propertyType ?? null;
       const unit = propertyType ? getUnitForPropertyType(propertyType, isMetricJob) : undefined;
 
@@ -300,7 +299,7 @@ export class ConnectFileProcessor {
    * @param modelId Model ID to assign to created items
    * @param changeSetDetails Array of change sets to apply to items
    * @param psetDefMap Map of property definitions for change set application
-   * @param estimateCustomProperties Custom property definitions used to resolve property type for header-level custom property changesets
+   * @param customPropertiesMap Map of custom property ID → definition, used to resolve property type for header-level custom property changesets
    * @returns Flat array containing both header records and their child items, with deleted items filtered out
    */
   private createHeadersAndChildItems(
@@ -308,7 +307,7 @@ export class ConnectFileProcessor {
     modelId: string,
     changeSetDetails: ChangeSetDetails[],
     psetDefMap: Map<string, PsetDefinition>,
-    estimateCustomProperties: PsetDefinition[] = []
+    customPropertiesMap: Map<string, PsetDefinition> = new Map()
   ): ConnectFileItem[] {
     // Early return for empty data
     if (!groups.size) {
@@ -385,9 +384,9 @@ export class ConnectFileProcessor {
 
     // Apply change sets to header records
     // Custom properties are only ever changeset-saved at the header (item) level,
-    // so estimateCustomProperties is passed here and not for child elements.
+    // so customPropertiesMap is passed here and not for child elements.
     headerRecords.forEach((header) => {
-      this.applyChangeSetToItem(header, changeSetMap.get(header.id), psetDefMap, estimateCustomProperties);
+      this.applyChangeSetToItem(header, changeSetMap.get(header.id), psetDefMap, customPropertiesMap);
     });
     result.push(...headerRecords);
     return result;
@@ -470,7 +469,7 @@ export class ConnectFileProcessor {
    * @param item The ConnectFileItem to update with changes
    * @param changeSet The change set containing modifications to apply
    * @param psetDefMap Map of property definitions for type information
-   * @param estimateCustomProperties Custom property definitions to resolve property type when the changeset
+   * @param customPropertiesMap Map of custom property ID → definition, used to resolve property type when the changeset
    * fieldName is a custom property. Only applicable at header (item) level, since element-level custom
    * property edits are saved directly to the PSet service rather than via changesets.
    * @description Handles both primitive fields and property detail objects differently
@@ -479,7 +478,7 @@ export class ConnectFileProcessor {
     item: ConnectFileItem,
     changeSet: ChangeSetDetails | undefined,
     psetDefMap: Map<string, PsetDefinition>,
-    estimateCustomProperties?: PsetDefinition[]
+    customPropertiesMap?: Map<string, PsetDefinition>
   ): void {
     if (!changeSet?.changesets?.length) {
       return;
@@ -491,7 +490,7 @@ export class ConnectFileProcessor {
       const fieldName = change.fieldName;
 
       // Custom properties (header-level only) take precedence over model pset definitions
-      const customPropDef = estimateCustomProperties?.find((cp) => cp.id === fieldName);
+      const customPropDef = customPropertiesMap?.get(fieldName);
       const propertyType = customPropDef ? customPropDef.propertyType : psetDefMap.get(fieldName)?.propertyType;
 
       // Determine if this field is quantitative based on property type

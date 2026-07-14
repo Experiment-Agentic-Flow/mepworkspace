@@ -295,7 +295,13 @@ export class TakeoffItemDataSourceConfig {
 
       if (propertyType !== undefined) {
         const unit = prop.unit || getUnitForPropertyType(propertyType, isMetric);
-        item[key] = preserveMetadata ? { ...prop, propertyType, unit } : { value: prop.value, propertyType, unit };
+        // Convert quantitative values to numbers: DevExtreme's grid editors (and values loaded via
+        // JSON round-trip) can hand back strings even for number-typed columns, especially for
+        // properties that weren't previously present on the row. Without this, a quantitative
+        // property could get persisted as a string, which then leaks into aggregation and any
+        // future edits of the same column on other rows.
+        const value = this.convertQuantitativeValue(prop.value, propertyType, key);
+        item[key] = preserveMetadata ? { ...prop, value, propertyType, unit } : { value, propertyType, unit };
       } else if (!preserveMetadata) {
         // Non-model properties (e.g. count): strip element-level metadata for parents
         item[key] = { value: prop.value };
@@ -436,11 +442,16 @@ export class TakeoffItemDataSourceConfig {
     newValue: string | number
   ): void {
     const isManualTakeoff = item.origin === OriginType.manual;
+    const propertyType = this.getPropertyTypeForItemProperty(propertyName);
+    // Convert to a real number for quantitative properties — the incoming newValue may arrive as a
+    // string (e.g. from a DevExtreme editor on a row that didn't previously have this property, or
+    // from data loaded via JSON round-trip), even when the column's dataType is 'number'.
+    const convertedValue = this.convertQuantitativeValue(newValue, propertyType, propertyName);
 
     // PropertyDetail type
     if (this.isPropertyDetail(existingProperty)) {
       const prevValue = existingProperty.value;
-      if (prevValue !== newValue) {
+      if (prevValue !== convertedValue) {
         // For 3D model takeoff only: track original value for restore functionality
         // Skip for custom property elements — they save directly to PSet (no changeset restore)
         const isCustomPropertyElement = !!item.parentId && this.isCustomProperty(propertyName);
@@ -449,15 +460,14 @@ export class TakeoffItemDataSourceConfig {
           existingProperty.isManuallyEdited = true;
         }
         // Update the value for both manual and 3D model takeoffs
-        existingProperty.value = newValue;
+        existingProperty.value = convertedValue;
       }
       item[propertyName] = existingProperty;
     }
     // Create new PropertyDetail for custom properties
     else if (!existingProperty && !this.isPrimitiveField(propertyName)) {
-      const propertyType = this.getPropertyTypeForItemProperty(propertyName);
       // For manual takeoff, isManuallyEdited should be false (no restore concept)
-      item[propertyName] = this.createNewPropertyDetail(newValue, !isManualTakeoff, propertyType);
+      item[propertyName] = this.createNewPropertyDetail(convertedValue, !isManualTakeoff, propertyType);
     }
   }
 
@@ -486,6 +496,30 @@ export class TakeoffItemDataSourceConfig {
    */
   private isCustomProperty(propertyName: string): boolean {
     return this.customPropertiesFacade.customProperties().some((cp) => cp.id === propertyName);
+  }
+
+  /**
+   * Converts a property value to a number when its property type is quantitative.
+   * DevExtreme's default editors can hand back a string for a number-typed column when the row
+   * previously had no value for that property (or the value round-tripped through JSON), and
+   * without this the string would be persisted and would poison downstream aggregation/sum logic.
+   * Non-quantitative and empty/null/undefined values are returned unchanged.
+   * @param value The raw value coming from the grid or storage
+   * @param propertyType The resolved property type for this field (if known)
+   * @param propertyName The field name (used for the 'count' special-case in isQuantitativeProperty)
+   * @returns The converted numeric value, or the original value if not quantitative/parseable
+   */
+  private convertQuantitativeValue(
+    value: string | number,
+    propertyType: PropertyType | undefined,
+    propertyName: string
+  ): string | number {
+    if (value === '' || value === null || value === undefined) {
+      return value;
+    }
+
+    const isQuantitative = this.isQuantitativeProperty(propertyType, propertyName);
+    return isQuantitative && !isNaN(Number(value)) ? Number(value) : value;
   }
 
   /**
