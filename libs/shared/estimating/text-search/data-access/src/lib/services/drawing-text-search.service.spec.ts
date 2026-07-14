@@ -106,7 +106,7 @@ describe('DrawingTextSearchService', () => {
 			expect(req.request.method).toBe('POST');
 			expect(req.request.body).toEqual({
 				EstimateId: 'estimate-id',
-				DrawingPathMaps: [
+				Drawings: [
 					{
 						PngPath: 'path/to/drawing.png',
 						PdfPath: 'path/to/drawing.pdf',
@@ -122,7 +122,7 @@ describe('DrawingTextSearchService', () => {
 			});
 
 			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/extraction`);
-			expect(req.request.body.DrawingPathMaps[0].PdfPath).toBe('');
+			expect(req.request.body.Drawings[0].PdfPath).toBe('');
 			req.flush(null, { status: 200, statusText: 'OK' });
 		});
 
