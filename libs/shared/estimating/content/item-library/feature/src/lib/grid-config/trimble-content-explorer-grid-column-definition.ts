@@ -4,10 +4,13 @@ import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { createNetPriceRangeValidator } from '@hcworkspace/hcui/takeoff/shared/util';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 @Injectable()
 export class TrimbleContentExplorerGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   discountMultiplier = createColumnOptions({
     caption: this.translocoService.translate(
@@ -51,7 +54,10 @@ export class TrimbleContentExplorerGridColumnDefinition {
         validationCallback: createNetPriceRangeValidator({
           message: (args) =>
             this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.netPriceDiscountMultiplierRange`, {
-              maxNetPrice: args[0],
+              maxNetPrice: this.translocoLocaleService.localizeNumber(args[0], 'decimal', undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }),
             }),
         }),
       }),

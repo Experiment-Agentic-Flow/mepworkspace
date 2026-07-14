@@ -12,11 +12,13 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../item-library-flags';
 import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { createNetPriceRangeValidator } from '@hcworkspace/hcui/takeoff/shared/util';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
   private readonly translocoService = inject(TranslocoService);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly translocoLocaleService = inject(TranslocoLocaleService);
 
   private readonly isSupplierPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_SupplierPricing_CustomItems
@@ -198,9 +200,15 @@ export class ItemLibraryGridColumnDefinition {
           validationCallback: createNetPriceRangeValidator(
             {
               message: (args) =>
-                this.translocoService.translate(`${featureScopeName}.columns.netPrice.netPriceDiscountMultiplierRange`, {
-                  maxNetPrice: args[0],
-                }),
+                this.translocoService.translate(
+                  `${featureScopeName}.columns.netPrice.netPriceDiscountMultiplierRange`,
+                  {
+                    maxNetPrice: this.translocoLocaleService.localizeNumber(args[0], 'decimal', undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }),
+                  }
+                ),
             },
             (data: { itemProps?: { unitPrice?: number } }) => data?.itemProps?.unitPrice
           ),
