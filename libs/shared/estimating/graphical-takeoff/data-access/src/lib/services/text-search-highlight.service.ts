@@ -26,7 +26,7 @@ export class TextSearchHighlightService {
   /** Serialized form of the previous highlights array — used to detect a new search vs. navigation. */
   private _previousHighlightsKey: string | null = null;
   /** Animation frame ID for cancellation on destroy. */
-  private _rafId: number | null = null;
+  private _panAnimationId: number | null = null;
 
   constructor(
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -187,8 +187,8 @@ export class TextSearchHighlightService {
     duration: number
   ): void {
     // Cancel any ongoing animation
-    if (this._rafId !== null) {
-      cancelAnimationFrame(this._rafId);
+    if (this._panAnimationId !== null) {
+      cancelAnimationFrame(this._panAnimationId);
     }
 
     const startTime = performance.now();
@@ -208,13 +208,13 @@ export class TextSearchHighlightService {
       ActiveCanvas.absolutePan(new fabric.Point(currentX, currentY));
 
       if (progress < 1) {
-        this._rafId = requestAnimationFrame(animate);
+        this._panAnimationId = requestAnimationFrame(animate);
       } else {
-        this._rafId = null;
+        this._panAnimationId = null;
       }
     };
 
-    this._rafId = requestAnimationFrame(animate);
+    this._panAnimationId = requestAnimationFrame(animate);
   }
 
   /** Returns the centroid of all 4 corners mapped to canvas space. */
