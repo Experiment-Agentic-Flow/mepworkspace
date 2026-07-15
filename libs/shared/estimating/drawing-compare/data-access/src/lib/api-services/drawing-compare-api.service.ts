@@ -18,9 +18,18 @@ export class DrawingCompareApiService implements DrawingCompareApi {
 
   readonly isAlignmentInProgress = computed(() => Boolean(this.drawingCompareFacade.drawingCompareConfig()));
 
+  readonly drawingComparePanelVisible = this.drawingCompareFacade.drawingComparePanelVisible;
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 
   setDrawingCompareMode(value: boolean): void {
     this.drawingCompareFacade.setDrawingCompareMode(value);
+  }
+
+  showDrawingCompareSidePanel(): void {
+    this.drawingCompareFacade.showDrawingCompareSidePanel();
+  }
+
+  hideDrawingCompareSidePanel(): void {
+    this.drawingCompareFacade.hideDrawingCompareSidePanel();
   }
 }

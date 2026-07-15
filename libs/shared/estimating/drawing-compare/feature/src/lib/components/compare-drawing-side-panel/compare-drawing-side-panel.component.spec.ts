@@ -37,6 +37,10 @@ describe('DrawingCompareSidePanelComponent', () => {
 
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       setDrawingCompareMode: jest.fn(),
+      drawingComparePanelVisible: signal(false),
+      showDrawingCompareSidePanel: jest.fn(),
+      hideDrawingCompareSidePanel: jest.fn(),
+      activeOverlay: signal(null),
     });
 
     drawingsApiStub = MockService(DrawingsApi, {
@@ -92,18 +96,6 @@ describe('DrawingCompareSidePanelComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
-  });
-
-  describe('onPanelClosed', () => {
-    it('should close the panel', () => {
-      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onPanelClosed();
-
-      expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(false);
-    });
   });
 
   it('should emit compareDrawingClicked when compare drawings is clicked', () => {

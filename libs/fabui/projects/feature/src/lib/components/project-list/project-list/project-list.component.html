@@ -103,7 +103,7 @@
     </div>
 
     <div *dxTemplate="let cellData of 'statusCell'">
-      <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="counter">
+      <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="filled">
         <span class="pn-txt-ellipsis">{{ getStatusLabel(cellData.value) }}</span>
       </modus-wc-badge>
     </div>
@@ -246,7 +246,7 @@
         </div>
         <div class="project-list__list-actions">
           <div class="project-list__list-actions--top">
-            <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
+            <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="filled">
               <span class="pn-txt-ellipsis">{{ getStatusLabel(item.status) }}</span>
             </modus-wc-badge>
           </div>
@@ -362,7 +362,7 @@
               </a>
             </div>
             <div class="project-list__card-actions">
-              <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
+              <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="filled">
                 <span class="pn-txt-ellipsis">{{ getStatusLabel(item.status) }}</span>
               </modus-wc-badge>
             </div>

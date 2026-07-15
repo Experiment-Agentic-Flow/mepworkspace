@@ -70,6 +70,15 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
     const fieldName = nameof<SavedOverlaysComponent>("overlaysForDrawing");
     const change = changes[fieldName];
 
+    if (change?.firstChange) {
+    const activeId = this.drawingCompareFacade.activeOverlay()?.id;
+    if (activeId && change.currentValue?.some((ol: DrawingOverlay) => ol.id === activeId)) {
+      this.currentToggledOnId = activeId;
+      setTimeout(() => this.setCurrentOverlayToggleState(true));
+    }
+    return;
+  }
+
     if (change && ! change.firstChange) {
       const previousValue = change.previousValue as DrawingOverlay[];
       const currentValue = change.currentValue as DrawingOverlay[];
@@ -77,7 +86,10 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
       const idsCurrent = currentValue ? currentValue.map(ol => ol.id).join(): "";
 
       if (idsPrevious != idsCurrent) {
-        this.resetActiveOverlay();
+        const currentStillPresent = currentValue?.some(ol => ol.id === this.currentToggledOnId);
+        if (!currentStillPresent) {
+          this.resetActiveOverlay();
+        }
       }
     }
   }

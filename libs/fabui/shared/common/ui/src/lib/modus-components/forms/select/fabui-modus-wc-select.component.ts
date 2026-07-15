@@ -59,7 +59,7 @@ export type { ISelectOption };
       [inputTabIndex]="inputTabIndex()"
       [label]="label()"
       [name]="name()"
-      [options]="options()"
+      [options]="resolvedOptions()"
       [required]="required()"
       [size]="size()"
       [value]="currentValue()"
@@ -85,6 +85,7 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
   label = input<string | undefined>(undefined);
   name = input<string | undefined>(undefined);
   options = input<ISelectOption[]>([]);
+  emptyOptionLabel = input<string | undefined>(undefined);
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
   /** Sets the initial/controlled value when not using a form control. */
@@ -103,6 +104,25 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
   // ---- Internal state ----
   private readonly _internalValue = signal('');
   readonly currentValue = computed(() => this.value() ?? this._internalValue());
+  readonly resolvedOptions = computed<ISelectOption[]>(() => {
+    const source = this.options();
+    const emptyOptionLabel = this.emptyOptionLabel();
+
+    if (!emptyOptionLabel) {
+      return source;
+    }
+
+    if (source.length === 0) {
+      return [{ label: emptyOptionLabel, value: '' }];
+    }
+
+    const first = source[0];
+    if (first?.value === '') {
+      return [{ ...first, label: emptyOptionLabel }, ...source.slice(1)];
+    }
+
+    return [{ label: emptyOptionLabel, value: '' }, ...source];
+  });
   isDisabled = false;
 
   private readonly cdr = inject(ChangeDetectorRef);

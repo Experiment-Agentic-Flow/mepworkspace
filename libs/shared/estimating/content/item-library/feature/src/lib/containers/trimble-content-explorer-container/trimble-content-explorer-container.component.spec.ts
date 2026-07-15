@@ -5,21 +5,20 @@ import {
   ContentSearchProviderConfig,
   SharedContentUnifiedSearchFeatureModule,
 } from '@hcworkspace/shared/content/unified-search/feature';
-import { MockModule, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { TRIMBLE_SEARCH_PROVIDER_CONFIGS } from '../../tokens/search-provider-configs.token';
+import { MockModule } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
 import { TrimbleContentExplorerGridComponent } from '../../components/trimble-content-explorer-grid/trimble-content-explorer-grid.component';
 import { TrimbleContentExplorerContainerComponent } from './trimble-content-explorer-container.component';
 
 describe('TrimbleContentExplorerContainerComponent', () => {
   let component: TrimbleContentExplorerContainerComponent;
   let fixture: ComponentFixture<TrimbleContentExplorerContainerComponent>;
-  let stateService: StateService;
+  let searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   beforeEach(async () => {
-    stateService = stateService = MockService(StateService, {
-      searchProviderConfigs$: EMPTY,
-    });
+    jest.resetAllMocks();
+    searchProviderConfigs$ = EMPTY;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -29,11 +28,8 @@ describe('TrimbleContentExplorerContainerComponent', () => {
         TrimbleContentExplorerGridComponent,
       ],
       providers: [
-        {
-          provide: StateService,
-          useValue: stateService,
-        },
-        provideZoneChangeDetection()
+        { provide: TRIMBLE_SEARCH_PROVIDER_CONFIGS, useFactory: () => searchProviderConfigs$ },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -45,6 +41,9 @@ describe('TrimbleContentExplorerContainerComponent', () => {
   }
 
   it('should create', () => {
+    const subject = TestBed.inject(TRIMBLE_SEARCH_PROVIDER_CONFIGS);
+    expect(subject).toBeTruthy();
+
     initComponent();
     expect(component).toBeTruthy();
   });
@@ -62,28 +61,30 @@ describe('TrimbleContentExplorerContainerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set the content provider config', () => {
-      const contentConfig = <ContentSearchProviderConfig[]>[
-        {
-          providerKey: 'TopazComponent',
-          providerName: 'Trade Service',
-        },
-      ];
-      const expectedConfig = <ContentSearchProviderConfig[]>[
-        {
-          providerKey: 'TopazComponent',
-          providerName: 'Trade Service',
-        },
-      ];
-      stateService.searchProviderConfigs$ = of(contentConfig);
+    it('should not throw when providerConfig is empty', () => {
+      searchProviderConfigs$ = of([]);
 
       initComponent();
 
-      expect(component.contentSearchOptions.providers).toEqual(expectedConfig);
+      expect(() => initComponent()).not.toThrow();
+    });
+
+    it('should set the content provider config', () => {
+      const contentConfig = [
+        {
+          providerKey: 'TopazComponent',
+          providerName: 'Trade Service',
+        },
+      ] as ContentSearchProviderConfig[];
+      searchProviderConfigs$ = of(contentConfig);
+
+      initComponent();
+
+      expect(component.contentSearchOptions.providers).toEqual(contentConfig);
     });
 
     it('should override the result component', () => {
-      const contentConfig = <ContentSearchProviderConfig[]>[
+      const contentConfig = [
         {
           providerKey: 'TopazComponent',
           providerName: 'Trade Service',
@@ -93,8 +94,8 @@ describe('TrimbleContentExplorerContainerComponent', () => {
             },
           },
         },
-      ];
-      stateService.searchProviderConfigs$ = of(contentConfig);
+      ] as ContentSearchProviderConfig[];
+      searchProviderConfigs$ = of(contentConfig);
 
       initComponent();
 

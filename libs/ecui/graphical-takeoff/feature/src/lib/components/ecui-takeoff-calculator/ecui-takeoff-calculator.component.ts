@@ -23,6 +23,7 @@ import { StateService } from '../../application-services/state.service';
 import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { MultiWindowManager, MultiWindowMessage } from '@hcworkspace/ecui/utils-common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { BrowserSingleSelectData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
@@ -35,7 +36,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   protected readonly featureTakeoffCalculatorRefactoring = this.featureFlagsApi.getFlagStatus('Twine_TakeoffCalculatorRefactoring');
   @ViewChild('estimateAddItemPopup') estimateAddItemPopup: BsComponentModalComponent;
-
   @Input() autoLinkEnabled = false;
   @Input() autoUpdateEnabled = false;
   @Input() panelHeight: string = null;
@@ -55,7 +55,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   @Output() autoUpdateEnabledChanged = new EventEmitter<boolean>();
 
   selectedEstimateItem: EstimateItemModel;
-
+  estimateId = '';
   private readonly unsubscribe$ = new Subject<void>();
 
   showInputConsoleMessages = false;
@@ -88,6 +88,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
 
   private readonly multiWindowsManager: MultiWindowManager = inject(MultiWindowManager);
 
+  protected browserSingleSelectData = new BrowserSingleSelectData();
+  
   constructor(
     public stateService: StateService,
     private translocoService: TranslocoService,
@@ -95,6 +97,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private snackbarService: SnackbarService
   ) {
+    this.browserSingleSelectData.noCostLibrarySelect = false;
     this.translationLanguageChanged = new TranslationLanguageChanged(translocoService, () => this.languageChanged());
     this.languageChanged();
   }
@@ -105,6 +108,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.stateService.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
+      this.estimateId = estimate?.id ?? '';
+    });
 
     this.stateService.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
       //selected annotation is cleared(undefined) on updating annotation during linking process. Do not update the undefined annotation details

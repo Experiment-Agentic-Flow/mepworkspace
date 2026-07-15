@@ -3,14 +3,17 @@ import { HttpClient } from '@angular/common/http';
 import { WbsItemDto } from '../models/dto/wbsitem';
 import { Observable, of } from 'rxjs';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
-import { CrudService } from '@hcworkspace/ecui/utils-common';
+import { CrudService, PaginatedRequestHandler } from '@hcworkspace/ecui/utils-common';
 import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
+import { PageResponseTrimbleApiStandards } from '@hcworkspace/ecui/utils-common-model';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with WbsServiceStub (in spec)
 @Injectable({
   providedIn: 'root'
 })
 export class WbsService extends CrudService {
+  public concurrencyLimit: number = 5; // Define how many HTTP requests to run concurrently
+
   constructor(
     http: HttpClient,
     @Inject(WorkBreakdownStructuresConfig) public env: WorkBreakdownStructuresConfig
@@ -20,9 +23,17 @@ export class WbsService extends CrudService {
     super(env.wbsURI, 'workbreakdowns', http);
   }
 
-  // Somehow, WbsItemsEffects doesn't like get<T>
   getWbsItems(): Observable<WbsItemDto[]> {
-    return this.get<WbsItemDto[]>();
+    return PaginatedRequestHandler.fetchAllPagesWbs({
+      fetchPage: (pageIndex, pageSize) => this.getWbsItemsPage(pageIndex, pageSize),
+      concurrencyLimit: this.concurrencyLimit
+    });
+  }
+
+  private getWbsItemsPage(pageIndex: number, pageSize: number): Observable<PageResponseTrimbleApiStandards<WbsItemDto>> {
+    return this.getRequest<PageResponseTrimbleApiStandards<WbsItemDto>>(
+      `paginated?pageIndex=${pageIndex}&pageSize=${pageSize}`
+    );
   }
 
   // Gets intersects of given estimate and optional WBS type

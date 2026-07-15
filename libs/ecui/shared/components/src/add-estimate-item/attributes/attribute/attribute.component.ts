@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnDestroy, SimpleChanges, OnChanges } from '@angular/core';
 import { WbsAttribute } from '../models/wbs-attribute';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
@@ -14,11 +14,12 @@ import { Breadcrumb } from './breadcrumb';
   styleUrls: ['./attribute.component.css'],
   standalone: false
 })
-export class AttributeComponent implements OnInit, OnDestroy {
+export class AttributeComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('wbsAttributeDropdown') wbsAttributeDropdown: ElementRef;
 
   @Input() attribute: WbsAttribute;
   @Input() allWbsItems: WbsItem[];
+  @Input() disabled = false;
   @Output() removeAttributeEvent = new EventEmitter<string>();
   @Output() expandAttributeEvent = new EventEmitter<string>();
   @Output() collapseAttributeEvent = new EventEmitter();
@@ -29,6 +30,8 @@ export class AttributeComponent implements OnInit, OnDestroy {
   @Input("selectedTakeoffItems") set set_selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
     this.setSelectedTakeoffItems(items);
   }
+
+  defaultTabIndex = "0";
 
   codeAndNameText(code: string, name: string): string {
     if ( ! code) {
@@ -182,6 +185,13 @@ export class AttributeComponent implements OnInit, OnDestroy {
   ngOnInit() {
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    const changeDisabled = changes[FieldPath.nameof<AttributeComponent>("disabled")];
+    if (changeDisabled) {
+      this.defaultTabIndex = this.disabled ? "-1" : "0"; 
+    }
+  }
+    
   ngOnDestroy() {
   }
 
