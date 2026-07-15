@@ -68,11 +68,50 @@ export async function loginToSite(
   ]).catch(() => "none" as const);
 
   if (winner === "none") {
-    throw new Error(
-      `[loginToSite] Neither Cognito form (#signInFormUsername) appeared ` +
-        `nor did the URL navigate away from /login within 120 s. ` +
-        `Current URL: ${page.url()}`
-    );
+    const recovered = await tryRecoverFromLoginCallback(page, baseUrl);
+    if (recovered) {
+      await page.locator("#content").waitFor({ state: "visible", timeout: 30_000 });
+      return;
+    }
+
+    // Fallback: some environments can stall at /login?automation=true without rendering Cognito.
+    // Retry via plain /login and continue with form-based sign-in.
+    await page.goto(`${baseUrl}/login`, { timeout: 60_000, waitUntil: "commit" });
+    const fallbackUsernameField = page
+      .locator("#signInFormUsername")
+      .filter({ visible: true })
+      .first();
+
+    const hasFallbackForm = await fallbackUsernameField
+      .waitFor({ state: "visible", timeout: 60_000 })
+      .then(() => true)
+      .catch(() => false);
+
+    if (!hasFallbackForm) {
+      throw new Error(
+        `[loginToSite] Neither Cognito form (#signInFormUsername) appeared ` +
+          `nor did the URL navigate away from /login within 120 s. ` +
+          `Fallback /login also did not render the form. Current URL: ${page.url()}`
+      );
+    }
+
+    await fallbackUsernameField.fill(login.userName);
+    await page
+      .locator("#signInFormPassword")
+      .filter({ visible: true })
+      .first()
+      .fill(login.password);
+    await page
+      .locator(".submitButton-customizable")
+      .filter({ visible: true })
+      .first()
+      .click();
+
+    await page.waitForURL((url) => !url.pathname.includes("/login"), {
+      timeout: 60_000,
+    });
+    await page.locator("#content").waitFor({ state: "visible", timeout: 30_000 });
+    return;
   }
 
   if (winner === "redirected") {
@@ -94,10 +133,38 @@ export async function loginToSite(
     .first()
     .click();
 
-  // Wait until the browser navigates away from the login page.
+  // Wait for navigation away from login page, then for app shell.
   await page.waitForURL((url) => !url.pathname.includes("/login"), {
     timeout: 60_000,
   });
-  // Wait for the app shell to render — #content is present after Angular bootstraps.
   await page.locator("#content").waitFor({ state: "visible", timeout: 30_000 });
+}
+
+async function tryRecoverFromLoginCallback(page: Page, baseUrl: string): Promise<boolean> {
+  const current = new URL(page.url());
+  const isLoginRoute = current.pathname.includes("/login");
+
+  if (!isLoginRoute) {
+    return false;
+  }
+
+  // Give the app one short chance to finish token exchange and route away.
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+  if (!new URL(page.url()).pathname.includes("/login")) {
+    return true;
+  }
+
+  // If callback exchange is complete but route did not advance, force a protected route.
+  await page.goto(`${baseUrl}/estimates`, { waitUntil: "commit", timeout: 60_000 });
+  const landed = await Promise.any([
+    page
+      .waitForURL((url) => !url.pathname.includes("/login"), { timeout: 45_000 })
+      .then(() => true),
+    page
+      .locator("#content")
+      .waitFor({ state: "visible", timeout: 45_000 })
+      .then(() => !new URL(page.url()).pathname.includes("/login")),
+  ]).catch(() => false);
+
+  return landed;
 }

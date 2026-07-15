@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   HubAction,
   createSignalRHub,
@@ -29,6 +30,7 @@ import { SchedulesPartialState } from './schedules.reducer';
 import { SchedulesService } from '../services/schedules.service';
 import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AutocountEvents } from '@hcworkspace/shared/estimating/autocount/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -53,6 +55,7 @@ export class SchedulesEffects {
     protected store: Store<SchedulesPartialState>,
     private estimatesApi: EstimatesApi,
     private schedulesFacade: SchedulesFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -165,19 +168,21 @@ export class SchedulesEffects {
           }>('CreateAiDesignationsAndContentListSuccess')
           .pipe(
               switchMap((result) => {
-                const contentList = {
-                  id: result.listId,
-                  description: result.description,
-                  parentId: null,
-                  hasChildren: result.hasChildren,
-                  isSeeded: result.isSeeded,
-                  orderKey: result.orderKey,
-                  entityId: result.entityId
+                const actions = [];
+                if (result.listId != null) {
+                  const contentList = {
+                    id: result.listId,
+                    description: result.description,
+                    parentId: null,
+                    hasChildren: result.hasChildren,
+                    isSeeded: result.isSeeded,
+                    orderKey: result.orderKey,
+                    entityId: result.entityId
+                  };
+                  actions.push(ContentListManagementCommands.listAdded({ list: contentList }));
                 }
-                return [
-                  ContentListManagementCommands.listAdded({ list: contentList }),
-                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description, listId: result.listId})
-                ]
+                actions.push(SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description, listId: result.listId}));
+                return actions;
           }));
           
         const onCreateAiDesignationsAndContentListFailed$ = hub
@@ -261,23 +266,32 @@ export class SchedulesEffects {
             );
           }),
           reduce((acc: any[], a) => [...acc, a], [] as any[]),
-          map((responses) => {
+          switchMap((responses) => {
             const existsInContentLists = responses.some((r: any) => r.exists);
             const existsInAiSchedules = this.schedulesFacade.aiSchedulesPending().some(
               (s) => s.name === description
             );
             const isDuplicate = existsInContentLists || existsInAiSchedules;
             const listName = isDuplicate ? `${description}_${this.getDateTimeString()}` : description;
-            return SchedulesActions.getAiDesignationsSuccess({
-              listName,
-              scheduleId: this.schedulesFacade.currentSchedule().id,
-              drawingId: requestId
-            });
+            const itemId = this.schedulesFacade.currentSchedule().id;
+            this.sharedGraphicalTakeoffApi.selectionRectangleComplete(listName, itemId);
+            return of(
+              SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: itemId, drawingId: requestId })
+            )
           })
         );
       })
     )
   );
+
+  //Clear all schedules when the user runs AI for selected drawings to ensure that the new schedules are loaded and displayed correctly
+  runAIForSelectedDrawingsV2$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountEvents.runAIForSelectedDrawingsV2),
+        map(() => {
+        return SchedulesActions.deleteAllSchedules();
+      })
+    ));
 
   loadSchedules$ = createEffect(() =>
     this.actions$.pipe(
@@ -319,16 +333,18 @@ export class SchedulesEffects {
             return this.schedulesService.getAiDesignationsByListIds(loadedLists.map((list) => list.id)).pipe(
               map((assemblies) =>
                 SchedulesActions.loadSchedulesSuccess({
-                  schedules: loadedListsWithCategory.map(({ list, category }) => ({
-                    id: list.id,
-                    drawingId: '',
-                    listCategories: category,
-                    designations: assemblies
-                      .filter((assembly) => assembly.listId === list.id && !!assembly.key)
-                      .map((assembly) => ({ id: assembly.id, key: assembly.key, description: assembly.description })),
-                    name: list.description,
-                    category: assemblies.find((assembly) => assembly.listId === list.id)?.scheduleCategory || '',
-                  } as AISchedule)),
+                  schedules: loadedListsWithCategory
+                    .map(({ list, category }) => ({
+                      id: list.id,
+                      drawingId: '',
+                      listCategories: category,
+                      designations: assemblies
+                        .filter((assembly) => assembly.listId === list.id && !!assembly.key)
+                        .map((assembly) => ({ id: assembly.id, key: assembly.key, description: assembly.description })),
+                      name: list.description,
+                      category: assemblies.find((assembly) => assembly.listId === list.id)?.scheduleCategory || '',
+                    } as AISchedule))
+                    .filter((schedule) => schedule.designations.length > 0),
                 })
               ),
               catchError(() => {

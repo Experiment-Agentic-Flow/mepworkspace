@@ -21,13 +21,13 @@
          [class.hidden]="loading() && !project()"
          [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
          [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
-         [class.no-scroll]="activeTab() === 'work-packages' || activeTab() === 'dashboard'"
+         [class.no-scroll]="activeTab() === 'work-packages' || activeTab() === 'dashboard' || activeTab() === 'bom'"
          [style.margin-right.px]="isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth)">
       <!-- Content Wrapper (Left Column) -->
-      <div class="content-wrapper" [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard'">
+      <div class="content-wrapper" [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard' || activeTab() === 'bom'">
 
       <!-- Fixed Header Container -->
-      <div class="fixed-header-container">
+      <div class="fixed-header-container" [class.compact-tab-content]="activeTab() === 'work-packages' || activeTab() === 'bom'">
       <!-- Page Header with Integrated Breadcrumb -->
       <div class="page-header">
         <div class="header-content">
@@ -125,7 +125,12 @@
             </div>
 
             <!-- File Count (always visible) -->
-            <span class="count-text">{{ filteredFilesCount() }} of {{ totalFilesCount() }} files</span>
+            <span
+              class="count-text"
+              [attr.aria-label]="formatFilterCountAriaLabel(filteredFilesCount(), totalFilesCount(), 'files')"
+            >
+              {{ formatFilterCountDisplay(filteredFilesCount(), totalFilesCount()) }}
+            </span>
 
             <!-- Spacer -->
             <div class="toolbar-spacer"></div>
@@ -173,7 +178,7 @@
     </div>
 
     <!-- Scrollable Content Area -->
-    <div class="scrollable-content" [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard'">
+    <div class="scrollable-content" [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard' || activeTab() === 'bom'">
       <!-- Dashboard Tab -->
       @if (activeTab() === 'dashboard' && showDashboardTab()) {
         <div class="dashboard-section">
@@ -512,20 +517,24 @@
           [trimbleConnectProjectId]="proj.trimbleConnect?.projectId"
           [embedded]="true"
           [externalFilter]="wpFilter()"
+          (embeddedFilterChange)="onWpFilterChange($event)"
           (createRequested)="onWpCreateRequested(proj)"
           (editRequested)="onWpEditRequested(proj, $event)"
         />
       }
 
       @if (activeTab() === 'bom' && showBomTab()) {
-        <fabui-bom-grid
-          [items]="bomItems()"
-          [workPackages]="bomWorkPackages()"
-          [spools]="bomSpools()"
-          [loading]="false"
-          [autoSelectEnabled]="false"
-          [showLinkTo3DToggle]="false"
-        />
+        <div class="bom-section">
+          <fabui-bom-grid
+            layoutVariant="project-details"
+            [items]="bomItems()"
+            [workPackages]="bomWorkPackages()"
+            [spools]="bomSpools()"
+            [loading]="false"
+            [autoSelectEnabled]="false"
+            [showLinkTo3DToggle]="false"
+          />
+        </div>
       }
 
       <!-- Activity Tab -->

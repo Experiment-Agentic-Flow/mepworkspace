@@ -11,10 +11,11 @@ import {
 
 import { test as base, expect } from "../core/configuration/fixtures";
 import { CostLibraries } from "../apis/cost-libraries/cost-libraries";
+import { Estimates } from "../apis/estimates/estimates";
 import { extractBearerToken } from "../auth/token-helper";
 import { AUTH_FILE } from "../auth/constants";
 import { loginToSite } from "../auth/login-helper";
-import { CostLibrariesPage } from "../pages/cost-libraries.page";
+import { EstimatesPage } from "../pages/estimates.page";
 import { restrictAuthFilePermissions } from "../utils/secure-auth-file";
 
 const ALLOWED_API_HOSTS =
@@ -33,6 +34,9 @@ function assertNonProdHost(apiBaseUrl: string, fixtureName: string): void {
 export type AppFixtures = {
   /** Pre-configured Cost Libraries API client for the current session. */
   costLibrariesApi: CostLibraries;
+
+  /** Pre-configured Estimates API client for the current session. */
+  estimatesApi: Estimates;
 
   /**
    * Bearer token extracted from the cached auth file for the current session.
@@ -92,37 +96,56 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         );
       }
 
-      // Create a fresh context WITHOUT restoring storageState so the Cognito
-      // login form is reached on the first navigation. If storageState were
-      // restored here the Angular auth guard would detect a valid session and
-      // redirect away from /login before the Cognito form ever rendered, causing
-      // loginToSite's form-element waitFor to time out.
-      //
-      // This mirrors the hcui-e2e loggedInContext approach: drive a full UI
-      // login once per worker, then persist the resulting storageState to
-      // AUTH_FILE so the API fixtures can extract the bearer token from disk.
-      const context = await browser.newContext({
+      // First try to reuse the cached storageState written by global-setup.
+      // If the cached session is stale (smoke check on /estimates fails), the
+      // polluted context is discarded and a CLEAN context (no storageState)
+      // drives a fresh Cognito UI login — a stale session left in the context
+      // makes the /login route stall on a blank page instead of rendering the
+      // Cognito form.
+      let context = await browser.newContext({
+        baseURL: envConfig.baseUrl,
         viewport: { width: 1920, height: 1080 },
+        storageState: fs.existsSync(AUTH_FILE) ? AUTH_FILE : undefined,
       });
-      const page = await context.newPage();
-      const login = getLogin("ProjectOwner");
+      let page = await context.newPage();
+      let estimatesPage = new EstimatesPage(page);
+      let authenticated = false;
 
-      await loginToSite(
-        page,
-        login,
-        envConfig.baseUrl,
-        envConfig.automationLogin ?? true
-      );
+      try {
+        await estimatesPage.goto();
+        await estimatesPage.expectListingPage();
+        authenticated = true;
+      } catch {
+        authenticated = false;
+      }
 
-      const librariesPage = new CostLibrariesPage(page);
-      await librariesPage.goto();
-      await librariesPage.expectListingPage();
+      if (!authenticated) {
+        // Discard the polluted context and log in from a clean slate.
+        await context.close();
+        context = await browser.newContext({
+          baseURL: envConfig.baseUrl,
+          viewport: { width: 1920, height: 1080 },
+        });
+        page = await context.newPage();
+        estimatesPage = new EstimatesPage(page);
 
-      await context.storageState({ path: AUTH_FILE });
-      restrictAuthFilePermissions(AUTH_FILE);
-      console.log(
-        `[loggedInContext] Live login complete; storageState saved to "${AUTH_FILE}".`
-      );
+        const login = getLogin("ProjectOwner");
+        await loginToSite(
+          page,
+          login,
+          envConfig.baseUrl,
+          envConfig.automationLogin ?? true
+        );
+
+        await estimatesPage.goto();
+        await estimatesPage.expectListingPage();
+
+        await context.storageState({ path: AUTH_FILE });
+        restrictAuthFilePermissions(AUTH_FILE);
+        console.log(
+          `[loggedInContext] Live login complete; storageState saved to "${AUTH_FILE}".`
+        );
+      }
 
       await use(context);
       await context.close();
@@ -163,6 +186,14 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     use
   ) => {
     const api = new CostLibraries(request, bearerToken, apiBaseUrl);
+    await use(api);
+  },
+
+  estimatesApi: async (
+    { request, bearerToken, apiBaseUrl },
+    use
+  ) => {
+    const api = new Estimates(request, bearerToken, apiBaseUrl);
     await use(api);
   },
 });

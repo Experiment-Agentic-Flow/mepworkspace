@@ -8,6 +8,7 @@ function createMockStrategy(overrides?: Partial<FileProcessingStepStrategy>): Fi
     isSaving: signal(false),
     isContinueDisabled: signal(false),
     hasDraftSave: signal(true),
+    isReadOnly: signal(false),
     onContinue: jest.fn(),
     onSaveDraft: jest.fn(),
     ...overrides,

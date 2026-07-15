@@ -1,1 +1,15 @@
-<trb-fab-3d-viewer [authToken]="authFacade.token$ | async" #viewer></trb-fab-3d-viewer>
+@switch (status()) {
+  @case ('loading') {
+    <div class="viewer-status">Loading 3D viewer&hellip;</div>
+  }
+  @case ('error') {
+    <div class="viewer-status">
+      <p>The 3D viewer failed to load.</p>
+      <button type="button" (click)="retry()">Retry</button>
+    </div>
+  }
+  @case ('ready') {
+    <trb-fab-3d-viewer #viewer [authToken]="authFacade.token$ | async">
+    </trb-fab-3d-viewer>
+  }
+}

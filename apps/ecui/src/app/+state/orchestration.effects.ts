@@ -44,7 +44,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(EstimatesActionTypes.SelectEstimate, EstimatesActionTypes.EstimateCreated),
       map(() => {
-        return LayersActions.initializeEstimateTree();
+        return LayersActions.loadLayerNodes();
       })
     )
   );
