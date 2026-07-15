@@ -12,14 +12,14 @@
               (ngModelChange)="searchText.set($event)"
               (keyup.enter)="performSearch()"
               autofocus
-              [disabled]="isExtractionOverlayVisible()"
+              [disabled]="isScanningOverlayVisible()"
             />
             <svg-icon
               src="/assets/estimation/images/search.svg"
               class="search-text-icon"
               aria-hidden="true"
             ></svg-icon>
-            @if (searchText() && !isExtractionOverlayVisible()) {
+            @if (searchText() && !isScanningOverlayVisible()) {
               <button
                 id="btnClear"
                 class="theme-input-icon clear ticons ticons-clear"
@@ -30,11 +30,11 @@
           </div>
         </div>
 
-        @if (isExtractionOverlayVisible()) {
-          <div class="search-text-extraction-overlay">
-            <div class="search-text-extraction-message">
-              <span class="search-text-extraction-spinner" aria-hidden="true"></span>
-              <span class="search-text-extraction-text">{{ 'textSearchFeature.scanningText' | transloco }}</span>
+        @if (isScanningOverlayVisible()) {
+          <div class="search-text-scanning-overlay">
+            <div class="search-text-scanning-message">
+              <span class="search-text-scanning-spinner" aria-hidden="true"></span>
+              <span class="search-text-scanning-text">{{ 'textSearchFeature.scanningText' | transloco }}</span>
             </div>
           </div>
         } @else {
@@ -109,7 +109,7 @@
         id="closeSearchTextContainerBtn"
         type="button"
         class="search-text-close-btn ticons ticons-clear"
-        [attr.data-tooltip]="(isExtractionOverlayVisible() ? 'textSearchFeature.closeWhileScanning' : 'textSearchFeature.close') | transloco"
+        [attr.data-tooltip]="(isScanningOverlayVisible() ? 'textSearchFeature.closeWhileScanning' : 'textSearchFeature.close') | transloco"
         (click)="closeSearchTextContainer(); $event.stopPropagation()"
       >
       </button>

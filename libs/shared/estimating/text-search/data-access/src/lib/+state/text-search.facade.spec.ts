@@ -25,7 +25,7 @@ describe('TextSearchFacade', () => {
 
   const initialState: { [TEXT_SEARCH_FEATURE_KEY]: TextSearchFeatureState } = {
     [TEXT_SEARCH_FEATURE_KEY]: {
-      textSearch: { status: 'idle', isTextExtractionInProgress: false, drawingId: null, query: null, matches: [], error: null },
+      textSearch: { status: 'idle', isTextScanningInProgress: false, drawingId: null, query: null, matches: [], error: null },
       allDrawingsTextSearch: { countStatus: 'idle', query: null, estimateId: null, counts: [], error: null },
     },
   };
@@ -252,25 +252,25 @@ describe('TextSearchFacade', () => {
     });
   });
 
-  describe('isTextExtractionInProgress', () => {
+  describe('isTextScanningInProgress', () => {
     it('should be false initially', () => {
-      expect(facade.isTextExtractionInProgress()).toBe(false);
+      expect(facade.isTextScanningInProgress()).toBe(false);
     });
 
     it('should be true when selector emits true', () => {
-      const extractionSelector = store.overrideSelector(textSearchQuery.getIsTextExtractionInProgress, false);
-      extractionSelector.setResult(true);
+      const scanningSelector = store.overrideSelector(textSearchQuery.getIsTextScanningInProgress, false);
+      scanningSelector.setResult(true);
       store.refreshState();
 
-      expect(facade.isTextExtractionInProgress()).toBe(true);
+      expect(facade.isTextScanningInProgress()).toBe(true);
     });
 
     it('should be false when selector emits false', () => {
-      const extractionSelector = store.overrideSelector(textSearchQuery.getIsTextExtractionInProgress, true);
-      extractionSelector.setResult(false);
+      const scanningSelector = store.overrideSelector(textSearchQuery.getIsTextScanningInProgress, true);
+      scanningSelector.setResult(false);
       store.refreshState();
 
-      expect(facade.isTextExtractionInProgress()).toBe(false);
+      expect(facade.isTextScanningInProgress()).toBe(false);
     });
   });
 });

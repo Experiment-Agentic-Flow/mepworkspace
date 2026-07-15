@@ -1,11 +1,11 @@
-import { ApplicationRef, Component, Input, signal } from '@angular/core';
+import { ApplicationRef, Component, Input, Pipe, PipeTransform, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TextSearchFacade } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/text-search/model';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -14,6 +14,13 @@ import { SearchTextPopupComponent } from './search-text-popup.component';
 @Component({ selector: 'svg-icon', template: '', standalone: true })
 class SvgIconStubComponent {
   @Input() src = '';
+}
+
+@Pipe({ name: 'transloco', standalone: true })
+class TranslocoPipeStub implements PipeTransform {
+  transform(value: string): string {
+    return value;
+  }
 }
 
 function createMockDrawing(id: string, name: string, isNoDrawing = false): Drawing {
@@ -42,7 +49,7 @@ describe('SearchTextPopupComponent', () => {
   let fixture: ComponentFixture<SearchTextPopupComponent>;
   let component: SearchTextPopupComponent;
   const isSearchTextVisibleSignal = signal(false);
-  const isTextExtractionInProgressSignal = signal(false);
+  const isTextScanningInProgressSignal = signal(false);
   const loadedDrawingId$ = new BehaviorSubject<string>('DWG-001');
   const allActiveDrawings$ = new BehaviorSubject<Drawing[]>([createMockDrawing('DWG-001', 'Drawing 1')]);
 
@@ -57,7 +64,7 @@ describe('SearchTextPopupComponent', () => {
 
   const textSearchFacadeMock = MockService(TextSearchFacade, {
     isSearchTextVisible: isSearchTextVisibleSignal,
-    isTextExtractionInProgress: isTextExtractionInProgressSignal,
+    isTextScanningInProgress: isTextScanningInProgressSignal,
     toggleSearchText: jest.fn(),
     highlightTextSearchResults: jest.fn(),
     clearTextSearchHighlights: jest.fn(),
@@ -73,33 +80,7 @@ describe('SearchTextPopupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: {
-            en: {
-              sharedGraphicalTakeoffFeature: {
-                canvas: {
-                  close: 'Close',
-                  closeWhileAnalyzing: 'Close (analysis will continue)',
-                  analyzingText: 'Analyzing text...',
-                  nextResult: 'Next result',
-                  of: 'of',
-                  previousResult: 'Previous result',
-                  searchAllDrawings: 'Search all drawings',
-                  searchText: 'Text search',
-                  resultsOnAllDrawings: 'Results on all drawings',
-                  filterDrawings: 'Filter drawings',
-                  noDrawingsFound: 'No results found. Try adjusting your filter criteria.',
-                },
-              },
-            },
-          },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
+      imports: [],
       providers: [
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: DrawingsFacade, useValue: drawingsFacadeMock },
@@ -107,8 +88,8 @@ describe('SearchTextPopupComponent', () => {
       ],
     })
       .overrideComponent(SearchTextPopupComponent, {
-        remove: { imports: [AngularSvgIconModule] },
-        add: { imports: [SvgIconStubComponent] },
+        remove: { imports: [AngularSvgIconModule, TranslocoModule] },
+        add: { imports: [SvgIconStubComponent, TranslocoPipeStub] },
       })
       .compileComponents();
 
@@ -122,7 +103,7 @@ describe('SearchTextPopupComponent', () => {
   afterEach(() => {
     jest.clearAllMocks();
     isSearchTextVisibleSignal.set(false);
-    isTextExtractionInProgressSignal.set(false);
+    isTextScanningInProgressSignal.set(false);
   });
 
   function showPopup(): void {
@@ -197,9 +178,9 @@ describe('SearchTextPopupComponent', () => {
     expect(buttonElements[0].disabled).toBe(true);
     expect(buttonElements[1].disabled).toBe(true);
     expect(buttonElements[2].disabled).toBe(true);
-    expect(buttonElements[0].getAttribute('title')).toBe('Previous result');
-    expect(buttonElements[1].getAttribute('title')).toBe('Next result');
-    expect(buttonElements[2].getAttribute('title')).toBe('Search all drawings');
+    expect(buttonElements[0].getAttribute('title')).toBe('textSearchFeature.previousResult');
+    expect(buttonElements[1].getAttribute('title')).toBe('textSearchFeature.nextResult');
+    expect(buttonElements[2].getAttribute('title')).toBe('textSearchFeature.searchAllDrawings');
   });
 
   it('should render two vertical dividers when the popup is visible', () => {
@@ -327,7 +308,7 @@ describe('SearchTextPopupComponent', () => {
     const closeButton = fixture.nativeElement.querySelector('#closeSearchTextContainerBtn');
 
     expect(closeButton).toBeTruthy();
-    expect(closeButton.getAttribute('data-tooltip')).toBe('Close');
+    expect(closeButton.getAttribute('data-tooltip')).toBe('textSearchFeature.close');
   });
 
   describe('performSearch', () => {
@@ -364,7 +345,7 @@ describe('SearchTextPopupComponent', () => {
       const resultCount = fixture.nativeElement.querySelector('.search-result-count');
 
       expect(resultCount).toBeTruthy();
-      expect(resultCount.textContent.trim()).toContain('of');
+      expect(resultCount.textContent.trim()).toContain('textSearchFeature.of');
     });
 
     it('should not display the result count before a search is performed', () => {
@@ -409,7 +390,7 @@ describe('SearchTextPopupComponent', () => {
       const resultCount = fixture.nativeElement.querySelector('.search-result-count');
       const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
 
-      expect(resultCount.textContent.trim()).toBe('0 of 0');
+      expect(resultCount.textContent.trim()).toBe('0 textSearchFeature.of 0');
       expect(buttonElements[0].disabled).toBe(true);
       expect(buttonElements[1].disabled).toBe(true);
     });
@@ -864,7 +845,7 @@ describe('SearchTextPopupComponent', () => {
     });
 
     it('should set isSearchingAllDrawings to true while waiting', () => {
-      const countSubject = new BehaviorSubject<FileCountResult[] | null>(null);
+      const countSubject = new Subject<FileCountResult[]>();
       (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(countSubject.asObservable());
       component.searchText.set('panel');
       component.performSearch();
@@ -973,7 +954,7 @@ describe('SearchTextPopupComponent', () => {
       fixture.detectChanges();
 
       const header = fixture.nativeElement.querySelector('.search-all-drawings-header');
-      expect(header.textContent.trim()).toBe('Results on all drawings');
+      expect(header.textContent.trim()).toBe('textSearchFeature.resultsOnAllDrawings');
     });
 
     it('should render drawing rows with result counts in dropdown', () => {
@@ -989,7 +970,7 @@ describe('SearchTextPopupComponent', () => {
     });
 
     it('should render the spinner inside the button while searching', () => {
-      const countSubject = new BehaviorSubject<FileCountResult[] | null>(null);
+      const countSubject = new Subject<FileCountResult[]>();
       (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(countSubject.asObservable());
       showPopup();
       component.searchText.set('panel');
@@ -1102,7 +1083,7 @@ describe('SearchTextPopupComponent', () => {
     });
 
     it('should abort results when clearSearch is called before results arrive', () => {
-      const countSubject = new BehaviorSubject<FileCountResult[] | null>(null);
+      const countSubject = new Subject<FileCountResult[]>();
       (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(countSubject.asObservable());
       component.searchText.set('panel');
       component.performSearch();
@@ -1690,87 +1671,87 @@ describe('SearchTextPopupComponent', () => {
     });
   });
 
-  describe('extraction overlay', () => {
-    it('should show extraction overlay when isExtractionOverlayVisible is true', () => {
+  describe('scanning overlay', () => {
+    it('should show scanning overlay when isScanningOverlayVisible is true', () => {
       showPopup();
-      component.isExtractionOverlayVisible.set(true);
+      component.isScanningOverlayVisible.set(true);
       fixture.detectChanges();
 
-      const overlay = fixture.nativeElement.querySelector('.search-text-extraction-overlay');
+      const overlay = fixture.nativeElement.querySelector('.search-text-scanning-overlay');
       expect(overlay).toBeTruthy();
     });
 
-    it('should display "Analyzing text..." message in extraction overlay', () => {
+    it('should display the scanning text message in scanning overlay', () => {
       showPopup();
-      component.isExtractionOverlayVisible.set(true);
+      component.isScanningOverlayVisible.set(true);
       fixture.detectChanges();
 
-      const message = fixture.nativeElement.querySelector('.search-text-extraction-text');
+      const message = fixture.nativeElement.querySelector('.search-text-scanning-text');
       expect(message).toBeTruthy();
-      expect(message.textContent.trim()).toBe('Analyzing text...');
+      expect(message.textContent.trim()).toBe('textSearchFeature.scanningText');
     });
 
-    it('should hide clear button when extraction overlay is visible', () => {
+    it('should hide clear button when scanning overlay is visible', () => {
       showPopup();
       component.searchText.set('panel');
-      component.isExtractionOverlayVisible.set(true);
+      component.isScanningOverlayVisible.set(true);
       fixture.detectChanges();
 
       const clearButton = fixture.nativeElement.querySelector('#btnClear');
       expect(clearButton).toBeNull();
     });
 
-    it('should not show extraction overlay when isExtractionOverlayVisible is false', () => {
+    it('should not show scanning overlay when isScanningOverlayVisible is false', () => {
       showPopup();
-      component.isExtractionOverlayVisible.set(false);
+      component.isScanningOverlayVisible.set(false);
       fixture.detectChanges();
 
-      const overlay = fixture.nativeElement.querySelector('.search-text-extraction-overlay');
+      const overlay = fixture.nativeElement.querySelector('.search-text-scanning-overlay');
       expect(overlay).toBeNull();
     });
 
-    it('should show clear button when text is entered and extraction overlay is not visible', () => {
+    it('should show clear button when text is entered and scanning overlay is not visible', () => {
       showPopup();
       component.searchText.set('panel');
-      component.isExtractionOverlayVisible.set(false);
+      component.isScanningOverlayVisible.set(false);
       fixture.detectChanges();
 
       const clearButton = fixture.nativeElement.querySelector('#btnClear');
       expect(clearButton).toBeTruthy();
     });
 
-    it('should show extraction overlay when facade signals extraction in progress', () => {
+    it('should show scanning overlay when facade signals scanning in progress', () => {
       showPopup();
 
-      isTextExtractionInProgressSignal.set(true);
+      isTextScanningInProgressSignal.set(true);
       fixture.detectChanges();
 
-      expect(component.isExtractionOverlayVisible()).toBe(true);
+      expect(component.isScanningOverlayVisible()).toBe(true);
     });
 
-    it('should schedule overlay hide when extraction finishes but overlay is still visible', () => {
+    it('should schedule overlay hide when scanning finishes but overlay is still visible', () => {
       jest.useFakeTimers();
       showPopup();
-      component.isExtractionOverlayVisible.set(true);
-      isTextExtractionInProgressSignal.set(true);
+      component.isScanningOverlayVisible.set(true);
+      isTextScanningInProgressSignal.set(true);
       fixture.detectChanges();
 
-      // Extraction finishes
-      isTextExtractionInProgressSignal.set(false);
+      // Scanning finishes
+      isTextScanningInProgressSignal.set(false);
       fixture.detectChanges();
 
       // Overlay should still be visible (minimum display time not elapsed yet)
-      expect(component.isExtractionOverlayVisible()).toBe(true);
+      expect(component.isScanningOverlayVisible()).toBe(true);
 
       // After the minimum display time, overlay should hide
       jest.advanceTimersByTime(4000);
       fixture.detectChanges();
-      expect(component.isExtractionOverlayVisible()).toBe(false);
+      expect(component.isScanningOverlayVisible()).toBe(false);
 
       jest.useRealTimers();
     });
 
-    it('should not error when clearExtractionOverlayHideTimer is called without an active timer', () => {
+    it('should not error when clearScanningOverlayHideTimer is called without an active timer', () => {
       showPopup();
       // Calling clearSearch twice should not error - the second call has no timer to clear
       component.clearSearch();
@@ -1779,26 +1760,26 @@ describe('SearchTextPopupComponent', () => {
   });
 
   describe('computed signals', () => {
-    it('should return true for isSearchOrExtractionInProgress when search is in progress', () => {
+    it('should return true for isSearchOrScanningInProgress when search is in progress', () => {
       showPopup();
       component.isTextSearchInProgress.set(true);
 
-      expect(component.isSearchOrExtractionInProgress()).toBe(true);
+      expect(component.isSearchOrScanningInProgress()).toBe(true);
     });
 
-    it('should return true for isSearchOrExtractionInProgress when extraction overlay is visible', () => {
+    it('should return true for isSearchOrScanningInProgress when scanning overlay is visible', () => {
       showPopup();
-      component.isExtractionOverlayVisible.set(true);
+      component.isScanningOverlayVisible.set(true);
 
-      expect(component.isSearchOrExtractionInProgress()).toBe(true);
+      expect(component.isSearchOrScanningInProgress()).toBe(true);
     });
 
-    it('should return false for isSearchOrExtractionInProgress when neither is active', () => {
+    it('should return false for isSearchOrScanningInProgress when neither is active', () => {
       showPopup();
       component.isTextSearchInProgress.set(false);
-      component.isExtractionOverlayVisible.set(false);
+      component.isScanningOverlayVisible.set(false);
 
-      expect(component.isSearchOrExtractionInProgress()).toBe(false);
+      expect(component.isSearchOrScanningInProgress()).toBe(false);
     });
   });
 

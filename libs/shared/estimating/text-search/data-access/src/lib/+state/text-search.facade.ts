@@ -22,9 +22,9 @@ export class TextSearchFacade {
   readonly textSearchHighlights = signal<TextSearchHighlight[]>([]);
   readonly activeTextHighlightIndex = signal<number>(-1);
 
-  /** True while text extraction/indexing is being performed by the backend. */
-  readonly isTextExtractionInProgress = toSignal(
-    this.store.select(textSearchQuery.getIsTextExtractionInProgress),
+  /** True while text scanning is being performed by the backend. */
+  readonly isTextScanningInProgress = toSignal(
+    this.store.select(textSearchQuery.getIsTextScanningInProgress),
     { initialValue: false }
   );
 
@@ -35,7 +35,7 @@ export class TextSearchFacade {
    * @param drawingId  Client-side drawing id (for state correlation).
    * @param fileKey    Drawing.pngPath — the key used to query the OCR search endpoint.
    * @param query      Text to search for.
-   * @param pdfPath    Drawing.pdfPath — forwarded for extraction when available.
+  * @param pdfPath    Drawing.pdfPath — forwarded for scanning when available.
    */
   searchDrawing(drawingId: string, fileKey: string, query: string, pdfPath?: string | null): Observable<FileSearchMatch[]> {
     this.store.dispatch(TextSearchActions.searchDrawing({ drawingId, fileKey, pdfPath, query }));

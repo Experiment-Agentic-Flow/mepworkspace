@@ -96,9 +96,9 @@ describe('DrawingTextSearchService', () => {
 		});
 	});
 
-	describe('triggerTextExtraction', () => {
-		it('should POST to extraction endpoint with correct body', (done) => {
-			service.triggerTextExtraction('estimate-id', 'path/to/drawing.png', 'path/to/drawing.pdf').subscribe(() => {
+	describe('triggerTextScanning', () => {
+		it('should POST to scanning endpoint with correct body', (done) => {
+			service.triggerTextScanning('estimate-id', 'path/to/drawing.png', 'path/to/drawing.pdf').subscribe(() => {
 				done();
 			});
 
@@ -117,7 +117,7 @@ describe('DrawingTextSearchService', () => {
 		});
 
 		it('should use empty string for pdfPath when null is provided', (done) => {
-			service.triggerTextExtraction('estimate-id', 'path/to/drawing.png', null).subscribe(() => {
+			service.triggerTextScanning('estimate-id', 'path/to/drawing.png', null).subscribe(() => {
 				done();
 			});
 
@@ -127,7 +127,7 @@ describe('DrawingTextSearchService', () => {
 		});
 
 		it('should succeed when 202 Accepted response is received', (done) => {
-			service.triggerTextExtraction('estimate-id', 'path/to/drawing.png').subscribe(() => {
+			service.triggerTextScanning('estimate-id', 'path/to/drawing.png').subscribe(() => {
 				done();
 			});
 
@@ -136,7 +136,7 @@ describe('DrawingTextSearchService', () => {
 		});
 
 		it('should succeed when 409 Conflict response is received (already in progress)', (done) => {
-			service.triggerTextExtraction('estimate-id', 'path/to/drawing.png').subscribe(() => {
+			service.triggerTextScanning('estimate-id', 'path/to/drawing.png').subscribe(() => {
 				done();
 			});
 
@@ -145,7 +145,7 @@ describe('DrawingTextSearchService', () => {
 		});
 
 		it('should throw error when other error responses are received', (done) => {
-			service.triggerTextExtraction('estimate-id', 'path/to/drawing.png').subscribe({
+			service.triggerTextScanning('estimate-id', 'path/to/drawing.png').subscribe({
 				error: (error) => {
 					expect(error.status).toBe(500);
 					done();
