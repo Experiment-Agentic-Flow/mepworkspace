@@ -67,7 +67,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   };
 
   @Input() wbsTypes: WbsType[] = [];
-
+  @Input() disabled = false;
   @Input() queryWbsItemsInUse: (ids: string[]) => Observable<boolean>;
 
   private unsubscribe = new Subject<void>();
@@ -589,7 +589,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   addChildLevels() {
-    if (this.wbsRow.isNewWbsRow || this.wbsRow.wbsHasError || this.isDisabled) {
+    if (this.wbsRow.isNewWbsRow || this.wbsRow.wbsHasError || this.disabled) {
       return;
     }
 
@@ -693,7 +693,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   onExpandOrCollapseClick() {
-    if (!this.isDisabled) {
+    if (!this.disabled) {
       if (EditingWbsRow.errorId === '' || !this.childrenHasError(this.wbsRow)) {
         this.wbsRow.isExpanded = !this.wbsRow.isExpanded;
       }
@@ -757,10 +757,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       return true;
     }
 
-    return false;
-  }
-
-  get isDisabled(): boolean {
     return false;
   }
 
@@ -884,7 +880,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   wbsRowFocus(event: FocusEvent, focusNeeded: boolean = false) {
-    if (!this.isDisabled) {
+    if (!this.disabled) {
       this.wbsRow.isRowSelected = true;
     }
   }
@@ -894,7 +890,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   wbsHierarchyNameFocus(event: FocusEvent) {
-    if (!this.isDisabled) {
+    if (!this.disabled) {
       if (!this.wbsRow.isRowSelected) {
         this.wbsRow.isRowSelected = true;
 

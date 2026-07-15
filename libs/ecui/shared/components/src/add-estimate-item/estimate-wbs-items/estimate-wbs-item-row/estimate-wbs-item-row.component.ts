@@ -22,7 +22,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
       this.backgroundColor = this.getBackgroundColor(this.wbs.levelNumber);
     }
   }
-
+  @Input() disabled = false;
   @Output() wbsItemClicked = new EventEmitter<BrowserListWbsItem>();
   @Output() wbsItemDoubleClicked = new EventEmitter<BrowserListWbsItem>();
 
@@ -32,28 +32,48 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   rowClicked() {
+    if (this.disabled) {
+      return;
+    }
+
     if (this.wbs.wbsTypeId === this.leafWbsHierarchyId || this.wbs.isUnassignedWbsItem) {
       this.wbsItemClicked.emit(this.wbs);
     }
   }
 
   rowDoubleClicked() {
+    if (this.disabled) {
+      return;
+    }
+
     if (this.wbs.wbsTypeId === this.leafWbsHierarchyId || this.wbs.isUnassignedWbsItem) {
       this.wbsItemDoubleClicked.emit(this.wbs);
     }
   }
 
   onKeyupRowClicked(event: KeyboardEvent) {
+    if (this.disabled) {
+      return;
+    }
+
     if (event.key === KeyboardEventKey.Space || event.key === KeyboardEventKey.Enter) {
       this.rowClicked();
     }
   }
 
   onExpandOrCollapseClick() {
+    if (this.disabled) {
+      return;
+    }
+
     this.wbs.isExpanded = !this.wbs.isExpanded;
   }
 
   onKeyPressWbsRowControl(event: KeyboardEvent) {
+    if (this.disabled) {
+      return;
+    }
+
     if (event.key === KeyboardEventKey.Space) {
       event.preventDefault();
       event.stopPropagation();
@@ -61,6 +81,9 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   onKeyupExpandOrCollapse(event: KeyboardEvent) {
+    if (this.disabled) {
+      return;
+    }
     if (event.key === KeyboardEventKey.Space || event.key === KeyboardEventKey.Enter) {
       this.onExpandOrCollapseClick();
     }

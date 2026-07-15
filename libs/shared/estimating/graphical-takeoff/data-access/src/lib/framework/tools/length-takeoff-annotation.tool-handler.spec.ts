@@ -47,6 +47,8 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.tool-handler';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+
 
 describe('LengthTakeoffAnnotationToolHandler', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -64,7 +66,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let tool: LengthTakeoffAnnotationToolHandler;
   let spyResults: any;
   let canvas: MepCanvas;
@@ -84,6 +86,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       },
     });
 
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi)
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
+
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
@@ -102,6 +107,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    jest.spyOn(decoration, 'showSegmentLengths', 'get').mockReturnValue('whenSelected');
     (decoration.drawLengthText as jest.Mock).mockImplementation((text: string, options: any) =>
       Object.assign(
         { specialType: DecorationSpecialTypes.lengthDecoration, text: text, set: jest.fn().mockName('decoration.set') },
@@ -195,6 +201,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
       ],
     }).inject(LengthTakeoffAnnotationToolHandler);
 
@@ -311,11 +318,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     jest.spyOn(UncountUtils, 'isUncountActive').mockImplementation(() => spyResults.UncountUtils.isUncountActive);
 
     (workspaceUtil.getDetailScale as jest.Mock).mockReturnValue({ workspaceId: '' });
-    Config.showPointText = true;
-  });
-
-  afterEach(() => {
-    Config.showPointText = true;
+    jest.spyOn(decoration, 'showPointText', 'get').mockReturnValue('always');
   });
 
   /**
@@ -449,7 +452,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     describe('if main button (left click) was pressed', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
-        decoration.showHorizontalLengths = 'whenSelected';
+        jest.spyOn(decoration, 'showSegmentLengths', 'get').mockReturnValue('whenSelected');
       });
 
       it('should build circle and line as takeoff', () => {
@@ -1025,7 +1028,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           } as Scale)
         );
 
-        Config.showPointText = true;
+        jest.spyOn(decoration, 'showPointText', 'get').mockReturnValue('always');
         jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ pointText: 'text' } as Style));
         tool.onMouseUp({ e: event });
         tool.setElevation({ elevation: 55 });

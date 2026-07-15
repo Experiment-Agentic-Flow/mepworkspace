@@ -96,6 +96,14 @@ describe("ChooseWbsItemComponent", () => {
     });
   });
 
+  describe("ngAfterViewChecked", () => {
+    it("should set focus", () => {
+      const spy = jest.spyOn(component.focusHelper, "setFocusOnPendingId");
+      component.ngAfterViewChecked();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
   describe("wbsLoadSaveSetup", () => {
     it("should call wbsHierarchyChangeNotified when wbsHierarchyUpdated$ emits", () => {
       const spy = jest.spyOn(component, "wbsHierarchyChangeNotified");
@@ -367,6 +375,52 @@ describe("ChooseWbsItemComponent", () => {
       expect(component.selectedWbsItem).toBe(browserListWbsItem);
     });
   });
+
+  describe('onSearchedTextChanged', () => {
+    it('should call searchState.onSearchedTextChanged and onSearchGo when onSearchedTextChanged is called with text', () => {
+      const spy = jest.spyOn(component.searchState, 'onSearchedTextChanged');
+      const spy2 = jest.spyOn(component, 'onSearchGo');
+      component.onSearchedTextChanged('1');
+      expect(spy).toHaveBeenCalledWith('1');
+      expect(spy2).toHaveBeenCalled();
+    });
+
+    it('should call searchState.onSearchedTextChanged and onSearchClearwhen onSearchedTextChanged is called with empty', () => {
+      const spy = jest.spyOn(component.searchState, 'onSearchedTextChanged');
+      const spy2 = jest.spyOn(component, 'onSearchClear');
+      component.onSearchedTextChanged('');
+      expect(spy).toHaveBeenCalledWith('');
+      expect(spy2).toHaveBeenCalled();
+    });
+  });
+
+  describe('onSearchEnterPressed', () => {
+    it('should call onSearchedTextChanged and onSearchGo when onSearchEnterPressed', () => {
+      const spy = jest.spyOn(component.searchState, 'onSearchedTextChanged');
+      component.onSearchEnterPressed('1');
+      expect(spy).toHaveBeenCalledWith('1');
+    });
+  });
+
+  describe('onSearchMatchCaseClicked', () => {
+    it('should call searchState.onSearchMatchCaseClicked and onSearchGo when onSearchMatchCaseClicked', () => {
+      const spy = jest.spyOn(component.searchState, 'onMatchCaseClicked');
+      const spy2 = jest.spyOn(component, 'onSearchGo');
+      component.onSearchMatchCaseClicked();
+      expect(spy).toHaveBeenCalled();
+      expect(spy2).toHaveBeenCalled();
+    });
+  });
+
+  describe('onSearchMatchWholeWordClicked', () => {
+    it('should call searchState.onSearchMatchWholeWordClicked and onSearchGo when onSearchMatchWholeWordClicked', () => {
+      const spy = jest.spyOn(component.searchState, 'onMatchWholeWordClicked');
+      const spy2 = jest.spyOn(component, 'onSearchGo');
+      component.onSearchMatchWholeWordClicked();
+      expect(spy).toHaveBeenCalled();
+      expect(spy2).toHaveBeenCalled();
+    });
+  });  
 
   describe("general", () => {
     it("should display matching wbs items in search results when onSearchGo is called with a matching term", () => {

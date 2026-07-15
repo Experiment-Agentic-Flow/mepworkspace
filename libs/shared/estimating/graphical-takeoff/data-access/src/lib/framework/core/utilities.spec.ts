@@ -112,6 +112,8 @@ describe('Utilities', () => {
       obj.removeDecorations = jest.fn().mockName('object.removeDecorations');
     });
 
+    decoration.showPointText = 'always';
+
     TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
@@ -193,9 +195,9 @@ describe('Utilities', () => {
       AnnotationsHelper.generateAnnotationObjects.lines(1)[0],
     ];
 
-    describe('if showHorizontalLengths is set to "whenSelected"', function () {
+    describe('if showSegmentLengths is set to "whenSelected"', function () {
       beforeEach(function () {
-        decoration.showHorizontalLengths = 'whenSelected';
+        decoration.showSegmentLengths = 'whenSelected';
       });
 
       annotations.forEach((annotation) => {
@@ -247,9 +249,9 @@ describe('Utilities', () => {
       });
     });
 
-    describe('if showHorizontalLengths is set to "never"', function () {
+    describe('if showSegmentLengths is set to "never"', function () {
       beforeEach(function () {
-        decoration.showHorizontalLengths = 'never';
+        decoration.showSegmentLengths = 'never';
       });
 
       it(`should NOT display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {
@@ -278,6 +280,70 @@ describe('Utilities', () => {
       expect(Selector.getObjectGroup).toHaveBeenCalledWith(groupId);
     });
   });
+
+  describe('if showPointText is set to "whenSelected"', function () {
+      beforeEach(function () {
+        decoration.showPointText = 'whenSelected';
+      });
+
+      it('should display decoration(s) for circle with pointText when selected', function () {
+        const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, { pointText: 'sample' })[0];
+        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
+
+        decoration.attach(circle, {} as FabricDecoration);
+
+        const utilities = TestBed.inject(Utilities);
+        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
+
+        expect(circle.showDecorations).toHaveBeenCalledWith(true);
+        expect(annotationsByGroup).toEqual([circle]);
+      });
+
+      it('should NOT display decoration(s) for circle without pointText when selected', function () {
+        const circle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
+        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
+
+        decoration.attach(circle, {} as FabricDecoration);
+
+        const utilities = TestBed.inject(Utilities);
+        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
+
+        expect(circle.showDecorations).not.toHaveBeenCalledWith(true);
+        expect(annotationsByGroup).toEqual([circle]);
+      });
+    });
+
+  describe('if showVerticalLengths is set to "never"', function () {
+      beforeEach(function () {
+        decoration.showVerticalLengths = 'never';
+      });
+
+      it('should NOT display decorations for circle with adder when selected', function () {
+        const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, { adder: 5 })[0];
+        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
+
+        decoration.attach(circle, {} as FabricDecoration);
+
+        const utilities = TestBed.inject(Utilities);
+        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
+
+        expect(circle.showDecorations).not.toHaveBeenCalledWith(true);
+        expect(annotationsByGroup).toEqual([circle]);
+      });
+
+      it('should NOT display decorations for circle with elevation when selected', function () {
+        const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, { elevation: 5 })[0];
+        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
+
+        decoration.attach(circle, {} as FabricDecoration);
+
+        const utilities = TestBed.inject(Utilities);
+        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
+
+        expect(circle.showDecorations).not.toHaveBeenCalledWith(true);
+        expect(annotationsByGroup).toEqual([circle]);
+      });
+    });
 
   describe('displayAreaAndPerimeter()', () => {
     beforeEach(() => {
