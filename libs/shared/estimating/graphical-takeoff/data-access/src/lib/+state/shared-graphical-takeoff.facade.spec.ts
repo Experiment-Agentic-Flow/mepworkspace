@@ -1095,6 +1095,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('togglePointText', () => {
+    it('should dispatch action to toggle point text visibility', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.togglePointText();
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.togglePointText());
+    });
+  });
+
   describe('openLayerSelector', () => {
     it('should dispatch action to open layer selector', () => {
       const store = TestBed.inject(Store);
