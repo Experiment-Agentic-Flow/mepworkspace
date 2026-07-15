@@ -2,13 +2,13 @@
   *transloco="let tl; read: 'estimates.takeoffItem'"
   id="Takeoff-item-row"
   class="row takeoff-item-row cursor-pointer"
-  tabindex="0"
-  (keyup)="onKeyupDeleteTakeoffItems($event, item)"
-  style="height: 40px; align-items: center"
+  [tabindex]="defaultTabIndex"
+  [ngStyle]="{ 'height': '40px', 'align-items': 'center'}"
   (focus)="onItemFocus($event)"
-  [ngClass]="{ highlight: isSelected }"
+  [ngClass]="[(isSelected && ! disabled) ? 'highlight' : '', disabled ? 'row-disabled' : '']"
   (mouseenter)="showIcons = true"
   (mouseleave)="showIcons = false"
+  (keyup)="onKeyupDeleteTakeoffItems($event, item)"
   #estimateTakeoffItem
   >
   <!-- [style.backgroundColor]="backgroundColor" -->
@@ -61,7 +61,7 @@
       class="ticons ticons-edit takeoff-item-icon"
       (click)="focusDescription()"
       (keydown)="onEditIconClick(item, $event)"
-      tabindex="0"
+      [tabindex]="defaultTabIndex"
     ></i>
   </div>
 }
@@ -75,7 +75,7 @@
     <i
       class="ticons ticons-library_add takeoff-item-icon"
       (click)="duplicateTakeoffItem(item)"
-      tabindex="0"
+      [tabindex]="defaultTabIndex"
       (keydown)="onKeyupDuplicateTakeoffItems($event, item)"
     ></i>
   </div>
@@ -85,7 +85,7 @@
     <i
       class="ticons ticons-cancel takeoff-item-icon"
       (click)="removeTakeoffItem(item)"
-      tabindex="0"
+      [tabindex]="defaultTabIndex"
       (keydown)="onKeyupRemoveTakeoffItems($event, item)"
     ></i>
   </div>

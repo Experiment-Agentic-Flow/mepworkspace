@@ -17,5 +17,5 @@
     "enableResourceInlining": true
   },
   "include": ["**/*.ts"],
-  "exclude": ["src/test.ts", "jest.config.ts", "**/*.spec.ts"]
+  "exclude": ["src/test.ts", "**/*.test-utils.ts", "jest.config.ts", "**/*.spec.ts"]
 }

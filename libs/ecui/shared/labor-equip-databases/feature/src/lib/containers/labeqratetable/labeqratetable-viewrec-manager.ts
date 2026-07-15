@@ -1,6 +1,6 @@
-import { Subject, Subscription } from "rxjs";
+import { Subject } from "rxjs";
 import { AddSubtractZero, CssStyleOverride, GroupRowFactory, UndoableViewRecManager, ViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
-import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
+import { ViewRec, ViewRecParent, ViewRow } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack, FormatValue, FieldPath, TrackableChange, TrackableChangeDeleteRecord, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import {
   DataType,
@@ -12,8 +12,9 @@ import {
   ValueToText
 } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@jsverse/transloco";
-import { LabEqRateTableMemberDto, LabEqTradeDto, MemberBaseRate } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqRateTableMemberDto, LabEqTradeDto, MemberBaseRate, MemberUserRate, LabEqUserRateColumnType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTable, LabEqRateTableMemberRow, LabEqTypeId } from "./lab-eq-rate-table";
+import { ShowCustomColumnType } from './show-custom-column-type';
 
 export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
@@ -51,6 +52,9 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public totalsBarAdditionalFieldNames: string[] = [];
 
   public updateRateTableMember : (row: LabEqRateTableMemberRow | LabEqRateTableMemberRow[]) => void;
+
+  // Synced from LabEqRateTableComponent whenever the radio-button changes
+  public showCustomColumnType: ShowCustomColumnType = ShowCustomColumnType.Percent;
 
   public trackableChangeHappenedSubject = new Subject<TrackableChange>();
   // Subject is derived from Observable, so why convert it to latter?
@@ -125,19 +129,28 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     const labEqRateTable = this.viewRecParent as LabEqRateTable;
 
     if (fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates"))) {
-      let indexOfOpenBracket = fieldName.indexOf("[");
-      let indexOfCloseBracket = fieldName.indexOf("]");
+      const indexOfOpenBracket = fieldName.indexOf("[");
+      const indexOfCloseBracket = fieldName.indexOf("]");
       if (indexOfOpenBracket > 0 && indexOfCloseBracket > indexOfOpenBracket) {
-        let indexTextValue = fieldName.substring(indexOfOpenBracket + 1, indexOfCloseBracket);
-        let indexValue = parseInt(indexTextValue);
-        let userRateColumn = labEqRateTable.userRateColumns[indexValue];
-        // if (userRateColumn && userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
-        //     formatString = "P";
-        // }
+        const indexValue = parseInt(fieldName.substring(indexOfOpenBracket + 1, indexOfCloseBracket));
+        const userRateColumn = labEqRateTable?.userRateColumns?.[indexValue];
+
+        if (userRateColumn?.valueType === LabEqUserRateColumnType.Percent) {
+          if (this.showCustomColumnType === ShowCustomColumnType.Amount) {
+            // Display the calculated dollar amount even though the bound field is `value`.
+            // FormatValue.format uses the `value` argument directly for numeric types; fieldName is not re-read.
+            const memberUserRate: MemberUserRate = row?.memberUserRates?.[indexValue];
+            const amount = memberUserRate?.amount ?? 0;
+            return FormatValue.format(dataItem, amount, fieldName, dataType, 'C2');
+          } else {
+            // Use the column's format string directly (e.g., 'P2:Z-' includes % and blanks zeros natively)
+            return FormatValue.format(dataItem, value, fieldName, dataType, formatString);
+          }
+        }
       }
     }
 
-    // basic formatting
+    // Default formatting for non-percent user rate columns and all other columns
     text = FormatValue.format(dataItem, value, fieldName, dataType, formatString);
 
     return text;

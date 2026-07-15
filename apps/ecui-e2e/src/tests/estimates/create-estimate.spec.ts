@@ -9,8 +9,6 @@ import { test, expect } from "../../fixtures/index";
 import { EstimatesPage } from "../../pages/estimates.page";
 import { CreateEstimateDialog, EstimateSpreadsheetPage } from "../../pages/estimate-spreadsheet.page";
 import { CREATE_ESTIMATE_DATA as data } from "../data/create-estimate.data";
-import { extractDisplayName } from "../../auth/token-helper";
-import { AUTH_FILE } from "../../auth/constants";
 import {
   registerPendingEstimateCleanup,
   clearPendingEstimateCleanup,
@@ -24,13 +22,13 @@ test.describe("Create Estimate", () => {
 
   let estimateName: string;
   let estimateId: string | null = null;
-  let ownerName: string;
+  let ownerEmail: string;
   let createdAt: Date;
 
   test.beforeEach(() => {
     estimateName = EstimatesPage.generateUniqueName();
     estimateId = null;
-    ownerName = "";
+    ownerEmail = "";
   });
 
   test.afterEach(async ({ estimatesApi }) => {
@@ -50,17 +48,13 @@ test.describe("Create Estimate", () => {
 
   test("Create Estimate and verify details on spreadsheet page and estimates grid", async ({
     page,
+    getLogin,
   }) => {
     const estimatesPage = new EstimatesPage(page);
     const createDialog = new CreateEstimateDialog(page);
     const spreadsheetPage = new EstimateSpreadsheetPage(page);
 
-    // Extract the display name from the cached auth token for owner assertion.
-    try {
-      ownerName = extractDisplayName(AUTH_FILE);
-    } catch {
-      ownerName = "";
-    }
+    ownerEmail = getLogin("ProjectOwner").userName;
 
     // 1. Navigate to /estimates and wait for the estimates grid to fully render
     await estimatesPage.goto();
@@ -117,8 +111,8 @@ test.describe("Create Estimate", () => {
     const estimateRow = estimatesPage.estimateRow(estimateName);
 
     // 15. Assert: Owner column shows the logged-in user's identity
-    if (ownerName) {
-      const ownerPartial = ownerName.split("@")[0] || ownerName;
+    if (ownerEmail) {
+      const ownerPartial = ownerEmail.split("@")[0] || ownerEmail;
       await expect(estimateRow.getByText(new RegExp(ownerPartial, "i"))).toBeVisible();
     }
 

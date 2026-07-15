@@ -45,7 +45,6 @@ import {
   DeploymentPreferences,
   ThemeService,
   ThemePreference,
-  STORAGE_KEYS,
   extractModusValue,
   PresetShareTarget,
   FEATURE_VISIBILITY_GROUP_DEFINITIONS,
@@ -325,15 +324,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.useMockData.set(this.dataAccessFacade.mockDataMode());
     this.useExtraMockProjects.set(this.dataAccessFacade.extraMockProjectsMode());
 
-    // Initialize viewer mode: preset preference > localStorage > default
-    const presetViewerMode = this.featureVisibilityService.getActivePreference('viewerMode');
-    if (presetViewerMode !== undefined) {
-      this.useIframeViewer.set(presetViewerMode === 'iframe');
-    } else {
-      const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
-      this.useIframeViewer.set(savedViewerMode === 'iframe');
-    }
-
     effect(() => {
       const request = this.shopSetupNav.pending();
       if (request) {
@@ -415,7 +405,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly showSettingsDevPreferences = this.featureVisibilityService.isVisible('settingsDevPreferences');
   readonly showSettingsProjectDataSource = this.featureVisibilityService.isVisible('settingsProjectDataSource');
   readonly showSettingsExtraMockProjects = this.featureVisibilityService.isVisible('settingsExtraMockProjects');
-  readonly showSettingsViewerMode = this.featureVisibilityService.isVisible('settingsViewerMode');
   readonly showSettingsShopFloorMode = this.featureVisibilityService.isVisible('settingsShopFloorMode');
   readonly showSettingsProfile = this.featureVisibilityService.isVisible('settingsProfile');
   readonly showSettingsPreferences = this.featureVisibilityService.isVisible('settingsPreferences');
@@ -620,7 +609,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
   useExtraMockProjects = signal<boolean>(false); // Default to hidden to preserve current prototype behavior
-  useIframeViewer = signal<boolean>(false); // Default to tarball (bundled) viewer mode
   /** When true, renders Modus CSS icons (`@trimble-oss/modus-icons-css`) for mapped `modus-wc-icon` hosts. */
 
   // Preferences dropdown options
@@ -1677,13 +1665,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.toastService.info(`${newValue ? 'Enabled' : 'Disabled'} extra mock projects`);
   }
 
-  onViewerModeToggle(): void {
-    const newValue = !this.useIframeViewer();
-    this.useIframeViewer.set(newValue);
-    localStorage.setItem(STORAGE_KEYS.viewerMode, newValue ? 'iframe' : 'tarball');
-    this.toastService.info(`Switched to ${newValue ? 'federated (iframe)' : 'tarball (bundled)'} viewer`);
-  }
-
   openShopFloorMode(): void {
     if (!this.featureVisibilityService.isVisible('shopFloor')()) {
       this.toastService.info('Shop Floor is hidden in the current visibility profile');
@@ -1902,13 +1883,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   onEditingPresetExtraMockToggle(): void {
     this.editingPresetPreferences.update((p) => ({ ...p, extraMockProjects: !p.extraMockProjects }));
-  }
-
-  onEditingPresetViewerModeChange(event: CustomEvent<string> | Event): void {
-    const value = extractModusValue(event);
-    if (value === 'iframe' || value === 'tarball') {
-      this.editingPresetPreferences.update((p) => ({ ...p, viewerMode: value }));
-    }
   }
 
   onSaveEditedPreset(): void {

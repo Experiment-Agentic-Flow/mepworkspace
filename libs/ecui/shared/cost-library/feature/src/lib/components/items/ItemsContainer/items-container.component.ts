@@ -68,6 +68,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   selectedWbsItem: WbsItem
 
   @Input() tabResize: boolean
+  // Prefix for the empty-state element ids; defaults to the original hardcoded value so existing
+  // selectors keep working, and can be overridden to keep ids unique when reused per instance.
+  @Input() emptyStatePrefixId = 'itemscontainer';
   @Input("wbsHierarchies") set set_wbsHierarchies(value: WbsHierarchy[]) {
 
     this.wbsHierarchies = value;
@@ -307,7 +310,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
     this.showingSearchResults = false;
     if (this.browseByWbsHierarchy && selectedWbsItem) {
-      matchedItems = this.wbsItemsBrowser.filterToWbsItem(this.library.items, this.browseByWbsHierarchy, selectedWbsItem, (row: Item, code: string) => row.wbsItemsByCode[code]?.id) as Item[];
+      matchedItems = this.wbsItemsBrowser.filterToWbsItem(this.library?.items ?? [], this.browseByWbsHierarchy, selectedWbsItem, (row: Item, code: string) => row.wbsItemsByCode[code]?.id) as Item[];
     }
 
     this.selectedWbsItem = selectedWbsItem;
@@ -354,6 +357,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     // costCenters isn't undefined in VM
     if (library.costCenters) {
       this.currentCostCentersSelected = [...library.costCenters];
+    }
+
+    if (this.selectedWbsItemId) {
+      this.setSelectedWbsItemById(this.selectedWbsItemId);
     }
 
     this.isLoading = false
