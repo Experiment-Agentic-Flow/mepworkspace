@@ -220,20 +220,16 @@
     }
 
     &:hover:not(.pk-disabled) .pk-icon-wrapper {
-      background-color: #f1f1f6;
+      background-color: $col_neutral_gray_light;
 
       .pk-icon {
         opacity: 1;
-        color: #6a6e79;
+        color: $col_neutral_gray_6;
       }
     }
 
     &.pk-disabled {
       cursor: not-allowed;
-
-      &:hover .pk-icon-wrapper {
-        background-color: transparent;
-      }
     }
 
     &.pk-assigned .pk-icon-wrapper {
@@ -241,7 +237,7 @@
 
       .pk-icon {
         opacity: 1;
-        color: #ffffff;
+        color: $col_neutral_white;
       }
     }
 

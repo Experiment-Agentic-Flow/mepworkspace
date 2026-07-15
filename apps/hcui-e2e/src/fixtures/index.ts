@@ -83,6 +83,15 @@ const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
   "https://stg-topaz.mepdevelopment.net/assembly";
 
 /**
+ * Default base URL for the Topaz Component Discovery API. Shared by dev, stg,
+ * and local environments — all three point at the same staging Trimble Cloud
+ * origin. Environments that override it set `topazComponentDiscoveryBaseUrl`
+ * in their env JSON.
+ */
+const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL =
+  "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3";
+
+/**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
  * Centralised here so the same guard protects both `projectsApi`,
  * `estimatesApi`, and `sharedTakeoffEstimate` — anything that creates,
@@ -229,6 +238,12 @@ export type AppFixtures = {
    * guard.
    */
   estimatesApi: Estimates;
+  /**
+   * Pre-configured helper that creates a new estimate and immediately seeds
+   * it with a Trade Service line item via API. Use this helper directly in
+   * tests instead of through a custom fixture.
+   */
+  // TODO(HON-38725): wire up `estimateWithTakeoffItemApi` fixture when needed.
   /**
    * Pre-configured Custom Libraries API client (List Management service)
    * authenticated with the current session's Bearer token.
@@ -904,6 +919,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL;
     assertNonProdHost(topazAssembliesBaseUrl, "favoritesApi (topaz)");
 
+    const topazComponentDiscoveryBaseUrl =
+      envConfig.topazComponentDiscoveryBaseUrl ??
+      DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL;
+    assertNonProdHost(topazComponentDiscoveryBaseUrl, "favoritesApi (topaz component discovery)");
+
     // Region is read from the same `applicationSettings` slice
     // `sharedTakeoffEstimate` reads for the orchestrator payload — the
     // favourites list MUST be tagged with the user's region category
@@ -918,6 +938,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       token,
       apiBaseUrl,
       topazAssembliesBaseUrl,
+      topazComponentDiscoveryBaseUrl,
       userSettings.region
     );
     await use(api);
@@ -1367,7 +1388,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         const needsProvision = !estimateId || !projectId;
         let estimate: Awaited<ReturnType<typeof estimatesApi.getEstimate>> | undefined;
 
-        if (!needsProvision) {
+        if (!needsProvision && estimateId) {
           try {
             estimate = await estimatesApi.getEstimate(estimateId!);
           } catch (err) {
@@ -1404,10 +1425,15 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
+          if (!estimateId) {
+            throw new Error(
+              "[sharedDrawingTakeoffEstimate] Auto-provision returned no estimateId."
+            );
+          }
           estimate = await estimatesApi.getEstimate(estimateId);
         }
 
-        if (!estimate?.id) {
+        if (!estimate?.id || !estimateId || !projectId) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] GET /estimate/${estimateId} returned no ` +
               `usable estimate after auto-provision attempt.`
