@@ -1,0 +1,62 @@
+{
+  "takeoffItems": [
+    {
+      "id": "asm-foundation-kit",
+      "code": "A-200",
+      "description": "Foundation forming kit",
+      "editedDescription": "Foundation forming kit",
+      "hasDescriptionError": false,
+      "unit": "EA",
+      "partNumber": "",
+      "title": "A-200 - Foundation forming kit",
+      "keyFieldDisplayValue": "A-200",
+      "isItem": false,
+      "isAssembly": true,
+      "isWbsItemHeader": false,
+      "costLibraryId": "lib-concrete",
+      "workBreakDownIds": {
+        "CSI#1": "wbs-div-03"
+      },
+      "costItemsByCode": {},
+      "assemblySpecVariablesResolved": [],
+      "assemblyMembersResolved": [
+        {
+          "id": "item-concrete-slab",
+          "code": "0330",
+          "description": "Cast-in-place concrete slab on grade, 4 inch, 3000 psi"
+        },
+        null
+      ]
+    },
+    {
+      "id": "asm-concrete-mix",
+      "code": "A-300",
+      "description": "Concrete mix design",
+      "editedDescription": "Concrete mix design",
+      "hasDescriptionError": false,
+      "unit": "CY",
+      "partNumber": "",
+      "title": "A-300 - Concrete mix design",
+      "keyFieldDisplayValue": "A-300",
+      "isItem": false,
+      "isAssembly": true,
+      "isWbsItemHeader": false,
+      "costLibraryId": "lib-concrete",
+      "workBreakDownIds": {
+        "CSI#1": "wbs-div-03"
+      },
+      "costItemsByCode": {},
+      "assemblySpecVariablesResolved": [
+        4000
+      ],
+      "assemblyMembersResolved": [
+        {
+          "id": "item-concrete-4000",
+          "code": "0332",
+          "description": "Ready-mix concrete, 4000 psi, 3/4 inch aggregate"
+        }
+      ]
+    }
+  ],
+  "attributeWbsTypeIds": []
+}
