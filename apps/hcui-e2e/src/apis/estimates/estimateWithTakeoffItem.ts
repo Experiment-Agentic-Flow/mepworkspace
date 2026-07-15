@@ -71,7 +71,7 @@ export class EstimateWithTakeoffItem {
 
     return { estimate, lineItem };
   }
-
+  // a public wrapper around the existing private takeoff logic, exposed only so the test can add additional items to the same estimate
   async takeoffTradeServiceItemIntoEstimate(
     estimateId: string,
     catalogNumber: string,
