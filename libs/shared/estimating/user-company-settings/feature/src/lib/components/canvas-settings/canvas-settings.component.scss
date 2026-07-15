@@ -117,7 +117,7 @@
 
     .radio-grid {
       display: grid;
-      grid-template-columns: auto repeat(3, 1fr);
+      grid-template-columns: minmax(min-content, 2fr) repeat(3, 1fr);
     }
 
     .radio-grid__header {
@@ -142,7 +142,7 @@
 
     .radio-grid__column-label {
       text-align: center;
-      white-space: nowrap;
+      white-space: normal;
       padding: 4px 4px 0;
     }
 
@@ -157,7 +157,6 @@
     }
 
     .radio-grid__row-label {
-      white-space: nowrap;
       display: flex;
       align-items: center;
       padding-left: 8px;
@@ -167,9 +166,8 @@
       letter-spacing: 0.15px;
       color: $col_neutral_gray_8;
       font-weight: 400;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: break-word;
     }
 
     .radio-grid__cell {

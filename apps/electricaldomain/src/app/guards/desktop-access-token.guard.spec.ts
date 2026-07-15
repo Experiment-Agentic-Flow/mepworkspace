@@ -1,6 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { take } from 'rxjs/operators';
 import { hot } from 'jasmine-marbles';
+import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DesktopAccessTokenGuard } from './desktop-access-token.guard';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -11,7 +12,7 @@ describe('MepAuthGuard', () => {
 
   const mepAuthenticateFacadeStub = <any>{
     get sessionToken$() {
-      return;
+        return of(null);
     }
   };
 

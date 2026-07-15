@@ -108,7 +108,6 @@ export class AssembliesTabComponent implements OnInit {
   readonly cancelRequested = output<void>();
   readonly assemblyClicked = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
-  readonly showAllRequested = output<void>();
   readonly deleteRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();
 
@@ -493,9 +492,7 @@ export class AssembliesTabComponent implements OnInit {
   }
 
   onShowAllAssemblies(): void {
-    this.assemblyFacade.showAllAssemblies();
     this.viewerIntegration.showAllElements();
-    this.showAllRequested.emit();
   }
 
   onColorizeAllAssemblies(): void {

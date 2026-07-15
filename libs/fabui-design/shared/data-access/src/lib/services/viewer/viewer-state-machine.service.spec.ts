@@ -339,6 +339,58 @@ describe('ViewerStateMachineService', () => {
   });
 
   // ============================================
+  // ELEMENT ID MIGRATION (viewer identity, §8.3)
+  // ============================================
+
+  describe('remapElementIds', () => {
+    it('re-keys the assigned set so an active creation mode filters GUID clicks', () => {
+      // Creation mode entered while records still carried legacy numeric ids.
+      service.enterAssemblyMode();
+      service.enterAssemblyCreation();
+      service.setAssignedElementIds(new Set(['m1.trb-379']));
+
+      // The federated viewer reports the entity's {entityId, guid} pair.
+      service.remapElementIds([{ from: 'm1.trb-379', to: 'm1.trb-gA' }]);
+
+      expect(service.getAssignedElementIds()).toEqual(new Set(['m1.trb-gA']));
+      // The click arrives under the GUID identity - it must be filtered.
+      expect(service.interceptSelection(['m1.trb-gA', 'm1.trb-free'])).toEqual(['m1.trb-free']);
+    });
+
+    it('leaves unrelated assigned ids alone', () => {
+      service.setAssignedElementIds(new Set(['m1.trb-1', 'm1.trb-2']));
+
+      service.remapElementIds([{ from: 'm1.trb-1', to: 'm1.trb-gA' }]);
+
+      expect(service.getAssignedElementIds()).toEqual(new Set(['m1.trb-gA', 'm1.trb-2']));
+    });
+
+    it('re-keys expansion map keys and values so assembly-level selection expands', () => {
+      const assemblies: IFabItem[] = [
+        { id: 'asm-1', fabItemType: 'assembly', name: 'Spool 1', itemIds: ['m1.trb-1', 'm1.trb-2'] },
+      ];
+      service.updateExpansionMaps(assemblies, []);
+      service.enterAssemblyMode();
+
+      service.remapElementIds([
+        { from: 'm1.trb-1', to: 'm1.trb-gA' },
+        { from: 'm1.trb-2', to: 'm1.trb-gB' },
+      ]);
+
+      // Clicking the re-keyed element expands to the re-keyed assembly set.
+      expect(service.interceptSelection(['m1.trb-gA']).sort()).toEqual(['m1.trb-gA', 'm1.trb-gB']);
+    });
+
+    it('is a no-op for an empty alias list', () => {
+      service.setAssignedElementIds(new Set(['a']));
+
+      service.remapElementIds([]);
+
+      expect(service.getAssignedElementIds()).toEqual(new Set(['a']));
+    });
+  });
+
+  // ============================================
   // BREADCRUMBS
   // ============================================
 
@@ -597,6 +649,7 @@ describe('ViewerStateMachineService', () => {
         colorizeByAssemblies: jest.fn().mockResolvedValue(undefined),
         colorizeByWorkPackages: jest.fn().mockResolvedValue(undefined),
         colorizeByStatus: jest.fn().mockResolvedValue(undefined),
+        ghostUnassigned: jest.fn().mockReturnValue(false),
         colorizeElements: jest.fn().mockResolvedValue(undefined),
         setElementsGhosted: jest.fn().mockResolvedValue(undefined),
         applyFilter: jest.fn().mockResolvedValue(undefined),
@@ -675,6 +728,41 @@ describe('ViewerStateMachineService', () => {
       expect(viewer.colorizeElements).toHaveBeenCalledWith(['a', 'b'], '#ff0000');
       // asm-2 → colored ghost at 0.25 opacity
       expect(viewer.colorizeElements).toHaveBeenCalledWith(['c', 'd'], '#00ff00', 0.25);
+    });
+
+    it('does NOT ghost the unassigned remainder in plain AssemblyMode', async () => {
+      // AssemblyMode (non-focus, non-creation): color the assemblies but leave
+      // everything else at full opacity. Regression guard for the bug where
+      // canceling assembly creation ghosted all unassigned geometry.
+      service.enterAssemblyMode();
+
+      const viewer = makeViewer();
+      await service.applyVisualRules(viewer, assemblies, []);
+
+      expect(viewer.colorizeByAssemblies).toHaveBeenCalledWith(assemblies, ['a', 'b', 'c', 'd', 'e'], undefined, false);
+    });
+
+    it('ghosts the unassigned remainder in AssemblyMode when the ghost-unassigned toggle is on', async () => {
+      service.enterAssemblyMode();
+
+      const viewer = makeViewer();
+      viewer.ghostUnassigned.mockReturnValue(true);
+      await service.applyVisualRules(viewer, assemblies, []);
+
+      expect(viewer.colorizeByAssemblies).toHaveBeenCalledWith(assemblies, ['a', 'b', 'c', 'd', 'e'], undefined, true);
+    });
+
+    it('ghosts the unassigned remainder in WorkPackageFocus (silent-filter state)', async () => {
+      service.enterWorkPackageMode();
+      service.focusWorkPackage('wp-1', 'WP 1');
+
+      const viewer = makeViewer();
+      await service.applyVisualRules(viewer, assemblies, []);
+
+      // Focus states pass ghostUnassigned=true (4th arg) so the non-focused
+      // remainder is dimmed.
+      const call = (viewer.colorizeByAssemblies as jest.Mock).mock.calls[0];
+      expect(call?.[3]).toBe(true);
     });
   });
 });

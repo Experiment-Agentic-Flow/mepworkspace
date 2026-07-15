@@ -54,7 +54,7 @@ import {
 import { ItemLookupTableSpreadsheetRowCellCommandExecuter } from './item-lookup-table-spreadsheetrowcell-commandexecuter';
 import { ItemLookupTableViewRecManager } from './item-lookup-table-viewrec-manager';
 import { UserAppSettingsItemLookupTable, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
-import { AssemblyMember, Item, BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMember, Item, BrowserListItem, BrowserSingleSelectData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { ContextMenu, ContextMenuCommand, FindCommandExecuter, SpreadsheetComponent, SpreadsheetRowCellCommandNames, ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ItemLookupTable } from './item-lookup-table';
@@ -91,11 +91,6 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
 
   private itemLookupTable = new ItemLookupTable();
   protected showingUpdateItemBrowserDialog: boolean;
-  // Stable empty array for the item-browser dialog's attributeWbsTypeIds input.
-  // Binding an inline "[]" literal would allocate a new array on every change
-  // detection pass, making the dialog's @Input setter fire every cycle and
-  // keeping change detection churning. A single shared reference avoids that.
-  protected readonly emptyAttributeWbsTypeIds: string[] = [];
   private itemLookupTableCommands: ItemLookupTableCommands;
   private focusHelper = new FocusHelper();
   private unsubscribe = new Subject<void>();
@@ -123,6 +118,8 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
   private viewInfo: ViewInfo;
   private rateTableIsLoading = false;
   protected disabled = false;
+
+  protected browserSingleSelectData = new BrowserSingleSelectData();  
 
   private memberSpreadCmdExecuter: ItemLookupTableSpreadsheetRowCellCommandExecuter;
 
@@ -606,6 +603,10 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
         const itemLookupTableRow = this.getSelectedRow();
 
         if (itemLookupTableRow) {
+          this.browserSingleSelectData.initializeToItemId = itemLookupTableRow.itemCell?.itemId;
+          this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
+          this.browserSingleSelectData.dialogTitle = this.translation.translate("addFromCostLibraryBrowser.chooseLookupItemForAssembly");
+
           this.showingUpdateItemBrowserDialog = true;
           this.changeItemBrowserModal.show();
         }
