@@ -100,16 +100,6 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
           this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
 
           this.allBaseRateColumnRows = this.allBaseRateColumns.map(brc => new BaseRateColumnRow(brc));
-          this.allUserRateColumnRows = this.allUserRateColumns.map(urc => new UserRateColumnRow(urc));
-          
-          if (this.userRateColumnRow?.userRateColumn) {
-            const ucr = this.userRateColumnRow.userRateColumn;
-            const wasExpanded = this.userRateColumnRow.isExpanded;
-            const col = this.allUserRateColumnRows.find(i => i.userRateColumn.id === ucr.id);
-            if (col) {
-              col.isExpanded = wasExpanded;
-            }
-          }
 
           this.updateSumToColumnName(this.userRateColumnRow.userRateColumn.sumTo);
           // updatedRateTable.userRateColumns.forEach( ur=> {  // TODO: ur is not used
