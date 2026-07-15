@@ -308,6 +308,7 @@ const providers: EnvironmentProviders | Provider = [
     return {
       feature_addersElevation: featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation'),
       feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
+      feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
       feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
       feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
       feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
