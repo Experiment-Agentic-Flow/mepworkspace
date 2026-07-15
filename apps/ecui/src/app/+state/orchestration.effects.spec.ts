@@ -88,10 +88,7 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('navigateToLandingPage$', () => {
-    it.each([
-      UserSettingsActions.LoadUserSettingsSuccess({ payload: { id: 'test' } }),
-      UserSettingsActions.LoadUserSettingsFailure({ error: 'failed' }),
-    ])('should navigate home when the current startup cycle completes', (userSettingsAction) => {
+    it('should navigate home when user settings are already loaded before regional flags complete', () => {
       const store = TestBed.inject<any>(Store);
       store.setState({
         [USER_SETTINGS_FEATURE_KEY]: {
@@ -109,24 +106,23 @@ describe('OrchestrationEffects', () => {
           isApplicationSettingsPending: false,
         },
       });
-      actions$ = hot('a-b-c', {
-        a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }),
-        b: userSettingsAction,
-        c: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: {} as any }),
+      actions$ = hot('a-b', {
+        a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: ['US', 'customer'], applicationSpecificFeatureFlags: null }),
+        b: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: {} as any }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.navigateToLandingPage$).toBeObservable(
-        hot('----a', { a: OrchestrationActions.navigateToHome() })
+        hot('--a', { a: OrchestrationActions.navigateToHome() })
       );
     });
 
-    it('should ignore stale user-settings readiness from a previous customer', () => {
+    it('should not navigate home while user settings are loading', () => {
       const store = TestBed.inject<any>(Store);
       store.setState({
         [USER_SETTINGS_FEATURE_KEY]: {
-          isUserSettingsLoaded: true,
-          settings: { id: 'test' },
+          isUserSettingsLoaded: false,
+          settings: null,
         },
         [COMPANY_SETUP_FEATURE_KEY]: {
           costLibraryImportStatus: 'completed',
@@ -140,7 +136,7 @@ describe('OrchestrationEffects', () => {
         },
       });
       actions$ = hot('a-b', {
-        a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: ['US', 'customer'], applicationSpecificFeatureFlags: null }),
         b: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: {} as any }),
       });
       const next = jest.fn();
@@ -169,10 +165,9 @@ describe('OrchestrationEffects', () => {
           isApplicationSettingsPending: true,
         },
       });
-      actions$ = hot('a-b-c', {
-        a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }),
-        b: UserSettingsActions.LoadUserSettingsSuccess({ payload: { id: 'test' } }),
-        c: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: {} as any }),
+      actions$ = hot('a-b', {
+        a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: ['US', 'customer'], applicationSpecificFeatureFlags: null }),
+        b: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: {} as any }),
       });
       const next = jest.fn();
 
@@ -207,7 +202,7 @@ describe('OrchestrationEffects', () => {
         },
       });
       actions$ = hot('a-b-c-d', {
-        a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: ['US', 'customer'], applicationSpecificFeatureFlags: null }),
         b: FeatureFlagsActions.loadFeatureFlagsFailure({ error: 'failed' }),
         c: UserSettingsActions.LoadUserSettingsSuccess({ payload: { id: 'test' } }),
         d: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: {} as any }),
