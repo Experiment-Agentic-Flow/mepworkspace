@@ -23,7 +23,6 @@ export interface SharedGraphicalTakeoffState {
   takeoffEditingEnabled: boolean;
   isInitializedCanvasManager: boolean;
   isCanvasViewportSet: boolean;
-  pointText: boolean;
   loadedAnnotationGroups: AnnotationGroup[];
   areAnnotationsHidden: boolean;
   takeoffInProgress: TakeoffInProgress;
@@ -47,7 +46,6 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   takeoffEditingEnabled: true,
   isInitializedCanvasManager: false,
   isCanvasViewportSet: false,
-  pointText: false,
   loadedAnnotationGroups: [],
   areAnnotationsHidden: false,
   takeoffInProgress: null,
@@ -150,9 +148,6 @@ const reducer = createReducer(
       pendingCalibration: { ...state.canvasTool.pendingCalibration, scale: action.pendingCalibrationScale },
     };
     return { ...state, canvasTool };
-  }),
-  on(SharedGraphicalTakeoffActions.setPointText, (state, action) => {
-    return { ...state, pointText: action.isActive };
   }),
   on(SharedGraphicalTakeoffActions.annotationGroupsLoaded, (state, action) => {
     return { ...state, loadedAnnotationGroups: action.annotationGroups };

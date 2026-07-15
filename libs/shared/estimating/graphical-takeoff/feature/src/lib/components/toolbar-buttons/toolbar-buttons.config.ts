@@ -22,6 +22,7 @@ import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api'
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { PointTexts } from '@hcworkspace/shared/estimating/user-company-settings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -507,19 +508,20 @@ export class ToolbarButtonsConfig {
 
   readonly pointText: ToolbarButtonData = {
     onClick: () => {
-      const pointText = this.sharedGraphicalTakeoffFacade.pointText();
-      this.sharedGraphicalTakeoffFacade.setPointText(!pointText);
+      const current = this.sharedUserCompanySettingsApi.canvasSettings().showPointText;
+      const next = current === PointTexts.showNever ? PointTexts.showAlways : PointTexts.showNever;
+      this.userSettingsApi.updateUserSettings('canvasSettings.showPointText', next);
     },
-    isActive$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(map((isPointTextActive) => isPointTextActive)),
+    isActive$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
+      map((s) => s.showPointText !== PointTexts.showNever)
+    ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(
-      map((isPointTextActive) => {
-        return this.translocoService.translate(
-          isPointTextActive
-            ? 'sharedGraphicalTakeoffFeature.canvas.hidePointText'
-            : 'sharedGraphicalTakeoffFeature.canvas.showPointText'
-        );
-      })
+    tooltipText$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
+      map((s) => this.translocoService.translate(
+        s.showPointText !== PointTexts.showNever
+          ? 'sharedGraphicalTakeoffFeature.canvas.hidePointText'
+          : 'sharedGraphicalTakeoffFeature.canvas.showPointText'
+      ))
     ),
     icon$: of({ svgSrc: this.assetPath('pointText.svg') }),
     id: 'canvasToolPointText',

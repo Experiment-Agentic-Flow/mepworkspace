@@ -98,9 +98,6 @@ export class SharedGraphicalTakeoffFacade {
 
   isCanvasViewportSet$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet);
 
-  pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
-  pointText = toSignal(this.pointText$);
-
   selectionRectangles$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
   selectionRectangles = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
   selectionRectangleInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress);
@@ -554,10 +551,6 @@ export class SharedGraphicalTakeoffFacade {
 
   toggleIsCanvasViewportSet(isSet: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet }));
-  }
-
-  setPointText(isActive: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.setPointText({ isActive }));
   }
 
   toggleAnnotations() {
