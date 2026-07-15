@@ -227,7 +227,13 @@ describe('CanvasManager', () => {
         return signal(undefined);
       },
       get pointText() {
-        return signal(false);
+        return signal('always' as 'always' | 'whenSelected' | 'never');
+      },
+      get segmentLength() {
+        return signal('whenSelected' as 'always' | 'whenSelected' | 'never');
+      },
+      get verticalLength() {
+        return signal('always' as 'always' | 'whenSelected' | 'never');
       },
       isInitializedCanvasManager,
     });
@@ -489,15 +495,6 @@ describe('CanvasManager', () => {
       expect(PolarUtils.polarMode).toEqual(true);
     });
 
-    it('should set point text', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockReturnValue(false);
-
-      TestBed.inject(CanvasManager);
-
-      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
-      expect(Config.showPointText).toEqual(false);
-    });
-
     it('should bind object decorations when objects are available', async () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockImplementation(() => [...objects]);
@@ -675,7 +672,7 @@ describe('CanvasManager', () => {
         perimeterText: 'Perimetru',
         polarCountEnabled: false,
         showVerticalLengths: 'whenSelected',
-        showHorizontalLengths: 'never',
+        showSegmentLengths: 'never',
         snapAngles: [0, 90, 180, 270],
         stickyNoteText: 'Nota',
       });
@@ -688,8 +685,6 @@ describe('CanvasManager', () => {
       expect(Config.MAX_ZOOM_LEVEL).toBe(22);
       expect(Config.perimeter).toBe('Perimetru');
       expect(PolarUtils.polarCountEnabled).toBeFalse();
-      expect(decoration.showVerticalLengths).toBe('whenSelected');
-      expect(decoration.showHorizontalLengths).toBe('never');
       expect(Config.snapAngles).toEqual([0, 90, 180, 270]);
       expect(ActiveCanvas.stickyNoteText).toBe('Nota');
     });
