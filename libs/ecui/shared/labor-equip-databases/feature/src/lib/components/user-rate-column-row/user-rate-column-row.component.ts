@@ -61,7 +61,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   sumToItemsSource: any[] = [];
   checkedBaseRateColumnIds: string[] = [];
   rowlabelTemplate: string;
-  customRateColumnValueType = [{ id: LabEqUserRateColumnType.Amount, name: 'Amount' }, { id: LabEqUserRateColumnType.Percent, name: 'Percent' }];
+  customRateColumnValueType: { id: LabEqUserRateColumnType; name: string }[] = [];
   allColumns: any[] = [];
   allBaseRateAndCustomRateColumns: any[] = [];
   selectedType: Object;
@@ -79,6 +79,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       this.translationLanguageChanged = new TranslationLanguageChanged(transloco, () => this.languageChanged());
     }
 
+    this.setCustomRateColumnValueTypes();
     this.rowlabelTemplate = this.transloco.translate("fieldDisplayNames.labEqRateTable.userRate");
   }
 
@@ -220,10 +221,23 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
     this.userRateColumnRow.nameLogic.localeChanged();
   }
 
+  private setCustomRateColumnValueTypes() {
+    this.customRateColumnValueType = [
+      { id: LabEqUserRateColumnType.Amount, name: this.transloco.translate('labEqRateTable.showPercentColumnsAs.amount') },
+      { id: LabEqUserRateColumnType.Percent, name: this.transloco.translate('labEqRateTable.showPercentColumnsAs.percent') }
+    ];
+
+    this.selectedType = this.customRateColumnValueType.find((type) => type.id === this.userRateColumnRow?.userRateColumn?.valueType);
+  }
+
   columnPercentChanged() {
-    const rawValue = this.userRateColumnRow.columnPercentLogic?.value;
-    const parsed = parseFloat(rawValue);
-    const newValue = isNaN(parsed) ? 0 : parsed;
+    const percentLogic = this.userRateColumnRow.columnPercentLogic;
+    percentLogic.parseNumberValues(percentLogic.value);
+    if (percentLogic.hasError) {
+      return;
+    }
+
+    const newValue = percentLogic.floatingPointValue;
     if (newValue !== this.userRateColumnRow.userRateColumn.value) {
       this.userRateColumnRow.userRateColumn.value = newValue;
       if (this.rowUpdated) {
@@ -237,7 +251,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       return;
     }
     const type = this.customRateColumnValueType.find((x) => x.id === key);
-    if (type.name !== this.userRateColumnRow.userRateColumn.valueType) {
+    if (type.id !== this.userRateColumnRow.userRateColumn.valueType) {
       this.selectedType = type;
       this.userRateColumnRow.userRateColumn.valueType = type.id;
       if (type.id === LabEqUserRateColumnType.Amount) {
