@@ -1,5 +1,5 @@
 import { signal, SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -54,6 +54,7 @@ describe('SavedOverlaysComponent', () => {
       toggleNewVersionOverlay: () => {},
       realignDrawingActivated: () => {},
     });
+    (drawingCompareFacade as any).activeOverlay = signal(mockOverlay);
 
     drawingsApi = MockService(DrawingsApi, {
       selectedDrawing$: new Subject<any>(),
@@ -149,6 +150,58 @@ describe('SavedOverlaysComponent', () => {
       change1.previousValue = [{id: "2"}];
       component.ngOnChanges(changes);
       expect(component.resetActiveOverlay).toHaveBeenCalled();
+    });
+
+    it('should restore currentToggledOnId and schedule setCurrentOverlayToggleState(true) on firstChange when activeOverlay matches an overlay', fakeAsync(() => {
+      const nameof = <T>(name: keyof T) => name as string;
+      const fieldName = nameof<SavedOverlaysComponent>('overlaysForDrawing');
+      const change: SimpleChange = {
+        firstChange: true,
+        currentValue: [mockOverlay],
+        previousValue: undefined,
+        isFirstChange: () => true,
+      };
+      jest.spyOn(component, 'setCurrentOverlayToggleState');
+
+      component.ngOnChanges({ [fieldName]: change });
+
+      expect(component.currentToggledOnId).toBe('mockOverlayId1');
+      tick();
+      expect(component.setCurrentOverlayToggleState).toHaveBeenCalledWith(true);
+    }));
+
+    it('should NOT set currentToggledOnId on firstChange when activeOverlay id does not match any overlay', () => {
+      const nameof = <T>(name: keyof T) => name as string;
+      const fieldName = nameof<SavedOverlaysComponent>('overlaysForDrawing');
+      const change: SimpleChange = {
+        firstChange: true,
+        currentValue: [{ ...mockOverlay, id: 'differentId' }],
+        previousValue: undefined,
+        isFirstChange: () => true,
+      };
+      jest.spyOn(component, 'setCurrentOverlayToggleState');
+
+      component.ngOnChanges({ [fieldName]: change });
+
+      expect(component.currentToggledOnId).toBeUndefined();
+      expect(component.setCurrentOverlayToggleState).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call resetActiveOverlay when currentToggledOnId is still present in the updated overlay list', () => {
+      component.currentToggledOnId = 'mockOverlayId1';
+      const nameof = <T>(name: keyof T) => name as string;
+      const fieldName = nameof<SavedOverlaysComponent>('overlaysForDrawing');
+      const change: SimpleChange = {
+        firstChange: false,
+        previousValue: [{ ...mockOverlay, id: 'oldId' }],
+        currentValue: [mockOverlay],
+        isFirstChange: () => false,
+      };
+      jest.spyOn(component, 'resetActiveOverlay');
+
+      component.ngOnChanges({ [fieldName]: change });
+
+      expect(component.resetActiveOverlay).not.toHaveBeenCalled();
     });
   });
 
