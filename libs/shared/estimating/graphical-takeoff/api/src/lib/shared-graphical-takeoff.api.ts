@@ -299,6 +299,8 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract cancelAllSelectionRectangles(): void;
 
+  abstract selectionRectangleComplete(listName: string, itemId?: string): void;
+
   abstract updateSelectionRectangleStatus(
     status: SelectionRectangleStatus,
     rectangleId: string,
@@ -327,7 +329,6 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract cancelSelectEndpointMode(): void;
 
   abstract cancelCreateEndpointOnDrawing(): void;
-
 
   /**
    * Resolves a workspace label from pattern coordinates.

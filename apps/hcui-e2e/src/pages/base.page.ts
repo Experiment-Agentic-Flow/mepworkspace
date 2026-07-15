@@ -50,6 +50,78 @@ export abstract class BasePage {
   }
 
   /**
+   * Open an ng-select dropdown and choose the option whose visible text
+   * matches `optionText`.
+   *
+   * This centralizes the repeated provider-selection pattern used across
+   * the hcui-e2e page objects so the same interaction semantics are shared.
+   */
+  async selectDropdownOption(
+    dropdown: Locator,
+    optionText: string,
+    options?: {
+      timeoutMs?: number;
+      optionNotFoundMessage?: string;
+      message?: string;
+    }
+  ): Promise<void> {
+    const currentValue = await dropdown
+      .locator('.ng-value-container .ng-value')
+      .first()
+      .innerText()
+      .catch(() => '');
+
+    if (currentValue.trim() === optionText) return;
+
+    await dropdown.locator('.ng-select-container').click();
+    const option = this.page.getByRole('listbox').getByText(optionText, {
+      exact: true,
+    });
+    await expect(option, {
+      message:
+        options?.optionNotFoundMessage ??
+        `"${optionText}" option not found in the dropdown.`,
+    }).toBeVisible({ timeout: options?.timeoutMs ?? 10_000 });
+    await option.click();
+    await expect(
+      dropdown.locator('.ng-value-container .ng-value').first(),
+      {
+        message:
+          options?.message ?? `Dropdown did not switch to "${optionText}".`,
+      }
+    ).toHaveText(optionText, { timeout: 5_000 });
+  }
+
+  /**
+   * Ensure an ng-select dropdown is visible and set to the requested option.
+   *
+   * This wrapper is used by page objects that need to assert the dropdown
+   * is rendered before selecting the provider option.
+   */
+  async ensureDropdownOption(
+    dropdown: Locator,
+    optionText: string,
+    options?: {
+      timeoutMs?: number;
+      dropdownNotVisibleMessage?: string;
+      optionNotFoundMessage?: string;
+      message?: string;
+    }
+  ): Promise<void> {
+    await expect(dropdown, {
+      message:
+        options?.dropdownNotVisibleMessage ??
+        `Dropdown did not become visible before selecting "${optionText}".`,
+    }).toBeVisible({ timeout: options?.timeoutMs ?? 10_000 });
+
+    await this.selectDropdownOption(dropdown, optionText, {
+      timeoutMs: options?.timeoutMs,
+      optionNotFoundMessage: options?.optionNotFoundMessage,
+      message: options?.message,
+    });
+  }
+
+  /**
    * Resilient dblclick → navigation gesture for DevExtreme grids.
    *
    * Use instead of a raw `row.dblclick()` whenever the gesture needs to

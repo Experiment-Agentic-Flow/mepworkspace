@@ -108,20 +108,20 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.deleteTakeoffEntries({ entriesToDelete, updatedParents }));
   }
 
-  createDeleteTakeoffEntriesSignalRConnection() {
-    this.store.dispatch(quantityTakeoffManagerAction.createDeleteTakeoffEntriesSignalRConnection());
+  handleDeleteTakeoffEntriesSignalRSuccess(transactionId: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.deleteTakeoffEntriesSignalRSuccess({ transactionId }));
   }
 
-  disconnectDeleteTakeoffEntriesSignalR() {
-    this.store.dispatch(quantityTakeoffManagerAction.disconnectDeleteTakeoffEntriesSignalR());
+  handleDeleteTakeoffEntriesSignalRFailure(error: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.deleteTakeoffEntriesSignalRFailure({ error: new Error(error) }));
   }
 
-  createSaveTakeoffWithAnnotationsSignalRConnection() {
-    this.store.dispatch(quantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection());
+  handleSaveTakeoffWithAnnotationsSignalRSuccess(takeoffEntryIds: string[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRSuccess({ takeoffEntryIds }));
   }
 
-  disconnectSaveTakeoffWithAnnotationsSignalR() {
-    this.store.dispatch(quantityTakeoffManagerAction.disconnectSaveTakeoffWithAnnotationsSignalR());
+  handleSaveTakeoffWithAnnotationsSignalRFailure(error: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRFailure({ errorMessage: error }));
   }
 
   updateTakeoffEntry(itemToUpdate: ConnectFileItem, propertyName: string, parentToUpdate?: ConnectFileItem) {

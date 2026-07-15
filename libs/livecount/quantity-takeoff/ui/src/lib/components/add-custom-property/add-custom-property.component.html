@@ -3,7 +3,19 @@
     <div class="form-fields">
       <div class="name-field">
         <label class="field-label theme-input-required-asterisk">{{ t('propertyName') }}</label>
-        <input #nameInput type="text" class="theme-input property-name-input" [formControl]="propertyNameControl" />
+        <input
+          #nameInput
+          type="text"
+          class="theme-input property-name-input"
+          [class.invalid]="isDuplicateCustomProperty()"
+          [formControl]="propertyNameControl"
+          [attr.aria-describedby]="isDuplicateCustomProperty() ? 'duplicateNameError' : null"
+        />
+        @if (isDuplicateCustomProperty()) {
+          <label id="duplicateNameError" class="theme-input-error-message" role="alert">
+            {{ t('uniqueNameRequired') }}
+          </label>
+        }
       </div>
       <div class="type-field">
         <label class="field-label">{{ t('type') }}</label>

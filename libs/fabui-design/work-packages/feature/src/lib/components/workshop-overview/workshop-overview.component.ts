@@ -38,7 +38,7 @@ export class WorkshopOverviewComponent {
   workPackageCount = signal(0);
 
   readonly workshopOptions = computed(() => [
-    { value: 'all', label: 'All workshops' },
+    { value: 'all', label: 'All shops' },
     ...this.shopStructure.workshops().map((ws) => ({ value: ws.slug, label: ws.name })),
   ]);
 
