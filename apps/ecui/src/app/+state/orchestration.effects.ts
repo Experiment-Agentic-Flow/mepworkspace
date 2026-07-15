@@ -7,7 +7,7 @@ import * as ApplicationSettingsActions from '@hcworkspace/shared/application-set
 import { applicationSettingsQuery } from '@hcworkspace/shared/application-settings/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import * as UserSettingsActions from '@hcworkspace/shared/platform/user-settings-data-access';
+import { userSettingsQuery } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { combineLatest } from 'rxjs';
@@ -44,7 +44,7 @@ export class OrchestrationEffects {
   );
 
   // Navigates to the landing page once a full startup cycle has completed successfully.
-  // `loadInitialFeatureFlagsSuccess` is the starting gun for a cycle; `switchMap` cancels any
+  // `loadFeatureFlagsByGroups` is the starting gun for a cycle; `switchMap` cancels any
   // in-flight cycle when a new one begins (e.g. the user switches customer), which prevents
   // stale readiness signals from a previous customer triggering navigation.
   // The `combineLatest` acts as a gate that fires exactly once, only after all four readiness
@@ -59,14 +59,14 @@ export class OrchestrationEffects {
   // `takeUntil` aborts the cycle without navigating if any startup failure occurs first.
   navigateToLandingPage$ = createEffect(
     () => this.actions$.pipe(
-      ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
+      ofType(FeatureFlagsActions.loadFeatureFlagsByGroups),
       switchMap(() =>
         combineLatest([
+          this.store.select(userSettingsQuery.getIsUserSettingsLoaded).pipe(filter(Boolean), take(1)),
           this.actions$.pipe(
-            ofType(UserSettingsActions.LoadUserSettingsSuccess, UserSettingsActions.LoadUserSettingsFailure),
+            ofType(FeatureFlagsActions.loadFeatureFlagsByGroupSuccess),
             take(1)
           ),
-          this.actions$.pipe(ofType(FeatureFlagsActions.loadFeatureFlagsByGroupSuccess), take(1)),
           this.store.select(CompanySetupSelectors.selectImportCompleted).pipe(filter(Boolean), take(1)),
           this.store.select(applicationSettingsQuery.getIsValidRegion).pipe(filter(Boolean), take(1)),
         ]).pipe(
