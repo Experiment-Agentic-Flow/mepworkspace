@@ -1,6 +1,6 @@
 ---
 name: playwright-static-analyzer
-description: Static analysis capability contract for Playwright automation code review. Defines the detection rules, severity thresholds, and remediation guidance for DetectDebugArtifacts(), AuditAsyncHygiene(), InspectCodeDuplication(), CheckTestIsolation(), VerifySelectorRobustness(), and ScanForExposedSecrets(). Consumed by playwright-local-auditor and playwright-pr-gatekeeper agents.
+description: Static analysis capability contract for Playwright automation code review. Defines the detection rules, severity thresholds, and remediation guidance for DetectDebugArtifacts(), AuditAsyncHygiene(), InspectCodeDuplication(), CheckTestIsolation(), VerifySelectorRobustness(), ScanForExposedSecrets(), DetectFlakinessPatterns(), and CheckConfigCompliance(). Consumed by playwright-local-auditor and playwright-pr-gatekeeper agents.
 ---
 
 # Playwright Static Analyzer
@@ -8,8 +8,8 @@ description: Static analysis capability contract for Playwright automation code 
 Reusable analysis capability contract. This skill is the **single source of truth** for all detection rules, severity classifications, and remediation guidance used by the Playwright review agents.
 
 **Consumed by:**
-- `.github/agents/playwright-local-auditor.agent.md` — runs all six functions on the local diff scope
-- `.github/agents/playwright-pr-gatekeeper.agent.md` — runs all six functions with full cross-codebase scope
+- `.github/agents/playwright-local-auditor.agent.md` — runs all eight functions on the local diff scope
+- `.github/agents/playwright-pr-gatekeeper.agent.md` — runs all eight functions with full cross-codebase scope
 
 If detection rules need to change, update this skill first — then validate that both consuming agents remain consistent.
 

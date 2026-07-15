@@ -196,12 +196,14 @@ Produce the structured **Playwright Local Audit Report** defined in the Output F
 
 | Category | Status | Findings |
 |---|---|---|
-| Debug Artifacts | � / ✅ | N |
+| Debug Artifacts | 🔴 / ✅ | N |
 | Async Hygiene | 🔴 / ✅ | N |
 | Exposed Secrets | 🟠 / ✅ | N |
 | Selector Fragility | 🟡 / ✅ | N |
 | Test Isolation | 🟡 / ✅ | N |
 | Code Duplication | 💡 / ✅ | N |
+| Flakiness Patterns | 🟠 / ✅ | N |
+| Config Compliance | 🟡 / ✅ | N |
 
 **Next Step**: Fix all 🔴 Blocking Issues, then re-run `/playwright-review [base-branch]` to confirm clean state.
 ```
