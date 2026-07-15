@@ -104,7 +104,7 @@ export const assemblyTakeoffReducer = createReducer(
       previewItems: [],
       previewTotalPrice: 0,
       previewTotalLabor: 0,
-      selectedStageHeader: assemblyCategory === AssemblyCategory.SpecializedBase ? header : undefined,
+      selectedStageHeader: header,
     };
   }),
   on(AssemblyAction.specializedStageItemsLoaded, (state, action) => ({
@@ -386,6 +386,7 @@ export const assemblyTakeoffReducer = createReducer(
         }),
         assemblyType: newAssemblyType,
         isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
+        selectedStageHeader: { ...state.selectedStageHeader, assemblyType: newAssemblyType },
       };
     }
 
@@ -438,6 +439,7 @@ export const assemblyTakeoffReducer = createReducer(
         assemblyItems: items,
         assemblyType: newAssemblyType,
         isAllAbsoluteAssembly,
+        selectedStageHeader: {...state.selectedStageHeader, assemblyType: newAssemblyType },
       };
     }
 
@@ -607,7 +609,7 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.stageItemAddedToPreview, (state) => {
     // Mark the header as committed.
     const updatedHeader = { ...state.selectedStageHeader, isEditing: false };
-    // Add it to the stageHeaders map, replacing the existing header if it exists.
+    // Add it to the stageHeaders map
     const updatedHeaders = addStageHeader(state.stageHeaders, updatedHeader);
 
     //Calculate preview total price and labor by summing the totals of all stage headers committed and in preview
@@ -759,17 +761,14 @@ const createStageHeader = (
   },
 });
 
-/** Add a new header to the stageHeaders map, replacing an existing one if the headerKey matches */
+/** Add a new header to the stageHeaders map */
 const addStageHeader = (stageHeaders: StageHeadersMap, newHeader: StageHeader): StageHeadersMap => {
   const category = newHeader.category;
   const existingHeaders = stageHeaders[category] ?? [];
-  const exists = existingHeaders.some((h) => h.headerKey === newHeader.headerKey);
 
   return {
     ...stageHeaders,
-    [category]: exists
-      ? existingHeaders.map((h) => (h.headerKey === newHeader.headerKey ? newHeader : h))
-      : [...existingHeaders, newHeader],
+    [category]: [...existingHeaders, newHeader],
   };
 };
 
@@ -830,8 +829,8 @@ const getLastCreatedHeader = (state: AssemblyTakeoffState): StageHeader | undefi
   const allHeaders = Object.values(state.stageHeaders).flat();
   if (allHeaders.length === 0) return undefined;
   return allHeaders.reduce((latest, header) => {
-    const latestDate = latest.metadata?.createdDate ?? new Date(0);
-    const headerDate = header.metadata?.createdDate ?? new Date(0);
+    const latestDate = latest.metadata?.createdDate;
+    const headerDate = header.metadata?.createdDate;
     return headerDate > latestDate ? header : latest;
   });
 };
@@ -851,8 +850,7 @@ const getNumberOfRuns = (state: AssemblyTakeoffState): number | undefined => {
   const lastCreatedHeader = getLastCreatedHeader(state);
   if (
     lastCreatedHeader &&
-    lastCreatedHeader.numberOfRuns != 1 &&
-    DEFAULT_NUMBER_OF_RUNS !== lastCreatedHeader.numberOfRuns
+    lastCreatedHeader.numberOfRuns !== DEFAULT_NUMBER_OF_RUNS
   ) {
     return lastCreatedHeader?.numberOfRuns;
   }
