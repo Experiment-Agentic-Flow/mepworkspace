@@ -1,6 +1,6 @@
 ---
 name: Playwright Local Auditor
-description: Scan local modifications for debugging traces, lingering focus blocks, or unawaited promises prior to generating a PR
+description: Pre-commit hygiene gate for Playwright automation changes — runs eight static analysis functions (debug artifacts, async hygiene, secrets, selector robustness, test isolation, code duplication, flakiness patterns, config compliance) on local branch diff before a PR is opened
 tools: ['agent', 'vscode', 'search/changes', 'read/readFile', 'execute']
 argument-hint: '[base-branch]'
 user-invocable: true
@@ -77,9 +77,21 @@ and stop.
 
 ### Step 2 — Full Diff Extraction
 
-> **Shell requirement:** The commands below use bash syntax (`${VAR}`).
+> **Shell requirement:** The commands below use bash syntax. Bash is the **hard prerequisite** for this agent.
 > Run in **Git Bash**, **WSL**, or a bash-capable shell.
-> PowerShell: use `$BASE_BRANCH` for variable expansion.
+>
+> **PowerShell equivalents for all commands in this step:**
+> ```powershell
+> # Fetch
+> git fetch origin
+>
+> # Extension-based diff (PowerShell: use $BASE_BRANCH, no curly braces needed)
+> git diff "origin/$BASE_BRANCH...HEAD" -- "*.spec.ts" "*.test.ts" "*.page.ts" "*.helper.ts" "*.fixture.ts" "playwright.config.ts"
+>
+> # Path-based diff
+> git diff "origin/$BASE_BRANCH...HEAD" -- "tests/**/*.ts" "e2e/**/*.ts" "automation/**/*.ts" "playwright/**/*.ts"
+> ```
+> Note: In PowerShell, `"*.spec.ts"` glob patterns in double quotes are passed directly to git (PowerShell does not expand them), which is the correct behaviour.
 
 Retrieve the complete diff for automation files using both extension-based and path-based patterns:
 
