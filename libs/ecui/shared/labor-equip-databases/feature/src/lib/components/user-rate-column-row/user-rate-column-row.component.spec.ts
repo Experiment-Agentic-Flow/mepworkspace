@@ -469,7 +469,7 @@ describe('LabEqUserRateColumnRowComponent', () => {
       expect(emitSpy).not.toHaveBeenCalled();
     });
 
-    it('should parse non-numeric input as 0 and emit when current value differs', () => {
+    it('should keep the current value and show a validation error for non-numeric input', () => {
       // Arrange
       const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
       component.userRateColumnRow.userRateColumn.value = 5;
@@ -479,8 +479,9 @@ describe('LabEqUserRateColumnRowComponent', () => {
       component.columnPercentChanged();
 
       // Assert
-      expect(component.userRateColumnRow.userRateColumn.value).toBe(0);
-      expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ row: component.userRateColumnRow, fieldName: 'value' }));
+      expect(component.userRateColumnRow.userRateColumn.value).toBe(5);
+      expect(component.userRateColumnRow.columnPercentLogic.errorCode).toBe('fieldMustBeNumeric');
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 

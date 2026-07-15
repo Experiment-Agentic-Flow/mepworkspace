@@ -2032,7 +2032,11 @@
         "Undo": "Undo",
         "Redo": "Redo",
         "FindInRateTable": "Find in rate table"
-      }
+      },
+      "labEqRateTableMemberRowCell.ClipboardCopy.Row": "Copy Row",
+      "labEqRateTableMemberRowCell.ClipboardCopy.Rows": "Copy Rows",
+      "labEqRateTableMemberRowCell.ClipboardCopy.Cell": "Copy Cell",
+      "labEqRateTableMemberRowCell.ClipboardCopy.Cells": "Copy Cells"
     },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",

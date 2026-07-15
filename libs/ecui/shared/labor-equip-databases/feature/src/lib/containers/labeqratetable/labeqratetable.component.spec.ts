@@ -276,16 +276,6 @@ describe('LabEqRateTableComponent', () => {
     });
   });
 
-  describe('gridCellClicked', () => {
-    it("should gridCellClicked, gridCellDblClicked, gridRowHeaderDblClicked", () => { // COVERAGE_ONLY
-      const event = { event: new MouseEvent("click"), rowIndex: 0, columnIndex: 0 };
-      component.gridCellClicked(event);
-      component.gridCellDblClicked(event);
-      component.gridRowHeaderDblClicked(event);
-    });
-
-  });
-
   describe('gridCommandKeyPressed', () => {
     it("should gridCommandKeyPressed, onToolbarButton", () => { // COVERAGE_ONLY
       // spreadsheet might not exist yet due to angular setup delays
@@ -859,7 +849,6 @@ describe('LabEqRateTableComponent', () => {
 
       expect(component.showSidePanel).toBeTruthy();
 
-      component.gridRowHeaderClicked(false);
       const functors = component.printExportFunctors;
       expect(functors).toBeFalsy();
     });
@@ -921,6 +910,7 @@ describe('LabEqRateTableComponent', () => {
 
       // Assert
       expect(colInfo.nonEditable).toBe(true);
+      expect(colInfo.readOnly).toBe(true);
       expect(colInfo.dataEntryMode).toBe(DataEntryMode.None);
     });
 
@@ -937,6 +927,7 @@ describe('LabEqRateTableComponent', () => {
 
       // Assert
       expect(colInfo.nonEditable).toBe(false);
+      expect(colInfo.readOnly).toBe(false);
       expect(colInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
     });
 
