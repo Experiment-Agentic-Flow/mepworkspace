@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs';
+import { createSignalRHub, signalrError, signalrHubUnstarted, stopSignalRHub } from 'ngrx-signalr-core';
 
+import { ProjectModelsDataAccessConfig } from '../config/project-models.config';
 import { ProjectModelsService } from '../services/project-models.service';
 import * as ProjectModelsActions from './project-models.actions';
 import { ProjectModelsEffects } from './project-models.effects';
@@ -14,6 +16,7 @@ const API_CONTEXTS = {
   searchByProject: 'project-models.model-list-by-project',
   snapshot: 'project-models.model-snapshot',
   ingest: 'project-models.model-ingest',
+  sync: 'project-models.model-sync',
 } as const;
 
 describe('ProjectModelsEffects', () => {
@@ -24,6 +27,7 @@ describe('ProjectModelsEffects', () => {
     searchModelsByProject: jest.Mock;
     snapshotModel: jest.Mock;
     ingestModel: jest.Mock;
+    syncModels: jest.Mock;
   };
 
   beforeEach(() => {
@@ -35,6 +39,7 @@ describe('ProjectModelsEffects', () => {
       searchModelsByProject: jest.fn(),
       snapshotModel: jest.fn(),
       ingestModel: jest.fn(),
+      syncModels: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -42,6 +47,14 @@ describe('ProjectModelsEffects', () => {
         ProjectModelsEffects,
         provideMockActions(() => actions$),
         { provide: ProjectModelsService, useValue: projectModelsService },
+        {
+          provide: ProjectModelsDataAccessConfig,
+          useValue: {
+            corsaApiUrl: 'http://test',
+            modelSyncHubName: 'ModelsHub',
+            modelSyncHubUrl: 'http://test/model/modelshub',
+          },
+        },
       ],
     });
 
@@ -370,6 +383,113 @@ describe('ProjectModelsEffects', () => {
       expect(projectModelsService.ingestModel).toHaveBeenCalledWith(
         expect.anything(),
         'custom-ingest-context'
+      );
+    });
+  });
+
+  describe('createModelSyncSignalR$', () => {
+    it('should dispatch createSignalRHub action with project-scoped url', async () => {
+      const resultPromise = firstValueFrom(effects.createModelSyncSignalR$);
+
+      actions$.next(ProjectModelsActions.createModelSyncSignalR({ projectId: 'project-123' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(createSignalRHub({
+        hubName: 'ModelsHub',
+        url: 'http://test/model/modelshub?projectId=project-123',
+        automaticReconnect: true,
+      }));
+    });
+  });
+
+  describe('disconnectModelSyncSignalR$', () => {
+    it('should dispatch stopSignalRHub action with project-scoped url', async () => {
+      const resultPromise = firstValueFrom(effects.disconnectModelSyncSignalR$);
+
+      actions$.next(ProjectModelsActions.disconnectModelSyncSignalR({ projectId: 'project-123' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(stopSignalRHub({
+        hubName: 'ModelsHub',
+        url: 'http://test/model/modelshub?projectId=project-123',
+      }));
+    });
+  });
+
+  describe('startModelSync$', () => {
+    it('should dispatch startModelSyncSuccess when API call succeeds', async () => {
+      projectModelsService.syncModels.mockReturnValue(of({ projectId: 'project-123' }));
+
+      const resultPromise = firstValueFrom(effects.startModelSync$);
+      actions$.next(ProjectModelsActions.startModelSync({ projectId: 'project-123' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(ProjectModelsActions.startModelSyncSuccess({ projectId: 'project-123' }));
+      expect(projectModelsService.syncModels).toHaveBeenCalledWith('project-123', API_CONTEXTS.sync);
+    });
+
+    it('should dispatch startModelSyncFailure when API call fails', async () => {
+      projectModelsService.syncModels.mockReturnValue(throwError(() => new Error('sync error')));
+
+      const resultPromise = firstValueFrom(effects.startModelSync$);
+      actions$.next(ProjectModelsActions.startModelSync({ projectId: 'project-123' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        ProjectModelsActions.startModelSyncFailure({ projectId: 'project-123', error: 'sync error' })
+      );
+    });
+
+    it('should use explicit apiMessagesContext when provided', async () => {
+      projectModelsService.syncModels.mockReturnValue(of({ projectId: 'project-123' }));
+
+      const resultPromise = firstValueFrom(effects.startModelSync$);
+      actions$.next(
+        ProjectModelsActions.startModelSync({ projectId: 'project-123', apiMessagesContext: 'sync-context' })
+      );
+      await resultPromise;
+
+      expect(projectModelsService.syncModels).toHaveBeenCalledWith('project-123', 'sync-context');
+    });
+  });
+
+  describe('modelSyncSignalRError$', () => {
+    it('should map signalrError for model sync hub to modelSyncErrored', async () => {
+      const resultPromise = firstValueFrom(effects.modelSyncSignalRError$);
+
+      actions$.next(
+        signalrError({
+          hubName: 'ModelsHub',
+          url: 'http://test/model/modelshub?projectId=project-123',
+          error: 'hub error',
+        }) as unknown as Action
+      );
+      const result = await resultPromise;
+
+      expect(result).toEqual(ProjectModelsActions.modelSyncErrored({ projectId: '', error: 'hub error' }));
+    });
+
+  });
+
+  describe('listenToModelSyncEvents$', () => {
+    it('should emit a SignalR hub-not-found action when hub is not registered', async () => {
+
+      const resultPromise = firstValueFrom(effects.listenToModelSyncEvents$);
+
+      actions$.next(
+        signalrHubUnstarted({
+          hubName: 'ModelsHub',
+          url: 'http://test/model/modelshub?projectId=project-123',
+        }) as unknown as Action
+      );
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        expect.objectContaining({
+          type: '@ngrx/signalr/hubNotFound',
+          hubName: 'ModelsHub',
+          url: 'http://test/model/modelshub?projectId=project-123',
+        })
       );
     });
   });

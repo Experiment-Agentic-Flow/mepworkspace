@@ -8,6 +8,7 @@ import {
 import {
   AssemblyChangeTracking,
   AssemblyItem,
+  SpecializedPreviewAssemblyItem,
   SpecializedItemContentType,
   SpecializedStageItem,
   StageHeader,
@@ -46,7 +47,7 @@ export interface AssemblyTakeoffState {
   selectedStageHeader: StageHeader | undefined;
   selectedStageItem: SpecializedStageItem | undefined;
   assemblyItems: AssemblyItem[] | undefined;
-  previewItems: AssemblyItem[];
+  previewItems: SpecializedPreviewAssemblyItem[];
   previewTotalPrice: number;
   previewTotalLabor: number;
   assemblyCount: number;
@@ -617,9 +618,22 @@ export const assemblyTakeoffReducer = createReducer(
     const previewTotalPrice = allHeaders.reduce((sum, h) => sum + h.totalPrice, 0);
     const previewTotalLabor = allHeaders.reduce((sum, h) => sum + h.totalLabor, 0);
 
+    const currentCategory = state.assemblyCategory;
+
+    const committedItems: SpecializedPreviewAssemblyItem[] = (state.assemblyItems ?? []).map((item) => ({
+      ...item,
+      assemblyCategory: currentCategory,
+      count: updatedHeader.count,
+      length: updatedHeader.length,
+      lengthMultiplier: currentCategory === AssemblyCategory.SpecializedWiring ? updatedHeader.lengthMultiplier : undefined,
+      lengthAddition: currentCategory === AssemblyCategory.SpecializedWiring ? updatedHeader.lengthAddition : undefined,
+      parallelRuns: currentCategory === AssemblyCategory.SpecializedBase ? updatedHeader.numberOfRuns : undefined,
+      runsToFill: currentCategory !== AssemblyCategory.SpecializedBase ? updatedHeader.numberOfRuns : undefined,
+    }));
+
     return {
       ...state,
-      previewItems: cloneDeep(state.previewItems.concat(state.assemblyItems)),
+      previewItems: cloneDeep([...state.previewItems, ...committedItems]),
       assemblyItems: [],
       assemblyCount: undefined,
       assemblyLength: undefined,
@@ -746,7 +760,7 @@ const createStageHeader = (
   headerKey: Guid.create().toString(),
   assemblyHeaderId: headerId,
   description,
-  count: state.assemblyCount ?? 0,
+  count: state.assemblyCount,
   length: getLength(state),
   numberOfRuns: getNumberOfRuns(state),
   lengthMultiplier: DEFAULT_LENGTH_MULTIPLIER,
@@ -837,9 +851,9 @@ const getLastCreatedHeader = (state: AssemblyTakeoffState): StageHeader | undefi
 
 const getLength = (state: AssemblyTakeoffState): number | undefined => {
   if (state.assemblyCategory === AssemblyCategory.SpecializedWiring) {
-    return getSpecializedBaseHeader(state)?.length ?? 0;
+    return getSpecializedBaseHeader(state)?.length;
   }
-  return state.assemblyLength ?? 0;
+  return state.assemblyLength;
 };
 
 const getNumberOfRuns = (state: AssemblyTakeoffState): number | undefined => {

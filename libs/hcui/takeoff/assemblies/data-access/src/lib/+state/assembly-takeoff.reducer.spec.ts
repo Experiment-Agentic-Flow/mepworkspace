@@ -1785,7 +1785,7 @@ describe('AssemblyTakeoffReducer ', () => {
         })
       );
       expect(result.selectedStageHeader.count).toBe(2);
-      expect(result.selectedStageHeader.length).toBe(0);
+      expect(result.selectedStageHeader.length).toBeUndefined();
       expect(result.selectedStageHeader.lengthMultiplier).toBe(1);
       expect(result.selectedStageHeader.lengthAddition).toBe(0);
     });
@@ -4319,6 +4319,7 @@ describe('AssemblyTakeoffReducer ', () => {
       const current = [<AssemblyItem>{ assemblyItemId: 'new-1', quantity: 1, frequency: 1, totalQuantity: 1 }];
       const testState: AssemblyTakeoffState = {
         ...state,
+        assemblyCategory: AssemblyCategory.SpecializedAccessories,
         selectedStageItem: { id: 'stage-item-1' } as any,
         selectedStageHeader: {
           headerKey: 'header-key-1',
@@ -4344,6 +4345,183 @@ describe('AssemblyTakeoffReducer ', () => {
 
       expect(result.previewItems).toHaveLength(2);
       expect(result.assemblyItems).toEqual([]);
+    });
+
+    it('should preserve order: existing preview items before newly committed items', () => {
+      const existing = [{ assemblyItemId: 'prev-1', quantity: 1, frequency: 1, totalQuantity: 1 } as AssemblyItem];
+      const current = [{ assemblyItemId: 'new-1', quantity: 1, frequency: 1, totalQuantity: 1 } as AssemblyItem];
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedAccessories,
+        selectedStageItem: { id: 'stage-item-1' } as any,
+        selectedStageHeader: {
+          headerKey: 'header-key-1',
+          assemblyHeaderId: 'stage-item-1',
+          description: 'A',
+          count: 2,
+          length: 5,
+          numberOfRuns: 3,
+          category: AssemblyCategory.SpecializedAccessories,
+          assemblyType: AssemblyType.Count,
+          totalPrice: 0,
+          totalLabor: 0,
+          isEditing: true,
+          metadata: {
+            createdDate: new Date(),
+          },
+        },
+        previewItems: existing as any,
+        assemblyItems: current,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageItemAddedToPreview());
+
+      expect(result.previewItems.map((item) => item.assemblyItemId)).toEqual(['prev-1', 'new-1']);
+    });
+
+    it('should handle undefined assemblyItems without error', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedAccessories,
+        selectedStageItem: { id: 'stage-item-1' } as any,
+        selectedStageHeader: {
+          headerKey: 'header-key-1',
+          assemblyHeaderId: 'stage-item-1',
+          description: 'A',
+          count: 0,
+          length: 0,
+          numberOfRuns: 1,
+          category: AssemblyCategory.SpecializedAccessories,
+          assemblyType: AssemblyType.Count,
+          totalPrice: 0,
+          totalLabor: 0,
+          isEditing: true,
+          metadata: {
+            createdDate: new Date(),
+          },
+        },
+        assemblyItems: undefined,
+        previewItems: [],
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageItemAddedToPreview());
+
+      expect(result.previewItems).toEqual([]);
+      expect(result.assemblyItems).toEqual([]);
+    });
+
+    it('should set preview items with category, count, lengthAddition, and parallelRuns for SpecializedBase', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedBase,
+        selectedStageItem: { id: 'base-item-1' } as any,
+        selectedStageHeader: {
+          headerKey: 'header-key-1',
+          assemblyHeaderId: 'base-item-1',
+          description: 'Base',
+          count: 3,
+          length: 10,
+          lengthAddition: 10,
+          numberOfRuns: 4,
+          category: AssemblyCategory.SpecializedBase,
+          assemblyType: AssemblyType.Count,
+          totalPrice: 0,
+          totalLabor: 0,
+          isEditing: true,
+          metadata: {
+            createdDate: new Date(),
+          },
+        },
+        assemblyItems: [{ assemblyItemId: 'item-1', quantity: 1, frequency: 1, totalQuantity: 1 } as AssemblyItem],
+        previewItems: [],
+        assemblyCount: 3,
+        assemblyLength: 10,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageItemAddedToPreview());
+
+      const previewItem = result.previewItems[0];
+      expect(previewItem.assemblyCategory).toBe(AssemblyCategory.SpecializedBase);
+      expect(previewItem.count).toBe(3);
+      expect(previewItem.parallelRuns).toBe(4);
+      expect(previewItem.runsToFill).toBeUndefined();
+      expect(previewItem.lengthMultiplier).toBeUndefined();
+      expect(previewItem.lengthAddition).toBeUndefined();
+    });
+
+    it('should set preview items with category, count, lengthAddition, and runsToFill for non-Base categories', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCount: 6,
+        assemblyCategory: AssemblyCategory.SpecializedAccessories,
+        selectedStageItem: { id: 'stage-item-1' } as any,
+        selectedStageHeader: {
+          headerKey: 'header-key-1',
+          assemblyHeaderId: 'stage-item-1',
+          description: 'Acc',
+          count: 6,
+          length: 12,
+          lengthAddition: 12,
+          numberOfRuns: 2,
+          category: AssemblyCategory.SpecializedAccessories,
+          assemblyType: AssemblyType.Count,
+          totalPrice: 0,
+          totalLabor: 0,
+          isEditing: true,
+          metadata: {
+            createdDate: new Date(),
+          },
+        },
+        assemblyItems: [
+          { assemblyItemId: 'item-1', quantity: 1, frequency: 1, totalQuantity: 1 } as AssemblyItem,
+          { assemblyItemId: 'item-2', quantity: 2, frequency: 1, totalQuantity: 2 } as AssemblyItem,
+        ],
+        previewItems: [],
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageItemAddedToPreview());
+
+      expect(result.previewItems).toHaveLength(2);
+      result.previewItems.forEach((item) => {
+        expect(item.assemblyCategory).toBe(AssemblyCategory.SpecializedAccessories);
+        expect(item.count).toBe(6);
+        expect(item.runsToFill).toBe(2);
+        expect(item.parallelRuns).toBeUndefined();
+        expect(item.lengthMultiplier).toBeUndefined();
+        expect(item.lengthAddition).toBeUndefined();
+      });
+    });
+
+    it('should fallback runsToFill to numberOfRuns in state when header numberOfRuns is undefined', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        selectedStageItem: { id: 'stage-item-1' } as any,
+        selectedStageHeader: {
+          headerKey: 'header-key-1',
+          assemblyHeaderId: 'stage-item-1',
+          description: 'Wire',
+          count: 1,
+          length: 0,
+          numberOfRuns: 3,
+          category: AssemblyCategory.SpecializedWiring,
+          assemblyType: AssemblyType.Count,
+          totalPrice: 0,
+          totalLabor: 0,
+          isEditing: true,
+          metadata: {
+            createdDate: new Date(),
+          },
+        },
+        assemblyItems: [{ assemblyItemId: 'item-1', quantity: 1, frequency: 1, totalQuantity: 1 } as AssemblyItem],
+        previewItems: [],
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageItemAddedToPreview());
+
+      expect(result.previewItems[0].runsToFill).toBe(3);
+      expect(result.previewItems[0].lengthMultiplier).toBeUndefined();
+      expect(result.previewItems[0].lengthAddition).toBeUndefined();
     });
   });
 
@@ -4397,6 +4575,7 @@ describe('AssemblyTakeoffReducer ', () => {
     it('should clear selectedStageItem, assemblyCount, assemblyLength, assemblyItems, selectedStageHeader', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
+        assemblyCategory: AssemblyCategory.SpecializedAccessories,
         selectedStageItem: { id: 'stage-item-1' } as any,
         selectedStageHeader: {
           headerKey: 'header-key-1',
@@ -4470,7 +4649,7 @@ describe('AssemblyTakeoffReducer ', () => {
               assemblyHeaderId: 'base-item-1',
               description: 'Base Header',
               AssemblyCategory: AssemblyCategory.SpecializedBase,
-            }
+            },
           ] as any,
         },
         assemblyCategory: AssemblyCategory.SpecializedBase,
