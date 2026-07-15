@@ -44,7 +44,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   ],
 })
 export class SearchTextPopupComponent {
-  private static readonly EXTRACTION_OVERLAY_MIN_DISPLAY_MS = 4000;
+  private static readonly SCANNING_OVERLAY_MIN_DISPLAY_MS = 4000;
   private readonly injector = inject(Injector);
   private readonly drawingsFacade = inject(DrawingsFacade);
   private readonly textSearchFacade = inject(TextSearchFacade);
@@ -67,8 +67,8 @@ export class SearchTextPopupComponent {
   readonly searchResultMatches = signal<FileSearchMatch[]>([]);
 
   readonly isTextSearchInProgress = signal(false);
-  /** Controls the extraction overlay visibility with a minimum display time for UX. */
-  readonly isExtractionOverlayVisible = signal(false);
+  /** Controls the scanning overlay visibility with a minimum display time for UX. */
+  readonly isScanningOverlayVisible = signal(false);
   readonly isSearchingAllDrawings = signal(false);
   readonly isAllDrawingsDropdownOpen = signal(false);
   readonly isAllDrawingsAnalysisInProgress = signal(false);
@@ -81,8 +81,8 @@ export class SearchTextPopupComponent {
   readonly hasSearchBeenPerformed = computed(() => this.allFilesSearchResult() !== null);
   readonly hasSearchResults = computed(() => (this.allFilesSearchResult() ?? 0) > 0);
   readonly hasAllDrawingsSearchBeenPerformed = computed(() => this.allDrawingsTotalCount() !== null);
-  readonly isSearchOrExtractionInProgress = computed(
-    () => this.isTextSearchInProgress() || this.isExtractionOverlayVisible()
+  readonly isSearchOrScanningInProgress = computed(
+    () => this.isTextSearchInProgress() || this.isScanningOverlayVisible()
   );
 
   readonly filteredDrawingsWithResults = computed(() => {
@@ -97,7 +97,7 @@ export class SearchTextPopupComponent {
     () => this.allActiveDrawings().find((d) => d.id === this.currentDrawingId())?.pngPath ?? null
   );
 
-  /** The pdfPath of the current drawing — forwarded for extraction when available. */
+  /** The pdfPath of the current drawing — forwarded for scanning when available. */
   private readonly currentDrawingPdfPath = computed(
     () => this.allActiveDrawings().find((d) => d.id === this.currentDrawingId())?.pdfPath ?? null
   );
@@ -111,7 +111,7 @@ export class SearchTextPopupComponent {
   private searchAborted = false;
   /** Set to true when a drawing navigation was initiated from within the search popup (all-drawings dropdown). */
   private isNavigatingFromSearch = false;
-  private extractionOverlayHideTimer: ReturnType<typeof setTimeout> | null = null;
+  private scanningOverlayHideTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly currentDrawingMatches = computed(() =>
     this.searchResultMatches().filter((m) => m.drawingId === this.currentDrawingId())
@@ -153,8 +153,8 @@ export class SearchTextPopupComponent {
         afterNextRender(() => this.focusInput(), { injector: this.injector });
       } else {
         this.searchAborted = true;
-        this.clearExtractionOverlayHideTimer();
-        this.isExtractionOverlayVisible.set(false);
+        this.clearScanningOverlayHideTimer();
+        this.isScanningOverlayVisible.set(false);
         this.isTextSearchInProgress.set(false);
         this.searchText.set('');
         const hadSearch = untracked(() => this.allFilesSearchResult()) !== null;
@@ -167,7 +167,7 @@ export class SearchTextPopupComponent {
         if (hadSearch) {
           this.textSearchFacade.clearTextSearchHighlights();
         }
-        // Clear dev/test simulation flags so next search can trigger extraction again
+        // Clear dev/test simulation flags so next search can trigger scanning again
         this.clearReindexSimulationFlags();
       }
     });
@@ -215,15 +215,15 @@ export class SearchTextPopupComponent {
         this.applyAllDrawingsCountResults(counts);
       });
 
-    // Monitor text extraction progress from facade and manage overlay visibility with minimum display time
+    // Monitor text scanning progress from facade and manage overlay visibility with minimum display time
     effect(() => {
-      const isExtracting = this.textSearchFacade.isTextExtractionInProgress();
-      if (isExtracting) {
-        this.clearExtractionOverlayHideTimer();
-        this.isExtractionOverlayVisible.set(true);
-      } else if (this.isExtractionOverlayVisible()) {
-        // Extraction finished but overlay is visible - schedule hide with minimum display time
-        this.scheduleExtractionOverlayHide();
+      const isScanning = this.textSearchFacade.isTextScanningInProgress();
+      if (isScanning) {
+        this.clearScanningOverlayHideTimer();
+        this.isScanningOverlayVisible.set(true);
+      } else if (this.isScanningOverlayVisible()) {
+        // Scanning finished but overlay is visible - schedule hide with minimum display time
+        this.scheduleScanningOverlayHide();
       }
     });
 
@@ -254,8 +254,8 @@ export class SearchTextPopupComponent {
 
   clearSearch(): void {
     this.searchAborted = true;
-    this.clearExtractionOverlayHideTimer();
-    this.isExtractionOverlayVisible.set(false);
+    this.clearScanningOverlayHideTimer();
+    this.isScanningOverlayVisible.set(false);
     this.isTextSearchInProgress.set(false);
     this.searchText.set('');
     this.allFilesSearchResult.set(null);
@@ -371,7 +371,7 @@ export class SearchTextPopupComponent {
 
     this.searchAborted = false;
     this.isSearchingAllDrawings.set(true);
-    /* istanbul ignore if -- temporary mock for testing extraction flow */
+    /* istanbul ignore if -- temporary mock for testing scanning flow */
     if (this.isReindexSimulationQuery(query)) {
       void this.searchAllDrawingsWithReindexMock(query);
       return;
@@ -380,7 +380,7 @@ export class SearchTextPopupComponent {
     this.allDrawingsSearchTrigger$.next(query);
   }
 
-  /* istanbul ignore next -- temporary mock for testing extraction flow until backend supports batch extraction */
+  /* istanbul ignore next -- temporary mock for testing scanning flow until backend supports batch scanning */
   private async searchAllDrawingsWithReindexMock(query: string): Promise<void> {
     const searchableDrawings = this.allActiveDrawings().filter((d) => d.isDigitalDrawing && !!d.pngPath);
 
@@ -490,30 +490,30 @@ export class SearchTextPopupComponent {
     return query.toLowerCase().includes('reindex');
   }
 
-  private scheduleExtractionOverlayHide(): void {
-    this.clearExtractionOverlayHideTimer();
-    this.extractionOverlayHideTimer = setTimeout(() => {
-      this.isExtractionOverlayVisible.set(false);
-      this.extractionOverlayHideTimer = null;
-    }, SearchTextPopupComponent.EXTRACTION_OVERLAY_MIN_DISPLAY_MS);
+  private scheduleScanningOverlayHide(): void {
+    this.clearScanningOverlayHideTimer();
+    this.scanningOverlayHideTimer = setTimeout(() => {
+      this.isScanningOverlayVisible.set(false);
+      this.scanningOverlayHideTimer = null;
+    }, SearchTextPopupComponent.SCANNING_OVERLAY_MIN_DISPLAY_MS);
   }
 
-  private clearExtractionOverlayHideTimer(): void {
-    if (this.extractionOverlayHideTimer === null) {
+  private clearScanningOverlayHideTimer(): void {
+    if (this.scanningOverlayHideTimer === null) {
       return;
     }
-    clearTimeout(this.extractionOverlayHideTimer);
-    this.extractionOverlayHideTimer = null;
+    clearTimeout(this.scanningOverlayHideTimer);
+    this.scanningOverlayHideTimer = null;
   }
 
-  /** Clear dev/test simulation flags (sessionStorage) so extraction can be re-triggered on next search. */
+  /** Clear dev/test simulation flags (sessionStorage) so scanning can be re-triggered on next search. */
   /* istanbul ignore next -- temporary mock cleanup */
   private clearReindexSimulationFlags(): void {
     const keys = Object.keys(sessionStorage);
     for (const key of keys) {
       if (
-        key.startsWith('reindex-extraction-done-') ||
-        key.startsWith('reindex-extraction-ready-at-') ||
+        key.startsWith('reindex-scanning-done-') ||
+        key.startsWith('reindex-scanning-ready-at-') ||
         key.startsWith('reindex-mock-active-')
       ) {
         sessionStorage.removeItem(key);

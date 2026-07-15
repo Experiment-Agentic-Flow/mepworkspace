@@ -8,38 +8,38 @@ import { DrawingTextSearchService } from '../services/drawing-text-search.servic
 import { TextSearchActions } from './text-search.actions';
 
 /**
- * Backend error codes that indicate text extraction/indexing is required before search can run.
+ * Backend error codes that indicate text scanning is required before search can run.
  */
-const EXTRACTION_REQUIRED_ERROR_CODES = new Set([
-  'DRAWING_TEXT_NOT_INDEXED',
-  'TEXT_EXTRACTION_REQUIRED',
+const SCANNING_REQUIRED_ERROR_CODES = new Set([
+  'DRAWING_TEXT_NOT_SCANNED',
+  'TEXT_SCANNING_REQUIRED',
 ]);
 
 const TEXT_NOT_READY_ERROR_CODE = 'TEXT_NOT_READY';
 
 /**
- * Message fragments used by backend variants when text is not indexed yet.
+ * Message fragments used by backend variants when text is not scanned yet.
  */
-const DRAWING_NOT_INDEXED_MESSAGE_PATTERNS = [/not indexed/i, /text extraction required/i, /text not ready/i];
+const DRAWING_NOT_SCANNED_MESSAGE_PATTERNS = [/not scanned/i, /text scanning required/i, /text not ready/i];
 
 /**
  * Fallback HTTP status codes for older backend responses without structured error code.
  * Backend returns:
- *  - 202 Accepted: extraction in progress
- *  - 204 No Content: drawing not indexed
- *  - 404 Not Found: drawing not indexed (legacy)
- *  - 422 Unprocessable: extraction required
+ *  - 202 Accepted: scanning in progress
+ *  - 204 No Content: drawing not scanned
+ *  - 404 Not Found: drawing not scanned (legacy)
+ *  - 422 Unprocessable: scanning required
  */
-const EXTRACTION_IN_PROGRESS_STATUS = 202;
-const DRAWING_NOT_INDEXED_STATUS_FALLBACK = new Set([204, 404, 422]);
+const SCANNING_IN_PROGRESS_STATUS = 202;
+const DRAWING_NOT_SCANNED_STATUS_FALLBACK = new Set([204, 404, 422]);
 
 /**
- * Retry delay in milliseconds after text extraction completes before retrying the search.
+ * Retry delay in milliseconds after text scanning completes before retrying the search.
  */
-const EXTRACTION_RETRY_DELAY_MS = 1000;
+const SCANNING_RETRY_DELAY_MS = 1000;
 
 /**
- * Poll delay while backend reports extraction is still processing.
+ * Poll delay while backend reports scanning is still processing.
  * Set to 15 seconds to give the server adequate time to process OCR.
  */
 const TEXT_NOT_READY_RETRY_DELAY_MS = 15000;
@@ -60,7 +60,7 @@ export class DrawingsTextSearchEffects {
   readonly searchDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TextSearchActions.searchDrawing),
-      switchMap(({ drawingId, fileKey, pdfPath, query, retryCount = 0, isPostExtraction = false }) =>
+      switchMap(({ drawingId, fileKey, pdfPath, query, retryCount = 0, isPostScanning = false }) =>
         this.drawingTextSearchService.searchDrawing(fileKey, query).pipe(
           switchMap((results) => {
             const matches: FileSearchMatch[] = results.map((r) => ({
@@ -69,15 +69,15 @@ export class DrawingsTextSearchEffects {
               boundingBox: r.boundingBox,
             }));
 
-            // If we got 0 results right after extraction, backend might still be indexing.
+            // If we got 0 results right after scanning, backend might still be processing the scan.
             // Retry with polling delay until we get results or hit max retries.
-            if (matches.length === 0 && isPostExtraction && retryCount < MAX_TEXT_NOT_READY_RETRIES) {
+            if (matches.length === 0 && isPostScanning && retryCount < MAX_TEXT_NOT_READY_RETRIES) {
               return of(null).pipe(
                 delay(TEXT_NOT_READY_RETRY_DELAY_MS),
                 map(() => TextSearchActions.searchDrawing({
                   drawingId, fileKey, pdfPath, query,
                   retryCount: retryCount + 1,
-                  isPostExtraction: true,
+                  isPostScanning: true,
                 }))
               );
             }
@@ -89,23 +89,23 @@ export class DrawingsTextSearchEffects {
               // Check if we've exceeded max retries
               if (retryCount >= MAX_TEXT_NOT_READY_RETRIES) {
                 return of(TextSearchActions.searchDrawingFailure({
-                  error: new Error('OCR extraction timed out. Please try again later.'),
+                  error: new Error('OCR scanning timed out. Please try again later.'),
                 }));
               }
-              // Extraction is already running; poll less aggressively and retry search only.
+              // Scanning is already running; poll less aggressively and retry search only.
               return of(null).pipe(
                 delay(TEXT_NOT_READY_RETRY_DELAY_MS),
                 map(() => TextSearchActions.searchDrawing({
                   drawingId, fileKey, pdfPath, query,
                   retryCount: retryCount + 1,
-                  isPostExtraction,
+                  isPostScanning,
                 }))
               );
             }
 
-            // If the drawing is not indexed yet, trigger text extraction instead of failing.
-            if (this.isExtractionRequiredError(error)) {
-              return of(TextSearchActions.triggerTextExtraction({ drawingId, fileKey, pdfPath, query }));
+            // If the drawing is not scanned yet, trigger text scanning instead of failing.
+            if (this.isScanningRequiredError(error)) {
+              return of(TextSearchActions.triggerTextScanning({ drawingId, fileKey, pdfPath, query }));
             }
             return of(TextSearchActions.searchDrawingFailure({ error }));
           })
@@ -115,26 +115,26 @@ export class DrawingsTextSearchEffects {
   );
 
   /**
-   * Triggers text extraction on a drawing that hasn't been indexed yet.
-   * After extraction completes, retries the search.
+  * Triggers text scanning on a drawing that hasn't been scanned yet.
+   * After scanning completes, retries the search.
    */
-  readonly triggerTextExtraction$ = createEffect(() =>
+  readonly triggerTextScanning$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TextSearchActions.triggerTextExtraction),
+      ofType(TextSearchActions.triggerTextScanning),
       switchMap(({ drawingId, fileKey, pdfPath, query }) =>
         this.estimatesApi.selectedEstimateId$.pipe(
           take(1),
           switchMap((estimateId) =>
-            this.drawingTextSearchService.triggerTextExtraction(estimateId, fileKey, pdfPath).pipe(
+            this.drawingTextSearchService.triggerTextScanning(estimateId, fileKey, pdfPath).pipe(
               switchMap(() =>
-                // Delay briefly to allow backend indexing to start, then retry the search
+                // Delay briefly to allow backend scanning to start, then retry the search
                 of(null).pipe(
-                  delay(EXTRACTION_RETRY_DELAY_MS),
-                  map(() => TextSearchActions.triggerTextExtractionSuccess({ drawingId, fileKey, pdfPath, query }))
+                  delay(SCANNING_RETRY_DELAY_MS),
+                  map(() => TextSearchActions.triggerTextScanningSuccess({ drawingId, fileKey, pdfPath, query }))
                 )
               ),
               catchError((error: unknown) =>
-                of(TextSearchActions.triggerTextExtractionFailure({ error }))
+                of(TextSearchActions.triggerTextScanningFailure({ error }))
               )
             )
           )
@@ -144,25 +144,25 @@ export class DrawingsTextSearchEffects {
   );
 
   /**
-   * After text extraction succeeds, automatically retry the search.
-   * Sets isPostExtraction flag so empty results trigger polling instead of immediate success.
+   * After text scanning succeeds, automatically retry the search.
+   * Sets isPostScanning flag so empty results trigger polling instead of immediate success.
    */
-  readonly retrySearchAfterExtraction$ = createEffect(() =>
+  readonly retrySearchAfterScanning$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TextSearchActions.triggerTextExtractionSuccess),
+      ofType(TextSearchActions.triggerTextScanningSuccess),
       map(({ drawingId, fileKey, pdfPath, query }) =>
-        TextSearchActions.searchDrawing({ drawingId, fileKey, pdfPath, query, isPostExtraction: true })
+        TextSearchActions.searchDrawing({ drawingId, fileKey, pdfPath, query, isPostScanning: true })
       )
     )
   );
 
-  private isExtractionRequiredError(error: unknown): boolean {
+  private isScanningRequiredError(error: unknown): boolean {
     const code = this.getErrorCode(error);
-    if (code && EXTRACTION_REQUIRED_ERROR_CODES.has(code)) {
+    if (code && SCANNING_REQUIRED_ERROR_CODES.has(code)) {
       return true;
     }
 
-    return this.hasNotIndexedSignals(error);
+    return this.hasNotScannedSignals(error);
   }
 
   private isTextNotReadyError(error: unknown): boolean {
@@ -171,10 +171,10 @@ export class DrawingsTextSearchEffects {
       return true;
     }
 
-    // Check for 202 status (extraction in progress)
+    // Check for 202 status (scanning in progress)
     if (error instanceof Object && 'status' in error) {
       const status = (error as Record<string, unknown>)['status'];
-      if (status === EXTRACTION_IN_PROGRESS_STATUS) {
+      if (status === SCANNING_IN_PROGRESS_STATUS) {
         return true;
       }
     }
@@ -205,7 +205,7 @@ export class DrawingsTextSearchEffects {
     return /text not ready|still processing/i.test(message);
   }
 
-  private hasNotIndexedSignals(error: unknown): boolean {
+  private hasNotScannedSignals(error: unknown): boolean {
     if (!(error instanceof Object)) {
       return false;
     }
@@ -216,7 +216,7 @@ export class DrawingsTextSearchEffects {
 
     const rawMessage = errorBody['message'] ?? err['message'];
     const message = typeof rawMessage === 'string' ? rawMessage : '';
-    if (message && DRAWING_NOT_INDEXED_MESSAGE_PATTERNS.some((pattern) => pattern.test(message))) {
+    if (message && DRAWING_NOT_SCANNED_MESSAGE_PATTERNS.some((pattern) => pattern.test(message))) {
       return true;
     }
 
@@ -225,6 +225,6 @@ export class DrawingsTextSearchEffects {
       return false;
     }
 
-    return DRAWING_NOT_INDEXED_STATUS_FALLBACK.has(statusCode);
+    return DRAWING_NOT_SCANNED_STATUS_FALLBACK.has(statusCode);
   }
 }

@@ -6,7 +6,7 @@ export const TEXT_SEARCH_FEATURE_KEY = 'textSearch';
 
 export interface TextSearchState {
   status: 'idle' | 'loading' | 'success' | 'failure';
-  isTextExtractionInProgress: boolean;
+  isTextScanningInProgress: boolean;
   drawingId: string | null;
   query: string | null;
   matches: FileSearchMatch[];
@@ -29,7 +29,7 @@ export interface TextSearchFeatureState {
 const initialTextSearchState: TextSearchFeatureState = {
   textSearch: {
     status: 'idle',
-    isTextExtractionInProgress: false,
+    isTextScanningInProgress: false,
     drawingId: null,
     query: null,
     matches: [],
@@ -79,28 +79,28 @@ const reducer = createReducer(
     ...state,
     textSearch: {
       status: 'idle' as const,
-      isTextExtractionInProgress: false,
+      isTextScanningInProgress: false,
       drawingId: null,
       query: null,
       matches: [],
       error: null,
     },
   })),
-  on(TextSearchActions.triggerTextExtraction, (state) => ({
+  on(TextSearchActions.triggerTextScanning, (state) => ({
     ...state,
     textSearch: {
       ...state.textSearch,
-      isTextExtractionInProgress: true,
+      isTextScanningInProgress: true,
     },
   })),
   on(
-    TextSearchActions.triggerTextExtractionSuccess,
-    TextSearchActions.triggerTextExtractionFailure,
+    TextSearchActions.triggerTextScanningSuccess,
+    TextSearchActions.triggerTextScanningFailure,
     (state) => ({
       ...state,
       textSearch: {
         ...state.textSearch,
-        isTextExtractionInProgress: false,
+        isTextScanningInProgress: false,
       },
     })
   ),

@@ -5,7 +5,7 @@ describe('textSearchReducer', () => {
   const initialState: TextSearchFeatureState = {
     textSearch: {
       status: 'idle',
-      isTextExtractionInProgress: false,
+      isTextScanningInProgress: false,
       drawingId: null,
       query: null,
       matches: [],
@@ -78,7 +78,7 @@ describe('textSearchReducer', () => {
         ...initialState,
         textSearch: {
           status: 'success',
-          isTextExtractionInProgress: false,
+          isTextScanningInProgress: false,
           drawingId: 'd1',
           query: 'pipe',
           matches: [],
@@ -90,30 +90,30 @@ describe('textSearchReducer', () => {
       expect(state.textSearch.drawingId).toBeNull();
     });
 
-    it('should set extraction progress true on triggerTextExtraction', () => {
-      const action = TextSearchActions.triggerTextExtraction({ drawingId: 'd1', fileKey: 'k1', query: 'pipe' });
+    it('should set scanning progress true on triggerTextScanning', () => {
+      const action = TextSearchActions.triggerTextScanning({ drawingId: 'd1', fileKey: 'k1', query: 'pipe' });
       const state = textSearchReducer(initialState, action);
-      expect(state.textSearch.isTextExtractionInProgress).toBe(true);
+      expect(state.textSearch.isTextScanningInProgress).toBe(true);
     });
 
-    it('should set extraction progress false on triggerTextExtractionSuccess', () => {
+    it('should set scanning progress false on triggerTextScanningSuccess', () => {
       const loading: TextSearchFeatureState = {
         ...initialState,
-        textSearch: { ...initialState.textSearch, isTextExtractionInProgress: true },
+        textSearch: { ...initialState.textSearch, isTextScanningInProgress: true },
       };
-      const action = TextSearchActions.triggerTextExtractionSuccess({ drawingId: 'd1', fileKey: 'k1', query: 'pipe' });
+      const action = TextSearchActions.triggerTextScanningSuccess({ drawingId: 'd1', fileKey: 'k1', query: 'pipe' });
       const state = textSearchReducer(loading, action);
-      expect(state.textSearch.isTextExtractionInProgress).toBe(false);
+      expect(state.textSearch.isTextScanningInProgress).toBe(false);
     });
 
-    it('should set extraction progress false on triggerTextExtractionFailure', () => {
+    it('should set scanning progress false on triggerTextScanningFailure', () => {
       const loading: TextSearchFeatureState = {
         ...initialState,
-        textSearch: { ...initialState.textSearch, isTextExtractionInProgress: true },
+        textSearch: { ...initialState.textSearch, isTextScanningInProgress: true },
       };
-      const action = TextSearchActions.triggerTextExtractionFailure({ error: new Error('fail') });
+      const action = TextSearchActions.triggerTextScanningFailure({ error: new Error('fail') });
       const state = textSearchReducer(loading, action);
-      expect(state.textSearch.isTextExtractionInProgress).toBe(false);
+      expect(state.textSearch.isTextScanningInProgress).toBe(false);
     });
   });
 
