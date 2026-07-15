@@ -62,4 +62,15 @@
   <div>
     estimate: <a href="/job/{{ estimateId }}">/job/{{ estimateId }}</a>
   </div>
+
+  <hr />
+
+  <div>
+    <strong>Drawing Classification</strong>
+    <div class="classification-fields">
+      <label>Discipline: <input [value]="classification?.discipline ?? ''" readonly /></label>
+      <label>Subcategory: <input [value]="subcategoryDisplay" readonly /></label>
+      <label>Type: <input [value]="documentTypeDisplay" readonly /></label>
+    </div>
+  </div>
 </div>
