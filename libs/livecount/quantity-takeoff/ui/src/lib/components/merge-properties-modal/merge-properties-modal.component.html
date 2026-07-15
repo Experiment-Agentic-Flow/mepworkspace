@@ -37,14 +37,23 @@
 
   <div class="modal-bottom">
     <div class="merged-name-row">
-      <label class="merged-name-label">{{ t('mergedName') }}</label>
-      <dx-text-box
-        class="merged-name-input"
-        [value]="mergedName()"
-        (valueChange)="onMergedNameChange($event)"
-        [disabled]="isMergedNameDisabled()"
-      >
-      </dx-text-box>
+      <label class="merged-name-label theme-input-required-asterisk">{{ t('mergedName') }}</label>
+      <div class="merged-name-input-wrapper" [class.merged-name-input-wrapper--error]="showMergedNameError()">
+        <dx-text-box
+          class="merged-name-input"
+          [value]="mergedName()"
+          valueChangeEvent="input"
+          (valueChange)="onMergedNameChange($event)"
+          [disabled]="isMergedNameDisabled()"
+        >
+        </dx-text-box>
+        @if (showMergedNameError()) {
+          <span class="theme-input-error-message merged-name-error">
+            <i class="modus-icons merged-name-error-icon" aria-hidden="true">warning_outlined</i>
+            {{ t('propertyNameRequired') }}
+          </span>
+        }
+      </div>
     </div>
     <div class="modal-footer">
       <button type="button" class="theme-button-outline" (click)="onCancel()">
