@@ -527,6 +527,15 @@ describe('MenuEstimatesConfig', () => {
       const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
       jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
 
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_HVAC') {
+          return signal(hvacEnabled);
+        }
+
+        return signal(false);
+      });
+
       const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
 
       jest.spyOn(hcuiWbsApi, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
@@ -604,6 +613,15 @@ describe('MenuEstimatesConfig', () => {
       const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
 
       jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
+
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_HVAC') {
+          return signal(hvacEnabled);
+        }
+
+        return signal(false);
+      });
 
       const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
 
