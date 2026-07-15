@@ -68,6 +68,7 @@
           <div class="draggable-active-columns-list">
             @if (isInlineEditInProgress()) {
               <mep-add-custom-property
+                [existingCustomFields]="getExistingCustomPropertyNames()"
                 (cancelled)="onInlineEditCancelled()"
                 (confirmed)="onInlineEditConfirmed($event)"
               ></mep-add-custom-property>

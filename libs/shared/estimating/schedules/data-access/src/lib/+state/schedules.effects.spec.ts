@@ -31,6 +31,7 @@ import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimati
 import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { AutocountEvents } from '@hcworkspace/shared/estimating/autocount/api';
 import * as SchedulesActions from './schedules.actions';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SchedulesEffects', () => {
   const initialState = {
@@ -102,6 +103,7 @@ describe('SchedulesEffects', () => {
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: SchedulesFacade, useValue: schedulesFacade },
+        { provide: SharedGraphicalTakeoffApi, useValue: MockService(SharedGraphicalTakeoffApi, { selectionRectangleComplete: jest.fn() }) },
       ],
     });
   });
@@ -289,6 +291,63 @@ describe('SchedulesEffects', () => {
           drawingId: 'Test_1234',
           description: 'AI Generated List',
           listId: 'list-5678',
+        }),
+        expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
+      ]);
+    });
+
+    it(`should start hub, handle "onCreateAiDesignationsAndContentListSuccess" event, dispatch only createAiDesignationsSuccess when listId is null`, () => {
+      const userId = 'userId';
+      const estimateId = '1098765';
+
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'CreateAiDesignationsAndContentListSuccess') {
+            return of({
+              drawingId: 'Test_1234',
+              correlationId: 'corr-1234',
+              listId: null,
+              description: 'AI Generated List',
+              hasChildren: false,
+              isSeeded: false,
+              orderKey: 1,
+              entityId: 'est-123',
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: '@ngrx/signalr/startHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+      });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.createAiDesignationsSuccess({
+          drawingId: 'Test_1234',
+          description: 'AI Generated List',
+          listId: null,
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
@@ -955,6 +1014,28 @@ describe('SchedulesEffects', () => {
       }));
     });
 
+    it('should call selectionRectangleComplete on the facade with the resolved listName and current schedule id', () => {
+      // Arrange
+      const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
+      });
+      const response = ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
+        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+      });
+      actions$ = of(action, response);
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      subject.getAiDesignationsReturned$.subscribe();
+
+      // Assert
+      expect(sharedGraphicalTakeoffApi.selectionRectangleComplete).toHaveBeenCalledWith('Schedule 1', 'schedule-123');
+    });
+
     it('should emit getAiDesignationsSuccess with timestamp when list exists in content lists', () => {
       // Arrange
       const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
@@ -1244,10 +1325,42 @@ describe('SchedulesEffects', () => {
       ]);
     });
 
+    it('should exclude schedules with no designations after filtering out assemblies with falsy keys', () => {
+      // Arrange
+      const loadedLists = [
+        { id: 'list-1', description: 'Has Designations' },
+        { id: 'list-2', description: 'All Keys Are Null' },
+        { id: 'list-3', description: 'No Assemblies At All' },
+      ];
+      const assemblies = [
+        { id: 'a-1', listId: 'list-1', key: 'K1', description: 'Valid', scheduleCategory: 'Cat1' },
+        { id: 'a-2', listId: 'list-2', key: null, description: 'Null key', scheduleCategory: 'Cat2' },
+        { id: 'a-3', listId: 'list-2', key: '', description: 'Empty key', scheduleCategory: 'Cat2' },
+      ];
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of(assemblies));
+      const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
+      actions$ = of(
+        SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),
+        success
+      );
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.loadSchedules$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits[0].schedules.length).toBe(1);
+      expect(emits[0].schedules[0].id).toBe('list-1');
+    });
+
     it('should use empty string for category when no matching assembly found', () => {
       // Arrange
       const loadedLists = [{ id: 'list-1', description: 'Schedule 1' }];
-      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of([]));
+      // Assembly has a valid key so the schedule is not filtered out, but scheduleCategory is absent → category defaults to ''
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(
+        of([{ id: 'a-1', listId: 'list-1', key: 'K1', description: 'Desc' }])
+      );
       const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
       actions$ = of(
         SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),
@@ -1343,7 +1456,13 @@ describe('SchedulesEffects', () => {
       // Arrange
       const actionsSubject = new Subject<any>();
       actions$ = actionsSubject;
-      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of([]));
+      // Provide one assembly per list so neither schedule is filtered out by designations.length > 0
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(
+        of([
+          { id: 'a-1', listId: 'list-1', key: 'K1', description: 'Desc A', scheduleCategory: 'Cat1' },
+          { id: 'a-2', listId: 'list-2', key: 'K2', description: 'Desc B', scheduleCategory: 'Cat2' },
+        ])
+      );
 
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
@@ -1392,7 +1511,10 @@ describe('SchedulesEffects', () => {
     it('should set schedule id to the content list id when mapping loaded lists', () => {
       // Arrange
       const loadedLists = [{ id: 'list-abc', description: 'My Schedule' }];
-      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of([]));
+      // Provide an assembly so the schedule is not filtered out by designations.length > 0
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(
+        of([{ id: 'a-1', listId: 'list-abc', key: 'K1', description: 'Desc', scheduleCategory: 'Cat' }])
+      );
       const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
       actions$ = of(
         SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),

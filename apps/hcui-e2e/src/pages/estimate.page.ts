@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
 import { EstimateItemsTabPage } from "./estimate-items-tab.page";
 import { AuditTrailGridPage } from "./audit-trail-grid.page";
@@ -10,6 +10,7 @@ import { AssembliesTabPage } from "./assemblies-tab.page";
 import { EstimateAssembliesTabPage } from "./estimate-assemblies-tab.page";
 import { FavoritesTabPage } from "./favorites-tab.page";
 import { LibraryTabPage } from "./library-tab.page";
+import { OVERLAY_WAIT_TIMEOUT_MS } from "../utils/timeouts";
 
 /**
  * Page Object Model for the Estimate detail page (`/estimate-takeoff`).
@@ -353,8 +354,35 @@ export class EstimatePage extends BasePage {
    */
   async openAuditTrailTab(): Promise<AuditTrailGridPage> {
     const grid = new AuditTrailGridPage(this.page);
+
+    // Drain any active overlays before interacting with the layout.
+    // In the adaptive split-pane layout these locators are absent from the
+    // DOM, so all three waitFor({ state: "hidden" }) calls resolve immediately
+    // (Playwright treats a non-existent element as hidden). In the legacy tab
+    // layout they prevent the spinner from intercepting the tab click.
+    await this.page
+      .locator(".mep-spinner-background")
+      .first()
+      .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
+    await this.page
+      .locator(".dx-loadpanel")
+      .first()
+      .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
+    await this.page
+      .locator("mep-connection-interrupted")
+      .first()
+      .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
+
     const usedTab = await this.auditTrailTabLink.isVisible();
     if (usedTab) {
+      // The tab link carries a `.disabled` CSS class while the toolbar is in
+      // a transitional state (e.g. immediately after a canvas commit). That
+      // class sets `pointer-events: none`, causing the parent
+      // `dx-toolbar-item-content` wrapper to intercept the click. Wait for
+      // the class to be removed before clicking.
+      await expect(this.auditTrailTabLink).not.toHaveClass("disabled", {
+        timeout: 30_000,
+      });
       await this.auditTrailTabLink.click();
     }
     // Diagnostic-rich error matching `waitForReady`'s shape. A bare

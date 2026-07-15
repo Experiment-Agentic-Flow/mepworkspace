@@ -11,10 +11,10 @@ import {
   ViewChild,
 } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { DropdownPosition, NgSelectComponent } from '@ng-select/ng-select';
 import { Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-layer-selector',
@@ -27,16 +27,16 @@ export class LayerSelectorComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('searchField') searchField: ElementRef;
 
   _selectedLayerId: string = null;
-  filteredLayers: LayerNode[] = [];
+  filteredLayers: Layer[] = [];
   searchValue = '';
-  allLayers: LayerNode[] = [];
+  allLayers: Layer[] = [];
 
   private unsubscribe$ = new Subject<void>();
 
   @Input() selectedLayerId: string;
   @Input() dropdownPosition: DropdownPosition = 'auto';
 
-  @Output() layerSelectionChanged = new EventEmitter<LayerNode>();
+  @Output() layerSelectionChanged = new EventEmitter<Layer>();
 
   constructor(private layersFacade: LayersFacade) {}
 
@@ -54,8 +54,7 @@ export class LayerSelectorComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit(): void {
     this.layersFacade.layers$
       .pipe(
-        takeUntil(this.unsubscribe$),
-        map((layers) => layers.filter((layer) => !layer.deleted || layer.id === this._selectedLayerId))
+        takeUntil(this.unsubscribe$)
       )
       .subscribe((layers) => {
         this.allLayers = layers;
@@ -67,7 +66,7 @@ export class LayerSelectorComponent implements OnInit, OnChanges, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  onLayerSelectionChanged(layer: LayerNode) {
+  onLayerSelectionChanged(layer: Layer) {
     this.layerSelectionChanged.emit(layer);
 
     // In order to trigger the change event and call "changeFilter" function it is needed to lose focus from the
@@ -101,7 +100,7 @@ export class LayerSelectorComponent implements OnInit, OnChanges, OnDestroy {
     if (this.searchValue) {
       const filterCaseInsensitive = searchValue?.toLocaleLowerCase();
       this.filteredLayers = this.allLayers.filter((layer) =>
-        layer.nodeName.toLocaleLowerCase().includes(filterCaseInsensitive)
+        layer.name.toLocaleLowerCase().includes(filterCaseInsensitive)
       );
     } else {
       this.filteredLayers = [...this.allLayers];

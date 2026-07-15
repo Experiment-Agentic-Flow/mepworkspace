@@ -67,6 +67,16 @@ export const getAssemblyNumberOfRuns = createSelector(
   (state: AssemblyTakeoffState) => state.numberOfRuns
 );
 
+export const getAssemblyLengthMultiplier = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.lengthMultiplier
+);
+
+export const getAssemblyLengthAddition = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.lengthAddition
+);
+
 export const getIsAllAbsoluteAssembly = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.isAllAbsoluteAssembly
@@ -129,4 +139,10 @@ export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffS
 export const getAssemblyCategory = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyCategory
+);
+
+export const getBaseAssemblyLength = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) =>
+    state.stageHeaders[AssemblyCategory.SpecializedBase]?.[0]?.length
 );
