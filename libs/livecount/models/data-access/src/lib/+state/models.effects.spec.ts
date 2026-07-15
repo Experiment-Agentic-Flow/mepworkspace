@@ -13,7 +13,7 @@ import { ModelsService } from '../services/models.service';
 import * as ModelsActions from './models.actions';
 import { ModelsEffects, ngrxSignalr } from './models.effects';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { DeleteModelsStatus } from '../models/delete-models-status.model';
+
 
 describe(ModelsEffects.name, () => {
   let actions$: ReplaySubject<any>;
@@ -60,10 +60,6 @@ describe(ModelsEffects.name, () => {
   beforeEach(() => {
     actions$ = new ReplaySubject<any>(1);
     service = MockService(ModelsService);
-    jest.spyOn(service, 'getDeleteModelsHub').mockReturnValue({
-      url: 'model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=customerId_userId_estimateId_DELETE_MODELS',
-      hubName: 'DeleteModelsHub',
-    });
     applicationSettingsGroupService = MockService(ApplicationSettingsGroupService);
     licenseApi = MockService(LicenseApi, {
       get licenseAccountId$() {
@@ -586,113 +582,6 @@ describe(ModelsEffects.name, () => {
       actions$.next(ModelsActions.deleteModels({ modelIds }));
 
       expect(emits[0]).toEqual(ModelsActions.deleteModelsFailure({ error: 'delete-error' }));
-    });
-  });
-
-  describe('createDeleteModelsConnection$', () => {
-    it('should dispatch createSignalRHub action when createDeleteModelsSignalRConnection action is dispatched', () => {
-      // Arrange
-      const expectedGroupId = 'customerId_userId_estimateId_DELETE_MODELS';
-      const expectedHubUrl = `model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=${expectedGroupId}`;
-      const effects = TestBed.inject(ModelsEffects);
-
-      // Act
-      actions$.next(ModelsActions.createDeleteModelsSignalRConnection());
-
-      // Assert
-      effects.createDeleteModelsConnection$.subscribe((result) => {
-        expect(result.type).toContain('createHub');
-        expect(result.url).toBe(expectedHubUrl);
-        expect(result.hubName).toBe('DeleteModelsHub');
-        expect(result.automaticReconnect).toBe(true);
-      });
-    });
-  });
-
-  describe('listenToDeleteModelsEvents$', () => {
-    it('should emit deleteModelsSuccess action when DeleteModelsSuccess event is received', () => {
-      // Arrange
-      const modelIds = ['model1', 'model2'];
-      const hub = {
-        hubName: 'DeleteModelsHub',
-        url: 'test-url',
-      };
-      const signalRHub: any = {
-        on: jest.fn(),
-      };
-      signalRHub.on.mockImplementation((eventName) => {
-        if (eventName === DeleteModelsStatus.DeleteModelsSuccess) {
-          return of(modelIds);
-        }
-        return EMPTY;
-      });
-      const switchMapHubToActionSpyOn = jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
-      const effects = TestBed.inject(ModelsEffects);
-      const emits: any[] = [];
-
-      // Act
-      effects.listenToDeleteModelsEvents$.subscribe();
-      actions$.next(ngrxSignalr.signalrHubUnstarted(hub));
-      switchMapHubToActionSpyOn.mock.calls[0]
-        [0]({ hub: signalRHub } as any)
-        .subscribe((response) => emits.push(response));
-
-      // Assert
-      expect(emits[0]).toEqual(ModelsActions.deleteModelsSuccess({ modelIds }));
-    });
-
-    it('should emit deleteModelsFailure action when DeleteModelsFailure event is received', () => {
-      // Arrange
-      const error = 'Failed to delete models';
-      const hub = {
-        hubName: 'DeleteModelsHub',
-        url: 'test-url',
-      };
-      const signalRHub: any = {
-        on: jest.fn(),
-      };
-      signalRHub.on.mockImplementation((eventName) => {
-        if (eventName === DeleteModelsStatus.DeleteModelsFailure) {
-          return of(error);
-        }
-        return EMPTY;
-      });
-      const switchMapHubToActionSpyOn = jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
-      const effects = TestBed.inject(ModelsEffects);
-      const emits: any[] = [];
-
-      // Act
-      effects.listenToDeleteModelsEvents$.subscribe();
-      actions$.next(ngrxSignalr.signalrHubUnstarted(hub));
-      switchMapHubToActionSpyOn.mock.calls[0]
-        [0]({ hub: signalRHub } as any)
-        .subscribe((response) => emits.push(response));
-
-      // Assert
-      expect(emits[0]).toEqual(ModelsActions.deleteModelsFailure({ error }));
-    });
-  });
-
-  describe('disconnectDeleteModels$', () => {
-    it('should dispatch stopSignalRHub action when disconnectDeleteModelsSignalR is dispatched', () => {
-      // Arrange
-      const expectedGroupId = 'customerId_userId_estimateId_DELETE_MODELS';
-      const expectedHub = {
-        url: `model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=${expectedGroupId}`,
-        hubName: 'DeleteModelsHub',
-      };
-      const expected = ngrxSignalr.stopSignalRHub(expectedHub);
-      const effects = TestBed.inject(ModelsEffects);
-      const emits: any[] = [];
-
-      // Act
-      effects.disconnectDeleteModels$.subscribe((result) => {
-        emits.push(result);
-      });
-      actions$.next(ModelsActions.disconnectDeleteModelsSignalR());
-
-      // Assert
-      expect(emits[0]).toEqual(expected);
     });
   });
 

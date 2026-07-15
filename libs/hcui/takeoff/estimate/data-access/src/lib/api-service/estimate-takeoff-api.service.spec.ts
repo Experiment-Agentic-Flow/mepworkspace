@@ -20,7 +20,9 @@ describe('EstimateTakeoffApiService', () => {
         lineItemType: AnnotationGroupType.areaTakeoff,
       }),
       toggleTakeoff$: of({ toggleTakeoff: true }),
-      isAssemblyReplaced: signal(false)
+      isAssemblyReplaced: signal(false), 
+      isLineItemReplaced$: of(),
+      selectedLineItem$: of(),
     });
 
 
@@ -85,4 +87,19 @@ describe('EstimateTakeoffApiService', () => {
      const api = TestBed.inject(EstimateTakeoffApiService);
      expect(api.isAssemblyReplaced).toBe(estimateTakeoffFacade.isAssemblyReplaced);
    });
+
+   describe('isLineItemReplaced$', () => {
+     it('should return the isLineItemReplaced$ observable from the facade', () => {
+       const api = TestBed.inject(EstimateTakeoffApiService);
+       expect(api.isLineItemReplaced$).toBe(estimateTakeoffFacade.isLineItemReplaced$);
+     });
+    });
+
+    describe('selectedLineItem$', () => {
+      it('should return the selectedLineItem$ observable from the facade', () => {
+        const api = TestBed.inject(EstimateTakeoffApiService);
+        expect(api.selectedLineItem$).toBe(estimateTakeoffFacade.selectedLineItem$);
+      });
+    });
+
 });
