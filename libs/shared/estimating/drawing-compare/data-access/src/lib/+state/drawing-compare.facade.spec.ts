@@ -33,16 +33,6 @@ describe('DrawingCompareFacade', () => {
     });
   });
 
-  describe('showNewVersionToast', () => {
-    it('should provide the new version toast state', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(DrawingCompareSelectors.getShowNewVersionToast, true);
-      const subject = TestBed.inject(DrawingCompareFacade);
-
-      expect(subject.showNewVersionToast()).toEqual(true);
-    });
-  });
-
   describe('drawingCompareMode$', () => {
     it('should provide the drawingCompareMode', () => {
       const store = TestBed.inject(MockStore);
@@ -65,18 +55,6 @@ describe('DrawingCompareFacade', () => {
       subject.toggleNewVersionOverlay(true);
 
       expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.toggleNewVersionOverlay({ value: true }));
-    });
-  });
-
-  describe('toggleNewVersionToast', () => {
-    it('should dispatch a toggle new version toast action', () => {
-      const store = TestBed.inject(MockStore);
-      const subject = TestBed.inject(DrawingCompareFacade);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      subject.toggleNewVersionToast(true);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.toggleNewVersionToast({ value: true }));
     });
   });
 
