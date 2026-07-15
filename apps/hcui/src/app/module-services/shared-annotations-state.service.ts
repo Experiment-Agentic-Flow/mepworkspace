@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -23,7 +23,7 @@ import { map } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
   activeDrawingScale$: Observable<Scale>;
-  allLayers$: Observable<LayerNode[]>;
+  allLayers$: Observable<Layer[]>;
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;

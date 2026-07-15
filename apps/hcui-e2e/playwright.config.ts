@@ -165,8 +165,15 @@ export default defineConfig({
     {
       name: 'EstMep-ProjectOwner',
       testMatch: /est-mep[\\/].*\.spec\.ts/,
-      testIgnore: /est-mep[\\/].*\.seed\.spec\.ts/,
-      use: {
+      testIgnore: /est-mep[\\/].*\.seed\.spec\.ts/,      // Override the global 30 s timeout for every EstMep test.
+      // The worker-scoped `loggedInContext` fixture performs a full
+      // Cognito UI login (60–120 s) and `sharedDrawingTakeoffEstimate`
+      // may additionally run auto-provisioning API calls. Both phases
+      // count against the FIRST test's timeout in a fresh worker.
+      // 300 s is the safe floor; individual specs that need longer
+      // (e.g. graphical assembly edit/re-takeoff) still call
+      // `test.setTimeout(600_000)` to extend beyond this baseline.
+      timeout: 300_000,      use: {
         ...devices['Desktop Chrome'],
         channel: 'chrome',
         viewport: { width: 1920, height: 1080 },

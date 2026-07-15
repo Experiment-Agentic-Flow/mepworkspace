@@ -4,6 +4,3 @@ export * from './lib/+state/models.actions';
 export * from './lib/services/models.service';
 export * from './lib/+state/models.reducer';
 export * from './lib/api-services/models-api.service';
-export * from './lib/+state/models-orchestrator/models-orchestrator.facade';
-export * from './lib/+state/models-orchestrator/models-orchestrator.actions';
-export * from './lib/+state/models-orchestrator/models-orchestrator.effects';

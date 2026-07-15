@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
@@ -14,7 +14,7 @@ import {
   switchMap,
   take,
 } from 'rxjs/operators';
-import { firstValueFrom, Observable, of, timer, merge, forkJoin } from 'rxjs';
+import { firstValueFrom, Observable, of, timer, forkJoin } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -26,38 +26,12 @@ import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { ManualTakeoffBatchModificationRequest } from '../../models/manual-takeoff-batch-modification-request.interface';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
-import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
-import {
-  createSignalRHub,
-  signalrHubUnstarted,
-  startSignalRHub,
-  stopSignalRHub,
-  switchMapHubToAction,
-} from 'ngrx-signalr-core';
 import { Guid } from 'guid-typescript';
 import { DeleteTakeoffEntriesRequest, DeletionType, TakeoffEntryIdentifier } from '../../models/delete-takeoff-entries-request';
-
-enum DeleteTakeoffEntriesStatus {
-  DeleteTakeoffEntriesSuccess = 'DeleteTakeoffEntriesSuccess',
-  DeleteTakeoffEntriesFailure = 'DeleteTakeoffEntriesFailure',
-}
-
-enum SaveTakeoffWithAnnotationsStatus {
-  SaveTakeoffWithAnnotationsSuccess = 'SaveTakeoffWithAnnotationsSuccess',
-  SaveTakeoffWithAnnotationsFailure = 'SaveTakeoffWithAnnotationsFailure',
-}
-
-export const ngrxSignalr = {
-  switchMapHubToAction,
-  startSignalRHub,
-  createSignalRHub,
-  stopSignalRHub,
-  signalrHubUnstarted,
-};
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -89,7 +63,6 @@ export class QuantityTakeoffManagerEffects {
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
     private featureFlagsApi: FeatureFlagsApi,
     private estimatesApi: EstimatesApi,
-    @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private readonly authenticateApi: AuthenticateApi,
     private readonly customerApi: CustomerApi,
     private readonly annotationsApi: AnnotationsApi
@@ -724,115 +697,13 @@ export class QuantityTakeoffManagerEffects {
     );
   }
 
-  /**
-   * Generates the SignalR group ID for delete takeoff entries notifications.
-   * Group ID format: {customerId}_{userId}_{estimateId}_DELETE_TAKEOFF_ENTRIES
-   * Used to ensure clients only receive notifications for their own operations.
-   * @returns The formatted group ID string
-   */
   private getDeleteTakeoffEntriesGroupId(): string {
-    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_DELETE_TAKEOFF_ENTRIES`;
+    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}`;
   }
 
-  /**
-   * Configures the SignalR hub connection for delete takeoff entries operations.
-   * Returns hub configuration with URL including groupId query parameter for automatic group joining.
-   * @returns Object containing hub URL and hub name for SignalR connection
-   */
-  private getDeleteTakeoffEntriesHub(): any {
-    const groupId = this.getDeleteTakeoffEntriesGroupId();
-    return {
-      url: `${this.quantityTakeoffBaseURI}/deletetakeoffentrieshub?groupId=${groupId}`,
-      hubName: 'DeleteTakeoffEntriesHub',
-      options: { automaticReconnect: true },
-    };
-  }
-
-  /**
-   * Generates the SignalR group ID for save takeoff with annotations notifications.
-   * Group ID format: {customerId}_{userId}_{estimateId}_SAVE_TAKEOFF_WITH_ANNOTATIONS
-   * Used to ensure clients only receive notifications for their own operations.
-   * @returns The formatted group ID string
-   */
   private getSaveTakeoffWithAnnotationsGroupId(): string {
-    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_SAVE_TAKEOFF_WITH_ANNOTATIONS`;
+    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}`;
   }
-
-  /**
-   * Configures the SignalR hub connection for save takeoff with annotations operations.
-   * Returns hub configuration with URL including groupId query parameter for automatic group joining.
-   * @returns Object containing hub URL and hub name for SignalR connection
-   */
-  private getSaveTakeoffWithAnnotationsHub(): any {
-    const groupId = this.getSaveTakeoffWithAnnotationsGroupId();
-    return {
-      url: `${this.quantityTakeoffBaseURI}/savetakeoffwithannotationshub?groupId=${groupId}`,
-      hubName: 'SaveTakeoffWithAnnotationsHub',
-      options: { automaticReconnect: true },
-    };
-  }
-
-  /**
-   * Creates SignalR hub connection for delete takeoff entries notifications.
-   * Establishes real-time connection to receive success/failure events from backend.
-   * Uses automatic reconnection to handle temporary network issues.
-   */
-  createDeleteTakeoffEntriesConnection$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.createDeleteTakeoffEntriesSignalRConnection),
-      map(() => {
-        return ngrxSignalr.createSignalRHub({
-          ...this.getDeleteTakeoffEntriesHub(),
-        });
-      })
-    )
-  );
-
-  /**
-   * Disconnects from the delete takeoff entries SignalR hub.
-   */
-  disconnectDeleteTakeoffEntries$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.disconnectDeleteTakeoffEntriesSignalR),
-      map(() => {
-        return of(ngrxSignalr.stopSignalRHub(this.getDeleteTakeoffEntriesHub()));
-      }),
-      concatMap((action$) => action$)
-    )
-  );
-
-  /**
-   * Listens to events from the delete takeoff entries SignalR hub.
-   * Sets up event listeners for success and failure notifications.
-   * Starts the hub after setting up event listeners.
-   */
-  listenToDeleteTakeoffEntriesEvents$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ngrxSignalr.signalrHubUnstarted),
-      filter((action) => action.hubName === this.getDeleteTakeoffEntriesHub().hubName),
-      ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onDeleteTakeoffEntriesSuccess$ = hub.on(DeleteTakeoffEntriesStatus.DeleteTakeoffEntriesSuccess).pipe(
-          map((transactionId: string) => {
-            return QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRSuccess({ transactionId });
-          })
-        );
-
-        const onDeleteTakeoffEntriesFailure$ = hub.on(DeleteTakeoffEntriesStatus.DeleteTakeoffEntriesFailure).pipe(
-          map((errorMessage: string) => {
-            return QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRFailure({
-              error: new Error(`SignalR Delete Failed: ${errorMessage}`),
-            });
-          })
-        );
-
-        return merge(
-          onDeleteTakeoffEntriesSuccess$,
-          onDeleteTakeoffEntriesFailure$,
-          of(ngrxSignalr.startSignalRHub(hub))
-        );
-      })
-    )
-  );
 
   /**
    * Handles successful delete takeoff entries SignalR notification.
@@ -874,70 +745,6 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRFailure),
       map(({ error }) => {
         return QuantityTakeoffManagerAction.deleteTakeoffEntriesFailure({ error });
-      })
-    )
-  );
-
-  /**
-   * Creates SignalR hub connection for save takeoff with annotations notifications.
-   * Establishes real-time connection to receive success/failure events from backend.
-   * Uses automatic reconnection to handle temporary network issues.
-   */
-  createSaveTakeoffWithAnnotationsConnection$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection),
-      map(() => {
-        return ngrxSignalr.createSignalRHub({
-          ...this.getSaveTakeoffWithAnnotationsHub(),
-        });
-      })
-    )
-  );
-
-  /**
-   * Disconnects from the save takeoff with annotations SignalR hub.
-   */
-  disconnectSaveTakeoffWithAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.disconnectSaveTakeoffWithAnnotationsSignalR),
-      map(() => {
-        return of(ngrxSignalr.stopSignalRHub(this.getSaveTakeoffWithAnnotationsHub()));
-      }),
-      concatMap((action$) => action$)
-    )
-  );
-
-  /**
-   * Listens to events from the save takeoff with annotations SignalR hub.
-   * Sets up event listeners for success and failure notifications.
-   * Starts the hub after setting up event listeners.
-   */
-  listenToSaveTakeoffWithAnnotationsEvents$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ngrxSignalr.signalrHubUnstarted),
-      filter((action) => action.hubName === this.getSaveTakeoffWithAnnotationsHub().hubName),
-      ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onSaveTakeoffWithAnnotationsSuccess$ = hub
-          .on(SaveTakeoffWithAnnotationsStatus.SaveTakeoffWithAnnotationsSuccess)
-          .pipe(
-            map((takeoffEntryIds: string[]) => {
-              return QuantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRSuccess({ takeoffEntryIds });
-            })
-          );
-
-        const onSaveTakeoffWithAnnotationsFailure$ = hub
-          .on(SaveTakeoffWithAnnotationsStatus.SaveTakeoffWithAnnotationsFailure)
-          .pipe(
-            map((errorMessage: string) => {
-              return QuantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRFailure({ errorMessage });
-            })
-          );
-
-        return merge(
-          onSaveTakeoffWithAnnotationsSuccess$,
-          onSaveTakeoffWithAnnotationsFailure$,
-          of(ngrxSignalr.startSignalRHub(hub))
-        );
       })
     )
   );

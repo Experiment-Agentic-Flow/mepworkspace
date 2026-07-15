@@ -32,7 +32,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { CellClickEvent, CellPreparedEvent, ContentReadyEvent, EditingStartEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
-import { filter, pairwise } from 'rxjs';
+import { filter, pairwise, take } from 'rxjs';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
@@ -91,6 +91,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     )
   );
 
+  private readonly blankHeaderFilterLabel = computed(() => this.translocoService.translate('bulkedit.common.blanks'));
+
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
   }
@@ -117,10 +119,10 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     perRowAppliedStates: DisplayableDeviceCombination[],
     selectedKeys: string[],
   } | null = null; 
-  private readonly yesNoLookup = [
-    { value: true, text: 'Yes' },
-    { value: false, text: 'No' },
-  ];
+  readonly yesNoLookup = computed(() => [
+      { value: true, text: this.translocoService.translate('bulkedit.common.yes') },
+      { value: false, text: this.translocoService.translate('bulkedit.common.no') },
+    ]);
   private readonly regulation = computed(() => this.regulationSignal() ?? Regulation.Vde2023);
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
@@ -193,7 +195,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 100,
         minWidth: 80,
         lookup: {
-          dataSource: this.yesNoLookup,
+          dataSource: this.yesNoLookup(),
           valueExpr: 'value',
           displayExpr: 'text',
         },
@@ -299,14 +301,25 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   });
 
   constructor() {
-    this.filterProvider.requestFilter('pd');
-    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
-      this.bulkEditFilter = filter?.include as DeviceOwnershipFilter[] | undefined;
-      // Only when the filter is received we should call the API to get the protective devices.
-      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal() && this.navigationService.shouldLoadFresh()) {
-        this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, this.bulkEditFilter);
+    // Request filter only on first load of the component
+    if (this.navigationService.shouldLoadFresh()) {
+      if (!this.filterProvider.shouldWaitForFilter) {
+        this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, null);
+      } else {
+        // Request filter and wait for exactly one non-undefined value
+        this.filterProvider.requestFilter('pd');
+        this.filterProvider.filter$
+          .pipe(
+            filter(f => f !== undefined),
+            take(1),
+            takeUntilDestroyed()
+          )
+          .subscribe((f) => {
+            this.bulkEditFilter = f?.include as DeviceOwnershipFilter[] | undefined;
+            this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, this.bulkEditFilter ?? null);
+          });
       }
-     })
+    }
 
     this.navigationService.deviceCallerPath = `/bulkedit/${this.projectId}/pd`;
 
@@ -354,11 +367,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const projectId = this.projectId;
-    if (projectId && this.navigationService.shouldLoadFresh() && !this.filterProvider.shouldWaitForFilter) {
-      this.bulkEditFacade.getBulkProtectiveDevices(projectId, null);
-    }
-
     this.applyService.register(() => this.applyDevicesChanges());
   }
 
@@ -826,24 +834,33 @@ container.addEventListener('mouseenter', () => {
     };
   }
 
-  private buildDeviceFilterDataSource(displayResolver: (rowData: any) => string | null | undefined) : { text: string; value: string }[] {
+  private buildDeviceFilterDataSource(displayResolver: (rowData: any) => string | null | undefined) : { text: string; value: string | null }[] {
     const rows = this.gridDataSource();
     const seen = new Set<string>();
-    const items: { text: string; value: string }[] = [];
+    const items: { text: string; value: string | null }[] = [];
     let hasBlank = false;
     
     for (const row of rows) {
       const display = displayResolver(row);
-      if (!display || seen.has(display)){
+
+      // If the display value is null or undefined, we treat it as a blank entry. 
+      // We only want to add one blank entry to the filter list, so we use a flag to track if we've already added it.
+      if (!display) {
         hasBlank = true;
         continue;
-      } 
+      }
+
+      // If we've already seen this display value, we skip adding it to the filter list to avoid duplicates.
+      if (seen.has(display)) {
+        continue;
+      }
+
       seen.add(display);
       items.push({ text: display, value: display });
     }
     items.sort((a, b) => a.text.localeCompare(b.text));
     if (hasBlank) {
-      items.push({ text: '(Blanks)', value: null});
+      items.push({ text: this.blankHeaderFilterLabel(), value: null});
     }
     return items;
   }
@@ -966,3 +983,4 @@ container.addEventListener('mouseenter', () => {
   }
 //#endregion
 }
+

@@ -10,7 +10,7 @@ export interface WorkPackageSeedProfile {
   isAtRisk?: boolean;
   progress?: number;
   departmentStatus?: WorkPackageDepartmentStatus;
-  /** Workshop overview card progress for WPs without model-linked assemblies. */
+  /** Shop overview card progress for WPs without model-linked assemblies. */
   assemblyProgress?: { completed: number; total: number };
   /** Demo estimated hours per work area for prioritization board totals. */
   estimatedHoursByWorkArea?: Partial<Record<string, number>>;
@@ -18,7 +18,7 @@ export interface WorkPackageSeedProfile {
 
 /**
  * Curated lifecycle + condition variety for Westminster and University Science seeds.
- * Workshop Overview shows Released to Shop + In Progress; prioritization board shows all non-Draft.
+ * Shop Overview shows Released to Shop + In Progress; prioritization board shows all non-Draft.
  * Work areas are assigned automatically from materials via routing rules in autoRouteAndSplit().
  */
 export const WORK_PACKAGE_SEED_PROFILES: Record<string, WorkPackageSeedProfile> = {
