@@ -28,16 +28,18 @@ Run a targeted pre-commit hygiene audit on all local Playwright automation chang
 
 ## What This Checks
 
-Six static analysis rules from `.github/skills/playwright-static-analyzer/SKILL.md` are applied to every changed Playwright automation file:
+Eight static analysis rules from `.github/skills/playwright-static-analyzer/SKILL.md` are applied to every changed Playwright automation file:
 
 | Rule | Catches | Severity |
 |---|---|---|
-| `DetectDebugArtifacts()` | `test.only()`, `describe.only()`, `console.log()`, `page.pause()`, `debugger` | 🔴 / 🟠 |
-| `AuditAsyncHygiene()` | Missing `await` on `click()`, `fill()`, `goto()`, `expect()`, `waitFor*()` | 🔴 |
-| `ScanForExposedSecrets()` | Hardcoded passwords, tokens, API keys, base URLs as string literals | 🔴 / 🟠 |
+| `DetectDebugArtifacts()` | `test.only()`, `it.only()`, `describe.only()`, `test.slow()`, untagged tests, `console.log()`, `page.pause()`, `debugger` | 🔴 / 🟠 / 🟡 |
+| `AuditAsyncHygiene()` | Missing `await` on `click()`, `fill()`, `goto()`, `expect()`, all locator methods, `waitFor*()` | 🔴 |
+| `ScanForExposedSecrets()` | Hardcoded passwords, tokens, API keys, base URLs; new `process.env` vars absent from `.env.example` | 🔴 / 🟠 / 🟡 |
 | `VerifySelectorRobustness()` | Deep CSS chains (3+ levels), absolute XPaths, `nth-child` selectors | 🔴 / 🟠 / 🟡 |
 | `CheckTestIsolation()` | Shared mutable state, missing `afterEach` cleanup, leaked browser contexts | 🔴 / 🟠 |
-| `InspectCodeDuplication()` | Repeated login flows, navigation setup, assertion blocks within the diff | 🟠 / 💡 |
+| `InspectCodeDuplication()` | Repeated login flows, navigation setup, assertion blocks (≥ 5 consecutive identical statements) | 🟠 / 💡 |
+| `DetectFlakinessPatterns()` | Time-dependent assertions, non-deterministic counts, `nth(0)` without order guarantee | 🟠 / 🟡 |
+| `CheckConfigCompliance()` | `playwright.config.ts` retries, screenshot/video/trace settings, `fullyParallel` alignment | 🔴 / 🟠 / 🟡 |
 
 ---
 
@@ -72,8 +74,10 @@ Use this as a mental model before committing. Every item below will trigger a **
 ### Never Commit These
 
 ```typescript
-// 🔴 Focus block — silently skips all other tests in CI
+// 🔴 Focus block — silently skips all other tests in CI (all three forms are equally dangerous)
 test.only('should add item to cart', async ({ page }) => { ... });
+it.only('should add item to cart', async ({ page }) => { ... });
+describe.only('Cart', () => { ... });
 
 // 🔴 Interactive debugger — blocks CI execution indefinitely
 await page.pause();
@@ -107,8 +111,8 @@ await page.fill('[data-testid="email-input"]', process.env.TEST_EMAIL!);
 await page.fill('[data-testid="password-input"]', process.env.TEST_PASSWORD!);
 
 // ✅ Skipped test with mandatory tracking reference
+// TODO(QA-4521): Unskip when backend returns correct 401 on token expiry — Sprint 14
 test.skip('should handle expired session edge case', async ({ page }) => {
-  // TODO(QA-4521): Unskip when backend returns correct 401 on token expiry — Sprint 14
 });
 
 // ✅ Resilient selectors — survives UI refactoring

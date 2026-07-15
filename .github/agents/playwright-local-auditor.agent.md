@@ -1,7 +1,7 @@
 ---
 name: Playwright Local Auditor
 description: Scan local modifications for debugging traces, lingering focus blocks, or unawaited promises prior to generating a PR
-tools: ['agent', 'search/changes', 'read/readFile', 'execute']
+tools: ['agent', 'vscode', 'search/changes', 'read/readFile', 'execute']
 argument-hint: '[base-branch]'
 user-invocable: true
 disable-model-invocation: false
@@ -41,6 +41,11 @@ You apply detection rules from `.github/skills/playwright-static-analyzer/SKILL.
 
 ### Step 1 — Establish Diff Scope
 
+> **Shell requirement:** The commands below use bash syntax (`${VAR}`, `grep`).
+> Run them in **Git Bash**, **WSL**, or a bash-capable shell.
+> PowerShell equivalents: use `$BASE_BRANCH` for variable expansion and
+> `Select-String -Pattern '^\.env'` in place of `grep -E '^\.env'`.
+
 Fetch remote refs and identify all changed files against the base branch:
 
 ```bash
@@ -72,6 +77,10 @@ and stop.
 
 ### Step 2 — Full Diff Extraction
 
+> **Shell requirement:** The commands below use bash syntax (`${VAR}`).
+> Run in **Git Bash**, **WSL**, or a bash-capable shell.
+> PowerShell: use `$BASE_BRANCH` for variable expansion.
+
 Retrieve the complete diff for automation files using both extension-based and path-based patterns:
 
 ```bash
@@ -88,18 +97,20 @@ The full file read is required for duplication and isolation analysis — diff l
 
 ### Step 3 — Run Static Analysis
 
-Apply all six detection functions defined in `.github/skills/playwright-static-analyzer/SKILL.md`:
+Apply all eight detection functions defined in `.github/skills/playwright-static-analyzer/SKILL.md`:
 
 | # | Function | Focus |
 |---|---|---|
-| 1 | `DetectDebugArtifacts()` | `.only()`, `.skip()`, `console.log()`, `page.pause()`, `debugger` |
-| 2 | `AuditAsyncHygiene()` | Missing `await` on `click()`, `fill()`, `goto()`, `expect()`, `waitFor*()` |
+| 1 | `DetectDebugArtifacts()` | `test.only()`, `it.only()`, `describe.only()`, `.skip()`, `test.slow()`, untagged tests, `console.log()`, `page.pause()`, `debugger` |
+| 2 | `AuditAsyncHygiene()` | Missing `await` on all Playwright actions (`click()`, `fill()`, `goto()`, `expect()`, locator methods, `waitFor*()`) |
 | 3 | `ScanForExposedSecrets()` | Hardcoded passwords, tokens, API keys, base URLs as string literals |
 | 4 | `VerifySelectorRobustness()` | Deep CSS chains, absolute XPaths, index-based selectors |
 | 5 | `CheckTestIsolation()` | Shared mutable state, missing `afterEach` cleanup, leaked browser contexts |
-| 6 | `InspectCodeDuplication()` | Repeated login flows, navigation setup, assertion blocks within the diff |
+| 6 | `InspectCodeDuplication()` | Repeated login flows, navigation setup, assertion blocks within the diff (≥ 5 consecutive identical statements) |
+| 7 | `DetectFlakinessPatterns()` | Time-dependent assertions, non-deterministic counts, `nth(0)` without order guarantee |
+| 8 | `CheckConfigCompliance()` | `playwright.config.ts` retries, screenshot/video/trace settings, `fullyParallel` alignment |
 
-> Note: `InspectCodeDuplication()` for the Local Auditor operates **within the diff scope only**.
+> Note: `InspectCodeDuplication()` and `CheckConfigCompliance()` for the Local Auditor operate **within the diff scope only**.
 > Cross-codebase duplication analysis is performed by the PR Gatekeeper.
 
 ### Step 4 — Classify Findings by Severity
@@ -113,7 +124,8 @@ Map each finding to a severity gate using the reference table in the skill:
 
 ### Step 5 — Compute Verdict and Emit Report
 
-Issue a **PASS** verdict when zero 🔴 Blocking findings exist.
+Issue a **PASS** verdict when zero 🔴 Blocking and zero 🟠 High findings exist.
+Issue a **PASS WITH WARNINGS** verdict when zero 🔴 Blocking but one or more 🟠 High findings exist.
 Issue a **BLOCK** verdict when one or more 🔴 Blocking findings exist.
 
 Produce the structured **Playwright Local Audit Report** defined in the Output Format section below.
@@ -127,7 +139,7 @@ Produce the structured **Playwright Local Audit Report** defined in the Output F
 **MUST NOT**:
 - Modify any source files
 - Execute any tests or browser sessions
-- Make network requests
+- Make HTTP requests to external services or execute browser automation during the audit
 - Run in the background — this is a foreground, blocking operation
 
 **MUST**:
@@ -143,7 +155,9 @@ Produce the structured **Playwright Local Audit Report** defined in the Output F
 
 **Branch:** [current-branch] → [base-branch]
 **Files Scanned:** [N] | **Changes:** +[X] / -[Y] lines
-**Verdict:** [✅ PASS — Ready for PR | 🚫 BLOCK — Fix required before PR]
+**Verdict:** [✅ PASS — Ready for PR | ⚠️ PASS WITH WARNINGS — No blocking issues, review high-priority items | 🚫 BLOCK — Fix required before PR]
+
+> ℹ️ **First time here?** See `.github/prompts/playwright-review.prompt.md` for the full hygiene reference and selector quick guide before opening your PR.
 
 ---
 

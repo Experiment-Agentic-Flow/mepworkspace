@@ -1,6 +1,6 @@
 ---
 agent: 'Playwright PR Gatekeeper'
-tools: ['read/readFile', 'search/changes', 'search/codebase', 'agent']
+tools: ['read/readFile', 'search/changes', 'search/codebase', 'execute', 'agent']
 description: 'Deep architectural review of Playwright automation PRs — evaluates design quality, framework compliance, test isolation, and code reuse against the full codebase before merge'
 argument-hint: '<pr-number-or-branch-name>'
 ---
@@ -28,13 +28,15 @@ The Gatekeeper performs a two-phase analysis: static hygiene checks (same rules 
 | Dimension | What Is Evaluated |
 |---|---|
 | 🏗️ Page Object Model | Are raw locators inside `test()` bodies? Is a Page Object missing for a tested screen? |
-| 🔁 Code Reuse / DRY | Does duplicated logic already exist in a Page Object, fixture, or helper? (exact file + line cited) |
+| 🔁 Code Reuse / DRY | Does duplicated logic (≥ 5 consecutive identical statements) already exist in a Page Object, fixture, or helper? |
 | 🧪 Test Isolation | Are browser contexts, cookies, `localStorage`, and API-created data properly cleaned up? |
 | 🎯 Selector Quality | Do all selectors use `getByRole()`, `getByLabel()`, `getByText()`, or `getByTestId()`? |
 | ⏳ Async Hygiene | Are all Playwright actions and `expect()` calls properly `await`ed? |
-| 🔒 Secret Exposure | Are credentials or tokens hardcoded anywhere in the diff? |
+| 🔒 Secret Exposure | Are credentials or tokens hardcoded anywhere in the diff? Are new env vars documented in `.env.example`? |
 | ✅ Assertion Quality | Are assertions meaningful? Do they validate business outcomes? Is there ≥ 1 per test? |
 | ⚙️ CI/CD Stability | Are there `waitForTimeout()` calls, `networkidle` waits, or test ordering dependencies? |
+| 🎲 Flakiness Patterns | Are there time-dependent assertions, non-deterministic counts, or unguaranteed `nth(0)` assertions? |
+| 🔧 Config Compliance | Does `playwright.config.ts` have retries, screenshot/video/trace settings, and correct `fullyParallel` alignment? |
 
 ---
 
@@ -85,7 +87,7 @@ Any of the following in any file in the PR **automatically produces a 🚫 CHANG
 
 | Condition | Reason |
 |---|---|
-| `test.only()` or `describe.only()` | Silently skips the entire test suite in CI |
+| `test.only()`, `it.only()`, or `describe.only()` | Silently skips the entire test suite in CI |
 | Hardcoded credential, token, or password string | Security violation — must not reach version control |
 | Missing `await` on a Playwright action | Silent false-positive — test passes without executing |
 | A `test()` block with zero `expect()` calls | Test provides no validation signal whatsoever |
@@ -137,7 +139,7 @@ Use this alongside the automated report as a peer reviewer:
 ### CI/CD Stability
 
 - [ ] No `page.waitForTimeout()` — use `waitForSelector()`, `waitForLoadState()`, or locator auto-waiting
-- [ ] No `networkidle` wait state — use `waitForLoadState('domcontentloaded')` or wait for a specific element
+- [ ] No `networkidle` wait state — use `waitForLoadState('load')` or wait for a specific element (`domcontentloaded` fires before SPA bootstrapping and is not a safe substitute)
 - [ ] No test data dependencies between tests (each test creates and cleans up its own data)
 - [ ] Tests are safe for `fullyParallel: true` — no process-level global mutations or shared file I/O
 

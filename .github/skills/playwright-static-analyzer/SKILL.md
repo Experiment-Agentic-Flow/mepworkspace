@@ -41,10 +41,12 @@ These items silently alter test execution behaviour in CI and must never reach a
 | `debugger` statement | `\bdebugger\b` | 🔴 Blocking |
 | `page.pause()` | `\bpage\.pause\s*\(` | 🔴 Blocking |
 | `test.skip(...)` without ticket comment | `test\.skip\(` not preceded by `// TODO(` on same or previous line | 🟠 High |
+| `test.slow()` without explanatory comment | `\btest\.slow\s*\(` not preceded by a `//` comment on same or previous line | 🟡 Medium |
 | `console.log(...)` in test or page file | `\bconsole\.log\s*\(` | 🟠 High |
 | `console.error(...)` in test body | `\bconsole\.error\s*\(` | 🟠 High |
 | `console.warn(...)` in test body | `\bconsole\.warn\s*\(` | 🟡 Medium |
 | Stale `TODO` / `FIXME` without a ticket ID | `//\s*(TODO|FIXME)(?!\s*\()` | 🟡 Medium |
+| New test in a file where other tests are tagged but this one is not | Test body without a Playwright tag (`{ tag: '@smoke' }` etc.) when sibling tests carry tags | 🟡 Medium |
 
 ### Why These Are Blocking
 
@@ -70,9 +72,9 @@ await page.pause();
 // ❌ Skipped test with no context
 test.skip('edge case', async ({ page }) => { ... });
 
-// ✅ Skipped test with required tracking reference
+// ✅ Skipped test with required tracking reference — TODO must precede test.skip()
+// TODO(QA-4521): Unskip once backend fixes error response — expected fix in Sprint 12
 test.skip('should handle edge case', async ({ page }) => {
-  // TODO(QA-4521): Unskip once backend fixes error response — expected fix in Sprint 12
 });
 
 // ❌ Debug output polluting CI logs
@@ -92,7 +94,7 @@ but the test continues and may pass, creating a false-positive result.
 
 ### Detection Patterns
 
-Scan for any Playwright API call that is **not** preceded by `await` (or chained via `.then()`):
+Scan for any Playwright API call that is **not** preceded by `await`:
 
 | Pattern | Example Violation | Severity |
 |---|---|---|
@@ -106,6 +108,12 @@ Scan for any Playwright API call that is **not** preceded by `await` (or chained
 | `page.waitForLoadState()` without `await` | `page.waitForLoadState('networkidle')` | 🔴 Blocking |
 | `expect(...)` without `await` | `expect(page.getByText('OK')).toBeVisible()` | 🔴 Blocking |
 | `locator.click()` without `await` | `loginPage.submitButton.click()` | 🔴 Blocking |
+| `locator.fill()` without `await` | `searchInput.fill('query')` | 🔴 Blocking |
+| `locator.check()` without `await` | `checkbox.check()` | 🔴 Blocking |
+| `locator.uncheck()` without `await` | `checkbox.uncheck()` | 🔴 Blocking |
+| `locator.hover()` without `await` | `menuItem.hover()` | 🔴 Blocking |
+| `locator.dblclick()` without `await` | `row.dblclick()` | 🔴 Blocking |
+| `locator.focus()` without `await` | `inputField.focus()` | 🔴 Blocking |
 | Unresolved Promise in a helper returning | async helper function not awaited at call site | 🟠 High |
 
 ### Remediation
@@ -126,7 +134,9 @@ A call is suspicious when **any** of these conditions are true:
 
 1. **Standalone statement** — it appears on its own statement line AND the line does not start with `await`, `return await`, or `void`
 2. **Assignment without await** — it appears on the right side of an assignment (`const x = page.click(...)`, `let result = page.fill(...)`) without `await` before the Playwright call
-3. **Chained without await** — a method chain starting with a Playwright locator (`.click()`, `.fill()`, `.check()`) that is not itself prefixed with `await`
+3. **Chained without await** — a method chain starting with a Playwright locator (`.click()`, `.fill()`, `.check()`, `.hover()`, `.dblclick()`, `.focus()`) that is not itself prefixed with `await`
+
+> **Note:** `.then()` chaining is **not** an acceptable substitute for `await` on Playwright operations. Chaining `.then(cb)` on a Playwright action bypasses async/await and can introduce race conditions and ordering bugs. Flag any Playwright call followed by `.then()` as a missing-`await` violation.
 
 ```typescript
 // ❌ Assignment without await — Promise stored, never resolved
@@ -162,6 +172,8 @@ await page.click('#submit');
 | Same string constant used in ≥ 3 locations | Magic string used 3+ times across the changed files | 🟡 Medium |
 
 ### Cross-Codebase Detection (PR Gatekeeper Only)
+
+**Similarity threshold:** Only flag duplication when ≥ 5 consecutive statements are identical or functionally equivalent in sequence. Do not flag shared helper calls or single-line assertions as duplication — they are expected reuse of shared abstractions.
 
 After discovering the existing framework inventory in Step 2, match new code against:
 
@@ -287,8 +299,9 @@ Use selectors in this priority order:
 | 2nd | `getByLabel('Email address')` | Form inputs with an associated `<label>` |
 | 3rd | `getByText('Add to Cart', { exact: true })` | Visible text on links, headings, static labels |
 | 4th | `getByPlaceholder('Search products...')` | Input fields with placeholder text |
-| 5th | `getByTestId('checkout-btn')` | Elements without a semantic role — requires `data-testid` attribute on the element |
-| 6th | `getByTitle('Close dialog')` | Icon-only buttons with a `title` attribute |
+| 5th | `getByAltText('Company logo')` | `<img>` and `<area>` elements identified by their `alt` text |
+| 6th | `getByTestId('checkout-btn')` | Elements without a semantic role — requires `data-testid` attribute on the element |
+| 7th | `getByTitle('Close dialog')` | Icon-only buttons with a `title` attribute |
 | Last resort | `page.locator('[data-testid="x"]')` | When Playwright built-ins cannot target the element |
 
 ### Remediation
@@ -322,10 +335,10 @@ flag this to the development team with the following standard request:
 | Pattern | Signal | Severity |
 |---|---|---|
 | Hardcoded password | `password\s*[:=]\s*['"][^'"]{4,}['"]` | 🔴 Blocking |
-| Hardcoded API key | `(api[_\-]?key\|apikey)\s*[:=]\s*['"][^'"]{8,}['"]` | 🔴 Blocking |
+| Hardcoded API key | `(api[_-]?key|apikey)\s*[:=]\s*['"][^'"]{8,}['"]` | 🔴 Blocking |
 | Bearer token literal in source | `Bearer\s+[A-Za-z0-9\-._~+/]+=*` inside a `.ts` file | 🔴 Blocking |
-| Base64-encoded credential (>40 chars) | Long base64 string in authentication context | 🔴 Blocking |
-| Hardcoded base URL string | `https?://[a-z0-9\-]+\.(internal\|trimble\|company\.com)` as a string literal | 🟠 High |
+| Base64-encoded credential (>40 chars) | `[A-Za-z0-9+/]{40,}={0,2}` on a line containing `Authorization`, `token`, `secret`, `credential`, or `password` | 🔴 Blocking |
+| Hardcoded base URL string | `https?://[a-z0-9-]+\.(internal|trimble|company\.com)` as a string literal | 🟠 High |
 | Hardcoded username string | `username\s*[:=]\s*['"][^'"]{3,}['"]` in a test body | 🟠 High |
 | Hardcoded environment discriminator | `if (env === 'production')` or `baseUrl = 'https://prod.'` | 🟡 Medium |
 | Accidentally staged `.env` file | `.env`, `.env.local`, `.env.dev`, `.env.stg` appearing in `git diff --name-only` output | 🔴 Blocking |
@@ -352,6 +365,10 @@ await page.goto('/dashboard'); // Playwright prepends baseURL automatically
 
 Before or alongside scanning source code, check the staged file list:
 
+> **Shell requirement:** The command below uses bash syntax (`${VAR}`, `grep`).
+> Run in **Git Bash**, **WSL**, or a bash-capable shell.
+> PowerShell equivalent: `git diff --name-only "origin/$BASE_BRANCH...HEAD" | Select-String -Pattern '^\.env'`
+
 ```bash
 git diff --name-only origin/${BASE_BRANCH}...HEAD | grep -E '^\.env'
 ```
@@ -364,6 +381,92 @@ If any `.env*` filename appears in the output, report it as 🔴 Blocking immedi
 - Ensure `.gitignore` includes: `*.env`, `.env.*`, `.env.local`, `.env.*.local`
 - Base URLs must be defined in `playwright.config.ts` under `use.baseURL` per environment
 - Access environment config in tests via `process.env.VARIABLE_NAME` — never import config files that embed credentials
+- **`.env.example` cross-check (PR Gatekeeper only):** When a new `process.env.NEW_VARIABLE` reference appears in the diff that does not exist anywhere else in the codebase, verify the variable is documented in `.env.example`, `.env.dev.example`, or equivalent. If missing, flag as 🟡 Medium: `"process.env.NEW_VARIABLE is introduced but not documented in .env.example — new developers and CI pipelines will not know to set it."`
+
+---
+
+## `DetectFlakinessPatterns()`
+
+**Purpose**: Identify patterns that cause non-deterministic test outcomes — tests that pass locally and fail in CI, or alternate between pass and fail across identical runs. These are distinct from debug artifacts; the code may look correct but will produce unreliable results at scale.
+
+### Detection Patterns
+
+| Pattern | Signal | Severity |
+|---|---|---|
+| Time-dependent assertion | `new Date()`, `Date.now()`, `.toLocaleDateString()` inside an `expect()` call | 🟠 High |
+| Non-deterministic count assertion | `expect(locator.count()).toBeGreaterThan(0)` without an exact count or a minimum meaningful bound | 🟡 Medium |
+| Assertion on `nth(0)` without an order guarantee | `locator.nth(0)` in an assertion where API response order is not explicitly sorted | 🟠 High |
+| Fixed string comparison on dynamic content | Asserting `.toHaveText('Loading...')` or `.toHaveText('1 second ago')` — content that changes with time | 🟠 High |
+| `test.slow()` without explanatory comment | Triples the default timeout — masks genuinely slow operations instead of fixing root cause | 🟡 Medium |
+
+### Why These Cause Flakiness
+
+- **Time-dependent**: CI agents in different time zones or under heavy load produce different date strings.
+- **`nth(0)` without order**: REST APIs do not guarantee insertion-order responses unless `sort` is specified. The first item can vary between calls.
+- **`toBeGreaterThan(0)`**: On slow CI runners a loading state may momentarily return 0 items before hydration completes.
+
+### Remediation
+
+```typescript
+// ❌ Flaky — CI in a different time zone fails
+await expect(page.getByTestId('date-label')).toHaveText(new Date().toLocaleDateString());
+
+// ✅ Resilient — use a regex or a fixture-controlled date
+await expect(page.getByTestId('date-label')).toHaveText(/\d{2}\/\d{2}\/\d{4}/);
+
+// ❌ Flaky — first item depends on API response order
+await expect(page.locator('.result-item').nth(0)).toHaveText('Alpha Inc.');
+
+// ✅ Resilient — filter to the specific item by name
+await expect(page.getByRole('row', { name: 'Alpha Inc.' })).toBeVisible();
+
+// ❌ Flaky — count may be 0 during loading
+await expect(page.locator('.card').count()).toBeGreaterThan(0);
+
+// ✅ Resilient — wait for a known first item
+await expect(page.locator('.card').first()).toBeVisible();
+```
+
+---
+
+## `CheckConfigCompliance()`
+
+**Purpose**: Verify that `playwright.config.ts` is correctly configured for the test suite's execution model — particularly for CI reliability, debugging capability, and shared-state safety.
+
+### Scope
+
+Always runs against `playwright.config.ts` in the PR. The Local Auditor runs this only when the config file is in the diff; the PR Gatekeeper always reads it for context.
+
+### Required Settings
+
+| Setting | Expected Value | Severity if Missing/Wrong |
+|---|---|---|
+| `retries` | `isCI ? 2 : 0` (or at minimum `isCI ? 1 : 0`) | 🟠 High — tests with zero retries in CI amplify flakiness |
+| `screenshot` | `'only-on-failure'` or `'on'` | 🟡 Medium — without screenshots, CI failures are hard to debug |
+| `video` | `'retain-on-failure'` or `'on'` | 🟡 Medium — without video, race condition failures are invisible |
+| `trace` | `'on-first-retry'` or `'retain-on-failure'` | 🟡 Medium — without traces, root cause analysis requires re-running |
+| `fullyParallel` | Must be `false` when shared mutable test state is detected across specs | 🔴 Blocking — parallel workers will collide on shared data |
+| `workers` | Must match `fullyParallel` setting — `1` when `fullyParallel: false` and shared state exists | 🟠 High |
+| `reporter` | Must include `'html'` with `outputFolder` pointing to `dist/` (not workspace root) | 🟡 Medium |
+
+### Remediation
+
+```typescript
+// ❌ No retries in CI — one network hiccup fails the suite permanently
+export default defineConfig({
+  retries: 0,
+  ...
+});
+
+// ✅ Retry on CI only — local runs stay fast
+export default defineConfig({
+  retries: isCI ? 2 : 0,
+  screenshot: 'only-on-failure',
+  video: 'retain-on-failure',
+  trace: 'on-first-retry',
+  ...
+});
+```
 
 ---
 
@@ -377,6 +480,8 @@ If any `.env*` filename appears in the output, report it as 🔴 Blocking immedi
 | `VerifySelectorRobustness()` | Changed files only | All files in diff |
 | `CheckTestIsolation()` | Changed files only | All files in diff |
 | `InspectCodeDuplication()` | Within diff only | Diff vs. full codebase |
+| `DetectFlakinessPatterns()` | Changed files only | All files in diff |
+| `CheckConfigCompliance()` | `playwright.config.ts` only if changed | Always — reads `playwright.config.ts` |
 
 ---
 

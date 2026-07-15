@@ -83,21 +83,24 @@ Search for:
 
 Record the discovered inventory — it is used in Steps 3 and 4 to identify duplication and validate framework usage.
 
-### Step 3 — Run Static Analysis (All Six Rules)
+### Step 3 — Run Static Analysis (All Eight Rules)
 
 Apply all detection functions from `.github/skills/playwright-static-analyzer/SKILL.md`:
 
 | # | Function | Focus |
 |---|---|---|
-| 1 | `DetectDebugArtifacts()` | `.only()`, `.skip()`, `console.log()`, `page.pause()`, `debugger` |
+| 1 | `DetectDebugArtifacts()` | `.only()`, `.skip()`, `test.slow()`, untagged tests, `console.log()`, `page.pause()`, `debugger` |
 | 2 | `AuditAsyncHygiene()` | Missing `await` on all Playwright actions and `expect()` calls |
-| 3 | `ScanForExposedSecrets()` | Hardcoded credentials, tokens, base URLs as string literals |
+| 3 | `ScanForExposedSecrets()` | Hardcoded credentials, tokens, base URLs; new `process.env` vars not in `.env.example` |
 | 4 | `VerifySelectorRobustness()` | CSS chains, XPaths, index-based selectors vs. ARIA/text/testid selectors |
 | 5 | `CheckTestIsolation()` | Lifecycle completeness, shared mutable state, leaked contexts |
-| 6 | `InspectCodeDuplication()` | Cross-codebase duplication against the inventory discovered in Step 2 |
+| 6 | `InspectCodeDuplication()` | Cross-codebase duplication (≥ 5 consecutive identical statements) against inventory from Step 2 |
+| 7 | `DetectFlakinessPatterns()` | Time-dependent assertions, non-deterministic counts, `nth(0)` without order guarantee |
+| 8 | `CheckConfigCompliance()` | `playwright.config.ts` retries, screenshot/video/trace settings, `fullyParallel` alignment |
 
-> For `InspectCodeDuplication()`, always cite the **existing file and line** that already provides the equivalent functionality.
-> Do not flag duplication without a concrete existing reference.
+> **New vs. Legacy code distinction:** For files that existed before this PR, apply 🔴 Blocking and 🟠 High findings **only to changed lines**. Pre-existing violations in unchanged lines are flagged as 💡 Suggestion with a label `(pre-existing tech debt — not introduced by this PR)`. This prevents the PR author from being penalised for issues they did not introduce.
+
+> For `InspectCodeDuplication()`, always cite the **existing file and line** that already provides the equivalent functionality. Do not flag duplication without a concrete existing reference.
 
 ### Step 4 — Architectural Compliance Audit
 
@@ -132,14 +135,35 @@ Beyond static rule checks, evaluate the following design dimensions:
 #### CI/CD Stability
 
 - `page.waitForTimeout()` is banned — replace with `waitForSelector()`, `waitForLoadState()`, or a specific locator wait
-- `networkidle` wait state is deprecated — replace with `waitForLoadState('domcontentloaded')` or a targeted element wait
+- `networkidle` wait state is deprecated — replace with `waitForLoadState('load')` or, preferably, a targeted element wait (e.g. `await page.getByRole('heading', { name: 'Dashboard' }).waitFor()`). `domcontentloaded` fires before Angular/SPA bootstrapping completes and is not a safe substitute.
 - `test.setTimeout()` may only be used with a comment explaining why the default timeout is insufficient
 - Tests must be safe for `fullyParallel: true` execution — no process-level global mutations, no shared file writes
 
 ### Step 5 — Compute Score and Generate Report
 
-Score each architectural dimension on a 1–10 scale using the formula:
+Score **each architectural dimension independently** on a 1–10 scale using the formula, where counts are filtered to violations belonging to **that specific category only**:
+
 `score = 10 - (2 × blocking_count) - (1 × high_count) - (0.5 × medium_count)`, minimum 0.
+
+For the **Overall** row, apply the same formula using the **global** totals across all categories.
+
+**Per-category status emoji thresholds:**
+
+| Category Score | Status Emoji |
+|---|---|
+| 9–10 | 🟢 |
+| 7–8 | 🟡 |
+| 5–6 | 🟠 |
+| < 5 | 🔴 |
+
+**Overall score → risk level mapping:**
+
+| Overall Score | Risk Level |
+|---|---|
+| 8–10 | Low Risk |
+| 5–7 | Moderate Risk |
+| 2–4 | High Risk |
+| 0–1 | Critical Risk |
 
 Determine the overall verdict:
 
@@ -155,12 +179,14 @@ Produce the structured **Playwright PR Gatekeeper Report** defined in the Output
 
 **Automatic CHANGES REQUIRED** (any one of these triggers a 🔴 Blocking verdict):
 
-- `test.only()` or `describe.only()` present in any file in the PR
+- `test.only()`, `it.only()`, or `describe.only()` present in any file in the PR
 - Hardcoded password, API key, token, or credential string literal
 - Missing `await` on any Playwright action
 - A `test()` block with zero `expect()` assertions
 - `debugger` statement or `page.pause()` call
 - Accidentally staged `.env` file in the diff
+- **PR size gate:** PR modifies more than 20 test files OR adds more than 800 lines of test code AND no test plan document is linked in the PR description — flag as 🔴 Blocking: `"PR scope exceeds safe review threshold. Attach a test plan document or split into smaller PRs."`
+- **Config compliance:** `fullyParallel: true` is set but shared mutable state across spec files is detected (shared `let` variables, shared API-created resources without per-worker teardown)
 
 **High Priority — must fix before merge** (🟠):
 
@@ -192,6 +218,19 @@ Produce the structured **Playwright PR Gatekeeper Report** defined in the Output
 
 ### Framework Compliance Score
 
+> **Score category mapping** — each row in this table is populated from the corresponding Step 4 sub-section:
+>
+> | Score Category | Feeds From |
+> |---|---|
+> | Page Object Model | Step 4 § Page Object Model Compliance |
+> | Test Isolation | Step 4 § Fixture & Lifecycle Usage + § Test Structure Quality |
+> | Selector Robustness | Step 3 `VerifySelectorRobustness()` |
+> | Async Hygiene | Step 3 `AuditAsyncHygiene()` |
+> | Code Reuse & DRY | Step 3 `InspectCodeDuplication()` |
+> | Assertion Quality | Step 4 § Assertion Quality |
+> | CI/CD Stability | Step 4 § CI/CD Stability + Step 3 `DetectFlakinessPatterns()` |
+> | Config Compliance | Step 3 `CheckConfigCompliance()` |
+
 | Category | Score | Status |
 |---|---|---|
 | Page Object Model | X/10 | 🟢/🟡/🟠/🔴 |
@@ -201,6 +240,7 @@ Produce the structured **Playwright PR Gatekeeper Report** defined in the Output
 | Code Reuse & DRY | X/10 | 🟢/🟡/🟠/🔴 |
 | Assertion Quality | X/10 | 🟢/🟡/🟠/🔴 |
 | CI/CD Stability | X/10 | 🟢/🟡/🟠/🔴 |
+| Config Compliance | X/10 | 🟢/🟡/🟠/🔴 |
 | **Overall** | **X/10** | **[Low / Moderate / High / Critical Risk]** |
 
 **Rating Legend:**
