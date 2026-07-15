@@ -64,6 +64,31 @@ describe('AddCustomPropertyComponent', () => {
         PropertyType.VolumeMeasure,
       ]);
     });
+
+    it('should not apply invalid class, aria-describedby, or render the error label on the input initially', () => {
+      // Arrange + Act: default state — no interaction yet
+      const input = fixture.debugElement.query(By.css('.property-name-input'));
+      const errorLabel = fixture.debugElement.query(By.css('#duplicateNameError'));
+
+      // Assert: input is clean, error label is absent from DOM
+      expect(input.nativeElement.classList.contains('invalid')).toBe(false);
+      expect(input.nativeElement.getAttribute('aria-describedby')).toBeNull();
+      expect(errorLabel).toBeNull();
+    });
+
+    it('should not render the duplicate error label when existingCustomFields is empty and any name is confirmed', () => {
+      // Arrange
+      component.existingCustomFields = [];
+      component.propertyNameControl.setValue('Haaris');
+
+      // Act
+      component.onConfirm();
+      fixture.detectChanges();
+
+      // Assert: no duplicate error shown because there are no existing custom properties to clash with
+      const errorLabel = fixture.debugElement.query(By.css('#duplicateNameError'));
+      expect(errorLabel).toBeNull();
+    });
   });
 
   describe('propertyNameControl validation', () => {
@@ -176,6 +201,85 @@ describe('AddCustomPropertyComponent', () => {
       component.selectedType = PropertyType.VolumeMeasure;
       component.onConfirm();
       expect(confirmSpy).toHaveBeenCalledWith({ name: 'Test', type: PropertyType.VolumeMeasure });
+    });
+
+    it('should set isDuplicateName to true and NOT emit when name matches an existing name', () => {
+      const confirmSpy = jest.spyOn(component.confirmed, 'emit');
+      component.existingCustomFields = ['Wall Height', 'Floor Area'];
+      component.propertyNameControl.setValue('Wall Height');
+
+      component.onConfirm();
+
+      expect(component.isDuplicateCustomProperty()).toBe(true);
+      expect(confirmSpy).not.toHaveBeenCalled();
+    });
+
+    it('should set isDuplicateName to true and NOT emit when trimmed name matches an existing name', () => {
+      const confirmSpy = jest.spyOn(component.confirmed, 'emit');
+      component.existingCustomFields = ['Wall Height'];
+      component.propertyNameControl.setValue('  Wall Height  ');
+
+      component.onConfirm();
+
+      expect(component.isDuplicateCustomProperty()).toBe(true);
+      expect(confirmSpy).not.toHaveBeenCalled();
+    });
+
+    it('should emit confirmed and NOT set isDuplicateName when name does not match any existing name', () => {
+      const confirmSpy = jest.spyOn(component.confirmed, 'emit');
+      component.existingCustomFields = ['Floor Area', 'Ceiling Height'];
+      component.propertyNameControl.setValue('Wall Width');
+
+      component.onConfirm();
+
+      expect(component.isDuplicateCustomProperty()).toBe(false);
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Wall Width', type: PropertyType.StringValue });
+    });
+
+    it('should emit confirmed when existingNames is empty', () => {
+      const confirmSpy = jest.spyOn(component.confirmed, 'emit');
+      component.existingCustomFields = [];
+      component.propertyNameControl.setValue('New Property');
+
+      component.onConfirm();
+
+      expect(component.isDuplicateCustomProperty()).toBe(false);
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'New Property', type: PropertyType.StringValue });
+    });
+
+    it('should use case-sensitive comparison — different case is not a duplicate', () => {
+      const confirmSpy = jest.spyOn(component.confirmed, 'emit');
+      component.existingCustomFields = ['Wall Height'];
+      component.propertyNameControl.setValue('wall height');
+
+      component.onConfirm();
+
+      expect(component.isDuplicateCustomProperty()).toBe(false);
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'wall height', type: PropertyType.StringValue });
+    });
+  });
+
+  describe('isDuplicateName reactive clearing', () => {
+    it('should clear isDuplicateName when the user changes the input value after a duplicate detection', () => {
+      component.existingCustomFields = ['Wall Height'];
+      component.propertyNameControl.setValue('Wall Height');
+      component.onConfirm();
+      expect(component.isDuplicateCustomProperty()).toBe(true);
+
+      component.propertyNameControl.setValue('Wall Height Modified');
+
+      expect(component.isDuplicateCustomProperty()).toBe(false);
+    });
+
+    it('should clear isDuplicateName when the user clears the input after a duplicate detection', () => {
+      component.existingCustomFields = ['Wall Height'];
+      component.propertyNameControl.setValue('Wall Height');
+      component.onConfirm();
+      expect(component.isDuplicateCustomProperty()).toBe(true);
+
+      component.propertyNameControl.setValue('');
+
+      expect(component.isDuplicateCustomProperty()).toBe(false);
     });
   });
 

@@ -186,6 +186,14 @@ export class LibraryTakeoffPanelPage extends BasePage {
    */
   async expectVisible(): Promise<void> {
     await this.measureTypeDropdown.waitFor({ state: "visible" });
+    // Wait for any loading spinner inside the panel to retract before
+    // returning. The Favourites adapter can show a `mep-spinner-background`
+    // overlay while the catalog-detail fetch resolves; without this wait the
+    // spinner intercepts pointer events and causes `ensureCountBasedMeasure`
+    // (and any other interaction) to time out with "element intercepts pointer
+    // events" even though the dropdown is technically visible underneath it.
+    const spinner = this.panel.locator('[data-test="mep-spinner-background"]');
+    await expect(spinner).toBeHidden({ timeout: 30_000 });
   }
 
   /**

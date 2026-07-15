@@ -26,6 +26,8 @@ describe('Viewer3DEffects', () => {
       resetAllColors: jest.fn(),
       setVisibility: jest.fn(),
       setModelOpacity: jest.fn(),
+      setModelConfig: jest.fn(),
+      setDisplayOptions: jest.fn(),
       loadModel: jest.fn(),
       unloadModel: jest.fn(),
       fitToView: jest.fn(),
@@ -135,12 +137,36 @@ describe('Viewer3DEffects', () => {
       expect(viewerService.setModelOpacity).toHaveBeenCalledWith('m1', 0.5);
     });
 
+    it('should call setModelConfig when setModelConfig action is dispatched', () => {
+      // Act
+      actions$.next(Viewer3DActions.setModelConfig({ modelId: 'm1', config: { selectable: false } }));
+
+      // Assert
+      expect(viewerService.setModelConfig).toHaveBeenCalledWith('m1', { selectable: false });
+    });
+
+    it('should call setDisplayOptions when setDisplayOptions action is dispatched', () => {
+      // Act
+      actions$.next(Viewer3DActions.setDisplayOptions({ options: { theme: 'dark' } }));
+
+      // Assert
+      expect(viewerService.setDisplayOptions).toHaveBeenCalledWith({ theme: 'dark' });
+    });
+
     it('should call loadModel when loadModel action is dispatched', () => {
       // Act
       actions$.next(Viewer3DActions.loadModel({ modelId: 'm1' }));
 
       // Assert
-      expect(viewerService.loadModel).toHaveBeenCalledWith('m1');
+      expect(viewerService.loadModel).toHaveBeenCalledWith('m1', undefined);
+    });
+
+    it('should forward loadModel opts to the service', () => {
+      // Act
+      actions$.next(Viewer3DActions.loadModel({ modelId: 'm1', opts: { fitToView: true } }));
+
+      // Assert
+      expect(viewerService.loadModel).toHaveBeenCalledWith('m1', { fitToView: true });
     });
 
     it('should call unloadModel when unloadModel action is dispatched', () => {
@@ -156,7 +182,15 @@ describe('Viewer3DEffects', () => {
       actions$.next(Viewer3DActions.fitToView({ target: 'm1' }));
 
       // Assert
-      expect(viewerService.fitToView).toHaveBeenCalledWith('m1');
+      expect(viewerService.fitToView).toHaveBeenCalledWith('m1', undefined);
+    });
+
+    it('should forward fitToView tightness opts to the service', () => {
+      // Act
+      actions$.next(Viewer3DActions.fitToView({ target: 'm1', opts: { tightness: 2 } }));
+
+      // Assert
+      expect(viewerService.fitToView).toHaveBeenCalledWith('m1', { tightness: 2 });
     });
 
     it('should call fitToSelection when fitToSelection action is dispatched', () => {
