@@ -93,6 +93,35 @@ export abstract class BasePage {
   }
 
   /**
+   * Ensure a provider dropdown is visible and set to the requested provider.
+   *
+   * This is the shared wrapper used by takeoff-style panels that all expose
+   * the same ng-select provider surface (Items, Assemblies, Replace dialog,
+   * etc.).
+   */
+  async ensureProvider(
+    dropdown: Locator,
+    providerName: string,
+    options?: {
+      timeoutMs?: number;
+      dropdownNotVisibleMessage?: string;
+      optionNotFoundMessage?: string;
+      message?: string;
+    }
+  ): Promise<void> {
+    await this.ensureDropdownOption(dropdown, providerName, {
+      timeoutMs: options?.timeoutMs,
+      dropdownNotVisibleMessage:
+        options?.dropdownNotVisibleMessage ??
+        `Dropdown did not become visible before selecting "${providerName}".`,
+      optionNotFoundMessage:
+        options?.optionNotFoundMessage ??
+        `"${providerName}" option not found in the dropdown.`,
+      message: options?.message ?? `Dropdown did not switch to "${providerName}".`,
+    });
+  }
+
+  /**
    * Ensure an ng-select dropdown is visible and set to the requested option.
    *
    * This wrapper is used by page objects that need to assert the dropdown

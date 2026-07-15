@@ -80,7 +80,9 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", asyn
       request,
       estimatesApi.token,
       envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
-      envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL
+      envConfig.topazComponentDiscoveryBaseUrl ??
+        envConfig.topazDiscoveryApiBaseUrl ??
+        DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL
     );
     // We create a fresh estimate for this test rather than reusing
     // sharedTakeoffEstimate directly — only its projectId/projectName are
@@ -128,7 +130,14 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", asyn
     // ensures verifyRowAfterReplace asserts a real component swap, not a
     // no-op replace against the same item.
     const replaceSearchTerm = "TP7152";
-    await replacePanel.ensureProvider("Trade Service");
+    await replacePanel.ensureProvider(replacePanel.providerDropdown, "Trade Service", {
+      dropdownNotVisibleMessage:
+        "Replace Item panel did not render the provider dropdown. " +
+        "The search panel must be open before a replacement provider can be selected.",
+      optionNotFoundMessage:
+        '"Trade Service" provider option not found in the Replace panel\'s #content-sources dropdown.',
+      message: 'Provider dropdown did not switch to "Trade Service".',
+    });
     await replacePanel.search(replaceSearchTerm);
 
     // Select the first result as the replacement item

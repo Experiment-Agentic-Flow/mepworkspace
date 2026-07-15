@@ -1424,7 +1424,7 @@ export class AuditTrailGridPage extends BasePage {
     const row = this.grid
       .locator(".dx-data-row")
       .filter({ hasText: description });
-    await expect(row, {
+    await expect(row.first(), {
       message:
         `Could not find an audit-trail row whose textContent includes ` +
         `"${description}". The row must exist before it can be selected ` +

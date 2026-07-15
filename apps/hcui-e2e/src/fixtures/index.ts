@@ -91,6 +91,10 @@ const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
 const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL =
   "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3";
 
+// Backward-compatible export consumed by existing est-mep replace specs.
+export const DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL =
+  DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL;
+
 /**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
  * Centralised here so the same guard protects both `projectsApi`,

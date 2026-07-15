@@ -72,6 +72,22 @@ export class EstimateWithTakeoffItem {
     return { estimate, lineItem };
   }
 
+  async takeoffTradeServiceItemIntoEstimate(
+    estimateId: string,
+    catalogNumber: string,
+    count: number,
+    continentCode: string = "NA",
+    tradeDiscipline: string = "Electrical"
+  ): Promise<IEstimateLineItem> {
+    return this.takeoffTradeServiceItem(
+      estimateId,
+      catalogNumber,
+      count,
+      continentCode,
+      tradeDiscipline
+    );
+  }
+
   private async takeoffTradeServiceItem(
     estimateId: string,
     catalogNumber: string,
@@ -89,7 +105,13 @@ export class EstimateWithTakeoffItem {
     continentCode: string,
     tradeDiscipline: string
   ): Promise<Record<string, unknown>> {
-    const url = `${this.topazDiscoveryBaseUrl}/v3/componentSearches?pageNumber=1&pageSize=10`;
+    // Support both config shapes:
+    //  - https://.../topaz/discovery
+    //  - https://.../topaz/discovery/v3
+    const componentSearchBase = /\/v\d+$/i.test(this.topazDiscoveryBaseUrl)
+      ? this.topazDiscoveryBaseUrl
+      : `${this.topazDiscoveryBaseUrl}/v3`;
+    const url = `${componentSearchBase}/componentSearches?pageNumber=1&pageSize=10`;
     const body = {
       filters: [
         { property: "ContinentCode", values: [continentCode] },
@@ -104,7 +126,7 @@ export class EstimateWithTakeoffItem {
     });
     await this.assertOk(
       response,
-      `POST /topaz/discovery/v3/componentSearches (search="${searchText}")`
+      `POST ${url} (search="${searchText}")`
     );
     const result = (await response.json()) as { items?: unknown[] };
     if (!Array.isArray(result.items) || result.items.length === 0) {
