@@ -24,16 +24,18 @@ describe('CompanySetupReducer', () => {
   });
 
   describe('importInProgress', () => {
-    it('should set costLibraryImportStatus to IN_PROGRESS and enable spinner when action is dispatched', () => {
+    it('should reset both import statuses when action is dispatched', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        unitsImportStatus: ImportStatus.NONE
+        costLibraryImportStatus: ImportStatus.NONE,
+        unitsImportStatus: ImportStatus.NONE,
+        importCompleted: true,
       };
       const action = CompanySetupActions.importInProgress();
       const result = companySetupReducer(initialState, action);
 
       expect(result.costLibraryImportStatus).toBe(ImportStatus.IN_PROGRESS);
-      expect(result.unitsImportStatus).toBe(ImportStatus.NONE);
+      expect(result.unitsImportStatus).toBe(ImportStatus.IN_PROGRESS);
       expect(result.importCompleted).toBe(false);
     });
 
