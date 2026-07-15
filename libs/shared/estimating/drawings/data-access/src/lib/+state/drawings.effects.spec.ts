@@ -160,6 +160,7 @@ describe('DrawingsEffects', () => {
       drawingCreated$: NEVER,
       conversionError$: NEVER,
       drawingDetectedScaleSet$: NEVER,
+      drawingClassificationSet$: NEVER,
       conversionNewPageToReview$: NEVER,
     });
     spyOnAllFunctions(notificationsDotnetCoreService);
@@ -367,6 +368,40 @@ describe('DrawingsEffects', () => {
         expect(mockStore.dispatch).not.toHaveBeenCalled();
 
         drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'another-estimateId' });
+        expect(mockStore.dispatch).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('drawingClassificationSet$', () => {
+      it('should dispatch lowPriorityRefreshDrawings if selectedEstimateId matches event estimateId', () => {
+        const drawingClassificationSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+        notificationsDotnetCoreService.drawingClassificationSet$ = drawingClassificationSetSubject.asObservable();
+        const mockStore = TestBed.inject(Store);
+        mockStore.dispatch = jest.fn().mockName('dispatch');
+
+        estimatesApi.selectedEstimateId$ = of('eid1');
+
+        const drawingsEffects = TestBed.inject(DrawingsEffects);
+        drawingsEffects.ngrxOnInitEffects();
+        expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+        drawingClassificationSetSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
+        expect(mockStore.dispatch).toHaveBeenCalledWith(lowPriorityRefreshDrawings({ estimateId: 'eid1' }));
+      });
+
+      it('should do nothing if selectedEstimateId does not match event estimateId', () => {
+        const drawingClassificationSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+        notificationsDotnetCoreService.drawingClassificationSet$ = drawingClassificationSetSubject.asObservable();
+        const mockStore = TestBed.inject(Store);
+        mockStore.dispatch = jest.fn().mockName('dispatch');
+
+        estimatesApi.selectedEstimateId$ = of('currentEstimateId');
+
+        const drawingsEffects = TestBed.inject(DrawingsEffects);
+        drawingsEffects.ngrxOnInitEffects();
+        expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+        drawingClassificationSetSubject.next({ drawingId: 'did1', estimateId: 'another-estimateId' });
         expect(mockStore.dispatch).not.toHaveBeenCalled();
       });
     });
