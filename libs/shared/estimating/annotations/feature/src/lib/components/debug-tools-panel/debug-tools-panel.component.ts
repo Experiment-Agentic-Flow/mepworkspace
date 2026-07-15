@@ -6,6 +6,12 @@ import { fromEvent, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
+type DrawingClassification = {
+  discipline?: string;
+  subcategories?: string[];
+  documentTypes?: string[];
+};
+
 @Component({
   selector: 'mep-debug-tool-panel',
   templateUrl: './debug-tools-panel.component.html',
@@ -17,6 +23,7 @@ export class DebugToolsPanelComponent implements OnDestroy {
 
   drawingId = 'debug-drawingId';
   takeoffId = 'debug-takeoffId';
+  classification: DrawingClassification | null = null;
   estimateId = 'debug-estimateId';
   groupId = '';
   multiPageId = '';
@@ -27,6 +34,14 @@ export class DebugToolsPanelComponent implements OnDestroy {
   description = '';
   subJobId = '';
   subJobName = '';
+
+  get subcategoryDisplay(): string {
+    return (this.classification?.subcategories ?? []).join(', ');
+  }
+
+  get documentTypeDisplay(): string {
+    return (this.classification?.documentTypes ?? []).join(', ');
+  }
 
   readingMouseOffset = false;
   canvasMouseX = -1;
@@ -41,6 +56,13 @@ export class DebugToolsPanelComponent implements OnDestroy {
   ) {
     stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
       this.drawingId = drawing?.id;
+      this.classification = drawing
+        ? {
+            discipline: drawing.discipline,
+            subcategories: drawing.subcategories,
+            documentTypes: drawing.documentTypes,
+          }
+        : null;
     });
     stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
       this.estimateId = estimateId;
