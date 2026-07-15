@@ -187,22 +187,6 @@
   }
 }
 
-tc-fab-viewer-3d,
-fabui-fab-viewer-iframe {
-  flex: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden; // IMPORTANT: Must be hidden for proper canvas coordinate calculation
-  position: relative;
-
-  // =============================================================================
-  // NOTE: fab-3d-viewer now handles its own theming via the theme attribute.
-  // CSS variable overrides removed to let the component manage dark mode.
-  // =============================================================================
-}
-
 /* Targets fab-3d-viewer loading overlay - required for theme inheritance */
 ::ng-deep .fab-viewer-3d-loading {
   background-color: var(--fab-viewer-background, #f9fafb) !important;
