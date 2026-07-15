@@ -137,16 +137,22 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.initializeEmptyState();
     this.assembliesFacade.loadAssembliesByLibraryId(this.costLibraryId);
+
     this.assembliesFacade.assembliesByLibraryId$.subscribe(allAssemblies => {
       if (allAssemblies) {
         this.initFromAssemblies(allAssemblies);
+      }
+    });
+
+    this.assembliesFacade.loaded$.subscribe(result => {
+      if (result) {
         setTimeout(() => {
           this.isLoading = false;
           this.initializeEmptyState();
         },1000);
       }
     });
-
+        
     this.assembliesFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
       if (error) {
         this.showSnackbar(

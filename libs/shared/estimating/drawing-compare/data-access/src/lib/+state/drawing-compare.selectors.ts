@@ -47,3 +47,13 @@ export const getIsDrawingAlignError = createSelector(
   getDrawingCompareState,
   (state: DrawingCompareState) => state.isDrawingAlignError
 );
+
+export const getDrawingComparePanelVisible = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.drawingComparePanelVisible
+);
+
+export const getActiveOverlay = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.activeOverlay
+);

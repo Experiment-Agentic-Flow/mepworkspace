@@ -3,6 +3,7 @@ import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router'
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MepAuthenticateFacade, SetToken, TokenParserService} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { of } from 'rxjs';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
@@ -22,7 +23,7 @@ describe('LoginOrchestrationEffects', () => {
       providers: [
         LoginOrchestrationEffects,
         { provide: Router, useFactory: () => router },
-        { provide: MepAuthenticateFacade, useValue: {} as any },
+        { provide: MepAuthenticateFacade, useValue: { sessionToken$: of(null) } as any },
         { provide: TokenParserService, useFactory: () => tokenParserService },
         { provide: ActivatedRoute, useValue: {
           snapshot : {

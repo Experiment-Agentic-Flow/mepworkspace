@@ -2,11 +2,32 @@
   color: #403f4e;
   font-family: 'Open Sans', sans-serif;
   font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
-#add-estimate-items-title {
+.title-arg {
+  color: #403f4e;
+  font-family: 'Open Sans', sans-serif;
+  font-weight: 400;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;  
+}
+
+.dialog-title {
   font-size: 18px;
   line-height: 24px;
+}
+
+.dialog-mid-title {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.dialog-sub-title {
+  font-size: 16px; 
+  line-height: 22px;
 }
 
 .card-border {
@@ -16,6 +37,10 @@
 #takeoff-items-title {
   font-size: 16px;
   line-height: 20px;
+}
+
+#single-item-message {
+  font-size: 14px;
 }
 
 .attributes-title {
