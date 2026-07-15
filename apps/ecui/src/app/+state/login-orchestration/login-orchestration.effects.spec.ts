@@ -10,6 +10,8 @@ import {
   SessionAcquired,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import * as ApplicationSettingsActions from '@hcworkspace/shared/application-settings/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
@@ -56,6 +58,9 @@ describe('LoginOrchestrationEffects', () => {
         return EMPTY;
       },
     };
+    const applicationSettingsFacadeStub: Pick<ApplicationSettingsFacade, 'applicationSettings$'> = {
+      applicationSettings$: EMPTY,
+    };
 
     const estimatesFacadeStub: EstimatesFacade = <any>{
       clearEstimatesState() {},
@@ -87,6 +92,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: MepCredentialService, useFactory: () => mepCredentialService },
         provideMockActions(() => actions$),
@@ -113,6 +119,22 @@ describe('LoginOrchestrationEffects', () => {
       subject.invalidLicense$.subscribe(() => {});
       Scheduler.get().flush();
       expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.INVALID_LICENSE]);
+    });
+  });
+
+  describe('userAccessError$', () => {
+    it.each([
+      LicenseActions.loadLicenseFailure({ error: 'license' }),
+      CustomerActions.LoadCustomersToSelectFailure({ error: 'customers' }),
+    ])('should navigate to the API error page for %p', (failureAction) => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+      actions$ = hot('a', { a: failureAction });
+
+      subject.userAccessError$.subscribe();
+      Scheduler.get().flush();
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.API_ERROR]);
     });
   });
 
@@ -143,6 +165,17 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.getAcceptanceTermsStatus$).toBeObservable(
         hot('a', { a: TermsOfServiceCommands.getAcceptanceTermsStatus('sku', true) })
+      );
+    });
+  });
+
+  describe('clearApplicationSettings$', () => {
+    it('should clear application settings when the license loads', () => {
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+      actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({} as any) });
+
+      expect(subject.clearApplicationSettings$).toBeObservable(
+        hot('a', { a: ApplicationSettingsActions.clearApplicationSettings() })
       );
     });
   });
@@ -217,12 +250,53 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  describe('dispatchGainSight$', () => {
-    it('should dispatch sendGainsightInfo on loadLicenseSuccess action', () => {
+  describe('loadApplicationSettings$', () => {
+    it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-      actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({} as any) });
+      actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess });
+      expect(subject.loadApplicationSettings$).toBeObservable(
+        hot('a', {
+          a: ApplicationSettingsActions.loadApplicationSettings(),
+        })
+      );
+    });
+  });
 
-      expect(subject.dispatchGainSight$).toBeObservable(hot('a', { a: OrchestrationActions.sendGainsightInfo() }));
+  describe('selectRegion$', () => {
+    it('should navigate to the region page on selectRegionForApplicationSettings', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', {
+        a: ApplicationSettingsActions.selectRegionForApplicationSettings({ applicationSettings: {} as any }),
+      });
+
+      subject.selectRegion$.subscribe();
+      Scheduler.get().flush();
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.REGION]);
+    });
+  });
+
+  describe('applicationSettingsError$', () => {
+    it.each([
+      FeatureFlagsActions.loadFeatureFlagsFailure({ error: new Error('feature flags') }),
+      ApplicationSettingsActions.loadApplicationSettingsFailure({ error: new Error('load settings') }),
+      ApplicationSettingsActions.applicationSettingsFailure({ error: new Error('save settings') }),
+    ])('should clear pending state and navigate to the API error page for %p', (failureAction) => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+      actions$ = hot('a', { a: failureAction });
+
+      expect(subject.applicationSettingsError$).toBeObservable(
+        hot('a', {
+          a: ApplicationSettingsActions.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
+        })
+      );
+      subject.applicationSettingsError$.subscribe();
+      Scheduler.get().flush();
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.API_ERROR]);
     });
   });
 
@@ -257,6 +331,8 @@ describe('LoginOrchestrationEffects', () => {
       jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
         of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
       );
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'CA' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
@@ -277,6 +353,7 @@ describe('LoginOrchestrationEffects', () => {
           email: 'email',
           subscriptionId: 'productSku',
           estimationconstructSku: 'productSku',
+          RegionNameCustom: 'CA',
           BrowserLanguage: getBrowserCultureLang(),
         }),
         expect.objectContaining({
@@ -297,6 +374,8 @@ describe('LoginOrchestrationEffects', () => {
       jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
         of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
       );
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'US' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
@@ -316,6 +395,7 @@ describe('LoginOrchestrationEffects', () => {
           id: 'uuid',
           email: 'email',
           subscriptionId: 'productSku',
+          RegionNameCustom: 'US',
           BrowserLanguage: getBrowserCultureLang(),
         }),
         expect.objectContaining({
@@ -335,6 +415,8 @@ describe('LoginOrchestrationEffects', () => {
       jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
         of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
       );
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'CA' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
@@ -354,6 +436,7 @@ describe('LoginOrchestrationEffects', () => {
           id: 'uuid',
           email: 'email',
           subscriptionId: 'productSku',
+          RegionNameCustom: 'CA',
           BrowserLanguage: getBrowserCultureLang(),
         }),
         expect.objectContaining({

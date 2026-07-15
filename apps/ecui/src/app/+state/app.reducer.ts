@@ -13,6 +13,10 @@ import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-la
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
+import {
+  APPLICATION_SETTINGS_FEATURE_KEY,
+  APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 import { COMPANY_SETUP_FEATURE_KEY } from '../+state/company-setup/company-setup.reducer';
@@ -68,8 +72,8 @@ const ESTIMATES_LOCAL_STORAGE_SYNC_KEYS: {
   [ESTIMATES_FEATURE_KEY]: ['estimateList', 'selectedEstimate', 'loaded'], // The list of estimate can be considered "global" across all tabs
 };
 
-const featureKeys = [...commonKeys, DRAWINGS_FEATURE_KEY, ESTIMATES_FEATURE_KEY];
-const localStorageSyncKeys = [...commonKeys, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS];
+const featureKeys = [...commonKeys, DRAWINGS_FEATURE_KEY, ESTIMATES_FEATURE_KEY, APPLICATION_SETTINGS_FEATURE_KEY];
+const localStorageSyncKeys = [...commonKeys, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS, APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
