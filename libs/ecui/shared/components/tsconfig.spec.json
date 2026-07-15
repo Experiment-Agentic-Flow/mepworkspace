@@ -9,5 +9,5 @@
     "isolatedModules": true
   },
   "files": ["src/test.ts"],
-  "include": ["**/*.spec.ts", "**/*.d.ts"]
+  "include": ["**/*.spec.ts", "**/*.test-utils.ts", "**/*.d.ts"]
 }

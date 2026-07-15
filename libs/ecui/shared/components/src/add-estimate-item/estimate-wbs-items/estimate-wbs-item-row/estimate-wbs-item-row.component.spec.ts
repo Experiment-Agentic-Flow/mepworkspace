@@ -37,6 +37,14 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   describe('onKeyPressWbsRowControl', () => {
+    it('should not call preventDefault when disabled', () => {
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const spy = jest.spyOn(event, 'preventDefault');
+      component.disabled = true;
+      component.onKeyPressWbsRowControl(event);
+      expect(spy).not.toHaveBeenCalled();
+    });
+
     it('should prevent default and stop propagation when Space is pressed', () => {
       const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
@@ -56,7 +64,34 @@ describe('EstimateWbsItemRowComponent', () => {
     });
   });
 
+  describe('onExpandOrCollapseClick', () => {
+
+    it('should not call onExpandOrCollapseClick when disabled', () => {
+      component.disabled = true;
+      component.wbs = new BrowserListWbsItem();
+      component.wbs.isExpanded = false;
+      component.onExpandOrCollapseClick();
+      expect(component.wbs.isExpanded).toBe(false);
+    });
+
+    it('should call onExpandOrCollapseClick when not disabled', () => {
+      component.disabled = false;
+      component.wbs = new BrowserListWbsItem();
+      component.wbs.isExpanded = false;
+      component.onExpandOrCollapseClick();
+      expect(component.wbs.isExpanded).toBe(true);
+    });    
+  });
+
   describe('onKeyupExpandOrCollapse', () => {
+
+    it('should not call onExpandOrCollapseClick when disabled', () => {
+      const spy = jest.spyOn(component, 'onExpandOrCollapseClick');
+      component.disabled = true;
+      component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
+      expect(spy).not.toHaveBeenCalled();
+    });
+
     it('should toggle expansion when Space or Enter is pressed', () => { // COVERAGE_ONLY
       component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
       component.onExpandOrCollapseClick();
@@ -97,9 +132,29 @@ describe('EstimateWbsItemRowComponent', () => {
       component.rowClicked();
       expect(spy).not.toHaveBeenCalled();
     });
+
+    it('should ignore rowClicked when disabled', () => {
+      const spy = jest.spyOn(component.wbsItemClicked, 'emit');
+      
+      component.disabled = true;
+      component.rowClicked();
+      expect(spy).not.toHaveBeenCalled();
+  
+      component.disabled = false;
+      component.rowClicked();
+      expect(spy).toHaveBeenCalled();
+    });    
   });
 
   describe('onKeyupRowClicked', () => {
+
+    it('should not call rowClicked when disabled', () => {
+      const spy = jest.spyOn(component, 'rowClicked');
+      component.disabled = true;
+      component.onKeyupRowClicked({ key: KeyboardEventKey.Space  } as KeyboardEvent);
+      expect(spy).not.toHaveBeenCalled();
+    });
+
     it('should not call rowClicked when ArrowUp is pressed', () => {
       const spy = jest.spyOn(component, 'rowClicked');
       component.onKeyupRowClicked({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
@@ -117,6 +172,7 @@ describe('EstimateWbsItemRowComponent', () => {
       component.onKeyupRowClicked({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(spy).toHaveBeenCalledTimes(1);
     });
+    
   });
 
   describe('rowDoubleClicked', () => {
@@ -142,6 +198,19 @@ describe('EstimateWbsItemRowComponent', () => {
       component.rowDoubleClicked();
       expect(spy).not.toHaveBeenCalled();
     });
+
+    it('should ignore rowDoubleClicked when disabled', () => {
+      const spy = jest.spyOn(component.wbsItemDoubleClicked, 'emit');
+      
+      component.disabled = true;
+      component.rowDoubleClicked();
+      expect(spy).not.toHaveBeenCalled();
+  
+      component.disabled = false;
+      component.rowDoubleClicked();
+      expect(spy).toHaveBeenCalled();
+    });
+
   });
 
   describe('setWbs', () => {

@@ -126,9 +126,8 @@
         <twineworkspace-add-estimate-item
           #changeItemBrowser
           [id]="'update-item-browser'"
-          [attributeWbsTypeIds]="emptyAttributeWbsTypeIds"
-          [singleSelectFromItemsOnly]="true"
-          [singleSelectOnlyTitle]="chooseItemDialogLabel"
+          [singleSelectData]="browserSingleSelectData"
+          [noBrowseForAssemblies]="true" 
           [libraryId]="costLibraryId"
           (okClicked)="closeUpdateItemDialog($event, true)"
           (cancelClicked)="closeUpdateItemDialog($event, false)"
