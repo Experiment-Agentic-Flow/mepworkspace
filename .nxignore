@@ -20,4 +20,6 @@ workspace.json
 
 # sysque
 /apps/sysque
+/apps/sysque-electrical
+/apps/sysque-electrical-e2e
 /libs/sysque

@@ -6,6 +6,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
@@ -35,6 +36,7 @@ export class ToolbarButtonsConfig {
     private measurementsApi: MeasurementsApi,
     private measurementsFeatures: MeasurementsFeatures,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private textSearchApiService: TextSearchApiService,
     private stateService: StateService,
     private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private translocoService: TranslocoService,
@@ -221,11 +223,18 @@ export class ToolbarButtonsConfig {
 
   readonly autoCount: ToolbarButtonData = {
     onClick: () => {
-      this.autocountApi.toggleListingResults();
+      const activeContextType = this.autocountApi.activeContext().type;
+
+      if (activeContextType === AutocountContextType.None) {
+        this.autocountApi.toggleListingResults();
+        return;
+      }
+
+      this.sharedGraphicalTakeoffFacade.toggleRightCanvasPanel();
     },
     isActive$: this.autocountApi.activeContext$.pipe(
       map((context) => {
-        return context.type === AutocountContextType.ListingResults;
+        return context?.type != null && context.type !== AutocountContextType.None;
       })
     ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
@@ -522,9 +531,9 @@ export class ToolbarButtonsConfig {
 
   readonly searchText: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleSearchText();
+      this.textSearchApiService.toggleSearchText();
     },
-    isActive$: toObservable(this.sharedGraphicalTakeoffFacade.isSearchTextVisible),
+    isActive$: toObservable(this.textSearchApiService.isSearchTextVisible),
     isDisabled$: of(false),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.searchText')),
     keyboardShortcut: {

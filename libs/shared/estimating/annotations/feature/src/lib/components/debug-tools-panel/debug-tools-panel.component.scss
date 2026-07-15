@@ -14,3 +14,10 @@ button {
     width: 100%;
   }
 }
+
+.classification-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}

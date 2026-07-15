@@ -36,7 +36,7 @@ import { RESOLVED_CONFIG_PATH } from "./src/core/configuration/fixtures";
 import { AUTH_FILE } from "./src/auth/constants";
 import { readTokenExpiry } from "./src/auth/token-helper";
 import { loginToSite } from "./src/auth/login-helper";
-import { CostLibrariesPage } from "./src/pages/cost-libraries.page";
+import { EstimatesPage } from "./src/pages/estimates.page";
 import { restrictAuthFilePermissions } from "./src/utils/secure-auth-file";
 
 /**
@@ -88,7 +88,15 @@ export default async function globalSetup(): Promise<void> {
 
   // Headless Cognito login so AUTH_FILE exists before workers start and API
   // fixtures can read a bearer token even if fixture ordering changes.
-  await ensureAuthState();
+  try {
+    await ensureAuthState();
+  } catch (e) {
+    console.warn(
+      `[global-setup] Failed to pre-warm auth state: ` +
+        `${e instanceof Error ? e.message : String(e)}. ` +
+        `Proceeding without pre-warmed auth; worker fixtures will attempt live login.`
+    );
+  }
 }
 
 const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
@@ -136,9 +144,9 @@ async function ensureAuthState(): Promise<void> {
     const page = await context.newPage();
     await loginToSite(page, login, config.baseUrl, config.automationLogin ?? true);
 
-    const librariesPage = new CostLibrariesPage(page);
-    await librariesPage.goto();
-    await librariesPage.expectListingPage();
+    const estimatesPage = new EstimatesPage(page);
+    await estimatesPage.goto();
+    await estimatesPage.expectListingPage();
 
     const authDir = path.dirname(AUTH_FILE);
     if (!fs.existsSync(authDir)) {

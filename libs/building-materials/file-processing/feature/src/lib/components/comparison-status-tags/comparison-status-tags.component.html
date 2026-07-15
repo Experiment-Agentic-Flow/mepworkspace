@@ -1,0 +1,26 @@
+<div class="status-buttons">
+  <button class="summary-tag total-tag" [class.active]="isTotalFilterActive()" (click)="onTotalClick()">
+    Total: {{ summary()?.totalProducts | number: '1.0-0' }}
+  </button>
+  <button
+    class="summary-tag new-tag"
+    [class.active]="isNewFilterActive()"
+    (click)="onStatusClick(ComparisonProductStatus.New)"
+  >
+    New: {{ summary()?.newProducts | number: '1.0-0' }}
+  </button>
+  <button
+    class="summary-tag updated-tag"
+    [class.active]="isUpdatedFilterActive()"
+    (click)="onStatusClick(ComparisonProductStatus.Updated)"
+  >
+    Updated: {{ summary()?.updatedProducts | number: '1.0-0' }}
+  </button>
+  <button
+    class="summary-tag unchanged-tag"
+    [class.active]="isUnchangedFilterActive()"
+    (click)="onStatusClick(ComparisonProductStatus.Unchanged)"
+  >
+    Unchanged: {{ summary()?.unchangedProducts | number: '1.0-0' }}
+  </button>
+</div>

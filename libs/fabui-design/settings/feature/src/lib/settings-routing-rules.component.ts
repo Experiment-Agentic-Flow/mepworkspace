@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, signal, computed, inject, ChangeDetectionStrategy, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -15,6 +15,7 @@ import {
   ShopStructureService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { SettingsShopSetupNavigationService } from './settings-shop-setup-navigation.service';
 
 @Component({
   selector: 'fabui-settings-routing-rules',
@@ -35,8 +36,10 @@ import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 })
 export class SettingsRoutingRulesComponent {
   private shopStructure = inject(ShopStructureService);
+  private shopSetupNav = inject(SettingsShopSetupNavigationService);
 
   readonly routingRules = this.shopStructure.routingRules;
+  readonly canOpenShopStructure = computed(() => this.shopSetupNav.canNavigateTo('shop-structure'));
 
   readonly conditionTypeOptions = [
     { label: 'Material equals', value: 'material' },
@@ -95,5 +98,26 @@ export class SettingsRoutingRulesComponent {
 
   getWorkAreaNameForSlug(slug: string): string {
     return this.shopStructure.getWorkAreaBySlug(slug)?.name ?? slug;
+  }
+
+  getWorkAreaIdForSlug(slug: string): string | undefined {
+    return this.shopStructure.getWorkAreaBySlug(slug)?.id;
+  }
+
+  openPerAreaRoutingInShopStructure(workAreaId?: string): void {
+    const resolvedId = workAreaId ?? this.shopStructure.allWorkAreas()[0]?.id;
+    this.shopSetupNav.navigate({
+      section: 'shop-structure',
+      workAreaId: resolvedId,
+      panelTab: resolvedId ? 'routing' : undefined,
+    });
+  }
+
+  openWorkAreaRoutingRule(targetWorkAreaSlug: string): void {
+    const workAreaId = this.getWorkAreaIdForSlug(targetWorkAreaSlug);
+    if (!workAreaId) {
+      return;
+    }
+    this.openPerAreaRoutingInShopStructure(workAreaId);
   }
 }

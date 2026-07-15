@@ -3,7 +3,7 @@
     "csvImport": {
       "title": "Import file",
       "description": "Import external items to the item library.",
-      "downloadCsvTemplate": "Download CSV template"
+      "downloadCsvGuide": "Download CSV guide"
     },
     "accubidClassicImport": {
       "title": "Import file",
@@ -96,7 +96,8 @@
     },
     "netPrice": {
       "caption": "Net Price",
-      "minRangeError": "Net price must be a number greater than or equal to 0.00"
+      "minRangeError": "Net price must be a number greater than or equal to 0.00",
+      "netPriceDiscountMultiplierRange": "Net price must be a number between 0.00 and {{maxNetPrice}} to ensure the discount multiplier remains at 10 or below"
     },
     "laborHours": {
       "caption": "Labor 1",
@@ -148,6 +149,7 @@
       "laborUnit": "Labor Unit",
       "discountMultiplierGreater": "Value must be between 0 and 10",
       "netPriceGreater": "Net price must be a number greater than or equal to 0.00",
+      "netPriceDiscountMultiplierRange": "Net price must be a number between 0.00 and {{maxNetPrice}} to ensure the discount multiplier remains at 10 or below",
       "laborGreater": "Labor must be a value of 0.000 or greater",
       "laborHours": "Trimble Labor (Hrs)"
     },

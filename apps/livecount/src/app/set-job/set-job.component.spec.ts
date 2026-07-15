@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, ActivatedRouteSnapshot, ParamMap, Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -23,6 +24,7 @@ describe('SetJobComponent', () => {
   let customerFacade: CustomerFacade;
   let estimateDataService: EstimateDataService;
   let livecountJobsFacade: LivecountJobsFacade;
+  let livecountMessageApi: LiveCountMessageApi;
   let licenseFacade: LicenseFacade;
   let router: Router;
 
@@ -48,6 +50,10 @@ describe('SetJobComponent', () => {
 
     livecountJobsFacade = MockService(LivecountJobsFacade);
     spyOnAllFunctions(livecountJobsFacade);
+
+    livecountMessageApi = MockService(LiveCountMessageApi, {
+      setLoginStabilized: jest.fn(),
+    });
 
     router = MockService(Router);
     spyOnAllFunctions(router);
@@ -75,6 +81,10 @@ describe('SetJobComponent', () => {
         {
           provide: LivecountJobsFacade,
           useValue: livecountJobsFacade,
+        },
+        {
+          provide: LiveCountMessageApi,
+          useValue: livecountMessageApi,
         },
         {
           provide: Router,
