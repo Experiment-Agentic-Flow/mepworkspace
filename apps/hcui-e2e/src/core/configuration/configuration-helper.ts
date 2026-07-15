@@ -433,6 +433,8 @@ export class ConfigurationHelper {
         (raw["SharedDrawingTakeoffEstimateId"] as string | undefined) ?? undefined,
       sharedDrawingTakeoffProjectId:
         (raw["SharedDrawingTakeoffProjectId"] as string | undefined) ?? undefined,
+      topazComponentDiscoveryBaseUrl:
+        (raw["TopazComponentDiscoveryBaseUrl"] as string | undefined) ?? undefined,
       users: {
         userList: ((users["UserList"] ?? []) as Record<string, unknown>[]).map(
           (u): ILogin => ({

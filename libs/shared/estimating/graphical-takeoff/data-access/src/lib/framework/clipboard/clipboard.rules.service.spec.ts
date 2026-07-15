@@ -214,7 +214,14 @@ describe('ClipboardRulesService', () => {
     });
 
     describe('scaleAllowsObjectsPasted', () => {
-      [AnnotationGroupType.pathway, AnnotationGroupType.avoidanceArea].forEach((groupType) => {
+      [
+        AnnotationGroupType.avoidanceArea,
+        AnnotationGroupType.circle,
+        AnnotationGroupType.dimension,
+        AnnotationGroupType.pathway,
+        AnnotationGroupType.polygon,
+        AnnotationGroupType.rectangle,
+      ].forEach((groupType) => {
         it(`should return "failed" when paste restricted group annotation = "${groupType}" on isometric drawing`, () => {
           const scale: Scale = { scaleType: ScaleType.NoScale } as Scale;
           const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
@@ -247,7 +254,7 @@ describe('ClipboardRulesService', () => {
 
       it('should return "passed" when paste non-restricted annotation on isometric drawing', () => {
         const scale: Scale = { scaleType: ScaleType.NoScale } as Scale;
-        const annotation = AnnotationsHelper.generateAnnotationObject({ groupType: AnnotationGroupType.rectangle });
+        const annotation = AnnotationsHelper.generateAnnotationObject({ groupType: AnnotationGroupType.areaTakeoff });
 
         expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
           JSON.stringify(ruleResultFactory.success())
