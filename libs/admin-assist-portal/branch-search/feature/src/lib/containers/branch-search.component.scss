@@ -1,3 +1,10 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
 .flex-1 {
   flex: 1;
 }
@@ -27,6 +34,14 @@
   @extend .gap-25;
   padding-left: 10px;
   padding-right: 10px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+
+  mep-branch-search-grid {
+    min-height: 0;
+  }
 }
 
 .search-container {

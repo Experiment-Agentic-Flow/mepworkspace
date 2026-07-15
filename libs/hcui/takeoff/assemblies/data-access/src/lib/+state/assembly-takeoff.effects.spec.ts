@@ -1442,6 +1442,8 @@ describe('AssemblyTakeoffEffects', () => {
       { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' }) },
       { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1' }) },
       { action: AssemblyAction.assemblyLoaded({ assembly: <any>{ id: '124' } }) },
+      { action: AssemblyAction.lengthMultiplierChanged({ lengthMultiplier: 1.5 }) },
+      { action: AssemblyAction.lengthAdditionChanged({ lengthAddition: 12 }) },
     ];
     testCases.forEach((testCase) => {
       it('should calculate the assembly price and labor using the latest values in state', fakeAsync(() => {
@@ -2091,6 +2093,24 @@ describe('AssemblyTakeoffEffects', () => {
           laborTotal: 20,
         })
       );
+      expect(emits[1]).toEqual(AssemblyAction.stagePriceAndLaborCalculated({ totalPrice: 50, totalLabor: 20 }));
+    }));
+
+    it('should dispatch both priceAndLaborCalculated and stagePriceAndLaborCalculated when lengthMultiplierChanged fires in stage context', fakeAsync(() => {
+      setupStageMockState();
+      jest
+        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .mockReturnValue(of(<AssemblyPriceLabor>{ unitPrice: 5, totalPrice: 50, unitLabor: 2, totalLabor: 20 }));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.calculateAssemblyPriceLabor$.subscribe((action) => emits.push(action));
+
+      actions$.next(AssemblyAction.lengthMultiplierChanged({ lengthMultiplier: 1.2 }));
+      tick(100);
+
+      expect(emits.length).toBe(2);
+      expect(emits[0].type).toBe(CoreTakeoffAction.priceAndLaborCalculated.type);
       expect(emits[1]).toEqual(AssemblyAction.stagePriceAndLaborCalculated({ totalPrice: 50, totalLabor: 20 }));
     }));
 

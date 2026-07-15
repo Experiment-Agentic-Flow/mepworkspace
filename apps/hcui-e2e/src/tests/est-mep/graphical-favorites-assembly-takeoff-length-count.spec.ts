@@ -8,7 +8,7 @@
 
 import { test, expect } from "../../fixtures/index";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
+import { AuditTrailGridPage, parseGridNumber } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
 import { generateRunId } from "../../utils/run-id";
@@ -92,12 +92,8 @@ async function findParentRowIndex(
     const description = normalize(descriptions[i]);
     const catalog = normalize(catalogs[i]);
     const drawingId = normalize(drawingIds[i]);
-    const countRaw = counts[i] ?? "";
-    const countNum =
-      countRaw === "" ? 0 : Number(countRaw.replace(/,/g, ""));
-    const lengthRaw = lengths[i] ?? "";
-    const lengthNum =
-      lengthRaw === "" ? 0 : Number(lengthRaw.replace(/,/g, ""));
+    const countNum  = parseGridNumber(counts[i]  ?? "") ?? 0;
+    const lengthNum = parseGridNumber(lengths[i] ?? "") ?? 0;
 
     if (
       description === normalize(ASSEMBLY_NAME) &&

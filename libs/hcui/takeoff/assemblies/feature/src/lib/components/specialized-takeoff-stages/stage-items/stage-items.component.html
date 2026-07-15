@@ -1,7 +1,5 @@
 <div class="stage-items-container" *transloco="let t; prefix: 'assembliesTakeoffFeature.stageItemDetailStage'">
-  @let selectedItem = selectedStageItem();
-
-  @if (selectedItem) {
+  @if (selectedStageItem() || selectedStageHeader()) {
     <button
       class="back-button theme-button-ghost"
       type="button"
@@ -12,7 +10,9 @@
     </button>
   }
   <div class="stage-header-row">
-    <span class="stage-title">{{ selectedItem ? selectedItem.description : t(stageTitleKey()!) }}</span>
+    <span class="stage-title">{{
+      selectedStageHeader() ? selectedStageHeader().description : t(stageTitleKey()!)
+    }}</span>
     @if (!selectedStageHeader()) {
       <button
         class="add-from-library-button theme-button-ghost"
@@ -43,56 +43,60 @@
   } @else {
     <form autocomplete="off" (submit)="$event.preventDefault()" class="selected-item-section">
       <mep-assembly-editor-shell [assemblyCategory]="assemblyCategory()">
-        <div assembly-header class="header-details-container" [formGroup]="measureForm">
-          <div class="measure-container">
-            <div>
-              <label
-                class="theme-input-label"
-                [class.theme-input-required-asterisk]="!isCountDisabled()"
-                data-test-label="count"
-                >{{ t('count') }}</label
-              >
-              <dx-number-box
-                class="theme-input"
-                [class.disabledInput]="isCountDisabled()"
-                [placeholder]="measureForm.controls.count.disabled ? '' : t('countPlaceholder')"
-                [alwaysShowClearButton]="!isCountDisabled()"
-                (clearButtonClicked)="onCountCleared()"
-                valueChangeEvent="keyup"
-                data-test-input="count"
-                formControlName="count"
-                [format]="measureForm.controls.count.disabled ? disabledFormatter : '#,##0.##'"
-                [readOnly]="measureForm.controls.count.disabled"
-                [min]="0"
-                mepClearButton
-              ></dx-number-box>
-            </div>
-
-            <div>
-              <label
-                class="theme-input-label"
-                [class.theme-input-required-asterisk]="!isLengthDisabled()"
-                data-test-label="length"
-                >{{ t('length') }}</label
-              >
-              <dx-number-box
-                class="theme-input"
-                [class.disabledInput]="isLengthDisabled()"
-                [placeholder]="measureForm.controls.length.disabled ? '' : t('lengthPlaceholder')"
-                [alwaysShowClearButton]="!isLengthDisabled()"
-                (clearButtonClicked)="onLengthCleared()"
-                valueChangeEvent="keyup"
-                data-test-input="length"
-                formControlName="length"
-                [format]="measureForm.controls.length.disabled ? disabledFormatter : '#,##0.##'"
-                [readOnly]="measureForm.controls.length.disabled"
-                [min]="0"
-                mepClearButton
-              ></dx-number-box>
-            </div>
+        <div
+          assembly-header
+          class="header-details-container"
+          [class.wiring-grid]="isWiringStage()"
+          [class.accessories-grid]="isAccessoriesStage()"
+          [formGroup]="measureForm"
+        >
+          <div class="field-length">
+            <label
+              class="theme-input-label"
+              [class.theme-input-required-asterisk]="!isLengthDisabled() && !isWiringStage()"
+              data-test-label="length"
+              >{{ isWiringStage() ? t('conduitLength') : t('length') }}</label
+            >
+            <dx-number-box
+              class="theme-input"
+              [class.disabledInput]="isLengthDisabled() || isWiringStage()"
+              [placeholder]="measureForm.controls.length.disabled || isWiringStage() ? '' : t('lengthPlaceholder')"
+              [alwaysShowClearButton]="!isLengthDisabled() && !isWiringStage()"
+              (clearButtonClicked)="onLengthCleared()"
+              valueChangeEvent="keyup"
+              data-test-input="length"
+              formControlName="length"
+              [format]="measureForm.controls.length.disabled ? disabledFormatter : '#,##0.##'"
+              [readOnly]="isLengthDisabled() || isWiringStage()"
+              [min]="0"
+              mepClearButton
+            ></dx-number-box>
           </div>
 
-          <div>
+          <div class="field-count">
+            <label
+              class="theme-input-label"
+              [class.theme-input-required-asterisk]="!isCountDisabled()"
+              data-test-label="count"
+              >{{ t('count') }}</label
+            >
+            <dx-number-box
+              class="theme-input"
+              [class.disabledInput]="isCountDisabled()"
+              [placeholder]="measureForm.controls.count.disabled ? '' : t('countPlaceholder')"
+              [alwaysShowClearButton]="!isCountDisabled()"
+              (clearButtonClicked)="onCountCleared()"
+              valueChangeEvent="keyup"
+              data-test-input="count"
+              formControlName="count"
+              [format]="measureForm.controls.count.disabled ? disabledFormatter : '#,##0.##'"
+              [readOnly]="measureForm.controls.count.disabled"
+              [min]="0"
+              mepClearButton
+            ></dx-number-box>
+          </div>
+
+          <div class="field-number-of-runs">
             <label class="theme-input-label" data-test-label="numberOfRunsToFill">{{ t('runsToFill') }}</label>
             <dx-number-box
               class="theme-input"
@@ -105,6 +109,40 @@
               [inputAttr]="{ maxLength: 3, onFocus: 'this.select()' }"
             ></dx-number-box>
           </div>
+
+          @if (isWiringStage()) {
+            <div class="field-length-multiplier">
+              <label class="theme-input-label" data-test-label="lengthMultiplier">{{ t('lengthMultiplier') }}</label>
+              <dx-number-box
+                class="theme-input"
+                [class.disabledInput]="lengthMultiplierControl.disabled"
+                valueChangeEvent="keyup"
+                data-test-input="lengthMultiplier"
+                [min]="1"
+                [max]="100"
+                [format]="lengthMultiplierControl.disabled ? disabledFormatter : '#,##0'"
+                [readOnly]="lengthMultiplierControl.disabled"
+                [formControl]="lengthMultiplierControl"
+                [inputAttr]="{ maxLength: 3, onFocus: 'this.select()' }"
+              ></dx-number-box>
+            </div>
+
+            <div class="field-length-addition">
+              <label class="theme-input-label" data-test-label="lengthAddition">{{ t('lengthAddition') }}</label>
+              <dx-number-box
+                class="theme-input"
+                [class.disabledInput]="lengthAdditionControl.disabled"
+                valueChangeEvent="keyup"
+                data-test-input="lengthAddition"
+                [min]="0"
+                [max]="100"
+                [format]="lengthAdditionControl.disabled ? disabledFormatter : '#,##0.00'"
+                [readOnly]="lengthAdditionControl.disabled"
+                [formControl]="lengthAdditionControl"
+                [inputAttr]="{ maxLength: 6, onFocus: 'this.select()' }"
+              ></dx-number-box>
+            </div>
+          }
         </div>
       </mep-assembly-editor-shell>
 

@@ -16,7 +16,8 @@ import {
   LoadIntegrations, 
   ModifyComment, 
   ModifyTransition,
-  ModifyTransitionStep
+  ModifyTransitionStep,
+  ClearCache
 } from "./distributor-onboarding.actions";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { map, Observable } from "rxjs";
@@ -95,5 +96,9 @@ export class DistributorOnboardingFacade {
 
   generateIntegrationsReport(request: GenerateReport) {
     this.store.dispatch(new GenerateIntegrationsReport(request));
+  }
+
+  clearCache() {
+    this.store.dispatch(new ClearCache());
   }
 }
