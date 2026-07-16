@@ -8,7 +8,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-gainsight-help-center',
   templateUrl: './gainsight-help-center.component.html',
   styleUrls: ['./gainsight-help-center.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class GainsightHelpCenterComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -17,7 +17,10 @@ export class GainsightHelpCenterComponent implements OnInit, OnDestroy {
 
   isGainsightBotPopoverVisible = false;
 
-  constructor(private navigationFacade: NavigationFacade, private aptrinsicService: AptrinsicService) {}
+  constructor(
+    private navigationFacade: NavigationFacade,
+    private aptrinsicService: AptrinsicService
+  ) {}
 
   ngOnInit(): void {
     this.navigationFacade.isGainsightBotPopoverVisible$

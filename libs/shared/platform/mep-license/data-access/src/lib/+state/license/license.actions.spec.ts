@@ -42,7 +42,9 @@ describe('License Actions', () => {
   });
 
   it('should return renewLicenseFailureCausedByInactivity action', () => {
-    expect(LicenseActions.renewLicenseFailureCausedByInactivity.type).toBe('[License] Renew License Failure Caused By Inactivity');
+    expect(LicenseActions.renewLicenseFailureCausedByInactivity.type).toBe(
+      '[License] Renew License Failure Caused By Inactivity'
+    );
   });
 
   it('should return deleteLicense action', () => {

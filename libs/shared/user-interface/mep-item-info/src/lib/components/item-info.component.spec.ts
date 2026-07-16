@@ -11,9 +11,7 @@ describe('ItemInfoComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ItemInfoComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     })
       .overrideComponent(ItemInfoComponent, {
         set: { changeDetection: ChangeDetectionStrategy.Default },

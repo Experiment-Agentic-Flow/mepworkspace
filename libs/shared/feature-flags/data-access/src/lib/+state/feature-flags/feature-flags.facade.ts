@@ -16,6 +16,6 @@ export class FeatureFlagsFacade {
   isNALicenseFlag$ = this.featureFlagData$.pipe(map((data) => !data.TruEst_UKLicense));
   isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense ?? false));
   isSendToERPEnabled$ = this.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
-  
+
   constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) {}
 }

@@ -5,7 +5,7 @@ import { FeatureSnackbarConfig } from '../../models/feature-snackbar-config.mode
   selector: 'mep-feature-snackbar',
   templateUrl: './feature-snackbar.component.html',
   styleUrls: ['./feature-snackbar.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FeatureSnackbarComponent {
   @Output() snackbarOk = new EventEmitter<any>();

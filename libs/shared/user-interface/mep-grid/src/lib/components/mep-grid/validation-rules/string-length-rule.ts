@@ -1,7 +1,7 @@
 import { StringLengthRule } from 'devextreme/ui/validation_rules';
 
 export const defaultStringLengthRule: StringLengthRule = {
-  type: 'stringLength'
+  type: 'stringLength',
 };
 
 export const createStringLengthRule = (options?: Partial<StringLengthRule>): StringLengthRule => {

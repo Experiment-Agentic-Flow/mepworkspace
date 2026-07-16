@@ -5,15 +5,17 @@ import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class ShopGuard  {
-  constructor(private hvacStandardsFacade: HvacStandardsFacade, private router: Router) { }
+export class ShopGuard {
+  constructor(
+    private hvacStandardsFacade: HvacStandardsFacade,
+    private router: Router
+  ) {}
   canActivate(): Observable<boolean | UrlTree> {
     return this.hvacStandardsFacade.selectedShopId$.pipe(
-      switchMap((shopId) =>
-        !!shopId ? of(true) : this.buildTree('/home')
-      ));
+      switchMap((shopId) => (!!shopId ? of(true) : this.buildTree('/home')))
+    );
   }
 
   buildTree(url: string): Observable<UrlTree> {

@@ -27,9 +27,7 @@ describe('FileListComponent', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FileListComponent);
@@ -62,9 +60,9 @@ describe('FileListComponent', () => {
     it('should set allActiveFilesSelected to true when all the files are set as selected', () => {
       const activeFiles = [
         { selected: true } as ConnectFileOrFolderItem,
-        { selected: true } as ConnectFileOrFolderItem
+        { selected: true } as ConnectFileOrFolderItem,
       ];
-      
+
       fixture.componentRef.setInput('activeFiles', activeFiles);
 
       expect(component.allActiveFilesSelected()).toBeTrue();
@@ -73,7 +71,7 @@ describe('FileListComponent', () => {
     it('should set allActiveFilesSelected to false when all the files are NOT set as selected', () => {
       const activeFiles = [
         { selected: true } as ConnectFileOrFolderItem,
-        { selected: false } as ConnectFileOrFolderItem
+        { selected: false } as ConnectFileOrFolderItem,
       ];
 
       fixture.componentRef.setInput('activeFiles', activeFiles);

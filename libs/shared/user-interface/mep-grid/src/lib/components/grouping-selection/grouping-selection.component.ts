@@ -7,7 +7,7 @@ import { DxSelectBoxComponent } from 'devextreme-angular';
   selector: 'mep-grouping-selection',
   templateUrl: './grouping-selection.component.html',
   styleUrls: ['./grouping-selection.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class GroupingSelectionComponent implements OnInit {
   @Input() title = 'Items Grouping';

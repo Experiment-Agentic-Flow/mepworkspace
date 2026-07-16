@@ -61,5 +61,4 @@ export class ToolbarTemplatesComponent {
 
     return document.querySelector(action.tooltipTargetSelector) ?? fallbackTarget;
   }
-
 }

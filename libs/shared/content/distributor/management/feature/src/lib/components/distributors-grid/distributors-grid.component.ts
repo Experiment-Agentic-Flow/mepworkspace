@@ -27,7 +27,6 @@ import { Observable } from 'rxjs/internal/Observable';
   providers: [DistributorsGridConfig, DistributorsGridColumnDefinition],
   standalone: false,
 })
-
 export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
@@ -47,7 +46,7 @@ export class DistributorsGridComponent implements OnInit {
     private distributorManagementFacade: DistributorManagementFacade,
     private toastService: ToastService,
     private featureFlagsApi: FeatureFlagsApi,
-    @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig,
+    @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig
   ) {}
 
   ngOnInit() {
@@ -100,10 +99,7 @@ export class DistributorsGridComponent implements OnInit {
       },
     ];
 
-    combineLatest([
-      this.config.showRelationsAdditionalColumns$,
-      this.featureFlagsApi.isSendToERPEnabled$,
-    ])
+    combineLatest([this.config.showRelationsAdditionalColumns$, this.featureFlagsApi.isSendToERPEnabled$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(async ([areVisible, isSendEnabled]) => {
         this.showBusy = true;

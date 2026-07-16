@@ -3,5 +3,3 @@ import { translocoScopeFactoryProvider } from '@hcworkspace/shared/utilities/tra
 export const featureScopeName = 'mepLastEdit';
 export const featureTranslationImporter = (lang, root) => import(`./assets/${root}/${lang}.json`);
 export const featureScopeFactory = translocoScopeFactoryProvider(featureScopeName, featureTranslationImporter);
-
-

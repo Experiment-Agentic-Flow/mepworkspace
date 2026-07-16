@@ -57,7 +57,12 @@ describe('Contacts Reducer', () => {
 
     const newState = contactsReducer(initialState, loadContactsSuccessAction({ payload: dummyContacts }));
 
-    expect(newState).toEqual({ ...initialState, contacts: dummyContacts, contactSaved: null, loadedContactsStatus: true });
+    expect(newState).toEqual({
+      ...initialState,
+      contacts: dummyContacts,
+      contactSaved: null,
+      loadedContactsStatus: true,
+    });
   });
 
   it('LoadContactsFailure - should fail the load of contacts', () => {

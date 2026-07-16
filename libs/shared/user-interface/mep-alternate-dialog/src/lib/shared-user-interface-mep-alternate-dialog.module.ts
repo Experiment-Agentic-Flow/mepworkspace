@@ -5,10 +5,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    TranslocoModule
-  ],
+  imports: [CommonModule, TranslocoModule],
   declarations: [AlternateDialogComponent],
   exports: [AlternateDialogComponent],
   providers: [
@@ -17,6 +14,6 @@ import { featureScopeFactory } from './transloco.scope';
       useFactory: featureScopeFactory,
       multi: true,
     },
-  ]
+  ],
 })
 export class SharedUserInterfaceMepAlternateDialogModule {}

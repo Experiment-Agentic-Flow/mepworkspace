@@ -10,7 +10,7 @@ describe('Feature Flags Reducer', () => {
         flagsLoaded: false,
         flagsByGroupLoaded: false,
         featureFlagsData: null,
-        flagEMS4: false
+        flagEMS4: false,
       },
     };
   });

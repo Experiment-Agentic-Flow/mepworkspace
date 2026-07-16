@@ -11,7 +11,8 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsApiService } from './api-services/feature-flags-api.service';
 
 @NgModule({
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     StoreModule.forFeature(fromFeatureFlags.FEATURE_FLAGS_FEATURE_KEY, fromFeatureFlags.reducer),
     EffectsModule.forFeature([FeatureFlagsEffects]),
   ],
@@ -23,7 +24,7 @@ export class SharedFeatureFlagsDataAccessModule {
       ngModule: SharedFeatureFlagsDataAccessModule,
       providers: [
         { provide: MepFeatureConfigService, useValue: config },
-        { provide: FeatureFlagsApi, useExisting: FeatureFlagsApiService }
+        { provide: FeatureFlagsApi, useExisting: FeatureFlagsApiService },
       ],
     };
   }

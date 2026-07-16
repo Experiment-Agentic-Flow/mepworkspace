@@ -4,8 +4,9 @@ import { ComponentRegistryService } from './component-registry.service';
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-mock-component', template: '',
-  standalone: false
+  selector: 'mep-mock-component',
+  template: '',
+  standalone: false,
 })
 export class MockComponent {}
 
