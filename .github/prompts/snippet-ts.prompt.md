@@ -106,15 +106,15 @@ describe('{ComponentName}Component', () => {
     fixture.detectChanges();
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     // Minimal defaults only — never values that an expect(...) asserts against.
     {dependency}ServiceMock = MockService({Dependency}Service, { data$: EMPTY });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [{ComponentName}Component],
       providers: [{ provide: {Dependency}Service, useValue: {dependency}ServiceMock }],
-    });
+    }).compileComponents();
   });
 
   it('should create when initialized', () => {
