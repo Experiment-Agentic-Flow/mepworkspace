@@ -144,4 +144,68 @@ describe('bulkedit-designallowance-helper', () => {
       },
     })).toBe(true);
   });
+
+  describe('zero-length cable handling', () => {
+    it('should treat length === 0 as valid data (not missing)', () => {
+      const expression = createExpression(0, '=');
+
+      expect(expression).not.toBeNull();
+      expect(expression?.({
+        length: 0,
+        designAllowance: {
+          shouldOverrideDesignAllowance: false,
+        },
+      })).toBe(true);
+    });
+
+    it('should display zero-length cable with no override', () => {
+      const { calculateDisplayValue } = getTotalLengthColumn(translocoServiceMock);
+
+      const result = calculateDisplayValue?.({
+        length: 0,
+        designAllowance: {
+          shouldOverrideDesignAllowance: false,
+        },
+      });
+
+      expect(result).toBe('0');
+    });
+
+    it('should calculate zero-length with percentage override', () => {
+      const expression = createExpression(10, '=');
+
+      expect(expression?.({
+        length: 0,
+        designAllowance: {
+          shouldOverrideDesignAllowance: true,
+          overrideDesignAllowance: 100,
+          overrideDesignAllowanceType: AllowanceType.Percentage,
+        },
+      })).toBe(false); // 0 + (0 * 100) / 100 = 0, not 10
+    });
+
+    it('should add meter allowance to zero-length cable', () => {
+      const expression = createExpression(5, '=');
+
+      expect(expression?.({
+        length: 0,
+        designAllowance: {
+          shouldOverrideDesignAllowance: true,
+          overrideDesignAllowance: 5,
+          overrideDesignAllowanceType: AllowanceType.Meters,
+        },
+      })).toBe(true); // 0 + 5 = 5
+    });
+
+    it('should filter zero-length cables with less-than operation', () => {
+      const expression = createExpression(1, '<');
+
+      expect(expression?.({
+        length: 0,
+        designAllowance: {
+          shouldOverrideDesignAllowance: false,
+        },
+      })).toBe(true); // 0 < 1
+    });
+  });
 });
