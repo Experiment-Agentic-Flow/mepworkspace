@@ -1,15 +1,15 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { finalize } from 'rxjs/operators';
-
+import { finalize, takeUntil } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
-import { StateService } from '../../application-services/state.service';
 import { RequestDistributor } from '../../models/request-distributor';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../../tokens';
 
 @Component({
   selector: 'mep-request-distributor',
@@ -19,6 +19,7 @@ import { RequestDistributor } from '../../models/request-distributor';
 })
 export class RequestDistributorComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
+
   requestDistributor: RequestDistributor = new RequestDistributor();
   formGroup: FormGroup;
   companyName = '';
@@ -98,12 +99,15 @@ export class RequestDistributorComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private toastService: ToastService,
     private router: Router,
-    private stateService: StateService,
-    private mepEmailService: SharedMepEmailService
+    private mepEmailService: SharedMepEmailService,
+    private customerApi: CustomerApi,
+    @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig,
   ) {
     this.formGroup = this.formBuilder.group({});
 
-    stateService.companyName$.subscribe((companyName) => (this.companyName = companyName));
+    this.customerApi.companyName$.pipe(takeUntil(this.unsubscribe$)).subscribe((companyName) => {
+      this.companyName = companyName ?? '';
+    });
   }
 
   ngOnInit() {
@@ -206,11 +210,11 @@ export class RequestDistributorComponent implements OnInit, OnDestroy {
 
     return {
       subject: 'Supplier Xchange - NEW Request for non-participating Supplier',
-      fromAddress: this.stateService.requestSupplierFromAddress,
-      fromName: this.stateService.requestSupplierFromName,
+      fromAddress: this.config.requestSupplierFromAddress,
+      fromName: this.config.requestSupplierFromName,
 
-      toAddress: this.stateService.requestSupplierToAddress,
-      toName: this.stateService.requestSupplierToName,
+      toAddress: this.config.requestSupplierToAddress,
+      toName: this.config.requestSupplierToName,
       htmlBody: body,
     };
   }
@@ -229,5 +233,6 @@ export class RequestDistributorComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 }

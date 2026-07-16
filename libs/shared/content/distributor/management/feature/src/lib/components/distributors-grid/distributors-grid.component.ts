@@ -1,7 +1,7 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { map, skip, take, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
@@ -16,7 +16,9 @@ import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import CustomStore from 'devextreme/data/custom_store';
-import { StateService } from '../../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../../tokens';
+import { Observable } from 'rxjs/internal/Observable';
 
 @Component({
   selector: 'mep-distributors-grid',
@@ -25,6 +27,7 @@ import { StateService } from '../../application-services/state.service';
   providers: [DistributorsGridConfig, DistributorsGridColumnDefinition],
   standalone: false,
 })
+
 export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
@@ -43,7 +46,8 @@ export class DistributorsGridComponent implements OnInit {
     private translocoService: TranslocoService,
     private distributorManagementFacade: DistributorManagementFacade,
     private toastService: ToastService,
-    private stateService: StateService
+    private featureFlagsApi: FeatureFlagsApi,
+    @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig,
   ) {}
 
   ngOnInit() {
@@ -96,7 +100,10 @@ export class DistributorsGridComponent implements OnInit {
       },
     ];
 
-    combineLatest([this.stateService.showRelationsAdditionalColumns$, this.stateService.isSendToERPEnabled$])
+    combineLatest([
+      this.config.showRelationsAdditionalColumns$,
+      this.featureFlagsApi.isSendToERPEnabled$,
+    ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(async ([areVisible, isSendEnabled]) => {
         this.showBusy = true;

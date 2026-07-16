@@ -22,14 +22,25 @@ import {
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { StateService } from '../../application-services/state.service';
 import { EditRelationshipComponent } from '../edit-relationship-dialog/edit-relationship-dialog.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../../tokens';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
   let fixture: ComponentFixture<DistributorsGridComponent>;
   let mockContacts: Paginated<ContactResponse>;
   let mockErpVendorsResponse: Paginated<ErpVendorResponse>;
+  let distributorConfig: DistributorManagementConfig;
+  let featureFlagsApi: FeatureFlagsApi;
+
+  const setShowRelationsAdditionalColumns = (showRelationsAdditionalColumns: boolean) => {
+    distributorConfig.showRelationsAdditionalColumns$ = of(showRelationsAdditionalColumns);
+  };
+
+  const setIsSendToERPEnabled = (isSendToERPEnabled: boolean) => {
+    featureFlagsApi.isSendToERPEnabled$ = of(isSendToERPEnabled);
+  };  
 
   const mockRelationships = [
     {
@@ -60,6 +71,14 @@ describe('DistributorsGridComponent', () => {
   } as any;
 
   beforeEach(waitForAsync(() => {
+    distributorConfig = {
+      showRelationsAdditionalColumns$: of(false),
+      requestSupplierFromAddress: 'noreply@trimble.com',
+      requestSupplierFromName: 'Trade Service',
+      requestSupplierToAddress: 'supplier-pricing-new-distributor-requests-test-ug@trimble.com',
+      requestSupplierToName: 'Supplier To Name',
+    };
+
     const mockGridOptions = <MEPGridOptions>{
       columns: [{ dataField: 'distributorId' }],
       editing: {},
@@ -127,10 +146,10 @@ describe('DistributorsGridComponent', () => {
       success: () => {},
       error: () => {},
     });
-
-    const stateServiceStub = MockService(StateService, {
-      showRelationsAdditionalColumns$: EMPTY,
-      isSendToERPEnabled$: EMPTY,
+    
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      featureFlagData$: EMPTY,
+      isSendToERPEnabled$: of(false),
     });
 
     TestBed.configureTestingModule({
@@ -155,7 +174,8 @@ describe('DistributorsGridComponent', () => {
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: DISTRIBUTOR_MANAGEMENT_CONFIG, useValue: distributorConfig },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -165,7 +185,9 @@ describe('DistributorsGridComponent', () => {
     fixture.detectChanges();
   }));
 
-  afterEach(() => jest.resetAllMocks());
+  afterEach(() => {
+    jest.resetAllMocks();
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -173,9 +195,8 @@ describe('DistributorsGridComponent', () => {
 
   describe('Grid configuration', () => {
     it('should not allow grid editing', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showRelationsAdditionalColumns$ = of(false);
-      stateService.isSendToERPEnabled$ = of(true);
+      setShowRelationsAdditionalColumns(false);
+      setIsSendToERPEnabled(true);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
@@ -187,9 +208,8 @@ describe('DistributorsGridComponent', () => {
     });
 
     it('should exclude vendorCode column from grid when it is configured not to show it', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showRelationsAdditionalColumns$ = of(false);
-      stateService.isSendToERPEnabled$ = of(false);
+      setShowRelationsAdditionalColumns(false);
+      setIsSendToERPEnabled(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
@@ -202,9 +222,8 @@ describe('DistributorsGridComponent', () => {
     });
 
     it('should exclude actions column from grid when it is configured not to show it', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showRelationsAdditionalColumns$ = of(false);
-      stateService.isSendToERPEnabled$ = of(false);
+      setShowRelationsAdditionalColumns(false);
+      setIsSendToERPEnabled(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
@@ -217,9 +236,8 @@ describe('DistributorsGridComponent', () => {
     });
 
     it('should exclude emailAddresses column from grid when it is configured not to show it', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showRelationsAdditionalColumns$ = of(false);
-      stateService.isSendToERPEnabled$ = of(false);
+      setShowRelationsAdditionalColumns(false);
+      setIsSendToERPEnabled(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
@@ -231,13 +249,12 @@ describe('DistributorsGridComponent', () => {
       expect(mepGrid.gridOptions.columns.length).toEqual(4);
     });
 
-    it('should exclude erpVendorCode column from grid when it is configured not to show it and to load only contacts', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showRelationsAdditionalColumns$ = of(true);
-      stateService.isSendToERPEnabled$ = of(false);
+    it('should keep additional columns when relations columns are enabled and hide vendorCode when ERP vendors are disabled', () => {
+      setShowRelationsAdditionalColumns(true);
+      setIsSendToERPEnabled(false);
 
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      let loadContactsSpy = jest.spyOn(distributorManagementFacade, 'loadContacts');
+      const loadContactsSpy = jest.spyOn(distributorManagementFacade, 'loadContacts');
       mockContacts.totalPages = 2;
       distributorManagementFacade.contacts$ = concat(of(undefined), of(mockContacts));
 
@@ -248,8 +265,26 @@ describe('DistributorsGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'vendorCode')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'emailAddresses')).toBeDefined();
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'actions')).toBeDefined();
       expect(mepGrid.gridOptions.columns.length).toEqual(7);
       expect(loadContactsSpy).toHaveBeenCalledWith(1, 100);
+    });
+
+    it('should hide additional columns when showRelationsAdditionalColumns is false', () => {
+      setShowRelationsAdditionalColumns(false);
+      setIsSendToERPEnabled(false);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'emailAddresses')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'vendorCode')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'actions')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.length).toEqual(4);
     });
 
     it('should set no data graphic info when there is no data', () => {
@@ -485,9 +520,8 @@ describe('DistributorsGridComponent', () => {
 
   describe('Load Erp Vendors and Contacts', () => {
     it('should GET the erpVendors/contacts and returns data', fakeAsync(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showRelationsAdditionalColumns$ = of(true);
-      stateService.isSendToERPEnabled$ = of(true);
+      setShowRelationsAdditionalColumns(true);
+      setIsSendToERPEnabled(true);
 
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
       let loadErpVendorsSpy = jest.spyOn(distributorManagementFacade, 'loadErpVendors');
@@ -508,9 +542,8 @@ describe('DistributorsGridComponent', () => {
     }));
 
     it('the GET erpVendors should return empty list when no one items were found', fakeAsync(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showRelationsAdditionalColumns$ = of(true);
-      stateService.isSendToERPEnabled$ = of(true);
+      setShowRelationsAdditionalColumns(true);
+      setIsSendToERPEnabled(true);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
@@ -531,9 +564,8 @@ describe('DistributorsGridComponent', () => {
     }));
 
     it('the GET contacts should return empty list when no one items were found', fakeAsync(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showRelationsAdditionalColumns$ = of(true);
-      stateService.isSendToERPEnabled$ = of(false);
+      setShowRelationsAdditionalColumns(true);
+      setIsSendToERPEnabled(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
