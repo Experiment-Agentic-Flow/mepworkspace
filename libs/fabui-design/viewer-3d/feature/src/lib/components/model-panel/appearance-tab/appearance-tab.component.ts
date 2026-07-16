@@ -66,7 +66,6 @@ export class AppearanceTabComponent {
   // ============================================
   private viewerIntegration = inject(ViewerIntegrationService);
   private modelClassification = inject(ModelClassificationService);
-  private lastAppliedMode: ColorByMode | null = null;
 
   readonly tagsSettings = signal<TagsSettings>({ ...DEFAULT_TAGS_SETTINGS });
   readonly measurementsSettings = signal<MeasurementsSettings>({ ...DEFAULT_MEASUREMENTS_SETTINGS });
@@ -133,24 +132,6 @@ export class AppearanceTabComponent {
     this.colorByModeChanged.emit(mode);
   }
 
-  private async applyColorMode(mode: ColorByMode): Promise<void> {
-    const allElementIds = await this.viewerIntegration.getAvailableElementIds();
-    switch (mode) {
-      case 'default':
-        await this.viewerIntegration.clearAllColors();
-        break;
-      case 'assemblies':
-        await this.viewerIntegration.colorizeByAssemblies(this.assemblies(), allElementIds);
-        break;
-      case 'workPackages':
-        await this.viewerIntegration.colorizeByWorkPackages(this.workPackages(), this.assemblies(), allElementIds);
-        break;
-      case 'status':
-        await this.viewerIntegration.colorizeByStatus(this.assemblies(), allElementIds);
-        break;
-    }
-  }
-
   // ============================================
   // TAG HANDLERS
   // ============================================
@@ -193,6 +174,10 @@ export class AppearanceTabComponent {
     const checked = extractModusBooleanValue(event);
     const updated = { ...this.transparencySettings(), ghostUnassigned: !!checked };
     this.transparencySettings.set(updated);
+    // Publish the preference to the integration service; the viewer component
+    // re-applies the active color-by in response (single source of truth for
+    // applying colorization stays in viewer-3d).
+    this.viewerIntegration.ghostUnassigned.set(!!checked);
     this.transparencyChanged.emit(updated);
   }
 

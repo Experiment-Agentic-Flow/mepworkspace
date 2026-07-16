@@ -4,19 +4,22 @@ import {
   Component,
   ElementRef,
   computed,
+  inject,
   input,
   signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 
 import type { IAutocompleteItem, IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
 
 import { Observable, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, take } from 'rxjs/operators';
-import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { featureScopeFactory, featureScopeName } from '../../../transloco.scope';
 import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
 
 export interface AutocompleteAssociation {
   id: string;
@@ -40,21 +43,18 @@ const CREATE_PREFIX = '__create__::';
       useExisting: FabuiModusWCAutocomplete,
       multi: true,
     },
+    { provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true },
   ],
   styleUrls: ['fabui-modus-wc-autocomplete.component.scss'],
   template: `
     @if (customLabel()) {
-      <fabui-modus-wc-label
-        [labelText]="customLabel()"
-        [forId]="inputId()"
-        [required]="required()"
-        [size]="size()"
-      />
+      <fabui-modus-wc-label [labelText]="customLabel()" [forId]="inputId()" [required]="required()" [size]="size()" />
     }
     <modus-wc-autocomplete
       #autocomplete
       [inputId]="inputId()"
       [label]="label()"
+      [placeholder]="placeholder()"
       [bordered]="bordered()"
       [size]="size() ?? 'md'"
       [items]="items()"
@@ -82,7 +82,7 @@ const CREATE_PREFIX = '__create__::';
         [size]="size()"
       />
     }
-  `
+  `,
 })
 export class FabuiModusWCAutocomplete implements ControlValueAccessor {
   // ---- modus-wc-autocomplete input mirrors ----
@@ -93,6 +93,7 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
   readonly includeClear = input<boolean>(true);
   readonly includeSearch = input<boolean>(true);
   readonly inputId = input<string | undefined>(undefined);
+  readonly placeholder = input<string | undefined>(undefined);
   readonly size = input<ModusSize | undefined>(undefined);
   readonly required = input(false);
   readonly feedback = input<IInputFeedbackProp | undefined>(undefined);
@@ -108,9 +109,12 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
   protected readonly isDisabled = signal(false);
 
   private readonly autocomplete = viewChild<ElementRef<{ closeMenu?: () => Promise<void> }>>('autocomplete');
+  private readonly translocoService = inject(TranslocoService);
+  private readonly translationScopes = inject(TRANSLOCO_SCOPE);
 
   private readonly searchTerms = new Subject<string>();
   private readonly suggestions = signal<AutocompleteAssociation[]>([]);
+  private readonly newSuffix = signal('new');
 
   protected readonly items = computed<IAutocompleteItem[]>(() => {
     const typedValue = this.inputValue().trim();
@@ -121,7 +125,14 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
       typedValue &&
       !suggestions.some((s) => s.name.trim().toLowerCase() === typedValue.toLowerCase());
     return canCreate
-      ? [...base, { label: `Create '${typedValue}'`, value: `${CREATE_PREFIX}${typedValue}`, visibleInMenu: true }]
+      ? [
+          ...base,
+          {
+            label: `${typedValue} (${this.newSuffix()})`,
+            value: `${CREATE_PREFIX}${typedValue}`,
+            visibleInMenu: true,
+          },
+        ]
       : base;
   });
 
@@ -129,19 +140,33 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
   private onTouched: () => void = () => undefined;
 
   constructor() {
+    const translationScopes = Array.isArray(this.translationScopes) ? this.translationScopes : [this.translationScopes];
+    const translationScope = translationScopes.find(
+      (scope): scope is ProviderScope => typeof scope === 'object' && scope !== null && scope.scope === featureScopeName
+    );
+
+    this.translocoService
+      .selectTranslate('autocomplete.new', {}, translationScope)
+      .pipe(takeUntilDestroyed())
+      .subscribe((value) => {
+        this.newSuffix.set(value || 'new');
+      });
+
     this.searchTerms
       .pipe(
         debounceTime(300),
         distinctUntilChanged(),
         switchMap((nameFilter) => this.searchFn()(nameFilter.trim() || undefined)),
-        takeUntilDestroyed(),
+        takeUntilDestroyed()
       )
       .subscribe((results) => this.suggestions.set(results));
   }
 
   handleInputFocus(): void {
     if (this.inputValue().trim() || this.suggestions().length > 0) return;
-    this.searchFn()().pipe(take(1)).subscribe((results) => this.suggestions.set(results));
+    this.searchFn()()
+      .pipe(take(1))
+      .subscribe((results) => this.suggestions.set(results));
   }
 
   handleInputChange(event: CustomEvent<InputEvent> | Event): void {
@@ -231,5 +256,3 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
     return targetValue ?? '';
   }
 }
-
-

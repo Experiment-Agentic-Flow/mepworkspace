@@ -40,11 +40,12 @@ The standard PR risk-scoring formula and PR review template do **NOT** apply in 
 
 ### Optional Gates — informational only, no score impact
 
-<!-- 4 optional gates — output template uses {x}/4 -->
+<!-- 5 optional gates — output template uses {x}/5 -->
 - [ ] Open Questions section present and numbered (when genuine unknowns exist)
 - [ ] CONTEXT anchor links resolve to headings that exist in the Technical Context file
 - [ ] Epic or Spike-specific sections present when `issueType` is Epic or Spike
 - [ ] Security Notes table includes a "Status" column value (Covered / Guard required / Review needed) for each row
+- [ ] For Bug/Regression Bug: Acceptance Criteria includes a criterion confirming the specific regression scenario no longer reproduces
 
 ## Scoring Formula
 
@@ -79,7 +80,7 @@ qualityScore = 100
 
 **Critical Gates**: {x}/4 passed  
 **Important Gates**: {x}/7 passed  
-**Optional Gates**: {x}/4 passed (informational)
+**Optional Gates**: {x}/5 passed (informational)
 
 #### Failed Critical Gates
 - {gate name}: {specific issue found}

@@ -1,5 +1,5 @@
-import { Injectable, computed, effect, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Injectable, computed, effect, inject, untracked } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
@@ -10,10 +10,11 @@ import {
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { deleteDrawingSuccess, deleteDrawingsSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { mergeMap, switchMap, tap } from 'rxjs/operators';
+import { filter, mergeMap, switchMap, take, tap } from 'rxjs/operators';
 import { LcMessageProtocolProvider } from '../lc-message.protocol';
 import * as LiveCountMessageActions from './livecount-message.actions';
 import { LiveCountMessageFacade } from './livecount-message.facade';
@@ -27,10 +28,12 @@ export class LiveCountMessageEffects {
   private readonly lcMessageProtocolProvider = inject(LcMessageProtocolProvider);
   private readonly livecountMessageFacade = inject(LiveCountMessageFacade);
   private readonly livecountMessageSender = inject(LiveCountMessageSender);
+  private readonly logger = inject(Logger);
   private readonly store = inject(Store);
 
   private initializedSender = false;
 
+  private readonly loginStabilized$ = toObservable(this.livecountMessageFacade.loginStabilized);
   private readonly sessionToken = toSignal(this.authenticateApi.sessionToken$);
 
   private readonly sessionSupportsLcMessage = computed(() => {
@@ -61,7 +64,9 @@ export class LiveCountMessageEffects {
 
       if (this.sessionSupportsLcMessage()) {
         const protocol = this.lcMessageProtocolProvider.protocol();
-        disposeHandler = protocol.addMessageHandler();
+        untracked(() => {
+          disposeHandler = protocol.addMessageHandler();
+        });
       }
     });
   }
@@ -79,12 +84,26 @@ export class LiveCountMessageEffects {
 
         this.livecountMessageFacade.disconnected.set(false);
 
-        return of(
-          LiveCountMessageActions.sendMessage({
-            message: {
-              action: LiveCountMessageName.connectionReady,
-              actionParams: {},
-            },
+        const connectionReadyAction = LiveCountMessageActions.sendMessage({
+          message: {
+            action: LiveCountMessageName.connectionReady,
+            actionParams: {},
+          },
+        });
+
+        if (this.livecountMessageFacade.loginStabilized()) {
+          this.logger.log('LC Message: Login is already stabilized. Sending connectionReady message.');
+          return of(connectionReadyAction);
+        }
+
+        this.logger.log('LC Message: Login is not yet stabilized.');
+
+        return this.loginStabilized$.pipe(
+          filter(Boolean),
+          take(1),
+          mergeMap(() => {
+            this.logger.log('LC Message: Login stabilized now. Sending connectionReady message.');
+            return of(connectionReadyAction);
           })
         );
       })

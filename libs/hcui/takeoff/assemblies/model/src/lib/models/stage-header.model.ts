@@ -7,9 +7,16 @@ export interface StageHeader {
   count: number;
   length: number;
   numberOfRuns: number;
+  lengthMultiplier?: number;
+  lengthAddition?: number;
   category: AssemblyCategory;
   assemblyType: AssemblyType;
   totalPrice: number;
   totalLabor: number;
   isEditing: boolean;
+  metadata: Metadata;
+}
+
+export interface Metadata {
+  createdDate: Date;
 }

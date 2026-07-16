@@ -1,5 +1,6 @@
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
 export const assemblyLoaded = createAction('[Assembly Takeoff] Assembly Loaded', props<{ assembly: Assembly }>());
@@ -12,11 +13,6 @@ export const assemblyCountChanged = createAction(
 export const assemblyLengthChanged = createAction(
   '[Assembly Takeoff] Assembly Length Changed',
   props<{ length: number }>()
-);
-
-export const assemblyParallelRunsChanged = createAction(
-  '[Assembly Takeoff] Assembly Parallel Runs Changed',
-  props<{ parallelRuns: number }>()
 );
 
 export const assemblySelected = createAction(
@@ -65,19 +61,22 @@ export const specializedStageItemDetailsLoadFailure = createAction(
   '[Assembly Takeoff] Specialized Stage Item Details Load Failure'
 );
 
-export const stageCountChanged = createAction('[Assembly Takeoff] Stage Count Changed', props<{ count: number }>());
-
-export const stageLengthChanged = createAction('[Assembly Takeoff] Stage Length Changed', props<{ length: number }>());
-
 export const numberOfRunsChanged = createAction(
   '[Assembly Takeoff] Number Of Runs Changed',
   props<{ numberOfRuns: number }>()
 );
 
-export const stageItemAddedToPreview = createAction(
-  '[Assembly Takeoff] Stage Item Added To Preview',
-  props<{ itemId: string; totalPrice?: number; totalLabor?: number }>()
+export const lengthMultiplierChanged = createAction(
+  '[Assembly Takeoff] Length Multiplier Changed',
+  props<{ lengthMultiplier: number }>()
 );
+
+export const lengthAdditionChanged = createAction(
+  '[Assembly Takeoff] Length Addition Changed',
+  props<{ lengthAddition: number }>()
+);
+
+export const stageItemAddedToPreview = createAction('[Assembly Takeoff] Stage Item Added To Preview');
 
 export const stagePriceAndLaborCalculated = createAction(
   '[Assembly Takeoff] Stage Price And Labor Calculated',
@@ -89,4 +88,9 @@ export const specializedStageItemDeselected = createAction('[Assembly Takeoff] S
 export const assemblyCategoryChanged = createAction(
   '[Assembly Takeoff] Assembly Category Changed',
   props<{ category: AssemblyCategory }>()
+);
+
+export const designationDrawAndCommit = createAction(
+  '[Assembly Takeoff] Designation Draw And Commit',
+  props<{ resultsToDraw: ResultsToDraw; itemId: string; name: string }>()
 );

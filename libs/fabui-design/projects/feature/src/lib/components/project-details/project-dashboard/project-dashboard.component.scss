@@ -157,7 +157,7 @@
   min-width: 2px;
 }
 
-// ===== Content Grid (WP Overview + Viewer) =====
+// ===== Content Grid (3D Models + WP Overview) =====
 .content-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -538,25 +538,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-}
-
-.model-badge {
-  flex-shrink: 0;
-  padding: 0.1rem 0.35rem;
-  font-size: 0.625rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.03em;
-  border-radius: 2px;
-  color: var(--modus-white, #fff);
-  background: var(--modus-semantic-success, #1e8a4c);
-  border: 1px solid var(--modus-semantic-success, #1e8a4c);
-
-  &--ref {
-    color: var(--modus-highlight-blue-color, #0063a3);
-    background: transparent;
-    border-color: var(--modus-highlight-blue-color, #0063a3);
   }
 }
 

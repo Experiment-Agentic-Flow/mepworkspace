@@ -1,20 +1,18 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA, ElementRef, provideZoneChangeDetection } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { HomePageComponent } from './home-page.component';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
-import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 import { ActivatedRoute } from '@angular/router';
+import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
 
-const listenToChatUiMock = jest.fn().mockReturnValue(jest.fn());
-const updateConfigMock = jest.fn();
+const unsubscribeChatUiMock = jest.fn();
+const listenToChatUiMock = jest.fn().mockReturnValue(unsubscribeChatUiMock);
 
 jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript', () => ({
   listenToChatUi: (...args: any[]) => listenToChatUiMock(...args),
-  updateConfig: (...args: any[]) => updateConfigMock(...args),
-  ChatUiVariants: { Minimal: 'Minimal' },
+  ChatUiVariants: { Minimal: 'Minimal', Full: 'Full' },
   ContentVariants: { Chat: 'Chat' },
   CHAT_UI_URLS: {
     development: 'https://embed.dev.trimble-ai.com',
@@ -27,6 +25,7 @@ class MepAuthenticateFacadeMock {
   sessionTokenSubject = new BehaviorSubject<SessionToken>({ accessToken: '' } as SessionToken);
   sessionToken$ = this.sessionTokenSubject.asObservable();
   userName$ = new BehaviorSubject<string>('Test User').asObservable();
+  userEmail$ = new BehaviorSubject<string>('test@example.com').asObservable();
 }
 
 describe('HomePageComponent', () => {
@@ -35,33 +34,19 @@ describe('HomePageComponent', () => {
   let sanitizer: DomSanitizer;
   let sanitizerSpy: jest.SpyInstance;
   let authFacadeMock: MepAuthenticateFacadeMock;
-  let sidebarFacade: any;
-  let openThread$: Subject<string>;
-  let toggleSidebar$: Subject<boolean>;
-  let threads$: Subject<boolean>;
 
   beforeEach(async () => {
-    toggleSidebar$ = new Subject<boolean>();
-    threads$ = new Subject<boolean>();
-    openThread$ = new Subject<string>();
-    sidebarFacade = {
-      toggleSidebar: jest.fn(),
-      resetThread: jest.fn(),
-      toggleSidebar$: toggleSidebar$.asObservable(),
-      loadThreads: jest.fn(),
-      threads$: threads$.asObservable(),
-      openThread$: openThread$.asObservable(),
-    };
-
     await TestBed.configureTestingModule({
       imports: [HomePageComponent],
       providers: [
         { provide: MepAuthenticateFacade, useClass: MepAuthenticateFacadeMock },
-        { provide: SidebarFacade, useValue: sidebarFacade },
         { provide: ActivatedRoute, useValue: {} },
+        {
+          provide: SidebarFacade,
+          useValue: { toggleSidebar$: of(false), toggleSidebar: jest.fn(), resetToggleSidebar: jest.fn() },
+        },
         provideZoneChangeDetection()
       ],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     sanitizer = TestBed.inject(DomSanitizer);
@@ -102,7 +87,7 @@ describe('HomePageComponent', () => {
     expect(cfg).toMatchObject({
       uiConfig: {
         contentVariant: 'Chat',
-        variant: 'Minimal',
+        variant: 'Full',
         theme: 'light',
         chatInput: {
           hideModelSelection: true,
@@ -125,13 +110,23 @@ describe('HomePageComponent', () => {
   it('provideContext returns expected context object', async () => {
     const result = await component.provideContext();
     expect(result).toEqual({
-      context: [
-        {
-          description: 'documentType',
-          value: DocumentType.AllData,
-        },
-      ],
+      runContext: {
+        context: [
+          {
+            description: 'customerId',
+            value: '',
+          },
+        ],
+      },
     });
+  });
+
+  it('provideContext returns customerId set via setContext', async () => {
+    component.setContext('cust-xyz');
+
+    const result = await component.provideContext();
+
+    expect(result.runContext.context[0].value).toBe('cust-xyz');
   });
 
   it('ngAfterViewInit wires listenToChatUi', () => {
@@ -150,41 +145,29 @@ describe('HomePageComponent', () => {
     expect(configFn()).toMatchObject(component.provideConfig());
   });
 
-  it('setContext assigns the documentType', () => {
-    component.setContext('AllData');
-    expect((component as any).documentType).toBe('AllData');
+  it('ngAfterViewInit does not wire listenToChatUi when chatIframe is not set', async () => {
+    component.chatIframe = undefined as any;
+
+    await component.ngAfterViewInit();
+
+    expect(listenToChatUiMock).not.toHaveBeenCalled();
+  });
+
+  it('ngOnDestroy unsubscribes from listenToChatUi', async () => {
+    await component.ngAfterViewInit();
+
+    component.ngOnDestroy();
+
+    expect(unsubscribeChatUiMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('setContext assigns customerId', () => {
+    component.setContext('cust-001');
+    expect((component as any).customerId).toBe('cust-001');
   });
 
   it('setContext should allow undefined', () => {
     component.setContext(undefined);
-    expect((component as any).documentType).toBeUndefined();
-  });
-
-  it('should NOT set selectedThreadId or call updateConfig when id is null', () => {
-    component.chatIframe = new ElementRef(document.createElement('iframe'));
-
-    fixture.detectChanges();
-
-    openThread$.next(null);
-
-    expect((component as any).selectedThreadId).toBeNull();
-    expect(updateConfigMock).not.toHaveBeenCalled();
-  });
-
-  it('should set selectedThreadId AND call updateConfig when id and iframe exist', () => {
-    const iframe = document.createElement('iframe');
-    component.chatIframe = new ElementRef(iframe);
-
-    fixture.detectChanges();
-
-    openThread$.next('test-thread-id');
-
-    expect((component as any).selectedThreadId).toBe('test-thread-id');
-
-    expect(updateConfigMock).toHaveBeenCalledWith(
-      expect.any(HTMLIFrameElement),
-      component['rawUrl'],
-      expect.any(Object)
-    );
+    expect((component as any).customerId).toBeUndefined();
   });
 });

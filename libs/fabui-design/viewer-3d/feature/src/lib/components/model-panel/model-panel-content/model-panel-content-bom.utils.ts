@@ -1,4 +1,5 @@
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+import { revitUniqueIdToIfcGuid } from '@hcworkspace/fabui-design/shared/util';
 
 import { BOMAssembly, BOMItem, WorkPackage } from '../../bom-panel/bom.models';
 import { ModelPanelBomPart } from './model-panel-content.models';
@@ -138,36 +139,69 @@ export function enrichBomPartsWithSystemNames(
 }
 
 /**
- * Stamps `workPackageId` onto each BOM part by cross-referencing its viewer entity ID
- * against the WP children hierarchy. WP `lc` children carry `itemIds` like
- * `rsMneTzaHKY.trb-3748` where the numeric suffix is the viewer entity ID.
+ * Extract the trailing token of a composite viewer element id
+ * (`<fileId>.trb-<guid|entityId>` → `<guid|entityId>`).
+ */
+function compositeIdToken(elementId: string): string | null {
+  const dashIdx = elementId.lastIndexOf('-');
+  return dashIdx >= 0 ? elementId.substring(dashIdx + 1) : null;
+}
+
+/**
+ * Map every itemId token in a fab-item hierarchy (itemIds + children,
+ * recursively) to the fab item's id. Tokens are IFC GUIDs after the eager
+ * per-load re-key (FAB-611 §8.3); numeric-era tokens are collected too but
+ * only GUID tokens can match a BOM row's derived GUID.
+ */
+function collectItemTokens(item: IFabItem, itemId: string, out: Map<string, string>): void {
+  if (item.itemIds) {
+    for (const eid of item.itemIds) {
+      const token = compositeIdToken(eid);
+      if (token) out.set(token, itemId);
+    }
+  }
+  if (item.children) {
+    for (const child of item.children) {
+      collectItemTokens(child, itemId, out);
+    }
+  }
+}
+
+/**
+ * Stamps `workPackageId` onto each BOM part by matching the part's Revit
+ * UniqueIds — via the export-id GUID derivation (review A1/A8) — against the
+ * GUID tokens of the WP hierarchy's viewer element ids. Replaces the descoped
+ * connectivity-index lookup (decision D8), which was permanently empty.
  */
 export function enrichBomPartsWithWorkPackages(
   parts: ModelPanelBomPart[],
   workPackages: IFabItem[],
-  uniqueIdToEntityId: ReadonlyMap<string, number>,
 ): ModelPanelBomPart[] {
-  if (workPackages.length === 0 || uniqueIdToEntityId.size === 0) {
+  if (workPackages.length === 0) {
     return parts;
   }
 
-  const entityIdToWpId = new Map<number, string>();
+  const tokenToWpId = new Map<string, string>();
   const wpStatusById = new Map<string, string>();
   for (const wp of workPackages) {
-    collectEntityIdsFromChildren(wp.children, wp.id, entityIdToWpId);
+    // WP-level itemIds reference assemblies, not elements — only the child
+    // hierarchy (lc children) carries viewer element ids.
+    for (const child of wp.children ?? []) {
+      collectItemTokens(child, wp.id, tokenToWpId);
+    }
     const wpStatus = wp.fabDataWorkPackage?.status;
     if (wpStatus) wpStatusById.set(wp.id, wpStatus.toLowerCase());
   }
-  if (entityIdToWpId.size === 0) return parts;
+  if (tokenToWpId.size === 0) return parts;
 
   return parts.map((part) => {
     if (part.workPackageId) return part;
     const ids = part.revitElementIds;
     if (!ids?.length) return part;
     for (const uid of ids) {
-      const entityId = uid ? uniqueIdToEntityId.get(uid) : undefined;
-      if (entityId === undefined) continue;
-      const wpId = entityIdToWpId.get(entityId);
+      const guid = uid ? revitUniqueIdToIfcGuid(uid) : null;
+      if (!guid) continue;
+      const wpId = tokenToWpId.get(guid);
       if (wpId) {
         const status = wpStatusById.get(wpId);
         return { ...part, workPackageId: wpId, ...(status ? { status } : {}) };
@@ -177,62 +211,32 @@ export function enrichBomPartsWithWorkPackages(
   });
 }
 
-function collectEntityIdsFromChildren(
-  children: IFabItem[] | undefined,
-  wpId: string,
-  out: Map<number, string>,
-): void {
-  if (!children) return;
-  for (const child of children) {
-    if (child.itemIds) {
-      for (const eid of child.itemIds) {
-        const dashIdx = eid.lastIndexOf('-');
-        if (dashIdx >= 0) {
-          const num = Number(eid.substring(dashIdx + 1));
-          if (!isNaN(num)) out.set(num, wpId);
-        }
-      }
-    }
-    collectEntityIdsFromChildren(child.children, wpId, out);
-  }
-}
-
 /**
- * Stamps `assemblyId` onto each BOM part by cross-referencing its viewer entity ID
- * against the assembly children hierarchy, mirroring the WP enrichment above.
+ * Stamps `assemblyId` onto each BOM part by matching derived GUIDs against
+ * the assembly hierarchy's viewer element ids, mirroring the WP enrichment.
  */
 export function enrichBomPartsWithAssemblies(
   parts: ModelPanelBomPart[],
   assemblies: IFabItem[],
-  uniqueIdToEntityId: ReadonlyMap<string, number>,
 ): ModelPanelBomPart[] {
-  if (assemblies.length === 0 || uniqueIdToEntityId.size === 0) {
+  if (assemblies.length === 0) {
     return parts;
   }
 
-  const entityIdToAssyId = new Map<number, string>();
+  const tokenToAssyId = new Map<string, string>();
   for (const assy of assemblies) {
-    collectEntityIdsFromChildren(assy.children, assy.id, entityIdToAssyId);
-    if (assy.itemIds) {
-      for (const eid of assy.itemIds) {
-        const dashIdx = eid.lastIndexOf('-');
-        if (dashIdx >= 0) {
-          const num = Number(eid.substring(dashIdx + 1));
-          if (!isNaN(num)) entityIdToAssyId.set(num, assy.id);
-        }
-      }
-    }
+    collectItemTokens(assy, assy.id, tokenToAssyId);
   }
-  if (entityIdToAssyId.size === 0) return parts;
+  if (tokenToAssyId.size === 0) return parts;
 
   return parts.map((part) => {
     if (part.assemblyId) return part;
     const ids = part.revitElementIds;
     if (!ids?.length) return part;
     for (const uid of ids) {
-      const entityId = uid ? uniqueIdToEntityId.get(uid) : undefined;
-      if (entityId === undefined) continue;
-      const assyId = entityIdToAssyId.get(entityId);
+      const guid = uid ? revitUniqueIdToIfcGuid(uid) : null;
+      if (!guid) continue;
+      const assyId = tokenToAssyId.get(guid);
       if (assyId) {
         return { ...part, assemblyId: assyId };
       }

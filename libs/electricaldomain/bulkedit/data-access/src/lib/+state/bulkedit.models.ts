@@ -336,6 +336,19 @@ export interface BulkEditCableRowOptions {
   error?: string | null;
 }
 
+/**
+ * Cached distribution board options for a bulk-edit row.
+ * The stateHash is a fingerprint of the ViewDistributionBoard currentState
+ * so we know when to re-fetch.
+ */
+export interface BulkEditDistributionBoardRowOptions {
+  distributionBoardId: string;
+  stateHash: string | null;
+  options: DistributionBoardOptions | null;
+  loading: boolean;
+  error?: string | null;
+}
+
 //
 // Batch Update Models
 //
@@ -558,7 +571,9 @@ export interface DisplayableViewLoad extends ViewLoad {
 
 export interface DisplayableMaxCableSize {
   maxCableSizeDisplayValue?: string | null;
-  available?: boolean | null;
+  isConnectedToCable?: boolean | null;
+  isAutoCableSize?: boolean | null;
+  fixedCableSizeDisplayValue?: string | null;
 }
 
 export interface BatchCalculateCurrentRequestItem extends CalculateCurrentRequest {
@@ -703,9 +718,58 @@ export interface BatchUpdateLoadsResponse {
 }
 
 /* Mirrors the backend DisplayableViewDistributionBoard.cs (extends ViewDistributionBoard with display names). */
-export interface DisplaybleDistributionBoard extends ViewDistributionBoard{
+export interface DisplayableViewDistributionBoard extends ViewDistributionBoard{
   connectionTypeDisplayName?: string | null;
   diversityModeDisplayName?: string | null;
   diversityBreakdownByPhaseDisplayName?: string | null;
   demandThresholdDisplayName?: string | null;
+}
+
+export interface ApplyResponseForMultipleDistributionBoards {
+  // Whether the overall apply operation succeeded.
+  success: boolean;
+
+  // General messages from the apply operation.
+  messages: string[];
+
+  // Warnings keyed by distribution board ID.
+  warningsByDistributionBoardId: { [distributionBoardId: string]: string[] };
+
+  // Errors keyed by distribution board ID.
+  errorsByDistributionBoardId: { [distributionBoardId: string]: string[] };
+
+  // Distribution board IDs that were successfully updated.
+  updatedDistributionBoardIds: string[];
+
+  // Distribution board IDs that failed to update.
+  failedDistributionBoardIds: string[];
+
+  // Event IDs to emit back to the host application.
+  eventIds: string[];
+}
+
+export interface BatchUpdateDistributionBoardsRequest {
+  distributionBoards: ViewDistributionBoard[];
+  activeDistributionBoardId: string | null;
+  patch: ViewDistributionBoardPatch;
+}
+
+export interface BatchUpdateDistributionBoardResult {
+  distributionBoardId: string;
+  currentState: DisplayableViewDistributionBoard | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[] | null;
+}
+
+export interface BatchUpdateDistributionBoardsResponse {
+  results: BatchUpdateDistributionBoardResult[];
+  activeDistributionBoardOptions: DistributionBoardOptions | null;
+}
+
+export interface ViewDistributionBoardPatch {
+  connectionType?: ElectricalConnectionType | null;
+  diversityMode?: string | null;
+  diversityBreakdownByPhase?: string | null;
+  demandThreshold?: number | null;
 }

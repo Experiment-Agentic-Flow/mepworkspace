@@ -16,7 +16,7 @@ import {
 import { DashboardMetrics, DashboardProject, DashboardWorkPackage, DashboardIssue } from '../models/dashboard.model';
 import { IssuesService } from './issues.service';
 
-const ACTIVE_WP_STATUSES: WorkPackageStatus[] = ['Draft', 'Ready', 'In Progress', 'At Risk'];
+const ACTIVE_WP_STATUSES: WorkPackageStatus[] = ['Draft', 'Ready for Fab', 'Released to Shop', 'In Progress'];
 
 const STATUS_DISPLAY: Record<string, string> = {
   [ProjectStatus.Active]: 'Active',
@@ -55,7 +55,7 @@ export class DashboardService {
    * Canonical work packages list — includes both seeded and runtime-created WPs
    * across all projects. Sourced from {@link WorkPackagesService.workPackages}.
    */
-  readonly allWorkPackages = computed<WorkPackage[]>(() => this.wpService.workPackages());
+  readonly allWorkPackages = computed<WorkPackage[]>(() => this.wpService.workPackagesForList());
 
   readonly metrics = computed<DashboardMetrics>(() => {
     const wps = this.allWorkPackages();
@@ -64,16 +64,16 @@ export class DashboardService {
     const endOfWeek = this.getEndOfWeek(now);
 
     return {
-      notReleased: wps.filter((wp) => wp.status === 'Ready' && !wp.isReleasedToShop).length,
+      notReleased: wps.filter((wp) => wp.status === 'Ready for Fab' && !wp.isReleasedToShop).length,
       dueThisWeek: wps.filter((wp) => {
         const needBy = wp.needByDate ? new Date(wp.needByDate) : now;
-        return needBy >= startOfWeek && needBy <= endOfWeek && wp.status !== 'Complete';
+        return needBy >= startOfWeek && needBy <= endOfWeek && wp.status !== 'Completed';
       }).length,
-      onHold: wps.filter((wp) => wp.status === 'Hold').length,
+      onHold: wps.filter((wp) => wp.isOnHold).length,
       overdue: wps.filter((wp) => {
         if (!wp.needByDate) return false;
         const needBy = new Date(wp.needByDate);
-        return needBy < now && wp.status !== 'Complete';
+        return needBy < now && wp.status !== 'Completed';
       }).length,
     };
   });
@@ -84,7 +84,7 @@ export class DashboardService {
 
     return projects.map((project) => {
       const projectWps = wps.filter((wp) => wp.projectId === project.id);
-      const completedCount = projectWps.filter((wp) => wp.status === 'Complete').length;
+      const completedCount = projectWps.filter((wp) => wp.status === 'Completed').length;
       const total = projectWps.length;
 
       return {

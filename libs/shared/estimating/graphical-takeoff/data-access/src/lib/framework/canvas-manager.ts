@@ -154,11 +154,15 @@ export class CanvasManager {
     });
 
     effect(() => {
-      Config.showPointText = this.sharedGraphicalTakeoffFacade.pointText();
+      this.sharedUserCompanySettingsApi.canvasSettings();
+      this.sharedGraphicalTakeoffFacade.isPointTextHidden();
 
       const objects = ActiveCanvas.canvas?.getObjects();
       if (objects?.length > 0) {
         this.bindObjectDecorations();
+        if (ActiveCanvas.activeSelectionGroupId) {
+          this.utilities.selectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
+        }
         ActiveCanvas.canvas.requestRenderAll();
       }
     });
@@ -233,8 +237,6 @@ export class CanvasManager {
     snapAngles: number[];
     detached: boolean;
     polarCountEnabled?: boolean;
-    showVerticalLengths?: Decoration['showVerticalLengths'];
-    showHorizontalLengths?: Decoration['showHorizontalLengths'];
     perimeterText: string;
     areaText: string;
     stickyNoteText: string;
@@ -270,8 +272,6 @@ export class CanvasManager {
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
-    this.decoration.showVerticalLengths = options.showVerticalLengths;
-    this.decoration.showHorizontalLengths = options.showHorizontalLengths;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
@@ -913,7 +913,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
   }
 
-  drawSearchResults(results: ResultsToDraw) {
+  drawSearchResultObjects(results: ResultsToDraw): any[] {
     const matches = results.matches;
 
     const style = results.style;
@@ -964,13 +964,24 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.requestRenderAll();
 
+    return resultsToSave;
+  }
+
+
+  drawSearchResults(results: ResultsToDraw): AnnotationGroup[] {
+    const resultsToSave = this.drawSearchResultObjects(results);
+    const groups = this.fabricAnnotationConverter.toAnnotationGroups(resultsToSave);
+
+    return groups;
+  }
+
+  drawAndSaveSearchResults(results: ResultsToDraw) {
+    const resultsToSave = this.drawSearchResultObjects(results);
     if (resultsToSave.length > 0) {
       this.annotationSaveProcessor.saveAnnotationObjects(resultsToSave, {
         actionType: ActionType.createGroup,
       });
     }
-
-    resultsToSave.length = 0;
   }
 
   drawReviewResults(results: ResultsToDraw) {

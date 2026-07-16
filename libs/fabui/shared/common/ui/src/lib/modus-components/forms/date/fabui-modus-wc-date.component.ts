@@ -10,8 +10,8 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IInputFeedbackProp, ModusSize, WeekStartDay } from '@trimble-oss/moduswebcomponents';
 import { ModusWcDate } from '@trimble-oss/moduswebcomponents-angular';
-import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
 import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
 
 type ModusDateFormat =
   | 'yyyy-mm-dd'
@@ -49,19 +49,14 @@ type ModusDateFormat =
   ],
   template: `
     @if (customLabel()) {
-      <fabui-modus-wc-label
-        [labelText]="customLabel()"
-        [forId]="inputId()"
-        [required]="required()"
-        [size]="size()"
-      />
+      <fabui-modus-wc-label [labelText]="customLabel()" [forId]="inputId()" [required]="required()" [size]="size()" />
     }
     <modus-wc-date
       [bordered]="bordered()"
       [customClass]="customClass()"
       [disabled]="isDisabled"
       [feedback]="feedback()"
-      [format]="format()"
+      [format]="resolvedFormat()"
       [inputId]="inputId()"
       [inputTabIndex]="inputTabIndex()"
       [label]="label()"
@@ -75,7 +70,7 @@ type ModusDateFormat =
       [value]="currentValue"
       [weekStartDay]="weekStartDay()"
       (inputChange)="onInputChange($event)"
-      (inputBlur)="onInputBlur()"
+      (inputBlur)="onInputBlur($event)"
     ></modus-wc-date>
     @if (customFeedback()) {
       <fabui-modus-wc-feedback
@@ -117,6 +112,9 @@ export class FabuiModusWcDate implements ControlValueAccessor {
   // ---- Internal state ----
   currentValue = '';
   isDisabled = false;
+  private pendingValue: string | null = null;
+  private pendingInputType: string | null = null;
+  private hasPendingInput = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
   private onChange: (value: string) => void = () => undefined;
@@ -126,6 +124,9 @@ export class FabuiModusWcDate implements ControlValueAccessor {
 
   writeValue(value: string | null): void {
     this.currentValue = value ?? '';
+    this.pendingValue = null;
+    this.pendingInputType = null;
+    this.hasPendingInput = false;
     this.cdr.markForCheck();
   }
 
@@ -146,13 +147,43 @@ export class FabuiModusWcDate implements ControlValueAccessor {
 
   onInputChange(event: CustomEvent<InputEvent> | Event): void {
     const value = extractIsoValue(event);
+    this.pendingValue = value;
+    this.pendingInputType = extractInputType(event);
+    this.hasPendingInput = true;
+  }
+
+  onInputBlur(_event?: FocusEvent | Event): void {
+    if (this.hasPendingInput) {
+      const pendingValue = this.pendingValue;
+      const shouldCommitEmpty = pendingValue === '' && isExplicitClear(this.pendingInputType);
+
+      if (pendingValue !== null && (pendingValue !== '' || shouldCommitEmpty)) {
+        this.commitValue(pendingValue);
+      }
+
+      this.pendingValue = null;
+      this.pendingInputType = null;
+      this.hasPendingInput = false;
+    }
+
+    this.onTouched();
+  }
+
+  private commitValue(value: string): void {
     this.currentValue = value;
     this.onChange(value);
     this.valueChange.emit(value);
+    this.cdr.markForCheck();
   }
 
-  onInputBlur(): void {
-    this.onTouched();
+  resolvedFormat(): ModusDateFormat {
+    const configuredFormat = this.format();
+    if (configuredFormat !== undefined) {
+      return configuredFormat;
+    }
+
+    const browserLanguage = typeof navigator !== 'undefined' ? navigator.language : undefined;
+    return browserLanguage === 'en-US' ? 'mm/dd/yyyy' : 'dd/mm/yyyy';
   }
 }
 
@@ -190,4 +221,22 @@ function extractIsoValue(event: CustomEvent<InputEvent> | Event): string {
   }
 
   return '';
+}
+
+function extractInputType(event: CustomEvent<InputEvent> | Event): string | null {
+  if (!(event instanceof CustomEvent)) {
+    return null;
+  }
+
+  const detail = event.detail as InputEvent | null | undefined;
+  if (!detail || typeof detail !== 'object') {
+    return null;
+  }
+
+  const inputType = (detail as { inputType?: unknown }).inputType;
+  return typeof inputType === 'string' ? inputType : null;
+}
+
+function isExplicitClear(inputType: string | null): boolean {
+  return typeof inputType === 'string' && inputType.startsWith('delete');
 }

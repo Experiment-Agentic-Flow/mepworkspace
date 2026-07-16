@@ -246,4 +246,16 @@ describe('PerformanceSettingsComponent', () => {
       });
     });
   });
+
+  describe('createFormObject()', () => {
+    it('should create cacheDuration as enabled when performanceLevel is Custom', () => {
+      component.performanceSettingsViewModel = {
+        ...perfData,
+        performanceLevel: 'Custom',
+      };
+      component.createFormObject();
+
+      expect(component.performanceSettingsForm.get('cacheDuration').enabled).toBe(true);
+    });
+  });
 });
