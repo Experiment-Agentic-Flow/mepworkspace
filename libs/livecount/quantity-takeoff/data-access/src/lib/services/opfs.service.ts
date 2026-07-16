@@ -91,7 +91,7 @@ export class OPFSService {
     const path = this.buildConnectFilePath(connectFileId, versionId);
     try {
       const fileHandle = await this.getConnectFileHandle(connectFileId, versionId, 'data.json', true);
-      return this.writeJsonToFile(fileHandle, data, `connect file ${path}`);
+      return this.writeToFile(fileHandle, data, `connect file ${path}`);
     } catch (err) {
       console.error(`Failed to save connect file data for ${path}:`, err);
       return false;
@@ -111,7 +111,7 @@ export class OPFSService {
     const path = this.buildConnectFilePath(connectFileId, versionId);
     try {
       const fileHandle = await this.getConnectFileHandle(connectFileId, versionId, 'data.json', true);
-      return this.writePreSerializedToFile(fileHandle, jsonString, `connect file ${path}`);
+      return this.writeToFile(fileHandle, jsonString, `connect file ${path}`);
     } catch (err) {
       console.error(`Failed to save pre-serialized connect file data for ${path}:`, err);
       return false;
@@ -333,14 +333,17 @@ export class OPFSService {
 
       // Only save if we actually removed something
       if (updatedItems.length !== initialLength) {
-        await this.writeJsonToFile(fileHandle, updatedItems, `items for estimate ${estimateId}`);
+        await this.writeToFile(fileHandle, updatedItems, `items for estimate ${estimateId}`);
         return true; // Items deleted successfully
       }
 
       console.warn(`No items found with IDs ${[...idsToDelete].join(', ')} in estimate ${estimateId}`);
       return false; // Items not found
     } catch (err) {
-      console.error(`Failed to delete items with IDs ${Array.isArray(itemIds) ? itemIds.join(', ') : itemIds} from estimate ${estimateId}:`, err);
+      console.error(
+        `Failed to delete items with IDs ${Array.isArray(itemIds) ? itemIds.join(', ') : itemIds} from estimate ${estimateId}:`,
+        err
+      );
       return false; // Operation failed
     }
   }
@@ -363,7 +366,7 @@ export class OPFSService {
       const fileHandle = await estimateSubDirHandle.getFileHandle('items.json', { create: true });
 
       // Use the common file writing helper (uncompressed for fast main-thread reads)
-      return await this.writeJsonToFile(fileHandle, items, `items for estimate ${estimateId}`, false);
+      return await this.writeToFile(fileHandle, items, `items for estimate ${estimateId}`);
     } catch (err) {
       console.error(`Failed to write items for estimate ${estimateId}:`, err);
       return false; // Operation failed
@@ -403,11 +406,11 @@ export class OPFSService {
       // Use the common file writing helper
       // Skip gzip for small groups (<50 elements) — compression overhead exceeds the storage savings
       const compress = elements.length >= 50;
-      return await this.writeJsonToFile(
+      return await this.writeToFile(
         fileHandle,
         elements,
         `elements for parent ${parentId} in estimate ${estimateId}`,
-        compress
+        { compress }
       );
     } catch (err) {
       console.error(`Failed to write elements data for parent ${parentId} in estimate ${estimateId}:`, err);
@@ -416,35 +419,59 @@ export class OPFSService {
   }
 
   /**
-   * Write JSON data to a file handle.
-   * Arrays are serialized in batches via streaming to avoid V8's ~512MB string limit.
-   * When compress is true, the output is gzip-compressed to reduce OPFS storage.
+   * Write data to an OPFS file, optionally gzip-compressed.
+   *
+   * - preSerialized = false (default): `data` is serialized to JSON.
+   *     Arrays stream element-by-element in batches (avoids V8's ~512MB string limit);
+   *     non-arrays are serialized with a single JSON.stringify.
+   * - preSerialized = true: `data` MUST already be a valid JSON string and is written
+   *     verbatim (no JSON.stringify) — used for snapshots captured before in-place mutation.
    *
    * @param fileHandle The file handle to write to
-   * @param data The data to write as JSON
+   * @param data Object/array to serialize, or a pre-serialized JSON string
    * @param errorContext Context information for error messages
-   * @param compress Whether to gzip-compress the output (default: true)
-   * @returns Promise<boolean> indicating whether the write operation was successful
+   * @param options.compress Whether to gzip-compress the output (default: true)
+   * @param options.preSerialized Whether `data` is already a JSON string (default: false)
+   * @returns Promise<boolean> indicating whether the write succeeded
    */
-  private async writeJsonToFile<T>(fileHandle: FileSystemFileHandle, data: T, errorContext: string, compress = true): Promise<boolean> {
+  private async writeToFile(
+    fileHandle: FileSystemFileHandle,
+    data: unknown,
+    errorContext: string,
+    { compress = true, preSerialized = false }: { compress?: boolean; preSerialized?: boolean } = {}
+  ): Promise<boolean> {
     try {
       const writableStream = await fileHandle.createWritable();
 
       try {
         const encoder = new TextEncoder();
 
-        // Stream JSON serialization to avoid V8's max string length limit.
-        // Arrays are serialized element-by-element in batches; non-arrays directly.
-        const readableStream = Array.isArray(data)
-          ? this.createArrayJsonStream(data, encoder)
-          : new ReadableStream({
-              start(controller) {
-                controller.enqueue(encoder.encode(JSON.stringify(data)));
-                controller.close();
-              },
-            });
+        // Decide how to build the source stream:
+        // - pre-serialized string → write verbatim
+        // - array → batched streaming serialization
+        // - other object → single JSON.stringify
+        let readableStream: ReadableStream<Uint8Array<ArrayBuffer>>;
+        if (preSerialized) {
+          const jsonString = data as string;
+          readableStream = new ReadableStream({
+            start(controller) {
+              controller.enqueue(encoder.encode(jsonString));
+              controller.close();
+            },
+          });
+        } else if (Array.isArray(data)) {
+          readableStream = this.createArrayJsonStream(data, encoder);
+        } else {
+          readableStream = new ReadableStream({
+            start(controller) {
+              controller.enqueue(encoder.encode(JSON.stringify(data)));
+              controller.close();
+            },
+          });
+        }
 
-        // Conditionally compress to reduce OPFS storage footprint
+        // Conditionally compress: small element groups (<50) skip gzip since the
+        // compression overhead exceeds the storage savings for tiny payloads.
         if (compress) {
           await readableStream.pipeThrough(new CompressionStream('gzip')).pipeTo(writableStream);
         } else {
@@ -454,55 +481,10 @@ export class OPFSService {
         return true;
       } catch (err) {
         console.error(`Error saving ${errorContext}:`, err);
-
-        // Attempt to close the stream if pipeTo didn't complete
         try {
           await writableStream.close();
         } catch {
           // Stream may already be closed by pipeTo on error
-        }
-
-        return false;
-      }
-    } catch (err) {
-      console.error(`Failed to write ${errorContext}:`, err);
-      return false;
-    }
-  }
-
-  /**
-   * Write a pre-serialized JSON string to a file, optionally gzip-compressed.
-   * Skips JSON.stringify entirely — the caller is responsible for providing valid JSON.
-   */
-  private async writePreSerializedToFile(
-    fileHandle: FileSystemFileHandle,
-    jsonString: string,
-    errorContext: string,
-    compress = true
-  ): Promise<boolean> {
-    try {
-      const writableStream = await fileHandle.createWritable();
-      try {
-        const encoder = new TextEncoder();
-        const readableStream = new ReadableStream({
-          start(controller) {
-            controller.enqueue(encoder.encode(jsonString));
-            controller.close();
-          },
-        });
-
-        if (compress) {
-          await readableStream.pipeThrough(new CompressionStream('gzip')).pipeTo(writableStream);
-        } else {
-          await readableStream.pipeTo(writableStream);
-        }
-        return true;
-      } catch (err) {
-        console.error(`Error saving ${errorContext}:`, err);
-        try {
-          await writableStream.close();
-        } catch {
-          // Stream may already be closed
         }
         return false;
       }
@@ -517,7 +499,7 @@ export class OPFSService {
    * Each pull serializes up to BATCH_SIZE elements individually, keeping string
    * allocations small and avoiding V8's ~512 MB string length limit.
    */
-  private createArrayJsonStream(data: unknown[], encoder: TextEncoder): ReadableStream<Uint8Array> {
+  private createArrayJsonStream(data: unknown[], encoder: TextEncoder): ReadableStream<Uint8Array<ArrayBuffer>> {
     let index = 0;
     const BATCH_SIZE = 500;
 
@@ -661,11 +643,7 @@ export class OPFSService {
       }
 
       // Write the updated records back to the file
-      return await this.writeJsonToFile(
-        fileHandle,
-        records,
-        `items in items.json for estimate ${estimateId}`
-      );
+      return await this.writeToFile(fileHandle, records, `items in items.json for estimate ${estimateId}`);
     } catch (err) {
       console.error(`Failed to replace items for estimate ${estimateId}:`, err);
       return false;
@@ -829,7 +807,7 @@ export class OPFSService {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
       const fileHandle = await estimateSubDirHandle.getFileHandle('metadata.json', { create: true });
 
-      return this.writeJsonToFile(fileHandle, metadata, `metadata for estimate ${estimateId}`, false);
+      return this.writeToFile(fileHandle, metadata, `metadata for estimate ${estimateId}`);
     } catch (err) {
       console.error(`Failed to save processing metadata for estimate ${estimateId}:`, err);
       return false;

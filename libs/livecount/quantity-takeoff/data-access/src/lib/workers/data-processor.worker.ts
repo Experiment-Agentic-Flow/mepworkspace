@@ -39,6 +39,35 @@ interface DataChecksums {
   modelChecksums: Record<string, string>;
 }
 
+
+/**
+ * Supporting data required for the reprocessing check and in-memory processing.
+ */
+interface SupportingData {
+  psetDefinitions: ConnectFilePsetDefinition[];
+  changeSetDetails: ChangeSetDetails[];
+  manualTakeoffData: ConnectFileItem[];
+  existingMetadata: ProcessingMetadata | null;
+}
+
+/**
+ * A raw model payload queued for deferred OPFS cache persistence.
+ */
+interface PendingCacheSave {
+  connectFileId: string;
+  connectVersionId: string;
+  rawJsonString: string;
+}
+
+/**
+ * Result of loading model data — the data keyed by version plus any downloads
+ * that still need to be written to the OPFS cache.
+ */
+interface ModelDataLoadResult {
+  connectFilesData: Record<string, ConnectFileItem[]>;
+  pendingCacheSaves: PendingCacheSave[];
+}
+
 // Initialize processor instance
 const connectFileProcessor = new ConnectFileProcessor();
 let isInitialized = false;
@@ -494,12 +523,12 @@ function groupChildItemsByParentId(childItems: ConnectFileItem[]): Record<string
  * Eliminates all main-thread I/O — the main thread only passes lightweight credentials.
  *
  * Flow:
- * 1. Fetch supporting data (psetDefs, changesets, manualTakeoff) from APIs using credentials
- * 2. Load existing metadata from OPFS for reprocessing check
- * 3. Compute checksums → skip if nothing changed
- * 4. Load cached model data from OPFS (or download if missing)
- * 5. Process everything in-memory
- * 6. Save results (items.json, elements/) + data.json cache + metadata.json to OPFS
+ * 1. Fetch supporting data (psetDefs, changesets, manualTakeoff) + existing metadata
+ * 2. Compute checksums → skip if nothing changed
+ * 3. Load cached model data from OPFS (or download if missing)
+ * 4. Process everything in-memory
+ * 5. Save results + metadata to OPFS
+ * 6. Fire-and-forget cache saves for freshly downloaded models
  *
  * @param request The request containing credentials, model metadata, and processing config
  * @param opfsService The OPFS service to use for file access
@@ -510,121 +539,26 @@ async function downloadAndProcessConnectFiles(
   opfsService: OPFSService
 ): Promise<boolean> {
   try {
-    const totalStart = performance.now();
-    const { modelsList, isMetricJob, estimateId, estimateIndustry, baseUrl, accessToken } = request;
-    const hasModels = modelsList?.length > 0;
-
-    // Build connect file versions for API calls and OPFS lookups
-    const connectFileVersions: ConnectFileVersion[] = hasModels
-      ? modelsList.map((model) => ({
-          connectFileId: model.activeVersion.connectFileId,
-          versionId: model.activeVersion.connectVersionId,
-        }))
-      : [];
+    const { modelsList, isMetricJob, estimateId, estimateIndustry } = request;
 
     // Step 1: Fetch supporting data from APIs + load metadata from OPFS — all in parallel
-    const authHeaders = { Authorization: `Bearer ${accessToken}` };
-    const fetchStart = performance.now();
+    const { psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata } =
+      await fetchSupportingData(request, opfsService);
 
-    const [psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata] = await Promise.all([
-      hasModels ? fetchJson<ConnectFilePsetDefinition[]>(buildPsetDefinitionsUrl(baseUrl, connectFileVersions), authHeaders) : Promise.resolve([]),
-      hasModels ? fetchJson<ChangeSetDetails[]>(`${baseUrl}/Changeset/${estimateId}`, authHeaders) : Promise.resolve([]),
-      fetchJson<ConnectFileItem[]>(`${baseUrl}/ManualTakeoff/${estimateId}`, authHeaders),
-      opfsService.loadProcessingMetadata(estimateId),
-    ]);
-
-    console.log(`[Worker Timing] Step 1 — API fetch + metadata load: ${((performance.now() - fetchStart) / 1000).toFixed(2)}s`);
-
-    // Step 2: Compute checksums and check if reprocessing is needed
-    const checksumStart = performance.now();
+    // Step 2: Skip reprocessing when nothing relevant has changed
     const currentChecksums = await calculateDataChecksumsInWorker(
       { psetDefinitions, changeSetDetails, manualTakeoffData },
       modelsList
     );
-
-    const needsReprocessing = shouldReprocessInWorker(existingMetadata, currentChecksums);
-    console.log(`[Worker Timing] Step 2 — Checksum computation: ${((performance.now() - checksumStart) / 1000).toFixed(2)}s (needsReprocessing=${needsReprocessing})`);
-
-    if (!needsReprocessing) {
-      console.log(`[Worker Timing] Total (skipped): ${((performance.now() - totalStart) / 1000).toFixed(2)}s`);
+    if (!shouldReprocessInWorker(existingMetadata, currentChecksums)) {
       return true; // Fast path — nothing changed
     }
 
-    // Step 3: Get model data — check OPFS cache first, download missing models
-    const modelLoadStart = performance.now();
-    const connectFilesData: Record<string, ConnectFileItem[]> = {};
-    const pendingCacheSaves: { connectFileId: string; connectVersionId: string; rawJsonString: string }[] = [];
-
-    await Promise.all(
-      modelsList.map(async (model) => {
-        const { connectFileId, connectVersionId, fileDownloadUrl } = model.activeVersion;
-        const modelTimingStart = performance.now();
-
-        // Try OPFS cache first (loadConnectFileData throws when the file doesn't exist)
-        try {
-          const cacheReadStart = performance.now();
-          const cachedData = await opfsService.loadConnectFileData(connectFileId, connectVersionId);
-          if (cachedData && cachedData.length > 0) {
-            connectFilesData[connectVersionId] = cachedData;
-            console.log(`[Worker Timing] Step 3 — Model ${connectFileId}: OPFS cache hit, read: ${((performance.now() - cacheReadStart) / 1000).toFixed(2)}s`);
-            return;
-          }
-        } catch {
-          // Cache miss — fall through to download
-        }
-
-        // Cache miss — download from Trimble File Service
-        if (!fileDownloadUrl) {
-          console.error(`No download URL for model ${connectFileId}`);
-          connectFilesData[connectVersionId] = [];
-          return;
-        }
-
-        try {
-          const fetchStart = performance.now();
-          const response = await fetch(fileDownloadUrl);
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status} downloading ${connectFileId}`);
-          }
-          const fetchDuration = (performance.now() - fetchStart) / 1000;
-
-          let modelData: ConnectFileItem[];
-          const contentType = response.headers.get('content-type') || '';
-          const isGzipped = contentType.includes('gzip') || fileDownloadUrl.endsWith('.gz');
-
-          const decompressStart = performance.now();
-          if (isGzipped && response.body) {
-            const decompressedStream = response.body.pipeThrough(new DecompressionStream('gzip'));
-            modelData = await new Response(decompressedStream).json();
-          } else {
-            modelData = await response.json();
-          }
-          const decompressDuration = (performance.now() - decompressStart) / 1000;
-
-          connectFilesData[connectVersionId] = modelData;
-
-          // Eagerly serialize raw data before processing can mutate the objects in place.
-          // Without this, the fire-and-forget save would serialize mutated objects
-          // (with PropertyDetail wrappers, renamed keys, etc.), producing much larger JSON.
-          const rawJsonString = JSON.stringify(modelData);
-
-          console.log(`[Worker Timing] Step 3 — Model ${connectFileId}: fetch: ${fetchDuration.toFixed(2)}s, decompress+parse: ${decompressDuration.toFixed(2)}s, total: ${((performance.now() - modelTimingStart) / 1000).toFixed(2)}s`);
-
-          // Defer cache save to after Step 5+6 to avoid OPFS write contention.
-          // Cache saves competing with result saves inflated Step 5+6 by 35–61% for large models.
-          pendingCacheSaves.push({ connectFileId, connectVersionId, rawJsonString });
-        } catch (error) {
-          console.error(`Failed to download model ${connectFileId}:`, error);
-          connectFilesData[connectVersionId] = [];
-        }
-      })
-    );
-
-    console.log(`[Worker Timing] Step 3 — Model data load/download (${modelsList.length} models): ${((performance.now() - modelLoadStart) / 1000).toFixed(2)}s`);
+    // Step 3: Get model data — OPFS cache first, download the missing ones
+    const { connectFilesData, pendingCacheSaves } = await loadOrDownloadModelData(modelsList, opfsService);
 
     // Step 4: Process everything in-memory
-    const processingStart = performance.now();
-    const dataProcessingRequest: ConnectFileDataProcessingRequest = {
+    const processedData = processConnectFileDataForModels({
       modelsList,
       isMetricJob,
       estimateId,
@@ -633,44 +567,215 @@ async function downloadAndProcessConnectFiles(
       psetDefinitions,
       changeSetDetails,
       manualTakeoffData,
-    };
+    });
 
-    const processedData = processConnectFileDataForModels(dataProcessingRequest);
-    console.log(`[Worker Timing] Step 4 — Processing: ${((performance.now() - processingStart) / 1000).toFixed(2)}s`);
-
-    // Step 5: Save results to OPFS
-    const saveStart = performance.now();
-    const saveSuccess = await saveProcessedData(estimateId, processedData, opfsService);
-    if (!saveSuccess) {
+    // Step 5: Persist results and reprocessing metadata
+    const saved = await saveResultsAndMetadata(estimateId, processedData, currentChecksums, opfsService);
+    if (!saved) {
       return false;
     }
 
-    // Step 6: Save metadata for future reprocessing checks
-    const newMetadata: ProcessingMetadata = {
-      lastProcessedTimestamp: Date.now(),
-      changeSetChecksum: currentChecksums.changeSetChecksum,
-      manualTakeoffChecksum: currentChecksums.manualTakeoffChecksum,
-      modelChecksums: currentChecksums.modelChecksums,
-    };
-    await opfsService.saveProcessingMetadata(estimateId, newMetadata);
-    console.log(`[Worker Timing] Step 5+6 — OPFS save (results + metadata): ${((performance.now() - saveStart) / 1000).toFixed(2)}s`);
-    console.log(`[Worker Timing] Total: ${((performance.now() - totalStart) / 1000).toFixed(2)}s`);
-
-    // Step 7: Fire-and-forget deferred cache saves — runs after results are saved
-    // to avoid OPFS write contention between cache saves and result saves.
-    for (const { connectFileId, connectVersionId, rawJsonString } of pendingCacheSaves) {
-      const cacheSaveStart = performance.now();
-      opfsService.savePreSerializedConnectFileData(connectFileId, connectVersionId, rawJsonString).then(() => {
-        console.log(`[Worker Timing] Step 7 — Model ${connectFileId}: OPFS cache save: ${((performance.now() - cacheSaveStart) / 1000).toFixed(2)}s`);
-      }).catch((err) =>
-        console.warn(`Background cache save failed for ${connectFileId}:`, err)
-      );
-    }
+    // Step 6: Fire-and-forget cache saves — run after results are saved to avoid
+    // OPFS write contention between cache saves and result saves.
+    flushDeferredCacheSaves(pendingCacheSaves, opfsService);
 
     return true;
   } catch (error) {
     console.error('Error in downloadAndProcessConnectFiles:', error);
     return false;
+  }
+}
+
+/**
+ * Fetches PSet definitions, changesets, and manual takeoff data from the APIs while
+ * loading existing OPFS metadata — all in parallel. Model-scoped API calls are skipped
+ * when the estimate has no models.
+ *
+ * @param request The request containing credentials and model metadata
+ * @param opfsService The OPFS service used to load existing processing metadata
+ * @returns The supporting data and existing metadata needed for the reprocessing check
+ */
+async function fetchSupportingData(
+  request: DownloadAndProcessConnectFileDataRequest,
+  opfsService: OPFSService
+): Promise<SupportingData> {
+  const { modelsList, estimateId, baseUrl, accessToken } = request;
+  const hasModels = modelsList?.length > 0;
+  const authHeaders = { Authorization: `Bearer ${accessToken}` };
+
+  const connectFileVersions: ConnectFileVersion[] = hasModels
+    ? modelsList.map((model) => ({
+        connectFileId: model.activeVersion.connectFileId,
+        versionId: model.activeVersion.connectVersionId,
+      }))
+    : [];
+
+  const [psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata] = await Promise.all([
+    hasModels
+      ? fetchJson<ConnectFilePsetDefinition[]>(buildPsetDefinitionsUrl(baseUrl, connectFileVersions), authHeaders)
+      : Promise.resolve([]),
+    hasModels ? fetchJson<ChangeSetDetails[]>(`${baseUrl}/Changeset/${estimateId}`, authHeaders) : Promise.resolve([]),
+    fetchJson<ConnectFileItem[]>(`${baseUrl}/ManualTakeoff/${estimateId}`, authHeaders),
+    opfsService.loadProcessingMetadata(estimateId),
+  ]);
+
+  return { psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata };
+}
+
+/**
+ * Loads each model's data, preferring the OPFS cache and downloading only the misses.
+ * Freshly downloaded models are queued as pending cache saves so callers can persist
+ * them after the main results are written.
+ *
+ * @param modelsList The models to load data for
+ * @param opfsService The OPFS service used for cache reads
+ * @returns The model data keyed by version and the downloads pending cache persistence
+ */
+async function loadOrDownloadModelData(
+  modelsList: Model3D[],
+  opfsService: OPFSService
+): Promise<ModelDataLoadResult> {
+  const connectFilesData: Record<string, ConnectFileItem[]> = {};
+  const pendingCacheSaves: PendingCacheSave[] = [];
+
+  await Promise.all(
+    modelsList.map(async (model) => {
+      const { connectFileId, connectVersionId, fileDownloadUrl } = model.activeVersion;
+
+      const cachedData = await loadModelFromCache(connectFileId, connectVersionId, opfsService);
+      if (cachedData) {
+        connectFilesData[connectVersionId] = cachedData;
+        return;
+      }
+
+      const downloaded = await downloadModelFile(connectFileId, fileDownloadUrl);
+      connectFilesData[connectVersionId] = downloaded?.modelData ?? [];
+      if (downloaded) {
+        pendingCacheSaves.push({ connectFileId, connectVersionId, rawJsonString: downloaded.rawJsonString });
+      }
+    })
+  );
+
+  return { connectFilesData, pendingCacheSaves };
+}
+
+/**
+ * Reads a model's data from the OPFS cache. `loadConnectFileData` throws when the file
+ * doesn't exist, which is treated as a cache miss.
+ *
+ * @param connectFileId The connect file ID
+ * @param connectVersionId The connect version ID
+ * @param opfsService The OPFS service used for the cache read
+ * @returns The cached items, or null on a cache miss / empty cache
+ */
+async function loadModelFromCache(
+  connectFileId: string,
+  connectVersionId: string,
+  opfsService: OPFSService
+): Promise<ConnectFileItem[] | null> {
+  try {
+    const cachedData = await opfsService.loadConnectFileData(connectFileId, connectVersionId);
+    return cachedData?.length ? cachedData : null;
+  } catch {
+    return null; // Cache miss — fall through to download
+  }
+}
+
+/**
+ * Downloads a model from the Trimble File Service and eagerly serializes the raw payload.
+ * The raw JSON is captured before processing can mutate the objects in place — otherwise a
+ * later cache save would serialize mutated objects (PropertyDetail wrappers, renamed keys,
+ * etc.), producing much larger JSON.
+ *
+ * @param connectFileId The connect file ID (used for logging)
+ * @param fileDownloadUrl The download URL from the model's active version
+ * @returns The parsed model data and its raw JSON string, or null on failure / missing URL
+ */
+async function downloadModelFile(
+  connectFileId: string,
+  fileDownloadUrl?: string
+): Promise<{ modelData: ConnectFileItem[]; rawJsonString: string } | null> {
+  if (!fileDownloadUrl) {
+    console.error(`No download URL for model ${connectFileId}`);
+    return null;
+  }
+
+  try {
+    const response = await fetch(fileDownloadUrl);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} downloading ${connectFileId}`);
+    }
+
+    const modelData = await parseModelResponse(response, fileDownloadUrl);
+    const rawJsonString = JSON.stringify(modelData);
+    return { modelData, rawJsonString };
+  } catch (error) {
+    console.error(`Failed to download model ${connectFileId}:`, error);
+    return null;
+  }
+}
+
+/**
+ * Parses a model download response, transparently decompressing gzip payloads.
+ *
+ * @param response The fetch response to parse
+ * @param fileDownloadUrl The download URL, used to detect a `.gz` extension
+ * @returns The parsed connect file items
+ */
+async function parseModelResponse(response: Response, fileDownloadUrl: string): Promise<ConnectFileItem[]> {
+  const contentType = response.headers.get('content-type') || '';
+  const isGzipped = contentType.includes('gzip') || fileDownloadUrl.endsWith('.gz');
+
+  if (isGzipped && response.body) {
+    const decompressedStream = response.body.pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(decompressedStream).json();
+  }
+  return await response.json();
+}
+
+/**
+ * Saves the processed results to OPFS and, on success, writes the metadata used for
+ * future reprocessing checks.
+ *
+ * @param estimateId The estimate ID to save data for
+ * @param processedData The processed, segregated connect file items
+ * @param checksums The current data checksums to persist in metadata
+ * @param opfsService The OPFS service used for writes
+ * @returns True when both results and metadata were saved successfully
+ */
+async function saveResultsAndMetadata(
+  estimateId: string,
+  processedData: SegregatedConnectFileItems,
+  checksums: DataChecksums,
+  opfsService: OPFSService
+): Promise<boolean> {
+  const saveSuccess = await saveProcessedData(estimateId, processedData, opfsService);
+  if (!saveSuccess) {
+    return false;
+  }
+
+  const newMetadata: ProcessingMetadata = {
+    lastProcessedTimestamp: Date.now(),
+    changeSetChecksum: checksums.changeSetChecksum,
+    manualTakeoffChecksum: checksums.manualTakeoffChecksum,
+    modelChecksums: checksums.modelChecksums,
+  };
+  await opfsService.saveProcessingMetadata(estimateId, newMetadata);
+  return true;
+}
+
+/**
+ * Persists queued model downloads to the OPFS cache without awaiting completion, so the
+ * main flow can return immediately while writes finish in the background.
+ *
+ * @param pendingCacheSaves The pre-serialized model payloads to persist
+ * @param opfsService The OPFS service used for the cache writes
+ */
+function flushDeferredCacheSaves(pendingCacheSaves: PendingCacheSave[], opfsService: OPFSService): void {
+  for (const { connectFileId, connectVersionId, rawJsonString } of pendingCacheSaves) {
+    opfsService
+      .savePreSerializedConnectFileData(connectFileId, connectVersionId, rawJsonString)
+      .catch((err) => console.warn(`Background cache save failed for ${connectFileId}:`, err));
   }
 }
 
