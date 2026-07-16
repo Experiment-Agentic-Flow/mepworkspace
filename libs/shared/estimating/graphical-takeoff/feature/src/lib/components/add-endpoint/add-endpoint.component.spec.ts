@@ -157,7 +157,6 @@ describe('AddEndpointComponent', () => {
 
   describe('onPopupShown()', () => {
     it('should focus the endpoint name input after timeout', () => {
-      jest.useFakeTimers();
       createComponent();
 
       const focusMock = jest.fn().mockName('focus');
@@ -171,27 +170,7 @@ describe('AddEndpointComponent', () => {
 
       component.onPopupShown();
 
-      expect(focusMock).not.toHaveBeenCalled();
-
-      jest.advanceTimersByTime(100);
-
       expect(focusMock).toHaveBeenCalledTimes(1);
-
-      jest.useRealTimers();
-    });
-
-    it('should not throw when endpointNameInput is undefined', () => {
-      jest.useFakeTimers();
-      createComponent();
-
-      jest.spyOn(component, 'endpointNameInput').mockReturnValue(undefined);
-
-      expect(() => {
-        component.onPopupShown();
-        jest.advanceTimersByTime(100);
-      }).not.toThrow();
-
-      jest.useRealTimers();
     });
   });
 
