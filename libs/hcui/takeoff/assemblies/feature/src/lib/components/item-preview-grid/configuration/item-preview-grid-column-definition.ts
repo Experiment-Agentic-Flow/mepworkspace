@@ -9,16 +9,15 @@ import { TranslocoService } from '@jsverse/transloco';
 export class ItemPreviewGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  colorIndicator = createColumnOptions({
-    alignment: 'center',
+  stepLabel = createColumnOptions({
     allowEditing: false,
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    dataField: 'assemblyCategory',
-    caption: '',
-    width: 1,
-    cellTemplate: 'defaultCell',
+    allowGrouping: true,
+    dataField: 'stepLabel',
+    groupIndex: 0,
+    visible: false,
   });
 
   description = createColumnOptions({
