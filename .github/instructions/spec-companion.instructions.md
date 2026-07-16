@@ -37,7 +37,9 @@ Do **not** require a companion spec for:
 - Type-only files: interfaces, types, enums, tokens, and constants with no behavior
 - Generated files (e.g. `*.generated.ts`) and environment files
 
-If a change is purely a rename, comment, or formatting edit with no behavior change, updating the spec is not required.
+If a change is purely a comment, formatting, or local-variable rename with no behavior change, no new test cases are required.
+
+**Renaming a class or its file is not exempt.** The spec is co-located by filename, so a rename requires you to rename the `*.spec.ts` alongside it (`foo.service.ts` → `foo.service.spec.ts`), and update the `describe(...)` title and import paths to match. No new coverage is needed, but the spec must move and be kept consistent.
 
 ## Definition of Done
 
