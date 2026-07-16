@@ -88,9 +88,11 @@ Classify and prioritize issues:
 
 **Priority Levels**:
 - 🔴 **Critical**: Build failures, test failures, security vulnerabilities
-- 🟠 **High**: Architectural violations, forbidden imports, memory leaks
-- 🟡 **Medium**: Code style, complexity issues, missing tests
+- 🟠 **High**: Architectural violations, forbidden imports, memory leaks, **new production class/component/service with no companion `*.spec.ts`**
+- 🟡 **Medium**: Code style, complexity issues, coverage gaps on existing specs
 - 🟢 **Low**: Nitpicks, suggestions, documentation improvements
+
+> **Missing-spec classification**: A **new** exported class/component/service/effect/reducer/facade added in the PR with **no** co-located `*.spec.ts` is a 🟠 **High** issue — it is never demoted to Medium and is not skipped by `--priority=high` or `--priority=critical`. A *coverage gap* on a class that already has a spec remains 🟡 Medium.
 
 **Issue Categories**:
 - **Build Errors**: Compilation failures, missing dependencies
@@ -101,7 +103,7 @@ Classify and prioritize issues:
 - **Angular Patterns**: Non-standalone components, old control flow, missing signals
 - **Performance**: Missing track by, unoptimized subscriptions, memory leaks
 - **Code Quality**: High complexity, deep nesting (>4 levels), missing readonly
-- **Testing**: Missing unit tests, inadequate coverage
+- **Testing**: Missing companion specs for new classes (High), inadequate coverage on existing specs (Medium)
 
 ### 3. Apply Fixes
 
@@ -160,6 +162,16 @@ const API_KEY = environment.apiKey; // set via build-time environment files
 ```
 
 #### 3.2 High Priority Fixes
+
+**Missing Companion Specs** (new class without a `*.spec.ts`):
+- For every new exported class/component/service/effect/reducer/facade in the PR diff, verify a co-located `*.spec.ts` exists and covers it.
+- If missing, generate it via the Unit Test Generator (`.github/agents/unit-test-generator.agent.md`), following `.github/skills/unit-testing/SKILL.md`, and confirm 100% coverage on the affected project.
+- This item is fixed whenever section 3.2 runs (i.e. `--priority=high` and lower) — it is not gated behind the Medium tier.
+
+```bash
+# Confirm the new class is covered after generating its spec
+npx nx test <affected-project> --coverage --watch=false
+```
 
 **Nx Boundary Violations**:
 - Identify forbidden imports using `nx_project_details`
