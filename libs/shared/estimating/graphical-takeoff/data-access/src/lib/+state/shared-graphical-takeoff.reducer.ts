@@ -25,6 +25,7 @@ export interface SharedGraphicalTakeoffState {
   isCanvasViewportSet: boolean;
   loadedAnnotationGroups: AnnotationGroup[];
   areAnnotationsHidden: boolean;
+  isPointTextHidden: boolean;
   takeoffInProgress: TakeoffInProgress;
   multiPageRunInfo: MultiPageRunInfo;
   mergeMode: boolean;
@@ -48,6 +49,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   isCanvasViewportSet: false,
   loadedAnnotationGroups: [],
   areAnnotationsHidden: false,
+  isPointTextHidden: false,
   takeoffInProgress: null,
   multiPageRunInfo: null,
   mergeMode: false,
@@ -154,6 +156,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleAnnotations, (state) => {
     return { ...state, areAnnotationsHidden: !state.areAnnotationsHidden };
+  }),
+  on(SharedGraphicalTakeoffActions.togglePointText, (state) => {
+    return { ...state, isPointTextHidden: !state.isPointTextHidden };
   }),
   on(SharedGraphicalTakeoffActions.setTakeoffInProgress, (state, action) => {
     return { ...state, takeoffInProgress: action.takeoffInProgress };
