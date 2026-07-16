@@ -50,6 +50,7 @@ import {
   toggleListingResults,
   updateCountsSuccess,
   updateSelectedMatches,
+  saveStyleAndLayerId,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -75,6 +76,12 @@ export interface AutocountState {
   doneAIDetections: AIDetectionStatus[];
   AISymbols: AISymbol[];
   AISymbolCategories: PatternSymbolCategory[];
+  reviewDrafts: Record<string, ReviewStyleAndLayerDraft>;
+}
+
+export interface ReviewStyleAndLayerDraft {
+  styleId: string | null;
+  layerId: string | null;
 }
 
 export interface AutocountPartialState {
@@ -102,10 +109,21 @@ export const initialState: AutocountState = {
   doneAIDetections: [],
   AISymbols: [],
   AISymbolCategories: [],
+  reviewDrafts: {},
 };
 
 const reducer = createReducer(
   initialState,
+  on(saveStyleAndLayerId, (state, { searchId, styleId, layerId }) => ({
+    ...state,
+    reviewDrafts: {
+      ...state.reviewDrafts,
+      [searchId]: {
+        styleId,
+        layerId,
+      },
+    },
+  })),
   on(toggleListingResults, (state) => {
     state = {
       ...state,
@@ -117,7 +135,11 @@ const reducer = createReducer(
     return state;
   }),
   on(resetContext, (state) => {
-    return { ...state, activeContext: { type: AutocountContextType.None } };
+    return {
+      ...state,
+      activeContext: { type: AutocountContextType.None },
+      reviewDrafts: {},
+    };
   }),
   on(closeContext, (state) => {
     switch (state.activeContext.type) {
@@ -197,6 +219,7 @@ const reducer = createReducer(
         activeDrawingSearches: [],
         selectedSearchId: null,
         selectedMatches: [],
+        reviewDrafts: {},
       };
 
       if (state.activeContext.type === AutocountContextType.NotifyingAutomatedFound) {

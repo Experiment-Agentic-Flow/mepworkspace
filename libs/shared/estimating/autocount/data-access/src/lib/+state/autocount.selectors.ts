@@ -12,6 +12,15 @@ export const getActiveDrawingUrl = createSelector(getAutocountState, (state) => 
 
 export const getSelectedSearchId = createSelector(getAutocountState, (state) => state.selectedSearchId);
 
+export const getStyleAndLayerIdDraft = createSelector(getAutocountState, (state) => {
+  const selectedSearchId = state.selectedSearchId;
+  if (!selectedSearchId) {
+    return { styleId: null, layerId: null };
+  }
+
+  return state.reviewDrafts[selectedSearchId] ?? { styleId: null, layerId: null };
+});
+
 export const isTranslationLoaded = createSelector(getAutocountState, (state) => state.isTranslationLoaded);
 
 export const getSelectedSearch = createSelector(
