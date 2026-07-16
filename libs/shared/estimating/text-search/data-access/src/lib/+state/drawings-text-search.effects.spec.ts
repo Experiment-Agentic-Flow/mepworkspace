@@ -89,11 +89,8 @@ describe('DrawingsTextSearchEffects', () => {
       expect(effects.searchDrawing$).toBeObservable(expected);
     });
 
-    it('should dispatch triggerTextScanning when DRAWING_TEXT_NOT_SCANNED error occurs', () => {
-      const notScannedError = {
-        status: 204,
-        error: { errorCode: 'DRAWING_TEXT_NOT_INDEXED', message: 'Drawing text has not been scanned yet.' },
-      };
+    it('should trigger scanning when service reports TEXT_SCAN_NOT_SCANNED', () => {
+      const notScannedError = { textScanStatus: 'TEXT_SCAN_NOT_SCANNED', httpStatus: 404, message: 'not scanned', cause: {} };
       drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => notScannedError));
 
       actions$ = hot('-a', {
@@ -107,16 +104,79 @@ describe('DrawingsTextSearchEffects', () => {
       expect(effects.searchDrawing$).toBeObservable(expected);
     });
 
-    it('should dispatch triggerTextScanning when 204 status error occurs', () => {
-      const notScannedError = { status: 204 };
-      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => notScannedError));
+    it('should retry search when service reports TEXT_SCAN_IN_PROGRESS', () => {
+      jest.useFakeTimers();
+      const drawingId = 'd1';
+      const fileKey = 'key1';
+      const query = 'test';
+      let emittedAction: unknown = null;
+      const inProgressError = { textScanStatus: 'TEXT_SCAN_IN_PROGRESS', httpStatus: 404, message: 'in progress', cause: {} };
+
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => inProgressError));
+      actions$ = of(TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 1 }));
+
+      effects.searchDrawing$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      jest.advanceTimersByTime(15000);
+
+      expect(emittedAction).toEqual(
+        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 2, isPostScanning: false })
+      );
+      jest.useRealTimers();
+    });
+
+    it('should fail with timeout when TEXT_SCAN_IN_PROGRESS persists at max retries', () => {
+      const inProgressError = { textScanStatus: 'TEXT_SCAN_IN_PROGRESS', httpStatus: 404, message: 'in progress', cause: {} };
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => inProgressError));
+
+      actions$ = hot('-a', {
+        a: TextSearchActions.searchDrawing({
+          drawingId: 'd1',
+          fileKey: 'key1',
+          query: 'test',
+          retryCount: 12,
+          isPostScanning: true,
+        }),
+      });
+
+      const expected = cold('-b', {
+        b: TextSearchActions.searchDrawingFailure({
+          error: new Error('OCR scanning timed out. Please try again later.'),
+        }),
+      });
+
+      expect(effects.searchDrawing$).toBeObservable(expected);
+    });
+
+    it('should fail search when service reports TEXT_SCAN_FAILED', () => {
+      const failedError = { textScanStatus: 'TEXT_SCAN_FAILED', httpStatus: 404, message: 'failed', cause: {} };
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => failedError));
 
       actions$ = hot('-a', {
         a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }),
       });
 
       const expected = cold('-b', {
-        b: TextSearchActions.triggerTextScanning({ drawingId: 'd1', fileKey: 'key1', pdfPath: undefined, query: 'test' }),
+        b: TextSearchActions.searchDrawingFailure({
+          error: new Error('Text scanning failed for this drawing. Trigger scanning and try again.'),
+        }),
+      });
+
+      expect(effects.searchDrawing$).toBeObservable(expected);
+    });
+
+    it('should dispatch failure when service reports an UNKNOWN textScanStatus', () => {
+      const unknownError = { textScanStatus: 'UNKNOWN', httpStatus: 400, message: 'validation error', cause: {} };
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => unknownError));
+
+      actions$ = hot('-a', {
+        a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }),
+      });
+
+      const expected = cold('-b', {
+        b: TextSearchActions.searchDrawingFailure({ error: unknownError }),
       });
 
       expect(effects.searchDrawing$).toBeObservable(expected);
@@ -144,126 +204,6 @@ describe('DrawingsTextSearchEffects', () => {
       jest.useRealTimers();
     });
 
-    it('should fail with timeout when TEXT_NOT_READY persists at max retries', () => {
-      const textNotReadyError = {
-        status: 202,
-        error: { errorCode: 'TEXT_NOT_READY', message: 'Text scanning is in progress.' },
-      };
-
-      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => textNotReadyError));
-
-      actions$ = hot('-a', {
-        a: TextSearchActions.searchDrawing({
-          drawingId: 'd1',
-          fileKey: 'key1',
-          query: 'test',
-          retryCount: 12,
-          isPostScanning: true,
-        }),
-      });
-
-      const expected = cold('-b', {
-        b: TextSearchActions.searchDrawingFailure({
-          error: new Error('OCR scanning timed out. Please try again later.'),
-        }),
-      });
-
-      expect(effects.searchDrawing$).toBeObservable(expected);
-    });
-
-    it('should retry search after delay when TEXT_NOT_READY error occurs before max retries', () => {
-      jest.useFakeTimers();
-      const drawingId = 'd1';
-      const fileKey = 'key1';
-      const query = 'test';
-      let emittedAction: unknown = null;
-      const textNotReadyError = {
-        status: 202,
-        error: { errorCode: 'TEXT_NOT_READY', message: 'Text scanning is in progress.' },
-      };
-
-      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => textNotReadyError));
-      actions$ = of(TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 2, isPostScanning: false }));
-
-      effects.searchDrawing$.subscribe((action) => {
-        emittedAction = action;
-      });
-
-      jest.advanceTimersByTime(15000);
-
-      expect(emittedAction).toEqual(
-        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 3, isPostScanning: false })
-      );
-      jest.useRealTimers();
-    });
-
-    it('should treat 202 status without structured code as text-not-ready and retry', () => {
-      jest.useFakeTimers();
-      const drawingId = 'd1';
-      const fileKey = 'key1';
-      const query = 'test';
-      let emittedAction: unknown = null;
-      const statusOnlyError = { status: 202 };
-
-      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => statusOnlyError));
-      actions$ = of(TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 0 }));
-
-      effects.searchDrawing$.subscribe((action) => {
-        emittedAction = action;
-      });
-
-      jest.advanceTimersByTime(15000);
-
-      expect(emittedAction).toEqual(
-        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 1, isPostScanning: false })
-      );
-      jest.useRealTimers();
-    });
-
-    it('should treat text-not-ready message as text-not-ready and retry', () => {
-      jest.useFakeTimers();
-      const drawingId = 'd1';
-      const fileKey = 'key1';
-      const query = 'test';
-      let emittedAction: unknown = null;
-      const messageOnlyError = {
-        error: { message: 'Backend says still processing OCR' },
-      };
-
-      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => messageOnlyError));
-      actions$ = of(TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 1 }));
-
-      effects.searchDrawing$.subscribe((action) => {
-        emittedAction = action;
-      });
-
-      jest.advanceTimersByTime(15000);
-
-      expect(emittedAction).toEqual(
-        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 2, isPostScanning: false })
-      );
-      jest.useRealTimers();
-    });
-
-    it('should trigger scanning when backend message indicates drawing is not scanned', () => {
-      const notScannedByMessageError = {
-        error: { message: 'Drawing is not scanned yet' },
-        status: 'not-a-number',
-      };
-
-      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => notScannedByMessageError));
-
-      actions$ = hot('-a', {
-        a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }),
-      });
-
-      const expected = cold('-b', {
-        b: TextSearchActions.triggerTextScanning({ drawingId: 'd1', fileKey: 'key1', pdfPath: undefined, query: 'test' }),
-      });
-
-      expect(effects.searchDrawing$).toBeObservable(expected);
-    });
-
     it('should dispatch failure for non-object errors', () => {
       const primitiveError = 'boom';
       drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => primitiveError));
@@ -277,21 +217,6 @@ describe('DrawingsTextSearchEffects', () => {
       });
 
       expect(effects.searchDrawing$).toBeObservable(expected);
-    });
-
-    it('should dispatch failure for non-numeric status errors without scanned/not-ready message', () => {
-      const notNumericStatusError = { status: 'abc', error: { message: '' } };
-      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => notNumericStatusError));
-
-      actions$ = hot('-a', {
-        a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }),
-      });
-
-      const expectedNonNumeric = cold('-b', {
-        b: TextSearchActions.searchDrawingFailure({ error: notNumericStatusError }),
-      });
-
-      expect(effects.searchDrawing$).toBeObservable(expectedNonNumeric);
     });
   });
 

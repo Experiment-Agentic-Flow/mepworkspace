@@ -54,30 +54,89 @@ describe('DrawingTextSearchService', () => {
 			req.flush([]);
 		});
 
-		it('should throw DRAWING_TEXT_NOT_INDEXED error when 204 response is received', (done) => {
+		it('should emit a TEXT_SCAN_NOT_SCANNED textScanStatus error when 404 response indicates the drawing has not been scanned', (done) => {
 			service.searchDrawing('drawing-file-key', 'pipe').subscribe({
 				error: (error) => {
-					expect(error.status).toBe(204);
-					expect(error.error.errorCode).toBe('DRAWING_TEXT_NOT_INDEXED');
+					expect(error.textScanStatus).toBe('TEXT_SCAN_NOT_SCANNED');
+					expect(error.httpStatus).toBe(404);
 					done();
 				},
 			});
 
 			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/bounding-boxes?fileKey=drawing-file-key&query=pipe`);
-			req.flush(null, { status: 204, statusText: 'No Content' });
+			req.flush(
+				{ title: 'No text lines exist for the specified files.', textScanStatus: 'TEXT_SCAN_NOT_SCANNED' },
+				{ status: 404, statusText: 'Not Found' }
+			);
 		});
 
-		it('should throw TEXT_NOT_READY error when 202 response is received', (done) => {
+		it('should emit a TEXT_SCAN_IN_PROGRESS textScanStatus error when 404 response indicates the scan is in progress', (done) => {
 			service.searchDrawing('drawing-file-key', 'pipe').subscribe({
 				error: (error) => {
-					expect(error.status).toBe(202);
-					expect(error.error.errorCode).toBe('TEXT_NOT_READY');
+					expect(error.textScanStatus).toBe('TEXT_SCAN_IN_PROGRESS');
 					done();
 				},
 			});
 
 			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/bounding-boxes?fileKey=drawing-file-key&query=pipe`);
-			req.flush(null, { status: 202, statusText: 'Accepted' });
+			req.flush({ textScanStatus: 'TEXT_SCAN_IN_PROGRESS' }, { status: 404, statusText: 'Not Found' });
+		});
+
+		it('should emit a TEXT_SCAN_FAILED textScanStatus error when 404 response indicates the scan failed', (done) => {
+			service.searchDrawing('drawing-file-key', 'pipe').subscribe({
+				error: (error) => {
+					expect(error.textScanStatus).toBe('TEXT_SCAN_FAILED');
+					done();
+				},
+			});
+
+			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/bounding-boxes?fileKey=drawing-file-key&query=pipe`);
+			req.flush({ textScanStatus: 'TEXT_SCAN_FAILED' }, { status: 404, statusText: 'Not Found' });
+		});
+
+		it('should use the detail/title from the ProblemDetails body as the error message', (done) => {
+			service.searchDrawing('drawing-file-key', 'pipe').subscribe({
+				error: (error) => {
+					expect(error.message).toBe('Text scan never completed succesfully. See "textScanStatus".');
+					done();
+				},
+			});
+
+			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/bounding-boxes?fileKey=drawing-file-key&query=pipe`);
+			req.flush(
+				{
+					title: 'No text lines exist for the specified files.',
+					detail: 'Text scan never completed succesfully. See "textScanStatus".',
+					textScanStatus: 'TEXT_SCAN_NOT_SCANNED',
+				},
+				{ status: 404, statusText: 'Not Found' }
+			);
+		});
+
+		it('should emit an UNKNOWN textScanStatus error for validation errors (e.g. missing fileKey/query)', (done) => {
+			service.searchDrawing('drawing-file-key', 'pipe').subscribe({
+				error: (error) => {
+					expect(error.textScanStatus).toBe('UNKNOWN');
+					expect(error.httpStatus).toBe(400);
+					done();
+				},
+			});
+
+			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/bounding-boxes?fileKey=drawing-file-key&query=pipe`);
+			req.flush({ title: 'FileKey should not be empty.' }, { status: 400, statusText: 'Bad Request' });
+		});
+
+		it('should use a default message when the error body has no detail or title', (done) => {
+			service.searchDrawing('drawing-file-key', 'pipe').subscribe({
+				error: (error) => {
+					expect(error.message).toBe('OCR search failed.');
+					expect(error.httpStatus).toBe(401);
+					done();
+				},
+			});
+
+			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/bounding-boxes?fileKey=drawing-file-key&query=pipe`);
+			req.flush(null, { status: 401, statusText: 'Unauthorized' });
 		});
 	});
 
@@ -102,7 +161,7 @@ describe('DrawingTextSearchService', () => {
 				done();
 			});
 
-			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/extraction`);
+			const req = httpTestingController.expectOne(`${patternBaseUri}/text-scan-jobs`);
 			expect(req.request.method).toBe('POST');
 			expect(req.request.body).toEqual({
 				EstimateId: 'estimate-id',
@@ -121,7 +180,7 @@ describe('DrawingTextSearchService', () => {
 				done();
 			});
 
-			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/extraction`);
+			const req = httpTestingController.expectOne(`${patternBaseUri}/text-scan-jobs`);
 			expect(req.request.body.Drawings[0].PdfPath).toBe('');
 			req.flush(null, { status: 200, statusText: 'OK' });
 		});
@@ -131,7 +190,7 @@ describe('DrawingTextSearchService', () => {
 				done();
 			});
 
-			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/extraction`);
+			const req = httpTestingController.expectOne(`${patternBaseUri}/text-scan-jobs`);
 			req.flush(null, { status: 202, statusText: 'Accepted' });
 		});
 
@@ -140,7 +199,7 @@ describe('DrawingTextSearchService', () => {
 				done();
 			});
 
-			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/extraction`);
+			const req = httpTestingController.expectOne(`${patternBaseUri}/text-scan-jobs`);
 			req.flush(null, { status: 409, statusText: 'Conflict' });
 		});
 
@@ -152,7 +211,7 @@ describe('DrawingTextSearchService', () => {
 				},
 			});
 
-			const req = httpTestingController.expectOne(`${patternBaseUri}/text-lines/extraction`);
+			const req = httpTestingController.expectOne(`${patternBaseUri}/text-scan-jobs`);
 			req.flush({ message: 'Server error' }, { status: 500, statusText: 'Internal Server Error' });
 		});
 	});

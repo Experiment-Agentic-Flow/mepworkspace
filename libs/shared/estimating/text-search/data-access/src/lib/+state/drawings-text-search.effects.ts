@@ -4,34 +4,8 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, delay, map, switchMap, take } from 'rxjs/operators';
-import { DrawingTextSearchService } from '../services/drawing-text-search.service';
+import { DrawingTextSearchService, FileTextDataStatuses, isTextScanError } from '../services/drawing-text-search.service';
 import { TextSearchActions } from './text-search.actions';
-
-/**
- * Backend error codes that indicate text scanning is required before search can run.
- */
-const SCANNING_REQUIRED_ERROR_CODES = new Set([
-  'DRAWING_TEXT_NOT_SCANNED',
-  'TEXT_SCANNING_REQUIRED',
-]);
-
-const TEXT_NOT_READY_ERROR_CODE = 'TEXT_NOT_READY';
-
-/**
- * Message fragments used by backend variants when text is not scanned yet.
- */
-const DRAWING_NOT_SCANNED_MESSAGE_PATTERNS = [/not scanned/i, /text scanning required/i, /text not ready/i];
-
-/**
- * Fallback HTTP status codes for older backend responses without structured error code.
- * Backend returns:
- *  - 202 Accepted: scanning in progress
- *  - 204 No Content: drawing not scanned
- *  - 404 Not Found: drawing not scanned (legacy)
- *  - 422 Unprocessable: scanning required
- */
-const SCANNING_IN_PROGRESS_STATUS = 202;
-const DRAWING_NOT_SCANNED_STATUS_FALLBACK = new Set([204, 404, 422]);
 
 /**
  * Retry delay in milliseconds after text scanning completes before retrying the search.
@@ -39,13 +13,13 @@ const DRAWING_NOT_SCANNED_STATUS_FALLBACK = new Set([204, 404, 422]);
 const SCANNING_RETRY_DELAY_MS = 1000;
 
 /**
- * Poll delay while backend reports scanning is still processing.
+ * Poll delay while backend reports scanning is still in progress.
  * Set to 15 seconds to give the server adequate time to process OCR.
  */
 const TEXT_NOT_READY_RETRY_DELAY_MS = 15000;
 
 /**
- * Maximum number of polling retries when TEXT_NOT_READY persists.
+ * Maximum number of polling retries while the scan is in progress.
  * After this limit, the search fails rather than polling indefinitely.
  * At 15s intervals, 12 retries = 3 minutes total wait.
  */
@@ -85,29 +59,39 @@ export class DrawingsTextSearchEffects {
             return of(TextSearchActions.searchDrawingSuccess({ drawingId, matches }));
           }),
           catchError((error: unknown) => {
-            if (this.isTextNotReadyError(error)) {
-              // Check if we've exceeded max retries
-              if (retryCount >= MAX_TEXT_NOT_READY_RETRIES) {
-                return of(TextSearchActions.searchDrawingFailure({
-                  error: new Error('OCR scanning timed out. Please try again later.'),
-                }));
-              }
-              // Scanning is already running; poll less aggressively and retry search only.
-              return of(null).pipe(
-                delay(TEXT_NOT_READY_RETRY_DELAY_MS),
-                map(() => TextSearchActions.searchDrawing({
-                  drawingId, fileKey, pdfPath, query,
-                  retryCount: retryCount + 1,
-                  isPostScanning,
-                }))
-              );
+            if (!isTextScanError(error)) {
+              return of(TextSearchActions.searchDrawingFailure({ error }));
             }
 
-            // If the drawing is not scanned yet, trigger text scanning instead of failing.
-            if (this.isScanningRequiredError(error)) {
-              return of(TextSearchActions.triggerTextScanning({ drawingId, fileKey, pdfPath, query }));
+            switch (error.textScanStatus) {
+              case FileTextDataStatuses.Processing:
+                // Scanning is already running; poll less aggressively and retry search only.
+                if (retryCount >= MAX_TEXT_NOT_READY_RETRIES) {
+                  return of(TextSearchActions.searchDrawingFailure({
+                    error: new Error('OCR scanning timed out. Please try again later.'),
+                  }));
+                }
+                return of(null).pipe(
+                  delay(TEXT_NOT_READY_RETRY_DELAY_MS),
+                  map(() => TextSearchActions.searchDrawing({
+                    drawingId, fileKey, pdfPath, query,
+                    retryCount: retryCount + 1,
+                    isPostScanning,
+                  }))
+                );
+
+              case FileTextDataStatuses.NotScanned:
+                // Drawing hasn't been scanned yet — trigger scanning instead of failing.
+                return of(TextSearchActions.triggerTextScanning({ drawingId, fileKey, pdfPath, query }));
+
+              case FileTextDataStatuses.Failed:
+                return of(TextSearchActions.searchDrawingFailure({
+                  error: new Error('Text scanning failed for this drawing. Trigger scanning and try again.'),
+                }));
+
+              default:
+                return of(TextSearchActions.searchDrawingFailure({ error }));
             }
-            return of(TextSearchActions.searchDrawingFailure({ error }));
           })
         )
       )
@@ -155,76 +139,4 @@ export class DrawingsTextSearchEffects {
       )
     )
   );
-
-  private isScanningRequiredError(error: unknown): boolean {
-    const code = this.getErrorCode(error);
-    if (code && SCANNING_REQUIRED_ERROR_CODES.has(code)) {
-      return true;
-    }
-
-    return this.hasNotScannedSignals(error);
-  }
-
-  private isTextNotReadyError(error: unknown): boolean {
-    const code = this.getErrorCode(error);
-    if (code === TEXT_NOT_READY_ERROR_CODE) {
-      return true;
-    }
-
-    // Check for 202 status (scanning in progress)
-    if (error instanceof Object && 'status' in error) {
-      const status = (error as Record<string, unknown>)['status'];
-      if (status === SCANNING_IN_PROGRESS_STATUS) {
-        return true;
-      }
-    }
-
-    return this.hasTextNotReadyMessage(error);
-  }
-
-  private getErrorCode(error: unknown): string {
-    if (!(error instanceof Object)) {
-      return '';
-    }
-
-    const err = error as Record<string, unknown>;
-    const errorBody = (err['error'] ?? {}) as Record<string, unknown>;
-    const rawCode = errorBody['errorCode'] ?? errorBody['code'] ?? err['code'];
-    return typeof rawCode === 'string' ? rawCode.toUpperCase() : '';
-  }
-
-  private hasTextNotReadyMessage(error: unknown): boolean {
-    if (!(error instanceof Object)) {
-      return false;
-    }
-
-    const err = error as Record<string, unknown>;
-    const errorBody = (err['error'] ?? {}) as Record<string, unknown>;
-    const rawMessage = errorBody['message'] ?? err['message'];
-    const message = typeof rawMessage === 'string' ? rawMessage : '';
-    return /text not ready|still processing/i.test(message);
-  }
-
-  private hasNotScannedSignals(error: unknown): boolean {
-    if (!(error instanceof Object)) {
-      return false;
-    }
-
-    const err = error as Record<string, unknown>;
-    const errorBody = (err['error'] ?? {}) as Record<string, unknown>;
-    const status = err['status'];
-
-    const rawMessage = errorBody['message'] ?? err['message'];
-    const message = typeof rawMessage === 'string' ? rawMessage : '';
-    if (message && DRAWING_NOT_SCANNED_MESSAGE_PATTERNS.some((pattern) => pattern.test(message))) {
-      return true;
-    }
-
-    const statusCode = typeof status === 'number' ? status : Number(status);
-    if (Number.isNaN(statusCode)) {
-      return false;
-    }
-
-    return DRAWING_NOT_SCANNED_STATUS_FALLBACK.has(statusCode);
-  }
 }
