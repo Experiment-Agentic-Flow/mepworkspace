@@ -31,3 +31,8 @@ export const selectViewer3DLastError = createSelector(
   selectViewer3DState,
   (state) => state.lastError,
 );
+
+export const selectViewer3DIncompatible = createSelector(
+  selectViewer3DState,
+  (state) => state.incompatible,
+);

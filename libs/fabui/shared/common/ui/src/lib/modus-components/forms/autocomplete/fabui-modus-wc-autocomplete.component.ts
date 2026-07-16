@@ -54,6 +54,7 @@ const CREATE_PREFIX = '__create__::';
       #autocomplete
       [inputId]="inputId()"
       [label]="label()"
+      [placeholder]="placeholder()"
       [bordered]="bordered()"
       [size]="size() ?? 'md'"
       [items]="items()"
@@ -92,6 +93,7 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
   readonly includeClear = input<boolean>(true);
   readonly includeSearch = input<boolean>(true);
   readonly inputId = input<string | undefined>(undefined);
+  readonly placeholder = input<string | undefined>(undefined);
   readonly size = input<ModusSize | undefined>(undefined);
   readonly required = input(false);
   readonly feedback = input<IInputFeedbackProp | undefined>(undefined);

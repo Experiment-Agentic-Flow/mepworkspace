@@ -106,11 +106,7 @@ export class SpecializedTakeoffPanelComponent {
 
   onAddBaseAssemblyClicked() {
     const activeTakeoff = this.coreTakeoffApi.activeTakeoff();
-    this.assemblyFacade.stageItemAddedToPreview(
-      activeTakeoff.itemId,
-      activeTakeoff.pricing?.priceTotal,
-      activeTakeoff.labor?.laborTotal
-    );
+    this.assemblyFacade.stageItemAddedToPreview();
     this.selectedStageIndex = SpecializedTakeoffStages.Accessories;
     this.selectedWbsAccordionIndex = -1; // collapse WBS accordion after adding base assembly items to preview grid
     this.baseAssemblyAdded.set(true);

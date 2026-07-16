@@ -23,6 +23,9 @@ import Config from '../config/config';
 import Calculate from './calculate';
 import { LocalizationUtilities } from './localization-utilities';
 import { ObjectUtils } from './utilities.object';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { PointTexts, SegmentLengths, VerticalLengths } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 @Injectable({
   providedIn: 'root',
@@ -30,11 +33,41 @@ import { ObjectUtils } from './utilities.object';
 export default class Decoration {
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
-    private localizationUtilities: LocalizationUtilities
+    private localizationUtilities: LocalizationUtilities,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
 
-  showHorizontalLengths: 'always' | 'whenSelected' | 'never' = 'whenSelected';
-  showVerticalLengths: 'always' | 'whenSelected' = 'always';
+  private _sessionOverrides?: {
+  showSegmentLengths?: 'always' | 'whenSelected' | 'never';
+  showVerticalLengths?: 'always' | 'whenSelected' | 'never';
+};
+
+  get showSegmentLengths(): 'always' | 'whenSelected' | 'never' {
+    if (this._sessionOverrides?.showSegmentLengths !== undefined) {
+      return this._sessionOverrides.showSegmentLengths;
+    }
+    const v = this.sharedUserCompanySettingsApi.canvasSettings().showSegmentLength;
+    return v === SegmentLengths.showAlways ? 'always' : v === SegmentLengths.showWhenSelected ? 'whenSelected' : 'never';
+  }
+
+  get showVerticalLengths(): 'always' | 'whenSelected' | 'never' {
+    if (this._sessionOverrides?.showVerticalLengths !== undefined) {
+      return this._sessionOverrides.showVerticalLengths;
+    }
+    const v = this.sharedUserCompanySettingsApi.canvasSettings().showVerticalLength;
+    return v === VerticalLengths.showAlways ? 'always' : v === VerticalLengths.showWhenSelected ? 'whenSelected' : 'never';
+  }
+
+  get showPointText(): 'always' | 'whenSelected' | 'never' {
+    if (this.sharedGraphicalTakeoffFacade.isPointTextHidden()) {
+      return 'never';
+    }
+    // The "Show Point Text" toolbar toggle overrides a "Never" user setting so point text can be
+    // shown on demand without changing the persisted setting; only the toggle can hide it.
+    const v = this.sharedUserCompanySettingsApi.canvasSettings().showPointText;
+    return v === PointTexts.showWhenSelected ? 'whenSelected' : 'always';
+  }
 
   static getDefaultOptions() {
     const options: Partial<FabricDecoration> = {
@@ -194,8 +227,14 @@ export default class Decoration {
           showDecoration = true;
         } else if (
           decoration.persist &&
-          Config.showPointText &&
+          this.showPointText === 'always' &&
           decoration.specialType === DecorationSpecialTypes.textDecoration
+        ) {
+          showDecoration = true;
+        } else if (
+          decoration.persist &&
+          this.showSegmentLengths === 'always' &&
+          decoration.specialType === DecorationSpecialTypes.lengthDecoration
         ) {
           showDecoration = true;
         } else if (decoration.persist && decoration.specialType === DecorationSpecialTypes.linkDecoration) {
@@ -232,9 +271,15 @@ export default class Decoration {
             decoration.specialType === DecorationSpecialTypes.adderDecoration ||
             decoration.specialType === DecorationSpecialTypes.elevationDecoration
           ) {
-            visible = Boolean(_this.showVerticalLengths === 'always' || objDecorated.visibleDecorations);
+            visible = _this.showVerticalLengths !== 'never' && Boolean(_this.showVerticalLengths === 'always' || objDecorated.visibleDecorations);
           } else if (decoration.specialType === DecorationSpecialTypes.textDecoration) {
-            visible = Boolean(Config.showPointText);
+            visible =
+              _this.showPointText === 'always' ||
+              (_this.showPointText === 'whenSelected' && Boolean(objDecorated.visibleDecorations));
+          } else if (decoration.specialType === DecorationSpecialTypes.lengthDecoration) {
+            visible =
+              _this.showSegmentLengths !== 'never' &&
+              Boolean(_this.showSegmentLengths === 'always' || objDecorated.visibleDecorations);
           }
 
           decoration.visible = decoration.isVisible = visible;
@@ -342,7 +387,7 @@ export default class Decoration {
 
   bindObjectDecorations(objects: FabricObject[], scale: Scale) {
     objects.forEach((obj) => {
-      if (obj.type !== 'line' && 'decorations' in obj && obj.decorations && obj.decorations.length > 0) {
+      if ('decorations' in obj && obj.decorations && obj.decorations.length > 0) {
         obj.removeDecorations();
       }
     });
@@ -371,7 +416,27 @@ export default class Decoration {
     });
   }
 
+    bindObjectDecorationsForExport(
+      objects: FabricObject[],
+      scale: Scale,
+      overrides: {
+        showSegmentLengths?: 'always' | 'never';
+        showVerticalLengths?: 'always' | 'whenSelected';
+      }
+    ) {
+      this._sessionOverrides = overrides;
+      try {
+        this.bindObjectDecorations(objects, scale);
+      } finally {
+        this._sessionOverrides = undefined;
+      }
+    }
+    
   private bindElevationIndicator(previousElevation: number, obj: FabricLengthTakeoffCircleAnnotation, scale: Scale) {
+    if (this.showVerticalLengths === 'never') {
+      return;
+    }
+
     const elevationChanged = obj.elevation !== previousElevation;
     if (!elevationChanged) {
       return;
@@ -399,15 +464,17 @@ export default class Decoration {
         obj.showDecorations(true);
       }
 
-      if ('pointText' in obj && obj.pointText && Config.showPointText) {
+      if ('pointText' in obj && obj.pointText && this.showPointText !== 'never') {
         const pointText = Decoration.drawText(obj.pointText, {
           position:
             ('adder' in obj && obj.adder > 0) || ('elevation' in obj && obj.elevation) ? 'bottom-right' : 'top-right',
           backgroundColor: obj.pointTextBackground || DEFAULT_POINT_TEXT_BACKGROUND,
           fill: obj.pointTextColor || DEFAULT_POINT_TEXT_COLOR,
         });
-        this.attach(obj, pointText, true);
-        obj.showDecorations(true);
+        this.attach(obj, pointText, this.showPointText === 'always');
+        if (this.showPointText === 'always') {
+          obj.showDecorations(true);
+        }
       }
 
       if ('multiDrawingLink' in obj && obj.multiDrawingLink && obj.multiDrawingLink.linkRevisionId !== 'PENDING') {
@@ -423,16 +490,21 @@ export default class Decoration {
         link.setCoords();
       }
     } else if (obj.type === AnnotationType.line) {
-      if (
-        obj.groupType === AnnotationGroupType.dimension ||
-        (obj.groupType === AnnotationGroupType.lengthTakeoff &&
-          obj.counted &&
-          !obj.isIsometric &&
-          this.showHorizontalLengths === 'always')
-      ) {
+      if (obj.groupType === AnnotationGroupType.dimension) {
         const lengthText = this.drawLengthText();
         this.attach(obj, lengthText, true, uoM);
         obj.showDecorations(true);
+      } else if (
+        obj.groupType === AnnotationGroupType.lengthTakeoff &&
+        obj.counted &&
+        !obj.isIsometric &&
+        this.showSegmentLengths !== 'never'
+      ) {
+        const lengthText = this.drawLengthText();
+        this.attach(obj, lengthText, this.showSegmentLengths === 'always', uoM);
+        if (this.showSegmentLengths === 'always') {
+          obj.showDecorations(true);
+        }
       }
     }
   }

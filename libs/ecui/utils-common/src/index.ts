@@ -80,3 +80,4 @@ export * from './lib/services/crud-service/mock.crud.service';
 export * from './lib/services/crud-service/json-patch';
 export * from './lib/services/paginated-request/paginated-request-handler';
 export * from './lib/services/paginated-request/paginated-request-options';
+export * from './lib/services/paginated-request/paginated-request-options-wbs';
