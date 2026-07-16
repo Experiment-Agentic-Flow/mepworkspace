@@ -34,7 +34,7 @@ export class VersionDrawingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.drawingsSelectedQuantity = 0;
-    this.versionDrawings = this.drawings;
+    this.versionDrawings = this.drawings ?? [];
     this.configureGridOptions();
   }
 
@@ -98,7 +98,7 @@ export class VersionDrawingsComponent implements OnInit {
       },
     };
 
-    this.drawingsSelected = selectedRowsData;
+    this.drawingsSelected = this.versionDrawings.filter((d) => (selectedRowKeys as string[]).includes(d.id));
     this.drawingsSelectedQuantity = this.drawingsSelected.length;
   }
 
