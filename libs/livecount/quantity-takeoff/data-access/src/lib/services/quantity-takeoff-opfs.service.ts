@@ -34,7 +34,7 @@ import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
-import { StateService } from '../application-services/state.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 /**
@@ -61,7 +61,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     private opfsService: OPFSService,
     private featureFlagsApi: FeatureFlagsApi,
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseUri: string,
-    private stateService: StateService
+    private authenticateApi: AuthenticateApi
   ) {
     this.featureFlagsApi.featureFlagData$
       .pipe(
@@ -542,7 +542,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
     const estimateIndustry = this.estimatesApi.selectedEstimateIndustry();
 
-    return from(firstValueFrom(this.stateService.accessToken$)).pipe(
+    return from(firstValueFrom(this.authenticateApi.accessToken$)).pipe(
       switchMap((accessToken) => {
         const request: DownloadAndProcessConnectFileDataRequest = {
           modelsList: jobModelsList,

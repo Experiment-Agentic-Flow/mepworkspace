@@ -11,7 +11,6 @@ import { ChangeSetDetails } from './change-set-details';
 export enum DataProcessorMessageType {
   // Core Operations
   Init = 'Init',
-  ProcessConnectFileData = 'ProcessConnectFileData',
   DownloadAndProcessConnectFileData = 'DownloadAndProcessConnectFileData',
   GroupItems = 'GroupItems',
   ProjectFields = 'ProjectFields', // For field projection
@@ -50,14 +49,6 @@ export interface ModelProcessingConfig {
  * Map of model processing configurations by model ID
  */
 export type ModelProcessingConfigMap = Record<string, ModelProcessingConfig>;
-
-// Request Payloads
-export interface ProcessConnectFileDataRequest {
-  modelsList: Model3D[]; // Model metadata with grouping configuration and version info
-  estimateId: string; // Current estimate ID for OPFS access
-  estimateIndustry: string | undefined; // Industry of the estimate
-  isMetricJob: boolean; // Whether the job uses metric units
-}
 
 // Download and Process Request — worker fetches ALL data (models + APIs) using credentials
 export interface DownloadAndProcessConnectFileDataRequest {
