@@ -155,6 +155,46 @@ describe('AddEndpointComponent', () => {
     });
   });
 
+  describe('onPopupShown()', () => {
+    it('should focus the endpoint name input after timeout', () => {
+      jest.useFakeTimers();
+      createComponent();
+
+      const focusMock = jest.fn().mockName('focus');
+      const mockInputElement = {
+        nativeElement: {
+          focus: focusMock,
+        },
+      };
+
+      jest.spyOn(component, 'endpointNameInput').mockReturnValue(mockInputElement as any);
+
+      component.onPopupShown();
+
+      expect(focusMock).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(100);
+
+      expect(focusMock).toHaveBeenCalledTimes(1);
+
+      jest.useRealTimers();
+    });
+
+    it('should not throw when endpointNameInput is undefined', () => {
+      jest.useFakeTimers();
+      createComponent();
+
+      jest.spyOn(component, 'endpointNameInput').mockReturnValue(undefined);
+
+      expect(() => {
+        component.onPopupShown();
+        jest.advanceTimersByTime(100);
+      }).not.toThrow();
+
+      jest.useRealTimers();
+    });
+  });
+
   describe('onSubmit', () => {
     it('should update the endpoint property of selected annotation and reset the form', () => {
       const group = {
