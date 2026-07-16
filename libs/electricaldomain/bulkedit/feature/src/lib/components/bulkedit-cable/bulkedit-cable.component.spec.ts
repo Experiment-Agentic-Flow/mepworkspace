@@ -107,8 +107,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties: 
           { 
             depthOfLayAvailable: true,
-            biccSoilThermalResistivitySelOptionsAvailable: true,
-            groundSoilThermalResistivitySelOptionsAvailable: false
+            biccSoilThermalResistivityAvailable: true,
+            groundSoilThermalResistivityAvailable: false
           },
           cableThermalSettingsDisplayName: { isInGround: true },
         },
@@ -120,8 +120,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties: 
           { 
             depthOfLayAvailable: true,
-            biccSoilThermalResistivitySelOptionsAvailable: false,
-            groundSoilThermalResistivitySelOptionsAvailable: true
+            biccSoilThermalResistivityAvailable: false,
+            groundSoilThermalResistivityAvailable: true
           },
           cableThermalSettingsDisplayName: { isInGround: true },
         },
@@ -132,8 +132,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties: 
           { 
             depthOfLayAvailable: false,
-            biccSoilThermalResistivitySelOptionsAvailable: false,
-            groundSoilThermalResistivitySelOptionsAvailable: false
+            biccSoilThermalResistivityAvailable: false,
+            groundSoilThermalResistivityAvailable: false
           },
           cableThermalSettingsDisplayName: { isInGround: false },
         },
@@ -214,8 +214,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties: 
           { 
             depthOfLayAvailable: true,
-            biccSoilThermalResistivitySelOptionsAvailable: true,
-            groundSoilThermalResistivitySelOptionsAvailable: false
+            biccSoilThermalResistivityAvailable: true,
+            groundSoilThermalResistivityAvailable: false
           },
           cableThermalSettingsDisplayName: { isInGround: true },
         },
@@ -226,8 +226,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties: 
           { 
             depthOfLayAvailable: true,
-            biccSoilThermalResistivitySelOptionsAvailable: false,
-            groundSoilThermalResistivitySelOptionsAvailable: true
+            biccSoilThermalResistivityAvailable: false,
+            groundSoilThermalResistivityAvailable: true
           },
           cableThermalSettingsDisplayName: { isInGround: true },
         },
@@ -252,8 +252,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties: 
           { 
             depthOfLayAvailable: true,
-            biccSoilThermalResistivitySelOptionsAvailable: true,
-            groundSoilThermalResistivitySelOptionsAvailable: false
+            biccSoilThermalResistivityAvailable: true,
+            groundSoilThermalResistivityAvailable: false
           },
           cableThermalSettingsDisplayName: { isInGround: true },
         },
@@ -265,8 +265,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties: 
           { 
             depthOfLayAvailable: true,
-            biccSoilThermalResistivitySelOptionsAvailable: false,
-            groundSoilThermalResistivitySelOptionsAvailable: true
+            biccSoilThermalResistivityAvailable: false,
+            groundSoilThermalResistivityAvailable: true
           },
           cableThermalSettingsDisplayName: { isInGround: true },
         },
@@ -322,7 +322,7 @@ describe('BulkEditCableComponent', () => {
           id: 'cable-bicc',
           name: 'Cable BICC',
           inGroundProperties: { soilThermalResistivity: 1.2 },
-          displayableInGroundProperties: { biccSoilThermalResistivitySelOptionsAvailable: true },
+          displayableInGroundProperties: { biccSoilThermalResistivityAvailable: true },
         },
       ] as any);
 
@@ -352,7 +352,7 @@ describe('BulkEditCableComponent', () => {
           id: 'cable-ground',
           name: 'Cable Ground',
           inGroundProperties: { soilThermalResistivity: 1.5 },
-          displayableInGroundProperties: { groundSoilThermalResistivitySelOptionsAvailable: true },
+          displayableInGroundProperties: { groundSoilThermalResistivityAvailable: true },
         },
       ] as any);
 
@@ -386,8 +386,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties:
           { 
             depthOfLayAvailable: true,
-            biccSoilThermalResistivitySelOptionsAvailable: false,
-            groundSoilThermalResistivitySelOptionsAvailable: true
+            biccSoilThermalResistivityAvailable: false,
+            groundSoilThermalResistivityAvailable: true
           },
           inGroundProperties: { soilThermalResistivity: 1.2 },
         },
@@ -399,8 +399,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties: 
           { 
             depthOfLayAvailable: true,
-            biccSoilThermalResistivitySelOptionsAvailable: false,
-            groundSoilThermalResistivitySelOptionsAvailable: true
+            biccSoilThermalResistivityAvailable: false,
+            groundSoilThermalResistivityAvailable: true
           },
           inGroundProperties: { soilThermalResistivity: 1.5 },
         },
@@ -462,8 +462,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties: 
           { 
             depthOfLayAvailable: true,
-            biccSoilThermalResistivitySelOptionsAvailable: true,
-            groundSoilThermalResistivitySelOptionsAvailable: false
+            biccSoilThermalResistivityAvailable: true,
+            groundSoilThermalResistivityAvailable: false
           },
           inGroundProperties: { soilThermalResistivity: 1.2 },
         },
@@ -475,8 +475,8 @@ describe('BulkEditCableComponent', () => {
           displayableInGroundProperties: 
           { 
             depthOfLayAvailable: true,
-            biccSoilThermalResistivitySelOptionsAvailable: true,
-            groundSoilThermalResistivitySelOptionsAvailable: false
+            biccSoilThermalResistivityAvailable: true,
+            groundSoilThermalResistivityAvailable: false
           },
           inGroundProperties: { soilThermalResistivity: 1.5 },
         },
