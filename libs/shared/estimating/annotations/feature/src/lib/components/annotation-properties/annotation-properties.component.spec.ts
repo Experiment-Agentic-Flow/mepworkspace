@@ -168,6 +168,40 @@ describe('AnnotationPropertiesComponent', () => {
         });
       });
 
+      it('should re-open the annotation details panel when a different supported annotation group is selected', () => {
+        const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === autoOpenAnnotationDetails_settingsKey) {
+            return signal(true);
+          }
+          return signal(defaultValue);
+        });
+
+        createComponent();
+
+        selectedAnnotationGroup.next({
+          annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+        } as AnnotationGroup);
+        fixture.detectChanges();
+
+        (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mockClear();
+
+        // selecting a different, still-supported annotation group must re-trigger the panel
+        selectedAnnotationGroup.next({
+          annotations: [{ groupType: AnnotationGroupType.polygonWorkspace }],
+        } as AnnotationGroup);
+        fixture.detectChanges();
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
+          id: annotationDetailsCanvasPanelId,
+          title: 'sharedAnnotations.annotationDetails.annotationDetails',
+          templateRef: expect.any(TemplateRef),
+          headerTemplateRef: expect.any(TemplateRef),
+          onClose: expect.any(Function),
+        });
+      });
+
       [AnnotationGroupType.linkedView, AnnotationGroupType.image].forEach((groupType) => {
         it('should close the annotation details panel when auto open option is enabled and an unsupported annotation group was selected', () => {
           const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>({

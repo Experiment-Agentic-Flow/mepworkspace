@@ -68,7 +68,9 @@
 }
 
 .disabled {
-  color: gray;
+  color: lightgray;
+  cursor: not-allowed;
+  pointer-events: none;   
 }
 
 .placeholder-text {

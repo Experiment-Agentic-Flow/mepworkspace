@@ -419,6 +419,14 @@ describe('CompanyDetailsComponent', () => {
       expect(component.selectedCountry).toBeNull();
     });
   });
+
+  describe('isValidBase64Image', () => {
+    it('should return false when called with a falsy value', () => {
+      expect((component as any).isValidBase64Image(null)).toBe(false);
+      expect((component as any).isValidBase64Image('')).toBe(false);
+    });
+  });
+
   describe('patchForm', () => {
     it('should patch form values from companyDetailsModel', () => {
       const mockCompanyDetails = {

@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy, s
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { AssemblyMember, AssemblyDto, Item, BrowserListItem, AssemblyMemberType, AssemblyMemberItem, AssemblyMemberItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMember, AssemblyDto, Item, BrowserListItem, AssemblyMemberType, AssemblyMemberItem, AssemblyMemberItemDto, BrowserSingleSelectData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Variable, FormulaTools, Formula, FormulaMetaData, FormulaDefinitionChanges} from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath, FocusHelper, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
@@ -67,8 +67,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
 
   showingChangeMemberBrowserPopup: boolean;
   showingAddPickListBrowserPopup: boolean;
-  chooseItemDialogLabel = "";
-  choosePickListDialogLabel = "";
   memberItemsUnitErrorText = "";
   pickListColumnInfos: SimpleColumnInfo[] = [];
   pickListRowMoreMenuItems: DropdownItem[] = [];
@@ -90,8 +88,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   itemDescriptionLabelText = "";
   itemDescriptionPlaceholder = "";
 
-  attributeWbsTypeIds = [];
-
   addItemFromDialog: boolean = false;
 
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -105,6 +101,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   memberTypeSource: {id: string, name: string }[] = [];
 
   selectedMemberTypeId : string;
+  protected browserSingleSelectData = new BrowserSingleSelectData();
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -194,8 +191,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
     this.loadPickListMoreMenu();
     this.initializeEmptyStates();    
     this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
-    this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
-    this.choosePickListDialogLabel = this.translation.translate("addFromCostLibraryBrowser.choosePickListItemForAssembly");
     this.initLabelsFromMemberType(this.assemblyMember.memberType);
   }
 
@@ -270,6 +265,11 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   }
 
   showChangeMemberBrowserPopup() {
+    this.browserSingleSelectData = new BrowserSingleSelectData();
+    this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items?.length ? this.assemblyMember.items[0]?.itemId : undefined;
+    this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
+    this.browserSingleSelectData.dialogTitle = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
+
     if (this.changeMemberBrowserPopup) {
       this.showingChangeMemberBrowserPopup = true;
 
@@ -299,6 +299,11 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   }
 
   openAddPickListMemberBrowserPopup() {
+    this.browserSingleSelectData = new BrowserSingleSelectData();
+    this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items?.length ? this.assemblyMember.items.last().itemId : undefined;
+    this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
+    this.browserSingleSelectData.dialogTitle = this.translation.translate("addFromCostLibraryBrowser.choosePickListItemForAssembly");
+
     if (this.addPickListMemberPopup) {
       this.showingAddPickListBrowserPopup = true;
      

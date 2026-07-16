@@ -182,9 +182,8 @@
     <twineworkspace-add-estimate-item
       #changeMemberBrowser
       [id]="'add-item-estimate'"
-      [attributeWbsTypeIds]="attributeWbsTypeIds"
-      [singleSelectFromItemsOnly]="true"
-      [singleSelectOnlyTitle]="chooseItemDialogLabel"
+      [singleSelectData]="browserSingleSelectData"
+      [noBrowseForAssemblies]="true"      
       [libraryId]="library.id"
       (okClicked)="closeChangeMemberBrowserPopup($event, true)"
       (cancelClicked)="closeChangeMemberBrowserPopup($event, false)"
@@ -203,9 +202,8 @@
     <twineworkspace-add-estimate-item
       #addPickListMember
       [id]="'add-pick-item'"
-      [attributeWbsTypeIds]="attributeWbsTypeIds"      
-      [singleSelectFromItemsOnly]="true"
-      [singleSelectOnlyTitle]="choosePickListDialogLabel"
+      [singleSelectData]="browserSingleSelectData"
+      [noBrowseForAssemblies]="true"         
       [libraryId]="library.id"
       (okClicked)="closeAddPickListMemberBrowserPopup($event, true)"
       (cancelClicked)="closeAddPickListMemberBrowserPopup($event, false)"

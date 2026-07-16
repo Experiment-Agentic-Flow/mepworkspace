@@ -18,6 +18,7 @@ enum SIGNALR_COMMANDS {
   conversionNewPageToReview = 'conversion.newPageToReview',
   drawingCreated = 'drawing.created',
   drawingDetectedScaleSet = 'drawing.detectedScaleSet',
+  drawingClassificationSet = 'drawing.classificationSet',
 }
 
 export const signalR = {
@@ -46,6 +47,9 @@ export class NotificationsDotnetCoreService {
 
   private drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
   drawingDetectedScaleSet$ = this.drawingDetectedScaleSetSubject.asObservable();
+
+  private drawingClassificationSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+  drawingClassificationSet$ = this.drawingClassificationSetSubject.asObservable();
 
   private readonly hubName = 'Notify';
 
@@ -159,6 +163,12 @@ export class NotificationsDotnetCoreService {
         break;
       case SIGNALR_COMMANDS.drawingDetectedScaleSet:
         this.drawingDetectedScaleSetSubject.next({
+          drawingId: message.parameters['drawingId'],
+          estimateId: message.parameters['estimateId'],
+        });
+        break;
+      case SIGNALR_COMMANDS.drawingClassificationSet:
+        this.drawingClassificationSetSubject.next({
           drawingId: message.parameters['drawingId'],
           estimateId: message.parameters['estimateId'],
         });

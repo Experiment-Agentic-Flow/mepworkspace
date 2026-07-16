@@ -13,6 +13,11 @@ const baseConfig = jestConfigBuilder('ecui/shared/components', {
 
 export default {
   ...baseConfig,
+  // Ignore test-utils from code coverage since there are paths only used when generating the expected json files, which is disabled by default
+  coveragePathIgnorePatterns: [
+    ...((baseConfig as { coveragePathIgnorePatterns?: string[] }).coveragePathIgnorePatterns ?? []),
+    '\\.test-utils\\.ts$',
+  ],
   moduleNameMapper: {
     ...baseConfig.moduleNameMapper,
     '^libs/(.*)$': '<rootDir>/../../../../libs/$1',
