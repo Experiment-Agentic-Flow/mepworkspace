@@ -13,6 +13,7 @@ import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, RowPreparedEvent 
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { FileProcessingPermissionService } from '../../services/file-processing-permission.service';
 
 const singleUpdatedResponse: GetComparisonResultsResponse = {
   fileId: 'test-file-id',
@@ -127,6 +128,7 @@ describe('MatchingComparisonStepComponent', () => {
           },
         },
         { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
         StepStrategyRegistryService,
         FileProcessingToastService,
         FileProcessingStepLoadingService,
@@ -207,6 +209,7 @@ describe('MatchingComparisonStepComponent', () => {
             },
           },
           { provide: Router, useValue: { navigate: jest.fn() } },
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           StepStrategyRegistryService,
           FileProcessingToastService,
           FileProcessingStepLoadingService,
@@ -859,6 +862,7 @@ describe('MatchingComparisonStepComponent', () => {
               },
             },
             { provide: Router, useValue: { navigate: jest.fn() } },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
             StepStrategyRegistryService,
             FileProcessingToastService,
             FileProcessingStepLoadingService,
