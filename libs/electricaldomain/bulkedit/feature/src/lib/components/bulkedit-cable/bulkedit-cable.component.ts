@@ -132,9 +132,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   gridDataSource = computed(() =>
     this.bulkCablesSignal().map((cable) => {
       const cableId = cable.id ?? '';
-      const rowOptions = this.bulkEditFacade.rowOptionsSignal()[cableId];
-      const groundThermalResistivityAvailable = this.isGroundThermalResistivityAvailable(cable, rowOptions);
-      const biccThermalResistivityAvailable = this.isBiccThermalResistivityAvailable(cable, rowOptions);
 
       return ({
       // TODO
@@ -213,15 +210,16 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       depthOfLayAvailable: cable.displayableInGroundProperties?.depthOfLayAvailable ?? false,
       depthOfLayValidation: cable.displayableInGroundProperties?.depthOfLayValidation ?? null,
 
-      biccThermalResistivity: biccThermalResistivityAvailable
+      // BICC and Ground Thermal Resistivity columns
+      biccThermalResistivity:(cable.displayableInGroundProperties?.biccSoilThermalResistivitySelOptionsAvailable ?? false)
         ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
         : null,
-      biccThermalResistivityAvailable,
+      biccThermalResistivityAvailable: cable.displayableInGroundProperties?.biccSoilThermalResistivitySelOptionsAvailable ?? false,
       biccSoilThermalResistivityValidation: cable.displayableInGroundProperties?.biccSoilThermalResistivityValidation ?? null,
-      groundThermalResistivity: groundThermalResistivityAvailable
+      groundThermalResistivity: (cable.displayableInGroundProperties?.groundSoilThermalResistivitySelOptionsAvailable ?? false)
         ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
         : null,
-      groundThermalResistivityAvailable,
+      groundThermalResistivityAvailable: cable.displayableInGroundProperties?.groundSoilThermalResistivitySelOptionsAvailable ?? false,
 
       isThermalInsulationAvailable: cable.displayableCableThermalInsulation?.available ?? false,
       distance: cable.thermalInsulation?.distance ?? null,
@@ -1167,12 +1165,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         return;
       }
 
-      const currentSoilValue = event.row?.data?.groundThermalResistivity as number | null;
-      const currentSoilDisplayText = this.resolveGroundThermalResistivityDisplayText(event.row?.data);
+      const currentGroundThermalValue = event.row?.data?.groundThermalResistivity as number | null;
+      const currentGroundThermalDisplayText = this.resolveGroundThermalResistivityDisplayText(event.row?.data);
 
       event.editorOptions = {
         ...event.editorOptions,
-        dataSource: this.createSoilThermalResistivityCustomStore(cableId, currentSoilValue, currentSoilDisplayText),
+        dataSource: this.createSoilThermalResistivityCustomStore(cableId, currentGroundThermalValue, currentGroundThermalDisplayText),
         searchEnabled: true,
       };
     }
@@ -1571,10 +1569,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           if ('depthOfLay' in newData && !otherCable.displayableInGroundProperties?.depthOfLayAvailable) continue;
 
           // Skip rows where Soil Thermal Resistivity is not available
-          if ('groundThermalResistivity' in newData && !this.isGroundThermalResistivityAvailable(otherCable, otherRowOptions)) continue;
+          if ('groundThermalResistivity' in newData && !otherCable.displayableInGroundProperties?.groundSoilThermalResistivitySelOptionsAvailable) continue;
 
           // Skip rows where BICC Thermal Resistivity is not available
-          if ('biccThermalResistivity' in newData && !this.isBiccThermalResistivityAvailable(otherCable, otherRowOptions)) continue;
+          if ('biccThermalResistivity' in newData && !otherCable.displayableInGroundProperties?.biccSoilThermalResistivitySelOptionsAvailable) continue;
 
           // Skip rows where Thermal Settings is not available
           if ('temperature' in newData && !otherCable.cableThermalSettingsDisplayName?.available) continue;
@@ -2273,6 +2271,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   //#region Soil Thermal Resistivity helpers
 
+  /**
+   * Applies visibility rules to the thermal resistivity columns based on the cable's properties and installation method.
+   * @param columns The array of BulkEditColumnOptions to apply visibility rules to.
+   * @returns The updated array of BulkEditColumnOptions with visibility rules applied.
+   */
   private applyThermalResistivityColumnVisibility(columns: BulkEditColumnOptions[]): BulkEditColumnOptions[] {
     return columns.map((column) => {
       // If the column has nested columns, recursively apply visibility rules to them
@@ -2310,55 +2313,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     });
   }
 
-  private getInstallationMethodOption(
-    cable: DisplayableViewCable,
-    rowOptions?: { options?: { installationMethod?: { id?: { availableOptions?: InstallationMethodSelectionOption[] } } } | null } | null
-  ): InstallationMethodSelectionOption | undefined {
-    const installationMethodId = cable.installationMethod?.id;
-    if (installationMethodId == null) {
-      return undefined;
-    }
-
-    // If rowOptions is provided, look for the installation method option in the available options
-    return rowOptions?.options?.installationMethod?.id?.availableOptions?.find(
-      (option) => option.value === installationMethodId
-    );
-  }
-
-  private isGroundThermalResistivityAvailable(
-    cable: DisplayableViewCable,
-    rowOptions?: { options?: { installationMethod?: { id?: { availableOptions?: InstallationMethodSelectionOption[] } } } | null } | null
-  ): boolean {
-    const installationMethodOption = this.getInstallationMethodOption(cable, rowOptions);
-
-    // If the installation method option explicitly specifies isInGround or isBicc, 
-    // use those values to determine availability
-    if (installationMethodOption?.isInGround != null || installationMethodOption?.isBicc != null) {
-      return installationMethodOption.isInGround === true && installationMethodOption.isBicc !== true;
-    }
-
-    // If the installation method option does not specify isInGround or isBicc, fall back to the cable's properties
-    return cable.cableThermalSettingsDisplayName?.isInGround === true
-      && cable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable === true;
-  }
-
-  private isBiccThermalResistivityAvailable(
-    cable: DisplayableViewCable,
-    rowOptions?: { options?: { installationMethod?: { id?: { availableOptions?: InstallationMethodSelectionOption[] } } } | null } | null
-  ): boolean {
-    const installationMethodOption = this.getInstallationMethodOption(cable, rowOptions);
-
-    // If the installation method option explicitly specifies isBicc, use that value to determine availability
-    if (installationMethodOption?.isBicc != null) {
-      return installationMethodOption.isBicc === true;
-    }
-
-    // If the installation method option does not specify isBicc, fall back to the cable's properties
-    return cable.cableThermalSettingsDisplayName?.isInGround === true
-      && cable.displayableInGroundProperties?.depthOfLayAvailable === true
-      && cable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable !== true;
-  }
-
+  /**
+   * Resolves the display text for the BICC thermal resistivity column
+   * @param rowData The row data containing the BICC thermal resistivity information.
+   * @returns The display text for the BICC thermal resistivity column.
+   */
   private resolveBiccThermalResistivityDisplayText(rowData: any): string {
     if (!rowData?.biccThermalResistivityAvailable) {
       return '';
@@ -2368,13 +2327,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Resolves the display text for the soil thermal resistivity value.
+   * Resolves the display text for the ground thermal resistivity column
+   * @param rowData The row data containing the ground thermal resistivity information.
+   * @returns The display text for the ground thermal resistivity column.
    */
   private resolveGroundThermalResistivityDisplayText(rowData: any): string {
     if (!rowData?.groundThermalResistivityAvailable) {
       return '';
     }
-
+    
     return rowData.groundThermalResistivity ?? '';
   }
 
@@ -2739,11 +2700,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   // Soil Thermal Resistivity CustomStore
   //
 
-  private createSoilThermalResistivityCustomStore(
-    cableId: string,
-    currentValue: number | null,
-    currentDisplayText: string
-  ): CustomStore {
+  private createSoilThermalResistivityCustomStore(cableId: string, currentValue: number | null, currentDisplayText: string): CustomStore {
     return new CustomStore({
       key: 'value',
       loadMode: 'raw',
