@@ -1,9 +1,41 @@
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { FileCountResult, FileTextSearchResult } from '@hcworkspace/shared/estimating/text-search/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { Observable, of, throwError } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
+
+/**
+ * Text scan status values returned by the backend (see FileTextDataStatuses on the server).
+ * GetBoundingBoxes returns the current status in the error body's `textScanStatus` property
+ * whenever the drawing's text scan has not completed successfully.
+ */
+export const FileTextDataStatuses = {
+  NotScanned: 'TEXT_SCAN_NOT_SCANNED',
+  Processing: 'TEXT_SCAN_IN_PROGRESS',
+  Completed: 'TEXT_SCAN_COMPLETED',
+  Failed: 'TEXT_SCAN_FAILED',
+} as const;
+
+export type FileTextDataStatus = (typeof FileTextDataStatuses)[keyof typeof FileTextDataStatuses];
+
+const TEXT_SCAN_STATUS_KEY = 'textScanStatus';
+
+/**
+ * Normalized error thrown by searchDrawing whenever the drawing's text scan is not completed.
+ * `textScanStatus` mirrors GetBoundingBoxes on the server and drives what the effect does next
+ * (wait/retry, trigger a scan, or fail).
+ */
+export interface TextScanError {
+  textScanStatus: FileTextDataStatus | 'UNKNOWN';
+  httpStatus?: number;
+  message: string;
+  cause: unknown;
+}
+
+export function isTextScanError(error: unknown): error is TextScanError {
+  return error instanceof Object && TEXT_SCAN_STATUS_KEY in error;
+}
 
 /**
  * HTTP client for the OCR text-search endpoints.
@@ -11,13 +43,12 @@ import { catchError, switchMap } from 'rxjs/operators';
  * Endpoints:
  *  - Per drawing:   GET /text-lines/bounding-boxes?fileKey={fileKey}&query={query}  → FileTextSearchResult[]
  *  - Count all:     GET /text-lines/counts?estimateId={id}&query={query}            → FileCountResult[]
- *  - Scan text:     POST /text-lines/extraction with body { fileKey }               → void (triggers scanning)
+ *  - Scan text:     POST /text-scan-jobs with body { fileKey }                      → void (triggers scanning)
  *
- * Response codes for bounding-boxes:
- *  - 200: Success with results
- *  - 202: Scanning started/in progress (poll again later)
- *  - 204: No content (no matches found)
- *  - 400, 401, 422: Errors
+ * GetBoundingBoxes on the server returns:
+ *  - 200: text scan completed — body is the match array.
+ *  - Any other status (400/401/404/422): text scan is not completed. The error body carries
+ *    `textScanStatus` (NOT_SCANNED, IN_PROGRESS or FAILED) so callers know what to do next.
  */
 @Injectable({
   providedIn: 'root',
@@ -28,39 +59,8 @@ export class DrawingTextSearchService {
 
   searchDrawing(fileKey: string, query: string): Observable<FileTextSearchResult[]> {
     const params = new HttpParams().set('fileKey', fileKey).set('query', query);
-    return this.httpClient.get<FileTextSearchResult[]>(`${this.patternBaseUri}/text-lines/bounding-boxes`, {
-      params,
-      observe: 'response',
-    }).pipe(
-      switchMap((response: HttpResponse<FileTextSearchResult[]>) => {
-        // 202 Accepted = scanning in progress, need to poll
-        if (response.status === 202) {
-          const notReadyError = {
-            status: 202,
-            error: {
-              errorCode: 'TEXT_NOT_READY',
-              message: 'Text scanning is in progress.',
-            },
-          };
-          return throwError(() => notReadyError);
-        }
-        // 204 No Content = drawing not scanned, trigger scanning
-        if (response.status === 204) {
-          const notScannedError = {
-            status: 204,
-            error: {
-              errorCode: 'DRAWING_TEXT_NOT_SCANNED',
-              message: 'Drawing text has not been scanned yet. Text scanning required.',
-            },
-          };
-          return throwError(() => notScannedError);
-        }
-        // 200 with empty body = no matches found (scanned but no results)
-        if (!response.body || response.body.length === 0) {
-          return of([]);
-        }
-        return of(response.body);
-      })
+    return this.httpClient.get<FileTextSearchResult[]>(`${this.patternBaseUri}/text-lines/bounding-boxes`, { params }).pipe(
+      catchError((error: unknown) => throwError(() => this.toTextScanError(error)))
     );
   }
 
@@ -88,7 +88,7 @@ export class DrawingTextSearchService {
       ],
     };
 
-    return this.httpClient.post<void>(`${this.patternBaseUri}/text-lines/extraction`, body).pipe(
+    return this.httpClient.post<void>(`${this.patternBaseUri}/text-scan-jobs`, body).pipe(
       catchError((error: unknown) => {
         // 202 Accepted is expected - scanning has been queued/started.
         // 409 Conflict is expected when scanning is already in progress or queued.
@@ -100,5 +100,23 @@ export class DrawingTextSearchService {
         return throwError(() => error);
       })
     );
+  }
+
+  private toTextScanError(error: unknown): TextScanError {
+    const httpError = error instanceof HttpErrorResponse ? error : undefined;
+    const body = (httpError?.error ?? {}) as Record<string, unknown>;
+
+    const rawStatus = body[TEXT_SCAN_STATUS_KEY];
+    const textScanStatus = typeof rawStatus === 'string' ? (rawStatus.toUpperCase() as FileTextDataStatus) : 'UNKNOWN';
+
+    const rawMessage = body['detail'] ?? body['title'];
+    const message = typeof rawMessage === 'string' ? rawMessage : 'OCR search failed.';
+
+    return {
+      textScanStatus,
+      httpStatus: httpError?.status,
+      message,
+      cause: error,
+    };
   }
 }
