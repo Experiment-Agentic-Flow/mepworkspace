@@ -4,7 +4,10 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { SpecializedTakeoffStages } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  SpecializedTakeoffStages,
+  PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -105,7 +108,6 @@ export class SpecializedTakeoffPanelComponent {
   }
 
   onAddBaseAssemblyClicked() {
-    const activeTakeoff = this.coreTakeoffApi.activeTakeoff();
     this.assemblyFacade.stageItemAddedToPreview();
     this.selectedStageIndex = SpecializedTakeoffStages.Accessories;
     this.selectedWbsAccordionIndex = -1; // collapse WBS accordion after adding base assembly items to preview grid
@@ -122,6 +124,16 @@ export class SpecializedTakeoffPanelComponent {
     if (category) {
       this.assemblyFacade.assemblyCategoryChanged(category);
     }
+  }
+
+  getStepBadgeColor(stageKey: SpecializedTakeoffStages): string {
+    const categoryByStage: Record<SpecializedTakeoffStages, AssemblyCategory> = {
+      [SpecializedTakeoffStages.BaseAssembly]: AssemblyCategory.SpecializedBase,
+      [SpecializedTakeoffStages.Accessories]: AssemblyCategory.SpecializedAccessories,
+      [SpecializedTakeoffStages.Wiring]: AssemblyCategory.SpecializedWiring,
+    };
+
+    return PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[categoryByStage[stageKey]] ?? 'transparent';
   }
 
   private syncDescriptionToFormControl() {

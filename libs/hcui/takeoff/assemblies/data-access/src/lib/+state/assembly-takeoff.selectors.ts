@@ -1,7 +1,13 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AssemblyTakeoffState, ASSEMBLY_TAKEOFF_FEATURE_KEY } from './assembly-takeoff.reducer';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { SpecializedItemContentType, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  SpecializedItemContentType,
+  StageHeader,
+  SpecializedPreviewAssemblyItem,
+  PREVIEW_SPECIALIZED_ASSEMBLY_STEP_ORDER_BY_CATEGORY,
+  PREVIEW_SPECIALIZED_ASSEMBLY_UNKNOWN_STEP_ORDER,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 export const getAssemblyTakeoffState = createFeatureSelector<AssemblyTakeoffState>(ASSEMBLY_TAKEOFF_FEATURE_KEY);
 
@@ -20,9 +26,22 @@ export const getAssemblyItems = createSelector(
   (state: AssemblyTakeoffState) => state.assemblyItems
 );
 
-export const getPreviewAssemblyItems = createSelector(
+const selectPreviewAssemblyItemsSlice = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.previewItems
+);
+
+export const getPreviewAssemblyItems = createSelector(
+  selectPreviewAssemblyItemsSlice,
+  (items: SpecializedPreviewAssemblyItem[]) => {
+    return [...(items ?? [])].sort(
+      (a, b) =>
+        (PREVIEW_SPECIALIZED_ASSEMBLY_STEP_ORDER_BY_CATEGORY[a.assemblyCategory as AssemblyCategory] ??
+          PREVIEW_SPECIALIZED_ASSEMBLY_UNKNOWN_STEP_ORDER) -
+        (PREVIEW_SPECIALIZED_ASSEMBLY_STEP_ORDER_BY_CATEGORY[b.assemblyCategory as AssemblyCategory] ??
+          PREVIEW_SPECIALIZED_ASSEMBLY_UNKNOWN_STEP_ORDER)
+    );
+  }
 );
 
 export const getPreviewTotalPrice = createSelector(
@@ -117,3 +136,5 @@ export const getAssemblyCategory = createSelector(
 export const isBaseAssemblyCreated = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
   return (state.stageHeaders[AssemblyCategory.SpecializedBase]?.length ?? 0) > 0;
 });
+
+
