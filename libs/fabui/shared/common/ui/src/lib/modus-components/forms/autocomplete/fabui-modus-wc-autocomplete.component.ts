@@ -29,8 +29,6 @@ export interface AutocompleteAssociation {
 export type SearchAutocompleteItemsFn = (nameFilter?: string) => Observable<AutocompleteAssociation[]>;
 export type CreateAutocompleteItemFn = (name: string) => Observable<AutocompleteAssociation>;
 
-
-
 @Component({
   selector: 'fabui-modus-wc-autocomplete',
   standalone: true,
@@ -72,6 +70,8 @@ export type CreateAutocompleteItemFn = (name: string) => Observable<Autocomplete
       [feedback]="feedback()"
       (inputFocus)="handleInputFocus()"
       (inputChange)="handleInputChange($event)"
+      (inputBlur)="handleInputBlur()"
+      (focusout)="handleFocusOut($event)"
       (itemSelect)="handleItemSelect($event)"
       (clearClick)="handleClear()"
     >
@@ -87,7 +87,10 @@ export type CreateAutocompleteItemFn = (name: string) => Observable<Autocomplete
               (click)="handleCreateOptionClick()"
             >
               <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-              <span>{{ createNewLabel() }} "<strong>{{ inputValue().trim() }}</strong>"</span>
+              <span
+                >{{ createNewLabel() }} "<strong>{{ inputValue().trim() }}</strong
+                >"</span
+              >
             </div>
           </div>
         }
@@ -176,7 +179,10 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
         switchMap((nameFilter) => this.searchFn()(nameFilter.trim() || undefined)),
         takeUntilDestroyed()
       )
-      .subscribe((results) => this.suggestions.set(results));
+      .subscribe((results) => {
+        this.suggestions.set(results);
+        this.commitExactTypedMatch(results);
+      });
   }
 
   handleInputFocus(): void {
@@ -188,11 +194,69 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
 
   handleInputChange(event: CustomEvent<InputEvent> | Event): void {
     const value = FabuiModusWCAutocomplete.extractValue(event);
+    const typedValue = value.trim();
     this.inputValue.set(value);
     this.hasUserTyped.set(true);
-    this.searchTerms.next(value.trim());
-    if (!value.trim()) this.onChange(null);
+
+    if (!typedValue) {
+      this.onChange(null);
+      this.onTouched();
+      return;
+    }
+
+    const localMatch = this.findExactMatch(this.suggestions(), typedValue);
+    if (localMatch) {
+      this.commitAssociation(localMatch);
+      return;
+    }
+
+    // User changed text to a non-matching value, so clear any previously selected model value.
+    this.onChange(null);
+    this.searchTerms.next(typedValue);
     this.onTouched();
+  }
+
+  handleInputBlur(): void {
+    const rawValue = this.inputValue();
+    const typedValue = rawValue.trim();
+    if (!typedValue) {
+      this.onTouched();
+      return;
+    }
+
+    if (!this.hasUserTyped()) {
+      this.onTouched();
+      return;
+    }
+
+    const localMatch = this.findExactMatch(this.suggestions(), typedValue);
+    if (localMatch) {
+      this.commitAssociation(localMatch);
+      return;
+    }
+
+    this.searchFn()(typedValue)
+      .pipe(take(1))
+      .subscribe((results) => {
+        this.suggestions.set(results);
+        const remoteMatch = this.findExactMatch(results, typedValue);
+        if (remoteMatch) {
+          this.commitAssociation(remoteMatch);
+          return;
+        }
+
+        this.clearUnmatchedTypedValue();
+      });
+  }
+
+  handleFocusOut(event: FocusEvent): void {
+    const relatedTarget = event.relatedTarget;
+    const hostElement = this.autocomplete()?.nativeElement as HTMLElement | undefined;
+    if (hostElement && relatedTarget instanceof Node && hostElement.contains(relatedTarget)) {
+      return;
+    }
+
+    this.handleInputBlur();
   }
 
   handleCreateOptionClick(): void {
@@ -233,12 +297,17 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
     this.searchTerms.next('');
     this.inputValue.set('');
     this.suggestions.set([]);
+    this.hasUserTyped.set(false);
     this.onChange(null);
     this.onTouched();
     this.closeMenu();
   }
 
   writeValue(value: AutocompleteAssociation | null): void {
+    if (value === null && this.hasUserTyped() && this.inputValue().trim()) {
+      return;
+    }
+
     this.inputValue.set(value?.name ?? '');
     this.hasUserTyped.set(false);
   }
@@ -257,6 +326,48 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
 
   private closeMenu(): void {
     void this.autocomplete()?.nativeElement.closeMenu?.();
+  }
+
+  private commitAssociation(association: AutocompleteAssociation): void {
+    this.inputValue.set(association.name);
+    this.hasUserTyped.set(false);
+    this.onChange(association);
+    this.onTouched();
+  }
+
+  private clearUnmatchedTypedValue(): void {
+    this.searchTerms.next('');
+    this.inputValue.set('');
+    this.suggestions.set([]);
+    this.hasUserTyped.set(false);
+    this.onChange(null);
+    this.onTouched();
+  }
+
+  private commitExactTypedMatch(suggestions: AutocompleteAssociation[]): void {
+    if (!this.hasUserTyped()) {
+      return;
+    }
+
+    const typedValue = this.inputValue().trim();
+    if (!typedValue) {
+      return;
+    }
+
+    const match = this.findExactMatch(suggestions, typedValue);
+    if (!match) {
+      return;
+    }
+
+    this.commitAssociation(match);
+  }
+
+  private findExactMatch(
+    suggestions: AutocompleteAssociation[],
+    typedValue: string
+  ): AutocompleteAssociation | undefined {
+    const normalizedTypedValue = typedValue.trim().toLowerCase();
+    return suggestions.find((suggestion) => suggestion.name.trim().toLowerCase() === normalizedTypedValue);
   }
 
   private static extractValue(event: CustomEvent<InputEvent> | Event): string {
