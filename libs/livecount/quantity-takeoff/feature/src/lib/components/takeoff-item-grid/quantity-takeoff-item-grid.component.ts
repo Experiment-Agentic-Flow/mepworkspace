@@ -564,7 +564,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private async deleteRowFromGrid() {
-    const selectedRows = await this.resolveSelectedRows();
+    const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
     const { selectedItemRows, selectedElementRows } = this.partitionSelectedRows(selectedRows);
     const updatedParents = await this.computeUpdatedParents(selectedElementRows);
 
@@ -576,10 +576,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.deleteTakeoffEntriesResponse$
       .pipe(take(1))
       .subscribe((response) => this.handleDeleteResponse(response));
-  }
-
-  private async resolveSelectedRows(): Promise<ConnectFileItem[]> {
-    return this.quantityTakeoffManagerFacade.selectedRows();
   }
 
   private partitionSelectedRows(selectedRows: ConnectFileItem[]): {

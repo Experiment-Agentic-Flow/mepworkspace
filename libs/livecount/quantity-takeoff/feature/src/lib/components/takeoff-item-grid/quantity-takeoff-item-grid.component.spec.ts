@@ -66,7 +66,7 @@ let component: TakeoffItemGridComponent;
 let gridConfig: jest.Mocked<Partial<TakeoffItemGridConfig>>;
 let translocoService: jest.Mocked<Partial<TranslocoService>>;
 let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>> & {
-  selectedRows: jest.MockedFunction<() => QuantityTakeoffItem[]>;
+  selectedRows: jest.MockedFunction<() => ConnectFileItem[]>;
 };
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
@@ -147,7 +147,7 @@ describe(TakeoffItemGridComponent.name, () => {
       isDrawingSelected$: new Subject<boolean>(),
       clearRowsSelection$: new Subject<any>(),
       selectedRows$: new Subject<QuantityTakeoffItem[]>(),
-      selectedRows: jest.fn().mockReturnValue([]),
+      selectedRows: jest.fn((): ConnectFileItem[] => []).mockReturnValue([]),
       set3DView: jest.fn(),
       processModelUpdates: jest.fn(),
       setFieldsToProject: jest.fn(),
@@ -4680,12 +4680,12 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should call deleteTakeoffEntries when dialog is confirmed with item rows', async () => {
       mockDxGridInstance();
 
-      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
+      const selectedItem: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
       quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedItem]);
 
       clickDeleteButton();
       afterClosedSubject.next(true);
-      // deleteRowFromGrid is async: await resolveSelectedRows() + await computeUpdatedParents()
+      // deleteRowFromGrid is async because computeUpdatedParents is awaited.
       await flush();
 
       expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith([selectedItem], []);
@@ -4694,8 +4694,12 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should call deleteTakeoffEntries with element rows and updated parents when dialog is confirmed', async () => {
       mockDxGridInstance();
 
-      const selectedElement: ConnectFileItem = { id: 'element-1', parentId: 'parent-1' } as any;
-      const updatedParent: ConnectFileItem = { id: 'parent-1', parentId: undefined } as any;
+      const selectedElement: QuantityTakeoffItem = {
+        id: 'element-1',
+        parentId: 'parent-1',
+        itemDescription: '',
+      } as any;
+      const updatedParent: QuantityTakeoffItem = { id: 'parent-1', parentId: undefined, itemDescription: '' } as any;
       quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedElement]);
       const dataSourceConfig = TestBed.inject(TakeoffItemDataSourceConfig);
       (dataSourceConfig.updateParentAfterElementChange as jest.Mock).mockResolvedValue(updatedParent);
@@ -4713,7 +4717,7 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should show success toast, reload data source, and clear selection when delete succeeds', async () => {
       mockDxGridInstance();
 
-      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
+      const selectedItem: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
       quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedItem]);
 
       clickDeleteButton();
@@ -4734,7 +4738,7 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should show error toast and not reload when delete fails', async () => {
       mockDxGridInstance();
 
-      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
+      const selectedItem: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
       quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedItem]);
 
       clickDeleteButton();
@@ -4750,13 +4754,13 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should partition item rows and orphan element rows correctly', async () => {
       mockDxGridInstance();
 
-      const itemRow: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
-      const elementOfItem: ConnectFileItem = { id: 'element-1', parentId: 'item-1' } as any;
-      const orphanElement: ConnectFileItem = { id: 'element-2', parentId: 'other-parent' } as any;
+      const itemRow: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
+      const elementOfItem: QuantityTakeoffItem = { id: 'element-1', parentId: 'item-1', itemDescription: '' } as any;
+      const orphanElement: QuantityTakeoffItem = { id: 'element-2', parentId: 'other-parent', itemDescription: '' } as any;
       quantityTakeoffManagerFacade.selectedRows.mockReturnValue([itemRow, elementOfItem, orphanElement]);
 
       const dataSourceConfig = TestBed.inject(TakeoffItemDataSourceConfig);
-      const updatedParent: ConnectFileItem = { id: 'other-parent', parentId: undefined } as any;
+      const updatedParent: QuantityTakeoffItem = { id: 'other-parent', parentId: undefined, itemDescription: '' } as any;
       (dataSourceConfig.updateParentAfterElementChange as jest.Mock).mockResolvedValue(updatedParent);
 
       clickDeleteButton();
