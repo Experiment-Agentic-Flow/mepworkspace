@@ -47,9 +47,7 @@ export abstract class AutocountApi {
 
   readonly AISymbolCategories: Signal<PatternSymbolCategory[]>;
 
-  readonly doneAIDetections$: Observable<AIDetectionStatus[]>;
-
-  readonly pendingAIDetections$: Observable<AIDetectionStatus[]>;
+  readonly aiDetections$: Observable<AIDetectionStatus>;
 
   readonly selectedSearch: Signal<SearchResult | undefined>;
 
@@ -67,8 +65,6 @@ export abstract class AutocountApi {
    * All pending missed symbols are saved when the context changes.
    */
   abstract pendingMissedSymbolsChanged(missedSymbolsPatternCoords: { x: number; y: number }[]);
-
-  abstract loadDoneAIDetectionsForEstimate(estimateId: string): void;
 
   abstract runAIForSelectedDrawingsV2(
     estimateId: string,
