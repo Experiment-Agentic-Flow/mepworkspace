@@ -24,10 +24,9 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class ItemPreviewGridComponent implements OnInit {
   gridOptions!: MEPGridOptions;
-  private rawDataSource: Signal<SpecializedPreviewAssemblyItem[]> = this.assemblyFacade.previewAssemblyItems;
 
   dataSource = computed(() => {
-    const items = this.rawDataSource();
+    const items = this.assemblyFacade.previewAssemblyItems();
     const baseLabel = this.assemblyFacade.specializedAssemblyDescription();
     const accessoriesLabel = this.translocoService.translate(
       `${featureScopeName}.specializedTakeoffPanel.accessoriesTitle`
