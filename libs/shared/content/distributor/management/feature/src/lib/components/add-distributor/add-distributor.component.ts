@@ -22,8 +22,8 @@ import {
 } from '@hcworkspace/shared/content/distributor/management/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { featureScopeName } from '../../transloco.scope';
-import { StateService } from '../../application-services/state.service';
 import { DistributorService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -55,7 +55,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within500Miles`), distance: 804672 },
   ];
 
-  private countryCode: string;
+  private countryCode = '';
 
   get zipCodeControl() {
     return this.searchCriteriaForm?.get('zipCodeFormControl');
@@ -80,7 +80,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     private dialog: DialogService,
     private distributorService: DistributorService,
     private router: Router,
-    private stateService: StateService
+    private applicationSettingsApi: ApplicationSettingsApi,
   ) {}
 
   ngOnInit() {
@@ -94,7 +94,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       distanceFormControl: new FormControl(null, [Validators.required]),
       industryFormControl: new FormControl(null, [Validators.required]),
     });
-    this.stateService.countryCode$.pipe(take(1)).subscribe((countryCode) => {
+    this.applicationSettingsApi.countryCode$.pipe(take(1)).subscribe((countryCode) => {
       this.countryCode = countryCode;
     });
   }

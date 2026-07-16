@@ -10,7 +10,7 @@ describe('CustomerApiService ', () => {
   let customerSubject: BehaviorSubject<any>;
 
   beforeEach(() => {
-    customerSubject = new BehaviorSubject(<any>{ accountId: '1234' });
+    customerSubject = new BehaviorSubject(<any>{ accountId: '1234', accountName: 'Acme Inc' });
     customerFacade = MockService(CustomerFacade, {
       customer$: customerSubject.asObservable(),
       customerSelected: <any>(() => true),
@@ -26,7 +26,7 @@ describe('CustomerApiService ', () => {
     it('should convert customerFacade.customer$ to a signal', () => {
       const service = TestBed.inject(CustomerApiService);
 
-      expect(service.customer()).toEqual({ accountId: '1234' });
+      expect(service.customer()).toEqual(expect.objectContaining({ accountId: '1234' }));
     });
   });
 
@@ -55,10 +55,20 @@ describe('CustomerApiService ', () => {
     });
   });
 
+  describe('companyName', () => {
+    it('should expose companyName$ from customer accountName', () => {
+      const service = TestBed.inject(CustomerApiService);
+
+      service.companyName$.subscribe((companyName) => {
+        expect(companyName).toBe('Acme Inc');
+      });
+    });
+  });
+
   describe('reactive customer signal updates', () => {
     it('should update customer signal when facade.customer$ emits new value', () => {
       const service = TestBed.inject(CustomerApiService);
-      expect(service.customer()).toEqual({ accountId: '1234' });
+      expect(service.customer()).toEqual(expect.objectContaining({ accountId: '1234' }));
       customerSubject.next({ accountId: '9999' });
       expect(service.customer()).toEqual({ accountId: '9999' });
     });
