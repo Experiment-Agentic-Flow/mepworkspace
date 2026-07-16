@@ -37,7 +37,7 @@ import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
   styleUrls: ['./add-endpoint.component.scss'],
 })
 export class AddEndpointComponent {
-  endpointNameInput = viewChild<ElementRef<HTMLInputElement>>('endpointNameInput');
+  readonly endpointNameInput = viewChild<ElementRef<HTMLInputElement>>('endpointNameInput');
 
   endPointForm: FormGroup<{
     name: FormControl<string>;
@@ -91,9 +91,7 @@ export class AddEndpointComponent {
   }
 
   onPopupShown() {
-    setTimeout(() => {
-      this.endpointNameInput()?.nativeElement?.focus();
-    }, 100);
+    this.endpointNameInput().nativeElement.focus();
   }
 
   onSubmit() {
