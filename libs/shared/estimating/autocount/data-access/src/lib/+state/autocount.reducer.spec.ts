@@ -44,6 +44,7 @@ import {
   patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
+  saveStyleAndLayerId,
   resetContext,
   review,
   reviewInGrid,
@@ -138,10 +139,14 @@ describe('Autocount Reducer', () => {
    describe('on resetContext', () => {
     it(`should set context to None`, () => {
       state.activeContext = { type: AutocountContextType.DrawingPrimarySearch };
+      state.reviewDrafts = {
+        'search-id': { styleId: 'style-id', layerId: 'layer-id' },
+      };
       
       const result = autocountReducer(state, resetContext());
 
       expect(result.activeContext).toEqual({ type: AutocountContextType.None });
+      expect(result.reviewDrafts).toEqual({});
     });
   });
 
@@ -176,7 +181,7 @@ describe('Autocount Reducer', () => {
       it(`should set context to ${expected} if context was ${previous}`, () => {
         state.activeContext = { type: previous } as AutocountContext;
 
-        const result = autocountReducer(state, createPatternSearch({} as SearchTemplate));
+        const result = autocountReducer(state, createPatternSearch({ template: {} as SearchTemplate, isV2: false }));
 
         expect(result.activeContext.type).toEqual(expected);
       });
@@ -238,6 +243,9 @@ describe('Autocount Reducer', () => {
         ] as SearchResult[];
         state.selectedSearchId = 'old-search-id';
         state.selectedMatches = [{ className: 'c1', searchId: 'old-search-id' }] as MatchSelection[];
+        state.reviewDrafts = {
+          'old-search-id': { styleId: 'old-style-id', layerId: 'old-layer-id' },
+        };
 
         const result = autocountReducer(state, loadSearches('new-url'));
 
@@ -245,6 +253,7 @@ describe('Autocount Reducer', () => {
         expect(result.activeDrawingSearches).toEqual([]);
         expect(result.selectedSearchId).toEqual(null);
         expect(result.selectedMatches).toEqual([]);
+        expect(result.reviewDrafts).toEqual({});
       });
 
       [
@@ -274,6 +283,9 @@ describe('Autocount Reducer', () => {
         ] as SearchResult[];
         state.selectedSearchId = 'old-search-id';
         state.selectedMatches = [{ className: 'c1', searchId: 'old-search-id' }] as MatchSelection[];
+        state.reviewDrafts = {
+          'old-search-id': { styleId: 'old-style-id', layerId: 'old-layer-id' },
+        };
 
         const result = autocountReducer(state, loadSearches('old-url'));
 
@@ -283,6 +295,25 @@ describe('Autocount Reducer', () => {
         ] as SearchResult[]);
         expect(result.selectedSearchId).toEqual('old-search-id');
         expect(result.selectedMatches).toEqual([{ className: 'c1', searchId: 'old-search-id' }] as MatchSelection[]);
+        expect(result.reviewDrafts).toEqual({
+          'old-search-id': { styleId: 'old-style-id', layerId: 'old-layer-id' },
+        });
+      });
+    });
+  });
+
+  describe('on saveStyleAndLayerId', () => {
+    it('should store the temporary layer and style draft', () => {
+      const result = autocountReducer(
+        {
+          ...state,
+          selectedSearchId: 'search-id',
+        },
+        saveStyleAndLayerId({ searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id' })
+      );
+
+      expect(result.reviewDrafts).toEqual({
+        'search-id': { styleId: 'style-id', layerId: 'layer-id' },
       });
     });
   });

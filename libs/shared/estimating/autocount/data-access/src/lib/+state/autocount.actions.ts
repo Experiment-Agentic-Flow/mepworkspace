@@ -23,6 +23,11 @@ import {
 import { createAction, props } from '@ngrx/store';
 import { AddMatchesRequest } from '../services/autocount.service';
 
+export const saveStyleAndLayerId = createAction(
+  '[Autocount] Save Style and Layer Id',
+  (payload: { searchId: string; styleId: string; layerId: string }) => payload
+);
+
 export const toggleListingResults = createAction('[Autocount] Toggle Auto Count Results List');
 export const closeContext = createAction('[Autocount] Close Context');
 export const resetContext = createAction('[Autocount] Reset Context');

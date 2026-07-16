@@ -35,6 +35,7 @@ export class AutocountReviewPanelComponent {
   readonly showCloseButton = input<boolean>(false);
   readonly showBackButton = input<boolean>(false);
   readonly selectedSearch = this.autocountFacade.selectedSearch;
+  readonly reviewDraft = this.autocountFacade.reviewDraft;
   readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
   readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
   readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
@@ -77,11 +78,11 @@ export class AutocountReviewPanelComponent {
   });
 
   readonly selectedAutoCountStyleId = linkedSignal(
-    () => this.searchResult()?.styleId || this.stylesFacade.activeStyleId()
+    () => this.reviewDraft()?.styleId || this.searchResult()?.styleId || this.stylesFacade.activeStyleId()
   );
 
   readonly selectedAutoCountLayerId = linkedSignal(
-    () => this.searchResult()?.layerId || this.layersFacade.activeLayerId()
+    () => this.reviewDraft()?.layerId || this.searchResult()?.layerId || this.layersFacade.activeLayerId()
   );
 
   readonly currentSearchConfidence = computed(() => Math.trunc((this.searchResult()?.confidence || 0) * 100));
@@ -143,14 +144,27 @@ export class AutocountReviewPanelComponent {
 
   onSelectedAutoCountStyleChanged(styleId: string) {
     this.selectedAutoCountStyleId.set(styleId);
+    const searchId = this.searchResult()?.searchId;
+    if (!searchId) {
+      return;
+    }
+
+    this.autocountFacade.saveStyleAndLayerId(searchId, styleId, this.selectedAutoCountLayerId());
   }
 
   onSelectedAutoCountLayerChanged(layer: Layer) {
     this.selectedAutoCountLayerId.set(layer.id);
-    
+
     if (layer.styleId) {
       this.selectedAutoCountStyleId.set(layer.styleId);
     }
+
+    const searchId = this.searchResult()?.searchId;
+    if (!searchId) {
+      return;
+    }
+
+    this.autocountFacade.saveStyleAndLayerId(searchId, layer.styleId || this.selectedAutoCountStyleId(), layer.id);
   }
 
    private loadSchedules() {
