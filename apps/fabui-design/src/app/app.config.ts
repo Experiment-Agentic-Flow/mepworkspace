@@ -9,11 +9,7 @@ import { provideMepAuthenticateDataAccess } from '@hcworkspace/shared-platform-m
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { projectsConfig } from './module-configs/projects.config';
-import {
-  FABUI_DESIGN_3D_VIEWER_REMOTE_URL,
-  FABUI_DESIGN_CORSA_API_URI,
-  FEATURE_VISIBILITY_ENV_TYPE,
-} from '@hcworkspace/fabui-design/shared/util';
+import { FABUI_DESIGN_CORSA_API_URI, FEATURE_VISIBILITY_ENV_TYPE } from '@hcworkspace/fabui-design/shared/util';
 import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
@@ -24,9 +20,5 @@ export const appConfig: ApplicationConfig = {
     { provide: ProjectsConfig, useValue: projectsConfig },
     { provide: FEATURE_VISIBILITY_ENV_TYPE, useValue: environment.type },
     { provide: FABUI_DESIGN_CORSA_API_URI, useValue: environment.corsaURI },
-    {
-      provide: FABUI_DESIGN_3D_VIEWER_REMOTE_URL,
-      useValue: environment.fab3dViewerRemoteUrl ?? 'http://localhost:4202',
-    },
   ],
 };

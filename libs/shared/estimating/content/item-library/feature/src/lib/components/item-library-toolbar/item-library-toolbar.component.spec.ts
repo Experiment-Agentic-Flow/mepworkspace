@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -9,8 +8,8 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockService } from 'ng-mocks';
-import { Subject } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { of } from 'rxjs';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { ItemLibraryToolbarComponent } from './item-library-toolbar.component';
 
@@ -18,11 +17,14 @@ validateDevExtremeLicense();
 describe('ItemLibraryToolbarComponent', () => {
   let component: ItemLibraryToolbarComponent;
   let fixture: ComponentFixture<ItemLibraryToolbarComponent>;
-  let stateService: StateService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
-    stateService = MockService(StateService);
-    stateService.isUkLicenseFlag$ = new Subject<boolean>();
+    jest.resetAllMocks();
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      isUkLicenseFlag$: of(false),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -41,36 +43,38 @@ describe('ItemLibraryToolbarComponent', () => {
         HttpClientTestingModule,
         ItemLibraryToolbarComponent,
       ],
-      providers: [{ provide: StateService, useValue: stateService },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
     TestBed.overrideComponent(ItemLibraryToolbarComponent, {
       set: {
-        providers: [
-          {
-            provide: StateService,
-            useValue: stateService,
-          },
-        ],
+        providers: [],
         imports: [TranslocoTestingModule, DxToolbarModule, AngularSvgIconModule, CommonModule],
       },
     });
-
+  });
+  function initComponent() {
     fixture = TestBed.createComponent(ItemLibraryToolbarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
 
   it('should create', () => {
+    initComponent();
+
     expect(component).toBeTruthy();
   });
 
   describe('constructor', () => {
     [true, false].forEach((isUkLicense) => {
-      it(`should set isUkLicense from stateService.isUkLicenseFlag$ on ${isUkLicense}`, () => {
-        (stateService.isUkLicenseFlag$ as Subject<boolean>).next(isUkLicense);
+      it(`should set isUkLicense on ${isUkLicense}`, () => {
+        featureFlagsApi.isUkLicenseFlag$ = of(isUkLicense);
+
+        initComponent();
+
         expect(component.isUkLicense).toEqual(isUkLicense);
       });
     });
@@ -78,6 +82,8 @@ describe('ItemLibraryToolbarComponent', () => {
 
   describe('Tab item visibility', () => {
     it('should show Trimble Library tab', async () => {
+      initComponent();
+
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -86,6 +92,8 @@ describe('ItemLibraryToolbarComponent', () => {
     });
 
     it('should show Custom Library tab', () => {
+      initComponent();
+
       const debugElement = fixture.debugElement;
       const customLibraryTab = debugElement.query(By.css('#customLibrary'));
       expect(customLibraryTab).toBeTruthy();
@@ -94,6 +102,8 @@ describe('ItemLibraryToolbarComponent', () => {
 
   describe('SetActiveToolbarItem', () => {
     it('should set Trimble Library as active toolbar item when active toolbar item is TrimbleLibrary', async () => {
+      initComponent();
+
       component.activeToolbarItem = ItemLibraryToolbarOptions.TrimbleLibrary;
       fixture.detectChanges();
 
@@ -103,6 +113,8 @@ describe('ItemLibraryToolbarComponent', () => {
     });
 
     it('should set Custom Library as active toolbar item when active toolbar item is CustomLibrary', () => {
+      initComponent();
+
       component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
       fixture.detectChanges();
 
@@ -114,11 +126,15 @@ describe('ItemLibraryToolbarComponent', () => {
 
   describe('onItemLibraryToolbarItemClick', () => {
     it('should set activeToolbarItem to the clicked toolbar item', () => {
+      initComponent();
+
       component.onItemLibraryToolbarItemClick(ItemLibraryToolbarOptions.TrimbleLibrary);
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.TrimbleLibrary);
     });
 
     it('should emit the clicked toolbar item', () => {
+      initComponent();
+
       jest.spyOn(component.activeToolbarItemChange, 'emit');
       component.onItemLibraryToolbarItemClick(ItemLibraryToolbarOptions.CustomLibrary);
       expect(component.activeToolbarItemChange.emit).toHaveBeenCalledWith(ItemLibraryToolbarOptions.CustomLibrary);

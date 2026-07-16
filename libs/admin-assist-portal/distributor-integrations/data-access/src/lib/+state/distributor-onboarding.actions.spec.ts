@@ -150,4 +150,9 @@ describe('Distributor Onboarding Actions', () => {
     const action = new DistributorOnboardingActions.GenerateIntegrationsReportFailure(undefined as any);
     expect(action.type).toEqual('[Distributor Onboarding] Generate Integrations Report Failure');
   });
+
+  it('should return clear cache action', () => {
+    const action = new DistributorOnboardingActions.ClearCache();
+    expect(action.type).toEqual('[Distributor Onboarding] Clear Cache');
+  });
 });

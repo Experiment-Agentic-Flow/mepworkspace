@@ -133,9 +133,7 @@ describe('ProjectsEffects', () => {
     const secondResponse = { data: [{ id: 'second' }], pagination: { totalItems: 1, pageIndex: 0 } };
 
     const firstRequest$ = new Subject<any>();
-    projectsService.searchProjects
-      .mockReturnValueOnce(firstRequest$)
-      .mockReturnValueOnce(of(secondResponse));
+    projectsService.searchProjects.mockReturnValueOnce(firstRequest$).mockReturnValueOnce(of(secondResponse));
 
     const resultPromise = firstValueFrom(effects.getProjects$);
 
@@ -194,14 +192,18 @@ describe('ProjectsEffects', () => {
   });
 
   it('should dispatch updateProjectSuccess and toast success', async () => {
-    const project = { id: '9', name: 'Updated' } as any;
-    projectsService.updateProject.mockReturnValue(of(project));
+    const apiResponse = { id: '9', name: 'Stale Name from API' } as any;
+    const request = { name: 'Updated', description: 'New desc' } as any;
+    projectsService.updateProject.mockReturnValue(of(apiResponse));
 
     const resultPromise = firstValueFrom(effects.updateProject$);
-    actions$.next(ProjectsActions.updateProject({ id: '9', project }));
+    actions$.next(ProjectsActions.updateProject({ id: '9', project: request }));
     const result = await resultPromise;
 
-    expect(result).toEqual(ProjectsActions.updateProjectSuccess({ project }));
+    // The success action should carry the merged project: API response fields (id, etc.)
+    // overridden by request fields (name, description, etc.) so the UI always reflects
+    // what was actually saved rather than a potentially stale API response snapshot.
+    expect(result).toEqual(ProjectsActions.updateProjectSuccess({ project: { ...apiResponse, ...request } }));
   });
 
   it('should dispatch updateProjectFailure and toast error', async () => {

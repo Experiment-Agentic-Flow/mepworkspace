@@ -1,8 +1,8 @@
 {
   "enabledReplaceButtonTooltip": "Artikel ersetzen",
   "disabledReplaceButtonTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst eine Zeile aus",
-  "itemDescriptionAndSizeMustBeUnique": "Die Kombination aus Artikel Bezeichnung und Abmessung muss eindeutig sein. Bitte geben Sie eine andere Artikel Bezeichnung oder Abmessung ein",
-  "itemDescriptionAndSizeMustBeUniqueShort": "Die Kombination aus Bezeichnung und Abmessung muss eindeutig sein",
+  "itemDescriptionMustBeUnique": "The Item description must be unique. Please enter a different Item description",
+  "itemDescriptionMustBeUniqueShort": "Item Description must be unique",
   "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben",
   "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
   "priceValidationMessage": "Net price must be a number greater than or equal to 0.00",

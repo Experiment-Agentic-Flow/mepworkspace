@@ -35,20 +35,10 @@ export const getPreviewTotalLabor = createSelector(
   (state: AssemblyTakeoffState) => state.previewTotalLabor
 );
 
-export const getSelectedStageHeaderKey = createSelector(
-  getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.selectedStageHeaderKey
-);
-
 export const getSelectedStageHeader = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState): StageHeader | undefined => {
-    if (!state.selectedStageHeaderKey) return undefined;
-    for (const headers of Object.values(state.stageHeaders)) {
-      const found = headers.find((h: StageHeader) => h.headerKey === state.selectedStageHeaderKey);
-      if (found) return found;
-    }
-    return undefined;
+    return state.selectedStageHeader;
   }
 );
 
@@ -60,11 +50,6 @@ export const getAssemblyCount = createSelector(
 export const getAssemblyLength = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyLength
-);
-
-export const getAssemblyNumberOfRuns = createSelector(
-  getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.numberOfRuns
 );
 
 export const getIsAllAbsoluteAssembly = createSelector(
@@ -109,9 +94,7 @@ export const getSpecializedWiringItems = createSelector(
   getSpecializedItems,
   getSelectedSpecializedListItem,
   (items, selectedListItem) =>
-    items.filter(
-      (item) => item.category === AssemblyCategory.SpecializedWiring && item.listId === selectedListItem?.id
-    )
+    items.filter((item) => item.category === AssemblyCategory.SpecializedWiring && item.listId === selectedListItem?.id)
 );
 
 export const getAssemblyKey = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => state.key);
@@ -130,3 +113,7 @@ export const getAssemblyCategory = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyCategory
 );
+
+export const isBaseAssemblyCreated = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
+  return (state.stageHeaders[AssemblyCategory.SpecializedBase]?.length ?? 0) > 0;
+});

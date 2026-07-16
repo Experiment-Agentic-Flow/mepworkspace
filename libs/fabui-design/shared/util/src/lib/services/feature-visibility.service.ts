@@ -79,7 +79,6 @@ export type FeatureFlagKey =
   | 'settingsDevPreferences'
   | 'settingsProjectDataSource'
   | 'settingsExtraMockProjects'
-  | 'settingsViewerMode'
   | 'settingsShopFloorMode'
   | 'settingsProfile'
   | 'settingsPreferences'
@@ -89,6 +88,7 @@ export type FeatureFlagKey =
   | 'settingsRoutingRules'
   | 'settingsTeamMembers'
   | 'settingsWorkflows'
+  | 'settingsViewerMode'
   | 'settingsCheckpointPool'
   | 'settingsWorkflowBuilder'
   | 'workshopOverview'
@@ -222,7 +222,6 @@ const FLAG_DEPENDENCIES: Partial<Record<FeatureFlagKey, FeatureFlagKey>> = {
   settingsDevPreferences: 'settingsPage',
   settingsProjectDataSource: 'settingsDevPreferences',
   settingsExtraMockProjects: 'settingsDevPreferences',
-  settingsViewerMode: 'settingsDevPreferences',
   settingsShopFloorMode: 'settingsDevPreferences',
   settingsBackupRecovery: 'settingsPage',
 
@@ -366,7 +365,6 @@ export const FLAG_DEFS: readonly FeatureFlagDefinition[] = [
   { key: 'settingsDevPreferences', label: 'Settings — Dev Preferences', description: 'Shows the developer-only preferences section in Settings.', external: false },
   { key: 'settingsProjectDataSource', label: 'Settings — Project Data Source', description: 'Shows the toggle to switch between mock and live project data in Preferences.', external: false },
   { key: 'settingsExtraMockProjects', label: 'Settings — Extra Mock Projects', description: 'Shows the toggle to load additional mock projects in Preferences.', external: false },
-  { key: 'settingsViewerMode', label: 'Settings — Viewer Mode', description: 'Shows the viewer mode selector toggle in Preferences.', external: false },
   { key: 'settingsShopFloorMode', label: 'Settings — Shop Floor Mode', description: 'Shows the shop floor quick-action mode toggle in Preferences.', external: false },
   { key: 'settingsNotifications', label: 'Settings — Notifications', description: 'Shows the Notifications page in Settings.', external: false },
   { key: 'settingsSecurity', label: 'Settings — Security', description: 'Shows the Security page in Settings.', external: false },
@@ -376,11 +374,11 @@ export const FLAG_DEFS: readonly FeatureFlagDefinition[] = [
   { key: 'settingsTeamMembers', label: 'Settings — Team Members', description: 'Shows the Team Members page in the Shop Setup section.', external: false },
   { key: 'settingsCheckpointPool', label: 'Settings — Checkpoint Pool', description: 'Shows checkpoint pool admin in the Workflows settings page.', external: false },
   { key: 'settingsWorkflowBuilder', label: 'Settings — Workflow Builder', description: 'Shows per-work-area workflow builder in Settings.', external: false },
-  { key: 'workshopOverview', label: 'Workshop Overview', description: 'Enables the Workshop Overview page route and nav item.', external: false },
-  { key: 'workshopOverviewFilters', label: 'Workshop Overview — Filters', description: 'Shows the workshop selector and search bar at the top of the Workshop Overview page.', external: false },
-  { key: 'workshopOverviewBottlenecks', label: 'Workshop Overview — Bottleneck Indicators', description: 'Highlights bottleneck work packages with a warning icon on the Workshop Overview list.', external: false },
-  { key: 'workshopOverviewDetailPanel', label: 'Workshop Overview — Detail Panel', description: 'Enables the expandable detail panel on each work package card showing stats and assembly list.', external: false },
-  { key: 'workshopOverviewKanban', label: 'Workshop Overview — Stage Kanban', description: 'Shows a stage-based kanban board with a global Queued/In Progress toggle and collapsible checkpoint columns.', external: false },
+  { key: 'workshopOverview', label: 'Shop Overview', description: 'Enables the Shop Overview page route and nav item.', external: false },
+  { key: 'workshopOverviewFilters', label: 'Shop Overview — Filters', description: 'Shows the workshop selector and search bar at the top of the Shop Overview page.', external: false },
+  { key: 'workshopOverviewBottlenecks', label: 'Shop Overview — Bottleneck Indicators', description: 'Highlights bottleneck work packages with a warning icon on the Shop Overview list.', external: false },
+  { key: 'workshopOverviewDetailPanel', label: 'Shop Overview — Detail Panel', description: 'Enables the expandable detail panel on each work package card showing stats and assembly list.', external: false },
+  { key: 'workshopOverviewKanban', label: 'Shop Overview — Stage Kanban', description: 'Shows a stage-based kanban board with a global Queued/In Progress toggle and collapsible checkpoint columns.', external: false },
   { key: 'settingsUsers', label: 'Settings — Users', description: 'Shows the Users page in the Users & Roles section.', external: false },
   { key: 'settingsRolesPermissions', label: 'Settings — Roles & Permissions', description: 'Shows the Roles & Permissions page in the Users & Roles section.', external: false },
   { key: 'settingsPermissionsMatrix', label: 'Settings — Permissions Matrix', description: 'Shows the Permissions Matrix page in the Users & Roles section.', external: false },
@@ -409,12 +407,9 @@ const FLAG_KEY_SET = new Set<FeatureFlagKey>(FLAG_DEFS.map((def) => def.key));
 export type FeatureVisibilityPresetId = string;
 
 export type ProjectDataSource = 'mock' | 'live';
-export type ViewerMode = 'iframe' | 'tarball';
-
 export interface DeploymentPreferences {
   projectDataSource?: ProjectDataSource;
   extraMockProjects?: boolean;
-  viewerMode?: ViewerMode;
 }
 
 export interface FeatureVisibilityPreset {
@@ -460,7 +455,6 @@ const buildPresetFlagsFromVisibleSet = (visibleFlags: ReadonlySet<FeatureFlagKey
 
 
 const VALID_DATA_SOURCES: ReadonlySet<string> = new Set(['mock', 'live']);
-const VALID_VIEWER_MODES: ReadonlySet<string> = new Set(['iframe', 'tarball']);
 
 function sanitizePreferences(raw: unknown): DeploymentPreferences | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
@@ -471,9 +465,6 @@ function sanitizePreferences(raw: unknown): DeploymentPreferences | undefined {
   }
   if (typeof obj['extraMockProjects'] === 'boolean') {
     result.extraMockProjects = obj['extraMockProjects'];
-  }
-  if (typeof obj['viewerMode'] === 'string' && VALID_VIEWER_MODES.has(obj['viewerMode'])) {
-    result.viewerMode = obj['viewerMode'] as ViewerMode;
   }
   return Object.keys(result).length > 0 ? result : undefined;
 }
@@ -950,21 +941,21 @@ const PRESETS: readonly FeatureVisibilityPreset[] = [
     label: 'Internal All',
     description: 'Show every feature flag for internal design and development.',
     overrides: buildPresetFlagsFromVisibleSet(INTERNAL_ALL_VISIBLE_FLAGS),
-    preferences: { projectDataSource: 'mock', extraMockProjects: true, viewerMode: 'tarball' },
+    preferences: { projectDataSource: 'mock', extraMockProjects: true },
   },
   {
     id: 'may26-shareout',
     label: 'May26 Shareout',
     description: 'Curated preset for the May 26 shareout.',
     overrides: buildPresetFlagsFromVisibleSet(MAY26_VISIBLE_FLAGS),
-    preferences: { projectDataSource: 'mock', extraMockProjects: false, viewerMode: 'tarball' },
+    preferences: { projectDataSource: 'mock', extraMockProjects: false },
   },
   {
     id: 'developer-default',
     label: 'Developer Default',
     description: 'Daily internal baseline while preserving advanced controls and WIP routing.',
     overrides: buildPresetFlagsFromVisibleSet(DEVELOPER_DEFAULT_VISIBLE_FLAGS),
-    preferences: { projectDataSource: 'mock', extraMockProjects: false, viewerMode: 'tarball' },
+    preferences: { projectDataSource: 'mock', extraMockProjects: false },
   },
   {
     id: 'may26-shareout-copy',
@@ -1623,11 +1614,9 @@ export class FeatureVisibilityService {
     if (typeof window === 'undefined') return {};
     const mockMode = window.localStorage.getItem(STORAGE_KEYS.mockDataMode);
     const extraMock = window.localStorage.getItem(STORAGE_KEYS.extraMockProjects);
-    const viewer = window.localStorage.getItem(STORAGE_KEYS.viewerMode);
     return {
       projectDataSource: mockMode === 'false' ? 'live' : 'mock',
       extraMockProjects: extraMock === 'true',
-      viewerMode: viewer === 'iframe' ? 'iframe' : 'tarball',
     };
   }
 
@@ -1639,9 +1628,6 @@ export class FeatureVisibilityService {
     }
     if (prefs.extraMockProjects !== undefined) {
       window.localStorage.setItem(STORAGE_KEYS.extraMockProjects, String(prefs.extraMockProjects));
-    }
-    if (prefs.viewerMode !== undefined) {
-      window.localStorage.setItem(STORAGE_KEYS.viewerMode, prefs.viewerMode);
     }
   }
 

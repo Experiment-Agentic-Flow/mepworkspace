@@ -4,14 +4,13 @@ import { UserSettingsComponent } from '../user-settings/user-settings.component'
 
 import { RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ConversationsComponent } from '../conversations/conversations.component';
 
 @Component({
   selector: 'mep-sidebar',
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss'],
   standalone: true,
-  imports: [UserSettingsComponent, RouterModule, ConversationsComponent],
+  imports: [UserSettingsComponent, RouterModule],
 })
 export class SidebarComponent implements OnInit {
   isMini = false;
@@ -28,10 +27,6 @@ export class SidebarComponent implements OnInit {
   toggleSidebar() {
     this.isMini = !this.isMini;
     this.sidebarFacade.toggleSidebar(this.isMini);
-  }
-
-  onFeedMeClick(): void {
-    this.sidebarFacade.resetThread();
   }
 
   private subscribeToToggleSidebar(): void {
