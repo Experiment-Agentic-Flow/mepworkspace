@@ -5,7 +5,7 @@ import { FieldType, FieldTypeConfig } from '@ngx-formly/core';
   selector: 'mep-dynamic-number-input',
   templateUrl: './number-input.component.html',
   styleUrls: ['./number-input.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CustomNumberInputFieldTypeComponent extends FieldType<FieldTypeConfig> {
   get inputType() {
@@ -29,27 +29,28 @@ export class CustomNumberInputFieldTypeComponent extends FieldType<FieldTypeConf
 
     const decimalSeparator = this.getDecimalSeparator(navigator.language);
     const hasSeparators = inputValue.includes(thousandsSeparator);
-    
+
     //remove thousand separator for current locale and swap current locale decimal to a point before determining its length
-    const numberWithoutSeparators = inputValue.replaceAll(thousandsSeparator,'');
+    const numberWithoutSeparators = inputValue.replaceAll(thousandsSeparator, '');
 
     const wholeNumber = numberWithoutSeparators.split(decimalSeparator)[0];
     let newWholeNumberValue = wholeNumber;
 
     //If the number is too long, remove the extra digits
-    if (maxIntegerDigits > 0 && wholeNumber.length > maxIntegerDigits){
+    if (maxIntegerDigits > 0 && wholeNumber.length > maxIntegerDigits) {
       const charactersToRemove = wholeNumber.length - maxIntegerDigits;
       newWholeNumberValue = wholeNumber.slice(0, -charactersToRemove);
     }
-   
+
     //Add the thousand separator back in if it was there originally
-    newWholeNumberValue = hasSeparators ? new Intl.NumberFormat(navigator.language).format(newWholeNumberValue) : newWholeNumberValue;
-   
-    if (numberWithoutSeparators.includes(decimalSeparator)){
+    newWholeNumberValue = hasSeparators
+      ? new Intl.NumberFormat(navigator.language).format(newWholeNumberValue)
+      : newWholeNumberValue;
+
+    if (numberWithoutSeparators.includes(decimalSeparator)) {
       const numberAfterTheDecimal = numberWithoutSeparators.split(decimalSeparator)[1];
       e.event.currentTarget.value = newWholeNumberValue + decimalSeparator + numberAfterTheDecimal;
-    }
-    else{
+    } else {
       e.event.currentTarget.value = newWholeNumberValue;
     }
   }
@@ -57,16 +58,12 @@ export class CustomNumberInputFieldTypeComponent extends FieldType<FieldTypeConf
   private getDecimalSeparator(locale) {
     const numberWithDecimalSeparator = 1.1;
     const numberFormatter = new Intl.NumberFormat(locale) as any;
-    return numberFormatter.formatToParts(numberWithDecimalSeparator)
-      .find(part => part.type === 'decimal')
-      .value;
+    return numberFormatter.formatToParts(numberWithDecimalSeparator).find((part) => part.type === 'decimal').value;
   }
 
   private getNumberGroupSeparator(locale) {
     const numberWithDecimalSeparator = 1000.1;
     const numberFormatter = new Intl.NumberFormat(locale) as any;
-    return numberFormatter.formatToParts(numberWithDecimalSeparator)
-      .find(part => part.type === 'group')
-      .value;
+    return numberFormatter.formatToParts(numberWithDecimalSeparator).find((part) => part.type === 'group').value;
   }
 }

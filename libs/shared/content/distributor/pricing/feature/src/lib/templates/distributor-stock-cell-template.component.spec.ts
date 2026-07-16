@@ -39,9 +39,7 @@ describe('DistributorStockPriceCellTemplateComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [DistributorStockCellTemplateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributorStockCellTemplateComponent);

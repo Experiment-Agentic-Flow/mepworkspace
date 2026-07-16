@@ -43,7 +43,7 @@ describe('DistributorPricingFacade', () => {
         expect(storeMock.dispatch).toHaveBeenCalledWith(
           DistributorPricingActions.publishDistributors({
             distributors: dummyDistributors,
-            includeAlternates: value
+            includeAlternates: value,
           })
         );
       });
@@ -175,8 +175,10 @@ describe('DistributorPricingFacade', () => {
         const subject = TestBed.inject(DistributorPricingFacade);
         subject.displayAlternatesItems(value);
 
-        expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorPricingActions.displayAlternatesItems({displayItems:value}));
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          DistributorPricingActions.displayAlternatesItems({ displayItems: value })
+        );
       });
     });
   });
-})
+});

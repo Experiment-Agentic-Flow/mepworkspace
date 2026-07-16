@@ -17,42 +17,50 @@ describe('DimensionPanelComponent', () => {
     get isMetric() {
       return true;
     },
-    convertToDisplay() { return 1.0 },
-    convertToSave() { return 1.0 },
-    getDisplayMinLongSideDimension() { return 25 },
-    getDisplayMaxLongSideDimension() { return 9982 },
+    convertToDisplay() {
+      return 1.0;
+    },
+    convertToSave() {
+      return 1.0;
+    },
+    getDisplayMinLongSideDimension() {
+      return 25;
+    },
+    getDisplayMaxLongSideDimension() {
+      return 9982;
+    },
   };
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(waitForAsync(() => {
-    hvacFacade = MockService(HvacStandardsFacade);    
-
+    hvacFacade = MockService(HvacStandardsFacade);
 
     TestBed.configureTestingModule({
-      imports: [FormsModule, TranslocoTestingModule.forRoot({
+      imports: [
+        FormsModule,
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        }), 
-        DimensionPanelComponent
+          },
+        }),
+        DimensionPanelComponent,
       ],
       providers: [
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: UnitConversionService, useFactory: () => unitConversionServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    })
-      .compileComponents();
+    }).compileComponents();
 
     TestBed.overrideComponent(DimensionPanelComponent, {
       set: {
         imports: [],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   }));
 
@@ -60,13 +68,12 @@ describe('DimensionPanelComponent', () => {
     fixture = TestBed.createComponent(DimensionPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    
+
     hvacFacade.selectedPressureClassId$ = new Observable<string>();
     hvacFacade.dimensions$ = new Observable<Dimension[]>();
-    jest.spyOn(hvacFacade, "createDimension").mockImplementation();
+    jest.spyOn(hvacFacade, 'createDimension').mockImplementation();
     jest.spyOn(unitConversionServiceStub, 'getDisplayMinLongSideDimension').mockReturnValue(25);
     jest.spyOn(unitConversionServiceStub, 'getDisplayMaxLongSideDimension').mockReturnValue(9982);
-
   });
 
   it('should create', () => {
@@ -192,7 +199,7 @@ describe('DimensionPanelComponent', () => {
       const shape = 'Rectangular';
 
       const createDimensionRequest: CreateDimensionRequest = {
-        longSideDimension: 1.000,
+        longSideDimension: 1.0,
         gaugeLabel: 1,
         shape: Shape.Rectangular,
         pressureClassId,
@@ -212,17 +219,65 @@ describe('DimensionPanelComponent', () => {
 
   describe('checkEnableAddDimension', () => {
     test.each([
-      { shape: Shape.Round, dimension: 24, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRound' },
-      { shape: Shape.Round, dimension: 10000, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRound' },
-      { shape: Shape.Rectangular, dimension: 24, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRectangular' },
-      { shape: Shape.Rectangular, dimension: 10000, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRectangular' },
+      {
+        shape: Shape.Round,
+        dimension: 24,
+        gauge: 1,
+        isInvalidDimension: true,
+        isDisabled: true,
+        validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRound',
+      },
+      {
+        shape: Shape.Round,
+        dimension: 10000,
+        gauge: 1,
+        isInvalidDimension: true,
+        isDisabled: true,
+        validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRound',
+      },
+      {
+        shape: Shape.Rectangular,
+        dimension: 24,
+        gauge: 1,
+        isInvalidDimension: true,
+        isDisabled: true,
+        validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRectangular',
+      },
+      {
+        shape: Shape.Rectangular,
+        dimension: 10000,
+        gauge: 1,
+        isInvalidDimension: true,
+        isDisabled: true,
+        validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRectangular',
+      },
       { shape: Shape.Round, dimension: 27, gauge: 0, isInvalidDimension: false, isDisabled: true, validationText: '' },
-      { shape: Shape.Round, dimension: 50, gauge: 6, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationUnicityErrorMessageRound' },
-      { shape: Shape.Rectangular, dimension: 50, gauge: 6, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationUnicityErrorMessageRectangular' },
+      {
+        shape: Shape.Round,
+        dimension: 50,
+        gauge: 6,
+        isInvalidDimension: true,
+        isDisabled: true,
+        validationText: 'hvacStandards.dimensions.validationUnicityErrorMessageRound',
+      },
+      {
+        shape: Shape.Rectangular,
+        dimension: 50,
+        gauge: 6,
+        isInvalidDimension: true,
+        isDisabled: true,
+        validationText: 'hvacStandards.dimensions.validationUnicityErrorMessageRectangular',
+      },
       { shape: Shape.Round, dimension: 25, gauge: 6, isInvalidDimension: false, isDisabled: false, validationText: '' },
-      { shape: Shape.Round, dimension: null, gauge: 6, isInvalidDimension: false, isDisabled: true, validationText: '' },
-    ])
-    ('should set invalidDimension and invalidDimensionText to expected values', (scenario) => {
+      {
+        shape: Shape.Round,
+        dimension: null,
+        gauge: 6,
+        isInvalidDimension: false,
+        isDisabled: true,
+        validationText: '',
+      },
+    ])('should set invalidDimension and invalidDimensionText to expected values', (scenario) => {
       component.shape = scenario.shape;
       component.existingDimensions = [{ id: '1', longSideDimension: 50, gaugeLabel: 10, shape: scenario.shape }];
       component.dimensionForm.setValue({ dimension: scenario.dimension, gauge: scenario.gauge });

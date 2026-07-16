@@ -46,9 +46,10 @@ describe('ContactsPanelComponent', () => {
   };
 
   @Component({
-  selector: 'mep-slider-panel', template: '',
-  standalone: false
-})
+    selector: 'mep-slider-panel',
+    template: '',
+    standalone: false,
+  })
   class SliderPanelStub {
     @Input() canTrapFocus = true;
     @Input() isOpen = false;
@@ -103,15 +104,15 @@ describe('ContactsPanelComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         ReactiveFormsModule,
-        RouterTestingModule
+        RouterTestingModule,
       ],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -139,7 +140,6 @@ describe('ContactsPanelComponent', () => {
     });
 
     it('should emit close event ', () => {
-
       jest.spyOn(component.closeContactsPanel, 'emit');
       component.closePanel();
 
@@ -229,7 +229,9 @@ describe('ContactsPanelComponent', () => {
     component.selectedContact = testContactWithId;
     component.selectedContact.country = 'DE';
 
-    const confirmSpy = jest.spyOn(dialogServiceStub, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(true) });
+    const confirmSpy = jest
+      .spyOn(dialogServiceStub, 'quitCreatingConfirmation')
+      .mockReturnValue({ afterClosed$: of(true) });
 
     const translocoService = TestBed.inject(TranslocoService);
     const translationSpy = jest.spyOn(translocoService, 'translate').mockReturnValue('Germany');
@@ -328,7 +330,6 @@ describe('ContactsPanelComponent', () => {
     expect(component['getContactFromForm']()).toEqual(testContact);
   });
 
-
   [emptyContact, null, undefined].forEach((contact) => {
     it('should switch to create contact on panel when the form is changed and the dialog result is true', () => {
       jest.useFakeTimers();
@@ -338,7 +339,9 @@ describe('ContactsPanelComponent', () => {
       component.selectedContact = contact;
       const resetSpy = jest.spyOn(component, 'reset');
 
-      const confirmSpy = jest.spyOn(dialogServiceStub, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(true) });
+      const confirmSpy = jest
+        .spyOn(dialogServiceStub, 'quitCreatingConfirmation')
+        .mockReturnValue({ afterClosed$: of(true) });
 
       component.onOpenPanel();
       jest.advanceTimersByTime(1000);
@@ -375,7 +378,7 @@ describe('ContactsPanelComponent', () => {
       component.onOpenPanel();
 
       expect(component.isEdit).toEqual(test.isEdit);
-    })
+    });
   });
 
   testCases.forEach((test) => {
@@ -386,13 +389,13 @@ describe('ContactsPanelComponent', () => {
       component.contactForm.markAsTouched();
       fixture.detectChanges();
 
-      jest.spyOn(dialogServiceStub, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(true), });
+      jest.spyOn(dialogServiceStub, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(true) });
 
       component.onOpenPanel();
       jest.advanceTimersByTime(1000);
 
       expect(component.isEdit).toEqual(test.isEdit);
-    })
+    });
   });
 
   testCases.forEach((test) => {
@@ -407,13 +410,13 @@ describe('ContactsPanelComponent', () => {
       component.contactForm.markAsTouched();
 
       fixture.detectChanges();
-      jest.spyOn(dialogServiceStub, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(false), });
+      jest.spyOn(dialogServiceStub, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(false) });
 
       component.onOpenPanel();
       jest.advanceTimersByTime(1000);
 
       expect(component.selectedContact).toEqual(formContact);
-    })
+    });
   });
 
   [true, false].forEach((isEdit) => {
@@ -436,7 +439,6 @@ describe('ContactsPanelComponent', () => {
       jest.advanceTimersByTime(1000);
 
       expect(component.isEdit).toEqual(isEdit);
-
     });
   });
 
@@ -452,7 +454,7 @@ describe('ContactsPanelComponent', () => {
 
       expect(component.reset).not.toHaveBeenCalled();
       expect(component['resetAndPatch']).not.toHaveBeenCalled();
-    })
+    });
   });
 
   testCases.forEach((test) => {
@@ -464,7 +466,9 @@ describe('ContactsPanelComponent', () => {
       jest.spyOn(component, 'reset');
       jest.spyOn<any, any>(component, 'resetAndPatch');
 
-      const confirmSpy = jest.spyOn(dialogServiceStub, 'quitCreatingConfirmation').mockReturnValue({ afterClosed$: of(false), });
+      const confirmSpy = jest
+        .spyOn(dialogServiceStub, 'quitCreatingConfirmation')
+        .mockReturnValue({ afterClosed$: of(false) });
 
       component.onOpenPanel();
       jest.advanceTimersByTime(1000);
@@ -528,7 +532,6 @@ describe('ContactsPanelComponent', () => {
 
   describe('onSubmit', () => {
     it('should not save contact when the form is invalid', () => {
-
       jest.spyOn(component.saveContact, 'emit');
       jest.spyOn(component.contactForm, 'invalid', 'get').mockReturnValue(true);
 
@@ -556,7 +559,6 @@ describe('ContactsPanelComponent', () => {
         country: '',
       };
       jest.spyOn(component.contactForm, 'invalid', 'get').mockReturnValue(false);
-
 
       component.contactForm.patchValue(emptyContact);
       fixture.detectChanges();
@@ -613,7 +615,6 @@ describe('ContactsPanelComponent', () => {
       jest.spyOn(component.saveContact, 'emit');
       jest.spyOn(component.contactForm, 'invalid', 'get').mockReturnValue(false);
 
-
       component.selectedContact = testContact;
       fixture.detectChanges();
 
@@ -649,7 +650,6 @@ describe('ContactsPanelComponent', () => {
 
     const translationSpy = jest.spyOn(translocoService, 'translate').mockReturnValue('Germany');
 
-
     const expectedCountry = { code: 'DE', name: 'Germany' };
 
     component.onCountryChange('DE');
@@ -672,13 +672,13 @@ describe('ContactsPanelComponent', () => {
   describe('focusCompanyInput', () => {
     it('should focus on the company input field when it exists', () => {
       const mockElement = {
-        focus: jest.fn()
+        focus: jest.fn(),
       };
-      
+
       component.companyInput = { nativeElement: mockElement } as any;
-      
+
       (component as any).focusCompanyInput();
-      
+
       expect(mockElement.focus).toHaveBeenCalledTimes(1);
     });
   });
@@ -687,9 +687,9 @@ describe('ContactsPanelComponent', () => {
     it('should call focusCompanyInput when executed', () => {
       const spy = jest.spyOn(component as any, 'focusCompanyInput');
       component.selectedContact = emptyContact;
-      
+
       component.onOpenPanel();
-      
+
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
