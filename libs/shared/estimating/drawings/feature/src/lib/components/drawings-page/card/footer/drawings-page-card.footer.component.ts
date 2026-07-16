@@ -79,12 +79,11 @@ export class DrawingsPageCardFooterComponent {
 
   readonly drawing = computed(() => this.drawingsFacade.allActiveDrawings().find((d) => d.id === this.drawingId()));
 
-  private readonly doneAIDetections = toSignal(this.autocountApi.doneAIDetections$);
-  private readonly pendingAIDetections = toSignal(this.autocountApi.pendingAIDetections$);
+  private readonly aiDetections = toSignal(this.autocountApi.aiDetections$);
 
   readonly hasPendingAiTakeoff = computed(() => {
     const drawingUrl = this.drawing().pngPath;
-    return this.pendingAIDetections().some((d) => d.drawingUrl === drawingUrl);
+    return this.aiDetections().pendingDrawingUrls.includes(drawingUrl);
   });
 
   readonly hasAiTakeoff = computed(() => {
@@ -93,6 +92,6 @@ export class DrawingsPageCardFooterComponent {
     }
 
     const drawingUrl = this.drawing().pngPath;
-    return this.doneAIDetections().some((d) => d.drawingUrl === drawingUrl);
+    return this.aiDetections().doneDrawingUrls.includes(drawingUrl);
   });
 }

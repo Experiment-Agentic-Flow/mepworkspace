@@ -519,13 +519,13 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('loadDoneAIDetectionsForEstimate', () => {
+  describe('loadAiDetectionsForEstimate', () => {
     it('should dispatch load done AI detections for estimate action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
 
-      autocountFacade.loadDoneAIDetectionsForEstimate('estimateId');
+      autocountFacade.loadAiDetectionsForEstimate('estimateId');
 
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadDoneAIDetectionsForEstimate('estimateId'));
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadAiDetectionsForEstimate('estimateId'));
     });
   });
 
