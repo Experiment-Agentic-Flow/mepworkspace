@@ -9,9 +9,9 @@ import { ExpandEvent } from './models/expand-event.enum';
   selector: 'mep-tree',
   templateUrl: './mep-tree.component.html',
   styleUrls: ['./mep-tree.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class MepTreeComponent{
+export class MepTreeComponent {
   @ViewChild('treeView') treeView: DxTreeViewComponent;
 
   // mep-toolbar
@@ -50,7 +50,7 @@ export class MepTreeComponent{
   onSelectionChanged(e) {
     this.selectionChangedEvent.emit(e);
   }
-  
+
   onItemSelectionChanged(e) {
     this.itemSelectionChangedEvent.emit(e);
   }
@@ -74,5 +74,4 @@ export class MepTreeComponent{
   get expandEventEnum() {
     return ExpandEvent;
   }
-
 }

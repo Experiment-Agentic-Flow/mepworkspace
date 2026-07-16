@@ -7,5 +7,5 @@ const getIsChatBotOpen = createSelector(getMepChatBotState, (state: MepChatBotSt
 
 export const mepChatBotQuery = {
   getSessionResponse,
-  getIsChatBotOpen
+  getIsChatBotOpen,
 };

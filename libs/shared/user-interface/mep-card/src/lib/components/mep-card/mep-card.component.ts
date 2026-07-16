@@ -5,9 +5,9 @@ import { Router } from '@angular/router';
   selector: 'mep-card',
   templateUrl: './mep-card.component.html',
   styleUrls: ['./mep-card.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class MepCardComponent{
+export class MepCardComponent {
   @Input() isHeaderHidden: boolean;
   @Input() isFooterHidden: boolean;
   @Input() showBorders: boolean;
@@ -21,7 +21,7 @@ export class MepCardComponent{
   constructor(private router: Router) {}
 
   openCard() {
-    if(this.navOnClick && this.route){
+    if (this.navOnClick && this.route) {
       this.router.navigateByUrl(this.route);
     }
   }
