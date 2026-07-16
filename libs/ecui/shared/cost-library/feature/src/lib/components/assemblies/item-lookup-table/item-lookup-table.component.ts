@@ -148,7 +148,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
   protected readonly toolbarHelper: ToolbarHelper;
 
   @HostListener("window:focus", ["$event"])
-  private onFocus(event: FocusEvent): void {
+  public onFocus(event: FocusEvent): void {
     this.gridSelectionChanged();
     this.itemLookupTableCommands.spreadSheetSelectionChanged();
   }
