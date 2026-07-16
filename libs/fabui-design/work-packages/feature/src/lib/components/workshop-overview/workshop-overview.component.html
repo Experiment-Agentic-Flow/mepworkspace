@@ -1,0 +1,85 @@
+<div class="page-container">
+  <div class="fixed-header-container">
+    <div class="page-header">
+      <div class="header-content">
+        <div>
+          <h1>Shop Overview</h1>
+          <p class="subtitle">Track fabrication, shipping, and field progress across released work packages</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="filter-toolbar" aria-label="Shop overview filters">
+      <div class="filter-toolbar-main">
+      @if (showFilters()) {
+        <div class="filter-field workshop-field">
+          <modus-wc-select
+            aria-label="Shop"
+            [options]="workshopOptions()"
+            [value]="workshopSlug()"
+            size="md"
+            (inputChange)="onWorkshopChange($event)"
+          ></modus-wc-select>
+        </div>
+        <div class="filter-field search-field">
+          <modus-wc-text-input
+            aria-label="Search work packages"
+            [value]="searchTerm()"
+            [includeSearch]="true"
+            placeholder="Search by name or package ID"
+            size="md"
+            (valueChange)="onSearchChange($event)"
+          ></modus-wc-text-input>
+        </div>
+      }
+
+      @if (showKanban()) {
+        <div class="lane-toggle" role="group" aria-label="Work package lane view">
+          <button
+            type="button"
+            class="lane-toggle-btn"
+            [class.active]="laneViewMode() === 'queued'"
+            [attr.aria-pressed]="laneViewMode() === 'queued'"
+            (click)="onLaneViewModeClick('queued')"
+          >
+            Queued
+          </button>
+          <button
+            type="button"
+            class="lane-toggle-btn"
+            [class.active]="laneViewMode() === 'in-progress'"
+            [attr.aria-pressed]="laneViewMode() === 'in-progress'"
+            (click)="onLaneViewModeClick('in-progress')"
+          >
+            In progress
+          </button>
+        </div>
+      }
+
+      <span class="count-text">
+        {{ workPackageCount() }} work package{{ workPackageCount() === 1 ? '' : 's' }}
+      </span>
+    </div>
+  </section>
+  </div>
+
+  <section class="scrollable-content">
+    @if (showKanban()) {
+      <fabui-workshop-overview-kanban
+        [workshopSlug]="workshopSlug()"
+        [workAreaSlug]="selectedWorkAreaSlug()"
+        [searchTerm]="searchTerm()"
+        [showBottlenecks]="showBottlenecks()"
+        [laneViewMode]="laneViewMode()"
+        (workAreaSelected)="onKanbanWorkAreaSelected($event)"
+        (workPackageCountChange)="onWorkPackageCountChange($event)"
+      />
+    } @else {
+      <div class="empty-state">
+        <modus-wc-icon name="inbox" size="lg" decorative></modus-wc-icon>
+        <h2>Shop kanban is not enabled</h2>
+        <p>Enable the Shop Overview Stage Kanban feature to view work packages on the board.</p>
+      </div>
+    }
+  </section>
+</div>

@@ -2,6 +2,7 @@
   line-height: 19px;
   flex-wrap: nowrap;
   outline: none;
+  cursor: pointer;
 
   &:hover{
     background-color: #E2EDF5;
@@ -9,6 +10,12 @@
   &:focus {
     background-color: #CFE1EE;
   }
+}
+
+.cl-item-row-disabled {
+  line-height: 19px;
+  flex-wrap: nowrap;
+  outline: none;
 }
 
 .cl-item-text {

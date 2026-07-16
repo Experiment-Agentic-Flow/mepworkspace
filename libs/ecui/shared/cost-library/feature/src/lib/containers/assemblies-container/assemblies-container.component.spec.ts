@@ -2,15 +2,16 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { TranslateParams, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { AssembliesFacade, Assembly, AssemblyMemberDto, LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of, throwError } from 'rxjs';
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model'
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { AssembliesContainerComponent } from './assemblies-container.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { WbsHierarchy, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { UiCommonModule, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, KeyboardEventKey, SearchState } from '@hcworkspace/ecui/ui-common';
+import { BsComboBoxComponent, UiCommonModule, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, KeyboardEventKey, SearchState } from '@hcworkspace/ecui/ui-common';
 import { AssemblyDto, AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -41,6 +42,9 @@ describe('AssembliesContainerComponent', () => {
     get error$() {
       return of("error");
     },
+    get loaded$() {
+      return of(true);
+    },    
     get deleteAssemblyError$() {
       return of("error");
     },
@@ -118,6 +122,15 @@ describe('AssembliesContainerComponent', () => {
       component.resortedRows('');
       expect(component.assemblies.length).toBeGreaterThan(0);
     });
+
+    it('should clear isLoading flag when loaded$', () => {
+      component.isLoading = true;
+      jest.spyOn(assembliesFacadeStub, 'loaded$', 'get').mockReturnValue(of(true) as any);
+      jest.useFakeTimers();      
+      component.ngOnInit();
+      jest.runAllTimers();
+      expect(component.isLoading).toBe(false);
+    });    
 
     it('should stop propagation when Space key is pressed', () => {
       const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
@@ -497,6 +510,27 @@ describe('AssembliesContainerComponent', () => {
       component.onBrowseByWbsChanged("1");
       expect(spy).toHaveBeenCalledWith("1");
       expect(emittedValue).toBe("1");
+    });
+
+    it('should call onBrowseByWbsChanged, emit browseByWbsHierarchyChanged, and update browseByWbsHierarchyId when bs-combo-box#organize-by-wbs-assemblies fires onItem', () => {
+      const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('wbs1', 2);
+      component.wbsHierarchiesAndNone = [wbsHierarchy, component.wbsItemsBrowser.createNoneWbsHierarchy()];
+      fixture.detectChanges();
+
+      const onBrowseByWbsChangedSpy = jest.spyOn(component, 'onBrowseByWbsChanged');
+      const emitSpy = jest.spyOn(component.browseByWbsHierarchyChanged, 'emit');
+
+      const comboDebugEl = fixture.debugElement.query(By.css('#organize-by-wbs-assemblies'));
+      const comboInstance = comboDebugEl.componentInstance as BsComboBoxComponent;
+      comboInstance.onItem.emit('wbs1');
+
+      expect(onBrowseByWbsChangedSpy).toHaveBeenCalledWith('wbs1');
+      expect(emitSpy).toHaveBeenCalledWith('wbs1');
+      expect(component.browseByWbsHierarchyId).toBe('wbs1');
+      expect(component.browseByWbsHierarchy).toBe(wbsHierarchy);
+      expect(component.showingSearchResults).toBe(false);
+      expect(component.displayedWbsItems.length).toBeGreaterThan(0);
+      expect(component.leafWbsHierarchyId).toBe(wbsHierarchy.wbsTypes.last().id)
     });
   });
 

@@ -662,4 +662,212 @@ describe('FileProcessing Selectors', () => {
       expect(result).toEqual(comparisonResults);
     });
   });
+
+  describe('selectOriginalPrimaryKeyTargetFields', () => {
+    it('should return empty array initially', () => {
+      const stateWithEmpty: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, originalPrimaryKeyTargetFields: [] },
+      };
+
+      const result = FileProcessingSelectors.selectOriginalPrimaryKeyTargetFields(stateWithEmpty);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should return the original primary key target fields', () => {
+      const originalPkFields = ['UPC', 'GTIN'];
+      const stateWithPk: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, originalPrimaryKeyTargetFields: originalPkFields },
+      };
+
+      const result = FileProcessingSelectors.selectOriginalPrimaryKeyTargetFields(stateWithPk);
+
+      expect(result).toEqual(originalPkFields);
+    });
+  });
+
+  describe('selectOriginalCalculations', () => {
+    it('should return null initially', () => {
+      const stateWithNull: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, originalCalculations: null },
+      };
+
+      const result = FileProcessingSelectors.selectOriginalCalculations(stateWithNull);
+
+      expect(result).toBeNull();
+    });
+
+    it('should return the original calculations', () => {
+      const originalCalcs = [
+        { targetField: 'UPC', dataType: 'String', formula: 'CONCAT(A, B)', sourceFields: [] },
+      ];
+      const stateWithCalcs: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, originalCalculations: originalCalcs },
+      };
+
+      const result = FileProcessingSelectors.selectOriginalCalculations(stateWithCalcs);
+
+      expect(result).toEqual(originalCalcs);
+    });
+  });
+
+  describe('selectAddedCalculationRows', () => {
+    it('should return empty array initially', () => {
+      const stateWithEmpty: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, addedCalculationRows: [] },
+      };
+
+      const result = FileProcessingSelectors.selectAddedCalculationRows(stateWithEmpty);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should return the added calculation rows', () => {
+      const addedRows = [{ targetField: 'NewField', dataType: 'String', formula: null, sourceFields: [] }];
+      const stateWithRows: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, addedCalculationRows: addedRows },
+      };
+
+      const result = FileProcessingSelectors.selectAddedCalculationRows(stateWithRows);
+
+      expect(result).toEqual(addedRows);
+    });
+  });
+
+  describe('selectDismissedCalculationFields', () => {
+    it('should return empty array initially', () => {
+      const stateWithEmpty: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, dismissedCalculationFields: [] },
+      };
+
+      const result = FileProcessingSelectors.selectDismissedCalculationFields(stateWithEmpty);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should return the dismissed calculation fields', () => {
+      const dismissedFields = ['OldField1', 'OldField2'];
+      const stateWithDismissed: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, dismissedCalculationFields: dismissedFields },
+      };
+
+      const result = FileProcessingSelectors.selectDismissedCalculationFields(stateWithDismissed);
+
+      expect(result).toEqual(dismissedFields);
+    });
+  });
+
+  describe('selectHasBusinessRulesChanged', () => {
+    it('should return false when nothing has changed', () => {
+      const stateUnchanged: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          primaryKeyTargetFields: ['UPC'],
+          originalPrimaryKeyTargetFields: ['UPC'],
+          addedCalculationRows: [],
+          dismissedCalculationFields: [],
+        },
+      };
+
+      const result = FileProcessingSelectors.selectHasBusinessRulesChanged(stateUnchanged);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when primary key fields have different length', () => {
+      const stateChanged: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          primaryKeyTargetFields: ['UPC', 'GTIN'],
+          originalPrimaryKeyTargetFields: ['UPC'],
+          addedCalculationRows: [],
+          dismissedCalculationFields: [],
+        },
+      };
+
+      const result = FileProcessingSelectors.selectHasBusinessRulesChanged(stateChanged);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when primary key fields have different values', () => {
+      const stateChanged: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          primaryKeyTargetFields: ['GTIN'],
+          originalPrimaryKeyTargetFields: ['UPC'],
+          addedCalculationRows: [],
+          dismissedCalculationFields: [],
+        },
+      };
+
+      const result = FileProcessingSelectors.selectHasBusinessRulesChanged(stateChanged);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when there are added calculation rows', () => {
+      const stateWithAdded: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          primaryKeyTargetFields: ['UPC'],
+          originalPrimaryKeyTargetFields: ['UPC'],
+          addedCalculationRows: [{ targetField: 'NewField', dataType: 'String', formula: null, sourceFields: [] }],
+          dismissedCalculationFields: [],
+        },
+      };
+
+      const result = FileProcessingSelectors.selectHasBusinessRulesChanged(stateWithAdded);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when there are dismissed calculation fields', () => {
+      const stateWithDismissed: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          primaryKeyTargetFields: ['UPC'],
+          originalPrimaryKeyTargetFields: ['UPC'],
+          addedCalculationRows: [],
+          dismissedCalculationFields: ['OldField'],
+        },
+      };
+
+      const result = FileProcessingSelectors.selectHasBusinessRulesChanged(stateWithDismissed);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when multiple changes exist', () => {
+      const stateWithMultiple: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          primaryKeyTargetFields: ['GTIN'],
+          originalPrimaryKeyTargetFields: ['UPC'],
+          addedCalculationRows: [{ targetField: 'NewField', dataType: 'String', formula: null, sourceFields: [] }],
+          dismissedCalculationFields: ['OldField'],
+        },
+      };
+
+      const result = FileProcessingSelectors.selectHasBusinessRulesChanged(stateWithMultiple);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when both primary key arrays are empty', () => {
+      const stateEmpty: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          primaryKeyTargetFields: [],
+          originalPrimaryKeyTargetFields: [],
+          addedCalculationRows: [],
+          dismissedCalculationFields: [],
+        },
+      };
+
+      const result = FileProcessingSelectors.selectHasBusinessRulesChanged(stateEmpty);
+
+      expect(result).toBe(false);
+    });
+  });
 });

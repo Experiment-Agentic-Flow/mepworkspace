@@ -359,20 +359,20 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
     });
   });
-  describe('drawSearchResults$', () => {
-    it('should draw search results', () => {
+  describe('drawAndSaveSearchResults$', () => {
+    it('should draw and save search results', () => {
       const resultsToDraw: ResultsToDraw = {
         searchId: 'testId',
         matches: [],
         addingMissedSymbols: false,
       };
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.drawSearchResults({ resultsToDraw }),
+        a: SharedGraphicalTakeoffActions.drawAndSaveSearchResults({ resultsToDraw }),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.drawSearchResults$).toSatisfyOnFlush(() => {
-        expect(canvasManager.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
+      expect(effects.drawAndSaveSearchResults$).toSatisfyOnFlush(() => {
+        expect(canvasManager.drawAndSaveSearchResults).toHaveBeenCalledWith(resultsToDraw);
       });
     });
   });

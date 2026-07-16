@@ -18,23 +18,18 @@ import {
   isDevMode,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, firstValueFrom, take } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
-import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
+import { FederatedViewerHostComponent } from './components/federated-viewer-host/federated-viewer-host.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
 import { ViewerShortcutsOverlayComponent } from './components/viewer-shortcuts-overlay/viewer-shortcuts-overlay.component';
-import { AssemblyTagsOverlayComponent } from './components/overlays/assembly-tags-overlay/assembly-tags-overlay.component';
-import { AssemblyBoundingBoxOverlayComponent } from './components/overlays/assembly-bounding-box-overlay/assembly-bounding-box-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
-import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import {
-  FabUi3DViewerService,
   AssemblyFacade,
-  AssemblyCreateRequest,
   ViewerIntegrationService,
   ViewerStateMachineService,
   ConnectedElementSelectionService,
@@ -42,7 +37,6 @@ import {
   ConnectivityIndexService,
   IFabItem,
   getNextWorkPackageColor,
-  ModelCacheService,
   WpCreationContextService,
   WpCreationContext,
   DashboardModelContextService,
@@ -53,22 +47,15 @@ import {
   WpFocusContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
+  FederatedViewerPortService,
   ViewerThemeService,
   ViewerKeyboardService,
   ViewerModelLoadingService,
   ViewerFocusNavigationService,
 } from './services';
-import { AssemblyBboxSceneService } from './services/assembly-bbox-scene.service';
-import {
-  ErrorLike,
-  TcFabViewerElement,
-  ToolbarButtonClickDetail,
-  ViewerInstanceLike,
-  ViewerModelLike,
-} from './viewer-3d.types';
+import { ErrorLike } from './viewer-3d.types';
 import { setViewerModelVisibility } from './viewer-3d-model-visibility.utils';
 import { BomDataService } from './components/bom-panel/bom-data.service';
-import { WESTMINSTER_PIPE_DEMO_MODEL_ID } from './components/bom-panel/bom-westminster.constants';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Store } from '@ngrx/store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -80,23 +67,19 @@ import { FSObject } from 'trimble-connect-sdk';
   imports: [
     CommonModule,
     ModelPanelComponent,
-    FabViewerIframeComponent,
+    FederatedViewerHostComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
     ElementSuggestionOverlayComponent,
     ViewerShortcutsOverlayComponent,
-    AssemblyTagsOverlayComponent,
-    AssemblyBoundingBoxOverlayComponent,
   ],
-  // CUSTOM_ELEMENTS_SCHEMA required: <tc-fab-viewer-3d> is a native web component with no Angular wrapper
+  // CUSTOM_ELEMENTS_SCHEMA required: modus-wc-* web components render in the template
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
-  private fabUi3DViewerService = inject(FabUi3DViewerService);
-  private modelCache = inject(ModelCacheService);
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
   protected viewerStateMachine = inject(ViewerStateMachineService);
@@ -117,9 +100,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   protected viewerTheme = inject(ViewerThemeService);
   private viewerKeyboard = inject(ViewerKeyboardService);
   private modelLoading = inject(ViewerModelLoadingService);
+  private federatedViewerPort = inject(FederatedViewerPortService);
   private focusNav = inject(ViewerFocusNavigationService);
   // Instantiating this service here ensures its effect() runs while the viewer is alive
-  private _assemblyBboxScene = inject(AssemblyBboxSceneService);
   private bomDataPrefetch = inject(BomDataService);
   private bomViewerBridge = inject(BomViewerBridgeService);
   private modelClassification = inject(ModelClassificationService);
@@ -133,40 +116,17 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   focusPage = input<boolean>(false);
 
-  @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
+  /** When true, uses the reduced fabrication toolbar preset for shop worker focus. */
+  shopMode = input<boolean>(false);
+
   @ViewChild('viewerMainArea', { read: ElementRef }) viewerMainAreaRef?: ElementRef<HTMLElement>;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
-  @ViewChild(FabViewerIframeComponent) fabViewerIframe?: FabViewerIframeComponent;
 
-  /** When true, the 3D viewer runs in a separate iframe via fab-viewer-host. */
-  useIframeMode = signal<boolean>(this.getViewerModePreference());
-
-  viewerInstance: ViewerInstanceLike | null = null; // Will hold the Web3D viewer instance
   private themeObserver?: MutationObserver;
-  private toolbarIconPatchObserver?: MutationObserver;
-  private toolbarIconPatchInterval?: ReturnType<typeof setInterval>;
 
-  private readonly boundToolbarClickHandler = (event: Event) => {
-    const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId ?? '';
-    const rootId = buttonId.includes('.') ? buttonId.slice(0, buttonId.indexOf('.')) : buttonId;
-    if (buttonId === 'assembly' || rootId === 'assembly') {
-      this.onAssembliesButtonClick();
-    } else if (buttonId === 'properties' || rootId === 'properties') {
-      this.onPropertiesButtonClick();
-    } else if (rootId === 'fit-to-view' || rootId === 'fit' || rootId === 'zoom') {
-      void this.onToolbarFitOrZoomClicked();
-    }
-  };
-
-  /** Resolves once the viewer back-end (web component or iframe) is operational. */
+  /** Resolves once the viewer back-end is operational. */
   private viewerReadyPromise: Promise<void>;
   private resolveViewerReady!: () => void;
-
-  // Timer ID for disabling continuous rendering after model loading
-  private continuousRenderingTimer: ReturnType<typeof setTimeout> | null = null;
-  // Track if toolbar should be shown
-  // The toolbar needs to be initialized, but we load models via API instead of model-url attribute
-  showToolbar = signal<boolean>(true);
 
   // Track current project unit for viewer formatting
   // TODO: In future, get this from Corsa project settings when available
@@ -205,6 +165,16 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly shiftHeld = this.viewerKeyboard.shiftHeld;
   readonly ctrlCmdHeld = this.viewerKeyboard.ctrlCmdHeld;
 
+  /**
+   * Connected-element selection (Tab grow, Shift+Click path) is DORMANT until
+   * the host application owns connectivity context (FAB-563 decision D8) —
+   * the connectivity index that powered it is no longer fed. This flag gates
+   * every UI affordance that advertises those modes so the viewer does not
+   * offer capability that silently does nothing (review A5/A6). Flip it when
+   * the connectivity redesign lands.
+   */
+  readonly connectedSelectionAvailable = false;
+
   // Inline status for the auto-select overlay (replaces toasts for selection feedback)
   overlayStatusMessage = signal<string>('');
   overlayStatusType = signal<'info' | 'success' | 'error'>('info');
@@ -217,9 +187,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // This preserves the order in which elements were added via Tab/Shift+Tab keys
   private selectionChain: string[] = [];
   private growthStack: Array<{ direction: 'forward' | 'backward'; elements: string[] }> = [];
-
-  /** Avoid duplicate console dumps when `?debugGrow=1` and Westminster model loads more than once. */
-  private westminsterGrowDiagnosticsLogged = new Set<string>();
 
   // Stable reference to the last non-empty selection.
   private lastNonEmptySelection: string[] = [];
@@ -327,25 +294,34 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         });
       }
     });
-  }
 
-  /**
-   * Read the viewer mode preference from localStorage.
-   * Falls back to tarball (bundled) mode if no preference is saved.
-   */
-  private getViewerModePreference(): boolean {
-    const saved = localStorage.getItem(STORAGE_KEYS.viewerMode);
-    if (saved !== null) {
-      return saved === 'iframe';
-    }
-    // Default to tarball/bundled mode
-    return false;
+    // Re-apply the active color-by when the "ghost unassigned" appearance
+    // toggle flips so the change shows immediately. The Appearance tab runs in
+    // the Default state (the tab-sync exits assembly/WP modes for non-list
+    // tabs), so the explicit color path is the one in effect; focus states
+    // force ghosting regardless and must not be disturbed here.
+    effect(() => {
+      this.viewerIntegration.ghostUnassigned();
+      untracked(() => {
+        if (!this.modelLoading.hasLoadedModel()) return;
+        if (this.viewerStateMachine.silentFilterActive()) return;
+        const mode = this.modelPanel?.colorByMode() ?? 'default';
+        if (mode === 'default') return;
+        void this.onColorByModeChanged(mode);
+      });
+    });
   }
 
   ngOnInit(): void {
     // Reset model loading state from any previous viewer instance so this
     // instance can load models cleanly (e.g. focus page → 3D viewer page).
     this.modelLoading.resetForNewSession();
+
+    // Force re-initialization of the remote viewer's project context on the
+    // next ensureInitialized() call. A fresh viewer element (created after
+    // route transition) has no project context — the idempotency check in
+    // ensureInitialized() must not skip the call based on stale state.
+    this.federatedViewerPort.resetProjectContext();
 
     this.initMobileDetection();
 
@@ -354,10 +330,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       hasLoadedModel: () => this.modelLoading.hasLoadedModel(),
       pathSelectionMode: () => this.pathSelectionMode(),
       isAutoSelectionAllowed: () => this.viewerStateMachine.isAutoSelectionAllowed(),
-      getViewerInstance: () => this.viewerInstance,
+      getViewerInstance: () => null,
       onGrowSelection: (dir) => this.growSelection(dir),
       onCancelPathSelectionMode: () => this.cancelPathSelectionMode(),
-      onDebugSelectedElements: () => this.debugSelectedElements(),
+      // Tarball-era property-probe debug helper removed (FAB-563).
+      onDebugSelectedElements: () => undefined,
     });
     this.viewerKeyboard.registerListeners();
 
@@ -368,6 +345,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.modelLoading.setAssembliesReadyCallback(() => this.finishWpCreationFlow());
     this.modelLoading.setHasPendingFocusContext(() => this.focusNav.hasPendingFocusContext());
     this.modelLoading.setFinishFocusFlow(() => this.focusNav.finishFocusFlow());
+    this.modelLoading.setPreFocusFlowRemap(async (modelId: string) => {
+      const aliases = await this.federatedViewerPort.getLegacyAliases(modelId);
+      if (aliases.length === 0) return;
+      this.assemblyFacade.remapElementIds(aliases);
+      this.viewerStateMachine.remapElementIds(aliases);
+    });
 
     // Subscribe to selected elements from the facade
     this.assemblyFacade.selectedElementIds$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((elements) => {
@@ -414,8 +397,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.modelClassification.visualRefreshRequested.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ modelId, fileName }) => {
-      const isLoaded = this.modelLoading.iframeLoadedModels.has(modelId) || this.modelLoading.loadedTCModels.has(modelId);
-      if (isLoaded) {
+      if (this.modelLoading.federatedLoadedModels.has(modelId)) {
         this.applyModelClassificationVisuals(modelId, fileName);
       }
     });
@@ -426,6 +408,19 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.viewerStateMachine.visualRulesApplied.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.reapplyAllReferenceModelVisuals();
+    });
+
+    // Lazy legacy-id migration (§8.3): whenever the federated viewer reports an
+    // entity for the first time, its {entityId, guid} pair re-keys any
+    // numeric-era assembly/work-package record holding that entity, so
+    // membership joins (creation-mode interception, highlight ownership)
+    // converge on GUID composites. Only ever emits in federated mode.
+    this.federatedViewerPort.newAliases$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((aliases) => {
+      this.assemblyFacade.remapElementIds([...aliases]);
+      // The state machine's interception structures are snapshots taken at
+      // mode entry - remap them too, or an active creation/focus mode keeps
+      // comparing GUID clicks against numeric ids.
+      this.viewerStateMachine.remapElementIds([...aliases]);
     });
   }
 
@@ -444,78 +439,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    // Disconnect iframe color bridge
-    this.viewerIntegration.setIframeBridge(null);
+    // Disconnect the federated viewer bridge
+    this.viewerIntegration.setFederatedBridge(null);
 
     // Clean up viewer area resize observer
     this.viewerAreaResizeObserver?.disconnect();
 
-    // Clean up toolbar button click listener
-    window.removeEventListener('toolbar-button-click', this.boundToolbarClickHandler);
-
     // Clean up theme mutation observer
     this.themeObserver?.disconnect();
-    this.toolbarIconPatchObserver?.disconnect();
-    if (this.toolbarIconPatchInterval) clearInterval(this.toolbarIconPatchInterval);
-  }
-
-  /**
-   * Patch missing icon names in the native tc-fab-viewer-3d toolbar.
-   * The package uses `box_select` which isn't in the current Modus Icons set;
-   * replace with the accepted alternative `polygon_drag_rectangle`.
-   *
-   * The toolbar is rendered by SolidJS and re-renders on state changes
-   * (e.g. selecting a tool). A one-shot patch gets reverted on re-render,
-   * so once the icons are found we attach a MutationObserver to re-patch
-   * whenever the subtree changes.
-   */
-  private patchToolbarIcons(viewer: HTMLElement): void {
-    const ICON_REPLACEMENTS: Record<string, string> = {
-      box_select: 'polygon_drag_rectangle',
-    };
-
-    const patchIcons = (root: ParentNode): boolean => {
-      let patched = false;
-      const icons = root.querySelectorAll('modus-wc-icon');
-      icons.forEach((icon) => {
-        const name = (icon as HTMLElement & { name?: string }).name;
-        if (name && ICON_REPLACEMENTS[name]) {
-          (icon as HTMLElement & { name?: string }).name = ICON_REPLACEMENTS[name];
-          patched = true;
-        }
-      });
-      return patched;
-    };
-
-    const startObserving = (root: ParentNode & Node): void => {
-      this.toolbarIconPatchObserver?.disconnect();
-      this.toolbarIconPatchObserver = new MutationObserver(() => patchIcons(root));
-      this.toolbarIconPatchObserver.observe(root, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['name'],
-      });
-    };
-
-    // Poll until patched (toolbar renders asynchronously via SolidJS),
-    // then attach a MutationObserver so re-renders are caught.
-    let attempts = 0;
-    this.toolbarIconPatchInterval = setInterval(() => {
-      attempts++;
-      const root = viewer.shadowRoot ?? viewer;
-      const patched = patchIcons(root);
-      if (patched) {
-        clearInterval(this.toolbarIconPatchInterval!);
-        this.toolbarIconPatchInterval = undefined;
-        startObserving(root);
-      } else if (attempts > 50) {
-        clearInterval(this.toolbarIconPatchInterval!);
-        this.toolbarIconPatchInterval = undefined;
-        // Toolbar never appeared — observe anyway so late renders are caught
-        startObserving(root);
-      }
-    }, 200);
   }
 
   /**
@@ -540,9 +471,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   /**
    * Phase 1 of "Create + Add 3D": store the context and kick off the model
    * load.  The rest happens in {@link finishWpCreationFlow} which is called
-   * by {@link requestSpoolIndexAndLoadAssemblies} after the model's
-   * assemblies are ready — i.e. the *exact same* point in the lifecycle
-   * as the normal manual flow.
+   * by {@link ViewerModelLoadingService.loadAssembliesAndSeed} after the
+   * model's assemblies are ready — i.e. the *exact same* point in the
+   * lifecycle as the normal manual flow.
    */
   private async initFromWpCreationContext(): Promise<void> {
     const ctx = this.wpCreationContext.getAndClear();
@@ -567,7 +498,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     await this.viewerReadyPromise;
 
     // Load the model through the normal path — onModelVisibilityChanged →
-    // iframe loadModel → onIframeModelLoaded → requestSpoolIndexAndLoadAssemblies
+    // port.loadModel → onFederatedModelLoaded → loadAssembliesAndSeed
     // → finishWpCreationFlow.
     this.onModelVisibilityChanged({
       modelId: ctx.modelId,
@@ -581,7 +512,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * Phase 2 of "Create + Add 3D": called at the end of
-   * {@link requestSpoolIndexAndLoadAssemblies} when assemblies are ready.
+   * {@link ViewerModelLoadingService.loadAssembliesAndSeed} when assemblies
+   * are ready.
    *
    * Imports the new work package into the assembly store but leaves the panel
    * on the Models tab so the user continues in the loaded model (edit WP from
@@ -790,115 +722,15 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // Observe the viewer-main-area so isOverlayCompact reacts to real width
     this.initViewerAreaResizeObserver();
 
-    this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
+    // Re-push the theme to the federated viewer whenever the app theme flips.
     this.themeObserver = new MutationObserver(() => {
-      this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
+      this.viewerTheme.refreshFromDocument();
+      this.pushFederatedDisplayOptions();
     });
     this.themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
-
-    // Watch for dynamically created panels in the viewer
-    // Only update styles when theme changes - avoid constant polling that breaks form controls
-    // The Modus WC components handle their own theming via CSS variables
-
-    // Listen for toolbar button clicks from the web component
-    window.addEventListener('toolbar-button-click', this.boundToolbarClickHandler);
-
-    // Listen for viewer events
-    if (this.viewerElement) {
-      const viewer = this.viewerElement.nativeElement;
-
-      // Poll for the web3d-viewer element in the light DOM
-      let attempts = 0;
-      const maxAttempts = 300; // 30 seconds max
-      const pollInterval = setInterval(() => {
-        attempts++;
-
-        // Look for web3d-viewer element in light DOM (regular children)
-        const web3dElement = viewer.querySelector('web3d-viewer');
-
-        if (web3dElement && !this.viewerInstance) {
-          // The web3d-viewer element itself should be the API
-          const viewerApi = web3dElement as Element & ViewerInstanceLike;
-          if (typeof viewerApi.getModels === 'function') {
-            this.viewerInstance = viewerApi;
-
-            this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
-
-            // Force tc-fab-viewer-3d into "loaded" state to show toolbar
-            const tcFabViewer = viewer as TcFabViewerElement;
-            try {
-              if ('state' in tcFabViewer) {
-                tcFabViewer.state = 'loaded';
-              }
-              tcFabViewer.showToolbar = true;
-              this.patchToolbarIcons(viewer);
-
-              // Set default formatting settings for measurements
-              const defaultFormattingSettings = {
-                unitSystem: 'imperial',
-                lengthUnit: 'in',
-                lengthDecimals: 1,
-                lengthMeasurementUnit: 'in',
-                lengthMeasurementDecimals: 1,
-                lengthFormatting: 'decimal',
-                lengthFractions: 4,
-                lengthMeasurementFormatting: 'decimal',
-                lengthMeasurementFractions: 4,
-                areaUnit: 'ft2',
-                areaDecimals: 2,
-                volumeUnit: 'yd3',
-                volumeDecimals: 3,
-                massUnit: 'ton',
-                massDecimals: 3,
-                angleUnit: 'deg',
-                angleDecimals: 3,
-                genericDecimals: 3,
-              };
-              tcFabViewer.formattingSettings = defaultFormattingSettings;
-
-              // Dispatch a custom event to trigger re-render
-              tcFabViewer.dispatchEvent(new CustomEvent('model-loaded', { detail: { loaded: true } }));
-            } catch {
-              // Ignore errors - toolbar visibility not critical
-            }
-
-            clearInterval(pollInterval);
-            this.resolveViewerReady();
-
-            this.modelLoading.setViewerInstance(this.viewerInstance);
-            this.setupViewerIntegration();
-
-            // NOTE: Gradient removal and DOM manipulation disabled - fab-3d-viewer now handles its own theming
-            // this.removeToolbarGradients();
-            // this.setupGradientRemovalObserver();
-
-            // Check for existing models
-            try {
-              const models = this.viewerInstance.getModels();
-              if (models && Array.isArray(models)) {
-                const nonMarkupModels = models.filter((m) => !String(m.modelId ?? '').includes('markup'));
-                if (nonMarkupModels.length > 0) {
-                  this.modelLoading.hasLoadedModel.set(true);
-                }
-              }
-            } catch {
-              // Ignore - models not available yet
-            }
-          }
-        }
-
-        if (attempts >= maxAttempts) {
-          clearInterval(pollInterval);
-        }
-      }, 100);
-    }
-  }
-
-  onLayersButtonClick(): void {
-    this.modelPanel?.toggle();
   }
 
   /**
@@ -1076,8 +908,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       this.assemblyFacade.setSelectedElements([...this.selectionChain]);
       await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
 
-      const tierSuffix =
-        tier !== undefined && (isDevMode() || this.isDebugGrowUrlEnabled()) ? ` (tier ${tier})` : '';
+      const tierSuffix = tier !== undefined && isDevMode() ? ` (tier ${tier})` : '';
       this.setOverlayStatus(
         `+${nextElements.length} element${tierSuffix} (${this.selectionChain.length} total)`,
         'success',
@@ -1203,125 +1034,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Debug: Query and log properties of currently selected elements
-   * This helps understand what data is available for connectivity detection
-   */
-  async debugSelectedElements(): Promise<void> {
-    const selected = this.selectedElements();
-    if (selected.length === 0) {
-      return;
-    }
-
-    // Get the viewer and model
-    const viewer = this.viewerInstance;
-    const tcFabViewer = document.querySelector('tc-fab-viewer-3d') as TcFabViewerElement | null;
-    const models = viewer?.getModels?.() || [];
-
-    // Find the actual model (not markup)
-    const actualModel = models.find((m: ViewerModelLike) => {
-      const id = m.modelId || m.id;
-      return id && !id.includes('markup');
-    });
-
-    // Query properties for each selected element
-    for (const elementId of selected) {
-      // Parse element ID
-      const match = elementId.match(/^(.+)-(\d+)$/);
-      if (match) {
-        const modelId = match[1];
-        const entityId = parseInt(match[2], 10);
-
-        // Try to get properties from various sources
-        await this.queryElementPropertiesDebug(viewer, actualModel, tcFabViewer, modelId, entityId);
-      }
-    }
-  }
-
-  /**
-   * Query element properties from all available sources
-   */
-  private async queryElementPropertiesDebug(
-    viewer: ViewerInstanceLike | null,
-    model: ViewerModelLike | undefined,
-    tcFabViewer: TcFabViewerElement | null,
-    modelId: string,
-    entityId: number
-  ): Promise<void> {
-    const fullId = `${modelId}-${entityId}`;
-
-    // Try viewer.getObjectProperties
-    if (viewer?.getObjectProperties) {
-      try {
-        await viewer.getObjectProperties(fullId);
-      } catch {
-        // silently ignored
-      }
-    }
-
-    // Try viewer.getProperties
-    if (viewer?.getProperties) {
-      try {
-        await viewer.getProperties(fullId);
-      } catch {
-        // silently ignored
-      }
-    }
-
-    // Try model.getObjectProperties
-    if (model?.getObjectProperties) {
-      try {
-        await model.getObjectProperties(entityId);
-      } catch {
-        // silently ignored
-      }
-    }
-
-    // Try model.getProperties
-    if (model?.getProperties) {
-      try {
-        await model.getProperties(entityId);
-      } catch {
-        // silently ignored
-      }
-    }
-
-    // Try model.getEntity
-    if (model?.getEntity) {
-      try {
-        await model.getEntity(entityId);
-      } catch {
-        // silently ignored
-      }
-    }
-
-    // Try tc-fab-viewer-3d methods
-    if (tcFabViewer?.getObjectProperties) {
-      try {
-        await tcFabViewer.getObjectProperties(modelId, entityId);
-      } catch {
-        // silently ignored
-      }
-    }
-
-    // Try getting bounding box
-    if (viewer?.getObjectBounds) {
-      try {
-        await viewer.getObjectBounds(fullId);
-      } catch {
-        // silently ignored
-      }
-    }
-
-    if (model?.getObjectBounds) {
-      try {
-        await model.getObjectBounds(entityId);
-      } catch {
-        // silently ignored
-      }
-    }
-  }
-
-  /**
    * Select all elements connected to the currently selected element(s)
    * This is the "pipe system selector" feature - press 'R' to select the entire pipe run
    */
@@ -1367,36 +1079,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  onAssembliesButtonClick(): void {
-    this.modelPanel?.openAssembliesTab();
-  }
-
-  onPropertiesButtonClick(): void {
-    // The fab-3d-viewer handles showing the floating properties panel internally.
-    // No additional action needed on the Angular side for now.
-  }
-
-  /**
-   * The fab viewer's Fit / Zoom toolbar actions call `camera.fitToView()` with no models,
-   * which frames the whole scene — including geometry hidden by the Focus silent filter.
-   * After that runs, re-frame to the focused WP/assembly element set when appropriate.
-   */
-  private async onToolbarFitOrZoomClicked(): Promise<void> {
-    if (!this.viewerStateMachine.silentFilterActive() || !this.viewerStateMachine.autoZoom()) {
-      return;
-    }
-    try {
-      const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
-      const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
-      const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages);
-      if (focusedIds && focusedIds.length > 0) {
-        await this.viewerIntegration.zoomToElements(focusedIds);
-      }
-    } catch {
-      /* best-effort */
-    }
-  }
-
   /**
    * Handle color-by mode change from the overlay button.
    * Applies the colorization directly via ViewerIntegrationService (works
@@ -1411,16 +1093,17 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       const allElementIds = await this.viewerIntegration.getAvailableElementIds();
       const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
       const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+      const ghostUnassigned = this.viewerIntegration.ghostUnassigned();
 
       switch (mode) {
         case 'default':
           await this.viewerIntegration.clearAllColors();
           break;
         case 'assemblies':
-          await this.viewerIntegration.colorizeByAssemblies(assemblies, allElementIds);
+          await this.viewerIntegration.colorizeByAssemblies(assemblies, allElementIds, undefined, ghostUnassigned);
           break;
         case 'workPackages':
-          await this.viewerIntegration.colorizeByWorkPackages(workPackages, assemblies, allElementIds);
+          await this.viewerIntegration.colorizeByWorkPackages(workPackages, assemblies, allElementIds, ghostUnassigned);
           break;
         case 'status':
           await this.viewerIntegration.colorizeByStatus(assemblies, allElementIds);
@@ -1431,300 +1114,25 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // ============================================
-  // VIEWER INTEGRATION SETUP
-  // ============================================
-
   /**
-   * Set up the viewer integration for assembly management
-   */
-  private setupViewerIntegration(): void {
-    if (!this.viewerInstance) return;
-
-    try {
-      // Connect the viewer to the integration service.
-      // Model ID is initially empty; it gets updated when a model loads
-      // via updateCurrentModelId() in setModelVisibility().
-      const initialModelId = this.resolveInitialModelId();
-      this.viewerIntegration.setViewerInstance(this.viewerInstance, initialModelId);
-    } catch {
-      // Ignore - viewer integration not critical
-    }
-  }
-
-  private resolveInitialModelId(): string {
-    if (!this.viewerInstance) return '';
-    try {
-      const models = this.viewerInstance.getModels?.() || [];
-      const nonMarkup = models.filter((m) => !String(m.modelId || '').includes('markup'));
-      if (nonMarkup.length > 0) {
-        return nonMarkup[0].modelId || nonMarkup[0].id || '';
-      }
-    } catch {
-      // Models may not be loaded yet
-    }
-    return '';
-  }
-
-  /**
-   * Add custom assembly button to the Connect toolbar
-   */
-  private addAssemblyButtonToToolbar(): void {
-    if (!this.viewerElement) return;
-
-    try {
-      const viewer = this.viewerElement.nativeElement;
-
-      // Find the Connect toolbar
-      const toolbar = viewer.querySelector('.connect-toolbar');
-
-      if (toolbar) {
-        // Create the assembly button using Connect icon font
-        const assemblyButton = document.createElement('button');
-        assemblyButton.className = 'connect-icon';
-        assemblyButton.setAttribute('data-icon', 'group_items');
-        assemblyButton.title = 'Assembly Manager';
-        assemblyButton.style.cssText = `
-          background: none;
-          border: none;
-          cursor: pointer;
-          padding: 0.5rem;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 0.25rem;
-          transition: background-color 0.2s;
-        `;
-
-        // Use Material Icons font (already loaded via Connect)
-        const icon = document.createElement('i');
-        icon.className = 'modus-icons';
-        icon.textContent = 'group_items';
-        icon.style.fontSize = '1.25rem';
-        icon.style.color = '#474655';
-
-        assemblyButton.appendChild(icon);
-
-        // Add hover effect
-        assemblyButton.addEventListener('mouseenter', () => {
-          assemblyButton.style.backgroundColor = 'rgba(0, 0, 0, 0.05)';
-        });
-        assemblyButton.addEventListener('mouseleave', () => {
-          assemblyButton.style.backgroundColor = 'transparent';
-        });
-
-        // Add click handler
-        assemblyButton.addEventListener('click', () => {
-          this.onAssembliesButtonClick();
-        });
-
-        // Find a good insertion point - after the settings button or at the end
-        const settingsButton = toolbar.querySelector('[data-icon="settings"]');
-        if (settingsButton && settingsButton.parentElement) {
-          settingsButton.parentElement.insertBefore(assemblyButton, settingsButton);
-        } else {
-          toolbar.appendChild(assemblyButton);
-        }
-      }
-    } catch {
-      // Ignore - assembly button not critical
-    }
-  }
-
-  // ============================================
-  // ASSEMBLY PANEL EVENT HANDLERS
-  // ============================================
-
-  async onAssemblySelected(_assemblyId: string): Promise<void> {
-    // Zoom to the assembly when selected
-    // TODO: In production, get assembly from state and zoom to it
-    // const assembly = await this.getAssembly(assemblyId);
-    // if (assembly) {
-    //   await this.viewerIntegration.zoomToAssembly(assembly);
-    // }
-  }
-
-  async onHighlightAssembly(_event: { assemblyId: string; color?: string }): Promise<void> {
-    // Highlight the assembly elements in the viewer
-    // TODO: In production:
-    // const assembly = await this.getAssembly(event.assemblyId);
-    // if (assembly) {
-    //   await this.viewerIntegration.highlightAssembly(assembly);
-    // }
-  }
-
-  async onIsolateAssembly(_assemblyId: string): Promise<void> {
-    // Isolate the assembly elements (hide everything else)
-    // TODO: In production:
-    // const assembly = await this.getAssembly(assemblyId);
-    // if (assembly) {
-    //   await this.viewerIntegration.isolateAssembly(assembly);
-    // }
-  }
-
-  async onCreateAssemblyFromSelection(_request: AssemblyCreateRequest): Promise<void> {
-    // When an assembly is created, we can provide visual feedback
-    // Clear selection in viewer
-    if (this.viewerInstance?.clearSelection) {
-      await this.viewerInstance.clearSelection();
-    }
-
-    // TODO: In production, show success animation or highlight the new assembly
-    // once we get the assemblyId back from NgRx
-  }
-
-  // -------------------------------------------------------------------------
-  // Iframe mode event handlers
-  // -------------------------------------------------------------------------
-
-  /** Called when the fab-viewer-host iframe signals it's ready. */
-  onIframeViewerReady(): void {
-    this.resolveViewerReady();
-    // Send initial settings (theme, units)
-    this.fabViewerIframe?.updateSettings({
-      theme: this.currentTheme(),
-      projectUnit: this.currentProjectUnit(),
-    });
-
-    // Wire the iframe as the colorization bridge for ViewerIntegrationService
-    if (this.fabViewerIframe) {
-      this.viewerIntegration.setIframeBridge(this.fabViewerIframe);
-    }
-  }
-
-  /**
-   * Re-focus the parent viewer area after an iframe selection event.
-   * When the user clicks in the 3D viewer iframe, the iframe captures keyboard
-   * focus. Without re-focusing, subsequent Shift / Cmd presses go to the iframe
-   * and our HostListener never fires. By returning focus to the viewer area,
-   * the next modifier keypress is captured so shift+click path selection and
-   * Cmd/Ctrl multi-select work reliably.
-   */
-  private refocusViewerArea(): void {
-    setTimeout(() => {
-      this.viewerMainAreaRef?.nativeElement?.focus({ preventScroll: true });
-    }, 100);
-  }
-
-  /** Handle selection changes forwarded from the iframe. */
-  onIframeSelectionChanged(elements: string[]): void {
-    // Skip if a programmatic selection (e.g. assembly highlight) is in progress.
-    if (this.viewerIntegration.isProgrammaticSelection()) return;
-
-    const intercepted = this.viewerStateMachine.interceptSelection(elements);
-    const previousElements = this.selectedElements();
-
-    if (this.viewerStateMachine.isAutoSelectionAllowed()) {
-      // Shift+click: select path between first selected element and shift-clicked element
-      if (this.shiftHeld() && previousElements.length > 0 && intercepted.length > 0) {
-        const newElements = intercepted.filter((e) => !previousElements.includes(e));
-        if (newElements.length > 0) {
-          this.shiftHeld.set(false);
-          this.selectPathBetween(previousElements[0], newElements[0]);
-          this.refocusViewerArea();
-          return;
-        }
-      }
-
-      // Cmd/Ctrl+click: additive toggle multi-select
-      if (this.ctrlCmdHeld() && previousElements.length > 0 && intercepted.length > 0) {
-        const merged = this.applyAdditiveSelection(previousElements, intercepted);
-        this.selectedElements.set(merged);
-        this.assemblyFacade.setSelectedElements(merged);
-        if (merged.length === 0) {
-          this.fabViewerIframe?.clearSelection();
-        } else {
-          this.viewerIntegration.selectElementsInViewer(merged);
-        }
-        this.refocusViewerArea();
-        return;
-      }
-    }
-
-    // Mobile: path mode handles end-element tap
-    if (this.pathSelectionMode() && intercepted.length > 0) {
-      const isNewSelection = intercepted.some((e) => !previousElements.includes(e));
-      if (isNewSelection) {
-        this.handleMobilePathSelection(intercepted);
-        this.refocusViewerArea();
-        return;
-      }
-    }
-
-    // Normal selection update (single click replaces selection)
-    if (intercepted.length !== elements.length || !intercepted.every((id, i) => id === elements[i])) {
-      if (intercepted.length === 0) {
-        this.fabViewerIframe?.clearSelection();
-      } else {
-        this.viewerIntegration.selectElementsInViewer(intercepted);
-      }
-    }
-
-    this.selectedElements.set(intercepted);
-    this.assemblyFacade.setSelectedElements(intercepted);
-
-    // Re-focus so next modifier keypress is captured by the parent
-    this.refocusViewerArea();
-  }
-
-  /** Handle a model-loaded event from the iframe. */
-  onIframeModelLoaded(modelId: string): void {
-    this.modelLoading.finishModelLoad(modelId);
-    this.modelLoading.addToIframeLoadedModels(modelId);
-    this.modelLoading.hasLoadedModel.set(true);
-    this.modelLoading.isModelLoading.set(false);
-    this.modelLoading.loadingModelName.set('');
-    this.modelLoading.downloadProgress.set(0);
-
-    if (this.modelPanel) {
-      const currentVisibility = this.modelPanel.modelVisibility();
-      const newVisibility = new Map(currentVisibility);
-      newVisibility.set(modelId, true);
-      this.modelPanel.modelVisibility.set(newVisibility);
-      this.modelPanel.setModelLoading(modelId, false);
-    }
-
-    this.modelLoading.setFabViewerIframe(this.fabViewerIframe);
-    this.applyModelClassificationVisuals(modelId);
-    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, this.resolveTrimbleFileName(modelId)).then(() => {
-      void this.maybeRunWestminsterGrowDiagnostics(modelId);
-    });
-  }
-
-  /**
-   * Reference models: reduced opacity + non-selectable; Corsa/Other: full opacity + selectable.
-   * Works in both iframe and direct (tarball) viewer modes.
-   *
-   * - Iframe: `fab3d:applyModelConfig` (model-level opacity + selectability).
-   * - Direct: `ViewerIntegrationService.applyModelOpacity` via `setCustomMaterial(null, { opacity })` (one call).
+   * Reference models: reduced opacity + selection-excluded (the remote prunes
+   * selections on selectable:false models); Corsa/Other: full opacity +
+   * selectable. Applied via the contract's per-model config.
    */
   private applyModelClassificationVisuals(modelId: string, fileName?: string): void {
     const projectId = this.modelPanel?.selectedProject?.()?.id ?? null;
     const name = fileName ?? this.resolveTrimbleFileName(modelId);
     const t = this.modelClassification.getViewerClassification(projectId, modelId, name);
 
-    const refOpacity = this.modelClassification.referenceOpacity();
-
-    if (this.useIframeMode()) {
-      if (!this.fabViewerIframe) return;
-      if (t === 'reference') {
-        this.fabViewerIframe.applyModelConfig(modelId, {
-          opacity: refOpacity,
-          selectable: false,
-        });
-        this.modelLoading.addNonSelectableModel(modelId, this.viewerIntegration);
-      } else {
-        this.fabViewerIframe.applyModelConfig(modelId, { opacity: 1, selectable: true });
-        this.modelLoading.removeNonSelectableModel(modelId, this.viewerIntegration);
-      }
+    if (t === 'reference') {
+      this.modelLoading.addNonSelectableModel(modelId, this.viewerIntegration);
+      this.federatedViewerPort.setModelConfig(modelId, {
+        opacity: this.modelClassification.referenceOpacity(),
+        selectable: false,
+      });
     } else {
-      if (t === 'reference') {
-        this.modelLoading.addNonSelectableModel(modelId, this.viewerIntegration);
-        void this.viewerIntegration.applyModelOpacity(modelId, refOpacity).catch(() => undefined);
-      } else {
-        this.modelLoading.removeNonSelectableModel(modelId, this.viewerIntegration);
-        void this.viewerIntegration.applyModelOpacity(modelId, 1).catch(() => undefined);
-      }
+      this.modelLoading.removeNonSelectableModel(modelId, this.viewerIntegration);
+      this.federatedViewerPort.setModelConfig(modelId, { opacity: 1, selectable: true });
     }
   }
 
@@ -1740,11 +1148,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   private reapplyAllReferenceModelVisuals(): void {
     const projectId = this.modelPanel?.selectedProject?.()?.id ?? null;
-    const allModelIds = new Set([
-      ...this.modelLoading.iframeLoadedModels,
-      ...this.modelLoading.loadedTCModels.keys(),
-    ]);
-    for (const modelId of allModelIds) {
+    for (const modelId of this.modelLoading.federatedLoadedModels) {
       const name = this.resolveTrimbleFileName(modelId);
       const classification = this.modelClassification.getViewerClassification(projectId, modelId, name);
       if (classification !== 'reference') continue;
@@ -1757,8 +1161,97 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     return files?.find((f) => f.id === modelId)?.nm ?? '';
   }
 
-  /** Handle a model-error event from the iframe. */
-  onIframeModelError(event: { modelId: string; error: string }): void {
+  // ---------------------------------------------------------------------------
+  // Federated (module federation) viewer handlers — integration plan §8.2.
+  // Advanced selection modes (shift-path, Cmd multi-select, path mode) and the
+  // connectivity feed are deliberately absent per integration-plan decision D8
+  // (host-owned connectivity design pending).
+  // ---------------------------------------------------------------------------
+
+  onFederatedViewerReady(): void {
+    this.resolveViewerReady();
+    this.pushFederatedDisplayOptions();
+    // Wire the port as the selection/camera bridge so programmatic selection
+    // (assembly click, BOM select, focus flows) reaches the federated viewer.
+    this.viewerIntegration.setFederatedBridge(this.federatedViewerPort);
+  }
+
+  /**
+   * Push the current theme to the federated viewer. Units/formatting are not
+   * part of the contract's display options (no measurement UI remote-side).
+   */
+  private pushFederatedDisplayOptions(): void {
+    this.federatedViewerPort.setDisplayOptions({
+      theme: this.currentTheme() === 'dark' ? 'dark' : 'light',
+    });
+  }
+
+  /** Basic click-selection round trip: viewer -> app state. */
+  onFederatedSelectionChanged(elements: string[]): void {
+    if (this.viewerIntegration.isProgrammaticSelection()) return;
+    const intercepted = this.viewerStateMachine.interceptSelection(elements);
+
+    // Interception changed the set (assigned-element filter in creation modes,
+    // focus filter, assembly/WP expansion): rewrite the ENGINE selection to the
+    // accepted set, or the viewer keeps the rejected object highlighted even
+    // though the app never selected it. The rewrite echoes one more
+    // selection-changed with the clean set, which passes interception
+    // unchanged and terminates the loop.
+    if (intercepted.length !== elements.length || !intercepted.every((id, i) => id === elements[i])) {
+      if (intercepted.length === 0) {
+        this.viewerIntegration.clearViewerSelection();
+      } else {
+        void this.viewerIntegration.selectElementsInViewer(intercepted);
+      }
+    }
+
+    this.selectedElements.set(intercepted);
+    this.assemblyFacade.setSelectedElements(intercepted);
+  }
+
+  onFederatedModelLoaded(modelId: string): void {
+    this.modelLoading.finishModelLoad(modelId);
+    this.modelLoading.addToFederatedLoadedModels(modelId);
+    // Keep the integration service's model registry in sync (it mints
+    // GUID composites from BOM Revit ids against the loaded models). The
+    // just-loaded model becomes the "current" one for panel-keyed consumers.
+    this.viewerIntegration.setLoadedFederatedModels(this.modelLoading.federatedLoadedModels);
+    this.viewerIntegration.updateCurrentModelId(modelId);
+    this.modelLoading.hasLoadedModel.set(true);
+    this.modelLoading.isModelLoading.set(false);
+    this.modelLoading.loadingModelName.set('');
+    this.modelLoading.downloadProgress.set(0);
+
+    if (this.modelPanel) {
+      const currentVisibility = this.modelPanel.modelVisibility();
+      const newVisibility = new Map(currentVisibility);
+      newVisibility.set(modelId, true);
+      this.modelPanel.modelVisibility.set(newVisibility);
+      this.modelPanel.setModelLoading(modelId, false);
+    }
+
+    // Reference-model visuals: reduced opacity + selection-excluded.
+    const name = this.resolveTrimbleFileName(modelId);
+    this.applyModelClassificationVisuals(modelId, name);
+
+    // Load assemblies/work packages + seed data. After the seed merges,
+    // EAGERLY re-key its numeric-era ids to GUID composites via the model's
+    // full {entityId, guid} map (§8.3). The seed stays numeric-keyed on disk
+    // BY DESIGN (FAB-563 decision: the dual-identity contract keeps those ids
+    // permanently valid, and the seed is a D7 prototyping artifact) - so this
+    // re-runs on every load, which also makes migrations survive reloads. The
+    // lazy selection-report path remains as fallback for anything not yet
+    // indexed.
+    void this.modelLoading.loadAssembliesAndSeed(modelId, name).then(async () => {
+      const aliases = await this.federatedViewerPort.getLegacyAliases(modelId);
+      if (aliases.length === 0) return;
+      this.assemblyFacade.remapElementIds(aliases);
+      this.viewerStateMachine.remapElementIds(aliases);
+    });
+  }
+
+  /** Handle a model-error event from the viewer (fab3d:model-error). */
+  onViewerModelError(event: { modelId: string; error: string }): void {
     this.modelLoading.finishModelLoad(event.modelId);
     this.toastService.error(`Model "${event.modelId}" failed to load: ${event.error}`);
     this.modelLoading.isModelLoading.set(false);
@@ -1768,11 +1261,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.modelPanel) {
       this.modelPanel.setModelLoading(event.modelId, false);
     }
-  }
-
-  /** Handle loading progress updates from the iframe. */
-  onIframeLoadingProgress(event: { modelId: string; progress: number }): void {
-    this.modelLoading.downloadProgress.set(event.progress);
   }
 
   /**
@@ -1797,8 +1285,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         newVisibility.set(event.modelId, event.visible);
         this.modelPanel.modelVisibility.set(newVisibility);
       }
-    } catch {
-      // Error handled in setModelVisibility
+    } catch (err) {
+      // Surface failures that originate from the focus-context load chain.
+      // Without this the error is silently swallowed and the user sees nothing.
+      if (event.visible && (this.focusPage() || this.focusNav.hasPendingFocusContext())) {
+        const detail = err instanceof Error ? err.message : String(err);
+        this.toastService.error(`Could not load model "${event.fileName ?? event.modelId}": ${detail}`);
+      }
+      throw err;
     } finally {
       // Clear loading state
       if (this.modelPanel) {
@@ -1824,48 +1318,24 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Native tc-fab-viewer-3d load-time fit. Returns `'true'` to opt in; **`null` omits the attribute**
-   * so the host does not treat a string `"false"` as a present / truthy flag (common custom-element gotcha).
-   */
-  nativeViewerFitToViewAttr(): 'true' | null {
-    const disableAutoFit =
-      this.focusPage() ||
-      this.currentUrlQueryParam('skipPostLoadFit') === 'true' ||
-      this.pendingDashboardSkipPostLoadFit ||
-      (this.embedded() && this.currentUrlQueryParam('focusContext') === 'true');
-
-    return disableAutoFit ? null : 'true';
-  }
-
-  /**
    * Toggle model loading/unloading in the 3D viewer
    * Based on UX prototype pattern: actually unload/reload models instead of just hiding them
    * @param modelId The model ID or filename to toggle
    * @param visible Whether the model should be loaded (true) or unloaded (false)
-   * @param fileName Optional file name to determine format (IFC/RVT/SKP will request TRB conversion)
+   * @param fileName Optional file name (display only; the remote owns download/format handling)
    */
   async setModelVisibility(modelId: string, visible: boolean, fileName?: string): Promise<void> {
     await setViewerModelVisibility({
-      useIframeMode: this.useIframeMode(),
+      federatedViewerPort: this.federatedViewerPort,
       modelId,
       visible,
       fileName,
       skipPostLoadFitToView: this.shouldSkipPostLoadFullModelFit(visible),
-      fabViewerIframe: this.fabViewerIframe,
-      viewerElement: this.viewerElement,
-      viewerInstance: this.viewerInstance,
-      setViewerInstance: (instance) => {
-        this.viewerInstance = instance;
-      },
-      fabUi3DViewerService: this.fabUi3DViewerService,
-      modelCache: this.modelCache,
       assemblyFacade: this.assemblyFacade,
       viewerIntegration: this.viewerIntegration,
       connectedElementSelection: this.connectedElementSelection,
-      viewerTheme: this.viewerTheme,
       modelLoading: this.modelLoading,
       getSelectedProject: () => this.modelPanel?.selectedProject?.(),
-      getTcFiles: () => this.modelPanel?.tcFiles?.() as FSObject[] | undefined,
       updateModelPanelVisibility: (targetModelId, targetVisible) => {
         if (!this.modelPanel) return;
         const currentVisibility = this.modelPanel.modelVisibility();
@@ -1873,113 +1343,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         newVisibility.set(targetModelId, targetVisible);
         this.modelPanel.modelVisibility.set(newVisibility);
       },
-      getContinuousRenderingTimer: () => this.continuousRenderingTimer,
-      setContinuousRenderingTimer: (timer) => {
-        this.continuousRenderingTimer = timer;
-      },
-      getErrorMessage: (error, fallback) => this.getErrorMessage(error, fallback),
-      toastError: (message) => this.toastService.error(message),
-      onDirectModeModelLoaded: (loadedModelId) => this.applyModelClassificationVisuals(loadedModelId, fileName),
-      onDirectModeIndexReady: (loadedModelId) => {
-        void this.maybeRunWestminsterGrowDiagnostics(loadedModelId, fileName);
-      },
     });
-  }
-
-  /** `?debugGrow=1` enables one-shot Westminster connectivity diagnostics in the browser console. */
-  private isDebugGrowUrlEnabled(): boolean {
-    if (typeof window === 'undefined') return false;
-    try {
-      return new URLSearchParams(window.location.search).get('debugGrow') === '1';
-    } catch {
-      return false;
-    }
-  }
-
-  private isWestminsterGrowDiagnosticsTarget(panelModelId: string, fileName?: string): boolean {
-    const blob = `${panelModelId}\n${fileName ?? ''}`.toLowerCase();
-    return (
-      blob.includes('westminster') ||
-      blob.includes(WESTMINSTER_PIPE_DEMO_MODEL_ID.toLowerCase()) ||
-      blob.includes('pipe demo')
-    );
-  }
-
-  /**
-   * Logs connectivity index stats and sample element properties when debugging Tab grow on Westminster.
-   * Gate: `?debugGrow=1` + Westminster-related model id/file name.
-   */
-  private async maybeRunWestminsterGrowDiagnostics(panelModelId: string, fileName?: string): Promise<void> {
-    if (!this.isDebugGrowUrlEnabled() || !this.isWestminsterGrowDiagnosticsTarget(panelModelId, fileName)) {
-      return;
-    }
-    const dedupeKey = `${panelModelId}|${fileName ?? ''}`;
-    if (this.westminsterGrowDiagnosticsLogged.has(dedupeKey)) return;
-    this.westminsterGrowDiagnosticsLogged.add(dedupeKey);
-
-    try {
-      await this.connectedElementSelection.buildIndexForCurrentModel();
-    } catch {
-      /* ignore — diagnostics only */
-    }
-
-    const idx = this.connectivityIndex;
-    const stats = idx.indexStats();
-    const entityIds = [...idx.validEntityIds].sort((a, b) => a - b);
-    const minId = entityIds[0];
-    const maxId = entityIds.length ? entityIds[entityIds.length - 1] : undefined;
-
-    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
-    console.groupCollapsed('[debugGrow] Westminster / Tab grow connectivity');
-    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
-    console.log('panelModelId', panelModelId, 'fileName', fileName);
-    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
-    console.log('indexModelId', idx.indexModelId, 'indexBuilt', idx.indexBuilt, 'indexStats', stats);
-    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
-    console.log('validEntityIds.size', idx.validEntityIds.size, 'entityId range', minId, maxId);
-    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
-    console.log('connectionGraph.size', idx.connectionGraph.size, 'uniqueIdToEntityId.size', idx.uniqueIdToEntityId.size);
-
-    const viewer = this.viewerIntegration.getViewerInstance();
-    const models = viewer?.getModels?.() || [];
-    const model = models.find((m): m is ViewerModelLike => {
-      const id = m.modelId || m.id;
-      return !!id && !String(id).includes('markup');
-    });
-
-    const sampleIds = entityIds.slice(0, 5);
-    for (const eid of sampleIds) {
-      if (!model?.getProperties) break;
-      try {
-        const props = await model.getProperties(eid);
-        const summary = this.summarizePropertiesForGrowDebug(props);
-        // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
-        console.log(`entity ${eid}`, summary);
-      } catch {
-        // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
-        console.log(`entity ${eid}`, '(getProperties failed)');
-      }
-    }
-    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
-    console.groupEnd();
-  }
-
-  private summarizePropertiesForGrowDebug(propertySets: unknown): { psetNames: string[]; connectionRelatedKeys: string[] } {
-    const psetNames: string[] = [];
-    const connectionRelatedKeys: string[] = [];
-    if (!Array.isArray(propertySets)) {
-      return { psetNames, connectionRelatedKeys };
-    }
-    for (const pset of propertySets as { name?: string; properties?: { name?: string }[] }[]) {
-      if (pset?.name) psetNames.push(pset.name);
-      if (!Array.isArray(pset?.properties)) continue;
-      for (const prop of pset.properties) {
-        const n = prop?.name;
-        if (typeof n === 'string' && /connection|connected|unique\s*id/i.test(n)) {
-          connectionRelatedKeys.push(`${pset.name ?? '?'}.${n}`);
-        }
-      }
-    }
-    return { psetNames, connectionRelatedKeys };
   }
 }

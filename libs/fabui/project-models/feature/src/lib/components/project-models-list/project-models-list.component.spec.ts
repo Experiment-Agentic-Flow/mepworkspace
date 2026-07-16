@@ -1,10 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { describe, it, expect, beforeEach, jest } from '@jest/globals';
-import { MockService } from 'ng-mocks';
-import { FabricationModelsStore, OtherModelsStore } from '@hcworkspace/fabui/project-models/data-access';
+import {
+  FabricationModelsStore,
+  ModelSyncState,
+  OtherModelsStore,
+  ProjectModelsFacade,
+} from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
 import { ProjectModelsListComponent } from './project-models-list.component';
 
 const createModel = (overrides: Partial<IModel> = {}): IModel => ({
@@ -48,6 +54,8 @@ describe('ProjectModelsListComponent', () => {
   let fabricationStore: StoreMock;
   let otherStore: StoreMock;
   let routerMock: Router;
+  let modelSyncStateSubject: BehaviorSubject<ModelSyncState>;
+  let projectModelsFacadeMock: ProjectModelsFacade;
 
   const createComponent = () => {
     fixture = TestBed.createComponent(ProjectModelsListComponent);
@@ -61,6 +69,13 @@ describe('ProjectModelsListComponent', () => {
     fabricationStore = createStoreMock();
     otherStore = createStoreMock();
     routerMock = MockService(Router, { navigate: jest.fn() });
+    modelSyncStateSubject = new BehaviorSubject<ModelSyncState>('idle');
+    projectModelsFacadeMock = MockService(ProjectModelsFacade, {
+      modelSyncState$: modelSyncStateSubject.asObservable(),
+      createModelSyncSignalR: jest.fn(),
+      disconnectModelSyncSignalR: jest.fn(),
+      startModelSync: jest.fn(),
+    });
 
     TestBed.configureTestingModule({
       imports: [ProjectModelsListComponent],
@@ -72,6 +87,7 @@ describe('ProjectModelsListComponent', () => {
         providers: [
           { provide: FabricationModelsStore, useValue: fabricationStore },
           { provide: OtherModelsStore, useValue: otherStore },
+          { provide: ProjectModelsFacade, useValue: projectModelsFacadeMock },
         ],
       },
     });
@@ -91,6 +107,7 @@ describe('ProjectModelsListComponent', () => {
 
       expect(fabricationStore.loadPage).toHaveBeenCalledWith('project-123', 0);
       expect(otherStore.loadPage).toHaveBeenCalledWith('project-123', 0);
+      expect(projectModelsFacadeMock.createModelSyncSignalR).toHaveBeenCalledWith('project-123');
     });
 
     it('should call reset on both stores when projectId is null', () => {
@@ -109,11 +126,14 @@ describe('ProjectModelsListComponent', () => {
       fixture.componentRef.setInput('initialLoadedModelIds', ['model-a', 'model-b']);
       fixture.detectChanges();
 
-      const actions = [{ id: 'load', display: true }, { id: 'unload', display: false }];
+      const actions = [
+        { id: 'load', display: true },
+        { id: 'unload', display: false },
+      ];
       const result = component.getItemActions('model-a', actions);
 
-      expect(result.find(a => a.id === 'load')?.display).toBe(false);
-      expect(result.find(a => a.id === 'unload')?.display).toBe(true);
+      expect(result.find((a) => a.id === 'load')?.display).toBe(false);
+      expect(result.find((a) => a.id === 'unload')?.display).toBe(true);
     });
 
     it('should emit loadedModelIdsChange when initialLoadedModelIds is set', () => {
@@ -189,8 +209,8 @@ describe('ProjectModelsListComponent', () => {
 
       const fab = component.fabricationGroupActions();
 
-      expect(fab.find(a => a.id === 'link')?.display).toBe(true);
-      expect(fab.find(a => a.id === 'load')?.display).toBe(false);
+      expect(fab.find((a) => a.id === 'link')?.display).toBe(true);
+      expect(fab.find((a) => a.id === 'load')?.display).toBe(false);
     });
 
     it('should return project-dashboard actions when context is project-dashboard', () => {
@@ -201,8 +221,8 @@ describe('ProjectModelsListComponent', () => {
       const fab = component.fabricationGroupActions();
       const other = component.otherGroupActions();
 
-      expect(fab.find(a => a.id === 'link')?.display).toBe(true);
-      expect(other.find(a => a.id === 'menu')?.display).toBe(false);
+      expect(fab.find((a) => a.id === 'link')?.display).toBe(true);
+      expect(other.find((a) => a.id === 'menu')?.display).toBe(false);
     });
 
     it('should return project-viewer-3d actions when context is project-viewer-3d', () => {
@@ -213,9 +233,9 @@ describe('ProjectModelsListComponent', () => {
       const fab = component.fabricationGroupActions();
       const other = component.otherGroupActions();
 
-      expect(fab.find(a => a.id === 'link')?.display).toBe(false);
-      expect(fab.find(a => a.id === 'load')?.display).toBe(true);
-      expect(other.find(a => a.id === 'menu')?.display).toBe(true);
+      expect(fab.find((a) => a.id === 'link')?.display).toBe(false);
+      expect(fab.find((a) => a.id === 'load')?.display).toBe(true);
+      expect(other.find((a) => a.id === 'menu')?.display).toBe(true);
     });
   });
 
@@ -257,9 +277,9 @@ describe('ProjectModelsListComponent', () => {
 
       const result = component.getItemActions('loaded-id', baseActions);
 
-      expect(result.find(a => a.id === 'load')?.display).toBe(false);
-      expect(result.find(a => a.id === 'unload')?.display).toBe(true);
-      expect(result.find(a => a.id === 'link')?.display).toBe(false);
+      expect(result.find((a) => a.id === 'load')?.display).toBe(false);
+      expect(result.find((a) => a.id === 'unload')?.display).toBe(true);
+      expect(result.find((a) => a.id === 'link')?.display).toBe(false);
     });
   });
 
@@ -281,8 +301,9 @@ describe('ProjectModelsListComponent', () => {
 
       component.onModelAction({ model: createModel({ id: 'model-x' }), action: 'load' });
 
-      expect(component.getItemActions('model-x', [{ id: 'unload', display: false }])
-        .find(a => a.id === 'unload')?.display).toBe(true);
+      expect(
+        component.getItemActions('model-x', [{ id: 'unload', display: false }]).find((a) => a.id === 'unload')?.display
+      ).toBe(true);
     });
 
     it('should not modify loadedModelIds on load in project-dashboard context', () => {
@@ -292,8 +313,9 @@ describe('ProjectModelsListComponent', () => {
 
       component.onModelAction({ model: createModel({ id: 'model-x' }), action: 'load' });
 
-      expect(component.getItemActions('model-x', [{ id: 'load', display: true }])
-        .find(a => a.id === 'load')?.display).toBe(true);
+      expect(
+        component.getItemActions('model-x', [{ id: 'load', display: true }]).find((a) => a.id === 'load')?.display
+      ).toBe(true);
     });
 
     it('should not modify loadedModelIds when model is undefined', () => {
@@ -313,8 +335,9 @@ describe('ProjectModelsListComponent', () => {
 
       component.onModelAction({ model: createModel({ id: 'model-x' }), action: 'unload' });
 
-      expect(component.getItemActions('model-x', [{ id: 'load', display: true }])
-        .find(a => a.id === 'load')?.display).toBe(true);
+      expect(
+        component.getItemActions('model-x', [{ id: 'load', display: true }]).find((a) => a.id === 'load')?.display
+      ).toBe(true);
     });
 
     it('should not modify loadedModelIds on unload in project-dashboard context', () => {
@@ -326,8 +349,9 @@ describe('ProjectModelsListComponent', () => {
       component.onModelAction({ model: createModel({ id: 'model-x' }), action: 'unload' });
 
       // model-x remains loaded — dashboard context does not manage loaded state
-      expect(component.getItemActions('model-x', [{ id: 'unload', display: false }])
-        .find(a => a.id === 'unload')?.display).toBe(true);
+      expect(
+        component.getItemActions('model-x', [{ id: 'unload', display: false }]).find((a) => a.id === 'unload')?.display
+      ).toBe(true);
     });
 
     it('should emit loadedModelIdsChange after load in project-viewer-3d context', () => {
@@ -366,7 +390,7 @@ describe('ProjectModelsListComponent', () => {
         ['/projects', 'proj-1', 'viewer-3d'],
         expect.objectContaining({
           queryParams: expect.objectContaining({ modelId: 'model-x', returnUrl: '/projects/proj-1' }),
-        }),
+        })
       );
     });
 
@@ -405,7 +429,7 @@ describe('ProjectModelsListComponent', () => {
         ['/projects', 'proj-1', 'viewer-3d'],
         expect.objectContaining({
           queryParams: expect.objectContaining({ returnUrl: '/projects/proj-1' }),
-        }),
+        })
       );
     });
 
@@ -432,10 +456,22 @@ describe('ProjectModelsListComponent', () => {
   });
 
   describe('fetchNewModels', () => {
-    it('should not throw when called', () => {
+    it('should call startModelSync when projectId is set', () => {
+      createComponent();
+      fixture.componentRef.setInput('projectId', 'project-123');
+      fixture.detectChanges();
+
+      component.fetchNewModels();
+
+      expect(projectModelsFacadeMock.startModelSync).toHaveBeenCalledWith('project-123');
+    });
+
+    it('should not call startModelSync when projectId is not set', () => {
       createComponent();
 
-      expect(() => component.fetchNewModels()).not.toThrow();
+      component.fetchNewModels();
+
+      expect(projectModelsFacadeMock.startModelSync).not.toHaveBeenCalled();
     });
   });
 });

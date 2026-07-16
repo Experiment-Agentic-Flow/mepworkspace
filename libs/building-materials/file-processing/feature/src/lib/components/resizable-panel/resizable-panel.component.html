@@ -1,0 +1,10 @@
+<dx-resizable
+  class="panel-resizable"
+  [handles]="'left'"
+  [width]="width()"
+  [minWidth]="minWidth()"
+  [maxWidth]="maxWidth()"
+  (onResizeEnd)="onResizeEnd($event)"
+>
+  <ng-content />
+</dx-resizable>

@@ -52,7 +52,7 @@ import {
   ViewTableRowsChangedReason
 } from "@hcworkspace/ecui/ui-common";
 import { TrackableChange, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
-import { ChangeMethod, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
+import { ChangeMethod, ColumnInfo, DataType, DataEntryMode } from "@hcworkspace/ecui/utils-common-model";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   TradePieceListSidePanelComponent,
@@ -73,6 +73,7 @@ import {
   MockLabEqRateTableMemberDto,
   LabEqUserRateColumnType,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { ShowCustomColumnType } from './show-custom-column-type';
 import { LabEqService } from "../../utils/labeq-service";
 
 describe('LabEqRateTableComponent', () => {
@@ -282,6 +283,7 @@ describe('LabEqRateTableComponent', () => {
       component.gridCellDblClicked(event);
       component.gridRowHeaderDblClicked(event);
     });
+
   });
 
   describe('gridCommandKeyPressed', () => {
@@ -736,45 +738,6 @@ describe('LabEqRateTableComponent', () => {
     });
   });
 
-  describe('changedValueOrAmount', () => {
-    it('should update member user rate value field when percent rate is changed',() => {
-      const dbs = MockLabEqDbDto.getMockDbs();
-      const trades = MockLabEqTradeDto.getMockTrades();
-      const tbls = MockLabEqRateTableDto.getMockRateTables();
-      const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-      component.loadRateTableData(tbls[0], dbs[0], tbls, mem, trades);
-      let memberDto = new LabEqRateTableMemberDto();
-      memberDto.hidden = false;
-      memberDto.memberBaseRates = [];
-      memberDto.memberUserRates = [];
-      memberDto.databaseId = dbs[0].id;
-      memberDto.rateTableId = tbls[0].id;
-      memberDto.hidden = false;
-      memberDto.id = 'rtm5';
-      let newMemberRow = new LabEqRateTableMemberRow(memberDto, trades[4]);
-      newMemberRow.isNewItem = true;
-      newMemberRow.databaseId = dbs[0].id;
-      newMemberRow.rateTableId = tbls[0].id;
-      newMemberRow.hidden = false;
-      newMemberRow.id = 'rtm5';
-
-      newMemberRow.memberDto.memberBaseRates = mem[0].memberBaseRates;
-      newMemberRow.memberDto.memberUserRates = mem[0].memberUserRates;
-      component.selectedMemberRow = new ViewRow();
-      component.selectedMemberRow.dataItem = newMemberRow;
-      component.selectedMemberRow.dataItem.fieldDisplayName = 'User Rate 2';
-      let fieldName = component.fieldName('fieldName', 1);
-      let columnInfo: ColumnInfo = new ViewColumnInfo(fieldName, 'User Rate 2', DataType.Number);
-      component.selectedRateColumn = columnInfo;
-      component.valueAmountLogic = new TextInputLogic();
-      component.valueAmountLogic.setInitialValue('1');
-      component.valueAmountLogic.value = '10';
-      component.changedValueOrAmount();
-      expect(newMemberRow.memberDto.memberUserRates[0].value).toEqual(10);
-      expect(newMemberRow.memberDto.memberUserRates[0].amount).toEqual(3);
-    })
-  });
-
   describe('refreshGrid', () => {
     it('should refresh grid with refresh reason when called', () => {
       const refreshGridSpy = jest.spyOn(component.viewState, 'refreshGrid');
@@ -901,14 +864,84 @@ describe('LabEqRateTableComponent', () => {
     });
   });
 
+  describe('createUserRateColumnInfo', () => {
+    it('should always bind memberUserRates[n].value for Percent-type column regardless of showPercentColumnsAs signal', () => {
+      // Arrange
+      const percentColumn = new UserRateColumn();
+      percentColumn.id = 'pc-1';
+      percentColumn.name = 'Percent Col';
+      percentColumn.valueType = LabEqUserRateColumnType.Percent;
+      component.labEqRateTable.baseRateColumns = [];
+      component.labEqRateTable.userRateColumns = [];
+      component.onShowAsAmount();
+
+      // Act
+      const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
+
+      // Assert
+      expect(colInfo.fieldName).toBe('memberUserRates[0].value');
+    });
+
+    it('should set nonEditable to true and DataEntryMode.None when applyToEntireColumn is true and value is nonzero', () => {
+      // Arrange
+      const percentColumn = new UserRateColumn();
+      percentColumn.id = 'pc-1';
+      percentColumn.name = 'Percent Col';
+      percentColumn.valueType = LabEqUserRateColumnType.Percent;
+      percentColumn.applyToEntireColumn = true;
+      percentColumn.value = 10;
+
+      // Act
+      const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
+
+      // Assert
+      expect(colInfo.nonEditable).toBe(true);
+      expect(colInfo.dataEntryMode).toBe(DataEntryMode.None);
+    });
+
+    it('should set nonEditable to false and DataEntryMode.TextInput when applyToEntireColumn is true and value is zero', () => {
+      // Arrange
+      const percentColumn = new UserRateColumn();
+      percentColumn.id = 'pc-1';
+      percentColumn.name = 'Percent Col';
+      percentColumn.valueType = LabEqUserRateColumnType.Percent;
+      percentColumn.applyToEntireColumn = true;
+      percentColumn.value = 0;
+
+      // Act
+      const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
+
+      // Assert
+      expect(colInfo.nonEditable).toBe(false);
+      expect(colInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
+    });
+
+    it('should set nonEditable to false and DataEntryMode.TextInput when applyToEntireColumn is false', () => {
+      // Arrange
+      const percentColumn = new UserRateColumn();
+      percentColumn.id = 'pc-1';
+      percentColumn.name = 'Percent Col';
+      percentColumn.valueType = LabEqUserRateColumnType.Percent;
+      percentColumn.applyToEntireColumn = false;
+      percentColumn.value = 10;
+
+      // Act
+      const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
+
+      // Assert
+      expect(colInfo.nonEditable).toBe(false);
+      expect(colInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
+    });
+  });
+
   describe('onShowPercentColumnsAsChanged', () => {
     it('should default showPercentColumnsAs signal to percent', () => {
-      expect(component.showPercentColumnsAs()).toBe('percent');
+      expect(component.showPercentColumnsAs()).toBe(ShowCustomColumnType.Percent);
     });
 
     it('should not throw when labEqRateTable is null', () => {
       component.labEqRateTable = null as unknown as LabEqRateTable;
-      expect(() => component.onShowPercentColumnsAsChanged('amount')).not.toThrow();
+      expect(() => component.onShowAsAmount()).not.toThrow();
     });
 
     it('should set signal to amount and trigger grid refresh when called with amount', () => {
@@ -917,9 +950,10 @@ describe('LabEqRateTableComponent', () => {
       component.labEqRateTable.baseRateColumns = [];
       component.labEqRateTable.userRateColumns = [];
 
-      component.onShowPercentColumnsAsChanged('amount');
+      component.onShowAsAmount();
 
-      expect(component.showPercentColumnsAs()).toBe('amount');
+      expect(component.showPercentColumnsAs()).toBe(ShowCustomColumnType.Amount);
+      expect(component.viewRecManager.showCustomColumnType).toBe(ShowCustomColumnType.Amount);
       expect(initColsSpy).toHaveBeenCalledWith(component.labEqRateTable);
       expect(columnsChangedSpy).toHaveBeenCalledWith(true);
     });
@@ -929,11 +963,11 @@ describe('LabEqRateTableComponent', () => {
       const initColsSpy = jest.spyOn(component, 'initializeColumnsFromRateTable');
       component.labEqRateTable.baseRateColumns = [];
       component.labEqRateTable.userRateColumns = [];
-      component.showPercentColumnsAs.set('amount');
+      component.onShowAsAmount();
 
-      component.onShowPercentColumnsAsChanged('percent');
+      component.onShowAsPercent();
 
-      expect(component.showPercentColumnsAs()).toBe('percent');
+      expect(component.showPercentColumnsAs()).toBe(ShowCustomColumnType.Percent);
       expect(initColsSpy).toHaveBeenCalledWith(component.labEqRateTable);
       expect(columnsChangedSpy).toHaveBeenCalledWith(true);
     });
@@ -943,39 +977,44 @@ describe('LabEqRateTableComponent', () => {
       percentColumn.id = 'pc-1';
       percentColumn.name = 'Percent Col';
       percentColumn.valueType = LabEqUserRateColumnType.Percent;
-      component.showPercentColumnsAs.set('percent');
 
       const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
 
       expect(colInfo.fieldName).toBe('memberUserRates[0].value');
-      expect(colInfo.format).toBe('N2');
+      expect(colInfo.format).toBe('P2:Z-');
     });
 
-    it('should bind memberUserRates[n].amount for a Percent column when signal is amount', () => {
+    it('should always bind memberUserRates[n].value for a Percent column regardless of signal', () => {
       const percentColumn = new UserRateColumn();
       percentColumn.id = 'pc-1';
       percentColumn.name = 'Percent Col';
       percentColumn.valueType = LabEqUserRateColumnType.Percent;
-      component.showPercentColumnsAs.set('amount');
+      component.labEqRateTable.baseRateColumns = [];
+      component.labEqRateTable.userRateColumns = [];
+      component.onShowAsAmount();
 
       const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
 
-      expect(colInfo.fieldName).toBe('memberUserRates[0].amount');
+      expect(colInfo.fieldName).toBe('memberUserRates[0].value');
     });
 
-    it('should always bind memberUserRates[n].amount for an Amount column regardless of signal', () => {
+    it('should always bind memberUserRates[n].amount for an Amount column regardless of the toggle', () => {
       const amountColumn = new UserRateColumn();
       amountColumn.id = 'ac-1';
       amountColumn.name = 'Amount Col';
       amountColumn.valueType = LabEqUserRateColumnType.Amount;
+      component.labEqRateTable.baseRateColumns = [];
+      component.labEqRateTable.userRateColumns = [];
 
-      component.showPercentColumnsAs.set('percent');
+      component.onShowAsPercent();
       const colInfoPercent = component.createUserRateColumnInfo(1, 'Amount Col', amountColumn);
       expect(colInfoPercent.fieldName).toBe('memberUserRates[1].amount');
+      expect(colInfoPercent.format).toBe('C2');
 
-      component.showPercentColumnsAs.set('amount');
+      component.onShowAsAmount();
       const colInfoAmount = component.createUserRateColumnInfo(1, 'Amount Col', amountColumn);
       expect(colInfoAmount.fieldName).toBe('memberUserRates[1].amount');
+      expect(colInfoAmount.format).toBe('C2');
     });
   });
 

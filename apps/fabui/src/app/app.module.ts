@@ -170,7 +170,15 @@ import { ProjectModelsDataAccessConfig } from '@hcworkspace/fabui/project-models
     },
     {
       provide: ProjectModelsDataAccessConfig,
-      useFactory: (corsaApiUrl: string): ProjectModelsDataAccessConfig => ({ corsaApiUrl }),
+      useFactory: (corsaApiUrl: string): ProjectModelsDataAccessConfig => {
+        const serviceBaseUrl = corsaApiUrl.replace(/\/corsaservice$/, '');
+
+        return {
+          corsaApiUrl,
+          modelSyncHubName: 'ModelsHub',
+          modelSyncHubUrl: `${serviceBaseUrl}/model/modelshub`,
+        };
+      },
       deps: [API_SERVICE_BASE_URI],
     },
     { 

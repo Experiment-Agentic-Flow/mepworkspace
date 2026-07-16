@@ -15,7 +15,8 @@ export class BsComponentModalComponent implements OnDestroy {
   @Input() modalDialog = true;
   @Input() closeOnEsc = false;
   @Input() backgroundColor = 'white';
-  @Input() class: string[] = [];
+  @Input() border = false;
+  @Input() class: (string[] | string) = [];
   @Input() style: { [key: string]: string } = {};
   @Output() onKeyUp = new EventEmitter<KeyboardEvent>();
 

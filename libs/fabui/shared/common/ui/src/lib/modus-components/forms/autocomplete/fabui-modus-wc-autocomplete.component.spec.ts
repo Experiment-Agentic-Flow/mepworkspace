@@ -1,11 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject, of, throwError } from 'rxjs';
 
 import type { IAutocompleteItem } from '@trimble-oss/moduswebcomponents';
 
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, Input, Output } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -58,8 +60,8 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 
 import {
   FabuiModusWCAutocomplete,
-  type SearchAutocompleteItemsFn,
   type CreateAutocompleteItemFn,
+  type SearchAutocompleteItemsFn,
 } from './fabui-modus-wc-autocomplete.component';
 
 describe('FabuiModusWCAutocomplete', () => {
@@ -84,6 +86,7 @@ describe('FabuiModusWCAutocomplete', () => {
 
     TestBed.configureTestingModule({
       imports: [FabuiModusWCAutocomplete],
+      providers: [{ provide: TranslocoService, useValue: { selectTranslate: jest.fn().mockReturnValue(of('new')) } }],
     });
 
     await TestBed.compileComponents();
@@ -148,9 +151,7 @@ describe('FabuiModusWCAutocomplete', () => {
 
     fixture.detectChanges();
 
-    expect((component as any).items()).toEqual([
-      { label: 'Alpha Mechanical', value: 'gc-1', visibleInMenu: true },
-    ]);
+    expect((component as any).items()).toEqual([{ label: 'Alpha Mechanical', value: 'gc-1', visibleInMenu: true }]);
   });
 
   it('should show Create option when typed value has no exact match', () => {
@@ -169,7 +170,7 @@ describe('FabuiModusWCAutocomplete', () => {
 
     expect((component as any).items()).toEqual([
       { label: 'Alpha Mechanical', value: 'gc-1', visibleInMenu: true },
-      { label: "Create 'Gamma Corp'", value: '__create__::Gamma Corp', visibleInMenu: true },
+      { label: 'Gamma Corp (new)', value: '__create__::Gamma Corp', visibleInMenu: true },
     ]);
   });
 
@@ -194,7 +195,7 @@ describe('FabuiModusWCAutocomplete', () => {
 
     component.registerOnChange(onChange);
     component.handleItemSelect({
-      label: "Create 'Gamma Corp'",
+      label: 'Gamma Corp (new)',
       value: '__create__::Gamma Corp',
       visibleInMenu: true,
     } as IAutocompleteItem);
@@ -211,7 +212,7 @@ describe('FabuiModusWCAutocomplete', () => {
     const component = createComponent();
 
     component.handleItemSelect({
-      label: "Create 'Pending GC'",
+      label: 'Pending GC (new)',
       value: '__create__::Pending GC',
       visibleInMenu: true,
     } as IAutocompleteItem);
@@ -267,7 +268,7 @@ describe('FabuiModusWCAutocomplete', () => {
     const component = createComponent();
 
     component.handleItemSelect({
-      label: "Create 'Fail Corp'",
+      label: 'Fail Corp (new)',
       value: '__create__::Fail Corp',
       visibleInMenu: true,
     } as IAutocompleteItem);
@@ -275,4 +276,3 @@ describe('FabuiModusWCAutocomplete', () => {
     expect((component as any).isCreating()).toBe(false);
   });
 });
-

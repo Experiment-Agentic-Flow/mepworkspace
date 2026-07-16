@@ -81,6 +81,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   beforeEach(async () => {
     stateService = MockService(StateService);
     stateService.selectedAnnotationGroup$ = EMPTY;
+    stateService.selectedEstimate$ = EMPTY;
     stateService.clearSelectedAnnotationGroup = jest.fn();
     stateService.linkAnnotationGroup = jest.fn();
     stateService.unlinkTakeoffs = jest.fn();
@@ -207,6 +208,21 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       id: 'ag-123',
       annotations: [{ groupType: undefined }],
     } as AnnotationGroup;
+
+
+    describe('should set estimateId from selectedEstimate$', () => {
+      it(`should set estimateId when estimate is defined`, () => {
+          stateService.selectedEstimate$ = of({id: 'estimateId1', name: 'Estimate Name'});
+          component.ngOnInit();
+          expect(component.estimateId).toBe('estimateId1');
+      });
+
+      it(`should clear estimateId when estimate is undefined`, () => {
+        stateService.selectedEstimate$ = of(undefined);
+        component.ngOnInit();
+        expect(component.estimateId).toBeFalsy();
+      });
+    });
 
     describe('selectedAnnotationGroup$', () => {
       [
