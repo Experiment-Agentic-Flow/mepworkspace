@@ -9,9 +9,7 @@ describe('LineStyleViewerComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LineStyleViewerComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     component = undefined;

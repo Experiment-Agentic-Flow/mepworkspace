@@ -16,11 +16,11 @@ import { DistributorManagementApiService } from './api-services/distributor-mana
       fromDistributorManagement.DISTRIBUTOR_MANAGEMENT_FEATURE_KEY,
       fromDistributorManagement.distributorManagementReducer
     ),
-    EffectsModule.forFeature([DistributorManagementEffects])
+    EffectsModule.forFeature([DistributorManagementEffects]),
   ],
   providers: [
     DistributorManagementFacade,
-    { provide: DistributorManagementApi, useExisting: DistributorManagementApiService }
+    { provide: DistributorManagementApi, useExisting: DistributorManagementApiService },
   ],
 })
-export class SharedContentDistributorManagementDataAccessModule { }
+export class SharedContentDistributorManagementDataAccessModule {}

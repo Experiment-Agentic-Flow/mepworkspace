@@ -1,6 +1,12 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxDataGridModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxDataGridModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 import { Route, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -84,7 +90,7 @@ export const distributorsFeatureRoutes: Route[] = [
     DxPopupModule,
     DxScrollViewModule,
     DxSelectBoxModule,
-    SharedContentDistributorManagementDataAccessModule
+    SharedContentDistributorManagementDataAccessModule,
   ],
   declarations: [
     DistributorManagementComponent,
@@ -97,7 +103,7 @@ export const distributorsFeatureRoutes: Route[] = [
     AddDistributorComponent,
     RequestConnectionDialogComponent,
     RequestDistributorComponent,
-    EditRelationshipComponent
+    EditRelationshipComponent,
   ],
   exports: [DistributorsSelectComponent],
   providers: [

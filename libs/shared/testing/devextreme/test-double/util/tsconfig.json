@@ -3,7 +3,7 @@
   "compilerOptions": {
     "outDir": "../../../../../../dist/out-tsc/libs/devextreme-test-doubles",
     "target": "es2022",
-    "types": ["jest"],
+    "types": ["jest"]
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,

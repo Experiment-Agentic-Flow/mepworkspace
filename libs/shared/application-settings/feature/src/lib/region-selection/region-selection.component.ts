@@ -18,14 +18,14 @@ import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
   selector: 'mep-region-selection',
   templateUrl: './region-selection.component.html',
   styleUrls: ['./region-selection.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class RegionSelectionComponent implements OnInit {
   applicationSettingsModel: ApplicationSettings = {
     region: null,
     tenant: null,
     regionSettings: null,
-    isEditMode: false
+    isEditMode: false,
   };
 
   mousedownEvent = new Event('mousedown');
@@ -56,7 +56,7 @@ export class RegionSelectionComponent implements OnInit {
 
   ngOnInit() {
     const customer = this.customerApi.customer();
-    
+
     if (customer && customer.accountId) {
       this.applicationSettingsModel.tenant = customer.accountId;
     }

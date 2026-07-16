@@ -1,4 +1,4 @@
-import { createStringLengthRule } from "./string-length-rule";
+import { createStringLengthRule } from './string-length-rule';
 
 describe('StringLengthRule', () => {
   it('should provide default range rule', () => {
@@ -12,7 +12,7 @@ describe('StringLengthRule', () => {
       ignoreEmptyValue: false,
       max: 100,
       min: 0,
-      trim: true
+      trim: true,
     });
     expect(rule.type).toEqual('stringLength');
     expect(rule.message).toEqual('StringLength Rule Message');

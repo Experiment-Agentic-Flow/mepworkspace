@@ -17,8 +17,8 @@ import { FeatureFlagsFacade } from './feature-flags.facade';
 describe('FeatureFlagsEffects', () => {
   let actions$: Observable<any>;
   let featureFlagsService: MepFeatureService;
-  const featureFlagServiceResponse: string[] = ['TruEst_UKLicense', 'TruEst_HVAC']
-  const applicationSpecificFeatureFlags: string[] = ['TruEst_UKLicense']
+  const featureFlagServiceResponse: string[] = ['TruEst_UKLicense', 'TruEst_HVAC'];
+  const applicationSpecificFeatureFlags: string[] = ['TruEst_UKLicense'];
   const expectedFeatureFlagData = { TruEst_UKLicense: true } as FeatureToggleData;
 
   beforeEach(() => {
@@ -50,14 +50,22 @@ describe('FeatureFlagsEffects', () => {
     it('should return featureFlagData specifc to an application when the service returns results and applicationSpecificFeatureFlags is not null', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
-      const mepFeatureServiceSpy = jest.spyOn(mepFeatureService, 'requestFeatureFlags').mockReturnValue(of(featureFlagServiceResponse));
+      const mepFeatureServiceSpy = jest
+        .spyOn(mepFeatureService, 'requestFeatureFlags')
+        .mockReturnValue(of(featureFlagServiceResponse));
 
-      actions$ = of(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }));
+      actions$ = of(
+        FeatureFlagsActions.loadInitialFeatureFlags({
+          applicationSpecificFeatureFlags: applicationSpecificFeatureFlags,
+        })
+      );
 
       let resultFlags: any = null;
       featureFlagsEffects.loadFeatureFlags$.subscribe((d) => (resultFlags = d));
 
-      expect(resultFlags).toEqual(FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: expectedFeatureFlagData }));
+      expect(resultFlags).toEqual(
+        FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: expectedFeatureFlagData })
+      );
       expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -65,12 +73,13 @@ describe('FeatureFlagsEffects', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
       const initialFlags = <any>['TruestEventLog'];
-      const mepFeatureServiceSpy = jest.spyOn(mepFeatureService, 'requestFeatureFlags').mockReturnValue(of(initialFlags));
+      const mepFeatureServiceSpy = jest
+        .spyOn(mepFeatureService, 'requestFeatureFlags')
+        .mockReturnValue(of(initialFlags));
       const expectedFlags: FeatureToggleData = initialFeatureData;
       initialFlags.forEach(function (item) {
         expectedFlags[item] = true;
       });
-      
 
       actions$ = of(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }));
 
@@ -83,7 +92,11 @@ describe('FeatureFlagsEffects', () => {
     it('should emit a FeatureFlagError when an error happens', () => {
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
 
-      actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }) });
+      actions$ = hot('a', {
+        a: FeatureFlagsActions.loadInitialFeatureFlags({
+          applicationSpecificFeatureFlags: applicationSpecificFeatureFlags,
+        }),
+      });
 
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const error = 'error!';
@@ -101,7 +114,12 @@ describe('FeatureFlagsEffects', () => {
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
       jest.spyOn(mepFeatureService, 'getFeatureFlagsByGroup').mockReturnValue(of(featureFlagServiceResponse));
 
-      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }) });
+      actions$ = hot('a', {
+        a: FeatureFlagsActions.loadFeatureFlagsByGroup({
+          region: 'UK',
+          applicationSpecificFeatureFlags: applicationSpecificFeatureFlags,
+        }),
+      });
 
       expect(featureFlagsEffects.loadFeatureFlagsByGroup$).toBeObservable(
         hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: expectedFeatureFlagData }) })
@@ -120,7 +138,9 @@ describe('FeatureFlagsEffects', () => {
         expectedFlags[item] = true;
       });
 
-      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: null }) });
+      actions$ = hot('a', {
+        a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: null }),
+      });
 
       expect(featureFlagsEffects.loadFeatureFlagsByGroup$).toBeObservable(
         hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: expectedFlags }) })
@@ -133,7 +153,12 @@ describe('FeatureFlagsEffects', () => {
       const error = 'error!';
       jest.spyOn(mepFeatureService, 'getFeatureFlagsByGroup').mockReturnValue(cold('#', {}, { error: error }));
 
-      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }) });
+      actions$ = hot('a', {
+        a: FeatureFlagsActions.loadFeatureFlagsByGroup({
+          region: 'UK',
+          applicationSpecificFeatureFlags: applicationSpecificFeatureFlags,
+        }),
+      });
 
       expect(featureFlagsEffects.loadFeatureFlagsByGroup$).toBeObservable(
         hot('a', { a: FeatureFlagsActions.loadFeatureFlagsFailure({ error: error }) })
@@ -147,7 +172,7 @@ describe('FeatureFlagsEffects', () => {
       const customerIdResponse = ['TruEst_UKLicense', 'SX_DEV_CreateBOM', 'TruEst_HVAC'];
       const expectedResponse = {
         TruEst_UKLicense: true,
-        TruEst_HVAC: true
+        TruEst_HVAC: true,
       } as FeatureToggleData;
       const applicationFeatureFlags = ['TruEst_UKLicense', 'TruEst_HVAC'];
       const region = 'US';
@@ -161,7 +186,12 @@ describe('FeatureFlagsEffects', () => {
         }
       });
 
-      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [region, customerId], applicationSpecificFeatureFlags: applicationFeatureFlags }) });
+      actions$ = hot('a', {
+        a: FeatureFlagsActions.loadFeatureFlagsByGroups({
+          groups: [region, customerId],
+          applicationSpecificFeatureFlags: applicationFeatureFlags,
+        }),
+      });
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
 
       expect(featureFlagsEffects.loadFeatureFlagsByGroups$).toBeObservable(
@@ -182,7 +212,12 @@ describe('FeatureFlagsEffects', () => {
         }
       });
 
-      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [region, customerId], applicationSpecificFeatureFlags: null }) });
+      actions$ = hot('a', {
+        a: FeatureFlagsActions.loadFeatureFlagsByGroups({
+          groups: [region, customerId],
+          applicationSpecificFeatureFlags: null,
+        }),
+      });
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
 
       const expectedFlags = { ...initialFeatureData, CommonFlag: true, RegionFlag: true, CustomerFlag: true };

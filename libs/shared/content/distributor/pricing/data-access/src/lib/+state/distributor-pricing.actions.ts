@@ -16,7 +16,7 @@ export enum DistributorPricingActionTypes {
   ApplyPricingSelectionsSuccess = '[DistributorPricing] Apply Pricing Selections Success',
   SelectLowestPrice = '[DistributorPricing] Select Lowest Price',
   SelectLowestPriceSuccess = '[DistributorPricing] Select Lowest Price Success',
-  DisplayAlternatesItems = '[DistributorPricing] Display Alternates Items'
+  DisplayAlternatesItems = '[DistributorPricing] Display Alternates Items',
 }
 
 export const selectDistributors = createAction(
@@ -38,7 +38,7 @@ export const publishPricingItemsFailure = createAction(DistributorPricingActionT
 
 export const publishDistributors = createAction(
   DistributorPricingActionTypes.PublishDistributors,
-  props<{ distributors: Distributor[], includeAlternates: boolean }>()
+  props<{ distributors: Distributor[]; includeAlternates: boolean }>()
 );
 
 export const publishDistributorsSuccess = createAction(DistributorPricingActionTypes.PublishDistributorsSuccess);
