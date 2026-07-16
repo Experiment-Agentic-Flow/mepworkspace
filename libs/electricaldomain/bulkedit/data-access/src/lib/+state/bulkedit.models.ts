@@ -277,8 +277,9 @@ export interface DisplayableComplianceRules {
 export interface DisplayableInGroundProperties {
   depthOfLayAvailable?: boolean | null;
   depthOfLayValidation?: NumberValidation | null;
-  soilThermalResistivitySelOptionsAvailable?: boolean | null;
+  biccSoilThermalResistivitySelOptionsAvailable?: boolean | null;
   biccSoilThermalResistivityValidation?: NumberValidation | null;
+  groundSoilThermalResistivitySelOptionsAvailable?: boolean | null;
 }
 
 export interface DisplayableConfiguration {
