@@ -229,12 +229,14 @@ export class ReplaceItemPanelPage extends BasePage {
         "Replace-identical-items checkbox was not found in the Replace Item panel.",
     }).toBeVisible({ timeout: 10_000 });
 
-    const nativeInput = container.locator('input[type="checkbox"]').first();
+    const nativeInput = this.replaceIdenticalItemsCheckbox.locator(
+      'input[type="checkbox"]'
+    ).first();
     if (await nativeInput.count()) {
       await expect(nativeInput).toBeVisible({ timeout: 10_000 });
       const current = await nativeInput.isChecked();
       if (current !== enabled) {
-        await nativeInput.setChecked(enabled, { force: true });
+        await nativeInput.setChecked(enabled);
       }
       await expect(nativeInput, {
         message:
@@ -243,7 +245,7 @@ export class ReplaceItemPanelPage extends BasePage {
       return;
     }
 
-    const uiCheckbox = container
+    const uiCheckbox = this.replaceIdenticalItemsCheckbox
       .locator('[role="checkbox"], .dx-checkbox, .dx-checkbox-icon')
       .first();
     await expect(uiCheckbox, {
@@ -256,7 +258,7 @@ export class ReplaceItemPanelPage extends BasePage {
     const current =
       ariaChecked === "true" || /(^|\s)dx-checkbox-checked(\s|$)/.test(className);
     if (current !== enabled) {
-      await uiCheckbox.click({ force: true });
+      await uiCheckbox.click();
     }
 
     // Verify via the parent container text/control region where state classes are applied.
