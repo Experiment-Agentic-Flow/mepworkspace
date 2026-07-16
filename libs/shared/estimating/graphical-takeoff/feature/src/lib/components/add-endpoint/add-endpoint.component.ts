@@ -23,7 +23,6 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 
-
 @Component({
   selector: 'mep-add-endpoint',
   imports: [
