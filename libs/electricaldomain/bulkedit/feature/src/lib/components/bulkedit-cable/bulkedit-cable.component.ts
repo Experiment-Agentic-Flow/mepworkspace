@@ -3,7 +3,7 @@ import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit,
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { CableEuroClassification, CableSizeOptions, ComplianceRule, Cpc, InstallationMethodSelectionOption, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableSizeOptions, ComplianceRule, Cpc, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
@@ -1640,69 +1640,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
   onValidationErrorsChanged(hasErrors: boolean): void {
     this.bulkEditFacade.setValidationErrors(hasErrors);
-  }
-  
-  /**
-   * Validates the value as a number.
-   * Returns true if the value is valid, false otherwise.
-   * If validation fails, the rule.message is set to a user-friendly error message indicating the expected range.
-   */
-  private validateNumber(
-    value: any,
-    validation: NumberValidation | null | undefined,
-    propertyName: string,
-    rule: { message: string }
-  ): boolean {
-    if (!validation) return true;
-
-    if (value === undefined || value === null || value === '') {
-      rule.message = this.translocoService.translate('bulkedit.cable.validation.required', { propertyName });
-      return false;
-    }
-
-    if (isNaN(value)) {
-      rule.message = this.translocoService.translate('bulkedit.cable.validation.mustBeNumber', { propertyName });
-      return false;
-    }
-
-    const numericValue = Number(value);
-
-    if (validation.mustBeInteger && !Number.isInteger(numericValue)) {
-      rule.message = this.translocoService.translate('bulkedit.cable.validation.mustBeInteger', { propertyName });
-      return false;
-    }   
-
-    const { minValue, maxValue, minValueInclusive, maxValueInclusive } = validation;
-
-    if (minValue != null && maxValue != null) {
-      const minOp = minValueInclusive ? '≤' : '<';
-      const maxOp = maxValueInclusive ? '≤' : '<';
-      const minOk = minValueInclusive ? numericValue >= minValue : numericValue > minValue;
-      const maxOk = maxValueInclusive ? numericValue <= maxValue : numericValue < maxValue;
-      if (!minOk || !maxOk) {
-        rule.message = `${minValue} ${minOp} ${propertyName} ${maxOp} ${maxValue}`;
-        return false;
-      }
-      return true;
-    }
-
-    if (minValue != null) {
-      const minOk = minValueInclusive ? numericValue >= minValue : numericValue > minValue;
-      if (!minOk) {
-        rule.message = `${propertyName} ${minValueInclusive ? '≥' : '>'} ${minValue}.`;
-        return false;
-      }
-    }
-
-    if (maxValue != null) {
-      const maxOk = maxValueInclusive ? numericValue <= maxValue : numericValue < maxValue;
-      if (!maxOk) {
-        rule.message = `${propertyName} ${maxValueInclusive ? '≤' : '<'} ${maxValue}.`;
-        return false;
-      }
-    }
-
-    return true;
   }
 
   //
