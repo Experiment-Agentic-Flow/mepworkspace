@@ -57,7 +57,10 @@ function calculateLookupTextFilterExpression(
 
 //Creates a calculateFilterExpression for numeric columns that also define calculateDisplayValue.
 export function createNumericFilterExpression(fieldName: string) {
-  return function (filterValue: any, selectedFilterOperation: string | null): any {
+  return function (this: any, filterValue: any, selectedFilterOperation: string | null, target: string): any {
+    if (target !== 'filterRow') {
+      return this.defaultCalculateFilterExpression?.(filterValue, selectedFilterOperation, target);
+    }
     if (filterValue == null || filterValue === '') return null;
     if (selectedFilterOperation === 'between') {
       const [from, to] = Array.isArray(filterValue) ? filterValue : [filterValue, filterValue];
