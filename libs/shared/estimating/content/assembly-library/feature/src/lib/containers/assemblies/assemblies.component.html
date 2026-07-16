@@ -13,6 +13,8 @@
             (customAddActionClicked)="onCustomAddActionClicked($event)"
             [scope]="translationScope.scope"
             [entityId]="estimateId"
+            [isDeleteDisabled]="isDeleteDisabled()"
+            [deleteDisabledTooltip]="t('listDeletionRejected')"
           ></mep-content-list-tree>
         </as-split-area>
       </as-split>

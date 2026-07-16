@@ -1,16 +1,20 @@
-import { Component, Inject, Input, Signal, computed } from '@angular/core';
+import { Component, Inject, Input, Signal, computed, effect, signal } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
-import { filter, take, takeUntil } from 'rxjs/operators';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { filter, switchMap, take, takeUntil } from 'rxjs/operators';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { SplitterConfig } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
-import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
-import { Subject } from 'rxjs';
+import {
+  ContentListManagementApiService,
+  ContentListManagementService,
+} from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { Subject, of } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../custom-assemblies-flags';
@@ -62,6 +66,9 @@ export class AssembliesComponent {
   scheduleReaderDescription: string = '';
   processButtonText: string = '';
 
+  // True when the selected list (or any of its sub lists) contains Designations that are in use, so it cannot be deleted.
+  readonly isDeleteDisabled = signal(false);
+
 
   @Input() assemblyCategory: string;
 
@@ -80,14 +87,33 @@ export class AssembliesComponent {
   constructor(
     private assembliesFacade: AssembliesFacade,
     private contentListManagementApi: ContentListManagementApi,
+    private contentListFacade: ContentListFacade,
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private schedulesApi: SchedulesApi,
+    private contentListManagementService: ContentListManagementService,
+    private assembliesService: AssembliesService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.contentListManagementApi.showOrderedContent();
+
+    effect((onCleanup) => {
+      const selectedList = this.contentListFacade.selectedList();
+
+      if (!selectedList) {
+        this.isDeleteDisabled.set(false);
+        return;
+      }
+
+      const subscription = this.contentListManagementService
+        .getDescendantsListIds(selectedList.id)
+        .pipe(switchMap((descendantIds) => this.assembliesService.isDesignationInUse(null, [selectedList.id, ...descendantIds])))
+        .subscribe((inUse) => this.isDeleteDisabled.set(inUse));
+
+      onCleanup(() => subscription.unsubscribe());
+    });
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
 
