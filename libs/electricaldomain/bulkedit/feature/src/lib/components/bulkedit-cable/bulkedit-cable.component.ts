@@ -211,15 +211,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       depthOfLayValidation: cable.displayableInGroundProperties?.depthOfLayValidation ?? null,
 
       // BICC and Ground Thermal Resistivity columns
-      biccThermalResistivity:(cable.displayableInGroundProperties?.biccSoilThermalResistivitySelOptionsAvailable ?? false)
+      biccThermalResistivity:(cable.displayableInGroundProperties?.biccSoilThermalResistivityAvailable ?? false)
         ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
         : null,
-      biccThermalResistivityAvailable: cable.displayableInGroundProperties?.biccSoilThermalResistivitySelOptionsAvailable ?? false,
+      biccThermalResistivityAvailable: cable.displayableInGroundProperties?.biccSoilThermalResistivityAvailable ?? false,
       biccSoilThermalResistivityValidation: cable.displayableInGroundProperties?.biccSoilThermalResistivityValidation ?? null,
-      groundThermalResistivity: (cable.displayableInGroundProperties?.groundSoilThermalResistivitySelOptionsAvailable ?? false)
+      groundThermalResistivity: (cable.displayableInGroundProperties?.groundSoilThermalResistivityAvailable ?? false)
         ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
         : null,
-      groundThermalResistivityAvailable: cable.displayableInGroundProperties?.groundSoilThermalResistivitySelOptionsAvailable ?? false,
+      groundThermalResistivityAvailable: cable.displayableInGroundProperties?.groundSoilThermalResistivityAvailable ?? false,
 
       isThermalInsulationAvailable: cable.displayableCableThermalInsulation?.available ?? false,
       distance: cable.thermalInsulation?.distance ?? null,
@@ -1569,10 +1569,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           if ('depthOfLay' in newData && !otherCable.displayableInGroundProperties?.depthOfLayAvailable) continue;
 
           // Skip rows where Soil Thermal Resistivity is not available
-          if ('groundThermalResistivity' in newData && !otherCable.displayableInGroundProperties?.groundSoilThermalResistivitySelOptionsAvailable) continue;
+          if ('groundThermalResistivity' in newData && !otherCable.displayableInGroundProperties?.groundSoilThermalResistivityAvailable) continue;
 
           // Skip rows where BICC Thermal Resistivity is not available
-          if ('biccThermalResistivity' in newData && !otherCable.displayableInGroundProperties?.biccSoilThermalResistivitySelOptionsAvailable) continue;
+          if ('biccThermalResistivity' in newData && !otherCable.displayableInGroundProperties?.biccSoilThermalResistivityAvailable) continue;
 
           // Skip rows where Thermal Settings is not available
           if ('temperature' in newData && !otherCable.cableThermalSettingsDisplayName?.available) continue;
