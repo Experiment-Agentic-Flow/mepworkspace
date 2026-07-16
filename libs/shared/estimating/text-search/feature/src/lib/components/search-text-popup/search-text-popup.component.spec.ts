@@ -296,6 +296,33 @@ describe('SearchTextPopupComponent', () => {
       expect(component.allDrawingsResults().length).toBe(0);
       expect(component.allDrawingsTotalCount()).toBeNull();
     });
+
+    it('should ignore a pending search response and not re-apply highlights/count if closed while the search is still in progress', () => {
+      const searchDrawing$ = new Subject<FileSearchMatch[]>();
+      (textSearchFacadeMock.searchDrawing as jest.Mock).mockReturnValueOnce(searchDrawing$);
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+      fixture.detectChanges();
+      expect(component.isTextSearchInProgress()).toBe(true);
+      (textSearchFacadeMock.highlightTextSearchResults as jest.Mock).mockClear();
+
+      // User clicks the close ('X') icon in the toolbar while the spinner is still shown.
+      component.closeSearchTextContainer();
+      isSearchTextVisibleSignal.set(false);
+      fixture.detectChanges();
+
+      // The OCR search resolves after the popup has already been closed/cancelled.
+      searchDrawing$.next(getMockTextSearchMatches('DWG-001', 'panel'));
+      searchDrawing$.complete();
+      fixture.detectChanges();
+
+      expect(component.isTextSearchInProgress()).toBe(false);
+      expect(component.allFilesSearchResult()).toBeNull();
+      expect(component.hasSearchBeenPerformed()).toBe(false);
+      expect(component.searchResultMatches().length).toBe(0);
+      expect(textSearchFacadeMock.highlightTextSearchResults).not.toHaveBeenCalled();
+    });
   });
 
   it('should automatically focus the search input when the popup becomes visible', () => {
