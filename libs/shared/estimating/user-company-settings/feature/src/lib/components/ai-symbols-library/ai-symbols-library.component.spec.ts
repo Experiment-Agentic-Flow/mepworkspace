@@ -1022,4 +1022,32 @@ describe('AiSymbolsLibraryComponent', () => {
       expect(component.canMergeSelectedClasses()).toBe(false);
     });
   });
+
+  describe('effects > editingClass synchronization', () => {
+    it('should update editingClass reference when AISymbols signal changes and editing class is found', () => {
+      const aiSymbolsSignal = signal<AISymbol[]>([
+        { id: '1', name: 'Symbol A', category: PatternSymbolCategory.Communications, iconUrl: 'url1' },
+      ]);
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(aiSymbolsSignal);
+
+      createComponent();
+
+      const currentClass = component
+        .filteredAiSymbolCategories()
+        .flatMap((c) => c.classes)
+        .find((c) => c.name === 'Symbol A' && c.category === PatternSymbolCategory.Communications);
+      component.editingClass = currentClass;
+
+      aiSymbolsSignal.set([
+        { id: '1', name: 'Symbol A', category: PatternSymbolCategory.Communications, iconUrl: 'url1-updated' },
+      ]);
+      fixture.detectChanges();
+
+      const updatedClass = component
+        .filteredAiSymbolCategories()
+        .flatMap((c) => c.classes)
+        .find((c) => c.name === 'Symbol A' && c.category === PatternSymbolCategory.Communications);
+      expect(component.editingClass).toBe(updatedClass);
+    });
+  });
 });

@@ -386,6 +386,30 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     this.searchState.searchInputText = value;
   }
 
+
+  onSearchedTextChanged(text: string) {
+    this.searchState.onSearchedTextChanged(text);
+    if (text) {
+      this.onSearchGo();
+    } else {
+      this.onSearchClear();      
+    }
+  }  
+
+  onSearchEnterPressed(text: string) {
+    this.onSearchedTextChanged(text);
+  }
+
+  onSearchMatchCaseClicked() {
+    this.searchState.onMatchCaseClicked();
+    this.onSearchGo();
+  }
+
+  onSearchMatchWholeWordClicked() {
+    this.searchState.onMatchWholeWordClicked();
+    this.onSearchGo();
+  }
+
   onSearchGo() {
     if (this.searchText.trim()) {
       this.searchState.addToRecentText(this.searchText);

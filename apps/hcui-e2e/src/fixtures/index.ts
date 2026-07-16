@@ -9,6 +9,7 @@ import {
   expect as baseExpect,
   type BrowserContext,
   type Page,
+  type TestInfo,
 } from "@playwright/test";
 import { randomUUID } from "crypto";
 
@@ -32,6 +33,26 @@ import {
 import { AUTH_FILE } from "../auth/constants";
 import { loginToSite } from "../auth/login-helper";
 import { provisionDrawingEstimateDirectly } from "../utils/provision-drawing-directly";
+import {
+  saveDrawingEstimateIds,
+  resolveActiveEnvPath,
+  readRuntimeIds,
+  clearRuntimeIdsFile,
+} from "../utils/save-env-ids";
+import {
+  registerOrphanProject,
+  unregisterOrphanProject,
+} from "../utils/orphan-project-registry";
+import {
+  sanitiseAfterTest,
+} from "../utils/ui-state-recovery";
+import {
+  type WorkerState,
+  type TestProfile,
+  resolveTestProfile,
+  recoverManagedPageBefore,
+  recordManagedPageOutcome,
+} from "./managed-page";
 
 /**
  * Default Trimble Connect Organisation API host used by the layers
@@ -60,6 +81,15 @@ const DEFAULT_LAYERS_API_BASE_URL =
  */
 const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
   "https://stg-topaz.mepdevelopment.net/assembly";
+
+/**
+ * Default base URL for the Topaz Component Discovery API. Shared by dev, stg,
+ * and local environments — all three point at the same staging Trimble Cloud
+ * origin. Environments that override it set `topazComponentDiscoveryBaseUrl`
+ * in their env JSON.
+ */
+const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL =
+  "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3";
 
 /**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
@@ -209,6 +239,12 @@ export type AppFixtures = {
    */
   estimatesApi: Estimates;
   /**
+   * Pre-configured helper that creates a new estimate and immediately seeds
+   * it with a Trade Service line item via API. Use this helper directly in
+   * tests instead of through a custom fixture.
+   */
+  // TODO(HON-38725): wire up `estimateWithTakeoffItemApi` fixture when needed.
+  /**
    * Pre-configured Custom Libraries API client (List Management service)
    * authenticated with the current session's Bearer token.
    *
@@ -269,7 +305,31 @@ export type AppFixtures = {
    * and stashed internally.
    */
   lineItemCleanup: LineItemCleanupFixture;
+
+  /** Auto-run inter-test UI reset for shared worker page state. */
+  _interTestUiRecovery: void;
+  /**
+   * A test-scoped handle to the worker-scoped `Page` with an intelligent
+   * before/after lifecycle wrapper. Replaces `page` in tests that require
+   * profile-aware state recovery:
+   *
+   *   - Fast path: previous test passed → no-op before-phase.
+   *   - Slow path: previous test failed → full bootstrap navigation
+   *     (all three NgRx-bootstrap gates) before the test body runs.
+   *
+   * Tests that use `managedPage` should NOT also destructure `page`
+   * separately — they are the same underlying `Page` object.
+   */
+  managedPage: Page;
 };
+
+/**
+ * Mutable worker-scoped state shared by `managedPage` across the lifetime
+ * of the worker. Aliased from `WorkerState` (defined in `managed-page.ts`)
+ * so callers that import only from `fixtures/index.ts` have a single entry
+ * point.
+ */
+export type IWorkerTestOutcome = WorkerState;
 
 export type AppWorkerFixtures = {
   /**
@@ -356,6 +416,12 @@ export type AppWorkerFixtures = {
    * `libs/hcui/takeoff/estimate/feature/.../takeoff-audit-trail-grid.component.ts`).
    */
   sharedDrawingTakeoffEstimate: ISharedDrawingTakeoffEstimate;
+  /**
+   * Worker-scoped mutable record tracking the outcome of the last test.
+   * Consumed by `_interTestUiRecovery` to decide between a fast no-op
+   * path and a full bootstrap-aware recovery navigation.
+   */
+  workerTestOutcome: IWorkerTestOutcome;
 };
 
 /**
@@ -364,6 +430,53 @@ export type AppWorkerFixtures = {
  * instead of from `@playwright/test` directly.
  */
 export const test = base.extend<AppFixtures, AppWorkerFixtures>({
+  _interTestUiRecovery: [
+    // Lightweight auto sanitization that runs for EVERY test, regardless
+    // of whether the test uses `managedPage`. Its sole job is to dismiss
+    // DevExtreme overlays and issue a fast commit-wait navigate to
+    // /all-estimates so the DOM is clean when each test starts.
+    //
+    // Smart routing (full bootstrap nav, outcome tracking, profile detection)
+    // is the responsibility of `managedPage` for tests that opt in.
+    //
+    // Clean-slate skip: when `workerTestOutcome.lastTestProfile === null`,
+    // no test has yet run in this worker. The browser context was just
+    // created by `loggedInContext` and the page is already on a clean
+    // /all-estimates route — there is nothing to sanitise before the first
+    // test fires. The before-phase is skipped to avoid an unnecessary
+    // reload that would add latency and re-fire the resolver unnecessarily.
+    async ({ page, workerTestOutcome }, use, testInfo: TestInfo) => {
+      const testLabel = testInfo.titlePath.join(" > ");
+
+      // Before: skip on clean slate (first test in worker); otherwise
+      // dismiss overlays + fast commit-wait nav to /all-estimates.
+      if (workerTestOutcome.lastTestProfile !== null) {
+        await sanitiseAfterTest(page, testLabel).catch((err: unknown) => {
+          console.warn(
+            `[ui-recovery] pre-test sanitise failed for "${testLabel}": ` +
+              `${err instanceof Error ? err.message : String(err)}`
+          );
+        });
+      } else {
+        console.log(
+          `[ui-recovery] Clean-slate worker — skipping before-phase sanitise for "${testLabel}".`
+        );
+      }
+
+      await use();
+
+      // After: sanitise always — leave the page clean for the next test's
+      // before-phase (whether that is this auto-fixture again, or managedPage).
+      await sanitiseAfterTest(page, testLabel).catch((err: unknown) => {
+        console.warn(
+          `[ui-recovery] post-test sanitise failed for "${testLabel}": ` +
+            `${err instanceof Error ? err.message : String(err)}`
+        );
+      });
+    },
+    { auto: true },
+  ],
+
   /**
    * Establish an authenticated BrowserContext once per worker and keep it
    * alive for the worker's lifetime. See the detailed rationale on
@@ -806,6 +919,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL;
     assertNonProdHost(topazAssembliesBaseUrl, "favoritesApi (topaz)");
 
+    const topazComponentDiscoveryBaseUrl =
+      envConfig.topazComponentDiscoveryBaseUrl ??
+      DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL;
+    assertNonProdHost(topazComponentDiscoveryBaseUrl, "favoritesApi (topaz component discovery)");
+
     // Region is read from the same `applicationSettings` slice
     // `sharedTakeoffEstimate` reads for the orchestrator payload — the
     // favourites list MUST be tagged with the user's region category
@@ -820,6 +938,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       token,
       apiBaseUrl,
       topazAssembliesBaseUrl,
+      topazComponentDiscoveryBaseUrl,
       userSettings.region
     );
     await use(api);
@@ -991,6 +1110,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
         }
         projectId = createdProject.id;
+        registerOrphanProject(projectId, "sharedTakeoffEstimate");
 
         // Step 2 — Create the estimate linked to the TC project we just
         // created. Using `isNewProject: false` + `projectId` skips the
@@ -1173,6 +1293,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         }
         try {
           await projectsApi.deleteProject(projectId);
+          unregisterOrphanProject(projectId);
         } catch (e) {
           console.warn(
             `[sharedTakeoffEstimate] Failed to delete project ${projectId}: ` +
@@ -1230,8 +1351,19 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       { loggedInContext, envConfig },
       use
     ) => {
-      let estimateId = envConfig.sharedDrawingTakeoffEstimateId;
-      let projectId = envConfig.sharedDrawingTakeoffProjectId;
+      // Prefer IDs from the runtime temp file (.runtime-ids.json) over the
+      // env config. Within a single Playwright run, the first worker to
+      // auto-provision a new drawing estimate writes the new IDs to the
+      // runtime file. Any worker that respawns after a crash in the same run
+      // reads those IDs here and reuses the already-provisioned estimate
+      // instead of creating a second fresh one.
+      const runtimeIds = readRuntimeIds();
+      let estimateId =
+        runtimeIds?.SharedDrawingTakeoffEstimateId ??
+        envConfig.sharedDrawingTakeoffEstimateId;
+      let projectId =
+        runtimeIds?.SharedDrawingTakeoffProjectId ??
+        envConfig.sharedDrawingTakeoffProjectId;
 
       const token = extractBearerToken(AUTH_FILE);
       const userId = extractUserId(AUTH_FILE);
@@ -1256,14 +1388,28 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         const needsProvision = !estimateId || !projectId;
         let estimate: Awaited<ReturnType<typeof estimatesApi.getEstimate>> | undefined;
 
-        if (!needsProvision) {
+        if (!needsProvision && estimateId) {
           try {
             estimate = await estimatesApi.getEstimate(estimateId!);
-          } catch {
-            console.warn(
-              `[sharedDrawingTakeoffEstimate] Stored estimateId="${estimateId}" is stale (404). ` +
-                `Auto-provisioning a fresh shared drawing estimate...`
-            );
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            // Only treat a genuine HTTP 404 as "stale estimate needs
+            // re-provisioning". Any other failure (network timeout, 5xx,
+            // 401 token expiry) is a transient infrastructure problem that
+            // should surface loudly rather than silently trigger a slow
+            // auto-provision that eats the test's entire timeout budget.
+            if (msg.includes("status 404")) {
+              console.warn(
+                `[sharedDrawingTakeoffEstimate] Stored estimateId="${estimateId}" returned 404 (stale). ` +
+                  `Auto-provisioning a fresh shared drawing estimate...`
+              );
+            } else {
+              throw new Error(
+                `[sharedDrawingTakeoffEstimate] GET estimate/${estimateId} failed with a non-404 error ` +
+                  `— this is likely a transient network or auth issue, not a stale estimate. ` +
+                  `Do NOT auto-provision. Retry the test run. Original error: ${msg}`
+              );
+            }
           }
         }
 
@@ -1279,13 +1425,35 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
+          if (!estimateId) {
+            throw new Error(
+              "[sharedDrawingTakeoffEstimate] Auto-provision returned no estimateId."
+            );
+          }
           estimate = await estimatesApi.getEstimate(estimateId);
         }
 
-        if (!estimate?.id) {
+        if (!estimate?.id || !estimateId || !projectId) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] GET /estimate/${estimateId} returned no ` +
               `usable estimate after auto-provision attempt.`
+          );
+        }
+
+        // Always write the resolved IDs to the runtime temp file so
+        // global-teardown.ts can clean up this estimate after every suite run,
+        // regardless of whether the estimate was newly provisioned or reused.
+        try {
+          const envPath = resolveActiveEnvPath();
+          await saveDrawingEstimateIds(
+            projectId ?? estimate.projectId ?? "",
+            estimate.id,
+            envPath
+          );
+        } catch (saveErr) {
+          console.warn(
+            `[sharedDrawingTakeoffEstimate] Could not persist IDs to runtime file: ` +
+              `${saveErr instanceof Error ? saveErr.message : String(saveErr)}`
           );
         }
 
@@ -1325,11 +1493,161 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           drawing,
         });
       } finally {
+        // ── Post-suite defensive teardown ─────────────────────────────────────
+        // Aggressively delete the drawing-bearing estimate, its drawings/scales,
+        // and the owning project as soon as the drawing suite finishes. This
+        // prevents global-setup / global-teardown from paying the expensive
+        // Phase-1 API loop on every CI run. Each delete is wrapped independently
+        // so a failure in one step does not block the rest.
+        //
+        // Order: scales → drawings → estimates → project (same sequence used by
+        // global-teardown Phase 1).
+        if (estimateId && projectId) {
+          console.log(
+            `[sharedDrawingTakeoffEstimate] Post-suite teardown:\n` +
+              `   estimateId = ${estimateId}\n` +
+              `   projectId  = ${projectId}`
+          );
+
+          const projectsApiBaseUrl =
+            envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+
+          const cleanupProjectsApi = new Projects(ctx, token, projectsApiBaseUrl);
+
+          // Step 1: enumerate and delete drawings + scales
+          let drawings: { id: string; scaleId?: string }[] = [];
+          try {
+            drawings = await drawingsApi.listDrawingsForEstimate(estimateId);
+            console.log(
+              `[sharedDrawingTakeoffEstimate] Found ${drawings.length} drawing(s) on estimate ${estimateId}.`
+            );
+          } catch (e) {
+            console.warn(
+              `[sharedDrawingTakeoffEstimate] listDrawingsForEstimate(${estimateId}) failed: ` +
+                `${e instanceof Error ? e.message : String(e)}`
+            );
+          }
+          for (const drawing of drawings) {
+            if (drawing.scaleId && drawing.scaleId !== "Not Set") {
+              await drawingsApi
+                .deleteScale(drawing.scaleId)
+                .catch((e) =>
+                  console.warn(
+                    `[sharedDrawingTakeoffEstimate] deleteScale(${drawing.scaleId}) failed: ` +
+                      `${e instanceof Error ? e.message : String(e)}`
+                  )
+                );
+            }
+            await drawingsApi
+              .deleteDrawing(drawing.id)
+              .catch((e) =>
+                console.warn(
+                  `[sharedDrawingTakeoffEstimate] deleteDrawing(${drawing.id}) failed: ` +
+                    `${e instanceof Error ? e.message : String(e)}`
+                )
+              );
+          }
+
+          // Step 2: delete all estimates linked to the project, then the project itself
+          await estimatesApi
+            .deleteAllEstimatesForProject(projectId)
+            .catch((e) =>
+              console.warn(
+                `[sharedDrawingTakeoffEstimate] deleteAllEstimatesForProject(${projectId}) failed: ` +
+                  `${e instanceof Error ? e.message : String(e)}`
+              )
+            );
+          await cleanupProjectsApi
+            .deleteProject(projectId)
+            .catch((e) =>
+              console.warn(
+                `[sharedDrawingTakeoffEstimate] deleteProject(${projectId}) failed: ` +
+                  `${e instanceof Error ? e.message : String(e)}`
+              )
+            );
+
+          // Step 3: signal a clean environment to global-setup / global-teardown
+          // by removing the runtime IDs file. Both lifecycle hooks gate their
+          // Phase-1 drawing loops on the existence of this file — deleting it
+          // here lets them skip those expensive API calls entirely.
+          clearRuntimeIdsFile();
+
+          console.log(`[sharedDrawingTakeoffEstimate] Post-suite teardown complete.`);
+        }
+
         // No estimate / project / drawing / scale teardown — the
         // shared estimate persists across runs. Only the per-fixture
         // APIRequestContext is disposed.
         await ctx.dispose();
       }
+    },
+    { scope: "worker" },
+  ],
+
+  /**
+   * Opt-in managed page fixture. Returns the same worker-scoped `Page`
+   * as `page` / `loggedInPage`, wrapped with a profile-aware recovery
+   * lifecycle:
+   *
+   *   **Before-phase** (runs after `_interTestUiRecovery`'s basic sanitise):
+   *     - Fast path: previous test passed → no-op.
+   *     - Slow path: previous test failed → overlay dismissal + canvas-
+   *       spinner settlement (20 s) + full bootstrap navigation
+   *       (`AllEstimatesPage.goto()` with all three NgRx-bootstrap gates).
+   *
+   *   **After-phase** (runs before `_interTestUiRecovery`'s final sanitise):
+   *     - Records `testInfo.status` → `workerTestOutcome.lastTestFailed`.
+   *     - Records `profile` → `workerTestOutcome.lastTestProfile`.
+   *     - Page sanitisation (overlay dismiss + fast navigate) is left
+   *       to `_interTestUiRecovery`'s after-phase to avoid double-run.
+   */
+  managedPage: async ({ page, workerTestOutcome }, use, testInfo: TestInfo) => {
+    const testLabel = testInfo.titlePath.join(" > ");
+    const profile = resolveTestProfile(testInfo);
+
+    // ── BEFORE phase ────────────────────────────────────────────────────
+    // At this point, _interTestUiRecovery's before-phase has already run
+    // (auto fixtures run first in Playwright's setup order) and left the
+    // page on /all-estimates via a fast domcontentloaded navigate. If the
+    // previous test failed, we now layer on the full bootstrap navigation
+    // to guarantee the grid snapshot and NgRx bootstrap chain are complete.
+    await recoverManagedPageBefore(
+      page,
+      testLabel,
+      workerTestOutcome.lastTestFailed,
+      profile,
+      workerTestOutcome.lastTestProfile
+    ).catch((err: unknown) => {
+      console.warn(
+        `[managedPage] Pre-test recovery error for "${testLabel}": ` +
+          `${err instanceof Error ? err.message : String(err)}`
+      );
+    });
+
+    // Yield the page to the test body.
+    await use(page);
+
+    // ── AFTER phase ────────────────────────────────────────────────────
+    // Record outcome immediately so the next test's before-phase reads
+    // an accurate flag, even if the sanitisation step below throws.
+    // Page sanitisation (overlay dismiss + navigate) is handled by
+    // _interTestUiRecovery's after-phase which runs after this teardown.
+    recordManagedPageOutcome(
+      page,
+      testLabel,
+      testInfo,
+      profile,
+      workerTestOutcome
+    );
+  },
+
+  workerTestOutcome: [
+    async ({}, use) => {
+      const state: IWorkerTestOutcome = {
+        lastTestFailed: false,
+        lastTestProfile: null,
+      };
+      await use(state);
     },
     { scope: "worker" },
   ],

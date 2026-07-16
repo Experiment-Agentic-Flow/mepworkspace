@@ -208,4 +208,38 @@ describe('DrawingCompare Reducer', () => {
       expect(result.isDrawingAlignError).toBe(false);
     });
   });
+
+
+  describe('setDrawingComparePanelVisible', () => {
+    it('should set drawingComparePanelVisible to true', () => {
+      const action = DrawingCompareActions.setDrawingComparePanelVisible({ visible: true });
+      const result = drawingCompareReducer({
+        ...initialDrawingCompareState,
+        drawingComparePanelVisible: false,
+      }, action);
+
+      expect(result.drawingComparePanelVisible).toBe(true);
+    });
+    it('should set drawingComparePanelVisible to false', () => {
+      const action = DrawingCompareActions.setDrawingComparePanelVisible({ visible: false });
+      const result = drawingCompareReducer({
+        ...initialDrawingCompareState,
+        drawingComparePanelVisible: true,
+      }, action);
+
+      expect(result.drawingComparePanelVisible).toBe(false);
+    });
+  });
+
+  describe('setActiveOverlay', () => {
+    it('should set activeOverlay', () => {
+      const overlay = { id: 'overlay1' } as DrawingOverlay;
+      const action = DrawingCompareActions.setActiveOverlay({ overlay });
+      const result = drawingCompareReducer({
+        ...initialDrawingCompareState,
+        activeOverlay: null,
+      }, action);
+      expect(result.activeOverlay).toBe(overlay);
+    });
+  });
 });

@@ -1,17 +1,19 @@
 import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyItem, SpecializedPreviewAssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
-import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
+import { map, Observable } from 'rxjs';
 import * as AssemblyAction from './assembly.actions';
+import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
+import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Injectable()
 export class AssemblyFacade {
+  assemblyLength: Signal<number>;
   assemblyCount$: Observable<number>;
   assemblyLength$: Observable<number>;
-  assemblyNumberOfRuns: Signal<number>;
-  previewAssemblyItems: Signal<AssemblyItem[]>;
+  previewAssemblyItems: Signal<SpecializedPreviewAssemblyItem[]>;
   previewTotalPrice: Signal<number>;
   previewTotalLabor: Signal<number>;
   assemblyType: Signal<AssemblyType>;
@@ -26,7 +28,7 @@ export class AssemblyFacade {
   specializedWiringItems: Signal<SpecializedStageItem[]>;
   assemblyCategory: Signal<AssemblyCategory | undefined>;
   selectedStageHeader: Signal<StageHeader | undefined>;
-  selectedStageHeaderKey: Signal<string | undefined>;
+  isBaseAssemblyCreated: Signal<boolean>;
 
   /**
    * Indicates whether any pending changes for assembly takeoff exist
@@ -38,10 +40,13 @@ export class AssemblyFacade {
    */
   isAssemblyDefinitionChanged$: Observable<boolean>;
 
-  constructor(private store: Store<any>) {
+  constructor(
+    private store: Store<any>,
+    private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
+  ) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
-    this.assemblyNumberOfRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyNumberOfRuns);
+    this.assemblyLength = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyType = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
@@ -61,7 +66,7 @@ export class AssemblyFacade {
     this.previewTotalLabor = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalLabor);
     this.assemblyCategory = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCategory);
     this.selectedStageHeader = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageHeader);
-    this.selectedStageHeaderKey = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageHeaderKey);
+    this.isBaseAssemblyCreated = this.store.selectSignal(AssemblyTakeoffQuery.isBaseAssemblyCreated);
   }
 
   assemblySelectedForTakeoff(
@@ -80,10 +85,6 @@ export class AssemblyFacade {
 
   lengthChanged(length: number) {
     this.store.dispatch(AssemblyAction.assemblyLengthChanged({ length: length }));
-  }
-
-  parallelRunsChanged(parallelRuns: number) {
-    this.store.dispatch(AssemblyAction.assemblyParallelRunsChanged({ parallelRuns }));
   }
 
   specializedAssemblyDescriptionChanged(description: string) {
@@ -110,19 +111,27 @@ export class AssemblyFacade {
     this.store.dispatch(AssemblyAction.assemblyCategoryChanged({ category }));
   }
 
-  stageCountChanged(count: number) {
-    this.store.dispatch(AssemblyAction.stageCountChanged({ count }));
-  }
-
-  stageLengthChanged(length: number) {
-    this.store.dispatch(AssemblyAction.stageLengthChanged({ length }));
-  }
-
   numberOfRunsChanged(numberOfRuns: number) {
     this.store.dispatch(AssemblyAction.numberOfRunsChanged({ numberOfRuns }));
   }
 
-  stageItemAddedToPreview(itemId: string, totalPrice?: number, totalLabor?: number) {
-    this.store.dispatch(AssemblyAction.stageItemAddedToPreview({ itemId, totalPrice, totalLabor }));
+  lengthMultiplierChanged(lengthMultiplier: number) {
+    this.store.dispatch(AssemblyAction.lengthMultiplierChanged({ lengthMultiplier }));
+  }
+
+  lengthAdditionChanged(lengthAddition: number) {
+    this.store.dispatch(AssemblyAction.lengthAdditionChanged({ lengthAddition }));
+  }
+
+  stageItemAddedToPreview() {
+    this.store.dispatch(AssemblyAction.stageItemAddedToPreview());
+  }
+
+  commitDesignationTakeoff(resultsToDraw: ResultsToDraw, itemId: string, name: string) {
+    this.store.dispatch(AssemblyAction.designationDrawAndCommit({ resultsToDraw, itemId, name }));
+  }
+
+  notifyDesignationCommitCompleted() {
+    this.sharedGraphicalTakeoffApi.completeAutoTakeoff();
   }
 }

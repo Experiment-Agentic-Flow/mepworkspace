@@ -237,7 +237,7 @@ describe('OrchestrationEffects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectEstimate$).toBeObservable(
         cold('(abc)', {
-          a: LayersActions.initializeEstimateTree(),
+          a: LayersActions.loadLayerNodes(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           c: SchedulesActions.deleteAllSchedules(),
         })
@@ -416,7 +416,7 @@ describe('OrchestrationEffects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.openJobOnCreateSuccess$).toBeObservable(
         cold('(abc)', {
-          a: LayersActions.initializeEstimateTree(),
+          a: LayersActions.loadLayerNodes(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           c: SchedulesActions.deleteAllSchedules(),
         })

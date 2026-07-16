@@ -20,3 +20,17 @@
     font-family: inherit;
   }
 }
+
+// Modus Web Components overrides
+.modus-wc-badge-filled.modus-wc-badge-sm {
+  border-radius: var(--fab-radius-sm);
+}
+.modus-wc-badge-filled.modus-wc-badge-md {
+  border-radius: var(--fab-radius-md);
+}
+.modus-wc-badge-filled.modus-wc-badge-lg {
+  border-radius: var(--fab-radius-lg);
+}
+.modus-wc-badge-filled.modus-wc-badge-xl {
+  border-radius: var(--fab-radius-xl);
+}

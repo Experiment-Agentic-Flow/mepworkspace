@@ -1,13 +1,20 @@
-jest.mock('./fab-3d-remote-loader', () => ({
+// The loader now lives in the data-access barrel; mock ONLY it, keep everything
+// else in the barrel real (service class, config token, contract).
+jest.mock('@hcworkspace/fabui/viewer3D/data-access', () => ({
+  ...jest.requireActual('@hcworkspace/fabui/viewer3D/data-access'),
   loadFab3DRemote: jest.fn(),
 }));
 
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
-import { Viewer3DDataAccessConfig, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
+import {
+  loadFab3DRemote,
+  Viewer3DDataAccessConfig,
+  Viewer3DFacade,
+  Viewer3DService,
+} from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';
-import { loadFab3DRemote } from './fab-3d-remote-loader';
 import { Viewer3DComponent } from './fabui-3d-viewer.component';
 
 const mockLoadFab3DRemote = loadFab3DRemote as jest.Mock;
@@ -17,6 +24,7 @@ describe('Viewer3DComponent', () => {
   let component: Viewer3DComponent;
   let mockAuthFacade: MepAuthenticateFacade;
   let mockViewerService: Viewer3DService;
+  let mockViewer3DFacade: Viewer3DFacade;
   let mockConfig: Viewer3DDataAccessConfig;
 
   const initComponent = () => {
@@ -30,8 +38,11 @@ describe('Viewer3DComponent', () => {
     mockAuthFacade = MockService(MepAuthenticateFacade, { token$: EMPTY });
     mockViewerService = MockService(Viewer3DService, {
       attach: jest.fn(),
+      detach: jest.fn(),
       whenReady: jest.fn().mockResolvedValue(undefined),
       initialize: jest.fn(),
+    });
+    mockViewer3DFacade = MockService(Viewer3DFacade, {
       loadModel: jest.fn(),
     });
     mockConfig = MockService(Viewer3DDataAccessConfig, {
@@ -47,6 +58,7 @@ describe('Viewer3DComponent', () => {
         { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
         { provide: Viewer3DDataAccessConfig, useValue: mockConfig },
         { provide: Viewer3DService, useValue: mockViewerService },
+        { provide: Viewer3DFacade, useValue: mockViewer3DFacade },
       ],
     }).compileComponents();
   });
@@ -58,13 +70,6 @@ describe('Viewer3DComponent', () => {
   it('should create the component', () => {
     initComponent();
     expect(component).toBeTruthy();
-  });
-
-  describe('Dependency Injection', () => {
-    it('should inject MepAuthenticateFacade', () => {
-      initComponent();
-      expect(component.authFacade).toBe(mockAuthFacade);
-    });
   });
 
   describe('load()', () => {
@@ -79,7 +84,7 @@ describe('Viewer3DComponent', () => {
       expect(component.status()).toBe('loading');
     });
 
-    it('should call loadFab3DRemote with the local dev remote entry', async () => {
+    it('should call loadFab3DRemote with the configured remote entry', async () => {
       // Act
       initComponent();
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -119,13 +124,14 @@ describe('Viewer3DComponent', () => {
       });
     });
 
-    it('should call viewerService.loadModel with hardcoded model id', async () => {
+    it('should load the hardcoded model ids through the Viewer3DFacade (NgRx command path)', async () => {
       // Act
       initComponent();
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      // Assert
-      expect(mockViewerService.loadModel).toHaveBeenCalledWith('QvnKt7Ps8xY');
+      // Assert — commands go through the facade, not the service directly.
+      expect(mockViewer3DFacade.loadModel).toHaveBeenCalledWith('Qmb6_PsR2PM');
+      expect(mockViewer3DFacade.loadModel).toHaveBeenCalledWith('QvnKt7Ps8xY');
     });
 
     it('should set status to error when loadFab3DRemote rejects', async () => {
@@ -273,6 +279,39 @@ describe('Viewer3DComponent', () => {
       const viewer = fixture.nativeElement.querySelector('trb-fab-3d-viewer');
       expect(viewer?.authToken).toBe('updated-token');
     }));
+  });
+
+  describe('destroy', () => {
+    it('should detach the viewer service when the component is destroyed', async () => {
+      // Arrange
+      initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Act
+      fixture.destroy();
+
+      // Assert
+      expect(mockViewerService.detach).toHaveBeenCalled();
+    });
+
+    it('should not send initialize when destroyed before the remote signals ready', async () => {
+      // Arrange — whenReady stays pending across the component's lifetime
+      let resolveReady!: () => void;
+      (mockViewerService.whenReady as jest.Mock).mockReturnValue(
+        new Promise<void>((resolve) => (resolveReady = resolve))
+      );
+      initComponent();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Act — destroy the mount, then let the (next mount's) ready resolve the promise
+      fixture.destroy();
+      resolveReady();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Assert — the dead mount's load() chain must not command the controller
+      expect(mockViewerService.initialize).not.toHaveBeenCalled();
+      expect(mockViewer3DFacade.loadModel).not.toHaveBeenCalled();
+    });
   });
 
   describe('Component metadata', () => {

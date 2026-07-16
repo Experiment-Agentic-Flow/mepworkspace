@@ -25,6 +25,7 @@ import {
   QuantityTakeoffFeatureModule,
   StateService as QuantityTakeoffFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { QuantityTakeoffSignalRDataAccessModule } from '@hcworkspace/livecount/quantity-takeoff-signalr/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   HttpInterceptService,
@@ -235,6 +236,7 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
     SharedSchedulesDataAccessModule,
     SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
     SharedMepChatBotFeatureModule,
+    QuantityTakeoffSignalRDataAccessModule,
   ],
   providers: [
     {

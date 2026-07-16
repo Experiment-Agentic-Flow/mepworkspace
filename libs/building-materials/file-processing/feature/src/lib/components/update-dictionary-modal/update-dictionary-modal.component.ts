@@ -12,6 +12,7 @@ import { ModusWcButton, ModusWcIcon, ModusWcModal } from '@trimble-oss/moduswebc
 export class UpdateDictionaryModalComponent {
   readonly changes = input<CalculationChangesResponse>();
   readonly targetFields = input<TargetField[]>([]);
+  readonly showStepResetWarning = input<boolean>(false);
 
   readonly confirm = output<void>();
 
@@ -24,9 +25,12 @@ export class UpdateDictionaryModalComponent {
       )
   );
 
-  readonly hasPrimaryKeyChanges = computed(() => !!(this.changes()?.primaryKeyChanges?.length));
-  readonly hasMappingChanges = computed(() => !!(this.changes()?.mappingChanges?.length));
-  readonly hasBusinessRuleChanges = computed(() => !!(this.changes()?.calculationChanges?.length));
+  readonly hasPrimaryKeyChanges = computed(() => !!this.changes()?.primaryKeyChanges?.length);
+  readonly hasMappingChanges = computed(() => !!this.changes()?.mappingChanges?.length);
+  readonly hasBusinessRuleChanges = computed(() => !!this.changes()?.calculationChanges?.length);
+
+  readonly mappingChangesCount = computed(() => this.changes()?.mappingChanges?.length ?? 0);
+  readonly calculationChangesCount = computed(() => this.changes()?.calculationChanges?.length ?? 0);
 
   readonly pkExpanded = signal(true);
   readonly mappingExpanded = signal(true);

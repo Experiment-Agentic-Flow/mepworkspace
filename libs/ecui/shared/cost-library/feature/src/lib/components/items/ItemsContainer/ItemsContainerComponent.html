@@ -62,7 +62,7 @@
     <div class="col-auto mr-1 ml-2 dropdown-label">{{ tl('itemsOrAssembliesBrowser.browseByWbsLabel') }}</div>
     <div class="col-auto dropdown">
       <bs-combo-box
-        id="organize-by-wbs"
+        id="organize-by-wbs-items"
         [inheritBackground]="false"
         [itemsSource]="wbsHierarchiesAndNone"
         [selectedValue]="browseByWbsHierarchyId"
@@ -110,7 +110,7 @@
             </twineworkspace-estimate-wbs-item-container>
           } @else {
             <twineworkspace-empty-state
-              [id]="'itemscontainer-noWbses'"
+              [id]="emptyStatePrefixId + '-noWbses'"
               [icon]="emptyStateDataForWbsItems.icon"
               iconWidth="154px"
               [isHorizontal]="false"
@@ -217,7 +217,7 @@
       } @else {
         @if (!isLoading) {
           <twineworkspace-empty-state
-            [id]="'itemscontainer-noitems'"
+            [id]="emptyStatePrefixId + '-noitems'"
             [icon]="emptyStateData.icon"
             iconWidth="154px"
             [isHorizontal]="false"

@@ -64,7 +64,7 @@
         </icon-button>
       }
       <icon-button
-        [icon]="toolbarHelper.findItem.icon" [id]="toolbarHelper.findItem.id" [title]="toolbarHelper.findItem.toolTip" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
+        [icon]="toolbarHelper.findItem.icon" [id]="toolbarHelper.findItem.id" [title]="tl('commands.labels.labEqRateTableMemberRowCell.FindInRateTable')" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
         (onButton)="executeCommand(toolbarHelper.findItem.cmdName)" [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)">
       </icon-button>
       @if (findState.findIsExpanded) {
@@ -203,45 +203,21 @@
             }
             @if (activeSidePanelIsUserRate) {
               <div>
-                <twn-tabs tabWidth="50%" linePadding="2px" [reselectTab]="true" [forceTabActive]="setActiveTabIndex"
-                  [backgroundColor]="backgroundColor">
-                  <twn-tab id="tab1" [tabTitle]="'Column'" style="background-color:#F3F3F7">
-                    @for (userRateColumnRow of userRateColumnRows; track userRateColumnRow; let indexOfRow = $index) {
-                      <div
-                        class="row m-0 p-0 mt-3 d-flex flex-row">
-                        <div class="col m-0 p-0">
-                          <!-- <h1 style="font-size: 20px"> -->
-                          <twineworkspace-labeq-user-rate-column-row
-                            [allRows]="userRateColumnRows"
-                            [allBaseRateRows]="baseRateColumnRows"
-                            (rowUpdated)="updateUserRateColumnRow($event)"
-                            (rowDeleted)="deleteUserRateColumnRow($event)"
-                            [row]="userRateColumnRow"
-                          ></twineworkspace-labeq-user-rate-column-row>
-                        </div>
-                      </div>
-                    }
-                  </twn-tab>
-                  <twn-tab id="tab2" [tabTitle]="'Cell'">
-                    <div class="row">
-                      <div class="col">
-                        <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.percentRate')" inputId="name-label"
-                        [hasValue]="true"></input-label>
-                      </div>
-                    </div>
-                    <div class="row mb-3 align-items-center justify-content-between">
-                      <div class="col">
-                        <text-input [id]="" [textInput]="valueAmountLogic" [isCssMedium]="true"
-                          label="{{ tl('estimates.createEstimate.jobSize') }}" placeHolder="" [isBubbleErrorToolTip]="true"
-                          [alwaysShowLabel]="true" placeHolder="" [escapeKeyReverts]="true" [restoreFocusOnError]="false"
-                          [simulateNextInputControlOnEnter]="false" (editingComplete)="changedValueOrAmount()">
-                      </text-input>
+                @for (userRateColumnRow of userRateColumnRows; track userRateColumnRow.id; let indexOfRow = $index) {
+                  <div class="row m-0 p-0 mt-3 d-flex flex-row">
+                    <div class="col m-0 p-0">
+                      <twineworkspace-labeq-user-rate-column-row
+                        [allRows]="userRateColumnRows"
+                        [allBaseRateRows]="baseRateColumnRows"
+                        (rowUpdated)="updateUserRateColumnRow($event)"
+                        (rowDeleted)="deleteUserRateColumnRow($event)"
+                        [row]="userRateColumnRow"
+                      ></twineworkspace-labeq-user-rate-column-row>
                     </div>
                   </div>
-                </twn-tab>
-              </twn-tabs>
-            </div>
-          }
+                }
+              </div>
+            }
         </ng-container>
       </side-panel>
     </div>
