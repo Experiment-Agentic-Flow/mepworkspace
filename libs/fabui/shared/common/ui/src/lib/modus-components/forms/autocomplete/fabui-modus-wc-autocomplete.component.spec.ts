@@ -168,10 +168,8 @@ describe('FabuiModusWCAutocomplete', () => {
 
     fixture.detectChanges();
 
-    expect((component as any).items()).toEqual([
-      { label: 'Alpha Mechanical', value: 'gc-1', visibleInMenu: true },
-      { label: 'Gamma Corp (new)', value: '__create__::Gamma Corp', visibleInMenu: true },
-    ]);
+    expect((component as any).items()).toEqual([{ label: 'Alpha Mechanical', value: 'gc-1', visibleInMenu: true }]);
+    expect((component as any).showCreateOption()).toBe(true);
   });
 
   it('should emit selected association when existing item is chosen', () => {
@@ -187,18 +185,15 @@ describe('FabuiModusWCAutocomplete', () => {
     expect(onChange).toHaveBeenCalledWith({ id: 'gc-1', name: 'Alpha Mechanical' });
   });
 
-  it('should create a new association when Create item is selected', () => {
+  it('should create a new association when Create option is clicked', () => {
     createFn.mockReturnValue(of({ id: 'gc-new', name: 'Gamma Corp' }));
 
     const component = createComponent();
     const onChange = jest.fn();
 
     component.registerOnChange(onChange);
-    component.handleItemSelect({
-      label: 'Gamma Corp (new)',
-      value: '__create__::Gamma Corp',
-      visibleInMenu: true,
-    } as IAutocompleteItem);
+    component.handleInputChange({ target: { value: 'Gamma Corp' } } as unknown as Event);
+    component.handleCreateOptionClick();
 
     expect(createFn).toHaveBeenCalledWith('Gamma Corp');
     expect(onChange).toHaveBeenCalledWith({ id: 'gc-new', name: 'Gamma Corp' });
@@ -211,11 +206,8 @@ describe('FabuiModusWCAutocomplete', () => {
 
     const component = createComponent();
 
-    component.handleItemSelect({
-      label: 'Pending GC (new)',
-      value: '__create__::Pending GC',
-      visibleInMenu: true,
-    } as IAutocompleteItem);
+    component.handleInputChange({ target: { value: 'Pending GC' } } as unknown as Event);
+    component.handleCreateOptionClick();
 
     expect((component as any).isCreating()).toBe(true);
 
@@ -267,11 +259,8 @@ describe('FabuiModusWCAutocomplete', () => {
 
     const component = createComponent();
 
-    component.handleItemSelect({
-      label: 'Fail Corp (new)',
-      value: '__create__::Fail Corp',
-      visibleInMenu: true,
-    } as IAutocompleteItem);
+    component.handleInputChange({ target: { value: 'Fail Corp' } } as unknown as Event);
+    component.handleCreateOptionClick();
 
     expect((component as any).isCreating()).toBe(false);
   });
