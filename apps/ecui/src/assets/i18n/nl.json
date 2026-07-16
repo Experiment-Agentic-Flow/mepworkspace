@@ -17,7 +17,8 @@
   "cancel": "Annuleren",
   "cancelButton": "Annuleren",
   "continueButton": "nl - Continue",
-  "backButton": "nl - Back",  
+  "closeButton": "nl - Close",
+  "backButton": "nl - Back",
   "online": "nl - Active",
   "offline": "nl - Inactive",
   "ok": "nl - OK",
@@ -167,9 +168,9 @@
   },
   "wbs": {
     "title": "WBS-systeemniveautabel",
-    "title-est": "nl - Estimate WBS",
-    "emptyStateNoRowsTitle": "nl - No Wbs Items to display",
-    "emptyStateNoRowsText": "nl - Click the 'Add Level 1' button to create a new Wbs Item.",
+    "title-est": "nl - Estimate-Level Work Breakdown Structure",
+    "emptyStateNoRowsTitle": "nl - No WBS Items to display",
+    "emptyStateNoRowsText": "nl - Click the 'Add Level 1' button to add a new WBS Item.",
     "addButton": "Niveau Toevogen {{value}}",
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
     "breadcrumbTitle": "nl - Work Breakdown Structures",
@@ -185,18 +186,19 @@
       "cantDeleteTitle": "WBS-hiërarchie kan niet worden verwijderd",
       "cantDeleteDescription": "Naar de geselecteerde WBS-hiërarchie (en/of onderliggende hiërarchieniveaus) wordt momenteel door een kostenbibliotheek verwezen en die kan niet worden verwijderd.",
       "deleteError": "Fout opgetreden bij verwijderen van WBS-item.",
-      "cantTakeOfflineTitle": "nl - Cannot deactivate System-Level WBS Hierarchy",
-      "cantTakeOfflineDescription": "nl - The selected System-Level WBS Hierarchy is currently being used by a Cost Library and cannot be deactivated."
+      "cantTakeOfflineTitle": "nl - Cannot deactivate System-Level Work Breakdown Structure",
+      "cantTakeOfflineDescription": "nl - The selected System-Level Work Breakdown Structure is currently being used by a Cost Library and cannot be deactivated."
     },
     "estimateWbs": {
-      "deleteWbsItemConfirmationDescription": "nl - The current WBS Item is being used. Delete it anyway?",
-      "deleteWbsItemPromptTitle": "nl - Confirm Delete of  WBS Item",
-      "deleteWbsItemPromptDescription": "nl - You are about to delete WBS Item \"{{codeAndName}}\". Do you want to continue?",
-      "deleteWbsHierarchyConfirmationDescription": "nl - The current WBS Hierarchy is being used. Delete it anyway?",
+      "deleteWbsItemConfirmationDescription": "nl - The current WBS Item is being used.  Delete it anyway?",
+      "deleteWbsItemPromptTitle": "nl - Confirm Delete of WBS Item",
+      "deleteWbsItemPromptDescription": "nl - You are about to delete WBS Item \"{{codeAndName}}\".  Do you want to continue?",
+      "deleteWbsHierarchyConfirmationDescription": "nl - The current WBS Hierarchy is being used.  Delete it anyway?",
       "deleteWbsHierarchyPromptTitle": "nl - Confirm Delete of WBS Hierarchy",
-      "deleteWbsHierarchyPromptDescription": "nl - You are about to delete WBS Hierarchy \"{{name}}\". Do you want to continue?"
+      "deleteWbsHierarchyPromptDescription": "nl - You are about to delete WBS Hierarchy \"{{name}}\".  Do you want to continue?"
     },
     "itemsContainer": {
+      "loadFailed": "nl - WBS Hierarchy load failed.",      
       "createFailed": "nl - WBS Item was not successfully created.",
       "updateFailed": "nl - WBS Item was not successfully updated.",
       "deleteFailed": "nl - WBS Items were not successfully deleted.",
@@ -348,7 +350,7 @@
     "emptyStateLoadErrorText": "nl - The following error was reported: {{errorText}}",
     "emptyStateLoadingTitle": "nl - Loading the Key Quantity Types",
     "emptyStateLoadingText": "nl - Please stand by...",
-    "keyQuantityTypeNamePlaceHolder": "nl - Enter a key quantity type name",
+    "keyQuantityTypeNamePlaceHolder": "nl - Enter a Key Quantity Type name",
     "keyQuantityTypesHeader": {
       "keyQuantityType": "nl - Key Quantity Type",
       "dateModified": "nl - Date Modified"
@@ -364,7 +366,7 @@
     "loadFailed": "nl - Work Breakdown Structures failed to load.",
     "addSuccess": "nl - Work Breakdown Structure successfully added.",
     "emptyStateNoRowsTitle": "nl - There are no Work Breakdown Structures to display",
-    "emptyStateNoRowsText": "nl - Click the 'Add' button to create a new Work Breakdown Structure.",
+    "emptyStateNoRowsText": "nl - Click the 'Add' button to add a new Work Breakdown Structure.",
     "emptyStateLoadErrorTitle": "nl - Failed to load the list of Work Breakdown Structures",
     "emptyStateLoadErrorText": "nl - The following error was reported: {{errorText}}",
     "emptyStateLoadingTitle": "nl - Loading the list of Work Breakdown Structures",
@@ -514,7 +516,6 @@
     }
   },
   "errorMessages": {
-    "errorFormulaService": "nl - Error when communicating with Formula service",
     "fieldMustBeMoreChars": "Dit veld moet uit minimaal {{minLength}} tekens bestaan",
     "fieldMustBeFewerChars": "Dit veld mag niet meer dan {{maxLength}} tekens lang zijn",
     "blankFieldNotAllowed": "Dit veld mag niet leeg zijn",
@@ -591,6 +592,8 @@
   "costLibrary": {
     "title": "Kostenbibliotheken",
     "addButton": "Item Toevoegen",
+    "editItemBreadCrumb": "nl - Edit Item",
+    "createItemBreadCrumb": "nl - Create Item",    
     "noMatchesFound": "Geen overeenkomsten gevonden",
     "panelTitleWbs": "Werkverdelingsstructuren (WBS)",
     "noWbsFound": "nl - No more Work Breakdown Structures available",
@@ -599,6 +602,7 @@
     "addButtonTitleCc": "+ Kostenplaats toevoegen",
     "filterItemCode": "nl - Item Code",
     "filterCostType": "Kostentype",
+    "search": "nl - Search",    
     "memoPlaceholder": "nl - Optional",
     "memo": "nl - Memo",
     "items": "nl - Items",
@@ -633,15 +637,21 @@
       "assemblyFormulaCheckboxLabel": "nl - Assembly Formula",
       "variablesCheckboxLabel": "nl - Variables",
       "assemblyMembersCardTitle": "nl - Assembly Members",
+      "pickListCardTitle": "nl - Pick List",      
+      "pickListCardItemColumnLabel": "nl - Item",
+      "pickListCardUnitColumnLabel": "nl - Unit",      
       "variablesCardTitle": "nl - Variables",
       "assemblyFormulaCardTitle": "nl - Assembly Formula",
       "wbsCardTitle": "nl - Work Breakdown Structures (WBS)",
       "createAssemblyBreadCrumb": "nl - Create Assembly",
       "createAssemblyButtonText": "nl - Create Assembly",
       "toggleCards": "nl - Show",
-      "item": "nl - Item",
-      "chooseItemButton": "nl - Choose...",
-      "lookup": "nl - Lookup",
+      "normalMemberTypeColumn": "nl - Item",
+      "pickItemMemberTypeColumn": "nl - Pick Item",
+      "pickListMemberTypeColumn": "nl - Pick List",
+      "lookupMemberTypeColumn": "nl - Lookup Item",      
+      "chooseItemButton": "nl - Choose",
+      "memberTypeLabel": "Member Type:",      
       "typeColumnLabel": "nl - Type",
       "itemCodeColumnLabel": "nl - Item Code",
       "descriptionColumnLabel": "nl - Description",
@@ -654,6 +664,7 @@
       "maximumColumnLabel": "nl - Max",
       "choicesColumnLabel": "nl - Choices",
       "addMemberButtonText": "nl - Add Member",
+      "addPickListButtonText": "nl - Add to List",      
       "addVariableButtonText": "nl - Add Variable",
       "assemblyNamePlaceholder": "nl - Name your assembly",
       "assemblyNameLabel": "nl - Assembly Name",
@@ -665,9 +676,12 @@
       "addImage": "nl - Click to Add Image",
       "assemblyImage": "nl - Assembly Image",
       "assemblyEditItemMemberTitle": "nl - Edit Item Member",
+      "noDuplicatePickListItems": "nl - Cannot add the same Cost Library Item to a Pick List twice.",      
       "unitTypeMisMatchErrorMessage": "nl - The Cost Library Item \"{{CLItemDesc}}\" has a takeoff unit of \"{{CLItemUnit}}\" but the formula unit is \"{{newUnit}}\". You should update your formula to calculate a \"{{CLItemUnit}}\" value or a value with the same Unit Type as \"{{CLItemUnit}}\".",
+      "lookupTableIsPopulated": "nl - The Lookup table for this member is not empty, so switching member types would lose data.",
       "generalTab": "nl - General",
       "formulaTab": "nl - Formula",
+      "formulaEditTab": "nl - Edit",
       "formulaTestTab": "nl - Test Calculation",
       "itemLookupTableTab": "nl - Lookup",
       "emptyCard": {
@@ -682,26 +696,32 @@
         "noDialogue": "nl - Details Panel",
         "placeholderForEmptyState": "nl - Detailed information and options related to your card selection will be displayed here"
       },
-      "general": {
+      "member": {
         "normalMemberType": "nl - Normal Item",
         "pickItemMemberType": "nl - Pick Item",
         "pickListMemberType": "nl - Pick List",
-        "lookupMemberType": "nl - Lookup Table Item",        
+        "lookupMemberType": "nl - Lookup Item",        
         "itemLabel": "nl - Item",
-        "defaultItemLabel": "nl - Default Item for Pick",
-        "chooseMemberItem": "nl - Choose Item for this Member...",
-        "chooseInitialMemberItem": "nl - Choose Default Item for Pick...",
-        "clearInitialMemberItem": "nl - Clear Default Item",
+        "pickItemLabel": "nl - Default Item for Pick",
+        "itemChooseMemberButtonLabel": "nl - Choose Item for this Member...",
+        "pickItemChooseMemberButtonLabel": "nl - Choose Default Item for Pick...",
+        "itemChooseMemberButtonTooltip": "nl - Choose a Cost Library Item for this Member...",
+        "pickItemChooseMemberButtonTooltip": "nl - Choose the Default Cost Library Item for Pick Item...",
+        "itemClearMemberButtonTooltip": "nl - Clear the Cost Library Item for this Member",
+        "pickItemClearMemberButtonTooltip": "nl - Clear the Default Cost Library Item for this Pick Item",        
         "itemPlaceholder": "nl - Choose an Item",
         "itemDescriptionLabel": "nl - Member Description",
-        "itemDescriptionPlaceholder": "nl - Enter a Description for this Member",
-        "itemDescriptionPickItemLabel": "nl - Pick Item Prompt",
-        "itemDescriptionPickItemPlaceholder": "nl - Enter a Prompt for this Pick Item Member",
-        "itemDescriptionPickListLabel": "nl - Pick List Prompt",
-        "itemDescriptionPickListPlaceholder": "nl - Enter a Prompt for this Pick List Member",
-        "itemDescriptionLookupLabel": "nl - Lookup Description",
-        "itemDescriptionLookupPlaceholder": "nl - Enter a Description for this Lookup Member",
-        "pickListDifferentUnitType": "nl - Warning: The Pick List items do not all have the same Unit Type",        
+        "itemDescriptionPlaceholder": "nl - Enter a Description for this Item Member",
+        "pickItemDescriptionLabel": "nl - Pick Item Prompt",
+        "pickItemDescriptionPlaceholder": "nl - Enter a Prompt for this Pick Item Member",
+        "pickListDescriptionLabel": "nl - Pick List Prompt",
+        "pickListDescriptionPlaceholder": "nl - Enter a Prompt for this Pick List Member",
+        "lookupDescriptionLabel": "nl - Lookup Description",
+        "lookupDescriptionPlaceholder": "nl - Enter a Description for this Lookup Member",
+        "pickListItemsHaveDifferentUnitType": "nl - Warning: The Pick List items do not all have the same Unit Type",
+        "lookupItemsHaveDifferentUnitType": "nl - Warning: The Lookup Table items do not all have the same Unit Type"
+       },
+      "general": {
         "variableName": "nl - Variable Name",
         "variableNamePlaceHolder": "nl - Enter a name (required)",
         "note": "nl - Note",
@@ -717,11 +737,12 @@
         "formula": "nl - Formula"
       },
       "itemLookupTable": {
-        "variablesLabel" : "nl - Variables to use as Specifications:",
+        "variablesLabel" : "nl - Variables to use for Lookup:",
         "variablesPlaceholder" : "nl - Choose from the Variables with Choices",
-        "chooseItemButtonLabel": "nl - Choose Item...",
-        "chooseItemButtonTooltip": "nl - Open the Item Chooser for curent row",
+        "chooseItemButtonLabel": "nl - Choose Item",
+        "chooseItemButtonTooltip": "nl - Open the Item Chooser for the current row",
         "itemColumnName": "nl - Item",
+        "selectOneOrMoreSpecVariable": "nl - Select one or more Variables from the 'Variables to use as Specifications' drop-list",
         "chooseItemToUpdateForSpecTable": "nl - Choose Cost Library Item"
       },      
       "assemblyEditVariable": "nl - Edit Formula Variable",
@@ -747,12 +768,17 @@
       "deleteConfirmationDescription": "nl - Deleting the selected member will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "deleteVariableModalPopup": {
+      "deleteNotAllowedTitle": "nl - Cannot Delete Variable",      
       "deleteConfirmationTitle": "nl - Confirm Delete Variable",
-      "deleteConfirmationDescriptionInUse": "nl - The selected Variable is in use by the Formula Definition. Deleting the selected variable will put that Formula Definition into an error state.",
-      "deleteConfirmationDescriptionInUseMulti": "nl - The selected Variable is in use by one or more Formula Definitions. Deleting the selected variable will put those Formula Definitions into an error state.",
+      "deleteConfirmationDescriptionInUse": "nl - The selected Variable is in use by the Formula Definition. Deleting the selected variable will put that Formula Definition into an error state.  You must remove the reference to this variable before you can delete this variable.",
+      "deleteConfirmationDescriptionInUseAssembly": "nl - The selected Variable is in use by the Formula Definition for the Assembly.  You must remove the reference to this variable before you can delete this variable.",
+      "deleteConfirmationDescriptionInUseAssemblyMember": "nl - The selected Variable is in use by the Formula Definition for the Assembly Member #{{memberIndex}}.  You must remove the reference to this variable before you can delete this variable.",
+      "deleteConfirmationDescriptionInUseLookupAssemblyMember": "nl - The selected Variable is in use by the Lookup Table for the Assembly Member #{{memberIndex}}.  You must remove the reference to this variable before you can delete this variable.",
       "deleteConfirmationDescription": "nl - Deleting the selected variable will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "assembliesContainer": {
+      "emptyStateNoRowsTitle": "nl - No Assemblies to display",
+      "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Assembly.",
       "deleteSuccess": "nl - Assembly successfully deleted",
       "duplicateSuccess": "nl - Assembly successfully duplicated",
       "duplicateFailure": "nl - Assembly duplication Failed"
@@ -805,7 +831,7 @@
     "partNumber": "nl - Part Number",
     "takeoffQuantity": "nl - Takeoff Quantity",
     "takeoffQuantityMultiplier": "nl - Multiplier",
-    "takeoffQuantityAdjusted": "nl - Takeoff Quantity Adjusted",
+    "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",
     "takeoffUnit": "Eenheid",
     "keyQuantityType": "nl - Key Quantity Type",
     "formulaId": "nl - Formula Name",
@@ -829,7 +855,7 @@
       "imageUpoaded": "nl - Image successfully added"
     },
     "noItemsTitle": "nl - No Items to display",
-    "noItemsText": "nl - Click the 'Create' button to create a new Item, or utilize your existing database file  by clicking the 'Import' button."
+    "noItemsText": "nl - Click the 'Create' button to create a new Item, or utilize your existing database file by clicking the 'Import' button."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",
@@ -1072,13 +1098,13 @@
   },
   "filteringPanel": {
     "chipPanelTitle": "nl - Filtering:",
-    "disabledText": "nl - Adding Filters is disabled",
+    "disabledText": "nl - Adding Filters to this View is disabled",
     "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered.  Select a different View that you can filter.",
     "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered.  Select a different View that you can filter.",
     "addFilter": "nl - Add Filter",
     "noFiltersApplied": "nl - No Filters applied",
     "messageToAddFilter": "nl - Click 'Add Filter' to create a filter.",
-    "placeholderToSelectField": "nl - Select a field to filter",
+    "placeholderToSelectField": "nl - Select a field to filter on",
     "and": "nl - AND",
     "or": "nl - OR"
   },
@@ -1126,7 +1152,7 @@
     "header": "nl - Passes - {{value}}"
   },
   "addFromCostLibraryBrowser": {
-    "addItemToEstimate": "nl - Add to Estimate",
+    "addItemsToEstimateTitle": "nl - Add Items and Assemblies to Estimate",
     "takeoffItemsTitle": "nl - Takeoff Items ({{count}})",
     "attributesTitle": "nl - Assignments ({{count}})",
     "addAttributeButton": "nl - Add WBS",
@@ -1141,19 +1167,32 @@
     "assembliesRadioButton": "nl - Assemblies",
     "itemsRadioButton": "nl - Items",
     "chooseItemToUpdateForAssembly": "nl - Choose Item for Assembly Member",
-    "chooseItemToAddForAssembly": "nl - Choose Item to add as an Assembly Member",
+    "choosePickListItemForAssembly": "nl - Add Item to Pick List Assembly Member",
+    "chooseLookupItemForAssembly": "nl - Choose Item for Lookup Assembly Member",
     "browseForLabel": "nl - Browse for:",
     "costLibraryLabel": "nl - Cost Library:",
+    "addItemsToEstimateButton": "nl - Add to Estimate",
     "pickButton": "nl - Pick this item",
     "skipButton": "nl - Skip",
-    "chooseButton": "nl - Choose",    
-    "assemblyPickChooseDialogTitle": "nl - Adding Assembly:  {{assemblyDescription}}",
+    "chooseButton": "nl - Choose",
+    "finishButton": "nl - Finish",
+    "backButton": "nl - Back to previous step",
+    "cancelAssemblyButton": "nl - Cancel Assembly",
+    "assemblyResolvingDialogTitle": "nl - Resolving Assembly:",
+    "assemblyResolvingDialogTitleArg": "{{assemblyDescription}}",
+    "assemblyResolvedDialogTitle": "nl - Resolved Assembly:",
+    "assemblyResolvedDialogTitleArg": "{{assemblyDescription}}",
     "pickItemDialogSubTitle": "nl - Browse and pick an Item",
     "pickListDialogSubTitle": "nl - Pick an Item from this Pick List",
-    "pickDialogMidTitle": "nl - Member #{{memberIndex}}:  {{memberDescription}}",
-    "chooseSpecVarDialogMidTitle": "nl - Choosing from Specification Variables: {{memberIndex}} of {{memberCount}}",
-    "chooseSpecVarDialogSubTitle": "nl - Choose \"{{memberDescription}}\"",
-    "pickUnitMismatch": "nl - Warning: The selected Item has a unit of type \"{{unitTypeItem}}\" but the Assembly Member expects a unit of type \"{{unitTypeMember}}\".",    
+    "pickDialogMidTitle": "nl - Member #{{memberIndex}}:",
+    "pickDialogMidTitleArg": "{{memberDescription}}",
+    "chooseSpecVarDialogMidTitle": "nl - Choosing from Specification Variables:",
+    "chooseSpecVarDialogMidTitleArg": "{{memberIndex}} of {{memberCount}}",
+    "chooseSpecVarDialogSubTitle": "nl - Choose:",
+    "chooseSpecVarDialogSubTitleArg": "{{memberDescription}}",
+    "allResolvedDialogMidTitle": "nl - All picks and specification variables have been resolved.",
+    "allResolvedDialogSubTitle": "nl - The assembly now contains the following items:",
+    "pickUnitMismatch": "nl - Warning: The selected Item has a unit of type \"{{unitTypeItem}}\" but the Member expects \"{{unitTypeMember}}\".",    
     "pickListIsEmpty": "nl - Warning: This Pick List has no existing members, so you will have to skip this item.",    
     "searchLabel": "nl - Search:"
   },
@@ -1179,8 +1218,9 @@
     "wbsItemHasNoAttachedAssembliesGuide": "nl - Navigate through the Work Breakdown Structure to locate the desired Assemblies",
     "wbsItemNoneNoAssemblies": "nl - All Assemblies are attached to some WBS Item in this WBS Hierarchy.",
     "noWbsItemsMatchSearch": "nl - No WBS Items match the search text",
-    "noWbsItemsMatchSearchGuide": "nl - To find some Wbs Items by Code or Name, change your search text and click the Start Search button.",
+    "noWbsItemsMatchSearchGuide": "nl - To find some WBS Items by Code or Name, change your search text and click the Start Search button.",
     "noWbsItemsAvailable": "nl - No WBS Items",
+    "loadingFailed": "Failed to load",    
     "searchResultsLabel": "nl - Search Results",
     "itemCountLabel": "nl - Item count: {{count}}",
     "itemCountOfLabel": "nl - Item count: {{count}} of {{ofCount}}",
@@ -1344,7 +1384,7 @@
         "createPanelTitle": "nl - Define Alternates Work Breakdown Structure",
         "changeTableButton": "nl - Change WBS",
         "changeTableTitle": "nl - Change Alternates WBS",
-        "changeWbs": "nl - Choose a new WBS you would like to use for Alternates.",
+        "changeWbs": "nl - Choose a new Work Breakdown Structure you would like to use for Alternates.",
         "changeButton": "nl - Change",
         "cancelButton": "nl - Cancel",
         "editTableButton": "nl - Edit WBS"
@@ -1479,7 +1519,7 @@
       "companyViews": "nl - Enterprise Views"
     },
     "snackbar": {
-      "noAddedItemIsInView": "nl - Note: None of the Estimate Items added to this Estimate are visible in the current Estimate Item View.",
+      "noAddedItemIsInView": "nl - Note: None of the Estimate Items just added are included in the current Estimate Item View.",
       "estimateItemDeletedSuccess": "nl - {{value}} Estimate Item(s) successfully deleted",
       "estimateItemAddedSuccess": "nl - {{value}} Estimate Item(s) successfully added",
       "estimateItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} items have been updated",
@@ -1508,11 +1548,13 @@
         "workInProgress": "nl - Work In Progress"
       },
       "estimateType": {
+        "civil": "nl - Civil",
         "commercial": "nl - Commercial",
-        "residential": "nl - Residential",
-        "industrial": "nl - Industrial",
         "government": "nl - Government",
-        "other": "nl - Other"
+        "industrial": "nl - Industrial",
+        "institutional": "nl - Institutional",
+        "other": "nl - Other",
+        "residential": "nl - Residential"
       }
     },
     "tabName": {
@@ -1521,7 +1563,7 @@
       "custom": "nl - Custom"
     },
     "errorMessage": {
-      "updateFailedSectionFieldName": "nl - Update to \"{{section}} {{fieldName}}\" failed."
+      "updateFailedSectionFieldName": "nl - Update to \"{{section}} {{fieldDisplayName}}\" failed."
     }
   },
   "fieldDisplayNames": {
@@ -1987,11 +2029,24 @@
       "estimate.openDrawings": "nl - Drawings",
       "estimate.settings": "nl - Grid settings",
       "estimate.ManageTotalsPageItems": "nl - Manage",
-      "find.ToggleFind": "nl - Find in estimate",
+      "find.ToggleFind": "nl - Find in spreadsheet",
       "find.FindPrevious": "nl - Previous entry",
       "find.FindNext": "nl - Next entry",
       "find.MatchCase": "nl - Match case",
-      "find.MatchWholeWord": "nl - Match whole word"
+      "find.MatchWholeWord": "nl - Match whole word",
+      "labEqRateTableMemberRowCell": {
+        "ClipboardCut": "nl - Cut",
+        "ClipboardCopy": "nl - Copy",
+        "ClipboardPaste": "nl - Paste",
+        "Delete": "nl - Delete",
+        "Filldown": "nl - Fill Down",
+        "Refresh": "nl - Rebuild Current View",
+        "PrintView": "nl - Print view",
+        "ExportView": "nl - Export view",
+        "Undo": "nl - Undo",
+        "Redo": "nl - Redo",
+        "FindInRateTable": "nl - Find in rate table"
+      }
     },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
@@ -2030,7 +2085,7 @@
         "readonlyCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
         "nonEditableCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
         "lockedColumn": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is in a locked column.",
-        "textIsTooLong": "The '{{fieldName}}' cell on row {{rowNumber}} will become longer than is allowed if this modification is applied.",
+        "textIsTooLong": "nl - The '{{fieldName}}' cell on row {{rowNumber}} will become longer than is allowed if this modification is applied.",
         "isNanResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become an invalid number if the specified change were applied.  Enter a new Value.",
         "greaterThanMaxResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become too large (greater than {{limitValue}}) if the specified change were applied.  Enter a new Value.",
         "lessThanMinResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become too small (less than {{limitValue}}) if the specified change were applied.  Enter a new Value."
@@ -2148,6 +2203,7 @@
     "wbsEstimateIntersects": "nl - WBS Estimate Intersects"
   },
   "errorMessageForServiceFailures": {
+    "errorFormulaService": "nl - Error when communicating with Formula service",    
     "loadingData": "nl - Failed to load data",
     "gettingData": "nl - Error getting data",
     "delete": "nl - Failed to delete",

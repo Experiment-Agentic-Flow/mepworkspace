@@ -91,11 +91,6 @@ export const getIsCanvasViewportSet = createSelector(
   (state: SharedGraphicalTakeoffState) => state.isCanvasViewportSet
 );
 
-export const getPointText = createSelector(
-  getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => state.pointText
-);
-
 export const getLoadedAnnotationGroups = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.loadedAnnotationGroups
@@ -104,6 +99,11 @@ export const getLoadedAnnotationGroups = createSelector(
 export const getAreAnnotationsHidden = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.areAnnotationsHidden
+);
+
+export const getIsPointTextHidden = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.isPointTextHidden
 );
 
 export const getTakeoffInProgress = createSelector(

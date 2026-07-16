@@ -1,0 +1,37 @@
+{
+  "estimateItems": [
+    {
+      "id": "1eb137cd-1e86-729e-0dc4-483328e32216",
+      "isDeleted": false,
+      "estimateId": "test-estimate",
+      "parentItemId": "",
+      "assemblyHeaderId": "",
+      "assemblyMemberId": "",
+      "formulaId": "",
+      "costLibraryId": "lib-finishes",
+      "costLibraryItemId": "item-vct-floor",
+      "order": 0,
+      "code": "0965",
+      "description": "VCT flooring, 12x12 vinyl composition tile",
+      "takeoffQuantity": 0,
+      "takeoffUnit": "SF",
+      "takeoffQuantityAdjusted": 0,
+      "takeoffQuantityMultiplier": 1,
+      "totalUnitCost": 0,
+      "total": 0,
+      "keyQuantityType": "",
+      "partNumber": "",
+      "priceCode": "",
+      "note": "",
+      "memo": "",
+      "imageId": "",
+      "imageName": "",
+      "isTaxable": false,
+      "takeoffId": "",
+      "passesByNumber": {},
+      "costs": {},
+      "workBreakDownIds": {},
+      "childItems": []
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/aut
 import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SearchTextPopupComponent } from '@hcworkspace/shared/estimating/text-search/feature';
 import {
   AddEndpointComponent,
   SharedEstimatingGraphicalTakeoffFeatureModule,
@@ -49,6 +50,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     MeasurementSummaryComponent,
     AddEndpointComponent,
     TakeoffInProgressComponent,
+    SearchTextPopupComponent,
   ],
   declarations: [MainGraphicalTakeoffComponent],
   exports: [MainGraphicalTakeoffComponent],

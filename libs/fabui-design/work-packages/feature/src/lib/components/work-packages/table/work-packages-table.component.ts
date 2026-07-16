@@ -21,6 +21,7 @@ import {
   ShopStructureService,
   STATUS_CONFIG,
   canOpenWorkPackageFocusView,
+  isReleasedToShopStatus,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop, WorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
@@ -30,8 +31,8 @@ import {
   ModusWcButtonComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackageProjectCellComponent } from './cells/work-package-project-cell.component';
-import { WorkPackageProgressCellComponent } from './cells/work-package-progress-cell.component';
 import { WorkPackageMaterialsCellComponent } from './cells/work-package-materials-cell.component';
+import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-department-status.component';
 import { WorkPackageTagsCellComponent } from './cells/work-package-tags-cell.component';
 import { WorkPackageWorkshopsCellComponent } from './cells/work-package-workshops-cell.component';
 import { WorkPackageWorkAreasCellComponent } from './cells/work-package-work-areas-cell.component';
@@ -46,7 +47,7 @@ import { WorkPackageGroupsCellComponent } from './cells/work-package-groups-cell
     ModusWcIconComponent,
     ModusWcButtonComponent,
     WorkPackageProjectCellComponent,
-    WorkPackageProgressCellComponent,
+    WorkPackageDepartmentStatusComponent,
     WorkPackageMaterialsCellComponent,
     WorkPackageTagsCellComponent,
     WorkPackageWorkshopsCellComponent,
@@ -105,7 +106,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
 
   // Bump version when column defs/layout change or saved state becomes corrupt (e.g. 0-width scroll pane).
   readonly gridStorageKey = computed(() =>
-    this.hideProjectColumn() ? 'wp-grid-project-v9' : 'wp-grid-master-v9'
+    this.hideProjectColumn() ? 'wp-grid-project-v11' : 'wp-grid-master-v11'
   );
 
   // Highlighted row for scroll-to animation
@@ -352,6 +353,10 @@ export class WorkPackagesTableComponent implements AfterViewInit {
     if (!dueDate) return false;
     const d = typeof dueDate === 'string' ? new Date(dueDate) : dueDate;
     return d < new Date();
+  }
+
+  showWorkflowStatus(wp: WorkPackage): boolean {
+    return isReleasedToShopStatus(wp.status);
   }
 
   /**

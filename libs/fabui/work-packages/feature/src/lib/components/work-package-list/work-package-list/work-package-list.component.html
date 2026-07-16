@@ -253,7 +253,7 @@
       </div>
 
       <div *dxTemplate="let cellData of 'statusCell'">
-        <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="counter">
+        <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="filled">
           <span class="pn-txt-ellipsis">{{ getStatusLabel(cellData.value) }}</span>
         </modus-wc-badge>
       </div>

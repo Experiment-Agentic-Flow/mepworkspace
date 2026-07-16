@@ -7,6 +7,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BehaviorSubject, of } from 'rxjs';
 import { BulkEditCableComponent } from './bulkedit-cable.component';
+import * as Helper from '../common/helper';
 
 describe('BulkEditCableComponent', () => {
   let component: BulkEditCableComponent;
@@ -638,7 +639,9 @@ describe('BulkEditCableComponent', () => {
       // Override the viewChild signal: simulate a grid with a pending cable type edit
       (component as any).bulkEditGrid = signal({
         gridInstance: {
-          hasEditData: jest.fn().mockReturnValue(true),
+          hasEditData: jest.fn()
+            .mockReturnValueOnce(true) // Before saveEditData
+            .mockReturnValueOnce(false), // After saveEditData - indicates validation passed and changes saved
           saveEditData: mockSaveEditData,
         },
       });
@@ -693,6 +696,122 @@ describe('BulkEditCableComponent', () => {
 
       // Act & Assert
       await expect(registeredApplyHandler()).rejects.toThrow('Grid save failed');
+      expect(bulkEditFacadeStub.batchApplyCables).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('applyCableChanges - validation error handling', () => {
+    it('should call showToast and not proceed with apply when saveEditData detects validation error', async () => {
+      // Arrange
+      const mockRepaint = jest.fn();
+      const mockShowToast = jest.spyOn(Helper, 'showToast').mockImplementation(() => {});
+      const mockSaveEditData = jest.fn().mockResolvedValue(undefined);
+
+      (component as any).bulkEditGrid = signal({
+        gridInstance: {
+          hasEditData: jest.fn()
+            .mockReturnValueOnce(true) // Before saveEditData
+            .mockReturnValueOnce(true), // After saveEditData - indicates validation error
+          saveEditData: mockSaveEditData,
+          repaint: mockRepaint,
+        },
+      });
+    
+      bulkEditFacadeStub.modifiedCableIdsSignal.set(['cable-1']);
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-1', name: 'Cable 1', description: 'Test', temperature: -50 },
+      ]);
+    
+      // Act
+      await registeredApplyHandler();
+    
+      // Assert
+      expect(mockSaveEditData).toHaveBeenCalled();
+      expect(mockShowToast).toHaveBeenCalledWith('bulkedit.common.validation.applyCanceledDueToValidationError');
+      expect(bulkEditFacadeStub.batchApplyCables).not.toHaveBeenCalled();
+    });
+
+    it('should not call batchApplyCables when validation fails during apply', async () => {
+      // Arrange
+      const mockSaveEditData = jest.fn().mockResolvedValue(undefined);
+
+      (component as any).bulkEditGrid = signal({
+        gridInstance: {
+          hasEditData: jest.fn()
+            .mockReturnValueOnce(true) // Before saveEditData
+            .mockReturnValueOnce(true), // After saveEditData - still has edit data = validation failed
+          saveEditData: mockSaveEditData,
+        },
+      });
+
+      bulkEditFacadeStub.modifiedCableIdsSignal.set(['cable-1']);
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-1', name: 'Cable 1', temperature: -50 },
+      ]);
+
+      // Act
+      await registeredApplyHandler();
+
+      // Assert
+      expect(bulkEditFacadeStub.batchApplyCables).not.toHaveBeenCalled();
+    });
+
+    it('should proceed with apply when saveEditData succeeds (hasEditData returns false)', async () => {
+      // Arrange
+      const mockSaveEditData = jest.fn().mockResolvedValue(undefined);
+      const mockRepaint = jest.fn();
+
+      (component as any).bulkEditGrid = signal({
+        gridInstance: {
+          hasEditData: jest.fn()
+            .mockReturnValueOnce(true) // Before saveEditData
+            .mockReturnValueOnce(false), // After saveEditData - no pending edits = success
+          saveEditData: mockSaveEditData,
+          repaint: mockRepaint,
+        },
+      });
+
+      bulkEditFacadeStub.modifiedCableIdsSignal.set(['cable-1']);
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-1', name: 'Cable 1', description: 'Test', temperature: 30 },
+      ]);
+      bulkEditFacadeStub.batchUpdatingSignal.set(false);
+      bulkEditFacadeStub.batchUpdateErrorSignal.set(null);
+
+      // Act
+      await registeredApplyHandler();
+
+      // Assert
+      expect(mockSaveEditData).toHaveBeenCalled();
+      expect(bulkEditFacadeStub.batchApplyCables).toHaveBeenCalledWith('test-project-id', 
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'cable-1', name: 'Cable 1', temperature: 30 })
+        ])
+      );
+    });
+
+    it('should handle validation error with no modified cables', async () => {
+      // Arrange
+      const mockSaveEditData = jest.fn().mockResolvedValue(undefined);
+      const mockShowToast = jest.spyOn(Helper, 'showToast').mockImplementation(() => {});
+
+      (component as any).bulkEditGrid = signal({
+        gridInstance: {
+          hasEditData: jest.fn()
+            .mockReturnValueOnce(true)
+            .mockReturnValueOnce(true), // Validation error
+          saveEditData: mockSaveEditData,
+        },
+      });
+
+      bulkEditFacadeStub.modifiedCableIdsSignal.set([]);
+      bulkEditFacadeStub.bulkCablesSignal.set([]);
+
+      // Act
+      await registeredApplyHandler();
+
+      // Assert
+      expect(mockShowToast).toHaveBeenCalledWith('bulkedit.common.validation.applyCanceledDueToValidationError');
       expect(bulkEditFacadeStub.batchApplyCables).not.toHaveBeenCalled();
     });
   });

@@ -6,7 +6,7 @@
   </div>
   <twn-tabs tabWidth="50%" linePadding="2px" [reselectTab]="true" [forceTabActive]="setActiveTabIndex" [backgroundColor]="backgroundColor" id="calculator">
     <twn-tab
-      [id]="id + '-tab1'"
+      [id]="assemblyMember.id + '-tab1'"
       [tabTitle]="tl('generalTab')"
       style="background-color:#F3F3F7"
       >
@@ -33,13 +33,13 @@
           </div>
       </div>
 
-      @if (isMemberTypeItem() || isMemberTypePickItem()) {
+      @if (isMemberTypeItem || isMemberTypePickItem) {
         <div class="row ml-1 mr-1 align-items-center justify-content-between">
           <div class="col-auto">
             <secondary-button
               id="choose-item-button"
-              [text]="tl('general.' + (isMemberTypePickItem() ? 'chooseInitialMemberItem' : 'chooseMemberItem'))"
-              [title]="tl('general.' + (isMemberTypePickItem() ? 'chooseInitialMemberItemTooltip' : 'chooseMemberItemTooltip'))"
+              [text]="chooseItemButtonText"
+              [title]="chooseItemButtonTooltip"
               height="3em"
               [darkGreyBgColor]="true"
               [isButtonMedium]="true"
@@ -51,7 +51,7 @@
             <icon-button 
               id="clear-item-button"
               icon="clear" 
-              [title]="tl('general.' + (isMemberTypePickItem() ? 'clearInitialMemberItemTooltip' : 'clearMemberItemTooltip'))" 
+              [title]="clearItemButtonTooltip" 
               [disabled]="isAssemblyNameHasError"
               (onButton)="onClearMemberItem()" 
               iconColor="#0063A3">
@@ -65,8 +65,8 @@
               id="item"
               [textInput]="itemLogic"
               [includeMagicLabel]="true"
-              [label]="tl('general.' + (isMemberTypePickItem() ? 'defaultItemLabel' : 'itemLabel'))"
-              [placeHolder]="tl('general.itemPlaceholder')"
+              [label]="itemLabelText"
+              [placeHolder]="tl('member.itemPlaceholder')"
               [title]="toolTipItem"
               [isBubbleErrorToolTip]="true"
               [isCssMedium]="true"
@@ -85,8 +85,8 @@
             [textInput]="itemDescriptionLogic"
             [includeMagicLabel]="true"
             [alwaysShowLabel]="true"
-            [label]="itemDescriptionLabel"
-            [placeHolder]="getItemDescriptionPlaceholder()"
+            [label]="itemDescriptionLabelText"
+            [placeHolder]="itemDescriptionPlaceholder"
             [maxLength]="itemDescriptionMax + 1"
             [title]="toolTipItemDescription"
             [isBubbleErrorToolTip]="true"
@@ -97,9 +97,7 @@
           </text-input>
         </div>
       </div>
-
-      @if (isMemberTypePickList())
-      {
+      @if (isMemberTypePickList) {
         <div class="row ml-1 mr-1 mt-2">
           <div class="col container" [style.height]="'480px'" style="overflow:auto;">
             <twineworkspace-table
@@ -125,17 +123,10 @@
             ></twineworkspace-table>
           </div>
         </div>
-        @if (pickListErrorText)
-        {
-        <div class="row ml-1 mr-1 mt-2">
-          <div class="col picklist-warning-label">{{pickListErrorText}}</div>
-        </div>
-        }
       }
-      @if (isMemberTypeLookup())
-      {
+      @if (isMemberTypeLookup) {
         <div class="row mt-2">
-          <div class="col">
+          <div class="col container" [style.height]="'480px'" style="overflow:auto;">
             <div class="container">
               <twineworkspace-item-lookup-table
                 [costLibraryId]="library.id"
@@ -148,9 +139,14 @@
           </div>
         </div>
       }
+      @if (isMemberTypePickList || isMemberTypeLookup) {
+        <div class="row ml-1 mr-1 mt-2">
+          <div class="col member-type-warning-label">{{memberItemsUnitErrorText}}</div>
+        </div>
+      }
     </twn-tab>
     
-    <twn-tab id="{{ id }}-tab2" [tabTitle]="tl('formulaTab')">
+    <twn-tab id="{{ assemblyMember.id }}-tab2" [tabTitle]="tl('formulaTab')">
       <twineworkspace-edit-formula-definition
         [id]="assemblyMember.id+'@editMember'"
         [formulaDefinition]="assemblyMember.formulaDefinition"
@@ -164,7 +160,7 @@
       ></twineworkspace-edit-formula-definition>
     </twn-tab>
 
-    <twn-tab id="{{ id }}-tab3" [tabTitle]="tl('formulaTestTab')">
+    <twn-tab id="{{ assemblyMember.id }}-tab3" [tabTitle]="tl('formulaTestTab')">
       <div class="container">
         <twineworkspace-assemblies-formula-calculator
           [unitByCodeRepository]="unitByCodeRepository"
@@ -186,9 +182,8 @@
     <twineworkspace-add-estimate-item
       #changeMemberBrowser
       [id]="'add-item-estimate'"
-      [attributeWbsTypeIds]="attributeWbsTypeIds"
-      [singleSelectFromItemsOnly]="true"
-      [singleSelectOnlyTitle]="chooseItemDialogLabel"
+      [singleSelectData]="browserSingleSelectData"
+      [noBrowseForAssemblies]="true"      
       [libraryId]="library.id"
       (okClicked)="closeChangeMemberBrowserPopup($event, true)"
       (cancelClicked)="closeChangeMemberBrowserPopup($event, false)"
@@ -207,9 +202,8 @@
     <twineworkspace-add-estimate-item
       #addPickListMember
       [id]="'add-pick-item'"
-      [attributeWbsTypeIds]="attributeWbsTypeIds"      
-      [singleSelectFromItemsOnly]="true"
-      [singleSelectOnlyTitle]="choosePickListDialogLabel"
+      [singleSelectData]="browserSingleSelectData"
+      [noBrowseForAssemblies]="true"         
       [libraryId]="library.id"
       (okClicked)="closeAddPickListMemberBrowserPopup($event, true)"
       (cancelClicked)="closeAddPickListMemberBrowserPopup($event, false)"

@@ -81,7 +81,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(EstimateActions.loadAndSelectEstimateSuccess, EstimateActions.createEstimateSuccess),
       mergeMap(() => [
-        LayersActions.initializeEstimateTree(),
+        LayersActions.loadLayerNodes(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         SchedulesActions.deleteAllSchedules(),
       ])
@@ -118,7 +118,7 @@ export class OrchestrationEffects {
         // Update the last opened timestamp for newly created estimates
         this.estimateLastOpenedService.updateEstimateLastOpened(estimate.id);
         return [
-          LayersActions.initializeEstimateTree(),
+          LayersActions.loadLayerNodes(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           ProjectsActions.selectProject(estimate.projectId),
           SchedulesActions.deleteAllSchedules(),

@@ -173,8 +173,9 @@ export class CanvasSettingsComponent {
     return this.canvasSettingsForm.controls.adderValue;
   }
 
-  setIsShowOutlineToggled(event) {
-    if (event.value) {
+  setIsShowOutlineToggled(event: { value?: boolean }) {
+    const isEnabled = event.value;
+    if (isEnabled) {
       this.canvasSettingsForm.controls.strokeWidth.enable({ emitEvent: false });
     } else {
       this.canvasSettingsForm.controls.strokeWidth.disable({ emitEvent: false });
@@ -182,7 +183,7 @@ export class CanvasSettingsComponent {
 
     const canvasSettings: CanvasSettings = {
       ...this.sharedUserCompanySettingsFacade.canvasSettings(),
-      showOutline: event.value,
+      showOutline: isEnabled,
     };
 
     this.updateUserSettings('canvasSettings', canvasSettings);

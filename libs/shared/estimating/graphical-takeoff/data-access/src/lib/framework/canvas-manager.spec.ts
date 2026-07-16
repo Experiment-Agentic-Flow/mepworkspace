@@ -220,6 +220,9 @@ describe('CanvasManager', () => {
       get areAnnotationsHidden() {
         return signal(false);
       },
+      get isPointTextHidden() {
+        return signal(false);
+      },
       get takeoffInProgress() {
         return signal(undefined);
       },
@@ -227,7 +230,13 @@ describe('CanvasManager', () => {
         return signal(undefined);
       },
       get pointText() {
-        return signal(false);
+        return signal('always' as 'always' | 'whenSelected' | 'never');
+      },
+      get segmentLength() {
+        return signal('whenSelected' as 'always' | 'whenSelected' | 'never');
+      },
+      get verticalLength() {
+        return signal('always' as 'always' | 'whenSelected' | 'never');
       },
       isInitializedCanvasManager,
     });
@@ -489,15 +498,6 @@ describe('CanvasManager', () => {
       expect(PolarUtils.polarMode).toEqual(true);
     });
 
-    it('should set point text', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockReturnValue(false);
-
-      TestBed.inject(CanvasManager);
-
-      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
-      expect(Config.showPointText).toEqual(false);
-    });
-
     it('should bind object decorations when objects are available', async () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockImplementation(() => [...objects]);
@@ -510,6 +510,28 @@ describe('CanvasManager', () => {
       await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(objects, scale);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should reselect the active selection group after binding decorations when a group is selected', async () => {
+      (ActiveCanvas.canvas.getObjects as jest.Mock).mockImplementation(() => [{ id: 'someObjectId' }]);
+      ActiveCanvas.activeSelectionGroupId = 'groupId';
+
+      TestBed.inject(CanvasManager);
+
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(utilities.selectObjectsByGroup).toHaveBeenCalledWith('groupId');
+
+      ActiveCanvas.activeSelectionGroupId = null;
+    });
+
+    it('should not reselect a group when there is no active selection group', async () => {
+      (ActiveCanvas.canvas.getObjects as jest.Mock).mockImplementation(() => [{ id: 'someObjectId' }]);
+      ActiveCanvas.activeSelectionGroupId = null;
+
+      TestBed.inject(CanvasManager);
+
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(utilities.selectObjectsByGroup).not.toHaveBeenCalled();
     });
 
     it('should enable drawing mode on foreground canvas for pen and freehand highlighter', async () => {
@@ -675,7 +697,7 @@ describe('CanvasManager', () => {
         perimeterText: 'Perimetru',
         polarCountEnabled: false,
         showVerticalLengths: 'whenSelected',
-        showHorizontalLengths: 'never',
+        showSegmentLengths: 'never',
         snapAngles: [0, 90, 180, 270],
         stickyNoteText: 'Nota',
       });
@@ -688,8 +710,6 @@ describe('CanvasManager', () => {
       expect(Config.MAX_ZOOM_LEVEL).toBe(22);
       expect(Config.perimeter).toBe('Perimetru');
       expect(PolarUtils.polarCountEnabled).toBeFalse();
-      expect(decoration.showVerticalLengths).toBe('whenSelected');
-      expect(decoration.showHorizontalLengths).toBe('never');
       expect(Config.snapAngles).toEqual([0, 90, 180, 270]);
       expect(ActiveCanvas.stickyNoteText).toBe('Nota');
     });
@@ -1650,8 +1670,6 @@ describe('CanvasManager', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.drawSearchResults(resultsToDraw);
 
-        const options = { actionType: ActionType.createGroup };
-
         resultsToDraw.matches.forEach((result) => {
           const options: Partial<FabricAutoCountTakeoffAnnotation> = {
             baseFill: 'red',
@@ -1679,7 +1697,7 @@ describe('CanvasManager', () => {
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(expect.anything(), options);
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
 
       it('should set the sourceName on the shape from the results to draw', () => {
@@ -1801,6 +1819,32 @@ describe('CanvasManager', () => {
         const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0] as FabricAutoCountTakeoffAnnotation;
 
         expect(addedCircle.workspaceId).toEqual('workspaceId');
+      });
+    });
+
+    describe('drawAndSaveSearchResults', () => {
+      beforeEach(() => {
+        fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
+        (objectFactory.buildCircle as jest.Mock).mockReturnValue(fabricCircle);
+
+        jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({ workspaceId: '' });
+      });
+
+      it('should draw and save search results when there are matches', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        canvasManager.drawAndSaveSearchResults(resultsToDraw);
+
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(
+          expect.anything(),
+          { actionType: ActionType.createGroup }
+        );
+      });
+
+      it('should not save if there are no matches to draw', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        canvasManager.drawAndSaveSearchResults({ ...resultsToDraw, matches: [] });
+
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
     });
 
