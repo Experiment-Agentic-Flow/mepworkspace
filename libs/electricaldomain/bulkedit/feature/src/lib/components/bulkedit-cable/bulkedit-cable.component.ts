@@ -3,7 +3,7 @@ import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit,
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { CableEuroClassification, CableSizeOptions, ComplianceRule, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableSizeOptions, ComplianceRule, Cpc, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
@@ -1294,11 +1294,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       localChanges['euroClassificationDisplayValue'] = newData.euroClassification.displayValue;
     }
 
+    if ('cpc' in newData && newData.cpc && newData.cpc.displayableCpc) {
+      localChanges['cpcDisplayName'] = newData.cpc.displayableCpc;
+    }
+
     // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
       this.bulkEditFacade.updateBulkCableRow(cableId, localChanges);
-    }
-
+    }    
+    
     const patch: ViewCablePatch = {};
     
     const fieldsToAvoidForBatchUpdate = ['name', 'description'];
@@ -1327,8 +1331,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       patch.connectionType = newData.connectionType;
     }
 
-    if ('cpc' in newData) {
-      patch.cpc = newData.cpc;
+    if ('cpc' in newData && newData.cpc) {
+      patch.cpc = newData.cpc.cpc as Cpc | null;
     }
 
     // IMPORTANT: process cableLength before designAllowance so the spread
@@ -1815,7 +1819,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
   private resolveCableNeutralDisplayText(rowData: any): string {
     if (!rowData?.cableNeutralSettingAvailable) return '';
-
     return rowData.cableNeutralSettingDisplay ?? '';
   }
 

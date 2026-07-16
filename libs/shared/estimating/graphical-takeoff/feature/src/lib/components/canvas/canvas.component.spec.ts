@@ -79,7 +79,6 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     stateService = MockService(StateService, {
-      showPointText$: EMPTY,
       polarSettings$: of(polarSettings),
     });
     spyOnAllFunctions(stateService);
@@ -192,84 +191,6 @@ describe('CanvasComponent', () => {
       expect(options.stickyNoteText).toBe('sharedGraphicalTakeoffFeature.canvas.stickyNoteText');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('');
-    }));
-
-    it('should init with showHorizontalLengths "whenSelected" from user settings', fakeAsync(() => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
-        signal({
-          showSegmentLength: SegmentLengths.showWhenSelected,
-        } as CanvasSettings)
-      );
-
-      createComponent();
-      tick();
-
-      expect(canvasManager.init).toHaveBeenCalled();
-      const options = (canvasManager.init as jest.Mock).mock.calls[
-        (canvasManager.init as jest.Mock).mock.calls.length - 1
-      ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.showHorizontalLengths).toBe('whenSelected');
-    }));
-
-    it('should init with showHorizontalLengths "never" from user settings', fakeAsync(() => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
-        signal({
-          showSegmentLength: SegmentLengths.showNever,
-        } as CanvasSettings)
-      );
-
-      createComponent();
-      tick();
-
-      expect(canvasManager.init).toHaveBeenCalled();
-      const options = (canvasManager.init as jest.Mock).mock.calls[
-        (canvasManager.init as jest.Mock).mock.calls.length - 1
-      ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.showHorizontalLengths).toBe('never');
-    }));
-
-    it('should init with showVerticalLengths "always" from user settings', fakeAsync(() => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
-        signal({
-          showVerticalLength: VerticalLengths.showAlways,
-        } as CanvasSettings)
-      );
-
-      createComponent();
-      tick();
-
-      expect(canvasManager.init).toHaveBeenCalled();
-      const options = (canvasManager.init as jest.Mock).mock.calls[
-        (canvasManager.init as jest.Mock).mock.calls.length - 1
-      ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.showVerticalLengths).toBe('always');
-    }));
-
-    it('should init with showVerticalLengths "whenSelected" from user settings', fakeAsync(() => {
-      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
-        signal({
-          showVerticalLength: VerticalLengths.showWhenSelected,
-        } as CanvasSettings)
-      );
-
-      createComponent();
-      tick();
-
-      expect(canvasManager.init).toHaveBeenCalled();
-      const options = (canvasManager.init as jest.Mock).mock.calls[
-        (canvasManager.init as jest.Mock).mock.calls.length - 1
-      ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.showVerticalLengths).toBe('whenSelected');
-    }));
-
-    it('should get showPointText from stateService and set value to options object', fakeAsync(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showPointText$ = of(PointTexts.showAlways);
-
-      createComponent().ngOnInit();
-      tick();
-      fixture.detectChanges();
-      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(true);
     }));
 
     describe('takeoff in progress', () => {

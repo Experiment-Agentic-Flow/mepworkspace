@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditFilterProviderService } from './bulkedit-filter-provider-service';
 import { BulkEditFacade } from '../..';
-import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
+import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
 
 describe('BulkEditFilterProviderService', () => {
   let service: BulkEditFilterProviderService;
@@ -12,6 +12,8 @@ describe('BulkEditFilterProviderService', () => {
   let queryParamsSubject: Subject<any>;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     mockWebViewService = {
       postMessage: jest.fn(),
       webViewMessage: new Subject(),
@@ -50,39 +52,46 @@ describe('BulkEditFilterProviderService', () => {
   });
 
   describe('constructor', () => {
-    it('should set waitForFilter to true and subscribe to filter provider if query param is true', () => {
-      const subscribeToFilterProviderSpy = jest.spyOn(service, 'subscribeToFilterProvider');
+    it('should set shouldWaitForFilter to true when waitForFilter query param is true', () => {
       queryParamsSubject.next({ waitForFilter: 'true' });
-
-      expect(service['waitForFilter']).toBe(true);
-      expect(mockBulkEditFacade.waitForFilter).toHaveBeenCalled();
-      expect(subscribeToFilterProviderSpy).toHaveBeenCalled();
+      expect(service.shouldWaitForFilter).toBe(true);
     });
 
-    it('should not set waitForFilter or subscribe if query param is not true', () => {
+    it('should set shouldWaitForFilter to false when waitForFilter query param is not true', () => {
+      queryParamsSubject.next({ waitForFilter: 'false' });
+      expect(service.shouldWaitForFilter).toBe(false);
+    });
+
+    it('should not call waitForFilter or subscribeToFilterProvider when query params change', () => {
       const subscribeToFilterProviderSpy = jest.spyOn(service, 'subscribeToFilterProvider');
       queryParamsSubject.next({ waitForFilter: 'false' });
 
-      expect(service['waitForFilter']).toBe(false);
+      expect(service.shouldWaitForFilter).toBe(false);
       expect(mockBulkEditFacade.waitForFilter).not.toHaveBeenCalled();
       expect(subscribeToFilterProviderSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('requestFilter', () => {
-    it('should send a getfilter message if waitForFilter is true', () => {
-      service['waitForFilter'] = true;
+    it('should reset state, dispatch waitForFilter, subscribe and post message when shouldWaitForFilter is true', () => {
+      service.shouldWaitForFilter = true;
+      const filterBehaviorSubjectSpy = jest.spyOn(service['filterBehaviorSubject'], 'next');
+      const subscribeToFilterProviderSpy = jest.spyOn(service, 'subscribeToFilterProvider');
+
       service.requestFilter('test-discriminator');
 
+      expect(filterBehaviorSubjectSpy).toHaveBeenCalledWith(undefined);
       expect(mockBulkEditFacade.waitForFilter).toHaveBeenCalled();
+      expect(subscribeToFilterProviderSpy).toHaveBeenCalled();
       expect(mockWebViewService.postMessage).toHaveBeenCalledWith({
         type: 'getfilter',
         data: 'test-discriminator',
       });
     });
 
-    it('should not send a message if waitForFilter is false', () => {
-      service['waitForFilter'] = false;
+    it('should do nothing when shouldWaitForFilter is false', () => {
+      service.shouldWaitForFilter = false;
+
       service.requestFilter('test-discriminator');
 
       expect(mockBulkEditFacade.waitForFilter).not.toHaveBeenCalled();
@@ -91,10 +100,10 @@ describe('BulkEditFilterProviderService', () => {
   });
 
   describe('subscribeToFilterProvider', () => {
-    it('should subscribe to webViewMessage and handle providefilter messages', () => {
+    it('should call waitForFilterCompleted and emit filter data when providefilter message is received', () => {
+      service.shouldWaitForFilter = true;
       const filterData = { key: 'value' };
       const filterBehaviorSubjectSpy = jest.spyOn(service['filterBehaviorSubject'], 'next');
-      service['waitForFilter'] = true;
 
       service.subscribeToFilterProvider();
       (mockWebViewService.webViewMessage as Subject<any>).next({
@@ -107,8 +116,8 @@ describe('BulkEditFilterProviderService', () => {
     });
 
     it('should ignore messages that are not of type providefilter', () => {
+      service.shouldWaitForFilter = true;
       const filterBehaviorSubjectSpy = jest.spyOn(service['filterBehaviorSubject'], 'next');
-      service['waitForFilter'] = true;
 
       service.subscribeToFilterProvider();
       (mockWebViewService.webViewMessage as Subject<any>).next({
@@ -120,9 +129,9 @@ describe('BulkEditFilterProviderService', () => {
       expect(filterBehaviorSubjectSpy).not.toHaveBeenCalled();
     });
 
-    it('should not subscribe if waitForFilter is false', () => {
+    it('should not subscribe to webViewMessage when shouldWaitForFilter is false', () => {
+      service.shouldWaitForFilter = false;
       const webViewMessageSpy = jest.spyOn(mockWebViewService.webViewMessage, 'subscribe');
-      service['waitForFilter'] = false;
 
       service.subscribeToFilterProvider();
 

@@ -22,7 +22,14 @@
       "howMany": "Wie viele",
       "howOften": "Wie oft",
       "quantity": "Menge",
-      "price": "Preis"
+      "price": "Preis",
+      "labor": "Labor (hrs)",
+      "lengthAddition": "Wire Allowance (ft)",
+      "runsToFill": "# Runs to Fill",
+      "lengthMultiplier": "# conductors",
+      "parallelRuns": "Parallel Runs",
+      "count": "Count",
+      "length": "Length"
     },
     "gridColumnTooltips": {
       "base": "Auf welcher Mengenermittlung (Länge oder Anzahl) basiert die Berechnung der „Menge“ für jeden Artikel",
@@ -61,10 +68,13 @@
     "wiringTitle": "Verkabelung",
     "back": "Zurück",
     "count": "Anzahl",
+    "conduitLength": "Conduit Length",
     "length": "Länge",
     "countPlaceholder": "Anzahl eingeben",
     "lengthPlaceholder": "Länge eingeben",
     "runsToFill": "Anzahl der Läufe zum Füllen",
+    "lengthMultiplier": "Number of conductors",
+    "lengthAddition": "Wire makeup length",
     "add": "Hinzufügen",
     "addFromLibrary": "Aus Bibliothek hinzufügen"
   },

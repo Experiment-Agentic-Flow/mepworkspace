@@ -16,9 +16,9 @@ import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-stru
   standalone: false
 })
 export class EstimateWbsItemContainerComponent implements OnInit {
-
   @Input() leafWbsHierarchyId: string;
   @Input() wbsItems: BrowserListWbsItem[];
+  @Input() disabled = false;
   @Output() wbsItemClicked = new EventEmitter<BrowserListWbsItem>();
   @Output() wbsItemDoubleClicked = new EventEmitter<BrowserListWbsItem>();
 
@@ -28,11 +28,14 @@ export class EstimateWbsItemContainerComponent implements OnInit {
   }
 
   wbsItemChildClicked(child: BrowserListWbsItem) {
-    this.wbsItemClicked.emit(child);
+    if (!this.disabled) {
+      this.wbsItemClicked.emit(child);
+    }
   }
 
   wbsItemChildDoubleClicked(child: BrowserListWbsItem) {
-    this.wbsItemDoubleClicked.emit(child);
+    if (!this.disabled) {
+      this.wbsItemDoubleClicked.emit(child);
+    }
   }
-
 }

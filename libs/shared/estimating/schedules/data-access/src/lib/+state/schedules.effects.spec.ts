@@ -31,6 +31,7 @@ import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimati
 import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { AutocountEvents } from '@hcworkspace/shared/estimating/autocount/api';
 import * as SchedulesActions from './schedules.actions';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SchedulesEffects', () => {
   const initialState = {
@@ -102,6 +103,7 @@ describe('SchedulesEffects', () => {
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: SchedulesFacade, useValue: schedulesFacade },
+        { provide: SharedGraphicalTakeoffApi, useValue: MockService(SharedGraphicalTakeoffApi, { selectionRectangleComplete: jest.fn() }) },
       ],
     });
   });
@@ -289,6 +291,63 @@ describe('SchedulesEffects', () => {
           drawingId: 'Test_1234',
           description: 'AI Generated List',
           listId: 'list-5678',
+        }),
+        expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
+      ]);
+    });
+
+    it(`should start hub, handle "onCreateAiDesignationsAndContentListSuccess" event, dispatch only createAiDesignationsSuccess when listId is null`, () => {
+      const userId = 'userId';
+      const estimateId = '1098765';
+
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'CreateAiDesignationsAndContentListSuccess') {
+            return of({
+              drawingId: 'Test_1234',
+              correlationId: 'corr-1234',
+              listId: null,
+              description: 'AI Generated List',
+              hasChildren: false,
+              isSeeded: false,
+              orderKey: 1,
+              entityId: 'est-123',
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: '@ngrx/signalr/startHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+      });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.createAiDesignationsSuccess({
+          drawingId: 'Test_1234',
+          description: 'AI Generated List',
+          listId: null,
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
@@ -953,6 +1012,28 @@ describe('SchedulesEffects', () => {
         scheduleId: 'schedule-123',
         drawingId: 'Test_1234',
       }));
+    });
+
+    it('should call selectionRectangleComplete on the facade with the resolved listName and current schedule id', () => {
+      // Arrange
+      const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
+      });
+      const response = ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
+        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+      });
+      actions$ = of(action, response);
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      subject.getAiDesignationsReturned$.subscribe();
+
+      // Assert
+      expect(sharedGraphicalTakeoffApi.selectionRectangleComplete).toHaveBeenCalledWith('Schedule 1', 'schedule-123');
     });
 
     it('should emit getAiDesignationsSuccess with timestamp when list exists in content lists', () => {

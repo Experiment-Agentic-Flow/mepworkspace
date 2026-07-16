@@ -189,6 +189,7 @@
               [bordered]="true"
               [size]="'md'"
               [customLabel]="t('projectType')"
+              [emptyOptionLabel]="t('projectTypePlaceholder')"
               [options]="projectTypeOptions()"
             ></fabui-modus-wc-select>
           </div>
@@ -219,6 +220,7 @@
             <fabui-modus-wc-autocomplete
               formControlName="generalContractor"
               [customLabel]="t('generalContractor')"
+              [placeholder]="t('generalContractorPlaceholder')"
               [searchFn]="searchGeneralContractors"
               [createFn]="createGeneralContractor"
               [size]="'md'"

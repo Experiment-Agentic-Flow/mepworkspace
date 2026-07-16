@@ -71,12 +71,18 @@
 
 </div>
 <twineworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
-  [class]="['h-100', 'p-4']" [style]="{ width: '1000px', left: 'calc(50% - 500px)' }" #estimateAddItemPopup
+  [class]="['h-100', 'p-4']" [style]="{ width: '70%', left: '15%' }" #estimateAddItemPopup
   [modalDialog]="false" [closeClickOutside]="true" [closeOnEsc]="true">
   @if (showAddItemScreen) {
-    <twineworkspace-add-estimate-item [id]="'add-item-estimate'" [hideTakeoffSection]="true"
-      (okClicked)="hideAddItemPopup($event, true)" (cancelClicked)="hideAddItemPopup($event, false)" #estimateAddItem>
-    </twineworkspace-add-estimate-item>
+    <twineworkspace-add-estimate-item 
+      #estimateAddItem
+      [id]="'add-item-estimate'" 
+      [estimateId]="estimateId"
+      [singleSelectData]="browserSingleSelectData"
+      [noBrowseForAssemblies]="true"      
+      (okClicked)="hideAddItemPopup($event, true)" 
+      (cancelClicked)="hideAddItemPopup($event, false)" 
+    ></twineworkspace-add-estimate-item>
   }
 </twineworkspace-bs-component-modal>
 }

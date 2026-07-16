@@ -298,16 +298,6 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
-  describe('getAssemblyNumberOfRuns', () => {
-    it('should return the assembly number of runs', () => {
-      featureState.numberOfRuns = 4;
-
-      const result = AssemblyTakeoffSelectors.getAssemblyNumberOfRuns(storeState);
-
-      expect(result).toEqual(4);
-    });
-  });
-
   describe('getSpecializedAssemblyDescription', () => {
     it('should return the specialized assembly description', () => {
       featureState.specializedAssemblyDescription = 'My specialized description';
@@ -432,76 +422,37 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
-  describe('getSelectedStageHeaderKey', () => {
-    it('should return the selected stage header key', () => {
-      featureState.selectedStageHeaderKey = 'header-key-1';
-
-      const result = AssemblyTakeoffSelectors.getSelectedStageHeaderKey(storeState);
-
-      expect(result).toEqual('header-key-1');
-    });
-
-    it('should return undefined when no stage header key is selected', () => {
-      featureState.selectedStageHeaderKey = undefined;
-
-      const result = AssemblyTakeoffSelectors.getSelectedStageHeaderKey(storeState);
-
-      expect(result).toBeUndefined();
-    });
-  });
-
   describe('getSelectedStageHeader', () => {
-    it('should return undefined when selectedStageHeaderKey is undefined', () => {
+    it('should return undefined when selectedStageHeader is undefined', () => {
       featureState.stageHeaders = {};
-      featureState.selectedStageHeaderKey = undefined;
+      featureState.selectedStageHeader = undefined;
 
       const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
 
       expect(result).toBeUndefined();
     });
 
-    it('should return the matching stage header when selectedStageHeaderKey is set', () => {
+    it('should return the matching stage header when selectedStageHeader is set', () => {
       const header = {
         headerKey: 'key-1',
         assemblyHeaderId: 'assembly-1',
         description: 'Test header',
         count: 2,
         length: 5,
-        runsToFill: 1,
+        numberOfRuns: 1,
         category: AssemblyCategory.SpecializedAccessories,
         assemblyType: AssemblyType.LengthAndCount,
         totalPrice: 100,
         totalLabor: 50,
         isEditing: false,
+        metadata: {
+          createdDate: new Date(),
+        },
       };
       featureState.stageHeaders = {
         [AssemblyCategory.SpecializedAccessories]: [header as any],
       };
-      featureState.selectedStageHeaderKey = 'key-1';
-
-      const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
-
-      expect(result).toEqual(header);
-    });
-
-    it('should return undefined when no header matches selectedStageHeaderKey', () => {
-      featureState.stageHeaders = {
-        [AssemblyCategory.SpecializedAccessories]: [{ headerKey: 'other-key' } as any],
-      };
-      featureState.selectedStageHeaderKey = 'non-existent-key';
-
-      const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should search across multiple categories to find the matching header', () => {
-      const header = { headerKey: 'key-wiring', category: AssemblyCategory.SpecializedWiring } as any;
-      featureState.stageHeaders = {
-        [AssemblyCategory.SpecializedAccessories]: [{ headerKey: 'key-acc' } as any],
-        [AssemblyCategory.SpecializedWiring]: [header],
-      };
-      featureState.selectedStageHeaderKey = 'key-wiring';
+      featureState.selectedStageHeader = header as any;
 
       const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
 
@@ -529,6 +480,42 @@ describe('Assembly Takeoff Selectors', () => {
       const result = AssemblyTakeoffSelectors.getSelectedStageItem(storeState);
 
       expect(result).toEqual(item);
+    });
+  });
+
+  describe('isBaseAssemblyCreated', () => {
+    it('should return false when no base assembly stage headers exist', () => {
+      featureState.stageHeaders = {};
+
+      const result = AssemblyTakeoffSelectors.isBaseAssemblyCreated(storeState);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when base assembly stage headers exist', () => {
+      const header = {
+        headerKey: 'key-1',
+        assemblyHeaderId: 'assembly-1',
+        description: 'Test header',
+        count: 2,
+        length: 5,
+        numberOfRuns: 1,
+        category: AssemblyCategory.SpecializedBase,
+        assemblyType: AssemblyType.LengthAndCount,
+        totalPrice: 100,
+        totalLabor: 50,
+        isEditing: false,
+        metadata: {
+          createdDate: new Date(),
+        },
+      };
+      featureState.stageHeaders = {
+        [AssemblyCategory.SpecializedBase]: [header as any],
+      };
+
+      const result = AssemblyTakeoffSelectors.isBaseAssemblyCreated(storeState);
+
+      expect(result).toBe(true);
     });
   });
 });

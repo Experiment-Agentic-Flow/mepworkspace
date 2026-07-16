@@ -15,11 +15,6 @@ export const assemblyLengthChanged = createAction(
   props<{ length: number }>()
 );
 
-export const assemblyParallelRunsChanged = createAction(
-  '[Assembly Takeoff] Assembly Parallel Runs Changed',
-  props<{ parallelRuns: number }>()
-);
-
 export const assemblySelected = createAction(
   '[Assembly Takeoff] Assembly Selected',
   props<{
@@ -66,19 +61,22 @@ export const specializedStageItemDetailsLoadFailure = createAction(
   '[Assembly Takeoff] Specialized Stage Item Details Load Failure'
 );
 
-export const stageCountChanged = createAction('[Assembly Takeoff] Stage Count Changed', props<{ count: number }>());
-
-export const stageLengthChanged = createAction('[Assembly Takeoff] Stage Length Changed', props<{ length: number }>());
-
 export const numberOfRunsChanged = createAction(
   '[Assembly Takeoff] Number Of Runs Changed',
   props<{ numberOfRuns: number }>()
 );
 
-export const stageItemAddedToPreview = createAction(
-  '[Assembly Takeoff] Stage Item Added To Preview',
-  props<{ itemId: string; totalPrice?: number; totalLabor?: number }>()
+export const lengthMultiplierChanged = createAction(
+  '[Assembly Takeoff] Length Multiplier Changed',
+  props<{ lengthMultiplier: number }>()
 );
+
+export const lengthAdditionChanged = createAction(
+  '[Assembly Takeoff] Length Addition Changed',
+  props<{ lengthAddition: number }>()
+);
+
+export const stageItemAddedToPreview = createAction('[Assembly Takeoff] Stage Item Added To Preview');
 
 export const stagePriceAndLaborCalculated = createAction(
   '[Assembly Takeoff] Stage Price And Labor Calculated',

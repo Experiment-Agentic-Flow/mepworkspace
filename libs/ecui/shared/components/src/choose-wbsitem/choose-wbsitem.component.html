@@ -49,13 +49,12 @@
             [disabled]="searchClearButtonDisabled"
             [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
           </icon-button>
-
           <icon-button class="col-auto" [isSvgIcon]="true" icon="matchcase.svg" id="matchcase"
-            [title]="tl('search.matchCase')" (onButton)="searchState.onSearchMatchCaseClicked()" iconColor="#0063A3" [pressed]="searchState.matchCase"
+            [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" [pressed]="searchState.matchCase"
             pressedColor="#0063A3">
           </icon-button>
           <icon-button class="col-auto" [isSvgIcon]="true" icon="matchwholeword.svg" id="matchwholeword"
-            [title]="tl('search.matchWholeWord')" (onButton)="searchState.onSearchMatchWholeWordClicked()" iconColor="#0063A3"
+            [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
             [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
           </icon-button>
         </div>
@@ -106,11 +105,11 @@
       <div class="row">
         <div class="col-auto p-2" style="height:48px;">
           <secondary-button id="choosewbsitem-cancel" text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}"
-          isButtonMedium="true" height="2.5em" (onButton)="onCancelDialog()"></secondary-button>
+          [isButtonMedium]="true" height="2.5em" (onButton)="onCancelDialog()"></secondary-button>
         </div>
         <div class="col-auto p-2" style="height:48px;">
           <primary-button id="choosewbsitem-confirm'" text="{{tl('ok')}}" title="{{tl('ok')}}"
-          isButtonMedium="true" height="2.5em" (onButton)="onConfirmDialog()"></primary-button>
+          [isButtonMedium]="true" height="2.5em" (onButton)="onConfirmDialog()"></primary-button>
         </div>
       </div>
     </div>

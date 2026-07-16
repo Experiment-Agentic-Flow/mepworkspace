@@ -50,6 +50,18 @@ export interface IEstimate {
 }
 
 /**
+ * Request body sent to POST /estimatedata/estimate.
+ * Mirrors CreateMEPEstimateDto from the ECUI state layer (EstimateService.add).
+ */
+export interface IAddEstimateRequest {
+  name: string;
+  estimatorName: string;
+  laborUnits?: string;
+  contentLanguage?: string;
+  customPayload?: string;
+}
+
+/**
  * API client for the Estimates resource.
  *
  * Endpoint map (all relative to `platformServicesApiBaseUrl`):
@@ -123,6 +135,24 @@ export class Estimates {
     );
     await this.assertOk(response, `GET ${path}`);
     return (await response.json()) as IEstimate[];
+  }
+
+  /**
+   * Creates a new Estimate via POST /estimatedata/estimate.
+   *
+   * Mirrors EstimateService.add() from the ECUI state layer — uses the simple
+   * estimate endpoint, not the orchestrator.
+   *
+   * @param data - Minimal estimate request payload (name, estimatorName, optional customPayload).
+   * @returns The created estimate including the server-assigned `id`.
+   */
+  async addEstimate(data: IAddEstimateRequest): Promise<IEstimate> {
+    const response = await this.request.post(
+      `${this.apiBaseUrl}${this.estimatePath}`,
+      { headers: this.authHeaders, data }
+    );
+    await this.assertOk(response, `POST ${this.estimatePath}`);
+    return (await response.json()) as IEstimate;
   }
 
   /**
