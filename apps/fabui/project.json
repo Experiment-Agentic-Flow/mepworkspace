@@ -50,16 +50,6 @@
             "glob": "web3dTrimbimWorker.js",
             "input": "apps/fabui/public/assets",
             "output": "/assets"
-          },
-          {
-            "glob": "*.entry*.js",
-            "input": "node_modules/@trimble/fab-3d-viewer",
-            "output": "/assets/fab-3d-viewer"
-          },
-          {
-            "glob": "*.entry*.cjs",
-            "input": "node_modules/@trimble/fab-3d-viewer",
-            "output": "/assets/fab-3d-viewer"
           }
         ],
         "styles": ["apps/fabui/src/styles.scss"],
