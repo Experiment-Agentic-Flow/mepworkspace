@@ -567,7 +567,7 @@ async function downloadAndProcessConnectFiles(
       psetDefinitions,
       changeSetDetails,
       manualTakeoffData,
-    });
+    } as ConnectFileDataProcessingRequest);
 
     // Step 5: Persist results and reprocessing metadata
     const saved = await saveResultsAndMetadata(estimateId, processedData, currentChecksums, opfsService);
