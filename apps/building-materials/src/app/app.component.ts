@@ -124,7 +124,6 @@ export class AppComponent implements OnInit {
   }
 
   private setUserCard(picture: string, email: string, name: string): void {
-    console.log('setUserCard', picture, email, name);
     this.userCard.name = name;
     this.userCard.email = email;
     this.userCard.avatarSrc = picture.includes('default_profile') ? undefined : picture;
