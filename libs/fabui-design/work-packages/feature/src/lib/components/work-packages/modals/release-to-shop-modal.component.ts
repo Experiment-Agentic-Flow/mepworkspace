@@ -2,7 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { CommonModule } from '@angular/common';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { ShopStructureService, WorkPackage, WorkPackagesService } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  ShopStructureService,
+  WorkPackage,
+  WorkPackagesService,
+} from '@hcworkspace/fabui-design/work-packages/data-access';
 
 /** Per–work package preview of routing before confirming release */
 export interface ReleaseAssignmentPreviewRow {

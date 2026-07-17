@@ -226,10 +226,7 @@
             <!-- Workflow -->
             <td class="col-workflow">
               @if (showWorkflowStatus(wp)) {
-                <fabui-work-package-department-status
-                  [status]="wp.departmentStatus"
-                  [minimal]="true"
-                />
+                <fabui-work-package-department-status [status]="wp.departmentStatus" [minimal]="true" />
               } @else {
                 <span class="workflow-empty">—</span>
               }

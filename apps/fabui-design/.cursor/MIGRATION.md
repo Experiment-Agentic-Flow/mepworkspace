@@ -129,7 +129,6 @@ Quick reference file in `apps/fabui-design/.cursorrules` with:
    ```
 
 2. **Follow the Quick Start Checklist:**
-
    - [ ] Read Corsa Unified PRD (30 min)
    - [ ] Read FAB UI Architecture (20 min)
    - [ ] Read Angular Patterns (25 min)
@@ -145,13 +144,11 @@ Quick reference file in `apps/fabui-design/.cursorrules` with:
 ### For Existing Developers
 
 1. **Familiarize with new location:**
-
    - Rules are in `apps/fabui-design/.cursor/rules/`
    - Use `@rules` to reference them
    - No changes to actual patterns/standards
 
 2. **Review the README:**
-
    - New comprehensive guide
    - Checklists for quick reference
    - Architecture diagrams

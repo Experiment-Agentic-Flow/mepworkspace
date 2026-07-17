@@ -31,7 +31,13 @@ describe('AddCustomPropertyComponent', () => {
       .overrideComponent(AddCustomPropertyComponent, {
         set: {
           changeDetection: ChangeDetectionStrategy.Default,
-          imports: [CommonModule, ReactiveFormsModule, TranslocoModule, MockModule(DxSelectBoxModule), MockModule(DxTemplateModule)],
+          imports: [
+            CommonModule,
+            ReactiveFormsModule,
+            TranslocoModule,
+            MockModule(DxSelectBoxModule),
+            MockModule(DxTemplateModule),
+          ],
         },
       })
       .compileComponents();

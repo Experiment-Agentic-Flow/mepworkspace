@@ -16,11 +16,7 @@ describe('UsersFacade', () => {
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
-      providers: [
-        UsersFacade,
-        provideMockStore(),
-        provideMockActions(() => actions$)
-      ]
+      providers: [UsersFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
 
     facade = TestBed.inject(UsersFacade);
@@ -61,5 +57,4 @@ describe('UsersFacade', () => {
 
     expect(dispatchSpy).toHaveBeenCalledWith(UsersActions.getUsers());
   });
-
 });
