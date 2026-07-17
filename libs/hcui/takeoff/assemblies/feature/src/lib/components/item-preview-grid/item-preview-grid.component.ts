@@ -13,6 +13,8 @@ import {
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { featureScopeName } from '../../transloco.scope';
+import { CellPreparedEvent } from 'devextreme/ui/data_grid';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 
 @Component({
   selector: 'mep-item-preview-grid',
@@ -27,26 +29,28 @@ export class ItemPreviewGridComponent implements OnInit {
 
   dataSource = computed(() => {
     const items = this.assemblyFacade.previewAssemblyItems();
-    const baseLabel = this.assemblyFacade.specializedAssemblyDescription();
+    // Keep Base group header stable: use the original takeoff description (left panel source),
+    // not the live editable description from the input field.
+    const baseLabel = this.coreTakeoffApi.activeTakeoff()?.description || '';
     const accessoriesLabel = this.translocoService.translate(
       `${featureScopeName}.specializedTakeoffPanel.accessoriesTitle`
     );
     const wiringLabel = this.translocoService.translate(`${featureScopeName}.specializedTakeoffPanel.wiringTitle`);
 
     return items.map((item) => {
-      let stepLabel = '';
+      let groupHeaderLabel = '';
       switch (item.assemblyCategory) {
         case AssemblyCategory.SpecializedBase:
-          stepLabel = baseLabel;
+          groupHeaderLabel = baseLabel;
           break;
         case AssemblyCategory.SpecializedAccessories:
-          stepLabel = accessoriesLabel;
+          groupHeaderLabel = accessoriesLabel;
           break;
         case AssemblyCategory.SpecializedWiring:
-          stepLabel = wiringLabel;
+          groupHeaderLabel = wiringLabel;
           break;
         default:
-          stepLabel = item.itemDescription ?? '';
+          groupHeaderLabel = item.itemDescription ?? '';
           break;
       }
 
@@ -58,7 +62,7 @@ export class ItemPreviewGridComponent implements OnInit {
 
       return {
         ...item,
-        stepLabel,
+        groupHeaderLabel,
         categoryColor,
         stepOrder,
       };
@@ -68,7 +72,8 @@ export class ItemPreviewGridComponent implements OnInit {
   constructor(
     private gridConfig: ItemPreviewGridConfig,
     private translocoService: TranslocoService,
-    private assemblyFacade: AssemblyFacade
+    private assemblyFacade: AssemblyFacade,
+    private coreTakeoffApi: CoreTakeoffApi
   ) {}
 
   ngOnInit(): void {
@@ -88,9 +93,9 @@ export class ItemPreviewGridComponent implements OnInit {
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.showColumnHeaderTooltips = true;
     this.gridOptions.allowColumnReordering = false;
-    // Compute a numeric order marker per group using stepOrder.
-    // Since all rows in a group share the same stepOrder, min(stepOrder)
-    // is a stable key we can use for deterministic group sorting.
+    // DevExtreme natively sorts string groups alphabetically.
+    // To enforce our custom order (Base -> Accessories -> Wiring), we first calculate
+    // a hidden numeric aggregate ('stepOrder') for each group.
     this.gridOptions.summary = {
       groupItems: [
         {
@@ -100,24 +105,29 @@ export class ItemPreviewGridComponent implements OnInit {
         },
       ],
     };
-    // Keep grouping by stepLabel (so headers show text), but sort those groups
-    // by the numeric summary key above to enforce Base -> Accessories -> Wiring.
+
+    // Apply the hidden numeric aggregate to sort the 'groupHeaderLabel' groups.
     this.gridOptions.sortByGroupSummaryInfo = [
       {
         summaryItem: 'stepOrderMin',
-        groupColumn: 'stepLabel',
+        groupColumn: 'groupHeaderLabel',
         sortOrder: 'asc',
       },
     ];
-    this.gridOptions.onCellPrepared = (event: any) => {
-      if (event?.rowType !== 'data' || event?.column?.dataField !== 'itemDescription') {
+
+    // We use an intersection type (&) here because categoryColor is added dynamically
+    // to the row inside the computed dataSource, so it doesn't exist on the base model.
+    this.gridOptions.onCellPrepared = (
+      event: CellPreparedEvent<SpecializedPreviewAssemblyItem & { categoryColor: string }, any>
+    ) => {
+      if (event.rowType !== 'data' || event.column?.dataField !== 'itemDescription') {
         return;
       }
 
-      const cellElement = event.cellElement as HTMLElement;
+      const cellElement = event.cellElement;
       const color = event.data?.categoryColor;
 
-      if (color) {
+      if (color && cellElement) {
         cellElement.style.setProperty('--category-color', color);
       }
     };
