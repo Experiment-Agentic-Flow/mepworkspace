@@ -29,7 +29,7 @@ export class ItemPreviewGridConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.stepLabel,
+      this.columnDefinitions.groupHeaderLabel,
       this.columnDefinitions.description,
       this.columnDefinitions.size,
       this.columnDefinitions.count,

@@ -9,13 +9,16 @@ import { TranslocoService } from '@jsverse/transloco';
 export class ItemPreviewGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  stepLabel = createColumnOptions({
+  // This column is used exclusively to group the items into logical sections.
+  // It remains hidden as a standard column (visible: false) and only displays its text as the group header.
+  groupHeaderLabel = createColumnOptions({
+    alignment: 'center',
     allowEditing: false,
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
     allowGrouping: true,
-    dataField: 'stepLabel',
+    dataField: 'groupHeaderLabel',
     groupIndex: 0,
     visible: false,
   });
