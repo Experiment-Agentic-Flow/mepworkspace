@@ -10,8 +10,7 @@ describe('QuantityTakeoffDataAccessModule', () => {
 
   it('should create', () => {
     expect(QuantityTakeoffDataAccessModule).toBeDefined();
-    expect(
-      QuantityTakeoffDataAccessModule).toBeDefined();
+    expect(QuantityTakeoffDataAccessModule).toBeDefined();
   });
 
   afterAll(() => {

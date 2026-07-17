@@ -6,12 +6,12 @@
 .list-box {
   background-color: white;
   overflow: auto;
-  border:thin solid #DDDDDD;
+  border: thin solid #dddddd;
   border-radius: 3px;
   outline: none;
 }
 .list-box:focus {
-  border:thin solid #AAAAAA;
+  border: thin solid #aaaaaa;
   outline: none;
 }
 
@@ -20,25 +20,25 @@
   height: 28px;
   padding: 0px;
   overflow: hidden;
-  color: #464B52;
+  color: #464b52;
 }
 .myicon:hover {
-  background-color: #D0D0DF;
+  background-color: #d0d0df;
   border-radius: 3px;
 }
 .myicon:active {
-  background-color: #C0C0CF;
+  background-color: #c0c0cf;
   border-radius: 3px;
 }
 
 .scroll-bar::-webkit-scrollbar {
   width: 8px;
-  border-left: 1px solid #DDDDDD;
+  border-left: 1px solid #dddddd;
 }
 
 .scroll-bar::-webkit-scrollbar-thumb {
   border-radius: 4px;
-  color: #BBBBBB;
+  color: #bbbbbb;
   box-shadow: inset 0 0 0 8px;
 }
 
@@ -46,7 +46,7 @@
   margin-left: 2px;
   font-size: 12px;
   font-weight: 800;
-  color:#464B52;
+  color: #464b52;
 }
 
 .flip-horizontal {
@@ -92,17 +92,17 @@
 }
 */
 .list-row:hover {
-  background-color:#EEEEEE;
+  background-color: #eeeeee;
 }
 .list-row:active {
-  background-color:#DDDDDD;
+  background-color: #dddddd;
 }
 .list-row-selected {
   padding-left: 8px;
   padding-right: 8px;
   padding-top: 4px;
   padding-bottom: 4px;
-  background-color:#dcedf9;
+  background-color: #dcedf9;
   user-select: none;
   outline: none;
   /*border: 1px solid #BBBBBB;*/

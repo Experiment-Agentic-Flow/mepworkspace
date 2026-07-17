@@ -4,7 +4,7 @@
     <modus-wc-loader variant="ring" color="primary" size="lg" ariaLabel="Loading project"></modus-wc-loader>
     <p>Loading project...</p>
   </div>
-  
+
   <!-- Error State -->
   @if (error() && !loading()) {
     <div class="page-error">
@@ -14,554 +14,592 @@
       </modus-wc-button>
     </div>
   }
-  
+
   <!-- Main Content (always in DOM, controlled by visibility) -->
   @if (project(); as proj) {
-    <div class="content-container" 
-         [class.hidden]="loading() && !project()"
-         [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
-         [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
-         [class.no-scroll]="activeTab() === 'work-packages' || activeTab() === 'dashboard' || activeTab() === 'bom'"
-         [style.margin-right.px]="isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth)">
+    <div
+      class="content-container"
+      [class.hidden]="loading() && !project()"
+      [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
+      [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
+      [class.no-scroll]="activeTab() === 'work-packages' || activeTab() === 'dashboard' || activeTab() === 'bom'"
+      [style.margin-right.px]="
+        isMobileViewport() ? 0 : toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth
+      "
+    >
       <!-- Content Wrapper (Left Column) -->
-      <div class="content-wrapper" [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard' || activeTab() === 'bom'">
-
-      <!-- Fixed Header Container -->
-      <div class="fixed-header-container" [class.compact-tab-content]="activeTab() === 'work-packages' || activeTab() === 'bom'">
-      <!-- Page Header with Integrated Breadcrumb -->
-      <div class="page-header">
-        <div class="header-content">
-          <div class="header-title-section">
-            <!-- Back Button -->
-            <modus-wc-button
-              class="back-button"
-              variant="borderless"
-              color="tertiary"
-              size="md"
-              shape="square"
-              ariaLabel="Back to Projects"
-              title="Back to Projects"
-              (buttonClick)="onBackToProjects()">
-              <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
-            </modus-wc-button>
-            
-            <!-- Title -->
-            <div>
-              <h1>{{ proj.name }}</h1>
-              <p class="subtitle">{{ proj.description || 'Project details and files' }}</p>
-            </div>
-          </div>
-          
-          <!-- Settings Button -->
-          @if (showProjectEdit()) {
-          <div class="header-actions">
-            <modus-wc-button
-              class="settings-button"
-              variant="borderless"
-              color="tertiary"
-              size="md"
-              shape="square"
-              ariaLabel="Project Settings"
-              title="Project Settings"
-              (buttonClick)="onNavigateToSettings()">
-              <modus-wc-icon name="pencil" size="md"></modus-wc-icon>
-            </modus-wc-button>
-          </div>
-          }
-        </div>
-      </div>
-
-            <!-- Tabs -->
-            <div class="tabs-container">
-              <modus-wc-tabs
-                [activeTabIndex]="activeTabIndex()"
-                [tabs]="tabs()"
-                size="md"
-                (tabChange)="onTabChange($event)">
-              </modus-wc-tabs>
-            </div>
-
-            <!-- Filter Toolbar for Files Tab -->
-      @if (activeTab() === 'files' && showFilesTab()) {
-        <div class="filter-toolbar">
-          <div class="filter-toolbar-main">
-            <!-- File Type Multi-Select Filter (always visible) -->
-            <div class="custom-dropdown">
-              <modus-wc-button
-                class="filter-dropdown-trigger"
-                variant="outlined"
-                [full-width]="isMobileViewport()"
-                color="tertiary"
-                size="sm"
-                (buttonClick)="toggleFileTypeDropdown()">
-                <modus-wc-icon name="description" size="sm"></modus-wc-icon>
-                <span class="trigger-label">{{ getFileTypeFilterLabel() }}</span>
-                <modus-wc-icon [name]="showFileTypeDropdown() ? 'expand_less' : 'expand_more'" size="sm"></modus-wc-icon>
-              </modus-wc-button>
-              @if (showFileTypeDropdown()) {
-                <div class="dropdown-menu file-type-dropdown">
-                  @for (option of fileTypeOptions; track option.value) {
-                    <label class="dropdown-checkbox-item">
-                      <modus-wc-checkbox
-                        [checked]="isFileTypeSelected(option.value)"
-                        (checkboxClick)="toggleFileType(option.value)">
-                      </modus-wc-checkbox>
-                      <span class="checkbox-label">{{ option.label }}</span>
-                    </label>
-                  }
-                  @if (selectedFileTypes().length > 0) {
-                    <div class="dropdown-divider"></div>
-                    <modus-wc-button
-                      class="dropdown-action"
-                      variant="borderless"
-                      color="tertiary"
-                      size="sm"
-                      (buttonClick)="clearFileTypeFilters()">
-                      Clear All
-                    </modus-wc-button>
-                  }
-                </div>
-              }
-            </div>
-
-            <!-- File Count (always visible) -->
-            <span
-              class="count-text"
-              [attr.aria-label]="formatFilterCountAriaLabel(filteredFilesCount(), totalFilesCount(), 'files')"
-            >
-              {{ formatFilterCountDisplay(filteredFilesCount(), totalFilesCount()) }}
-            </span>
-
-            <!-- Spacer -->
-            <div class="toolbar-spacer"></div>
-            
-            <!-- Selection actions (shown when files are selected) -->
-            @if (selectedFilesInFilesTab() > 0) {
-              <div class="selection-actions">
-                <!-- Open 3D Models button (only show if 3D models are selected) -->
-          @if (selected3DModels() > 0) {
-            <modus-wc-button 
-              variant="fill" 
-              color="success" 
-              size="sm"
-              (buttonClick)="onLoadSelectedModelsIn3D()">
-              <modus-wc-icon name="cube" decorative size="sm"></modus-wc-icon>
-              Open {{ selected3DModels() }} in 3D
-            </modus-wc-button>
-          }
-                
-                <!-- Open Documents in Reader button (only show if documents are selected) -->
-                @if (selectedDocuments() > 0) {
-                  <modus-wc-button 
-                    variant="outlined" 
-                    color="success" 
-                    size="sm"
-                    (buttonClick)="onOpenSelectedDocumentsInReader()">
-                    <modus-wc-icon name="file" decorative size="sm"></modus-wc-icon>
-                    Open {{ selectedDocuments() }} in Reader
-                  </modus-wc-button>
-                }
-                
-                <!-- Clear Selection button -->
-                <modus-wc-button 
-                  variant="outlined" 
-                  color="secondary" 
-                  size="sm"
-                  (buttonClick)="onClearFileSelections()">
-                  Clear Selection
+      <div
+        class="content-wrapper"
+        [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard' || activeTab() === 'bom'"
+      >
+        <!-- Fixed Header Container -->
+        <div
+          class="fixed-header-container"
+          [class.compact-tab-content]="activeTab() === 'work-packages' || activeTab() === 'bom'"
+        >
+          <!-- Page Header with Integrated Breadcrumb -->
+          <div class="page-header">
+            <div class="header-content">
+              <div class="header-title-section">
+                <!-- Back Button -->
+                <modus-wc-button
+                  class="back-button"
+                  variant="borderless"
+                  color="tertiary"
+                  size="md"
+                  shape="square"
+                  ariaLabel="Back to Projects"
+                  title="Back to Projects"
+                  (buttonClick)="onBackToProjects()"
+                >
+                  <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
                 </modus-wc-button>
+
+                <!-- Title -->
+                <div>
+                  <h1>{{ proj.name }}</h1>
+                  <p class="subtitle">{{ proj.description || 'Project details and files' }}</p>
+                </div>
               </div>
-            }
-          </div>
-        </div>
-      }
-    </div>
 
-    <!-- Scrollable Content Area -->
-    <div class="scrollable-content" [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard' || activeTab() === 'bom'">
-      <!-- Dashboard Tab -->
-      @if (activeTab() === 'dashboard' && showDashboardTab()) {
-        <div class="dashboard-section">
-          <fabui-project-dashboard
-            [project]="proj"
-            [progressPercentage]="progressPercentage()"
-            [totalWorkPackages]="totalWorkPackages()"
-            [completedWorkPackages]="completedWorkPackages()"
-            [activeWorkPackages]="activeWorkPackages()"
-            [teamMembers]="teamMembers()"
-            [totalModels]="totalModels()"
-            [recentWorkPackages]="recentWorkPackages()"
-            [models]="dashboardModels()"
-            [loadingModels]="loadingModels()"
-            [tcProjectId]="resolvedTcProjectId()"
-            (openViewer)="onOpenViewerFromDashboard()"
-            (openModel)="onOpenModelFromDashboard($event)"
-            (openWorkPackageInViewer)="onOpenWorkPackageInViewerFromDashboard($event)"
-            (viewAllWorkPackages)="onSwitchToWorkPackagesTab()"
-            (noNewModelsFound)="onNoNewModelsFound()"
-          />
-        </div>
-      }
-
-      <!-- Corsa Views Tab -->
-      <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Content -->
-      @if (activeTab() === 'corsa-views' && showCorsaViews()) {
-        <div class="corsa-views-section">
-          <div class="section-header">
-            <div class="header-left">
-              <modus-wc-icon name="view_in_ar" decorative size="md" class="section-icon"></modus-wc-icon>
-              <h2 class="section-title">Corsa Views</h2>
-              <fabui-count-badge [count]="corsaViews().length" color="primary"></fabui-count-badge>
-            </div>
-            <modus-wc-button 
-              variant="outlined" 
-              color="primary" 
-              size="sm"
-              (buttonClick)="onCreateNewView()">
-              <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-              New View
-            </modus-wc-button>
-          </div>
-
-          <!-- Loading Skeletons -->
-          @if (loading()) {
-            <div class="corsa-views-grid">
-              @for (i of [1, 2, 3, 4]; track i) {
-                <div class="corsa-view-card skeleton-card">
-                  <!-- Badges Skeleton - Top Right -->
-                  <div class="view-badges">
-                    <div class="skeleton skeleton-badge"></div>
-                    <div class="skeleton skeleton-badge"></div>
-                  </div>
-                  
-                  <!-- Card Header Skeleton -->
-                  <div class="view-card-header">
-                    <div class="skeleton skeleton-title"></div>
-                  </div>
-                  
-                  <!-- Model Thumbnails Skeleton -->
-                  <div class="view-thumbnails">
-                    @for (j of [1, 2, 3]; track j) {
-                      <div class="thumbnail-item">
-                        <div class="skeleton skeleton-thumbnail"></div>
-                        <div class="skeleton skeleton-label"></div>
-                      </div>
-                    }
-                  </div>
-
-                  <!-- View Footer Skeleton -->
-                  <div class="view-footer">
-                    <div class="skeleton skeleton-date"></div>
-                  </div>
-                </div>
-              }
-            </div>
-          }
-          
-          <!-- Actual Content -->
-          @if (!loading()) {
-            <div class="corsa-views-grid">
-              @for (view of corsaViews(); track view.id) {
-                <div 
-                  class="corsa-view-card"
-                  (click)="onCorsaViewClick(view)">
-                  
-                  <!-- Badges - Top Right -->
-                  <div class="view-badges">
-                    <fabui-count-badge [count]="view.modelIds.length" suffix="Models" color="primary"></fabui-count-badge>
-                    <fabui-count-badge [count]="view.workPackageCount" suffix="WP" color="secondary"></fabui-count-badge>
-                  </div>
-                  
-                  <!-- Card Header with Title -->
-                  <div class="view-card-header">
-                    <h3 class="view-name">{{ view.name }}</h3>
-                  </div>
-                  
-                  <!-- Model Thumbnails Grid (max 3 visible + more indicator) -->
-                  <div class="view-thumbnails">
-                    @for (modelName of getVisibleModels(view); track modelName) {
-                      <div class="thumbnail-item">
-                        <div class="thumbnail-preview">
-                          <modus-wc-icon name="cube" decorative size="sm"></modus-wc-icon>
-                        </div>
-                        <span class="thumbnail-label">{{ modelName }}</span>
-                      </div>
-                    }
-                    @if (hasMoreModels(view)) {
-                      <div class="thumbnail-item more-models">
-                        <div class="thumbnail-preview">
-                          <span class="more-count">+{{ getAdditionalModelCount(view) }}</span>
-                        </div>
-                        <span class="thumbnail-label">More models</span>
-                      </div>
-                    }
-                  </div>
-
-                  <!-- View Footer -->
-                  <div class="view-footer">
-                    <span class="view-date">Modified {{ formatDate(view.lastModified) }}</span>
-                  </div>
-                </div>
-              }
-            </div>
-          }
-        </div>
-      }
-
-      <!-- Files Tab -->
-      <!-- Corsa_ProjectDetails_FilesTab: Files Content -->
-      @if (activeTab() === 'files' && showFilesTab()) {
-        <div class="files-section">
-          <!-- Files Accordions -->
-          @for (source of fileSources(); track source.name) {
-            <div class="file-source-accordion">
-              <!-- Accordion Header -->
-              <div class="accordion-header" (click)="toggleAccordion(source.name)">
-                <div class="accordion-header-left">
-                  @if (source.expanded) {
-                    <modus-wc-icon name="expand_less" decorative size="sm" class="accordion-icon"></modus-wc-icon>
-                  } @else {
-                    <modus-wc-icon name="expand_more" decorative size="sm" class="accordion-icon"></modus-wc-icon>
-                  }
-                  <modus-wc-icon name="folder" decorative size="sm" class="source-icon"></modus-wc-icon>
-                  <modus-wc-icon name="cloud" decorative size="sm" class="source-brand-icon"></modus-wc-icon>
-                  <h3 class="accordion-title">{{ source.displayName }}</h3>
-                  <span class="item-count">
-                    {{ source.files.length }} files, {{ source.folders.length }} folders
-                  </span>
-                </div>
-                <div class="accordion-header-right" (click)="$event.stopPropagation()">
-                  <modus-wc-button 
-                    variant="outlined" 
-                    color="primary" 
-                    size="sm"
-                    [full-width]="isMobileViewport()"
-                    (buttonClick)="onImportFromSource(source.name)">
-                    <modus-wc-icon name="upload" decorative size="sm"></modus-wc-icon>
-                    {{ source.buttonText }}
+              <!-- Settings Button -->
+              @if (showProjectEdit()) {
+                <div class="header-actions">
+                  <modus-wc-button
+                    class="settings-button"
+                    variant="borderless"
+                    color="tertiary"
+                    size="md"
+                    shape="square"
+                    ariaLabel="Project Settings"
+                    title="Project Settings"
+                    (buttonClick)="onNavigateToSettings()"
+                  >
+                    <modus-wc-icon name="pencil" size="md"></modus-wc-icon>
                   </modus-wc-button>
                 </div>
-              </div>
+              }
+            </div>
+          </div>
 
-              <!-- Accordion Content -->
-              @if (source.expanded) {
-                <div class="accordion-content">
-                  @let items = getFilteredItems(source);
-                  
-                  <!-- View Toggle and Breadcrumbs for this source (always visible) -->
-                  <div class="source-view-controls">
-                    <!-- Breadcrumbs (always visible, showing home icon at root) -->
-                    <div class="breadcrumb-nav">
-                      <modus-wc-button
-                        class="breadcrumb-item"
-                        [variant]="!isInSource(source.name) ? 'filled' : 'borderless'"
-                        [color]="!isInSource(source.name) ? 'primary' : 'tertiary'"
-                        size="sm"
-                        shape="square"
-                        aria-label="Home"
-                        (buttonClick)="onBreadcrumbClick(-1, source.name)">
-                        <modus-wc-icon name="home" size="sm"></modus-wc-icon>
-                      </modus-wc-button>
-                      @for (crumb of getBreadcrumbs(source.name); track crumb.id; let idx = $index) {
-                        <modus-wc-icon name="chevron_right" size="sm" class="breadcrumb-separator"></modus-wc-icon>
+          <!-- Tabs -->
+          <div class="tabs-container">
+            <modus-wc-tabs
+              [activeTabIndex]="activeTabIndex()"
+              [tabs]="tabs()"
+              size="md"
+              (tabChange)="onTabChange($event)"
+            >
+            </modus-wc-tabs>
+          </div>
+
+          <!-- Filter Toolbar for Files Tab -->
+          @if (activeTab() === 'files' && showFilesTab()) {
+            <div class="filter-toolbar">
+              <div class="filter-toolbar-main">
+                <!-- File Type Multi-Select Filter (always visible) -->
+                <div class="custom-dropdown">
+                  <modus-wc-button
+                    class="filter-dropdown-trigger"
+                    variant="outlined"
+                    [full-width]="isMobileViewport()"
+                    color="tertiary"
+                    size="sm"
+                    (buttonClick)="toggleFileTypeDropdown()"
+                  >
+                    <modus-wc-icon name="description" size="sm"></modus-wc-icon>
+                    <span class="trigger-label">{{ getFileTypeFilterLabel() }}</span>
+                    <modus-wc-icon
+                      [name]="showFileTypeDropdown() ? 'expand_less' : 'expand_more'"
+                      size="sm"
+                    ></modus-wc-icon>
+                  </modus-wc-button>
+                  @if (showFileTypeDropdown()) {
+                    <div class="dropdown-menu file-type-dropdown">
+                      @for (option of fileTypeOptions; track option.value) {
+                        <label class="dropdown-checkbox-item">
+                          <modus-wc-checkbox
+                            [checked]="isFileTypeSelected(option.value)"
+                            (checkboxClick)="toggleFileType(option.value)"
+                          >
+                          </modus-wc-checkbox>
+                          <span class="checkbox-label">{{ option.label }}</span>
+                        </label>
+                      }
+                      @if (selectedFileTypes().length > 0) {
+                        <div class="dropdown-divider"></div>
                         <modus-wc-button
-                          class="breadcrumb-item"
-                          [variant]="idx === getBreadcrumbs(source.name).length - 1 ? 'filled' : 'borderless'"
-                          [color]="idx === getBreadcrumbs(source.name).length - 1 ? 'primary' : 'tertiary'"
+                          class="dropdown-action"
+                          variant="borderless"
+                          color="tertiary"
                           size="sm"
-                          (buttonClick)="onBreadcrumbClick(idx, source.name)">
-                          {{ crumb.name }}
+                          (buttonClick)="clearFileTypeFilters()"
+                        >
+                          Clear All
                         </modus-wc-button>
                       }
                     </div>
-                    
-                    <!-- Spacer -->
-                    <div class="toolbar-spacer"></div>
-                    
-                    <!-- View Toggle (always visible when feature flag enabled) -->
-                    @if (showViewToggle()) {
-                      <modus-wc-button-group
-                        class="view-toggle-group"
-                        selection-type="single"
+                  }
+                </div>
+
+                <!-- File Count (always visible) -->
+                <span
+                  class="count-text"
+                  [attr.aria-label]="formatFilterCountAriaLabel(filteredFilesCount(), totalFilesCount(), 'files')"
+                >
+                  {{ formatFilterCountDisplay(filteredFilesCount(), totalFilesCount()) }}
+                </span>
+
+                <!-- Spacer -->
+                <div class="toolbar-spacer"></div>
+
+                <!-- Selection actions (shown when files are selected) -->
+                @if (selectedFilesInFilesTab() > 0) {
+                  <div class="selection-actions">
+                    <!-- Open 3D Models button (only show if 3D models are selected) -->
+                    @if (selected3DModels() > 0) {
+                      <modus-wc-button
+                        variant="fill"
+                        color="success"
+                        size="sm"
+                        (buttonClick)="onLoadSelectedModelsIn3D()"
+                      >
+                        <modus-wc-icon name="cube" decorative size="sm"></modus-wc-icon>
+                        Open {{ selected3DModels() }} in 3D
+                      </modus-wc-button>
+                    }
+
+                    <!-- Open Documents in Reader button (only show if documents are selected) -->
+                    @if (selectedDocuments() > 0) {
+                      <modus-wc-button
                         variant="outlined"
-                        color="primary">
-                        <modus-wc-button
-                          [pressed]="viewMode() === 'grid'"
-                          icon-only
-                          ariaLabel="Grid view"
-                          (buttonClick)="viewMode.set('grid')">
-                          <modus-wc-icon name="view_grid" size="sm"></modus-wc-icon>
-                        </modus-wc-button>
-                        <modus-wc-button
-                          [pressed]="viewMode() === 'list'"
-                          icon-only
-                          ariaLabel="List view"
-                          (buttonClick)="viewMode.set('list')">
-                          <modus-wc-icon name="view_list" size="sm"></modus-wc-icon>
-                        </modus-wc-button>
-                      </modus-wc-button-group>
+                        color="success"
+                        size="sm"
+                        (buttonClick)="onOpenSelectedDocumentsInReader()"
+                      >
+                        <modus-wc-icon name="file" decorative size="sm"></modus-wc-icon>
+                        Open {{ selectedDocuments() }} in Reader
+                      </modus-wc-button>
                     }
+
+                    <!-- Clear Selection button -->
+                    <modus-wc-button
+                      variant="outlined"
+                      color="secondary"
+                      size="sm"
+                      (buttonClick)="onClearFileSelections()"
+                    >
+                      Clear Selection
+                    </modus-wc-button>
                   </div>
-                  
-                  @if (items.folders.length === 0 && items.files.length === 0) {
-                    <div class="empty-state-small">
-                      <modus-wc-icon name="folder_open" decorative size="sm"></modus-wc-icon>
-                      <p>No files or folders found</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Scrollable Content Area -->
+        <div
+          class="scrollable-content"
+          [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard' || activeTab() === 'bom'"
+        >
+          <!-- Dashboard Tab -->
+          @if (activeTab() === 'dashboard' && showDashboardTab()) {
+            <div class="dashboard-section">
+              <fabui-project-dashboard
+                [project]="proj"
+                [progressPercentage]="progressPercentage()"
+                [totalWorkPackages]="totalWorkPackages()"
+                [completedWorkPackages]="completedWorkPackages()"
+                [activeWorkPackages]="activeWorkPackages()"
+                [teamMembers]="teamMembers()"
+                [totalModels]="totalModels()"
+                [recentWorkPackages]="recentWorkPackages()"
+                [models]="dashboardModels()"
+                [loadingModels]="loadingModels()"
+                [tcProjectId]="resolvedTcProjectId()"
+                (openViewer)="onOpenViewerFromDashboard()"
+                (openModel)="onOpenModelFromDashboard($event)"
+                (openWorkPackageInViewer)="onOpenWorkPackageInViewerFromDashboard($event)"
+                (viewAllWorkPackages)="onSwitchToWorkPackagesTab()"
+                (noNewModelsFound)="onNoNewModelsFound()"
+              />
+            </div>
+          }
+
+          <!-- Corsa Views Tab -->
+          <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Content -->
+          @if (activeTab() === 'corsa-views' && showCorsaViews()) {
+            <div class="corsa-views-section">
+              <div class="section-header">
+                <div class="header-left">
+                  <modus-wc-icon name="view_in_ar" decorative size="md" class="section-icon"></modus-wc-icon>
+                  <h2 class="section-title">Corsa Views</h2>
+                  <fabui-count-badge [count]="corsaViews().length" color="primary"></fabui-count-badge>
+                </div>
+                <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="onCreateNewView()">
+                  <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+                  New View
+                </modus-wc-button>
+              </div>
+
+              <!-- Loading Skeletons -->
+              @if (loading()) {
+                <div class="corsa-views-grid">
+                  @for (i of [1, 2, 3, 4]; track i) {
+                    <div class="corsa-view-card skeleton-card">
+                      <!-- Badges Skeleton - Top Right -->
+                      <div class="view-badges">
+                        <div class="skeleton skeleton-badge"></div>
+                        <div class="skeleton skeleton-badge"></div>
+                      </div>
+
+                      <!-- Card Header Skeleton -->
+                      <div class="view-card-header">
+                        <div class="skeleton skeleton-title"></div>
+                      </div>
+
+                      <!-- Model Thumbnails Skeleton -->
+                      <div class="view-thumbnails">
+                        @for (j of [1, 2, 3]; track j) {
+                          <div class="thumbnail-item">
+                            <div class="skeleton skeleton-thumbnail"></div>
+                            <div class="skeleton skeleton-label"></div>
+                          </div>
+                        }
+                      </div>
+
+                      <!-- View Footer Skeleton -->
+                      <div class="view-footer">
+                        <div class="skeleton skeleton-date"></div>
+                      </div>
                     </div>
-                  } @else {
+                  }
+                </div>
+              }
 
-                    <!-- Grid/List View for Files and Folders -->
-                    <!-- Folders Section -->
-                    @if (items.folders.length > 0) {
-                      <div class="folders-section">
-                        <div class="files-grid folders-grid" [class.list-view]="viewMode() === 'list'">
-                          @for (folder of items.folders; track folder.id) {
-                            <div 
-                              class="file-card folder-card" 
-                              (click)="onFolderClick(folder, source.name)">
-                              <!-- Folder Icon -->
-                              <div class="folder-icon">
-                                <modus-wc-icon name="folder_closed" decorative size="sm"></modus-wc-icon>
-                              </div>
-                              
-                              <!-- Folder Content -->
-                              <div class="folder-info">
-                                <h3 class="folder-name">{{ folder.name }}</h3>
-                                <div class="folder-details">
-                                  <span class="folder-count">{{ folder.itemCount }} items</span>
-                                  <span class="folder-separator">•</span>
-                                  <span class="folder-date">{{ formatDate(folder.uploadDate) }}</span>
-                                </div>
-                              </div>
-                              
-                              <!-- Navigation Arrow -->
-                              <div class="folder-nav-arrow">
-                                <modus-wc-icon name="arrow_forward" decorative size="sm"></modus-wc-icon>
-                              </div>
-                            </div>
-                          }
-                        </div>
+              <!-- Actual Content -->
+              @if (!loading()) {
+                <div class="corsa-views-grid">
+                  @for (view of corsaViews(); track view.id) {
+                    <div class="corsa-view-card" (click)="onCorsaViewClick(view)">
+                      <!-- Badges - Top Right -->
+                      <div class="view-badges">
+                        <fabui-count-badge
+                          [count]="view.modelIds.length"
+                          suffix="Models"
+                          color="primary"
+                        ></fabui-count-badge>
+                        <fabui-count-badge
+                          [count]="view.workPackageCount"
+                          suffix="WP"
+                          color="secondary"
+                        ></fabui-count-badge>
                       </div>
-                    }
-                    
-                    <!-- Files Section -->
-                    @if (items.files.length > 0) {
-                      <div class="files-section-content">
-                        <div class="files-grid" [class.list-view]="viewMode() === 'list'">
-                          @for (file of items.files; track file.id) {
-                            <div 
-                              class="file-card model-card" 
-                              [class.selected]="file.selected"
-                              (click)="onFilesTabFileClick(file, source.name)">
-                              
-                              <!-- File Thumbnail with Gradient -->
-                              <div class="model-thumbnail">
-                                <div class="thumbnail-overlay">
-                                  <modus-wc-icon [name]="getFileIcon(file.type)" decorative size="sm"></modus-wc-icon>
-                                </div>
-                                <!-- Type Badge - Left Side -->
-                                <div class="card-badges">
-                                  <fabui-label-badge [label]="getFileTypeLabel(file.type)" color="primary"></fabui-label-badge>
-                                </div>
-                                <!-- Selection Indicator - Top Right -->
-                                @if (file.selected) {
-                                  <div class="selection-indicator">
-                                    <modus-wc-icon name="check_circle" decorative size="sm"></modus-wc-icon>
-                                  </div>
-                                }
-                              </div>
 
-                              <!-- File Content -->
-                              <div class="model-content">
-                                <h3 class="model-title">{{ file.name }}</h3>
-                                <p class="model-description">{{ file.version || 'Latest version' }}</p>
-
-                                <!-- Metadata -->
-                                <div class="model-meta">
-                                  <div class="meta-item">
-                                    <modus-wc-icon name="person" decorative size="sm"></modus-wc-icon>
-                                    <span>{{ file.uploadedBy }}</span>
-                                  </div>
-                                  <div class="meta-item">
-                                    <modus-wc-icon name="calendar_today" decorative size="sm"></modus-wc-icon>
-                                    <span>{{ formatDate(file.uploadDate) }}</span>
-                                  </div>
-                                  <div class="meta-item">
-                                    <modus-wc-icon name="insert_drive_file" decorative size="sm"></modus-wc-icon>
-                                    <span>{{ formatFileSize(file.size) }}</span>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <!-- Badge on Right (List View Only) -->
-                              <div class="list-badges">
-                                <fabui-label-badge [label]="getFileTypeLabel(file.type)" color="primary"></fabui-label-badge>
-                              </div>
-                            </div>
-                          }
-                        </div>
+                      <!-- Card Header with Title -->
+                      <div class="view-card-header">
+                        <h3 class="view-name">{{ view.name }}</h3>
                       </div>
-                    }
+
+                      <!-- Model Thumbnails Grid (max 3 visible + more indicator) -->
+                      <div class="view-thumbnails">
+                        @for (modelName of getVisibleModels(view); track modelName) {
+                          <div class="thumbnail-item">
+                            <div class="thumbnail-preview">
+                              <modus-wc-icon name="cube" decorative size="sm"></modus-wc-icon>
+                            </div>
+                            <span class="thumbnail-label">{{ modelName }}</span>
+                          </div>
+                        }
+                        @if (hasMoreModels(view)) {
+                          <div class="thumbnail-item more-models">
+                            <div class="thumbnail-preview">
+                              <span class="more-count">+{{ getAdditionalModelCount(view) }}</span>
+                            </div>
+                            <span class="thumbnail-label">More models</span>
+                          </div>
+                        }
+                      </div>
+
+                      <!-- View Footer -->
+                      <div class="view-footer">
+                        <span class="view-date">Modified {{ formatDate(view.lastModified) }}</span>
+                      </div>
+                    </div>
                   }
                 </div>
               }
             </div>
           }
-        </div>
-      }
 
-      <!-- Work Packages Tab -->
-      @if (activeTab() === 'work-packages' && showWorkPackagesTab()) {
-        <fabui-work-packages
-          [projectId]="proj.id"
-          [trimbleConnectProjectId]="proj.trimbleConnect?.projectId"
-          [embedded]="true"
-          [externalFilter]="wpFilter()"
-          (embeddedFilterChange)="onWpFilterChange($event)"
-          (createRequested)="onWpCreateRequested(proj)"
-          (editRequested)="onWpEditRequested(proj, $event)"
-        />
-      }
+          <!-- Files Tab -->
+          <!-- Corsa_ProjectDetails_FilesTab: Files Content -->
+          @if (activeTab() === 'files' && showFilesTab()) {
+            <div class="files-section">
+              <!-- Files Accordions -->
+              @for (source of fileSources(); track source.name) {
+                <div class="file-source-accordion">
+                  <!-- Accordion Header -->
+                  <div class="accordion-header" (click)="toggleAccordion(source.name)">
+                    <div class="accordion-header-left">
+                      @if (source.expanded) {
+                        <modus-wc-icon name="expand_less" decorative size="sm" class="accordion-icon"></modus-wc-icon>
+                      } @else {
+                        <modus-wc-icon name="expand_more" decorative size="sm" class="accordion-icon"></modus-wc-icon>
+                      }
+                      <modus-wc-icon name="folder" decorative size="sm" class="source-icon"></modus-wc-icon>
+                      <modus-wc-icon name="cloud" decorative size="sm" class="source-brand-icon"></modus-wc-icon>
+                      <h3 class="accordion-title">{{ source.displayName }}</h3>
+                      <span class="item-count">
+                        {{ source.files.length }} files, {{ source.folders.length }} folders
+                      </span>
+                    </div>
+                    <div class="accordion-header-right" (click)="$event.stopPropagation()">
+                      <modus-wc-button
+                        variant="outlined"
+                        color="primary"
+                        size="sm"
+                        [full-width]="isMobileViewport()"
+                        (buttonClick)="onImportFromSource(source.name)"
+                      >
+                        <modus-wc-icon name="upload" decorative size="sm"></modus-wc-icon>
+                        {{ source.buttonText }}
+                      </modus-wc-button>
+                    </div>
+                  </div>
 
-      @if (activeTab() === 'bom' && showBomTab()) {
-        <div class="bom-section">
-          <fabui-bom-grid
-            layoutVariant="project-details"
-            [items]="bomItems()"
-            [workPackages]="bomWorkPackages()"
-            [spools]="bomSpools()"
-            [loading]="false"
-            [autoSelectEnabled]="false"
-            [showLinkTo3DToggle]="false"
-          />
-        </div>
-      }
+                  <!-- Accordion Content -->
+                  @if (source.expanded) {
+                    <div class="accordion-content">
+                      @let items = getFilteredItems(source);
 
-      <!-- Activity Tab -->
-      <!-- Fallback: When Corsa Views tab is disabled -->
-      @if (activeTab() === 'corsa-views' && !showCorsaViews()) {
-        <div class="fallback-content">
-          <div class="fallback-message">
-            <modus-wc-icon name="view_in_ar" decorative size="lg" class="fallback-icon"></modus-wc-icon>
-            <h3>Corsa Views</h3>
-            <p>This feature is currently unavailable.</p>
-          </div>
+                      <!-- View Toggle and Breadcrumbs for this source (always visible) -->
+                      <div class="source-view-controls">
+                        <!-- Breadcrumbs (always visible, showing home icon at root) -->
+                        <div class="breadcrumb-nav">
+                          <modus-wc-button
+                            class="breadcrumb-item"
+                            [variant]="!isInSource(source.name) ? 'filled' : 'borderless'"
+                            [color]="!isInSource(source.name) ? 'primary' : 'tertiary'"
+                            size="sm"
+                            shape="square"
+                            aria-label="Home"
+                            (buttonClick)="onBreadcrumbClick(-1, source.name)"
+                          >
+                            <modus-wc-icon name="home" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                          @for (crumb of getBreadcrumbs(source.name); track crumb.id; let idx = $index) {
+                            <modus-wc-icon name="chevron_right" size="sm" class="breadcrumb-separator"></modus-wc-icon>
+                            <modus-wc-button
+                              class="breadcrumb-item"
+                              [variant]="idx === getBreadcrumbs(source.name).length - 1 ? 'filled' : 'borderless'"
+                              [color]="idx === getBreadcrumbs(source.name).length - 1 ? 'primary' : 'tertiary'"
+                              size="sm"
+                              (buttonClick)="onBreadcrumbClick(idx, source.name)"
+                            >
+                              {{ crumb.name }}
+                            </modus-wc-button>
+                          }
+                        </div>
+
+                        <!-- Spacer -->
+                        <div class="toolbar-spacer"></div>
+
+                        <!-- View Toggle (always visible when feature flag enabled) -->
+                        @if (showViewToggle()) {
+                          <modus-wc-button-group
+                            class="view-toggle-group"
+                            selection-type="single"
+                            variant="outlined"
+                            color="primary"
+                          >
+                            <modus-wc-button
+                              [pressed]="viewMode() === 'grid'"
+                              icon-only
+                              ariaLabel="Grid view"
+                              (buttonClick)="viewMode.set('grid')"
+                            >
+                              <modus-wc-icon name="view_grid" size="sm"></modus-wc-icon>
+                            </modus-wc-button>
+                            <modus-wc-button
+                              [pressed]="viewMode() === 'list'"
+                              icon-only
+                              ariaLabel="List view"
+                              (buttonClick)="viewMode.set('list')"
+                            >
+                              <modus-wc-icon name="view_list" size="sm"></modus-wc-icon>
+                            </modus-wc-button>
+                          </modus-wc-button-group>
+                        }
+                      </div>
+
+                      @if (items.folders.length === 0 && items.files.length === 0) {
+                        <div class="empty-state-small">
+                          <modus-wc-icon name="folder_open" decorative size="sm"></modus-wc-icon>
+                          <p>No files or folders found</p>
+                        </div>
+                      } @else {
+                        <!-- Grid/List View for Files and Folders -->
+                        <!-- Folders Section -->
+                        @if (items.folders.length > 0) {
+                          <div class="folders-section">
+                            <div class="files-grid folders-grid" [class.list-view]="viewMode() === 'list'">
+                              @for (folder of items.folders; track folder.id) {
+                                <div class="file-card folder-card" (click)="onFolderClick(folder, source.name)">
+                                  <!-- Folder Icon -->
+                                  <div class="folder-icon">
+                                    <modus-wc-icon name="folder_closed" decorative size="sm"></modus-wc-icon>
+                                  </div>
+
+                                  <!-- Folder Content -->
+                                  <div class="folder-info">
+                                    <h3 class="folder-name">{{ folder.name }}</h3>
+                                    <div class="folder-details">
+                                      <span class="folder-count">{{ folder.itemCount }} items</span>
+                                      <span class="folder-separator">•</span>
+                                      <span class="folder-date">{{ formatDate(folder.uploadDate) }}</span>
+                                    </div>
+                                  </div>
+
+                                  <!-- Navigation Arrow -->
+                                  <div class="folder-nav-arrow">
+                                    <modus-wc-icon name="arrow_forward" decorative size="sm"></modus-wc-icon>
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        }
+
+                        <!-- Files Section -->
+                        @if (items.files.length > 0) {
+                          <div class="files-section-content">
+                            <div class="files-grid" [class.list-view]="viewMode() === 'list'">
+                              @for (file of items.files; track file.id) {
+                                <div
+                                  class="file-card model-card"
+                                  [class.selected]="file.selected"
+                                  (click)="onFilesTabFileClick(file, source.name)"
+                                >
+                                  <!-- File Thumbnail with Gradient -->
+                                  <div class="model-thumbnail">
+                                    <div class="thumbnail-overlay">
+                                      <modus-wc-icon
+                                        [name]="getFileIcon(file.type)"
+                                        decorative
+                                        size="sm"
+                                      ></modus-wc-icon>
+                                    </div>
+                                    <!-- Type Badge - Left Side -->
+                                    <div class="card-badges">
+                                      <fabui-label-badge
+                                        [label]="getFileTypeLabel(file.type)"
+                                        color="primary"
+                                      ></fabui-label-badge>
+                                    </div>
+                                    <!-- Selection Indicator - Top Right -->
+                                    @if (file.selected) {
+                                      <div class="selection-indicator">
+                                        <modus-wc-icon name="check_circle" decorative size="sm"></modus-wc-icon>
+                                      </div>
+                                    }
+                                  </div>
+
+                                  <!-- File Content -->
+                                  <div class="model-content">
+                                    <h3 class="model-title">{{ file.name }}</h3>
+                                    <p class="model-description">{{ file.version || 'Latest version' }}</p>
+
+                                    <!-- Metadata -->
+                                    <div class="model-meta">
+                                      <div class="meta-item">
+                                        <modus-wc-icon name="person" decorative size="sm"></modus-wc-icon>
+                                        <span>{{ file.uploadedBy }}</span>
+                                      </div>
+                                      <div class="meta-item">
+                                        <modus-wc-icon name="calendar_today" decorative size="sm"></modus-wc-icon>
+                                        <span>{{ formatDate(file.uploadDate) }}</span>
+                                      </div>
+                                      <div class="meta-item">
+                                        <modus-wc-icon name="insert_drive_file" decorative size="sm"></modus-wc-icon>
+                                        <span>{{ formatFileSize(file.size) }}</span>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <!-- Badge on Right (List View Only) -->
+                                  <div class="list-badges">
+                                    <fabui-label-badge
+                                      [label]="getFileTypeLabel(file.type)"
+                                      color="primary"
+                                    ></fabui-label-badge>
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        }
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Work Packages Tab -->
+          @if (activeTab() === 'work-packages' && showWorkPackagesTab()) {
+            <fabui-work-packages
+              [projectId]="proj.id"
+              [trimbleConnectProjectId]="proj.trimbleConnect?.projectId"
+              [embedded]="true"
+              [externalFilter]="wpFilter()"
+              (embeddedFilterChange)="onWpFilterChange($event)"
+              (createRequested)="onWpCreateRequested(proj)"
+              (editRequested)="onWpEditRequested(proj, $event)"
+            />
+          }
+
+          @if (activeTab() === 'bom' && showBomTab()) {
+            <div class="bom-section">
+              <fabui-bom-grid
+                layoutVariant="project-details"
+                [items]="bomItems()"
+                [workPackages]="bomWorkPackages()"
+                [spools]="bomSpools()"
+                [loading]="false"
+                [autoSelectEnabled]="false"
+                [showLinkTo3DToggle]="false"
+              />
+            </div>
+          }
+
+          <!-- Activity Tab -->
+          <!-- Fallback: When Corsa Views tab is disabled -->
+          @if (activeTab() === 'corsa-views' && !showCorsaViews()) {
+            <div class="fallback-content">
+              <div class="fallback-message">
+                <modus-wc-icon name="view_in_ar" decorative size="lg" class="fallback-icon"></modus-wc-icon>
+                <h3>Corsa Views</h3>
+                <p>This feature is currently unavailable.</p>
+              </div>
+            </div>
+          }
+
+          @if (activeTab() === 'activity' && showActivityTab()) {
+            <div class="tab-content">
+              <div class="coming-soon">
+                <modus-wc-icon name="schedule" decorative size="sm"></modus-wc-icon>
+                <h3>Activity Timeline</h3>
+                <p>View project activity history and recent changes</p>
+              </div>
+            </div>
+          }
         </div>
-      }
-      
-      @if (activeTab() === 'activity' && showActivityTab()) {
-        <div class="tab-content">
-          <div class="coming-soon">
-            <modus-wc-icon name="schedule" decorative size="sm"></modus-wc-icon>
-            <h3>Activity Timeline</h3>
-            <p>View project activity history and recent changes</p>
-          </div>
-        </div>
-      }
-      </div>
       </div>
     </div>
-    
+
     <!-- Docked Panel Container with Toolbar (Right Side) -->
     <fabui-project-details-toolbar-panel
       #toolbarPanel
@@ -600,6 +638,5 @@
       (wpCancelled)="onEmbeddedWpCancelled()"
       (wpFilterChange)="onWpFilterChange($event)"
     />
-    
   }
 </div>

@@ -89,5 +89,8 @@ export class WbsItemsEffects {
     )
   );
 
-  constructor(private actions$: Actions, private wbsService: WbsService) {}
+  constructor(
+    private actions$: Actions,
+    private wbsService: WbsService
+  ) {}
 }

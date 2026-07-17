@@ -87,10 +87,10 @@ describe('ModelGridComponent', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
-    
+
     addVersionClickedSubject = new Subject<Model3D>();
     updateVersionClickedSubject = new Subject<Model3D>();
-    
+
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
@@ -272,12 +272,12 @@ describe('ModelGridComponent', () => {
     });
 
     it('should set isVersionsRowExpanded property to false when model id is not in expandedRows', () => {
-       modelsFacade.models$ = of(createTestModels(['test1', 'test2']));
+      modelsFacade.models$ = of(createTestModels(['test1', 'test2']));
 
-       createComponent();
+      createComponent();
 
-       expect(component.models[0].isVersionsRowExpanded).toBe(false);
-       expect(component.models[1].isVersionsRowExpanded).toBe(false);
+      expect(component.models[0].isVersionsRowExpanded).toBe(false);
+      expect(component.models[1].isVersionsRowExpanded).toBe(false);
     });
 
     it('should set isVersionsRowExpanded property to true when model id is in expandedRows', () => {
@@ -584,11 +584,11 @@ describe('ModelGridComponent', () => {
         ];
 
         component.mepGrid.dxGrid = <any>{
-        instance: {
-          cancelEditData: jest.fn(), // Add this
-          refresh: jest.fn(),
-        },
-      };
+          instance: {
+            cancelEditData: jest.fn(), // Add this
+            refresh: jest.fn(),
+          },
+        };
 
         mepGrid.gridOptions.onRowUpdating!(mockEvent);
 

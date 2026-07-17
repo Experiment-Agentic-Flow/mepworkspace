@@ -853,7 +853,10 @@ describe('AssembliesEffects', () => {
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.searchForItems$).toSatisfyOnFlush(() => {
-        expect(updateDiscoveryItemsWithCustomPropertiesSpy).toHaveBeenCalledWith([discoveryItem], LaborUnits.TrimbleLabor);
+        expect(updateDiscoveryItemsWithCustomPropertiesSpy).toHaveBeenCalledWith(
+          [discoveryItem],
+          LaborUnits.TrimbleLabor
+        );
       });
     });
   });

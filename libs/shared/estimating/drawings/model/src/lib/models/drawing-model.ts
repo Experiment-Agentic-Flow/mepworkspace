@@ -97,4 +97,3 @@ export type DrawingPatch = Partial<
     | 'versionText'
   >
 >;
-

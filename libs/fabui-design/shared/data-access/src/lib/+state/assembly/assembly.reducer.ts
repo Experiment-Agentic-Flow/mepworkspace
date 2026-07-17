@@ -203,10 +203,7 @@ function remapItemTreeIds(items: IFabItem[], aliasMap: Map<string, string>): IFa
 }
 
 /** remapItemTreeIds over a Record of items (assemblyMap / workPackageMap). */
-function remapItemRecordIds(
-  record: Record<string, IFabItem>,
-  aliasMap: Map<string, string>
-): Record<string, IFabItem> {
+function remapItemRecordIds(record: Record<string, IFabItem>, aliasMap: Map<string, string>): Record<string, IFabItem> {
   let changed = false;
   const next: Record<string, IFabItem> = {};
   for (const [key, item] of Object.entries(record)) {
@@ -682,9 +679,7 @@ export const assemblyReducer = createReducer(
 
   on(AssemblyActions.removeAssemblyFromWorkPackageSuccess, (state, { assemblyId }) => {
     const existing = findAssembly(state, assemblyId);
-    const updated = existing
-      ? { ...existing, workPackageId: undefined, workPackageGroupId: undefined }
-      : undefined;
+    const updated = existing ? { ...existing, workPackageId: undefined, workPackageGroupId: undefined } : undefined;
     const newMap = { ...state.assemblyMap };
     if (updated) {
       newMap[assemblyId] = updated;
@@ -863,9 +858,7 @@ export const assemblyReducer = createReducer(
     const { workPackageId, groupId, name } = request;
     const wp = state.workPackageMap[workPackageId];
     if (!wp?.children) return state;
-    const children = wp.children.map((c) =>
-      c.id === groupId && c.fabItemType === 'group' ? { ...c, name } : c
-    );
+    const children = wp.children.map((c) => (c.id === groupId && c.fabItemType === 'group' ? { ...c, name } : c));
     return {
       ...state,
       workPackageMap: {

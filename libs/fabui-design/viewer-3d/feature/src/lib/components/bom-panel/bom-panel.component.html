@@ -18,9 +18,7 @@
                 decorative
                 class="bom-3d-link-strip__icon"
               ></modus-wc-icon>
-              <span class="bom-3d-link-strip__text">
-                Connected to 3D viewer — selections sync via main window
-              </span>
+              <span class="bom-3d-link-strip__text"> Connected to 3D viewer — selections sync via main window </span>
             </div>
           }
         </div>
@@ -143,7 +141,7 @@
       </div>
     } @else {
       @let link = bomTo3dLinkStatus();
-      @if (link.state !== 'detached' && ((link.state !== 'ready') || !bomReadyStripHidden())) {
+      @if (link.state !== 'detached' && (link.state !== 'ready' || !bomReadyStripHidden())) {
         <div
           class="bom-3d-link-strip"
           [class.bom-3d-link-strip--ready]="link.state === 'ready'"

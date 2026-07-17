@@ -18,16 +18,19 @@
 **Problem:** [1-2 sentence summary from FRD section 1b]
 
 **Goals:**
+
 - [Goal 1 from section 1c]
 - [Goal 2]
 - [Goal 3]
 
 **Success Metrics:**
+
 - [Metric 1 from section 1d]
 - [Metric 2]
 - [Metric 3]
 
 **Out of Scope:**
+
 - [Item 1 from section 1e]
 - [Item 2]
 
@@ -222,32 +225,32 @@
 
 ## Summary
 
-| # | User Story | Epic | Persona | Priority | Requirements | Scenarios | Jira Ref | Jira Status |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| US-1 | [Title] | [Epic Name] | [Persona] | [High/Medium/Low] | [REQ-XX] | [count] | [New/FAB-XXX] | Draft |
-| US-2 | [Title] | [Epic Name] | [Persona] | [Priority] | [REQ-XX] | [count] | [New/FAB-XXX] | Draft |
-| US-3 | [Title] | [Epic Name] | [Persona] | [Priority] | [REQ-XX] | [count] | [New/FAB-XXX] | Draft |
-| US-4 | [Title] | [Epic Name] | [Persona] | [Priority] | [REQ-XX] | [count] | [New/FAB-XXX] | Draft |
-| US-5 | [Title] | [Epic Name] [Proposed] | [Persona] | [Priority] | [REQ-XX or N/A] | [count] | New | Draft |
-| **Total** | | | | | | **[total]** | | |
+| #         | User Story | Epic                   | Persona   | Priority          | Requirements    | Scenarios   | Jira Ref      | Jira Status |
+| --------- | ---------- | ---------------------- | --------- | ----------------- | --------------- | ----------- | ------------- | ----------- |
+| US-1      | [Title]    | [Epic Name]            | [Persona] | [High/Medium/Low] | [REQ-XX]        | [count]     | [New/FAB-XXX] | Draft       |
+| US-2      | [Title]    | [Epic Name]            | [Persona] | [Priority]        | [REQ-XX]        | [count]     | [New/FAB-XXX] | Draft       |
+| US-3      | [Title]    | [Epic Name]            | [Persona] | [Priority]        | [REQ-XX]        | [count]     | [New/FAB-XXX] | Draft       |
+| US-4      | [Title]    | [Epic Name]            | [Persona] | [Priority]        | [REQ-XX]        | [count]     | [New/FAB-XXX] | Draft       |
+| US-5      | [Title]    | [Epic Name] [Proposed] | [Persona] | [Priority]        | [REQ-XX or N/A] | [count]     | New           | Draft       |
+| **Total** |            |                        |           |                   |                 | **[total]** |               |             |
 
 ### Epic Coverage
 
-| Epic | Layer | Source | Jira Epic | Stories | Total Scenarios | Priority Breakdown |
-| --- | --- | --- | --- | --- | --- | --- |
-| [Epic 1 Name] | Foundation | FRD | FAB-XXX | US-1, US-2 | [count] | [X High, Y Medium, Z Low] |
-| [Epic 2 Name] | Core | Proposed | New | US-3, US-4 | [count] | [X High, Y Medium, Z Low] |
-| [Epic 3 Name] | Enhanced | FRD | FAB-XXX | US-5 | [count] | [X High, Y Medium, Z Low] |
+| Epic          | Layer      | Source   | Jira Epic | Stories    | Total Scenarios | Priority Breakdown        |
+| ------------- | ---------- | -------- | --------- | ---------- | --------------- | ------------------------- |
+| [Epic 1 Name] | Foundation | FRD      | FAB-XXX   | US-1, US-2 | [count]         | [X High, Y Medium, Z Low] |
+| [Epic 2 Name] | Core       | Proposed | New       | US-3, US-4 | [count]         | [X High, Y Medium, Z Low] |
+| [Epic 3 Name] | Enhanced   | FRD      | FAB-XXX   | US-5       | [count]         | [X High, Y Medium, Z Low] |
 
 > **Proposed epics** were created to separate implementation layers that the FRD grouped under a single capability area, or to capture stories that don't fit existing FRD epics. Review with the product owner to confirm the Jira epic split.
 
 ### Requirements Traceability
 
-| Requirement | Description | Stories |
-| --- | --- | --- |
-| REQ-01 | [Short description from FRD] | US-1, US-2 |
-| REQ-02 | [Short description] | US-1 |
-| REQ-03 | [Short description] | US-3 |
+| Requirement | Description                  | Stories    |
+| ----------- | ---------------------------- | ---------- |
+| REQ-01      | [Short description from FRD] | US-1, US-2 |
+| REQ-02      | [Short description]          | US-1       |
+| REQ-03      | [Short description]          | US-3       |
 
 ---
 
@@ -271,11 +274,11 @@
 
 **When an FRD is provided**, map priorities from FRD use cases:
 
-| FRD Priority | Story Priority | Meaning |
-|---|---|---|
-| P0 | High | Core functionality required for basic operation |
-| P1 | Medium | Enhances productivity and workflow efficiency |
-| P2 | Low | Nice-to-have features that improve UX |
+| FRD Priority | Story Priority | Meaning                                         |
+| ------------ | -------------- | ----------------------------------------------- |
+| P0           | High           | Core functionality required for basic operation |
+| P1           | Medium         | Enhances productivity and workflow efficiency   |
+| P2           | Low            | Nice-to-have features that improve UX           |
 
 **When no FRD is provided:**
 
@@ -312,6 +315,7 @@ If no source recording or Source Reference Mapping exists (e.g., code-based extr
 When an FRD is provided, use epics from section 3d as **input** for identifying story groupings, but do **not** reproduce the FRD ordering verbatim. FRDs organize by capability area (appropriate for a product doc), but user stories must follow **implementation-dependency order** so a developer knows what to build first.
 
 **Order epics into implementation-dependency layers:**
+
 - **Foundation** — stories that create the core entity and its minimum viable creation flow (data model, state, creation UI). Must be built first.
 - **Core** — stories that view, list, search, edit, and delete the entity. Depend on Foundation.
 - **Enhanced** — stories that add advanced interaction mechanics on top of Foundation and Core.
@@ -326,16 +330,19 @@ Not every feature needs all five layers — use the layers that fit the feature'
 
 ```markdown
 ### Foundation — FAB-112: Defining assemblies (spooling)
+
 1. [US-1: Create Assembly with Prefix and Number](#us-1-...)
 2. [US-2: Assembly Creation Mode Part Isolation](#us-2-...)
 
 ### Core — Assembly list and management UI
+
 3. [US-3: View Assembly List and Cards](#us-3-...)
 ```
 
 **Each layer should map to its own Jira epic** where possible (e.g., Work Packages: Foundation=FAB-116, Core=FAB-118). When an FRD groups multiple layers under one epic, propose splitting them.
 
 **Propose new epics when:**
+
 - Stories cover cross-cutting concerns, infrastructure, or areas the FRD didn't anticipate
 - An FRD epic needs to be split into separate implementation layers
 - Scenarios discovered during workflow extraction span multiple FRD epics
@@ -344,10 +351,12 @@ Not every feature needs all five layers — use the layers that fit the feature'
 Mark proposed epics so reviewers can distinguish them. Set `Source: Proposed` in the Epic Coverage table. These should be reviewed with the product owner before implementation.
 
 **Reference implementations:**
+
 - `WORK_PACKAGE_CREATION_USER_STORIES.md` — Foundation / Core / Productivity
 - `ASSEMBLY_CREATION_AND_MANAGEMENT_USER_STORIES.md` — Foundation / Core / Enhanced / Display / Sync
 
 When no FRD is provided:
+
 - Group stories by functional category using the layering pattern above
 - Ask the user for epic names or infer from the workflow extraction
 
@@ -456,12 +465,14 @@ When a video reference exists for a story, the AC must capture every user-visibl
 When the `mcp-atlassian` MCP server is available, populate Jira reference fields for each story and epic:
 
 **Epic headers (`Jira Epic`):**
+
 1. Check `docs/reference/JIRA_EPIC_MAP.md` for an existing mapping from the doc epic name to a Jira epic key
 2. If no mapping exists, search Jira: `issuetype = Epic AND project = FAB AND summary ~ "{epic name keywords}"`
 3. Set `**Jira Epic:** FAB-XXX` if a match is found, or `**Jira Epic:** \`New\`` if not
 4. Update `reference/JIRA_EPIC_MAP.md` with any new mappings discovered
 
 **Story fields (`Jira Ref`, `Jira Status`):**
+
 1. For each Jira epic found above, query its children: `"Epic Link" = {epicKey}`
 2. Also search by keyword: `project = FAB AND summary ~ "{story title keywords}"`
 3. Compare each generated story against Jira results by title similarity and scope overlap

@@ -1,10 +1,10 @@
 import { Component, provideZoneChangeDetection } from '@angular/core';
-import { DistributorActionsCellTemplateComponent } from "./distributor-actions-cell-template.component";
-import { TestBed, fakeAsync, tick, waitForAsync } from "@angular/core/testing";
-import { DxDataGridModule, DxTemplateModule } from "devextreme-angular";
-import { MockComponent, MockService } from "ng-mocks";
-import { DistributorsGridComponent } from "../distributors-grid.component";
-import { DistributorManagementFacade } from "@hcworkspace/shared/content/distributor/management/data-access";
+import { DistributorActionsCellTemplateComponent } from './distributor-actions-cell-template.component';
+import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
+import { DistributorsGridComponent } from '../distributors-grid.component';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
@@ -13,44 +13,43 @@ validateDevExtremeLicense();
     <dxi-data-grid-column dataField="actions" cellTemplate="actionsTemplate"></dxi-data-grid-column>
     <mep-actions-template></mep-actions-template>
   </dx-data-grid>`,
-  standalone: false
-}) class WrapperComponent {
+  standalone: false,
+})
+class WrapperComponent {
   dataSource = [
     {
       id: 'relationshipId',
       erpVendorCode: '123',
       distributor: {
         id: '1',
-        name: 'dstributor'
-      }
-    }
+        name: 'dstributor',
+      },
+    },
   ];
 }
 
 describe('DistributorActionsCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-        selectedRelationship() {}
-      });
+  beforeEach(waitForAsync(() => {
+    const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
+      selectedRelationship() {},
+    });
 
-      const distributorGridStub = MockComponent(DistributorsGridComponent);
+    const distributorGridStub = MockComponent(DistributorsGridComponent);
 
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [WrapperComponent, DistributorActionsCellTemplateComponent],
-        providers: [
-          { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
-          { provide: DistributorsGridComponent, useFactory: () => distributorGridStub },
-        provideZoneChangeDetection()
-      ]
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule],
+      declarations: [WrapperComponent, DistributorActionsCellTemplateComponent],
+      providers: [
+        { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
+        { provide: DistributorsGridComponent, useFactory: () => distributorGridStub },
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
+  }));
 
-  afterEach(()=> {
+  afterEach(() => {
     jest.resetAllMocks();
-  })
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -102,7 +101,7 @@ describe('DistributorActionsCellTemplateComponent', () => {
     expect(facade.selectedRelationship).toHaveBeenCalledWith({
       id: 'relationshipId',
       erpVendorCode: '123',
-      distributor: { id: '1', name: 'dstributor' }
+      distributor: { id: '1', name: 'dstributor' },
     });
   }));
 });

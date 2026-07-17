@@ -2,7 +2,7 @@
   font-size: 24px;
   height: 24px;
   width: 24px;
-  color: #005F9E;
+  color: #005f9e;
   cursor: pointer;
 }
 
@@ -23,7 +23,8 @@
 }
 
 /* Remove left/right padding from all card components and a small padding to top and bottom. */
-.card, [class*="card-"] {
+.card,
+[class*='card-'] {
   padding-left: 0;
   padding-right: 0;
 }
@@ -32,7 +33,7 @@ h1.card-title {
   color: #363545;
   font-family: 'Open Sans', sans-serif;
   font-size: 14px;
-  margin-bottom: .75rem;
+  margin-bottom: 0.75rem;
   cursor: default;
 }
 .cursor-style {
@@ -40,29 +41,29 @@ h1.card-title {
 }
 
 p.card-text {
-  color: #8C8B96;
+  color: #8c8b96;
   font-family: 'Open Sans', sans-serif;
   font-size: 12px;
   line-height: 16px;
 }
 
-.total-hierarchy{
+.total-hierarchy {
   padding-top: 16px;
   padding-bottom: 10px;
   opacity: 2.5;
-  color: #8C8B96;
+  color: #8c8b96;
   font-weight: 400;
   font-size: 12px;
   cursor: default;
 }
 
 .custom-control-input:checked ~ .custom-control-label::before {
-  border-color: #005F9E;
-  background-color: #005F9E;
+  border-color: #005f9e;
+  background-color: #005f9e;
 }
 
 .custom-control-input:focus:not(:checked) ~ .custom-control-label::before {
-  border-color: #8C8B96;
+  border-color: #8c8b96;
 }
 
 .custom-control-input:focus ~ .custom-control-label::before {
@@ -70,7 +71,7 @@ p.card-text {
 }
 
 .toggle-focused {
-  border:1px solid #4D90FE;
+  border: 1px solid #4d90fe;
   /*-webkit-box-shadow: 0px 0px 5px  #4D90FE;
   box-shadow: 0px 0px 5px  #4D90FE;*/
 }

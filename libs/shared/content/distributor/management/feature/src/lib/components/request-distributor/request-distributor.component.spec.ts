@@ -68,7 +68,7 @@ describe('RequestDistributorComponent', () => {
         { provide: DISTRIBUTOR_MANAGEMENT_CONFIG, useValue: distributorConfig },
         { provide: SharedMepEmailService, useFactory: () => mockMepEmailService },
         { provide: ToastService, useFactory: () => mockToastService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -196,7 +196,7 @@ describe('RequestDistributorComponent', () => {
     it('should show the success toast when email has been sent successfully', () => {
       const mepEmailService = TestBed.inject(SharedMepEmailService);
       jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(of({} as any));
-      
+
       const toastService = TestBed.inject(ToastService);
       const toastSuccessSpy = jest.spyOn(toastService, 'success');
 
@@ -250,7 +250,7 @@ describe('RequestDistributorComponent', () => {
 
     it('should hide the busy indicator when email has NOT been sent successfully', () => {
       const mepEmailService = TestBed.inject(SharedMepEmailService);
-      jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(throwError(()=> new Error('error')));
+      jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(throwError(() => new Error('error')));
 
       component.onSubmitForm();
       fixture.detectChanges();

@@ -82,7 +82,7 @@ describe('AddDistributorComponent', () => {
         { provide: DistributorService, useFactory: () => distributorServiceStub },
         { provide: Router, useFactory: () => MockService(Router) },
         { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -536,7 +536,6 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const component = fixture.debugElement.query(By.css('#distanceSelect')).injector.get(NgSelectComponent);
-
 
       expect(component.ngOptions()[0].value().description).toEqual('1 mile');
       expect(component.ngOptions()[1].value().description).toEqual('5 miles');

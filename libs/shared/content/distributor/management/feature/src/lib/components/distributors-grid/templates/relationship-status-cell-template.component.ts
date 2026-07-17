@@ -6,7 +6,7 @@ enum RelationshipStatusColors {
   Submitted = '#fbad26',
   Rejected = '#da212c',
   Available = '#cbcdd6',
-  Failed = '#da212c'
+  Failed = '#da212c',
 }
 
 enum TextColor {
@@ -14,7 +14,7 @@ enum TextColor {
   Submitted = '#252a2e',
   Rejected = '#ffffff',
   Available = '#252a2e',
-  Failed = '#ffffff'
+  Failed = '#ffffff',
 }
 
 @Component({
@@ -35,7 +35,7 @@ enum TextColor {
       </mep-chip>
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class RelationshipStatusCellTemplateComponent {
   public getTranslation = (cellValue: string) => {
@@ -71,5 +71,5 @@ export class RelationshipStatusCellTemplateComponent {
     const key = keys.find((key: string) => key.toLowerCase() === cellValue.toLowerCase());
 
     return key ? enumObject[key] : '';
-  };
+  }
 }

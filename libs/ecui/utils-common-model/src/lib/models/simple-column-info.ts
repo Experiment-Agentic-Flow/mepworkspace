@@ -6,11 +6,11 @@ import { DataEntryMode } from './data-entry-mode';
 export class SimpleColumnInfo implements ColumnInfo {
   fieldName: string;
   fieldDisplayName: string; // could always look this up, but makes sense to do that one and store
-  label = "";
+  label = '';
   dataType: DataType;
-  align: AlignText = "left";
+  align: AlignText = 'left';
   width: number;
-  format = "";
+  format = '';
   minLengthOrValue: number | undefined; // for string field length or number field value
   maxLengthOrValue: number | undefined; // for string field length or number field value
   readOnly: boolean;
@@ -19,7 +19,7 @@ export class SimpleColumnInfo implements ColumnInfo {
   visible: boolean;
   dataEntryMode: DataEntryMode;
   displayAsIcon: boolean;
-  valueToTextMap: [{ value: string | number | boolean, text: string }]; // see FieldInfo class for meore detail
+  valueToTextMap: [{ value: string | number | boolean; text: string }]; // see FieldInfo class for meore detail
   locked: boolean; // has the user locked out editing, even though the data type allows it.  This a so a particulatr view can be made that certain columns that are normally editble be not editable
   placeholder?: string;
 
@@ -28,17 +28,18 @@ export class SimpleColumnInfo implements ColumnInfo {
     fieldDisplayName: string,
     dataType: DataType,
     width: any = 60,
-    align: AlignText = "left",
+    align: AlignText = 'left',
     format?: string,
-    readOnly: boolean = false) {
+    readOnly: boolean = false
+  ) {
     this.label = fieldDisplayName; //initially
     this.dataType = dataType;
     this.fieldDisplayName = fieldDisplayName;
     this.fieldName = fieldName;
     this.width = width;
-    this.align = align ? align : (dataType == DataType.Number ? "right" : "left");
+    this.align = align ? align : dataType == DataType.Number ? 'right' : 'left';
     this.readOnly = readOnly;
-    this.format = format ? format : (dataType == DataType.Number ? "V8:Z+" : "");
+    this.format = format ? format : dataType == DataType.Number ? 'V8:Z+' : '';
     this.hidden = false;
     this.nonEditable = false;
     this.locked = false;

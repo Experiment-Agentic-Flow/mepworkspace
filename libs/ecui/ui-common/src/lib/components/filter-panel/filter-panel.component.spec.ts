@@ -18,24 +18,22 @@ describe('FilterPanelComponent', () => {
   let component: FilterPanelComponent;
   let fixture: ComponentFixture<FilterPanelComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        FilterPanelComponent, FilterRowComponent,
+        FilterPanelComponent,
+        FilterRowComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        UiCommonModule
+        UiCommonModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -182,16 +180,16 @@ describe('FilterPanelComponent', () => {
       component.loadDetails(undefined);
 
       let getValues = () => {
-        return [{key:'Name',value:'name'}];
-      }
-      const vci = new ViewConditionInfo('1','name','Name',DataType.String);
-      vci.setOfValues = ['name1','name2'];
+        return [{ key: 'Name', value: 'name' }];
+      };
+      const vci = new ViewConditionInfo('1', 'name', 'Name', DataType.String);
+      vci.setOfValues = ['name1', 'name2'];
       component.filterValuesProvider = new ValuesProvider();
       component.filterValuesProvider.getValues = getValues;
       component.loadDetails([vci]);
 
       getValues = () => {
-        return [{key:undefined, value:undefined}];
+        return [{ key: undefined, value: undefined }];
       };
       component.filterValuesProvider.getValues = getValues;
       component.loadDetails([vci]);
@@ -217,14 +215,14 @@ describe('FilterPanelComponent', () => {
       const filter = new FilterModel();
       filter.filterSource = new FilterSource('name', 'Name');
       filter.condition = new ViewConditionInfo('1', 'name', 'Name', DataType.String);
-      filter.filterSource.filterByValueChecked = { 'Zebra': new ValueChecked(true), 'Apple': new ValueChecked(true) };
+      filter.filterSource.filterByValueChecked = { Zebra: new ValueChecked(true), Apple: new ValueChecked(true) };
 
       const result = component.createFilterSource(filter);
 
       expect(result.length).toBe(2);
       expect(result[0].value).toBe('Apple');
       expect(result[1].value).toBe('Zebra');
-      expect(result.every(item => item.found)).toBe(true);
+      expect(result.every((item) => item.found)).toBe(true);
     });
 
     it('should return sorted filter items for numeric data type when checked values exist', () => {
@@ -240,5 +238,4 @@ describe('FilterPanelComponent', () => {
       expect(result[1].value).toBe('2');
     });
   });
-
 });

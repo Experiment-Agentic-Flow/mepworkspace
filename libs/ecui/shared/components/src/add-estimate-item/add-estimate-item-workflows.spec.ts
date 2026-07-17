@@ -266,7 +266,10 @@ describe('AddEstimateItemComponent workflows', () => {
     expect(isPickDialogOpen(component)).toBe(true);
     // step 1 (Lookup): the picker offers the variable's choices; Back hidden on the first step
     expect(picker.pickBrowserSingleSelectData.showBackButton).toBe(false);
-    expect(picker.pickBrowserSingleSelectData.costLibraryItems.map((i: { id: string }) => i.id)).toEqual(['3000', '4000']);
+    expect(picker.pickBrowserSingleSelectData.costLibraryItems.map((i: { id: string }) => i.id)).toEqual([
+      '3000',
+      '4000',
+    ]);
     expect(picker.pickBrowserSingleSelectData.initializeToItemId).toBe('3000'); // the default value
 
     // the user chooses 4000 psi, which advances to the summary
@@ -395,7 +398,9 @@ describe('AddEstimateItemComponent workflows', () => {
     const picker = (component as any).assemblyMemberPicker;
     expect(isPickDialogOpen(component)).toBe(true);
     // the pick-list resolves to no offered items, so the picker shows the empty-list status message
-    expect(picker.pickBrowserSingleSelectData.singleSelectStatusMessage).toBe('addFromCostLibraryBrowser.pickListIsEmpty');
+    expect(picker.pickBrowserSingleSelectData.singleSelectStatusMessage).toBe(
+      'addFromCostLibraryBrowser.pickListIsEmpty'
+    );
 
     // the only thing the user can do is skip it, then finish from the summary
     (component as any).skipButtonClicked();
@@ -819,9 +824,11 @@ describe('AddEstimateItemComponent workflows', () => {
     emitted: TakeoffOkClickedPayload,
     index: number
   ): ({ id: string; code: string; description: string } | undefined)[] {
-    return (emitted.takeoffItems[index] as unknown as {
-      assemblyMembersResolved: ({ id: string; code: string; description: string } | undefined)[];
-    }).assemblyMembersResolved;
+    return (
+      emitted.takeoffItems[index] as unknown as {
+        assemblyMembersResolved: ({ id: string; code: string; description: string } | undefined)[];
+      }
+    ).assemblyMembersResolved;
   }
 
   function specResolved(emitted: TakeoffOkClickedPayload, index: number): number[] {

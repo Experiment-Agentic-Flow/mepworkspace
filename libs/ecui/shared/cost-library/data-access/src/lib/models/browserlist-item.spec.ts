@@ -20,7 +20,7 @@ describe('BrowserListItem', () => {
       itemDto.costs = {};
       itemDto.costs['costTypeCode'] = costDto;
       itemDto.takeoffUnit = 'sqft';
-      itemDto.workBreakDownIds = { test: '1'};
+      itemDto.workBreakDownIds = { test: '1' };
 
       let bli = BrowserListItem.createFromItemDto(itemDto, 'center');
       expect(bli.description).toBe(itemDto.description);
@@ -45,7 +45,7 @@ describe('BrowserListItem', () => {
       assemblyDto.description = 'assembly';
       assemblyDto.id = 'b';
       assemblyDto.unit = 'm2';
-      assemblyDto.workBreakDownIds = { test: '1'};
+      assemblyDto.workBreakDownIds = { test: '1' };
       assemblyDto.partNumber = '#6';
 
       let bli = BrowserListItem.createFromAssemblyDto(assemblyDto, 'center');
@@ -66,7 +66,7 @@ describe('BrowserListItem', () => {
 
   describe('createFromWbsItemDto', () => {
     it('should create BrowserListItem from WbsItemDto when Wbs item data is provided', () => {
-      const wbsItemDto = {} as { code: string, name: string, id: string };
+      const wbsItemDto = {} as { code: string; name: string; id: string };
       wbsItemDto.code = 'code1';
       wbsItemDto.name = 'name1';
       wbsItemDto.id = 'b';
@@ -82,7 +82,7 @@ describe('BrowserListItem', () => {
     });
 
     it('should return only code as description when Wbs item has no name', () => {
-      const wbsItemDto = { code: 'CODE1', name: '', id: 'c' } as { code: string, name: string, id: string };
+      const wbsItemDto = { code: 'CODE1', name: '', id: 'c' } as { code: string; name: string; id: string };
 
       const bli = BrowserListItem.createFromWbsItemDto(wbsItemDto);
 
@@ -91,7 +91,7 @@ describe('BrowserListItem', () => {
     });
 
     it('should return only name as description when Wbs item has no code', () => {
-      const wbsItemDto = { code: '', name: 'My WBS', id: 'd' } as { code: string, name: string, id: string };
+      const wbsItemDto = { code: '', name: 'My WBS', id: 'd' } as { code: string; name: string; id: string };
 
       const bli = BrowserListItem.createFromWbsItemDto(wbsItemDto);
 
@@ -126,36 +126,36 @@ describe('BrowserListItem', () => {
 
       expect(bliItem.keyFieldDisplayValue).toBe('code 1');
 
-      bliItem.workBreakDownIds = { test: 'id 1'};
-      expect(bliItem.workBreakDownIds).toEqual({ test: 'id 1'});
-      expect(itemDto.workBreakDownIds).toEqual({ test: 'id 1'});
+      bliItem.workBreakDownIds = { test: 'id 1' };
+      expect(bliItem.workBreakDownIds).toEqual({ test: 'id 1' });
+      expect(itemDto.workBreakDownIds).toEqual({ test: 'id 1' });
 
-      bliAssembly.workBreakDownIds = { test: 'id 1'};
-      expect(bliAssembly.workBreakDownIds).toEqual({ test: 'id 1'});
-      expect(assemblyDto.workBreakDownIds).toEqual({ test: 'id 1'});
+      bliAssembly.workBreakDownIds = { test: 'id 1' };
+      expect(bliAssembly.workBreakDownIds).toEqual({ test: 'id 1' });
+      expect(assemblyDto.workBreakDownIds).toEqual({ test: 'id 1' });
 
       const costDto = new CostDto();
-      bliItem.costItemsByCode = { test: costDto};
-      expect(bliItem.costItemsByCode).toEqual({ test: costDto});
-      expect(itemDto.costs).toEqual({ test: costDto});
+      bliItem.costItemsByCode = { test: costDto };
+      expect(bliItem.costItemsByCode).toEqual({ test: costDto });
+      expect(itemDto.costs).toEqual({ test: costDto });
 
-      bliAssembly.costItemsByCode = { test: costDto};
+      bliAssembly.costItemsByCode = { test: costDto };
       expect(bliAssembly.costItemsByCode).toEqual({});
     });
 
     it('should display title', () => {
       const bli = new BrowserListItem();
-      
-      expect(bli.title).toBe("");
 
-      bli.code = "code";
-      expect(bli.title).toBe("code");
+      expect(bli.title).toBe('');
 
-      bli.description = "descrip";
-      expect(bli.title).toBe("code" + BrowserListItem.itemOrAssemblySeparator + "descrip");
+      bli.code = 'code';
+      expect(bli.title).toBe('code');
 
-      bli.code = "";
-      expect(bli.title).toBe("descrip");
+      bli.description = 'descrip';
+      expect(bli.title).toBe('code' + BrowserListItem.itemOrAssemblySeparator + 'descrip');
+
+      bli.code = '';
+      expect(bli.title).toBe('descrip');
     });
   });
 });

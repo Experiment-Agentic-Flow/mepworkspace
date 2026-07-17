@@ -1,39 +1,39 @@
 .label-text {
-    height: 16px;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 14px;
-    line-height: 15px;
-    color: #6A6976;
-    font-weight: 400;
+  height: 16px;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  line-height: 15px;
+  color: #6a6976;
+  font-weight: 400;
 }
 
 .combo-box {
-    background-color: white;
-    height: 37px;
-    border: 1px solid #EAEAEF;
-    /*box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);*/
+  background-color: white;
+  height: 37px;
+  border: 1px solid #eaeaef;
+  /*box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);*/
 }
 
 .combo-box-no-border {
-    min-height: 37px;
-    border: none;
+  min-height: 37px;
+  border: none;
 }
 
 .data-ctrl {
-    padding: 0 5px;
+  padding: 0 5px;
 }
 
 .data-span {
-    padding-left: 6px;
-    font-size: 14px;
+  padding-left: 6px;
+  font-size: 14px;
 }
 
 .data-combo {
-    padding-left: 6px;
-    font-size: 14px;
+  padding-left: 6px;
+  font-size: 14px;
 }
 
 .data-holder {
-    font-style: italic;
-    color: #9D9DA6;
+  font-style: italic;
+  color: #9d9da6;
 }

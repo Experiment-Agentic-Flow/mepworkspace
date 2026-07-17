@@ -1,24 +1,22 @@
-import { Component, EventEmitter, Input, Output } from "@angular/core";
-import { WbsHierarchy } from "../../../data/WbsHierarchy";
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { WbsHierarchy } from '../../../data/WbsHierarchy';
 
 @Component({
-  selector: "twineworkspace-change-table",
-  templateUrl: "./change-table.component.html",
-  styleUrls: [
-    "./change-table.component.css"
-  ],
-  standalone: false
+  selector: 'twineworkspace-change-table',
+  templateUrl: './change-table.component.html',
+  styleUrls: ['./change-table.component.css'],
+  standalone: false,
 })
 export class ChangeTableComponent {
   @Input() items: WbsHierarchy[] = [];
   @Input() set currentId(value: string) {
-    this._currentId = this.selectedId = value
+    this._currentId = this.selectedId = value;
   }
   @Output() close = new EventEmitter<string>();
 
   selectedId: string = '';
   get okDisabled() {
-    return this._currentId === this.selectedId
+    return this._currentId === this.selectedId;
   }
 
   onCancel() {

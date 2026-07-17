@@ -22,12 +22,11 @@ import { IsTrueCondition } from './is-true-condition';
 import { IsFalseCondition } from './is-false-condition';
 
 describe('FilterCondition', () => {
-
   describe(NoneCondition.name, () => {
     it('should always evaluate to true regardless of the value', () => {
       const subject = new NoneCondition();
       expect(subject.type).toBe(FilterConditionTypes.None);
-      expect(subject.eval("abc")).toBe(true);
+      expect(subject.eval('abc')).toBe(true);
       expect(subject.eval(null)).toBe(true);
       expect(subject.eval(undefined)).toBe(true);
     });
@@ -39,8 +38,8 @@ describe('FilterCondition', () => {
       expect(subject.type).toBe(FilterConditionTypes.Empty);
       expect(subject.eval(undefined)).toBe(true);
       expect(subject.eval(null)).toBe(true);
-      expect(subject.eval("")).toBe(true);
-      expect(subject.eval("abc")).toBe(false);
+      expect(subject.eval('')).toBe(true);
+      expect(subject.eval('abc')).toBe(false);
     });
   });
 
@@ -50,24 +49,24 @@ describe('FilterCondition', () => {
       expect(subject.type).toBe(FilterConditionTypes.NotEmpty);
       expect(subject.eval(undefined)).toBe(false);
       expect(subject.eval(null)).toBe(false);
-      expect(subject.eval("")).toBe(false);
-      expect(subject.eval("abc")).toBe(true);
+      expect(subject.eval('')).toBe(false);
+      expect(subject.eval('abc')).toBe(true);
     });
   });
 
   describe(ContainCondition.name, () => {
     it('should evaluate to true when value contains the input string and false otherwise', () => {
       const subject = new ContainCondition();
-      subject.input1 = "b";
+      subject.input1 = 'b';
 
       expect(subject.type).toBe(FilterConditionTypes.Contain);
       expect(subject.requireInput1).toBe(true);
       expect(subject.hasInputs).toBe(true);
       expect(subject.eval(undefined)).toBe(false);
       expect(subject.eval(null)).toBe(false);
-      expect(subject.eval("")).toBe(false);
-      expect(subject.eval("abc")).toBe(true);
-      expect(subject.eval("def")).toBe(false);
+      expect(subject.eval('')).toBe(false);
+      expect(subject.eval('abc')).toBe(true);
+      expect(subject.eval('def')).toBe(false);
     });
 
     it('should report hasInputs as false when input1 is empty string', () => {
@@ -79,16 +78,16 @@ describe('FilterCondition', () => {
   describe(NotContainCondition.name, () => {
     it('should evaluate to true when value does not contain the input string and false when it does', () => {
       const subject = new NotContainCondition();
-      subject.input1 = "b";
+      subject.input1 = 'b';
 
       expect(subject.type).toBe(FilterConditionTypes.NotContain);
       expect(subject.requireInput1).toBe(true);
       expect(subject.hasInputs).toBe(true);
       expect(subject.eval(undefined)).toBe(true);
       expect(subject.eval(null)).toBe(true);
-      expect(subject.eval("")).toBe(true);
-      expect(subject.eval("def")).toBe(true);
-      expect(subject.eval("abc")).toBe(false);
+      expect(subject.eval('')).toBe(true);
+      expect(subject.eval('def')).toBe(true);
+      expect(subject.eval('abc')).toBe(false);
     });
 
     it('should report hasInputs as false when input1 is empty string', () => {
@@ -100,16 +99,16 @@ describe('FilterCondition', () => {
   describe(StartWithCondition.name, () => {
     it('should evaluate to true when value starts with the input string and false otherwise', () => {
       const subject = new StartWithCondition();
-      subject.input1 = "a";
+      subject.input1 = 'a';
 
       expect(subject.type).toBe(FilterConditionTypes.StartWith);
       expect(subject.requireInput1).toBe(true);
       expect(subject.hasInputs).toBe(true);
       expect(subject.eval(undefined)).toBe(false);
       expect(subject.eval(null)).toBe(false);
-      expect(subject.eval("")).toBe(false);
-      expect(subject.eval("def")).toBe(false);
-      expect(subject.eval("abc")).toBe(true);
+      expect(subject.eval('')).toBe(false);
+      expect(subject.eval('def')).toBe(false);
+      expect(subject.eval('abc')).toBe(true);
     });
 
     it('should report hasInputs as false when input1 is empty string', () => {
@@ -121,16 +120,16 @@ describe('FilterCondition', () => {
   describe(EndWithCondition.name, () => {
     it('should evaluate to true when value ends with the input string and false otherwise', () => {
       const subject = new EndWithCondition();
-      subject.input1 = "c";
+      subject.input1 = 'c';
 
       expect(subject.type).toBe(FilterConditionTypes.EndWith);
       expect(subject.requireInput1).toBe(true);
       expect(subject.hasInputs).toBe(true);
       expect(subject.eval(undefined)).toBe(false);
       expect(subject.eval(null)).toBe(false);
-      expect(subject.eval("")).toBe(false);
-      expect(subject.eval("def")).toBe(false);
-      expect(subject.eval("abc")).toBe(true);
+      expect(subject.eval('')).toBe(false);
+      expect(subject.eval('def')).toBe(false);
+      expect(subject.eval('abc')).toBe(true);
     });
 
     it('should report hasInputs as false when input1 is empty string', () => {
@@ -380,7 +379,7 @@ describe('FilterCondition', () => {
 
       expect(keys.length).toBeGreaterThan(0);
 
-      keys.forEach(key => {
+      keys.forEach((key) => {
         const fci = infos[key];
         expect(fci).toBeDefined();
         expect(fci.text).toBeTruthy();
@@ -392,5 +391,4 @@ describe('FilterCondition', () => {
       });
     });
   });
-
 });

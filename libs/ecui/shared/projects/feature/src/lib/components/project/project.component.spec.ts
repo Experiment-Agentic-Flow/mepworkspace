@@ -66,7 +66,7 @@ describe('ProjectComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
       ],
@@ -81,7 +81,7 @@ describe('ProjectComponent', () => {
           },
         },
         { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

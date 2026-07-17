@@ -7,7 +7,13 @@ import {
   Cost as CostItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsHierarchy, WbsItem, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { ItemRow, GrandCostItem, Item, WbsType, ItemRowContainerComponent } from '@hcworkspace/ecui/shared/cost-library/feature';
+import {
+  ItemRow,
+  GrandCostItem,
+  Item,
+  WbsType,
+  ItemRowContainerComponent,
+} from '@hcworkspace/ecui/shared/cost-library/feature';
 import { TranslocoService } from '@jsverse/transloco';
 import { CostCenter, CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
@@ -33,7 +39,7 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -45,7 +51,7 @@ import { CostTypeIconUtils } from './cost-type-icon-utils';
   selector: 'items-container',
   templateUrl: './ItemsContainerComponent.html',
   styleUrls: ['./ItemsContainerComponent.css'],
-  standalone: false
+  standalone: false,
 })
 export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   private _library: LibraryDataVM;
@@ -65,40 +71,42 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   wbsHierarchies: WbsHierarchy[] = [];
   flatBrowserListWbsItems: BrowserListWbsItem[] = [];
   allWbsItems: WbsItem[] = [];
-  selectedWbsItem: WbsItem
+  selectedWbsItem: WbsItem;
 
-  @Input() tabResize: boolean
+  @Input() tabResize: boolean;
   // Prefix for the empty-state element ids; defaults to the original hardcoded value so existing
   // selectors keep working, and can be overridden to keep ids unique when reused per instance.
   @Input() emptyStatePrefixId = 'itemscontainer';
-  @Input("wbsHierarchies") set set_wbsHierarchies(value: WbsHierarchy[]) {
-
+  @Input('wbsHierarchies') set set_wbsHierarchies(value: WbsHierarchy[]) {
     this.wbsHierarchies = value;
 
     this.initializeFromWbsHierarchies(this.wbsHierarchies);
 
     if (this.browseByWbsHierarchyId != undefined) {
-      if (this.browseByWbsHierarchyId && !this.wbsHierarchiesAndNone.some((wh) => wh.id == this.browseByWbsHierarchyId)) {
+      if (
+        this.browseByWbsHierarchyId &&
+        !this.wbsHierarchiesAndNone.some((wh) => wh.id == this.browseByWbsHierarchyId)
+      ) {
         this.browseByWbsHierarchyId = this.wbsHierarchiesAndNone[0].id;
       }
 
       this.browseByWbsChanged(this.browseByWbsHierarchyId, true);
     }
-  };
+  }
 
   browseByWbsHierarchyId: string;
-  @Input("browseByWbsHierarchyId") set set_browseByWbsHierarchyId(value: string) {
+  @Input('browseByWbsHierarchyId') set set_browseByWbsHierarchyId(value: string) {
     this.browseByWbsHierarchyId = value ? value : WbsHierarchy.noneWbsId;
     this.browseByWbsChanged(this.browseByWbsHierarchyId, true);
   }
 
-  selectedWbsItemId: string
-  @Input("selectedWbsItemId") set set_selectedWbsItemId(value: string) {
+  selectedWbsItemId: string;
+  @Input('selectedWbsItemId') set set_selectedWbsItemId(value: string) {
     this.selectedWbsItemId = value;
     this.setSelectedWbsItemById(this.selectedWbsItemId);
   }
 
-  @Input("scrollTo") set setScrollTo(index: number) {
+  @Input('scrollTo') set setScrollTo(index: number) {
     if (index) {
       this.scrollTo(index);
     }
@@ -118,8 +126,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   @Output() itemClicked = new EventEmitter<Expanded>();
   @Output() itemEditingDone = new EventEmitter<{ itemRow: ItemRow; lastTabIndex: number }>();
   @ViewChild(CdkVirtualScrollViewport) viewPort: CdkVirtualScrollViewport;
-  @ViewChild("itemRowContainer") itemRowContainer: ItemRowContainerComponent;
-
+  @ViewChild('itemRowContainer') itemRowContainer: ItemRowContainerComponent;
 
   public currentCostCentersSelected: CostCenter[] = [];
   public itemRows: ItemRow[] = [];
@@ -131,13 +138,13 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   browseByWbsHierarchy: WbsHierarchy;
   wbsHierarchiesAndNone: WbsHierarchy[] = [];
-  wbsListResultsLabel = "";
-  itemListCountLabel = ""
-  itemListResultsLabel = "";
+  wbsListResultsLabel = '';
+  itemListCountLabel = '';
+  itemListResultsLabel = '';
   narrowWbsPanel = false;
   displayedWbsItems: BrowserListWbsItem[] = [];
-  leafWbsHierarchyId = "";
-  searchResultsLabel = "";
+  leafWbsHierarchyId = '';
+  searchResultsLabel = '';
   showingSearchResults = false;
   showingWbsItemResults = false;
 
@@ -171,22 +178,22 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.columnHeadersLogic = new SortingColumnHeadersLogic<ItemRow>();
     this.columnHeadersLogic.addSort(FieldPath.nameof<ItemRow>('code'), DataType.String, false);
 
-    let menuItem = new DropdownItem(this.translation.translate("duplicate"));
+    let menuItem = new DropdownItem(this.translation.translate('duplicate'));
     menuItem.key = MoreKeys.Duplicate;
     this.menuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.translation.translate("delete"));
+    menuItem = new DropdownItem(this.translation.translate('delete'));
     menuItem.key = MoreKeys.Delete;
     this.menuItems.push(menuItem);
   }
 
-  static generateElementId(itemRow: {id: string}): string {
-    let id = "";
+  static generateElementId(itemRow: { id: string }): string {
+    let id = '';
     if (itemRow) {
       id = itemRow.id;
     }
 
-    return "item-row:" + id;
+    return 'item-row:' + id;
   }
 
   ngOnDestroy() {
@@ -196,52 +203,52 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   languageChanged() {
-    this.searchResultsLabel = this.translation.translate("itemsOrAssembliesBrowser.searchResultsLabel");
-    this.itemListCountLabel = this.translation.translate("itemsOrAssembliesBrowser.itemCountLabel");
+    this.searchResultsLabel = this.translation.translate('itemsOrAssembliesBrowser.searchResultsLabel');
+    this.itemListCountLabel = this.translation.translate('itemsOrAssembliesBrowser.itemCountLabel');
     this.wbsItemsBrowser.languageChanged();
   }
 
   initializeEmptyState() {
     this.emptyStateData = new EmptyStateData();
 
-    let key = "";
-    let keyGuide = "";
+    let key = '';
+    let keyGuide = '';
     let icon = EmptyStateData.noIcon;
 
     if (this.isLoading) {
-      key = "loadingProgressText";
+      key = 'loadingProgressText';
     } else if (this.library.items.length == 0) {
-      key = "itemsContainer.noItemsTitle";
-      keyGuide = "itemsContainer.noItemsText";
-      icon = "empty-cl-item-asm.svg";
+      key = 'itemsContainer.noItemsTitle';
+      keyGuide = 'itemsContainer.noItemsText';
+      icon = 'empty-cl-item-asm.svg';
     } else if (this.itemRows.length == 0) {
-      key = "itemsOrAssembliesBrowser.noItemsSelected";
-      keyGuide = "itemsOrAssembliesBrowser.noItemsSelectedGuide";
+      key = 'itemsOrAssembliesBrowser.noItemsSelected';
+      keyGuide = 'itemsOrAssembliesBrowser.noItemsSelectedGuide';
 
       if (this.showingSearchResults) {
-        key = "itemsOrAssembliesBrowser.noItemsMatchSearch";
-        keyGuide = "itemsOrAssembliesBrowser.noItemsMatchSearchGuide";
-        icon = "no-search-results.svg";
+        key = 'itemsOrAssembliesBrowser.noItemsMatchSearch';
+        keyGuide = 'itemsOrAssembliesBrowser.noItemsMatchSearchGuide';
+        icon = 'no-search-results.svg';
       } else if (this.selectedWbsItem) {
         if (this.selectedWbsItem.isUnassigedWbsItem) {
-          key = "itemsOrAssembliesBrowser.wbsItemNoneNoItems";
+          key = 'itemsOrAssembliesBrowser.wbsItemNoneNoItems';
         } else {
-          key = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedItems";
+          key = 'itemsOrAssembliesBrowser.wbsItemHasNoAttachedItems';
         }
-        keyGuide = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedItemsGuide";
-        icon = "left-panel.svg";
+        keyGuide = 'itemsOrAssembliesBrowser.wbsItemHasNoAttachedItemsGuide';
+        icon = 'left-panel.svg';
       }
     }
 
-    this.emptyStateData.title = key ? this.translation.translate(key) : "";
-    this.emptyStateData.innerText = keyGuide ? this.translation.translate(keyGuide) : "";
+    this.emptyStateData.title = key ? this.translation.translate(key) : '';
+    this.emptyStateData.innerText = keyGuide ? this.translation.translate(keyGuide) : '';
     this.emptyStateData.icon = icon;
 
     this.emptyStateDataForWbsItems = this.wbsItemsBrowser.initializeEmptyState(this.isLoading);
   }
 
   setSelectedWbsItemById(wbsItemId: string) {
-    const selectedWbsItem = this.flatBrowserListWbsItems.find(wi => wi.id == wbsItemId);
+    const selectedWbsItem = this.flatBrowserListWbsItems.find((wi) => wi.id == wbsItemId);
 
     this.wbsItemsBrowser.setSelectedWbsItemById(wbsItemId);
 
@@ -253,7 +260,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   initializeFromWbsHierarchies(wbsHierarchies: WbsHierarchy[]) {
-    this.wbsHierarchies = wbsHierarchies.filter(wh => (wh.wbsTypeClient === WbsTypeClients.system && wh.isOnline));
+    this.wbsHierarchies = wbsHierarchies.filter((wh) => wh.wbsTypeClient === WbsTypeClients.system && wh.isOnline);
     this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsHierarchy()];
   }
 
@@ -310,7 +317,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
     this.showingSearchResults = false;
     if (this.browseByWbsHierarchy && selectedWbsItem) {
-      matchedItems = this.wbsItemsBrowser.filterToWbsItem(this.library?.items ?? [], this.browseByWbsHierarchy, selectedWbsItem, (row: Item, code: string) => row.wbsItemsByCode[code]?.id) as Item[];
+      matchedItems = this.wbsItemsBrowser.filterToWbsItem(
+        this.library?.items ?? [],
+        this.browseByWbsHierarchy,
+        selectedWbsItem,
+        (row: Item, code: string) => row.wbsItemsByCode[code]?.id
+      ) as Item[];
     }
 
     this.selectedWbsItem = selectedWbsItem;
@@ -319,7 +331,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.formatListLabels(selectedWbsItem);
     this.initializeEmptyState();
   }
-
 
   moreClicked(itemRow: ItemRow, key: string) {
     if (key === MoreKeys.Duplicate) {
@@ -333,9 +344,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   private initializeForNewLibrary() {
-    const jobCostCategoryWbsType = this.library.jobCostCategoryWbsTypes && this.library.jobCostCategoryWbsTypes.length > 0
-      ? this.library.jobCostCategoryWbsTypes[0]
-      : undefined;
+    const jobCostCategoryWbsType =
+      this.library.jobCostCategoryWbsTypes && this.library.jobCostCategoryWbsTypes.length > 0
+        ? this.library.jobCostCategoryWbsTypes[0]
+        : undefined;
 
     if (jobCostCategoryWbsType) {
       this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbsItems || [];
@@ -363,11 +375,11 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       this.setSelectedWbsItemById(this.selectedWbsItemId);
     }
 
-    this.isLoading = false
+    this.isLoading = false;
   }
 
   translate(key: string): string {
-    return this.translation.translate("itemsContainer." + key);
+    return this.translation.translate('itemsContainer.' + key);
   }
 
   ngOnInit() {
@@ -376,7 +388,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
 
     //this.initializeForNewLibrary();
-    const elems = document.getElementsByClassName("cdk-virtual-scroll-content-wrapper");
+    const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
     this.contentWrapper = elems[0] as HTMLDivElement;
     this.padContentWrapper();
   }
@@ -436,8 +448,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     if (items) {
       items.forEach((item) => {
         const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-        this.setupCostTypesText (itemRow);
-        this.setupCostTypesIcons (itemRow);
+        this.setupCostTypesText(itemRow);
+        this.setupCostTypesIcons(itemRow);
         this.itemRows.push(itemRow);
       });
     }
@@ -454,26 +466,26 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   formatListLabels(wbsItem?: WbsItem) {
-    let keyCount = "";
+    let keyCount = '';
     let ofLength = this.library?.items ? this.library.items.length : 0;
     if (this.itemRows.length === 0 && ofLength === 0) {
-      keyCount = "itemsOrAssembliesBrowser.itemCountLabel";
+      keyCount = 'itemsOrAssembliesBrowser.itemCountLabel';
     } else if (this.itemRows.length === ofLength) {
-      keyCount = "itemsOrAssembliesBrowser.itemCountAllOfLabel";
+      keyCount = 'itemsOrAssembliesBrowser.itemCountAllOfLabel';
     } else {
-      keyCount = "itemsOrAssembliesBrowser.itemCountOfLabel";
+      keyCount = 'itemsOrAssembliesBrowser.itemCountOfLabel';
     }
 
     this.itemListCountLabel = this.translation.translate(keyCount, { count: this.itemRows.length, ofCount: ofLength });
 
-    this.itemListResultsLabel = "";
-    this.wbsListResultsLabel = "";
+    this.itemListResultsLabel = '';
+    this.wbsListResultsLabel = '';
     if (this.showingSearchResults) {
       this.itemListResultsLabel = this.searchResultsLabel;
       this.wbsListResultsLabel = this.searchResultsLabel;
     } else if (wbsItem) {
       this.itemListResultsLabel = wbsItem.title;
-      this.wbsListResultsLabel = "";
+      this.wbsListResultsLabel = '';
     }
   }
 
@@ -564,7 +576,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
           (error) => {
             itemRow.pendingDelete = false;
             console.log('TODO: Handle error', error);
-            this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.deletingItem'),SnackbarEntryMessageType.Error, SnackbarEntryActionType.None, undefined);
+            this.showSnackbar(
+              this.translation.translate('errorMessageForServiceFailures.deletingItem'),
+              SnackbarEntryMessageType.Error,
+              SnackbarEntryActionType.None,
+              undefined
+            );
           }
         );
       } else {
@@ -574,30 +591,32 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   public onItemRowClicked(itemRow: ItemRow) {
-    this.itemRows.forEach((ir) => ir.focused = false);
+    this.itemRows.forEach((ir) => (ir.focused = false));
     itemRow.focused = true;
 
     this.expanded.itemRow = itemRow;
     this.itemClicked.emit(this.expanded);
   }
 
-  public setupCostTypesText (itemRow: ItemRow) {
+  public setupCostTypesText(itemRow: ItemRow) {
     let costTypesTexts = [];
 
     if (itemRow.item.costItemsByCode) {
-      Object.keys(itemRow.item.costItemsByCode).forEach(key => {
+      Object.keys(itemRow.item.costItemsByCode).forEach((key) => {
         const ct = itemRow.item.costItemsByCode[key].costType;
         if (ct) {
-          costTypesTexts.push (ct.name);
+          costTypesTexts.push(ct.name);
         }
       });
     }
 
-    itemRow.costTypesText = costTypesTexts.join(",");
+    itemRow.costTypesText = costTypesTexts.join(',');
   }
 
-  public setupCostTypesIcons (itemRow: ItemRow) {
-    itemRow.costTypesIcons = itemRow.item.costItemsByCode ? this.costTypeIconUtil.iconsFromCostItemsByCode(itemRow.item.costItemsByCode) : [];
+  public setupCostTypesIcons(itemRow: ItemRow) {
+    itemRow.costTypesIcons = itemRow.item.costItemsByCode
+      ? this.costTypeIconUtil.iconsFromCostItemsByCode(itemRow.item.costItemsByCode)
+      : [];
   }
 
   private onItemRowDeleted(itemRow: ItemRow) {
@@ -632,7 +651,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       const locMsg = this.translation
         .translate('itemsContainer.snackbar.itemDeleted')
         .replace('[[0]]', itemRow.item.code);
-      this.showSnackbar(locMsg, SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
+      this.showSnackbar(locMsg, SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, {
+        action: MoreKeys.Delete,
+        item: itemRow.item,
+      });
     } else if (this.cloneItem && this.cloneItem === itemRow.item) {
       this.cloneItem = undefined;
     }
@@ -665,11 +687,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  public onItemEditingDone(done: { itemRow: ItemRow; lastTabIndex: number; }) {
-
+  public onItemEditingDone(done: { itemRow: ItemRow; lastTabIndex: number }) {
     if (done.itemRow) {
-      this.setupCostTypesText (done.itemRow);
-      this.setupCostTypesIcons (done.itemRow);
+      this.setupCostTypesText(done.itemRow);
+      this.setupCostTypesIcons(done.itemRow);
     }
 
     this.expanded.itemRow = undefined;
@@ -694,7 +715,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
           this.setLoaderValue({ showLoader: false, isImageUploaded: false });
           console.log('Error downloading Image', error);
           if (error) {
-            this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.downloadingImage'),SnackbarEntryMessageType.Error, SnackbarEntryActionType.None, undefined);
+            this.showSnackbar(
+              this.translation.translate('errorMessageForServiceFailures.downloadingImage'),
+              SnackbarEntryMessageType.Error,
+              SnackbarEntryActionType.None,
+              undefined
+            );
           }
         }
       );
@@ -766,8 +792,16 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  public onItemFieldChanged(change: { itemRow: ItemRow; item: Item | CostItem | GrandCostItem; trackableChangeUpdate: TrackableChangeUpdate }) {
-    if (change.trackableChangeUpdate && change.trackableChangeUpdate.toValues && change.trackableChangeUpdate.toValues['id']) {
+  public onItemFieldChanged(change: {
+    itemRow: ItemRow;
+    item: Item | CostItem | GrandCostItem;
+    trackableChangeUpdate: TrackableChangeUpdate;
+  }) {
+    if (
+      change.trackableChangeUpdate &&
+      change.trackableChangeUpdate.toValues &&
+      change.trackableChangeUpdate.toValues['id']
+    ) {
       if (change.itemRow) {
         change.itemRow.costTypesText = undefined;
         change.itemRow.costTypesIcons = undefined;
@@ -838,7 +872,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     });
   }
 
-
   setSearchState(searchState: SearchState) {
     if (searchState) {
       this.showingSearchResults = true;
@@ -857,20 +890,19 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         const matchCase = searchState.matchCase;
         const matchWholeWord = searchState.matchWholeWord;
 
-        if ( ! searchState.matchCase) {
+        if (!searchState.matchCase) {
           searchText = FieldUtils.toLocaleLowerCase(searchText);
         }
 
         this.library.items.forEach((item) => {
           if (
             FieldUtils.findTextIn(item.description, searchText, matchCase, matchWholeWord) ||
-              FieldUtils.findTextIn(item.partNumber, searchText, matchCase, matchWholeWord) ||
-              FieldUtils.findTextIn(item.code, searchText, matchCase, matchWholeWord)
+            FieldUtils.findTextIn(item.partNumber, searchText, matchCase, matchWholeWord) ||
+            FieldUtils.findTextIn(item.code, searchText, matchCase, matchWholeWord)
           ) {
             matchedItems.push(item);
           }
         });
-
 
         this.buildItemRows(matchedItems);
       } else {
@@ -941,7 +973,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   // Snackbar stuff
-  public showSnackbar(message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data: any) {
+  public showSnackbar(
+    message: string,
+    messageType: SnackbarEntryMessageType,
+    actionType: SnackbarEntryActionType,
+    data: any
+  ) {
     this.snackbarService.show(
       'items-container',
       messageType,
@@ -960,7 +997,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         (error) => {
           this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
           console.log('Error restoring item ' + data.item.id, error);
-          this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.restoringItem'),SnackbarEntryMessageType.Error, SnackbarEntryActionType.None, undefined);
+          this.showSnackbar(
+            this.translation.translate('errorMessageForServiceFailures.restoringItem'),
+            SnackbarEntryMessageType.Error,
+            SnackbarEntryActionType.None,
+            undefined
+          );
         }
       );
     }
@@ -976,14 +1018,13 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.updateItemRows(itemRow);
 
     // we will represent "restore" as when the toValue id and the fromValue id are truthy
-    const trackableChangeUpdate = new TrackableChangeUpdate(itemRow.id, itemRow.typeId, "id", item.id, item.id);
+    const trackableChangeUpdate = new TrackableChangeUpdate(itemRow.id, itemRow.typeId, 'id', item.id, item.id);
     // Tell others that the item is restored in DB. notice restored below
     this.fieldChanged.emit({
       itemRow: undefined,
       item: item,
-      trackableChangeUpdate: trackableChangeUpdate
+      trackableChangeUpdate: trackableChangeUpdate,
     });
-
   }
 
   private updateItemRows(itemRowAdded: ItemRow) {
@@ -1049,7 +1090,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       // 64 = row height
       const total = n * 64;
       if (total < this.contentWrapper.parentElement?.clientHeight) {
-        this.contentWrapper.style.minHeight = total + 260 + 'px' // 200 = height of CT dropdown
+        this.contentWrapper.style.minHeight = total + 260 + 'px'; // 200 = height of CT dropdown
       }
     }
   }
@@ -1058,7 +1099,13 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     //TwineCommon.hideDropdownOnScroll();
     const dropdownListElements = document.getElementsByClassName('dropdown-list show');
     const dropdownElements = document.getElementsByClassName('dropdown show');
-    if (dropdownListElements && dropdownListElements.length > 0 && dropdownElements && dropdownElements.item && dropdownElements.item.length > 0) {
+    if (
+      dropdownListElements &&
+      dropdownListElements.length > 0 &&
+      dropdownElements &&
+      dropdownElements.item &&
+      dropdownElements.item.length > 0
+    ) {
       const dropdownElement = dropdownElements.item(0) as HTMLElement;
       const dropdownListElement = dropdownListElements.item(0) as HTMLElement;
 
@@ -1076,8 +1123,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   scrollTo(index: number) {
-    console.log("scrollTo",index);
-    this.viewPort.scrollToIndex(index, "smooth");
+    console.log('scrollTo', index);
+    this.viewPort.scrollToIndex(index, 'smooth');
   }
 
   setLoaderValue(value: { showLoader: boolean; isImageUploaded: boolean }) {
@@ -1098,5 +1145,4 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   itemRemoveFocus(itemRow: ItemRow) {
     itemRow.focused = false;
   }
-
 }

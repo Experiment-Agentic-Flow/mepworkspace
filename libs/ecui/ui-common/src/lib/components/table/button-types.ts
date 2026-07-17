@@ -1,5 +1,5 @@
 export enum ButtonTypes {
-  None = "None",
-  Primary = "Primary",
-  Dropdown = "Dropdown"
+  None = 'None',
+  Primary = 'Primary',
+  Dropdown = 'Dropdown',
 }

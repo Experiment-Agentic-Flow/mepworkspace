@@ -10,9 +10,8 @@ describe('WbsItem', () => {
   let estimate: Estimate;
   let wbsItem: WbsItem;
 
-  beforeEach(async() => {
-    await TestBed.configureTestingModule({
-    }).compileComponents();
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({}).compileComponents();
   });
 
   beforeEach(() => {
@@ -21,23 +20,25 @@ describe('WbsItem', () => {
   });
 
   describe('defaultRecord', () => {
-    it('should initialize default record and object when defaults are reset', () => { // COVERAGE_ONLY
+    it('should initialize default record and object when defaults are reset', () => {
+      // COVERAGE_ONLY
       expect(WbsItem.defaultRecord()).toBeTruthy();
       expect(WbsItem.defaultRecord()).toBeTruthy();
       WbsItem.resetDefaults();
       expect(WbsItem.defaultObject()).toBeTruthy();
       WbsItem.resetDefaults();
-      expect(new WbsItem('','').defaultObjectKeys().length).toBeTruthy();
+      expect(new WbsItem('', '').defaultObjectKeys().length).toBeTruthy();
     });
   });
 
   describe('parentWbsItem', () => {
-    it('should resolve parent items when iterating the collection', () => { // COVERAGE_ONLY
+    it('should resolve parent items when iterating the collection', () => {
+      // COVERAGE_ONLY
       const estimate = new Estimate('@test', 'test estimate');
       EstimateDataSource.buildMockEstimate(estimate);
       let parentcount = 0;
       const wbsItems = estimate.wbsItems.getAll();
-      wbsItems.forEach(wi => {
+      wbsItems.forEach((wi) => {
         const parent = wi.parentWbsItem;
         if (parent) {
           ++parentcount;
@@ -90,7 +91,8 @@ describe('WbsItem', () => {
   });
 
   describe('createUnassignedWbsItem', () => {
-    it('should create an unassigned wbs item for the provided type', () => { // COVERAGE_ONLY
+    it('should create an unassigned wbs item for the provided type', () => {
+      // COVERAGE_ONLY
       const estimate = new Estimate('@test', 'test estimate');
       EstimateDataSource.buildMockEstimate(estimate);
 

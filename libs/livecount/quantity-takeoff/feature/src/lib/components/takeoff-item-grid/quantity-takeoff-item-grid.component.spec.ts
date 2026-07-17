@@ -251,7 +251,12 @@ describe(TakeoffItemGridComponent.name, () => {
 
     await TestBed.configureTestingModule({
       imports: [CommonModule],
-      declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent), MockComponent(MergeTakeoffItemsButtonComponent), MockDirective(MEPTemplateDirective)],
+      declarations: [
+        TakeoffItemGridComponent,
+        MockComponent(MEPGridComponent),
+        MockComponent(MergeTakeoffItemsButtonComponent),
+        MockDirective(MEPTemplateDirective),
+      ],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
@@ -304,7 +309,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
   describe('ngOnInit', () => {
     it('should set grid edited to false', () => {
-
       component.ngOnInit();
 
       expect(mepGridViewsApiService.setGridEdited).toHaveBeenCalledWith(false);
@@ -3611,7 +3615,13 @@ describe(TakeoffItemGridComponent.name, () => {
       const activatedDate = new Date('2024-01-15T10:00:00.000Z');
       component.activeColumnsList = [
         { id: 'existingColumn' },
-        { id: 'cp-001', name: 'Wall Thickness', isCustomProperty: true, type: PropertyType.Count, activatedDate } as any,
+        {
+          id: 'cp-001',
+          name: 'Wall Thickness',
+          isCustomProperty: true,
+          type: PropertyType.Count,
+          activatedDate,
+        } as any,
       ] as PropertyInfo[];
 
       takeoffManagerLoadedSuccessSubject.next({});
@@ -3625,7 +3635,6 @@ describe(TakeoffItemGridComponent.name, () => {
         done();
       });
     });
-
   });
 
   describe('selectedView$', () => {
@@ -3921,7 +3930,6 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
       });
-
     });
 
     describe('Merge Takeoff Items feature flag', () => {
@@ -4070,7 +4078,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           // Only 1 item selected (not enough for merge)
           (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
-            { id: '1', parentId: null } as QuantityTakeoffItem
+            { id: '1', parentId: null } as QuantityTakeoffItem,
           ]);
         });
 
@@ -4089,7 +4097,7 @@ describe(TakeoffItemGridComponent.name, () => {
           // 2 items selected (enough for merge)
           (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
             { id: '1', parentId: null } as QuantityTakeoffItem,
-            { id: '2', parentId: null } as QuantityTakeoffItem
+            { id: '2', parentId: null } as QuantityTakeoffItem,
           ]);
         });
 
@@ -4109,7 +4117,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
             { id: '1', parentId: null } as QuantityTakeoffItem,
-            { id: '2', parentId: null } as QuantityTakeoffItem
+            { id: '2', parentId: null } as QuantityTakeoffItem,
           ]);
         });
 
@@ -4128,7 +4136,7 @@ describe(TakeoffItemGridComponent.name, () => {
           });
 
           (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
-            { id: '1', parentId: null } as QuantityTakeoffItem
+            { id: '1', parentId: null } as QuantityTakeoffItem,
           ]);
         });
 
@@ -4148,7 +4156,7 @@ describe(TakeoffItemGridComponent.name, () => {
           (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
             { id: '1', parentId: null } as QuantityTakeoffItem,
             { id: '2', parentId: null } as QuantityTakeoffItem,
-            { id: 'elem1', parentId: 'some-parent' } as QuantityTakeoffItem
+            { id: 'elem1', parentId: 'some-parent' } as QuantityTakeoffItem,
           ]);
         });
 
@@ -4167,7 +4175,7 @@ describe(TakeoffItemGridComponent.name, () => {
           // Only elements, no items
           (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
             { id: 'elem1', parentId: 'parent1' } as QuantityTakeoffItem,
-            { id: 'elem2', parentId: 'parent2' } as QuantityTakeoffItem
+            { id: 'elem2', parentId: 'parent2' } as QuantityTakeoffItem,
           ]);
         });
       });
@@ -4480,7 +4488,13 @@ describe(TakeoffItemGridComponent.name, () => {
       component.previousActiveColumnsList = [{ id: 'column1' }] as PropertyInfo[];
 
       component.onColumnConfigurationApplied([
-        { id: 'cp-001', name: 'Wall Thickness', isCustomProperty: true, type: PropertyType.Count, activatedDate } as any,
+        {
+          id: 'cp-001',
+          name: 'Wall Thickness',
+          isCustomProperty: true,
+          type: PropertyType.Count,
+          activatedDate,
+        } as any,
       ]);
 
       saveSuccessSubject.next({ customProperties: [] });
@@ -4549,7 +4563,13 @@ describe(TakeoffItemGridComponent.name, () => {
 
       component.onColumnConfigurationApplied([
         { id: 'column1', activatedDate: new Date() } as PropertyInfo,
-        { id: 'cp-existing', name: 'Existing Custom Prop', isCustomProperty: true, type: PropertyType.Count, activatedDate: new Date() } as any,
+        {
+          id: 'cp-existing',
+          name: 'Existing Custom Prop',
+          isCustomProperty: true,
+          type: PropertyType.Count,
+          activatedDate: new Date(),
+        } as any,
       ]);
 
       // All custom properties are already in gridOptions — no save needed
@@ -4559,11 +4579,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should remove newly activated properties from inactiveColumnsList to prevent duplicates on next open', () => {
       // Arrange: parent starts with 3 inactive properties (stale in-memory state from initial load)
-      component.inactiveColumnsList = [
-        { id: 'prop1' },
-        { id: 'prop2' },
-        { id: 'prop3' },
-      ] as PropertyInfo[];
+      component.inactiveColumnsList = [{ id: 'prop1' }, { id: 'prop2' }, { id: 'prop3' }] as PropertyInfo[];
 
       // previousActiveColumnsList has 1 property; updatedActive has 2 (prop2 was just activated)
       component.previousActiveColumnsList = [{ id: 'existingProp' }] as PropertyInfo[];
@@ -4582,10 +4598,7 @@ describe(TakeoffItemGridComponent.name, () => {
       component.previousActiveColumnsList = [{ id: 'existingProp' }] as PropertyInfo[];
 
       // updatedActive adds a brand-new column that was never in inactiveColumnsList
-      component.onColumnConfigurationApplied([
-        { id: 'existingProp' },
-        { id: 'brandNewProp' },
-      ] as PropertyInfo[]);
+      component.onColumnConfigurationApplied([{ id: 'existingProp' }, { id: 'brandNewProp' }] as PropertyInfo[]);
 
       expect(component.inactiveColumnsList).toEqual([{ id: 'prop1' }, { id: 'prop2' }]);
     });
@@ -4607,10 +4620,7 @@ describe(TakeoffItemGridComponent.name, () => {
       component.inactiveColumnsList = [{ id: 'prop1' }, { id: 'prop2' }, { id: 'prop3' }] as PropertyInfo[];
       component.previousActiveColumnsList = [{ id: 'existingProp' }] as PropertyInfo[];
 
-      component.onColumnConfigurationApplied([
-        { id: 'existingProp' },
-        { id: 'prop1' },
-      ] as PropertyInfo[]);
+      component.onColumnConfigurationApplied([{ id: 'existingProp' }, { id: 'prop1' }] as PropertyInfo[]);
 
       // previousInactiveColumnsList must reflect the post-activation state so
       // onManagePropertiesDialogClosed restores to the correct snapshot
@@ -4619,7 +4629,7 @@ describe(TakeoffItemGridComponent.name, () => {
   });
 
   describe('constructor subscriptions (non-multiselect)', () => {
-    let rowsSelectedSubject: Subject<{ parentId: string | null}>;
+    let rowsSelectedSubject: Subject<{ parentId: string | null }>;
     let clearRowsSelectionSubject: Subject<void>;
 
     const mockItemsGridWithDeselectAll = () =>
@@ -4929,8 +4939,20 @@ describe(TakeoffItemGridComponent.name, () => {
     });
 
     it('should add all custom properties when multiple are returned by the facade', () => {
-      const cp1: PsetDefinition = { id: 'cp-A', propertyName: 'PropA', pSetName: '', propertyType: 1 as any, activatedDate: new Date() };
-      const cp2: PsetDefinition = { id: 'cp-B', propertyName: 'PropB', pSetName: '', propertyType: 1 as any, activatedDate: new Date() };
+      const cp1: PsetDefinition = {
+        id: 'cp-A',
+        propertyName: 'PropA',
+        pSetName: '',
+        propertyType: 1 as any,
+        activatedDate: new Date(),
+      };
+      const cp2: PsetDefinition = {
+        id: 'cp-B',
+        propertyName: 'PropB',
+        pSetName: '',
+        propertyType: 1 as any,
+        activatedDate: new Date(),
+      };
       setupComponent([cp1, cp2]);
 
       const customCols = component.activeColumnsList.filter((c) => c.isCustomProperty);

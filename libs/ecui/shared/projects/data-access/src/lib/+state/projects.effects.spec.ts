@@ -76,12 +76,7 @@ describe('ProjectsEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientModule,
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([]),
-        RouterTestingModule,
-      ],
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), RouterTestingModule],
       providers: [
         ProjectsEffects,
         provideMockActions(() => actions),

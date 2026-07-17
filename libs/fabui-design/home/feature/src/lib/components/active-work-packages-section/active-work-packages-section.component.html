@@ -23,7 +23,12 @@
           </div>
           <div class="wp-project">{{ wp.projectName }}</div>
           <div class="wp-date" [class.overdue]="isOverdue(wp)">
-            <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+            <modus-wc-icon
+              name="warning"
+              decorative
+              size="xs"
+              [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'"
+            >
             </modus-wc-icon>
             {{ wp.needByDate | date: 'MMM d' }}
           </div>
@@ -31,7 +36,8 @@
             class="wp-status-badge"
             [style.background-color]="statusConfig[wp.status].bgColor"
             [style.color]="statusConfig[wp.status].textColor"
-          >{{ statusConfig[wp.status].label }}</span>
+            >{{ statusConfig[wp.status].label }}</span
+          >
         </button>
       } @else {
         <div class="wp-row wp-row--static">
@@ -46,7 +52,12 @@
           </div>
           <div class="wp-project">{{ wp.projectName }}</div>
           <div class="wp-date" [class.overdue]="isOverdue(wp)">
-            <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+            <modus-wc-icon
+              name="warning"
+              decorative
+              size="xs"
+              [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'"
+            >
             </modus-wc-icon>
             {{ wp.needByDate | date: 'MMM d' }}
           </div>
@@ -54,7 +65,8 @@
             class="wp-status-badge"
             [style.background-color]="statusConfig[wp.status].bgColor"
             [style.color]="statusConfig[wp.status].textColor"
-          >{{ statusConfig[wp.status].label }}</span>
+            >{{ statusConfig[wp.status].label }}</span
+          >
         </div>
       }
     } @empty {

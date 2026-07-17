@@ -52,9 +52,9 @@ describe('NavigationToolbarButtonsConfig', () => {
 
     stateService = MockService(StateService, {
       keyboardShortcuts$: of({
-        pan: {key: 'space'},
-        actualSize: {key: 'a'},
-        fitToWindow: {key: 'f'},
+        pan: { key: 'space' },
+        actualSize: { key: 'a' },
+        fitToWindow: { key: 'f' },
       }),
     });
 
@@ -155,16 +155,15 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(pan.isDisabled$)).toBe(false);
     });
 
-     it('should set the keyboard shortcut', async () => {
-       drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
+    it('should set the keyboard shortcut', async () => {
+      drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
       const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
       sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
       const { pan } = config();
-      
+
       expect(await firstValueFrom(pan.keyboardShortcut.combo$)).toEqual('space');
       expect(pan.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.pan');
     });
-
   });
 
   describe('zoomIn', () => {
@@ -244,7 +243,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
 
       const { actualSize } = config();
-      
+
       expect(await firstValueFrom(actualSize.keyboardShortcut.combo$)).toEqual('a');
       expect(actualSize.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.actualSize');
     });
@@ -269,13 +268,13 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(fitToWindow.isDisabled$)).toBe(true);
     });
 
-     it('should set the keyboard shortcut', async () => {
+    it('should set the keyboard shortcut', async () => {
       drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
       const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
       sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
 
-       const { fitToWindow } = config();
-      
+      const { fitToWindow } = config();
+
       expect(await firstValueFrom(fitToWindow.keyboardShortcut.combo$)).toEqual('f');
       expect(fitToWindow.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.fitToWindow');
     });

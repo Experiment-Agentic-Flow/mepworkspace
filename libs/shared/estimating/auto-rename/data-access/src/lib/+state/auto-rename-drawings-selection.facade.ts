@@ -12,7 +12,10 @@ export class AutoRenameDrawingsSelectionFacade {
   activeDrawingImage$ = this.store.select(AutoRenameSelectors.getActiveDrawingImage);
   selectedDrawingImages$ = this.store.select(AutoRenameSelectors.getSelectedDrawingImages);
 
-  constructor(private store: Store, private batchService: BatchService) {}
+  constructor(
+    private store: Store,
+    private batchService: BatchService
+  ) {}
 
   cancelClicked() {
     this.store.dispatch(AutoRenameActions.drawingsSelectionCancelClicked());

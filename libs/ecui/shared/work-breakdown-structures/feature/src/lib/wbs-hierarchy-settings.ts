@@ -1,4 +1,4 @@
-import { WbsHierarchy, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 export class WbsHierarchySettings {
   wbsHierarchy: WbsHierarchy;

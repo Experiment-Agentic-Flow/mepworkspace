@@ -261,7 +261,6 @@ const getFilteredActiveDrawings = createSelector(
   }
 );
 
-
 export const drawingsQuery = {
   getError,
   getAllActiveDrawings,

@@ -648,9 +648,7 @@ describe('LabEqDbsFacade', () => {
 
       const LabEqRateTable = createLabEqRateTableMember('RateTable', 'DBID');
       facade.createRateTableMembers(LabEqRateTable);
-      expect(storeStub.dispatch).toHaveBeenCalledWith(
-        LabEqActions.CreateRateTableMember({ payload: LabEqRateTable })
-      );
+      expect(storeStub.dispatch).toHaveBeenCalledWith(LabEqActions.CreateRateTableMember({ payload: LabEqRateTable }));
     });
   });
 
@@ -750,7 +748,8 @@ describe('LabEqDbsFacade', () => {
   });
 
   describe('general', () => {
-    it('should LabEqDbsFacadeStub', () => { // COVERAGE_ONLY
+    it('should LabEqDbsFacadeStub', () => {
+      // COVERAGE_ONLY
       const stub = new LabEqDbsFacadeStub();
 
       forkJoin([

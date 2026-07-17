@@ -21,7 +21,9 @@
       </div>
       <i class="modus-icons version-arrow" aria-hidden="true">arrow_next</i>
       <div class="version-item">
-        <span class="version-name" [title]="model.newestAvailableVersion.name">{{ model.newestAvailableVersion.name }}</span>
+        <span class="version-name" [title]="model.newestAvailableVersion.name">{{
+          model.newestAvailableVersion.name
+        }}</span>
         <span class="version-number">v{{ model.newestAvailableVersion.revision }}</span>
       </div>
       <button class="change-link" type="button" (click)="onChange()">{{ t('change') }}</button>
@@ -32,4 +34,4 @@
       <button class="theme-button-primary btn-primary" type="button" (click)="onUpdate()">{{ t('updateBtn') }}</button>
     </div>
   </div>
-</dx-popup> 
+</dx-popup>

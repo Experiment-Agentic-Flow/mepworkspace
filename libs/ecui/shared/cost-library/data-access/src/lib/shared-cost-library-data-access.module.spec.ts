@@ -2,16 +2,19 @@ import { TestBed } from '@angular/core/testing';
 import { SharedCostLibraryDataAccessModule } from './shared-cost-library-data-access.module';
 
 describe('SharedCostLibraryDataAccessModule', () => {
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedCostLibraryDataAccessModule]
+      imports: [SharedCostLibraryDataAccessModule],
     }).compileComponents();
   });
 
   describe('forRoot', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(SharedCostLibraryDataAccessModule).toBeDefined();
-      expect(SharedCostLibraryDataAccessModule.forRoot({costLibraryURI:"http://localhost:49792/costlibraries"})).toBeDefined();
+      expect(
+        SharedCostLibraryDataAccessModule.forRoot({ costLibraryURI: 'http://localhost:49792/costlibraries' })
+      ).toBeDefined();
     });
   });
 });

@@ -92,7 +92,7 @@ export class ScalesService implements OnDestroy {
     private estimatesApi: EstimatesApi,
     private isometricScaleService: IsometricScalesService,
     private drawingsFacade: DrawingsFacade,
-    private authenticateApi: AuthenticateApi,
+    private authenticateApi: AuthenticateApi
   ) {}
 
   lookupScaleSorting(userId: string) {

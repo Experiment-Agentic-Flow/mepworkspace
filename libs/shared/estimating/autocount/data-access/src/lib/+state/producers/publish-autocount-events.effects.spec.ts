@@ -14,10 +14,7 @@ describe('PublishAutocountEventsEffects', () => {
     jest.resetAllMocks();
 
     TestBed.configureTestingModule({
-      providers: [
-        PublishAutocountEventsEffects,
-        provideMockActions(() => actions$),
-      ],
+      providers: [PublishAutocountEventsEffects, provideMockActions(() => actions$)],
     });
 
     effects = TestBed.inject(PublishAutocountEventsEffects);

@@ -15,24 +15,24 @@ describe('InvalidLicenseComponent', () => {
     deleteSession: () => {},
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          })
-        ],
-        declarations: [InvalidLicenseComponent, MockComponent(MepInfographicComponent)],
-        providers: [{ provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        provideZoneChangeDetection()
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
       ],
-      }).compileComponents();
-    })
-  );
+      declarations: [InvalidLicenseComponent, MockComponent(MepInfographicComponent)],
+      providers: [
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(InvalidLicenseComponent);

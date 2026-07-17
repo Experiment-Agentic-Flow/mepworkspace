@@ -9,8 +9,8 @@ import { CanComponentDeactivate, canDeactivate } from './can-deactivate.guard';
 class FakeWithoutCanDeactivateComponent {}
 
 @Component({
-    template: '',
-    standalone: false
+  template: '',
+  standalone: false,
 })
 class FakeWithCanDeactivateComponent {
   canDeactivate() {
@@ -22,9 +22,7 @@ describe('canDeactivate', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [FakeWithoutCanDeactivateComponent, FakeWithCanDeactivateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     });
   });
 

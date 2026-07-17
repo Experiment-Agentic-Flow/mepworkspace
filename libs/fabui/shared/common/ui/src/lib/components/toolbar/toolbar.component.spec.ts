@@ -1,5 +1,6 @@
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, EventEmitter, HostBinding, HostListener, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, HostBinding, HostListener, Input, Output } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -11,14 +12,18 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
     @Input() @HostBinding('attr.color') color?: string;
     @Input() @HostBinding('attr.variant') variant?: string;
     @Input() customClass = '';
-    @HostBinding('class') get hostClass() { return this.customClass; }
+    @HostBinding('class') get hostClass() {
+      return this.customClass;
+    }
     @Input() disabled = false;
     @Input() fullWidth = false;
     @Input() pressed = false;
     @Input() shape?: string;
     @Input() size?: string;
     @Input() type?: string;
-    @HostListener('click') _onClick() { this.buttonClick.emit(); }
+    @HostListener('click') _onClick() {
+      this.buttonClick.emit();
+    }
     @Output() buttonClick = new EventEmitter<void>();
   }
 

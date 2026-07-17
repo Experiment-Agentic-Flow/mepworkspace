@@ -156,6 +156,4 @@ export const getIfcClassNamesMapByItemTypes = (itemTypes: Array<string>): Map<st
  * These elements lack physical dimensions (Length, Area, Volume) and are not quantifiable.
  * Stored in lowercase for case-insensitive comparison.
  */
-export const EXCLUDED_NON_GEOMETRIC_IFC_CLASSES: ReadonlySet<string> = new Set([
-  'ifcgrid',
-]);
+export const EXCLUDED_NON_GEOMETRIC_IFC_CLASSES: ReadonlySet<string> = new Set(['ifcgrid']);

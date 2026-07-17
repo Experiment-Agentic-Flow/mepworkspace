@@ -14,7 +14,7 @@ describe('BatchService', () => {
   });
 
   it('should split request in batches', () => {
-    const input = ["test1", "test2", "test3"];
+    const input = ['test1', 'test2', 'test3'];
     const service = TestBed.inject(BatchService);
     service.splitAndDispatchRequests(input, 2, (batch, totalBatches) => {
       expect(batch.length).toBeLessThanOrEqual(2);

@@ -1,6 +1,6 @@
 import { Estimate } from './estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from './estimate-item';
-import { EstimateViewRecManager } from "./EstimateViewRecManager"
+import { EstimateViewRecManager } from './EstimateViewRecManager';
 import { EstimateDataSource } from './estimate-data-source';
 import { TrackableChangeUpdate, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
@@ -26,11 +26,23 @@ describe('EstimateViewRecManager', () => {
 
     viewState = new ViewState();
 
-    estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
+    estimateViewRecManager = new EstimateViewRecManager(
+      undefined,
+      EstimateItem.typeId,
+      undefined,
+      undefined,
+      new UndoRedoStack()
+    );
     estimateViewRecManager.viewState = viewState;
     estimateViewRecManager.viewRecParent = estimate;
     estimateViewRecManager.estimate = estimate;
-    estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
+    estimateViewRecManager.viewGroupRecFactory = (
+      forTotalize: boolean,
+      params: any,
+      template: object,
+      viewRecGroupType?: ViewRecGroupType,
+      viewRecGroupData?: object
+    ) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
     estimateViewRecManager.viewGroupRecFactoryParams = estimate;
     estimateViewRecManager.prodUnitTimeOverQuantity = 'productivityUnit.timeOverQuantity';
     estimateViewRecManager.prodUnitQuantityOverTime = 'productivityUnit.quantityOverTime';
@@ -39,7 +51,8 @@ describe('EstimateViewRecManager', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(estimateViewRecManager).toBeTruthy();
     });
   });
@@ -230,7 +243,8 @@ describe('EstimateViewRecManager', () => {
   });
 
   describe('batchChangeBegin', () => {
-    it('should handle batched add, update, and delete changes', () => { // COVERAGE_ONLY
+    it('should handle batched add, update, and delete changes', () => {
+      // COVERAGE_ONLY
       // else path
       [ChangeType.Add, ChangeType.Update, ChangeType.Delete].forEach((ct) => {
         estimateViewRecManager.batchChangeBegin(ct, ChangeMethod.Unknown);
@@ -317,7 +331,7 @@ describe('EstimateViewRecManager', () => {
       combineTotalItem.takeoffQuantity = 10;
       combineTotalItem.takeoffQuantityAdjusted = 10;
 
-      let costType = estimate.costTypes.find(ct => ct.costCategory === CostCategory.Labor);
+      let costType = estimate.costTypes.find((ct) => ct.costCategory === CostCategory.Labor);
       let costItem1 = new CostItem(estimate, '1');
       costItem1.costType = costType;
 
@@ -339,7 +353,7 @@ describe('EstimateViewRecManager', () => {
       let costItemCombineItem = new CostItem(estimate, '3');
       costItemCombineItem.total = 300;
       costItemCombineItem.grossTotal = 0;
-      costItemCombineItem.costType = estimate.costTypes.find(ct => ct.costCategory === CostCategory.Labor);
+      costItemCombineItem.costType = estimate.costTypes.find((ct) => ct.costCategory === CostCategory.Labor);
       combineTotalItem.costItemsByCode[costItem2.costType.code] = costItemCombineItem;
 
       combineTotalItem.total = 300;
@@ -347,19 +361,26 @@ describe('EstimateViewRecManager', () => {
 
       combineTotalItem.groupType = ViewRecGroupType.CombinedTotal;
 
-      const rows = [item1, combineTotalItem, item5].map(item => new ViewRow(item));
+      const rows = [item1, combineTotalItem, item5].map((item) => new ViewRow(item));
       combineTotalItem.childItems = [child1, child2];
 
-      rows[1].combinedLikeItems = combineTotalItem.childItems.map(child => new ViewRow(child));
+      rows[1].combinedLikeItems = combineTotalItem.childItems.map((child) => new ViewRow(child));
 
       jest.spyOn(estimateViewRecManager.viewState, 'getRowCount').mockReturnValue(rows.length);
       jest.spyOn(estimateViewRecManager.viewState, 'getRowAtIndex').mockImplementation((index) => {
         return rows[index];
       });
 
-      const grossFieldNames = [EstimateItem.nameof('grossTotal'), EstimateItem.composeCostItemFieldName(costType, 'grossTotal')];
+      const grossFieldNames = [
+        EstimateItem.nameof('grossTotal'),
+        EstimateItem.composeCostItemFieldName(costType, 'grossTotal'),
+      ];
 
-      estimateViewRecManager.loadCombineItemsGrossTotals(estimateViewRecManager.estimate, estimateViewRecManager.viewState, grossFieldNames);
+      estimateViewRecManager.loadCombineItemsGrossTotals(
+        estimateViewRecManager.estimate,
+        estimateViewRecManager.viewState,
+        grossFieldNames
+      );
       expect(combineTotalItem.grossTotal).toEqual(300);
     });
   });
@@ -367,66 +388,214 @@ describe('EstimateViewRecManager', () => {
   describe('fieldValueFormatter', () => {
     it('should format field values correctly for footer, group row, EstimateItem, and WbsItem data items', () => {
       let dataItemFooter = new EstimateItemParentFooter('1', '2');
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemFooter, undefined, 'id', DataType.Boolean, '', undefined)).toBe('');
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemFooter, undefined, 'id', DataType.Number, '', undefined)).toBe('');
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemFooter, undefined, 'isActive', DataType.String, '', undefined)).toBe('');
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemFooter, 'hello', 'id', DataType.String, '', undefined)).toBe('hello');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(dataItemFooter, undefined, 'id', DataType.Boolean, '', undefined)
+      ).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(dataItemFooter, undefined, 'id', DataType.Number, '', undefined)
+      ).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItemFooter,
+          undefined,
+          'isActive',
+          DataType.String,
+          '',
+          undefined
+        )
+      ).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(dataItemFooter, 'hello', 'id', DataType.String, '', undefined)
+      ).toBe('hello');
 
       estimateViewRecManager.descriptionOrNameFieldName = 'description';
       let dataItemGroupRow = new EstimateItemGroupRow('1', '2');
       dataItemGroupRow.level = 0;
 
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'description', DataType.Boolean, '', undefined)).toBe('No');
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'description', DataType.String, '', undefined)).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItemGroupRow,
+          undefined,
+          'description',
+          DataType.Boolean,
+          '',
+          undefined
+        )
+      ).toBe('No');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItemGroupRow,
+          undefined,
+          'description',
+          DataType.String,
+          '',
+          undefined
+        )
+      ).toBe('');
       dataItemGroupRow.sorts = [new ViewSortInfo(TypeId.EstimateItem, 'description', 'description', DataType.String)];
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'description', DataType.String, '', undefined)).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItemGroupRow,
+          undefined,
+          'description',
+          DataType.String,
+          '',
+          undefined
+        )
+      ).toBe('');
 
-      dataItemGroupRow.sorts = [new ViewSortInfo(TypeId.EstimateItem, 'costItemsByCode.Labor.conversionUnit', 'conversionUnit', DataType.String)];
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'description', DataType.String, '', undefined)).toBe('');
+      dataItemGroupRow.sorts = [
+        new ViewSortInfo(
+          TypeId.EstimateItem,
+          'costItemsByCode.Labor.conversionUnit',
+          'conversionUnit',
+          DataType.String
+        ),
+      ];
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItemGroupRow,
+          undefined,
+          'description',
+          DataType.String,
+          '',
+          undefined
+        )
+      ).toBe('');
 
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, ConversionUnitKey.TimePerQty, 'description', DataType.String, '', undefined)).toBe(estimateViewRecManager.prodUnitTimeOverQuantity);
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItemGroupRow,
+          ConversionUnitKey.TimePerQty,
+          'description',
+          DataType.String,
+          '',
+          undefined
+        )
+      ).toBe(estimateViewRecManager.prodUnitTimeOverQuantity);
 
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, ConversionUnitKey.QtyPerTime, 'description', DataType.String, '', undefined)).toBe(estimateViewRecManager.prodUnitQuantityOverTime);
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItemGroupRow,
+          ConversionUnitKey.QtyPerTime,
+          'description',
+          DataType.String,
+          '',
+          undefined
+        )
+      ).toBe(estimateViewRecManager.prodUnitQuantityOverTime);
 
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'id', DataType.Boolean, '', undefined)).toBe('');
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'id', DataType.String, '', undefined)).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'id', DataType.Boolean, '', undefined)
+      ).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'id', DataType.String, '', undefined)
+      ).toBe('');
 
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'costItemsByCode.Labor.conversionUnit', DataType.String, '', undefined)).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItemGroupRow,
+          undefined,
+          'costItemsByCode.Labor.conversionUnit',
+          DataType.String,
+          '',
+          undefined
+        )
+      ).toBe('');
       let costItem = new CostItem('1', '2');
       costItem.conversion = 1;
       costItem.costType = new CostType('1', '2', 'Labor', 'Labor');
       costItem.costType.costCategory = CostCategory.Labor;
 
       dataItemGroupRow.costItemsByCode['Labor'] = costItem;
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, ConversionUnitKey.QtyPerTime, 'costItemsByCode.Labor.conversionUnit', DataType.String, '', undefined)).toBe('productivityUnit.unitText/productivityUnit.hourText');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItemGroupRow,
+          ConversionUnitKey.QtyPerTime,
+          'costItemsByCode.Labor.conversionUnit',
+          DataType.String,
+          '',
+          undefined
+        )
+      ).toBe('productivityUnit.unitText/productivityUnit.hourText');
 
       estimateViewRecManager.totalingFieldNames = [];
-      expect(estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'id', DataType.Number, '', undefined)).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(dataItemGroupRow, undefined, 'id', DataType.Number, '', undefined)
+      ).toBe('');
 
       let dataItem = new EstimateItem('1', '2');
-      expect(estimateViewRecManager.fieldValueFormatter(dataItem, undefined, 'id', DataType.Number, 'V4:Z+', undefined)).toBe('0');
-      expect(estimateViewRecManager.fieldValueFormatter(dataItem, undefined, 'id', DataType.Number, '', undefined)).toBe('');
-      expect(estimateViewRecManager.fieldValueFormatter(dataItem, undefined, 'id', DataType.Boolean, '', undefined)).toBe('No');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(dataItem, undefined, 'id', DataType.Number, 'V4:Z+', undefined)
+      ).toBe('0');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(dataItem, undefined, 'id', DataType.Number, '', undefined)
+      ).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(dataItem, undefined, 'id', DataType.Boolean, '', undefined)
+      ).toBe('No');
 
       dataItem.costItemsByCode['Labor'] = costItem;
-      expect(estimateViewRecManager.fieldValueFormatter(dataItem, 0, 'costItemsByCode.Labor.costAdjustmentMethod', DataType.Number, 'V4:Z+', undefined)).toBe('0');
-      expect(estimateViewRecManager.fieldValueFormatter(dataItem, 0, 'costItemsByCode.Labor.conversionUnit', DataType.String, '', undefined)).toBe('productivityUnit.hourText/productivityUnit.unitText');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItem,
+          0,
+          'costItemsByCode.Labor.costAdjustmentMethod',
+          DataType.Number,
+          'V4:Z+',
+          undefined
+        )
+      ).toBe('0');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          dataItem,
+          0,
+          'costItemsByCode.Labor.conversionUnit',
+          DataType.String,
+          '',
+          undefined
+        )
+      ).toBe('productivityUnit.hourText/productivityUnit.unitText');
 
       let wbsItem = new WbsItem('1', '2', '1000', 'GC');
       wbsItem.estimate = new Estimate('1');
       wbsItem.wbsType = new WbsType(wbsItem.estimate, '1', 'Division', 'division');
       wbsItem.wbsType.wbsHierarchy = new WbsHierarchy(wbsItem.estimate, '1', 'BNI', 'BNI');
       wbsItem.wbsType.wbsHierarchy.wbsTypes = [wbsItem.wbsType];
-      expect(estimateViewRecManager.fieldValueFormatter(wbsItem, 'GC', 'name', DataType.String, '', undefined)).toBe('GC');
+      expect(estimateViewRecManager.fieldValueFormatter(wbsItem, 'GC', 'name', DataType.String, '', undefined)).toBe(
+        'GC'
+      );
 
       wbsItem.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
-      expect(estimateViewRecManager.fieldValueFormatter(wbsItem, 'GC', 'name', DataType.String, '', undefined)).toBe('GC');
+      expect(estimateViewRecManager.fieldValueFormatter(wbsItem, 'GC', 'name', DataType.String, '', undefined)).toBe(
+        'GC'
+      );
 
       wbsItem.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds.push(wbsItem.wbsType.id);
       wbsItem.estimate.estimateInfo.sections.wbs.alternateBaseEstimateName = 'hello';
-      expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, 'isAlternateChildrenExclusive', DataType.Boolean, '', undefined)).toBe('');
-      expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, 'isAlternateChildrenExclusive', DataType.Boolean, '', undefined)).toBe('');
-      expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, 'name', DataType.String, '', undefined)).toBe('hello');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          wbsItem,
+          undefined,
+          'isAlternateChildrenExclusive',
+          DataType.Boolean,
+          '',
+          undefined
+        )
+      ).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(
+          wbsItem,
+          undefined,
+          'isAlternateChildrenExclusive',
+          DataType.Boolean,
+          '',
+          undefined
+        )
+      ).toBe('');
+      expect(
+        estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, 'name', DataType.String, '', undefined)
+      ).toBe('hello');
     });
 
     describe('combined total items', () => {
@@ -465,39 +634,219 @@ describe('EstimateViewRecManager', () => {
       });
 
       it('should return empty string for boolean fields when combined total item', () => {
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, true, 'isTaxable', DataType.Boolean, '', undefined)).toBe('');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            true,
+            'isTaxable',
+            DataType.Boolean,
+            '',
+            undefined
+          )
+        ).toBe('');
       });
 
       it('should format allowed string fields and blank disallowed ones when combined total item', () => {
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, '123', 'partNumber', DataType.String, '', undefined)).toBe('123');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 'LF', 'takeoffUnit', DataType.String, '', undefined)).toBe('LF');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 'pipe', 'description', DataType.String, '', undefined)).toBe('pipe');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 'ABC', 'code', DataType.String, '', undefined)).toBe('ABC');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 'no', 'notRealFieldName', DataType.String, '', undefined)).toBe('');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            '123',
+            'partNumber',
+            DataType.String,
+            '',
+            undefined
+          )
+        ).toBe('123');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            'LF',
+            'takeoffUnit',
+            DataType.String,
+            '',
+            undefined
+          )
+        ).toBe('LF');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            'pipe',
+            'description',
+            DataType.String,
+            '',
+            undefined
+          )
+        ).toBe('pipe');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            'ABC',
+            'code',
+            DataType.String,
+            '',
+            undefined
+          )
+        ).toBe('ABC');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            'no',
+            'notRealFieldName',
+            DataType.String,
+            '',
+            undefined
+          )
+        ).toBe('');
 
         const hourText = 'productivityUnit.hourText'; // won't get translated, will return the key
         const conversionUnit = hourText + '/' + dataItemCombinedTotalItem.takeoffUnit;
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, ConversionUnitKey.TimePerQty, EstimateItem.composeCostItemFieldName(costType, 'conversionUnit'), DataType.String, '', undefined)).toBe(conversionUnit);
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            ConversionUnitKey.TimePerQty,
+            EstimateItem.composeCostItemFieldName(costType, 'conversionUnit'),
+            DataType.String,
+            '',
+            undefined
+          )
+        ).toBe(conversionUnit);
 
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 'wbsitemname', EstimateItem.composeWbsItemFieldName(wbsType, 'name'), DataType.String, '', undefined)).toBe('wbsitemname');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            'wbsitemname',
+            EstimateItem.composeWbsItemFieldName(wbsType, 'name'),
+            DataType.String,
+            '',
+            undefined
+          )
+        ).toBe('wbsitemname');
 
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 'ft', EstimateItem.composeCostItemFieldName(costTypeMaterial, 'unit'), DataType.String, '', undefined)).toBe('ft');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            'ft',
+            EstimateItem.composeCostItemFieldName(costTypeMaterial, 'unit'),
+            DataType.String,
+            '',
+            undefined
+          )
+        ).toBe('ft');
       });
 
       it('should format allowed number fields and blank disallowed ones when combined total item', () => {
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, 'conversion'), DataType.Number, '', undefined)).toBe('10');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, 'conversionAdjusted'), DataType.Number, '', undefined)).toBe('10');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, 'conversionByUnit'), DataType.Number, '', undefined)).toBe('10');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, 'rate'), DataType.Number, '', undefined)).toBe('10');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, 'unitCost'), DataType.Number, '', undefined)).toBe('10');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, 'unitCostAdjusted'), DataType.Number, '', undefined)).toBe('10');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, 'conversionByUnit'), DataType.Number, '', undefined)).toBe('10');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costType, 'conversion'),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('10');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costType, 'conversionAdjusted'),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('10');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costType, 'conversionByUnit'),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('10');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costType, 'rate'),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('10');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costType, 'unitCost'),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('10');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costType, 'unitCostAdjusted'),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('10');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costType, 'conversionByUnit'),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('10');
 
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costTypeMaterial, 'quantity'), DataType.Number, '', undefined)).toBe('10');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costTypeMaterial, 'quantityAdjusted'), DataType.Number, '', undefined)).toBe('10');
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costTypeMaterial, 'quantityAdjustment'), DataType.Number, '', undefined)).toBe('10');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costTypeMaterial, 'quantity'),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('10');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costTypeMaterial, 'quantityAdjusted'),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('10');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costTypeMaterial, 'quantityAdjustment'),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('10');
 
-        expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, 'notRealFieldName' as keyof CostItem), DataType.Number, '', undefined)).toBe('');
+        expect(
+          estimateViewRecManager.fieldValueFormatter(
+            dataItemCombinedTotalItem,
+            10,
+            EstimateItem.composeCostItemFieldName(costType, 'notRealFieldName' as keyof CostItem),
+            DataType.Number,
+            '',
+            undefined
+          )
+        ).toBe('');
       });
     });
 
@@ -510,7 +859,14 @@ describe('EstimateViewRecManager', () => {
         row.type = TotalsPageRowItemType.Markup;
         const map = [{ value: MarkupCalcType.Percent, text: 'Percent', translationKey: '' }];
 
-        const text = estimateViewRecManager.fieldValueFormatter(row, MarkupCalcType.Percent, calcTypeField, DataType.Number, '', map);
+        const text = estimateViewRecManager.fieldValueFormatter(
+          row,
+          MarkupCalcType.Percent,
+          calcTypeField,
+          DataType.Number,
+          '',
+          map
+        );
 
         expect(text).toBe('Percent');
       });
@@ -528,7 +884,14 @@ describe('EstimateViewRecManager', () => {
         const row = new TotalsPageRowItem(new Estimate('1'), 'id');
         row.type = TotalsPageRowItemType.NetCosts;
 
-        const text = estimateViewRecManager.fieldValueFormatter(row, MarkupCalcType.Percent, calcTypeField, DataType.Number, '', undefined);
+        const text = estimateViewRecManager.fieldValueFormatter(
+          row,
+          MarkupCalcType.Percent,
+          calcTypeField,
+          DataType.Number,
+          '',
+          undefined
+        );
 
         expect(text).toBe('');
       });
@@ -541,7 +904,14 @@ describe('EstimateViewRecManager', () => {
         estimateViewRecManager.estimate = est;
         estimateViewRecManager.viewState = { getViewInfo: () => ({ rowFormattingRules: [] }) } as any;
 
-        const text = estimateViewRecManager.fieldValueFormatter(row, 5, totalField, DataType.Number, 'N2:Z-', undefined);
+        const text = estimateViewRecManager.fieldValueFormatter(
+          row,
+          5,
+          totalField,
+          DataType.Number,
+          'N2:Z-',
+          undefined
+        );
 
         expect(text).toContain('/ sqft');
       });
@@ -552,12 +922,26 @@ describe('EstimateViewRecManager', () => {
         row.type = TotalsPageRowItemType.TabularPercentOfNetCosts;
         estimateViewRecManager.estimate = est;
 
-        const cond = new ViewConditionInfo(TypeId.TotalsPageRowItem, TotalsPageRowItem.nameof('type'), '', DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.TabularPercentOfNetCosts);
+        const cond = new ViewConditionInfo(
+          TypeId.TotalsPageRowItem,
+          TotalsPageRowItem.nameof('type'),
+          '',
+          DataType.Number,
+          ConditionCriteria.EqualTo,
+          TotalsPageRowItemType.TabularPercentOfNetCosts
+        );
         const rule = { conditions: [cond], matchColumnFieldNames: [totalField], format: 'P1:Z-' };
         estimateViewRecManager.viewState = { getViewInfo: () => ({ rowFormattingRules: [rule] }) } as any;
 
         // passed-in format 'N2:Z-' would render "0.50"; the rule's percent format must win
-        const text = estimateViewRecManager.fieldValueFormatter(row, 0.5, totalField, DataType.Number, 'N2:Z-', undefined);
+        const text = estimateViewRecManager.fieldValueFormatter(
+          row,
+          0.5,
+          totalField,
+          DataType.Number,
+          'N2:Z-',
+          undefined
+        );
 
         expect(text).toContain('%');
       });
@@ -565,9 +949,10 @@ describe('EstimateViewRecManager', () => {
   });
 
   describe('rowWasDeleted', () => {
-    it('Coverage', () => { // COVERAGE_ONLY
+    it('Coverage', () => {
+      // COVERAGE_ONLY
       const recs = estimate.estimateItems.getAll();
-      const ei = recs.find(i => i.getCostItemsAsArray().length > 0);
+      const ei = recs.find((i) => i.getCostItemsAsArray().length > 0);
       expect(
         estimateViewRecManager.fieldValueFormatter(
           ei,

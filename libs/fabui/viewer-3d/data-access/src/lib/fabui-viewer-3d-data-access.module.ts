@@ -5,10 +5,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { Viewer3DEffects } from './+state/viewer-3d.effects';
 import { Viewer3DFacade } from './+state/viewer-3d.facade';
-import {
-  VIEWER_3D_FEATURE_KEY,
-  viewer3DReducer,
-} from './+state/viewer-3d.reducer';
+import { VIEWER_3D_FEATURE_KEY, viewer3DReducer } from './+state/viewer-3d.reducer';
 import { Viewer3DDataAccessConfig } from './config/viewer-3d.config';
 import { PartSearchGetToPostInterceptor } from './services/part-search-get-to-post.interceptor';
 

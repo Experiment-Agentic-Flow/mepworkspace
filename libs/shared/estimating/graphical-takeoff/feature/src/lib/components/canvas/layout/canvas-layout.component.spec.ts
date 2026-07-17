@@ -21,9 +21,7 @@ describe('CanvasLayoutComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [CanvasLayoutComponent, MockComponent(SplitComponent), MockDirective(SplitAreaDirective)],
-      providers: [{ provide: LocalStorageService, useValue: localStorageService },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: LocalStorageService, useValue: localStorageService }, provideZoneChangeDetection()],
     });
   });
 
@@ -83,7 +81,7 @@ describe('CanvasLayoutComponent', () => {
     });
   });
 
-   describe('onRightPanelCloseClick', () => {
+  describe('onRightPanelCloseClick', () => {
     it('should emit rightPanelClose', () => {
       createComponent();
       jest.spyOn(component.rightPanelClose, 'emit').mockImplementation(() => {});

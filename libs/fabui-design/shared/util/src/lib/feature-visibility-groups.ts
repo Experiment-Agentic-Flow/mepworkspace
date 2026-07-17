@@ -1,8 +1,4 @@
-import {
-  FeatureFlagKey,
-  FeatureFlagViewModel,
-  getParentFlag,
-} from './services/feature-visibility.service';
+import { FeatureFlagKey, FeatureFlagViewModel, getParentFlag } from './services/feature-visibility.service';
 
 export interface FeatureVisibilityVariantGroupDefinition {
   label: string;
@@ -56,7 +52,15 @@ export const FEATURE_VISIBILITY_GROUP_DEFINITIONS: readonly FeatureVisibilityGro
   {
     id: 'home-layout',
     label: 'Home + Layout',
-    keys: ['homePage', 'homeStats', 'homeActiveProjects', 'homeActiveWorkPackages', 'homeIssuesWidget', 'homeIssuesContent', 'navbarNotifications'],
+    keys: [
+      'homePage',
+      'homeStats',
+      'homeActiveProjects',
+      'homeActiveWorkPackages',
+      'homeIssuesWidget',
+      'homeIssuesContent',
+      'navbarNotifications',
+    ],
   },
   {
     id: 'projects',
@@ -90,7 +94,15 @@ export const FEATURE_VISIBILITY_GROUP_DEFINITIONS: readonly FeatureVisibilityGro
   {
     id: 'project-wizard',
     label: 'Project Wizard',
-    keys: ['projectCreate', 'projectWizardDecisionPage', 'projectWizardConnectExisting', 'projectWizardIntegrations', 'projectWizardTags', 'projectWizardLocation', 'projectWizardContacts'],
+    keys: [
+      'projectCreate',
+      'projectWizardDecisionPage',
+      'projectWizardConnectExisting',
+      'projectWizardIntegrations',
+      'projectWizardTags',
+      'projectWizardLocation',
+      'projectWizardContacts',
+    ],
   },
   {
     id: 'project-settings',
@@ -192,38 +204,19 @@ export const FEATURE_VISIBILITY_GROUP_DEFINITIONS: readonly FeatureVisibilityGro
       },
       {
         label: 'Standards',
-        keys: [
-          'settingsStandards',
-          'settingsTags',
-          'settingsTagStorybook',
-          'settingsTemplates',
-        ],
+        keys: ['settingsStandards', 'settingsTags', 'settingsTagStorybook', 'settingsTemplates'],
       },
       {
         label: 'System Integrations',
-        keys: [
-          'settingsIntegrations',
-          'settingsCadBim',
-          'settingsTrimbleConnect',
-          'settingsProjectSight',
-        ],
+        keys: ['settingsIntegrations', 'settingsCadBim', 'settingsTrimbleConnect', 'settingsProjectSight'],
       },
       {
         label: 'AI Configuration',
-        keys: [
-          'settingsAiConfig',
-          'settingsAiFeatures',
-          'settingsAiBehavior',
-          'settingsAiTraining',
-          'settingsAiApi',
-        ],
+        keys: ['settingsAiConfig', 'settingsAiFeatures', 'settingsAiBehavior', 'settingsAiTraining', 'settingsAiApi'],
       },
       {
         label: 'Advanced',
-        keys: [
-          'featureVisibilityControls',
-          'settingsBackupRecovery',
-        ],
+        keys: ['featureVisibilityControls', 'settingsBackupRecovery'],
       },
     ],
   },
@@ -246,14 +239,15 @@ export const FEATURE_VISIBILITY_GROUP_DEFINITIONS: readonly FeatureVisibilityGro
   {
     id: 'scenarios',
     label: 'Scenarios',
-    description: 'Demo hooks that simulate product states for previewing features before they are fully implemented. Can be included in deployment presets for stakeholder demos.',
+    description:
+      'Demo hooks that simulate product states for previewing features before they are fully implemented. Can be included in deployment presets for stakeholder demos.',
     isScenarios: true,
     keys: ['viewerNewModelDemo', 'viewerOutdatedModelDemo'],
   },
 ];
 
 export function collectExplicitGroupKeys(
-  groups: readonly FeatureVisibilityGroupDefinition[] = FEATURE_VISIBILITY_GROUP_DEFINITIONS,
+  groups: readonly FeatureVisibilityGroupDefinition[] = FEATURE_VISIBILITY_GROUP_DEFINITIONS
 ): Set<FeatureFlagKey> {
   const keys = new Set<FeatureFlagKey>();
   for (const group of groups) {
@@ -277,7 +271,7 @@ export function collectExplicitGroupKeys(
 /** Walks FLAG_DEPENDENCIES until it finds an ancestor listed in the settings UI groups. */
 export function findGroupedAncestor(
   key: FeatureFlagKey,
-  explicitKeys: ReadonlySet<FeatureFlagKey> = collectExplicitGroupKeys(),
+  explicitKeys: ReadonlySet<FeatureFlagKey> = collectExplicitGroupKeys()
 ): FeatureFlagKey | null {
   let current: FeatureFlagKey | null = key;
   while (current) {
@@ -294,7 +288,7 @@ export function findGroupedAncestor(
 }
 
 function buildAncestorPlacementMap(
-  definitions: readonly FeatureVisibilityGroupDefinition[],
+  definitions: readonly FeatureVisibilityGroupDefinition[]
 ): Map<FeatureFlagKey, AncestorPlacement> {
   const map = new Map<FeatureFlagKey, AncestorPlacement>();
   definitions.forEach((group, groupIndex) => {
@@ -317,16 +311,14 @@ function buildAncestorPlacementMap(
 
 export function buildFeatureVisibilityGroups(
   flags: readonly FeatureFlagViewModel[],
-  definitions: readonly FeatureVisibilityGroupDefinition[] = FEATURE_VISIBILITY_GROUP_DEFINITIONS,
+  definitions: readonly FeatureVisibilityGroupDefinition[] = FEATURE_VISIBILITY_GROUP_DEFINITIONS
 ): FeatureVisibilityGroupViewModel[] {
   const byKey = new Map(flags.map((flag) => [flag.key, flag]));
   const ancestorPlacement = buildAncestorPlacementMap(definitions);
   const assignedKeys = new Set<FeatureFlagKey>();
 
   const groups = definitions.map((group) => {
-    const directFlags = group.keys
-      .map((key) => byKey.get(key))
-      .filter((flag): flag is FeatureFlagViewModel => !!flag);
+    const directFlags = group.keys.map((key) => byKey.get(key)).filter((flag): flag is FeatureFlagViewModel => !!flag);
     directFlags.forEach((flag) => assignedKeys.add(flag.key));
 
     const variantGroups = (group.variantGroups ?? [])
@@ -399,9 +391,9 @@ export function buildFeatureVisibilityGroups(
     .map((group) => ({
       ...group,
       totalCount:
-        group.flags.length
-        + group.variantGroups.length
-        + group.sections.reduce((sum, section) => sum + section.flags.length, 0),
+        group.flags.length +
+        group.variantGroups.length +
+        group.sections.reduce((sum, section) => sum + section.flags.length, 0),
     }))
     .filter((group) => group.totalCount > 0);
 

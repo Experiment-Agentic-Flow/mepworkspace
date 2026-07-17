@@ -56,26 +56,24 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
         }
       });
 
-    effect(
-      () => {
-        const autoRenameCanvasPanelId = 'autoRename';
+    effect(() => {
+      const autoRenameCanvasPanelId = 'autoRename';
 
-        if (this.autoRenameDrawingsContainerFacade.isSnapshotSelectionPanelOpen() && this.rightCanvasPanelTemplate) {
-          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
-            id: autoRenameCanvasPanelId,
-            title: this.translocoService.translate('sharedAutoRenameFeature.autoRenameSnapshotSelectionPanel.title'),
-            templateRef: this.rightCanvasPanelTemplate,
-            onClose: () => {
-              if (this.autoRenameDrawingsContainerFacade.isSnapshotSelectionPanelOpen()) {
-                this.autoRenameDrawingsContainerFacade.snapshotSelectionPanelClosed();
-              }
-            },
-          });
-        } else {
-          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoRenameCanvasPanelId);
-        }
-      },
-    );
+      if (this.autoRenameDrawingsContainerFacade.isSnapshotSelectionPanelOpen() && this.rightCanvasPanelTemplate) {
+        this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+          id: autoRenameCanvasPanelId,
+          title: this.translocoService.translate('sharedAutoRenameFeature.autoRenameSnapshotSelectionPanel.title'),
+          templateRef: this.rightCanvasPanelTemplate,
+          onClose: () => {
+            if (this.autoRenameDrawingsContainerFacade.isSnapshotSelectionPanelOpen()) {
+              this.autoRenameDrawingsContainerFacade.snapshotSelectionPanelClosed();
+            }
+          },
+        });
+      } else {
+        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoRenameCanvasPanelId);
+      }
+    });
   }
 
   onSnapshotSelectionSnackbarCancelClicked() {

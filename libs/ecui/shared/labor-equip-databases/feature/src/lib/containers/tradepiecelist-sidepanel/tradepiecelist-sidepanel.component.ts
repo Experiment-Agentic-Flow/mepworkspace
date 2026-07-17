@@ -1,16 +1,22 @@
-import { Component, Input, Output, EventEmitter, OnDestroy } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
-import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { CustomCheckBoxComponent, EmptyStateComponent, KeyboardEventKey, TextInputComponent, TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  CustomCheckBoxComponent,
+  EmptyStateComponent,
+  KeyboardEventKey,
+  TextInputComponent,
+  TextInputLogic,
+} from '@hcworkspace/ecui/ui-common';
 import { TradePieceListCheckBox } from './trade-piece-list-check-box';
 import { TradePieceListCheckBoxChange } from './trade-piece-list-check-box-change';
 
 @Component({
-  selector: "tradepiecelist-sidepanel",
-  templateUrl: "./tradepiecelist-sidepanel.component.html",
-  styleUrls: ["./tradepiecelist-sidepanel.component.css"],
-  imports: [TranslocoDirective, TextInputComponent, CustomCheckBoxComponent, EmptyStateComponent, TranslocoPipe]
+  selector: 'tradepiecelist-sidepanel',
+  templateUrl: './tradepiecelist-sidepanel.component.html',
+  styleUrls: ['./tradepiecelist-sidepanel.component.css'],
+  imports: [TranslocoDirective, TextInputComponent, CustomCheckBoxComponent, EmptyStateComponent, TranslocoPipe],
 })
 export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
   allCheckBoxId = TradePieceListCheckBoxChange.allCheckBoxId; // non-static property for access inside this component's HTML
@@ -31,11 +37,11 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
 
   @Output() checkBoxChangedWithAllOption = new EventEmitter<TradePieceListCheckBox[]>();
 
-  @Input("includeSelectAllOption") set setIncludeSelectAllOption(value: TradePieceListCheckBox) {
+  @Input('includeSelectAllOption') set setIncludeSelectAllOption(value: TradePieceListCheckBox) {
     if (value) {
       this.allTradesCheckbox = value;
-      if (!this.tradePieceList.find(i => i.id == value.id) && this.tradePieceList.length) {
-        let isTradeNotChecked = this.tradePieceList.find(trade => !trade.isChecked);
+      if (!this.tradePieceList.find((i) => i.id == value.id) && this.tradePieceList.length) {
+        let isTradeNotChecked = this.tradePieceList.find((trade) => !trade.isChecked);
         this.tradePieceList.splice(0, 0, this.allTradesCheckbox);
         if (!isTradeNotChecked) {
           this.tradePieceList[0].isChecked = true;
@@ -48,30 +54,29 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
   allTradesCheckbox: TradePieceListCheckBox;
 
   private translationLanguageChanged: TranslationLanguageChanged;
-  public allCheckBoxLabel: string = "All";
+  public allCheckBoxLabel: string = 'All';
   searchTextLogic: TextInputLogic = new TextInputLogic();
 
-  constructor(
-    private readonly translation: TranslocoService) {
+  constructor(private readonly translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
   }
 
   languageChanged() {
-    this.allCheckBoxLabel = this.translate(this.labEqType == LabEqType.Equipment ? "allEquipment" : "allTrades");
+    this.allCheckBoxLabel = this.translate(this.labEqType == LabEqType.Equipment ? 'allEquipment' : 'allTrades');
   }
 
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
   }
   translate(key: string): string {
-    return this.translation.translate("labEqRateTable." + key);
+    return this.translation.translate('labEqRateTable.' + key);
   }
 
   checkBoxLabel(trade: TradePieceListCheckBox): string {
     if (this.allTradesCheckbox && this.allTradesCheckbox.id == trade.id) {
       return trade.name;
     } else {
-      return trade.code + " - " + trade.name;
+      return trade.code + ' - ' + trade.name;
     }
   }
 
@@ -80,22 +85,22 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
       return;
     }
     if (this.allTradesCheckbox) {
-      let selectedTrades = this.tradePieceList.filter(trade => trade.isChecked == true)
+      let selectedTrades = this.tradePieceList.filter((trade) => trade.isChecked == true);
       if (selectedTrades.includes(this.allTradesCheckbox) && id == this.allTradesCheckbox.id) {
-        this.tradePieceList.forEach(t => t.isChecked = false);
+        this.tradePieceList.forEach((t) => (t.isChecked = false));
       } else if (!selectedTrades.includes(this.allTradesCheckbox) && id == this.allTradesCheckbox.id) {
-        this.tradePieceList.forEach(t => t.isChecked = true);
+        this.tradePieceList.forEach((t) => (t.isChecked = true));
       } else if (selectedTrades.includes(this.allTradesCheckbox) && id !== this.allTradesCheckbox.id) {
         const selectAllOptionIndex = this.tradePieceList.indexOf(this.allTradesCheckbox);
         this.tradePieceList[selectAllOptionIndex].isChecked = false;
-        let trade = this.tradePieceList.find(trade => trade.id == id);
+        let trade = this.tradePieceList.find((trade) => trade.id == id);
         trade.isChecked = false;
       } else if (!selectedTrades.includes(this.allTradesCheckbox) && id !== this.allTradesCheckbox.id) {
-        let trade = this.tradePieceList.find(trade => trade.id == id);
+        let trade = this.tradePieceList.find((trade) => trade.id == id);
         trade.isChecked = !trade.isChecked;
-        selectedTrades = this.tradePieceList.filter(trade => trade.isChecked == true);
+        selectedTrades = this.tradePieceList.filter((trade) => trade.isChecked == true);
         if (selectedTrades.length === this.tradePieceList.length - 1) {
-          this.tradePieceList.forEach(t => t.isChecked = true);
+          this.tradePieceList.forEach((t) => (t.isChecked = true));
         }
       }
       this.checkBoxChangedWithAllOption.emit(this.tradePieceList);
@@ -107,16 +112,16 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
 
   checkboxSelection(id: string) {
     if (id == this.allCheckBoxId) {
-      if ( ! this.allChecked) {
-        this.tradePieceList.forEach(t => t.isChecked = true);
+      if (!this.allChecked) {
+        this.tradePieceList.forEach((t) => (t.isChecked = true));
       }
 
-      this.allChecked = ! this.allChecked;
+      this.allChecked = !this.allChecked;
       this.checkBoxChanged.emit(new TradePieceListCheckBoxChange(id, this.allChecked));
     } else {
-      const trade = this.tradePieceList.find(t => t.id == id);
+      const trade = this.tradePieceList.find((t) => t.id == id);
       if (trade) {
-        trade.isChecked = ! trade.isChecked;
+        trade.isChecked = !trade.isChecked;
         this.checkBoxChanged.emit(new TradePieceListCheckBoxChange(id, trade.isChecked));
       }
     }
@@ -127,7 +132,7 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     if (id == this.allCheckBoxId) {
       isChecked = this.allChecked;
     } else {
-      const trade = this.tradePieceList.find(t => t.id == id);
+      const trade = this.tradePieceList.find((t) => t.id == id);
       if (trade) {
         isChecked = trade.isChecked;
       }
@@ -157,15 +162,17 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     if (this.includeSearchFilter) {
       let searchText = this.searchTextLogic.value;
       if (searchText) {
-        this.tradePieceList = this.allTradePieceList.filter(trade => trade.name.toLowerCase().includes(searchText.toLowerCase()) || trade.code.toLowerCase().includes(searchText.toLowerCase()));
+        this.tradePieceList = this.allTradePieceList.filter(
+          (trade) =>
+            trade.name.toLowerCase().includes(searchText.toLowerCase()) ||
+            trade.code.toLowerCase().includes(searchText.toLowerCase())
+        );
         if (this.tradePieceList.length <= 0) {
-          this.searchTextLogic.errorCode = 'noMatchesFound'
+          this.searchTextLogic.errorCode = 'noMatchesFound';
         }
       } else {
         this.tradePieceList = this.allTradePieceList;
       }
-
     }
   }
-
 }

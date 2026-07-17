@@ -1,16 +1,11 @@
-import {
-  HvacStandardsState,
-  hvacStandardsReducer,
-  reducer,
-  initialState,
-} from './hvac-standards.reducer';
+import { HvacStandardsState, hvacStandardsReducer, reducer, initialState } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { Dimension, Gauge, Material, PressureClass, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandards Reducer', () => {
   const defaultGauges: Gauge[] = [
-    { 'id': 'gauge1Id', 'label': 16, 'cost': 1.00, 'weight': 1.00, },
-    { 'id': 'gauge2Id', "label": 18, 'cost': 2.00, 'weight': 2.00, },
+    { id: 'gauge1Id', label: 16, cost: 1.0, weight: 1.0 },
+    { id: 'gauge2Id', label: 18, cost: 2.0, weight: 2.0 },
   ];
 
   const defaultStandards: UiStandard[] = [
@@ -25,7 +20,7 @@ describe('HvacStandards Reducer', () => {
 
   const defaultDimensions: Dimension[] = [
     { id: 'dimensionId1', longSideDimension: 10, gaugeLabel: 16, shape: Shape.Rectangular },
-    { id: 'dimensionId2', longSideDimension: 12, gaugeLabel: 16, shape: Shape.Rectangular }
+    { id: 'dimensionId2', longSideDimension: 12, gaugeLabel: 16, shape: Shape.Rectangular },
   ];
 
   describe('createStandard', () => {
@@ -47,7 +42,11 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true,
       };
 
-      const standard: UiStandard = { id: 'standardId3', name: 'Standard 3', pressureClasses: [{ name: 'pressureClass 3', id: 'pressureClassId3' }] };
+      const standard: UiStandard = {
+        id: 'standardId3',
+        name: 'Standard 3',
+        pressureClasses: [{ name: 'pressureClass 3', id: 'pressureClassId3' }],
+      };
 
       const action = hvacStandardsActions.createStandardSuccess({ standard: standard });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
@@ -142,7 +141,11 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true,
       };
 
-      const standard: UiStandard = { id: 'standardId1', name: 'Standard 1 Edited', pressureClasses: [{ name: 'pressureClass 1 Edited', id: 'pressureClassId' }] };
+      const standard: UiStandard = {
+        id: 'standardId1',
+        name: 'Standard 1 Edited',
+        pressureClasses: [{ name: 'pressureClass 1 Edited', id: 'pressureClassId' }],
+      };
 
       const action = hvacStandardsActions.editStandardSuccess({ payload: standard });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
@@ -297,8 +300,16 @@ describe('HvacStandards Reducer', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true, standards: defaultStandards };
 
       const newStandards: UiStandard[] = [
-        { id: 'standardId3', name: 'Standard 3', pressureClasses: [{ name: 'pressureClass 3', id: 'pressureClassId3' }] },
-        { id: 'standardId4', name: 'Standard 4', pressureClasses: [{ name: 'pressureClass 4', id: 'pressureClassId4' }] },
+        {
+          id: 'standardId3',
+          name: 'Standard 3',
+          pressureClasses: [{ name: 'pressureClass 3', id: 'pressureClassId3' }],
+        },
+        {
+          id: 'standardId4',
+          name: 'Standard 4',
+          pressureClasses: [{ name: 'pressureClass 4', id: 'pressureClassId4' }],
+        },
       ];
       const action = hvacStandardsActions.importShopStandardsSuccess({ standards: newStandards });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
@@ -328,9 +339,16 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true,
       };
 
-      const standard: UiStandard = { id: 'standardId1', name: 'Standard 1 Loaded', pressureClasses: [{ name: 'pressureClass 1 Loaded', id: 'pressureClassId1' }] };
+      const standard: UiStandard = {
+        id: 'standardId1',
+        name: 'Standard 1 Loaded',
+        pressureClasses: [{ name: 'pressureClass 1 Loaded', id: 'pressureClassId1' }],
+      };
 
-      const action = hvacStandardsActions.loadPressureClassesSuccess({ standardId: standard.id, pressureClasses: standard.pressureClasses });
+      const action = hvacStandardsActions.loadPressureClassesSuccess({
+        standardId: standard.id,
+        pressureClasses: standard.pressureClasses,
+      });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       // the state order is not necessarily preserved, so finding them by index won't work
@@ -509,7 +527,7 @@ describe('HvacStandards Reducer', () => {
     it('should set the selectedPressureClassId to null', () => {
       const previousState: HvacStandardsState = <any>{
         isSpinnerVisible: false,
-        selectedPressureClassId: 'selectedPressureClassId'
+        selectedPressureClassId: 'selectedPressureClassId',
       };
 
       const action = hvacStandardsActions.setSelectedStandard({ standardId: defaultStandards[0].id });
@@ -597,7 +615,7 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedShopId and set isSpinnerVisible to false', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
 
-      const action = hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'Shop 1', currency: "DummyCurrency" });
+      const action = hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'Shop 1', currency: 'DummyCurrency' });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedShopId).toEqual('Shop 1');
@@ -631,12 +649,15 @@ describe('HvacStandards Reducer', () => {
     it('should add pressureClass to the correct standard and set isSpinnerVisible to false', () => {
       const previousState: HvacStandardsState = <any>{
         standards: defaultStandards,
-        isSpinnerVisible: true
+        isSpinnerVisible: true,
       };
 
       const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3' };
 
-      const action = hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: 'standardId1' });
+      const action = hvacStandardsActions.createPressureClassSuccess({
+        pressureClass: pressureClass,
+        standardId: 'standardId1',
+      });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       const standard1 = result.standards.find((m) => m.id == 'standardId1');
@@ -658,7 +679,10 @@ describe('HvacStandards Reducer', () => {
 
       const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3' };
 
-      const action = hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: 'standardId1' });
+      const action = hvacStandardsActions.createPressureClassSuccess({
+        pressureClass: pressureClass,
+        standardId: 'standardId1',
+      });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedPressureClassId).toEqual('pressureClassId3');
@@ -672,7 +696,10 @@ describe('HvacStandards Reducer', () => {
 
       const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3' };
 
-      const action = hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: 'standardId1' });
+      const action = hvacStandardsActions.createPressureClassSuccess({
+        pressureClass: pressureClass,
+        standardId: 'standardId1',
+      });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedStandardId).toEqual(null);
@@ -826,7 +853,7 @@ describe('HvacStandards Reducer', () => {
         longSideDimension: 14,
         id: 'dimensionId3',
         gaugeLabel: 1,
-        shape: Shape.Rectangular
+        shape: Shape.Rectangular,
       };
 
       const action = hvacStandardsActions.createDimensionSuccess({ payload: dimension });
@@ -858,7 +885,7 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedProject', () => {
       const previousState: HvacStandardsState = <any>{
         selectedProject: null,
-        isSpinnerVisible: false
+        isSpinnerVisible: false,
       };
 
       const projectId = 'projectId';

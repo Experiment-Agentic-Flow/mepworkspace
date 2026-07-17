@@ -24,17 +24,27 @@ import {
   TextSearchHighlight,
 } from '@hcworkspace/shared/estimating/text-search/model';
 import { TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, Subject, firstValueFrom } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-search-text-popup',
   templateUrl: './search-text-popup.component.html',
   styleUrls: ['./search-text-popup.component.scss'],
   imports: [AngularSvgIconModule, FormsModule, TranslocoModule],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class SearchTextPopupComponent {
+  private static readonly SCANNING_OVERLAY_MIN_DISPLAY_MS = 4000;
   private readonly injector = inject(Injector);
   private readonly drawingsFacade = inject(DrawingsFacade);
   private readonly textSearchFacade = inject(TextSearchFacade);
@@ -57,17 +67,23 @@ export class SearchTextPopupComponent {
   readonly searchResultMatches = signal<FileSearchMatch[]>([]);
 
   readonly isTextSearchInProgress = signal(false);
+  /** Controls the scanning overlay visibility with a minimum display time for UX. */
+  readonly isScanningOverlayVisible = signal(false);
   readonly isSearchingAllDrawings = signal(false);
   readonly isAllDrawingsDropdownOpen = signal(false);
+  readonly isAllDrawingsAnalysisInProgress = signal(false);
   readonly allDrawingsTotalCount = signal<number | null>(null);
+  readonly allDrawingsAnalyzedCount = signal(0);
+  readonly allDrawingsToAnalyzeCount = signal(0);
   readonly allDrawingsFilter = signal('');
   readonly allDrawingsResults = signal<DrawingSearchResult[]>([]);
 
   readonly hasSearchBeenPerformed = computed(() => this.allFilesSearchResult() !== null);
   readonly hasSearchResults = computed(() => (this.allFilesSearchResult() ?? 0) > 0);
   readonly hasAllDrawingsSearchBeenPerformed = computed(() => this.allDrawingsTotalCount() !== null);
-
-  readonly currentDrawingIdValue = computed(() => this.currentDrawingId());
+  readonly isSearchOrScanningInProgress = computed(
+    () => this.isTextSearchInProgress() || this.isScanningOverlayVisible()
+  );
 
   readonly filteredDrawingsWithResults = computed(() => {
     const filter = this.allDrawingsFilter().toLowerCase();
@@ -81,8 +97,18 @@ export class SearchTextPopupComponent {
     () => this.allActiveDrawings().find((d) => d.id === this.currentDrawingId())?.pngPath ?? null
   );
 
+  /** The pdfPath of the current drawing — forwarded for scanning when available. */
+  private readonly currentDrawingPdfPath = computed(
+    () => this.allActiveDrawings().find((d) => d.id === this.currentDrawingId())?.pdfPath ?? null
+  );
+
   /** Triggers a new per-drawing OCR search; switchMap cancels any in-flight request. */
-  private readonly searchTrigger$ = new Subject<{ drawingId: string; fileKey: string; query: string }>();
+  private readonly searchTrigger$ = new Subject<{
+    drawingId: string;
+    fileKey: string;
+    pdfPath?: string | null;
+    query: string;
+  }>();
   /** Triggers a new all-drawings count search; switchMap cancels any in-flight request. */
   private readonly allDrawingsSearchTrigger$ = new Subject<string>();
 
@@ -90,6 +116,7 @@ export class SearchTextPopupComponent {
   private searchAborted = false;
   /** Set to true when a drawing navigation was initiated from within the search popup (all-drawings dropdown). */
   private isNavigatingFromSearch = false;
+  private scanningOverlayHideTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly currentDrawingMatches = computed(() =>
     this.searchResultMatches().filter((m) => m.drawingId === this.currentDrawingId())
@@ -132,6 +159,8 @@ export class SearchTextPopupComponent {
       } else {
         // Abort any in-flight search so its results/highlights aren't applied after the popup has closed.
         this.searchAborted = true;
+        this.clearScanningOverlayHideTimer();
+        this.isScanningOverlayVisible.set(false);
         this.isTextSearchInProgress.set(false);
         this.searchText.set('');
         const hadSearch = untracked(() => this.allFilesSearchResult()) !== null;
@@ -144,13 +173,15 @@ export class SearchTextPopupComponent {
         if (hadSearch) {
           this.textSearchFacade.clearTextSearchHighlights();
         }
+        // Clear dev/test simulation flags so next search can trigger scanning again
+        this.clearReindexSimulationFlags();
       }
     });
 
     this.searchTrigger$
       .pipe(
-        switchMap(({ drawingId, fileKey, query }) =>
-          this.textSearchFacade.searchDrawing(drawingId, fileKey, query).pipe(
+        switchMap(({ drawingId, fileKey, pdfPath, query }) =>
+          this.textSearchFacade.searchDrawing(drawingId, fileKey, query, pdfPath).pipe(
             catchError(() => {
               this.isTextSearchInProgress.set(false);
               this.allFilesSearchResult.set(0);
@@ -187,17 +218,20 @@ export class SearchTextPopupComponent {
           this.isSearchingAllDrawings.set(false);
           return;
         }
-        const countsMap = new Map(counts.map((c) => [c.fileKey, c.count]));
-        const digitalDrawings = this.allActiveDrawings().filter((d) => d.isDigitalDrawing);
-        const drawingResults: DrawingSearchResult[] = digitalDrawings
-          .filter((d) => (countsMap.get(d.pngPath) ?? 0) > 0)
-          .map((d) => ({ drawing: d, count: countsMap.get(d.pngPath)! }));
-        const total = drawingResults.reduce((sum, r) => sum + r.count, 0);
-        this.allDrawingsResults.set(drawingResults);
-        this.allDrawingsTotalCount.set(total);
-        this.isSearchingAllDrawings.set(false);
-        this.isAllDrawingsDropdownOpen.set(true);
+        this.applyAllDrawingsCountResults(counts);
       });
+
+    // Monitor text scanning progress from facade and manage overlay visibility with minimum display time
+    effect(() => {
+      const isScanning = this.textSearchFacade.isTextScanningInProgress();
+      if (isScanning) {
+        this.clearScanningOverlayHideTimer();
+        this.isScanningOverlayVisible.set(true);
+      } else if (this.isScanningOverlayVisible()) {
+        // Scanning finished but overlay is visible - schedule hide with minimum display time
+        this.scheduleScanningOverlayHide();
+      }
+    });
 
     effect(() => {
       if (!this.hasSearchBeenPerformed()) {
@@ -226,6 +260,8 @@ export class SearchTextPopupComponent {
 
   clearSearch(): void {
     this.searchAborted = true;
+    this.clearScanningOverlayHideTimer();
+    this.isScanningOverlayVisible.set(false);
     this.isTextSearchInProgress.set(false);
     this.searchText.set('');
     this.allFilesSearchResult.set(null);
@@ -245,6 +281,7 @@ export class SearchTextPopupComponent {
 
     const drawingId = this.currentDrawingId();
     const fileKey = this.currentDrawingFileKey();
+    const pdfPath = this.currentDrawingPdfPath();
     if (!drawingId || !fileKey) {
       return;
     }
@@ -252,7 +289,7 @@ export class SearchTextPopupComponent {
     this.searchAborted = false;
     this.isTextSearchInProgress.set(true);
     this.resetAllDrawingsSearch();
-    this.searchTrigger$.next({ drawingId, fileKey, query: this.searchText() });
+    this.searchTrigger$.next({ drawingId, fileKey, pdfPath, query: this.searchText() });
   }
 
   selectDrawingFromResults(result: DrawingSearchResult): void {
@@ -336,17 +373,75 @@ export class SearchTextPopupComponent {
   }
 
   private searchAllDrawings(): void {
+    const query = this.searchText();
+
+    this.searchAborted = false;
     this.isSearchingAllDrawings.set(true);
-    this.allDrawingsSearchTrigger$.next(this.searchText());
+    /* istanbul ignore if -- temporary mock for testing scanning flow */
+    if (this.isReindexSimulationQuery(query)) {
+      void this.searchAllDrawingsWithReindexMock(query);
+      return;
+    }
+
+    this.allDrawingsSearchTrigger$.next(query);
+  }
+
+  /* istanbul ignore next -- temporary mock for testing scanning flow until backend supports batch scanning */
+  private async searchAllDrawingsWithReindexMock(query: string): Promise<void> {
+    const searchableDrawings = this.allActiveDrawings().filter((d) => d.isDigitalDrawing && !!d.pngPath);
+
+    this.allDrawingsToAnalyzeCount.set(searchableDrawings.length);
+    this.allDrawingsAnalyzedCount.set(0);
+    this.isAllDrawingsAnalysisInProgress.set(searchableDrawings.length > 0);
+    this.isAllDrawingsDropdownOpen.set(true);
+
+    const drawingResults: DrawingSearchResult[] = [];
+
+    for (const drawing of searchableDrawings) {
+      if (this.searchAborted || !this.isSearchTextVisible()) {
+        this.isSearchingAllDrawings.set(false);
+        this.isAllDrawingsAnalysisInProgress.set(false);
+        return;
+      }
+
+      const fileKey = drawing.pngPath ?? '';
+      const pdfPath = drawing.pdfPath ?? null;
+      try {
+        const matches = await firstValueFrom(this.textSearchFacade.searchDrawing(drawing.id, fileKey, query, pdfPath));
+        const count = matches.filter((m) => m.drawingId === drawing.id).length;
+        if (count > 0) {
+          drawingResults.push({ drawing, count });
+        }
+      } catch {
+        // Keep processing other drawings even if one fails.
+      }
+
+      this.allDrawingsAnalyzedCount.update((count) => count + 1);
+    }
+
+    if (this.searchAborted || !this.isSearchTextVisible()) {
+      this.isSearchingAllDrawings.set(false);
+      this.isAllDrawingsAnalysisInProgress.set(false);
+      return;
+    }
+
+    const total = drawingResults.reduce((sum, r) => sum + r.count, 0);
+    this.allDrawingsResults.set(drawingResults);
+    this.allDrawingsTotalCount.set(total);
+    this.isSearchingAllDrawings.set(false);
+    this.isAllDrawingsAnalysisInProgress.set(false);
+    this.isAllDrawingsDropdownOpen.set(true);
   }
 
   private switchToDrawing(drawingId: string): void {
-    const fileKey = this.allActiveDrawings().find((d) => d.id === drawingId)?.pngPath;
+    const drawing = this.allActiveDrawings().find((d) => d.id === drawingId);
+    const fileKey = drawing?.pngPath;
+    const pdfPath = drawing?.pdfPath ?? null;
     if (!fileKey) {
       return;
     }
     this.isTextSearchInProgress.set(true);
-    this.searchTrigger$.next({ drawingId, fileKey, query: this.searchText() });
+    this.searchTrigger$.next({ drawingId, fileKey, pdfPath, query: this.searchText() });
   }
 
   private focusDrawingItemByIndex(index: number): void {
@@ -359,9 +454,76 @@ export class SearchTextPopupComponent {
   }
 
   private resetAllDrawingsSearch(): void {
+    this.isAllDrawingsAnalysisInProgress.set(false);
+    this.allDrawingsAnalyzedCount.set(0);
+    this.allDrawingsToAnalyzeCount.set(0);
     this.allDrawingsTotalCount.set(null);
     this.allDrawingsResults.set([]);
     this.allDrawingsFilter.set('');
     this.isAllDrawingsDropdownOpen.set(false);
+  }
+
+  private applyAllDrawingsCountResults(counts: FileCountResult[]): void {
+    const countsMap = new Map<string, number>();
+    for (const c of counts) {
+      if (!c.fileKey) {
+        continue;
+      }
+      const key: string = c.fileKey as string;
+      countsMap.set(key, c.count);
+    }
+
+    const digitalDrawings = this.allActiveDrawings().filter((d) => d.isDigitalDrawing);
+    const drawingResults: DrawingSearchResult[] = digitalDrawings
+      .filter((d) => {
+        const fileKey = d.pngPath ?? '';
+        return fileKey.length > 0 && (countsMap.get(fileKey) ?? 0) > 0;
+      })
+      .map((d) => {
+        const fileKey = d.pngPath ?? '';
+        return { drawing: d, count: countsMap.get(fileKey) ?? 0 };
+      });
+
+    const total = drawingResults.reduce((sum, r) => sum + r.count, 0);
+    this.allDrawingsResults.set(drawingResults);
+    this.allDrawingsTotalCount.set(total);
+    this.isSearchingAllDrawings.set(false);
+    this.isAllDrawingsDropdownOpen.set(true);
+  }
+
+  /* istanbul ignore next -- temporary mock helper */
+  private isReindexSimulationQuery(query: string): boolean {
+    return query.toLowerCase().includes('reindex');
+  }
+
+  private scheduleScanningOverlayHide(): void {
+    this.clearScanningOverlayHideTimer();
+    this.scanningOverlayHideTimer = setTimeout(() => {
+      this.isScanningOverlayVisible.set(false);
+      this.scanningOverlayHideTimer = null;
+    }, SearchTextPopupComponent.SCANNING_OVERLAY_MIN_DISPLAY_MS);
+  }
+
+  private clearScanningOverlayHideTimer(): void {
+    if (this.scanningOverlayHideTimer === null) {
+      return;
+    }
+    clearTimeout(this.scanningOverlayHideTimer);
+    this.scanningOverlayHideTimer = null;
+  }
+
+  /** Clear dev/test simulation flags (sessionStorage) so scanning can be re-triggered on next search. */
+  /* istanbul ignore next -- temporary mock cleanup */
+  private clearReindexSimulationFlags(): void {
+    const keys = Object.keys(sessionStorage);
+    for (const key of keys) {
+      if (
+        key.startsWith('reindex-scanning-done-') ||
+        key.startsWith('reindex-scanning-ready-at-') ||
+        key.startsWith('reindex-mock-active-')
+      ) {
+        sessionStorage.removeItem(key);
+      }
+    }
   }
 }

@@ -4,7 +4,13 @@ import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
 import { UnitEditorComponent } from './unit-editor.component';
 import { UnitCustomEditor } from './unit-custom-editor';
-import { UiCommonModule, UnitSearchProvider, SuggestionSelection, UnitSearchType, StateService } from '@hcworkspace/ecui/ui-common';
+import {
+  UiCommonModule,
+  UnitSearchProvider,
+  SuggestionSelection,
+  UnitSearchType,
+  StateService,
+} from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
@@ -13,14 +19,14 @@ describe('UnitEditorComponent', () => {
   let fixture: ComponentFixture<UnitEditorComponent>;
   let stateServiceStub: any;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
 
     stateServiceStub = {
       get userSettings$() {
-        return of({value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: '' } } });
       },
-      saveUserSettings: jest.fn()
+      saveUserSettings: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -32,23 +38,23 @@ describe('UnitEditorComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         UnitEditorComponent,
       ],
       providers: [
         { provide: Store },
         { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(UnitEditorComponent);
     component = fixture.componentInstance;
-    component.fieldName = "takeoffUnit";
-    component.dataItem = {id: "id1", code: "code", takeoffUnit: "sqft"} as {id: string };
+    component.fieldName = 'takeoffUnit';
+    component.dataItem = { id: 'id1', code: 'code', takeoffUnit: 'sqft' } as { id: string };
 
     const unitEditor = new UnitCustomEditor();
     component.customEditor = unitEditor;
@@ -58,10 +64,10 @@ describe('UnitEditorComponent', () => {
     const provider = new UnitSearchProvider();
     unitEditor.unitSearchProvider = provider;
     const units = [];
-    let unit = {id: "1", name: "Feet", code: "ft", aliasCodes: "FT"};
+    let unit = { id: '1', name: 'Feet', code: 'ft', aliasCodes: 'FT' };
     units.push(unit);
 
-    unit = { id: "2", name: "Meters", code: "m", aliasCodes: "M"};
+    unit = { id: '2', name: 'Meters', code: 'm', aliasCodes: 'M' };
     units.push(unit);
 
     provider.setItems(units);
@@ -95,7 +101,7 @@ describe('UnitEditorComponent', () => {
   describe('onSuggestionSelected', () => {
     it('should update unitLogic value when suggestion is selected', () => {
       const selected = new SuggestionSelection();
-      const v = {code: 'sqft'};
+      const v = { code: 'sqft' };
       selected.suggestion = new UnitSearchType(v, v.code);
 
       component.onSuggestionSelected(selected);
@@ -107,7 +113,7 @@ describe('UnitEditorComponent', () => {
     it('should emit editEnded with SelectFromList method when selected value differs from current dataItem value', () => {
       const editEndedSpy = jest.spyOn(component.editEnded, 'emit');
       const selected = new SuggestionSelection();
-      const v = {code: 'ft'};
+      const v = { code: 'ft' };
       selected.suggestion = new UnitSearchType(v, v.code);
 
       component.onSuggestionSelected(selected);
@@ -119,7 +125,7 @@ describe('UnitEditorComponent', () => {
           fieldName: 'takeoffUnit',
           value: 'ft',
           method: ChangeMethod.SelectFromList,
-          rectypeId: '123-45-678'
+          rectypeId: '123-45-678',
         })
       );
       expect(editEndedSpy).toHaveBeenCalledTimes(1);
@@ -128,7 +134,7 @@ describe('UnitEditorComponent', () => {
     it('should not emit editEnded when selected value is the same as current dataItem value', () => {
       const editEndedSpy = jest.spyOn(component.editEnded, 'emit');
       const selected = new SuggestionSelection();
-      const v = {code: 'sqft'};
+      const v = { code: 'sqft' };
       selected.suggestion = new UnitSearchType(v, v.code);
 
       component.onSuggestionSelected(selected);
@@ -160,7 +166,7 @@ describe('UnitEditorComponent', () => {
           fieldName: 'takeoffUnit',
           value: '',
           method: ChangeMethod.CellEdit,
-          rectypeId: '123-45-678'
+          rectypeId: '123-45-678',
         })
       );
     });

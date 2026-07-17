@@ -61,9 +61,7 @@
       @if (loading()) {
         Loading projects...
       } @else {
-        <span
-          [attr.aria-label]="formatFilterCountAriaLabel(filteredCount(), totalProjects(), 'projects')"
-        >
+        <span [attr.aria-label]="formatFilterCountAriaLabel(filteredCount(), totalProjects(), 'projects')">
           {{ formatFilterCountDisplay(filteredCount(), totalProjects()) }}
         </span>
       }

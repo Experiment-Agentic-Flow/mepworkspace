@@ -99,14 +99,16 @@ describe('DrawingCompareFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       const drawingCompareConfig: DrawingCompareConfig = {
-        originalDrawing: {id: 'drawing1'} as Drawing,
-        revisedDrawing: {id: 'drawing2'} as Drawing,
-        realignMode: true
-      }
+        originalDrawing: { id: 'drawing1' } as Drawing,
+        revisedDrawing: { id: 'drawing2' } as Drawing,
+        realignMode: true,
+      };
 
       subject.drawingCompareActivated(drawingCompareConfig);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.drawingCompareActivated({ drawingCompareConfig: drawingCompareConfig }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        DrawingCompareActions.drawingCompareActivated({ drawingCompareConfig: drawingCompareConfig })
+      );
     });
   });
 
@@ -128,11 +130,13 @@ describe('DrawingCompareFacade', () => {
       const subject = TestBed.inject(DrawingCompareFacade);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      const realignDrawingOverlay = {id: 'overlay1'} as DrawingOverlay
+      const realignDrawingOverlay = { id: 'overlay1' } as DrawingOverlay;
 
       subject.realignDrawingActivated(realignDrawingOverlay);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.realignDrawingActivated({ realignDrawingOverlay: realignDrawingOverlay }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        DrawingCompareActions.realignDrawingActivated({ realignDrawingOverlay: realignDrawingOverlay })
+      );
     });
   });
 
@@ -147,7 +151,7 @@ describe('DrawingCompareFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.realignDrawingDeactivated());
     });
   });
-  
+
   describe('startManualAlignment', () => {
     it('should dispatch drawing compare start manual align action', () => {
       const store = TestBed.inject(MockStore);
@@ -160,7 +164,7 @@ describe('DrawingCompareFacade', () => {
     });
   });
 
-   describe('cancelManualAlignment', () => {
+  describe('cancelManualAlignment', () => {
     it('should dispatch drawing compare cancel manual align action', () => {
       const store = TestBed.inject(MockStore);
       const subject = TestBed.inject(DrawingCompareFacade);
@@ -278,7 +282,10 @@ describe('DrawingCompareFacade', () => {
       const store = TestBed.inject(MockStore);
       const subject = TestBed.inject(DrawingCompareFacade);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const drawingPoints = [{ key: 'x1', value: 10 }, { key: 'y1', value: 20 }];
+      const drawingPoints = [
+        { key: 'x1', value: 10 },
+        { key: 'y1', value: 20 },
+      ];
 
       subject.manuallyAlignDrawings(drawingPoints);
 
@@ -357,9 +364,7 @@ describe('DrawingCompareFacade', () => {
 
       subject.showDrawingCompareSidePanel();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        DrawingCompareActions.setDrawingComparePanelVisible({ visible: true })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.setDrawingComparePanelVisible({ visible: true }));
     });
   });
 
@@ -371,9 +376,7 @@ describe('DrawingCompareFacade', () => {
 
       subject.hideDrawingCompareSidePanel();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        DrawingCompareActions.setDrawingComparePanelVisible({ visible: false })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.setDrawingComparePanelVisible({ visible: false }));
     });
   });
 
@@ -398,9 +401,7 @@ describe('DrawingCompareFacade', () => {
 
       subject.setActiveOverlay(overlay);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        DrawingCompareActions.setActiveOverlay({ overlay })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.setActiveOverlay({ overlay }));
     });
   });
 });

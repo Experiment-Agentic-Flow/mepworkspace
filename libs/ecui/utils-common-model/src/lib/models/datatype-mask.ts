@@ -9,5 +9,5 @@ export enum DataTypeMask {
   Date = 1 << DataType.Date,
   Boolean = 1 << DataType.Boolean,
   All = (1 << DataType.String) | (1 << DataType.Number) | (1 << DataType.Date) | (1 << DataType.Boolean),
-  AllButBoolean = (1 << DataType.String) | (1 << DataType.Number) | (1 << DataType.Date) | (1 << DataType.Object)
+  AllButBoolean = (1 << DataType.String) | (1 << DataType.Number) | (1 << DataType.Date) | (1 << DataType.Object),
 }
