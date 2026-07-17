@@ -946,7 +946,6 @@ describe('Drawings Selectors', () => {
     });
   });
 
-
   describe('getFilteredActiveDrawings()', () => {
     const activeDrawings = [
       { id: '1', name: 'Floor Plan', numberText: 'A-101' },

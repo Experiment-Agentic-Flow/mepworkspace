@@ -14,10 +14,10 @@ export class AiSchedulesPreviewGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      width: 'auto'
+      width: 'auto',
     });
   }
-  
+
   get designationDescription() {
     return createColumnOptions({
       caption: this.translocoService.translate('schedules.scheduleReader.description'),
@@ -26,7 +26,7 @@ export class AiSchedulesPreviewGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      width: '100%'
+      width: '100%',
     });
   }
 }

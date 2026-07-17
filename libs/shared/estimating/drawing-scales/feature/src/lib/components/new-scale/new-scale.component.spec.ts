@@ -13,7 +13,7 @@ import { NewScaleComponent } from './new-scale.component';
 
 @Directive({
   selector: '[mepUniqueItemName]',
-  standalone: false
+  standalone: false,
 })
 class UniqueItemNameStubDirective {
   @Input('mepUniqueItemName') originalName;
@@ -57,7 +57,7 @@ describe('NewScaleComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

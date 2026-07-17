@@ -81,9 +81,7 @@ describe('TrimbleContentExplorerService', () => {
       const emits = [];
       service.getExtendedData(listId, []).subscribe((items: TrimbleContentListItem[]) => emits.push(items));
 
-      httpTestingController.expectNone(
-        `${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}`
-      );
+      httpTestingController.expectNone(`${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}`);
 
       expect(emits[0].length).toBe(0);
       expect(emits[0]).toEqual([]);

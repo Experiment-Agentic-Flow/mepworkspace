@@ -1,5 +1,5 @@
 import { Component, Input, Output, OnChanges, SimpleChanges, EventEmitter, OnDestroy } from '@angular/core';
-import { Subject } from "rxjs";
+import { Subject } from 'rxjs';
 import { OverlaySettingsService } from '../../services/overlay-settings.service';
 
 @Component({
@@ -7,7 +7,7 @@ import { OverlaySettingsService } from '../../services/overlay-settings.service'
   templateUrl: './overlay-settings.component.html',
   styleUrls: ['./overlay-settings.component.scss'],
   providers: [OverlaySettingsService],
-  standalone: false
+  standalone: false,
 })
 export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   readonly activeTransparencyDefault = 0;
@@ -25,36 +25,38 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   @Input() activeDrawingTransparency: number;
   @Input() overlayDrawingTransparency: number;
 
-  @Output() changedOverlaySettings = new EventEmitter<{ isOverlayImage: boolean, color?: string, transparency?: number }>();
+  @Output() changedOverlaySettings = new EventEmitter<{
+    isOverlayImage: boolean;
+    color?: string;
+    transparency?: number;
+  }>();
 
   activeImageToggle;
   overlayImageToggle;
   resetInProgress = false;
 
-  entries: { transparency: number, color: string, isDisabled: boolean }[] = [
+  entries: { transparency: number; color: string; isDisabled: boolean }[] = [
     { transparency: this.activeTransparencyDefault, color: this.activeColorDefault, isDisabled: false },
-    { transparency: this.overlayTransparencyDefault, color: this.overlayColorDefault, isDisabled: false }
+    { transparency: this.overlayTransparencyDefault, color: this.overlayColorDefault, isDisabled: false },
   ];
 
-  
   unsubscribe$ = new Subject<void>();
 
   constructor(private overlaySettingsService: OverlaySettingsService) {}
-  
+
   ngOnChanges(changes: SimpleChanges) {
     this.loadEntries();
   }
 
-  loadEntries() {    
+  loadEntries() {
     this.entries[0].color = this.activeDrawingColor ?? this.activeColorDefault;
     this.entries[1].color = this.overlayDrawingColor ?? this.overlayColorDefault;
 
     this.entries[0].transparency = this.activeDrawingTransparency ?? this.activeTransparencyDefault;
-    this.entries[1].transparency =  this.overlayDrawingTransparency ?? this.overlayTransparencyDefault;
+    this.entries[1].transparency = this.overlayDrawingTransparency ?? this.overlayTransparencyDefault;
 
     this.entries[0].isDisabled = false;
     this.entries[1].isDisabled = false;
-
   }
 
   // if we prefer to deal with opacity in the canvas...
@@ -66,7 +68,7 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
     const isOverlayImage = index === 1;
     const hide = !!event.value;
 
-    if (!this.resetInProgress){
+    if (!this.resetInProgress) {
       this.entries[index].isDisabled = hide;
 
       if (hide) {
@@ -76,7 +78,7 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
         this.overlaySettingsService.showImage(isOverlayImage, opacity);
       }
 
-      if (isOverlayImage){
+      if (isOverlayImage) {
         this.overlayImageToggle = event.component;
       } else {
         this.activeImageToggle = event.component;
@@ -87,16 +89,16 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   onTransparencyChange(event, index: number) {
     const isOverlayImage = index === 1;
     const value = event.target.value;
-    const newTransparency = typeof value === "number" ? value : parseFloat(value);
+    const newTransparency = typeof value === 'number' ? value : parseFloat(value);
 
     this.entries[index].transparency = newTransparency;
     const opacity = this.transparencyToOpacity(newTransparency);
-    
+
     // update image immediately
     this.overlaySettingsService.changeImageOpacity(isOverlayImage, opacity);
 
     // emit result so parent can save the change somewhere
-    this.changedOverlaySettings.emit({isOverlayImage: isOverlayImage, transparency: newTransparency});
+    this.changedOverlaySettings.emit({ isOverlayImage: isOverlayImage, transparency: newTransparency });
   }
 
   onColorPickerChanged(newColor: string, index: number) {
@@ -108,10 +110,10 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
     this.overlaySettingsService.changeImageColor(isOverlayImage, newColor);
 
     // emit result so parent can save the change somewhere
-    this.changedOverlaySettings.emit({isOverlayImage: isOverlayImage, color: newColor});
-  }  
+    this.changedOverlaySettings.emit({ isOverlayImage: isOverlayImage, color: newColor });
+  }
 
-  resetSettings(){
+  resetSettings() {
     this.resetInProgress = true;
     this.activeImageToggle?.option('value', false);
     this.overlayImageToggle?.option('value', false);

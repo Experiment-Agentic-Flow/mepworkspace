@@ -1,11 +1,11 @@
-import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborValues } from '@hcworkspace/shared/content/provider/model';
-import { LaborHelperService } from "./labor-helper.service";
-import { TestBed } from "@angular/core/testing";
-import { LaborCustomDataField } from "@hcworkspace/shared/estimating/content-provider/item-library/model";
+import { LaborHelperService } from './labor-helper.service';
+import { TestBed } from '@angular/core/testing';
+import { LaborCustomDataField } from '@hcworkspace/shared/estimating/content-provider/item-library/model';
 
 describe('LaborHelperService', () => {
-  let laborHelperService:LaborHelperService; 
+  let laborHelperService: LaborHelperService;
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [LaborHelperService],
@@ -13,7 +13,6 @@ describe('LaborHelperService', () => {
     laborHelperService = TestBed.inject(LaborHelperService);
   });
   describe('getLaborDataField', () => {
-   
     it('should return Labor3Hours when laborUnits is LaborUnits.Labor3', () => {
       const laborUnits = LaborUnits.Labor3;
       const result = laborHelperService.getLaborDataField(laborUnits);
@@ -21,11 +20,11 @@ describe('LaborHelperService', () => {
     });
 
     it('should return Labor2Hours when laborUnits is LaborUnits.Labor2', () => {
-      const laborUnits = LaborUnits.Labor2;   
+      const laborUnits = LaborUnits.Labor2;
       const result = laborHelperService.getLaborDataField(laborUnits);
       expect(result).toBe(LaborCustomDataField.Labor2Hours);
     });
-    
+
     it('should return LaborHours when laborUnits is LaborUnits.TrimbleLabor', () => {
       const laborUnits = LaborUnits.TrimbleLabor;
       const result = laborHelperService.getLaborDataField(laborUnits);
@@ -69,7 +68,11 @@ describe('LaborHelperService', () => {
         [LaborCustomDataField.NECAVeryDifficult]: 5,
       };
       const laborUnits = LaborUnits.TrimbleLabor;
-      const result = laborHelperService.getCustomItemLaborValueFromLaborValues(defaultLaborHours, laborValues, laborUnits);
+      const result = laborHelperService.getCustomItemLaborValueFromLaborValues(
+        defaultLaborHours,
+        laborValues,
+        laborUnits
+      );
       expect(result).toBe(laborValues[LaborCustomDataField.LaborHours]);
     });
 
@@ -77,7 +80,7 @@ describe('LaborHelperService', () => {
       const defaultLaborHours = 8;
       const laborValues: LaborValues = { [LaborCustomDataField.Labor2Hours]: 6 };
       const laborUnits = LaborUnits.Labor3;
-      
+
       const subject = TestBed.inject(LaborHelperService);
       const result = subject.getCustomItemLaborValueFromLaborValues(defaultLaborHours, laborValues, laborUnits);
       expect(result).toBe(0);
@@ -87,12 +90,16 @@ describe('LaborHelperService', () => {
       const defaultLaborHours = 8;
       const laborValues: LaborValues = {};
       const laborUnits = LaborUnits.Labor3;
-      const result = laborHelperService.getCustomItemLaborValueFromLaborValues(defaultLaborHours, laborValues, laborUnits);
+      const result = laborHelperService.getCustomItemLaborValueFromLaborValues(
+        defaultLaborHours,
+        laborValues,
+        laborUnits
+      );
       expect(result).toBe(defaultLaborHours);
     });
   });
 
-describe('getCustomItemLaborValueFromItemProps', () => {
+  describe('getCustomItemLaborValueFromItemProps', () => {
     it('should return labor value from itemProps', () => {
       const itemProps = {
         [LaborCustomDataField.Labor2Hours]: 10,

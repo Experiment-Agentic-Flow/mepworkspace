@@ -4,7 +4,11 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, delay, map, switchMap, take } from 'rxjs/operators';
-import { DrawingTextSearchService, FileTextDataStatuses, isTextScanError } from '../services/drawing-text-search.service';
+import {
+  DrawingTextSearchService,
+  FileTextDataStatuses,
+  isTextScanError,
+} from '../services/drawing-text-search.service';
 import { TextSearchActions } from './text-search.actions';
 
 /**
@@ -48,11 +52,16 @@ export class DrawingsTextSearchEffects {
             if (matches.length === 0 && isPostScanning && retryCount < MAX_TEXT_NOT_READY_RETRIES) {
               return of(null).pipe(
                 delay(TEXT_NOT_READY_RETRY_DELAY_MS),
-                map(() => TextSearchActions.searchDrawing({
-                  drawingId, fileKey, pdfPath, query,
-                  retryCount: retryCount + 1,
-                  isPostScanning: true,
-                }))
+                map(() =>
+                  TextSearchActions.searchDrawing({
+                    drawingId,
+                    fileKey,
+                    pdfPath,
+                    query,
+                    retryCount: retryCount + 1,
+                    isPostScanning: true,
+                  })
+                )
               );
             }
 
@@ -67,17 +76,24 @@ export class DrawingsTextSearchEffects {
               case FileTextDataStatuses.Processing:
                 // Scanning is already running; poll less aggressively and retry search only.
                 if (retryCount >= MAX_TEXT_NOT_READY_RETRIES) {
-                  return of(TextSearchActions.searchDrawingFailure({
-                    error: new Error('OCR scanning timed out. Please try again later.'),
-                  }));
+                  return of(
+                    TextSearchActions.searchDrawingFailure({
+                      error: new Error('OCR scanning timed out. Please try again later.'),
+                    })
+                  );
                 }
                 return of(null).pipe(
                   delay(TEXT_NOT_READY_RETRY_DELAY_MS),
-                  map(() => TextSearchActions.searchDrawing({
-                    drawingId, fileKey, pdfPath, query,
-                    retryCount: retryCount + 1,
-                    isPostScanning,
-                  }))
+                  map(() =>
+                    TextSearchActions.searchDrawing({
+                      drawingId,
+                      fileKey,
+                      pdfPath,
+                      query,
+                      retryCount: retryCount + 1,
+                      isPostScanning,
+                    })
+                  )
                 );
 
               case FileTextDataStatuses.NotScanned:
@@ -85,9 +101,11 @@ export class DrawingsTextSearchEffects {
                 return of(TextSearchActions.triggerTextScanning({ drawingId, fileKey, pdfPath, query }));
 
               case FileTextDataStatuses.Failed:
-                return of(TextSearchActions.searchDrawingFailure({
-                  error: new Error('Text scanning failed for this drawing. Trigger scanning and try again.'),
-                }));
+                return of(
+                  TextSearchActions.searchDrawingFailure({
+                    error: new Error('Text scanning failed for this drawing. Trigger scanning and try again.'),
+                  })
+                );
 
               default:
                 return of(TextSearchActions.searchDrawingFailure({ error }));
@@ -99,7 +117,7 @@ export class DrawingsTextSearchEffects {
   );
 
   /**
-  * Triggers text scanning on a drawing that hasn't been scanned yet.
+   * Triggers text scanning on a drawing that hasn't been scanned yet.
    * After scanning completes, retries the search.
    */
   readonly triggerTextScanning$ = createEffect(() =>
@@ -117,9 +135,7 @@ export class DrawingsTextSearchEffects {
                   map(() => TextSearchActions.triggerTextScanningSuccess({ drawingId, fileKey, pdfPath, query }))
                 )
               ),
-              catchError((error: unknown) =>
-                of(TextSearchActions.triggerTextScanningFailure({ error }))
-              )
+              catchError((error: unknown) => of(TextSearchActions.triggerTextScanningFailure({ error })))
             )
           )
         )

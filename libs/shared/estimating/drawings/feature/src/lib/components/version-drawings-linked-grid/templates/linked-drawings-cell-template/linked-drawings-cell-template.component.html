@@ -1,5 +1,6 @@
 <div *transloco="let t; read: 'drawingsFeature'">
-  <div *dxTemplate="let cell of 'linkedDrawingsCellTemplate'"
+  <div
+    *dxTemplate="let cell of 'linkedDrawingsCellTemplate'"
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
     [title]="cell.data.drawingNamesTooltip"
@@ -7,9 +8,10 @@
   >
     <div id="linkedDrawings" class="item-container">
       <span class="image-container">
-        @if(cell.data.isAutoLinked) {
+        @if (cell.data.isAutoLinked) {
           <img
-            class="auto-linked-arrow" src="/assets/estimation/images/arrow-autolink-icon.svg"
+            class="auto-linked-arrow"
+            src="/assets/estimation/images/arrow-autolink-icon.svg"
             [title]="t('batchDrawingVersioning.autoLinkIconTooltip')"
           />
         } @else {
@@ -17,8 +19,12 @@
         }
       </span>
       <div class="drawing-text-lines">
-        <div class="drawing-text-line-one">{{ cell.data.currentDrawing.numberText | drawingFullName : cell.data.currentDrawing.name }}</div>
-        <div class="drawing-text-line-two">{{ cell.data.newDrawing.numberText | drawingFullName : cell.data.newDrawing.name }}</div>
+        <div class="drawing-text-line-one">
+          {{ cell.data.currentDrawing.numberText | drawingFullName: cell.data.currentDrawing.name }}
+        </div>
+        <div class="drawing-text-line-two">
+          {{ cell.data.newDrawing.numberText | drawingFullName: cell.data.newDrawing.name }}
+        </div>
       </div>
     </div>
   </div>

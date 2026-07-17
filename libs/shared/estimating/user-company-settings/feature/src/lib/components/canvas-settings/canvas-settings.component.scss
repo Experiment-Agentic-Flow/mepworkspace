@@ -61,7 +61,7 @@
     border-radius: 8px;
     background: $col_neutral_gray_light;
 
-    .settings-radio-btn{
+    .settings-radio-btn {
       cursor: pointer;
     }
 
@@ -82,10 +82,9 @@
     }
 
     .form-group {
-      margin-bottom: 0; 
+      margin-bottom: 0;
     }
   }
-
 
   .show-labels-card {
     display: flex;
@@ -178,7 +177,7 @@
       margin: 0;
     }
 
-    .settings-radio-btn{
+    .settings-radio-btn {
       cursor: pointer;
     }
 
@@ -190,7 +189,7 @@
     }
   }
 
- .selection-outline-card {
+  .selection-outline-card {
     gap: 12px;
     display: flex;
     flex-direction: column;
@@ -221,7 +220,7 @@
       display: flex;
       align-items: center;
       height: 18px;
-      overflow: visible; 
+      overflow: visible;
     }
 
     .selection-outline-card__switch {
@@ -348,9 +347,9 @@
     padding: 8px 16px 16px 16px;
     border-radius: 8px;
     background: $col_neutral_gray_light;
-  } 
+  }
 
-.unlinked-takeoff-slider-container {
+  .unlinked-takeoff-slider-container {
     display: flex;
     align-items: center;
 
@@ -406,7 +405,6 @@
         border-radius: 8px;
         background: $col_neutral_gray_1;
       }
-
     }
 
     .percent {
@@ -416,8 +414,6 @@
       font-weight: $font-weight-regular;
     }
   }
-
-
 }
 
 .label-weight {
