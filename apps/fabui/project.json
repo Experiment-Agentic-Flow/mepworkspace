@@ -30,26 +30,6 @@
             "glob": "**/*",
             "input": "node_modules/devextreme/dist/css/",
             "output": "assets/styles/"
-          },
-          {
-            "glob": "**/*",
-            "input": "apps/fabui/public/assets/web3d",
-            "output": "/assets/web3d"
-          },
-          {
-            "glob": "**/*",
-            "input": "apps/fabui/public/assets/web3d/web3d/images",
-            "output": "/assets/web3d/images"
-          },
-          {
-            "glob": "TrimbimWorker.js",
-            "input": "apps/fabui/public/assets/web3d/web3d-plugin-trimbim/dist/workers",
-            "output": "/assets/web3d"
-          },
-          {
-            "glob": "web3dTrimbimWorker.js",
-            "input": "apps/fabui/public/assets",
-            "output": "/assets"
           }
         ],
         "styles": ["apps/fabui/src/styles.scss"],
