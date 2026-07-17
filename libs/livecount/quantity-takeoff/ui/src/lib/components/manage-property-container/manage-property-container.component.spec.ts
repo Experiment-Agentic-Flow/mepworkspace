@@ -7,7 +7,7 @@ import { MockComponent, MockModule } from 'ng-mocks';
 import { DxButtonModule, DxScrollViewComponent, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
 import { AddCustomPropertyComponent } from '../add-custom-property/add-custom-property.component';
-import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyInfo, PropertyOrigin } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { of } from 'rxjs';
@@ -675,7 +675,7 @@ describe('ManagePropertyContainerComponent', () => {
       expect(addedProperty.name).toEqual('Custom Field');
       expect(addedProperty.type).toEqual(5);
       expect(addedProperty.isHidden).toEqual(false);
-      expect(addedProperty.isCustomProperty).toEqual(true);
+      expect(addedProperty.propertyOrigin).toEqual(PropertyOrigin.Custom);
       expect(addedProperty.activatedDate).toBeInstanceOf(Date);
     });
 

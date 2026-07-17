@@ -18,6 +18,7 @@ import {
   QuantityTakeoffOPFSService,
   QuantityTakeoffManagerFacade,
   CustomPropertiesFacade,
+  MergePropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { AdditionalPsets, Model3D, ProductPsetProperties, PropertyType } from '@hcworkspace/livecount/models/model';
@@ -32,6 +33,7 @@ describe('TakeoffItemGridConfig', () => {
   let mockModelsApi: ModelsApi;
   let estimatesApi: EstimatesApi;
   let customPropertiesFacadeMock: CustomPropertiesFacade;
+  let mergePropertiesFacadeMock: MergePropertiesFacade;
 
   let stateServiceStub = MockService(StateService, {
     userId$: of('1'),
@@ -112,6 +114,10 @@ describe('TakeoffItemGridConfig', () => {
       customProperties: signal([]),
       loadCustomProperties: jest.fn(),
     });
+    mergePropertiesFacadeMock = MockService(MergePropertiesFacade, {
+      mergeProperties: signal([]),
+      loadMergeProperties: jest.fn(),
+    });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -135,6 +141,7 @@ describe('TakeoffItemGridConfig', () => {
         { provide: ModelsApi, useValue: mockModelsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: CustomPropertiesFacade, useFactory: () => customPropertiesFacadeMock },
+        { provide: MergePropertiesFacade, useFactory: () => mergePropertiesFacadeMock },
       ],
     });
   });

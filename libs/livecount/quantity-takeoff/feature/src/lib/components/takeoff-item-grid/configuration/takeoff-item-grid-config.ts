@@ -20,6 +20,7 @@ import {
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
   CustomPropertiesFacade,
+  MergePropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -54,6 +55,7 @@ export class TakeoffItemGridConfig {
   is3DViewerVisible: boolean = true;
 
   private readonly customPropertiesFacade = inject(CustomPropertiesFacade);
+  private readonly mergePropertiesFacade = inject(MergePropertiesFacade);
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
@@ -321,7 +323,20 @@ export class TakeoffItemGridConfig {
       });
     });
 
-    // Sort all activated columns (3D + custom) together by activated date
+    // Collect merge property columns
+    const mergeProperties = this.mergePropertiesFacade.mergeProperties();
+    mergeProperties.forEach((mp) => {
+      activatedColumns.push({
+        columnOption: this.getCustomPropertyColumnConfig({
+          id: mp.id,
+          name: mp.name,
+          type: PropertyType[mp.dataType as keyof typeof PropertyType],
+        } as PropertyInfo),
+        activatedDate: new Date(mp.activatedDate),
+      });
+    });
+
+    // Sort all activated columns (3D + custom + merge) together by activated date
     activatedColumns.sort((a, b) => a.activatedDate.getTime() - b.activatedDate.getTime());
 
     return [
