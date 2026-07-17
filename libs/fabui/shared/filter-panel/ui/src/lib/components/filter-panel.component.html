@@ -1,6 +1,10 @@
 <div class="filter-panel-content">
   @if (config().showActiveFiltersBar !== false) {
-    <fabui-active-filters-bar [activeChips]="activeChips()" (chipRemoved)="chipRemoved.emit($event)" (clearAll)="clearAll.emit()">
+    <fabui-active-filters-bar
+      [activeChips]="activeChips()"
+      (chipRemoved)="chipRemoved.emit($event)"
+      (clearAll)="clearAll.emit()"
+    >
     </fabui-active-filters-bar>
   }
 

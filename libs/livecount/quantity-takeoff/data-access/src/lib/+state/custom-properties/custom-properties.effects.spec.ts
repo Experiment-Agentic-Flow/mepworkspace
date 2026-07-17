@@ -32,9 +32,17 @@ describe('CustomPropertiesEffects', () => {
     it('should dispatch loadCustomPropertiesSuccess on successful service call', (done) => {
       // Arrange
       const customProperties: PsetDefinition[] = [
-        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: 'Custom', propertyType: 1 as any, activatedDate: new Date() },
+        {
+          id: 'cp-001',
+          propertyName: 'Wall Thickness',
+          pSetName: 'Custom',
+          propertyType: 1 as any,
+          activatedDate: new Date(),
+        },
       ];
-      customPropertiesService.loadCustomProperties = jest.fn().mockReturnValue(of({ customProperties, isStorageCreated: true }));
+      customPropertiesService.loadCustomProperties = jest
+        .fn()
+        .mockReturnValue(of({ customProperties, isStorageCreated: true }));
 
       const effects = TestBed.inject(CustomPropertiesEffects);
 
@@ -43,7 +51,9 @@ describe('CustomPropertiesEffects', () => {
 
       // Assert
       effects.loadCustomProperties$.subscribe((result) => {
-        expect(result).toEqual(CustomPropertiesActions.loadCustomPropertiesSuccess({ customProperties, isStorageCreated: true }));
+        expect(result).toEqual(
+          CustomPropertiesActions.loadCustomPropertiesSuccess({ customProperties, isStorageCreated: true })
+        );
         done();
       });
     });
@@ -67,7 +77,9 @@ describe('CustomPropertiesEffects', () => {
 
     it('should call customPropertiesService.loadCustomProperties when loadCustomProperties action is dispatched', (done) => {
       // Arrange
-      customPropertiesService.loadCustomProperties = jest.fn().mockReturnValue(of({ customProperties: [], isStorageCreated: true }));
+      customPropertiesService.loadCustomProperties = jest
+        .fn()
+        .mockReturnValue(of({ customProperties: [], isStorageCreated: true }));
       const effects = TestBed.inject(CustomPropertiesEffects);
 
       // Act
@@ -85,7 +97,13 @@ describe('CustomPropertiesEffects', () => {
     it('should dispatch saveCustomPropertiesSuccess on successful service call', (done) => {
       // Arrange
       const customProperties: PsetDefinition[] = [
-        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: 'Custom', propertyType: 1 as any, activatedDate: new Date() },
+        {
+          id: 'cp-001',
+          propertyName: 'Wall Thickness',
+          pSetName: 'Custom',
+          propertyType: 1 as any,
+          activatedDate: new Date(),
+        },
       ];
       customPropertiesService.saveCustomProperties = jest.fn().mockReturnValue(of(customProperties));
       const effects = TestBed.inject(CustomPropertiesEffects);

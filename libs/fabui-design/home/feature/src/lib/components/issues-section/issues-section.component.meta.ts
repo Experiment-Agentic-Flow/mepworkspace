@@ -13,11 +13,8 @@ export const meta: ComponentMeta = {
     'Priority icon must have accessible text label',
     'Overdue indicator must not rely on color alone',
     'Skeleton loading must announce loading state',
-    'Empty state must be announced'
+    'Empty state must be announced',
   ],
-  analytics: [
-    'home_issues_viewed',
-    'home_issues_loaded'
-  ],
-  relatedScenarios: []
+  analytics: ['home_issues_viewed', 'home_issues_loaded'],
+  relatedScenarios: [],
 };

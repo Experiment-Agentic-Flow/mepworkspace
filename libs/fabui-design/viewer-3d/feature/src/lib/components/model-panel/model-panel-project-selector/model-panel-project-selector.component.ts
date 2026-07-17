@@ -1,7 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
-import { ModusWcIconComponent, ModusWcLoaderComponent, ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcIconComponent,
+  ModusWcLoaderComponent,
+  ModusWcSelectComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({

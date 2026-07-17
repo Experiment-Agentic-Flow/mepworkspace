@@ -12,16 +12,16 @@ Two questions. Ten seconds. Answer these before writing any code or prompting fo
 
 **1. Will external users see this in the next shareout?**
 
-| Answer | What to do |
-|---|---|
-| Yes | Build normally. No flags, no registry entry. |
+| Answer            | What to do                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| Yes               | Build normally. No flags, no registry entry.                                                       |
 | No / not sure yet | Add a registry entry (`external: false`). Wrap new UI in `@if`. Switch service behavior if needed. |
 
 **2. Am I touching something external users already rely on?**
 
-| Answer | What to do |
-|---|---|
-| No — this is a new addition | Wrap just the new part. Existing feature is untouched. |
+| Answer                               | What to do                                                         |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| No — this is a new addition          | Wrap just the new part. Existing feature is untouched.             |
 | Yes — redesigning something existing | Don't schedule an external deploy mid-redesign. Coordinate timing. |
 
 The AI will ask these questions automatically at the start of any feature prompt (enforced by a Cursor rule). You don't need to remember the flag system — just answer the two questions and the rest is handled.
@@ -45,6 +45,7 @@ Previously the only way to control what external users saw was to cut a separate
 **By default, everything is visible everywhere.** You only act when a feature is not yet ready for external users.
 
 Features are controlled by a registry in `FeatureVisibilityService`. If a feature isn't in the registry, it's always visible. If it is in the registry, visibility is determined by **deployment preset assignments**:
+
 - `DEV_PRESET_ID` for the dev deployment
 - `PROD_PRESET_ID` for the external shareout deployment
 
@@ -60,12 +61,12 @@ In registry, preset says false            → hidden on external builds (dev/loc
 
 The service derives a mode from `environment.type`, which is baked into every build:
 
-| `environment.type` | Mode | Features shown |
-|---|---|---|
-| `dev` | Internal | Everything |
-| `prod-local` | Internal | Everything |
-| `stg` | External | Stable features only |
-| `prod` | External | Stable features only |
+| `environment.type` | Mode     | Features shown       |
+| ------------------ | -------- | -------------------- |
+| `dev`              | Internal | Everything           |
+| `prod-local`       | Internal | Everything           |
+| `stg`              | External | Stable features only |
+| `prod`             | External | Stable features only |
 
 The external site (`fabui-design.trimbleplatform.net`) uses the `prod` build and `PROD_PRESET_ID`. The internal dev site (`dev-fabui-design.mepdevelopment.net`) uses the `dev` build and `DEV_PRESET_ID`.
 
@@ -94,7 +95,7 @@ const FLAG_DEFS: FlagDef[] = [
 
 ```html
 @if (featureVisibility.isVisible('myNewFeature')()) {
-  <fabui-my-new-component />
+<fabui-my-new-component />
 }
 ```
 
@@ -118,7 +119,7 @@ When the feature is ready for external users, add its key to the production pres
 ```typescript
 const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   // ... existing flags ...
-  'myNewFeature',  // ← add here
+  'myNewFeature', // ← add here
 ]);
 ```
 
@@ -161,11 +162,11 @@ On internal and dev-deployed builds, feature visibility can be shared via URL qu
 
 **URL formats:**
 
-| Param | Purpose | Example |
-|---|---|---|
-| `fv-preset` | Apply a named preset | `?fv-preset=may26-shareout` |
-| `fv-state` | Apply an exact flag snapshot (base64url JSON array of enabled keys) | `?fv-state=WyJob21lUGFnZSJd` |
-| `fv-prefs` | Optional deployment preferences (base64url JSON) | `?fv-prefs=eyJwcm9qZWN0RGF0YVNvdXJjZSI6Im1vY2sifQ` |
+| Param       | Purpose                                                             | Example                                            |
+| ----------- | ------------------------------------------------------------------- | -------------------------------------------------- |
+| `fv-preset` | Apply a named preset                                                | `?fv-preset=may26-shareout`                        |
+| `fv-state`  | Apply an exact flag snapshot (base64url JSON array of enabled keys) | `?fv-state=WyJob21lUGFnZSJd`                       |
+| `fv-prefs`  | Optional deployment preferences (base64url JSON)                    | `?fv-prefs=eyJwcm9qZWN0RGF0YVNvdXJjZSI6Im1vY2sifQ` |
 
 `fv-preset` takes priority when both `fv-preset` and `fv-state` are present. `fv-prefs` can accompany either format.
 
@@ -201,19 +202,19 @@ decodeFeatureVisibilityState(encoded);
 
 Each preset can also declare **behavior preferences** — configuration values that affect how the app behaves, not just which UI elements are visible:
 
-| Preference | Type | What it controls |
-|---|---|---|
-| `projectDataSource` | `'mock' \| 'live'` | Whether the projects page loads mock data or hits the Corsa API |
-| `extraMockProjects` | `boolean` | Whether extra mock projects are included for testing volume |
-| `viewerMode` | `'iframe' \| 'tarball'` | Whether the 3D viewer uses the bundled tarball or federated iframe |
+| Preference          | Type                    | What it controls                                                   |
+| ------------------- | ----------------------- | ------------------------------------------------------------------ |
+| `projectDataSource` | `'mock' \| 'live'`      | Whether the projects page loads mock data or hits the Corsa API    |
+| `extraMockProjects` | `boolean`               | Whether extra mock projects are included for testing volume        |
+| `viewerMode`        | `'iframe' \| 'tarball'` | Whether the 3D viewer uses the bundled tarball or federated iframe |
 
 Preferences are **optional** per preset. Current values for each built-in preset:
 
-| Preset | `projectDataSource` | `extraMockProjects` | `viewerMode` |
-|---|---|---|---|
-| Internal All | `mock` | `true` | `tarball` |
-| May26 Shareout | `mock` | `false` | `tarball` |
-| Developer Default | `mock` | `false` | `tarball` |
+| Preset            | `projectDataSource` | `extraMockProjects` | `viewerMode` |
+| ----------------- | ------------------- | ------------------- | ------------ |
+| Internal All      | `mock`              | `true`              | `tarball`    |
+| May26 Shareout    | `mock`              | `false`             | `tarball`    |
+| Developer Default | `mock`              | `false`             | `tarball`    |
 
 **Resolution order** (highest priority first):
 
@@ -340,7 +341,7 @@ Use this sequence:
 
 ## Using isExternalMode() in services (behavior switch)
 
-Feature visibility isn't only for templates. The same signal can be injected into NgRx effects and data services to switch *behavior*, not just appearance.
+Feature visibility isn't only for templates. The same signal can be injected into NgRx effects and data services to switch _behavior_, not just appearance.
 
 The most common case: a feature needs curated seed data for an external test, but uses live inference internally. Both implementations live in the same codebase; the signal decides which one runs:
 
@@ -349,10 +350,11 @@ The most common case: a feature needs curated seed data for an external test, bu
 loadAssemblies$ = createEffect(() =>
   this.actions$.pipe(
     ofType(loadAssemblies),
-    switchMap(() =>
-      this.featureVisibility.isExternalMode()
-        ? this.service.loadFromSeedRegistry()   // external: curated, convincing
-        : this.service.loadFromLiveInference()  // internal: WIP approach
+    switchMap(
+      () =>
+        this.featureVisibility.isExternalMode()
+          ? this.service.loadFromSeedRegistry() // external: curated, convincing
+          : this.service.loadFromLiveInference() // internal: WIP approach
     )
   )
 );
@@ -362,13 +364,13 @@ loadAssemblies$ = createEffect(() =>
 
 ### What this handles vs what it does not
 
-| Situation | Handled? |
-|---|---|
-| Switching data source (seed vs live) | Yes |
-| Switching service behavior (gated TC projects vs all) | Yes |
-| Hiding UI elements (panels, pages, nav) | Yes |
-| Two implementations that corrupt each other's shared state | No — needs code separation first |
-| Showing completely different apps to different users | No — that's a different product problem |
+| Situation                                                  | Handled?                                |
+| ---------------------------------------------------------- | --------------------------------------- |
+| Switching data source (seed vs live)                       | Yes                                     |
+| Switching service behavior (gated TC projects vs all)      | Yes                                     |
+| Hiding UI elements (panels, pages, nav)                    | Yes                                     |
+| Two implementations that corrupt each other's shared state | No — needs code separation first        |
+| Showing completely different apps to different users       | No — that's a different product problem |
 
 ---
 
@@ -376,11 +378,11 @@ loadAssemblies$ = createEffect(() =>
 
 Three layers work together so there are no gaps:
 
-| Layer | How | Example |
-|---|---|---|
-| **Nav sidebar** | Menu items for gated features are filtered out | Viewer 3D disappears from the sidebar |
-| **Route guard** | Direct URL access is blocked, redirects to home | Navigating to `/viewer-3d` redirects to `/home` |
-| **In-page elements** | `@if` wrapper hides UI elements within pages | A WIP panel inside Work Packages is hidden |
+| Layer                | How                                             | Example                                         |
+| -------------------- | ----------------------------------------------- | ----------------------------------------------- |
+| **Nav sidebar**      | Menu items for gated features are filtered out  | Viewer 3D disappears from the sidebar           |
+| **Route guard**      | Direct URL access is blocked, redirects to home | Navigating to `/viewer-3d` redirects to `/home` |
+| **In-page elements** | `@if` wrapper hides UI elements within pages    | A WIP panel inside Work Packages is hidden      |
 
 All three layers update reactively — flipping the local override in Settings instantly shows or hides features without a page refresh.
 
@@ -388,36 +390,36 @@ All three layers update reactively — flipping the local override in Settings i
 
 The canonical registry is defined in `FeatureVisibilityService` (`FLAG_DEFS`) and currently contains 84 keys.
 
-| Key | Default external | Controls |
-|---|---|---|
-| `viewer3d` | hidden | Viewer routes (`/viewer-3d`, `/dev/viewer-3d`, `/bom-detached`) |
-| `shopFloor` | hidden | Shop route (`/shop`) |
-| `focus` | hidden | Focus routes (`/focus`, `/shop-focus`) and WP focus entry points |
-| `uiComponentsDemo` | hidden | UI components demo route |
-| `featureVisibilityControls` | hidden | Settings > Feature Visibility panel |
-| `homeIssuesWidget` | hidden | Home issues widget section |
-| `navbarNotifications` | hidden | Navbar notifications panel |
-| `projectCreate` | hidden | New Project button + `/projects/create` |
-| `projectCorsaViews` | hidden | Project details Corsa Views tab |
-| `projectFilesTab` | hidden | Project details Files tab |
-| `projectActivityTab` | hidden | Project details Activity tab |
-| `projectSettingsIntegrations` | hidden | Project settings Integrations section |
-| `workPackagesBoardView` | hidden | Work Packages board/prioritize mode |
-| `workPackagesReleaseToShop` | hidden | Release/Unrelease bulk actions + modal |
-| `workPackagesCreate` | hidden | New Work Package actions and create flow |
-| `workPackagesAdvancedFilters` | hidden | Shop-specific filter facets (Workshop, Work Area, Released, Assignment) |
-| `settingsShopSetup` | hidden | Settings "Shop Setup" nav group |
-| `settingsUsersRoles` | hidden | Settings "Users & Roles" nav group |
-| `settingsAiConfig` | hidden | Settings "AI Configuration" nav group |
-| `settingsIntegrations` | hidden | Settings "System Integrations" nav group |
-| `settingsTagStorybook` | hidden | Settings "Tag Storybook" section |
-| `settingsDevPreferences` | hidden | Settings dev preference controls (mock data, extra projects, viewer mode) |
-| `viewerBomTab` | hidden | Viewer BOM tab visibility |
-| `viewerFiltersTab` | hidden | Viewer Filters tab visibility |
-| `viewerAppearanceTab` | hidden | Viewer Appearance tab visibility |
-| `viewerAssemblyCreate` | hidden | Assembly create actions in viewer |
-| `viewerWorkPackageCreate` | hidden | Work Package create actions in viewer |
-| `viewerModelIngestion` | hidden | Model ingestion/classification actions and modals |
+| Key                           | Default external | Controls                                                                  |
+| ----------------------------- | ---------------- | ------------------------------------------------------------------------- |
+| `viewer3d`                    | hidden           | Viewer routes (`/viewer-3d`, `/dev/viewer-3d`, `/bom-detached`)           |
+| `shopFloor`                   | hidden           | Shop route (`/shop`)                                                      |
+| `focus`                       | hidden           | Focus routes (`/focus`, `/shop-focus`) and WP focus entry points          |
+| `uiComponentsDemo`            | hidden           | UI components demo route                                                  |
+| `featureVisibilityControls`   | hidden           | Settings > Feature Visibility panel                                       |
+| `homeIssuesWidget`            | hidden           | Home issues widget section                                                |
+| `navbarNotifications`         | hidden           | Navbar notifications panel                                                |
+| `projectCreate`               | hidden           | New Project button + `/projects/create`                                   |
+| `projectCorsaViews`           | hidden           | Project details Corsa Views tab                                           |
+| `projectFilesTab`             | hidden           | Project details Files tab                                                 |
+| `projectActivityTab`          | hidden           | Project details Activity tab                                              |
+| `projectSettingsIntegrations` | hidden           | Project settings Integrations section                                     |
+| `workPackagesBoardView`       | hidden           | Work Packages board/prioritize mode                                       |
+| `workPackagesReleaseToShop`   | hidden           | Release/Unrelease bulk actions + modal                                    |
+| `workPackagesCreate`          | hidden           | New Work Package actions and create flow                                  |
+| `workPackagesAdvancedFilters` | hidden           | Shop-specific filter facets (Workshop, Work Area, Released, Assignment)   |
+| `settingsShopSetup`           | hidden           | Settings "Shop Setup" nav group                                           |
+| `settingsUsersRoles`          | hidden           | Settings "Users & Roles" nav group                                        |
+| `settingsAiConfig`            | hidden           | Settings "AI Configuration" nav group                                     |
+| `settingsIntegrations`        | hidden           | Settings "System Integrations" nav group                                  |
+| `settingsTagStorybook`        | hidden           | Settings "Tag Storybook" section                                          |
+| `settingsDevPreferences`      | hidden           | Settings dev preference controls (mock data, extra projects, viewer mode) |
+| `viewerBomTab`                | hidden           | Viewer BOM tab visibility                                                 |
+| `viewerFiltersTab`            | hidden           | Viewer Filters tab visibility                                             |
+| `viewerAppearanceTab`         | hidden           | Viewer Appearance tab visibility                                          |
+| `viewerAssemblyCreate`        | hidden           | Assembly create actions in viewer                                         |
+| `viewerWorkPackageCreate`     | hidden           | Work Package create actions in viewer                                     |
+| `viewerModelIngestion`        | hidden           | Model ingestion/classification actions and modals                         |
 
 ## Preset examples
 
@@ -479,23 +481,28 @@ Whatever flags the `PROD_PRESET_ID` preset marks as `true` are visible to extern
 3. **Sync your local May26 preset into code:**
 
    **Option A — One-click (recommended):** Start the companion server alongside your dev server:
+
    ```bash
    npx nx fv-watch fabui-design
    ```
+
    Then click **"Save Current Toggles To Preset"** in Settings. The UI auto-POSTs to the
    companion server, which rewrites `MAY26_VISIBLE_FLAGS` in `feature-visibility.service.ts`.
    If the companion server isn't running, the POST silently fails and you can use Option B instead.
 
    **Option B — One-shot CLI sync:**
+
    ```bash
    # reads from browser localStorage via Playwright (default URL: http://localhost:4201)
    npx nx fv-sync fabui-design
    ```
 
    **Option C — Manual fallback:**
+
    ```bash
    npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-preset.ts --file /tmp/may26.json
    ```
+
 4. **Change deployment assignments if needed:** Update `DEV_PRESET_ID` and/or `PROD_PRESET_ID` in `feature-visibility.service.ts`.
 5. **Tag the PR for review:** Include `@Adrian` in the PR description so he knows which preset governs the deploy. The summary table makes it clear exactly what's visible and what's hidden.
 
@@ -509,6 +516,7 @@ Use this when you want to prepare a new external profile without deleting `may26
 4. Point `PROD_PRESET_ID` to the preset that should be live for the next shareout (and optionally update `DEV_PRESET_ID`).
 
 Important:
+
 - One preset is live per deployment target at a time: `DEV_PRESET_ID` (dev), `PROD_PRESET_ID` (external).
 - If a helper script has hardcoded preset IDs, update it when adding a new preset ID (for example the known preset list in `apps/fabui-design/tools/feature-visibility-summary.ts`).
 
@@ -536,24 +544,24 @@ And include an explicit handoff line for Adrian:
 
 ### Changing what's deployed
 
-| What you want | What to change |
-|---|---|
+| What you want                                      | What to change                                                                     |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Show/hide individual features in the next shareout | Update the visible-flags set (e.g. `MAY26_VISIBLE_FLAGS`) in the preset definition |
-| Switch dev deployment profile | Change `DEV_PRESET_ID` |
-| Switch external shareout profile | Change `PROD_PRESET_ID` |
-| Create a new shareout profile | Add a new preset to `PRESETS`, build its overrides, update `PROD_PRESET_ID` |
+| Switch dev deployment profile                      | Change `DEV_PRESET_ID`                                                             |
+| Switch external shareout profile                   | Change `PROD_PRESET_ID`                                                            |
+| Create a new shareout profile                      | Add a new preset to `PRESETS`, build its overrides, update `PROD_PRESET_ID`        |
 
 ### Console summary (no script runner needed)
 
 If you can't run the script, paste this into the browser DevTools console on a `dev` build:
 
 ```javascript
-const svc = document.querySelector('fabui-layout')?.__ngContext__
-  ?.find(c => c?.featureVisibility)?.featureVisibility;
+const svc = document.querySelector('fabui-layout')?.__ngContext__?.find((c) => c?.featureVisibility)?.featureVisibility;
 if (svc) {
-  const preset = svc.getPresets().find(p => p.id === 'may26-shareout');
-  const on = [], off = [];
-  Object.entries(preset.overrides).forEach(([k,v]) => (v ? on : off).push(k));
+  const preset = svc.getPresets().find((p) => p.id === 'may26-shareout');
+  const on = [],
+    off = [];
+  Object.entries(preset.overrides).forEach(([k, v]) => (v ? on : off).push(k));
   console.log('VISIBLE:', on.join(', '));
   console.log('HIDDEN:', off.join(', '));
 }
@@ -590,19 +598,19 @@ private resolve(key: FeatureFlagKey): boolean {
 
 ## Where the code lives
 
-| What | Location |
-|---|---|
-| Flag registry + service | `libs/fabui-design/shared/util/src/lib/services/feature-visibility.service.ts` |
-| Env-mode helper | `libs/fabui-design/shared/util/src/lib/helpers/environment-mode.helper.ts` |
-| Route guard | `apps/fabui-design/src/app/app.routes.ts` |
-| Nav filtering | `apps/fabui-design/src/app/module-services/navigation-state.service.ts` |
-| Settings UI | `libs/fabui-design/settings/feature/src/lib/settings.component.ts` |
+| What                          | Location                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------ |
+| Flag registry + service       | `libs/fabui-design/shared/util/src/lib/services/feature-visibility.service.ts`       |
+| Env-mode helper               | `libs/fabui-design/shared/util/src/lib/helpers/environment-mode.helper.ts`           |
+| Route guard                   | `apps/fabui-design/src/app/app.routes.ts`                                            |
+| Nav filtering                 | `apps/fabui-design/src/app/module-services/navigation-state.service.ts`              |
+| Settings UI                   | `libs/fabui-design/settings/feature/src/lib/settings.component.ts`                   |
 | URL bootstrap (`fv-*` params) | `apps/fabui-design/src/app/app.module.ts` (`featureVisibilityUrlInitializerFactory`) |
-| Preview banner | `apps/fabui-design/src/app/layout/fabui-layout.component.ts` |
-| Companion sync server | `apps/fabui-design/tools/fv-sync-server.ts` (`npx nx fv-watch fabui-design`) |
-| One-shot sync (Playwright) | `apps/fabui-design/tools/sync-may26-from-app.ts` (`npx nx fv-sync fabui-design`) |
-| Manual sync (JSON file) | `apps/fabui-design/tools/sync-may26-preset.ts` |
-| Nx targets | `apps/fabui-design/project.json` → `fv-sync`, `fv-watch` |
+| Preview banner                | `apps/fabui-design/src/app/layout/fabui-layout.component.ts`                         |
+| Companion sync server         | `apps/fabui-design/tools/fv-sync-server.ts` (`npx nx fv-watch fabui-design`)         |
+| One-shot sync (Playwright)    | `apps/fabui-design/tools/sync-may26-from-app.ts` (`npx nx fv-sync fabui-design`)     |
+| Manual sync (JSON file)       | `apps/fabui-design/tools/sync-may26-preset.ts`                                       |
+| Nx targets                    | `apps/fabui-design/project.json` → `fv-sync`, `fv-watch`                             |
 
 ---
 
@@ -610,13 +618,14 @@ private resolve(key: FeatureFlagKey): boolean {
 
 Builds are triggered automatically when commits land on `develop`.
 
-| Resource | URL |
-|---|---|
-| Build history | https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/builds |
-| fabui-design build plan | https://bamboo.trimble.tools/browse/MEPPTF-FABUIDESIGN |
-| Trigger plan (routes affected apps) | https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS-RAPP |
+| Resource                            | URL                                                                   |
+| ----------------------------------- | --------------------------------------------------------------------- |
+| Build history                       | https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/builds |
+| fabui-design build plan             | https://bamboo.trimble.tools/browse/MEPPTF-FABUIDESIGN                |
+| Trigger plan (routes affected apps) | https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS-RAPP                |
 
 **To verify a deploy landed on the dev site:**
+
 1. Check the latest `MEPPTF-FABUIDESIGN` build is green
 2. Open `dev-fabui-design.mepdevelopment.net` in an incognito window (avoids service worker cache)
 3. Go to **Settings → Feature Visibility** → click a preset card — the **Deployment Preferences** section confirms the new build is live
@@ -638,27 +647,27 @@ Allows client-facing A/B testing by sharing preset configurations to **dev**, **
 
 ### Environment matrix
 
-| Environment | URL | Share URL format | Applies inline `fv-state`? |
-|---|---|---|---|
-| Local | `localhost:4200` | `fv-preset` or `fv-state` | Yes |
-| Dev-deployed | `dev-fabui-design.mepdevelopment.net` | `fv-state` (from share menu) | Yes |
-| Staging | `stg-fabui-design.mepdevelopment.net` | `fv-state` | Yes |
-| Production | `fabui-design.trimbleplatform.net` | `fv-state` | Yes |
+| Environment  | URL                                   | Share URL format             | Applies inline `fv-state`? |
+| ------------ | ------------------------------------- | ---------------------------- | -------------------------- |
+| Local        | `localhost:4200`                      | `fv-preset` or `fv-state`    | Yes                        |
+| Dev-deployed | `dev-fabui-design.mepdevelopment.net` | `fv-state` (from share menu) | Yes                        |
+| Staging      | `stg-fabui-design.mepdevelopment.net` | `fv-state`                   | Yes                        |
+| Production   | `fabui-design.trimbleplatform.net`    | `fv-state`                   | Yes                        |
 
 ### URL parameters
 
-| Param | Purpose |
-|---|---|
-| `fv-preset` | Preset ID lookup (local sharing; external fallback for built-in presets) |
-| `fv-state` | Base64url-encoded list of enabled flag keys (self-contained external sharing) |
-| `fv-prefs` | Base64url-encoded deployment preferences (mock/live, viewer mode, etc.) |
+| Param       | Purpose                                                                       |
+| ----------- | ----------------------------------------------------------------------------- |
+| `fv-preset` | Preset ID lookup (local sharing; external fallback for built-in presets)      |
+| `fv-state`  | Base64url-encoded list of enabled flag keys (self-contained external sharing) |
+| `fv-prefs`  | Base64url-encoded deployment preferences (mock/live, viewer mode, etc.)       |
 
 ### Key storage keys
 
-| Key | Purpose |
-|---|---|
-| `fabui_feature_visibility_overrides` | Applied flag overrides (including from `fv-state` URLs) |
-| `fabui_feature_visibility_external_preset_override` | Preset ID when applied via `fv-preset` on external |
+| Key                                                 | Purpose                                                 |
+| --------------------------------------------------- | ------------------------------------------------------- |
+| `fabui_feature_visibility_overrides`                | Applied flag overrides (including from `fv-state` URLs) |
+| `fabui_feature_visibility_external_preset_override` | Preset ID when applied via `fv-preset` on external      |
 
 ### Typical workflow
 

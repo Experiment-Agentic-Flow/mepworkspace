@@ -50,9 +50,7 @@ describe('assemblyReducer - remapElementIds', () => {
               fabItemType: 'loose',
               id: 'loose-wp1',
               name: 'Loose Parts',
-              children: [
-                { fabItemType: 'lc', id: 'lc-wp1-m1.trb-379', name: 'm1.trb-379', itemIds: ['m1.trb-379'] },
-              ],
+              children: [{ fabItemType: 'lc', id: 'lc-wp1-m1.trb-379', name: 'm1.trb-379', itemIds: ['m1.trb-379'] }],
             },
           ],
         },

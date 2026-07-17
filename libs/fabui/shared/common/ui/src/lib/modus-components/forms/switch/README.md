@@ -22,7 +22,7 @@ readonly enabledControl = new FormControl<boolean>(false);
 
 ```html
 <form [formGroup]="form">
-  <fabui-modus-wc-switch formControlName="darkMode"      [label]="'Dark mode'" />
+  <fabui-modus-wc-switch formControlName="darkMode" [label]="'Dark mode'" />
   <fabui-modus-wc-switch formControlName="notifications" [label]="'Notifications'" />
 </form>
 ```
@@ -45,23 +45,23 @@ readonly enabledControl = new FormControl<boolean>(false);
 
 All inputs mirror the underlying `modus-wc-switch` props. None are required.
 
-| Input           | Type                              | Default     | Description                                                                  |
-|-----------------|-----------------------------------|-------------|------------------------------------------------------------------------------|
-| `customClass`   | `string`                          | `undefined` | Additional CSS class applied to the inner element.                           |
-| `indeterminate` | `boolean`                         | `false`     | Displays the switch in an indeterminate (mixed) state.                       |
-| `inputId`       | `string`                          | `undefined` | `id` attribute on the underlying `<input>`.                                  |
-| `inputTabIndex` | `number`                          | `undefined` | Tab index for sequential focus navigation.                                   |
-| `label`         | `string`                          | `undefined` | Label text rendered next to the switch.                                      |
-| `name`          | `string`                          | `undefined` | `name` attribute for form submission.                                        |
-| `required`      | `boolean`                         | `false`     | Marks the field as required (add `Validators.requiredTrue` separately).      |
-| `size`          | `'xs' \| 'sm' \| 'md' \| 'lg'`  | `undefined` | Controls the size of the switch. Includes extra `xs` size vs other inputs.   |
+| Input           | Type                           | Default     | Description                                                                |
+| --------------- | ------------------------------ | ----------- | -------------------------------------------------------------------------- |
+| `customClass`   | `string`                       | `undefined` | Additional CSS class applied to the inner element.                         |
+| `indeterminate` | `boolean`                      | `false`     | Displays the switch in an indeterminate (mixed) state.                     |
+| `inputId`       | `string`                       | `undefined` | `id` attribute on the underlying `<input>`.                                |
+| `inputTabIndex` | `number`                       | `undefined` | Tab index for sequential focus navigation.                                 |
+| `label`         | `string`                       | `undefined` | Label text rendered next to the switch.                                    |
+| `name`          | `string`                       | `undefined` | `name` attribute for form submission.                                      |
+| `required`      | `boolean`                      | `false`     | Marks the field as required (add `Validators.requiredTrue` separately).    |
+| `size`          | `'xs' \| 'sm' \| 'md' \| 'lg'` | `undefined` | Controls the size of the switch. Includes extra `xs` size vs other inputs. |
 
 ---
 
 ## Outputs
 
-| Output        | Type      | Description                                                                 |
-|---------------|-----------|-----------------------------------------------------------------------------|
+| Output        | Type      | Description                                                                                             |
+| ------------- | --------- | ------------------------------------------------------------------------------------------------------- |
 | `valueChange` | `boolean` | Emits the toggled boolean state on every change. Use this for template bindings without a form control. |
 
 ---
@@ -84,7 +84,7 @@ The component uses `OnPush` change detection and renders `modus-wc-switch` to th
 
 ```scss
 .my-form {
-  --modus-wc-color-primary: #005f9e;  // checked track fill
+  --modus-wc-color-primary: #005f9e; // checked track fill
 }
 ```
 
@@ -96,11 +96,11 @@ The component uses `OnPush` change detection and renders `modus-wc-switch` to th
 
 ### Key CSS selectors
 
-| Selector                                                  | Targets                          |
-|-----------------------------------------------------------|----------------------------------|
-| `modus-wc-switch .modus-wc-switch`                        | The toggle track element         |
-| `modus-wc-switch .modus-wc-switch-label`                  | The label text                   |
-| `modus-wc-switch input[type="checkbox"]`                  | The underlying checkbox          |
+| Selector                                 | Targets                  |
+| ---------------------------------------- | ------------------------ |
+| `modus-wc-switch .modus-wc-switch`       | The toggle track element |
+| `modus-wc-switch .modus-wc-switch-label` | The label text           |
+| `modus-wc-switch input[type="checkbox"]` | The underlying checkbox  |
 
 ---
 

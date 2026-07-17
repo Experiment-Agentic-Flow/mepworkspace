@@ -9,7 +9,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-sub-job-selector',
   templateUrl: './sub-job-selector.component.html',
   styleUrls: ['./sub-job-selector.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SubJobSelectorComponent implements OnInit, OnDestroy {
   subJobSelected = false;
@@ -17,7 +17,10 @@ export class SubJobSelectorComponent implements OnInit, OnDestroy {
   selectedSubJob: SubJob;
   private unsubscribe = new Subject<void>();
 
-  constructor(private estimateFacade: EstimatesFacade, private router: Router) {}
+  constructor(
+    private estimateFacade: EstimatesFacade,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.estimateFacade.selectedEstimateSubJobs$

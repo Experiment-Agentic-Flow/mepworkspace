@@ -77,11 +77,9 @@ export class FederatedViewerHostComponent {
   constructor() {
     this.destroyRef.onDestroy(() => this.viewerService.detach());
 
-    this.port.ready$
-      .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((ready) => {
-        if (ready) this.viewerReady.emit();
-      });
+    this.port.ready$.pipe(distinctUntilChanged(), takeUntilDestroyed()).subscribe((ready) => {
+      if (ready) this.viewerReady.emit();
+    });
     this.port.selection$
       .pipe(takeUntilDestroyed())
       .subscribe((compositeIds) => this.selectionChanged.emit(compositeIds));
@@ -101,7 +99,7 @@ export class FederatedViewerHostComponent {
       .pipe(
         filter((error): error is { modelId: string; error: string } => error !== null),
         distinctUntilChanged(),
-        takeUntilDestroyed(),
+        takeUntilDestroyed()
       )
       .subscribe((error) => this.modelError.emit(error));
 

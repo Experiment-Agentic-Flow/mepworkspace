@@ -64,8 +64,7 @@
 }
 
 .fixed-panel-layout .panel-slider.animations-enabled {
-  transition:
-    width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+  transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
 }
 
 .fixed-panel-layout .panel-slider.closing {

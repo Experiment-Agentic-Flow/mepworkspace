@@ -23,7 +23,7 @@
 // Search input
 .section-search {
   margin-bottom: 0.25rem;
-  
+
   modus-wc-text-input {
     width: 100%;
   }
@@ -38,7 +38,7 @@
   padding: 0.25rem 0 0 0;
   margin-bottom: 0;
   font-size: 0.75rem;
-  
+
   modus-wc-button {
     min-width: auto;
   }
@@ -50,12 +50,12 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.25rem 0;
-  
+
   // Style chips for consistent interaction
   modus-wc-chip {
     cursor: pointer;
     transition: all 0.15s ease;
-    
+
     &:hover:not([disabled]) {
       transform: translateY(-1px);
     }
@@ -68,7 +68,7 @@
   text-align: center;
   color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   font-size: 0.8125rem;
-  
+
   p {
     margin: 0;
   }
@@ -86,10 +86,10 @@
   .filter-section-content {
     background-color: var(--modus-wc-color-base-page, #1e1e1e);
   }
-  
+
   .no-results {
     color: var(--modus-wc-color-base-content-secondary, #9ca3af);
   }
-  
+
   @include filterSectionCommon.filter-section-dark-badge('.summary-badge');
 }

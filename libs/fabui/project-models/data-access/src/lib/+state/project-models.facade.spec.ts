@@ -113,9 +113,7 @@ describe('ProjectModelsFacade', () => {
     facade.startModelSync('project-001');
     facade.resetMutationState();
 
-    expect(store.dispatch).toHaveBeenCalledWith(
-      ProjectModelsActions.searchModels({ request: searchRequest })
-    );
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectModelsActions.searchModels({ request: searchRequest }));
     expect(store.dispatch).toHaveBeenCalledWith(
       ProjectModelsActions.searchModelsByProject({ projectId: 'project-001', request: searchRequest })
     );
@@ -131,9 +129,7 @@ describe('ProjectModelsFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(
       ProjectModelsActions.disconnectModelSyncSignalR({ projectId: 'project-001' })
     );
-    expect(store.dispatch).toHaveBeenCalledWith(
-      ProjectModelsActions.startModelSync({ projectId: 'project-001' })
-    );
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectModelsActions.startModelSync({ projectId: 'project-001' }));
     expect(store.dispatch).toHaveBeenCalledWith(ProjectModelsActions.resetProjectModelsMutationState());
   });
 
