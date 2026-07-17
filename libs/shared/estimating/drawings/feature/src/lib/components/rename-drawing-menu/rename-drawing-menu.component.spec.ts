@@ -20,9 +20,7 @@ describe('RenameDrawingComponent', () => {
         }),
       ],
       declarations: [RenameDrawingMenuComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

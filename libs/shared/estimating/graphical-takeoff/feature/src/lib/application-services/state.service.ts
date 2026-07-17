@@ -11,7 +11,7 @@ export abstract class StateService {
   abstract polarSettings$: Observable<PolarSettings>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedSubJob$: Observable<SubJob>;
-  
+
   abstract deleteDrawingOverlay(drawingOverlayId: string);
   abstract getDrawingOverlays(estimateId: string);
   abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;

@@ -39,7 +39,7 @@ describe('NotificationsDotnetCoreService', () => {
       idToken: 'idToken',
       roles: [],
     };
-    
+
     authenticateApi = MockService(AuthenticateApi, {
       sessionToken$: of(sessionToken),
     });

@@ -52,14 +52,10 @@ export class LayerSelectorComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.layersFacade.layers$
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((layers) => {
-        this.allLayers = layers;
-        this.filterLayers(this.searchValue);
-      });
+    this.layersFacade.layers$.pipe(takeUntil(this.unsubscribe$)).subscribe((layers) => {
+      this.allLayers = layers;
+      this.filterLayers(this.searchValue);
+    });
   }
 
   ngOnDestroy(): void {

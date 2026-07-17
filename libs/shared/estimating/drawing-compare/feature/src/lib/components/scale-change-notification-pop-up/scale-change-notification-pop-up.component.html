@@ -9,13 +9,13 @@
     [dragEnabled]="false"
     [shading]="true"
     [showTitle]="true"
-    [title] = "d('scaleDetectedMsg')"
+    [title]="d('scaleDetectedMsg')"
     [hideOnOutsideClick]="false"
     [showCloseButton]="false"
     [(visible)]="visible"
     [wrapperAttr]="{
       id: 'scaleChangeNotificationDialog',
-      class: 'graphical-takeoff-dialog scale-change-notification-dialog'
+      class: 'graphical-takeoff-dialog scale-change-notification-dialog',
     }"
   >
     <div *dxTemplate="let data of 'content'">

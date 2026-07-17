@@ -36,13 +36,8 @@ describe('ViewSelectorComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: GridViewsFacade, useValue: gridViewsFacade },
-        provideZoneChangeDetection(),
-      ],
+      providers: [{ provide: GridViewsFacade, useValue: gridViewsFacade }, provideZoneChangeDetection()],
     }).compileComponents();
-
-
   });
 
   function createComponent() {

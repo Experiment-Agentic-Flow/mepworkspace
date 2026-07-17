@@ -6,9 +6,7 @@ describe('QuantityCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [QuantityCellTemplateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     TestBed.overrideComponent(QuantityCellTemplateComponent, {

@@ -18,9 +18,7 @@ describe('ItemManufacturerComponent', () => {
         }),
       ],
       declarations: [ItemManufacturerComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

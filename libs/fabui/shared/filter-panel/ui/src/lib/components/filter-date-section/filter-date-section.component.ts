@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
-import { ModusWcButton, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { ModusWcButton, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
 import { featureScopeFactory } from '../../transloco.scope';
 
 /**
@@ -188,9 +188,20 @@ export class FilterDateSectionComponent {
 
   private emitDateChange(): void {
     this.dateChanged.emit({
-      dateFrom: this.currentDateFrom(),
-      dateTo: this.currentDateTo(),
+      dateFrom: this.extractDateOnly(this.currentDateFrom()),
+      dateTo: this.extractDateOnly(this.currentDateTo()),
     });
+  }
+
+  /**
+   * Extract date-only portion (YYYY-MM-DD) from UTC datetime string.
+   * FabuiModusWcDate now emits ISO 8601 UTC datetime strings (YYYY-MM-DDTHH:mm:ss.sssZ),
+   * but the filter panel expects date-only strings (YYYY-MM-DD).
+   */
+  private extractDateOnly(utcDateTime: string | null): string | null {
+    if (!utcDateTime) return null;
+    // Extract first 10 characters: YYYY-MM-DD from YYYY-MM-DDTHH:mm:ss.sssZ
+    return utcDateTime.substring(0, 10);
   }
 
   onClearDate(): void {

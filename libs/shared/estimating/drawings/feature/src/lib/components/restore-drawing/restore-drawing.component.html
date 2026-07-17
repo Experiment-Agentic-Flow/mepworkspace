@@ -14,7 +14,7 @@
     <main>
       <div class="version-transition">
         <span class="version-chip">{{ currentDrawing()?.versionText || 'v' + currentDrawing()?.versionNumber }}</span>
-        <img src="/assets/estimation/images/arrow-next.svg" class="arrow-image"/>
+        <img src="/assets/estimation/images/arrow-next.svg" class="arrow-image" />
         <span class="version-chip">{{ previousDrawing()?.versionText || 'v' + previousDrawing()?.versionNumber }}</span>
       </div>
       <p>{{ t('restoreWarning') }}</p>
@@ -25,7 +25,12 @@
       <button data-test-id="cancelRestoreDrawings" (click)="closeDialog()" class="theme-button-outline" type="button">
         {{ t('cancel') }}
       </button>
-      <button data-test-id="submitRestoreDrawing" (click)="restoreDrawing()" class="theme-button-primary btn-primary" type="button">
+      <button
+        data-test-id="submitRestoreDrawing"
+        (click)="restoreDrawing()"
+        class="theme-button-primary btn-primary"
+        type="button"
+      >
         {{ t('submitButtonText') }}
       </button>
     </footer>

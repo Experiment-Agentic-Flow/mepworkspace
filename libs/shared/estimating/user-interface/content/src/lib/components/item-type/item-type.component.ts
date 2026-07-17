@@ -12,7 +12,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       multi: true,
     },
   ],
-  standalone: false
+  standalone: false,
 })
 export class ItemTypeComponent implements ControlValueAccessor {
   @Input() itemType: string;
@@ -42,5 +42,4 @@ export class ItemTypeComponent implements ControlValueAccessor {
   writeValue(itemType: string): void {
     this.itemType = itemType;
   }
-
 }

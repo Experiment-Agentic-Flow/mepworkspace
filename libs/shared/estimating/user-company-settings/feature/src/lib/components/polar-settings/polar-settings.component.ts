@@ -35,7 +35,9 @@ export class PolarSettingsComponent {
 
   readonly polarOptions: IPolarOption[] = this.buildPolarOptions();
   readonly isPolarMenuOpen = signal(false);
-  protected readonly polarSettings = computed(() => this.sharedUserCompanySettingsFacade.canvasSettings()?.polarSettings);
+  protected readonly polarSettings = computed(
+    () => this.sharedUserCompanySettingsFacade.canvasSettings()?.polarSettings
+  );
 
   constructor() {
     this.polarFormValuesChanges();

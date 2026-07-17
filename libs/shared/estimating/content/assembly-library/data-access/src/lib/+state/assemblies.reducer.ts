@@ -139,10 +139,7 @@ const assembliesReducer = createReducer(
       selectedCategories: action.categories,
     };
   }),
- 
-  
 
- 
   on(AssembliesActions.resetError, (state) => ({
     ...state,
     error: null,
