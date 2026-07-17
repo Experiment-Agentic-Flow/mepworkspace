@@ -8,9 +8,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
   templateUrl: './creation-wizard.component.html',
   styleUrls: ['./creation-wizard.component.css'],
   host: {
-    '(document:keyup)': 'onKeyUp($event)'
+    '(document:keyup)': 'onKeyUp($event)',
   },
-  imports: [TranslocoPipe]
+  imports: [TranslocoPipe],
 })
 // Simple wrapper for various creation wizards
 export class CreationWizardComponent {
@@ -31,8 +31,9 @@ export class CreationWizardComponent {
   }
 
   cancel() {
-    if (this.router.url.match(this.callerUrl)) {//'/libraries/costs/create'
-      this.router.navigate([this.returnUrl]);//'/libraries'
+    if (this.router.url.match(this.callerUrl)) {
+      //'/libraries/costs/create'
+      this.router.navigate([this.returnUrl]); //'/libraries'
     }
   }
 }

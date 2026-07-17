@@ -120,7 +120,6 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit() {
     setTimeout(() => {
-      const { showVerticalLength, showSegmentLength } = this.sharedUserCompanySettingsApi.canvasSettings();
 
       this.canvasManager.init({
         canvasId: 'annotationCanvas',
@@ -129,17 +128,10 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         detached: this.detachedMode,
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-        showVerticalLengths: showVerticalLength === VerticalLengths.showAlways ? 'always' : 'whenSelected',
-        showHorizontalLengths: showSegmentLength === SegmentLengths.showWhenSelected ? 'whenSelected' : 'never',
         perimeterText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.perimeter'),
         areaText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.area'),
         stickyNoteText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.stickyNoteText'),
         maxZoomLevel: this.canvasMaxZoomLevel,
-      });
-
-      this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {
-        const showPointText = selectedPointText === PointTexts.showAlways;
-        this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
       });
 
       combineLatest([

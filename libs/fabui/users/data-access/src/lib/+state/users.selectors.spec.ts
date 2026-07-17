@@ -8,8 +8,8 @@ describe('users selectors', () => {
     [USERS_FEATURE_KEY]: {
       users,
       loading: true,
-      error
-    }
+      error,
+    },
   };
 
   it('getUsers returns the list of users', () => {

@@ -1,4 +1,4 @@
-import { createNumericRule } from "./numeric-rule";
+import { createNumericRule } from './numeric-rule';
 
 describe('NumericRule', () => {
   it('should provide default numeric rule', () => {
@@ -9,7 +9,7 @@ describe('NumericRule', () => {
   it('should maintain configured numeric rule over their defaults', () => {
     const rule = createNumericRule({
       message: 'Numeric Rule Message',
-      ignoreEmptyValue: false
+      ignoreEmptyValue: false,
     });
     expect(rule.type).toEqual('numeric');
     expect(rule.message).toEqual('Numeric Rule Message');

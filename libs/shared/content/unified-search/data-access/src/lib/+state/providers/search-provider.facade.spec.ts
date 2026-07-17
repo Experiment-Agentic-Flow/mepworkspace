@@ -45,7 +45,6 @@ describe('SearchProviderFacade', () => {
           }
         });
 
-
       const searchAdapterRegistryService = TestBed.inject(SearchAdapterRegistryService);
       searchAdapterRegistryService.getSearchAdapter = jest
         .fn()
@@ -115,21 +114,16 @@ describe('SearchProviderFacade', () => {
   });
 
   describe('addSearchProvider', () => {
-     it('should register search adapter before dispatching action', () => {
+    it('should register search adapter before dispatching action', () => {
       const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const searchAdapterRegistryService = TestBed.inject(SearchAdapterRegistryService);
-      searchAdapterRegistryService.registerSearchAdapter = jest
-        .fn()
-        .mockName('registerSearchAdapter');
+      searchAdapterRegistryService.registerSearchAdapter = jest.fn().mockName('registerSearchAdapter');
       const subject = TestBed.inject(SearchProviderFacade);
 
       const providerId = subject.addSearchProvider('provider-name', 'provider-key', {} as ContentSearchAdapter);
 
-      expect(searchAdapterRegistryService.registerSearchAdapter).toHaveBeenCalledWith(
-        providerId,
-        {}
-      );
+      expect(searchAdapterRegistryService.registerSearchAdapter).toHaveBeenCalledWith(providerId, {});
     });
 
     it('should dispatch an action to add the registering provider', () => {
@@ -162,13 +156,11 @@ describe('SearchProviderFacade', () => {
   });
 
   describe('removeSearchProviders', () => {
-     it('should remove all providers from search adapter registry', () => {
+    it('should remove all providers from search adapter registry', () => {
       const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const searchAdapterRegistryService = TestBed.inject(SearchAdapterRegistryService);
-      searchAdapterRegistryService.removeSearchAdapters = jest
-        .fn()
-        .mockName('removeSearchAdapters');
+      searchAdapterRegistryService.removeSearchAdapters = jest.fn().mockName('removeSearchAdapters');
 
       const subject = TestBed.inject(SearchProviderFacade);
       subject.ngOnDestroy();

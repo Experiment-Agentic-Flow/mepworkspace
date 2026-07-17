@@ -1,6 +1,6 @@
-import { HttpErrorResponse } from "@angular/common/http";
-import { ErrorMessageUtils } from "./error-message-utils";
-import { TranslocoService } from "@jsverse/transloco";
+import { HttpErrorResponse } from '@angular/common/http';
+import { ErrorMessageUtils } from './error-message-utils';
+import { TranslocoService } from '@jsverse/transloco';
 
 describe('ErrorMessageUtils', () => {
   let translationMock: TranslocoService;

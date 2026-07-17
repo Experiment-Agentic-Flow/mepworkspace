@@ -1,0 +1,32 @@
+{
+  "takeoffItems": [
+    {
+      "id": "asm-concrete-mix",
+      "code": "A-300",
+      "description": "Concrete mix design",
+      "editedDescription": "Concrete mix design",
+      "hasDescriptionError": false,
+      "unit": "CY",
+      "partNumber": "",
+      "title": "A-300 - Concrete mix design",
+      "keyFieldDisplayValue": "A-300",
+      "isItem": false,
+      "isAssembly": true,
+      "isWbsItemHeader": false,
+      "costLibraryId": "lib-concrete",
+      "workBreakDownIds": {
+        "CSI#1": "wbs-div-03"
+      },
+      "costItemsByCode": {},
+      "assemblySpecVariablesResolved": [3000],
+      "assemblyMembersResolved": [
+        {
+          "id": "item-concrete-3000",
+          "code": "0331",
+          "description": "Ready-mix concrete, 3000 psi, 3/4 inch aggregate"
+        }
+      ]
+    }
+  ],
+  "attributeWbsTypeIds": []
+}

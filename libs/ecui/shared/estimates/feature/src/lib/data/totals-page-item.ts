@@ -1,17 +1,17 @@
-import { ConditionInfo, ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
-import { Estimate } from "./estimate";
+import { ConditionInfo, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
+import { Estimate } from './estimate';
 import { EstimatingEntity } from './estimating-entity';
-import { TypeId } from "./TypeId";
+import { TypeId } from './TypeId';
 import { TotalsPageItemDto } from '../data/totalspageitemdto';
-import { TranslocoService } from "@jsverse/transloco";
+import { TranslocoService } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
-import { EstimateDataAccess } from "../services/estimate-data-access";
-import { ViewConditionInfo } from "@hcworkspace/ecui/ui-common";
-import { nameof } from "@hcworkspace/ecui/utils-common";
-import { TotalsPageItemType } from "./totals-page-item-type";
-import { MarkupCalcType } from "./markup-calc-type";
-import { TotalsPageItemCalculatedValue } from "./totals-page-item-calculated-value";
-import { TotalsPageItemBase } from "./totals-page-item-base";
+import { EstimateDataAccess } from '../services/estimate-data-access';
+import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
+import { nameof } from '@hcworkspace/ecui/utils-common';
+import { TotalsPageItemType } from './totals-page-item-type';
+import { MarkupCalcType } from './markup-calc-type';
+import { TotalsPageItemCalculatedValue } from './totals-page-item-calculated-value';
+import { TotalsPageItemBase } from './totals-page-item-base';
 
 // this is an item that exists for displaying the totals page views
 // It does not actually get stored anywhere.
@@ -29,7 +29,15 @@ export class TotalsPageItem extends TotalsPageItemBase {
     tag: { maxLength: 30 },
   };
 
-  constructor(estimateOrEstimateId: string | Estimate, id: string, name?: string, type?: TotalsPageItemType, calcType?: MarkupCalcType, value?: number, costTypeCodes?: string[]) {
+  constructor(
+    estimateOrEstimateId: string | Estimate,
+    id: string,
+    name?: string,
+    type?: TotalsPageItemType,
+    calcType?: MarkupCalcType,
+    value?: number,
+    costTypeCodes?: string[]
+  ) {
     super(estimateOrEstimateId, TypeId.TotalsPageItem, id);
     const estimateId = this.estimateId;
     // fill in all the fields with defaults
@@ -41,7 +49,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
     this.typeId = TypeId.TotalsPageItem;
 
     // continue
-    this.name = name ?? "";
+    this.name = name ?? '';
     this.value = value ?? 0;
     this.type = type ?? TotalsPageItemType.Markup;
     this.calcType = calcType ?? MarkupCalcType.Percent;
@@ -72,35 +80,35 @@ export class TotalsPageItem extends TotalsPageItemBase {
 
     Object.setPrototypeOf(defaultRec, TotalsPageItem.prototype);
 
-    defaultObject[TotalsPageItem.nameof("id")] = "";
-    defaultObject[TotalsPageItem.nameof("order")] = "";
-    defaultObject[TotalsPageItem.nameof("estimateId")] = "";
+    defaultObject[TotalsPageItem.nameof('id')] = '';
+    defaultObject[TotalsPageItem.nameof('order')] = '';
+    defaultObject[TotalsPageItem.nameof('estimateId')] = '';
 
-    defaultObject[TotalsPageItem.nameof("name")] = "";
-    defaultObject[TotalsPageItem.nameof("value")] = 0;
+    defaultObject[TotalsPageItem.nameof('name')] = '';
+    defaultObject[TotalsPageItem.nameof('value')] = 0;
 
-    defaultObject[TotalsPageItem.nameof("type")] = 0;
-    defaultObject[TotalsPageItem.nameof("calcType")] = 0;
+    defaultObject[TotalsPageItem.nameof('type')] = 0;
+    defaultObject[TotalsPageItem.nameof('calcType')] = 0;
 
-    defaultObject[TotalsPageItem.nameof("tag")] = "";
-    defaultObject[TotalsPageItem.nameof("active")] = false;
-    defaultObject[TotalsPageItem.nameof("allocatable")] = false;
-    defaultObject[TotalsPageItem.nameof("excludeFromReports")] = false;
-    defaultObject[TotalsPageItem.nameof("applyToOnlyTaxableItems")] = false;
-    defaultObject[TotalsPageItem.nameof("compoundingSubtotal")] = false;
-    defaultObject[TotalsPageItem.nameof("restrictToCostTypes")] = [];
-    defaultObject[TotalsPageItem.nameof("applyToMarkupsAndTotals")] = [];
-    defaultObject[TotalsPageItem.nameof("conditions")] = [];
-    defaultObject[TotalsPageItem.nameof("colorItemText")] = "";
-    defaultObject[TotalsPageItem.nameof("colorItemBkgd")] = "";
-    defaultObject[TotalsPageItem.nameof("order")] = 0;
-    defaultObject[TotalsPageItem.nameof("isDeleted")] = false;
-    defaultObject[TotalsPageItem.nameof("createdOn")] = new Date();
-    defaultObject[TotalsPageItem.nameof("lastModifiedOn")] = new Date();
-    defaultObject[TotalsPageItem.nameof("lastModifiedBy")] = "";
-    defaultObject[TotalsPageItem.nameof("lastModifiedById")] = "";
-    defaultObject[TotalsPageItem.nameof("createdBy")] = "";
-    defaultObject[TotalsPageItem.nameof("createdById")] = "";
+    defaultObject[TotalsPageItem.nameof('tag')] = '';
+    defaultObject[TotalsPageItem.nameof('active')] = false;
+    defaultObject[TotalsPageItem.nameof('allocatable')] = false;
+    defaultObject[TotalsPageItem.nameof('excludeFromReports')] = false;
+    defaultObject[TotalsPageItem.nameof('applyToOnlyTaxableItems')] = false;
+    defaultObject[TotalsPageItem.nameof('compoundingSubtotal')] = false;
+    defaultObject[TotalsPageItem.nameof('restrictToCostTypes')] = [];
+    defaultObject[TotalsPageItem.nameof('applyToMarkupsAndTotals')] = [];
+    defaultObject[TotalsPageItem.nameof('conditions')] = [];
+    defaultObject[TotalsPageItem.nameof('colorItemText')] = '';
+    defaultObject[TotalsPageItem.nameof('colorItemBkgd')] = '';
+    defaultObject[TotalsPageItem.nameof('order')] = 0;
+    defaultObject[TotalsPageItem.nameof('isDeleted')] = false;
+    defaultObject[TotalsPageItem.nameof('createdOn')] = new Date();
+    defaultObject[TotalsPageItem.nameof('lastModifiedOn')] = new Date();
+    defaultObject[TotalsPageItem.nameof('lastModifiedBy')] = '';
+    defaultObject[TotalsPageItem.nameof('lastModifiedById')] = '';
+    defaultObject[TotalsPageItem.nameof('createdBy')] = '';
+    defaultObject[TotalsPageItem.nameof('createdById')] = '';
 
     Object.assign(defaultRec, defaultObject);
     TotalsPageItem.defaultTotalsPageItem = defaultRec;
@@ -143,19 +151,22 @@ export class TotalsPageItem extends TotalsPageItemBase {
 
   static deepCopy(source: any): any {
     return Array.isArray(source)
-      ? source.map(item => this.deepCopy(item))
+      ? source.map((item) => this.deepCopy(item))
       : source instanceof Date
         ? new Date(source.getTime())
         : source && typeof source === 'object'
-          ? Object.getOwnPropertyNames(source).reduce((o, prop) => {
-            Object.defineProperty(o, prop, Object.getOwnPropertyDescriptor(source, prop));
-            o[prop] = this.deepCopy(source[prop]);
-            return o;
-          }, Object.create(Object.getPrototypeOf(source)))
+          ? Object.getOwnPropertyNames(source).reduce(
+              (o, prop) => {
+                Object.defineProperty(o, prop, Object.getOwnPropertyDescriptor(source, prop));
+                o[prop] = this.deepCopy(source[prop]);
+                return o;
+              },
+              Object.create(Object.getPrototypeOf(source))
+            )
           : source;
   }
 
-  static sort(a: { type: TotalsPageItemType, order: number }, b: { type: TotalsPageItemType, order: number }): number {
+  static sort(a: { type: TotalsPageItemType; order: number }, b: { type: TotalsPageItemType; order: number }): number {
     if (a.type === TotalsPageItemType.NetCosts || b.type === TotalsPageItemType.GrandTotal) {
       return -1;
     }
@@ -178,7 +189,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
   public clone(copyTo?: TotalsPageItem): TotalsPageItem {
     const copyFrom = this;
 
-    if ( ! copyTo) {
+    if (!copyTo) {
       copyTo = new TotalsPageItem(copyFrom.estimate, copyFrom.id);
     }
 
@@ -187,8 +198,13 @@ export class TotalsPageItem extends TotalsPageItemBase {
     if (copyFrom.conditions) {
       const conditions = TotalsPageItem.deepCopy(copyFrom.conditions);
       copyTo.conditions = [];
-      conditions.forEach(elem => {
-        const condition = new ViewConditionInfo(TypeId.EstimateItem, elem.fieldName, elem.fieldDisplayName, elem.dataType);
+      conditions.forEach((elem) => {
+        const condition = new ViewConditionInfo(
+          TypeId.EstimateItem,
+          elem.fieldName,
+          elem.fieldDisplayName,
+          elem.dataType
+        );
         Object.assign(condition, elem);
         copyTo.conditions.push(condition);
       });
@@ -217,7 +233,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
     if (this.estimate) {
       // we already have removed unused deleted cost types fro estimate.costTypes
       const costTypes = this.estimate.costTypes.getAll();
-      const costTypeCodes = costTypes.map(ct => ct.code);
+      const costTypeCodes = costTypes.map((ct) => ct.code);
       this.clearCalculatedTotals(costTypeCodes);
     }
   }
@@ -227,7 +243,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
     if (this.isSubtotal || this.isMarkup) {
       // if the data is here, zero it.
       // if it is not, create it (will be zero by default)
-      if ( ! this.calculatedTotals) {
+      if (!this.calculatedTotals) {
         this.calculatedTotals = new TotalsPageItemCalculatedValue();
       } else {
         this.calculatedTotals.total = emptyValue;
@@ -235,14 +251,14 @@ export class TotalsPageItem extends TotalsPageItemBase {
       }
 
       // if the data is not here, add it
-      if ( ! this.calculatedTotalsByCostTypeCode) {
+      if (!this.calculatedTotalsByCostTypeCode) {
         this.calculatedTotalsByCostTypeCode = {};
       }
 
-      costTypeCodes.forEach(ctc => {
+      costTypeCodes.forEach((ctc) => {
         // if the data is here, zero it.
         // if it is not, create it (will be zero by default)
-        if ( ! this.calculatedTotalsByCostTypeCode[ctc]) {
+        if (!this.calculatedTotalsByCostTypeCode[ctc]) {
           this.calculatedTotalsByCostTypeCode[ctc] = new TotalsPageItemCalculatedValue();
         } else {
           this.calculatedTotalsByCostTypeCode[ctc].total = emptyValue;
@@ -252,11 +268,17 @@ export class TotalsPageItem extends TotalsPageItemBase {
     }
   }
 
-  static loadItemsIntoEstimate(estimate: Estimate, totalsPageItemDtos: TotalsPageItemDto[], costTypeCodes: string[], estimateDataAccess: EstimateDataAccess, translation: TranslocoService) {
-    const allTtotalsPageItems = totalsPageItemDtos ? totalsPageItemDtos.map(dto => TotalsPageItem.fromDto(dto)) : [];
-    let netCost = allTtotalsPageItems.find(tpi => tpi.isNetCosts);
-    let grandTotal = allTtotalsPageItems.find(tpi => tpi.isGrandTotal);
-    let totalsPageItems = allTtotalsPageItems.filter(tpi => !tpi.isNetCosts && !tpi.isGrandTotal);
+  static loadItemsIntoEstimate(
+    estimate: Estimate,
+    totalsPageItemDtos: TotalsPageItemDto[],
+    costTypeCodes: string[],
+    estimateDataAccess: EstimateDataAccess,
+    translation: TranslocoService
+  ) {
+    const allTtotalsPageItems = totalsPageItemDtos ? totalsPageItemDtos.map((dto) => TotalsPageItem.fromDto(dto)) : [];
+    let netCost = allTtotalsPageItems.find((tpi) => tpi.isNetCosts);
+    let grandTotal = allTtotalsPageItems.find((tpi) => tpi.isGrandTotal);
+    let totalsPageItems = allTtotalsPageItems.filter((tpi) => !tpi.isNetCosts && !tpi.isGrandTotal);
 
     if (netCost) {
       netCost.estimate = estimate;
@@ -276,28 +298,28 @@ export class TotalsPageItem extends TotalsPageItemBase {
       estimateDataAccess.addItem(TotalsPageItem.typeId, grandTotal, ChangeMethod.Initialize);
     }
 
-    const totalsPageItemsHaveOrder = totalsPageItems.every(tpi => tpi.order !== 0);
+    const totalsPageItemsHaveOrder = totalsPageItems.every((tpi) => tpi.order !== 0);
 
     totalsPageItems.sort((a, b) => a.order - b.order);
 
-    if ( ! totalsPageItemsHaveOrder) {
+    if (!totalsPageItemsHaveOrder) {
       let order = 1;
-      totalsPageItems.forEach(tpi => tpi.order = order++);
+      totalsPageItems.forEach((tpi) => (tpi.order = order++));
     }
 
     estimate.totalsPageItems.clear();
     estimate.totalsPageItems.add(netCost);
     estimate.totalsPageItems.add(grandTotal);
 
-    totalsPageItems.forEach(tpi => {
+    totalsPageItems.forEach((tpi) => {
       tpi.estimate = estimate;
       tpi.clearCalculatedTotals(costTypeCodes);
       estimate.totalsPageItems.add(tpi);
     });
   }
 
-  public static createNetCostItem(estimate:Estimate, translation: TranslocoService): TotalsPageItem {
-    const item = new TotalsPageItem(estimate, Guid.create().toString(), "Net Costs", TotalsPageItemType.NetCosts);
+  public static createNetCostItem(estimate: Estimate, translation: TranslocoService): TotalsPageItem {
+    const item = new TotalsPageItem(estimate, Guid.create().toString(), 'Net Costs', TotalsPageItemType.NetCosts);
 
     const name = translation.translate('estimates.estimate.manageTotalsPage.defaultNetCostsName');
 
@@ -308,8 +330,8 @@ export class TotalsPageItem extends TotalsPageItemBase {
     return item;
   }
 
-  public static createGrandTotalItem(estimate:Estimate, translation: TranslocoService): TotalsPageItem {
-    const item = new TotalsPageItem(estimate, Guid.create().toString(), "Grand Total", TotalsPageItemType.GrandTotal);
+  public static createGrandTotalItem(estimate: Estimate, translation: TranslocoService): TotalsPageItem {
+    const item = new TotalsPageItem(estimate, Guid.create().toString(), 'Grand Total', TotalsPageItemType.GrandTotal);
 
     const name = translation.translate('estimates.estimate.manageTotalsPage.defaultGrandTotalName');
 
@@ -321,22 +343,22 @@ export class TotalsPageItem extends TotalsPageItemBase {
   }
 
   static fromDto(dto: TotalsPageItemDto): TotalsPageItem {
-    const totalsPageItem = new TotalsPageItem(dto.estimateId,dto.id,dto.name);
+    const totalsPageItem = new TotalsPageItem(dto.estimateId, dto.id, dto.name);
     totalsPageItem.fromDto(dto);
     return totalsPageItem;
   }
 
-  static toDto(totalsPageItem:TotalsPageItem): TotalsPageItemDto {
+  static toDto(totalsPageItem: TotalsPageItem): TotalsPageItemDto {
     return totalsPageItem.toDto();
   }
 
   fixMisalignedDtoFieldName(fieldName: string): string {
     let dtoFieldName = fieldName;
     // TODO: fix misaligned names in the service
-    if (fieldName === nameof<TotalsPageItem>("lastModifiedOn")) {
-      dtoFieldName = nameof<TotalsPageItemDto>("lastModified");
-    } else if (fieldName === nameof<TotalsPageItem>("createdOn")) {
-      dtoFieldName = nameof<TotalsPageItemDto>("created");
+    if (fieldName === nameof<TotalsPageItem>('lastModifiedOn')) {
+      dtoFieldName = nameof<TotalsPageItemDto>('lastModified');
+    } else if (fieldName === nameof<TotalsPageItem>('createdOn')) {
+      dtoFieldName = nameof<TotalsPageItemDto>('created');
     }
 
     return fieldName;
@@ -346,7 +368,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
     const defaultTotalsPageItem = TotalsPageItem.defaultRecord();
     const defaultTotalsPageItemKeys = this.defaultObjectKeys();
 
-    defaultTotalsPageItemKeys.forEach(key => {
+    defaultTotalsPageItemKeys.forEach((key) => {
       let keyDto = this.fixMisalignedDtoFieldName(key);
 
       if (dto[keyDto] != undefined) {
@@ -356,18 +378,22 @@ export class TotalsPageItem extends TotalsPageItemBase {
       }
     });
 
-    if ( ! Array.isArray(this.applyToMarkupsAndTotals)) {
+    if (!Array.isArray(this.applyToMarkupsAndTotals)) {
       this.applyToMarkupsAndTotals = [];
     } else if (this.applyToMarkupsAndTotals.length && this.applyToMarkupsAndTotals[0] == undefined) {
       this.applyToMarkupsAndTotals = [];
     }
 
-
     this.conditions = [];
     if (dto.conditions && Array.isArray(dto.conditions)) {
-      dto.conditions.forEach(elem => {
+      dto.conditions.forEach((elem) => {
         const fromJSON = JSON.parse(elem) as ConditionInfo;
-        const condition = new ViewConditionInfo(TypeId.EstimateItem, fromJSON.fieldName, fromJSON.fieldDisplayName, fromJSON.dataType);
+        const condition = new ViewConditionInfo(
+          TypeId.EstimateItem,
+          fromJSON.fieldName,
+          fromJSON.fieldDisplayName,
+          fromJSON.dataType
+        );
         Object.assign(condition, fromJSON);
         this.conditions.push(condition);
       });
@@ -379,7 +405,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
     const defaultTotalsPageItem = TotalsPageItem.defaultRecord();
     const defaultTotalsPageItemKeys = this.defaultObjectKeys();
 
-    defaultTotalsPageItemKeys.forEach(key => {
+    defaultTotalsPageItemKeys.forEach((key) => {
       let keyDto = this.fixMisalignedDtoFieldName(key);
 
       if (this[key] !== undefined) {
@@ -389,16 +415,15 @@ export class TotalsPageItem extends TotalsPageItemBase {
       }
     });
 
-    if ( ! Array.isArray(this.applyToMarkupsAndTotals)) {
-      dto[TotalsPageItem.nameof("applyToMarkupsAndTotals")] = [];
+    if (!Array.isArray(this.applyToMarkupsAndTotals)) {
+      dto[TotalsPageItem.nameof('applyToMarkupsAndTotals')] = [];
     } else if (this.applyToMarkupsAndTotals.length && this.applyToMarkupsAndTotals[0] == undefined) {
-      dto[TotalsPageItem.nameof("applyToMarkupsAndTotals")] = [];
+      dto[TotalsPageItem.nameof('applyToMarkupsAndTotals')] = [];
     }
 
     dto.conditions = [];
     if (this.conditions && Array.isArray(this.conditions)) {
-      this.conditions.forEach(condition =>
-        dto.conditions.push( JSON.stringify(condition)));
+      this.conditions.forEach((condition) => dto.conditions.push(JSON.stringify(condition)));
     }
 
     return dto;
@@ -407,12 +432,12 @@ export class TotalsPageItem extends TotalsPageItemBase {
   static getPropertyPathsFromObject(values: object): string[] {
     const fieldNames: string[] = [];
 
-    Object.keys(values).forEach(key => {
+    Object.keys(values).forEach((key) => {
       let value = values[key];
       if (Array.isArray(value)) {
         fieldNames.push(key);
       } else {
-        if (typeof value !== "object" || value instanceof Date) {
+        if (typeof value !== 'object' || value instanceof Date) {
           fieldNames.push(key);
         }
       }
@@ -421,18 +446,21 @@ export class TotalsPageItem extends TotalsPageItemBase {
     return fieldNames;
   }
 
-
   get isNetCosts(): boolean {
     return this.type === TotalsPageItemType.NetCosts;
-  };
+  }
   get isGrandTotal(): boolean {
     return this.type === TotalsPageItemType.GrandTotal;
-  };
+  }
   get isSpacer(): boolean {
     return this.type === TotalsPageItemType.Spacer;
-  };
+  }
   get isSubtotal(): boolean {
-    return this.type === TotalsPageItemType.Subtotal || this.type === TotalsPageItemType.NetCosts || this.type === TotalsPageItemType.GrandTotal;
+    return (
+      this.type === TotalsPageItemType.Subtotal ||
+      this.type === TotalsPageItemType.NetCosts ||
+      this.type === TotalsPageItemType.GrandTotal
+    );
   }
   get isMarkup(): boolean {
     return this.type === TotalsPageItemType.Markup;

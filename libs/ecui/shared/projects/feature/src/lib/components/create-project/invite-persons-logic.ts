@@ -17,7 +17,7 @@ export class InvitePersonsLogic {
     // Reset
     this.listedPersons.clear();
 
-    const po = this.roles.find(r => r.nameKey === RoleDto.nameKeys.projectOwner);
+    const po = this.roles.find((r) => r.nameKey === RoleDto.nameKeys.projectOwner);
     /*if (!po) // fallback, should not happen when things are correctly configured
             po = this.roles.mustFind(r => r.nameKey == RoleDto.nameKeys.twineViewer);*/
 
@@ -38,7 +38,7 @@ export class InvitePersonsLogic {
         FieldUtils.sameLocaleLowerCase(lower, personOrEmail.email);
       }
 
-      return this.listedPersons.find(lp => lp.matches(lower)) !== null;
+      return this.listedPersons.find((lp) => lp.matches(lower)) !== null;
     }
 
     lower = FieldUtils.toLocaleLowerCase(personOrEmail);
@@ -53,7 +53,7 @@ export class InvitePersonsLogic {
 
   private addPersonNoDup(personOrEmail: any, isEmail: boolean) {
     // Viewer
-    const viewer = this.roles.mustFind(r => r.nameKey === RoleDto.nameKeys.twineViewer);
+    const viewer = this.roles.mustFind((r) => r.nameKey === RoleDto.nameKeys.twineViewer);
     const pi = new PersonToInvite(personOrEmail, isEmail, viewer);
     pi.id = this.idBase++;
 
@@ -106,7 +106,7 @@ export class InvitePersonsLogic {
   }
 
   setRoles(data: Array<any>) {
-    data.forEach(r => {
+    data.forEach((r) => {
       if (r.id > 0) {
         const role = new ProjectRole(r.id, r.name, r.nameKey);
         this.roles.push(role);

@@ -6,7 +6,7 @@ export interface ContentHost {
 
 @Directive({
   selector: '[mepContentHost]',
-  standalone: false
+  standalone: false,
 })
 export class ContentHostDirective implements ContentHost {
   constructor(public viewContainerRef: ViewContainerRef) {}

@@ -34,19 +34,18 @@ describe('BsConfirmModalComponent', () => {
         TextInputComponent,
         TextInputErrorComponent,
         PlusMinusTextInputComponent,
-        FormsModule, RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -59,7 +58,8 @@ describe('BsConfirmModalComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -78,14 +78,16 @@ describe('BsConfirmModalComponent', () => {
       expect(component.okDisabled).toBeTruthy();
 
       const helper = new TestHelper(fixture.debugElement);
-      expect(helper.mustHaveIds([
-        component.id,
-        `title-${component.id}`,
-        `paragraphs-${component.id}`,
-        `label-${component.id}`,
-        `name-text-${component.id}`,
-        `buttons-${component.id}`
-      ])).toEqual([]);
+      expect(
+        helper.mustHaveIds([
+          component.id,
+          `title-${component.id}`,
+          `paragraphs-${component.id}`,
+          `label-${component.id}`,
+          `name-text-${component.id}`,
+          `buttons-${component.id}`,
+        ])
+      ).toEqual([]);
     });
   });
 

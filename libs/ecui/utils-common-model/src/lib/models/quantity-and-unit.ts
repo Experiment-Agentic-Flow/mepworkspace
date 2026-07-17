@@ -1,4 +1,6 @@
 export class QuantityAndUnit {
-  constructor(public quantity: number, public unitCode: string) {
-  }
+  constructor(
+    public quantity: number,
+    public unitCode: string
+  ) {}
 }

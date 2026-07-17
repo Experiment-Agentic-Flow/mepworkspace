@@ -1,11 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import {
-  FabuiLayoutComponent,
-  LayoutItemConfig,
-  LayoutResponsiveConfig,
-} from './layout.component';
+import { FabuiLayoutComponent, LayoutItemConfig, LayoutResponsiveConfig } from './layout.component';
 
 // ---------------------------------------------------------------------------
 // Test host
@@ -72,10 +68,7 @@ class ResizeObserverMock {
   }
 
   emit(width: number, height = 0): void {
-    this.callback(
-      [{ contentRect: { width, height } } as ResizeObserverEntry],
-      this as unknown as ResizeObserver
-    );
+    this.callback([{ contentRect: { width, height } } as ResizeObserverEntry], this as unknown as ResizeObserver);
   }
 
   static emitLatest(width: number, height = 0): void {
@@ -95,10 +88,7 @@ function getSlots(fixture: ComponentFixture<TestHostComponent>): NodeListOf<HTML
   return getLayoutEl(fixture).querySelectorAll('.fabui-layout__slot');
 }
 
-function getSlotStyle(
-  fixture: ComponentFixture<TestHostComponent>,
-  index: number
-): CSSStyleDeclaration {
+function getSlotStyle(fixture: ComponentFixture<TestHostComponent>, index: number): CSSStyleDeclaration {
   return (getSlots(fixture)[index] as HTMLElement).style;
 }
 

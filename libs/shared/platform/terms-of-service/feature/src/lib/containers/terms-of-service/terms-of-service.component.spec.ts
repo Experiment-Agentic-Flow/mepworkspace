@@ -72,7 +72,7 @@ describe('TermsOfServiceComponent', () => {
         { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
         { provide: CustomerApi, useValue: customerApiStub },
         { provide: AuthenticateApi, useValue: authenticateApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

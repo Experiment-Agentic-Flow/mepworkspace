@@ -1,14 +1,28 @@
-import { TestBed } from "@angular/core/testing";
-import { CommandState, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
+import { TestBed } from '@angular/core/testing';
+import {
+  CommandState,
+  SnackbarService,
+  UserAppSettingManager,
+  ViewColumnInfo,
+  ViewRow,
+  ViewState,
+} from '@hcworkspace/ecui/ui-common';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
-import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
-import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "@hcworkspace/ecui/ui-common";
-import { throwError, of } from "rxjs";
-import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from "./labeqratetable-member-spreadsheetrowcell-commandexecuter";
-import { LabEqRateTable, LabEqRateTableMemberRow } from "./lab-eq-rate-table";
-import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
+import { throwError, of } from 'rxjs';
+import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from './labeqratetable-member-spreadsheetrowcell-commandexecuter';
+import { LabEqRateTable, LabEqRateTableMemberRow } from './lab-eq-rate-table';
+import {
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+  LabEqType,
+  LabEqUserRateColumnType,
+  UserRateColumn,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 // TODO: this needs much more work
 
@@ -29,7 +43,7 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     setSettingByKeys(value, key1, key2) {},
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -37,29 +51,34 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-      ]
+      providers: [{ provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub }],
     }).compileComponents();
   });
 
   beforeEach(() => {
     jest.resetAllMocks();
     viewState = new ViewState();
-    viewState.columns[0] = new ViewColumnInfo("", "", DataType.Boolean);
+    viewState.columns[0] = new ViewColumnInfo('', '', DataType.Boolean);
     viewState.columns[0].hidden = true;
-    viewState.columns[1] = new ViewColumnInfo("", "", DataType.Boolean);
+    viewState.columns[1] = new ViewColumnInfo('', '', DataType.Boolean);
 
     undoRedoStack = new UndoRedoStack();
     snackbarService = TestBed.inject(SnackbarService);
     translation = TestBed.inject(TranslocoService);
     userAppSettingManager = TestBed.inject(UserAppSettingManager);
     spreadsheetClipboard = new SpreadsheetClipboard();
-    subject = new LabEqRateTableMemberSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, userAppSettingManager);
+    subject = new LabEqRateTableMemberSpreadsheetRowCellCommandExecuter(
+      viewState,
+      spreadsheetClipboard,
+      undoRedoStack,
+      snackbarService,
+      translation,
+      userAppSettingManager
+    );
   });
 
   describe('executeFilldown', () => {
@@ -93,7 +112,8 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('executeRefresh', () => {
-    it('should query and execute refresh', () => { // COVERAGE_ONLY
+    it('should query and execute refresh', () => {
+      // COVERAGE_ONLY
       expect(subject.executeRefresh()).toBeTruthy();
 
       const state = new CommandState(true);
@@ -136,7 +156,8 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       expect(result).toBe(true);
     });
 
-    it('should check for Pasting RawText Clipboard Value', () => { // COVERAGE_ONLY
+    it('should check for Pasting RawText Clipboard Value', () => {
+      // COVERAGE_ONLY
       subject.clipboard = new SpreadsheetClipboard();
       subject.clipboard.clipboardRawTextEntry = 'test';
       const cInfo = new ViewColumnInfo('', '', DataType.String);
@@ -169,31 +190,36 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('general', () => {
-    it('should query and execute executeExpandAllRows', () => { // COVERAGE_ONLY
+    it('should query and execute executeExpandAllRows', () => {
+      // COVERAGE_ONLY
       const state = new CommandState(true);
       expect(subject.queryExpandAllRows(state)).toBeFalsy();
       expect(subject.executeExpandAllRows()).toBeTruthy();
     });
 
-    it('should query and execute executeCollapseAllRows', () => { // COVERAGE_ONLY
+    it('should query and execute executeCollapseAllRows', () => {
+      // COVERAGE_ONLY
       const state = new CommandState(true);
       expect(subject.queryCollapseAllRows(state)).toBeFalsy();
       expect(subject.executeCollapseAllRows()).toBeTruthy();
     });
 
-    it('should query and execute executeExpandRow', () => { // COVERAGE_ONLY
+    it('should query and execute executeExpandRow', () => {
+      // COVERAGE_ONLY
       const state = new CommandState(true);
       expect(subject.queryExpandRow(state)).toBeFalsy();
       expect(subject.executeExpandRow()).toBeTruthy();
     });
 
-    it('should query and execute executeCollapseRow', () => { // COVERAGE_ONLY
+    it('should query and execute executeCollapseRow', () => {
+      // COVERAGE_ONLY
       const state = new CommandState(true);
       expect(subject.queryCollapseRow(state)).toBeFalsy();
       expect(subject.executeCollapseRow()).toBeTruthy();
     });
 
-    it('should query and execute queryPrintView and executeExportView', () => { // COVERAGE_ONLY
+    it('should query and execute queryPrintView and executeExportView', () => {
+      // COVERAGE_ONLY
       const state = new CommandState(true);
       expect(subject.queryPrintView(state)).toBeTruthy();
       expect(subject.executePrintView()).toBeFalsy();
@@ -203,7 +229,8 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('executeDelete', () => {
-    it('should query and execute Delete Row', () => { // COVERAGE_ONLY
+    it('should query and execute Delete Row', () => {
+      // COVERAGE_ONLY
       const state = new CommandState(true);
       const selection = { isSingleRowSelection: false, isRowSelection: true, isSingleCell: false } as any;
       jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
@@ -214,7 +241,8 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       expect(subject.executeDelete(2)).toBeTruthy();
     });
 
-    it('should query and execute Delete Cell', () => { // COVERAGE_ONLY
+    it('should query and execute Delete Cell', () => {
+      // COVERAGE_ONLY
       const state = new CommandState(true);
       const selection = { isSingleRowSelection: false, isRowSelection: false, isSingleCell: true } as any;
       jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
@@ -284,7 +312,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
       jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
-      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('name', 'name', DataType.String));
+      jest
+        .spyOn(subject.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('name', 'name', DataType.String));
 
       // Act
       const result = subject.queryDelete(state);
@@ -303,7 +333,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
       jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
       // 'name' is not a base/user rate column field → fieldChangeAllowed returns false
-      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('name', 'name', DataType.String));
+      jest
+        .spyOn(subject.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('name', 'name', DataType.String));
 
       // Act
       const result = subject.queryDelete(state);
@@ -322,7 +354,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
       jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
       // 'memberBaseRates[0].baseRate' → fieldChangeAllowed = true, isUserRateColumnFieldName = false → canDelete = true
-      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('memberBaseRates[0].baseRate', 'Base Rate', DataType.Number));
+      jest
+        .spyOn(subject.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('memberBaseRates[0].baseRate', 'Base Rate', DataType.Number));
 
       // Act
       const result = subject.queryDelete(state);
@@ -338,11 +372,18 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       rateTableDto.userRateColumns = [];
       const rateTable = new LabEqRateTable(rateTableDto, '', LabEqType.Labor);
       const viewRow = new ViewRow();
-      viewRow.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto(), false, rateTable);
+      viewRow.dataItem = new LabEqRateTableMemberRow(
+        new LabEqRateTableMemberDto(),
+        new LabEqTradeDto(),
+        false,
+        rateTable
+      );
       jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
       jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
-      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('memberUserRates[', 'User Rate', DataType.Number));
+      jest
+        .spyOn(subject.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('memberUserRates[', 'User Rate', DataType.Number));
 
       const result = subject.queryDelete(state);
 
@@ -358,11 +399,18 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       rateTableDto.userRateColumns = [userRateColumn];
       const rateTable = new LabEqRateTable(rateTableDto, '', LabEqType.Labor);
       const viewRow = new ViewRow();
-      viewRow.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto(), false, rateTable);
+      viewRow.dataItem = new LabEqRateTableMemberRow(
+        new LabEqRateTableMemberDto(),
+        new LabEqTradeDto(),
+        false,
+        rateTable
+      );
       jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
       jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
-      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('memberUserRates[0].amount', 'User Rate', DataType.Number));
+      jest
+        .spyOn(subject.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('memberUserRates[0].amount', 'User Rate', DataType.Number));
 
       const result = subject.queryDelete(state);
 
@@ -378,11 +426,18 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       rateTableDto.userRateColumns = [userRateColumn];
       const rateTable = new LabEqRateTable(rateTableDto, '', LabEqType.Labor);
       const viewRow = new ViewRow();
-      viewRow.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto(), false, rateTable);
+      viewRow.dataItem = new LabEqRateTableMemberRow(
+        new LabEqRateTableMemberDto(),
+        new LabEqTradeDto(),
+        false,
+        rateTable
+      );
       jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as any);
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
       jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(viewRow as any);
-      jest.spyOn(subject.viewState, 'getColumnAtIndex').mockReturnValue(new ViewColumnInfo('memberUserRates[0].amount', 'User Rate', DataType.Number));
+      jest
+        .spyOn(subject.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('memberUserRates[0].amount', 'User Rate', DataType.Number));
 
       const result = subject.queryDelete(state);
 
@@ -451,7 +506,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     it('should copy cells when rows exist', () => {
       const viewState = new ViewState();
 
-      expect(subject.doClipboardCopyCells(new SpreadsheetClipboard(), viewState, [{ colIndex: 1, rowIndex: 1 }])).toBeFalsy();
+      expect(
+        subject.doClipboardCopyCells(new SpreadsheetClipboard(), viewState, [{ colIndex: 1, rowIndex: 1 }])
+      ).toBeFalsy();
     });
   });
 
@@ -493,7 +550,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       const row = new ViewRow();
       row.dataItem = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
       const spy = jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(row);
-      const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
+      const viewStateSpy = jest
+        .spyOn(subject.viewState, 'getSelection')
+        .mockReturnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
       jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
       const applyUserChangeSpy = jest.spyOn(subject.viewState, 'applyUserChange');
 
@@ -521,8 +580,8 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('allowPasteToCell', () => {
-    it('should check and allow paste to cell', () => { // COVERAGE_ONLY
-
+    it('should check and allow paste to cell', () => {
+      // COVERAGE_ONLY
       // let copied = new SpreadsheetClipboardCell(1, 1);
       // copied.fieldName = "wbsItemsByCode.UniFormat.code";
       // copied.dataType = DataType.String;
@@ -536,49 +595,38 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       // wbsHierarchy.wbsTypes = [wbsType];
       // entity.estimate.wbsHierarchies.add(wbsHierarchy);
       // //row.dataItem.estimate.wbsItemsByCode = { "UniFormat": new WbsItem("1", "1", "UniFormat", "UniFormat") };
-
       // let estimate = new Estimate("1", "est");
       // expect(subject.allowPasteToCell("wbs", entity, "wbsItemsByCode.UniFormat.code", DataType.String, estimate, copied)).toBeFalsy();
       // expect(subject.allowPasteToCell("wbs", entity, "wbsItemsByCode.UniFormat1.code", DataType.String, estimate, copied)).toBeFalsy();
-
       // estimate.units = UnitRepository.loadFromUnitsAndTypes(
       //     [createUnitDto("unitCode", "unitName", unitTypeDto.id), createUnitDto("m", "Meter"), createUnitDto("ft", "Feet")], [unitTypeDto], "Number"
       // );
       // copied.fieldName = "takeoffUnit";
       // expect(subject.allowPasteToCell("unit", entity, "takeoffUnit", DataType.String, estimate, copied)).toBeFalsy();
       // expect(subject.allowPasteToCell("1", entity, "takeoffUnit", DataType.String, estimate, copied)).toBeFalsy();
-
       // const formula = new Formula()
       // formula.id = "1";
       // formula.name = "Formula1";
       // copied.fieldName = "formulaName";
-
       // estimate.formulaRepository = new RepositoryById<Formula>();
       // estimate.formulaRepository.load([formula]);
       // expect(subject.allowPasteToCell("formula", entity, "formulaName", DataType.String, estimate, copied)).toBeFalsy();
       // expect(subject.allowPasteToCell("1", entity, "formulaName", DataType.String, estimate, copied)).toBeFalsy();
-
       // copied.dataType = DataType.Boolean;
       // expect(subject.allowPasteToCell("formula", entity, "name", DataType.String, estimate, copied)).toBeFalsy();
-
       // copied.dataType = DataType.String;
       // copied.fieldName = "code";
       // expect(subject.allowPasteToCell("code", entity, "code", DataType.String, estimate, copied)).toBeTruthy();
-
       // copied.fieldName = "costItemsByCode.labor.conversionUnit";
       // expect(subject.allowPasteToCell("code", entity, "code", DataType.String, estimate, copied)).toBeFalsy();
-
       // copied.fieldName = "code";
       // let costItem = new CostItem("1", "1");
       // costItem.costType = new CostType("1", "1", "labor", "labor");
       // entity.costItemsByCode = { "labor": costItem };
       // expect(subject.allowPasteToCell("code", entity, "costItemsByCode.labor.conversionUnit", DataType.String, estimate, copied)).toBeFalsy();
-
       // copied.fieldName = "costItemsByCode.labor.conversionUnit";
       // expect(subject.allowPasteToCell("code", entity, "costItemsByCode.labor.conversionUnit", DataType.String, estimate, copied)).toBeFalsy();
-
       // expect(subject.allowPasteToCell("code", costItem, "costItemsByCode.labor.conversionUnit", DataType.String, estimate, copied)).toBeTruthy();
-
     });
   });
 });

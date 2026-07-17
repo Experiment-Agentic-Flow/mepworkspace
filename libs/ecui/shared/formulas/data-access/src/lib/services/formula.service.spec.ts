@@ -17,23 +17,22 @@ describe(FormulaService.name, () => {
     variables: Variable[] = [],
     unit: string = '',
     formulaMetaData = new FormulaMetaData(),
-    formulaDefinition: string = ''): FormulaDto => ({
+    formulaDefinition: string = ''
+  ): FormulaDto => ({
     id: id,
     name: name || `name-${id}`,
     isDeleted: false,
     variables: variables,
     unit: unit,
     formulaMetaData: formulaMetaData,
-    formulaDefinition: formulaDefinition
+    formulaDefinition: formulaDefinition,
   });
 
   beforeEach(() => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        { provide: CostLibraryConfig, useFactory: () => config }
-      ]
+      providers: [{ provide: CostLibraryConfig, useFactory: () => config }],
     });
     service = TestBed.inject(FormulaService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -44,7 +43,8 @@ describe(FormulaService.name, () => {
   });
 
   describe('service creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -53,18 +53,22 @@ describe(FormulaService.name, () => {
     it('should return all formulas when request succeeds', () => {
       const formulas = [
         formula('1', '', [], 'kg', new FormulaMetaData(), 'x+1'),
-        formula('2', 'name', [], 'lb', new FormulaMetaData(), 'y*2')
+        formula('2', 'name', [], 'lb', new FormulaMetaData(), 'y*2'),
       ];
       const results: FormulaDto[] = [];
 
-      service.getFormulas().subscribe(result => results.push(...result));
+      service.getFormulas().subscribe((result) => results.push(...result));
 
       const testRequest = httpTestingController.expectOne(expectedBaseUrl);
       testRequest.flush(formulas);
 
       expect(results.length).toBe(2);
-      expect(results[0]).toEqual(expect.objectContaining({ id: '1', name: 'name-1', isDeleted: false, unit: 'kg', formulaDefinition: 'x+1' }));
-      expect(results[1]).toEqual(expect.objectContaining({ id: '2', name: 'name', isDeleted: false, unit: 'lb', formulaDefinition: 'y*2' }));
+      expect(results[0]).toEqual(
+        expect.objectContaining({ id: '1', name: 'name-1', isDeleted: false, unit: 'kg', formulaDefinition: 'x+1' })
+      );
+      expect(results[1]).toEqual(
+        expect.objectContaining({ id: '2', name: 'name', isDeleted: false, unit: 'lb', formulaDefinition: 'y*2' })
+      );
       expect(testRequest.request.method).toBe('GET');
       expect(testRequest.request.url).toBe(expectedBaseUrl);
       expect(testRequest.request.headers.get('Content-Type')).toBe('application/json');
@@ -73,7 +77,7 @@ describe(FormulaService.name, () => {
     it('should return an empty array when the server responds with no formulas', () => {
       const results: FormulaDto[] = [];
 
-      service.getFormulas().subscribe(result => results.push(...result));
+      service.getFormulas().subscribe((result) => results.push(...result));
 
       const testRequest = httpTestingController.expectOne(expectedBaseUrl);
       testRequest.flush([]);

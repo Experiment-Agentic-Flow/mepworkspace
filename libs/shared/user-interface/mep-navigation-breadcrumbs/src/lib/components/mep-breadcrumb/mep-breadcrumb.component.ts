@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
   selector: 'mep-breadcrumb',
   templateUrl: './mep-breadcrumb.component.html',
   styleUrls: ['./mep-breadcrumb.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class MepBreadcrumbComponent {
   @Input() breadcrumbList: Breadcrumb[];

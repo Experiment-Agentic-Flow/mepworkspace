@@ -10,25 +10,29 @@ import { StateService } from '../../../application-services/state.service';
 export class PricingResultsGridDistributorColumnDefinition {
   isCurrencySymbolVisible = false;
 
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {
     this.stateService.isCurrencySymbolVisible$.subscribe((isVisible: boolean) => {
       this.isCurrencySymbolVisible = isVisible;
     });
   }
 
   distributor(distributor: Distributor): MEPColumnOptions {
-      return createColumnOptions({
-        alignment: 'right',
-        dataField: distributor.distributorId,
-        caption: this.isCurrencySymbolVisible
-          ? distributor.name + ` (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`
-          : distributor.name,
-        cssClass: 'distributorColumn',
-        customCellTemplate: {
-          templateName: 'distributorPriceTemplate',
-          component: DistributorPriceCellTemplateComponent,
-        },
-      });
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: distributor.distributorId,
+      caption: this.isCurrencySymbolVisible
+        ? distributor.name +
+          ` (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`
+        : distributor.name,
+      cssClass: 'distributorColumn',
+      customCellTemplate: {
+        templateName: 'distributorPriceTemplate',
+        component: DistributorPriceCellTemplateComponent,
+      },
+    });
   }
 
   distributorStock(distributor: Distributor): MEPColumnOptions {

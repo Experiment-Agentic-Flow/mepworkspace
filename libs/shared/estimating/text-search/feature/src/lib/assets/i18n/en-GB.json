@@ -1,0 +1,12 @@
+{
+  "close": "Close",
+  "previousResult": "Previous result",
+  "nextResult": "Next result",
+  "searchAllDrawings": "Search all drawings",
+  "resultsOnAllDrawings": "Results on all drawings",
+  "filterDrawings": "Filter drawings",
+  "noDrawingsFound": "No results found. Try adjusting your filter criteria.",
+  "of": "of",
+  "scanningText": "Scanning text. Search will be available momentarily...",
+  "closeWhileScanning": "Close text search. Scanning will continue in the background."
+}

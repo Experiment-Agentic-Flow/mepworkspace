@@ -17,14 +17,7 @@ import { RangeInputMode } from '../filter-panel.models';
 @Component({
   selector: 'fabui-filter-range-section',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    TranslocoModule,
-    ModusWcNumberInput,
-    ModusWcButton,
-    ModusWcCollapse,
-  ],
+  imports: [CommonModule, FormsModule, TranslocoModule, ModusWcNumberInput, ModusWcButton, ModusWcCollapse],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

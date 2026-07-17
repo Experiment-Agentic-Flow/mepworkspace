@@ -50,10 +50,10 @@ describe('filterMockProjectsByAccessibleTrimbleProjects', () => {
 
 describe('computeVisiblePrototypeCorsaProjectMocks', () => {
   it('should apply collapse after full mocks when Trimble payload is unavailable', () => {
-    const collapsed = collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics([...MOCK_PROJECTS], [
-      'PROJ-001',
-      'PROJ-006',
-    ]);
+    const collapsed = collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics(
+      [...MOCK_PROJECTS],
+      ['PROJ-001', 'PROJ-006']
+    );
     expect(computeVisiblePrototypeCorsaProjectMocks(undefined, ['PROJ-001', 'PROJ-006'])).toEqual(collapsed);
   });
 

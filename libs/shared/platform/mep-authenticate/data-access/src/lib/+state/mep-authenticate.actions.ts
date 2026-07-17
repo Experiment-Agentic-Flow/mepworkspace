@@ -115,7 +115,10 @@ export class UpdateAccessToken implements Action {
 
 export class Login implements Action {
   readonly type = MepAuthenticateActionTypes.Login;
-  constructor(public code: string, public productId: string) {}
+  constructor(
+    public code: string,
+    public productId: string
+  ) {}
 }
 
 export class AuthenticatedLogin implements Action {

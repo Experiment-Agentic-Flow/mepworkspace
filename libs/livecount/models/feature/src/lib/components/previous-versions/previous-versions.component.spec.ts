@@ -30,7 +30,17 @@ const makeModel = (overrides: Partial<Model3D> = {}): Model3D => ({
   ...overrides,
 });
 
-const makeVersion = (overrides: Partial<{ connectVersionId: string; connectFileId: string; name: string; versionNumber: number; isModelConverted: boolean; uploadedAt: string; versionText: string }> = {}) => ({
+const makeVersion = (
+  overrides: Partial<{
+    connectVersionId: string;
+    connectFileId: string;
+    name: string;
+    versionNumber: number;
+    isModelConverted: boolean;
+    uploadedAt: string;
+    versionText: string;
+  }> = {}
+) => ({
   connectVersionId: 'cv-2',
   connectFileId: 'cf-2',
   name: 'Version One',
@@ -98,7 +108,14 @@ describe('PreviousVersionsComponent', () => {
         id: 'model-1',
         estimateId: 'estimate-1',
         versions: [
-          { connectVersionId: 'cv-1', connectFileId: 'cf-1', name: 'v1', versionNumber: 1, isModelConverted: true, uploadedAt: '2024-01-01' },
+          {
+            connectVersionId: 'cv-1',
+            connectFileId: 'cf-1',
+            name: 'v1',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+          },
         ],
       });
       createComponent(model);
@@ -111,9 +128,30 @@ describe('PreviousVersionsComponent', () => {
     it('should render versions in the order they are received', () => {
       const model = makeModel({
         versions: [
-          { connectVersionId: 'cv-3', connectFileId: 'cf-3', name: 'v3', versionNumber: 3, isModelConverted: true, uploadedAt: '2024-03-01' },
-          { connectVersionId: 'cv-2', connectFileId: 'cf-2', name: 'v2', versionNumber: 2, isModelConverted: true, uploadedAt: '2024-02-01' },
-          { connectVersionId: 'cv-1', connectFileId: 'cf-1', name: 'v1', versionNumber: 1, isModelConverted: true, uploadedAt: '2024-01-01' },
+          {
+            connectVersionId: 'cv-3',
+            connectFileId: 'cf-3',
+            name: 'v3',
+            versionNumber: 3,
+            isModelConverted: true,
+            uploadedAt: '2024-03-01',
+          },
+          {
+            connectVersionId: 'cv-2',
+            connectFileId: 'cf-2',
+            name: 'v2',
+            versionNumber: 2,
+            isModelConverted: true,
+            uploadedAt: '2024-02-01',
+          },
+          {
+            connectVersionId: 'cv-1',
+            connectFileId: 'cf-1',
+            name: 'v1',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+          },
         ],
       });
       createComponent(model);
@@ -123,7 +161,14 @@ describe('PreviousVersionsComponent', () => {
     });
 
     it('should preserve all version fields alongside the mapped modelId and estimateId', () => {
-      const version = { connectVersionId: 'cv-1', connectFileId: 'cf-1', name: 'My Model', versionNumber: 2, isModelConverted: false, uploadedAt: '2024-06-01' };
+      const version = {
+        connectVersionId: 'cv-1',
+        connectFileId: 'cf-1',
+        name: 'My Model',
+        versionNumber: 2,
+        isModelConverted: false,
+        uploadedAt: '2024-06-01',
+      };
       createComponent(makeModel({ versions: [version] }));
 
       const result = component.previousVersions()[0];
@@ -138,9 +183,30 @@ describe('PreviousVersionsComponent', () => {
     it('should render one row per previous version', () => {
       const model = makeModel({
         versions: [
-          { connectVersionId: 'cv-1', connectFileId: 'cf-1', name: 'v1', versionNumber: 1, isModelConverted: true, uploadedAt: '2024-01-01' },
-          { connectVersionId: 'cv-2', connectFileId: 'cf-2', name: 'v2', versionNumber: 2, isModelConverted: true, uploadedAt: '2024-02-01' },
-          { connectVersionId: 'cv-3', connectFileId: 'cf-3', name: 'v3', versionNumber: 3, isModelConverted: true, uploadedAt: '2024-03-01' },
+          {
+            connectVersionId: 'cv-1',
+            connectFileId: 'cf-1',
+            name: 'v1',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+          },
+          {
+            connectVersionId: 'cv-2',
+            connectFileId: 'cf-2',
+            name: 'v2',
+            versionNumber: 2,
+            isModelConverted: true,
+            uploadedAt: '2024-02-01',
+          },
+          {
+            connectVersionId: 'cv-3',
+            connectFileId: 'cf-3',
+            name: 'v3',
+            versionNumber: 3,
+            isModelConverted: true,
+            uploadedAt: '2024-03-01',
+          },
         ],
       });
       createComponent(model);
@@ -159,9 +225,33 @@ describe('PreviousVersionsComponent', () => {
     it('should display correct versionText in each row in received order', () => {
       const model = makeModel({
         versions: [
-          { connectVersionId: 'cv-3', connectFileId: 'cf-3', name: 'v3', versionNumber: 3, versionText: 'v3', isModelConverted: true, uploadedAt: '2024-03-01' },
-          { connectVersionId: 'cv-2', connectFileId: 'cf-2', name: 'v2', versionNumber: 2, versionText: 'v2', isModelConverted: true, uploadedAt: '2024-02-01' },
-          { connectVersionId: 'cv-1', connectFileId: 'cf-1', name: 'v1', versionNumber: 1, versionText: 'v1', isModelConverted: true, uploadedAt: '2024-01-01' },
+          {
+            connectVersionId: 'cv-3',
+            connectFileId: 'cf-3',
+            name: 'v3',
+            versionNumber: 3,
+            versionText: 'v3',
+            isModelConverted: true,
+            uploadedAt: '2024-03-01',
+          },
+          {
+            connectVersionId: 'cv-2',
+            connectFileId: 'cf-2',
+            name: 'v2',
+            versionNumber: 2,
+            versionText: 'v2',
+            isModelConverted: true,
+            uploadedAt: '2024-02-01',
+          },
+          {
+            connectVersionId: 'cv-1',
+            connectFileId: 'cf-1',
+            name: 'v1',
+            versionNumber: 1,
+            versionText: 'v1',
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+          },
         ],
       });
       createComponent(model);
@@ -199,7 +289,8 @@ describe('PreviousVersionsComponent', () => {
     it('should show validation error and not call facade when name is empty and Enter is pressed', () => {
       // Arrange
       createComponent(makeModel({ versions: [makeVersion()] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0]
+        .nativeElement;
 
       // Act
       input.value = '';
@@ -215,7 +306,8 @@ describe('PreviousVersionsComponent', () => {
     it('should show validation error and not call facade when name is empty and blur fires', () => {
       // Arrange
       createComponent(makeModel({ versions: [makeVersion()] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0]
+        .nativeElement;
 
       // Act
       input.value = '';
@@ -232,7 +324,8 @@ describe('PreviousVersionsComponent', () => {
       // Arrange
       const version = makeVersion({ versionNumber: 2, name: 'Original' });
       createComponent(makeModel({ id: 'model-1', versions: [version] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0]
+        .nativeElement;
 
       // Act — focus first so programmatic blur() in the handler fires the blur event in JSDOM
       input.focus();
@@ -256,7 +349,8 @@ describe('PreviousVersionsComponent', () => {
       // Arrange
       const version = makeVersion({ versionNumber: 2, name: 'Original' });
       createComponent(makeModel({ id: 'model-1', versions: [version] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0]
+        .nativeElement;
 
       // Act
       input.value = 'New Name';
@@ -273,7 +367,8 @@ describe('PreviousVersionsComponent', () => {
       // Arrange
       const version = makeVersion({ versionNumber: 2, name: 'Original' });
       createComponent(makeModel({ id: 'model-1', versions: [version] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0]
+        .nativeElement;
 
       // Act — blur with the same value as the original name
       input.value = 'Original';
@@ -288,7 +383,8 @@ describe('PreviousVersionsComponent', () => {
     it('should not call facade and should prevent default when Tab is pressed and name is invalid', () => {
       // Arrange
       createComponent(makeModel({ versions: [makeVersion()] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0]
+        .nativeElement;
       const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
       const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
       const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
@@ -311,7 +407,8 @@ describe('PreviousVersionsComponent', () => {
       // Arrange
       const version = makeVersion({ versionNumber: 2, versionText: 'alpha' });
       createComponent(makeModel({ id: 'model-1', versions: [version] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0]
+        .nativeElement;
 
       // Act — focus first so programmatic blur() in the handler fires the blur event in JSDOM
       input.focus();
@@ -331,7 +428,8 @@ describe('PreviousVersionsComponent', () => {
       // Arrange
       const version = makeVersion({ versionNumber: 2, versionText: 'alpha' });
       createComponent(makeModel({ id: 'model-1', versions: [version] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0]
+        .nativeElement;
 
       // Act — keep same value
       input.value = 'alpha';
@@ -347,7 +445,8 @@ describe('PreviousVersionsComponent', () => {
       // Arrange
       const version = makeVersion({ versionNumber: 2, versionText: 'alpha' });
       createComponent(makeModel({ id: 'model-1', versions: [version] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0]
+        .nativeElement;
 
       // Act
       input.value = 'beta';
@@ -363,7 +462,8 @@ describe('PreviousVersionsComponent', () => {
       // Arrange
       const version = makeVersion({ versionNumber: 2, versionText: 'alpha' });
       createComponent(makeModel({ id: 'model-1', versions: [version] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0]
+        .nativeElement;
 
       // Act
       input.value = 'beta';
@@ -382,7 +482,8 @@ describe('PreviousVersionsComponent', () => {
       // Arrange - backend will return v{N} default
       const version = makeVersion({ versionNumber: 2, versionText: 'custom' });
       createComponent(makeModel({ id: 'model-1', versions: [version] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0]
+        .nativeElement;
 
       // Act
       input.value = '';
@@ -406,7 +507,8 @@ describe('PreviousVersionsComponent', () => {
       // Arrange
       jest.useFakeTimers();
       createComponent(makeModel({ versions: [makeVersion()] }));
-      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0].nativeElement;
+      const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="name-input"]'))[0]
+        .nativeElement;
       const focusSpy = jest.spyOn(input, 'focus');
 
       // Act — blur with empty name triggers setTimeout re-focus

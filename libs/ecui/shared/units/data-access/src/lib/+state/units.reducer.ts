@@ -8,18 +8,18 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
         ...state,
         unitOfMeasureAndMetadata: action.payload,
         unitOfMeasureAndMetadataLoaded: true,
-        updated: null
+        updated: null,
       };
       break;
     }
 
     case UnitsActionTypes.UnitEdited: {
-      const targetUnitsIndex = state.unitOfMeasureAndMetadata.uom.findIndex(x => x.id === action.payload.id);
+      const targetUnitsIndex = state.unitOfMeasureAndMetadata.uom.findIndex((x) => x.id === action.payload.id);
       const unit = state.unitOfMeasureAndMetadata.uom[targetUnitsIndex];
 
       const updatedUnit = {
         ...unit,
-        ...action.payload
+        ...action.payload,
       };
 
       const unitsList = [...state.unitOfMeasureAndMetadata.uom];
@@ -29,20 +29,20 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
         ...state,
         unitOfMeasureAndMetadata: {
           ...state.unitOfMeasureAndMetadata,
-          uom: unitsList
+          uom: unitsList,
         },
-        updated: action.payload
+        updated: action.payload,
       };
       break;
     }
 
     case UnitsActionTypes.UnitDeleted: {
-      const targetUnitsIndex = state.unitOfMeasureAndMetadata.uom.findIndex(x => x.id === action.payload);
+      const targetUnitsIndex = state.unitOfMeasureAndMetadata.uom.findIndex((x) => x.id === action.payload);
       const unit = state.unitOfMeasureAndMetadata.uom[targetUnitsIndex];
 
       const updatedUnit = {
         ...unit,
-        isDeleted: true
+        isDeleted: true,
       };
 
       const unitsList = [...state.unitOfMeasureAndMetadata.uom];
@@ -52,9 +52,9 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
         ...state,
         unitOfMeasureAndMetadata: {
           ...state.unitOfMeasureAndMetadata,
-          uom: unitsList
+          uom: unitsList,
         },
-        deletedUnitId: action.payload
+        deletedUnitId: action.payload,
       };
       break;
     }
@@ -64,22 +64,22 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
         ...state,
         unitOfMeasureAndMetadata: {
           ...state.unitOfMeasureAndMetadata,
-          uom: [...state.unitOfMeasureAndMetadata.uom, action.payload]
+          uom: [...state.unitOfMeasureAndMetadata.uom, action.payload],
         },
         createdId: action.payload.id,
-        created: action.payload
+        created: action.payload,
       };
       break;
     }
 
     case UnitsActionTypes.UnitRestored: {
-      const targetUnitsIndex = state.unitOfMeasureAndMetadata.uom.findIndex(x => x.id === action.payload.id);
+      const targetUnitsIndex = state.unitOfMeasureAndMetadata.uom.findIndex((x) => x.id === action.payload.id);
       const unit = state.unitOfMeasureAndMetadata.uom[targetUnitsIndex];
 
       const updatedUnit = {
         ...unit,
         ...action.payload,
-        isDeleted: false
+        isDeleted: false,
       };
 
       const unitsList = [...state.unitOfMeasureAndMetadata.uom];
@@ -89,9 +89,9 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
         ...state,
         unitOfMeasureAndMetadata: {
           ...state.unitOfMeasureAndMetadata,
-          uom: unitsList
+          uom: unitsList,
         },
-        restoredUnitId: action.payload.id
+        restoredUnitId: action.payload.id,
       };
       break;
     }
@@ -99,14 +99,14 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.UnitOfMeasureAndMetadataError: {
       state = {
         ...state,
-        unitOfMeasureAndMetadataError: action.payload
+        unitOfMeasureAndMetadataError: action.payload,
       };
       break;
     }
 
     case UnitsActionTypes.ClearUnits: {
       state = {
-        ...initialStateUnits
+        ...initialStateUnits,
       };
       break;
     }
@@ -114,7 +114,7 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.ClearUnitsError: {
       state = {
         ...state,
-        unitOfMeasureAndMetadataError: undefined
+        unitOfMeasureAndMetadataError: undefined,
       };
       break;
     }
@@ -122,7 +122,7 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.ClearDeletedUnit: {
       state = {
         ...state,
-        deletedUnitId: undefined
+        deletedUnitId: undefined,
       };
       break;
     }
@@ -131,7 +131,7 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       state = {
         ...state,
         created: undefined,
-        createdId: undefined
+        createdId: undefined,
       };
       break;
     }
@@ -139,7 +139,7 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.ClearCreatedUnit: {
       state = {
         ...state,
-        updated: undefined
+        updated: undefined,
       };
       break;
     }
@@ -147,7 +147,7 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.ClearRestoredUnit: {
       state = {
         ...state,
-        restoredUnitId: undefined
+        restoredUnitId: undefined,
       };
       break;
     }

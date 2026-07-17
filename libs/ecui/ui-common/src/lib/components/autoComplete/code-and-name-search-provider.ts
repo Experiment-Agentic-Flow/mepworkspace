@@ -3,7 +3,10 @@ import { NameSearchType } from './name-search-type';
 import { ISearchType, SearchProvider, SuggestionSelection } from './search-provider';
 
 export class CodeAndNameSearchType implements ISearchType {
-  constructor(public readonly namedValue: { code: string, name: string }, public readonly text: string) {
+  constructor(
+    public readonly namedValue: { code: string; name: string },
+    public readonly text: string
+  ) {
     this.namedValue = namedValue;
   }
 
@@ -27,43 +30,42 @@ export class CodeAndNameSearchProvider<T> extends SearchProvider {
     return this.items.length > 0;
   }
 
-  setItems(values: Array<{ code: string, name: string }>) {
+  setItems(values: Array<{ code: string; name: string }>) {
     this.items.clear();
     this.suggestions.clear();
 
     values.sort(FieldUtils.compareCodeAndName);
-    values.forEach(v => {
-      const nst = new CodeAndNameSearchType(v, v.code + " " + v.name);
+    values.forEach((v) => {
+      const nst = new CodeAndNameSearchType(v, v.code + ' ' + v.name);
       this.items.push(nst);
       this.suggestions.push(nst);
     });
   }
 
   findItem(codeOrName: string): CodeAndNameSearchType {
-    return this.items.find(i => i.toString().includes(codeOrName));
+    return this.items.find((i) => i.toString().includes(codeOrName));
   }
 
   matchItem(codeAndName: string): CodeAndNameSearchType {
     // It returns the matched item
-    return this.items.find(i => i.toString() === codeAndName);
+    return this.items.find((i) => i.toString() === codeAndName);
   }
 
   matchItemCode(code: string): CodeAndNameSearchType {
     // It returns the matched item
-    return this.items.find(i => i.namedValue.code === code);
+    return this.items.find((i) => i.namedValue.code === code);
   }
 
   // Reload suggestions for showing them all
   reloadSuggestions(noSortNeeded: boolean = false) {
     this.suggestions.clear();
-    this.items.forEach(item => this.suggestions.push(item));
+    this.items.forEach((item) => this.suggestions.push(item));
     // And there
   }
 
   get canEdit() {
     return true;
   }
-
 
   // getSelectedItem(selected: SuggestionSelection): T {
   //     return (selected.suggestion as NameSearchType<T>).getValue();
@@ -103,7 +105,7 @@ export class CodeAndNameSearchProvider<T> extends SearchProvider {
   }
 
   matchItemText(item: CodeAndNameSearchType, input: string) {
-    if ( ! item) {
+    if (!item) {
       return false;
     }
 

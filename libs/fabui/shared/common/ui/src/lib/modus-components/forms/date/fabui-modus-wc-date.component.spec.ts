@@ -1,5 +1,6 @@
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, Input, Output } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -50,6 +51,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 });
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { FabuiModusWcDate } from './fabui-modus-wc-date.component';
@@ -118,6 +120,7 @@ describe('FabuiModusWcDate', () => {
     component.registerOnChange(onChange);
 
     component.onInputChange(new CustomEvent('inputChange', { detail: '2024-01-01' }));
+    component.onInputBlur();
 
     expect(onChange).toHaveBeenCalledWith('2024-01-01');
   });
@@ -140,6 +143,8 @@ describe('FabuiModusWcDate', () => {
     component.registerOnChange(onChange);
 
     component.onInputChange(new CustomEvent('inputChange', { detail: '2025-12-31' }));
+    expect(component.currentValue).toBe('');
+    component.onInputBlur();
 
     expect(component.currentValue).toBe('2025-12-31');
     expect(onChange).toHaveBeenCalledWith('2025-12-31');
@@ -149,9 +154,8 @@ describe('FabuiModusWcDate', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { value: '2025-03-10' } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { value: '2025-03-10' } } }));
+    component.onInputBlur();
 
     expect(onChange).toHaveBeenCalledWith('2025-03-10');
   });
@@ -167,6 +171,7 @@ describe('FabuiModusWcDate', () => {
     });
 
     component.onInputChange(event);
+    component.onInputBlur();
 
     expect(onChange).toHaveBeenCalledWith('2025-07-04');
   });
@@ -182,6 +187,7 @@ describe('FabuiModusWcDate', () => {
     });
 
     component.onInputChange(event);
+    component.onInputBlur();
 
     // First node has a non-string value (skipped), second has a string
     expect(onChange).toHaveBeenCalledWith('2025-08-20');
@@ -198,6 +204,7 @@ describe('FabuiModusWcDate', () => {
     });
 
     component.onInputChange(event);
+    component.onInputBlur();
 
     expect(onChange).toHaveBeenCalledWith('2025-11-11');
   });
@@ -214,6 +221,7 @@ describe('FabuiModusWcDate', () => {
     });
 
     component.onInputChange(event);
+    component.onInputBlur();
 
     expect(onChange).toHaveBeenCalledWith('2025-09-01');
   });
@@ -227,32 +235,128 @@ describe('FabuiModusWcDate', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
+    component.writeValue('2025-10-10');
+
     const event = new Event('inputChange');
     Object.defineProperty(event, 'composedPath', { configurable: true, value: () => [] });
     Object.defineProperty(event, 'target', { configurable: true, value: null });
 
     component.onInputChange(event);
+    component.onInputBlur();
 
-    expect(onChange).toHaveBeenCalledWith('');
+    expect(onChange).not.toHaveBeenCalled();
+    expect(component.currentValue).toBe('2025-10-10');
   });
 
   // ---------------------------------------------------------------------------
   // valueChange output
   // ---------------------------------------------------------------------------
 
-  it('should emit valueChange with ISO string on input change', () => {
+  it('should emit valueChange with ISO string on blur after input change', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
 
     component.onInputChange(new CustomEvent('inputChange', { detail: '2026-04-27' }));
+    expect(emitSpy).not.toHaveBeenCalled();
+    component.onInputBlur();
 
     expect(emitSpy).toHaveBeenCalledWith('2026-04-27');
   });
 
-  it('should emit valueChange with empty string when detail is empty', () => {
+  it('should not emit onChange before blur for non-empty inputChange values', () => {
+    const onChange = jest.fn();
+    component.registerOnChange(onChange);
+
+    component.onInputChange(new CustomEvent('inputChange', { detail: '2026-04-27' }));
+
+    expect(onChange).not.toHaveBeenCalled();
+
+    component.onInputBlur();
+
+    expect(onChange).toHaveBeenCalledWith('2026-04-27');
+  });
+
+  it('should keep currentValue unchanged while typing partial date before blur', () => {
+    component.writeValue('');
+
+    component.onInputChange(new CustomEvent('inputChange', { detail: '202-04-01' }));
+
+    expect(component.currentValue).toBe('');
+  });
+
+  it('should suppress valueChange when detail is empty from incomplete or invalid typing', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
 
+    component.writeValue('2026-04-27');
+
     component.onInputChange(new CustomEvent('inputChange', { detail: '' }));
+    component.onInputBlur();
+
+    expect(emitSpy).not.toHaveBeenCalled();
+    expect(component.currentValue).toBe('2026-04-27');
+  });
+
+  it('should emit empty string on blur when input was explicitly cleared', () => {
+    const emitSpy = jest.spyOn(component.valueChange, 'emit');
+    const onChange = jest.fn();
+    component.registerOnChange(onChange);
+
+    component.writeValue('2026-04-27');
+
+    component.onInputChange(
+      new CustomEvent('inputChange', {
+        detail: { inputType: 'deleteContentBackward', target: { value: '' } },
+      })
+    );
+    component.onInputBlur();
 
     expect(emitSpy).toHaveBeenCalledWith('');
+    expect(onChange).toHaveBeenCalledWith('');
+    expect(component.currentValue).toBe('');
+  });
+
+  // ---------------------------------------------------------------------------
+  // format input fallback / locale behavior
+  // ---------------------------------------------------------------------------
+
+  it('should pass explicit format input through to modus-wc-date regardless of navigator.language', () => {
+    const languageSpy = jest.spyOn(window.navigator, 'language', 'get').mockReturnValue('en-GB');
+
+    fixture.componentRef.setInput('format', 'yyyy-mm-dd');
+    fixture.detectChanges();
+
+    const modusDate = fixture.debugElement.query(By.css('modus-wc-date')).componentInstance as {
+      format?: string;
+    };
+
+    expect(modusDate.format).toBe('yyyy-mm-dd');
+    languageSpy.mockRestore();
+  });
+
+  it('should default to mm/dd/yyyy when format is undefined and navigator.language is en-US', () => {
+    const languageSpy = jest.spyOn(window.navigator, 'language', 'get').mockReturnValue('en-US');
+
+    fixture.componentRef.setInput('format', undefined);
+    fixture.detectChanges();
+
+    const modusDate = fixture.debugElement.query(By.css('modus-wc-date')).componentInstance as {
+      format?: string;
+    };
+
+    expect(modusDate.format).toBe('mm/dd/yyyy');
+    languageSpy.mockRestore();
+  });
+
+  it('should default to dd/mm/yyyy when format is undefined and navigator.language is not en-US', () => {
+    const languageSpy = jest.spyOn(window.navigator, 'language', 'get').mockReturnValue('en-GB');
+
+    fixture.componentRef.setInput('format', undefined);
+    fixture.detectChanges();
+
+    const modusDate = fixture.debugElement.query(By.css('modus-wc-date')).componentInstance as {
+      format?: string;
+    };
+
+    expect(modusDate.format).toBe('dd/mm/yyyy');
+    languageSpy.mockRestore();
   });
 });

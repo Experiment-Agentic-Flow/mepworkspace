@@ -5,10 +5,9 @@ import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.confi
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CrewService {
-
   private requestOptions = { headers: {} };
   private baseUrl: string;
 
@@ -28,17 +27,14 @@ export class CrewService {
   }
 
   createCrew(crew: LabEqCrewDto): Observable<LabEqCrewDto> {
-    return this.httpClient
-      .post<LabEqCrewDto>(this.baseUrl, crew, this.requestOptions);
+    return this.httpClient.post<LabEqCrewDto>(this.baseUrl, crew, this.requestOptions);
   }
 
   updateCrew<LabEqCrewDto>(crew: LabEqCrewDto): Observable<LabEqCrewDto> {
-    return this.httpClient
-      .put<LabEqCrewDto>(this.baseUrl, crew);
+    return this.httpClient.put<LabEqCrewDto>(this.baseUrl, crew);
   }
 
   deleteCrewByID(crewId: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.baseUrl + '/' + crewId, this.requestOptions);
   }
-
 }

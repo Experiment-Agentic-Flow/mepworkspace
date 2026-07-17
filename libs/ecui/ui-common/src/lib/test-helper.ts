@@ -1,4 +1,4 @@
-import { DebugElement, DebugNode } from "@angular/core";
+import { DebugElement, DebugNode } from '@angular/core';
 
 export class TestHelper {
   constructor(private readonly debugElement: DebugElement) {}
@@ -37,9 +37,9 @@ export class TestHelper {
   // return an array of ids that DON'T exist, so you expect(testhelper.mustHaveIds(idsarray)).toEqual([])) and you'll get good error message from jest/jasmine
   mustHaveIds(ids: string[]): string[] {
     const result: string[] = [];
-    ids.forEach(id => {
-      const res = TestHelper.findElement(this.debugElement, nl => nl.id === id) as HTMLElement;
-      if (! res || res.hidden) {
+    ids.forEach((id) => {
+      const res = TestHelper.findElement(this.debugElement, (nl) => nl.id === id) as HTMLElement;
+      if (!res || res.hidden) {
         result.push(id);
       }
     });
@@ -50,8 +50,8 @@ export class TestHelper {
   // return an array of ids that DO exist, so you expect(testhelper.cantHaveIds(idsarray)).toEqual([])) and you'll get good error message from jest/jasmine
   cantHaveIds(ids: string[]): string[] {
     const result: string[] = [];
-    ids.forEach(id => {
-      const res = TestHelper.findElement(this.debugElement, nl => nl.id === id) as HTMLElement;
+    ids.forEach((id) => {
+      const res = TestHelper.findElement(this.debugElement, (nl) => nl.id === id) as HTMLElement;
       if (res) {
         result.push(id);
       }
@@ -61,28 +61,33 @@ export class TestHelper {
   }
 
   getElementById(id: string) {
-    return TestHelper.findElement(this.debugElement, nl => nl.id === id) as HTMLElement;
+    return TestHelper.findElement(this.debugElement, (nl) => nl.id === id) as HTMLElement;
   }
 
   getById<T extends HTMLElement>(id: string) {
-    return TestHelper.findElement(this.debugElement, nl => nl.id === id) as T;
+    return TestHelper.findElement(this.debugElement, (nl) => nl.id === id) as T;
   }
 
   getByClassName<T extends HTMLElement>(clsName: string) {
     // Angular may put in extra in class name
-    return TestHelper.findElement(this.debugElement, nl =>
+    return TestHelper.findElement(this.debugElement, (nl) =>
       nl.className ? nl.className.indexOf(clsName) > -1 : false
     ) as T;
   }
 }
 
-export function createKeyboardEvent(key: string, ctrlKey: boolean = false, shiftKey: boolean = false, altKey: boolean = false) {
+export function createKeyboardEvent(
+  key: string,
+  ctrlKey: boolean = false,
+  shiftKey: boolean = false,
+  altKey: boolean = false
+) {
   return {
     key: key,
     ctrlKey: ctrlKey,
     shiftKey: shiftKey,
     altKey: altKey,
     preventDefault: () => {},
-    stopPropagation: () => {}
+    stopPropagation: () => {},
   } as KeyboardEvent;
 }

@@ -26,11 +26,15 @@ export class ViewerShortcutsOverlayComponent implements OnDestroy {
 
   readonly isCompact = input<boolean>(false);
   readonly showAutoSelectionShortcuts = input<boolean>(true);
+  /**
+   * Connected-element shortcuts (Tab grow, Shift+Click path) are dormant until
+   * the host-owned connectivity redesign (FAB-563 decision D8); hidden by
+   * default so the panel only advertises working shortcuts.
+   */
+  readonly showConnectedSelectionShortcuts = input<boolean>(false);
 
   readonly isOpen = signal(false);
-  readonly modifierKey = computed(() =>
-    navigator.platform?.toUpperCase().includes('MAC') ? '\u2318' : 'Ctrl'
-  );
+  readonly modifierKey = computed(() => (navigator.platform?.toUpperCase().includes('MAC') ? '\u2318' : 'Ctrl'));
 
   readonly bboxDimensionLabel = computed(() => {
     const box = this.overlayState.previewBoundingBox();

@@ -183,7 +183,7 @@ describe('state-storing-helpers', () => {
       expect(result).toBeUndefined();
     });
 
-     it('should return undefined if userSettings returns null and columns not specified', () => {
+    it('should return undefined if userSettings returns null and columns not specified', () => {
       mockUserSettingsApi.userSettings.mockReturnValue(null as any);
 
       const customLoad = createCustomLoad(options);
@@ -235,12 +235,7 @@ describe('state-storing-helpers', () => {
 
     it('should handle columns with sub-columns and return undefined if count does not match', () => {
       const savedState = {
-        columns: [
-          { dataField: 'name' },
-          { dataField: 'address' },
-          { dataField: 'street' },
-          { dataField: 'city' },
-        ],
+        columns: [{ dataField: 'name' }, { dataField: 'address' }, { dataField: 'street' }, { dataField: 'city' }],
       };
       mockUserSettingsApi.userSettings.mockReturnValue({ testGrid: savedState } as any);
 
@@ -259,12 +254,7 @@ describe('state-storing-helpers', () => {
 
     it('should handle columns with sub-columns and return state if count matches', () => {
       const savedState = {
-        columns: [
-          { dataField: 'name' },
-          { dataField: 'address' },
-          { dataField: 'street' },
-          { dataField: 'city' },
-        ],
+        columns: [{ dataField: 'name' }, { dataField: 'address' }, { dataField: 'street' }, { dataField: 'city' }],
       };
       mockUserSettingsApi.userSettings.mockReturnValue({ testGrid: savedState } as any);
 
@@ -551,11 +541,17 @@ describe('state-storing-helpers', () => {
           'testGridLocal',
           JSON.stringify({
             columns: [
-              { dataField: 'name', visibleIndex: 0, filterValue: 'foo', filterValues: ['a'], selectedFilterOperation: 'contains' },
+              {
+                dataField: 'name',
+                visibleIndex: 0,
+                filterValue: 'foo',
+                filterValues: ['a'],
+                selectedFilterOperation: 'contains',
+              },
             ],
             filterValues: [['name', '=', 'x']],
             filterPanel: { filterEnabled: true },
-          }),
+          })
         );
         const result = createLocalStorageLoad(options)();
         expect(result.filterValues).toBeUndefined();
@@ -575,7 +571,7 @@ describe('state-storing-helpers', () => {
             columns: [{ dataField: 'name', filterValue: 'foo' }],
             filterValues: [['name', '=', 'foo']],
             filterPanel: { filterEnabled: true },
-          }),
+          })
         );
         const result = createLocalStorageLoad(options)();
         expect(result.filterValues).toBeDefined();

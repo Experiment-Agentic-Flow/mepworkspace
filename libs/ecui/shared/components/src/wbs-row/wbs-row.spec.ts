@@ -19,7 +19,7 @@ describe('WbsRowComponent', () => {
   const itemServiceStub = <any>{
     update(id, patch) {
       return of([]);
-    }
+    },
   };
 
   const assembliesFacadeStub = <any>{
@@ -31,14 +31,14 @@ describe('WbsRowComponent', () => {
     },
 
     get updateAssemblyError$() {
-      return of("")
+      return of('');
     },
   };
 
   let comp: WbsRowComponent;
   let fixture: ComponentFixture<WbsRowComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [WbsRowComponent],
       imports: [
@@ -50,15 +50,15 @@ describe('WbsRowComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => itemServiceStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -75,7 +75,7 @@ describe('WbsRowComponent', () => {
     wt0.name = 'csi';
     wt0.wbsItems = [];
     // Defined in WbsType of estimates
-    wt0['unassignedWbsItem'] = {id: '1', wbsType: wt0}
+    wt0['unassignedWbsItem'] = { id: '1', wbsType: wt0 };
 
     //comp.wbsType = wt0;
 
@@ -86,7 +86,7 @@ describe('WbsRowComponent', () => {
     wt1.parentWbsType = wt0;
     //wt1.parentId = wt0.id;
     wt1.wbsItems = [];
-    wt1['unassignedWbsItem'] = {id: '2', wbsType: wt1}
+    wt1['unassignedWbsItem'] = { id: '2', wbsType: wt1 };
 
     const wt2 = new WbsType();
     wt2.id = '3';
@@ -95,7 +95,7 @@ describe('WbsRowComponent', () => {
     wt2.parentWbsType = wt1;
     //wt2.parentId = wt1.id;
     wt2.wbsItems = [];
-    wt2['unassignedWbsItem'] = {id: '2', wbsType: wt2}
+    wt2['unassignedWbsItem'] = { id: '2', wbsType: wt2 };
 
     const wt3 = new WbsType();
     wt3.id = '4';
@@ -104,9 +104,17 @@ describe('WbsRowComponent', () => {
     wt3.parentWbsType = wt2;
     //wt3.parentId = wt2.id;
     wt3.wbsItems = [];
-    wt3['unassignedWbsItem'] = {id: '3', wbsType: wt3}
+    wt3['unassignedWbsItem'] = { id: '3', wbsType: wt3 };
 
-    const wt4 = { id: '5', code: 'min', name: 'min', parent: wt3, parentId: wt3.id, wbsItems: [], unassignedWbsItem: wt2 };
+    const wt4 = {
+      id: '5',
+      code: 'min',
+      name: 'min',
+      parent: wt3,
+      parentId: wt3.id,
+      wbsItems: [],
+      unassignedWbsItem: wt2,
+    };
 
     //wbshierarchy - redundant and circular, but client side requires it
     const wbsHierarchy = new WbsHierarchy();
@@ -307,7 +315,8 @@ describe('WbsRowComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(comp).toBeTruthy();
     });
   });
@@ -323,11 +332,20 @@ describe('WbsRowComponent', () => {
 
       const snackbarService = TestBed.inject(SnackbarService);
       const snackbarSpy = jest.spyOn(snackbarService, 'show');
-      const spy = jest.spyOn(TestBed.inject(AssembliesFacade), 'updateAssemblyError$', 'get').mockReturnValue(of(new Error('Error')));
+      const spy = jest
+        .spyOn(TestBed.inject(AssembliesFacade), 'updateAssemblyError$', 'get')
+        .mockReturnValue(of(new Error('Error')));
       comp.ngOnInit();
       fixture.detectChanges();
       expect(spy).toHaveBeenCalled();
-      expect(snackbarSpy).toHaveBeenCalledWith('wbs-row', SnackbarEntryMessageType.Error, expect.any(String), expect.anything(), expect.any(Function), undefined);
+      expect(snackbarSpy).toHaveBeenCalledWith(
+        'wbs-row',
+        SnackbarEntryMessageType.Error,
+        expect.any(String),
+        expect.anything(),
+        expect.any(Function),
+        undefined
+      );
     });
   });
 
@@ -414,7 +432,8 @@ describe('WbsRowComponent', () => {
       expect(wbs && wbs.code === '222').toBe(true);
     });
 
-    it('else of should select a choice from the dropdown', () => { // COVERAGE_ONLY
+    it('else of should select a choice from the dropdown', () => {
+      // COVERAGE_ONLY
       comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
       comp.updateToService = false;
       comp.updateToAssemblyService = true;
@@ -515,7 +534,11 @@ describe('WbsRowComponent', () => {
       fixture.detectChanges();
       expect(helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`])).toEqual([]);
 
-      const event = { key: KeyboardEventKey.Escape, target:document.getElementById(`wbs2`) as EventTarget, preventDefault: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Escape,
+        target: document.getElementById(`wbs2`) as EventTarget,
+        preventDefault: () => {},
+      } as KeyboardEvent;
       comp.isItemExplorer = true;
       comp.escKeyPressed = true;
       comp.onkeydown(event);
@@ -523,8 +546,11 @@ describe('WbsRowComponent', () => {
       expect(comp.droplists[1]).toEqual(null);
       expect(comp.isTypeSelected).toBeTruthy();
 
-      const spy = jest.spyOn(comp,'initDropDown');
-      comp.onkeydown({ key: KeyboardEventKey.Enter, target:document.getElementById(`wbs2`) as EventTarget } as KeyboardEvent);
+      const spy = jest.spyOn(comp, 'initDropDown');
+      comp.onkeydown({
+        key: KeyboardEventKey.Enter,
+        target: document.getElementById(`wbs2`) as EventTarget,
+      } as KeyboardEvent);
       expect(spy).toHaveBeenCalled();
 
       const wt0 = new WbsType();
@@ -532,7 +558,7 @@ describe('WbsRowComponent', () => {
       wt0.code = 'csi';
       wt0.name = 'csi';
       wt0.wbsItems = [];
-      wt0['unassignedWbsItem'] = {id: '1', wbsType: wt0}
+      wt0['unassignedWbsItem'] = { id: '1', wbsType: wt0 };
 
       const wt1 = new WbsType();
       wt1.id = '2';
@@ -541,7 +567,7 @@ describe('WbsRowComponent', () => {
       wt1.parentWbsType = wt0;
       //wt1.parentId = wt0.id;
       wt1.wbsItems = [];
-      wt1['unassignedWbsItem'] = {id: '2', wbsType: wt1}
+      wt1['unassignedWbsItem'] = { id: '2', wbsType: wt1 };
 
       const wt2 = new WbsType();
       wt2.id = '3';
@@ -550,7 +576,7 @@ describe('WbsRowComponent', () => {
       wt2.parentWbsType = wt1;
       //wt2.parentId = wt1.id;
       wt2.wbsItems = [];
-      wt2['unassignedWbsItem'] = {id: '2', wbsType: wt2}
+      wt2['unassignedWbsItem'] = { id: '2', wbsType: wt2 };
 
       const wt3 = new WbsType();
       wt3.id = '4';
@@ -559,7 +585,7 @@ describe('WbsRowComponent', () => {
       wt3.parentWbsType = wt2;
       //wt3.parentId = wt2.id;
       wt3.wbsItems = [];
-      wt3['unassignedWbsItem'] = {id: '3', wbsType: wt3}
+      wt3['unassignedWbsItem'] = { id: '3', wbsType: wt3 };
 
       const wbs1 = new WbsItem();
       wbs1.id = '1';
@@ -634,13 +660,27 @@ describe('WbsRowComponent', () => {
       const snackbarService = TestBed.inject(SnackbarService);
       const spy = jest.spyOn(snackbarService, 'show');
       comp.showSnackbarError('Hi', null);
-      expect(spy).toHaveBeenCalledWith('wbs-row', SnackbarEntryMessageType.Error, 'Hi', null, expect.any(Function), undefined);
+      expect(spy).toHaveBeenCalledWith(
+        'wbs-row',
+        SnackbarEntryMessageType.Error,
+        'Hi',
+        null,
+        expect.any(Function),
+        undefined
+      );
 
       const action = () => {
         return true;
       };
       comp.showSnackbarError('Hi', null, action, 'data');
-      expect(spy).toHaveBeenCalledWith('wbs-row', SnackbarEntryMessageType.Error, 'Hi', null, expect.any(Function), 'data');
+      expect(spy).toHaveBeenCalledWith(
+        'wbs-row',
+        SnackbarEntryMessageType.Error,
+        'Hi',
+        null,
+        expect.any(Function),
+        'data'
+      );
     });
   });
 
@@ -707,7 +747,7 @@ describe('WbsRowComponent', () => {
       comp.expandOrCollapse({ stopPropagation: () => {} } as MouseEvent, '2');
 
       comp.collapseLists = undefined;
-      const spy = jest.spyOn(comp,'initDropDown');
+      const spy = jest.spyOn(comp, 'initDropDown');
       comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
       comp.expandOrCollapse({ stopPropagation: () => {} } as MouseEvent, '2');
       expect(spy).toHaveBeenCalled();

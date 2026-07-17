@@ -2,13 +2,13 @@
 
 export class EstimateInfoSectionJobEstimate {
   jobSize = 0;
-  jobUnit = "";
-  jobCode = "";
-  jobDuration = "";
-  estimatorName = "";
-  estimateType = "";
-  estimateStatus = "";
-  bidStatus = "";
+  jobUnit = '';
+  jobCode = '';
+  jobDuration = '';
+  estimatorName = '';
+  estimateType = '';
+  estimateStatus = '';
+  bidStatus = '';
   startDate: Date;
   bidDueDate: Date;
 }

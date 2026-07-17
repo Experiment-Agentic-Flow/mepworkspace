@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
   name: 'withoutFileExtension',
-  standalone: true
+  standalone: true,
 })
 export class WithoutFileExtensionPipe implements PipeTransform {
   transform(value: string): string {

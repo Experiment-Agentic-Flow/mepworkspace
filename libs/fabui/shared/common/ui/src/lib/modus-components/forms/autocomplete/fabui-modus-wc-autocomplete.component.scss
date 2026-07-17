@@ -20,4 +20,40 @@
       color: var(--fab-color-text-inverse) !important;
     }
   }
+
+  .autocomplete-create-section {
+    .autocomplete-create-divider {
+      height: 1px;
+      margin: 0.25rem 0;
+      background-color: var(--fab-color-border-default);
+    }
+  }
+
+  .autocomplete-create-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    color: var(--modus-wc-color-trimble-blue, #0063a3);
+    transition: background-color 0.15s ease;
+
+    modus-wc-icon {
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+      flex-shrink: 0;
+    }
+
+    strong {
+      font-weight: 600;
+    }
+
+    &:hover {
+      background-color: var(--fab-color-interactive-hover) !important;
+      color: var(--fab-color-text-inverse) !important;
+
+      modus-wc-icon {
+        color: var(--fab-color-text-inverse) !important;
+      }
+    }
+  }
 }

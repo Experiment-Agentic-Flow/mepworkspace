@@ -108,7 +108,6 @@ export class AssembliesTabComponent implements OnInit {
   readonly cancelRequested = output<void>();
   readonly assemblyClicked = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
-  readonly showAllRequested = output<void>();
   readonly deleteRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();
 
@@ -189,7 +188,7 @@ export class AssembliesTabComponent implements OnInit {
           void this.onCancelCreate();
         }
       },
-      { allowSignalWrites: true },
+      { allowSignalWrites: true }
     );
 
     // React to external creation-mode exits (e.g. breadcrumb Close button).
@@ -367,11 +366,7 @@ export class AssembliesTabComponent implements OnInit {
     this.viewerStateMachine.exitAssemblyCreation();
     this.viewerStateMachine.setAssignedElementIds(new Set());
 
-    void this.viewerStateMachine.applyVisualRules(
-      this.viewerIntegration,
-      this.allAssemblies(),
-      this.allWorkPackages()
-    );
+    void this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.allWorkPackages());
 
     // US-10.8: restore selection from before edit
     if (restoreSelection !== null) {
@@ -493,9 +488,7 @@ export class AssembliesTabComponent implements OnInit {
   }
 
   onShowAllAssemblies(): void {
-    this.assemblyFacade.showAllAssemblies();
     this.viewerIntegration.showAllElements();
-    this.showAllRequested.emit();
   }
 
   onColorizeAllAssemblies(): void {

@@ -25,8 +25,17 @@ export abstract class DrawingCompareApi {
   readonly isAlignmentInProgress: Signal<boolean>;
 
   /**
+   * The value indicating if drawing compare side panel is visible or not.
+   */
+  readonly drawingComparePanelVisible: Signal<boolean>;
+
+  /**
    * Set the drawing compare side panel.
    */
   abstract setDrawingCompareMode(value: boolean): void;
+
+  abstract showDrawingCompareSidePanel(): void;
+
+  abstract hideDrawingCompareSidePanel(): void;
 
 }

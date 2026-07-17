@@ -6,14 +6,17 @@ import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.confi
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with LabEqTradeServiceStub (in this file, after this class)
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LabEqTradeService {
   LabEqTradess: Array<LabEqTradeDto> = [];
   private requestOptions = { headers: {} };
   private baseUrl: string;
 
-  constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) {
+  constructor(
+    private httpClient: HttpClient,
+    private config: LaborEquipDatabasesConfig
+  ) {
     this.baseUrl = this.config.laborEquipDatabasesURI + '/trade';
   }
 
@@ -30,8 +33,7 @@ export class LabEqTradeService {
   }
 
   updateTrade<LabEqTradeDto>(trade: LabEqTradeDto): Observable<LabEqTradeDto> {
-    return this.httpClient
-      .put<LabEqTradeDto>(this.baseUrl, trade);
+    return this.httpClient.put<LabEqTradeDto>(this.baseUrl, trade);
   }
 
   deleteTrade(tradeId: string): Observable<boolean> {

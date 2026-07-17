@@ -39,11 +39,14 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
   let event: any;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     annotationSaveProcessor = MockService(AnnotationSaveProcessor);
     spyOnAllFunctions(annotationSaveProcessor);
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    decoration.showPointText = 'always';
     (decoration.attach as any) = jest.fn().mockImplementation((objToDecorate) => {
       objToDecorate.decorations = [];
     });
@@ -269,9 +272,34 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       );
       expect(decorationAttachArgs[2]).toEqual(true);
 
+      expect(addedCircle.updateDecorations).toHaveBeenCalledWith(false);
       expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
 
       expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledOnce();
+    });
+
+    it('should attach pointText decoration with persist false when showPointText is "whenSelected"', () => {
+      decoration.showPointText = 'whenSelected';
+
+      tool.onMouseUp({ e: event });
+
+      const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0] as any;
+      expect(decoration.attach).toHaveBeenCalledWith(
+        addedCircle,
+        expect.objectContaining({ specialType: 'textDecoration', text: 'sample test', position: 'top-right' }),
+        false
+      );
+      expect(addedCircle.updateDecorations).toHaveBeenCalledWith(false);
+      expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+    });
+
+    it('should not attach pointText decoration when showPointText is "never"', () => {
+      decoration.showPointText = 'never';
+
+      tool.onMouseUp({ e: event });
+
+      expect(Decoration.drawText).not.toHaveBeenCalled();
+      expect(decoration.attach).not.toHaveBeenCalled();
     });
 
     it('should not add pointText to build circles', () => {

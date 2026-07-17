@@ -1,22 +1,20 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core"
-import { BsBaseModal } from "../bs-base-modal";
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { BsBaseModal } from '../bs-base-modal';
 import { KeyboardEventKey } from '../../common/keyboard';
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { NgClass } from "@angular/common";
-import { FormsModule } from "@angular/forms";
-import { TextInputErrorComponent } from "../../textinput/text-input-error/textinput-error.component";
-import { PlusMinusTextInputComponent } from "../../plus-minus-textinput/plus-minus-textinput.component";
-import { PrimaryButtonComponent } from "../../buttons/primary-button/primary-button.component";
-import { ConfirmModalData } from "./confirm-modal-data";
-import { NumberConfig } from "./number-config";
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { NgClass } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
+import { PlusMinusTextInputComponent } from '../../plus-minus-textinput/plus-minus-textinput.component';
+import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
+import { ConfirmModalData } from './confirm-modal-data';
+import { NumberConfig } from './number-config';
 
 @Component({
-  selector: "bs-confirm-modal",
-  templateUrl: "./bs-confirm-modal.component.html",
-  styleUrls: [
-    "./../bs-modal.css"
-  ],
-  imports: [NgClass, FormsModule, TextInputErrorComponent, PlusMinusTextInputComponent, PrimaryButtonComponent]
+  selector: 'bs-confirm-modal',
+  templateUrl: './bs-confirm-modal.component.html',
+  styleUrls: ['./../bs-modal.css'],
+  imports: [NgClass, FormsModule, TextInputErrorComponent, PlusMinusTextInputComponent, PrimaryButtonComponent],
 })
 export class BsConfirmModalComponent extends BsBaseModal {
   validatorKey: (logic: any) => boolean;
@@ -28,13 +26,13 @@ export class BsConfirmModalComponent extends BsBaseModal {
   @Input() isInputLabel = false;
 
   inputLabel: string;
-  confirmText = "";
+  confirmText = '';
 
-  @Input() inputType = "text";
+  @Input() inputType = 'text';
   @Input() numberConfig: NumberConfig; // For number input only
 
   // May factor out these into text config
-  private _value = "";
+  private _value = '';
   get value() {
     return this._value;
   }
@@ -62,7 +60,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
   @Output() cancelClicked = new EventEmitter<any>();
 
   // Error message
-  errorCode = "";
+  errorCode = '';
   errorArgs: object | string[];
   get hasError() {
     return this.errorCode.length > 0;
@@ -74,12 +72,14 @@ export class BsConfirmModalComponent extends BsBaseModal {
 
   get okDisabled() {
     if (this.isInputLabel) {
-      if (this.inputType === "text") {
-        return this.validatorKey ? (this.hasError || !this.hasValue) : false;
+      if (this.inputType === 'text') {
+        return this.validatorKey ? this.hasError || !this.hasValue : false;
       }
     } else {
-      if (this.inputType === "text") {
-        return this.validatorKey ? (this.hasError || !this.hasValue) : ! FieldUtils.sameLocaleLowerCase(this.value.trim(), this.confirmText);
+      if (this.inputType === 'text') {
+        return this.validatorKey
+          ? this.hasError || !this.hasValue
+          : !FieldUtils.sameLocaleLowerCase(this.value.trim(), this.confirmText);
       } else {
         return this.numberConfig ? this.numberConfig.okDisabled : true;
       }
@@ -88,11 +88,11 @@ export class BsConfirmModalComponent extends BsBaseModal {
 
   get borderBottom() {
     if (this.hasError) {
-      return "2px solid #E72B2D";
+      return '2px solid #E72B2D';
     } else if (this.focused) {
-      return "2px solid #009AD9";
+      return '2px solid #009AD9';
     } else {
-      return "2px solid #DCDCDD";
+      return '2px solid #DCDCDD';
     }
   }
 
@@ -103,12 +103,12 @@ export class BsConfirmModalComponent extends BsBaseModal {
     this.inputLabel = data.inputLabel;
     this.validatorKey = data.validatorKey;
     this.validatorBlur = data.validatorBlur;
-    this.inputLength = data.inputLength
+    this.inputLength = data.inputLength;
     this.cancelText = data.cancelText;
 
     this.errorCode = '';
     this.focused = false;
-    this._value = "";
+    this._value = '';
     this._hasChanges = false;
   }
 
@@ -117,7 +117,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
     if (this.showInput) {
       const input = document.getElementById(`logic-${this.id}`) as HTMLInputElement;
       if (input) {
-        input.focus()
+        input.focus();
       }
     }
   }
@@ -132,7 +132,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
   }
   get trimmedValue(): string {
     if (this.hasValue) {
-      return this.value.trim().replace(/ +/g, " ");
+      return this.value.trim().replace(/ +/g, ' ');
     }
     return '';
   }
@@ -161,4 +161,3 @@ export class BsConfirmModalComponent extends BsBaseModal {
     }
   }
 }
-

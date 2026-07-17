@@ -3,11 +3,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DebugToolsPanelComponent } from './debug-tools-panel.component';
 
@@ -17,8 +18,11 @@ describe('DebugToolsPanelComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let estimatesApi: EstimatesApi;
   let stateService: StateService;
+  let selectedDrawing$: Subject<Drawing>;
 
   beforeEach(async () => {
+    selectedDrawing$ = new Subject<Drawing>();
+
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationGroups$: EMPTY,
       annotationGroupType$: EMPTY,
@@ -37,7 +41,7 @@ describe('DebugToolsPanelComponent', () => {
     });
 
     stateService = MockService(StateService, {
-      selectedDrawing$: EMPTY,
+      selectedDrawing$: selectedDrawing$.asObservable(),
       isCurrentDrawingScaleIsometric$: EMPTY,
       featureShowSourceName$: EMPTY,
       selectedEstimateId$: EMPTY,
@@ -70,8 +74,8 @@ describe('DebugToolsPanelComponent', () => {
     }).compileComponents();
 
     // reset created component so that the one from a previous test is not used accidentally
-    component = undefined;
-    fixture = undefined;
+    component = undefined!;
+    fixture = undefined!;
   });
 
   function createComponent() {
@@ -93,6 +97,67 @@ describe('DebugToolsPanelComponent', () => {
       component.ngOnDestroy();
 
       expect(component.unsubscribe.next).toHaveBeenCalled();
+    });
+  });
+
+  describe('classification', () => {
+    const mockDrawingWithClassification: Partial<Drawing> = {
+      id: 'drawing-1',
+      discipline: 'Mechanical',
+      subcategories: ['HVAC'],
+      documentTypes: ['Floor Plan'],
+    };
+    const expectedClassification = {
+      discipline: 'Mechanical',
+      subcategories: ['HVAC'],
+      documentTypes: ['Floor Plan'],
+    };
+
+    it('should set classification from drawing when drawing has classification fields', () => {
+      createComponent();
+
+      selectedDrawing$.next(mockDrawingWithClassification as Drawing);
+
+      expect(component.classification).toEqual(expectedClassification);
+    });
+
+    it('should set classification to an object with undefined fields when drawing has no classification fields', () => {
+      createComponent();
+      selectedDrawing$.next(mockDrawingWithClassification as Drawing);
+
+      selectedDrawing$.next({ id: 'drawing-2' } as Drawing);
+
+      expect(component.classification).toEqual({
+        discipline: undefined,
+        subcategories: undefined,
+        documentTypes: undefined,
+      });
+    });
+
+    it('should set classification to null when drawing is null', () => {
+      createComponent();
+      selectedDrawing$.next(mockDrawingWithClassification as Drawing);
+
+      selectedDrawing$.next(null as unknown as Drawing);
+
+      expect(component.classification).toBeNull();
+    });
+
+    it('should set drawingId from the emitted drawing', () => {
+      createComponent();
+
+      selectedDrawing$.next(mockDrawingWithClassification as Drawing);
+
+      expect(component.drawingId).toBe('drawing-1');
+    });
+
+    it('should not update classification after ngOnDestroy unsubscribes', () => {
+      createComponent();
+      component.ngOnDestroy();
+
+      selectedDrawing$.next(mockDrawingWithClassification as Drawing);
+
+      expect(component.classification).toBeNull();
     });
   });
 });

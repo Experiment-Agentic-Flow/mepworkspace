@@ -4,6 +4,6 @@ export class ModifyCellsConfirmResult {
   constructor(
     public operation: ModifyCellsOperation,
     public operationValue: number | string,
-    public skipEmptyCells: boolean) {
-  }
+    public skipEmptyCells: boolean
+  ) {}
 }
