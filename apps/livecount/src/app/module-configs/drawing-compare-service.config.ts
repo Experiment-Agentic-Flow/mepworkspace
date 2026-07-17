@@ -3,4 +3,4 @@ import { DrawingCompareServiceConfig } from '@hcworkspace/shared/estimating/draw
 
 export const drawingCompareServiceConfig: DrawingCompareServiceConfig = {
   drawingCompareSettings: environment.drawingCompareSettings,
-}
+};
