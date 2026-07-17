@@ -1,4 +1,4 @@
-import { PropertyType } from "@hcworkspace/livecount/models/model";
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 export interface PropertyDetail {
   quantityTakeoffId?: string;

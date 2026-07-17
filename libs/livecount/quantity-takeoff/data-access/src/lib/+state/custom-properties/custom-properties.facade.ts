@@ -13,10 +13,18 @@ export class CustomPropertiesFacade {
   readonly customProperties = this.store.selectSignal(CustomPropertiesSelectors.getCustomProperties);
   readonly isStorageCreated = this.store.selectSignal(CustomPropertiesSelectors.getIsStorageCreated);
 
-  readonly loadCustomPropertiesSuccess$ = this.actions$.pipe(ofType(CustomPropertiesActions.loadCustomPropertiesSuccess));
-  readonly loadCustomPropertiesFailure$ = this.actions$.pipe(ofType(CustomPropertiesActions.loadCustomPropertiesFailure));
-  readonly saveCustomPropertiesSuccess$ = this.actions$.pipe(ofType(CustomPropertiesActions.saveCustomPropertiesSuccess));
-  readonly saveCustomPropertiesFailure$ = this.actions$.pipe(ofType(CustomPropertiesActions.saveCustomPropertiesFailure));
+  readonly loadCustomPropertiesSuccess$ = this.actions$.pipe(
+    ofType(CustomPropertiesActions.loadCustomPropertiesSuccess)
+  );
+  readonly loadCustomPropertiesFailure$ = this.actions$.pipe(
+    ofType(CustomPropertiesActions.loadCustomPropertiesFailure)
+  );
+  readonly saveCustomPropertiesSuccess$ = this.actions$.pipe(
+    ofType(CustomPropertiesActions.saveCustomPropertiesSuccess)
+  );
+  readonly saveCustomPropertiesFailure$ = this.actions$.pipe(
+    ofType(CustomPropertiesActions.saveCustomPropertiesFailure)
+  );
 
   loadCustomProperties() {
     this.store.dispatch(CustomPropertiesActions.loadCustomProperties());

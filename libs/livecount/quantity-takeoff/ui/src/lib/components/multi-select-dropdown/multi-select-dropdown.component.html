@@ -1,24 +1,35 @@
 <div id="multiSelectDropdownContainer" *transloco="let t; read: 'quantityTakeoffUi.filterDropdown'">
-
-  <dx-button class="dropdown-button" 
-    [text]="t(filterCategory)  + ' (' + selectedItemsCount + ')'" 
-    [hint]="t(filterCategory)  + ' (' + selectedItemsCount + ')'"
-    stylingMode="outlined" icon="chevrondown"
-    rtlEnabled="true" (onClick)="onToggleDropdown()">
+  <dx-button
+    class="dropdown-button"
+    [text]="t(filterCategory) + ' (' + selectedItemsCount + ')'"
+    [hint]="t(filterCategory) + ' (' + selectedItemsCount + ')'"
+    stylingMode="outlined"
+    icon="chevrondown"
+    rtlEnabled="true"
+    (onClick)="onToggleDropdown()"
+  >
   </dx-button>
   <div class="dropdown-content" [class.dropdown-open]="dropdownOpen">
     <div id="dropdown-items">
       <dx-scroll-view>
         <label class="dropdown-checkbox-label select-all">
-          <input class="dropdown-checkbox" type="checkbox" [checked]="allSelected"
-            (change)="onSelectAllToggled($event)" />
+          <input
+            class="dropdown-checkbox"
+            type="checkbox"
+            [checked]="allSelected"
+            (change)="onSelectAllToggled($event)"
+          />
           <span class="dropdown-label-text">{{ t('selectAll') }}</span>
         </label>
         @for (field of dataSource; track field.id) {
           <div id="add-takeoff-quantity">
             <label class="dropdown-checkbox-label">
-              <input class="dropdown-checkbox" type="checkbox" [checked]="field.selected"
-                (change)="onChange(field, $event)" />
+              <input
+                class="dropdown-checkbox"
+                type="checkbox"
+                [checked]="field.selected"
+                (change)="onChange(field, $event)"
+              />
               <span class="dropdown-label-text" [title]="field.name">{{ field.name }}</span>
             </label>
           </div>
@@ -29,9 +40,15 @@
       <modus-button color="secondary" button-style="outline" size="small" (buttonClick)="onCancelSelection()">
         {{ t('cancel') }}
       </modus-button>
-      <modus-button color="primary" button-style="fill" size="small" [disabled]="!isAnyModelSelected"
-        (buttonClick)="onApplyFields()">
-        {{ t('apply') }}</modus-button>
+      <modus-button
+        color="primary"
+        button-style="fill"
+        size="small"
+        [disabled]="!isAnyModelSelected"
+        (buttonClick)="onApplyFields()"
+      >
+        {{ t('apply') }}</modus-button
+      >
     </div>
   </div>
 </div>
