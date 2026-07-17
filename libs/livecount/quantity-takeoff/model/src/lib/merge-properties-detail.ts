@@ -8,21 +8,13 @@ export enum MergePropertiesSourceType {
   Default = 2,
 }
 
-export interface MergePropertiesSourceDetail {
+export interface MergedPropertySourceDetail {
   id?: string;
   modelId?: string;
   propertySetName?: string;
   propName: string;
   sourceType: MergePropertiesSourceType;
   order: number;
-}
-
-export interface MergePropertiesMetadata {
-  createdDate?: Date | string;
-  createdBy?: string;
-  lastUpdatedDate?: Date | string;
-  lastUpdatedBy?: string;
-  customerId?: string;
 }
 
 export interface MergePropertiesDetail {
@@ -39,6 +31,5 @@ export interface MergePropertiesDetail {
    * serialized API responses (string) and client-side Date conversions.
    */
   activatedDate: Date | string;
-  sources: MergePropertiesSourceDetail[];
-  metadata?: MergePropertiesMetadata;
+  sources: MergedPropertySourceDetail[];
 }
