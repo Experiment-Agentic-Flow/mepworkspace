@@ -136,13 +136,13 @@ describe('Autocount Reducer', () => {
     });
   });
 
-   describe('on resetContext', () => {
+  describe('on resetContext', () => {
     it(`should set context to None`, () => {
       state.activeContext = { type: AutocountContextType.DrawingPrimarySearch };
       state.reviewDrafts = {
         'search-id': { styleId: 'style-id', layerId: 'layer-id' },
       };
-      
+
       const result = autocountReducer(state, resetContext());
 
       expect(result.activeContext).toEqual({ type: AutocountContextType.None });

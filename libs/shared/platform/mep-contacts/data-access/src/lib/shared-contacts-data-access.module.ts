@@ -16,9 +16,6 @@ import { ContactsApiService } from './api-services/contacts-api.service';
     StoreModule.forFeature(CONTACTS_FEATURE_KEY, contactsReducer, { initialState: initialContactsState }),
     EffectsModule.forFeature([ContactsEffects]),
   ],
-  providers: [
-    ContactsService,
-    { provide: ContactsApi, useExisting: ContactsApiService }
-  ],
+  providers: [ContactsService, { provide: ContactsApi, useExisting: ContactsApiService }],
 })
 export class SharedContactsDataAccessModule {}

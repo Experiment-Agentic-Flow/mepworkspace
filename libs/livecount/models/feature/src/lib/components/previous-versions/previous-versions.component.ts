@@ -24,12 +24,11 @@ export class PreviousVersionsComponent {
     const current = this.model();
     if (!current) return [];
 
-    return current.versions
-      .map((version) => ({
-        ...version,
-        modelId: current.id,
-        estimateId: current.estimateId,
-      }));
+    return current.versions.map((version) => ({
+      ...version,
+      modelId: current.id,
+      estimateId: current.estimateId,
+    }));
   });
 
   constructor() {

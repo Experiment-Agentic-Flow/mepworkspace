@@ -1,5 +1,10 @@
 import { ReplaySubject } from 'rxjs';
-import { CostLibrary, CostLibraryItemService, CostLibraryDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import {
+  CostLibrary,
+  CostLibraryItemService,
+  CostLibraryDto,
+  ItemDto,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ConversionUnitKey, CostItemFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
@@ -20,21 +25,26 @@ export class RepriceEstimateItem {
   costCenterId: string;
   originalCLId: string;
   repriceComplete = false;
-  
+
   deletedItemColumnInfos: ColumnInfo[] = [];
   deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedRepricingItem>;
   costLibraries: CostLibraryDto[] = [];
-  items:ItemDto[] =[];
+  items: ItemDto[] = [];
   private getRepricedEstItemsSubject: ReplaySubject<RepriceDetails>;
 
   constructor(
     public itemService: CostLibraryItemService,
-    public modalAdapters: ModalAdapter[], 
-    public translation: TranslocoService) {
+    public modalAdapters: ModalAdapter[],
+    public translation: TranslocoService
+  ) {
     this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();
   }
 
-  applyRepricing(data: RepriceDetails, getRepricedEstItemsSubject: ReplaySubject<RepriceDetails>, costLibraries: CostLibrary[]) {
+  applyRepricing(
+    data: RepriceDetails,
+    getRepricedEstItemsSubject: ReplaySubject<RepriceDetails>,
+    costLibraries: CostLibrary[]
+  ) {
     this.getRepricedEstItemsSubject = getRepricedEstItemsSubject;
     this.costLibraries = costLibraries;
     this.getToRepriceEstimateItemDetails(data);
@@ -55,56 +65,63 @@ export class RepriceEstimateItem {
 
     this.itemService.getItemsByIds(itemIds).subscribe((items) => {
       this.items = items;
-      const deletedClItems = items ? this.estimateItems.filter((estItemFields) =>
-        items.findIndex(fields=>fields.id === estItemFields.costLibraryItemId) === -1) : this.estimateItems;
+      const deletedClItems = items
+        ? this.estimateItems.filter(
+            (estItemFields) => items.findIndex((fields) => fields.id === estItemFields.costLibraryItemId) === -1
+          )
+        : this.estimateItems;
       if (deletedClItems.length > 0) {
         let deletedItems: DeletedRepricingItem[] = [];
-        deletedClItems.forEach(deletedClItem => {
-            let deletedItem = new DeletedRepricingItem();
-            deletedItem.code = deletedClItem.code;
-            deletedItem.description= deletedClItem.description;
-            const costLibrary = this.costLibraries?.find((lib) => lib.id === deletedClItem?.costLibraryId);
-            const messageKeyPrefix = "estimates.estimate.repriceProblemItemsPopup.";
+        deletedClItems.forEach((deletedClItem) => {
+          let deletedItem = new DeletedRepricingItem();
+          deletedItem.code = deletedClItem.code;
+          deletedItem.description = deletedClItem.description;
+          const costLibrary = this.costLibraries?.find((lib) => lib.id === deletedClItem?.costLibraryId);
+          const messageKeyPrefix = 'estimates.estimate.repriceProblemItemsPopup.';
 
-            if (costLibrary) {
-              deletedItem.costLibrary = costLibrary.isOnline ? costLibrary.name : this.translation.translate(messageKeyPrefix + "inactiveCostLibraryMessage");
-            } else {
-              const messageKey = messageKeyPrefix + (deletedClItem.costLibraryId ? "deletedLibraryMessage" : "noCostLibraryMessage");
-              deletedItem.costLibrary = this.translation.translate(messageKey);
-            }
+          if (costLibrary) {
+            deletedItem.costLibrary = costLibrary.isOnline
+              ? costLibrary.name
+              : this.translation.translate(messageKeyPrefix + 'inactiveCostLibraryMessage');
+          } else {
+            const messageKey =
+              messageKeyPrefix + (deletedClItem.costLibraryId ? 'deletedLibraryMessage' : 'noCostLibraryMessage');
+            deletedItem.costLibrary = this.translation.translate(messageKey);
+          }
 
-            deletedItems.push(deletedItem);
-         });
-         const modalAdapter = this.modalAdapters?.find((ma) => ma.id === 'tableModal');
-         if (modalAdapter) {
-           this.createColumnInfos();
-           this.deletedItemColumnHeadersLogic.rows = deletedItems;
-           const deletedData = {
-             columnInfos:this.deletedItemColumnInfos ,
-             columnHeadersLogic: this.deletedItemColumnHeadersLogic,
-             headingText: this.translation.translate<string>("estimates.estimate.repriceProblemItemsPopup.problemItemsMessage"),
-             titleText: this.translation.translate<string>("insertColumns.repriceEstimateItemTitle"),
-             confirmButton:this.translation.translate<string>("continueButton"),
-             cancelButton:this.translation.translate<string>("cancelButton")
-           };
-         modalAdapter.init(deletedData);
-         modalAdapter.show();
-         modalAdapter.confirmClicked = ()=>{
-           modalAdapter.hide();
-           this.updateItems(data);
-         }
-         modalAdapter.cancelClicked=()=>{
-           modalAdapter.hide();
-         }
-         }
-       }
-       else{
-         this.updateItems(data);
-       }
+          deletedItems.push(deletedItem);
+        });
+        const modalAdapter = this.modalAdapters?.find((ma) => ma.id === 'tableModal');
+        if (modalAdapter) {
+          this.createColumnInfos();
+          this.deletedItemColumnHeadersLogic.rows = deletedItems;
+          const deletedData = {
+            columnInfos: this.deletedItemColumnInfos,
+            columnHeadersLogic: this.deletedItemColumnHeadersLogic,
+            headingText: this.translation.translate<string>(
+              'estimates.estimate.repriceProblemItemsPopup.problemItemsMessage'
+            ),
+            titleText: this.translation.translate<string>('insertColumns.repriceEstimateItemTitle'),
+            confirmButton: this.translation.translate<string>('continueButton'),
+            cancelButton: this.translation.translate<string>('cancelButton'),
+          };
+          modalAdapter.init(deletedData);
+          modalAdapter.show();
+          modalAdapter.confirmClicked = () => {
+            modalAdapter.hide();
+            this.updateItems(data);
+          };
+          modalAdapter.cancelClicked = () => {
+            modalAdapter.hide();
+          };
+        }
+      } else {
+        this.updateItems(data);
+      }
     });
   }
 
-  updateItems(data: RepriceDetails){
+  updateItems(data: RepriceDetails) {
     let result = {} as RepriceDetails;
     for (let ei = 0; ei < this.estimateItems.length; ei++) {
       this.itemRepriced = false;
@@ -146,7 +163,6 @@ export class RepriceEstimateItem {
               if (!sourceValue && estimateItem.costItemsByCode[fields[1]]) {
                 estimateItem.deleteCostItem(estimateItem.costItemsByCode[fields[1]]);
               } else {
-
                 // the unit cost might not be present in the cost library item, so calculate it now
                 // TODO: remove this logic when the rs means cost library item data is updated to always include unit cost
                 if (!sourceValue?.unitCost) {
@@ -162,7 +178,8 @@ export class RepriceEstimateItem {
                 }
 
                 let getPropertyName = fields[2] === 'conversionByUnit' ? 'conversion' : fields[2];
-                let getFieldName = fields[2] === 'conversionByUnit' ? fields[0] + '.' + fields[1] + '.conversion' : fieldName;
+                let getFieldName =
+                  fields[2] === 'conversionByUnit' ? fields[0] + '.' + fields[1] + '.conversion' : fieldName;
                 this.costsRepricing(estimateItem, getFieldName, sourceValue, getPropertyName);
                 this.repriceComplete = true;
               }
@@ -198,16 +215,16 @@ export class RepriceEstimateItem {
       result.selectedItemIds = this.selectedItemIds;
       this.getRepricedEstItemsSubject.next(result);
       this.getRepricedEstItemsSubject.complete();
-     }
+    }
   }
 
   costsRepricing(estimateItem: EstimateItem, fieldName: string, sourceValue: any, propertyName: any) {
     let oldValue = estimateItem.getFieldValue(fieldName);
     let newValue = FieldPath.getValueFromPropertyPath(sourceValue, propertyName);
 
-    if (propertyName === "flags") {
-      propertyName = "conversionUnit";
-      newValue = newValue == CostItemFlags.None ? ConversionUnitKey.TimePerQty : ConversionUnitKey.QtyPerTime
+    if (propertyName === 'flags') {
+      propertyName = 'conversionUnit';
+      newValue = newValue == CostItemFlags.None ? ConversionUnitKey.TimePerQty : ConversionUnitKey.QtyPerTime;
     }
     if (newValue === 0) {
       newValue = undefined;
@@ -233,9 +250,9 @@ export class RepriceEstimateItem {
           let wbsItemId = item.workBreakDownIds[bottomWbsType.code];
           const oldWbsItem = estimateItem.getFieldValue(fieldName);
           const wbsItem = estimateItem.estimate.wbsItems.getById(wbsItemId);
-          const oldUnassigned = (!oldWbsItem || oldWbsItem.isUnassignedWbsItem);
-          const newUnassigned = (!wbsItem || wbsItem.isUnassignedWbsItem);
-      
+          const oldUnassigned = !oldWbsItem || oldWbsItem.isUnassignedWbsItem;
+          const newUnassigned = !wbsItem || wbsItem.isUnassignedWbsItem;
+
           let updateAssignment = false;
           if (oldUnassigned || newUnassigned) {
             updateAssignment = oldUnassigned !== newUnassigned;
@@ -245,10 +262,7 @@ export class RepriceEstimateItem {
 
           if (updateAssignment) {
             this.itemRepriced = true;
-            const trackableChangeUpdate = estimateItem.assignWbsItemByWbsTypeCode(
-              bottomWbsType.code,
-              wbsItem
-            );
+            const trackableChangeUpdate = estimateItem.assignWbsItemByWbsTypeCode(bottomWbsType.code, wbsItem);
           }
         }
       }
@@ -260,7 +274,11 @@ export class RepriceEstimateItem {
     if (this.libraryId === this.originalCLId || (this.costCenterId && this.costCenterId === estimateItemCostCenterId)) {
       for (const x of Object.keys(item.costs)) {
         const itemCostType = x.split('@')[0];
-        if (((!item.costs[x].costCenterId && !estimateItemCostCenterId) || item.costs[x].costCenterId === estimateItemCostCenterId) && itemCostType === costTypeName) {
+        if (
+          ((!item.costs[x].costCenterId && !estimateItemCostCenterId) ||
+            item.costs[x].costCenterId === estimateItemCostCenterId) &&
+          itemCostType === costTypeName
+        ) {
           return item.costs[x];
         }
       }
@@ -283,9 +301,14 @@ export class RepriceEstimateItem {
 
   createColumnInfos() {
     this.deletedItemColumnInfos = [
-      this.createColumnInfo(FieldPath.nameof<DeletedRepricingItem>("code"), "Code", 160, DataType.String),
-      this.createColumnInfo(FieldPath.nameof<DeletedRepricingItem>("description"), "Description", 320, DataType.String),
-      this.createColumnInfo(FieldPath.nameof<DeletedRepricingItem>("costLibrary"), "Cost Library", 240, DataType.String)
+      this.createColumnInfo(FieldPath.nameof<DeletedRepricingItem>('code'), 'Code', 160, DataType.String),
+      this.createColumnInfo(FieldPath.nameof<DeletedRepricingItem>('description'), 'Description', 320, DataType.String),
+      this.createColumnInfo(
+        FieldPath.nameof<DeletedRepricingItem>('costLibrary'),
+        'Cost Library',
+        240,
+        DataType.String
+      ),
     ];
   }
 
@@ -298,7 +321,7 @@ export class RepriceEstimateItem {
     valueToTextMap?: any,
     displayAsIcon?: boolean
   ): ColumnInfo {
-    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, "", format);
+    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, '', format);
 
     columnInfo.label = label;
     columnInfo.valueToTextMap = valueToTextMap;
@@ -306,5 +329,4 @@ export class RepriceEstimateItem {
 
     return columnInfo;
   }
-
 }

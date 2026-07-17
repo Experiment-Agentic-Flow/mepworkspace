@@ -1,5 +1,8 @@
-<div class="mep-card" [ngClass]="{'nav-on-click': navOnClick && route, 'show-borders': showBorders}" (click)="openCard()">
-
+<div
+  class="mep-card"
+  [ngClass]="{ 'nav-on-click': navOnClick && route, 'show-borders': showBorders }"
+  (click)="openCard()"
+>
   <div class="header non-body" [hidden]="isHeaderHidden">
     <ng-template class="header-template" [ngTemplateOutlet]="headerTemplate"></ng-template>
   </div>
@@ -11,5 +14,4 @@
   <div class="footer non-body" [hidden]="isFooterHidden">
     <ng-template class="footer-template" [ngTemplateOutlet]="footerTemplate"></ng-template>
   </div>
-
 </div>

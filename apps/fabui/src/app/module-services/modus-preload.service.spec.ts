@@ -85,10 +85,7 @@ describe('ModusPreloadService', () => {
       // Arrange
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        providers: [
-          ModusPreloadService,
-          { provide: DOCUMENT, useValue: { body: null } as unknown as Document },
-        ],
+        providers: [ModusPreloadService, { provide: DOCUMENT, useValue: { body: null } as unknown as Document }],
       });
       const serviceWithNoBody = TestBed.inject(ModusPreloadService);
 

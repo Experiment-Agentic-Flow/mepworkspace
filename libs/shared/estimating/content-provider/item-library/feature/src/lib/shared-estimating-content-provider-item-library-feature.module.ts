@@ -13,7 +13,7 @@ import { ItemLibraryApi } from '@hcworkspace/shared/estimating/content-provider/
       useFactory: featureScopeFactory,
       multi: true,
     },
-    { provide: ItemLibraryApi, useExisting: ItemLibraryApiService }
+    { provide: ItemLibraryApi, useExisting: ItemLibraryApiService },
   ],
 })
 export class SharedEstimatingContentProviderItemLibraryFeatureModule {}

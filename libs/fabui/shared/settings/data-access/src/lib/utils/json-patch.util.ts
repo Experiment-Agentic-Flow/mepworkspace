@@ -17,4 +17,3 @@ export function createReplaceJsonPatchOperation(path: string, value: unknown): I
     value,
   };
 }
-

@@ -15,7 +15,7 @@ import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../.
   selector: 'mep-request-distributor',
   templateUrl: './request-distributor.component.html',
   styleUrls: ['./request-distributor.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class RequestDistributorComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
@@ -101,7 +101,7 @@ export class RequestDistributorComponent implements OnInit, OnDestroy {
     private router: Router,
     private mepEmailService: SharedMepEmailService,
     private customerApi: CustomerApi,
-    @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig,
+    @Inject(DISTRIBUTOR_MANAGEMENT_CONFIG) private config: DistributorManagementConfig
   ) {
     this.formGroup = this.formBuilder.group({});
 

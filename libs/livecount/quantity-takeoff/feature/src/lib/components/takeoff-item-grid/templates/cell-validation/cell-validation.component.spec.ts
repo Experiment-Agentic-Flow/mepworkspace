@@ -28,13 +28,13 @@ describe('CellValidationComponent', () => {
     quantityTakeoffGridsNewRowManagementService = MockService(QuantityTakeoffGridsNewRowManagementService);
     spyOnAllFunctions(quantityTakeoffGridsNewRowManagementService);
     drawingsApi = MockService(DrawingsApi, {
-      selectedDrawing: signal({ 
-        id: 'drawing-123', 
-        connectFileId: 'file-456', 
+      selectedDrawing: signal({
+        id: 'drawing-123',
+        connectFileId: 'file-456',
         name: 'Sample Drawing',
         scale: {
           id: 'scale-456',
-        } as Scale
+        } as Scale,
       } as Drawing),
     });
 
@@ -54,7 +54,7 @@ describe('CellValidationComponent', () => {
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: QuantityTakeoffGridsNewRowManagementService, useValue: quantityTakeoffGridsNewRowManagementService },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -152,11 +152,11 @@ describe('CellValidationComponent', () => {
       component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
         getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Number),
       };
-      
+
       // Update only scale property while preserving existing properties
-      drawingsApi.selectedDrawing.set({ 
+      drawingsApi.selectedDrawing.set({
         ...drawingsApi.selectedDrawing(),
-        scale: null
+        scale: null,
       } as Drawing);
 
       // Act

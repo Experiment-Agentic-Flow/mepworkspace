@@ -20,7 +20,7 @@ export enum AdjustmentMethod {
   DiscountPercent = 4,
   DiscountAmount = 5,
   MarginPercent = 6,
-  MultiplyZeroToOne = 7
+  MultiplyZeroToOne = 7,
 }
 
 export enum CostItemFlags {
@@ -52,14 +52,14 @@ class FlagField {
 }
 
 export class CostType {
-  static displayNamePrefix = "displayName";
+  static displayNamePrefix = 'displayName';
   // Must match server's
   static iconNames = {
-    Labor: "user",
-    Equipment: "equipment_cost",
-    Material: "material_cost",
-    Subcontractor: "hard_hat",
-    Other: "other_cost"
+    Labor: 'user',
+    Equipment: 'equipment_cost',
+    Material: 'material_cost',
+    Subcontractor: 'hard_hat',
+    Other: 'other_cost',
   };
 
   id: string;
@@ -119,7 +119,7 @@ export class CostType {
       this.conversionFlags = 0;
     }
 
-    Object.keys(dto).forEach(key => {
+    Object.keys(dto).forEach((key) => {
       if (key.startsWith(CostType.displayNamePrefix)) {
         this[key] = dto[key];
       }
@@ -145,11 +145,14 @@ export class CostType {
     }
 
     // TODO: remove someday: fix buggy material cost types
-    if (FlagField.testFlag(dto.conversionFlags, CostTypeFlags.ConversionDoNotRecalc) && ! FlagField.testFlag(dto.conversionFlags, CostTypeFlags.HasUnit)) {
+    if (
+      FlagField.testFlag(dto.conversionFlags, CostTypeFlags.ConversionDoNotRecalc) &&
+      !FlagField.testFlag(dto.conversionFlags, CostTypeFlags.HasUnit)
+    ) {
       dto.conversionFlags = dto.conversionFlags | CostTypeFlags.HasUnit;
     }
 
-    Object.keys(this).forEach(key => {
+    Object.keys(this).forEach((key) => {
       if (key.startsWith(CostType.displayNamePrefix)) {
         dto[key] = this[key];
       }
@@ -168,11 +171,11 @@ export class CostType {
   static displayNameFromFieldName(item: Object, fieldName: string): string | undefined {
     const lookFor = FieldUtils.toLocaleLowerCase(CostType.displayNamePrefix + fieldName);
 
-    const match = Object.keys(item).find(key => FieldUtils.toLocaleLowerCase(key) === lookFor);
+    const match = Object.keys(item).find((key) => FieldUtils.toLocaleLowerCase(key) === lookFor);
 
     if (match) {
       const displayName = item[match];
-      if (displayName && typeof displayName === "string") {
+      if (displayName && typeof displayName === 'string') {
         return displayName;
       }
     }
@@ -180,30 +183,33 @@ export class CostType {
     return undefined;
   }
 
-  static composeCostPath(costType: { code: string } | string, costCenter?: MinimalCostCenter | string, fieldNameOpt?: string): string {
-
-    let path = "costs.";
+  static composeCostPath(
+    costType: { code: string } | string,
+    costCenter?: MinimalCostCenter | string,
+    fieldNameOpt?: string
+  ): string {
+    let path = 'costs.';
 
     path += CostType.composeCostKey(costType, costCenter);
 
     if (fieldNameOpt) {
-      path += "." + fieldNameOpt;
+      path += '.' + fieldNameOpt;
     }
 
     return path;
   }
 
-  static composeCostKey(costType: {code: string } | string, costCenter?: MinimalCostCenter | string): string {
-    const costTypeCode = typeof costType === "string" ? costType : costType.code;
-    let costCenterName = "";
-    let key = "";
+  static composeCostKey(costType: { code: string } | string, costCenter?: MinimalCostCenter | string): string {
+    const costTypeCode = typeof costType === 'string' ? costType : costType.code;
+    let costCenterName = '';
+    let key = '';
 
     if (costCenter) {
-      costCenterName = typeof costCenter === "string" ? costCenter : costCenter.name;
+      costCenterName = typeof costCenter === 'string' ? costCenter : costCenter.name;
     }
 
     if (costCenter) {
-      key += costTypeCode + "@" + costCenterName;
+      key += costTypeCode + '@' + costCenterName;
     } else {
       key += costTypeCode;
     }
@@ -212,11 +218,15 @@ export class CostType {
   }
 
   static decomposeCostKey(key: string): string[] {
-    return key.split("@");
+    return key.split('@');
   }
 
   get hasHours(): boolean {
-    return this.costCategory === CostCategory.Labor || this.costCategory === CostCategory.Equipment || this.costCategory === CostCategory.Subcontractor;
+    return (
+      this.costCategory === CostCategory.Labor ||
+      this.costCategory === CostCategory.Equipment ||
+      this.costCategory === CostCategory.Subcontractor
+    );
   }
 
   // TODO: fix the bug that this is covering up
@@ -249,9 +259,9 @@ export class CostType {
   // contain one entry of "Labor" and one entry of "Material".  In the future we might even support the notion of a costs object
   // containing something like "Labor@West" and "Labor@East" and "Material".  In this case  the reult would be the same: the
   // resulting array will just contain one entry of "Labor" and one entry of "Material".
-  static getCostTypeCodesFromCosts(costs: { [costTypeCode: string] : object; }): string[] {
+  static getCostTypeCodesFromCosts(costs: { [costTypeCode: string]: object }): string[] {
     const costCodes: string[] = [];
-    Object.keys(costs).forEach(costCode => {
+    Object.keys(costs).forEach((costCode) => {
       const parts = CostType.decomposeCostKey(costCode);
 
       if (costCodes.indexOf(parts[0]) < 0) {
@@ -262,12 +272,16 @@ export class CostType {
     return costCodes;
   }
 
-  static costCenterSwitchInItemCosts(costs: { [costTypeCode: string]: MinimalCost }, costCenter: MinimalCostCenter, oldName: string) {
+  static costCenterSwitchInItemCosts(
+    costs: { [costTypeCode: string]: MinimalCost },
+    costCenter: MinimalCostCenter,
+    oldName: string
+  ) {
     const newName = costCenter ? costCenter.name : undefined;
     const costTypesInUse: CostType[] = [];
 
     // figure out which cost types are in use for this item
-    Object.keys(costs).forEach(key => {
+    Object.keys(costs).forEach((key) => {
       const costItem = costs[key];
       const costType = costItem.costType as CostType;
       if (!costTypesInUse.includes(costType)) {
@@ -275,7 +289,7 @@ export class CostType {
       }
     });
 
-    costTypesInUse.forEach(costType => {
+    costTypesInUse.forEach((costType) => {
       const costKeyOld = CostType.composeCostKey(costType, oldName);
       const costKeyNew = CostType.composeCostKey(costType, newName);
 
@@ -290,10 +304,14 @@ export class CostType {
     });
   }
 
-  static costCenterAddToItemCosts(costs: { [costTypeCode: string]: MinimalCost }, costCenter: MinimalCostCenter, costFactory: () => {costType: CostType, costCenter: MinimalCostCenter}) {
+  static costCenterAddToItemCosts(
+    costs: { [costTypeCode: string]: MinimalCost },
+    costCenter: MinimalCostCenter,
+    costFactory: () => { costType: CostType; costCenter: MinimalCostCenter }
+  ) {
     const costTypesInUse: CostType[] = [];
 
-    Object.keys(costs).forEach(key => {
+    Object.keys(costs).forEach((key) => {
       const costItem = costs[key];
       const costType = costItem.costType as CostType;
       if (!costTypesInUse.includes(costType)) {
@@ -301,7 +319,7 @@ export class CostType {
       }
     });
 
-    costTypesInUse.forEach(costType => {
+    costTypesInUse.forEach((costType) => {
       const costKey = CostType.composeCostKey(costType, costCenter);
       const costItem = costFactory();
       costItem.costType = costType;
@@ -310,12 +328,16 @@ export class CostType {
     });
   }
 
-  static costCenterRenameInItem(costs: { [costTypeCode: string]: MinimalCost }, costCenter: MinimalCostCenter, oldName: string) {
+  static costCenterRenameInItem(
+    costs: { [costTypeCode: string]: MinimalCost },
+    costCenter: MinimalCostCenter,
+    oldName: string
+  ) {
     const newName = costCenter.name;
     const costTypesInUse: CostType[] = [];
 
     // figure out which cost types are in use for this item
-    Object.keys(costs).forEach(key => {
+    Object.keys(costs).forEach((key) => {
       const costItem = costs[key];
       const costType = costItem.costType as CostType;
       if (!costTypesInUse.includes(costType)) {
@@ -323,7 +345,7 @@ export class CostType {
       }
     });
 
-    costTypesInUse.forEach(costType => {
+    costTypesInUse.forEach((costType) => {
       const costKeyOld = CostType.composeCostKey(costType, oldName);
       const costKeyNew = CostType.composeCostKey(costType, newName);
 
@@ -333,13 +355,12 @@ export class CostType {
         delete costs[costKeyOld];
       }
     });
-
   }
 
   static costCenterDeleteFromItemCosts(costs: { [costTypeCode: string]: MinimalCost }, name: string) {
     const costTypesInUse: CostType[] = [];
 
-    Object.keys(costs).forEach(key => {
+    Object.keys(costs).forEach((key) => {
       const costItem = costs[key];
       const costType = costItem.costType;
       if (!costTypesInUse.includes(costType)) {
@@ -347,13 +368,12 @@ export class CostType {
       }
     });
 
-    costTypesInUse.forEach(costType => {
+    costTypesInUse.forEach((costType) => {
       const costKey = CostType.composeCostKey(costType, name);
       if (costs[costKey]) {
         delete costs[costKey];
       }
     });
-
   }
 
   // Remove any deleted costTypes that have the same code as any non-deleted costType.
@@ -363,96 +383,132 @@ export class CostType {
   // before you find a similar deleted element.
   // Also fixup old Labor and Equip cost types to inclide the "code" field
   // NOTE: this does the work inside the array you passed in!
-  static cleanupCostTypes(costTypes: { code: string; order: number; costCategory: string, displayNameCode: string, displayNameRateTableDatabaseName: string, displayNameRateTableName: string, displayNameRateTableColumnName: string, displayNameCostAdjustmentMethod: string, displayNameConversionUnit: string, displayNameUnit: string, displayNameQuantityAdjusted: string, lastModified: Date, isDeleted?: boolean}[]): void {
-    let costTypesNonDeleted = costTypes.filter(costType => !costType.isDeleted);
-    let costTypesDeleted = costTypes.filter(costType => costType.isDeleted).sort((a,b) => a.lastModified.valueOf() - b.lastModified.valueOf());
+  static cleanupCostTypes(
+    costTypes: {
+      code: string;
+      order: number;
+      costCategory: string;
+      displayNameCode: string;
+      displayNameRateTableDatabaseName: string;
+      displayNameRateTableName: string;
+      displayNameRateTableColumnName: string;
+      displayNameCostAdjustmentMethod: string;
+      displayNameConversionUnit: string;
+      displayNameUnit: string;
+      displayNameQuantityAdjusted: string;
+      lastModified: Date;
+      isDeleted?: boolean;
+    }[]
+  ): void {
+    let costTypesNonDeleted = costTypes.filter((costType) => !costType.isDeleted);
+    let costTypesDeleted = costTypes
+      .filter((costType) => costType.isDeleted)
+      .sort((a, b) => a.lastModified.valueOf() - b.lastModified.valueOf());
     let orderMax = 0;
 
     // fix old cost types for crews and equipment
-    costTypes.forEach(ct => {
-      if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameCode");
-        ct.displayNameCode = "Crew";
+    costTypes.forEach((ct) => {
+      if (ct.costCategory == CostCategory.Labor && !ct.displayNameCode) {
+        console.log('cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameCode');
+        ct.displayNameCode = 'Crew';
       }
 
-      if (ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableDatabaseName) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableDatabaseName");
-        ct.displayNameRateTableDatabaseName = "Rate Table Database Name";
+      if (ct.costCategory == CostCategory.Labor && !ct.displayNameRateTableDatabaseName) {
+        console.log(
+          'cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableDatabaseName'
+        );
+        ct.displayNameRateTableDatabaseName = 'Rate Table Database Name';
       }
 
-      if (ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableName) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableName");
-        ct.displayNameRateTableName = "Rate Table Name";
+      if (ct.costCategory == CostCategory.Labor && !ct.displayNameRateTableName) {
+        console.log('cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableName');
+        ct.displayNameRateTableName = 'Rate Table Name';
       }
 
-      if (ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableColumnName) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableColumnName");
-        ct.displayNameRateTableColumnName = "Rate Table Column Name";
+      if (ct.costCategory == CostCategory.Labor && !ct.displayNameRateTableColumnName) {
+        console.log(
+          'cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableColumnName'
+        );
+        ct.displayNameRateTableColumnName = 'Rate Table Column Name';
       }
 
-      if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode");
-        ct.displayNameCode = "Fleet";
+      if (ct.costCategory == CostCategory.Equipment && !ct.displayNameCode) {
+        console.log('cost type not up to date: ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode');
+        ct.displayNameCode = 'Fleet';
       }
 
       if (ct.costCategory != CostCategory.Material && ct.displayNameUnit) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Material && ct.displayNameUnit");
+        console.log('cost type not up to date: ct.costCategory == CostCategory.Material && ct.displayNameUnit');
         ct.displayNameUnit = undefined;
       }
 
-      if (ct.costCategory === CostCategory.Labor && ! ct.displayNameConversionUnit) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameConversionUnit");
-        ct.displayNameConversionUnit = "Productivity Unit";
+      if (ct.costCategory === CostCategory.Labor && !ct.displayNameConversionUnit) {
+        console.log(
+          'cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameConversionUnit'
+        );
+        ct.displayNameConversionUnit = 'Productivity Unit';
       }
 
-      if (ct.costCategory === CostCategory.Equipment && ! ct.displayNameConversionUnit) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Equipment && ! ct.displayNameConversionUnit");
-        ct.displayNameConversionUnit = "Productivity Unit";
+      if (ct.costCategory === CostCategory.Equipment && !ct.displayNameConversionUnit) {
+        console.log(
+          'cost type not up to date: ct.costCategory == CostCategory.Equipment && ! ct.displayNameConversionUnit'
+        );
+        ct.displayNameConversionUnit = 'Productivity Unit';
       }
-      if (ct.costCategory === CostCategory.Subcontractor && ! ct.displayNameConversionUnit) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Subcontractor && ! ct.displayNameConversionUnit");
-        ct.displayNameConversionUnit = "Productivity Unit";
-      }
-
-      if (ct.costCategory === CostCategory.Labor && ! ct.displayNameQuantityAdjusted) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameQuantityAdjusted");
-        ct.displayNameQuantityAdjusted = "Hours - Factored";
-      }
-
-      if (ct.costCategory === CostCategory.Equipment && ! ct.displayNameQuantityAdjusted) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameQuantityAdjusted");
-        ct.displayNameConversionUnit = "Hours - Factored";
+      if (ct.costCategory === CostCategory.Subcontractor && !ct.displayNameConversionUnit) {
+        console.log(
+          'cost type not up to date: ct.costCategory == CostCategory.Subcontractor && ! ct.displayNameConversionUnit'
+        );
+        ct.displayNameConversionUnit = 'Productivity Unit';
       }
 
-      if (ct.costCategory === CostCategory.Subcontractor && ! ct.displayNameQuantityAdjusted) {
-        console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameQuantityAdjusted");
-        ct.displayNameConversionUnit = "Hours - Factored";
+      if (ct.costCategory === CostCategory.Labor && !ct.displayNameQuantityAdjusted) {
+        console.log(
+          'cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameQuantityAdjusted'
+        );
+        ct.displayNameQuantityAdjusted = 'Hours - Factored';
+      }
+
+      if (ct.costCategory === CostCategory.Equipment && !ct.displayNameQuantityAdjusted) {
+        console.log(
+          'cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameQuantityAdjusted'
+        );
+        ct.displayNameConversionUnit = 'Hours - Factored';
+      }
+
+      if (ct.costCategory === CostCategory.Subcontractor && !ct.displayNameQuantityAdjusted) {
+        console.log(
+          'cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameQuantityAdjusted'
+        );
+        ct.displayNameConversionUnit = 'Hours - Factored';
       }
     });
 
     // fix old cost types to add displayNameCostAdjustmentMethod
-    costTypes.forEach(ct => {
-      if ( ! ct.displayNameCostAdjustmentMethod) {
-        console.log("cost type not up to date: ct.costCategory == " + ct.costCategory + " && ! ct.displayNameCostAdjustmentMethod");
+    costTypes.forEach((ct) => {
+      if (!ct.displayNameCostAdjustmentMethod) {
+        console.log(
+          'cost type not up to date: ct.costCategory == ' + ct.costCategory + ' && ! ct.displayNameCostAdjustmentMethod'
+        );
       }
-      ct.displayNameCostAdjustmentMethod = "Adjustment Method";
+      ct.displayNameCostAdjustmentMethod = 'Adjustment Method';
     });
 
-    costTypesNonDeleted.forEach(ct => {
+    costTypesNonDeleted.forEach((ct) => {
       if (ct.order > orderMax) {
         orderMax = ct.order;
       }
     });
 
     costTypes.clear();
-    costTypesNonDeleted.forEach(ct => costTypes.push(ct));
-    costTypesDeleted.forEach(deleteCostType => {
-      if ( ! costTypesNonDeleted.find(c => c.code == deleteCostType.code)) {
+    costTypesNonDeleted.forEach((ct) => costTypes.push(ct));
+    costTypesDeleted.forEach((deleteCostType) => {
+      if (!costTypesNonDeleted.find((c) => c.code == deleteCostType.code)) {
         deleteCostType.order = ++orderMax;
         costTypes.push(deleteCostType);
       }
     });
 
-    costTypes.sort((a,b) => a.order - b.order);
+    costTypes.sort((a, b) => a.order - b.order);
   }
 }

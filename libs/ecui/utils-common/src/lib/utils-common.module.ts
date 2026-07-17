@@ -39,7 +39,7 @@ import { TextInputSelectedItemDirective } from './components/directives/text-inp
     TextInputSelectedItemDirective,
     BusyDirective,
     FormatDatePipe,
-    NonDeletedPipe
+    NonDeletedPipe,
   ],
   exports: [
     BlurBranchDirective,
@@ -57,13 +57,13 @@ import { TextInputSelectedItemDirective } from './components/directives/text-inp
     FormatDatePipe,
     NonDeletedPipe,
   ],
-  providers: [CookieService]
+  providers: [CookieService],
 })
 export class UtilsCommonModule {
   public static forRoot(): ModuleWithProviders<UtilsCommonModule> {
     return {
       ngModule: UtilsCommonModule,
-      providers: []
+      providers: [],
     };
   }
 }

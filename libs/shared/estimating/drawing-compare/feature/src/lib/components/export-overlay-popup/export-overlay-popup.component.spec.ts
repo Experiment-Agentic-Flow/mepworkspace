@@ -12,18 +12,15 @@ import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
-
 describe('ExportOverlayDialogComponent', () => {
   let component: ExportOverlayPopupComponent;
   let fixture: ComponentFixture<ExportOverlayPopupComponent>;
 
-
   beforeEach(async () => {
-
     const sharedEstimatingGraphicalTakeoffFeatureApiStub = MockService(SharedEstimatingGraphicalTakeoffFeatureApi, {
       exportOverlays(drawingOverlays: DrawingOverlay[]) {
         return Promise.resolve();
-      }
+      },
     });
 
     await TestBed.configureTestingModule({
@@ -32,8 +29,8 @@ describe('ExportOverlayDialogComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -41,12 +38,14 @@ describe('ExportOverlayDialogComponent', () => {
         DxPopupTestDoubleComponent,
         DxTemplateTestDoubleDirective,
         MockDirective(SpinnerDirective),
-
       ],
       providers: [
-        { provide: SharedEstimatingGraphicalTakeoffFeatureApi, useFactory: () => sharedEstimatingGraphicalTakeoffFeatureApiStub },
+        {
+          provide: SharedEstimatingGraphicalTakeoffFeatureApi,
+          useFactory: () => sharedEstimatingGraphicalTakeoffFeatureApiStub,
+        },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -91,7 +90,7 @@ describe('ExportOverlayDialogComponent', () => {
     it('should download overlays that are selected', () => {
       component.selectedOverlays = new Set(['5678', '1234']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
-      
+
       jest.spyOn(component, 'exportOverlays').mockImplementation(() => Promise.resolve());
 
       component.exportSelectedOverlays();

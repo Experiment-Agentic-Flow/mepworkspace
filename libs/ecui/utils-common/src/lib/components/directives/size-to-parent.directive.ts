@@ -1,9 +1,7 @@
+import { Directive, AfterViewInit, ElementRef, Renderer2, DoCheck } from '@angular/core';
 
-import { Directive, AfterViewInit, ElementRef, Renderer2, DoCheck } from "@angular/core"
-
-@Directive({ selector: "[size-to-parent]" })
+@Directive({ selector: '[size-to-parent]' })
 export class SizeToParentDirective implements AfterViewInit, DoCheck {
-
   private _parent: HTMLElement;
   // public for unit test assertion
   public _lastHeight: number;
@@ -11,9 +9,8 @@ export class SizeToParentDirective implements AfterViewInit, DoCheck {
 
   constructor(
     private _htmlRenderer: Renderer2,
-    private _hostElement: ElementRef) {
-
-  }
+    private _hostElement: ElementRef
+  ) {}
 
   ngAfterViewInit(): void {
     this._parent = this._htmlRenderer.parentNode(this._hostElement.nativeElement);
@@ -37,11 +34,9 @@ export class SizeToParentDirective implements AfterViewInit, DoCheck {
     if (this._lastWidth !== currentWidth) {
       this.setWidth(currentWidth);
     }
-
   }
 
   private setHeight(height: number): void {
-
     // NOTE: Right now, this does not respected the host elements margin or padding.
 
     // The grid content holds the div to its current size when shrinking.
@@ -50,13 +45,12 @@ export class SizeToParentDirective implements AfterViewInit, DoCheck {
     //this._htmlRenderer.setStyle(this._hostElement.nativeElement, "height", "0");
 
     // Set the element to fill the size.
-    this._htmlRenderer.setStyle(this._hostElement.nativeElement, "height", height + "px");
+    this._htmlRenderer.setStyle(this._hostElement.nativeElement, 'height', height + 'px');
 
     this._lastHeight = height;
   }
 
   private setWidth(width: number): void {
-
     // NOTE: Right now, this does not respected the host elements margin or padding.
 
     // The grid content holds the div to its current size when shrinking.
@@ -65,7 +59,7 @@ export class SizeToParentDirective implements AfterViewInit, DoCheck {
     //this._htmlRenderer.setStyle(this._hostElement.nativeElement, "width", "0");
 
     // Set the element to fill the size.
-    this._htmlRenderer.setStyle(this._hostElement.nativeElement, "width", width + "px");
+    this._htmlRenderer.setStyle(this._hostElement.nativeElement, 'width', width + 'px');
 
     this._lastWidth = width;
   }

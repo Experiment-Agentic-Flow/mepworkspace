@@ -27,7 +27,7 @@ describe('CompanySetupReducer', () => {
     it('should set costLibraryImportStatus to IN_PROGRESS and enable spinner when action is dispatched', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        unitsImportStatus: ImportStatus.NONE
+        unitsImportStatus: ImportStatus.NONE,
       };
       const action = CompanySetupActions.importInProgress();
       const result = companySetupReducer(initialState, action);
@@ -51,7 +51,7 @@ describe('CompanySetupReducer', () => {
     it('should set costLibraryImportStatus to IN_PROGRESS and enable spinner when action is dispatched', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        unitsImportStatus: ImportStatus.NONE
+        unitsImportStatus: ImportStatus.NONE,
       };
       const action = CompanySetupActions.pollCostLibraryStatus();
       const result = companySetupReducer(initialState, action);
@@ -75,7 +75,7 @@ describe('CompanySetupReducer', () => {
     it('should set unitsImportStatus to IN_PROGRESS and enable spinner when action is dispatched', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        costLibraryImportStatus: ImportStatus.NONE
+        costLibraryImportStatus: ImportStatus.NONE,
       };
       const action = CompanySetupActions.pollUnitsStatus();
       const result = companySetupReducer(initialState, action);
@@ -99,7 +99,7 @@ describe('CompanySetupReducer', () => {
     it('should set costLibraryImportStatus to COMPLETED with spinner still active when units import is not completed', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        unitsImportStatus: ImportStatus.IN_PROGRESS
+        unitsImportStatus: ImportStatus.IN_PROGRESS,
       };
       const action = CompanySetupActions.costLibraryImportCompleted();
       const result = companySetupReducer(initialState, action);
@@ -112,7 +112,7 @@ describe('CompanySetupReducer', () => {
     it('should set costLibraryImportStatus to COMPLETED and mark overall import as completed when units import is already completed', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        unitsImportStatus: ImportStatus.COMPLETED
+        unitsImportStatus: ImportStatus.COMPLETED,
       };
       const action = CompanySetupActions.costLibraryImportCompleted();
       const result = companySetupReducer(initialState, action);
@@ -127,7 +127,7 @@ describe('CompanySetupReducer', () => {
     it('should set unitsImportStatus to COMPLETED with spinner still active when cost library import is not completed', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        costLibraryImportStatus: ImportStatus.IN_PROGRESS
+        costLibraryImportStatus: ImportStatus.IN_PROGRESS,
       };
       const action = CompanySetupActions.unitsImportCompleted();
       const result = companySetupReducer(initialState, action);
@@ -140,7 +140,7 @@ describe('CompanySetupReducer', () => {
     it('should set unitsImportStatus to COMPLETED and mark overall import as completed when cost library import is already completed', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        costLibraryImportStatus: ImportStatus.COMPLETED
+        costLibraryImportStatus: ImportStatus.COMPLETED,
       };
       const action = CompanySetupActions.unitsImportCompleted();
       const result = companySetupReducer(initialState, action);

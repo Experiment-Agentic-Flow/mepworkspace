@@ -4,33 +4,33 @@ https://sites.google.com/trimble.com/twine-styleguide/components/buttons
  */
 
 .icon-button {
-    width: 32px;
-    height: 32px;
-    justify-content: center;
-    position: relative;
-    /* When focused, no outline but hover circle */
-    outline-width: 0;
+  width: 32px;
+  height: 32px;
+  justify-content: center;
+  position: relative;
+  /* When focused, no outline but hover circle */
+  outline-width: 0;
 }
 
 .highlight-circle {
-    position: absolute;
-    width: 32px;
-    height: 32px;
-    -webkit-border-radius: 50%;
-    -moz-border-radius: 50%;
-    border-radius: 50%;
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  border-radius: 50%;
 }
 
 .highlight-square {
-    position: absolute;
-    width: 32px;
-    height: 32px;
+  position: absolute;
+  width: 32px;
+  height: 32px;
 }
 
 .icon-div {
-    width: 28px;
-    height: 28px;
-    position: absolute;
+  width: 28px;
+  height: 28px;
+  position: absolute;
 }
 
 .icon-container {
@@ -40,5 +40,5 @@ https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 }
 
 .invertFilter {
-  filter: invert(100%) 
+  filter: invert(100%);
 }

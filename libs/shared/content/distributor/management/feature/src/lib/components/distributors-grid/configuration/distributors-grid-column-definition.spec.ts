@@ -14,12 +14,10 @@ describe('DistributorsGridColumnDefinition', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        DistributorsGridColumnDefinition,
-      ],
+      providers: [DistributorsGridColumnDefinition],
     });
   });
 
@@ -47,14 +45,14 @@ describe('DistributorsGridColumnDefinition', () => {
         propertyName: 'emailAddresses',
         expected: {
           dataField: 'emailAddresses',
-          visible: true
+          visible: true,
         },
       },
       {
         propertyName: 'vendorCode',
         expected: {
           dataField: 'erpVendorCode',
-          visible: true
+          visible: true,
         },
       },
       {

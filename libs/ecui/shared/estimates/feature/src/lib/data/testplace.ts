@@ -1,11 +1,10 @@
-import { DataType, FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
+import { DataType, FieldFormat, FieldFormatMode } from '@hcworkspace/ecui/utils-common';
 
 // a place to put some test code
 export class TestPlace {
-
   static testMe() {
     let expectation = new Expectation(false);
-    let expect = (value: any ) => {
+    let expect = (value: any) => {
       return expectation.expect(value);
     };
 
@@ -27,35 +26,31 @@ export class TestPlace {
   }
 }
 
-
 class Expectation {
   public actualValue: any;
 
-  constructor(public showAlerts) {
-
-  }
+  constructor(public showAlerts) {}
 
   expect(actualValue: any): Expectation {
     this.actualValue = actualValue;
     return this;
   }
 
-  breakPoint() {
-  }
+  breakPoint() {}
 
   toBe(expectValued: any) {
-    let result = (this.actualValue == expectValued);
+    let result = this.actualValue == expectValued;
     if (!result) {
-      this.showAlerts ? alert("toBe failed") : this.breakPoint();
+      this.showAlerts ? alert('toBe failed') : this.breakPoint();
     }
 
     return result;
   }
 
   toBeTruthy() {
-    let result = ! !this.actualValue;
+    let result = !!this.actualValue;
     if (!result) {
-      this.showAlerts ? alert("toBeTruthy failed") : this.breakPoint();
+      this.showAlerts ? alert('toBeTruthy failed') : this.breakPoint();
     }
 
     return result;
@@ -64,64 +59,63 @@ class Expectation {
   toBeFalsy() {
     let result = !this.actualValue;
     if (!result) {
-      this.showAlerts ? alert("toBeFalsy failed") : this.breakPoint();
+      this.showAlerts ? alert('toBeFalsy failed') : this.breakPoint();
     }
 
     return result;
   }
 
   toBeLessThan(expectValued: string | number) {
-    let result = (this.actualValue < expectValued);
+    let result = this.actualValue < expectValued;
     if (!result) {
-      this.showAlerts ? alert("toBeLessThan failed") : this.breakPoint();
+      this.showAlerts ? alert('toBeLessThan failed') : this.breakPoint();
     }
 
     return result;
   }
 
   toBeLessThanOrEqual(expectValued: string | number) {
-    let result = (this.actualValue <= expectValued);
+    let result = this.actualValue <= expectValued;
     if (!result) {
-      this.showAlerts ? alert("toBeLessThanOrEqual failed") : this.breakPoint();
+      this.showAlerts ? alert('toBeLessThanOrEqual failed') : this.breakPoint();
     }
 
     return result;
   }
 
   toBeGreaterThan(expectValued: string | number) {
-    let result = (this.actualValue > expectValued);
+    let result = this.actualValue > expectValued;
     if (!result) {
-      this.showAlerts ? alert("toBeGreaterThan failed") : this.breakPoint();
+      this.showAlerts ? alert('toBeGreaterThan failed') : this.breakPoint();
     }
 
     return result;
   }
 
   toBeGreaterThanOrEqual(expectValued: string | number) {
-    let result = (this.actualValue >= expectValued);
+    let result = this.actualValue >= expectValued;
     if (!result) {
-      this.showAlerts ? alert("toBeGreaterThanOrEqual failed") : this.breakPoint();
+      this.showAlerts ? alert('toBeGreaterThanOrEqual failed') : this.breakPoint();
     }
 
     return result;
   }
 
   toBeDefined() {
-    let result = (this.actualValue != undefined);
+    let result = this.actualValue != undefined;
     if (!result) {
-      this.showAlerts ? alert("toBeDefined failed") : this.breakPoint();
+      this.showAlerts ? alert('toBeDefined failed') : this.breakPoint();
     }
 
     return result;
   }
 
   toBeUndefined() {
-    let result = (this.actualValue == undefined);
+    let result = this.actualValue == undefined;
     if (!result) {
-      this.showAlerts ? alert("toBeUndefined failed") : this.breakPoint();
+      this.showAlerts ? alert('toBeUndefined failed') : this.breakPoint();
     }
 
     return result;
   }
-
 }

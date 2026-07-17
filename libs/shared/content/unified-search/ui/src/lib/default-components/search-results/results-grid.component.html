@@ -7,7 +7,7 @@
   >
     <div *mepTemplate="let item of 'expandedRowTemplate'">
       @let expandedDetails = getDetailsForItem(item?.data?.id)();
-        <mep-search-result-details-grid
+      <mep-search-result-details-grid
         [detailsGridOptions]="detailsGridOptions"
         [details]="expandedDetails"
         [detailsSpinnerVisible]="detailsSpinnerVisible"

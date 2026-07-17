@@ -75,12 +75,12 @@
     }
   }
 }
-:host { // align alert icon with title
+:host {
+  // align alert icon with title
   modus-wc-alert ::ng-deep .modus-wc-alert {
     align-items: flex-start;
   }
 }
-
 
 .integrations--tc-connected-project-display {
   display: grid;

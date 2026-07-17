@@ -22,7 +22,7 @@ describe('LeftNavigationComponent', () => {
           useValue: MockProvider(NAVIGATION_STATE_SERVICE, { menuOptions$: of({ menuTop: [], menuBottom: [] }) }),
         },
         { provide: NavigationFacade, useValue: navigationFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

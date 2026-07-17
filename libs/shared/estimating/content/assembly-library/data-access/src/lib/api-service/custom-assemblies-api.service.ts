@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
+import { ContentListManagerService } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
-  ContentListManagerService,
-} from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
-import { ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+  ContentListItem,
+  ContentListItemsByIdsResponse,
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Observable, map, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -20,7 +21,7 @@ import { Observable, map, of } from 'rxjs';
 export class CustomAssembliesApiService implements CustomAssembliesApi {
   constructor(
     private discoverySearchService: DiscoverySearchService,
-    private contentListManagerService: ContentListManagerService,
+    private contentListManagerService: ContentListManagerService
   ) {}
 
   getTopazItemsDetails(itemIds: string[]): Observable<DiscoveryItemResponse[]> {

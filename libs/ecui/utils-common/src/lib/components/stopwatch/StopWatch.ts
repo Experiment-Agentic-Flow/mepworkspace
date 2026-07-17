@@ -16,13 +16,13 @@ export class StopWatch {
     const m = StopWatch.addZero(d.getMinutes(), 2);
     const s = StopWatch.addZero(d.getSeconds(), 2);
     const ms = StopWatch.addZero(d.getMilliseconds(), 3);
-    return h + ":" + m + ":" + s + ":" + ms;
+    return h + ':' + m + ':' + s + ':' + ms;
   }
 
   private static addZero(x: number, n: number) {
     let s = x.toString();
     while (s.length < n) {
-      s = "0" + s;
+      s = '0' + s;
     }
     return s;
   }

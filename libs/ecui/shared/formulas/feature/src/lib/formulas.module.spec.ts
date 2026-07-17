@@ -4,12 +4,13 @@ import { FormulasModule } from './formulas.module';
 describe('FormulasModule', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [FormulasModule]
+      imports: [FormulasModule],
     }).compileComponents();
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(FormulasModule).toBeDefined();
     });
   });

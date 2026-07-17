@@ -1,5 +1,5 @@
 import { CostItem } from './cost-item';
-import { FieldValueRec, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
+import { FieldValueRec, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { TypeId } from './TypeId';
 import { CostCenterBase } from './cost-center-base';
 import { EstimatingEntity } from './estimating-entity';
@@ -66,7 +66,6 @@ export class CostCenter extends CostCenterBase implements FieldValueRec {
     CostCenter.defaultCostCenterObject = undefined;
   }
 
-
   static defaultObjectKeys(): string[] {
     if (CostCenter.defaultCostCenterObject === undefined) {
       CostCenter.setUpCostCenterDefaults();
@@ -85,7 +84,7 @@ export class CostCenter extends CostCenterBase implements FieldValueRec {
 
   public getAllChildren(): CostItem[] {
     const costItems: CostItem[] = [];
-    Object.keys(this.costItemsByCode).forEach(propCostType => {
+    Object.keys(this.costItemsByCode).forEach((propCostType) => {
       const costItem = this.costItemsByCode[propCostType];
       costItems.push(costItem);
     });

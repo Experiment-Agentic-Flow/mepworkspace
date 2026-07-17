@@ -8,34 +8,28 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 @Component({
   selector: 'mep-restore-drawing',
-  imports: [DxPopupModule, FormsModule, TranslocoDirective, SharedUserInterfaceMepSpinnerModule],  
+  imports: [DxPopupModule, FormsModule, TranslocoDirective, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './restore-drawing.component.html',
   styleUrl: './restore-drawing.component.scss',
 })
-export class RestoreDrawingComponent { 
+export class RestoreDrawingComponent {
   readonly currentDrawing = input.required<Drawing>();
-  readonly previousDrawing = input.required<Drawing>(); 
+  readonly previousDrawing = input.required<Drawing>();
 
   readonly cancel = output<void>();
   readonly complete = output<void>();
   readonly inProgress = signal(false);
 
-  constructor(
-    private versionDrawingsFacade: VersionDrawingsFacade
-  ) {
-    this.versionDrawingsFacade.restoreDrawingVersionSuccess$.pipe(
-      takeUntilDestroyed())
-      .subscribe(() => {
-        this.inProgress.set(false);
-        this.complete.emit();
-      });
+  constructor(private versionDrawingsFacade: VersionDrawingsFacade) {
+    this.versionDrawingsFacade.restoreDrawingVersionSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.inProgress.set(false);
+      this.complete.emit();
+    });
 
-    this.versionDrawingsFacade.restoreDrawingVersionErrored$.pipe(
-      takeUntilDestroyed())
-      .subscribe(() => {
-        this.inProgress.set(false);
-        this.complete.emit();
-      });
+    this.versionDrawingsFacade.restoreDrawingVersionErrored$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.inProgress.set(false);
+      this.complete.emit();
+    });
   }
 
   closeDialog() {
@@ -43,9 +37,9 @@ export class RestoreDrawingComponent {
       this.cancel.emit();
     }
   }
-  
+
   restoreDrawing() {
     this.inProgress.set(true);
-    this.versionDrawingsFacade.restoreDrawingVersion(this.previousDrawing().id, this.currentDrawing().id);        
+    this.versionDrawingsFacade.restoreDrawingVersion(this.previousDrawing().id, this.currentDrawing().id);
   }
 }

@@ -8,15 +8,12 @@ describe('FeatureSnackbarComponent', () => {
   let fixture: ComponentFixture<FeatureSnackbarComponent>;
 
   let mockConfig: any;
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ FeatureSnackbarComponent ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+      declarations: [FeatureSnackbarComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -25,7 +22,7 @@ describe('FeatureSnackbarComponent', () => {
       type: 'type',
       icon: 'icon',
       okBtnText: 'okText',
-      label: 'label'
+      label: 'label',
     };
 
     fixture = TestBed.createComponent(FeatureSnackbarComponent);
@@ -44,7 +41,7 @@ describe('FeatureSnackbarComponent', () => {
       const buttonElement = fixture.debugElement.query(By.css('#featureSnackbarCancelButton')).nativeElement;
 
       buttonElement.click();
-      
+
       expect(cancelClickSpy).toHaveBeenCalled();
     });
 
@@ -52,7 +49,7 @@ describe('FeatureSnackbarComponent', () => {
       const cancelEmitSpy = jest.spyOn(component.snackbarCancel, 'emit');
 
       component.onCancelClicked();
-      
+
       expect(cancelEmitSpy).toHaveBeenCalled();
     });
   });
@@ -63,7 +60,7 @@ describe('FeatureSnackbarComponent', () => {
       const buttonElement = fixture.debugElement.query(By.css('#featureSnackbarOkButton')).nativeElement;
 
       buttonElement.click();
-      
+
       expect(okClickSpy).toHaveBeenCalled();
       expect((buttonElement as HTMLElement).innerHTML.trim()).toBe(mockConfig.okBtnText);
     });
@@ -72,7 +69,7 @@ describe('FeatureSnackbarComponent', () => {
       const okEmitSpy = jest.spyOn(component.snackbarOk, 'emit');
 
       component.onOkClicked();
-      
+
       expect(okEmitSpy).toHaveBeenCalled();
     });
   });

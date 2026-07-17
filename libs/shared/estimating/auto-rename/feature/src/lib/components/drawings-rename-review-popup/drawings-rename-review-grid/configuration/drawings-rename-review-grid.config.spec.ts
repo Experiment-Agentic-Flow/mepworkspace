@@ -12,14 +12,11 @@ describe('DrawingsRenameReviewGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        DrawingsRenameReviewGridConfig,
-        DrawingsRenameReviewGridColumnDefinition,
-      ],
+      providers: [DrawingsRenameReviewGridConfig, DrawingsRenameReviewGridColumnDefinition],
     });
   });
 

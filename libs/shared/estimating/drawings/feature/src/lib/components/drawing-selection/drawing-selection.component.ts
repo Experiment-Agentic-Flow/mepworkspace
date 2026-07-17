@@ -1,4 +1,16 @@
-import { Component, Input, EventEmitter, Output, input, computed, inject, WritableSignal, signal, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  EventEmitter,
+  Output,
+  input,
+  computed,
+  inject,
+  WritableSignal,
+  signal,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@jsverse/transloco';
@@ -7,7 +19,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-drawing-selection',
   templateUrl: './drawing-selection.component.html',
   styleUrls: ['./drawing-selection.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DrawingSelectionComponent {
   readonly selectedDrawingId = input<string>('');
@@ -36,21 +48,22 @@ export class DrawingSelectionComponent {
     const searchText = this.drawingSearchText()?.toLowerCase() || '';
     const filteredDrawings = allDrawings.filter((drawing) => {
       // Search in individual properties
-      if (drawing.name.toLowerCase().includes(searchText) ||
-          (drawing.numberText && drawing.numberText.toLowerCase().includes(searchText))) {
+      if (
+        drawing.name.toLowerCase().includes(searchText) ||
+        (drawing.numberText && drawing.numberText.toLowerCase().includes(searchText))
+      ) {
         return true;
       }
 
       // Searching with the pattern "{numberText} - {name}"
-      if (searchText.includes("-")) {
-        const parts = searchText.split("-").map(part => part.trim());
+      if (searchText.includes('-')) {
+        const parts = searchText.split('-').map((part) => part.trim());
 
         if (parts.length >= 2 && drawing.numberText) {
           const numberPart = parts[0];
-          const namePart = parts.slice(1).join("-");
+          const namePart = parts.slice(1).join('-');
 
-          if (drawing.numberText.toLowerCase().includes(numberPart) &&
-              drawing.name.toLowerCase().includes(namePart)) {
+          if (drawing.numberText.toLowerCase().includes(numberPart) && drawing.name.toLowerCase().includes(namePart)) {
             return true;
           }
         }

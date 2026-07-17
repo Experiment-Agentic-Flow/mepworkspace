@@ -1,9 +1,8 @@
-import { createEditingOptions } from "./editing-options";
+import { createEditingOptions } from './editing-options';
 
 describe('createEditingOptions', () => {
-
   it('should provide default grid editing options', () => {
-    const options = createEditingOptions()
+    const options = createEditingOptions();
 
     expect(options.allowAdding).toBeFalsy();
     expect(options.allowDeleting).toBeFalsy();
@@ -21,9 +20,9 @@ describe('createEditingOptions', () => {
       allowUpdating: false,
       mode: 'cell',
       useIcons: false,
-      texts: { confirmDeleteMessage: 'message'},
-      selectTextOnEditStart: false
-    })
+      texts: { confirmDeleteMessage: 'message' },
+      selectTextOnEditStart: false,
+    });
 
     expect(options.allowAdding).toBeFalsy();
     expect(options.allowDeleting).toBeFalsy();

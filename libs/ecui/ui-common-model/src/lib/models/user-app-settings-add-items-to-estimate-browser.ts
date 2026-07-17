@@ -7,6 +7,6 @@ export interface UserAppSettingsAddItemsToEstimateBrowser {
   selectedItemsWbsItemId: string;
   browseAssembliesByWbsHierarchyId: string;
   selectedAssembliesWbsItemId: string;
-  browsingForAssemblies: boolean,
+  browsingForAssemblies: boolean;
   search: UserAppSettingsSearch;
 }

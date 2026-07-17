@@ -967,7 +967,6 @@ export class CanvasManager {
     return resultsToSave;
   }
 
-
   drawSearchResults(results: ResultsToDraw): AnnotationGroup[] {
     const resultsToSave = this.drawSearchResultObjects(results);
     const groups = this.fabricAnnotationConverter.toAnnotationGroups(resultsToSave);

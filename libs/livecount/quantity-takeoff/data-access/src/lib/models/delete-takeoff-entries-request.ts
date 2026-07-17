@@ -1,4 +1,4 @@
-import { ConnectFileItem } from "./connect-file-data.interface";
+import { ConnectFileItem } from './connect-file-data.interface';
 
 export interface DeleteTakeoffEntriesRequest {
   estimateId: string;

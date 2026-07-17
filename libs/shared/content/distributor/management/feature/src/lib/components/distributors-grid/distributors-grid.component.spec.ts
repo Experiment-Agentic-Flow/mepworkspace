@@ -40,7 +40,7 @@ describe('DistributorsGridComponent', () => {
 
   const setIsSendToERPEnabled = (isSendToERPEnabled: boolean) => {
     featureFlagsApi.isSendToERPEnabled$ = of(isSendToERPEnabled);
-  };  
+  };
 
   const mockRelationships = [
     {
@@ -146,7 +146,7 @@ describe('DistributorsGridComponent', () => {
       success: () => {},
       error: () => {},
     });
-    
+
     featureFlagsApi = MockService(FeatureFlagsApi, {
       featureFlagData$: EMPTY,
       isSendToERPEnabled$: of(false),
@@ -176,7 +176,7 @@ describe('DistributorsGridComponent', () => {
         { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationServiceStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DISTRIBUTOR_MANAGEMENT_CONFIG, useValue: distributorConfig },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

@@ -3,21 +3,19 @@ import { Router } from '@angular/router';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { take, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import {
-  KeyboardEventKey,
-} from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { FeatureFlags } from '../../feature-flags';
 
 enum SystemTableType {
-  laborRatesAndCrews = "laborRatesAndCrews",
-  equipmentRatesAndFleets = "equipRatesAndFleets",
-  costType = "costType",
-  wbsHierarchies = "wbsHierarchies",
-  keyQuantityTypes = "keyQuantityTypes",
-  units = "units",
-  formulas = "formulas",
+  laborRatesAndCrews = 'laborRatesAndCrews',
+  equipmentRatesAndFleets = 'equipRatesAndFleets',
+  costType = 'costType',
+  wbsHierarchies = 'wbsHierarchies',
+  keyQuantityTypes = 'keyQuantityTypes',
+  units = 'units',
+  formulas = 'formulas',
 }
 
 class SystemTable {
@@ -26,66 +24,68 @@ class SystemTable {
   icon: string;
   isSvgIcon: boolean;
   route: string;
-};
+}
 
 // This component displays a list of system-level tables.
 @Component({
   selector: 'twineworkspace-systemlevel-tables',
   templateUrl: './systemlevel-tables.component.html',
-  styleUrls: ['./systemlevel-tables.component.scss', '../cost-libraries/viewcostlibraries/viewcostlibraries.component.scss'],
-  standalone: false
+  styleUrls: [
+    './systemlevel-tables.component.scss',
+    '../cost-libraries/viewcostlibraries/viewcostlibraries.component.scss',
+  ],
+  standalone: false,
 })
 export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
-
   systemTables: SystemTable[] = [];
 
   allSystemTables: SystemTable[] = [
     {
       type: SystemTableType.laborRatesAndCrews,
       nameKey: 'tableName.laborRatesAndCrews',
-      icon: "ticons-user",
+      icon: 'ticons-user',
       isSvgIcon: false,
       route: '/labor/databases/list',
     },
     {
       type: SystemTableType.equipmentRatesAndFleets,
       nameKey: 'tableName.equipmentRatesAndFleets',
-      icon: "equipment_cost",
+      icon: 'equipment_cost',
       isSvgIcon: false,
       route: '/equipment/databases/list',
     },
     {
       type: SystemTableType.costType,
       nameKey: 'tableName.costTypes',
-      icon: "ticons-cost_type_info",
+      icon: 'ticons-cost_type_info',
       isSvgIcon: false,
       route: '/libraries/cost-types/list',
     },
     {
       type: SystemTableType.wbsHierarchies,
       nameKey: 'tableName.wbsHierarchies',
-      icon: "ticons-wbs_type",
+      icon: 'ticons-wbs_type',
       isSvgIcon: false,
       route: '/wbs/list',
     },
     {
       type: SystemTableType.units,
       nameKey: 'tableName.units',
-      icon: "ticons-measure",
+      icon: 'ticons-measure',
       isSvgIcon: false,
       route: '/units/list',
     },
     {
       type: SystemTableType.formulas,
       nameKey: 'tableName.formulas',
-      icon: "ticons-functions", //takeoff-calculator.svg
+      icon: 'ticons-functions', //takeoff-calculator.svg
       isSvgIcon: false,
       route: '/formulas/list',
     },
     {
       type: SystemTableType.keyQuantityTypes,
       nameKey: 'tableName.keyQuantityTypes',
-      icon: "ticons-vpn_key",
+      icon: 'ticons-vpn_key',
       isSvgIcon: false,
       route: '/libraries/key-quantity-type/list',
     },
@@ -97,25 +97,23 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
 
   featureFlagsApi = inject(FeatureFlagsApi);
   enableEquipmentFleetTables = this.featureFlagsApi.getFlagStatus(FeatureFlags.Twine_EquipmentFleetTables);
-  
+
   constructor(
     public router: Router,
     private costLibraryFacade: CostLibrariesFacade
   ) {
     effect(() => {
-      this.systemTables = this.allSystemTables.filter(stt =>
-        this.enableEquipmentFleetTables() || stt.type !== SystemTableType.equipmentRatesAndFleets
+      this.systemTables = this.allSystemTables.filter(
+        (stt) => this.enableEquipmentFleetTables() || stt.type !== SystemTableType.equipmentRatesAndFleets
       );
     });
   }
 
-  ngOnInit() {
-
-  }
+  ngOnInit() {}
 
   scrollToSystemTables() {
-    const id = "system-level-table-" + this.systemTables[0].type; // this.systemTables.last().type;
-    const scrollToElement = document.getElementById(id);//this.topOfSystemTables.nativeElement as HTMLElement;
+    const id = 'system-level-table-' + this.systemTables[0].type; // this.systemTables.last().type;
+    const scrollToElement = document.getElementById(id); //this.topOfSystemTables.nativeElement as HTMLElement;
     if (scrollToElement) {
       // wait for the costlibraries to get rendered - this is imperfect but good enough
       setTimeout(() => {
@@ -127,9 +125,9 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    if (this.router.url?.endsWith("system-tables")) {
+    if (this.router.url?.endsWith('system-tables')) {
       // wait for the costlibraries to load
-      this.costLibraryFacade.loaded$.subscribe(loaded => {
+      this.costLibraryFacade.loaded$.subscribe((loaded) => {
         this.scrollToSystemTables();
       });
     }
@@ -140,11 +138,11 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
     this.unsubscribe.complete();
   }
 
-  clickSystemTable(systemTable: { route: string}) {
+  clickSystemTable(systemTable: { route: string }) {
     this.router.navigate([systemTable.route]);
   }
 
-  onKeyUpSystemTable(event: KeyboardEvent, systemTable: { route: string}) {
+  onKeyUpSystemTable(event: KeyboardEvent, systemTable: { route: string }) {
     if (event.key === KeyboardEventKey.Space || event.key === KeyboardEventKey.Enter) {
       this.router.navigate([systemTable.route]);
       event.preventDefault();
@@ -152,4 +150,3 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
     }
   }
 }
-

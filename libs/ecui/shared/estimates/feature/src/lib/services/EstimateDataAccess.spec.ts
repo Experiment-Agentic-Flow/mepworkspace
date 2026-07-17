@@ -8,22 +8,26 @@ import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TotalsPageItem } from '../data/totalspageitem';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageRowItem } from '../data/totals-page-row-item';
-import { TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import {
+  TrackableChangeAddRecord,
+  TrackableChangeDeleteRecord,
+  TrackableChangeUpdate,
+} from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, DataType, ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
 import { WbsItem } from '../data/wbs-hierarchy-type-item';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CostType } from '../data/cost-type';
 
 describe('EstimateDataAccess', () => {
-  const esSvc = <any> {
-    update: (value: MEPEstimateDto) => of(value)
+  const esSvc = <any>{
+    update: (value: MEPEstimateDto) => of(value),
   };
   const eiSvc = <any>{
     // batchdelete(request: any) { return of(request) },
     delete: (id: any) => of(true),
     // batchaddOldTakeoffService(request: any) { return of(request) },
     add: (dto: any) => of(dto),
-    addEstimateItems: (value: string[]) => of([])
+    addEstimateItems: (value: string[]) => of([]),
   };
   const totalSvc = <any>{
     updateEstimateTotalsById(item: any) {
@@ -43,7 +47,7 @@ describe('EstimateDataAccess', () => {
     },
     batchDeleteTotalsPageItemsByIds(ids: string[]) {
       return of(ids?.length ?? 0);
-    }
+    },
   };
   const wbsLoadSave = <any>{
     updateWbsEstimateIntersects(item: any) {
@@ -56,18 +60,17 @@ describe('EstimateDataAccess', () => {
       return of(true);
     },
     get wbsItemIntersectsUpdated$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsUpdateFailed$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsDeleted$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsDeleteFailed$() {
-      return of(undefined)
-    }
-
+      return of(undefined);
+    },
   };
 
   const ecNotifier = new EstimateChangeNotifier();
@@ -184,7 +187,12 @@ describe('EstimateDataAccess', () => {
       const estimateItem = new EstimateItem(subject.estimate, 'estitem1');
       const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
       const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
-      const trackableChangeUpdate = new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, 'id:');
+      const trackableChangeUpdate = new TrackableChangeUpdate(
+        estimateItem.id,
+        estimateItem.id,
+        estimateItem.typeId,
+        'id:'
+      );
 
       let testValue = 0;
       const doneSuccess = (error?: HttpErrorResponse) => {
@@ -211,7 +219,11 @@ describe('EstimateDataAccess', () => {
       expect(spyDel).toHaveBeenCalledTimes(1);
       expect(spyUpd).toHaveBeenCalledTimes(1);
 
-      subject.applyEstimateItemChanges([trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate], new Date(), doneSuccess);
+      subject.applyEstimateItemChanges(
+        [trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate],
+        new Date(),
+        doneSuccess
+      );
       expect(spyAdd).toHaveBeenCalledTimes(2);
       expect(spyDel).toHaveBeenCalledTimes(2);
       expect(spyUpd).toHaveBeenCalledTimes(2);
@@ -224,7 +236,12 @@ describe('EstimateDataAccess', () => {
       const estimateItem = new EstimateItem(subject.estimate, 'estitem1');
       const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
       const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
-      const trackableChangeUpdate = new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, 'id:');
+      const trackableChangeUpdate = new TrackableChangeUpdate(
+        estimateItem.id,
+        estimateItem.id,
+        estimateItem.typeId,
+        'id:'
+      );
 
       let successValue = 0;
       let failedValue = 0;
@@ -255,7 +272,12 @@ describe('EstimateDataAccess', () => {
       expect(spyDel).toHaveBeenCalledTimes(1);
       expect(spyUpd).toHaveBeenCalledTimes(1);
 
-      subject.applyEstimateItemChanges([trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate], new Date(), doneSuccess, doneFailed);
+      subject.applyEstimateItemChanges(
+        [trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate],
+        new Date(),
+        doneSuccess,
+        doneFailed
+      );
       expect(spyAdd).toHaveBeenCalledTimes(2);
       expect(spyDel).toHaveBeenCalledTimes(2);
       expect(spyUpd).toHaveBeenCalledTimes(2);
@@ -268,14 +290,27 @@ describe('EstimateDataAccess', () => {
   describe('updateItem', () => {
     it('should call update service and notify itemsUpdated when updateItem is called for EstimateInfo', () => {
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-      let trackableChangeUpdate = new TrackableChangeUpdate('estinfo', 'estinfo', Estimate.typeId, 'estimateInfo.sections.jobEstimate.jobCode', '', 'newJobCode');
+      let trackableChangeUpdate = new TrackableChangeUpdate(
+        'estinfo',
+        'estinfo',
+        Estimate.typeId,
+        'estimateInfo.sections.jobEstimate.jobCode',
+        '',
+        'newJobCode'
+      );
       let estimateInfo = estimate.estimateInfo;
 
       const spyUpdateEst = jest.spyOn(esSvc, 'update').mockReturnValue(of(estimate.mepEstimate.mepEstimateDto));
       const spyHistory = jest.spyOn(eiSvc, 'addEstimateItems').mockReturnValue(of([]));
       const spyUpd = jest.spyOn(subject.ecNotifier.itemsUpdated$, 'next');
 
-      subject.updateItem(TypeId.Estimate, estimateInfo, 'estimateInfo.sections.jobEstimate.jobCode', trackableChangeUpdate, ChangeMethod.RowUpdate);
+      subject.updateItem(
+        TypeId.Estimate,
+        estimateInfo,
+        'estimateInfo.sections.jobEstimate.jobCode',
+        trackableChangeUpdate,
+        ChangeMethod.RowUpdate
+      );
       expect(spyUpdateEst).toHaveBeenCalledTimes(1);
       expect(spyHistory).toHaveBeenCalledTimes(1);
       expect(spyUpd).toHaveBeenCalledTimes(1);
@@ -286,13 +321,26 @@ describe('EstimateDataAccess', () => {
 
     it('should notify itemsUpdateFailed when update service throws an error for EstimateInfo updateItem', () => {
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-      let trackableChangeUpdate = new TrackableChangeUpdate('estinfo', 'estinfo', Estimate.typeId, 'estimateInfo.sections.jobEstimate.jobCode', '', 'newJobCode');
+      let trackableChangeUpdate = new TrackableChangeUpdate(
+        'estinfo',
+        'estinfo',
+        Estimate.typeId,
+        'estimateInfo.sections.jobEstimate.jobCode',
+        '',
+        'newJobCode'
+      );
       let estimateInfo = estimate.estimateInfo;
 
       const spyUpdateEst = jest.spyOn(esSvc, 'update').mockReturnValue(throwError(() => new Error('error') as any));
       const spyError = jest.spyOn(subject.ecNotifier.itemsUpdateFailed$, 'next');
 
-      subject.updateItem(TypeId.Estimate, estimateInfo, 'estimateInfo.sections.jobEstimate.jobCode', trackableChangeUpdate, ChangeMethod.RowUpdate);
+      subject.updateItem(
+        TypeId.Estimate,
+        estimateInfo,
+        'estimateInfo.sections.jobEstimate.jobCode',
+        trackableChangeUpdate,
+        ChangeMethod.RowUpdate
+      );
       expect(spyUpdateEst).toHaveBeenCalledTimes(1);
       expect(spyError).toHaveBeenCalledTimes(1);
       const callArg = spyError.mock.calls[spyError.mock.calls.length - 1][0];
@@ -304,11 +352,23 @@ describe('EstimateDataAccess', () => {
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       let trackableChangeUpdate = new TrackableChangeUpdate('id1', 'id1', EstimateItem.typeId, 'description');
       const estimateItem = new EstimateItem('estimate', 'id1');
-      subject.updateItem(EstimateItem.typeId, estimateItem, 'description', trackableChangeUpdate, ChangeMethod.RowUpdate);
+      subject.updateItem(
+        EstimateItem.typeId,
+        estimateItem,
+        'description',
+        trackableChangeUpdate,
+        ChangeMethod.RowUpdate
+      );
       expect(trackableChangeUpdate.changeMethod).toBe(ChangeMethod.RowUpdate);
 
       trackableChangeUpdate.changeMethod = ChangeMethod.AnnotationUpdate;
-      subject.updateItem(EstimateItem.typeId, estimateItem, 'description', trackableChangeUpdate, ChangeMethod.RowUpdate);
+      subject.updateItem(
+        EstimateItem.typeId,
+        estimateItem,
+        'description',
+        trackableChangeUpdate,
+        ChangeMethod.RowUpdate
+      );
       expect(trackableChangeUpdate.changeMethod).toBe(ChangeMethod.AnnotationUpdate);
     });
 
@@ -320,7 +380,13 @@ describe('EstimateDataAccess', () => {
       estimateItem.lastModifiedBy = undefined;
       estimateItem.lastModifiedById = undefined;
       subject.batchUpdateBegin();
-      subject.updateItem(EstimateItem.typeId, estimateItem, 'description', trackableChangeUpdate, ChangeMethod.RowUpdate);
+      subject.updateItem(
+        EstimateItem.typeId,
+        estimateItem,
+        'description',
+        trackableChangeUpdate,
+        ChangeMethod.RowUpdate
+      );
       expect(estimateItem.lastModifiedOn).toBeDefined();
       expect(estimateItem.lastModifiedBy).toBeDefined();
       expect(estimateItem.lastModifiedById).toBeDefined();
@@ -340,7 +406,8 @@ describe('EstimateDataAccess', () => {
       expect(totalsPageItem.lastModifiedById).toBeDefined();
     });
 
-    it('should update TotalsPageItem', () => { // COVERAGE_ONLY
+    it('should update TotalsPageItem', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       let trackableChangeUpdate = new TrackableChangeUpdate('subtotal3', 'subtotal3', TotalsPageItem.typeId, 'name');
 
@@ -356,19 +423,34 @@ describe('EstimateDataAccess', () => {
       subject.updateItem(TypeId.TotalsPageItem, totalsPageItem, 'name', trackableChangeUpdate, ChangeMethod.RowUpdate);
 
       const totalsPageRowItem = new TotalsPageRowItem(new Estimate('1'), 'id', 'addon');
-      totalsPageRowItem.totalsPageItem = new TotalsPageItem(totalsPageRowItem.estimate, totalsPageRowItem.id, 'Total', 1, 0, 0, []);
+      totalsPageRowItem.totalsPageItem = new TotalsPageItem(
+        totalsPageRowItem.estimate,
+        totalsPageRowItem.id,
+        'Total',
+        1,
+        0,
+        0,
+        []
+      );
 
       trackableChangeUpdate = new TrackableChangeUpdate('id', 'id', TotalsPageItem.typeId, 'name');
 
       //jest.spyOn(totalsPageRowItem.estimate.totalsPageItems.getAll(),"find").mockReturnValue(totalsPageItem);
       subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-      subject.updateItem(TypeId.TotalsPageRowItem, totalsPageRowItem, 'name', trackableChangeUpdate, ChangeMethod.CellEdit);
+      subject.updateItem(
+        TypeId.TotalsPageRowItem,
+        totalsPageRowItem,
+        'name',
+        trackableChangeUpdate,
+        ChangeMethod.CellEdit
+      );
 
       // else path
       subject.updateItem(TypeId.CostCenter, totalsPageItem, 'name', trackableChangeUpdate, ChangeMethod.RowUpdate);
     });
 
-    it('should update WbsItemIntersects', () => { // COVERAGE_ONLY
+    it('should update WbsItemIntersects', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       let trackableChangeUpdate = new TrackableChangeUpdate('wbsId', 'wbsId', WbsItem.typeId, 'name');
 
@@ -408,7 +490,8 @@ describe('EstimateDataAccess', () => {
       expect(subject.isBusyAdding()).toBeFalsy();
     });
 
-    it('should add WbsItemIntersects', () => { // COVERAGE_ONLY
+    it('should add WbsItemIntersects', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
 
       expect(subject).toBeDefined();
@@ -423,7 +506,8 @@ describe('EstimateDataAccess', () => {
   });
 
   describe('deleteItem', () => {
-    it('should delete TotalsPageItem', () => { // COVERAGE_ONLY
+    it('should delete TotalsPageItem', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       expect(subject).toBeDefined();
 
@@ -434,7 +518,8 @@ describe('EstimateDataAccess', () => {
       subject.deleteItem(TypeId.TotalsPageItem, totalsPageItem, ChangeMethod.RowDelete);
     });
 
-    it('should delete WbsItemIntersects', () => { // COVERAGE_ONLY
+    it('should delete WbsItemIntersects', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       expect(subject).toBeDefined();
 
@@ -447,7 +532,8 @@ describe('EstimateDataAccess', () => {
   });
 
   describe('batchDeleteEnd', () => {
-    it('should batch delete', () => { // COVERAGE_ONLY
+    it('should batch delete', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       expect(subject).toBeDefined();
 
@@ -464,11 +550,16 @@ describe('EstimateDataAccess', () => {
       subject.batchDeleteEnd(() => {});
 
       subject.batchDeleteBegin();
-      subject.deleteItem(TypeId.TotalsPageItem, new TotalsPageItem(estimate, 'subtotal3', 'Total', 1, 0, 0, ['subtotal']), ChangeMethod.RowDelete);
+      subject.deleteItem(
+        TypeId.TotalsPageItem,
+        new TotalsPageItem(estimate, 'subtotal3', 'Total', 1, 0, 0, ['subtotal']),
+        ChangeMethod.RowDelete
+      );
       subject.batchDeleteEnd(() => {});
     });
 
-    it('should batch delete - service errors', () => { // COVERAGE_ONLY
+    it('should batch delete - service errors', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       expect(subject).toBeDefined();
 
@@ -500,7 +591,8 @@ describe('EstimateDataAccess', () => {
   });
 
   describe('batchAddEnd', () => {
-    it('should batch add', () => { // COVERAGE_ONLY
+    it('should batch add', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, undefined, undefined, undefined);
       expect(subject).toBeDefined();
 
@@ -511,7 +603,6 @@ describe('EstimateDataAccess', () => {
       subject.batchAddBegin();
       subject.addItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), ChangeMethod.RowAdd);
       subject.batchAddEnd(() => {});
-
     });
 
     it('should serialize TrackableChangeAddRecords and call addEstimateItems when batchAddEnd processes EstimateItems', () => {
@@ -521,7 +612,7 @@ describe('EstimateDataAccess', () => {
 
       // Clear any existing items to ensure clean state
       const existingItems = subject.estimate.estimateItems.getAll();
-      existingItems.forEach(item => {
+      existingItems.forEach((item) => {
         subject.estimate.estimateItems.removeById(item.id);
       });
 
@@ -558,7 +649,8 @@ describe('EstimateDataAccess', () => {
       expect(secondChangeData.typeIdOfRecord).toBe(EstimateItem.typeId);
     });
 
-    it('should batch add - service errors', () => { // COVERAGE_ONLY
+    it('should batch add - service errors', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       expect(subject).toBeDefined();
 
@@ -574,7 +666,8 @@ describe('EstimateDataAccess', () => {
   });
 
   describe('batchUpdateEnd', () => {
-    it('should batch update', () => { // COVERAGE_ONLY
+    it('should batch update', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       let trackableChangeUpdate = new TrackableChangeUpdate('item', 'item', EstimateItem.typeId, 'description');
       let trackableChangeUpdateT = new TrackableChangeUpdate('item', 'item', TotalsPageItem.typeId, 'name');
@@ -588,30 +681,61 @@ describe('EstimateDataAccess', () => {
 
       //subject.wbsChangeCodeName = 'wbsItemsByCode';
       subject.batchUpdateBegin();
-      subject.updateItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), 'description', trackableChangeUpdate, ChangeMethod.RowUpdate);
+      subject.updateItem(
+        TypeId.EstimateItem,
+        new EstimateItem(estimate, 'item'),
+        'description',
+        trackableChangeUpdate,
+        ChangeMethod.RowUpdate
+      );
       subject.batchUpdateEnd(() => {});
 
       subject.batchUpdateBegin();
-      subject.updateItem(TypeId.WbsItem, new WbsItem(estimate, 'item'), 'name', trackableChangeUpdateW, ChangeMethod.RowUpdate);
+      subject.updateItem(
+        TypeId.WbsItem,
+        new WbsItem(estimate, 'item'),
+        'name',
+        trackableChangeUpdateW,
+        ChangeMethod.RowUpdate
+      );
       subject.batchUpdateEnd(() => {});
 
       subject.batchUpdateBegin();
-      subject.updateItem(TypeId.TotalsPageItem, new TotalsPageItem(estimate, 'subtotal3', 'Total', 1, 0, 0, ['subtotal']), 'name', trackableChangeUpdateT, ChangeMethod.RowUpdate);
+      subject.updateItem(
+        TypeId.TotalsPageItem,
+        new TotalsPageItem(estimate, 'subtotal3', 'Total', 1, 0, 0, ['subtotal']),
+        'name',
+        trackableChangeUpdateT,
+        ChangeMethod.RowUpdate
+      );
       subject.batchUpdateEnd(() => {});
     });
 
-    it('should batch update - service errors', () => { // COVERAGE_ONLY
+    it('should batch update - service errors', () => {
+      // COVERAGE_ONLY
       let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       let trackableChangeUpdate = new TrackableChangeUpdate('item', 'item', EstimateItem.typeId, 'description');
       expect(subject).toBeDefined();
 
       // eiSvc error
       jest.spyOn(eiSvc, 'add').mockReturnValue(throwError('error') as any);
-      subject.updateItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), 'description', trackableChangeUpdate, ChangeMethod.RowUpdate);
+      subject.updateItem(
+        TypeId.EstimateItem,
+        new EstimateItem(estimate, 'item'),
+        'description',
+        trackableChangeUpdate,
+        ChangeMethod.RowUpdate
+      );
 
       // jest.spyOn(eiSvc, 'batchaddOldTakeoffService').mockReturnValue(throwError('error') as any);
       subject.batchUpdateBegin();
-      subject.updateItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), 'description', trackableChangeUpdate, ChangeMethod.RowUpdate);
+      subject.updateItem(
+        TypeId.EstimateItem,
+        new EstimateItem(estimate, 'item'),
+        'description',
+        trackableChangeUpdate,
+        ChangeMethod.RowUpdate
+      );
       subject.batchUpdateEnd();
 
       // else path
@@ -639,7 +763,9 @@ describe('EstimateDataAccess', () => {
       const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       const tcu = new TrackableChangeUpdate('subtotal2', 'subtotal2', TotalsPageItem.typeId, 'name');
       const totalsPageItem = new TotalsPageItem(estimate, 'subtotal2', 'Subtotal', 1, 0, 0, ['subtotal']);
-      jest.spyOn(totalSvc, 'batchUpdateTotalsPageItems').mockReturnValue(throwError(new HttpErrorResponse({ status: 500 })) as any);
+      jest
+        .spyOn(totalSvc, 'batchUpdateTotalsPageItems')
+        .mockReturnValue(throwError(new HttpErrorResponse({ status: 500 })) as any);
       const updateFailedSpy = jest.spyOn(subject.ecNotifier.itemsUpdateFailed$, 'next');
 
       subject.batchUpdateBegin();
@@ -672,7 +798,9 @@ describe('EstimateDataAccess', () => {
     it('should notify addFailed when batchAddTotalsPageItems returns an error', () => {
       const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       const tpi = new TotalsPageItem(estimate, 'tpi-err', 'ErrorItem', 1, 0, 0, ['subtotal']);
-      jest.spyOn(totalSvc, 'batchAddTotalsPageItems').mockReturnValue(throwError(new HttpErrorResponse({ status: 500 })) as any);
+      jest
+        .spyOn(totalSvc, 'batchAddTotalsPageItems')
+        .mockReturnValue(throwError(new HttpErrorResponse({ status: 500 })) as any);
       const addFailedSpy = jest.spyOn(subject.ecNotifier.itemsAddFailed$, 'next');
 
       subject.batchAddBegin();
@@ -692,7 +820,9 @@ describe('EstimateDataAccess', () => {
 
       subject.batchAddBegin();
       subject.addItem(TypeId.TotalsPageItem, tpi, ChangeMethod.RowPaste);
-      subject.batchAddEnd(() => { completedCalled = true; });
+      subject.batchAddEnd(() => {
+        completedCalled = true;
+      });
 
       expect(addedSpy).not.toHaveBeenCalled();
       expect(completedCalled).toBe(true);
@@ -719,7 +849,9 @@ describe('EstimateDataAccess', () => {
     it('should notify deleteFailed when batchDeleteTotalsPageItemsByIds returns an error', () => {
       const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       const tpi = new TotalsPageItem(estimate, 'del-err', 'ToDelete', 1, 0, 0, ['subtotal']);
-      jest.spyOn(totalSvc, 'batchDeleteTotalsPageItemsByIds').mockReturnValue(throwError(new HttpErrorResponse({ status: 500 })) as any);
+      jest
+        .spyOn(totalSvc, 'batchDeleteTotalsPageItemsByIds')
+        .mockReturnValue(throwError(new HttpErrorResponse({ status: 500 })) as any);
       const deleteFailedSpy = jest.spyOn(subject.ecNotifier.itemsDeleteFailed$, 'next');
 
       subject.batchDeleteBegin();
@@ -740,7 +872,9 @@ describe('EstimateDataAccess', () => {
 
       subject.batchDeleteBegin();
       subject.deleteItem(TypeId.TotalsPageItem, tpi, ChangeMethod.RowDelete);
-      subject.batchDeleteEnd(() => { completedCalled = true; });
+      subject.batchDeleteEnd(() => {
+        completedCalled = true;
+      });
 
       expect(deletedSpy).not.toHaveBeenCalled();
       expect(subject.estimate.totalsPageItems.getById('del-zero')).toBeDefined();
@@ -759,7 +893,9 @@ describe('EstimateDataAccess', () => {
 
       subject.batchDeleteBegin();
       subject.deleteItem(TypeId.WbsItem, wbsItem, ChangeMethod.RowDelete);
-      subject.batchDeleteEnd(() => { completedCalled = true; });
+      subject.batchDeleteEnd(() => {
+        completedCalled = true;
+      });
 
       // With falsy result: history/notify are NOT called but doneBatch IS
       expect(deletedSpy).not.toHaveBeenCalled();
@@ -797,8 +933,11 @@ describe('EstimateDataAccess', () => {
       trackableChangeUpdate.typeIdOfRecord = TypeId.TotalsPageItem;
       trackableChangeUpdate.fromValues = { restrictToCostTypes: [], applyToMarkupsAndTotals: ['1'], conditions: [] };
       trackableChangeUpdate.toValues = {
-        restrictToCostTypes: [], applyToMarkupsAndTotals: ['1'],
-        conditions: [new ViewConditionInfo(TypeId.EstimateItem, 'code', 'Code', DataType.String, ConditionCriteria.None)]
+        restrictToCostTypes: [],
+        applyToMarkupsAndTotals: ['1'],
+        conditions: [
+          new ViewConditionInfo(TypeId.EstimateItem, 'code', 'Code', DataType.String, ConditionCriteria.None),
+        ],
       };
 
       expect(trackableChangeUpdate.fromValues.restrictToCostTypes.length).toBeGreaterThan(0);
@@ -824,7 +963,7 @@ describe('EstimateDataAccess', () => {
         new TrackableChangeAddRecord(estimateItem1, ChangeMethod.RowAdd),
         new TrackableChangeAddRecord(estimateItem2, ChangeMethod.RowAdd),
         new TrackableChangeAddRecord(estimateItem3, ChangeMethod.RowAdd),
-        new TrackableChangeAddRecord(estimateItem4, ChangeMethod.RowAdd)
+        new TrackableChangeAddRecord(estimateItem4, ChangeMethod.RowAdd),
       ];
 
       const addEstimateItemsSpy = jest.spyOn(eiSvc, 'addEstimateItems').mockReturnValue(of([]));
@@ -838,7 +977,7 @@ describe('EstimateDataAccess', () => {
         },
         complete: () => {
           completed = true;
-        }
+        },
       });
 
       expect(addEstimateItemsSpy).toHaveBeenCalledTimes(2); // Should be called twice due to batch size of 2
@@ -864,7 +1003,7 @@ describe('EstimateDataAccess', () => {
       result.subscribe({
         next: (data) => {
           expect(data).toBeNull();
-        }
+        },
       });
       expect(addEstimateItemsSpy).not.toHaveBeenCalled();
     });
@@ -885,13 +1024,13 @@ describe('EstimateDataAccess', () => {
         error: (error) => {
           expect(error).toBe(testError);
           errorCaught = true;
-        }
+        },
       });
 
       expect(errorCaught).toBeTruthy();
     });
   });
-  
+
   describe('stripGrossFields', () => {
     it('should remove grossTotal and grossUnitCost from estimateItem and its costItems when stripGrossFields is called', () => {
       let subject = new EstimateItem(estimate, '1');

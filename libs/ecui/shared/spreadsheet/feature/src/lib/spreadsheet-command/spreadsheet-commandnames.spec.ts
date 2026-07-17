@@ -1,13 +1,14 @@
 import { SpreadsheetRowCellCommandNames } from './spreadsheetrowcell-commandnames';
 
-describe('SpreadsheetRowCellCommandNames', () => { // COVERAGE_ONLY
+describe('SpreadsheetRowCellCommandNames', () => {
+  // COVERAGE_ONLY
   it('coverage', () => {
     expect(SpreadsheetRowCellCommandNames.Undo).toBeDefined();
     expect(SpreadsheetRowCellCommandNames.Redo).toBeDefined();
     expect(SpreadsheetRowCellCommandNames.PrintView).toBeDefined();
     expect(SpreadsheetRowCellCommandNames.ExportView).toBeDefined();
-  })
-})
+  });
+});
 
 describe('SpreadsheetRowCellCommandNames static command name values', () => {
   it('should return correct command name when accessing AddNew', () => {

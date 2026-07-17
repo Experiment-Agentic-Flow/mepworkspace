@@ -1,15 +1,14 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input } from '@angular/core';
 
 /**
  * WORK IN PROGRESS
  */
 @Component({
-  selector: "simple-combo-box",
-  templateUrl: "./simple-combo-box.component.html",
-  styleUrls: ["./simple-combo-box.component.css"]
+  selector: 'simple-combo-box',
+  templateUrl: './simple-combo-box.component.html',
+  styleUrls: ['./simple-combo-box.component.css'],
 })
 export class SimpleComboBoxComponent {
-
   @Input() validator: (value: string) => string | undefined;
   @Input() formatter: (value: any) => string;
   @Input() selectedItem: any;

@@ -31,7 +31,7 @@ describe('DrawingsSelectionGridComponent', () => {
           provide: DrawingsSelectionGridConfig,
           useFactory: () => gridConfigMock,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(DrawingsSelectionGridComponent, {

@@ -1,17 +1,20 @@
-::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
+::placeholder {
+  /* Chrome, Firefox, Opera, Safari 10.1+ */
   font-style: italic;
   font-family: 'Open Sans', sans-serif;
-  color: #9D9DA6;
+  color: #9d9da6;
 }
 
-:-ms-input-placeholder { /* Internet Explorer 10-11 */
+:-ms-input-placeholder {
+  /* Internet Explorer 10-11 */
   font-style: italic;
   font-family: 'Open Sans', sans-serif;
-  color: #9D9DA6;
+  color: #9d9da6;
 }
 
-::-webkit-input-placeholder { /* Microsoft Edge */
+::-webkit-input-placeholder {
+  /* Microsoft Edge */
   font-style: italic;
   font-family: 'Open Sans', sans-serif;
-  color: #9D9DA6;
+  color: #9d9da6;
 }

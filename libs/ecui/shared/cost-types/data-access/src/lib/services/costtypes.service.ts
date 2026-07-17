@@ -7,12 +7,15 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with CostTypeServiceStub (in spec)
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CosttypeService extends CrudService {
   costtypes: Array<CostTypeDto> = [];
 
-  constructor(http: HttpClient, @Inject(CostLibraryConfig) public env: CostLibraryConfig) {
+  constructor(
+    http: HttpClient,
+    @Inject(CostLibraryConfig) public env: CostLibraryConfig
+  ) {
     super(env.costLibraryURI, 'costtypes', http);
   }
 
