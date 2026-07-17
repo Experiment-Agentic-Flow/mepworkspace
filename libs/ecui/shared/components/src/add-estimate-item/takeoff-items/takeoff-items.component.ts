@@ -1,21 +1,32 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  ElementRef,
+  SimpleChanges,
+  OnChanges,
+} from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
 
 export const TakeoffItemsComponentConsts = {
   maxLengths: {
-    description: 300
-  }
+    description: 300,
+  },
 };
 
 @Component({
   selector: 'twineworkspace-takeoff-items',
   templateUrl: './takeoff-items.component.html',
   styleUrls: ['./takeoff-items.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class TakeoffItemsComponent implements OnInit {
+export class TakeoffItemsComponent implements OnInit, OnChanges {
   @ViewChild('descriptionInput') descriptionInput: TextInputComponent;
 
   @ViewChild('estimateTakeoffItem')
@@ -27,6 +38,7 @@ export class TakeoffItemsComponent implements OnInit {
   @Input() item: AddEstimateTakeoffItem;
   @Input() items: AddEstimateTakeoffItem[];
   @Input() index: number;
+  @Input() disabled = false;
   @Output() TakeoffItemRemoveEvent = new EventEmitter<AddEstimateTakeoffItem>();
   @Output() TakeoffItemSelectedEvent = new EventEmitter<AddEstimateTakeoffItem>();
   @Output() TakeoffItemDuplicateEvent = new EventEmitter<AddEstimateTakeoffItem>();
@@ -35,13 +47,26 @@ export class TakeoffItemsComponent implements OnInit {
   consts = TakeoffItemsComponentConsts;
   showSpace = false;
   showIcons = false;
-  constructor() { }
+  constructor() {}
+
+  defaultTabIndex = '0';
+
+  ngOnChanges(changes: SimpleChanges) {
+    const changeDisabled = changes[FieldPath.nameof<TakeoffItemsComponent>('disabled')];
+
+    if (changeDisabled) {
+      this.defaultTabIndex = this.disabled ? '-1' : '0';
+    }
+  }
 
   ngOnInit() {
     this.item.descriptionLogic.validateKey = () => this.validateItemKey();
   }
 
   removeTakeoffItem(item: AddEstimateTakeoffItem) {
+    if (this.disabled) {
+      return;
+    }
     this.TakeoffItemRemoveEvent.emit(item);
   }
 
@@ -54,6 +79,9 @@ export class TakeoffItemsComponent implements OnInit {
   }
 
   onKeyupDeleteTakeoffItems(event: KeyboardEvent, item: AddEstimateTakeoffItem) {
+    if (this.disabled) {
+      return;
+    }
     if (event.key === KeyboardEventKey.Delete) {
       this.showSpace = false;
       if (!this.item.descriptionLogic.focused) {
@@ -84,14 +112,16 @@ export class TakeoffItemsComponent implements OnInit {
       if (this.descriptionInput?.input?.nativeElement?.style && this.item.onEditDesc) {
         this.descriptionInput.input.nativeElement.style.backgroundColor = 'white';
       }
-      if (this.items.findIndex(item => item === this.item) >= (this.items.length - 2) && this.item.descriptionLogic.errorCode) {
-        const divTakeoffList = document.getElementById("estimate-Takeoff-items-card")
+      if (
+        this.items.findIndex((item) => item === this.item) >= this.items.length - 2 &&
+        this.item.descriptionLogic.errorCode
+      ) {
+        const divTakeoffList = document.getElementById('estimate-Takeoff-items-card');
         if (divTakeoffList && Object.keys(divTakeoffList).length > 0) {
           divTakeoffList.scrollTop = divTakeoffList.scrollHeight;
         }
       }
     }, 0);
-
   }
 
   validateItemKey(): boolean {
@@ -101,10 +131,10 @@ export class TakeoffItemsComponent implements OnInit {
     ) {
       this.item.descriptionLogic.errorCode = 'fieldMustBeFewerChars';
       this.item.descriptionLogic.errorArgs = { maxLength: this.consts.maxLengths.description };
-      if (this.items.findIndex(item => item === this.item) >= (this.items.length - 2)) {
+      if (this.items.findIndex((item) => item === this.item) >= this.items.length - 2) {
         this.showSpace = true;
         setTimeout(() => {
-          const divTakeoffList = document.getElementById("estimate-Takeoff-items-card")
+          const divTakeoffList = document.getElementById('estimate-Takeoff-items-card');
           if (divTakeoffList && Object.keys(divTakeoffList).length > 0) {
             divTakeoffList.scrollTop = divTakeoffList.scrollHeight;
           }
@@ -119,7 +149,7 @@ export class TakeoffItemsComponent implements OnInit {
 
   selectSingleItem(item: AddEstimateTakeoffItem) {
     if (this.items) {
-      this.items.forEach(i => {
+      this.items.forEach((i) => {
         if (i.isRowSelected) {
           i.isRowSelected = false;
         }
@@ -139,6 +169,9 @@ export class TakeoffItemsComponent implements OnInit {
 
   // Duplicate
   duplicateTakeoffItem(item: AddEstimateTakeoffItem) {
+    if (this.disabled) {
+      return;
+    }
     this.TakeoffItemDuplicateEvent.emit(item);
   }
 
@@ -151,6 +184,9 @@ export class TakeoffItemsComponent implements OnInit {
   }
 
   focusDescription() {
+    if (this.disabled) {
+      return;
+    }
     this.item.onEditDesc = true;
     setTimeout(() => {
       if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {

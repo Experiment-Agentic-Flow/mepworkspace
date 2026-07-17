@@ -141,12 +141,12 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       point.pointText = pointText;
     }
 
-    if (point.pointText) {
+    if (point.pointText && this.decoration.showPointText !== 'never') {
       const pointTextDecoration = Decoration.drawText(point.pointText, { position: 'top-right' });
-      this.decoration.attach(point, pointTextDecoration, Config.showPointText);
+      this.decoration.attach(point, pointTextDecoration, this.decoration.showPointText === 'always');
       if ('decorations' in point) {
         point.updateDecorations(false);
-        point.showDecorations(Config.showPointText);
+        point.showDecorations(true);
       }
     }
 

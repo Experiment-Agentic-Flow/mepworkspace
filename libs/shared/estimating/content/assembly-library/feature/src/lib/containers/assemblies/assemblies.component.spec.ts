@@ -125,11 +125,8 @@ describe('AssembliesComponent', () => {
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [
-        AssembliesComponent,
-        MockComponent(AiScheduleReaderComponent)
-      ],
-      imports: [ ],
+      declarations: [AssembliesComponent, MockComponent(AiScheduleReaderComponent)],
+      imports: [],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
@@ -149,7 +146,7 @@ describe('AssembliesComponent', () => {
           },
           multi: true,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -289,7 +286,9 @@ describe('AssembliesComponent', () => {
       component.ngOnInit();
 
       expect(component.scheduleReaderTile).toEqual('designationsAutoCreate.createDesignationsFromListTitle');
-      expect(component.scheduleReaderDescription).toEqual('designationsAutoCreate.createDesignationsFromListDescription');
+      expect(component.scheduleReaderDescription).toEqual(
+        'designationsAutoCreate.createDesignationsFromListDescription'
+      );
       expect(component.processButtonText).toEqual('designationsAutoCreate.processSchedulesButton');
     });
 
@@ -462,10 +461,8 @@ describe('AssembliesComponent', () => {
 
   describe('closePopUp', () => {
     it('should set showDesignationsAutoCreate to false', () => {
-     
       initComponent();
       component.showDesignationsAutoCreate = true;
-
 
       component.closePopUp();
 
@@ -473,12 +470,10 @@ describe('AssembliesComponent', () => {
     });
   });
 
-   describe('onCancelButtonClicked', () => {
+  describe('onCancelButtonClicked', () => {
     it('should set showDesignationsAutoCreate to false', () => {
-     
       initComponent();
       component.showDesignationsAutoCreate = true;
-
 
       component.onCancelButtonClicked();
 
@@ -543,28 +538,20 @@ describe('AssembliesComponent', () => {
       const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
 
       const aiSchedules = [
-        { id: '1',
-          drawingId: 'drawing1',
-          designations: [{id: 'id1'}],
-          name: 'Schedule 1',
-        },
-        { id: '2',
-          drawingId: 'drawing1',
-          designations: [{id: 'id2'}],
-          name: 'Schedule 2',
-        },
+        { id: '1', drawingId: 'drawing1', designations: [{ id: 'id1' }], name: 'Schedule 1' },
+        { id: '2', drawingId: 'drawing1', designations: [{ id: 'id2' }], name: 'Schedule 2' },
       ];
 
       jest.spyOn(schedulesApi, 'createAiDesignationsAndContentList');
       initComponent();
 
-      component.onProcessDesignations(aiSchedules as any);  
+      component.onProcessDesignations(aiSchedules as any);
       expect(schedulesApi.createAiDesignationsAndContentList).toHaveBeenCalledWith(
         '123456',
         'Estimating:Designations',
         [
           {
-            designations: [{id: 'id1', scheduleCategory: undefined, assemblyCategory: AssemblyCategory.Designation}],
+            designations: [{ id: 'id1', scheduleCategory: undefined, assemblyCategory: AssemblyCategory.Designation }],
             contentList: {
               description: 'Schedule 1',
               parentId: null,
@@ -573,14 +560,14 @@ describe('AssembliesComponent', () => {
             drawingId: 'drawing1',
           },
           {
-            designations: [{id: 'id2', scheduleCategory: undefined, assemblyCategory: AssemblyCategory.Designation}],
+            designations: [{ id: 'id2', scheduleCategory: undefined, assemblyCategory: AssemblyCategory.Designation }],
             contentList: {
               description: 'Schedule 2',
               parentId: null,
               entityId: '123456',
             } as ContentList,
             drawingId: 'drawing1',
-          }
+          },
         ]
       );
     });
@@ -626,7 +613,9 @@ describe('AssembliesComponent', () => {
             drawingId: 'drawing1',
           },
           {
-            designations: [{ id: 'id3', scheduleCategory: ScheduleCategory.Ducts, assemblyCategory: AssemblyCategory.Designation }],
+            designations: [
+              { id: 'id3', scheduleCategory: ScheduleCategory.Ducts, assemblyCategory: AssemblyCategory.Designation },
+            ],
             contentList: {
               description: 'Schedule 2',
               parentId: null,
@@ -654,33 +643,15 @@ describe('AssembliesComponent', () => {
       const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
       jest.spyOn(toastService, 'error');
       jest.spyOn(schedulesApi, 'deleteAllSchedules');
-      
+
       schedulesApi.aiSchedulesPending = signal([
-        { id: '1',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 1',
-        },
-        { id: '2',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 2',
-        },
+        { id: '1', drawingId: 'drawing1', designations: [], name: 'Schedule 1' },
+        { id: '2', drawingId: 'drawing1', designations: [], name: 'Schedule 2' },
       ]);
 
       schedulesApi.aiSchedulesCreated = signal([
-        { id: '1',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 1',
-          status: AIScheduleStatus.failure
-        },
-        { id: '2',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 2',
-          status: AIScheduleStatus.success
-        },
+        { id: '1', drawingId: 'drawing1', designations: [], name: 'Schedule 1', status: AIScheduleStatus.failure },
+        { id: '2', drawingId: 'drawing1', designations: [], name: 'Schedule 2', status: AIScheduleStatus.success },
       ]);
 
       initComponent();
@@ -701,32 +672,14 @@ describe('AssembliesComponent', () => {
       jest.spyOn(toastService, 'error');
       jest.spyOn(schedulesApi, 'deleteAllSchedules');
       jest.spyOn(schedulesApi, 'createSchedulesComplete');
-      schedulesApi.aiSchedulesPending  = signal([
-        { id: '1',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 1',
-        },
-        { id: '2',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 2',
-        },
+      schedulesApi.aiSchedulesPending = signal([
+        { id: '1', drawingId: 'drawing1', designations: [], name: 'Schedule 1' },
+        { id: '2', drawingId: 'drawing1', designations: [], name: 'Schedule 2' },
       ]);
-      
+
       schedulesApi.aiSchedulesCreated = signal([
-        { id: '1',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 1',
-          status: AIScheduleStatus.success
-        },
-        { id: '2',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 2',
-          status: AIScheduleStatus.success
-        },
+        { id: '1', drawingId: 'drawing1', designations: [], name: 'Schedule 1', status: AIScheduleStatus.success },
+        { id: '2', drawingId: 'drawing1', designations: [], name: 'Schedule 2', status: AIScheduleStatus.success },
       ]);
 
       initComponent();
@@ -748,27 +701,14 @@ describe('AssembliesComponent', () => {
       jest.spyOn(toastService, 'error');
       jest.spyOn(schedulesApi, 'deleteAllSchedules');
       jest.spyOn(schedulesApi, 'createSchedulesComplete');
-      
-      schedulesApi.aiSchedulesPending  = signal([
-        { id: '1',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 1',
-        },
-        { id: '2',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 2',
-        },
+
+      schedulesApi.aiSchedulesPending = signal([
+        { id: '1', drawingId: 'drawing1', designations: [], name: 'Schedule 1' },
+        { id: '2', drawingId: 'drawing1', designations: [], name: 'Schedule 2' },
       ]);
-      
+
       schedulesApi.aiSchedulesCreated = signal([
-        { id: '1',
-          drawingId: 'drawing1',
-          designations: [],
-          name: 'Schedule 1',
-          status: AIScheduleStatus.success
-        }
+        { id: '1', drawingId: 'drawing1', designations: [], name: 'Schedule 1', status: AIScheduleStatus.success },
       ]);
 
       initComponent();

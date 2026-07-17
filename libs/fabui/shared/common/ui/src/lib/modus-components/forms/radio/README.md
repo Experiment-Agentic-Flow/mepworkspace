@@ -45,23 +45,23 @@ readonly optionControl = new FormControl<boolean>(false);
 
 All inputs mirror the underlying `modus-wc-radio` props. None are required.
 
-| Input           | Type                    | Default     | Description                                                                 |
-|-----------------|-------------------------|-------------|-----------------------------------------------------------------------------|
-| `customClass`   | `string`                | `undefined` | Additional CSS class applied to the inner `modus-wc-radio` element.         |
-| `inputId`       | `string`                | `undefined` | `id` attribute on the underlying `<input>`.                                 |
-| `inputTabIndex` | `number`                | `undefined` | Tab index for sequential focus navigation.                                  |
-| `label`         | `string`                | `undefined` | Label text rendered next to the radio button.                               |
-| `name`          | `string`                | `undefined` | Groups radio buttons together (native HTML `name` attribute).               |
-| `radioDisabled` | `boolean`               | `false`     | Disables the radio button.                                                  |
-| `required`      | `boolean`               | `false`     | Marks the field as required.                                                |
-| `size`          | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the size of the radio button.                                      |
+| Input           | Type                   | Default     | Description                                                         |
+| --------------- | ---------------------- | ----------- | ------------------------------------------------------------------- |
+| `customClass`   | `string`               | `undefined` | Additional CSS class applied to the inner `modus-wc-radio` element. |
+| `inputId`       | `string`               | `undefined` | `id` attribute on the underlying `<input>`.                         |
+| `inputTabIndex` | `number`               | `undefined` | Tab index for sequential focus navigation.                          |
+| `label`         | `string`               | `undefined` | Label text rendered next to the radio button.                       |
+| `name`          | `string`               | `undefined` | Groups radio buttons together (native HTML `name` attribute).       |
+| `radioDisabled` | `boolean`              | `false`     | Disables the radio button.                                          |
+| `required`      | `boolean`              | `false`     | Marks the field as required.                                        |
+| `size`          | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the size of the radio button.                              |
 
 ---
 
 ## Outputs
 
-| Output        | Type      | Description                                                               |
-|---------------|-----------|---------------------------------------------------------------------------|
+| Output        | Type      | Description                                                                                                      |
+| ------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
 | `valueChange` | `boolean` | Emits the checked state (`true`/`false`) on every change. Use this for template bindings without a form control. |
 
 ---
@@ -84,7 +84,7 @@ The component uses `OnPush` change detection and renders `modus-wc-radio` to the
 
 ```scss
 .my-form {
-  --modus-wc-color-primary: #005f9e;  // selected dot and focus ring
+  --modus-wc-color-primary: #005f9e; // selected dot and focus ring
 }
 ```
 
@@ -96,11 +96,11 @@ The component uses `OnPush` change detection and renders `modus-wc-radio` to the
 
 ### Key CSS selectors
 
-| Selector                                            | Targets                  |
-|-----------------------------------------------------|--------------------------|
-| `modus-wc-radio .modus-wc-radio-container`          | Outer wrapper            |
-| `modus-wc-radio input[type='radio']`                | The native `<input>`     |
-| `modus-wc-radio label`                              | The label element        |
+| Selector                                   | Targets              |
+| ------------------------------------------ | -------------------- |
+| `modus-wc-radio .modus-wc-radio-container` | Outer wrapper        |
+| `modus-wc-radio input[type='radio']`       | The native `<input>` |
+| `modus-wc-radio label`                     | The label element    |
 
 ---
 

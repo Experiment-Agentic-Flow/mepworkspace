@@ -3,13 +3,13 @@ import { RateTableService } from './ratetable.service';
 
 export class RateTableServiceStub {
   static provide() {
-    return { provide: RateTableService, useFactory: () => new RateTableServiceStub() }
+    return { provide: RateTableService, useFactory: () => new RateTableServiceStub() };
   }
 
   getAllRateTables() {
-    return of([])
+    return of([]);
   }
   getAllRateTableMembers() {
-    return of([])
+    return of([]);
   }
 }

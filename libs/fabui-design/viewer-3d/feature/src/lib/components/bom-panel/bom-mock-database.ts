@@ -106,7 +106,6 @@ export const MOCK_ASSEMBLIES: BOMAssembly[] = [
   },
 ];
 
-
 // ============================================================================
 // Static BOM Items - Pre-defined with fixed IDs and data
 // ============================================================================
@@ -163,7 +162,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'HWR', pipeLength: '5\' - 1 29/32"', materialSpecification: 'Carbon Steel Buttweld (CU Solder x CS BW)_CS Sch 40' },
+    properties: {
+      systemAbbreviation: 'HWR',
+      pipeLength: '5\' - 1 29/32"',
+      materialSpecification: 'Carbon Steel Buttweld (CU Solder x CS BW)_CS Sch 40',
+    },
     workPackageId: 'wp-hwr',
     workPackageName: 'WP-HWR Heating Water Return',
     spoolId: 'sp-hwr',
@@ -196,7 +199,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'SD', pipeLength: '1\' - 1 13/32"', materialSpecification: 'CI No-Hub-Charlotte (Waste)_Charlotte Cast Iron' },
+    properties: {
+      systemAbbreviation: 'SD',
+      pipeLength: '1\' - 1 13/32"',
+      materialSpecification: 'CI No-Hub-Charlotte (Waste)_Charlotte Cast Iron',
+    },
     workPackageId: 'wp-drain',
     workPackageName: 'WP-Drainage (SD / OD / Vent)',
     spoolId: 'sp-drain',
@@ -229,7 +236,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'W', pipeLength: '2\' - 1 1/16"', materialSpecification: 'CI No-Hub-Charlotte (Waste)_Charlotte Cast Iron' },
+    properties: {
+      systemAbbreviation: 'W',
+      pipeLength: '2\' - 1 1/16"',
+      materialSpecification: 'CI No-Hub-Charlotte (Waste)_Charlotte Cast Iron',
+    },
     workPackageId: 'wp-misc',
     workPackageName: 'WP-Misc (W / G / RL / RS / D)',
     spoolId: 'sp-misc',
@@ -262,7 +273,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'V', pipeLength: '11\' - 9 7/8"', materialSpecification: 'CI No-Hub-Charlotte (Waste)_Charlotte Cast Iron' },
+    properties: {
+      systemAbbreviation: 'V',
+      pipeLength: '11\' - 9 7/8"',
+      materialSpecification: 'CI No-Hub-Charlotte (Waste)_Charlotte Cast Iron',
+    },
     workPackageId: 'wp-drain',
     workPackageName: 'WP-Drainage (SD / OD / Vent)',
     spoolId: 'sp-drain',
@@ -295,7 +310,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'SD', pipeLength: '10\' - 0"', materialSpecification: 'CI No-Hub-Charlotte (Waste)_Charlotte Cast Iron' },
+    properties: {
+      systemAbbreviation: 'SD',
+      pipeLength: '10\' - 0"',
+      materialSpecification: 'CI No-Hub-Charlotte (Waste)_Charlotte Cast Iron',
+    },
     workPackageId: 'wp-drain',
     workPackageName: 'WP-Drainage (SD / OD / Vent)',
     spoolId: 'sp-drain',
@@ -328,7 +347,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'DCW', pipeLength: '6 1/2"', materialSpecification: 'CU Type L Hard_Solder Plain_Cerro CU' },
+    properties: {
+      systemAbbreviation: 'DCW',
+      pipeLength: '6 1/2"',
+      materialSpecification: 'CU Type L Hard_Solder Plain_Cerro CU',
+    },
     workPackageId: 'wp-dcw',
     workPackageName: 'WP-DCW Domestic Cold Water',
     spoolId: 'sp-dcw',
@@ -361,7 +384,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'HWR', pipeLength: '2\' - 8 1/8"', materialSpecification: 'Carbon Steel Buttweld (CU Solder x CS BW)_CS Sch 40' },
+    properties: {
+      systemAbbreviation: 'HWR',
+      pipeLength: '2\' - 8 1/8"',
+      materialSpecification: 'Carbon Steel Buttweld (CU Solder x CS BW)_CS Sch 40',
+    },
     workPackageId: 'wp-hwr',
     workPackageName: 'WP-HWR Heating Water Return',
     spoolId: 'sp-hwr',
@@ -394,7 +421,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'HWS', pipeLength: '4 3/32"', materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU' },
+    properties: {
+      systemAbbreviation: 'HWS',
+      pipeLength: '4 3/32"',
+      materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU',
+    },
     workPackageId: 'wp-hws',
     workPackageName: 'WP-HWS Heating Water Supply',
     spoolId: 'sp-hws',
@@ -427,7 +458,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'HWR', pipeLength: '2 7/8"', materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU' },
+    properties: {
+      systemAbbreviation: 'HWR',
+      pipeLength: '2 7/8"',
+      materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU',
+    },
     workPackageId: 'wp-hwr',
     workPackageName: 'WP-HWR Heating Water Return',
     spoolId: 'sp-hwr',
@@ -460,7 +495,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'HWS', pipeLength: '3 1/8"', materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU' },
+    properties: {
+      systemAbbreviation: 'HWS',
+      pipeLength: '3 1/8"',
+      materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU',
+    },
     workPackageId: 'wp-hws',
     workPackageName: 'WP-HWS Heating Water Supply',
     spoolId: 'sp-hws',
@@ -493,7 +532,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'HWS', pipeLength: '1\' - 6 3/4"', materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU' },
+    properties: {
+      systemAbbreviation: 'HWS',
+      pipeLength: '1\' - 6 3/4"',
+      materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU',
+    },
     workPackageId: 'wp-hws',
     workPackageName: 'WP-HWS Heating Water Supply',
     spoolId: 'sp-hws',
@@ -526,7 +569,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'HWS', pipeLength: '10\' - 0"', materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU' },
+    properties: {
+      systemAbbreviation: 'HWS',
+      pipeLength: '10\' - 0"',
+      materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU',
+    },
     workPackageId: 'wp-hws',
     workPackageName: 'WP-HWS Heating Water Supply',
     spoolId: 'sp-hws',
@@ -559,7 +606,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 12.5,
     totalWeight: 12.5,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'HWR', pipeLength: '1\' - 3 25/32"', materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU' },
+    properties: {
+      systemAbbreviation: 'HWR',
+      pipeLength: '1\' - 3 25/32"',
+      materialSpecification: 'CU Solder (CU Solder x CS BW)_Cerro CU',
+    },
     workPackageId: 'wp-hwr',
     workPackageName: 'WP-HWR Heating Water Return',
     spoolId: 'sp-hwr',
@@ -592,7 +643,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     totalWeight: 5.2,
     angle: 90,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'RL', itemNumber: 'a-63', familyAndType: 'Nibco CU 607 90 Elbow Close Rough C x C' },
+    properties: {
+      systemAbbreviation: 'RL',
+      itemNumber: 'a-63',
+      familyAndType: 'Nibco CU 607 90 Elbow Close Rough C x C',
+    },
     workPackageId: 'wp-misc',
     workPackageName: 'WP-Misc (W / G / RL / RS / D)',
     spoolId: 'sp-misc',
@@ -689,7 +744,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     totalWeight: 5.2,
     angle: 90,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'RL', itemNumber: 'a-86', familyAndType: 'Nibco CU 607 90 Elbow Close Rough C x C' },
+    properties: {
+      systemAbbreviation: 'RL',
+      itemNumber: 'a-86',
+      familyAndType: 'Nibco CU 607 90 Elbow Close Rough C x C',
+    },
     workPackageId: 'wp-misc',
     workPackageName: 'WP-Misc (W / G / RL / RS / D)',
     spoolId: 'sp-misc',
@@ -721,7 +780,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     weight: 5.2,
     totalWeight: 5.2,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'SD', itemNumber: '', familyAndType: 'Anaco-Husky SS-304 No-Hub Coupling NH x NH' },
+    properties: {
+      systemAbbreviation: 'SD',
+      itemNumber: '',
+      familyAndType: 'Anaco-Husky SS-304 No-Hub Coupling NH x NH',
+    },
     workPackageId: 'wp-drain',
     workPackageName: 'WP-Drainage (SD / OD / Vent)',
     spoolId: 'sp-drain',
@@ -1014,7 +1077,11 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     totalWeight: 5.2,
     angle: 90,
     position: { x: 0, y: 0, z: 0, unit: 'ft' },
-    properties: { systemAbbreviation: 'HWR', itemNumber: '', familyAndType: 'Weldbend CS Sch40 90 Long Radius Elbow BWxBW' },
+    properties: {
+      systemAbbreviation: 'HWR',
+      itemNumber: '',
+      familyAndType: 'Weldbend CS Sch40 90 Long Radius Elbow BWxBW',
+    },
     workPackageId: 'wp-hwr',
     workPackageName: 'WP-HWR Heating Water Return',
     spoolId: 'sp-hwr',
@@ -1452,8 +1519,16 @@ export function getMockBOMData(): {
 
   return {
     items: MOCK_BOM_ITEMS.map(
-      ({ workPackageId: _wpId, workPackageName: _wpName, spoolId: _spId, spoolName: _spName, assemblyId: _aId, assemblyName: _aName, status: _s, ...rest }) =>
-        rest as BOMItem,
+      ({
+        workPackageId: _wpId,
+        workPackageName: _wpName,
+        spoolId: _spId,
+        spoolName: _spName,
+        assemblyId: _aId,
+        assemblyName: _aName,
+        status: _s,
+        ...rest
+      }) => rest as BOMItem
     ),
     workPackages,
     assemblies,

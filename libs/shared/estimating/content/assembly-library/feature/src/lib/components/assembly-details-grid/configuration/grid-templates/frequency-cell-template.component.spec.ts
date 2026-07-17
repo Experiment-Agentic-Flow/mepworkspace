@@ -6,9 +6,7 @@ describe('FrequencyCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [FrequencyCellTemplateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     TestBed.overrideComponent(FrequencyCellTemplateComponent, {

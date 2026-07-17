@@ -18,14 +18,12 @@ describe('ScaleChangeNotificationPopUpComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [ScaleChangeNotificationPopUpComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

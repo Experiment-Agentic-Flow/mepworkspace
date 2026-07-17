@@ -9,7 +9,6 @@ import {
   output,
   OnInit,
   OnDestroy,
-  AfterViewInit,
   DestroyRef,
   untracked,
   isDevMode,
@@ -34,25 +33,23 @@ import {
   BomViewerBridgeService,
   ModelClassificationService,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { revitUniqueIdToIfcGuid } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import type { FSObject } from 'trimble-connect-sdk';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
 import { BOMItem, WorkPackage, Spool, BOMAssembly } from './bom.models';
-import { ModelFilterState, hasActiveFilters as hasActiveExternalFilters } from '../model-panel/filters-tab/filter.models';
+import {
+  ModelFilterState,
+  hasActiveFilters as hasActiveExternalFilters,
+} from '../model-panel/filters-tab/filter.models';
 import { filterModelPanelBomParts } from '../model-panel/model-panel-content/model-panel-content-filter.utils';
 import { ModelPanelBomPart } from '../model-panel/model-panel-content/model-panel-content.models';
 import { BomDataPayload, BomDataService } from './bom-data.service';
 import { BomQueryWorkerService } from './bom-query-worker.service';
 import { bomPerfMark, bomPerfMeasure } from './bom-perf';
 import { ViewerModelLoadingService } from '../../services/viewer-model-loading.service';
-import {
-  buildBomCsv,
-  buildDetachedWindowConfig,
-  downloadTextFile,
-  getElementIdsFromBomItems,
-  tryInvokeViewerSelectionHost,
-} from './bom-panel.utils';
+import { buildBomCsv, buildDetachedWindowConfig, downloadTextFile, getElementIdsFromBomItems } from './bom-panel.utils';
 
 // Cross-window communication message types
 const FABUI_DESIGN_SESSION_TOKEN_KEY = 'fabui_design_session_token';
@@ -87,9 +84,6 @@ interface WindowMessage {
   payload?: WindowMessagePayload;
 }
 
-type ViewerHostElement = Element & Record<string, unknown>;
-type ViewerApiElement = Element & { getModels?: () => unknown };
-
 @Component({
   selector: 'fabui-bom-panel',
   standalone: true,
@@ -106,7 +100,7 @@ type ViewerApiElement = Element & { getModels?: () => unknown };
   styleUrls: ['./bom-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
+export class BomPanelComponent implements OnInit, OnDestroy {
   private viewerIntegration = inject(ViewerIntegrationService);
   private connectivityIndex = inject(ConnectivityIndexService);
   private assemblyFacade = inject(AssemblyFacade);
@@ -216,11 +210,8 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     const storeAssemblies = this.storeAssemblies();
     if (storeWps.length === 0 && storeAssemblies.length === 0) return items;
 
-    this.connectivityIndex.elementIdMappingCount();
-    const entityToUniqueId = this.connectivityIndex.entityIdToUniqueId;
-
-    const wpElementMap = this.buildElementToFabItemMap(storeWps, entityToUniqueId);
-    const assyElementMap = this.buildElementToFabItemMap(storeAssemblies, entityToUniqueId);
+    const wpElementMap = this.buildElementToFabItemMap(storeWps);
+    const assyElementMap = this.buildElementToFabItemMap(storeAssemblies);
     if (wpElementMap.size === 0 && assyElementMap.size === 0) return items;
 
     return items.map((item) => {
@@ -228,15 +219,23 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       if (!rids?.length) return item;
       let patch: Partial<BOMItem> | null = null;
       for (const rid of rids) {
+        // Match by the GUID the Revit UniqueId derives to (review A1/A8).
+        const guid = revitUniqueIdToIfcGuid(rid);
+        if (!guid) continue;
         if (!item.workPackageId) {
-          const wp = wpElementMap.get(rid);
+          const wp = wpElementMap.get(guid);
           if (wp) {
             const wpStatus = wp.fabDataWorkPackage?.status as BOMItem['status'];
-            patch = { ...patch, workPackageId: wp.id, workPackageName: wp.name, ...(wpStatus ? { status: wpStatus } : {}) };
+            patch = {
+              ...patch,
+              workPackageId: wp.id,
+              workPackageName: wp.name,
+              ...(wpStatus ? { status: wpStatus } : {}),
+            };
           }
         }
         if (!item.spoolId) {
-          const assy = assyElementMap.get(rid);
+          const assy = assyElementMap.get(guid);
           if (assy) {
             patch = { ...patch, spoolId: assy.id, spoolName: assy.name, assemblyId: assy.id, assemblyName: assy.name };
           }
@@ -513,26 +512,18 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   gridStateFromService = computed(() => this.bomStateService.gridState());
 
   /**
-   * Whether Revit/schedule IDs in the BOM can be mapped to viewer entity indices for 3D select/highlight.
-   * Uses connectivity index data (`elementIdMappingCount`); see UI strip above the grid.
+   * Whether BOM rows can drive 3D select/highlight. Since FAB-563 review item
+   * A1, Revit ids map to viewer GUIDs by pure derivation (no connectivity
+   * index), so the link is ready as soon as a model is loaded.
    */
   readonly bomTo3dLinkStatus = computed(() => {
     if (this.isDetached()) {
       return { state: 'detached' as const };
     }
-    const building = this.connectivityIndex.isIndexBuilding();
-    const mappedCount = this.connectivityIndex.elementIdMappingCount();
-    const hasModel = this.modelLoading.hasLoadedModel();
-    if (building) {
-      return { state: 'building' as const };
-    }
-    if (!hasModel) {
+    if (!this.modelLoading.hasLoadedModel()) {
       return { state: 'no_model' as const };
     }
-    if (mappedCount > 0) {
-      return { state: 'ready' as const, mappedCount };
-    }
-    return { state: 'pending' as const };
+    return { state: 'ready' as const };
   });
 
   /**
@@ -569,25 +560,19 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   /** Keep tooltip text in TS to avoid huge template expressions (helps IDE/language service). */
-  bomLinkTooltip(link: { state: 'building' | 'ready' | 'pending' | 'no_model' | 'detached' }): string {
+  bomLinkTooltip(link: { state: 'ready' | 'no_model' | 'detached' }): string {
     switch (link.state) {
       case 'ready':
         return 'Toggle "Link to 3D" to filter BOM to model items and enable bidirectional selection sync.';
-      case 'building':
-        return 'Scanning the loaded model for properties. Wait for indexing to finish before enabling Link to 3D.';
       case 'no_model':
         return 'Load a 3D model first so the BOM can be linked to 3D elements.';
       case 'detached':
         return 'Selections in this BOM are forwarded to the 3D viewer in the main window.';
-      default:
-        return 'Index finished but no element ID mappings yet. Link to 3D may not work until mappings are available.';
     }
   }
 
-  bomLinkIconName(link: { state: 'building' | 'ready' | 'pending' | 'no_model' | 'detached' }): string {
-    if (link.state === 'ready' || link.state === 'detached') return 'check_circle';
-    if (link.state === 'building') return 'hourglass_empty';
-    return 'link_off';
+  bomLinkIconName(link: { state: 'ready' | 'no_model' | 'detached' }): string {
+    return link.state === 'no_model' ? 'link_off' : 'check_circle';
   }
 
   ngOnInit(): void {
@@ -618,45 +603,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       // Do NOT call loadBOM() here. The effect gated on hasLoadedModel() + fabricationBomAllowed()
       // handles the initial load, ensuring BOM data is set only after the model is ready.
     }
-  }
-
-  ngAfterViewInit(): void {
-    // Check viewer integration status
-    const viewerInstance = this.viewerIntegration.getViewerInstance();
-
-    // If no viewer instance, try to find and connect it manually
-    if (!viewerInstance) {
-      this.attemptManualViewerConnection();
-    }
-  }
-
-  /**
-   * Attempt to manually find and connect the 3D viewer
-   * This is a fallback if the viewer wasn't connected during initialization
-   */
-  private attemptManualViewerConnection(): void {
-    // Try to find the web3d-viewer element
-    const tcFabViewer = document.querySelector('tc-fab-viewer-3d') as ViewerHostElement | null;
-    if (!tcFabViewer) {
-      return;
-    }
-
-    const web3dViewer = tcFabViewer.querySelector('web3d-viewer') as ViewerApiElement | null;
-    if (!web3dViewer) {
-      return;
-    }
-
-    // Check if it has the viewer API
-    if (typeof web3dViewer.getModels === 'function') {
-      this.viewerIntegration.setViewerInstance(web3dViewer, 'manual-connection');
-    }
-  }
-
-  /**
-   * Get the tc-fab-viewer-3d element for direct API access
-   */
-  private getTcFabViewer(): ViewerHostElement | null {
-    return document.querySelector('tc-fab-viewer-3d') as ViewerHostElement | null;
   }
 
   ngOnDestroy(): void {
@@ -883,7 +829,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     workPackages: WorkPackage[],
     assemblies: BOMAssembly[],
     spools: Spool[],
-    _workerBacked: boolean,
+    _workerBacked: boolean
   ): void {
     this.sendMessage('BOM_DATA', { items, workPackages, assemblies, spools });
   }
@@ -949,85 +895,31 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Select elements in the 3D viewer based on BOM items
-   * Uses real element IDs if available, otherwise tries to get random elements from the viewer
+   * Select elements in the 3D viewer based on BOM items.
+   *
+   * BOM rows carry Revit "Element Unique IDs"; `resolveToViewerIds` derives
+   * their IFC GlobalIds (Revit's export-id algorithm) and mints composite ids
+   * against the loaded federated models — no connectivity index required
+   * (FAB-563 review item A1).
    */
   private async selectInViewer(items: BOMItem[]): Promise<void> {
-    // First, try to use real element IDs from the BOM items
-    let elementIds: string[] = [];
+    const elementIds: string[] = [];
     items.forEach((item) => {
       if (item.revitElementIds) {
         elementIds.push(...item.revitElementIds);
       }
     });
+    if (elementIds.length === 0) return;
 
-    if (elementIds.length > 0) {
-      const viewerIds = this.connectivityIndex.toViewerElementIds(elementIds);
-      const idsForViewer = viewerIds.length > 0 ? viewerIds : elementIds;
+    const idsForViewer = this.viewerIntegration.resolveToViewerIds(elementIds);
 
-      this.assemblyFacade.setSelectedElements(idsForViewer);
-      this.viewerIntegration.isProgrammaticSelection.set(true);
-      try {
-        let success = await this.viewerIntegration.selectElementsInViewer(idsForViewer);
+    this.assemblyFacade.setSelectedElements(idsForViewer);
+    await this.viewerIntegration.runProgrammaticSelection(async () => {
+      await this.viewerIntegration.selectElementsInViewer(idsForViewer);
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    });
 
-        if (!success) {
-          success = await this.viewerIntegration.simulateViewerSelection(idsForViewer);
-        }
-
-        if (!success) {
-          this.highlightElementsIn3D(idsForViewer);
-        }
-
-        await new Promise((resolve) => setTimeout(resolve, 150));
-      } finally {
-        this.viewerIntegration.isProgrammaticSelection.set(false);
-      }
-
-      this.itemsHighlighted.emit(idsForViewer);
-      return;
-    }
-
-    // FAKE MODE: Try to get available elements from the viewer and select some
-    const availableIds = await this.viewerIntegration.getAvailableElementIds();
-
-    if (availableIds.length > 0) {
-      // Select a proportional number of random elements
-      const numToSelect = Math.min(items.length * 2, availableIds.length, 10);
-
-      // Use a hash of BOM item IDs for consistent "random" selection
-      const hash = items
-        .map((i) => i.id)
-        .join('')
-        .split('')
-        .reduce((acc, char) => acc + char.charCodeAt(0), 0);
-      const startIndex = hash % availableIds.length;
-
-      const selectedIds: string[] = [];
-      for (let i = 0; i < numToSelect; i++) {
-        const idx = (startIndex + i) % availableIds.length;
-        selectedIds.push(availableIds[idx]);
-      }
-
-      // Update facade
-      this.assemblyFacade.setSelectedElements(selectedIds);
-
-      // Try multiple selection approaches
-      let success = await this.viewerIntegration.selectElementsInViewer(selectedIds);
-
-      if (!success) {
-        success = await this.viewerIntegration.simulateViewerSelection(selectedIds);
-      }
-
-      if (!success) {
-        this.highlightElementsIn3D(selectedIds);
-      }
-
-      this.itemsHighlighted.emit(selectedIds);
-    } else {
-      // Fallback: generate fake IDs (viewer badge will update but no visual selection)
-      const fakeIds = items.map((item) => `fake-element-${item.id}`);
-      this.assemblyFacade.setSelectedElements(fakeIds);
-    }
+    this.itemsHighlighted.emit(idsForViewer);
   }
 
   // Toggle auto-select
@@ -1060,12 +952,16 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     this.toastService.info(`Create work package from ${items.length} selected items - functionality coming soon!`);
   }
 
-  // Highlight elements in the 3D viewer
+  /**
+   * Show a clicked BOM item in the 3D viewer. Selection IS the highlight in
+   * federated mode; Revit ids resolve to GUID composites via
+   * {@link ViewerIntegrationService.resolveToViewerIds}.
+   */
   private highlightElementsIn3D(elementIds: string[]): void {
-    const resolved = this.connectivityIndex.toViewerElementIds(elementIds);
-    const ids = resolved.length > 0 ? resolved : elementIds;
-    if (tryInvokeViewerSelectionHost(this.getTcFabViewer(), ids)) return;
-    this.viewerIntegration.highlightElements(ids, '#0063a3');
+    const ids = this.viewerIntegration.resolveToViewerIds(elementIds);
+    if (ids.length === 0) return;
+    this.assemblyFacade.setSelectedElements(ids);
+    void this.viewerIntegration.selectElementsInViewer(ids);
   }
 
   // Isolate elements in 3D viewer
@@ -1114,7 +1010,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         timestamp: Date.now(),
       });
       localStorage.setItem(BOM_DATA_HANDOFF_KEY, handoff);
-    } catch { /* quota exceeded — detached window falls back to its own load */ }
+    } catch {
+      /* quota exceeded — detached window falls back to its own load */
+    }
 
     // Emit panelDetached event BEFORE opening the window so the side panel closes immediately
     this.panelDetached.emit();
@@ -1185,8 +1083,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         break;
 
       case 'BOM_SELECT': {
-        const ids =
-          payload.itemIds?.length ? payload.itemIds : payload.itemId ? [payload.itemId] : [];
+        const ids = payload.itemIds?.length ? payload.itemIds : payload.itemId ? [payload.itemId] : [];
         if (ids.length > 0) {
           const idSet = new Set(ids);
           const items = this.bomItems().filter((i) => idSet.has(i.id));
@@ -1222,7 +1119,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
             this.workPackages(),
             this.assemblies(),
             this.spools(),
-            false,
+            false
           );
         }
         break;
@@ -1436,29 +1333,20 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Build a map from Revit Unique ID → IFabItem for fast BOM enrichment.
-   * Panel items store viewer element IDs ("modelId-entityId"); this resolves
-   * them to Revit Unique IDs via the connectivity index so they can be matched
-   * against BOM item `revitElementIds`.
+   * Build a map from viewer element-id token → IFabItem for fast BOM
+   * enrichment. Panel items store composite viewer ids
+   * (`<fileId>.trb-<guid|entityId>`); the GUID tokens match the GUIDs that
+   * BOM rows' Revit UniqueIds derive to (export-id derivation, review A1/A8).
+   * Replaces the descoped connectivity-index resolution (decision D8).
    */
-  private buildElementToFabItemMap(
-    fabItems: IFabItem[],
-    entityToUniqueId: ReadonlyMap<number, string>,
-  ): Map<string, IFabItem> {
+  private buildElementToFabItemMap(fabItems: IFabItem[]): Map<string, IFabItem> {
     const result = new Map<string, IFabItem>();
     for (const fab of fabItems) {
       const allIds = this.collectItemIds(fab);
       for (const eid of allIds) {
         const dash = eid.lastIndexOf('-');
         if (dash < 0) continue;
-        const entityId = parseInt(eid.slice(dash + 1), 10);
-        if (isNaN(entityId)) continue;
-        const uniqueId = entityToUniqueId.get(entityId);
-        if (uniqueId) {
-          result.set(uniqueId, fab);
-          const sDash = uniqueId.lastIndexOf('-');
-          if (sDash >= 0) result.set(uniqueId.slice(sDash + 1), fab);
-        }
+        result.set(eid.slice(dash + 1), fab);
       }
     }
     return result;

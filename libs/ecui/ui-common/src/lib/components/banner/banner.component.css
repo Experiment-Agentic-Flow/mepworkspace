@@ -1,52 +1,52 @@
 /* Copied modus */
 .alert {
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    font-weight: 700;
-    border: 1px solid;
-    border-left: .5rem solid;
-    border-radius: .125rem;
-    border-color: #0063a3 !important;
-    padding: 1em;
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  font-weight: 700;
+  border: 1px solid;
+  border-left: 0.5rem solid;
+  border-radius: 0.125rem;
+  border-color: #0063a3 !important;
+  padding: 1em;
 }
 .alert-primary {
-    background-color: #fff;
-    border-color: #0063a3 !important;
-    color: #0063a3;
+  background-color: #fff;
+  border-color: #0063a3 !important;
+  color: #0063a3;
 }
 
 .btn-text-primary {
-    color:#0063a3;
-    fill:#0063a3;
-    border-color:transparent;
-    background-color:transparent;
-    padding: 2px 0.5rem;
-    font-weight: 600;
+  color: #0063a3;
+  fill: #0063a3;
+  border-color: transparent;
+  background-color: transparent;
+  padding: 2px 0.5rem;
+  font-weight: 600;
 }
 .btn-text-primary.hover,
 .btn-text-primary:hover {
-    color:#0082d6;
-    background-color:rgba(0,99,163,.2)
+  color: #0082d6;
+  background-color: rgba(0, 99, 163, 0.2);
 }
 .btn-text-primary.focus,
 .btn-text-primary:focus {
-    box-shadow:0 0 0 .2rem rgba(0,99,163,.5)
+  box-shadow: 0 0 0 0.2rem rgba(0, 99, 163, 0.5);
 }
 .btn-text-primary.disabled,
 .btn-text-primary:disabled {
-    color:#0063a3;
-    background-color:transparent;
-    border-color:transparent
+  color: #0063a3;
+  background-color: transparent;
+  border-color: transparent;
 }
 .btn-text-primary:not(:disabled):not(.disabled).display-active,
 .btn-text-primary:not(:disabled):not(.disabled):active,
-.show>.btn-text-primary.dropdown-toggle {
-    color:#004470;
-    background-color:rgba(0,99,163,.3)
+.show > .btn-text-primary.dropdown-toggle {
+  color: #004470;
+  background-color: rgba(0, 99, 163, 0.3);
 }
 .btn-text-primary:not(:disabled):not(.disabled).display-active:focus,
 .btn-text-primary:not(:disabled):not(.disabled):active:focus,
-.show>.btn-text-primary.dropdown-toggle:focus {
-    box-shadow:0 0 0 .2rem rgba(0,99,163,.5)
+.show > .btn-text-primary.dropdown-toggle:focus {
+  box-shadow: 0 0 0 0.2rem rgba(0, 99, 163, 0.5);
 }

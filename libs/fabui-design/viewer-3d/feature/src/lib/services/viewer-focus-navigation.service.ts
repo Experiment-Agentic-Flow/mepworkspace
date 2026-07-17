@@ -14,6 +14,7 @@ import {
 import { Store } from '@ngrx/store';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { FederatedViewerPortService } from './federated-viewer-port.service';
 
 export interface LoadedModelInfo {
   modelId: string;
@@ -31,6 +32,7 @@ export class ViewerFocusNavigationService {
   private readonly viewerIntegration = inject(ViewerIntegrationService);
   private readonly navigationOrigin = inject(NavigationOriginService);
   private readonly modelClassification = inject(ModelClassificationService);
+  private readonly federatedViewerPort = inject(FederatedViewerPortService);
 
   private pendingFocusContext: FocusNavigationContext | null = null;
   private savedReturnModels: LoadedModelInfo[] = [];
@@ -65,10 +67,7 @@ export class ViewerFocusNavigationService {
   private captureViewerAsFocusBackTarget(): void {
     const qp = this.router.parseUrl(this.router.url).queryParams;
     this.savedReturnModels = this.collectLoadedModelsFn();
-    this.navigationOrigin.setFocusReturnTarget(
-      ['/viewer-3d'],
-      { ...qp, restoreFromFocus: 'true' }
-    );
+    this.navigationOrigin.setFocusReturnTarget(['/viewer-3d'], { ...qp, restoreFromFocus: 'true' });
   }
 
   /**
@@ -134,7 +133,15 @@ export class ViewerFocusNavigationService {
     const viewerReadyWithTimeout = Promise.race([
       viewerReadyPromise,
       new Promise<void>((_, reject) =>
-        setTimeout(() => reject(new Error('Viewer did not become ready within 35s — the 3D viewer web component may not have loaded correctly.')), 35_000)
+        setTimeout(
+          () =>
+            reject(
+              new Error(
+                'Viewer did not become ready within 35s — the 3D viewer web component may not have loaded correctly.'
+              )
+            ),
+          35_000
+        )
       ),
     ]);
 
@@ -145,6 +152,17 @@ export class ViewerFocusNavigationService {
       this.toastService.error(`Cannot load model: ${msg}`);
       return;
     }
+
+    // Ensure the remote viewer has project context before loading models.
+    // On the focus page the model panel's selectedProject signal may not have
+    // synced yet, so setViewerModelVisibility's guard (`if (tcProjectId)`) can
+    // skip `ensureInitialized`. Calling it here guarantees the remote receives
+    // `initialize` before any `loadModel` command.
+    this.federatedViewerPort.ensureInitialized({
+      projectId: ctx.trimbleConnectProjectId,
+      accountId: '',
+      region: 'us',
+    });
 
     const loadChain = ctx.models.reduce(
       (chain, model) =>
@@ -190,6 +208,7 @@ export class ViewerFocusNavigationService {
         await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages, {
           autoZoomDelayMs: 450,
         });
+        await this.ensureFocusedElementsVisible(assemblies, workPackages);
         if (fabWp) {
           this.toastService.success(`Focused on work package "${fabWp.name ?? ctx.workPackageName}"`);
         } else {
@@ -208,12 +227,28 @@ export class ViewerFocusNavigationService {
         await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages, {
           autoZoomDelayMs: 450,
         });
+        await this.ensureFocusedElementsVisible(assemblies, workPackages);
         this.toastService.success(`Focused on assembly "${ctx.assemblyName}"`);
       } else {
         this.toastService.warning(
           `Assembly "${ctx.assemblyName}" not found after loading. It may need to be created on this model.`
         );
       }
+    }
+  }
+
+  /**
+   * After applyVisualRules hides non-focused elements, explicitly show the
+   * focused elements. The remote viewer's WebGL engine may need a frame
+   * boundary between the hide and show operations; the 450ms autoZoomDelay
+   * in applyVisualRules provides that gap.
+   */
+  private async ensureFocusedElementsVisible(assemblies: IFabItem[], workPackages: IFabItem[]): Promise<void> {
+    const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages);
+    if (!focusedIds || focusedIds.length === 0) return;
+    const resolved = this.viewerIntegration.resolveToViewerIds(focusedIds);
+    if (resolved.length > 0) {
+      await this.viewerIntegration.unhideElements(resolved);
     }
   }
 

@@ -2,13 +2,20 @@
   line-height: 19px;
   flex-wrap: nowrap;
   outline: none;
+  cursor: pointer;
 
-  &:hover{
-    background-color: #E2EDF5;
+  &:hover {
+    background-color: #e2edf5;
   }
   &:focus {
-    background-color: #CFE1EE;
+    background-color: #cfe1ee;
   }
+}
+
+.cl-item-row-disabled {
+  line-height: 19px;
+  flex-wrap: nowrap;
+  outline: none;
 }
 
 .cl-item-text {
@@ -21,10 +28,9 @@
   color: #363545;
   font-family: 'Open Sans', sans-serif;
   font-size: 14px;
-  font-style: italic
-
+  font-style: italic;
 }
 
 .highlight {
-    background-color: #BCD5E7 !important;
+  background-color: #bcd5e7 !important;
 }

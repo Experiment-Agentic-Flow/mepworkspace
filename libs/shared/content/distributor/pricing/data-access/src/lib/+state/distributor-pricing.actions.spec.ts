@@ -10,11 +10,15 @@ describe('Distributor Pricing Actions', () => {
   });
 
   it('should return publish pricing items success action', () => {
-    expect(DistributorPricingActions.publishPricingItemsSuccess.type).toEqual('[DistributorPricing] Publish Pricing Items Success');
+    expect(DistributorPricingActions.publishPricingItemsSuccess.type).toEqual(
+      '[DistributorPricing] Publish Pricing Items Success'
+    );
   });
 
   it('should return publish pricing items failure action', () => {
-    expect(DistributorPricingActions.publishPricingItemsFailure.type).toEqual('[DistributorPricing] Publish Pricing Items Failure');
+    expect(DistributorPricingActions.publishPricingItemsFailure.type).toEqual(
+      '[DistributorPricing] Publish Pricing Items Failure'
+    );
   });
 
   it('should return publish distributors action', () => {
@@ -22,27 +26,39 @@ describe('Distributor Pricing Actions', () => {
   });
 
   it('should return publish distributors success action', () => {
-    expect(DistributorPricingActions.publishDistributorsSuccess.type).toEqual('[DistributorPricing] Publish Distributors Success');
+    expect(DistributorPricingActions.publishDistributorsSuccess.type).toEqual(
+      '[DistributorPricing] Publish Distributors Success'
+    );
   });
 
   it('should return publish distributors failure action', () => {
-    expect(DistributorPricingActions.publishDistributorsFailure.type).toEqual('[DistributorPricing] Publish Distributors Failure');
+    expect(DistributorPricingActions.publishDistributorsFailure.type).toEqual(
+      '[DistributorPricing] Publish Distributors Failure'
+    );
   });
 
   it('should return pricing request completed action', () => {
-    expect(DistributorPricingActions.pricingRequestCompleted.type).toEqual('[DistributorPricing] Pricing Request Completed');
+    expect(DistributorPricingActions.pricingRequestCompleted.type).toEqual(
+      '[DistributorPricing] Pricing Request Completed'
+    );
   });
-  
+
   it('should return pricing request cancelled action', () => {
-    expect(DistributorPricingActions.pricingRequestCancelled.type).toEqual('[DistributorPricing] Pricing Request Cancelled');
+    expect(DistributorPricingActions.pricingRequestCancelled.type).toEqual(
+      '[DistributorPricing] Pricing Request Cancelled'
+    );
   });
 
   it('should return apply pricing selections action', () => {
-    expect(DistributorPricingActions.applyPricingSelections.type).toEqual('[DistributorPricing] Apply Pricing Selections');
+    expect(DistributorPricingActions.applyPricingSelections.type).toEqual(
+      '[DistributorPricing] Apply Pricing Selections'
+    );
   });
 
   it('should return apply pricing selections success action', () => {
-    expect(DistributorPricingActions.applyPricingSelectionsSuccess.type).toEqual('[DistributorPricing] Apply Pricing Selections Success');
+    expect(DistributorPricingActions.applyPricingSelectionsSuccess.type).toEqual(
+      '[DistributorPricing] Apply Pricing Selections Success'
+    );
   });
 
   it('should return select lowest price action', () => {
@@ -50,10 +66,14 @@ describe('Distributor Pricing Actions', () => {
   });
 
   it('should return select lowest price success action', () => {
-    expect(DistributorPricingActions.selectLowestPriceSuccess.type).toEqual('[DistributorPricing] Select Lowest Price Success');
+    expect(DistributorPricingActions.selectLowestPriceSuccess.type).toEqual(
+      '[DistributorPricing] Select Lowest Price Success'
+    );
   });
 
   it('should return display alternates items action', () => {
-    expect(DistributorPricingActions.displayAlternatesItems.type).toEqual('[DistributorPricing] Display Alternates Items');
+    expect(DistributorPricingActions.displayAlternatesItems.type).toEqual(
+      '[DistributorPricing] Display Alternates Items'
+    );
   });
 });

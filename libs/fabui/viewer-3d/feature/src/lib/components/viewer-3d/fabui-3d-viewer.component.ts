@@ -4,14 +4,23 @@ import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
+  input,
   signal,
   ViewChild,
 } from '@angular/core';
-import { Fab3DViewerElement, Viewer3DDataAccessConfig, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  corsaRegionToTcRegion,
+  Fab3DViewerElement,
+  loadFab3DRemote,
+  Viewer3DDataAccessConfig,
+  Viewer3DFacade,
+  Viewer3DService,
+} from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { loadFab3DRemote } from './fab-3d-remote-loader';
 
 type RemoteStatus = 'loading' | 'ready' | 'error';
 
@@ -28,10 +37,28 @@ export class Viewer3DComponent {
   protected readonly authFacade = inject(MepAuthenticateFacade);
   readonly #config = inject(Viewer3DDataAccessConfig);
   private readonly viewerService = inject(Viewer3DService);
+  private readonly viewer3DFacade = inject(Viewer3DFacade);
   private readonly destroyRef = inject(DestroyRef);
+
+  // -- Inputs: the host (viewer-3d page) supplies the real project + models. --
+  /** Trimble Connect project id (the project's `trimbleConnect.projectId`). */
+  readonly tcProjectId = input<string | null>(null);
+  /** Corsa TC region value (e.g. 'northAmerica'); mapped to a contract region code. */
+  readonly region = input<string | null>(null);
+  /** Trimble Connect account id (optional; usually empty). */
+  readonly accountId = input<string>('');
+  /** Trimble Connect model ids to keep loaded; diffed against what's loaded. */
+  readonly modelIds = input<readonly string[]>([]);
 
   /** Set on destroy so the async load() chain abandons a dead mount (see load()). */
   #destroyed = false;
+
+  /** True once the remote controller has bound (see Viewer3DFacade.ready$). */
+  readonly #ready = toSignal(this.viewer3DFacade.ready$, { initialValue: false });
+  /** Key of the last initialize() we sent, to skip redundant re-inits. */
+  #lastInitKey: string | null = null;
+  /** TC model ids we've told the viewer to load (for load/unload diffing). */
+  readonly #loadedModelIds = new Set<string>();
 
   /** Drives the federation load lifecycle (replaces the old module-scope init). */
   readonly status = signal<RemoteStatus>('loading');
@@ -56,26 +83,61 @@ export class Viewer3DComponent {
       this.#destroyed = true;
       this.viewerService.detach();
     });
+
+    // Drive initialize() + model load/unload from the inputs, gated on ready$.
+    // Commands issued before ready are dropped by the facade, so we (re)apply
+    // everything whenever a remote instance signals ready. initialize goes
+    // through the service (host/MF lifecycle); load/unload go through the facade
+    // (NgRx command pattern) — never the controller directly.
+    effect(() => {
+      if (!this.#ready()) {
+        this.#lastInitKey = null;
+        this.#loadedModelIds.clear();
+        return;
+      }
+      const tcProjectId = this.tcProjectId();
+      if (!tcProjectId) return;
+
+      const region = corsaRegionToTcRegion(this.region());
+      const accountId = this.accountId();
+      const initKey = `${tcProjectId}|${region}|${accountId}`;
+      if (initKey !== this.#lastInitKey) {
+        this.viewerService.initialize({ projectId: tcProjectId, accountId, region });
+        this.#lastInitKey = initKey;
+        // Switching project context unloads the previous project's models
+        // remote-side, so our load tracking must reset too.
+        this.#loadedModelIds.clear();
+      }
+
+      const desired = new Set(this.modelIds());
+      for (const id of desired) {
+        if (!this.#loadedModelIds.has(id)) {
+          this.viewer3DFacade.loadModel(id);
+          this.#loadedModelIds.add(id);
+        }
+      }
+      for (const id of [...this.#loadedModelIds]) {
+        if (!desired.has(id)) {
+          this.viewer3DFacade.unloadModel(id);
+          this.#loadedModelIds.delete(id);
+        }
+      }
+    });
+
     this.load();
   }
 
   async load(): Promise<void> {
-    const remoteEntry = this.#config.remoteEntry;  // Deployed/non-local use
+    const remoteEntry = this.#config.remoteEntry; // Deployed/non-local use
     // const remoteEntry = `http://localhost:4800/mf-manifest.json`; // Local dev points directly at locally-served remote (nx serve fab-3d-viewer -> :4800)
 
     this.status.set('loading');
     try {
       await loadFab3DRemote(remoteEntry);
-      this.status.set('ready');
-      await this.viewerService.whenReady();
-      // whenReady() can outlive this mount: if the component was destroyed while
-      // waiting, it resolves with the NEXT mount's controller — do not command it.
       if (this.#destroyed) return;
-
-      // Test 3D viewer using hardcoded params for now
-      this.viewerService.initialize({ projectId: '15dyEcZrScs', accountId: '', region: 'us' });
-      this.viewerService.loadModel('Qmb6_PsR2PM');
-      this.viewerService.loadModel('QvnKt7Ps8xY');
+      this.status.set('ready');
+      // initialize() + model loading are driven reactively from the inputs once
+      // the remote controller binds — see the effect in the constructor.
     } catch (error) {
       console.error('Fab 3D Viewer remote failed to load', error);
       this.status.set('error');

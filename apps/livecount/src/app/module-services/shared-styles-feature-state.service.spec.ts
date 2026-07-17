@@ -7,17 +7,13 @@ import { EMPTY, of } from 'rxjs';
 import { SharedStylesFeatureStateService } from './shared-styles-feature-state.service';
 
 describe('SharedStylesFeatureStateService', () => {
-
   const estimatesFacade = MockService(EstimatesFacade, {
     selectedEstimate$: EMPTY,
   });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        SharedStylesFeatureStateService,
-        { provide: EstimatesFacade, useValue: estimatesFacade },
-      ],
+      providers: [SharedStylesFeatureStateService, { provide: EstimatesFacade, useValue: estimatesFacade }],
     });
   });
 

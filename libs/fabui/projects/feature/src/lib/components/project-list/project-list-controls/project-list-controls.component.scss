@@ -76,7 +76,6 @@
 }
 
 :host ::ng-deep {
-  
   //--- modus bug fix: normalize border radius values for grouped buttons
   modus-wc-button-group.modus-wc-button-group {
     & modus-wc-button .modus-wc-btn.modus-wc-btn-md {
@@ -108,5 +107,4 @@
       padding-left: 3rem;
     }
   }
-
 }

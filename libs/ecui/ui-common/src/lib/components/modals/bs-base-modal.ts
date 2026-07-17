@@ -1,11 +1,11 @@
-import { Input, Output, EventEmitter, Directive } from "@angular/core"
-import $ from "jquery";
-import "bootstrap";
-import { BaseModalData } from "./base-modal-data";
+import { Input, Output, EventEmitter, Directive } from '@angular/core';
+import $ from 'jquery';
+import 'bootstrap';
+import { BaseModalData } from './base-modal-data';
 
 @Directive()
 export class BsBaseModal {
-  @Input() id = "bs-modal";
+  @Input() id = 'bs-modal';
   @Input() closeClickOutside = false;
   @Input() modalDialog = true;
   @Input() closeOnEsc = false;
@@ -16,10 +16,10 @@ export class BsBaseModal {
   // Modal width if smaller than modal's max
   width: string;
 
-  title = "Title";
-  paragraphs: string[] = ["Paragraph1"];
+  title = 'Title';
+  paragraphs: string[] = ['Paragraph1'];
 
-  okText = "Ok";
+  okText = 'Ok';
   eventArgs: any;
 
   @Output() okClicked = new EventEmitter<any>();
@@ -35,8 +35,8 @@ export class BsBaseModal {
 
   show() {
     $(`#${this.id}`).modal({
-      backdrop: (this.modalDialog ? (this.closeClickOutside ? true : 'static') : false),
-      keyboard: this.closeOnEsc
+      backdrop: this.modalDialog ? (this.closeClickOutside ? true : 'static') : false,
+      keyboard: this.closeOnEsc,
     });
   }
 

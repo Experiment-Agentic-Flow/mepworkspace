@@ -9,11 +9,7 @@
     }
   </div>
   @if (selectedItemsCount() > 0) {
-    <button
-      type="button"
-      class="theme-btn-text-primary btn-clear-selection"
-      (click)="onClearSelection()"
-    >
+    <button type="button" class="theme-btn-text-primary btn-clear-selection" (click)="onClearSelection()">
       {{ t('clearSelection') }}
     </button>
   }

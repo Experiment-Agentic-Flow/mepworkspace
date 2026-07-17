@@ -257,7 +257,7 @@ export class SettingsTemplatesComponent {
     const value =
       event.detail && typeof event.detail === 'object' && 'value' in event.detail
         ? (event.detail as { value?: string }).value
-        : event.detail ?? event.target?.value ?? '';
+        : (event.detail ?? event.target?.value ?? '');
     this.templateSearchQuery.set(String(value ?? ''));
   }
 

@@ -6,8 +6,10 @@ import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
 describe('UnitConversionService', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() { },
-    getLocale() { return 'en-US' },
+    localizeNumber() {},
+    getLocale() {
+      return 'en-US';
+    },
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -18,12 +20,13 @@ describe('UnitConversionService', () => {
           useFactory: () => translocoLocaleServiceStub,
         },
         {
-          provide: StateService, useValue: {
+          provide: StateService,
+          useValue: {
             userSettings$: of({
-              measurementUnit: "MetricScale"
-            })
-          }
-        }
+              measurementUnit: 'MetricScale',
+            }),
+          },
+        },
       ],
     });
   }));
@@ -86,8 +89,7 @@ describe('UnitConversionService', () => {
         unitConversionService.isMetric = testData.isMetric;
         let actualValue = unitConversionService.convertToDisplay(testData.valueToConvert, testData.measurementType);
 
-        expect(actualValue).toEqual(testData.expectedValue)
-
+        expect(actualValue).toEqual(testData.expectedValue);
       });
     });
   });
@@ -194,7 +196,12 @@ describe('UnitConversionService', () => {
         unitConversionService.convertToLocaleNumberFormat(testData.valueToConvert, testData.measurementType);
 
         if (!Number.isNaN(testData.valueToConvert)) {
-          expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(testData.valueToConvert, 'decimal', 'en-US', testData.formatOptions);
+          expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(
+            testData.valueToConvert,
+            'decimal',
+            'en-US',
+            testData.formatOptions
+          );
         } else {
           expect(translocoLocaleService.localizeNumber).not.toHaveBeenCalled();
         }
@@ -203,15 +210,14 @@ describe('UnitConversionService', () => {
   });
 
   describe('convertToInvariantNumber', () => {
-
     it('Should call convertToInvariantNumber', () => {
       const unitConversionService = TestBed.inject(UnitConversionService);
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue("1,222")
+      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue('1,222');
 
-      let actualValue = unitConversionService.convertToInvariantNumber("12");
+      let actualValue = unitConversionService.convertToInvariantNumber('12');
 
-      expect(actualValue).toEqual(12)
+      expect(actualValue).toEqual(12);
     });
   });
 

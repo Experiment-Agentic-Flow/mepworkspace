@@ -1,6 +1,5 @@
 @if (editorStyle() === 'accordion') {
   <div class="wp-form-group--style-accordion">
-
     @if (isCreating()) {
       <div class="project-container">
         <fabui-wp-form-project
@@ -56,12 +55,7 @@
     </div>
 
     <div class="controls-container">
-      <modus-wc-button
-        [size]="'md'"
-        [variant]="'borderless'"
-        [color]="'secondary'"
-        (buttonClick)="onCancel()"
-      >
+      <modus-wc-button [size]="'md'" [variant]="'borderless'" [color]="'secondary'" (buttonClick)="onCancel()">
         <span>Cancel</span>
       </modus-wc-button>
       <modus-wc-button
@@ -75,6 +69,5 @@
         <span>Save</span>
       </modus-wc-button>
     </div>
-
   </div>
 }

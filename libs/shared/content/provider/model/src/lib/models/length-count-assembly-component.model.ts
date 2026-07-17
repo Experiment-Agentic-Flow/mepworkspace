@@ -1,5 +1,5 @@
-import { LaborData } from "./labor-data.model";
-import { PricingData } from "./pricing-data.model";
+import { LaborData } from './labor-data.model';
+import { PricingData } from './pricing-data.model';
 
 export interface LengthCountAssemblyComponent {
   componentId?: string;

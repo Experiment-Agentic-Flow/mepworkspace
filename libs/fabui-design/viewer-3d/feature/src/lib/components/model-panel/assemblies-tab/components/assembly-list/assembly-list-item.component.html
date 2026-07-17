@@ -19,7 +19,8 @@
         class="assembly-status-chip"
         [style.background-color]="getStatusChipBgColor()"
         [style.color]="getStatusChipTextColor()"
-      >{{ getStatusLabel() }}</span>
+        >{{ getStatusLabel() }}</span
+      >
     </div>
     <div class="assembly-meta">
       <span class="part-count">
@@ -33,7 +34,12 @@
     @if (assembly().materials?.length) {
       <div class="assembly-materials">
         @for (mat of assembly().materials || []; track mat) {
-          <span class="material-chip" [style.border-color]="getMaterialColor(mat)" [style.color]="getMaterialColor(mat)">{{ mat }}</span>
+          <span
+            class="material-chip"
+            [style.border-color]="getMaterialColor(mat)"
+            [style.color]="getMaterialColor(mat)"
+            >{{ mat }}</span
+          >
         }
       </div>
     }

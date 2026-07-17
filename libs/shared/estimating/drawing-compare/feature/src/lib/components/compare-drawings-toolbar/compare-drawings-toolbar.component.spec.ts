@@ -18,9 +18,9 @@ describe('CompareDrawingsToolbarComponent', () => {
 
   drawingCompareFacade = MockService(DrawingCompareFacade, {
     drawingCompareConfig: signal<DrawingCompareConfig>({
-      originalDrawing: {id: 'id'} as Drawing,
-      revisedDrawing: {id: 'id2'} as Drawing,
-      realignMode: false
+      originalDrawing: { id: 'id' } as Drawing,
+      revisedDrawing: { id: 'id2' } as Drawing,
+      realignMode: false,
     }),
     startManualAlignment: jest.fn(),
     isAutoAlignComplete$: of(false),
@@ -34,10 +34,10 @@ describe('CompareDrawingsToolbarComponent', () => {
             en: {
               sharedDrawingCompareFeature: {
                 compareDrawingsToolbar: {
-                  versusAbbreviation: 'vs'
-                }
-              }
-            }
+                  versusAbbreviation: 'vs',
+                },
+              },
+            },
           },
           translocoConfig: {
             availableLangs: ['en'],
@@ -45,13 +45,10 @@ describe('CompareDrawingsToolbarComponent', () => {
           },
         }),
         TranslocoLocaleModule,
-        DrawingFullNamePipe
+        DrawingFullNamePipe,
       ],
       declarations: [CompareDrawingsToolbarComponent],
-      providers: [
-        { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: DrawingCompareFacade, useValue: drawingCompareFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -78,16 +75,16 @@ describe('CompareDrawingsToolbarComponent', () => {
         name: 'Original Drawing',
         numberText: 'A-101',
         imagePath: '',
-        pngPath: 'PNG_Path_Original'
+        pngPath: 'PNG_Path_Original',
       } as Drawing,
       revisedDrawing: {
         id: 'id2',
         name: 'Revised Drawing',
         numberText: 'A-102',
         imagePath: '',
-        pngPath: 'PNG_Path_Revised'
+        pngPath: 'PNG_Path_Revised',
       } as Drawing,
-      realignMode: false
+      realignMode: false,
     };
 
     drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
@@ -326,7 +323,7 @@ describe('CompareDrawingsToolbarComponent', () => {
             id: '5779877',
             name: 'Test Text',
           },
-          realignMode: testCase.realignMode
+          realignMode: testCase.realignMode,
         };
         drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
         const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
@@ -370,7 +367,7 @@ describe('CompareDrawingsToolbarComponent', () => {
             id: '5779877',
             name: 'Test Text',
           },
-          realignMode: testCase.realignMode
+          realignMode: testCase.realignMode,
         };
         drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
         const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
@@ -390,7 +387,7 @@ describe('CompareDrawingsToolbarComponent', () => {
     const testCases: {
       isInManualAlignMode: boolean;
       canCopyAllAnnotations: boolean;
-      result: boolean
+      result: boolean;
     }[] = [
       { isInManualAlignMode: false, canCopyAllAnnotations: false, result: true },
       { isInManualAlignMode: false, canCopyAllAnnotations: true, result: false },

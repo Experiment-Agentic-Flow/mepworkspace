@@ -9,7 +9,7 @@ describe('VariableUtilities', () => {
   let variable2: Variable;
   let translocoService: TranslocoService;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -17,10 +17,10 @@ describe('VariableUtilities', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: []
+      providers: [],
     }).compileComponents();
   });
 
@@ -35,7 +35,8 @@ describe('VariableUtilities', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeTruthy();
     });
   });
@@ -132,25 +133,31 @@ describe('VariableUtilities', () => {
       expect(result).toEqual({ errorCode: 'fieldIsRequired', errorArgs: {} });
     });
 
-    it('validate keyword name', () => { // COVERAGE_ONLY
+    it('validate keyword name', () => {
+      // COVERAGE_ONLY
       const variable = new Variable();
 
-      let result = subject.validateName(variable, "for", [], FormulaLanguage.CSharp);
+      let result = subject.validateName(variable, 'for', [], FormulaLanguage.CSharp);
       expect(result).toBeTruthy();
       //expect(result.errorCode).toBe('formulaVariableNameIsKeyword');
 
-      result = subject.validateName(variable, "Dim", [], FormulaLanguage.VisualBasic);
+      result = subject.validateName(variable, 'Dim', [], FormulaLanguage.VisualBasic);
       expect(result).toBeTruthy();
       //expect(result.errorCode).toBe('formulaVariableNameIsKeyword');
-
     });
 
     it('should return formulaVariableNameIsKeyword when language defaults to CSharp and name is a CSharp keyword', () => {
-      expect(subject.validateName(new Variable(), 'bool', [], undefined)).toEqual({ errorCode: 'formulaVariableNameIsKeyword', errorArgs: {} });
+      expect(subject.validateName(new Variable(), 'bool', [], undefined)).toEqual({
+        errorCode: 'formulaVariableNameIsKeyword',
+        errorArgs: {},
+      });
     });
 
     it('should not return keyword error for CSharp-only keyword when language is VisualBasic', () => {
-      expect(subject.validateName(new Variable(), 'bool', [], FormulaLanguage.VisualBasic)).toEqual({ errorCode: '', errorArgs: {} });
+      expect(subject.validateName(new Variable(), 'bool', [], FormulaLanguage.VisualBasic)).toEqual({
+        errorCode: '',
+        errorArgs: {},
+      });
     });
 
     it('should return formulaVariableNameIsKeyword when name matches VB keyword in PascalCase', () => {
@@ -178,15 +185,24 @@ describe('VariableUtilities', () => {
 
   describe('validateNameOnKey', () => {
     it('should return formulaVariableNameInvalid when name is undefined', () => {
-      expect(subject.validateNameOnKey(new Variable(), undefined)).toEqual({ errorCode: 'formulaVariableNameInvalid', errorArgs: {} });
+      expect(subject.validateNameOnKey(new Variable(), undefined)).toEqual({
+        errorCode: 'formulaVariableNameInvalid',
+        errorArgs: {},
+      });
     });
 
     it('should return formulaVariableNameInvalid when name contains a period', () => {
-      expect(subject.validateNameOnKey(new Variable(), '^[^\\.]+$')).toEqual({ errorCode: 'formulaVariableNameInvalid', errorArgs: {} });
+      expect(subject.validateNameOnKey(new Variable(), '^[^\\.]+$')).toEqual({
+        errorCode: 'formulaVariableNameInvalid',
+        errorArgs: {},
+      });
     });
 
     it('should return formulaVariableNameInvalid when name starts with a number', () => {
-      expect(subject.validateNameOnKey(new Variable(), '12333')).toEqual({ errorCode: 'formulaVariableNameInvalid', errorArgs: {} });
+      expect(subject.validateNameOnKey(new Variable(), '12333')).toEqual({
+        errorCode: 'formulaVariableNameInvalid',
+        errorArgs: {},
+      });
     });
 
     it('should return empty errorCode when name is a valid identifier', () => {
@@ -196,8 +212,10 @@ describe('VariableUtilities', () => {
     it('should return fieldMustBeFewerChars when name exceeds maximum allowed length', () => {
       const longName = 'a'.repeat(Variable.constraints.name.maxLength + 1);
       const result = subject.validateNameOnKey(new Variable(), longName);
-      expect(result).toEqual({ errorCode: 'fieldMustBeFewerChars', errorArgs: { maxLength: Variable.constraints.name.maxLength } });
+      expect(result).toEqual({
+        errorCode: 'fieldMustBeFewerChars',
+        errorArgs: { maxLength: Variable.constraints.name.maxLength },
+      });
     });
   });
-
 });

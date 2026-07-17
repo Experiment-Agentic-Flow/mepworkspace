@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -10,6 +9,7 @@ import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.c
 import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 @Component({
   selector: 'mep-drawing-compare-side-panel',
@@ -48,17 +48,19 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
   constructor(
     private drawingCompareManager: DrawingCompareManager,
-    private drawingCompareFacade: DrawingCompareFacade,
     private drawingsApi: DrawingsApi,
     private translocoService: TranslocoService,
     private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
-    private userSettingsApi: UserSettingsApi
+    private userSettingsApi: UserSettingsApi,
+    private drawingCompareFacade: DrawingCompareFacade
   ) {
     this.drawingsApi.allActiveAndInactiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allDrawings) => (this.allDrawings = allDrawings));
 
     this.allOverlaysForEstimate$ = this.drawingsApi.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
+
+    this.currentOverlay = this.drawingCompareFacade.activeOverlay();
   }
 
   ngOnInit(): void {
@@ -68,8 +70,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     ]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
-        const drawingChanged = this.activeDrawing !== selectedDrawing;
-
+        const drawingChanged = this.activeDrawing != null && this.activeDrawing !== selectedDrawing;
         this.activeDrawing = selectedDrawing;
 
         this.overlaysForDrawing = savedOverlays
@@ -94,10 +95,6 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     );
   }
 
-  onPanelClosed() {
-    this.drawingCompareFacade.setDrawingCompareMode(false);
-  }
-
   onCompareDrawingsButtonClicked() {
     this.compareDrawingClicked.emit();
   }
@@ -120,6 +117,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   }
 
   setCurrentOverlay(drawingOverlay: DrawingOverlay) {
+    this.drawingCompareFacade.setActiveOverlay(drawingOverlay);
     if (!drawingOverlay) {
       this.drawingCompareManager.removeOverlayImage();
     } else {
@@ -292,9 +290,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     const drawing = this.allDrawings.find((drawing) => drawing.id === drawingId);
 
     if (drawing) {
-      return (drawing.numberText && drawing.name) 
-        ? `${drawing.numberText} - ${drawing.name}` 
-        : drawing.name || '';
+      return drawing.numberText && drawing.name ? `${drawing.numberText} - ${drawing.name}` : drawing.name || '';
     } else {
       return this.translocoService.translate('sharedDrawingCompareFeature.setup.deletedDrawing');
     }

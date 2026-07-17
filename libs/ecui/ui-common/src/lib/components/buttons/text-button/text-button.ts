@@ -1,5 +1,5 @@
-import { Input, Directive } from "@angular/core"
-import { BaseButton } from "../base-button";
+import { Input, Directive } from '@angular/core';
+import { BaseButton } from '../base-button';
 
 @Directive()
 export class TextButton extends BaseButton {

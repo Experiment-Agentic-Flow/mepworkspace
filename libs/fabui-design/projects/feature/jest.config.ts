@@ -12,7 +12,10 @@ export default jestConfigBuilder('fabui-design/projects/feature', {
     '^apps/fabui-design/src/environments/environment$':
       '<rootDir>/../../../../apps/fabui-design/src/environments/environment.ts',
   },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
+  // @preact: devextreme's new grid internals (reached transitively via the shared
+  // fabui BOM datasource -> fabui-design data-access) import @preact/signals-core,
+  // which ships ESM-only. Same pattern as the sibling fabui-design jest configs.
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse|@preact)'],
   coverageThreshold: {
     global: {
       statements: 80,

@@ -1,8 +1,4 @@
-import {
-  DataType,
-  SortCompareMode,
-  SortInfo,
-} from '@hcworkspace/ecui/utils-common-model';
+import { DataType, SortCompareMode, SortInfo } from '@hcworkspace/ecui/utils-common-model';
 import { GroupMode } from './group-mode';
 import { GroupOverride } from './group-override';
 import { GroupOverrideDescripOrName } from './group-override-descrip-or-name';
@@ -21,7 +17,7 @@ export class ViewSortInfo implements SortInfo {
   groupHeadDescripOrName: GroupOverrideDescripOrName | undefined;
   groupTailDescripOrName: GroupOverrideDescripOrName | undefined;
 
-  recTypeId = ""; // TODO: a way of detecting that a ViewInfo is approproate to display records of a particular type
+  recTypeId = ''; // TODO: a way of detecting that a ViewInfo is approproate to display records of a particular type
 
   // better to not have this
   //viewInfo: ViewInfo; // wire this up when sort is added to a viewInfo

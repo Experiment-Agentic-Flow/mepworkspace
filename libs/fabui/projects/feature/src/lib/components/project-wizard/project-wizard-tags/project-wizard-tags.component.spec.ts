@@ -108,7 +108,12 @@ describe('ProjectWizardTagsComponent', () => {
 
     tick(200);
 
-    expect(tagsFacadeMock.getTags).toHaveBeenCalledWith({ tagType: 'Project', query: 'bolt', pageIndex: 0, pageSize: 10 });
+    expect(tagsFacadeMock.getTags).toHaveBeenCalledWith({
+      tagType: 'Project',
+      query: 'bolt',
+      pageIndex: 0,
+      pageSize: 10,
+    });
   }));
 
   it('should compute suggestions excluding existing tags', fakeAsync(() => {

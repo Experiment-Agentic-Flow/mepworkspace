@@ -1,6 +1,22 @@
-<auto-complete [id]="'unit-combo'" [usedByFlexGrid]="true" (dropdownChanged)="onDropdownChanged($event)"
-    rightIconIsMaterial="true" rightIcon="arrow_drop_down" iconSize="24px" [placeHolder]="placeHolder"
-    [height]="height" [width]="width" [inputDivHeight]="inputDivHeight" menuWidth="100%" overrideCss="true" isCssNoBorder="true"
-    [textInput]="unitLogic" [searchProvider]="searchProvider" [escapeKeyReverts]="true" [isBubbleErrorToolTip]="true"
-    (suggestionSelected)="onSuggestionSelected($event)" (suggestionEntered)="onSuggestionEntered($event)">
+<auto-complete
+  [id]="'unit-combo'"
+  [usedByFlexGrid]="true"
+  (dropdownChanged)="onDropdownChanged($event)"
+  rightIconIsMaterial="true"
+  rightIcon="arrow_drop_down"
+  iconSize="24px"
+  [placeHolder]="placeHolder"
+  [height]="height"
+  [width]="width"
+  [inputDivHeight]="inputDivHeight"
+  menuWidth="100%"
+  overrideCss="true"
+  isCssNoBorder="true"
+  [textInput]="unitLogic"
+  [searchProvider]="searchProvider"
+  [escapeKeyReverts]="true"
+  [isBubbleErrorToolTip]="true"
+  (suggestionSelected)="onSuggestionSelected($event)"
+  (suggestionEntered)="onSuggestionEntered($event)"
+>
 </auto-complete>

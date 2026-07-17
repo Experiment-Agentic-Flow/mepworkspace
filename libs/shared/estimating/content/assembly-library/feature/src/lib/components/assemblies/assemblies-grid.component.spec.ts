@@ -123,7 +123,7 @@ describe('AssembliesGridComponent', () => {
           provide: UserSettingsApi,
           useValue: MockService(UserSettingsApi),
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssembliesGridComponent, {

@@ -16,16 +16,13 @@ describe('ContactsApiService', () => {
       saveContact: jest.fn(),
       isBusy$: of(false),
       isPanelOpen$: of(true),
-      isPanelOpen: signal(true)
+      isPanelOpen: signal(true),
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        ContactsApiService,
-        { provide: ContactsFacade, useValue: mockContactsFacade }
-      ]
+      providers: [ContactsApiService, { provide: ContactsFacade, useValue: mockContactsFacade }],
     });
-    
+
     service = TestBed.inject(ContactsApiService);
   });
 
@@ -58,7 +55,7 @@ describe('ContactsApiService', () => {
 
   describe('saveContact', () => {
     it('should call saveContact on the facade with the provided contact', () => {
-      const testContact: Contact = { 
+      const testContact: Contact = {
         id: '123',
         firstName: 'Test',
         lastName: 'Contact',
@@ -70,11 +67,11 @@ describe('ContactsApiService', () => {
         city: 'Testville',
         stateProvince: 'TS',
         postalCode: '12345',
-        country: 'Testland'
+        country: 'Testland',
       };
-      
+
       service.saveContact(testContact);
-      
+
       expect(mockContactsFacade.saveContact).toHaveBeenCalledTimes(1);
       expect(mockContactsFacade.saveContact).toHaveBeenCalledWith(testContact);
     });

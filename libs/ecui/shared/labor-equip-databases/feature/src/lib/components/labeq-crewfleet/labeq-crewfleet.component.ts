@@ -1,8 +1,25 @@
-import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from "@angular/core";
-import { LabEqCrewMemberRow } from "./labeq-crew-member-row";
-import { CrewMember, LabEqCrewDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { Observable, Subject } from "rxjs";
-import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  OnDestroy,
+  Input,
+  Output,
+  EventEmitter,
+  AfterViewChecked,
+  AfterViewInit,
+} from '@angular/core';
+import { LabEqCrewMemberRow } from './labeq-crew-member-row';
+import {
+  CrewMember,
+  LabEqCrewDto,
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+  LabEqType,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { Observable, Subject } from 'rxjs';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {
   SnackbarService,
   TextInputLogic,
@@ -17,29 +34,43 @@ import {
   AutoCompleteComponent,
   BreadcrumbComponent,
   StatusBarComponent,
-  TextInputComponent
-} from "@hcworkspace/ecui/ui-common";
-import { FieldPath, FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+  TextInputComponent,
+} from '@hcworkspace/ecui/ui-common';
+import {
+  FieldPath,
+  FieldUtils,
+  FocusHelper,
+  FormatParse,
+  TranslationLanguageChanged,
+} from '@hcworkspace/ecui/utils-common';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { DropdownItem, EmptyStateData, FindState, SearchProvider } from '@hcworkspace/ecui/ui-common';
-import { TradePieceListCheckBox } from "../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box";
-import { TradePieceListCheckBoxChange } from "../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box-change";
-import { TradePieceListSidePanelComponent } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
+import { TradePieceListCheckBox } from '../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box';
+import { TradePieceListCheckBoxChange } from '../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box-change';
+import { TradePieceListSidePanelComponent } from '../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { cloneDeep } from 'lodash';
 
 @Component({
-  selector: "twineworkspace-labeq-creworfleet",
-  templateUrl: "./labeq-crewfleet.component.html",
-  styleUrls: ["./labeq-crewfleet.component.scss"],
-  imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, AutoCompleteComponent, TableComponent, StatusBarComponent, TradePieceListSidePanelComponent]
+  selector: 'twineworkspace-labeq-creworfleet',
+  templateUrl: './labeq-crewfleet.component.html',
+  styleUrls: ['./labeq-crewfleet.component.scss'],
+  imports: [
+    TranslocoDirective,
+    BreadcrumbComponent,
+    TextInputComponent,
+    AutoCompleteComponent,
+    TableComponent,
+    StatusBarComponent,
+    TradePieceListSidePanelComponent,
+  ],
 })
 export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   private _crewOrFleet!: LabEqCrewDto;
   @Input('crewOrFleet')
-  set crewOrFleet (value : LabEqCrewDto) {
+  set crewOrFleet(value: LabEqCrewDto) {
     this._crewOrFleet = cloneDeep(value);
   }
-  get crewOrFleet () {
+  get crewOrFleet() {
     return this._crewOrFleet;
   }
 
@@ -48,7 +79,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   set crews(crews: LabEqCrewDto[]) {
     this._crews = cloneDeep(crews);
   }
-  get crews() : LabEqCrewDto[] {
+  get crews(): LabEqCrewDto[] {
     return this._crews;
   }
 
@@ -81,14 +112,13 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   private focusHelper = new FocusHelper();
   private translationLanguageChanged: TranslationLanguageChanged;
 
-
   translocoKeyPrefix: string;
   membersLabel: string;
   checkboxListLabel: string;
   title: string;
   findState: FindState;
   emptyStateData: EmptyStateData;
-  textInputFieldNames = [FieldPath.nameof<LabEqCrewMemberRow>("quantity")];
+  textInputFieldNames = [FieldPath.nameof<LabEqCrewMemberRow>('quantity')];
   moreMenuItems: DropdownItem[] = [];
   breadcrumbItems: BreadcrumbItem[] = [];
 
@@ -105,29 +135,43 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   crewCodeMaxLength = LabEqCrewDto.constraints.code.maxLength;
   crewNameMaxLength = LabEqCrewDto.constraints.name.maxLength;
 
-  public prefixCrewMembers = "CrewMembers";
-  public prefixCompositeRate = "CompositeRate";
-  public prefixCrewRate = "CrewRate";
+  public prefixCrewMembers = 'CrewMembers';
+  public prefixCompositeRate = 'CompositeRate';
+  public prefixCrewRate = 'CrewRate';
 
-  initialSortFieldName = "";
+  initialSortFieldName = '';
 
-  public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
+  public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => '';
 
   statusbarEntries: ViewColumnInfo[] = [
-    {label: "Total Crew Members", fieldName: this.prefixCrewMembers + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers"), format: "V4:Z+", dataType: DataType.Number} as ViewColumnInfo,
-    {label: "Total Composite Rate", fieldName: this.prefixCompositeRate + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate"), format: "C2:Z+", dataType: DataType.Number} as ViewColumnInfo,
-    {label: "Total Crew Rate", fieldName: this.prefixCrewRate + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate"), format: "C2:Z+", dataType: DataType.Number} as ViewColumnInfo
+    {
+      label: 'Total Crew Members',
+      fieldName: this.prefixCrewMembers + '.' + FieldPath.nameof<LabEqCrewMemberRow>('totalCrewMembers'),
+      format: 'V4:Z+',
+      dataType: DataType.Number,
+    } as ViewColumnInfo,
+    {
+      label: 'Total Composite Rate',
+      fieldName: this.prefixCompositeRate + '.' + FieldPath.nameof<LabEqCrewMemberRow>('totalCompositeRate'),
+      format: 'C2:Z+',
+      dataType: DataType.Number,
+    } as ViewColumnInfo,
+    {
+      label: 'Total Crew Rate',
+      fieldName: this.prefixCrewRate + '.' + FieldPath.nameof<LabEqCrewMemberRow>('totalCrewRate'),
+      format: 'C2:Z+',
+      dataType: DataType.Number,
+    } as ViewColumnInfo,
   ];
   // this is just temporary
   get crewOrFleetCodeAndName(): string {
-    return this.crewOrFleet ? (this.crewOrFleet.code + " " + this.crewOrFleet.name) : "";
+    return this.crewOrFleet ? this.crewOrFleet.code + ' ' + this.crewOrFleet.name : '';
   }
 
   constructor(
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
   ) {
-
     this.validateInputField = new TableValidateInputField();
     this.validateInputField.testChangedValue = (item: LabEqCrewMemberRow, fieldName: string, newValue: any) => {
       return this.validateFieldChange(item, fieldName, newValue);
@@ -141,13 +185,12 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {
-      let text = "";
+      let text = '';
       if (columnInfo) {
-        const parts = columnInfo.fieldName.split(".");
+        const parts = columnInfo.fieldName.split('.');
         if (parts.length > 1) {
           const prefix = parts[0];
           switch (prefix) {
-
             case this.prefixCrewMembers: {
               let totalCrewMembers = this.getTotalCrewMembers();
               //if(totalCrewMembers) {
@@ -181,16 +224,17 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
         }
       }
       return text;
-    }
-
+    };
   }
 
   getTotalCrewMembers() {
     let totalCrewMemers;
     if (this.memberRows.length > 0) {
-      totalCrewMemers = this.memberRows?.map(a => a.quantity).reduce(function (a, b) {
-        return a + b;
-      });
+      totalCrewMemers = this.memberRows
+        ?.map((a) => a.quantity)
+        .reduce(function (a, b) {
+          return a + b;
+        });
     }
     return totalCrewMemers;
   }
@@ -198,9 +242,11 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   getTotalCrewRate() {
     let totalCrewRate;
     if (this.memberRows.length > 0) {
-      totalCrewRate = this.memberRows?.map(a => a.totalMembersRate).reduce(function (a, b) {
-        return a + b;
-      });
+      totalCrewRate = this.memberRows
+        ?.map((a) => a.totalMembersRate)
+        .reduce(function (a, b) {
+          return a + b;
+        });
     }
     return totalCrewRate;
   }
@@ -219,15 +265,26 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     if (this.tradesOrPieces && this.crewOrFleet) {
       this.crewCodeLogic.value = this.crewOrFleet.code;
       this.crewNameLogic.value = this.crewOrFleet.name;
-      this.crewOrFleet?.crewMembers?.forEach(member => {
-        let tradeExists = this.tradesOrPieces.find(t => t.id === member.tradeId);
+      this.crewOrFleet?.crewMembers?.forEach((member) => {
+        let tradeExists = this.tradesOrPieces.find((t) => t.id === member.tradeId);
         if (tradeExists) {
-          const memberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces, this.rateTableMembers, this.selectedBaseRate);
+          const memberRow = new LabEqCrewMemberRow(
+            member,
+            this.tradesOrPieces,
+            this.rateTableMembers,
+            this.selectedBaseRate
+          );
           this.memberRows.push(memberRow);
         }
       });
 
-      this.tradeOrPieceCheckboxes = this.tradesOrPieces.map(trade => new TradePieceListCheckBox(trade, this.memberRows.some(m => m.tradeId === trade.id)));
+      this.tradeOrPieceCheckboxes = this.tradesOrPieces.map(
+        (trade) =>
+          new TradePieceListCheckBox(
+            trade,
+            this.memberRows.some((m) => m.tradeId === trade.id)
+          )
+      );
       this.tradesList = this.tradeOrPieceCheckboxes;
     }
 
@@ -238,12 +295,16 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.crewNameLogic.validatorKey = () => this.validateCrewName();
   }
 
-  validateFieldChange(row: LabEqCrewMemberRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
+  validateFieldChange(
+    row: LabEqCrewMemberRow,
+    fieldName: string,
+    newValue: string
+  ): { errorCode: string; errorArgs: object } {
     const value = newValue.trim();
-    const error = { errorCode: "", errorArgs: {} };
-    const quantity = FormatParse.parseFloatFromFormat(value, "N", true);
+    const error = { errorCode: '', errorArgs: {} };
+    const quantity = FormatParse.parseFloatFromFormat(value, 'N', true);
     if (isNaN(quantity)) {
-      error.errorCode = "fieldMustBeNumeric";
+      error.errorCode = 'fieldMustBeNumeric';
     }
 
     return error;
@@ -252,7 +313,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   validateCrewCodeBlur(): boolean {
     if (this.crewCodeLogic.hasValue) {
       if (this.crewCodeLogic.value.length > this.crewCodeMaxLength) {
-        this.crewCodeLogic.errorCode = "fieldMustBeFewerChars";
+        this.crewCodeLogic.errorCode = 'fieldMustBeFewerChars';
         this.crewCodeLogic.errorArgs = { maxLength: this.crewCodeMaxLength };
         return false;
       }
@@ -261,32 +322,34 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
         const name = this.crewCodeLogic.value.trim();
         const lower = FieldUtils.toLocaleLowerCase(name);
         let newName = true;
-        if (this.crewOrFleet && this.crewOrFleet.code && FieldUtils.sameLocaleLowerCase(this.crewOrFleet.code.trim(), lower)) {
+        if (
+          this.crewOrFleet &&
+          this.crewOrFleet.code &&
+          FieldUtils.sameLocaleLowerCase(this.crewOrFleet.code.trim(), lower)
+        ) {
           newName = false;
         }
-        if (
-          this.crews.some(p => FieldUtils.sameLocaleLowerCase(p.code.trim(), lower) && newName)
-        ) {
-          this.crewCodeLogic.errorCode = "codeAlreadyExists2";
+        if (this.crews.some((p) => FieldUtils.sameLocaleLowerCase(p.code.trim(), lower) && newName)) {
+          this.crewCodeLogic.errorCode = 'codeAlreadyExists2';
           return false;
         }
       }
     } else {
-      this.crewCodeLogic.errorCode = "fieldIsRequired";
+      this.crewCodeLogic.errorCode = 'fieldIsRequired';
       return false;
     }
-    this.crewCodeLogic.errorCode = "";
+    this.crewCodeLogic.errorCode = '';
     return true;
   }
 
   validateCrewCodeKey(): boolean {
     if (this.crewCodeLogic.hasValue) {
       if (this.crewCodeLogic.value.length > this.crewCodeMaxLength) {
-        this.crewCodeLogic.errorCode = "fieldMustBeFewerChars";
+        this.crewCodeLogic.errorCode = 'fieldMustBeFewerChars';
         this.crewCodeLogic.errorArgs = { maxLength: this.crewCodeMaxLength };
         return false;
       }
-      this.crewCodeLogic.errorCode = "";
+      this.crewCodeLogic.errorCode = '';
       return true;
     }
   }
@@ -294,18 +357,18 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   validateCrewName(): boolean {
     if (this.crewNameLogic.hasValue) {
       if (this.crewNameLogic.value.length > this.crewNameMaxLength) {
-        this.crewNameLogic.errorCode = "fieldMustBeFewerChars";
+        this.crewNameLogic.errorCode = 'fieldMustBeFewerChars';
         this.crewNameLogic.errorArgs = { maxLength: this.crewNameMaxLength };
         return false;
       }
-      this.crewNameLogic.errorCode = "";
+      this.crewNameLogic.errorCode = '';
       return true;
     }
   }
 
   ngOnInit(): void {
     // labEqType is an @input, so we have to wait for ngOnInit() to initialize labels and such
-    this.translocoKeyPrefix = "labEqCrewFleet." + (this.labEqType === LabEqType.Equipment ? "equipment." : "labor.");
+    this.translocoKeyPrefix = 'labEqCrewFleet.' + (this.labEqType === LabEqType.Equipment ? 'equipment.' : 'labor.');
     this.loadLabels();
     this.initializeEmptyState();
     this.columnInfos = this.createTableColumnInfos();
@@ -342,12 +405,12 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
   onRateTableLogicEntered() {
     this.selectedBaseRate = '';
-    this.rateTableLogic.errorCode = "";
+    this.rateTableLogic.errorCode = '';
     let value;
     if (this.rateTableLogic.hasValue) {
       value = this.baseRateSearchProvider.getEnteredValue(this.rateTableLogic.value);
       if (!value) {
-        this.rateTableLogic.errorCode = "noMatchesFound";
+        this.rateTableLogic.errorCode = 'noMatchesFound';
       }
     }
     if (!this.rateTableLogic.errorCode) {
@@ -377,10 +440,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.focusHelper.setFocusOnPendingId();
   }
 
-  ngAfterViewInit() {
-  }
+  ngAfterViewInit() {}
 
-  invokeCommandOnRow(event: { row: LabEqCrewMemberRow, menuItem: string }) {
+  invokeCommandOnRow(event: { row: LabEqCrewMemberRow; menuItem: string }) {
     // nothing to do
   }
 
@@ -394,8 +456,8 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   onTableKey(event: KeyboardEvent) {
-    if (event.ctrlKey && event.key === "f") {
-      this.findState.setFocusToTextInput("-");
+    if (event.ctrlKey && event.key === 'f') {
+      this.findState.setFocusToTextInput('-');
 
       event.stopPropagation();
       event.preventDefault();
@@ -410,7 +472,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.onTableKey(event);
   }
 
-  onRowClick(event: { row: LabEqCrewMemberRow, textInputFieldName: string }) {
+  onRowClick(event: { row: LabEqCrewMemberRow; textInputFieldName: string }) {
     this.selectedRow = event.row;
   }
 
@@ -428,10 +490,15 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     member.tradeId = tradeId;
     member.quantity = 0;
 
-    let newLabEqCrewMemberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces, this.rateTableMembers, this.selectedBaseRate);
+    let newLabEqCrewMemberRow = new LabEqCrewMemberRow(
+      member,
+      this.tradesOrPieces,
+      this.rateTableMembers,
+      this.selectedBaseRate
+    );
 
     if (this.selectedRow) {
-      selectedIndex = this.memberRows.findIndex(member => member.tradeId === this.selectedRow.tradeId);
+      selectedIndex = this.memberRows.findIndex((member) => member.tradeId === this.selectedRow.tradeId);
     }
 
     if (selectedIndex > -1) {
@@ -441,10 +508,10 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     }
 
     // unless we support drag-reorder, there is no reason to not sort these rows
-    this.memberRows.sort((a,b) => {
+    this.memberRows.sort((a, b) => {
       let cmp = 0;
-      let aTrade = this.tradesOrPieces.find(elem => elem.id === a.tradeId);
-      let bTrade = this.tradesOrPieces.find(elem => elem.id === b.tradeId);
+      let aTrade = this.tradesOrPieces.find((elem) => elem.id === a.tradeId);
+      let bTrade = this.tradesOrPieces.find((elem) => elem.id === b.tradeId);
 
       if (aTrade && bTrade) {
         cmp = FieldUtils.compareStrings(aTrade.code, bTrade.code);
@@ -458,10 +525,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
     this.focusHelper.requestFocusOnId(quantityElementId);
 
-    this.crewOrFleet.crewMembers = this.memberRows.map(mr => mr.member);
+    this.crewOrFleet.crewMembers = this.memberRows.map((mr) => mr.member);
     this.updateCrewFleet.emit(this.crewOrFleet);
   }
-
 
   showSnackbar(
     message: string,
@@ -471,17 +537,17 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     action?: any
   ) {
     if (data && actionType !== SnackbarEntryActionType.None) {
-      this._snackbarService.show("labeqdbs", messageType, message, actionType, (data) => action(data), data);
+      this._snackbarService.show('labeqdbs', messageType, message, actionType, (data) => action(data), data);
     } else {
-      this._snackbarService.show("labeqdbs", messageType, message, actionType);
+      this._snackbarService.show('labeqdbs', messageType, message, actionType);
     }
   }
 
   removeTradeOrPiece(tradeId: string) {
-    const row = this.memberRows.find(row => row.tradeId === tradeId)
+    const row = this.memberRows.find((row) => row.tradeId === tradeId);
     this.removeItemRow(row);
     this.crewOrFleet.crewMembers = [];
-    this.memberRows.forEach(row => {
+    this.memberRows.forEach((row) => {
       this.crewOrFleet.crewMembers.push(row.member);
     });
 
@@ -502,32 +568,32 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     }
   }
 
-  onTextEditChanged(event: { row: LabEqCrewMemberRow, fieldName: string, newValue: string }) {
+  onTextEditChanged(event: { row: LabEqCrewMemberRow; fieldName: string; newValue: string }) {
     const row = event.row;
     const fieldName = event.fieldName;
     const newValue = event.newValue.trim();
-    const quantity = FormatParse.parseFloatFromFormat(newValue, "N", true);
-    if ( ! isNaN(quantity) && quantity != row.quantity) {
+    const quantity = FormatParse.parseFloatFromFormat(newValue, 'N', true);
+    if (!isNaN(quantity) && quantity != row.quantity) {
       row.quantity = quantity;
       row.totalMembersRate = row.quantity * row.memberRate;
-      this.crewOrFleet.crewMembers = this.memberRows.map(mr => mr.member);
+      this.crewOrFleet.crewMembers = this.memberRows.map((mr) => mr.member);
       this.updateCrewFleet.emit(this.crewOrFleet);
     }
   }
 
   initializeEmptyState() {
-    let prefix = this.translocoKeyPrefix ?? "";
+    let prefix = this.translocoKeyPrefix ?? '';
     this.emptyStateData = new EmptyStateData();
-    this.emptyStateData.icon = "empty-variable-member.svg";
-    this.emptyStateData.title = this.translation.translate(prefix + "emptyStateNoRowsTitle");
-    this.emptyStateData.innerText = this.translation.translate(prefix + "emptyStateNoRowsText");
+    this.emptyStateData.icon = 'empty-variable-member.svg';
+    this.emptyStateData.title = this.translation.translate(prefix + 'emptyStateNoRowsTitle');
+    this.emptyStateData.innerText = this.translation.translate(prefix + 'emptyStateNoRowsText');
   }
 
   loadLabels() {
-    let prefix = this.translocoKeyPrefix ?? "";
-    this.title = this.translation.translate(prefix + "title");
-    this.membersLabel = this.translation.translate(prefix + "membersLabel");
-    this.checkboxListLabel = this.translation.translate(prefix + "checkboxListLabel");
+    let prefix = this.translocoKeyPrefix ?? '';
+    this.title = this.translation.translate(prefix + 'title');
+    this.membersLabel = this.translation.translate(prefix + 'membersLabel');
+    this.checkboxListLabel = this.translation.translate(prefix + 'checkboxListLabel');
   }
 
   initializeFindState(findState: FindState) {
@@ -545,14 +611,14 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
         return undefined;
       }
 
-      const selectedItem = this.memberRows.find(item => item === this.selectedRow);
+      const selectedItem = this.memberRows.find((item) => item === this.selectedRow);
       const rowIndex = selectedItem ? this.memberRows.indexOf(selectedItem) : 0;
       return { rowIndex: rowIndex, columnIndex: 0 };
     };
 
     findState.getCellTextAt = (rowIndex: number, columnIndex: number) => {
-      let text = "";
-      this.columnInfos.forEach(ci => text += this.memberRows[rowIndex][ci.fieldName] + "\n");
+      let text = '';
+      this.columnInfos.forEach((ci) => (text += this.memberRows[rowIndex][ci.fieldName] + '\n'));
 
       return text;
     };
@@ -564,9 +630,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   loadColumnLabels(columnInfos: SimpleColumnInfo[]) {
-    let prefix = this.translocoKeyPrefix ?? "";
-    columnInfos.forEach(ci => {
-      const key = prefix + "fieldNames." + ci.fieldName;
+    let prefix = this.translocoKeyPrefix ?? '';
+    columnInfos.forEach((ci) => {
+      const key = prefix + 'fieldNames.' + ci.fieldName;
       ci.fieldDisplayName = this.translation.translate(key);
       ci.label = ci.fieldDisplayName;
     });
@@ -574,11 +640,15 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
   createTableColumnInfos(): SimpleColumnInfo[] {
     const columnInfos: SimpleColumnInfo[] = [];
-    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("quantity"), "", 20, DataType.Number));
-    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("code"), "", 20, DataType.String));
-    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("name"), "", 30, DataType.String));
-    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("memberRate"), "", 20, DataType.Number, "C2"));
-    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("totalMembersRate"), "", 30, DataType.Number, "C2"));
+    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>('quantity'), '', 20, DataType.Number));
+    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>('code'), '', 20, DataType.String));
+    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>('name'), '', 30, DataType.String));
+    columnInfos.push(
+      this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>('memberRate'), '', 20, DataType.Number, 'C2')
+    );
+    columnInfos.push(
+      this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>('totalMembersRate'), '', 30, DataType.Number, 'C2')
+    );
 
     this.loadColumnLabels(columnInfos);
     return columnInfos;
@@ -590,8 +660,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     width: number,
     dataType: DataType,
     format?: string,
-    maxLength?: number): SimpleColumnInfo {
-    const align = dataType === DataType.Number ? "right" : "left";
+    maxLength?: number
+  ): SimpleColumnInfo {
+    const align = dataType === DataType.Number ? 'right' : 'left';
     const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align, format);
 
     columnInfo.label = label;
@@ -602,5 +673,4 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   get breadCrumb() {
     return this.breadcrumbItems;
   }
-
 }

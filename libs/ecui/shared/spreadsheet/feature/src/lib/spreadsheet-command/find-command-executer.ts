@@ -1,16 +1,27 @@
-import { CommandExecuter, CommandState, FindState, FindCommandNames, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogic, ViewState } from "@hcworkspace/ecui/ui-common";
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from "@jsverse/transloco";
+import {
+  CommandExecuter,
+  CommandState,
+  FindState,
+  FindCommandNames,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  SnackbarService,
+  TextInputLogic,
+  ViewState,
+} from '@hcworkspace/ecui/ui-common';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { TranslocoService } from '@jsverse/transloco';
 
 export class FindCommandExecuter extends CommandExecuter {
-  constructor(public findState: FindState) {//}, public snackbarService: SnackbarService) {//}, public translation: TranslocoService) {
-    super("find", FindCommandNames);
+  constructor(public findState: FindState) {
+    //}, public snackbarService: SnackbarService) {//}, public translation: TranslocoService) {
+    super('find', FindCommandNames);
   }
 
   queryToggleFind(state: CommandState | undefined, arg?: any): boolean {
     const allow = true;
     if (state) {
-      state.isDisabled = ! allow;
+      state.isDisabled = !allow;
       state.isChecked = this.findState.findIsExpanded;
     }
 
@@ -18,11 +29,11 @@ export class FindCommandExecuter extends CommandExecuter {
   }
 
   executeToggleFind(arg?: any): boolean {
-    if (! this.queryToggleFind(undefined)) {
+    if (!this.queryToggleFind(undefined)) {
       return false;
     }
 
-    this.findState.findIsExpanded = ! this.findState.findIsExpanded;
+    this.findState.findIsExpanded = !this.findState.findIsExpanded;
 
     return true;
   }
@@ -30,15 +41,15 @@ export class FindCommandExecuter extends CommandExecuter {
   queryFindNext(state: CommandState, arg?: any): boolean {
     const allow = true;
     if (state) {
-      state.isDisabled = ! allow;
-      state.isHidden = ! this.findState.findIsExpanded;
+      state.isDisabled = !allow;
+      state.isHidden = !this.findState.findIsExpanded;
     }
 
     return allow;
   }
 
   executeFindNext(arg?: any): boolean {
-    if (! this.queryFindNext(undefined)) {
+    if (!this.queryFindNext(undefined)) {
       return false;
     }
 
@@ -54,15 +65,15 @@ export class FindCommandExecuter extends CommandExecuter {
   queryFindPrevious(state: CommandState, arg?: any): boolean {
     const allow = true;
     if (state) {
-      state.isDisabled = ! allow;
-      state.isHidden = ! this.findState.findIsExpanded;
+      state.isDisabled = !allow;
+      state.isHidden = !this.findState.findIsExpanded;
     }
 
     return allow;
   }
 
   executeFindPrevious(arg?: any): boolean {
-    if (! this.queryFindPrevious(undefined)) {
+    if (!this.queryFindPrevious(undefined)) {
       return false;
     }
 
@@ -75,12 +86,11 @@ export class FindCommandExecuter extends CommandExecuter {
     return found;
   }
 
-
   queryMatchCase(state: CommandState | undefined, arg?: any): boolean {
     const allow = true;
     if (state) {
-      state.isDisabled = ! allow;
-      state.isHidden = ! this.findState.findIsExpanded;
+      state.isDisabled = !allow;
+      state.isHidden = !this.findState.findIsExpanded;
       state.isChecked = this.findState.matchCase;
     }
 
@@ -88,11 +98,11 @@ export class FindCommandExecuter extends CommandExecuter {
   }
 
   executeMatchCase(arg?: any): boolean {
-    if (! this.queryMatchCase(undefined)) {
+    if (!this.queryMatchCase(undefined)) {
       return false;
     }
 
-    this.findState.matchCase = ! this.findState.matchCase;
+    this.findState.matchCase = !this.findState.matchCase;
 
     return true;
   }
@@ -100,8 +110,8 @@ export class FindCommandExecuter extends CommandExecuter {
   queryMatchWholeWord(state: CommandState | undefined, arg?: any): boolean {
     const allow = true;
     if (state) {
-      state.isDisabled = ! allow;
-      state.isHidden = ! this.findState.findIsExpanded;
+      state.isDisabled = !allow;
+      state.isHidden = !this.findState.findIsExpanded;
       state.isChecked = this.findState.matchWholeWord;
     }
 
@@ -109,11 +119,11 @@ export class FindCommandExecuter extends CommandExecuter {
   }
 
   executeMatchWholeWord(arg?: any): boolean {
-    if (! this.queryMatchWholeWord(undefined)) {
+    if (!this.queryMatchWholeWord(undefined)) {
       return false;
     }
 
-    this.findState.matchWholeWord = ! this.findState.matchWholeWord;
+    this.findState.matchWholeWord = !this.findState.matchWholeWord;
 
     return true;
   }

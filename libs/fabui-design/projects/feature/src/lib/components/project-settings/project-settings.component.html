@@ -273,9 +273,10 @@
               foreman: typeof project().foreman === 'string' ? project().foreman : '',
               projectManager: typeof project().projectManager === 'string' ? project().projectManager : '',
               architect: typeof project().architect === 'string' ? project().architect : '',
-              constructionManager: typeof project().constructionManager === 'string' ? project().constructionManager : '',
+              constructionManager:
+                typeof project().constructionManager === 'string' ? project().constructionManager : '',
               superintendent: typeof project().superintendent === 'string' ? project().superintendent : '',
-              fieldEngineer: typeof project().fieldEngineer === 'string' ? project().fieldEngineer : ''
+              fieldEngineer: typeof project().fieldEngineer === 'string' ? project().fieldEngineer : '',
             }"
             [savedContacts]="savedContacts()"
             [showForemanDropdown]="showForemanDropdown()"
@@ -407,9 +408,7 @@
             </div>
 
             @if (hasUnsavedChanges()) {
-              <p class="danger-zone-warning">
-                Save or revert pending changes before deleting this project.
-              </p>
+              <p class="danger-zone-warning">Save or revert pending changes before deleting this project.</p>
             }
 
             @if (showDeleteConfirmation()) {
@@ -429,7 +428,12 @@
                 </modus-wc-text-input>
 
                 <div class="danger-zone-actions">
-                  <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="cancelDeleteConfirmation()">
+                  <modus-wc-button
+                    variant="outlined"
+                    color="secondary"
+                    size="md"
+                    (buttonClick)="cancelDeleteConfirmation()"
+                  >
                     Cancel
                   </modus-wc-button>
                   <modus-wc-button

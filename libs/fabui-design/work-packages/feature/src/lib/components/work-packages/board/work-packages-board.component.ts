@@ -11,13 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  CdkDragDrop,
-  CdkDrag,
-  CdkDropList,
-  CdkDropListGroup,
-  moveItemInArray,
-} from '@angular/cdk/drag-drop';
+import { CdkDragDrop, CdkDrag, CdkDropList, CdkDropListGroup, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
   WorkPackage,
   WorkPackageStatus,
@@ -29,10 +23,7 @@ import {
   WorkPackageBoardHighlightService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project } from '@hcworkspace/fabui-design/work-packages/data-access';
-import {
-  ModusWcIconComponent,
-  ModusWcTooltipComponent,
-} from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcIconComponent, ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackageCardComponent } from '../card/work-package-card.component';
 import { KanbanPanelComponent } from '../shared/kanban-panel/kanban-panel.component';
 
@@ -280,8 +271,7 @@ export class WorkPackagesBoardComponent {
   }
 
   private isSiblingHighlightTriggerClick(event: Event): boolean {
-    const path =
-      typeof event.composedPath === 'function' ? event.composedPath() : [event.target];
+    const path = typeof event.composedPath === 'function' ? event.composedPath() : [event.target];
 
     return path.some((node) => {
       if (!(node instanceof Element)) {
@@ -295,8 +285,7 @@ export class WorkPackagesBoardComponent {
         return true;
       }
       return (
-        node.hasAttribute('data-sibling-highlight-trigger') ||
-        !!node.closest?.('[data-sibling-highlight-trigger]')
+        node.hasAttribute('data-sibling-highlight-trigger') || !!node.closest?.('[data-sibling-highlight-trigger]')
       );
     });
   }

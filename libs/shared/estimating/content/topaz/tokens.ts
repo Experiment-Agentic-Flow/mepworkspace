@@ -1,5 +1,9 @@
 import { InjectionToken, inject } from '@angular/core';
-import { ENVIRONMENT_TYPE, PLATFORM_SERVICES_AZURE_URI_FACTORY, TRIMBLE_CLOUD_API_URI_FACTORY } from '@hcworkspace/shared/platform/tokens';
+import {
+  ENVIRONMENT_TYPE,
+  PLATFORM_SERVICES_AZURE_URI_FACTORY,
+  TRIMBLE_CLOUD_API_URI_FACTORY,
+} from '@hcworkspace/shared/platform/tokens';
 
 export const TOPAZ_DISCOVERY_URI = new InjectionToken<string>('TOPAZ_DISCOVERY_URI', {
   providedIn: 'root',
@@ -34,7 +38,7 @@ export const TOPAZ_ASSEMBLIES_URI = new InjectionToken<string>('TOPAZ_ASSEMBLIES
       case 'stg':
         return 'https://stg-topaz.mepdevelopment.net/assembly';
       case 'prod':
-        const uriFactory  = inject(TRIMBLE_CLOUD_API_URI_FACTORY);
+        const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY);
         return `${uriFactory('prod')}/topaz/assembly/v3`;
       default:
         throw new Error(`Unsupported environment type: ${env}`);

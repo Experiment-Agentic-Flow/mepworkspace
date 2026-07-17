@@ -5,7 +5,7 @@ import { FieldListComponent } from './field-list.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FieldChooserFieldInfo, FieldInfoSelectionMode } from './field-chooser-field-info';
 import { FieldInfoHeader } from './field-info-header';
-import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
+import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';
 
@@ -22,23 +22,16 @@ describe('FieldListComponent', () => {
 
     return [
       new DisplayCategory('', '', [new FieldChooserFieldInfo('code', 'Code')], 'displayName', 'key'),
-      new DisplayCategory('item', '', [fi, fi2], 'displayName', 'key')
+      new DisplayCategory('item', '', [fi, fi2], 'displayName', 'key'),
     ];
   };
 
-  const mockEvent = <T extends Event>(): T =>
-    ({ preventDefault: () => {}, stopPropagation: () => {} } as T);
+  const mockEvent = <T extends Event>(): T => ({ preventDefault: () => {}, stopPropagation: () => {} }) as T;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        FieldListComponent,
-        RouterTestingModule,
-        UiCommonModule
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [FieldListComponent, RouterTestingModule, UiCommonModule],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -176,8 +169,14 @@ describe('FieldListComponent', () => {
       expect(header.hasIcon).toBeTruthy();
 
       component.onKeyDownItem(
-        { target: document.createElement('div'), key: KeyboardEventKey.ArrowRight, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-        'header', header
+        {
+          target: document.createElement('div'),
+          key: KeyboardEventKey.ArrowRight,
+          preventDefault: () => {},
+          stopPropagation: () => {},
+        } as KeyboardEvent,
+        'header',
+        header
       );
 
       expect(header.isExpanded).toBeTruthy();
@@ -188,8 +187,14 @@ describe('FieldListComponent', () => {
       header.isExpanded = true;
 
       component.onKeyDownItem(
-        { target: document.createElement('div'), key: KeyboardEventKey.ArrowLeft, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-        'header', header
+        {
+          target: document.createElement('div'),
+          key: KeyboardEventKey.ArrowLeft,
+          preventDefault: () => {},
+          stopPropagation: () => {},
+        } as KeyboardEvent,
+        'header',
+        header
       );
 
       expect(header.isExpanded).toBeFalsy();
@@ -200,8 +205,14 @@ describe('FieldListComponent', () => {
       header.isExpanded = false;
 
       component.onKeyDownItem(
-        { target: document.createElement('div'), key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-        'header', header
+        {
+          target: document.createElement('div'),
+          key: KeyboardEventKey.Enter,
+          preventDefault: () => {},
+          stopPropagation: () => {},
+        } as KeyboardEvent,
+        'header',
+        header
       );
 
       expect(header.isExpanded).toBeFalsy();
@@ -211,9 +222,12 @@ describe('FieldListComponent', () => {
       const elm = document.getElementsByClassName('field-row')[0] as EventTarget;
 
       expect(() => {
-        component.onKeyDownItem(
-          { target: elm, key: KeyboardEventKey.ArrowDown, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent
-        );
+        component.onKeyDownItem({
+          target: elm,
+          key: KeyboardEventKey.ArrowDown,
+          preventDefault: () => {},
+          stopPropagation: () => {},
+        } as KeyboardEvent);
       }).not.toThrow();
     });
 
@@ -221,9 +235,12 @@ describe('FieldListComponent', () => {
       const elm = document.getElementsByClassName('field-row')[0] as EventTarget;
 
       expect(() => {
-        component.onKeyDownItem(
-          { target: elm, key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent
-        );
+        component.onKeyDownItem({
+          target: elm,
+          key: KeyboardEventKey.ArrowUp,
+          preventDefault: () => {},
+          stopPropagation: () => {},
+        } as KeyboardEvent);
       }).not.toThrow();
     });
 
@@ -232,23 +249,32 @@ describe('FieldListComponent', () => {
 
       expect(() => {
         component.onKeyDownItem(
-          { target: undefined, key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-          'header', header
+          {
+            target: undefined,
+            key: KeyboardEventKey.Space,
+            preventDefault: () => {},
+            stopPropagation: () => {},
+          } as KeyboardEvent,
+          'header',
+          header
         );
       }).not.toThrow();
     });
   });
 
   describe('onToggleHeaderSection', () => {
-    it('should onToggleHeaderSection', () => { // COVERAGE_ONLY
-      component.onToggleHeaderSection({ preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent);
+    it('should onToggleHeaderSection', () => {
+      // COVERAGE_ONLY
+      component.onToggleHeaderSection({ preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent);
       expect(component).toBeTruthy();
     });
   });
 
   describe('hiddenMembers', () => {
     const allFieldKeys = () =>
-      Object.values(component.categorisedData).flatMap(c => c.data).map(d => d.key);
+      Object.values(component.categorisedData)
+        .flatMap((c) => c.data)
+        .map((d) => d.key);
 
     it('should exclude members listed in hiddenMembers and keep the rest', () => {
       const cats = buildDisplayCategories();
@@ -276,5 +302,4 @@ describe('FieldListComponent', () => {
       expect(keys).toContain('unit');
     });
   });
-
 });

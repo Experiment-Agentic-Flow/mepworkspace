@@ -1,7 +1,12 @@
-import { EventEmitter } from "@angular/core";
+import { EventEmitter } from '@angular/core';
 import { TwineException } from '../common/twine-exception';
-import { ChangeMethod, UndoableChange , UndoRedoStartBlockStackEntry} from '@hcworkspace/ecui/utils-common-model';
-import { ChangeType, UndoRedoStackEntry, UndoRedoEvent, UndoRedoEndBlockStackEntry } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod, UndoableChange, UndoRedoStartBlockStackEntry } from '@hcworkspace/ecui/utils-common-model';
+import {
+  ChangeType,
+  UndoRedoStackEntry,
+  UndoRedoEvent,
+  UndoRedoEndBlockStackEntry,
+} from '@hcworkspace/ecui/utils-common-model';
 
 // This is a basic undo/redo.
 // It also supports blocks of changes, so that a group of changes can be undone with a single Undo command.   For example, a user fillsdown
@@ -18,11 +23,11 @@ export class UndoRedoStack {
   activeEntryChanged = new EventEmitter();
 
   // For TPI undo/redo since ngOnChanges isn't called sometime
-  entryUndone = new EventEmitter<{id: string, fieldName: string, method: string}>()
+  entryUndone = new EventEmitter<{ id: string; fieldName: string; method: string }>();
 
   get indexForTest(): number {
-    return this.index
-  };
+    return this.index;
+  }
 
   constructor() {
     this.stack = [];
@@ -46,11 +51,11 @@ export class UndoRedoStack {
   }
 
   get nextUndoActionToolTip(): string {
-    return "";
+    return '';
   }
 
   get nextRedoActionToolTip(): string {
-    return "";
+    return '';
   }
 
   public undo(): UndoRedoEvent {

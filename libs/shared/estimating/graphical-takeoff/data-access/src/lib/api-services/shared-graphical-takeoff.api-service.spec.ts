@@ -97,7 +97,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     textSearchHighlightService = MockService(TextSearchHighlightService);
 
-
     drawingCompareManager = MockService(DrawingCompareManager, {
       removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
     });
@@ -748,6 +747,16 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
+  describe('selectionRectangleComplete()', () => {
+    it('should call selectionRectangleComplete from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+      api.selectionRectangleComplete('Schedule 1', 'item-123');
+
+      expect(sharedGraphicalTakeoffFacade.selectionRectangleComplete).toHaveBeenCalledWith('Schedule 1', 'item-123');
+    });
+  });
+
   describe('updateSelectionRectangleStatus()', () => {
     it('should call updateSelectionRectangleStatus from the shared graphical takeoff facade ', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
@@ -864,4 +873,3 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 });
-

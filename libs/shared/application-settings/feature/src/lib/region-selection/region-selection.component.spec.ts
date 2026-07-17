@@ -9,7 +9,11 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE, ProviderScop
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import {
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
@@ -26,10 +30,10 @@ describe('RegionSelectionComponent', () => {
 
   beforeEach(() => {
     const customerApiStub = {
-      get customer(){
+      get customer() {
         return signal(null);
-      }
-    }
+      },
+    };
     const scopes = [];
     const translocoServiceStub: TranslocoService = {
       selectTranslate(key) {
@@ -58,7 +62,7 @@ describe('RegionSelectionComponent', () => {
     const activatedRouteStub: ActivatedRoute = <any>{
       snapshot: {
         data: {
-          regionAndIndustries: undefined
+          regionAndIndustries: undefined,
         },
       },
     };
@@ -79,11 +83,11 @@ describe('RegionSelectionComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         FormsModule,
         CommonModule,
-        NgSelectModule
+        NgSelectModule,
       ],
       declarations: [RegionSelectionComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent)],
       providers: [
@@ -103,7 +107,7 @@ describe('RegionSelectionComponent', () => {
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: Location, useValue: location },
         { provide: ApplicationSettingsConfigService, useFactory: () => config },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     });
   });
@@ -116,8 +120,7 @@ describe('RegionSelectionComponent', () => {
     });
   });
 
-
-    describe('in Insert mode', () => {
+  describe('in Insert mode', () => {
     it('should create', () => {
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -172,11 +175,9 @@ describe('RegionSelectionComponent', () => {
       {
         region: null,
         isSubmitDisabled: true,
-      }
+      },
     ].forEach((testData) => {
-      it(`should set isSubmitDisabled to ${testData.isSubmitDisabled} when region=${
-        testData.region
-      }`, () => {
+      it(`should set isSubmitDisabled to ${testData.isSubmitDisabled} when region=${testData.region}`, () => {
         const fixture = TestBed.createComponent(RegionSelectionComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();

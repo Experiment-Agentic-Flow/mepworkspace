@@ -98,7 +98,7 @@ describe('DistributorsSelectComponent', () => {
         { provide: DistributorsSelectGridConfig, useFactory: () => gridConfigStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacade },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

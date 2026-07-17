@@ -1,8 +1,9 @@
-import { IEnvironment } from "./ienvironment";
+import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: false,
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20corsa-ui&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20corsa-ui&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
   consumerKey: '4182810f-c7ba-454e-ac27-2af308d17d77',
