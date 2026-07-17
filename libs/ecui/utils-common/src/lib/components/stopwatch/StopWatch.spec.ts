@@ -10,7 +10,8 @@ describe(StopWatch.name, () => {
   });
 
   describe('general', () => {
-    it('should create instance and call begin/log/end without errors', () => { // COVERAGE_ONLY
+    it('should create instance and call begin/log/end without errors', () => {
+      // COVERAGE_ONLY
       const watch = new StopWatch();
       expect(watch).toBeDefined();
 

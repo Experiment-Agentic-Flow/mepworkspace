@@ -8,7 +8,7 @@ import { BreadcrumbItem } from './breadcrumb-item';
   selector: 'breadcrumb',
   templateUrl: './breadcrumb.component.html',
   styleUrls: ['./breadcrumb.component.css'],
-  imports: [NgClass, ClickOnEnterOrSpaceDirective]
+  imports: [NgClass, ClickOnEnterOrSpaceDirective],
 })
 export class BreadcrumbComponent {
   // Possible paths:
@@ -29,7 +29,7 @@ export class BreadcrumbComponent {
       itemsToBeRemoved.push(this.items[i]);
     }
 
-    itemsToBeRemoved.forEach(element => {
+    itemsToBeRemoved.forEach((element) => {
       this.items.remove(element);
     });
 

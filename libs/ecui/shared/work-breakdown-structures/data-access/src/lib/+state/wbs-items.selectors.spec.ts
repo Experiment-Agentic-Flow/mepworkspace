@@ -4,7 +4,7 @@ import { wbsItemsQuery } from './wbs-items.selectors';
 
 describe('WbsItems Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getWbsItemsId = it => it['id'];
+  const getWbsItemsId = (it) => it['id'];
 
   let storeState: WbsItemsPartialState;
 
@@ -32,21 +32,21 @@ describe('WbsItems Selectors', () => {
       workBreakDownTypeId,
       lastModified,
       lastModifiedBy,
-      rootWorkBreakDownTypeId
+      rootWorkBreakDownTypeId,
     });
     storeState = {
       wbsItems: {
         wbsItemList: [
           createWbsItems('PRODUCT-AAA', '1', '1', 'Name', '', '', null, '1', new Date(), '1', '1'),
           createWbsItems('PRODUCT-BBB', '2', '2', 'Name', '', '', '1', '2', new Date(), '1', '1'),
-          createWbsItems('PRODUCT-CCC', '3', '3', 'Name', '', '', '2', '3', new Date(), '1', '2')
+          createWbsItems('PRODUCT-CCC', '3', '3', 'Name', '', '', '2', '3', new Date(), '1', '2'),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true,
         created: undefined,
-        createdId: undefined
-      }
+        createdId: undefined,
+      },
     };
   });
 
@@ -61,8 +61,8 @@ describe('WbsItems Selectors', () => {
       storeState = {
         wbsItems: {
           ...storeState.wbsItems,
-          loaded: false
-        }
+          loaded: false,
+        },
       };
       results = wbsItemsQuery.getAllWbsItems(storeState);
 
@@ -93,8 +93,8 @@ describe('WbsItems Selectors', () => {
       storeState = {
         wbsItems: {
           ...storeState.wbsItems,
-          created: storeState.wbsItems.wbsItemList[0]
-        }
+          created: storeState.wbsItems.wbsItemList[0],
+        },
       };
       result = wbsItemsQuery.getCreated(storeState);
       expect(result.id).toBe('PRODUCT-AAA');
@@ -108,8 +108,8 @@ describe('WbsItems Selectors', () => {
       storeState = {
         wbsItems: {
           ...storeState.wbsItems,
-          updated: storeState.wbsItems.wbsItemList[0]
-        }
+          updated: storeState.wbsItems.wbsItemList[0],
+        },
       };
       result = wbsItemsQuery.getUpdated(storeState);
       expect(result.id).toBe('PRODUCT-AAA');
@@ -123,8 +123,8 @@ describe('WbsItems Selectors', () => {
       storeState = {
         wbsItems: {
           ...storeState.wbsItems,
-          createdId: storeState.wbsItems.wbsItemList[1].id
-        }
+          createdId: storeState.wbsItems.wbsItemList[1].id,
+        },
       };
       result = wbsItemsQuery.getCreatedId(storeState);
       expect(result).toBe('PRODUCT-BBB');
@@ -138,8 +138,8 @@ describe('WbsItems Selectors', () => {
       storeState = {
         wbsItems: {
           ...storeState.wbsItems,
-          deletedWbsItemId: storeState.wbsItems.wbsItemList[1].id
-        }
+          deletedWbsItemId: storeState.wbsItems.wbsItemList[1].id,
+        },
       };
       result = wbsItemsQuery.getDeletedWbsItemId(storeState);
       expect(result).toBe('PRODUCT-BBB');

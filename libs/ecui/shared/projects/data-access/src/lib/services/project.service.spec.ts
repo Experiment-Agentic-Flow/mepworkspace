@@ -15,7 +15,7 @@ describe(ProjectService.name, () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [{ provide: ProjectConfig, useValue: config }]
+      providers: [{ provide: ProjectConfig, useValue: config }],
     });
     subject = TestBed.inject(ProjectService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -26,17 +26,23 @@ describe(ProjectService.name, () => {
   });
 
   describe('service creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeTruthy();
     });
   });
 
   describe('getAllProjects', () => {
     it('should return all projects when called', () => {
-      const mockProjects = [{ id: '1', name: 'Project A' }, { id: '2', name: 'Project B' }];
+      const mockProjects = [
+        { id: '1', name: 'Project A' },
+        { id: '2', name: 'Project B' },
+      ];
       let results: any;
 
-      subject.getAllProjects().subscribe(result => { results = result; });
+      subject.getAllProjects().subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/`);
       testRequest.flush(mockProjects);
@@ -50,7 +56,9 @@ describe(ProjectService.name, () => {
     it('should return empty array when no projects exist', () => {
       let results: any;
 
-      subject.getAllProjects().subscribe(result => { results = result; });
+      subject.getAllProjects().subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/`);
       testRequest.flush([]);
@@ -66,7 +74,9 @@ describe(ProjectService.name, () => {
       const mockConfig = { serverUrl: 'https://connect.example.com', version: '2.0' };
       let results: any;
 
-      subject.getConnectConfig().subscribe(result => { results = result; });
+      subject.getConnectConfig().subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/connectconfig`);
       testRequest.flush(mockConfig);
@@ -82,7 +92,9 @@ describe(ProjectService.name, () => {
       const mockData = { config: { key: 'value' }, projects: [{ id: '1' }] };
       let results: any;
 
-      subject.getConfigAndProjects().subscribe(result => { results = result; });
+      subject.getConfigAndProjects().subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/configprojects`);
       testRequest.flush(mockData);
@@ -95,10 +107,15 @@ describe(ProjectService.name, () => {
 
   describe('getConnectLicenses', () => {
     it('should return connect licenses when called', () => {
-      const mockLicenses = [{ id: 'lic-1', type: 'standard' }, { id: 'lic-2', type: 'premium' }];
+      const mockLicenses = [
+        { id: 'lic-1', type: 'standard' },
+        { id: 'lic-2', type: 'premium' },
+      ];
       let results: any;
 
-      subject.getConnectLicenses().subscribe(result => { results = result; });
+      subject.getConnectLicenses().subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/connectlicenses`);
       testRequest.flush(mockLicenses);
@@ -117,7 +134,9 @@ describe(ProjectService.name, () => {
       formData.append('name', 'New Project');
       let results: any;
 
-      subject.create(formData).subscribe(result => { results = result; });
+      subject.create(formData).subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/create`);
       testRequest.flush(mockProject);
@@ -134,7 +153,9 @@ describe(ProjectService.name, () => {
       const mockBlob = new Blob(['image data'], { type: 'image/png' });
       let results: any;
 
-      subject.getThumbnail(id).subscribe(result => { results = result; });
+      subject.getThumbnail(id).subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/thumbnail`);
       testRequest.flush(mockBlob);
@@ -153,7 +174,9 @@ describe(ProjectService.name, () => {
       const mockResponse = { success: true };
       let results: any;
 
-      subject.setThumbnail(id, formData).subscribe(result => { results = result; });
+      subject.setThumbnail(id, formData).subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/setthumbnail`);
       testRequest.flush(mockResponse);
@@ -170,7 +193,9 @@ describe(ProjectService.name, () => {
       const mockDetails = { id, name: 'My Project', description: 'A test project', createdAt: '2024-01-01' };
       let results: any;
 
-      subject.getDetails(id).subscribe(result => { results = result; });
+      subject.getDetails(id).subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/details`);
       testRequest.flush(mockDetails);
@@ -184,10 +209,15 @@ describe(ProjectService.name, () => {
   describe('getMembers', () => {
     it('should return project members when called with project id', () => {
       const id = 'project-123';
-      const mockMembers = [{ userId: 'u1', email: 'alice@example.com', role: 'ADMIN' }, { userId: 'u2', email: 'bob@example.com', role: 'MEMBER' }];
+      const mockMembers = [
+        { userId: 'u1', email: 'alice@example.com', role: 'ADMIN' },
+        { userId: 'u2', email: 'bob@example.com', role: 'MEMBER' },
+      ];
       let results: any;
 
-      subject.getMembers(id).subscribe(result => { results = result; });
+      subject.getMembers(id).subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/members`);
       testRequest.flush(mockMembers);
@@ -206,9 +236,13 @@ describe(ProjectService.name, () => {
       const mockResponse = { invited: true };
       let results: any;
 
-      subject.inviteMember(id, email).subscribe(result => { results = result; });
+      subject.inviteMember(id, email).subscribe((result) => {
+        results = result;
+      });
 
-      const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/invitemember?email=${email}`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.projectURI}/projects/${id}/invitemember?email=${email}`
+      );
       testRequest.flush(mockResponse);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -224,9 +258,13 @@ describe(ProjectService.name, () => {
       const mockResponse = { removed: true };
       let results: any;
 
-      subject.removeMember(id, userId).subscribe(result => { results = result; });
+      subject.removeMember(id, userId).subscribe((result) => {
+        results = result;
+      });
 
-      const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/removemember?userId=${userId}`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.projectURI}/projects/${id}/removemember?userId=${userId}`
+      );
       testRequest.flush(mockResponse);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -243,7 +281,9 @@ describe(ProjectService.name, () => {
       const mockResponse = { updated: true, role };
       let results: any;
 
-      subject.changeRole(id, userId, role).subscribe(result => { results = result; });
+      subject.changeRole(id, userId, role).subscribe((result) => {
+        results = result;
+      });
 
       const testRequest = httpTestingController.expectOne(
         `${config.projectURI}/projects/${id}/changerole?userId=${userId}&role=${role}`
@@ -251,7 +291,9 @@ describe(ProjectService.name, () => {
       testRequest.flush(mockResponse);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/${id}/changerole?userId=${userId}&role=${role}`);
+      expect(testRequest.request.url).toEqual(
+        `${config.projectURI}/projects/${id}/changerole?userId=${userId}&role=${role}`
+      );
       expect(results).toEqual(mockResponse);
       expect(results.role).toEqual(role);
     });

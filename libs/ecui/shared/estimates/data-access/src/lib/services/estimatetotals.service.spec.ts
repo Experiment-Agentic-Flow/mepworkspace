@@ -62,31 +62,33 @@ describe(EstimateTotalsService.name, () => {
     createdById,
     lastModifiedBy,
     lastModifiedById,
-    order
+    order,
   });
 
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [{ provide: EstimatesConfig, useFactory: () => config }]
+      providers: [{ provide: EstimatesConfig, useFactory: () => config }],
     })
   );
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
       expect(service).toBeTruthy();
     });
   });
 
   describe('getEstimateTotalsByEstimateId', () => {
-    it('should check getEstimateTotalsByEstimateId', () => { // COVERAGE_ONLY
+    it('should check getEstimateTotalsByEstimateId', () => {
+      // COVERAGE_ONLY
       const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const results = [];
       const estimateTotal = [estimateTotals('1', 'test', 'sampleEstimateId', 12)];
-      service.getEstimateTotalsByEstimateId('sampleEstimateId').subscribe(result => {
+      service.getEstimateTotalsByEstimateId('sampleEstimateId').subscribe((result) => {
         results.push(result);
       });
 
@@ -95,14 +97,15 @@ describe(EstimateTotalsService.name, () => {
   });
 
   describe('createEstimateTotals', () => {
-    it('should check createEstimateTotals', () => { // COVERAGE_ONLY
+    it('should check createEstimateTotals', () => {
+      // COVERAGE_ONLY
       const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('nl');
 
       const results = [];
       const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');
-      service.createEstimateTotals(est).subscribe(result => {
+      service.createEstimateTotals(est).subscribe((result) => {
         results.push(result);
       });
 
@@ -111,29 +114,31 @@ describe(EstimateTotalsService.name, () => {
   });
 
   describe('deleteEstimateTotalsById', () => {
-    it('should check deleteEstimateTotalsById', () => { // COVERAGE_ONLY
+    it('should check deleteEstimateTotalsById', () => {
+      // COVERAGE_ONLY
       const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('nl')
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('nl');
 
       const results = [];
       const estimateId = '2';
-      service.deleteEstimateTotalsById(estimateId).subscribe(result => {
+      service.deleteEstimateTotalsById(estimateId).subscribe((result) => {
         results.push(result);
-      })
+      });
       expect(results).toBeDefined();
     });
   });
 
   describe('updateEstimateTotalsById', () => {
-    it('should check updateEstimateTotalsById', () => { // COVERAGE_ONLY
+    it('should check updateEstimateTotalsById', () => {
+      // COVERAGE_ONLY
       const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('nl');
 
       const results = [];
       const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');
-      service.updateEstimateTotalsById(est).subscribe(result => {
+      service.updateEstimateTotalsById(est).subscribe((result) => {
         results.push(result);
       });
 
@@ -148,9 +153,9 @@ describe(EstimateTotalsService.name, () => {
 
       const items = [estimateTotals('1'), estimateTotals('2')];
       let result: number | undefined;
-      service.batchUpdateTotalsPageItems(items).subscribe(r => (result = r));
+      service.batchUpdateTotalsPageItems(items).subscribe((r) => (result = r));
 
-      const req = httpMock.expectOne(r => r.method === 'PUT' && r.url.includes('batchupdate'));
+      const req = httpMock.expectOne((r) => r.method === 'PUT' && r.url.includes('batchupdate'));
       expect(req.request.body).toEqual(items);
       req.flush(2);
 
@@ -163,9 +168,9 @@ describe(EstimateTotalsService.name, () => {
       const httpMock: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let result: number | undefined;
-      service.batchUpdateTotalsPageItems([]).subscribe(r => (result = r));
+      service.batchUpdateTotalsPageItems([]).subscribe((r) => (result = r));
 
-      const req = httpMock.expectOne(r => r.method === 'PUT' && r.url.includes('batchupdate'));
+      const req = httpMock.expectOne((r) => r.method === 'PUT' && r.url.includes('batchupdate'));
       req.flush(0);
 
       expect(result).toBe(0);
@@ -180,9 +185,9 @@ describe(EstimateTotalsService.name, () => {
 
       const items = [estimateTotals('1'), estimateTotals('2')];
       let result: number | undefined;
-      service.batchAddTotalsPageItems(items).subscribe(r => (result = r));
+      service.batchAddTotalsPageItems(items).subscribe((r) => (result = r));
 
-      const req = httpMock.expectOne(r => r.method === 'POST' && r.url.includes('batchadd'));
+      const req = httpMock.expectOne((r) => r.method === 'POST' && r.url.includes('batchadd'));
       expect(req.request.body).toEqual(items);
       req.flush(2);
 
@@ -195,9 +200,9 @@ describe(EstimateTotalsService.name, () => {
       const httpMock: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let result: number | undefined;
-      service.batchAddTotalsPageItems([]).subscribe(r => (result = r));
+      service.batchAddTotalsPageItems([]).subscribe((r) => (result = r));
 
-      const req = httpMock.expectOne(r => r.method === 'POST' && r.url.includes('batchadd'));
+      const req = httpMock.expectOne((r) => r.method === 'POST' && r.url.includes('batchadd'));
       req.flush(0);
 
       expect(result).toBe(0);
@@ -212,9 +217,9 @@ describe(EstimateTotalsService.name, () => {
 
       const ids = ['id-1', 'id-2', 'id-3'];
       let result: number | undefined;
-      service.batchDeleteTotalsPageItemsByIds(ids).subscribe(r => (result = r));
+      service.batchDeleteTotalsPageItemsByIds(ids).subscribe((r) => (result = r));
 
-      const req = httpMock.expectOne(r => r.method === 'POST' && r.url.includes('batchdelete'));
+      const req = httpMock.expectOne((r) => r.method === 'POST' && r.url.includes('batchdelete'));
       expect(req.request.body).toEqual(ids);
       req.flush(3);
 
@@ -227,9 +232,9 @@ describe(EstimateTotalsService.name, () => {
       const httpMock: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let result: number | undefined;
-      service.batchDeleteTotalsPageItemsByIds([]).subscribe(r => (result = r));
+      service.batchDeleteTotalsPageItemsByIds([]).subscribe((r) => (result = r));
 
-      const req = httpMock.expectOne(r => r.method === 'POST' && r.url.includes('batchdelete'));
+      const req = httpMock.expectOne((r) => r.method === 'POST' && r.url.includes('batchdelete'));
       req.flush(0);
 
       expect(result).toBe(0);
@@ -240,34 +245,34 @@ describe(EstimateTotalsService.name, () => {
 
 export class EstimateTotalsServiceStub extends CrudServiceStub {
   static provide() {
-    return { provide: EstimateTotalsService, useFactory: () => new EstimateTotalsServiceStub() }
+    return { provide: EstimateTotalsService, useFactory: () => new EstimateTotalsServiceStub() };
   }
 
   getEstimateTotalsByEstimateId(estimateId: string) {
-    return of([])
+    return of([]);
   }
 
   createEstimateTotals() {
-    return of(undefined)
+    return of(undefined);
   }
-  
+
   deleteEstimateTotalsById(id: string) {
-    return of(true)
+    return of(true);
   }
 
   updateEstimateTotalsById(item: any) {
-    return of(true)
+    return of(true);
   }
 
   batchUpdateTotalsPageItems(items: TotalsPageItemDto[]) {
-    return of (items?.length ?? 0);
+    return of(items?.length ?? 0);
   }
 
   batchAddTotalsPageItems(items: TotalsPageItemDto[]) {
-    return of (items?.length ?? 0);
+    return of(items?.length ?? 0);
   }
 
   batchDeleteTotalsPageItemsByIds(ids: string[]) {
-    return of (ids?.length ?? 0);
-  }  
+    return of(ids?.length ?? 0);
+  }
 }

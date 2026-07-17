@@ -1,7 +1,23 @@
-import { Component, Input, ViewChild, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ElementRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  ViewChild,
+  Output,
+  EventEmitter,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  ElementRef,
+} from '@angular/core';
 import { Expanded } from '../ItemsContainer/expanded';
 import { WbsHierarchy } from '../../../wbs-type.interface';
-import { ItemRow, GrandCostItem, Item, RecalcedChanges, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
+import {
+  ItemRow,
+  GrandCostItem,
+  Item,
+  RecalcedChanges,
+  ItemUpdate,
+} from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Subject, Observable, Subscription } from 'rxjs';
 import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
@@ -30,7 +46,7 @@ import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-da
   selector: 'item-row-container',
   templateUrl: './ItemRowContainerComponent.html',
   styleUrls: ['./ItemRowContainerComponent.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   //private itemUpdateSub: any;
@@ -46,7 +62,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Input() expanded: Expanded;
   @Input() itemRow: ItemRow;
   @Input() hidden: boolean;
-  @Input() tabResize: boolean
+  @Input() tabResize: boolean;
   //@Input() item: Item;
   @Input() testItemUniqueItemCode: { isUnique: (item: Item, value: string) => boolean };
   @Input() updated$: Observable<ItemUpdate<Item>>;
@@ -80,7 +96,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   imgSrcAvailable: string;
   //public imgSrc: string | ArrayBuffer;
   fileRemoved: boolean;
-  public chooseCrewResultSubject = new Subject<{id: string, result: ChooseCrewResult}>();
+  public chooseCrewResultSubject = new Subject<{ id: string; result: ChooseCrewResult }>();
   public chooseCrewResult$ = this.chooseCrewResultSubject.asObservable();
   private readonly _reader = new FileReader();
   accept = FileHelper.acceptImageExts;
@@ -96,7 +112,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
       return this._wbsHierarchies;
     }
 
-    this._wbsHierarchies = this.selectedChipWbsHierarchies.filter(wh => wh.wbsTypes.length > 1);
+    this._wbsHierarchies = this.selectedChipWbsHierarchies.filter((wh) => wh.wbsTypes.length > 1);
 
     return this._wbsHierarchies;
   }
@@ -108,7 +124,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
       return this._flatWbsTypes;
     }
 
-    this._flatWbsTypes = this.selectedChipWbsHierarchies.filter(wh => wh.wbsTypes.length <= 1);
+    this._flatWbsTypes = this.selectedChipWbsHierarchies.filter((wh) => wh.wbsTypes.length <= 1);
 
     return this._flatWbsTypes;
   }
@@ -175,7 +191,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   }
 
   public translate(key: string, params?: Record<string, unknown>): string {
-    return this.translation.translate("itemRowContainer." + key, params);
+    return this.translation.translate('itemRowContainer.' + key, params);
   }
 
   initFromInputs() {}
@@ -474,14 +490,22 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, recalcedChanges: RecalcedChanges) {
     itemRow.costItemUpdated(costItem, recalcedChanges);
 
-    const trackableChangeUpdate = new TrackableChangeUpdate(itemRow.id, itemRow.id, itemRow.typeId, recalcedChanges.fieldName);
+    const trackableChangeUpdate = new TrackableChangeUpdate(
+      itemRow.id,
+      itemRow.id,
+      itemRow.typeId,
+      recalcedChanges.fieldName
+    );
     trackableChangeUpdate.toValues = recalcedChanges.values;
 
     this.fieldChanged.emit({ itemRow: itemRow, item: costItem, trackableChangeUpdate: trackableChangeUpdate });
   }
 
-  grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, trackableChangeUpdate: TrackableChangeUpdate) {
-
+  grandCostItemFieldChanged(
+    itemRow: ItemRow,
+    grandCostItem: GrandCostItem,
+    trackableChangeUpdate: TrackableChangeUpdate
+  ) {
     this.fieldChanged.emit({ itemRow: itemRow, item: grandCostItem, trackableChangeUpdate: trackableChangeUpdate });
   }
 
@@ -498,13 +522,17 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
   }
 
-  itemFieldChanged(change: { itemRow: ItemRow; item: Item ; trackableChangeUpdate: TrackableChangeUpdate }) {
+  itemFieldChanged(change: { itemRow: ItemRow; item: Item; trackableChangeUpdate: TrackableChangeUpdate }) {
     const fieldName = change.trackableChangeUpdate.baseChangeFieldName;
 
     if (fieldName === nameof<Item>('id')) {
       this.itemWasCreated();
       // Relay the message
-      this.fieldChanged.emit({ itemRow: change.itemRow, item: change.itemRow.item, trackableChangeUpdate: change.trackableChangeUpdate });
+      this.fieldChanged.emit({
+        itemRow: change.itemRow,
+        item: change.itemRow.item,
+        trackableChangeUpdate: change.trackableChangeUpdate,
+      });
       // TODO: Disable inputs if pending delete/duplicate?
     } else {
       // Reset height, esp. when adding first CT
@@ -513,7 +541,11 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         setTimeout(() => this.setTabsHeights(), 150);
       }
       // Relay the message
-      this.fieldChanged.emit({ itemRow: change.itemRow, item: change.itemRow.item, trackableChangeUpdate: change.trackableChangeUpdate });
+      this.fieldChanged.emit({
+        itemRow: change.itemRow,
+        item: change.itemRow.item,
+        trackableChangeUpdate: change.trackableChangeUpdate,
+      });
     }
   }
 
@@ -537,7 +569,11 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
       if (this.file.name.length > this.fileNameMax) {
         this.file = null;
         this.myFileInput.nativeElement.value = '';
-        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.fileNameMax'), SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
+        this.showSnackbar(
+          this.translation.translate('errorMessageForServiceFailures.fileNameMax'),
+          SnackbarEntryMessageType.Error,
+          SnackbarEntryActionType.None
+        );
       } else {
         // Load image as a base64 encoded URI
         this._reader.readAsDataURL(this.file);
@@ -570,7 +606,11 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
             // stop spinner on error
             this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
             if (error) {
-              this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.uploadingImage'), SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
+              this.showSnackbar(
+                this.translation.translate('errorMessageForServiceFailures.uploadingImage'),
+                SnackbarEntryMessageType.Error,
+                SnackbarEntryActionType.None
+              );
             }
           }
         );
@@ -605,19 +645,25 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
       formData.append('fileId', this.item.imageId);
       formData.append('Id', this.item.id);
 
-      this.itemService.deleteImage(formData).subscribe((result) => {
-        this.fileRemoved = true;
-        //Remove the Id on removing the Image.
-        if (this.item) {
-          this.item.imageId = null;
-          this.item.imageName = null;
+      this.itemService.deleteImage(formData).subscribe(
+        (result) => {
+          this.fileRemoved = true;
+          //Remove the Id on removing the Image.
+          if (this.item) {
+            this.item.imageId = null;
+            this.item.imageName = null;
+          }
+        },
+        (error) => {
+          if (error) {
+            this.showSnackbar(
+              this.translation.translate('errorMessageForServiceFailures.deletingImage'),
+              SnackbarEntryMessageType.Error,
+              SnackbarEntryActionType.None
+            );
+          }
         }
-      },
-      (error) => {
-        if (error) {
-          this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.deletingImage'), SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
-        }
-      });
+      );
     }
   }
 
@@ -626,7 +672,14 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     const oldValue = FieldUtils.getFieldValue(this.item, fieldName);
     const newValue = this.itemRow.memo;
     if (oldValue !== newValue) {
-      const trackableChangeUpdate = new TrackableChangeUpdate(this.item.id, this.item.id, this.itemRow.typeId, fieldName, oldValue, newValue);
+      const trackableChangeUpdate = new TrackableChangeUpdate(
+        this.item.id,
+        this.item.id,
+        this.itemRow.typeId,
+        fieldName,
+        oldValue,
+        newValue
+      );
       this.updateItem(fieldName, this.itemRow.memo, trackableChangeUpdate);
     }
   }
@@ -643,16 +696,17 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
   }
 
-  showCrewSelectionModal(which: {id: string, code: string}) {
-
+  showCrewSelectionModal(which: { id: string; code: string }) {
     if (this.chooseCrewComponent) {
       this.chooseCrewComponent.isCostLibraryAssignment = true;
     }
 
     if (this.chooseCrewComponent && this.labEqData) {
       this.chooseCrewComponent.id = which.id;
-      const laborDatabases = this.labEqData.databases.filter(db => db.type == LabEqType.Labor);
-      const laborRateTables = this.labEqData.rateTables.filter(rt => laborDatabases.find(db => db.id === rt.databaseId));
+      const laborDatabases = this.labEqData.databases.filter((db) => db.type == LabEqType.Labor);
+      const laborRateTables = this.labEqData.rateTables.filter((rt) =>
+        laborDatabases.find((db) => db.id === rt.databaseId)
+      );
 
       const blankCrew = new LabEqCrewDto();
 
@@ -662,7 +716,8 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         [blankCrew, ...this.labEqData.crews],
         laborRateTables,
         this.labEqData.rateTableMembers,
-        which.code);
+        which.code
+      );
     }
     this.chooseCrewDialog.show();
   }
@@ -672,7 +727,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   }
 
   assignChosenCrew(event: ChooseCrewResult) {
-    this.chooseCrewResultSubject.next({id: this.chooseCrewComponent.id, result: event});
+    this.chooseCrewResultSubject.next({ id: this.chooseCrewComponent.id, result: event });
     this.chooseCrewDialog.hide();
   }
 
@@ -690,12 +745,20 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
           //console.log("itemService patch succeeded: " + JSON.stringify(patch));
           this.item[fieldName] = newValue;
 
-          this.fieldChanged.emit({ itemRow: this.itemRow, item: this.item, trackableChangeUpdate: trackableChangeUpdate });
+          this.fieldChanged.emit({
+            itemRow: this.itemRow,
+            item: this.item,
+            trackableChangeUpdate: trackableChangeUpdate,
+          });
           this.itemRow.itemUpdated(fieldName);
         },
         (error) => {
           if (error) {
-            this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.updatingItem'), SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
+            this.showSnackbar(
+              this.translation.translate('errorMessageForServiceFailures.updatingItem'),
+              SnackbarEntryMessageType.Error,
+              SnackbarEntryActionType.None
+            );
           }
         }
       );

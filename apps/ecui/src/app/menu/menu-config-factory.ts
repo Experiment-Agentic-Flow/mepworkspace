@@ -9,7 +9,7 @@ import { menuType } from './menu-type';
 export class MenuConfigFactory {
   constructor(
     private menuHomeConfig: MenuHomeConfig,
-    private menuSharedConfig: MenuSharedConfig,
+    private menuSharedConfig: MenuSharedConfig
   ) {}
 
   getMenuOptions(viewType: string): Observable<MenuOptions> {

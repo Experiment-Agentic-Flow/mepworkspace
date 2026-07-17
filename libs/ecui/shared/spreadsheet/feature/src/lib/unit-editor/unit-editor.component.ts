@@ -1,17 +1,23 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { UnitSearchProvider, SuggestionSelection, AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { UnitCustomEditor } from './unit-custom-editor';
 
 @Component({
   selector: 'unit-editor',
   templateUrl: './unit-editor.component.html',
-  imports: [AutoCompleteComponent]
+  imports: [AutoCompleteComponent],
 })
 export class UnitEditorComponent {
-  @Output() editEnded = new EventEmitter<{dataItem: {id: string}, fieldName: string, value: string, method: ChangeMethod, rectypeId: string}>();
+  @Output() editEnded = new EventEmitter<{
+    dataItem: { id: string };
+    fieldName: string;
+    value: string;
+    method: ChangeMethod;
+    rectypeId: string;
+  }>();
   @Output() dropdownChanged = new EventEmitter<boolean>();
 
   @Input() width: string;
@@ -19,7 +25,7 @@ export class UnitEditorComponent {
   @Input() fieldName: string;
   @Input() inputDivHeight: string;
 
-  @Input() set dataItem(dataItem: {id: string}) {
+  @Input() set dataItem(dataItem: { id: string }) {
     this._dataItem = dataItem;
     const value = FieldPath.getValueFromPropertyPath(dataItem, this.fieldName);
     this.unitLogic.value = value ? value.toString() : '';
@@ -33,7 +39,7 @@ export class UnitEditorComponent {
     }
   }
 
-  private _dataItem: {id: string};
+  private _dataItem: { id: string };
   private _customEditor: UnitCustomEditor;
 
   get customEditor() {
@@ -61,7 +67,7 @@ export class UnitEditorComponent {
     if (this.unitLogic.hasValue) {
       const value = this.searchProvider.getEnteredValue(this.unitLogic.value);
       if (!value) {
-        this.unitLogic.errorCode = "noMatchesFound";
+        this.unitLogic.errorCode = 'noMatchesFound';
         return;
       }
     }
@@ -81,7 +87,13 @@ export class UnitEditorComponent {
     if (value !== this._dataItem[this.fieldName]) {
       // should not have viewState passed in here, will emit the changes and handle in th eownber of this component
       //this.viewState.applyUserChange(this._dataItem, this.fieldName, value, method, this._customEditor.dataTypeId);
-      const change = {dataItem: this._dataItem, fieldName: this.fieldName, value: value, method: method, rectypeId: this._customEditor.dataTypeId};
+      const change = {
+        dataItem: this._dataItem,
+        fieldName: this.fieldName,
+        value: value,
+        method: method,
+        rectypeId: this._customEditor.dataTypeId,
+      };
       this.editEnded.emit(change);
     }
   }

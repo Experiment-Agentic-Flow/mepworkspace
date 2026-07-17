@@ -1,27 +1,41 @@
 import { FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { SortCompare, SortCompareMode } from '@hcworkspace/ecui/utils-common-model';
-import { TwineException } from "../common/twine-exception";
+import { TwineException } from '../common/twine-exception';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { FieldPath } from "./fieldpath";
-import { FormatParse } from "../localization/formatparse";
-import { Guid } from "guid-typescript";
+import { FieldPath } from './fieldpath';
+import { FormatParse } from '../localization/formatparse';
+import { Guid } from 'guid-typescript';
 import { FieldValueGetter } from './field-value-getter.interface';
 
 export class FieldUtils {
-
   private static _comparisonLocale = 'en';
-  private static _comparisonCollator = new Intl.Collator(FieldUtils._comparisonLocale, { sensitivity: "variant" });
-  private static _comparisonCollatorSmartNumber = new Intl.Collator(FieldUtils._comparisonLocale, { sensitivity: "variant", numeric: true });
-  private static _comparisonCollatorBase = new Intl.Collator(FieldUtils._comparisonLocale, { sensitivity: "base", numeric: false });
-  private static _comparisonCollatorBaseSmartNumber = new Intl.Collator(FieldUtils._comparisonLocale, { sensitivity: "base", numeric: true });
+  private static _comparisonCollator = new Intl.Collator(FieldUtils._comparisonLocale, { sensitivity: 'variant' });
+  private static _comparisonCollatorSmartNumber = new Intl.Collator(FieldUtils._comparisonLocale, {
+    sensitivity: 'variant',
+    numeric: true,
+  });
+  private static _comparisonCollatorBase = new Intl.Collator(FieldUtils._comparisonLocale, {
+    sensitivity: 'base',
+    numeric: false,
+  });
+  private static _comparisonCollatorBaseSmartNumber = new Intl.Collator(FieldUtils._comparisonLocale, {
+    sensitivity: 'base',
+    numeric: true,
+  });
 
   // TODO: LOC we need a setting to let user control this behavior
   static set comparisonLocale(comparisonLocale: string) {
     FieldUtils._comparisonLocale = comparisonLocale;
-    FieldUtils._comparisonCollator = new Intl.Collator(comparisonLocale, { sensitivity: "variant" });
-    FieldUtils._comparisonCollatorSmartNumber = new Intl.Collator(comparisonLocale, { sensitivity: "variant", numeric: true });
-    FieldUtils._comparisonCollatorBase = new Intl.Collator(comparisonLocale, { sensitivity: "base", numeric: false });
-    FieldUtils._comparisonCollatorBaseSmartNumber = new Intl.Collator(comparisonLocale, { sensitivity: "base", numeric: true });
+    FieldUtils._comparisonCollator = new Intl.Collator(comparisonLocale, { sensitivity: 'variant' });
+    FieldUtils._comparisonCollatorSmartNumber = new Intl.Collator(comparisonLocale, {
+      sensitivity: 'variant',
+      numeric: true,
+    });
+    FieldUtils._comparisonCollatorBase = new Intl.Collator(comparisonLocale, { sensitivity: 'base', numeric: false });
+    FieldUtils._comparisonCollatorBaseSmartNumber = new Intl.Collator(comparisonLocale, {
+      sensitivity: 'base',
+      numeric: true,
+    });
   }
 
   // TODO: LOC we need a setting to let user control this behavior
@@ -37,7 +51,7 @@ export class FieldUtils {
     return FieldPath.getValueFromPropertyPath(item, fieldName);
   }
 
-  static findTextIn(findIn: string, textToFind: string, matchCase: boolean, matchWholeWord: boolean) : boolean {
+  static findTextIn(findIn: string, textToFind: string, matchCase: boolean, matchWholeWord: boolean): boolean {
     if (!findIn) {
       return false;
     }
@@ -66,29 +80,28 @@ export class FieldUtils {
   }
 
   static toCapitalized(text: string) {
-    const cap = (text.substring(0, 1)).toUpperCase() + text.substring(1);
+    const cap = text.substring(0, 1).toUpperCase() + text.substring(1);
 
     return cap;
   }
 
   static toLocaleCapitalized(text: string) {
     const locale = FieldUtils._comparisonLocale;
-    if (locale === "en" || locale.startsWith("en-")) {
+    if (locale === 'en' || locale.startsWith('en-')) {
       return FieldUtils.toCapitalized(text);
     }
 
-    return (text.substring(0, 1)).toLocaleUpperCase(locale) + text.substring(1);
+    return text.substring(0, 1).toLocaleUpperCase(locale) + text.substring(1);
   }
 
-
   static toLocaleNumberString(value: number): string {
-    if ( ! value) {
-      return "0";
+    if (!value) {
+      return '0';
     }
 
     let stringValue: string;
     const locale = FieldUtils.comparisonLocale;
-    if (locale === "en" || locale.startsWith("en-")) {
+    if (locale === 'en' || locale.startsWith('en-')) {
       stringValue = FormatParse.getFormattedNumberText(value, '');
     } else {
       stringValue = value.toLocaleString(locale);
@@ -99,13 +112,13 @@ export class FieldUtils {
 
   static sameLocaleLowerCase(text1: string, text2: string) {
     if (text1 == undefined) {
-      text1 = "";
+      text1 = '';
     } else {
-      text1 = text1.toLocaleLowerCase(FieldUtils._comparisonLocale)
+      text1 = text1.toLocaleLowerCase(FieldUtils._comparisonLocale);
     }
 
     if (text2 == undefined) {
-      text2 = "";
+      text2 = '';
     } else {
       text2 = text2.toLocaleLowerCase(FieldUtils._comparisonLocale);
     }
@@ -114,12 +127,12 @@ export class FieldUtils {
   }
 
   static toLocaleLowerCase(text: string) {
-    if ( ! text) {
-      return "";
+    if (!text) {
+      return '';
     }
 
     const locale = FieldUtils._comparisonLocale;
-    if (locale === "en" || locale.startsWith("en-")) {
+    if (locale === 'en' || locale.startsWith('en-')) {
       return text.toLowerCase();
     }
 
@@ -128,13 +141,12 @@ export class FieldUtils {
 
   static toLocaleUpperCase(text: string) {
     const locale = FieldUtils._comparisonLocale;
-    if (locale === "en" || locale.startsWith("en-")) {
+    if (locale === 'en' || locale.startsWith('en-')) {
       return text.toUpperCase();
     }
 
     return text.toLocaleUpperCase(locale);
   }
-
 
   static hasOwnPropertyOrGetter(obj: object, prop: string): boolean {
     if (obj.hasOwnProperty(prop)) {
@@ -153,24 +165,29 @@ export class FieldUtils {
   }
 
   static getFieldNameAsCurlyKey(fieldName: string): string {
-
-    return "{{" + fieldName + "}}";
+    return '{{' + fieldName + '}}';
   }
 
   // This takes a string like "{{wbsItems.Division.code}} : {{wbsItems.Division.name}}" and replaces the keys with
   // values using valueGetter.getFieldValue().  Example: "3000 : Concrete"
-  static resolveFieldNameCurlyKeys(valueRec: object, valueGetter: FieldValueGetter | undefined, input: string, dataTypeOutput: DataType, dataTypeMap?: { [fieldName: string]: DataType }): string | number | boolean {
-    let output = "";
+  static resolveFieldNameCurlyKeys(
+    valueRec: object,
+    valueGetter: FieldValueGetter | undefined,
+    input: string,
+    dataTypeOutput: DataType,
+    dataTypeMap?: { [fieldName: string]: DataType }
+  ): string | number | boolean {
+    let output = '';
     let index = 0;
     const length = input.length;
 
     while (index < length) {
-      const keywordStart = input.indexOf("{{", index);
+      const keywordStart = input.indexOf('{{', index);
       let keywordEnd;
 
       if (keywordStart >= 0) {
         output += input.substr(index, keywordStart - index);
-        keywordEnd = input.indexOf("}}", keywordStart);
+        keywordEnd = input.indexOf('}}', keywordStart);
       } else {
         output += input.substr(index);
         break;
@@ -182,14 +199,18 @@ export class FieldUtils {
         keywordEnd = length;
       }
 
-      let fieldName = input.substr(keywordStart + 2, (keywordEnd - keywordStart) - 2);
+      let fieldName = input.substr(keywordStart + 2, keywordEnd - keywordStart - 2);
 
-      fieldName = fieldName.replace(" ", ""); // remove stray spaces from fieldname
+      fieldName = fieldName.replace(' ', ''); // remove stray spaces from fieldname
 
-      let value: any = /*DVRBCB valueGetter ? valueGetter.getFieldValue(valueRec, fieldName) :*/ FieldPath.getValueFromPropertyPath(valueRec, fieldName);
+      let value: any =
+        /*DVRBCB valueGetter ? valueGetter.getFieldValue(valueRec, fieldName) :*/ FieldPath.getValueFromPropertyPath(
+          valueRec,
+          fieldName
+        );
       let typeofValue = typeof value;
 
-      if (typeofValue === "undefined") {
+      if (typeofValue === 'undefined') {
         if (dataTypeMap && dataTypeMap[fieldName]) {
           const dataTypeValue = dataTypeMap[fieldName];
           if (dataTypeValue === DataType.Number) {
@@ -197,16 +218,16 @@ export class FieldUtils {
           } else if (dataTypeValue === DataType.Boolean) {
             value = false;
           } else {
-            value = "";
+            value = '';
           }
         }
 
         typeofValue = typeof value;
       }
 
-      if (typeofValue === "number" && dataTypeOutput === DataType.String) {
+      if (typeofValue === 'number' && dataTypeOutput === DataType.String) {
         value = FieldUtils.toLocaleNumberString(value);
-      } else if (typeof value === "boolean" && dataTypeOutput === DataType.String) {
+      } else if (typeof value === 'boolean' && dataTypeOutput === DataType.String) {
         value = value ? FormatParse.getTrueText() : FormatParse.getFalseText();
       }
 
@@ -218,7 +239,7 @@ export class FieldUtils {
     }
 
     if (dataTypeOutput === DataType.Number || dataTypeOutput === DataType.Boolean) {
-      TwineException.logException("DataType.Number and DataType.Boolean not supported yet")
+      TwineException.logException('DataType.Number and DataType.Boolean not supported yet');
       //output = eval(output);
     }
 
@@ -232,11 +253,11 @@ export class FieldUtils {
     const length = input.length;
 
     while (index < length) {
-      const keywordStart = input.indexOf("{{", index);
+      const keywordStart = input.indexOf('{{', index);
       let keywordEnd;
 
       if (keywordStart >= 0) {
-        keywordEnd = input.indexOf("}}", keywordStart);
+        keywordEnd = input.indexOf('}}', keywordStart);
       } else {
         break;
       }
@@ -247,7 +268,7 @@ export class FieldUtils {
         keywordEnd = length;
       }
 
-      const fieldName = input.substr(keywordStart + 2, (keywordEnd - keywordStart) - 2);
+      const fieldName = input.substr(keywordStart + 2, keywordEnd - keywordStart - 2);
       fieldNames.push(fieldName);
 
       index = keywordEnd + 2;
@@ -257,15 +278,19 @@ export class FieldUtils {
   }
 
   static resolveFieldInfoValueToTextMap(fieldInfo: FieldInfo, value: string | number | boolean | object): string {
-    let text = "";
+    let text = '';
     if (fieldInfo.valueToTextMap) {
-      const entry = fieldInfo.valueToTextMap.find(kvp => kvp.value === value);
+      const entry = fieldInfo.valueToTextMap.find((kvp) => kvp.value === value);
       if (entry) {
         text = entry.text;
-      } else if (fieldInfo.dataType === DataType.String || fieldInfo.dataType === DataType.Number || fieldInfo.dataType === DataType.Object) {
+      } else if (
+        fieldInfo.dataType === DataType.String ||
+        fieldInfo.dataType === DataType.Number ||
+        fieldInfo.dataType === DataType.Object
+      ) {
         // if there is a boolean true and or false value, use that to apply an icon when the string value or numeric value is nonempty or empty
-        const entryTrue = fieldInfo.valueToTextMap.find(kvp => kvp.value === true);
-        const entryFalse = fieldInfo.valueToTextMap.find(kvp => kvp.value === false);
+        const entryTrue = fieldInfo.valueToTextMap.find((kvp) => kvp.value === true);
+        const entryFalse = fieldInfo.valueToTextMap.find((kvp) => kvp.value === false);
         if (entryTrue && value) {
           text = entryTrue.text;
         } else if (entryFalse && !value) {
@@ -288,8 +313,13 @@ export class FieldUtils {
     return displayName;
   }
 
-
-  public static compareFields(entity1: object, entity2: object, sortInfo: SortCompare[], fieldGetter?: (rec: object, fieldName: string) => any, orderOverride?: (rec: object, fieldName: string, dataType: DataType, value: any) => number): number {
+  public static compareFields(
+    entity1: object,
+    entity2: object,
+    sortInfo: SortCompare[],
+    fieldGetter?: (rec: object, fieldName: string) => any,
+    orderOverride?: (rec: object, fieldName: string, dataType: DataType, value: any) => number
+  ): number {
     let cmp = 0;
     let ix;
     const numberOfFields = sortInfo.length;
@@ -298,7 +328,7 @@ export class FieldUtils {
       return 1;
     }
 
-    if (! fieldGetter) {
+    if (!fieldGetter) {
       fieldGetter = FieldPath.getValueFromPropertyPath;
     }
 
@@ -329,8 +359,8 @@ export class FieldUtils {
       let typeofValue1 = typeof value1;
       let typeofValue2 = typeof value2;
 
-      const missingValue1 = (typeofValue1 === "undefined" || value1 == null);
-      const missingValue2 = (typeofValue2 === "undefined" || value2 == null);
+      const missingValue1 = typeofValue1 === 'undefined' || value1 == null;
+      const missingValue2 = typeofValue2 === 'undefined' || value2 == null;
 
       if (missingValue1 && missingValue2) {
         continue;
@@ -356,26 +386,22 @@ export class FieldUtils {
       }
 
       // in case you have a string (ISO date string) and a Date, make both a string
-      if (value1 instanceof Date &&
-                typeofValue2 === "string") {
+      if (value1 instanceof Date && typeofValue2 === 'string') {
         value1 = value1.toISOString();
-        typeofValue1 = "string";
+        typeofValue1 = 'string';
       }
-      if (value2 instanceof Date &&
-                typeofValue1 === "string") {
+      if (value2 instanceof Date && typeofValue1 === 'string') {
         value2 = value2.toISOString();
-        typeofValue2 = "string";
+        typeofValue2 = 'string';
       }
-
 
       // handle strings
-      if (typeofValue1 === "string" &&
-                typeofValue2 === "string") {
+      if (typeofValue1 === 'string' && typeofValue2 === 'string') {
         const string1 = value1 as string;
         const string2 = value2 as string;
-        if (string1 === "" && string2 !== "") {
+        if (string1 === '' && string2 !== '') {
           cmp = -1;
-        } else if (string1 !== "" && string2 === "") {
+        } else if (string1 !== '' && string2 === '') {
           cmp = 1;
         } else if (nonSmartNumber) {
           cmp = FieldUtils._comparisonCollator.compare(string1, string2);
@@ -385,7 +411,7 @@ export class FieldUtils {
             cmp = 1;
           }
         } else if (nonLocale) {
-          cmp = string1 < string2 ? -1 : (string1 > string2 ? 1 : 0);
+          cmp = string1 < string2 ? -1 : string1 > string2 ? 1 : 0;
         } else {
           cmp = FieldUtils._comparisonCollatorSmartNumber.compare(string1, string2);
           if (cmp < 0) {
@@ -411,29 +437,25 @@ export class FieldUtils {
       let number2 = 0;
       let numberCompare = false;
 
-      if (typeofValue1 === "number" &&
-                typeofValue2 === "number") {
+      if (typeofValue1 === 'number' && typeofValue2 === 'number') {
         number1 = value1 as number;
         number2 = value2 as number;
         numberCompare = true;
       }
 
-      if (typeofValue1 === "boolean" &&
-                typeofValue2 === "boolean") {
+      if (typeofValue1 === 'boolean' && typeofValue2 === 'boolean') {
         // we can use the same logic as 'number', using 0 for false and 1 for true
         number1 = value1 ? 1 : 0;
         number2 = value2 ? 1 : 0;
         numberCompare = true;
       }
 
-      if (value1 instanceof Date &&
-                value2 instanceof Date) {
+      if (value1 instanceof Date && value2 instanceof Date) {
         // we can use the same logic as 'number', using Date's valueOf() which returns milliseconds before or after 01-Jan-1970,
         number1 = value1.valueOf();
         number2 = value2.valueOf();
         numberCompare = true;
       }
-
 
       if (numberCompare) {
         if (number1 < number2) {
@@ -451,7 +473,6 @@ export class FieldUtils {
         }
 
         break;
-
       } else {
         // catch anything missed by above
         if (value1 < value2) {
@@ -478,9 +499,20 @@ export class FieldUtils {
   }
 
   // access to compareFields for a simple value comparison.  This will get you locale-specific rules
-  public static compareValues(value1: string | number | boolean | Date, value2: string | number | boolean | Date, dataType: DataType = DataType.String, descending?: boolean, compareMode?: SortCompareMode): number {
+  public static compareValues(
+    value1: string | number | boolean | Date,
+    value2: string | number | boolean | Date,
+    dataType: DataType = DataType.String,
+    descending?: boolean,
+    compareMode?: SortCompareMode
+  ): number {
     let cmp = 0;
-    const sort: SortCompare = { fieldName: "value", descending: descending === undefined ? false : descending, dataType: dataType, compareMode: compareMode === undefined ? SortCompareMode.Normal : compareMode };
+    const sort: SortCompare = {
+      fieldName: 'value',
+      descending: descending === undefined ? false : descending,
+      dataType: dataType,
+      compareMode: compareMode === undefined ? SortCompareMode.Normal : compareMode,
+    };
 
     cmp = FieldUtils.compareFields({ value: value1 }, { value: value2 }, [sort]);
     return cmp;
@@ -502,7 +534,7 @@ export class FieldUtils {
     }
   }
 
-  static compareCodeAndName(a: {code: string, name: string}, b: {code: string, name: string}): number {
+  static compareCodeAndName(a: { code: string; name: string }, b: { code: string; name: string }): number {
     let cmp = FieldUtils.compareStrings(a.code, b.code);
 
     if (cmp === 0) {
@@ -513,25 +545,25 @@ export class FieldUtils {
   }
 
   static slashPathToDottedPath(path: string): string {
-    if (path.startsWith("/")) {
+    if (path.startsWith('/')) {
       path = path.substr(1);
     }
 
-    path = path.replace("/", ".");
+    path = path.replace('/', '.');
 
     return path;
   }
 
-  static applyJsonPatch(dataItem: object, patchItem: { op: string, path: string, value?: any, from?: string}) {
-    const fieldName = FieldUtils.slashPathToDottedPath(patchItem.path ?? "");
+  static applyJsonPatch(dataItem: object, patchItem: { op: string; path: string; value?: any; from?: string }) {
+    const fieldName = FieldUtils.slashPathToDottedPath(patchItem.path ?? '');
     const op = patchItem.op;
 
-    if (op === "replace" || op === "add") {
+    if (op === 'replace' || op === 'add') {
       const value = patchItem.value;
       FieldPath.setValueFromPropertyPath(dataItem, fieldName, value);
-    } else if (op === "remove") {
+    } else if (op === 'remove') {
       FieldPath.setValueFromPropertyPath(dataItem, fieldName, undefined);
-    } else if (op === "move") {
+    } else if (op === 'move') {
       const fieldNameFrom = FieldUtils.slashPathToDottedPath(patchItem.from);
 
       const value = FieldPath.getValueFromPropertyPath(dataItem, fieldNameFrom);
@@ -544,22 +576,29 @@ export class FieldUtils {
   // So this converts things like that to "Uniformat 3" or "My Example Wbs 2".  If the user enters level name like "Minor Section",
   // that will be preserved.  We only shorten names that follow a particular pattern - "Level <n>" or "<HierarchyName> <n>"
   static shortenWbsFieldDisplayName(fieldDisplayName: string, levelText?: string): string {
-    let index = fieldDisplayName.indexOf(":");
+    let index = fieldDisplayName.indexOf(':');
     if (index > 0) {
       let prefix = fieldDisplayName.substring(0, index).trim();
       let remainder = fieldDisplayName.substring(index + 1).trim();
       if (remainder.indexOf(prefix) === 0) {
         fieldDisplayName = remainder.trim();
       } else if (levelText && remainder.indexOf(levelText) === 0) {
-        fieldDisplayName = prefix.trim() + " " + remainder.replace(levelText, "").trim();
+        fieldDisplayName = prefix.trim() + ' ' + remainder.replace(levelText, '').trim();
       }
     }
 
     return fieldDisplayName;
   }
 
-  static getCopyOfName(existingName: string, existingNames: string[], maxLength: number, copyOfTemplate: string, copyNOfTemplate: string, nameTag = "[[name]]", countTag = "[[count]]"): string {
-
+  static getCopyOfName(
+    existingName: string,
+    existingNames: string[],
+    maxLength: number,
+    copyOfTemplate: string,
+    copyNOfTemplate: string,
+    nameTag = '[[name]]',
+    countTag = '[[count]]'
+  ): string {
     let newName = copyOfTemplate.replace(nameTag, existingName);
 
     if (maxLength && newName.length > maxLength) {
@@ -585,7 +624,7 @@ export class FieldUtils {
 
       // We are very likely to find an unused sequential name quickly, but we put an arbitrary limit of 99 with a fallback unique name (but ugly)
       if (count > 99) {
-        newName = "_" + FieldUtils.createGuidString();
+        newName = '_' + FieldUtils.createGuidString();
         break;
       }
 
@@ -596,9 +635,9 @@ export class FieldUtils {
   }
 
   static getLengthText(length: number) {
-    let text = "A";
+    let text = 'A';
     for (let index = 0; index < length; ++index) {
-      text += "0" + (index % 10).toString();
+      text += '0' + (index % 10).toString();
     }
     return text;
   }

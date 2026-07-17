@@ -1,25 +1,50 @@
-import { FieldPath, Undefined } from "@hcworkspace/ecui/utils-common";;
+import { FieldPath, Undefined } from '@hcworkspace/ecui/utils-common';
 import { CostType } from './cost-type';
-import { Estimate } from "./estimate"
+import { Estimate } from './estimate';
 import { EstimateItem, EstimateItemGroupRow } from './estimate-item';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { CostTypeTemplates, AdjustmentMethod, CostItemFlags, ConversionUnitKey, CostCategory, CostTypeFlags } from "@hcworkspace/ecui/shared/cost-types/model";
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import {
+  CostTypeTemplates,
+  AdjustmentMethod,
+  CostItemFlags,
+  ConversionUnitKey,
+  CostCategory,
+  CostTypeFlags,
+} from '@hcworkspace/ecui/shared/cost-types/model';
+import {
+  LabEqCrewDto,
+  LabEqDbDto,
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+  LabEqType,
+  MockLabEqCrewDto,
+  MockLabEqDbDto,
+  MockLabEqRateTableDto,
+  MockLabEqRateTableMemberDto,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { CostItem } from './cost-item';
 
 describe('CostItem', () => {
   let subject: CostItem;
   const costType = CostType.defaultRecord();
   const mock = CostTypeTemplates.getMockCostTypes();
-  const costTypeMaterial = new CostType("", "", "", "");
-  Object.assign(costTypeMaterial, mock.find(ct => ct.costCategory === CostCategory.Material));
-  const costTypeLabor = new CostType("", "", "", "");
-  Object.assign(costTypeLabor, mock.find(ct => ct.costCategory === CostCategory.Labor));
-  const costTypeOther = new CostType("", "", "", "");
-  Object.assign(costTypeOther, mock.find(ct => ct.costCategory === CostCategory.Other));
-
+  const costTypeMaterial = new CostType('', '', '', '');
+  Object.assign(
+    costTypeMaterial,
+    mock.find((ct) => ct.costCategory === CostCategory.Material)
+  );
+  const costTypeLabor = new CostType('', '', '', '');
+  Object.assign(
+    costTypeLabor,
+    mock.find((ct) => ct.costCategory === CostCategory.Labor)
+  );
+  const costTypeOther = new CostType('', '', '', '');
+  Object.assign(
+    costTypeOther,
+    mock.find((ct) => ct.costCategory === CostCategory.Other)
+  );
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -34,7 +59,6 @@ describe('CostItem', () => {
   ydDto.unitTypeId = '1';
 
   const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes([ftDto, ydDto], [unitTypeDto], 'Number');
-
 
   describe('constructor', () => {
     it('should create with estimateId and generate default object keys when constructed', () => {
@@ -51,55 +75,56 @@ describe('CostItem', () => {
   });
 
   describe('defaultRecord', () => {
-    it('defaultRecord', () => { // COVERAGE_ONLY
+    it('defaultRecord', () => {
+      // COVERAGE_ONLY
       subject = CostItem.defaultRecord();
       expect(subject).toBeDefined();
     });
   });
 
-  describe ('toDto', () => {
+  describe('toDto', () => {
     it('should not copy over grossTotal and grossUnitCost', () => {
       subject = new CostItem('est-id', 'item-id');
       subject.grossUnitCost = 10;
       subject.grossTotal = 100;
       const dto = subject.toDto();
 
-      const grossTotal: number = dto[CostItem.nameof("grossTotal")];
-      const grossUnitCost: number = dto[CostItem.nameof("grossUnitCost")];
+      const grossTotal: number = dto[CostItem.nameof('grossTotal')];
+      const grossUnitCost: number = dto[CostItem.nameof('grossUnitCost')];
       expect(grossTotal).toBeUndefined();
       expect(grossUnitCost).toBeUndefined();
     });
 
     it('should serialize field values and exclude grossTotal and grossUnitCost when toDto is called', () => {
-        subject = new CostItem('est-id', 'item-id');
-        subject.conversion = 88;
-        const sparseDto = subject.toDto(true);
-        expect(sparseDto[CostItem.nameof('conversion')]).toEqual(88);
-        expect(sparseDto[CostItem.nameof('grossTotal')]).toBeUndefined();
-        expect(sparseDto[CostItem.nameof('grossUnitCost')]).toBeUndefined();
+      subject = new CostItem('est-id', 'item-id');
+      subject.conversion = 88;
+      const sparseDto = subject.toDto(true);
+      expect(sparseDto[CostItem.nameof('conversion')]).toEqual(88);
+      expect(sparseDto[CostItem.nameof('grossTotal')]).toBeUndefined();
+      expect(sparseDto[CostItem.nameof('grossUnitCost')]).toBeUndefined();
 
-        const dto = subject.toDto();
-        expect(dto[CostItem.nameof('conversion')]).toEqual(88);
-        expect(dto[CostItem.nameof('grossTotal')]).toBeUndefined();
-        expect(dto[CostItem.nameof('grossUnitCost')]).toBeUndefined();
-        expect(dto[CostItem.nameof('rate')]).toBeDefined();
+      const dto = subject.toDto();
+      expect(dto[CostItem.nameof('conversion')]).toEqual(88);
+      expect(dto[CostItem.nameof('grossTotal')]).toBeUndefined();
+      expect(dto[CostItem.nameof('grossUnitCost')]).toBeUndefined();
+      expect(dto[CostItem.nameof('rate')]).toBeDefined();
     });
   });
 
-  describe ('fromDto', () => {  
+  describe('fromDto', () => {
     it('should update field values from dto when sparse is false', () => {
       subject = new CostItem('est-id', 'item-id');
       expect(subject.getDefaultDescriptionOrName()).toBeUndefined();
-      expect(subject.uniqueCollisionOnFieldChange('','')).toBeFalsy();
+      expect(subject.uniqueCollisionOnFieldChange('', '')).toBeFalsy();
 
-        const dto = subject.toDto();
+      const dto = subject.toDto();
 
-        subject.conversion = 88;
-        dto[CostItem.nameof("conversion")] = 22;
+      subject.conversion = 88;
+      dto[CostItem.nameof('conversion')] = 22;
 
-        subject.fromDto(dto, false);
-        expect(subject.conversion).toEqual(22);
-      });
+      subject.fromDto(dto, false);
+      expect(subject.conversion).toEqual(22);
+    });
 
     it('should reset field to default when dto value is undefined and sparse is false', () => {
       subject = new CostItem('est-id', 'item-id');
@@ -107,7 +132,7 @@ describe('CostItem', () => {
       const dto = subject.toDto();
 
       subject.conversion = 88;
-      dto[CostItem.nameof("conversion")] = undefined;
+      dto[CostItem.nameof('conversion')] = undefined;
       dto['costItemFlags'] = CostItemFlags.None;
 
       subject.fromDto(dto, false);
@@ -120,7 +145,7 @@ describe('CostItem', () => {
       const dto = subject.toDto();
 
       subject.conversion = 88;
-      dto[CostItem.nameof("conversion")] = undefined;
+      dto[CostItem.nameof('conversion')] = undefined;
       subject.fromDto(dto, true);
       expect(subject.conversion).toEqual(88);
     });
@@ -229,7 +254,8 @@ describe('CostItem', () => {
   });
 
   describe('calculateBaseFromAdjusted', () => {
-    it('calculateBaseFromAdjusted', () => { // COVERAGE_ONLY
+    it('calculateBaseFromAdjusted', () => {
+      // COVERAGE_ONLY
       subject = CostItem.defaultRecord();
       subject.costType = costType;
 
@@ -276,7 +302,7 @@ describe('CostItem', () => {
       subject.costAdjustment = 0;
     });
 
-    it ('should update rateAdjusted on costAdjustment change when costType is Labor', () => {
+    it('should update rateAdjusted on costAdjustment change when costType is Labor', () => {
       subject.costType = costTypeLabor;
       ei.costItemsByCode[subject.costType.code] = subject;
       subject.costAdjustment = 4;
@@ -284,7 +310,7 @@ describe('CostItem', () => {
       expect(subject.rateAdjusted).toBe(4);
     });
 
-    it ('should update rateAdjusted on costAdjustment change when costType is Material', () => {
+    it('should update rateAdjusted on costAdjustment change when costType is Material', () => {
       subject.costType = costTypeMaterial;
       ei.costItemsByCode[subject.costType.code] = subject;
       subject.costAdjustment = 4;
@@ -292,7 +318,7 @@ describe('CostItem', () => {
       expect(subject.rateAdjusted).toBe(4);
     });
 
-    it ('should not update rateAdjusted on costAdjustment change when costItem does not have rate or price', () => {
+    it('should not update rateAdjusted on costAdjustment change when costItem does not have rate or price', () => {
       subject.costType = costTypeOther;
       ei.costItemsByCode[subject.costType.code] = subject;
       subject.costAdjustment = 4;
@@ -300,7 +326,7 @@ describe('CostItem', () => {
       expect(subject.rateAdjusted).toBe(0);
     });
 
-    it ('should update rateAdjusted on costAdjustmentMethod change when costType is Labor', () => {
+    it('should update rateAdjusted on costAdjustmentMethod change when costType is Labor', () => {
       subject.costType = costTypeLabor;
       ei.costItemsByCode[subject.costType.code] = subject;
       subject.costAdjustment = 2;
@@ -309,7 +335,7 @@ describe('CostItem', () => {
       expect(subject.rateAdjusted).toBe(-2);
     });
 
-    it ('should update rateAdjusted on costAdjustmentMethod change when costType is Material', () => {
+    it('should update rateAdjusted on costAdjustmentMethod change when costType is Material', () => {
       subject.costType = costTypeMaterial;
       ei.costItemsByCode[subject.costType.code] = subject;
       subject.costAdjustment = 2;
@@ -318,16 +344,17 @@ describe('CostItem', () => {
       expect(subject.rateAdjusted).toBe(-2);
     });
 
-    it ('should not update rateAdjusted on costAdjustmentMethod change when costItem does not have rate or price', () => {
+    it('should not update rateAdjusted on costAdjustmentMethod change when costItem does not have rate or price', () => {
       subject.costType = costTypeOther;
       ei.costItemsByCode[subject.costType.code] = subject;
       subject.costAdjustment = 2;
-      subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount
+      subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
       subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);
       expect(subject.rateAdjusted).toBe(0);
     });
     // It has MANY switch cases
-    it('recalcCostItemValueChange', () => { // COVERAGE_ONLY
+    it('recalcCostItemValueChange', () => {
+      // COVERAGE_ONLY
       subject = new CostItem('est-id', 'item-id');
       subject.costType = costType;
 
@@ -382,7 +409,8 @@ describe('CostItem', () => {
       subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), 'test');
     });
 
-    it('recalcCostItemValueChange extra', () => { // COVERAGE_ONLY
+    it('recalcCostItemValueChange extra', () => {
+      // COVERAGE_ONLY
       subject = new CostItem('est-id', 'item-id');
       subject.costType = costType;
 
@@ -401,7 +429,7 @@ describe('CostItem', () => {
       subject.recalcCostItemValueChange(ei, CostItem.nameof('unitCost'), 'test');
       subject.recalcCostItemValueChange(ei, CostItem.nameof('unitCostAdjusted'), 'test');
 
-      const estimate = new Estimate("est-id", "");
+      const estimate = new Estimate('est-id', '');
       estimate.units = repositoryByKeyForUnits;
 
       subject = new CostItem(estimate, 'item-id');
@@ -412,7 +440,6 @@ describe('CostItem', () => {
       ei = new EstimateItem(estimate, 'item-id');
       expect(subject.recalcCostItemValueChange(ei, CostItem.nameof('unit'), 'test', 'ft')).toBeTruthy();
     });
-
 
     function clearEstItemValues(estItem: EstimateItem) {
       estItem.takeoffQuantity = 0;
@@ -441,7 +468,7 @@ describe('CostItem', () => {
     function setEstItemValues(ei: EstimateItem, fvs: object[]) {
       for (let ix = 0; ix < fvs.length; ix += 1) {
         const fv = fvs[ix];
-        Object.keys(fv).forEach(fieldName => {
+        Object.keys(fv).forEach((fieldName) => {
           const value: number = fv[fieldName];
           const oldValue = ei.getFieldValue(fieldName);
           if (value == undefined) {
@@ -462,7 +489,7 @@ describe('CostItem', () => {
       const invalid = [];
       for (let ix = 0; ix < fvs.length; ix++) {
         const fv = fvs[ix];
-        Object.keys(fv).forEach(fieldName => {
+        Object.keys(fv).forEach((fieldName) => {
           if (keys.indexOf(fieldName) < 0) {
             invalid.push(fieldName);
           }
@@ -470,19 +497,19 @@ describe('CostItem', () => {
       }
 
       if (invalid.length) {
-        logToConsole("!!!!!!!InvalidKeys to checkCostItemValues:  " + consoleTag + " " + JSON.stringify(invalid));
+        logToConsole('!!!!!!!InvalidKeys to checkCostItemValues:  ' + consoleTag + ' ' + JSON.stringify(invalid));
       }
     }
 
     function setCostItemValues(ei: EstimateItem, costItem: CostItem, fvs: object[]) {
       ei.costItemsByCode[costItem.costType.code] = costItem;
 
-      checkCostItemFieldNames("", fvs);
+      checkCostItemFieldNames('', fvs);
 
       for (let ix = 0; ix < fvs.length; ix++) {
         const fv = fvs[ix];
-        Object.keys(fv).forEach(fieldName => {
-          const fieldNameEi = FieldPath.makeObjectPath("costItemsByCode", costItem.costType.code, fieldName);
+        Object.keys(fv).forEach((fieldName) => {
+          const fieldNameEi = FieldPath.makeObjectPath('costItemsByCode', costItem.costType.code, fieldName);
           const value: number = fv[fieldName];
           const oldValue = costItem.getFieldValue(fieldName);
           if (value == undefined) {
@@ -501,22 +528,43 @@ describe('CostItem', () => {
 
     function checkCostItemValues(consoleTag: string, ei: EstimateItem, costItem: CostItem, fvs: object[]) {
       checkCostItemFieldNames(consoleTag, fvs);
-      logToConsole("checkCostItemValues " + consoleTag + JSON.stringify(fvs));
+      logToConsole('checkCostItemValues ' + consoleTag + JSON.stringify(fvs));
       for (let ix = 0; ix < fvs.length; ix++) {
         const fv = fvs[ix];
-        Object.keys(fv).forEach(fieldName => {
+        Object.keys(fv).forEach((fieldName) => {
           const value: number = fv[fieldName];
           const expectedValue = costItem.getFieldValue(fieldName);
           if (value == undefined) {
-            logToConsole("--------" + (consoleTag ? consoleTag + ": " : "") + "checkCostItemValues value '" + fieldName + "' is undefined");
+            logToConsole(
+              '--------' +
+                (consoleTag ? consoleTag + ': ' : '') +
+                "checkCostItemValues value '" +
+                fieldName +
+                "' is undefined"
+            );
           }
           if (expectedValue == undefined) {
-            logToConsole("--------" + (consoleTag ? consoleTag + ": " : "") + "checkCostItemValues oldValue '" + fieldName + "' is undefined");
+            logToConsole(
+              '--------' +
+                (consoleTag ? consoleTag + ': ' : '') +
+                "checkCostItemValues oldValue '" +
+                fieldName +
+                "' is undefined"
+            );
           }
 
-
-          if ( ! CostItem.isNearlyEqual(expectedValue, value)) {
-            logToConsole("--------" + (consoleTag ? consoleTag + ": " : "") + "Expected '" + fieldName + "' to be " + (value ?? "undefined") + " but was '" + (expectedValue ?? "undefined") + "'");
+          if (!CostItem.isNearlyEqual(expectedValue, value)) {
+            logToConsole(
+              '--------' +
+                (consoleTag ? consoleTag + ': ' : '') +
+                "Expected '" +
+                fieldName +
+                "' to be " +
+                (value ?? 'undefined') +
+                " but was '" +
+                (expectedValue ?? 'undefined') +
+                "'"
+            );
           }
           expect(value).toBeCloseTo(expectedValue, 6);
         });
@@ -531,69 +579,60 @@ describe('CostItem', () => {
       ei.costItemsByCode[subject.costType.code] = subject;
 
       clearEstItemValues(ei);
-      setEstItemValues(ei, [{takeoffQuantity:10}])
+      setEstItemValues(ei, [{ takeoffQuantity: 10 }]);
 
-      subject.initializeFromCostType(false, ei.takeoffQuantityAdjusted)
+      subject.initializeFromCostType(false, ei.takeoffQuantityAdjusted);
 
       // conversion of 0 on material with no adjustment goes to conversionAdjusted of 0 (not 1)
       clearCostItemValues(subject);
-      setCostItemValues(ei, subject, [
-        {conversion:0},
-        {rate:10}]);
-      checkCostItemValues("cCr0qa", ei, subject, [
-        {conversion:0},
-        {rate:10},
-        {unitCost:10},
-        {conversionAdjusted:0}]);
+      setCostItemValues(ei, subject, [{ conversion: 0 }, { rate: 10 }]);
+      checkCostItemValues('cCr0qa', ei, subject, [
+        { conversion: 0 },
+        { rate: 10 },
+        { unitCost: 10 },
+        { conversionAdjusted: 0 },
+      ]);
 
       // conversion of 0 on material with 10% quantityAdjustment goes to conversionAdjusted of 1.1
       clearCostItemValues(subject);
-      setCostItemValues(ei, subject, [
-        {conversion:0},
-        {quantityAdjustment:10},
-        {rate:10}]);
-      checkCostItemValues("cCr10qa", ei, subject, [
-        {conversion:0},
-        {quantityAdjustment:10},
-        {rate:10},
-        {unitCost:11},
-        {conversionAdjusted:1.1}]);
+      setCostItemValues(ei, subject, [{ conversion: 0 }, { quantityAdjustment: 10 }, { rate: 10 }]);
+      checkCostItemValues('cCr10qa', ei, subject, [
+        { conversion: 0 },
+        { quantityAdjustment: 10 },
+        { rate: 10 },
+        { unitCost: 11 },
+        { conversionAdjusted: 1.1 },
+      ]);
 
       clearCostItemValues(subject);
-      setCostItemValues(ei, subject, [
-        {conversion:3},
-        {quantityAdjustment:10},
-        {rate:10}]);
-      checkCostItemValues("cqAr", ei, subject, [
-        {conversion:3},
-        {quantityAdjustment:10},
-        {rate:10},
-        {unitCost:33},
-        {conversionAdjusted:3.3}]);
+      setCostItemValues(ei, subject, [{ conversion: 3 }, { quantityAdjustment: 10 }, { rate: 10 }]);
+      checkCostItemValues('cqAr', ei, subject, [
+        { conversion: 3 },
+        { quantityAdjustment: 10 },
+        { rate: 10 },
+        { unitCost: 33 },
+        { conversionAdjusted: 3.3 },
+      ]);
 
       //3. Does some strange thing on entering a non zero value into Material Price/Price - Adjusted -
       // rest of the material costs should be zero/blank except for Waste and Cost Adjustment before executing this scenario
       //DVR: I think I found the problem: we were letting the following situation happen: non-zero material waste (say 10) and zero conversion should always give you an adjusted conversion ("Conversion with Waste") of 1.1, not 0.
 
       clearEstItemValues(ei);
-      setEstItemValues(ei, [{takeoffQuantity:10}])
+      setEstItemValues(ei, [{ takeoffQuantity: 10 }]);
 
       clearCostItemValues(subject);
-      setCostItemValues(ei, subject, [
-        {costAdjustment:2},
-        {quantityAdjustment:10},
-        {rate:10}]);
-      checkCostItemValues("cAqr", ei, subject, [
-        {costAdjustment:2},
-        {conversionAdjusted:1.1},
-        {quantityAdjustment:10},
-        {rate:10},
-        {unitCost:11},
-        {unitCostAdjusted:22},
-        {quantity:10},
-        {quantityAdjusted:11},
+      setCostItemValues(ei, subject, [{ costAdjustment: 2 }, { quantityAdjustment: 10 }, { rate: 10 }]);
+      checkCostItemValues('cAqr', ei, subject, [
+        { costAdjustment: 2 },
+        { conversionAdjusted: 1.1 },
+        { quantityAdjustment: 10 },
+        { rate: 10 },
+        { unitCost: 11 },
+        { unitCostAdjusted: 22 },
+        { quantity: 10 },
+        { quantityAdjusted: 11 },
       ]);
-
 
       //Add a non material item, do not define the takeoff qty,
       //enter a non zero material total (takeoff qty is forced to 1, qty with waste remains to be blank when the
@@ -611,138 +650,101 @@ describe('CostItem', () => {
 
       //Material Price - Adjusted remains unchanged when I changed the Material Total/Total - Adjusted(Whenever there is a change in unit price, Price alone is recalculated and not the Price adjusted)
       clearEstItemValues(ei);
-      setEstItemValues(ei, [{takeoffQuantity:10}])
+      setEstItemValues(ei, [{ takeoffQuantity: 10 }]);
 
       clearCostItemValues(subject);
-      setCostItemValues(ei, subject, [
-        {costAdjustment:2},
-        {rate:10}]);
-      checkCostItemValues("cr", ei, subject, [
-        {rateAdjusted:20},
-        {total:100},
-        {totalAdjusted:200},
-      ]);
-      setCostItemValues(ei, subject, [
-        {total:50},
-      ]);
-      checkCostItemValues("cr2", ei, subject, [
-        {totalAdjusted:100},
-        {rate:5},
-        {rateAdjusted:10},
-      ]);
+      setCostItemValues(ei, subject, [{ costAdjustment: 2 }, { rate: 10 }]);
+      checkCostItemValues('cr', ei, subject, [{ rateAdjusted: 20 }, { total: 100 }, { totalAdjusted: 200 }]);
+      setCostItemValues(ei, subject, [{ total: 50 }]);
+      checkCostItemValues('cr2', ei, subject, [{ totalAdjusted: 100 }, { rate: 5 }, { rateAdjusted: 10 }]);
 
       // Zero out Qty with waste - DVR: this does the trick of setting waste to -100, and I think now every thing recalcs appropriately
       clearEstItemValues(ei);
-      setEstItemValues(ei, [{takeoffQuantity:10}])
+      setEstItemValues(ei, [{ takeoffQuantity: 10 }]);
 
       clearCostItemValues(subject);
-      setCostItemValues(ei, subject, [
-        {quantityAdjustment:10},
-        {rate:10}]);
-      checkCostItemValues("0q", ei, subject, [
-        {conversionAdjusted:1.1},
-        {quantity:10},
-        {quantityAdjusted:11},
-        {rateAdjusted:10},
-        {total:110},
-        {totalAdjusted:110},
+      setCostItemValues(ei, subject, [{ quantityAdjustment: 10 }, { rate: 10 }]);
+      checkCostItemValues('0q', ei, subject, [
+        { conversionAdjusted: 1.1 },
+        { quantity: 10 },
+        { quantityAdjusted: 11 },
+        { rateAdjusted: 10 },
+        { total: 110 },
+        { totalAdjusted: 110 },
       ]);
-      setCostItemValues(ei, subject, [
-        {quantityAdjusted:0},
+      setCostItemValues(ei, subject, [{ quantityAdjusted: 0 }]);
+      checkCostItemValues('0q2', ei, subject, [
+        { quantity: 10 },
+        { quantityAdjustment: -100 },
+        { rateAdjusted: 10 },
+        { unitCost: 0 },
+        { total: 0 },
       ]);
-      checkCostItemValues("0q2", ei, subject, [
-        {quantity:10},
-        {quantityAdjustment:-100},
-        {rateAdjusted:10},
-        {unitCost:0},
-        {total:0},
-      ]);
-
-
-
 
       clearEstItemValues(ei);
-      setEstItemValues(ei, [{takeoffQuantity:2}])
+      setEstItemValues(ei, [{ takeoffQuantity: 2 }]);
 
       clearCostItemValues(subject);
-      setCostItemValues(ei, subject, [
-        {costAdjustment:2},
-        {quantityAdjustment:10},
-        {rate:4},
-        {total:0},
+      setCostItemValues(ei, subject, [{ costAdjustment: 2 }, { quantityAdjustment: 10 }, { rate: 4 }, { total: 0 }]);
+      checkCostItemValues('cleartot', ei, subject, [
+        { rate: 0 },
+        { conversion: 0 },
+        { conversionAdjusted: 1.1 },
+        { quantityAdjustment: 10 },
+        { rateAdjusted: 0 },
+        { totalAdjusted: 0 },
+        { unitCost: 0 },
+        { unitCostAdjusted: 0 },
       ]);
-      checkCostItemValues("cleartot", ei, subject, [
-        {rate:0},
-        {conversion:0},
-        {conversionAdjusted:1.1},
-        {quantityAdjustment:10},
-        {rateAdjusted:0},
-        {totalAdjusted:0},
-        {unitCost:0},
-        {unitCostAdjusted:0},
-      ]);
-
 
       // if the material costItem has zero conversion and zero price and zero waste , changes to UnitCost or total should leave them zero
       clearEstItemValues(ei);
-      setEstItemValues(ei, [{takeoffQuantity: 3}])
+      setEstItemValues(ei, [{ takeoffQuantity: 3 }]);
 
       clearCostItemValues(subject);
-      setCostItemValues(ei, subject, [
-        {costAdjustment:2},
-        {unitCost:100},
+      setCostItemValues(ei, subject, [{ costAdjustment: 2 }, { unitCost: 100 }]);
+      checkCostItemValues('rightside1', ei, subject, [
+        { rate: 0 },
+        { rateAdjusted: 0 },
+        { conversion: 0 },
+        { conversionAdjusted: 0 },
+        { quantityAdjustment: 0 },
+        { total: 300 },
+        { totalAdjusted: 600 },
+        { unitCostAdjusted: 200 },
       ]);
-      checkCostItemValues("rightside1", ei, subject, [
-        {rate:0},
-        {rateAdjusted:0},
-        {conversion:0},
-        {conversionAdjusted:0},
-        {quantityAdjustment:0},
-        {total:300},
-        {totalAdjusted:600},
-        {unitCostAdjusted:200},
+      setCostItemValues(ei, subject, [{ unitCost: 90 }]);
+      checkCostItemValues('rightside2', ei, subject, [
+        { rate: 0 },
+        { rateAdjusted: 0 },
+        { conversion: 0 },
+        { conversionAdjusted: 0 },
+        { quantityAdjustment: 0 },
       ]);
-      setCostItemValues(ei, subject, [
-        {unitCost:90},
+      setCostItemValues(ei, subject, [{ unitCostAdjusted: 10 }]);
+      checkCostItemValues('rightside3', ei, subject, [
+        { rate: 0 },
+        { rateAdjusted: 0 },
+        { conversion: 0 },
+        { conversionAdjusted: 0 },
+        { quantityAdjustment: 0 },
       ]);
-      checkCostItemValues("rightside2", ei, subject, [
-        {rate:0},
-        {rateAdjusted:0},
-        {conversion:0},
-        {conversionAdjusted:0},
-        {quantityAdjustment:0},
+      setCostItemValues(ei, subject, [{ total: 10 }]);
+      checkCostItemValues('rightside4', ei, subject, [
+        { rate: 0 },
+        { rateAdjusted: 0 },
+        { conversion: 0 },
+        { conversionAdjusted: 0 },
+        { quantityAdjustment: 0 },
       ]);
-      setCostItemValues(ei, subject, [
-        {unitCostAdjusted:10},
+      setCostItemValues(ei, subject, [{ totalAdjusted: 10 }]);
+      checkCostItemValues('rightside5', ei, subject, [
+        { rate: 0 },
+        { rateAdjusted: 0 },
+        { conversion: 0 },
+        { conversionAdjusted: 0 },
+        { quantityAdjustment: 0 },
       ]);
-      checkCostItemValues("rightside3", ei, subject, [
-        {rate:0},
-        {rateAdjusted:0},
-        {conversion:0},
-        {conversionAdjusted:0},
-        {quantityAdjustment:0},
-      ]);
-      setCostItemValues(ei, subject, [
-        {total:10},
-      ]);
-      checkCostItemValues("rightside4", ei, subject, [
-        {rate:0},
-        {rateAdjusted:0},
-        {conversion:0},
-        {conversionAdjusted:0},
-        {quantityAdjustment:0},
-      ]);
-      setCostItemValues(ei, subject, [
-        {totalAdjusted:10},
-      ]);
-      checkCostItemValues("rightside5", ei, subject, [
-        {rate:0},
-        {rateAdjusted:0},
-        {conversion:0},
-        {conversionAdjusted:0},
-        {quantityAdjustment:0},
-      ]);
-
 
       // if the material costItem has zero conversion and zero price and zero waste , changes to UnitCost or total should leave them zero
       //  clearEstItemValues(ei);
@@ -756,7 +758,6 @@ describe('CostItem', () => {
       //  checkCostItemValues("mat price to 5", ei, subject, [
       //    {rate:5},
       //  ]);
-
     });
   });
 
@@ -770,57 +771,57 @@ describe('CostItem', () => {
       subject.conversionAdjusted = 2;
 
       let res = CostItem.calculationIsInconsistentOn(subject, undefined, takeoffQuantityAdjusted, false);
-      expect(res).toBe(CostItem.nameof("conversionAdjusted"));
+      expect(res).toBe(CostItem.nameof('conversionAdjusted'));
 
       subject.conversionAdjusted = subject.conversion;
       subject.quantity = 2;
       res = CostItem.calculationIsInconsistentOn(subject, undefined, takeoffQuantityAdjusted, false);
-      expect(res).toBe(CostItem.nameof("quantity"));
+      expect(res).toBe(CostItem.nameof('quantity'));
 
       subject.quantity = subject.conversion;
       subject.quantityAdjusted = 2;
       res = CostItem.calculationIsInconsistentOn(subject, undefined, takeoffQuantityAdjusted, false);
-      expect(res).toBe(CostItem.nameof("quantityAdjusted"));
+      expect(res).toBe(CostItem.nameof('quantityAdjusted'));
 
       subject.quantityAdjusted = subject.conversionAdjusted;
       subject.unitCost = 1;
       subject.unitCostAdjusted = 2;
       res = CostItem.calculationIsInconsistentOn(subject, undefined, takeoffQuantityAdjusted, false);
-      expect(res).toBe(CostItem.nameof("unitCostAdjusted"));
+      expect(res).toBe(CostItem.nameof('unitCostAdjusted'));
 
       subject.total = 2;
       res = CostItem.calculationIsInconsistentOn(subject, undefined, takeoffQuantityAdjusted, false);
-      expect(res).toBe(CostItem.nameof("unitCostAdjusted"));
+      expect(res).toBe(CostItem.nameof('unitCostAdjusted'));
 
       subject.unitCostAdjusted = 1;
       subject.totalAdjusted = 2;
       res = CostItem.calculationIsInconsistentOn(subject, undefined, takeoffQuantityAdjusted, false);
-      expect(res).toBe(CostItem.nameof("unitCostAdjusted"));
+      expect(res).toBe(CostItem.nameof('unitCostAdjusted'));
 
       subject.rate = 1;
       subject.unitCost = 2;
       res = CostItem.calculationIsInconsistentOn(subject, undefined, takeoffQuantityAdjusted, false);
-      expect(res).toBe(CostItem.nameof("unitCost"));
+      expect(res).toBe(CostItem.nameof('unitCost'));
 
       subject.unitCost = 1;
       subject.unitCostAdjusted = 2;
       res = CostItem.calculationIsInconsistentOn(subject, undefined, takeoffQuantityAdjusted, false);
-      expect(res).toBe(CostItem.nameof("unitCostAdjusted"));
+      expect(res).toBe(CostItem.nameof('unitCostAdjusted'));
 
       subject.unitCostAdjusted = 1;
       res = CostItem.calculationIsInconsistentOn(subject, undefined, takeoffQuantityAdjusted, false);
-      expect(res).toBe(CostItem.nameof("total"));
+      expect(res).toBe(CostItem.nameof('total'));
 
       subject.total = 1;
       subject.unitCostAdjusted = 1;
       subject.totalAdjusted = 2;
       res = CostItem.calculationIsInconsistentOn(subject, undefined, takeoffQuantityAdjusted, false);
-      expect(res).toBe(CostItem.nameof("totalAdjusted"));
+      expect(res).toBe(CostItem.nameof('totalAdjusted'));
     });
   });
 
   describe('calculationIsConsistent', () => {
-    it('should return truthy when cost item has a non-zero calculation value',()=>{
+    it('should return truthy when cost item has a non-zero calculation value', () => {
       subject = new CostItem('est-id', 'item-id');
       let isCostItemEmpty = subject.isCostItemEmpty;
       subject.costType = costType;
@@ -850,7 +851,7 @@ describe('CostItem', () => {
 
       subject.quantityAdjusted = undefined;
       subject.rate = 5;
-      subject.costType = new CostType('1','1','costType','101',CostCategory.Labor);
+      subject.costType = new CostType('1', '1', 'costType', '101', CostCategory.Labor);
       const isCostItemPopulated = subject.isCostItemPopulated;
       subject.initializeFromCostType(false, undefined);
       result = subject.calculationIsConsistent(10);
@@ -907,14 +908,26 @@ describe('CostItem', () => {
   });
 
   describe('fieldChangeAllowed', () => {
-    const costTypeLabor = new CostType("", "", "", "");
-    Object.assign(costTypeLabor, mock.find(ct => ct.costCategory === CostCategory.Labor));
-    const costTypeMaterial = new CostType("", "", "", "");
-    Object.assign(costTypeMaterial, mock.find(ct => ct.costCategory === CostCategory.Material));
-    const costTypeOther = new CostType("", "", "", "");
-    Object.assign(costTypeOther, mock.find(ct => ct.costCategory === CostCategory.Other));
-    const costTypeSubcontractor = new CostType("", "", "", "");
-    Object.assign(costTypeSubcontractor, mock.find(ct => ct.costCategory === CostCategory.Subcontractor));
+    const costTypeLabor = new CostType('', '', '', '');
+    Object.assign(
+      costTypeLabor,
+      mock.find((ct) => ct.costCategory === CostCategory.Labor)
+    );
+    const costTypeMaterial = new CostType('', '', '', '');
+    Object.assign(
+      costTypeMaterial,
+      mock.find((ct) => ct.costCategory === CostCategory.Material)
+    );
+    const costTypeOther = new CostType('', '', '', '');
+    Object.assign(
+      costTypeOther,
+      mock.find((ct) => ct.costCategory === CostCategory.Other)
+    );
+    const costTypeSubcontractor = new CostType('', '', '', '');
+    Object.assign(
+      costTypeSubcontractor,
+      mock.find((ct) => ct.costCategory === CostCategory.Subcontractor)
+    );
 
     beforeEach(() => {
       subject = new CostItem('est-id', 'costitem-id');
@@ -927,42 +940,42 @@ describe('CostItem', () => {
       let estimateItem = new EstimateItem('est-id', 'estitem-id');
       subject.estimateItem = estimateItem;
 
-      expect(subject.fieldChangeAllowed("grossTotal", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(subject.fieldChangeAllowed("grossUnitCost", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('grossTotal', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('grossUnitCost', ChangeMethod.CellEdit)).toBeFalsy();
 
       subject.conversion = 0;
-      expect(subject.fieldChangeAllowed("conversionUnit", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('conversionUnit', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("conversion", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("conversionByUnit", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("conversionAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversion', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversionByUnit', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversionAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
 
       subject.conversion = 1;
-      expect(subject.fieldChangeAllowed("conversionUnit", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversionUnit', ChangeMethod.CellEdit)).toBeTruthy();
 
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeTruthy();
       subject.costAdjustment = 100;
       subject.costAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeTruthy();
 
       subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
       subject.quantityAdjustment = 100;
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("quantityAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("quantity", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("total", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("totalAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantityAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantity', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('total', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('totalAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
 
       subject.costAdjustment = 100;
       subject.costAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
       subject.quantityAdjustment = 100;
       subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
     });
 
     it('should allow or deny field changes correctly when costType is Material', () => {
@@ -972,37 +985,37 @@ describe('CostItem', () => {
       let estimateItem = new EstimateItem('est-id', 'estitem-id');
       subject.estimateItem = estimateItem;
 
-      expect(subject.fieldChangeAllowed("grossTotal", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(subject.fieldChangeAllowed("grossUnitCost", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('grossTotal', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('grossUnitCost', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("conversionUnit", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(subject.fieldChangeAllowed("conversion", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("conversionByUnit", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("conversionAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversionUnit', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('conversion', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversionByUnit', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversionAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
 
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeTruthy();
       subject.costAdjustment = 100;
       subject.costAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeTruthy();
 
       subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
       subject.quantityAdjustment = 100;
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("quantityAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("quantity", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("total", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("totalAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantityAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantity', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('total', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('totalAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
 
       subject.costAdjustment = 100;
       subject.costAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
       subject.quantityAdjustment = 100;
       subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
     });
 
     it('should allow or deny field changes correctly when costType is Subcontractor', () => {
@@ -1012,42 +1025,42 @@ describe('CostItem', () => {
       let estimateItem = new EstimateItem('est-id', 'estitem-id');
       subject.estimateItem = estimateItem;
 
-      expect(subject.fieldChangeAllowed("grossTotal", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(subject.fieldChangeAllowed("grossUnitCost", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('grossTotal', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('grossUnitCost', ChangeMethod.CellEdit)).toBeFalsy();
 
       subject.conversion = 0;
-      expect(subject.fieldChangeAllowed("conversionUnit", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('conversionUnit', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("conversion", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("conversionByUnit", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("conversionAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversion', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversionByUnit', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversionAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
 
       subject.conversion = 1;
-      expect(subject.fieldChangeAllowed("conversionUnit", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('conversionUnit', ChangeMethod.CellEdit)).toBeTruthy();
 
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeTruthy();
       subject.costAdjustment = 100;
       subject.costAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeTruthy();
 
       subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
       subject.quantityAdjustment = 100;
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("quantityAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("quantity", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("total", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("totalAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantityAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantity', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('total', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('totalAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
 
       subject.costAdjustment = 100;
       subject.costAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
       subject.quantityAdjustment = 100;
       subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
     });
 
     it('should allow or deny field changes correctly when costType is Other', () => {
@@ -1057,65 +1070,84 @@ describe('CostItem', () => {
       let estimateItem = new EstimateItem('est-id', 'estitem-id');
       subject.estimateItem = estimateItem;
 
-      expect(subject.fieldChangeAllowed("grossTotal", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(subject.fieldChangeAllowed("grossUnitCost", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('grossTotal', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('grossUnitCost', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("conversionUnit", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(subject.fieldChangeAllowed("conversion", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(subject.fieldChangeAllowed("conversionByUnit", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(subject.fieldChangeAllowed("conversionAdjusted", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('conversionUnit', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('conversion', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('conversionByUnit', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('conversionAdjusted', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeTruthy();
       subject.costAdjustment = 100;
       subject.costAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeTruthy();
 
       subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
       subject.quantityAdjustment = 100;
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
-      expect(subject.fieldChangeAllowed("quantityAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("quantity", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("total", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(subject.fieldChangeAllowed("totalAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantityAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('quantity', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('total', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(subject.fieldChangeAllowed('totalAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
 
       subject.costAdjustment = 100;
       subject.costAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("costAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('costAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
 
       subject.quantityAdjustment = 100;
       subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
-      expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(subject.fieldChangeAllowed('quantityAdjustment', ChangeMethod.CellEdit)).toBeFalsy();
     });
 
-
-    it('should directly test static method without a costItem',() => {
+    it('should directly test static method without a costItem', () => {
       let estimateItem = new EstimateItem('est-id', 'estitem-id');
       subject.estimateItem = estimateItem;
 
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "costAdjustment", ChangeMethod.CellEdit)).toBe(true);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "quantityAdjustment", ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, 'costAdjustment', ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, 'quantityAdjustment', ChangeMethod.CellEdit)).toBe(
+        true
+      );
 
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "costAdjustment", ChangeMethod.CellEdit)).toBe(true);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "quantityAdjustment", ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, 'costAdjustment', ChangeMethod.CellEdit)).toBe(
+        true
+      );
+      expect(
+        CostItem.fieldChangeAllowed(undefined, costTypeMaterial, 'quantityAdjustment', ChangeMethod.CellEdit)
+      ).toBe(true);
 
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionUnit", ChangeMethod.CellEdit)).toBe(false);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversion", ChangeMethod.CellEdit)).toBe(true);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionAdjusted", ChangeMethod.CellEdit)).toBe(true);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionByUnit", ChangeMethod.CellEdit)).toBe(true);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionUnit", ChangeMethod.CellEdit)).toBe(false);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversion", ChangeMethod.CellEdit)).toBe(true);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionAdjusted", ChangeMethod.CellEdit)).toBe(true);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionByUnit", ChangeMethod.CellEdit)).toBe(true);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "grossTotal", ChangeMethod.CellEdit)).toBe(false);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "grossUnitCost", ChangeMethod.CellEdit)).toBe(false);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "grossTotal", ChangeMethod.CellEdit)).toBe(false);
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "grossUnitCost", ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, 'conversionUnit', ChangeMethod.CellEdit)).toBe(
+        false
+      );
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, 'conversion', ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, 'conversionAdjusted', ChangeMethod.CellEdit)).toBe(
+        true
+      );
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, 'conversionByUnit', ChangeMethod.CellEdit)).toBe(
+        true
+      );
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, 'conversionUnit', ChangeMethod.CellEdit)).toBe(
+        false
+      );
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, 'conversion', ChangeMethod.CellEdit)).toBe(true);
+      expect(
+        CostItem.fieldChangeAllowed(undefined, costTypeMaterial, 'conversionAdjusted', ChangeMethod.CellEdit)
+      ).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, 'conversionByUnit', ChangeMethod.CellEdit)).toBe(
+        true
+      );
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, 'grossTotal', ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, 'grossUnitCost', ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, 'grossTotal', ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, 'grossUnitCost', ChangeMethod.CellEdit)).toBe(
+        false
+      );
     });
 
-    it('should directly test static method with a costItem',() => {
+    it('should directly test static method with a costItem', () => {
       subject.costType = costTypeLabor;
       subject.costCategory = costTypeLabor.costCategory;
 
@@ -1125,31 +1157,34 @@ describe('CostItem', () => {
       subject.costAdjustment = 101;
       subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
       subject.quantityAdjustment = 101;
-      expect(CostItem.fieldChangeAllowed(subject, costTypeLabor, "costAdjustment", ChangeMethod.CellEdit)).toBe(false);
-      expect(CostItem.fieldChangeAllowed(subject, costTypeLabor, "quantityAdjustment", ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(subject, costTypeLabor, 'costAdjustment', ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(subject, costTypeLabor, 'quantityAdjustment', ChangeMethod.CellEdit)).toBe(
+        false
+      );
     });
   });
 
   describe('recalcFromParentOnFieldChange', () => {
-    it('Recalculate From Parent On Field Change',()=>{ // COVERAGE_ONLY
-      const estimate = new Estimate("est-id");
-      CostItem.initializeCalculationValues(new CostItem(estimate,'id'), 0, undefined);
+    it('Recalculate From Parent On Field Change', () => {
+      // COVERAGE_ONLY
+      const estimate = new Estimate('est-id');
+      CostItem.initializeCalculationValues(new CostItem(estimate, 'id'), 0, undefined);
       subject = new CostItem(estimate, 'item-id');
       subject.costType = costType;
 
       const ei = new EstimateItem(estimate, 'item-id');
       subject.estimateItem = ei;
 
-      subject.recalcFromParentOnFieldChange(ei,'code',ChangeMethod.CellEdit,true);
-      expect(subject.recalcOnFieldChange('code', "", "")).toBeDefined();
+      subject.recalcFromParentOnFieldChange(ei, 'code', ChangeMethod.CellEdit, true);
+      expect(subject.recalcOnFieldChange('code', '', '')).toBeDefined();
     });
   });
 
   describe('initializeCalculationValues', () => {
-    it('should compute totalAdjusted from rate and takeoff quantity when initializeCalculationValues is called', ()=>{
-      const costItem = new CostItem('est-id','id');
+    it('should compute totalAdjusted from rate and takeoff quantity when initializeCalculationValues is called', () => {
+      const costItem = new CostItem('est-id', 'id');
       costItem.rate = 15;
-      costItem.costCategory = "material";
+      costItem.costCategory = 'material';
 
       CostItem.initializeCalculationValues(costItem, CostTypeFlags.ConversionZeroIsOne, 5);
       expect(costItem.totalAdjusted).toEqual(75);
@@ -1163,7 +1198,7 @@ describe('CostItem', () => {
   });
 
   describe('calculateBaseQuantityFromAdjusted', () => {
-    it('should return the same quantity value when no adjustment method is applied',()=>{
+    it('should return the same quantity value when no adjustment method is applied', () => {
       //const templateFieldInfo = new TemplateFieldInfo(new FieldInfo('','',DataType.Boolean),'1','',true);
       subject = new CostItem('est-id', 'item-id');
       subject.costType = costType;
@@ -1174,7 +1209,8 @@ describe('CostItem', () => {
   });
 
   describe('general', () => {
-    it('Coverage conversionXxxInverted', () => { // COVERAGE_ONLY
+    it('Coverage conversionXxxInverted', () => {
+      // COVERAGE_ONLY
       subject = new CostItem('est-id', 'id');
       expect(subject.conversion).toBeUndefined();
       expect(subject.conversionInverted).toBe(0);
@@ -1187,7 +1223,6 @@ describe('CostItem', () => {
       expect(subject.conversion).toBe(0.5);
       subject.conversionInverted = 0;
       expect(subject.conversion).toBe(0);
-
 
       expect(subject.conversionAdjusted).toBeUndefined();
       expect(subject.conversionAdjustedInverted).toBe(0);
@@ -1202,7 +1237,8 @@ describe('CostItem', () => {
       expect(subject.conversionAdjusted).toBe(0);
     });
 
-    it('Coverage conversionXxxUnit', () => { // COVERAGE_ONLY
+    it('Coverage conversionXxxUnit', () => {
+      // COVERAGE_ONLY
       subject = new CostItem('est-id', 'id');
       subject.unitCost = 1;
       expect(subject.flags).toBeUndefined();
@@ -1213,7 +1249,7 @@ describe('CostItem', () => {
       expect(subject.conversionUnit).toBe(ConversionUnitKey.TimePerQty);
 
       subject.conversionByUnit = 1;
-      expect(subject.conversionByUnit).toBe(subject.conversion)
+      expect(subject.conversionByUnit).toBe(subject.conversion);
       subject.conversionAdjustedByUnit = 1;
       expect(subject.conversionAdjustedByUnit).toBe(subject.conversionAdjusted);
 
@@ -1223,16 +1259,17 @@ describe('CostItem', () => {
       expect(subject.conversionUnit).toBe(ConversionUnitKey.QtyPerTime);
 
       subject.conversionByUnit = 1;
-      expect(subject.conversionByUnit).toBe(subject.conversionInverted)
+      expect(subject.conversionByUnit).toBe(subject.conversionInverted);
       subject.conversionAdjustedByUnit = 1;
       expect(subject.conversionAdjustedByUnit).toBe(subject.conversionAdjustedInverted);
 
       expect(subject.conversionUnitText(ConversionUnitKey.TimePerQty, undefined, 'hour', 'unit')).toBeDefined();
     });
 
-    it('Coverage labEq', () => { // COVERAGE_ONLY
-      let estimate = new Estimate('est-id')
-      let costType = new CostType(estimate, "1", "labor", "labor", CostCategory.Labor);
+    it('Coverage labEq', () => {
+      // COVERAGE_ONLY
+      let estimate = new Estimate('est-id');
+      let costType = new CostType(estimate, '1', 'labor', 'labor', CostCategory.Labor);
       costType.costCategory = CostCategory.Labor;
 
       subject = new CostItem(estimate, 'id');
@@ -1240,13 +1277,12 @@ describe('CostItem', () => {
       subject.costCategory = costType.costCategory;
 
       let name = subject.rateTableDatabaseName;
-      expect(name).toBe("");
+      expect(name).toBe('');
       name = subject.nameFromCode;
-      expect(name).toBe("");
+      expect(name).toBe('');
 
-      let result = subject.recalcOnLabEqChange("hello", "");
+      let result = subject.recalcOnLabEqChange('hello', '');
       expect(result).toBe(false);
-
 
       subject.labEqRecalculateRate([], [], [], []);
 
@@ -1255,12 +1291,20 @@ describe('CostItem', () => {
       const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
       const labEqRateTableMembers: LabEqRateTableMemberDto[] = MockLabEqRateTableMemberDto.getMockRateTableMembers();
 
-      const laborDatabases = labEqDatabases.filter(db => db.type == LabEqType.Labor);
-      const laborRateTables = labEqRateTables.filter(rt => laborDatabases.find(db => db.id === rt.databaseId));
-      const equipmentDatabases = labEqDatabases.filter(db => db.type == LabEqType.Equipment);
-      const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabases.find(db => db.id === rt.databaseId));
+      const laborDatabases = labEqDatabases.filter((db) => db.type == LabEqType.Labor);
+      const laborRateTables = labEqRateTables.filter((rt) => laborDatabases.find((db) => db.id === rt.databaseId));
+      const equipmentDatabases = labEqDatabases.filter((db) => db.type == LabEqType.Equipment);
+      const equipmentRateTables = labEqRateTables.filter((rt) =>
+        equipmentDatabases.find((db) => db.id === rt.databaseId)
+      );
 
-      subject.recalcOnLabEqChangeFromLabEqData("code", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      subject.recalcOnLabEqChangeFromLabEqData(
+        'code',
+        estimate.labEqDatabases,
+        estimate.labEqCrews,
+        estimate.labEqLaborRateTables,
+        estimate.labEqRateTableMembers
+      );
 
       estimate.labEqCrews.load(labEqCrews);
       estimate.labEqDatabases.load(labEqDatabases);
@@ -1271,59 +1315,98 @@ describe('CostItem', () => {
       let done: boolean;
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("code", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData(
+        'code',
+        estimate.labEqDatabases,
+        estimate.labEqCrews,
+        estimate.labEqLaborRateTables,
+        estimate.labEqRateTableMembers
+      );
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData(
+        'rateTableDatabaseName',
+        estimate.labEqDatabases,
+        estimate.labEqCrews,
+        estimate.labEqLaborRateTables,
+        estimate.labEqRateTableMembers
+      );
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData(
+        'rateTableName',
+        estimate.labEqDatabases,
+        estimate.labEqCrews,
+        estimate.labEqLaborRateTables,
+        estimate.labEqRateTableMembers
+      );
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
-
-      subject.rateTableDatabaseId = "db1";
-      subject.rateTableName = "Seattle";
-      subject.rateTableColumnName = "Base Rates";
-      subject.code = "CARP";
+      subject.rateTableDatabaseId = 'db1';
+      subject.rateTableName = 'Seattle';
+      subject.rateTableColumnName = 'Base Rates';
+      subject.code = 'CARP';
 
       name = subject.rateTableDatabaseName;
       expect(name).toBeTruthy();
       name = subject.nameFromCode;
       expect(name).toBeTruthy();
 
-      subject.rateTableDatabaseName = laborDatabases.find(db => db.id == "db2").name;
-      expect(subject.rateTableDatabaseId).toBe("db2");
+      subject.rateTableDatabaseName = laborDatabases.find((db) => db.id == 'db2').name;
+      expect(subject.rateTableDatabaseId).toBe('db2');
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("code", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData(
+        'code',
+        estimate.labEqDatabases,
+        estimate.labEqCrews,
+        estimate.labEqLaborRateTables,
+        estimate.labEqRateTableMembers
+      );
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData(
+        'rateTableDatabaseName',
+        estimate.labEqDatabases,
+        estimate.labEqCrews,
+        estimate.labEqLaborRateTables,
+        estimate.labEqRateTableMembers
+      );
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData(
+        'rateTableName',
+        estimate.labEqDatabases,
+        estimate.labEqCrews,
+        estimate.labEqLaborRateTables,
+        estimate.labEqRateTableMembers
+      );
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
-
 
       costType.costCategory = CostCategory.Equipment;
       subject.rateTableDatabaseName = undefined;
       expect(subject.rateTableDatabaseId).toBeFalsy();
-
     });
 
-    it('Coverage stuff', () => { // COVERAGE_ONLY
+    it('Coverage stuff', () => {
+      // COVERAGE_ONLY
 
-      expect(CostItem.defaultCostCategoryFlags(CostCategory.Material)).toBe(CostTypeFlags.HasUnit | CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable);
+      expect(CostItem.defaultCostCategoryFlags(CostCategory.Material)).toBe(
+        CostTypeFlags.HasUnit |
+          CostTypeFlags.ConversionZeroIsOne |
+          CostTypeFlags.ConversionDoNotRecalc |
+          CostTypeFlags.QuantityIsNotTotalizable
+      );
       expect(CostItem.defaultCostCategoryFlags(CostCategory.Labor)).toBe(CostTypeFlags.HasRate);
       expect(CostItem.defaultCostCategoryFlags(CostCategory.Equipment)).toBe(CostTypeFlags.HasRate);
       expect(CostItem.defaultCostCategoryFlags(CostCategory.Subcontractor)).toBe(0);
@@ -1343,11 +1426,8 @@ describe('CostItem', () => {
       calc = CostItem.calculateAdjustment(100, 10, AdjustmentMethod.MarginPercent);
       expect(calc).toBe(0);
 
-      subject = new CostItem("1", 'id');
-      expect(subject.typeDisplayName).toBe("Cost Item");
-
+      subject = new CostItem('1', 'id');
+      expect(subject.typeDisplayName).toBe('Cost Item');
     });
   });
-
-
 });

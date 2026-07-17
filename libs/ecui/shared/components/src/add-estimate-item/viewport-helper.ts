@@ -1,8 +1,7 @@
 export class ViewPortHelper {
   private scrollPollIntervalId: ReturnType<typeof setInterval> | undefined;
 
-  constructor(public viewPort: { scrollToIndex: (index: number, type: string) => void }) {
-  }
+  constructor(public viewPort: { scrollToIndex: (index: number, type: string) => void }) {}
 
   scrollToIndex(index: number) {
     const intervalMilli = 500;
@@ -12,10 +11,9 @@ export class ViewPortHelper {
     this.scrollPollIntervalId = setInterval(() => {
       if (this.viewPort || count <= 0) {
         this.clearScrollPollInterval();
-        if (this.viewPort)
-          this.viewPort.scrollToIndex(index ? index-1 : index, "smooth");
-        }
-        --count;
+        if (this.viewPort) this.viewPort.scrollToIndex(index ? index - 1 : index, 'smooth');
+      }
+      --count;
     }, intervalMilli);
   }
 

@@ -19,29 +19,33 @@ describe('GroupSortRowComponent', () => {
   let component: GroupSortRowComponent;
   let fixture: ComponentFixture<GroupSortRowComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: '' } } });
       },
-      saveUserSettings: () => {}
+      saveUserSettings: () => {},
     };
 
     await TestBed.configureTestingModule({
-      imports: [GroupSortRowComponent, RouterTestingModule, UiCommonModule, StoreModule.forRoot({}),
+      imports: [
+        GroupSortRowComponent,
+        RouterTestingModule,
+        UiCommonModule,
+        StoreModule.forRoot({}),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
         { provide: Store },
         { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -62,13 +66,15 @@ describe('GroupSortRowComponent', () => {
   });
 
   describe('component creation', () => {
-    it.skip('should create', () => { // COVERAGE_ONLY
+    it.skip('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
   describe('general', () => {
-    it.skip('should not allow undefined values', () => { // COVERAGE_ONLY
+    it.skip('should not allow undefined values', () => {
+      // COVERAGE_ONLY
       component.setDivSortGroupRow = undefined;
       component.setAllEditingViewSortInfo = undefined;
       component.setEditingViewSortInfo = undefined;
@@ -104,10 +110,13 @@ describe('GroupSortRowComponent', () => {
   describe('onFieldSelection', () => {
     it('should set isCreateSave, isRowSelected and emit update when selecting field for new row', () => {
       const emitSpy = jest.spyOn(component.onEditingViewSortInfoUpdate, 'emit');
-      const member = [{ fieldDisplayName: 'field', fieldName: 'field' }, { fieldDisplayName: 'name', fieldName: 'name' }];
+      const member = [
+        { fieldDisplayName: 'field', fieldName: 'field' },
+        { fieldDisplayName: 'name', fieldName: 'name' },
+      ];
       component.fieldInfoDisplayCategories = [
         { categoryName: 'field', iconName: 'icon', members: member },
-        { categoryName: 'head', iconName: 'icon', members: member }
+        { categoryName: 'head', iconName: 'icon', members: member },
       ];
 
       component.editingViewSortInfo = new EditingViewSortInfo();
@@ -193,7 +202,7 @@ describe('GroupSortRowComponent', () => {
       const event = {
         key: KeyboardEventKey.Space,
         stopPropagation: jest.fn(),
-        preventDefault: jest.fn()
+        preventDefault: jest.fn(),
       } as unknown as KeyboardEvent;
       component.onExpandorCollapseRowInfoKeypress(event);
       expect(event.stopPropagation).toHaveBeenCalled();
@@ -204,7 +213,7 @@ describe('GroupSortRowComponent', () => {
       const event = {
         key: KeyboardEventKey.ArrowUp,
         stopPropagation: jest.fn(),
-        preventDefault: jest.fn()
+        preventDefault: jest.fn(),
       } as unknown as KeyboardEvent;
       component.onExpandorCollapseRowInfoKeypress(event);
       expect(event.stopPropagation).not.toHaveBeenCalled();
@@ -236,7 +245,7 @@ describe('GroupSortRowComponent', () => {
 
   describe('onChangeSeparatorCount', () => {
     it('should emit onEditingViewSortInfoUpdate with editingViewSortInfo when separator count changes', () => {
-      const spy = jest.spyOn(component.onEditingViewSortInfoUpdate,'emit');
+      const spy = jest.spyOn(component.onEditingViewSortInfoUpdate, 'emit');
       component.editingViewSortInfo.viewSortInfo = new ViewSortInfo('1', 'field', 'field', DataType.Number);
       component.editingViewSortInfo.separatorCount = 3;
       component.onChangeSeparatorCount();

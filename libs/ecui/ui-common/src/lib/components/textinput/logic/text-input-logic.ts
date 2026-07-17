@@ -1,8 +1,7 @@
 //TODO: import should be start with '@hcworkspace/ecui/'
-import { FormatParse } from "@hcworkspace/ecui/utils-common";
+import { FormatParse } from '@hcworkspace/ecui/utils-common';
 import { BaseInputLogic } from './base-input-logic';
-import { AlignText } from "@hcworkspace/ecui/utils-common-model";
-
+import { AlignText } from '@hcworkspace/ecui/utils-common-model';
 
 export enum TextInputLogicMode {
   Text = 0,
@@ -10,7 +9,7 @@ export enum TextInputLogicMode {
   FloatingPoint = 2,
   IntegerOrUndefined = 3, // Support the idea of a numeric edit control that can hold
   FloatingPointOrUndefined = 4, // zero or blank, and blank means "no numeric value specified"
-  EmailAddress = 5
+  EmailAddress = 5,
 }
 
 export enum TextInputErrorCodes {
@@ -20,7 +19,7 @@ export enum TextInputErrorCodes {
   FieldMustBeMoreChars = 'fieldMustBeMoreChars',
   FieldMustBeFewerChars = 'fieldMustBeFewerChars',
   FieldMustBeCtrlCharFree = 'fieldMustBeCtrlCharFree',
-  FieldIsRequired = 'fieldIsRequired'
+  FieldIsRequired = 'fieldIsRequired',
 }
 
 export class TextInputLogic extends BaseInputLogic {
@@ -31,7 +30,8 @@ export class TextInputLogic extends BaseInputLogic {
     public errorStateChanged?: (inErrorState: boolean) => void
   ) {
     super();
-    this.textAlign = logicMode === TextInputLogicMode.Text || logicMode === TextInputLogicMode.EmailAddress ? "left" : "right";
+    this.textAlign =
+      logicMode === TextInputLogicMode.Text || logicMode === TextInputLogicMode.EmailAddress ? 'left' : 'right';
     this.logicMode = logicMode;
     this._numberValue = 0;
     this._floatingPointFormat = floatingPointFormat;
@@ -42,7 +42,7 @@ export class TextInputLogic extends BaseInputLogic {
     } else {
       this._numberFormatterParser = {
         formatNumber: (valueNumber: number, format: string) => FormatParse.getFormattedNumberText(valueNumber, format),
-        parseNumber: (valueText: string, format: string) => FormatParse.parseFloatFromFormat(valueText, 'V12')
+        parseNumber: (valueText: string, format: string) => FormatParse.parseFloatFromFormat(valueText, 'V12'),
       };
     }
   }
@@ -138,7 +138,7 @@ export class TextInputLogic extends BaseInputLogic {
 
   // this is the ngModel binding, which handles parseNumberValues differently from set/get value()
   get ngModelValue() {
-    return this.isPendingNumber ? "---" : this._value;
+    return this.isPendingNumber ? '---' : this._value;
   }
   set ngModelValue(val: string) {
     if (val !== this._value) {
@@ -194,7 +194,9 @@ export class TextInputLogic extends BaseInputLogic {
       return this.value != undefined && this.value.trim().length > 0;
     }
 
-    const undefinedAllowed = this.logicMode === TextInputLogicMode.FloatingPointOrUndefined || this.logicMode === TextInputLogicMode.IntegerOrUndefined;
+    const undefinedAllowed =
+      this.logicMode === TextInputLogicMode.FloatingPointOrUndefined ||
+      this.logicMode === TextInputLogicMode.IntegerOrUndefined;
 
     return undefinedAllowed ? true : this.value != undefined;
   }
@@ -233,7 +235,7 @@ export class TextInputLogic extends BaseInputLogic {
         this._numberValue = result;
       }
     } else if (this.logicMode === TextInputLogicMode.EmailAddress) {
-      isValid = ! this._value || TextInputValidator.validateEmailAddress(this._value);
+      isValid = !this._value || TextInputValidator.validateEmailAddress(this._value);
     }
 
     if (this.hasError) {
@@ -246,7 +248,10 @@ export class TextInputLogic extends BaseInputLogic {
         this.errorStateChanged(false);
       }
     } else {
-      this.errorCode = this.logicMode === TextInputLogicMode.EmailAddress ? TextInputErrorCodes.FieldMustBeEmailAddress : TextInputErrorCodes.FieldMustBeNumeric;
+      this.errorCode =
+        this.logicMode === TextInputLogicMode.EmailAddress
+          ? TextInputErrorCodes.FieldMustBeEmailAddress
+          : TextInputErrorCodes.FieldMustBeNumeric;
       if (this.errorStateChanged) {
         this.errorStateChanged(true);
       }
@@ -285,18 +290,22 @@ export class TextInputLogic extends BaseInputLogic {
     }
   }
 
-  public checkNumberRangeError(numberValue: number, minimumValue: number | undefined, maximumValue: number | undefined): string {
+  public checkNumberRangeError(
+    numberValue: number,
+    minimumValue: number | undefined,
+    maximumValue: number | undefined
+  ): string {
     const hasMinimum = minimumValue != undefined;
     const hasMaximum = maximumValue != undefined;
 
-    let minMaxErrorCode = "";
+    let minMaxErrorCode = '';
 
     if (hasMinimum && hasMaximum) {
-      minMaxErrorCode = numberValue < minimumValue || numberValue > maximumValue ? "fieldMustBeNumericInRange" : "";
-    } else if (hasMinimum && ! hasMaximum) {
-      minMaxErrorCode = numberValue < minimumValue ? "fieldMustBeNumericGreaterThan" : "";
-    } else if ( ! hasMinimum && hasMaximum) {
-      minMaxErrorCode = numberValue > maximumValue ? "fieldMustBeNumericLessThan" : "";
+      minMaxErrorCode = numberValue < minimumValue || numberValue > maximumValue ? 'fieldMustBeNumericInRange' : '';
+    } else if (hasMinimum && !hasMaximum) {
+      minMaxErrorCode = numberValue < minimumValue ? 'fieldMustBeNumericGreaterThan' : '';
+    } else if (!hasMinimum && hasMaximum) {
+      minMaxErrorCode = numberValue > maximumValue ? 'fieldMustBeNumericLessThan' : '';
     }
 
     return minMaxErrorCode;
@@ -305,8 +314,11 @@ export class TextInputLogic extends BaseInputLogic {
   // if we are handling a number, parse the text and store the number.  Show error if the text is not a number.
   parseNumberValues(value: string, dontSetErrorOnThisChange: boolean = false) {
     const previousErrorCode = this.errorCode;
-    const numberMode = this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.FloatingPoint;
-    const numberOrUnassignedMode = this.logicMode === TextInputLogicMode.IntegerOrUndefined || this.logicMode === TextInputLogicMode.FloatingPointOrUndefined;
+    const numberMode =
+      this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.FloatingPoint;
+    const numberOrUnassignedMode =
+      this.logicMode === TextInputLogicMode.IntegerOrUndefined ||
+      this.logicMode === TextInputLogicMode.FloatingPointOrUndefined;
 
     if (numberMode || numberOrUnassignedMode) {
       let result = numberOrUnassignedMode ? undefined : 0;
@@ -341,10 +353,17 @@ export class TextInputLogic extends BaseInputLogic {
   }
 
   validateNumberRange(value: number) {
-    if ((this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.IntegerOrUndefined) && value != Math.trunc(value)) {
+    if (
+      (this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.IntegerOrUndefined) &&
+      value != Math.trunc(value)
+    ) {
       this.errorCode = TextInputErrorCodes.FieldMustBeInteger;
     } else {
-      const minMaxErrorCode = this.checkNumberRangeError(this._numberValue, this.numberMinimumValue, this.numberMaximumValue);
+      const minMaxErrorCode = this.checkNumberRangeError(
+        this._numberValue,
+        this.numberMinimumValue,
+        this.numberMaximumValue
+      );
       if (minMaxErrorCode) {
         this.errorCode = minMaxErrorCode;
         this.errorArgs = { minimumValue: this.numberMinimumValue, maximumValue: this.numberMaximumValue };
@@ -408,11 +427,10 @@ export class TextInputValidator {
 
   static validateEmailAddress(address: string): boolean {
     var input = document.createElement('input');
-    input.type = "email";
+    input.type = 'email';
     input.value = address;
 
     const isValidEmailAddress = input.checkValidity();
     return isValidEmailAddress;
   }
-
 }

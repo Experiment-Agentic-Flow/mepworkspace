@@ -7,5 +7,3 @@ export class UserDto {
   //dateAdded?: Date;
   //lastLoginTimeStamp?: Date;
 }
-
-
