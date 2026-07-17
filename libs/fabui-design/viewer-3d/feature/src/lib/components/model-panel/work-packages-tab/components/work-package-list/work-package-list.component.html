@@ -49,9 +49,7 @@
           [assemblyFormWorkPackages]="assemblyFormWorkPackages()"
           [assemblyFormLoading]="assemblyFormLoading()"
           [assemblyFormEditingAssembly]="assemblyFormEditingAssembly()"
-          [disabled]="
-            disabled() || (assemblyFormLocksSiblingRows() && expandedWpId() !== wp.id)
-          "
+          [disabled]="disabled() || (assemblyFormLocksSiblingRows() && expandedWpId() !== wp.id)"
           [allowFabricationCreate]="allowFabricationCreate()"
           (itemClicked)="workPackageClicked.emit($event)"
           (openInFocusRequested)="openInFocusRequested.emit($event)"

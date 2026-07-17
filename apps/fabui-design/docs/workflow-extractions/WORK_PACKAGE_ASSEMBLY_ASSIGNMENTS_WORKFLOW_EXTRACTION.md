@@ -6,9 +6,9 @@
 **Source:** Requirements recording by Ian Struthers, 2026-04-16 11:27 BST
 **Recording:** `Work Package Assembly Assignments demo.mp4` (~15 min)
 **Supporting notes:** `Work Package Assembly Assignments demo.docx` (Gemini meeting summary + transcript)
-**Proposed Jira Epic:** Work Package ↔ Assembly assignment *(child of [FAB-114](https://jira.trimble.tools/browse/FAB-114) "Work package creation in isolation")*
+**Proposed Jira Epic:** Work Package ↔ Assembly assignment _(child of [FAB-114](https://jira.trimble.tools/browse/FAB-114) "Work package creation in isolation")_
 
-> **Scope note:** Work Package *creation* (name, dates, tags, status, workshop) is already covered by [`WORK_PACKAGE_CREATION_WORKFLOW_EXTRACTION.md`](WORK_PACKAGE_CREATION_WORKFLOW_EXTRACTION.md) / FAB-116. Assembly *creation* (prefix + number, selection mechanics, batch mode, Revit sync) is covered by [`ASSEMBLY_CREATION_AND_MANAGEMENT_WORKFLOW_EXTRACTION.md`](ASSEMBLY_CREATION_AND_MANAGEMENT_WORKFLOW_EXTRACTION.md) / FAB-112. **This extraction focuses only on the linkage between Work Packages and the Assemblies / loose parts that make up their fabrication scope.**
+> **Scope note:** Work Package _creation_ (name, dates, tags, status, workshop) is already covered by [`WORK_PACKAGE_CREATION_WORKFLOW_EXTRACTION.md`](WORK_PACKAGE_CREATION_WORKFLOW_EXTRACTION.md) / FAB-116. Assembly _creation_ (prefix + number, selection mechanics, batch mode, Revit sync) is covered by [`ASSEMBLY_CREATION_AND_MANAGEMENT_WORKFLOW_EXTRACTION.md`](ASSEMBLY_CREATION_AND_MANAGEMENT_WORKFLOW_EXTRACTION.md) / FAB-112. **This extraction focuses only on the linkage between Work Packages and the Assemblies / loose parts that make up their fabrication scope.**
 
 ---
 
@@ -28,16 +28,16 @@
 
 Timestamps (approximate) from `Work Package Assembly Assignments demo.mp4`. Each range maps to the workflow categories it informs.
 
-| Timestamp range | Speaker moment | Categories informed |
-| --- | --- | --- |
-| 00:00 – 01:50 | Intro: goal is "how do we associate items to an existing Work Package, or concurrently create both". | Overview |
-| 01:50 – 04:31 | Edits empty placeholder WP "Storm L4001", enters Edit mode, uses selection-mode toggles (area + individual), saves ⇒ 8 assemblies + 35 loose parts become blue. | 1 |
-| 04:31 – 07:11 | Creates brand-new WP "Storm L4002", selects 9 assemblies + loose parts while the create form is open, clicks "Create" — viewer shows both the WP and its members coloured. | 2 |
-| 07:11 – 09:37 | Before assemblies are defined, pre-assigns 136 loose parts of an area to a brand-new WP "Storm L4003". | 3 |
-| 09:37 – 11:01 | Opens Assemblies tab with L4003 pool of loose parts: WP dropdown is pre-populated with Storm L4003, creates assembly, rinse and repeat (auto-inherit + Create & Continue). | 4 |
-| 11:01 – 12:13 | In an area with no pre-assigned WP, user creates an assembly and manually picks a WP from the WP dropdown. | 5 |
-| 12:13 – 13:40 | Review of visualization modes (colorize by Work Package); blue vs coloured loose parts; WP panel counts. | 6 |
-| 13:40 – end | "Future piece of work": during BOM/model ingestion, auto-assign all elements of a model to a placeholder WP so nothing is missed. | 7 (out of scope) |
+| Timestamp range | Speaker moment                                                                                                                                                             | Categories informed |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| 00:00 – 01:50   | Intro: goal is "how do we associate items to an existing Work Package, or concurrently create both".                                                                       | Overview            |
+| 01:50 – 04:31   | Edits empty placeholder WP "Storm L4001", enters Edit mode, uses selection-mode toggles (area + individual), saves ⇒ 8 assemblies + 35 loose parts become blue.            | 1                   |
+| 04:31 – 07:11   | Creates brand-new WP "Storm L4002", selects 9 assemblies + loose parts while the create form is open, clicks "Create" — viewer shows both the WP and its members coloured. | 2                   |
+| 07:11 – 09:37   | Before assemblies are defined, pre-assigns 136 loose parts of an area to a brand-new WP "Storm L4003".                                                                     | 3                   |
+| 09:37 – 11:01   | Opens Assemblies tab with L4003 pool of loose parts: WP dropdown is pre-populated with Storm L4003, creates assembly, rinse and repeat (auto-inherit + Create & Continue). | 4                   |
+| 11:01 – 12:13   | In an area with no pre-assigned WP, user creates an assembly and manually picks a WP from the WP dropdown.                                                                 | 5                   |
+| 12:13 – 13:40   | Review of visualization modes (colorize by Work Package); blue vs coloured loose parts; WP panel counts.                                                                   | 6                   |
+| 13:40 – end     | "Future piece of work": during BOM/model ingestion, auto-assign all elements of a model to a placeholder WP so nothing is missed.                                          | 7 (out of scope)    |
 
 ---
 
@@ -471,16 +471,16 @@ AND the Site Superintendent / VDC Coordinator can later split the placeholder in
 
 ## Summary
 
-| # | Workflow | Scenarios |
-| --- | --- | --- |
-| 1 | Add Assemblies & Loose Parts to an Existing Work Package (Edit mode) | 6 |
-| 2 | Create a Work Package with Concurrent Assembly / Loose-Part Selection | 5 |
-| 3 | Pre-assign Loose Parts to a New Work Package by Area | 4 |
-| 4 | Auto-Inherit Parent Work Package when Creating Assemblies from Pre-Assigned Loose Parts | 5 |
-| 5 | Manually Assign Work Package during Assembly Creation | 4 |
-| 6 | Visualize Work Package Membership in the 3D Viewer | 3 |
-| 7 | BOM-Ingestion Auto-Assign *(out of scope, placeholder)* | 1 |
-| **Total** |  | **28 scenarios** (27 active + 1 out of scope) |
+| #         | Workflow                                                                                | Scenarios                                     |
+| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 1         | Add Assemblies & Loose Parts to an Existing Work Package (Edit mode)                    | 6                                             |
+| 2         | Create a Work Package with Concurrent Assembly / Loose-Part Selection                   | 5                                             |
+| 3         | Pre-assign Loose Parts to a New Work Package by Area                                    | 4                                             |
+| 4         | Auto-Inherit Parent Work Package when Creating Assemblies from Pre-Assigned Loose Parts | 5                                             |
+| 5         | Manually Assign Work Package during Assembly Creation                                   | 4                                             |
+| 6         | Visualize Work Package Membership in the 3D Viewer                                      | 3                                             |
+| 7         | BOM-Ingestion Auto-Assign _(out of scope, placeholder)_                                 | 1                                             |
+| **Total** |                                                                                         | **28 scenarios** (27 active + 1 out of scope) |
 
 ---
 
@@ -518,19 +518,19 @@ flowchart TD
 
 ## Scenario Coverage
 
-| State Category | Covered | Missing | Notes |
-|---|---|---|---|
-| Happy path | Yes | – | All six active workflows cover their primary success path. |
-| Loading states | Partial | Creation spinner, dropdown hydration | Inherited from existing WP / Assembly flows; worth referencing in AC but not re-specified here. |
-| Empty states | Yes | – | WF1.1 covers the "placeholder WP with 0 assemblies" empty state; WF5 covers "project has no WPs yet" implicitly via the dropdown-hidden guard. |
-| Error states | Partial | Failure of assign action after WP create | Recording does not show error flows; flagged for AC to require a failure toast and rollback. |
-| Validation | Yes | – | WF4.4 captures the multi-WP-selection ambiguity; WF2.3 relies on existing WP name validation. |
-| Permissions/auth | N/A | – | Out of scope for this extraction (covered by project-level auth, not WP↔Assembly linkage). |
-| Offline/degraded | N/A | – | Mock / local-state app; live offline behaviour belongs to ingestion/sync work (WF7). |
-| Mobile behaviour | Partial | – | 3D Viewer + panel layout is desktop-first; no mobile-specific scenario in recording. |
-| Dark mode | N/A | – | Handled by Modus design system. |
-| Accessibility | Partial | Keyboard-only alternatives to area select | Recording does not show keyboard flow; flagged as an AC gap. |
-| Edge cases | Partial | 0-selection create, huge selection (>10k parts) | Area-select of 136 parts covered; large-model stress testing not demoed. |
+| State Category   | Covered | Missing                                         | Notes                                                                                                                                          |
+| ---------------- | ------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Happy path       | Yes     | –                                               | All six active workflows cover their primary success path.                                                                                     |
+| Loading states   | Partial | Creation spinner, dropdown hydration            | Inherited from existing WP / Assembly flows; worth referencing in AC but not re-specified here.                                                |
+| Empty states     | Yes     | –                                               | WF1.1 covers the "placeholder WP with 0 assemblies" empty state; WF5 covers "project has no WPs yet" implicitly via the dropdown-hidden guard. |
+| Error states     | Partial | Failure of assign action after WP create        | Recording does not show error flows; flagged for AC to require a failure toast and rollback.                                                   |
+| Validation       | Yes     | –                                               | WF4.4 captures the multi-WP-selection ambiguity; WF2.3 relies on existing WP name validation.                                                  |
+| Permissions/auth | N/A     | –                                               | Out of scope for this extraction (covered by project-level auth, not WP↔Assembly linkage).                                                     |
+| Offline/degraded | N/A     | –                                               | Mock / local-state app; live offline behaviour belongs to ingestion/sync work (WF7).                                                           |
+| Mobile behaviour | Partial | –                                               | 3D Viewer + panel layout is desktop-first; no mobile-specific scenario in recording.                                                           |
+| Dark mode        | N/A     | –                                               | Handled by Modus design system.                                                                                                                |
+| Accessibility    | Partial | Keyboard-only alternatives to area select       | Recording does not show keyboard flow; flagged as an AC gap.                                                                                   |
+| Edge cases       | Partial | 0-selection create, huge selection (>10k parts) | Area-select of 136 parts covered; large-model stress testing not demoed.                                                                       |
 
 **Coverage Score:** 6.5 / 11 categories substantively covered (remainder either N/A or flagged for AC refinement).
 
@@ -538,40 +538,40 @@ flowchart TD
 
 ## Data Model Reference
 
-This extraction introduces no new entities — it relies on linkage fields already present on existing models. Below lists the fields *touched* by the workflows and any gaps.
+This extraction introduces no new entities — it relies on linkage fields already present on existing models. Below lists the fields _touched_ by the workflows and any gaps.
 
 ### `WorkPackage` (see `libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts`)
 
-| Field | Type | Used in | Description |
-| --- | --- | --- | --- |
-| `id` | string | all | Identifier referenced as `workPackageId` on assemblies and loose-part buckets. |
-| `name` | string | all | Display name in the WP dropdown on the Assembly form. |
-| `assemblyCount` | number | WF1, WF2, WF6 | Count shown on WP card; increments when assemblies are assigned, decrements on removal. |
-| `totalItems` / `completedItems` | number | WF3, WF6 | Roll-up counts that include loose parts; must update when loose parts are added/removed. |
-| `status` | `WorkPackageStatus` | WF1, WF2 | Not mutated by these workflows but displayed in form. |
+| Field                           | Type                | Used in       | Description                                                                              |
+| ------------------------------- | ------------------- | ------------- | ---------------------------------------------------------------------------------------- |
+| `id`                            | string              | all           | Identifier referenced as `workPackageId` on assemblies and loose-part buckets.           |
+| `name`                          | string              | all           | Display name in the WP dropdown on the Assembly form.                                    |
+| `assemblyCount`                 | number              | WF1, WF2, WF6 | Count shown on WP card; increments when assemblies are assigned, decrements on removal.  |
+| `totalItems` / `completedItems` | number              | WF3, WF6      | Roll-up counts that include loose parts; must update when loose parts are added/removed. |
+| `status`                        | `WorkPackageStatus` | WF1, WF2      | Not mutated by these workflows but displayed in form.                                    |
 
 **Gap flagged:** the `WorkPackage` model does not currently expose explicit `assemblyIds` / `looseElementIds` collections — they are resolved by querying `Assembly[]` and loose-part state. If a Work Package detail endpoint is defined later, these should be first-class ids.
 
 ### `IFabItem` / `AssemblyCreateRequest` (see `libs/fabui-design/shared/data-access/src/lib/models/assembly.model.ts`)
 
-| Field | Type | Used in | Description |
-| --- | --- | --- | --- |
-| `IFabItem.workPackageId` | string (optional) | WF1, WF2, WF4, WF5, WF6 | Back-reference from an Assembly or loose-part bucket to its parent WP. |
-| `AssemblyCreateRequest.workPackageId` | string (optional) | WF4, WF5 | Set by the Assembly form when the user (or the auto-inherit effect) selects a WP. |
-| `AssemblyUpdateRequest.workPackageId` | string (optional) | WF1 (via `assignAssemblyToWorkPackage`) | Allows an Assembly to be moved between WPs. |
-| `IFabItem.itemIds` | string[] | WF1.4, WF3 | Element ids that compose an Assembly or loose-part bucket. |
-| `IFabItem.fabItemType = 'loose'` | literal | WF1.4, WF3, WF4 | Marks loose-part containers inside a WP. |
+| Field                                 | Type              | Used in                                 | Description                                                                       |
+| ------------------------------------- | ----------------- | --------------------------------------- | --------------------------------------------------------------------------------- |
+| `IFabItem.workPackageId`              | string (optional) | WF1, WF2, WF4, WF5, WF6                 | Back-reference from an Assembly or loose-part bucket to its parent WP.            |
+| `AssemblyCreateRequest.workPackageId` | string (optional) | WF4, WF5                                | Set by the Assembly form when the user (or the auto-inherit effect) selects a WP. |
+| `AssemblyUpdateRequest.workPackageId` | string (optional) | WF1 (via `assignAssemblyToWorkPackage`) | Allows an Assembly to be moved between WPs.                                       |
+| `IFabItem.itemIds`                    | string[]          | WF1.4, WF3                              | Element ids that compose an Assembly or loose-part bucket.                        |
+| `IFabItem.fabItemType = 'loose'`      | literal           | WF1.4, WF3, WF4                         | Marks loose-part containers inside a WP.                                          |
 
 ### Auxiliary data surfaces
 
-| Surface | Type | Used in |
-| --- | --- | --- |
-| `loosePartToWorkPackageMap$` (from `AssemblyFacade`) | `Record<elementId, workPackageId>` | WF4.1–4.5 (auto-inherit logic) |
-| `AssemblyFacade.assignAssemblyToWorkPackage` | action | WF1.5, WF4.2 |
-| `AssemblyFacade.addLoosePartsToWorkPackage` | action | WF1.5, WF2.3, WF3.3 |
-| `AssemblyFacade.removeLoosePartsFromWorkPackage` | action | WF4.2 (when loose parts become an assembly) |
-| `ViewerStateMachineService.enterWorkPackageCreation()` | state transition | WF1.1, WF2.1, WF3.1 |
-| `ViewerStateMachineService.applyVisualRules()` | visual driver | WF6 |
+| Surface                                                | Type                               | Used in                                     |
+| ------------------------------------------------------ | ---------------------------------- | ------------------------------------------- |
+| `loosePartToWorkPackageMap$` (from `AssemblyFacade`)   | `Record<elementId, workPackageId>` | WF4.1–4.5 (auto-inherit logic)              |
+| `AssemblyFacade.assignAssemblyToWorkPackage`           | action                             | WF1.5, WF4.2                                |
+| `AssemblyFacade.addLoosePartsToWorkPackage`            | action                             | WF1.5, WF2.3, WF3.3                         |
+| `AssemblyFacade.removeLoosePartsFromWorkPackage`       | action                             | WF4.2 (when loose parts become an assembly) |
+| `ViewerStateMachineService.enterWorkPackageCreation()` | state transition                   | WF1.1, WF2.1, WF3.1                         |
+| `ViewerStateMachineService.applyVisualRules()`         | visual driver                      | WF6                                         |
 
 ### `WorkPackageCreateRequest` enhancement (gap)
 

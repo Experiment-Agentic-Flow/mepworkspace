@@ -312,7 +312,6 @@ See the Projects page implementation:
 ### How It Works
 
 1. **Desktop Experience (>768px)**
-
    - User sees: "Projects" title + subtitle + "New Project" button (with icon + text)
    - Button positioned at top-right
    - Full readability and context

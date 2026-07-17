@@ -129,7 +129,9 @@ describe('WorkPackageListPageComponent', () => {
     const criteria = subject.searchCriteria();
     expect(criteria).toBeDefined();
     expect(criteria?.keyword?.value).toBe('pipe');
-    expect(criteria?.keyword?.fields).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+    expect(criteria?.keyword?.fields).toEqual(
+      expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name'])
+    );
   });
 
   it('searchCriteria should contain filters when filterGroup is set', () => {
@@ -182,7 +184,9 @@ describe('WorkPackageListPageComponent', () => {
     subject.debouncedSearchTerm.set('test');
     (subject as any).searchFields.set([]);
     const criteria = subject.searchCriteria();
-    expect(criteria?.keyword?.fields).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+    expect(criteria?.keyword?.fields).toEqual(
+      expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name'])
+    );
   });
 
   it('isViewMode should return true for valid view modes and false otherwise', () => {
@@ -230,7 +234,9 @@ describe('WorkPackageListPageComponent', () => {
   });
 
   it('isDefaultSearchFields should return false when order differs', () => {
-    expect((subject as any).isDefaultSearchFields(['name', 'description', 'project.name', 'status', 'workshop.name'])).toBe(false);
+    expect(
+      (subject as any).isDefaultSearchFields(['name', 'description', 'project.name', 'status', 'workshop.name'])
+    ).toBe(false);
   });
 
   it('arraysEqual should return true for equal arrays', () => {
@@ -378,9 +384,7 @@ describe('WorkPackageListPageComponent', () => {
   });
 
   it('mappedPickLists should map picklist items to a record keyed by lowercase name', () => {
-    picklistSubject.next([
-      { name: 'WorkpackageStatus', items: [{ value: 'Draft', label: 'Draft' }] },
-    ] as any);
+    picklistSubject.next([{ name: 'WorkpackageStatus', items: [{ value: 'Draft', label: 'Draft' }] }] as any);
     const mapped = subject.mappedPickLists();
     expect(mapped['workpackagestatus']).toHaveLength(1);
     expect(mapped['workpackagestatus'][0].value).toBe('Draft');
@@ -397,9 +401,7 @@ describe('WorkPackageListPageComponent', () => {
   });
 
   it('mappedPickLists should use empty array when picklist items is null', () => {
-    picklistSubject.next([
-      { name: 'Status', items: null },
-    ] as any);
+    picklistSubject.next([{ name: 'Status', items: null }] as any);
     expect(subject.mappedPickLists()['status']).toEqual([]);
   });
 
@@ -428,9 +430,18 @@ describe('WorkPackageListPageComponent', () => {
         providers: [
           provideRouter([]),
           { provide: ActivatedRoute, useValue: { queryParamMap: queryParamMapSubject.asObservable() } },
-          { provide: Router, useValue: { navigate: routerNavigateSpy, createUrlTree: jest.fn(), serializeUrl: jest.fn() } },
+          {
+            provide: Router,
+            useValue: { navigate: routerNavigateSpy, createUrlTree: jest.fn(), serializeUrl: jest.fn() },
+          },
           { provide: PickListFacade, useValue: pickListFacadeMockInner },
-          { provide: WorkPackagesFacade, useValue: MockService(WorkPackagesFacade, { deleteWorkPackage: jest.fn(), workPackages$: workPackagesSubjectInner.asObservable() }) },
+          {
+            provide: WorkPackagesFacade,
+            useValue: MockService(WorkPackagesFacade, {
+              deleteWorkPackage: jest.fn(),
+              workPackages$: workPackagesSubjectInner.asObservable(),
+            }),
+          },
         ],
       });
     });
