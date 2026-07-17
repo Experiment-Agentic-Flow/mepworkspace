@@ -593,5 +593,38 @@ describe('CustomPropertiesService', () => {
         },
       });
     });
+
+    it('should remove the property (not persist null) when propertyValue is null and the PSet exists', (done) => {
+      // Arrange
+      const getPSetResponse = {
+        data: { v: 5, schemaV: 1, props: { 'cp-001': 'old-value', 'cp-002': 'Steel' } },
+      };
+      psetServiceClient.getPSet = jest.fn().mockResolvedValue(getPSetResponse);
+      psetServiceClient.updatePSet = jest.fn().mockResolvedValue({ data: {} });
+
+      // Act
+      service.patchCustomPropertyData('elem-001', 'cp-001', null).subscribe((result) => {
+        expect(result).toBe(true);
+        expect(psetServiceClient.updatePSet).toHaveBeenCalledWith(
+          'frn:object:elem-001', 'lib:project-123', 'def:estimate-456',
+          { v: 5, props: { 'cp-002': 'Steel' } }
+        );
+        done();
+      });
+    });
+
+    it('should skip creating a PSet when propertyValue is null and getPSet returns 404 (nothing to remove)', (done) => {
+      // Arrange
+      const notFoundError = { response: { status: 404 } };
+      psetServiceClient.getPSet = jest.fn().mockRejectedValue(notFoundError);
+      psetServiceClient.updatePSet = jest.fn();
+
+      // Act
+      service.patchCustomPropertyData('elem-001', 'cp-001', null).subscribe((result) => {
+        expect(result).toBe(true);
+        expect(psetServiceClient.updatePSet).not.toHaveBeenCalled();
+        done();
+      });
+    });
   });
 });
