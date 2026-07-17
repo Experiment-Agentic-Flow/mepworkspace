@@ -1,19 +1,16 @@
-import { Component, Input } from "@angular/core"
-
+import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: "user-avatar",
-  templateUrl: "./user-avatar.component.html",
-  styleUrls: [
-    "./user-avatar.component.css"
-  ],
-  imports: []
+  selector: 'user-avatar',
+  templateUrl: './user-avatar.component.html',
+  styleUrls: ['./user-avatar.component.css'],
+  imports: [],
 })
 export class UserAvatarComponent {
-  static readonly constEmailMember = "EmailMember.png"
+  static readonly constEmailMember = 'EmailMember.png';
   @Input() id: string;
-  @Input() width = "32px";
-  @Input() height = "32px";
+  @Input() width = '32px';
+  @Input() height = '32px';
   @Input() avatar: string;
   @Input() firstLetter: string;
   usesEmailMember = false;

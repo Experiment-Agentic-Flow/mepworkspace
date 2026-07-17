@@ -1,9 +1,4 @@
-import {
-  ConditionCriteria,
-  ConditionInfo,
-  DataType,
-  ValueToText,
-} from '@hcworkspace/ecui/utils-common-model';
+import { ConditionCriteria, ConditionInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 
 // something like a WinEst condition member
@@ -56,7 +51,7 @@ export class ViewConditionInfo implements ConditionInfo {
     this.value = value;
     this.value2 = value2;
     this.matchCase = false;
-    this.compareToOtherFieldName = "";
+    this.compareToOtherFieldName = '';
     this.booleanOr = true;
     this.not = false;
     this.dataType = dataType;
@@ -156,66 +151,66 @@ export class ViewConditionInfo implements ConditionInfo {
   // Called by ECH only
   toString(isFirstCond: boolean, translation: { translate: (key: string) => string }): string {
     let valueTextMap: ValueToText[] = [
-      {value: ConditionCriteria.GreaterThan, text: "FTT_Greater"},
-      {value: ConditionCriteria.LessThan, text: "FTT_Less"},
-      {value: ConditionCriteria.GreaterThanOrEqualTo, text: "FTT_GreaterEqual"},
-      {value: ConditionCriteria.LessThanOrEqualTo, text: "FTT_LessEqual"},
-      {value: ConditionCriteria.EqualTo, text: "FTT_Equal"},
-      {value: ConditionCriteria.NotEqualTo, text: "FTT_NotEqual"},
-      {value: ConditionCriteria.Contains, text: "FTT_Contain"},
-      {value: ConditionCriteria.BeginsWith, text: "FTT_StartWith"},
-      {value: ConditionCriteria.EndsWith, text: "FTT_EndWith"},
-      {value: ConditionCriteria.Between, text: "FTT_Between"},
-      {value: ConditionCriteria.None, text: "FTT_None"},
+      { value: ConditionCriteria.GreaterThan, text: 'FTT_Greater' },
+      { value: ConditionCriteria.LessThan, text: 'FTT_Less' },
+      { value: ConditionCriteria.GreaterThanOrEqualTo, text: 'FTT_GreaterEqual' },
+      { value: ConditionCriteria.LessThanOrEqualTo, text: 'FTT_LessEqual' },
+      { value: ConditionCriteria.EqualTo, text: 'FTT_Equal' },
+      { value: ConditionCriteria.NotEqualTo, text: 'FTT_NotEqual' },
+      { value: ConditionCriteria.Contains, text: 'FTT_Contain' },
+      { value: ConditionCriteria.BeginsWith, text: 'FTT_StartWith' },
+      { value: ConditionCriteria.EndsWith, text: 'FTT_EndWith' },
+      { value: ConditionCriteria.Between, text: 'FTT_Between' },
+      { value: ConditionCriteria.None, text: 'FTT_None' },
     ];
-    let key = "";
-    let text = isFirstCond ? "" : (this.booleanOr ? " OR " : " AND ");
+    let key = '';
+    let text = isFirstCond ? '' : this.booleanOr ? ' OR ' : ' AND ';
 
     if (this.criteria == ConditionCriteria.Contains && this.not) {
-      key = "FTT_NotContain";
+      key = 'FTT_NotContain';
     } else if (this.criteria == ConditionCriteria.Between && this.not) {
-      key = "FTT_NotBetween";
+      key = 'FTT_NotBetween';
     } else if (this.criteria == ConditionCriteria.IsAssigned && !this.not) {
-      key = "FTT_NotEmpty";
+      key = 'FTT_NotEmpty';
     } else if (this.criteria == ConditionCriteria.IsAssigned && this.not) {
-      key = "FTT_Empty";
+      key = 'FTT_Empty';
     } else if (this.criteria == ConditionCriteria.EqualTo && this.value === false) {
-      key = "FTT_IsFalse";
+      key = 'FTT_IsFalse';
     } else if (this.criteria == ConditionCriteria.EqualTo && this.value === true) {
-      key = "FTT_IsTrue";
+      key = 'FTT_IsTrue';
     } else {
       key = ValueToText.lookupValueText(valueTextMap, this.criteria);
     }
 
     if (key && translation) {
       // format could be: "[[fieldName]] is between [[value]] and [[value2]]"
-      let format = translation.translate("filterToText." + key);
+      let format = translation.translate('filterToText.' + key);
       // Have to set format for Number and fix string Date
       const formatString =
-        this.dataType === DataType.Number ? "V8:S+:Z+" : this.dataType === DataType.Date ? "D3:T2" : "";
-      if (this.dataType === DataType.Date && typeof this.value === "string") {
+        this.dataType === DataType.Number ? 'V8:S+:Z+' : this.dataType === DataType.Date ? 'D3:T2' : '';
+      if (this.dataType === DataType.Date && typeof this.value === 'string') {
         this.value = new Date(this.value);
       }
       let value = FormatParse.getFormattedValueText(this.value, formatString);
 
       if (this.criteria == ConditionCriteria.None) {
-        value = "";
+        value = '';
         if (this.setOfValues.length > 0) {
           for (let i = 0; i < this.setOfValues.length; i++) {
             if (i > 0) {
-              value += ", ";
+              value += ', ';
             }
             value += this.setOfValues[i];
           }
         } else if (translation) {
-          value = translation.translate("emptyArray");
+          value = translation.translate('emptyArray');
         }
       }
-      text += format.replace("[[fieldName]]", this.fieldDisplayName);
-      text = text.replace("[[value]]", this.dataType == DataType.String ? '"' + value + "'" : value);
+      text += format.replace('[[fieldName]]', this.fieldDisplayName);
+      text = text.replace('[[value]]', this.dataType == DataType.String ? '"' + value + "'" : value);
       if (this.value2 !== undefined) {
-        let value2 = FormatParse.getFormattedValueText(this.value2, "");
-        text = text.replace("[[value2]]", this.dataType == DataType.String ? '"' + value2 + "'" : value2);
+        let value2 = FormatParse.getFormattedValueText(this.value2, '');
+        text = text.replace('[[value2]]', this.dataType == DataType.String ? '"' + value2 + "'" : value2);
       }
     }
 

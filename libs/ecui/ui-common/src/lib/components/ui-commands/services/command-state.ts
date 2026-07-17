@@ -12,8 +12,8 @@ export class CommandState {
   constructor(
     public isDisabled: boolean = false,
     public isChecked: boolean = false,
-    public isHidden: boolean = false) {
-  }
+    public isHidden: boolean = false
+  ) {}
 
   // quick one-liner to set the state values
   setState(isDisabled: boolean = false, isChecked: boolean = false, isHidden: boolean = false) {

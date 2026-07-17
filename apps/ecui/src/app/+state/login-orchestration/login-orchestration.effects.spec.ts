@@ -95,7 +95,8 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const effects = TestBed.inject(LoginOrchestrationEffects);
       expect(effects).toBeTruthy();
     });
@@ -159,7 +160,9 @@ describe('LoginOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-      expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
+      expect(subject.customerSelection$).toBeObservable(
+        hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
+      );
     });
   });
 
@@ -254,9 +257,9 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
-        of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
-      );
+      jest
+        .spyOn(customerFacade, 'customer$', 'get')
+        .mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
       const aptrinsicService = TestBed.inject(AptrinsicService);
       jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
@@ -294,9 +297,9 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
-        of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
-      );
+      jest
+        .spyOn(customerFacade, 'customer$', 'get')
+        .mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
       const aptrinsicService = TestBed.inject(AptrinsicService);
       jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
@@ -332,13 +335,15 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
-        of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
-      );
+      jest
+        .spyOn(customerFacade, 'customer$', 'get')
+        .mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
       const aptrinsicService = TestBed.inject(AptrinsicService);
       jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
-      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => { throw new Error('error'); });
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => {
+        throw new Error('error');
+      });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 

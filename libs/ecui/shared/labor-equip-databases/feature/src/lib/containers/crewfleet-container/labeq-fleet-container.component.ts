@@ -1,16 +1,21 @@
-import { Component, OnDestroy, OnInit } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
-import { Subject } from "rxjs";
-import { takeUntil } from "rxjs/operators";
-import { LabEqCrewDto, LabEqDbsFacade, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqCrewFleetComponent } from "../../components/labeq-crewfleet/labeq-crewfleet.component";
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import {
+  LabEqCrewDto,
+  LabEqDbsFacade,
+  LabEqTradeDto,
+  LabEqType,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqCrewFleetComponent } from '../../components/labeq-crewfleet/labeq-crewfleet.component';
 import { cloneDeep } from 'lodash';
 
 @Component({
-  selector: "twineworkspace-labeqdb-fleet-container",
-  templateUrl: "./labeq-fleet-container.component.html",
-  styleUrls: ["./labeq-fleet-container.component.scss"],
-  imports: [LabEqCrewFleetComponent]
+  selector: 'twineworkspace-labeqdb-fleet-container',
+  templateUrl: './labeq-fleet-container.component.html',
+  styleUrls: ['./labeq-fleet-container.component.scss'],
+  imports: [LabEqCrewFleetComponent],
 })
 export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();
@@ -31,14 +36,14 @@ export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
     //   this.filterPieces();
     // });
 
-    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
-      const fleetId = params["fleetId"];
+    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe((params) => {
+      const fleetId = params['fleetId'];
       this.initData(fleetId);
     });
   }
 
   fleetsLoaded(fleetId: string, fleets: LabEqCrewDto[]) {
-    this.fleet = fleets.find(fleet => fleet.id == fleetId);
+    this.fleet = fleets.find((fleet) => fleet.id == fleetId);
     this.filterPieces();
   }
 
@@ -48,7 +53,6 @@ export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
       //   this.fleetsLoaded(fleetId, fleets);
       // },
       // error => {
-
       // });
     }
   }
@@ -59,7 +63,7 @@ export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
 
   filterPieces() {
     if (this.allPieces && this.fleet) {
-      this.pieces = this.allPieces.filter(t => t.databaseId == this.fleet.databaseId);
+      this.pieces = this.allPieces.filter((t) => t.databaseId == this.fleet.databaseId);
     } else {
       this.pieces = [];
     }

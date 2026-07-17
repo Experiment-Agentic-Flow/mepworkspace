@@ -7,9 +7,9 @@ import { of } from 'rxjs';
 import { FilterRowComponent } from './filter-row.component';
 import { FilterModel } from './filter-model';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { DisplayCategory, ProvidedValue } from "@hcworkspace/ecui/utils-common";
-import { FieldInfo, ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
-import { StateService } from "../../application-services/state.service";
+import { DisplayCategory, ProvidedValue } from '@hcworkspace/ecui/utils-common';
+import { FieldInfo, ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
+import { StateService } from '../../application-services/state.service';
 import { UiCommonModule } from '../../ui-common.module';
 import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 import { ValueChecked } from '../filters/filter-conditions/value-checked';
@@ -18,17 +18,16 @@ import { FieldChooserFieldInfo } from '../field-list/field-chooser-field-info';
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { ViewConditionInfo } from '../../view/view-condition-info';
 
-
 describe('FilterRowComponent', () => {
   let component: FilterRowComponent;
   let fixture: ComponentFixture<FilterRowComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: '' } } });
       },
-      saveUserSettings: () => {}
+      saveUserSettings: () => {},
     };
 
     await TestBed.configureTestingModule({
@@ -39,15 +38,16 @@ describe('FilterRowComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        StoreModule.forRoot({}), UiCommonModule
+        StoreModule.forRoot({}),
+        UiCommonModule,
       ],
       providers: [
         { provide: Store },
         { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -65,7 +65,10 @@ describe('FilterRowComponent', () => {
   // Shared helper
   function setupDC() {
     const dc = new DisplayCategory('', '');
-    dc.members = [new FieldInfo('code', 'Code', DataType.String), new FieldInfo('description', 'Description', DataType.String)];
+    dc.members = [
+      new FieldInfo('code', 'Code', DataType.String),
+      new FieldInfo('description', 'Description', DataType.String),
+    ];
     component.fieldInfoDisplayCategories = [dc];
   }
 
@@ -76,11 +79,13 @@ describe('FilterRowComponent', () => {
   }
 
   function createNumberFilterModel(): FilterModel {
-    const fm = FilterModel.fromInfo(new ViewConditionInfo('typeId', 'prod', 'Productivity', DataType.Number, ConditionCriteria.None));
+    const fm = FilterModel.fromInfo(
+      new ViewConditionInfo('typeId', 'prod', 'Productivity', DataType.Number, ConditionCriteria.None)
+    );
     fm.filterSource.condition = new NoneCondition();
     fm.filterSource.filterByValueChecked = {
       '1': createValueChecked(true, '10'),
-      '2': createValueChecked(true, '20')
+      '2': createValueChecked(true, '20'),
     };
     return fm;
   }
@@ -121,7 +126,11 @@ describe('FilterRowComponent', () => {
 
   describe('onExpandorCollapseRowInfoKeypress', () => {
     it('should call preventDefault and stopPropagation when Space key is pressed', () => {
-      const mockEvent = { key: KeyboardEventKey.Space, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+      const mockEvent = {
+        key: KeyboardEventKey.Space,
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      } as unknown as KeyboardEvent;
 
       component.onExpandorCollapseRowInfoKeypress(mockEvent);
 
@@ -130,7 +139,11 @@ describe('FilterRowComponent', () => {
     });
 
     it('should not call preventDefault or stopPropagation when Enter key is pressed', () => {
-      const mockEvent = { key: KeyboardEventKey.Enter, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+      const mockEvent = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      } as unknown as KeyboardEvent;
 
       component.onExpandorCollapseRowInfoKeypress(mockEvent);
 
@@ -175,7 +188,7 @@ describe('FilterRowComponent', () => {
       setupDC();
       const filters = [
         FilterModel.fromInfo(new ViewConditionInfo('typeId', 'code', 'Code', DataType.String)),
-        FilterModel.fromInfo(new ViewConditionInfo('typeId', 'description', 'Description', DataType.String))
+        FilterModel.fromInfo(new ViewConditionInfo('typeId', 'description', 'Description', DataType.String)),
       ];
       filters[1].filterSource.source = [];
       component.setAllEditingInfo = filters;
@@ -193,7 +206,7 @@ describe('FilterRowComponent', () => {
       setupDC();
       const filters = [
         FilterModel.fromInfo(new ViewConditionInfo('typeId', 'code', 'Code', DataType.String)),
-        FilterModel.fromInfo(new ViewConditionInfo('typeId', 'description', 'Description', DataType.String))
+        FilterModel.fromInfo(new ViewConditionInfo('typeId', 'description', 'Description', DataType.String)),
       ];
       component.setAllEditingInfo = filters;
       component.setEditingInfo = filters[1];
@@ -307,20 +320,22 @@ describe('FilterRowComponent', () => {
   describe('isActive', () => {
     it('should trigger sort when isActive is set to true and dataType is string', fakeAsync(() => {
       component.isActive = false;
-      const fm = FilterModel.fromInfo(new ViewConditionInfo('typeId', 'prod', 'Productivity', DataType.String, ConditionCriteria.None));
+      const fm = FilterModel.fromInfo(
+        new ViewConditionInfo('typeId', 'prod', 'Productivity', DataType.String, ConditionCriteria.None)
+      );
       fm.filterSource.condition = new NoneCondition();
       fm.filterSource.filterByValueChecked = { '1': createValueChecked(true, '1'), '2': createValueChecked(true, '2') };
       fm.filterSource.dispalySource = [
         { checked: false, found: true, value: 'c', text: 'c' },
-        { checked: true,  found: true, value: 'a', text: 'a' },
-        { checked: false, found: true, value: 'b', text: 'b' }
+        { checked: true, found: true, value: 'a', text: 'a' },
+        { checked: false, found: true, value: 'b', text: 'b' },
       ];
       component.editingInfo = fm;
 
       component.isActive = true;
       tick(0);
 
-      const values = component.editingInfo.filterSource.dispalySource.map(item => item.value);
+      const values = component.editingInfo.filterSource.dispalySource.map((item) => item.value);
       expect(values).toEqual(['a', 'b', 'c']);
       expect(component.editingInfo.filterSource.dispalySource[0].checked).toBeTruthy();
       expect(component.editingInfo.filterSource.dispalySource[1].checked).toBeFalsy();
@@ -328,20 +343,22 @@ describe('FilterRowComponent', () => {
     }));
 
     it('should trigger sort when isActive is set to true and dataType is number', fakeAsync(() => {
-      const fm = FilterModel.fromInfo(new ViewConditionInfo('typeId', 'prod', 'Productivity', DataType.Number, ConditionCriteria.None));
+      const fm = FilterModel.fromInfo(
+        new ViewConditionInfo('typeId', 'prod', 'Productivity', DataType.Number, ConditionCriteria.None)
+      );
       fm.filterSource.condition = new NoneCondition();
       fm.filterSource.filterByValueChecked = { '1': createValueChecked(true, '1'), '2': createValueChecked(true, '2') };
       fm.filterSource.dispalySource = [
         { checked: false, found: true, value: '30', text: '30' },
-        { checked: true,  found: true, value: '10', text: '10' },
-        { checked: false, found: true, value: '20', text: '20' }
+        { checked: true, found: true, value: '10', text: '10' },
+        { checked: false, found: true, value: '20', text: '20' },
       ];
       component.editingInfo = fm;
 
       component.isActive = true;
       tick(0);
 
-      const values = component.editingInfo.filterSource.dispalySource.map(item => item.value);
+      const values = component.editingInfo.filterSource.dispalySource.map((item) => item.value);
       expect(values).toEqual(['10', '20', '30']);
       expect(component.editingInfo.filterSource.dispalySource[0].checked).toBeTruthy();
       expect(component.editingInfo.filterSource.dispalySource[1].checked).toBeFalsy();
@@ -350,7 +367,8 @@ describe('FilterRowComponent', () => {
   });
 
   describe('general', () => {
-    it('should not allow undefined values', () => { // COVERAGE_ONLY
+    it('should not allow undefined values', () => {
+      // COVERAGE_ONLY
       component.setEditingInfo = undefined;
       component.setAllEditingInfo = undefined;
       component.setFieldListDropdownPanel = undefined;
@@ -362,5 +380,4 @@ describe('FilterRowComponent', () => {
       expect(component.setDivRow).toBeUndefined();
     });
   });
-
 });

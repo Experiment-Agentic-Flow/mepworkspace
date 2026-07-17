@@ -1,6 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CommandState, ModalAdapter, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
+import {
+  CommandState,
+  ModalAdapter,
+  SnackbarService,
+  UserAppSettingManager,
+  ViewColumnInfo,
+  ViewInfo,
+  ViewInfoKeys,
+  ViewRow,
+  ViewState,
+} from '@hcworkspace/ecui/ui-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -47,13 +57,11 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-      ]
+      providers: [{ provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub }],
     }).compileComponents();
   });
 
@@ -69,7 +77,15 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
     translation = TestBed.inject(TranslocoService);
     userAppSettingManager = TestBed.inject(UserAppSettingManager);
     spreadsheetClipboard = new SpreadsheetClipboard();
-    subject = new WbsItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter, userAppSettingManager);
+    subject = new WbsItemsSpreadsheetRowCellCommandExecuter(
+      viewState,
+      spreadsheetClipboard,
+      undoRedoStack,
+      snackbarService,
+      translation,
+      adapter,
+      userAppSettingManager
+    );
   });
 
   describe('executeFilldown', () => {
@@ -115,7 +131,8 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('deleteRows', () => {
-    it('should delete Rows', () => { // COVERAGE_ONLY
+    it('should delete Rows', () => {
+      // COVERAGE_ONLY
       const rows = [];
 
       // let parentEst = new EstimateItemParentHeader('1', '1');
@@ -144,7 +161,9 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       const row = new ViewRow();
       row.dataItem = new WbsItem(new Estimate('1', 'est'), '2');
       jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row]);
-      const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+      const viewStateSpy = jest
+        .spyOn(subject.viewState, 'getSelection')
+        .mockReturnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
 
       const state = new CommandState(true);
       subject.queryClipboardCut(state, 2);
@@ -162,7 +181,9 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
 
   describe('executeClipboardCopy', () => {
     it('should return false when no cell or row selection exists', () => {
-      const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: false, isRowSelection: false, isCellOrCellsSelection: false } as any);
+      const viewStateSpy = jest
+        .spyOn(subject.viewState, 'getSelection')
+        .mockReturnValue({ isSingleCell: false, isRowSelection: false, isCellOrCellsSelection: false } as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();
 
       const state = new CommandState(true);
@@ -170,7 +191,11 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       subject.queryClipboardCopy(state, 2);
       expect(state.isDisabled).toBe(true);
 
-      viewStateSpy.mockReturnValue({ isRowSelection: false, isCellOrCellsSelection: false, isSingleCell: false } as any);
+      viewStateSpy.mockReturnValue({
+        isRowSelection: false,
+        isCellOrCellsSelection: false,
+        isSingleCell: false,
+      } as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();
     });
   });
@@ -189,15 +214,20 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       row.dataItem = new WbsItem(new Estimate('1', 'est'), '2');
 
       jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(row);
-      expect(subject.doClipboardCopyCells(new SpreadsheetClipboard(), viewState, [{ colIndex: 1, rowIndex: 1 }])).toBeTruthy();
+      expect(
+        subject.doClipboardCopyCells(new SpreadsheetClipboard(), viewState, [{ colIndex: 1, rowIndex: 1 }])
+      ).toBeTruthy();
     });
   });
 
   describe('executeDelete', () => {
-    it('should query and execute Delete', () => { // COVERAGE_ONLY
+    it('should query and execute Delete', () => {
+      // COVERAGE_ONLY
       const state = new CommandState(true);
 
-      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+      jest
+        .spyOn(subject.viewState, 'getSelection')
+        .mockReturnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
       subject.queryDelete(state, 1);
 
       jest.spyOn(subject, 'queryDelete').mockReturnValue(false);
@@ -206,100 +236,80 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeClipboardPaste', () => {
-    it('should execute Clipboard Paste', () => { // COVERAGE_ONLY
+    it('should execute Clipboard Paste', () => {
+      // COVERAGE_ONLY
       // subject.clipboard = new SpreadsheetClipboard();
       // subject.clipboard.clipboardRawTextEntry = 'test';
       // let viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any);
       // let viewRow = new ViewRow();
       // viewRow.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
       // let spy = jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(viewRow);
-
       // expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
       // expect(subject.executeClipboardPaste()).toBeTruthy();
-
       // viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
       // expect(subject.executeClipboardPaste()).toBeFalsy();
-
       // subject.clipboard = new SpreadsheetClipboard();
       // let row = new SpreadsheetClipboardRow();
       // row.entity = new EstimateItemParentFooter('1', '1');
       // subject.clipboard.rowEntries = [row];
-
       // let estimate = new Estimate('1', '1');
       // const ei = new EstimateItem('eid', '1');
       // ei.code = 'code';
       // ei.takeoffUnit = 'sqft';
       // estimate.estimateItems.add(ei);
-
       // let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, new UndoRedoStack());
       // estimateViewRecManager.viewRecParent = estimate;
       // estimateViewRecManager.estimate = estimate;
       // subject.viewState.viewRecManager = estimateViewRecManager;
-
       // expect(subject.executeClipboardPaste()).toBeTruthy();
-
       // row.entity = new EstimateItem('1', '1');
       // subject.clipboard.rowEntries = [row];
       // expect(subject.executeClipboardPaste()).toBeTruthy();
-
       // row.entity = new ItemRow(new Item(), null, []);
       // subject.clipboard.rowEntries = [row];
       // expect(subject.executeClipboardPaste()).toBeFalsy();
-
       // subject.clipboard = new SpreadsheetClipboard();
       // let cell = new SpreadsheetClipboardCell(1, 1);
       // cell.fieldName = 'wbsItemsByCode.UniFormat.code';
       // subject.clipboard.cellEntries = [cell];
       // viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
       // expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
-
       // expect(subject.executeClipboardPaste()).toBeFalsy();
-
       // subject.clipboard = new SpreadsheetClipboard();
       // subject.clipboard.cellEntries = [cell, cell];
       // viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
       // expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
-
       // expect(subject.executeClipboardPaste()).toBeFalsy();
-
       // viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [] } as any);
       // subject.clipboard.clipboardRawTextEntry = 'test';
       // expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
-
       // subject.clipboard = new SpreadsheetClipboard();
       // expect(subject.executeClipboardPaste()).toBeFalsy();
     });
   });
 
   describe('checkAndPasteValueToCell', () => {
-    it('should check And Paste Value To Cell', () => { // COVERAGE_ONLY
+    it('should check And Paste Value To Cell', () => {
+      // COVERAGE_ONLY
       // let row = new ViewRow();
       // row.dataItem = new EstimateItemParentHeader(new Estimate('1', 'est'), '2');
       // let spy = jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(row);
       // let viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
-
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), 'true')).toBeFalsy();
-
       // subject.viewState.columns[1].dataType = DataType.Number;
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), '1')).toBeFalsy();
-
       // subject.viewState.columns[1].dataType = DataType.String;
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), 'test')).toBeFalsy();
-
       // subject.viewState.columns[1].dataType = DataType.Date;
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), new Date().toDateString())).toBeFalsy();
-
       // let cell = new SpreadsheetClipboardCell(1, 1);
       // cell.dataType = DataType.Number;
-
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), cell)).toBeFalsy();
-
       // cell.dataType = DataType.Boolean;
       // viewState.columns[0] = new ViewColumnInfo('', '', DataType.Boolean);
       // viewState.columns[1] = new ViewColumnInfo('', '', DataType.Boolean);
       // subject.viewState.columns[1].fieldName = 'wbsItemsByCode.UniFormat.code';
       // row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-
       // const wbsType = new WbsType('1', 'id', 'UniFormat', 'UniFormat');
       // const wbsHierarchy = new WbsHierarchy('1', wbsType.id, wbsType.name, wbsType.code);
       // wbsHierarchy.wbsTypes = [wbsType];
@@ -307,21 +317,19 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       // row.dataItem.estimate.wbsTypes = [wbsType];
       // row.dataItem.estimate.wbsHierarchies.add(wbsHierarchy);
       // row.dataItem.estimate.wbsItemsByCode = { 'UniFormat': new WbsItem('1', '1', 'UniFormat', 'UniFormat') };
-
       // spy.mockReturnValue(row);
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), cell)).toBeFalsy();
-
       // row.dataItem.columnIndex = 100;
       // spy.mockReturnValue(row);
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), cell)).toBeFalsy();
-
       // spy.mockReturnValue(new ViewRow());
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), cell)).toBeFalsy();
     });
   });
 
   describe('canPasteRawTextClipboardValue', () => {
-    it('should check for Pasting RawText Clipboard Value', () => { // COVERAGE_ONLY
+    it('should check for Pasting RawText Clipboard Value', () => {
+      // COVERAGE_ONLY
       // subject.clipboard = new SpreadsheetClipboard();
       // subject.clipboard.clipboardRawTextEntry = 'test';
       // let cInfo = new ViewColumnInfo('', '', DataType.String);
@@ -329,40 +337,29 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       // let row = new ViewRow();
       // row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
       // let estimate = new Estimate('1', '1');
-
       // expect(subject.canPasteRawTextClipboardValue(cInfo, row, estimate)).toBeFalsy();
-
       // cInfo.fieldName = 'costItemsByCode.labor.conversionUnit';
       // expect(subject.canPasteRawTextClipboardValue(cInfo, row, estimate)).toBeFalsy();
-
       // cInfo.fieldName = 'takeoffUnit';
       // estimate.units = UnitRepository.loadFromUnitsAndTypes(
       //     [createUnitDto('unitCode', 'unitName', unitTypeDto.id), createUnitDto('m', 'Meter'), createUnitDto('ft', 'Feet')], [unitTypeDto], 'Number'
       // );
-
       // expect(subject.canPasteRawTextClipboardValue(cInfo, row, estimate)).toBeFalsy();
-
       // subject.clipboard.clipboardRawTextEntry = '1';
       // expect(subject.canPasteRawTextClipboardValue(cInfo, row, estimate)).toBeFalsy();
-
       // cInfo.fieldName = 'formulaName';
       // const formula = new Formula()
       // formula.id = '1';
       // formula.name = 'Formula1';
-
       // estimate.formulaRepository = new RepositoryById<Formula>();
       // estimate.formulaRepository.load([formula]);
       // expect(subject.canPasteRawTextClipboardValue(cInfo, row, estimate)).toBeFalsy();
-
       // cInfo.fieldName = 'code';
       // expect(subject.canPasteRawTextClipboardValue(cInfo, row, estimate)).toBeTruthy();
-
       // cInfo.dataType = DataType.Number;
       // expect(subject.canPasteRawTextClipboardValue(cInfo, row, estimate)).toBeTruthy();
-
       // cInfo.dataType = DataType.Boolean;
       // expect(subject.canPasteRawTextClipboardValue(cInfo, row, estimate)).toBeFalsy();
-
       // cInfo.dataType = DataType.Date;
       // expect(subject.canPasteRawTextClipboardValue(cInfo, row, estimate)).toBeFalsy();
     });
@@ -392,7 +389,8 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       expect(state.isHidden).toBeTruthy();
     });
 
-    it('should Query Clipboard Paste Insert 2', () => { // COVERAGE_ONLY
+    it('should Query Clipboard Paste Insert 2', () => {
+      // COVERAGE_ONLY
       let clipRow = new SpreadsheetClipboardRow();
       clipRow.entity = new WbsItem('1', '1');
       const clipRows = [];
@@ -428,7 +426,8 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeClipboardPasteInsert', () => {
-    it('should execute Clipboard Paste Insert', () => { // COVERAGE_ONLY
+    it('should execute Clipboard Paste Insert', () => {
+      // COVERAGE_ONLY
       subject.clipboard = new SpreadsheetClipboard();
       const estimate = new Estimate('1', '1');
       // const ei = new EstimateItem('eid', '1');
@@ -463,7 +462,8 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       expect(subject.executeExportView()).toBeFalsy();
     });
 
-    it('transformForDelete', () => { // COVERAGE_ONLY
+    it('transformForDelete', () => {
+      // COVERAGE_ONLY
       // let viewRec = new EstimateItemParentHeader(new Estimate('1', 'est'), '1');
       // const wbsType = new WbsType('1', 'id', 'UniFormat', 'UniFormat');
       // const wbsHierarchy = new WbsHierarchy('1', wbsType.id, wbsType.name, wbsType.code);
@@ -471,23 +471,21 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       // wbsType.wbsHierarchy = wbsHierarchy;
       // viewRec.estimate.wbsHierarchies.add(wbsHierarchy);
       // viewRec.estimate.wbsTypes.add(wbsType);
-
       // let wbsItem = new WbsItem('1', '1', 'UniFormat', 'UniFormat');
       // let unassignedWbsItem = new WbsItem('1', '1', 'unassigned', 'Unassigned');
       // unassignedWbsItem.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
       // wbsType.wbsItems.add(unassignedWbsItem);
       // wbsItem.wbsType = wbsType;
       // viewRec.wbsItemsByCode = { 'UniFormat': wbsItem };
-
       // expect(subject.transformForDelete(viewRec, '', 'wbsItemsByCode.UniFormat.code')).toEqual({ value: unassignedWbsItem, fieldName: 'wbsItemsByCode.UniFormat' });
       // expect(subject.transformForFilldown(viewRec, '', 'wbsItemsByCode.UniFormat.code')).toEqual({ value: wbsItem, fieldName: 'wbsItemsByCode.UniFormat' });
-
       // let newViewRec = new ItemRow(new Item(), null, []);
       // expect(subject.transformForDelete(newViewRec, '', 'wbsItemsByCode.UniFormat.code')).toBeUndefined();
       // expect(subject.transformForFilldown(newViewRec, '', 'wbsItemsByCode.UniFormat.code')).toBeUndefined();
     });
 
-    it('should check field Name Is Unit', () => { // COVERAGE_ONLY
+    it('should check field Name Is Unit', () => {
+      // COVERAGE_ONLY
       const estimate = new WbsItem('1', '1');
       // expect(subject.fieldNameIsUnit(estimate, 'unit')).toBeFalsy();
 
@@ -497,7 +495,8 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       // expect(subject.fieldNameIsUnit(estimate, 'costItemsByCode.labor.conversion')).toBeFalsy();
     });
 
-    it('should check and allow paste to cell', () => { // COVERAGE_ONLY
+    it('should check and allow paste to cell', () => {
+      // COVERAGE_ONLY
       // let copied = new SpreadsheetClipboardCell(1, 1);
       // copied.fieldName = 'wbsItemsByCode.UniFormat.code';
       // copied.dataType = DataType.String;
@@ -511,47 +510,37 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       // wbsHierarchy.wbsTypes = [wbsType];
       // entity.estimate.wbsHierarchies.add(wbsHierarchy);
       // //row.dataItem.estimate.wbsItemsByCode = { 'UniFormat': new WbsItem('1', '1', 'UniFormat', 'UniFormat') };
-
       // let estimate = new Estimate('1', 'est');
       // expect(subject.allowPasteToCell('wbs', entity, 'wbsItemsByCode.UniFormat.code', DataType.String, estimate, copied)).toBeFalsy();
       // expect(subject.allowPasteToCell('wbs', entity, 'wbsItemsByCode.UniFormat1.code', DataType.String, estimate, copied)).toBeFalsy();
-
       // estimate.units = UnitRepository.loadFromUnitsAndTypes(
       //     [createUnitDto('unitCode', 'unitName', unitTypeDto.id), createUnitDto('m', 'Meter'), createUnitDto('ft', 'Feet')], [unitTypeDto], 'Number'
       // );
       // copied.fieldName = 'takeoffUnit';
       // expect(subject.allowPasteToCell('unit', entity, 'takeoffUnit', DataType.String, estimate, copied)).toBeFalsy();
       // expect(subject.allowPasteToCell('1', entity, 'takeoffUnit', DataType.String, estimate, copied)).toBeFalsy();
-
       // const formula = new Formula()
       // formula.id = '1';
       // formula.name = 'Formula1';
       // copied.fieldName = 'formulaName';
-
       // estimate.formulaRepository = new RepositoryById<Formula>();
       // estimate.formulaRepository.load([formula]);
       // expect(subject.allowPasteToCell('formula', entity, 'formulaName', DataType.String, estimate, copied)).toBeFalsy();
       // expect(subject.allowPasteToCell('1', entity, 'formulaName', DataType.String, estimate, copied)).toBeFalsy();
-
       // copied.dataType = DataType.Boolean;
       // expect(subject.allowPasteToCell('formula', entity, 'name', DataType.String, estimate, copied)).toBeFalsy();
-
       // copied.dataType = DataType.String;
       // copied.fieldName = 'code';
       // expect(subject.allowPasteToCell('code', entity, 'code', DataType.String, estimate, copied)).toBeTruthy();
-
       // copied.fieldName = EstimateItem.composeCostItemFieldName({code: 'labor', costCategory: CostCategory.Labor}, 'conversionUnit');
       // expect(subject.allowPasteToCell('code', entity, 'code', DataType.String, estimate, copied)).toBeTruthy();
-
       // copied.fieldName = 'code';
       // let costItem = new CostItem('1', '1');
       // costItem.costType = new CostType('1', '1', 'labor', 'labor');
       // entity.costItemsByCode = { 'labor': costItem };
       // expect(subject.allowPasteToCell('code', entity, 'costItemsByCode.labor.conversionUnit', DataType.String, estimate, copied)).toBeFalsy();
-
       // copied.fieldName = 'costItemsByCode.labor.conversionUnit';
       // expect(subject.allowPasteToCell('code', entity, 'costItemsByCode.labor.conversionUnit', DataType.String, estimate, copied)).toBeFalsy();
-
       // expect(subject.allowPasteToCell('code', costItem, 'costItemsByCode.labor.conversionUnit', DataType.String, estimate, copied)).toBeTruthy();
     });
   });

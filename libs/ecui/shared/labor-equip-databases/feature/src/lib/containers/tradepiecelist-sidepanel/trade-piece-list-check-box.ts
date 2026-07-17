@@ -4,7 +4,7 @@ export class TradePieceListCheckBox {
   name: string;
   isChecked: boolean;
 
-  constructor(trade: {id: string, code: string, name: string}, isChecked = false) {
+  constructor(trade: { id: string; code: string; name: string }, isChecked = false) {
     this.id = trade.id;
     this.code = trade.code;
     this.name = trade.name;

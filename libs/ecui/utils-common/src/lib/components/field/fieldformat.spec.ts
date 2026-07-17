@@ -8,7 +8,8 @@ describe('FieldFormat', () => {
   });
 
   describe('constructor', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const fieldFormat: FieldFormat = new FieldFormat('', DataType.Number);
       expect(fieldFormat).toBeTruthy();
     });
@@ -184,7 +185,8 @@ describe('FieldFormat', () => {
   });
 
   describe('general', () => {
-    it('Display Category creation', () => { // COVERAGE_ONLY
+    it('Display Category creation', () => {
+      // COVERAGE_ONLY
       let displayCatoegory = new DisplayCategory('name', 'icon', [], '', '');
       expect(displayCatoegory).toBeDefined();
 

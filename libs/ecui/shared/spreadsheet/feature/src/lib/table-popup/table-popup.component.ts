@@ -8,14 +8,14 @@ import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
   selector: 'table-popup',
   templateUrl: './table-popup.component.html',
   styleUrls: ['./table-popup.component.scss'],
-  imports: [ClickOnEnterOrSpaceDirective, PrimaryButtonComponent]
+  imports: [ClickOnEnterOrSpaceDirective, PrimaryButtonComponent],
 })
 export class TablePopupComponent {
   columnHeadersLogic = new SortingColumnHeadersLogic<object>();
   columnInfos: ColumnInfo[] = [];
 
-  confirmText: string = "Confirm";
-  cancelText: string = "Cancel";
+  confirmText: string = 'Confirm';
+  cancelText: string = 'Cancel';
   titleText: string;
   messageText: string;
 
@@ -31,8 +31,14 @@ export class TablePopupComponent {
     this.close.emit(undefined);
   }
 
-  init(data :{columnInfos:ColumnInfo[] , columnHeadersLogic: SortingColumnHeadersLogic<object>,
-    headingText?:string, titleText?: string, confirmButton?:string, cancelButton?: string }) {
+  init(data: {
+    columnInfos: ColumnInfo[];
+    columnHeadersLogic: SortingColumnHeadersLogic<object>;
+    headingText?: string;
+    titleText?: string;
+    confirmButton?: string;
+    cancelButton?: string;
+  }) {
     this.columnInfos = data.columnInfos;
     this.columnHeadersLogic = data.columnHeadersLogic;
     this.titleText = data.titleText;

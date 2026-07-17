@@ -21,7 +21,6 @@ export class CompanySetupService {
     return this.httpClient.post<string>(`${environment.costLibraryURI}/companysetup`, {});
   }
 
-
   /**
    * Calls the backend API endpoint that both initiates and checks the import process
    *

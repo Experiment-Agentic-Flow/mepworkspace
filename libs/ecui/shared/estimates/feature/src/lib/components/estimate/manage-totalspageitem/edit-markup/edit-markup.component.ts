@@ -28,9 +28,7 @@ import {
   UndoRedoStack,
   ValuesProvider,
 } from '@hcworkspace/ecui/utils-common';
-import {
-  ConditionInfo
-} from '@hcworkspace/ecui/utils-common-model';
+import { ConditionInfo } from '@hcworkspace/ecui/utils-common-model';
 import { MarkupCalcType, TotalsPageItem } from '../../../../data/totalspageitem';
 import { EstimateValidator } from '../../../create/estimate-validator';
 import { cloneDeep } from 'lodash';
@@ -40,7 +38,7 @@ import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-commo
   selector: 'twineworkspace-edit-markup',
   templateUrl: './edit-markup.component.html',
   styleUrls: ['./edit-markup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked {
   @Input() totalsPageItemList: TotalsPageEditItem[];
@@ -81,11 +79,11 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
     newValue: string | number | boolean | string[] | ConditionInfo[];
   }>();
 
-  private _costTypes: { id: string, code: string, name: string, isDeleted?: boolean }[];
-  get costTypes(): { id: string, code: string, name: string, isDeleted?: boolean }[] {
+  private _costTypes: { id: string; code: string; name: string; isDeleted?: boolean }[];
+  get costTypes(): { id: string; code: string; name: string; isDeleted?: boolean }[] {
     return this._costTypes;
   }
-  @Input() set costTypes(value: { id: string, code: string, name: string, isDeleted?: boolean }[]) {
+  @Input() set costTypes(value: { id: string; code: string; name: string; isDeleted?: boolean }[]) {
     this._costTypes = [];
 
     value.forEach((costType) => {

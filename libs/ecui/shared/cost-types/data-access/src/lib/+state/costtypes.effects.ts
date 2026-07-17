@@ -148,5 +148,8 @@ export class CosttypesEffects {
     )
   );
 
-  constructor(private actions$: Actions, private costTypesService: CosttypeService) {}
+  constructor(
+    private actions$: Actions,
+    private costTypesService: CosttypeService
+  ) {}
 }

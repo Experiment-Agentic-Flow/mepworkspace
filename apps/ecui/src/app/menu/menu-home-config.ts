@@ -9,11 +9,7 @@ export class MenuHomeConfig {
 
   constructor(private menuDefinition: MenuDefinition) {
     this.menuOptions$ = of({
-      menuTop: [
-        this.menuDefinition.costLibrary(),
-        this.menuDefinition.estimates(),
-        this.menuDefinition.projects(),
-      ],
+      menuTop: [this.menuDefinition.costLibrary(), this.menuDefinition.estimates(), this.menuDefinition.projects()],
       menuBottom: [],
     });
   }

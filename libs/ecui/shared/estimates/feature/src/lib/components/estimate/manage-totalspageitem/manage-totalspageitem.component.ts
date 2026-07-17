@@ -61,7 +61,7 @@ export enum BreadcrumbAction {
   selector: 'twineworkspace-manage-totalspageitem',
   templateUrl: './manage-totalspageitem.component.html',
   styleUrls: ['./manage-totalspageitem.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, OnChanges, AfterViewChecked {
   breadcrumbItems: BreadcrumbItem[] = [];
@@ -221,9 +221,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
 
     if (this.selectedId) {
       if (this.totalsPageItemList.length > 0) {
-        this.totalsPageItem = this.totalsPageItemList.find(
-          (tpei) => tpei.totalsPageItem.id === this.selectedId
-        );
+        this.totalsPageItem = this.totalsPageItemList.find((tpei) => tpei.totalsPageItem.id === this.selectedId);
       }
     }
 
@@ -306,7 +304,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       this.totalsPageItemList = [...this.totalsPageItemList, this.totalsPageItem];
       //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
 
-      this.totalsPageItemList.sort((a,b) => TotalsPageItem.sort(a,b));
+      this.totalsPageItemList.sort((a, b) => TotalsPageItem.sort(a, b));
       this.itemAdded.emit({ item: this.totalsPageItem.totalsPageItem, method: ChangeMethod.RowAdd });
       this.createTypeTextMaps();
     }
@@ -359,7 +357,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   //   return undefined;
   // }
 
-  invokeCommandOnRow(event: { row: { id: string}; menuItem: string }) {
+  invokeCommandOnRow(event: { row: { id: string }; menuItem: string }) {
     if (event?.row) {
       const tpeiRow = event.row as TotalsPageEditItem;
       this.selectedIndex = this.totalsPageItemList.indexOf(tpeiRow);
@@ -409,9 +407,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
         }
         if (command === MoreKeys.Delete) {
           if (tpi) {
-            this.totalsPageItemToDelete = this.totalsPageItemList.find(
-              (tp) => tp.totalsPageItem.id === tpi.id
-            );
+            this.totalsPageItemToDelete = this.totalsPageItemList.find((tp) => tp.totalsPageItem.id === tpi.id);
             const isUsed = this.checkForInuse(tpi);
             if (isUsed && isUsed.totalsPageItem.active) {
               this.deleteOrDeactivate = PopupActionTypes.Delete;
@@ -540,13 +536,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   createColumnInfos() {
     this.activateColumnFieldName = FieldPath.nameof<TotalsPageEditItem>('activeColumnDisplay');
     this.totalsPageItemColumnInfos = [
-      this.createColumnInfo(
-        this.activateColumnFieldName,
-        this.translate('columns.active'),
-        10,
-        DataType.Boolean,
-        ''
-      ),
+      this.createColumnInfo(this.activateColumnFieldName, this.translate('columns.active'), 10, DataType.Boolean, ''),
       this.createColumnInfo(
         FieldPath.nameof<TotalsPageEditItem>('nameColumnDisplay'),
         this.translate('columns.name'),
@@ -701,7 +691,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     });
 
     //this.totalsPageItemList = [...this.totalsPageEditItems];
-    this.totalsPageItemList.sort((a, b) => TotalsPageItem.sort(a,b));
+    this.totalsPageItemList.sort((a, b) => TotalsPageItem.sort(a, b));
     this.totalsPageItem = this.totalsPageItemList[0]; // focus on the first item = there is always at least the NetCosts item
 
     //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
@@ -937,9 +927,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     const activeMarkups = this.totalsPageItemList.filter(
       (tp) => tp.totalsPageItem.isMarkup && tp.totalsPageItem.active
     );
-    const isUsed = activeMarkups.find(
-      (tp) => tp.totalsPageItem.applyToMarkupsAndTotals[0] === totalsPageItem.id
-    );
+    const isUsed = activeMarkups.find((tp) => tp.totalsPageItem.applyToMarkupsAndTotals[0] === totalsPageItem.id);
     if (isUsed) {
       return isUsed;
     }
