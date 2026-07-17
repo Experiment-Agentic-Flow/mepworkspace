@@ -29,6 +29,9 @@ import {
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { ElementCustomPropertyValues } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
+import { CustomPropertiesService } from './custom-properties.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
@@ -61,7 +64,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     private opfsService: OPFSService,
     private featureFlagsApi: FeatureFlagsApi,
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseUri: string,
-    private authenticateApi: AuthenticateApi
+    private authenticateApi: AuthenticateApi,
+    private customPropertiesFacade: CustomPropertiesFacade,
+    private customPropertiesService: CustomPropertiesService
   ) {
     this.featureFlagsApi.featureFlagData$
       .pipe(
@@ -541,14 +546,23 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   downloadAndProcessInWorker(jobModelsList: Model3D[]): Observable<boolean> {
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
     const estimateIndustry = this.estimatesApi.selectedEstimateIndustry();
+    const customPropertyDefinitions = this.customPropertiesFacade.customProperties();
+    const hasCustomProperties = jobModelsList?.length > 0 && customPropertyDefinitions.length > 0;
 
-    return from(firstValueFrom(this.authenticateApi.accessToken$)).pipe(
-      switchMap((accessToken) => {
+    return forkJoin({
+      accessToken: from(firstValueFrom(this.authenticateApi.accessToken$)),
+      customPropertiesData: hasCustomProperties
+        ? this.customPropertiesService.getAllCustomPropertyValuesByEstimate().pipe(catchError(() => of([] as ElementCustomPropertyValues[])))
+        : of([] as ElementCustomPropertyValues[]),
+    }).pipe(
+      switchMap(({ accessToken, customPropertiesData }) => {
         const request: DownloadAndProcessConnectFileDataRequest = {
           modelsList: jobModelsList,
           estimateId: this.estimateId,
           estimateIndustry,
           isMetricJob,
+          customPropertyDefinitions: customPropertyDefinitions,
+          customPropertiesData,
           baseUrl: this.quantityTakeoffBaseUri,
           accessToken,
         };

@@ -15,7 +15,6 @@ import {
 import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
 import {
   EXCLUDED_NON_GEOMETRIC_IFC_CLASSES,
-  ElementCustomPropertyValues,
   getIfcClassNamesMapByItemTypes,
   getItemTypesByIndustry,
   OriginType,
@@ -52,7 +51,7 @@ export class ConnectFileProcessor {
     );
 
     // Prepare custom property definitions for O(1) lookup by ID
-    const customPropertiesMap = new Map((processingRequest.estimateCustomProperties ?? []).map((cp) => [cp.id, cp]));
+    const customPropertiesMap = new Map((processingRequest.customPropertyDefinitions ?? []).map((cp) => [cp.id, cp]));
 
     // Group items by composite key
     const groups = this.normalizeUnitsAndGroupItemsByProperties(processingRequest, psetDefMap, customPropertiesMap);
@@ -98,6 +97,8 @@ export class ConnectFileProcessor {
       } else {
         // Convert properties in place and group 3D elements
         this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
+        // Apply custom property values from PSet service
+        this.applyCustomPropertyValues(item, customPropsDataMap, customPropertiesMap, processingRequest.isMetricJob);
         this.addItemToGroup(
           item,
           processingRequest.groupBy,
@@ -156,6 +157,48 @@ export class ConnectFileProcessor {
         originalValue: null,
         isManuallyEdited: false,
         unit: getUnitForPropertyType(propertyType, isMetricJob),
+      } as PropertyDetail;
+    }
+  }
+
+  /**
+   * Applies custom property values from PSet service to a converted item
+   * Matches the item's original ID against custom properties data and creates PropertyDetail objects
+   * @param item The converted ConnectFileItem to apply custom property values to
+   * @param customPropsDataMap Map of element ID → property values
+   * @param customPropertiesMap Map of custom property ID → definition, loaded from NgRx state (for type/unit info)
+   * @param isMetricJob Whether the job uses metric (true) or imperial (false) units
+   */
+  private applyCustomPropertyValues(
+    item: ConnectFileItem,
+    customPropsDataMap: Map<string, Record<string, string | number>>,
+    customPropertiesMap: Map<string, PsetDefinition>,
+    isMetricJob: boolean
+  ): void {
+    if (customPropsDataMap.size === 0 || !item.id) {
+      return;
+    }
+
+    const elementProps = customPropsDataMap.get(item.id);
+    if (!elementProps) {
+      return;
+    }
+
+    for (const [propertyId, value] of Object.entries(elementProps)) {
+      // Look up the custom property definition to determine the type
+      const customPropDef = customPropertiesMap.get(propertyId);
+      const propertyType = customPropDef?.propertyType ?? null;
+      const unit = propertyType ? getUnitForPropertyType(propertyType, isMetricJob) : undefined;
+
+      item[propertyId] = {
+        quantityTakeoffId: null,
+        value,
+        propertyType,
+        annotationId: null,
+        hasAnnotation: false,
+        originalValue: null,
+        isManuallyEdited: false,
+        unit,
       } as PropertyDetail;
     }
   }
