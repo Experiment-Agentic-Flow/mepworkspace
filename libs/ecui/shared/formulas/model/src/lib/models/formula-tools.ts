@@ -2,6 +2,7 @@ import { Guid } from "guid-typescript";
 import { Formula } from "./formula";
 import { FormulaMetaData } from "./formula-meta-data";
 import { Variable } from "./variable";
+import { UnitTypeTypeName } from "@hcworkspace/ecui/shared/units/data-access";
 
 export class FormulaTools {
   static comment1Open = "//[[@@@";
@@ -309,7 +310,7 @@ export class FormulaTools {
       if ( ! unitCode) {
         unitWithCode = {code: "", name: "", unitTypeDisplayName: unitTypeNameOfNumber, unitTypeDefinition: ""};
       } else {
-        unitWithCode = {code: unitCode, name: "", unitTypeDisplayName: "", unitTypeDefinition: ""};
+        unitWithCode = {code: unitCode, name: '', unitTypeDisplayName: UnitTypeTypeName.Number, unitTypeDefinition: ''};
       }
     }
 

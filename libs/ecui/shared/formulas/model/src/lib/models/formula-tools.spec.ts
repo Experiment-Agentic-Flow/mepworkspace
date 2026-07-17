@@ -1,4 +1,4 @@
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Formula } from './formula';
 import { FormulaMetaData } from './formula-meta-data';
@@ -134,11 +134,15 @@ describe('FormulaTools', () => {
       expect(result.name).toBe(unitCode);
     });
 
-    it('should name formula as unitCode when unit lookup returns undefined', () => {
+    it('should name formula as Number - unitCode when unit lookup returns undefined', () => {
       const result = FormulaTools.createAutoFormula(unitCode, () => undefined, '');
 
-      expect(result.name).toBe(unitCode);
+      expect(result.name).toBe(UnitTypeTypeName.Number + ' - ' + unitCode);
       expect(result.unit).toBe(unitCode);
+      expect(result.formulaDefinition).toBe(UnitTypeTypeName.Number);
+      expect(result.variables.length).toBe(1);
+      expect(result.variables[0].name).toBe(UnitTypeTypeName.Number);      
+      expect(result.variables[0].unit).toBe(unitCode);
     });
   });
 
