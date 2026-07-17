@@ -29,7 +29,9 @@ export class CustomPropertiesEffects {
       ofType(CustomPropertiesActions.saveCustomProperties),
       concatMap(({ customProperties, isStorageCreated }) =>
         this.customPropertiesService.saveCustomProperties(customProperties, isStorageCreated).pipe(
-          map((savedProperties) => CustomPropertiesActions.saveCustomPropertiesSuccess({ customProperties: savedProperties })),
+          map((savedProperties) =>
+            CustomPropertiesActions.saveCustomPropertiesSuccess({ customProperties: savedProperties })
+          ),
           catchError((error) => of(CustomPropertiesActions.saveCustomPropertiesFailure({ error })))
         )
       )

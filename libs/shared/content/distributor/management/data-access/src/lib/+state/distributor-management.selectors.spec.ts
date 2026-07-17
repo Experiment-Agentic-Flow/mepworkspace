@@ -1,4 +1,10 @@
-import { ContactResponse, ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  ContactResponse,
+  ErpVendorResponse,
+  Paginated,
+  RelationshipResponse,
+  RelationshipStatus,
+} from '@hcworkspace/shared/content/distributor/management/model';
 import { distributorManagementQuery } from './distributor-management.selectors';
 
 describe('DistributorManagement Selectors', () => {
@@ -24,17 +30,17 @@ describe('DistributorManagement Selectors', () => {
     items: [
       {
         name: 'erpVendorName-1',
-        erpVendorCode: 'erpVendorCode-1'
+        erpVendorCode: 'erpVendorCode-1',
       },
       {
         name: 'erpVendorName-2',
-        erpVendorCode: 'erpVendorCode-2'
-      }
-  ] as ErpVendorResponse[],
+        erpVendorCode: 'erpVendorCode-2',
+      },
+    ] as ErpVendorResponse[],
     pageNumber: 1,
     pageSize: 2,
     totalItems: 2,
-    totalPages: 1
+    totalPages: 1,
   } as Paginated<ErpVendorResponse>;
 
   const mockRelationships = {
@@ -68,7 +74,7 @@ describe('DistributorManagement Selectors', () => {
     pageSize: 1,
     itemCount: 3,
     totalPages: 1,
-    totalItems: 3
+    totalItems: 3,
   } as Paginated<RelationshipResponse>;
 
   beforeEach(() => {
@@ -123,10 +129,10 @@ describe('DistributorManagement Selectors', () => {
       ...storeState,
       distributorManagement: {
         ...storeState.distributorManagement,
-        selectedRelationship: { id: 'id-1', erpVendorCode: '1234'}
+        selectedRelationship: { id: 'id-1', erpVendorCode: '1234' },
       },
     });
 
-    expect(result).toEqual({ id: 'id-1', erpVendorCode: '1234'});
+    expect(result).toEqual({ id: 'id-1', erpVendorCode: '1234' });
   });
 });

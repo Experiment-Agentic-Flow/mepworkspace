@@ -14,11 +14,7 @@ describe('WbsLoadSaveService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
-      providers: [
-        WbsTypeServiceStub.provide(),
-        WbsServiceStub.provide(),
-        WbsHierarchyServiceStub.provide(),
-      ],
+      providers: [WbsTypeServiceStub.provide(), WbsServiceStub.provide(), WbsHierarchyServiceStub.provide()],
     });
 
     service = TestBed.inject(WbsLoadSaveService);

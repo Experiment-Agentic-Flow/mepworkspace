@@ -231,37 +231,36 @@ describe('VersionDrawingsComponent', () => {
 
     it('should set the header checkbox and drawingsSelected', () => {
       createComponent();
-      const selectedRowsDataMock = [
-        {
-          id: 'test',
-          userId: '',
-          name: '',
-          originalFileName: '',
-          thumbnailPath: '',
-          estimateId: '',
-          scaleId: '',
-          rotation: 0,
-          drawingStatus: '',
-          pageNumber: 0,
-          order: 0,
-          isConverting: false,
-          createdDate: '',
-          scale: undefined,
-          isDigitalDrawing: false,
-          status: null,
-          hasAnnotations: false,
-        },
-      ] as Drawing[];
+      const mockDrawing = {
+        id: 'test',
+        userId: '',
+        name: '',
+        originalFileName: '',
+        thumbnailPath: '',
+        estimateId: '',
+        scaleId: '',
+        rotation: 0,
+        drawingStatus: '',
+        pageNumber: 0,
+        order: 0,
+        isConverting: false,
+        createdDate: '',
+        scale: undefined,
+        isDigitalDrawing: false,
+        status: null,
+        hasAnnotations: false,
+      } as Drawing;
+      component.versionDrawings = [mockDrawing];
       const mockEvent = {
-        selectedRowKeys: [1],
+        selectedRowKeys: ['test'],
         component: { totalCount: () => 5 },
-        selectedRowsData: selectedRowsDataMock,
+        selectedRowsData: [mockDrawing],
       };
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
       expect(component.selectAll).toBe(undefined);
-      expect(component.drawingsSelected).toEqual(selectedRowsDataMock);
-      expect(component.drawingsSelectedQuantity).toEqual(selectedRowsDataMock.length);
+      expect(component.drawingsSelected).toEqual([mockDrawing]);
+      expect(component.drawingsSelectedQuantity).toEqual(1);
     });
   });
 
@@ -336,37 +335,52 @@ describe('VersionDrawingsComponent', () => {
 
     it('should set the header checkbox and drawingsSelected', () => {
       createComponent();
-      const selectedRowsDataMock = [
-        {
-          id: 'test',
-          userId: '',
-          name: '',
-          originalFileName: '',
-          thumbnailPath: '',
-          estimateId: '',
-          scaleId: '',
-          rotation: 0,
-          drawingStatus: '',
-          pageNumber: 0,
-          order: 0,
-          isConverting: false,
-          createdDate: '',
-          scale: undefined,
-          isDigitalDrawing: false,
-          status: null,
-          hasAnnotations: false,
-        },
-      ] as Drawing[];
+      const mockDrawing = {
+        id: 'test',
+        userId: '',
+        name: '',
+        originalFileName: '',
+        thumbnailPath: '',
+        estimateId: '',
+        scaleId: '',
+        rotation: 0,
+        drawingStatus: '',
+        pageNumber: 0,
+        order: 0,
+        isConverting: false,
+        createdDate: '',
+        scale: undefined,
+        isDigitalDrawing: false,
+        status: null,
+        hasAnnotations: false,
+      } as Drawing;
+      component.versionDrawings = [mockDrawing];
       const mockEvent = {
-        selectedRowKeys: [1],
+        selectedRowKeys: ['test'],
         component: { totalCount: () => 5 },
-        selectedRowsData: selectedRowsDataMock,
+        selectedRowsData: [mockDrawing],
       };
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
       expect(component.selectAll).toBe(undefined);
-      expect(component.drawingsSelected).toEqual(selectedRowsDataMock);
-      expect(component.drawingsSelectedQuantity).toEqual(selectedRowsDataMock.length);
+      expect(component.drawingsSelected).toEqual([mockDrawing]);
+      expect(component.drawingsSelectedQuantity).toEqual(1);
+    });
+
+    it('should return drawings in data-source order regardless of selectedRowsData order (shift-click)', () => {
+      createComponent();
+      const drawingA = { id: 'a', isConverting: false } as Drawing;
+      const drawingB = { id: 'b', isConverting: false } as Drawing;
+      const drawingC = { id: 'c', isConverting: false } as Drawing;
+      component.versionDrawings = [drawingA, drawingB, drawingC];
+      // shift-click from bottom produces selectedRowsData in reverse
+      const mockEvent = {
+        selectedRowKeys: ['a', 'b', 'c'],
+        component: { totalCount: () => 5 },
+        selectedRowsData: [drawingC, drawingB, drawingA],
+      };
+      component.onRowSelectionChanged(mockEvent);
+      expect(component.drawingsSelected).toEqual([drawingA, drawingB, drawingC]);
     });
   });
 

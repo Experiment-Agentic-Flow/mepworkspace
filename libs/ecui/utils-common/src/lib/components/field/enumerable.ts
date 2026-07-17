@@ -1,4 +1,3 @@
-
 export interface Enumerable<T> {
   forEach: (enumerator: (element: T) => void) => void;
   length: number;

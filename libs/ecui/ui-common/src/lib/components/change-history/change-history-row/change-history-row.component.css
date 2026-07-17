@@ -1,30 +1,31 @@
-.change-line { 
-    color: #252A2E; 
-    min-height: 24px; 
-    font-size: 10px; 
-    /* Copied from centerVertical */ 
-    display: flex; 
-    align-items: center; 
-} 
- 
-.change-italic, .change-to { 
-  font-style: italic; 
-} 
-.change-bold { 
-    font-weight: bold; 
-} 
-.change-600 { 
-    font-weight: 600; 
-} 
- 
-.change-part { 
-    /* Copied from useEllipses to save typing */ 
-    white-space: nowrap; 
-    overflow: hidden; 
-    text-overflow: ellipsis; 
-} 
- 
-.change-to { 
-    padding-left: 8px; 
-    padding-right: 8px; 
+.change-line {
+  color: #252a2e;
+  min-height: 24px;
+  font-size: 10px;
+  /* Copied from centerVertical */
+  display: flex;
+  align-items: center;
+}
+
+.change-italic,
+.change-to {
+  font-style: italic;
+}
+.change-bold {
+  font-weight: bold;
+}
+.change-600 {
+  font-weight: 600;
+}
+
+.change-part {
+  /* Copied from useEllipses to save typing */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.change-to {
+  padding-left: 8px;
+  padding-right: 8px;
 }

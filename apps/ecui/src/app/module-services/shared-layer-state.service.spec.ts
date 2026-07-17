@@ -73,7 +73,8 @@ describe('SharedLayerStateService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const subject = TestBed.inject(SharedLayerStateService);
       expect(subject).toBeTruthy();
     });

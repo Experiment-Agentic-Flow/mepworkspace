@@ -15,11 +15,9 @@ export class ContactsBreadcrumbResolver {
   constructor(private readonly transloco: TranslocoService) {}
 
   resolve(_route: ActivatedRouteSnapshot): Observable<BreadcrumbData[]> {
-    return this.transloco
-      .selectTranslate('breadcrumbContacts', {}, featureScopeName)
-      .pipe(
-        take(1),
-        map((label) => [<BreadcrumbData>{ path: '/contacts', name: label }])
-      );
+    return this.transloco.selectTranslate('breadcrumbContacts', {}, featureScopeName).pipe(
+      take(1),
+      map((label) => [<BreadcrumbData>{ path: '/contacts', name: label }])
+    );
   }
 }

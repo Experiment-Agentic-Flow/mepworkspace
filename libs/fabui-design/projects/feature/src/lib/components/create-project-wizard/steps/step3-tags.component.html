@@ -22,9 +22,7 @@
           </modus-wc-text-input>
         </div>
         @if (showCharCounter()) {
-          <p class="char-counter" aria-live="polite">
-            {{ currentTagInput().length }} / {{ MAX_TAG_LENGTH }}
-          </p>
+          <p class="char-counter" aria-live="polite">{{ currentTagInput().length }} / {{ MAX_TAG_LENGTH }}</p>
         }
 
         <!-- Suggestions Dropdown -->
@@ -84,11 +82,7 @@
         </p>
       }
     </div>
-    <p
-      class="tag-counter"
-      [class.at-limit]="isAtMaxTags()"
-      aria-live="polite"
-    >
+    <p class="tag-counter" [class.at-limit]="isAtMaxTags()" aria-live="polite">
       {{ tagCount() }} of {{ MAX_TAGS }} tags
     </p>
   </div>

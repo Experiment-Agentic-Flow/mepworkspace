@@ -1,6 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard.component';
-import { ProjectStatus, ProjectPriority, ModelClassificationService, NewModelScanService } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  ProjectStatus,
+  ProjectPriority,
+  ModelClassificationService,
+  NewModelScanService,
+} from '@hcworkspace/fabui-design/shared/data-access';
 import { WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 const MOCK_PROJECT = {
@@ -198,7 +203,6 @@ describe('ProjectDashboardComponent', () => {
       fixture.detectChanges();
       expect(component.hasAnyModels()).toBe(false);
     });
-
   });
 
   describe('outdated model partitioning', () => {

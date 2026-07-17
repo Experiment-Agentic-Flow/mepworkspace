@@ -95,7 +95,7 @@
           "buildTarget": "fabui:build:dev"
         },
         "local": {
-          "buildTarget": "fabui:build:local",
+          "buildTarget": "fabui:build:local"
         }
       },
       "defaultConfiguration": "local",

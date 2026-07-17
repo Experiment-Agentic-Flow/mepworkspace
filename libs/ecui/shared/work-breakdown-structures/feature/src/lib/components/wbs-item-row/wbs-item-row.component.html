@@ -1,23 +1,20 @@
 <div
   *transloco="let tl; read: 'wbs.itemRowHeader'"
   id="wbs-row"
-  [ngStyle]="{ backgroundColor: wbsRow?.isRowSelected ? 'white' : (wbsRow?.isNewWbsRow ? '#f8f4f8' : backgroundColor) }"
+  [ngStyle]="{ backgroundColor: wbsRow?.isRowSelected ? 'white' : wbsRow?.isNewWbsRow ? '#f8f4f8' : backgroundColor }"
   class="wbs-row row align-items-center pl-2 pr-2"
   [attr.tabindex]="!disabled ? -1 : null"
   (focus)="wbsRowFocus($event, true)"
   (focusout)="wbsRowFocusOut($event)"
   #wbsRowItem
-  >
+>
   <!--(mousedown)="onWbsRowMouseDown($event)"-->
 
   <div class="col-auto" style="width: calc(100% - 127px)">
     <div class="row align-items-center">
       <div class="col-3 pt-1">
         <div class="row align-items-center">
-          <div
-            class="col-auto"
-            [ngStyle]="{ 'padding-left': getRowPadding(wbsRow) + 'px', 'padding-right': '6px' }"
-            >
+          <div class="col-auto" [ngStyle]="{ 'padding-left': getRowPadding(wbsRow) + 'px', 'padding-right': '6px' }">
             <div class="row align-items-end">
               @if (wbsRow?.children?.length > 0) {
                 <div
@@ -29,7 +26,7 @@
                   (keypress)="onKeyPressWbsRowControl($event)"
                   (focus)="wbsRowFocus($event)"
                   [tabindex]="disabled ? -1 : 0"
-                  >
+                >
                   <i
                     id="wbs-expand-collapse-icon"
                     [ngClass]="'ticons ticons-' + (wbsRow?.isExpanded ? 'chevron_down' : 'chevron_right')"
@@ -48,7 +45,7 @@
             (mousedown)="wbsHierarchyNameClick($event)"
             (focus)="wbsHierarchyNameFocus($event)"
             [ngStyle]="{ width: 'calc(100% - ' + (getRowPadding(wbsRow) + 38) + 'px)', outline: 'none' }"
-            >
+          >
             {{ wbsRow?.wbs?.wbsType?.name }}
           </div>
         </div>
@@ -72,7 +69,7 @@
             (editingComplete)="codeEditComplete($event)"
             (focus)="onFocus($event)"
             (initialized)="textCode.autoFocus(false)"
-            >
+          >
           </text-input>
         } @else {
           <div class="row">
@@ -100,7 +97,7 @@
             [isBubbleErrorToolTip]="true"
             (editingComplete)="nameEditComplete($event)"
             (focus)="onFocus($event)"
-            >
+          >
           </text-input>
         } @else {
           <div class="row">
@@ -129,12 +126,12 @@
               [textInput]="wbsRow?.unitLogic"
               [searchProvider]="unitSearchProvider"
               [escapeKeyReverts]="true"
-              [overrideCss]= "true"
+              [overrideCss]="true"
               [isBubbleErrorToolTip]="true"
               [disabled]="disabled"
               (suggestionSelected)="onUnitSelected($event)"
               (suggestionEntered)="onUnitEntered()"
-              >
+            >
             </auto-complete>
           } @else {
             <div class="row">
@@ -164,12 +161,12 @@
               [textInput]="wbsRow?.keyQuantityTypeLogic"
               [searchProvider]="keyQuantityTypeSearchProvider"
               [escapeKeyReverts]="true"
-              [overrideCss]= "true"
+              [overrideCss]="true"
               [isBubbleErrorToolTip]="true"
               [disabled]="disabled"
               (suggestionSelected)="onKeyQuantityTypeSelected($event)"
               (suggestionEntered)="onKeyQuantityTypeEntered()"
-              >
+            >
             </auto-complete>
           } @else {
             <div class="row">
@@ -188,7 +185,11 @@
         id="add-level-button"
         class="row align-items-center"
         style="flex-wrap: nowrap"
-        [ngClass]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || disabled || isCodeOrDescriptionHasError ? 'disableAddLevel' : 'enableAddLevel'"
+        [ngClass]="
+          wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || disabled || isCodeOrDescriptionHasError
+            ? 'disableAddLevel'
+            : 'enableAddLevel'
+        "
         (keyup)="onTabAddChildLevel($event)"
         [attr.disabled]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || disabled"
         (keypress)="onKeyPressWbsRowControl($event)"
@@ -196,7 +197,7 @@
         (click)="addChildLevels()"
         [tabindex]="wbsRow?.wbsHasError || disabled ? '-1' : '0'"
         id="wbs-child-level-add"
-        >
+      >
         <div class="col-auto" style="padding-top: 6px" [title]="getAddRowButtonTooltip(wbsRow)">
           <i id="wbs-level-button-icon" class="ticons ticons-add_circle"></i>
         </div>
@@ -223,7 +224,7 @@
   (okClicked)="wbsItemsDeleteConfirmOk()"
   (cancelClicked)="wbsItemsDeleteConfirmCancel()"
   [isBubbleErrorToolTip]="true"
-  >
+>
 </bs-confirm-modal>
 <bs-simple-modal
   #wbsItemsCantDeleteModal

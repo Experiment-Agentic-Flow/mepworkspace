@@ -4,7 +4,12 @@ import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D, Update3DModelRequest, UpdateModelVersionFieldRequest, Model3DWithVersionsExpansionState } from '@hcworkspace/livecount/models/model';
+import {
+  Model3D,
+  Update3DModelRequest,
+  UpdateModelVersionFieldRequest,
+  Model3DWithVersionsExpansionState,
+} from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -75,11 +80,14 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       // Create a new array reference with immutable copies of each model and add expansion state tracking
       this.models =
-        models?.map((model) => ({
-          ...model,
-          activeVersion: { ...model.activeVersion }, // Deep copy activeVersion
-          isVersionsRowExpanded: this.expandedRows.includes(model.id),
-        } as Model3DWithVersionsExpansionState)) ?? [];
+        models?.map(
+          (model) =>
+            ({
+              ...model,
+              activeVersion: { ...model.activeVersion }, // Deep copy activeVersion
+              isVersionsRowExpanded: this.expandedRows.includes(model.id),
+            }) as Model3DWithVersionsExpansionState
+        ) ?? [];
 
       // Update grid data source
       this.gridOptions.dataSource = this.models;

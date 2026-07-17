@@ -1,9 +1,19 @@
-import { ActiveModelVersion, AddModelVersionDetails, ConnectFileVersion, Model3D, PropertyInfo, Update3DModelRequest, UpdateModelVersionFieldRequest } from '@hcworkspace/livecount/models/model';
+import {
+  ActiveModelVersion,
+  AddModelVersionDetails,
+  ConnectFileVersion,
+  Model3D,
+  PropertyInfo,
+  Update3DModelRequest,
+  UpdateModelVersionFieldRequest,
+} from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
 /** Creates a type-safe Model3D test fixture with sensible defaults. */
-function createTestModel(overrides: Partial<Omit<Model3D, 'activeVersion'>> & { id: string; activeVersion?: Partial<ActiveModelVersion> }): Model3D {
+function createTestModel(
+  overrides: Partial<Omit<Model3D, 'activeVersion'>> & { id: string; activeVersion?: Partial<ActiveModelVersion> }
+): Model3D {
   return {
     estimateId: '',
     status: '',
@@ -32,7 +42,11 @@ describe('Models Reducer', () => {
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: models };
-      const action = ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true });
+      const action = ModelsActions.loadModels({
+        estimateId: 'estimateId',
+        includeFileDownloadURL: true,
+        checkNewVersionAvailability: true,
+      });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsLoaded).toBe(false);
@@ -42,7 +56,11 @@ describe('Models Reducer', () => {
 
     it('should set selectedConnectFileId as undefined if current estimate is different from previous estimate', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: [] };
-      const action = ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: false, checkNewVersionAvailability: false });
+      const action = ModelsActions.loadModels({
+        estimateId: 'estimateId',
+        includeFileDownloadURL: false,
+        checkNewVersionAvailability: false,
+      });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.selectedConnectFileId).toBeUndefined();
@@ -359,7 +377,7 @@ describe('Models Reducer', () => {
       };
       const action = ModelsActions.updateModels({ update3DModelsRequest: update3DModelRequests });
       const result: ModelsState = modelsReducer(state, action);
-      
+
       expect(result.isModelsOperationInProgress).toBe(true);
     });
 
@@ -370,7 +388,7 @@ describe('Models Reducer', () => {
       };
       const action = ModelsActions.updateModelsError({ error: 'update failed' });
       const result: ModelsState = modelsReducer(state, action);
-      
+
       expect(result.isModelsOperationInProgress).toBe(false);
     });
 
@@ -405,9 +423,7 @@ describe('Models Reducer', () => {
     it('should clear versioningModelId when jobModelId matches the versioning model', () => {
       const state = {
         ...initialState,
-        modelsList: [
-          { id: '123', activeVersion: { name: 'model 1' } },
-        ],
+        modelsList: [{ id: '123', activeVersion: { name: 'model 1' } }],
       };
       const action = ModelsActions.handleModelConversionSuccess({ jobModelId: '123' });
       const result: ModelsState = modelsReducer(<any>state, action);
@@ -1029,10 +1045,7 @@ describe('Models Reducer', () => {
         fileVersions: [
           {
             modelId: 'model1',
-            tcVersions: [
-              { id: 'fv1', versionId: 'v-base', revision: 1 },
-              newerVersion,
-            ],
+            tcVersions: [{ id: 'fv1', versionId: 'v-base', revision: 1 }, newerVersion],
           },
         ],
       });

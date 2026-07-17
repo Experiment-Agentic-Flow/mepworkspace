@@ -35,7 +35,9 @@
             [attr.title]="'Portion ' + splitPortionLabel() + '. Click to highlight siblings.'"
             (mousedown)="$event.stopPropagation()"
             (click)="onSplitBadgeClick($event)"
-          >{{ splitPortionLabel() }}</button>
+          >
+            {{ splitPortionLabel() }}
+          </button>
         }
         <div
           class="status-container compact-header-status"
@@ -60,7 +62,11 @@
                   [class.selected]="option.value === workPackage().status"
                   (click)="onStatusSelect(option.value, $event)"
                 >
-                  <div class="mini-badge" [style.--status-bg]="option.bgColor" [style.--status-color]="option.textColor">
+                  <div
+                    class="mini-badge"
+                    [style.--status-bg]="option.bgColor"
+                    [style.--status-color]="option.textColor"
+                  >
                     <span>{{ option.label }}</span>
                   </div>
                 </div>
@@ -71,72 +77,70 @@
       </div>
     } @else {
       <div class="card-header">
-      @if (showCheckbox()) {
-        <modus-wc-checkbox
-          [value]="isSelected()"
-          size="sm"
-          aria-label="Select work package"
-          (inputChange)="onCheckboxClick($event)"
-        ></modus-wc-checkbox>
-      }
-      <div class="card-title">
-        <span class="wp-id">{{ workPackage().packageId }}</span>
-        @if (project()) {
-          <span class="project-name">{{ project()!.name }}</span>
+        @if (showCheckbox()) {
+          <modus-wc-checkbox
+            [value]="isSelected()"
+            size="sm"
+            aria-label="Select work package"
+            (inputChange)="onCheckboxClick($event)"
+          ></modus-wc-checkbox>
         }
-      </div>
-      <!-- Status Badge (clickable dropdown) -->
-      <div class="status-column">
-        <div
-          class="status-container"
-          [fabDropdownDismiss]="showStatusDropdown()"
-          (dismissed)="showStatusDropdown.set(false)"
-          (click)="onStatusClick($event)"
-        >
-          <div
-            class="status-badge"
-            [style.--status-bg]="statusConfig.bgColor"
-            [style.--status-color]="statusConfig.textColor"
-          >
-            <span>{{ statusConfig.label }}</span>
-            <modus-wc-icon name="expand_more" size="xs" decorative class="dropdown-icon"></modus-wc-icon>
-          </div>
-
-          @if (showStatusDropdown()) {
-            <div class="status-dropdown" (click)="$event.stopPropagation()">
-              @for (option of statusOptions; track option.value) {
-                <div
-                  class="status-option"
-                  [class.selected]="option.value === workPackage().status"
-                  (click)="onStatusSelect(option.value, $event)"
-                >
-                  <div class="mini-badge" [style.--status-bg]="option.bgColor" [style.--status-color]="option.textColor">
-                    <span>{{ option.label }}</span>
-                  </div>
-                </div>
-              }
-            </div>
+        <div class="card-title">
+          <span class="wp-id">{{ workPackage().packageId }}</span>
+          @if (project()) {
+            <span class="project-name">{{ project()!.name }}</span>
           }
         </div>
+        <!-- Status Badge (clickable dropdown) -->
+        <div class="status-column">
+          <div
+            class="status-container"
+            [fabDropdownDismiss]="showStatusDropdown()"
+            (dismissed)="showStatusDropdown.set(false)"
+            (click)="onStatusClick($event)"
+          >
+            <div
+              class="status-badge"
+              [style.--status-bg]="statusConfig.bgColor"
+              [style.--status-color]="statusConfig.textColor"
+            >
+              <span>{{ statusConfig.label }}</span>
+              <modus-wc-icon name="expand_more" size="xs" decorative class="dropdown-icon"></modus-wc-icon>
+            </div>
+
+            @if (showStatusDropdown()) {
+              <div class="status-dropdown" (click)="$event.stopPropagation()">
+                @for (option of statusOptions; track option.value) {
+                  <div
+                    class="status-option"
+                    [class.selected]="option.value === workPackage().status"
+                    (click)="onStatusSelect(option.value, $event)"
+                  >
+                    <div
+                      class="mini-badge"
+                      [style.--status-bg]="option.bgColor"
+                      [style.--status-color]="option.textColor"
+                    >
+                      <span>{{ option.label }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
       </div>
-    </div>
     }
 
     @if (compact()) {
       <div class="compact-meta">
         @if (project() || workPackage().dueDate) {
-          <div
-            class="meta-line meta-line--primary"
-            [class.meta-line--due-only]="!project() && workPackage().dueDate"
-          >
+          <div class="meta-line meta-line--primary" [class.meta-line--due-only]="!project() && workPackage().dueDate">
             @if (project()) {
               <span class="meta-text">{{ project()!.name }}</span>
             }
             @if (workPackage().dueDate) {
-              <span
-                class="meta-text meta-due"
-                [class.past-due]="isPastDue(workPackage().dueDate)"
-              >
+              <span class="meta-text meta-due" [class.past-due]="isPastDue(workPackage().dueDate)">
                 {{ formatDate(workPackage().dueDate) }}
               </span>
             }
@@ -149,10 +153,7 @@
                 <span class="material-tag" [attr.data-material]="material.toLowerCase()">{{ material }}</span>
               }
               @if (materialsOverflow > 0) {
-                <fabui-work-package-material-overflow
-                  [overflowMaterials]="overflowMaterials"
-                  [compact]="true"
-                />
+                <fabui-work-package-material-overflow [overflowMaterials]="overflowMaterials" [compact]="true" />
               }
             </div>
           </div>
@@ -188,7 +189,8 @@
                 [attr.for]="'wp-hours-' + workPackage().id"
                 (mousedown)="$event.stopPropagation()"
                 (click)="$event.stopPropagation()"
-              >hrs</label>
+                >hrs</label
+              >
             </div>
           </div>
         }
@@ -293,15 +295,15 @@
         {{ splitPortionLabel() }}
       </button>
     } @else if (isMultiWorkshop) {
-    <button
-      type="button"
-      class="multi-workshop-badge"
-      data-sibling-highlight-trigger
-      [attr.title]="'Appears in ' + totalInstances() + ' columns. Click to highlight all.'"
-      (click)="onMultiWorkshopBadgeClick($event)"
-    >
-      {{ multiWorkshopBadge }}
-    </button>
+      <button
+        type="button"
+        class="multi-workshop-badge"
+        data-sibling-highlight-trigger
+        [attr.title]="'Appears in ' + totalInstances() + ' columns. Click to highlight all.'"
+        (click)="onMultiWorkshopBadgeClick($event)"
+      >
+        {{ multiWorkshopBadge }}
+      </button>
     }
   }
 </div>

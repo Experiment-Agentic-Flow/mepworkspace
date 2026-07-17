@@ -3,7 +3,18 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { ChooseCrewComponent } from './choose-crew.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SuggestionSelection, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto, MockLabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  LabEqCrewDto,
+  LabEqDbDto,
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+  MockLabEqCrewDto,
+  MockLabEqDbDto,
+  MockLabEqRateTableDto,
+  MockLabEqRateTableMemberDto,
+  MockLabEqTradeDto,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 describe('ChooseCrewComponent', () => {
   let component: ChooseCrewComponent;
@@ -23,12 +34,10 @@ describe('ChooseCrewComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -45,7 +54,7 @@ describe('ChooseCrewComponent', () => {
       },
       setItem: (key: string, value: string) => {
         store[key] = `${value}`;
-      }
+      },
     };
     jest.spyOn(Storage.prototype, 'getItem').mockImplementation(mocksessionStorage.getItem);
     jest.spyOn(Storage.prototype, 'setItem').mockImplementation(mocksessionStorage.setItem);
@@ -60,13 +69,14 @@ describe('ChooseCrewComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
   describe('loadData', () => {
-    it("should handle undefined inputs gracefully when called with all undefined", () => {
+    it('should handle undefined inputs gracefully when called with all undefined', () => {
       component.loadData(undefined, undefined, undefined, undefined, undefined);
 
       expect(component.state.allDatabases).toEqual([]);
@@ -76,7 +86,7 @@ describe('ChooseCrewComponent', () => {
       expect(component.state.allCrews).toEqual([]);
     });
 
-    it("should initialize empty state and search providers when called with empty arrays", () => {
+    it('should initialize empty state and search providers when called with empty arrays', () => {
       component.loadData([], [], [], [], []);
 
       expect(component.state.allDatabases).toEqual([]);
@@ -89,17 +99,30 @@ describe('ChooseCrewComponent', () => {
       expect(component.databaseTextInputLogic.value).toEqual('');
     });
 
-    it("should set all the details on load from state when session data and crewCode are provided", () => {
+    it('should set all the details on load from state when session data and crewCode are provided', () => {
       component.state.selectedCrew = labEqCrews[0];
       component.state.selectedDatabase = labEqDatabases[0];
       component.state.selectedRateTable = labEqLaborRateTables[0];
       component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
-      let selection = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 1 };
+      let selection = {
+        databaseId: labEqDatabases[0].id,
+        crewCode: labEqCrews[0].code,
+        rateTableName: labEqLaborRateTables[0].name,
+        rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name,
+        rate: 1,
+      };
 
-      sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selection));
-      component.loadData(labEqDatabases, labEqTrades, labEqCrews, labEqLaborRateTables, labEqLaborRateTableMembers, labEqCrews[0].code);
+      sessionStorage.setItem('chooseCrewSelections', JSON.stringify(selection));
+      component.loadData(
+        labEqDatabases,
+        labEqTrades,
+        labEqCrews,
+        labEqLaborRateTables,
+        labEqLaborRateTableMembers,
+        labEqCrews[0].code
+      );
 
-      expect(component.crewTextInputLogic.value).toEqual(labEqCrews[0].code + " " + labEqCrews[0].name);
+      expect(component.crewTextInputLogic.value).toEqual(labEqCrews[0].code + ' ' + labEqCrews[0].name);
       expect(component.databaseTextInputLogic.value).toEqual(labEqDatabases[0].name);
       expect(component.rateTableTextInputLogic.value).toEqual(labEqLaborRateTables[0].name);
       expect(component.rateTableColumnTextInputLogic.value).toEqual(labEqLaborRateTables[0].baseRateColumns[0].name);
@@ -110,33 +133,44 @@ describe('ChooseCrewComponent', () => {
   });
 
   describe('onClickedOk', () => {
-    it("should emit the popup selection result on ok click", () => {
+    it('should emit the popup selection result on ok click', () => {
       component.state.selectedCrew = labEqCrews[0];
       component.state.selectedDatabase = labEqDatabases[0];
       component.state.selectedRateTable = labEqLaborRateTables[0];
       component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
       component.state.compositeRate = 5;
 
-      let okSpy = jest.spyOn(component.confirmClicked,'emit');
-      const selectionResult = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 5 };
+      let okSpy = jest.spyOn(component.confirmClicked, 'emit');
+      const selectionResult = {
+        databaseId: labEqDatabases[0].id,
+        crewCode: labEqCrews[0].code,
+        rateTableName: labEqLaborRateTables[0].name,
+        rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name,
+        rate: 5,
+      };
       component.onClickedOk();
       expect(okSpy).toHaveBeenCalledWith(selectionResult);
-      expect(JSON.parse(sessionStorage.getItem("chooseCrewSelections"))).toEqual(selectionResult);
-
+      expect(JSON.parse(sessionStorage.getItem('chooseCrewSelections'))).toEqual(selectionResult);
     });
   });
 
   describe('onClickedCancel', () => {
-    it("should emit cancelClicked and restore selections from session storage when cancelled", () => {
+    it('should emit cancelClicked and restore selections from session storage when cancelled', () => {
       let cancelSpy = jest.spyOn(component.cancelClicked, 'emit');
-      let selection = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 1 };
+      let selection = {
+        databaseId: labEqDatabases[0].id,
+        crewCode: labEqCrews[0].code,
+        rateTableName: labEqLaborRateTables[0].name,
+        rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name,
+        rate: 1,
+      };
 
       component.state.allDatabases = labEqDatabases;
       component.state.allCrews = labEqCrews;
       component.state.allRateTables = labEqLaborRateTables;
       component.state.allRateTableMembers = labEqLaborRateTableMembers;
 
-      sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selection));
+      sessionStorage.setItem('chooseCrewSelections', JSON.stringify(selection));
       component.onClickedCancel();
 
       expect(cancelSpy).toHaveBeenCalled();
@@ -147,7 +181,7 @@ describe('ChooseCrewComponent', () => {
   });
 
   describe('onClickedClearAllFields', () => {
-    it("should clear all selected state and reset search providers when ClearAllFields is clicked", () => {
+    it('should clear all selected state and reset search providers when ClearAllFields is clicked', () => {
       component.state.selectedCrew = labEqCrews[0];
       component.state.selectedDatabase = labEqDatabases[0];
       component.state.selectedRateTable = labEqLaborRateTables[0];
@@ -167,7 +201,7 @@ describe('ChooseCrewComponent', () => {
   });
 
   describe('onCrewSelected', () => {
-    it("should set selected crew in state when a crew is selected", () => {
+    it('should set selected crew in state when a crew is selected', () => {
       let suggestionSelection = new SuggestionSelection();
       suggestionSelection.suggestion = labEqCrews[0] as any;
       component.state.crews = labEqCrews;
@@ -180,7 +214,7 @@ describe('ChooseCrewComponent', () => {
   });
 
   describe('onDatabaseSelected', () => {
-    it("should set database and populate crews, rate tables and columns search providers when a database is selected", () => {
+    it('should set database and populate crews, rate tables and columns search providers when a database is selected', () => {
       let suggestionSelection = new SuggestionSelection();
       suggestionSelection.suggestion = labEqDatabases[0] as any;
 
@@ -201,7 +235,7 @@ describe('ChooseCrewComponent', () => {
   });
 
   describe('onRateTableSelected', () => {
-    it("should set selected rate table and update rate table column search providers when a rate table is selected", () => {
+    it('should set selected rate table and update rate table column search providers when a rate table is selected', () => {
       let suggestionSelection = new SuggestionSelection();
       suggestionSelection.suggestion = labEqLaborRateTables[0] as any;
       component.state.rateTables = labEqLaborRateTables;
@@ -216,7 +250,7 @@ describe('ChooseCrewComponent', () => {
   });
 
   describe('onRateTableColumnSelected', () => {
-    it("should set selected rate table column and update column text input when a column is selected", () => {
+    it('should set selected rate table column and update column text input when a column is selected', () => {
       let suggestionSelection = new SuggestionSelection();
       suggestionSelection.suggestion = labEqLaborRateTables[0].baseRateColumns[0] as any;
       component.state.selectedRateTable = labEqLaborRateTables[0];

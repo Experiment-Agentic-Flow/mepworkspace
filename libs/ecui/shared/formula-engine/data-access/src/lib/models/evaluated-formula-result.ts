@@ -5,7 +5,7 @@ export class EvaluatedFormulaResult {
   id: string;
   isProcedure: boolean;
   errors: FormulaEngineErrorReturn[];
-  itemPropertiesUpdated: { [key: string]: (boolean | number | string | Date | object); }; // may need subproperties;
+  itemPropertiesUpdated: { [key: string]: boolean | number | string | Date | object }; // may need subproperties;
   variablesReferenced: string[];
   resultVariableValue: FormulaEngineVariableValue;
   itemPropertiesReferenced: string[];
@@ -15,7 +15,7 @@ export class EvaluatedFormulaResult {
   userWarningMessages: string[];
 
   constructor(id?: string) {
-    this.id = id ?? "";
+    this.id = id ?? '';
     this.isProcedure = false;
     this.errors = [];
     this.itemPropertiesUpdated = {};

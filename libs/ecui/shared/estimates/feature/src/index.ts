@@ -4,7 +4,7 @@ export * from './lib/components/create/create-estimate.component';
 export * from './lib/components/create/estimate-validator';
 export * from './lib/components/estimate/modal-adapter-ids';
 export * from './lib/components/estimate/view/transition';
-export * from './lib/components/item-explorer/item-explorer.component'
+export * from './lib/components/item-explorer/item-explorer.component';
 
 export * from './lib/containers/estimates/estimates.component';
 export * from './lib/components/estimate/manage-totalspageitem/manage-totalspageitem.component';

@@ -85,7 +85,9 @@
   box-shadow: var(--fab-shadow-sm);
   padding: 0.75rem 1rem;
   color: var(--modus-wc-color-base-content, #252a2e);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 
   &:hover {
     box-shadow: var(--fab-shadow-md);

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DistributorPriceCellTemplateComponent } from '../../../templates/distributor-price-cell-template.component';
 import { PricingResultsGridDistributorColumnDefinition } from './pricing-results-grid-distributor-column-definition';
 import { DistributorStockCellTemplateComponent } from '../../../templates/distributor-stock-cell-template.component';
-import { TranslocoService, TranslocoTestingModule} from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -20,7 +20,7 @@ describe('PricingResultsGridDistributorColumnDefinition', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [

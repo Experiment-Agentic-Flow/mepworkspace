@@ -9,7 +9,7 @@ import { ChangeType, ChangeHistoryRow } from '@hcworkspace/ecui/utils-common-mod
   templateUrl: './change-history-row.component.html',
   styleUrls: ['./change-history-row.component.css'],
   imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, FormatDatePipe],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeHistoryRowComponent {
   protected change: ChangeHistoryRow;

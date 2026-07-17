@@ -1,5 +1,1 @@
 # ecui-ui-common-model
-
-
-
-

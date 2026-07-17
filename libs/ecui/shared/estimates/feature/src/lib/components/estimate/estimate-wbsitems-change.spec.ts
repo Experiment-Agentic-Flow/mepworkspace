@@ -9,19 +9,22 @@ import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { WbsHierarchy, WbsItem, WbsType } from '../../data/wbs-hierarchy-type-item';
 import { EstimateItem } from '../../data/estimate-item';
-import { WbsType as SystemWbsType, WbsItem as SystemWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import {
+  WbsType as SystemWbsType,
+  WbsItem as SystemWbsItem,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of } from 'rxjs';
 
 describe('EstimateWbsItemsChange', () => {
-  const esSvc = <any> {
-    update: (value: MEPEstimateDto) => of(value)
+  const esSvc = <any>{
+    update: (value: MEPEstimateDto) => of(value),
   };
   const eiSvc = <any>{
     // batchdelete(request: any) { return of(request) },
     delete: (id: any) => of(true),
     // batchaddOldTakeoffService(request: any) { return of(request) },
     add: (dto: any) => of(dto),
-    addEstimateItems: (value: string[]) => of([])
+    addEstimateItems: (value: string[]) => of([]),
   };
   const totalSvc = <any>{
     updateEstimateTotalsById(item: any) {
@@ -41,7 +44,7 @@ describe('EstimateWbsItemsChange', () => {
     },
     batchDeleteTotalsPageItemsByIds(ids: string[]) {
       return of(ids?.length ?? 0);
-    }
+    },
   };
   const wbsLoadSave = <any>{
     updateWbsEstimateIntersects(item: any) {
@@ -54,36 +57,39 @@ describe('EstimateWbsItemsChange', () => {
       return of(true);
     },
     get wbsItemIntersectsUpdated$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsUpdateFailed$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsDeleted$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsDeleteFailed$() {
-      return of(undefined)
-    }
+      return of(undefined);
+    },
   };
   const ecNotifier = new EstimateChangeNotifier();
 
   let subject: EstimateWbsItemsChange;
   let estimate = new Estimate('@test', 'test estimate');
   let estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-  let translation = { translate: (key) => {
-    return key;
-  } } as TranslocoService;
+  let translation = {
+    translate: (key) => {
+      return key;
+    },
+  } as TranslocoService;
   let changeHelper = new EstimateChangeHelper(translation);
 
   beforeEach(() => {
     EstimateDataSource.buildMockEstimate(estimate, 10);
 
-    subject = new EstimateWbsItemsChange(estimateDataAccess, changeHelper)
+    subject = new EstimateWbsItemsChange(estimateDataAccess, changeHelper);
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeDefined();
     });
   });
@@ -91,7 +97,10 @@ describe('EstimateWbsItemsChange', () => {
   describe('deleteWbsItemFromEstimate', () => {
     it('should return true and not modify wbsItems when called with undefined estimate or non-existent id', () => {
       const localEstimate = new Estimate('@test1', 'test estimate 1');
-      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [new WbsType(localEstimate, '345', 'abc', 'abc'), new WbsType(localEstimate, '456', 'def', 'def')]);
+      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [
+        new WbsType(localEstimate, '345', 'abc', 'abc'),
+        new WbsType(localEstimate, '456', 'def', 'def'),
+      ]);
       localEstimate.wbsHierarchies.add(wbsHierarchy);
       localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
       localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
@@ -116,7 +125,10 @@ describe('EstimateWbsItemsChange', () => {
 
     it('should remove wbsItem from estimate, wbsType, and update assigned estimateItems when valid id is provided', () => {
       const localEstimate = new Estimate('@test2', 'test estimate 2');
-      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [new WbsType(localEstimate, '345', 'abc', 'abc'), new WbsType(localEstimate, '456', 'def', 'def')]);
+      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [
+        new WbsType(localEstimate, '345', 'abc', 'abc'),
+        new WbsType(localEstimate, '456', 'def', 'def'),
+      ]);
       localEstimate.wbsHierarchies.add(wbsHierarchy);
       localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
       localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
@@ -146,9 +158,13 @@ describe('EstimateWbsItemsChange', () => {
       expect(estimateDataAccess.updateItem).toHaveBeenCalledTimes(1);
     });
 
-    it('should deleteWbsItemFromEstimate not lowest laevl', () => { // COVERAGE_ONLY
+    it('should deleteWbsItemFromEstimate not lowest laevl', () => {
+      // COVERAGE_ONLY
       estimate = new Estimate('@test1', 'test estimate 1');
-      const wbsHierarchy = new WbsHierarchy(estimate, '123', 'hier', 'hier', [new WbsType(estimate, '345', 'abc', 'abc'), new WbsType(estimate, '456', 'def', 'def')]);
+      const wbsHierarchy = new WbsHierarchy(estimate, '123', 'hier', 'hier', [
+        new WbsType(estimate, '345', 'abc', 'abc'),
+        new WbsType(estimate, '456', 'def', 'def'),
+      ]);
       estimate.wbsHierarchies.add(wbsHierarchy);
       estimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
       estimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
@@ -173,7 +189,10 @@ describe('EstimateWbsItemsChange', () => {
   describe('updateWbsItemInEstimate', () => {
     it('should update wbsItem code and name when found in estimate by id', () => {
       const localEstimate = new Estimate('@test1', 'test estimate 1');
-      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [new WbsType(localEstimate, '345', 'abc', 'abc'), new WbsType(localEstimate, '456', 'def', 'def')]);
+      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [
+        new WbsType(localEstimate, '345', 'abc', 'abc'),
+        new WbsType(localEstimate, '456', 'def', 'def'),
+      ]);
       localEstimate.wbsHierarchies.add(wbsHierarchy);
       localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
       localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
@@ -198,7 +217,10 @@ describe('EstimateWbsItemsChange', () => {
 
     it('should not modify wbsItem when estimate is undefined', () => {
       const localEstimate = new Estimate('@test1', 'test estimate 1');
-      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [new WbsType(localEstimate, '345', 'abc', 'abc'), new WbsType(localEstimate, '456', 'def', 'def')]);
+      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [
+        new WbsType(localEstimate, '345', 'abc', 'abc'),
+        new WbsType(localEstimate, '456', 'def', 'def'),
+      ]);
       localEstimate.wbsHierarchies.add(wbsHierarchy);
       localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
       localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
@@ -225,7 +247,10 @@ describe('EstimateWbsItemsChange', () => {
   describe('addWbsItemToEstimate', () => {
     it('should add wbsItem with correct properties to estimate when valid item with matching wbsType is provided', () => {
       const localEstimate = new Estimate('@test1', 'test estimate 1');
-      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [new WbsType(localEstimate, '345', 'abc', 'abc'), new WbsType(localEstimate, '456', 'def', 'def')]);
+      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [
+        new WbsType(localEstimate, '345', 'abc', 'abc'),
+        new WbsType(localEstimate, '456', 'def', 'def'),
+      ]);
       localEstimate.wbsHierarchies.add(wbsHierarchy);
       localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
       localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);

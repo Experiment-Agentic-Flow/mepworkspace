@@ -15,11 +15,7 @@ describe('FormatDateTimePipe', () => {
     });
 
     it('accepts ISO date-time with 1-3 digit milliseconds', () => {
-      const values = [
-        '2024-03-15T10:20:30.1Z',
-        '2024-03-15T10:20:30.12Z',
-        '2024-03-15T10:20:30.123Z',
-      ];
+      const values = ['2024-03-15T10:20:30.1Z', '2024-03-15T10:20:30.12Z', '2024-03-15T10:20:30.123Z'];
 
       values.forEach((value) => {
         const expected = new Date(value).toLocaleString();

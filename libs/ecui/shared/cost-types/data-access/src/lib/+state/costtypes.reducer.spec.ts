@@ -12,7 +12,7 @@ import {
   ClearCreatedCostType,
   ClearDuplicatedCostType,
   ClearCostType,
-  CostTypeEditError
+  CostTypeEditError,
 } from './costtypes.actions';
 import { initialCostTypeState, costtypesReducer } from './costtypes.reducer';
 import { CosttypesState } from './costtypes-state.interface';
@@ -22,7 +22,7 @@ import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('costtypesReducer', () => {
-  const getCosttypesId = it => it['id'];
+  const getCosttypesId = (it) => it['id'];
   let createCosttypes;
 
   beforeEach(() => {
@@ -91,7 +91,7 @@ describe('costtypesReducer', () => {
       displayNameUnit,
       displayNameUnitCost,
       displayNameUnitCostAdjusted,
-      conversionFlags
+      conversionFlags,
     });
   });
 
@@ -175,12 +175,14 @@ describe('costtypesReducer', () => {
       costType.name = 'PRODUCT-AA';
       const action = new CostTypeEdited(costType);
       const result: CosttypesState = costtypesReducer(loadResult, action);
-      expect(result.list[0].name).toBe('PRODUCT-AA')
+      expect(result.list[0].name).toBe('PRODUCT-AA');
 
-      const costTypeEditErrorAction = new CostTypeEditError({ id: costType.id, error: { error: 'Updated Error' } as HttpErrorResponse });
+      const costTypeEditErrorAction = new CostTypeEditError({
+        id: costType.id,
+        error: { error: 'Updated Error' } as HttpErrorResponse,
+      });
       const costTypeEditErrorResult: CosttypesState = costtypesReducer(result, costTypeEditErrorAction);
-      expect(costTypeEditErrorResult.updatedError).toEqual({ costType: costType, error: 'Updated Error' })
-
+      expect(costTypeEditErrorResult.updatedError).toEqual({ costType: costType, error: 'Updated Error' });
 
       const loadActionn = new ClearCostTypeEditError();
       const loadResultt: CosttypesState = costtypesReducer(costTypeEditErrorResult, loadActionn);

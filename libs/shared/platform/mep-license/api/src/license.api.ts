@@ -8,6 +8,6 @@ export abstract class LicenseApi {
   readonly licenseAccountId$: Observable<string>;
   readonly licenseAccountId: Signal<string>;
   readonly productSku: Signal<string>;
-  
+
   abstract license$: Observable<TrimbleLicense>;
 }

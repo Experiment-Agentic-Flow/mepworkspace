@@ -1,7 +1,7 @@
 import { CustomRule } from 'devextreme/ui/validation_rules';
 
 export const defaultCustomRule: CustomRule = {
-  type: 'custom'
+  type: 'custom',
 };
 
 export const createCustomRule = (options?: Partial<CustomRule>): CustomRule => {

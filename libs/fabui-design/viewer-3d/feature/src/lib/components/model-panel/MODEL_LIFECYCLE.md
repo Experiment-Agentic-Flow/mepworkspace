@@ -17,19 +17,20 @@ Implementation: `ModelClassificationService.filterProjectFiles`, `model-panel-co
 
 The type union (`ModelClassificationType`) is: **`new` | `draft` | `corsa` | `reference` | `other`**.
 
-| State | Panel section | Meaning |
-|-------|--------------|---------|
-| **New** | "New model" (top) | Just arrived — the user hasn't decided where it belongs yet. |
-| **Corsa** | "Corsa models" | Primary fabrication / coordination model for Corsa workflows. |
-| **Reference** | "Corsa models" (badge distinguishes) | Background overlay: non-selectable, reduced-opacity in 3D. |
-| **Other** | "Other models" | Not promoted — preview-oriented until the user moves it. |
-| **Draft** | *(reserved)* | Future use (e.g. BOM or team workflows). |
+| State         | Panel section                        | Meaning                                                       |
+| ------------- | ------------------------------------ | ------------------------------------------------------------- |
+| **New**       | "New model" (top)                    | Just arrived — the user hasn't decided where it belongs yet.  |
+| **Corsa**     | "Corsa models"                       | Primary fabrication / coordination model for Corsa workflows. |
+| **Reference** | "Corsa models" (badge distinguishes) | Background overlay: non-selectable, reduced-opacity in 3D.    |
+| **Other**     | "Other models"                       | Not promoted — preview-oriented until the user moves it.      |
+| **Draft**     | _(reserved)_                         | Future use (e.g. BOM or team workflows).                      |
 
 ### Triage: how a new model becomes classified
 
 When the project file list arrives from TC, every model the user has **not** yet explicitly classified in this session shows as **`new`** and appears in the **"New model"** section at the top of the panel.
 
 Each row in that section shows:
+
 - The model thumbnail / name / size as usual.
 - A **suggested classification** based on filename heuristics (e.g. "Suggested: Corsa" for Westminster-named files).
 - Three quick-action buttons: **Corsa**, **Ref**, **Other** — one tap moves the model to the corresponding section.
@@ -38,10 +39,10 @@ The filename heuristic (`defaultClassificationFromFileName`) is still available 
 
 ### Two classification accessors
 
-| Method | Used by | Returns for un-reviewed models |
-|--------|---------|-------------------------------|
-| `getEffectiveClassification` | Panel grouping, section logic | `'new'` |
-| `getViewerClassification` | 3D opacity / selectability | Filename heuristic fallback |
+| Method                       | Used by                       | Returns for un-reviewed models |
+| ---------------------------- | ----------------------------- | ------------------------------ |
+| `getEffectiveClassification` | Panel grouping, section logic | `'new'`                        |
+| `getViewerClassification`    | 3D opacity / selectability    | Filename heuristic fallback    |
 
 This split means the panel shows models as un-triaged while the 3D viewer can still render them sensibly if the user loads one before classifying it.
 
@@ -84,9 +85,9 @@ If viewer classification is **Corsa** and the file name matches the Westminster 
 
 ## Related files
 
-| Area | Location |
-|------|----------|
-| Classification service | `libs/fabui-design/shared/data-access/.../model-classification.service.ts` |
-| Types & reference opacity | `.../model-classification.models.ts` |
-| Panel split & actions | `model-panel-content.component.ts`, `models-tab` |
-| 3D styling on load / refresh | `viewer-3d.component.ts` |
+| Area                         | Location                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| Classification service       | `libs/fabui-design/shared/data-access/.../model-classification.service.ts` |
+| Types & reference opacity    | `.../model-classification.models.ts`                                       |
+| Panel split & actions        | `model-panel-content.component.ts`, `models-tab`                           |
+| 3D styling on load / refresh | `viewer-3d.component.ts`                                                   |

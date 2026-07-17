@@ -2,19 +2,32 @@
   <form id="dialogForm">
     <div id="dialogImportBody">
       <div class="form-group">
-
         <label id="dialogSubTitle" class="dialog-label text-capitalize theme-input-label theme-input-required-asterisk">
           {{ importData.inputField.nameLabel }}
         </label>
-        <dx-drop-down-box class="import-drop-down" [(value)]="treeBoxValue" valueExpr="id" displayExpr="name"
-          [placeholder]="importData.inputField.dropDonwPlaceholder" [dataSource]="importData.inputField.shopStandardslist$ |async"
-          (onValueChanged)="onDropDownBoxValueChanged($event)">
+        <dx-drop-down-box
+          class="import-drop-down"
+          [(value)]="treeBoxValue"
+          valueExpr="id"
+          displayExpr="name"
+          [placeholder]="importData.inputField.dropDonwPlaceholder"
+          [dataSource]="importData.inputField.shopStandardslist$ | async"
+          (onValueChanged)="onDropDownBoxValueChanged($event)"
+        >
           <div *dxTemplate="let data of 'content'">
             <div class="form">
-              <dx-tree-view id="importTreeView" [dataSource]="importData.inputField.shopStandardslist$ |async" dataStructure="plain" keyExpr="id"
-                selectionMode="multiple" showCheckBoxesMode="normal" [selectNodesRecursive]="false" displayExpr="name"
-                [selectByClick]="true" 
-                (onItemSelectionChanged)="onTreeViewSelectionChanged($event)" >
+              <dx-tree-view
+                id="importTreeView"
+                [dataSource]="importData.inputField.shopStandardslist$ | async"
+                dataStructure="plain"
+                keyExpr="id"
+                selectionMode="multiple"
+                showCheckBoxesMode="normal"
+                [selectNodesRecursive]="false"
+                displayExpr="name"
+                [selectByClick]="true"
+                (onItemSelectionChanged)="onTreeViewSelectionChanged($event)"
+              >
                 <div *dxTemplate="let row of 'item'" class="flat-template">
                   <span [title]="row.name">{{ row.name }}</span>
                 </div>
@@ -23,19 +36,27 @@
           </div>
         </dx-drop-down-box>
         <label id="dialogTip" class="dialog-tip theme-input-label">
-          <b>{{ importData.inputField.tipLabel |uppercase }}</b>{{ importData.inputField.tipText}}
+          <b>{{ importData.inputField.tipLabel | uppercase }}</b
+          >{{ importData.inputField.tipText }}
         </label>
       </div>
     </div>
     <div id="dialogFooter">
-      <button id="dialogCancel" type="button" class="btn btn-secondary dialog-button"
-        (click)="importData.secondaryCallback(importData)">
-        {{importData.cancel}}
+      <button
+        id="dialogCancel"
+        type="button"
+        class="btn btn-secondary dialog-button"
+        (click)="importData.secondaryCallback(importData)"
+      >
+        {{ importData.cancel }}
       </button>
-      <button id="dialogSubmit" type="submit" class="btn btn-primary dialog-button"
+      <button
+        id="dialogSubmit"
+        type="submit"
+        class="btn btn-primary dialog-button"
         (click)="importData.primaryCallback(importData, treeBoxValue)"
-        [disabled]="!treeBoxValue||treeBoxValue.length<=0">
-
+        [disabled]="!treeBoxValue || treeBoxValue.length <= 0"
+      >
         {{ importData.submit }}
       </button>
     </div>

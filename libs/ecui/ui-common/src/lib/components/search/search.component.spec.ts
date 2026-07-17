@@ -10,12 +10,10 @@ describe('SearchComponent', () => {
   let fixture: ComponentFixture<SearchComponent>;
   let helper: TestHelper;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SearchComponent, FormsModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -108,5 +106,4 @@ describe('SearchComponent', () => {
       expect(focusSpy).toHaveBeenCalledWith(`${component.id}-input`, 250);
     });
   });
-
 });

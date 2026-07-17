@@ -583,9 +583,7 @@ describe('Viewer3DService', () => {
         resolveFirst = resolve;
       });
 
-      controller.setVisibility
-        .mockImplementationOnce(() => firstVisibility)
-        .mockResolvedValueOnce(undefined);
+      controller.setVisibility.mockImplementationOnce(() => firstVisibility).mockResolvedValueOnce(undefined);
 
       service.setVisibility(refs, false);
       service.setVisibility(refs, true);

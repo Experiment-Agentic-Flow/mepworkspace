@@ -46,7 +46,7 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
       lastFilter?.filterKey,
       pagedSearchParams.pageNumber,
       pagedSearchParams.pageSize,
-      this.orderBy,
+      this.orderBy
     );
 
     return result.pipe(
@@ -108,8 +108,8 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
   loadResultDetails(itemId: string): Observable<{ id: any }[]> {
     return this.assemblyLibrarySearchService.getAssemblyDetails(itemId).pipe(
       map((designation) => {
-         // add unique identifier to each item to avoid issues with grids requiring unique keys
-        return designation.items.map(item => ({ ...item, id: Guid.create().toString() }));
+        // add unique identifier to each item to avoid issues with grids requiring unique keys
+        return designation.items.map((item) => ({ ...item, id: Guid.create().toString() }));
       })
     );
   }

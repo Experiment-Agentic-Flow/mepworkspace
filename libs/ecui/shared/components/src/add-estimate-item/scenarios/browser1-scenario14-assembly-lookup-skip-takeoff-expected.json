@@ -18,12 +18,8 @@
         "CSI#1": "wbs-div-03"
       },
       "costItemsByCode": {},
-      "assemblySpecVariablesResolved": [
-        null
-      ],
-      "assemblyMembersResolved": [
-        null
-      ]
+      "assemblySpecVariablesResolved": [null],
+      "assemblyMembersResolved": [null]
     }
   ],
   "attributeWbsTypeIds": []

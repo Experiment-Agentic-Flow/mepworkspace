@@ -6,7 +6,8 @@ import { EstimatingGroupEntity } from './estimating-group-entity';
 
 describe('TwineRec', () => {
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       const subject = new EstimatingGroupEntity('est-id', 'type-id', 'id');
       expect(subject).toBeDefined();
       expect(subject.typeDisplayName).toBeDefined();

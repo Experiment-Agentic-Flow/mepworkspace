@@ -39,32 +39,52 @@ export const projectModelsReducer = createReducer(
   // Search
   on(ProjectModelsActions.searchModels, (state) => ({ ...state, loading: true, error: null })),
   on(ProjectModelsActions.searchModelsSuccess, (state, { models, pagination }) => ({
-    ...state, models, pagination, loading: false, error: null,
+    ...state,
+    models,
+    pagination,
+    loading: false,
+    error: null,
   })),
   on(ProjectModelsActions.searchModelsFailure, (state, { error }) => ({ ...state, loading: false, error })),
 
   // Search by project
   on(ProjectModelsActions.searchModelsByProject, (state) => ({ ...state, loading: true, error: null })),
   on(ProjectModelsActions.searchModelsByProjectSuccess, (state, { models, pagination }) => ({
-    ...state, models, pagination, loading: false, error: null,
+    ...state,
+    models,
+    pagination,
+    loading: false,
+    error: null,
   })),
   on(ProjectModelsActions.searchModelsByProjectFailure, (state, { error }) => ({ ...state, loading: false, error })),
 
   // Snapshot
   on(ProjectModelsActions.snapshotModel, (state) => ({
-    ...state, loading: true, error: null, snapshotSuccess: false,
+    ...state,
+    loading: true,
+    error: null,
+    snapshotSuccess: false,
   })),
   on(ProjectModelsActions.snapshotModelSuccess, (state) => ({
-    ...state, loading: false, snapshotSuccess: true, error: null,
+    ...state,
+    loading: false,
+    snapshotSuccess: true,
+    error: null,
   })),
   on(ProjectModelsActions.snapshotModelFailure, (state, { error }) => ({ ...state, loading: false, error })),
 
   // Ingest
   on(ProjectModelsActions.ingestModel, (state) => ({
-    ...state, loading: true, error: null, ingestSuccess: false,
+    ...state,
+    loading: true,
+    error: null,
+    ingestSuccess: false,
   })),
   on(ProjectModelsActions.ingestModelSuccess, (state) => ({
-    ...state, loading: false, ingestSuccess: true, error: null,
+    ...state,
+    loading: false,
+    ingestSuccess: true,
+    error: null,
   })),
   on(ProjectModelsActions.ingestModelFailure, (state, { error }) => ({ ...state, loading: false, error })),
 

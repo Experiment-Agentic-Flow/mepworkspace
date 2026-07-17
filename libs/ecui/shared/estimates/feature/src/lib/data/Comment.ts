@@ -1,4 +1,3 @@
-
 export class Comment {
   date: Date;
   comment: string;

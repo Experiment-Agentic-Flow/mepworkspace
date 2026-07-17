@@ -12,7 +12,7 @@ class TranslocoServiceMock {
 }
 
 function buildRouteChain(paths: string[]): ActivatedRouteSnapshot {
-  const snapshots = paths.map(p => ({ routeConfig: { path: p } } as ActivatedRouteSnapshot));
+  const snapshots = paths.map((p) => ({ routeConfig: { path: p } }) as ActivatedRouteSnapshot);
   for (let i = 0; i < snapshots.length - 1; i++) {
     (snapshots[i] as any).firstChild = snapshots[i + 1];
   }
@@ -28,10 +28,7 @@ describe('MyDistributorsBreadcrumbResolver (TestBed style)', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        MyDistributorsBreadcrumbResolver,
-        { provide: TranslocoService, useClass: TranslocoServiceMock }
-      ]
+      providers: [MyDistributorsBreadcrumbResolver, { provide: TranslocoService, useClass: TranslocoServiceMock }],
     });
     resolver = TestBed.inject(MyDistributorsBreadcrumbResolver);
   });

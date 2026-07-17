@@ -1,35 +1,41 @@
-import { HttpClientModule } from "@angular/common/http";
+import { HttpClientModule } from '@angular/common/http';
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { FormsModule } from "@angular/forms";
-import { RouterTestingModule } from "@angular/router/testing";
-import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.component";
-import { CheckBoxComboBoxComponent } from "./checkbox-combobox.component";
-import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
+import { CheckBoxComboBoxComponent } from './checkbox-combobox.component';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 describe('CheckBoxComboBoxComponent', () => {
   let component: CheckBoxComboBoxComponent;
   let fixture: ComponentFixture<CheckBoxComboBoxComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
-      imports: [CheckBoxComboBoxComponent, CustomCheckBoxComponent, RouterTestingModule, FormsModule, HttpClientModule, UtilsCommonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [
+        CheckBoxComboBoxComponent,
+        CustomCheckBoxComponent,
+        RouterTestingModule,
+        FormsModule,
+        HttpClientModule,
+        UtilsCommonModule,
+      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CheckBoxComboBoxComponent);
     component = fixture.componentInstance;
-    component.id = "1";
+    component.id = '1';
     fixture.detectChanges();
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -56,7 +62,7 @@ describe('CheckBoxComboBoxComponent', () => {
 
   describe('checkBoxItems', () => {
     it('should return true when checkedItemIds is defined', () => {
-      component.checkedItemIds = ["1", "2", "3"];
+      component.checkedItemIds = ['1', '2', '3'];
       expect(component.checkBoxItems).toBe(true);
     });
 
@@ -68,12 +74,12 @@ describe('CheckBoxComboBoxComponent', () => {
 
   describe('isChecked', () => {
     it('should return true when item id is in checkedItemIds', () => {
-      component.checkedItemIds = ["1", "2", "3"];
+      component.checkedItemIds = ['1', '2', '3'];
       expect(component.isChecked({ id: '1' })).toBe(true);
     });
 
     it('should return false when item id is not in checkedItemIds', () => {
-      component.checkedItemIds = ["1", "2", "3"];
+      component.checkedItemIds = ['1', '2', '3'];
       expect(component.isChecked({ id: '99' })).toBe(false);
     });
   });
@@ -107,11 +113,16 @@ describe('CheckBoxComboBoxComponent', () => {
   });
 
   describe('checkBoxClicked', () => {
-    it('should toggle the checked items when a checkbox is clicked', () => { // COVERAGE_ONLY
+    it('should toggle the checked items when a checkbox is clicked', () => {
+      // COVERAGE_ONLY
       component.checkBoxClicked(undefined);
       fixture.detectChanges();
 
-      component.source = [{ id: '1', name: "Name1", text: "Name1", key: '1' }, { id: '2', name: "Name2", text: "Name2", key: '2' }, { id: '3', name: "Name3", text: "Name3", key: '3' }];
+      component.source = [
+        { id: '1', name: 'Name1', text: 'Name1', key: '1' },
+        { id: '2', name: 'Name2', text: 'Name2', key: '2' },
+        { id: '3', name: 'Name3', text: 'Name3', key: '3' },
+      ];
       component.checkedItemIds = ['1', '2', '3'];
       component.onSelect(component.source[1]);
       component.checkBoxClicked({ id: '1' });
@@ -119,7 +130,11 @@ describe('CheckBoxComboBoxComponent', () => {
       expect(component.checkedItemIds).toBeDefined();
       fixture.detectChanges();
 
-      component.source = [{ id: '1', name: "Name1", text: "Name1", key: '1' }, { id: '2', name: "Name2", text: "Name2", key: '2' }, { id: '3', name: "Name3", text: "Name3", key: '3' }];
+      component.source = [
+        { id: '1', name: 'Name1', text: 'Name1', key: '1' },
+        { id: '2', name: 'Name2', text: 'Name2', key: '2' },
+        { id: '3', name: 'Name3', text: 'Name3', key: '3' },
+      ];
       component.checkedItemIds = ['4', '5'];
       component.onSelect(component.source[1]);
       component.checkBoxClicked({ id: '-1' });

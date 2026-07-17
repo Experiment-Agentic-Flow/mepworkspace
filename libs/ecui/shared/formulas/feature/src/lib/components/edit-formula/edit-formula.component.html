@@ -1,24 +1,25 @@
 <div class="container-fluid w-100s m-0 p-0" *transloco="let tl">
-
   @if (!showTitleInTitleBar) {
     <div id="libraries-title" class="row w-100 m-0">
-      <combo-title title="{{tl('editFormula.title')}}" isVisibleSearchIcon="true" style="width: 100%">
-      </combo-title>
+      <combo-title title="{{ tl('editFormula.title') }}" isVisibleSearchIcon="true" style="width: 100%"> </combo-title>
     </div>
   }
 
   <!-- header area - formula name, etc -->
-  <div class="row w-100s p-3 m-3" style="background-color: white; font-size: 12px; box-shadow: 0px 2px 3px rgba(54,53,69,0.15);">
+  <div
+    class="row w-100s p-3 m-3"
+    style="background-color: white; font-size: 12px; box-shadow: 0px 2px 3px rgba(54, 53, 69, 0.15)"
+  >
     <div class="col">
       <div class="row">
         <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
       </div>
 
-      <div class="row mt-3 ml-2 input-required-asterisk" style="font-weight: 500;">
-        {{tl('editFormula.formulaName')}}
+      <div class="row mt-3 ml-2 input-required-asterisk" style="font-weight: 500">
+        {{ tl('editFormula.formulaName') }}
       </div>
 
-      <div class="row mt-3 ml-2" style="font-weight: 500;">
+      <div class="row mt-3 ml-2" style="font-weight: 500">
         <text-input
           [id]="'formula-name'"
           [textInput]="nameLogic"
@@ -33,13 +34,14 @@
           [restoreFocusOnError]="false"
           [simulateNextInputControlOnEnter]="false"
           [escapeKeyReverts]="true"
-          #nameInput>
+          #nameInput
+        >
         </text-input>
       </div>
 
-      <div class="row align-items-center mt-3 ml-2" style="font-weight: 500;">
+      <div class="row align-items-center mt-3 ml-2" style="font-weight: 500">
         <div class="col-auto">
-          {{tl('editFormula.toggleCards')}}
+          {{ tl('editFormula.toggleCards') }}
         </div>
         <div class="col-auto mr-2">
           <!--
@@ -56,11 +58,12 @@
             [checked]="showVariables"
             (onCheckbox)="onVariableCheckbox()"
             [paddingLeft]="22"
-            [disabled]= "false">
+            [disabled]="false"
+          >
           </custom-checkbox>
         </div>
         <div class="col-auto mr-2">
-          {{tl('editFormula.variables')}}
+          {{ tl('editFormula.variables') }}
         </div>
         <div class="col-auto mr-2">
           <!--
@@ -77,20 +80,19 @@
             [checked]="showFormula"
             (onCheckbox)="showFormula = !showFormula"
             [paddingLeft]="22"
-            [disabled]= "false">
+            [disabled]="false"
+          >
           </custom-checkbox>
         </div>
         <div class="col-auto mr-2">
-          {{tl('editFormula.formula')}}
+          {{ tl('editFormula.formula') }}
         </div>
       </div>
     </div>
-
   </div>
 
   <!-- below the header area -->
-  <div class="row w-100s pl-3 pr-3" style="flex-wrap: nowrap;">
-
+  <div class="row w-100s pl-3 pr-3" style="flex-wrap: nowrap">
     <!-- left panel -->
     <div class="col-auto left-panel scroll-box">
       <div class="inner-ne-resize scroll-box pr-2">
@@ -105,20 +107,21 @@
                 buttonText="{{ tl('editFormula.addVariable') }}"
                 [columnInfos]="variablesColumnInfos"
                 [rowCollection]="variables"
-                [isDisableButton] = "nameLogic.hasError"
+                [isDisableButton]="nameLogic.hasError"
                 buttonType="Primary"
                 [selectedRow]="selectedVariable"
                 (newEntryEvent)="addNewVariable()"
                 (rowClick)="onVariableRowClick($event)"
                 [primaryButtonHeight]="'32px'"
-                [moreMenuItems]= "moreVariableMenuItems"
+                [moreMenuItems]="moreVariableMenuItems"
                 (onMoreMenuItem)="moreMenuSelectedOnVariable($event)"
                 (onRowOrderChange)="onVariablesRowOrderChange()"
                 [emptyStateData]="emptyStateData"
                 [showDragVertIcon]="true"
                 showRowNumberColumn="true"
                 [notSortable]="true"
-                > <!--
+              >
+                <!--
                 buttonType="Dropdown"
                 [addOptions]="variableTypeTextMap" -->
               </twineworkspace-table>
@@ -137,9 +140,9 @@
                 </div>
               </div>
             </div>
-            <div class="col scroll-box" style="height: 100%;">
+            <div class="col scroll-box" style="height: 100%">
               <twineworkspace-edit-formula-definition
-                [id]= "formulaId"
+                [id]="formulaId"
                 [formulaDefinition]="formulaDefinition"
                 [unit]="formulaUnit"
                 [variables]="variables"
@@ -155,9 +158,8 @@
     </div>
 
     <!-- right panel -->
-    <div #rightPanelContainer class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 250px);">
+    <div #rightPanelContainer class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 250px)">
       <div class="card h-100">
-
         @if (showEditVariablePanel) {
           <div class="container">
             <edit-variable
@@ -171,7 +173,7 @@
               (choiceAdded)="onAddedVariableChoice($event)"
               (choiceDeleted)="onDeletedVariableChoice($event)"
               (disableButtonOnError)="isVariableAddDisabled = $event"
-              (tabSelectionReset) = "selectedVariableIsNew = $event"
+              (tabSelectionReset)="selectedVariableIsNew = $event"
             ></edit-variable>
           </div>
         }
@@ -187,12 +189,12 @@
 
         @if (!showEditVariablePanel && !showCalculatorPanel) {
           <div class="card h-100 mw-100">
-            <div class="row h-100" style="margin: 75px; align-items: center; align-self: center;">
+            <div class="row h-100" style="margin: 75px; align-items: center; align-self: center">
               <div class="col-auto" id="no-details-icon">
                 <img
                   src="assets/images/empty-details-panel.svg"
                   style="margin-right: 5px; width: 120px; height: 100px"
-                  />
+                />
               </div>
               <div id="no-details-text" class="col m-2">
                 <div class="row">
@@ -209,16 +211,14 @@
             </div>
           </div>
         }
-
       </div>
     </div>
-
   </div>
   <bs-confirm-modal
     #formulaVariableDeleteConfirmModal
     [id]="'formulaVariableDeleteConfirmModal'"
     (okClicked)="formulaVariableDeleteConfirmOk()"
     [isBubbleErrorToolTip]="true"
-    >
+  >
   </bs-confirm-modal>
 </div>

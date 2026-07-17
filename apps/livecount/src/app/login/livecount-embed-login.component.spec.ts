@@ -40,7 +40,7 @@ describe('LiveCountEmbedLoginComponent', () => {
         { provide: Router, useValue: router },
         { provide: LiveCountMessageApi, useValue: liveCountMessageApi },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

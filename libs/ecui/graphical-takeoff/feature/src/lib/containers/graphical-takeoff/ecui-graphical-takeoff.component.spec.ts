@@ -9,7 +9,11 @@ import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationGroupSaveObject, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  TakeoffAnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -203,7 +207,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -365,7 +370,9 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       });
 
       it('should close the takeoff calculator panel when auto-open is enabled and annotation is deselected', () => {
-        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>({ annotations: [{}] } as AnnotationGroup);
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>({
+          annotations: [{}],
+        } as AnnotationGroup);
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
         jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((_key, _defaultValue) => signal(true) as any);
 
@@ -424,7 +431,9 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
       it('should not close the panel when auto-open is toggled OFF then ON and no annotation is selected (stale flag reset)', () => {
         // Arrange – start with auto-open ON and an annotation selected so the flag is set
-        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>({ annotations: [{}] } as AnnotationGroup);
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>({
+          annotations: [{}],
+        } as AnnotationGroup);
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
         const autoOpenSignal = signal(true);
         jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((_key, _defaultValue) => autoOpenSignal as any);
@@ -577,7 +586,10 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component.annotationGroups = [mockAnnotationGroup];
       currentAnnotation$.next(mockAnnotationGroup);
       expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledTimes(1);
-      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffAnnotationChanged', expect.objectContaining({ id: 'ag-123' }));
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith(
+        'graphicalTakeoffAnnotationChanged',
+        expect.objectContaining({ id: 'ag-123' })
+      );
     });
 
     it('should call linkedAnnotationQuantitiesChanged when annotationsSaved$ emits with a matching linked annotation group and autoUpdateEnabled is true', () => {
@@ -615,7 +627,10 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component.autoUpdateEnabled = true;
       annotationsSaved$.next(mockAnnotationSaved);
       expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledTimes(1);
-      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffAnnotationChanged', expect.objectContaining({ id: 'ag-123' }));
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith(
+        'graphicalTakeoffAnnotationChanged',
+        expect.objectContaining({ id: 'ag-123' })
+      );
     });
 
     it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {

@@ -13,6 +13,7 @@ export class TextSearchApiService {
   readonly isSearchTextVisible = this.textSearchFacade.isSearchTextVisible;
   readonly textSearchHighlights = this.textSearchFacade.textSearchHighlights;
   readonly activeTextHighlightIndex = this.textSearchFacade.activeTextHighlightIndex;
+  readonly isTextScanningInProgress = this.textSearchFacade.isTextScanningInProgress;
 
   searchDrawing(drawingId: string, fileKey: string, query: string): Observable<FileSearchMatch[]> {
     return this.textSearchFacade.searchDrawing(drawingId, fileKey, query);

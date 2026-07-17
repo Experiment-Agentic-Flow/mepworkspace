@@ -16,10 +16,7 @@ describe('QuantityTakeoffApiService', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        QuantityTakeoffApiService,
-        { provide: QuantityTakeoffManagerFacade, useValue: facadeMock },
-      ],
+      providers: [QuantityTakeoffApiService, { provide: QuantityTakeoffManagerFacade, useValue: facadeMock }],
     });
   });
 
@@ -36,7 +33,7 @@ describe('QuantityTakeoffApiService', () => {
     });
   });
 
-    describe('handleDeleteTakeoffEntriesSignalRSuccess', () => {
+  describe('handleDeleteTakeoffEntriesSignalRSuccess', () => {
     it('should delegate to facade with transactionId', () => {
       const subject = TestBed.inject(QuantityTakeoffApiService);
       const transactionId = 'txn-abc-123';

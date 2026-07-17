@@ -2,7 +2,8 @@
   *transloco="let t; read: 'sharedFilterPanelUI'"
   [expanded]="actualExpanded()"
   [bordered]="true"
-  (expandedChange)="onExpandedChange($event)">
+  (expandedChange)="onExpandedChange($event)"
+>
   <div slot="header" class="filter-section-header">
     <span class="filter-section-title">{{ title() }}</span>
     @if (hasActiveFilter()) {
@@ -18,7 +19,8 @@
         size="xs"
         [disabled]="!canClear()"
         title=""
-        (buttonClick)="onClearDate()">
+        (buttonClick)="onClearDate()"
+      >
         {{ t('clear') }}
       </modus-wc-button>
     </div>
@@ -55,6 +57,5 @@
         {{ validationError() }}
       </div>
     }
-
   </div>
 </modus-wc-collapse>

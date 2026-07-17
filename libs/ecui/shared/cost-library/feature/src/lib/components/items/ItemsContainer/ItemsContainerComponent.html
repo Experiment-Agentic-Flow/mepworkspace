@@ -1,4 +1,4 @@
-<div class="d-flex flex-column h-100" style="width: 100%;" *transloco="let tl;">
+<div class="d-flex flex-column h-100" style="width: 100%" *transloco="let tl;">
   <div id="items-list" class="flex-grow-1 item-list">
     <item-row-container
       #itemRowContainer
@@ -16,10 +16,10 @@
       (itemAdded)="onItemAdded($event)"
       (itemDeleted)="onItemDeleted($event)"
       (itemDuplicated)="onItemDuplicated($event)"
-      [imgSrc]= "imgSrc"
+      [imgSrc]="imgSrc"
       (itemEditingDone)="onItemEditingDone($event)"
       (imageTabClick)="onImageTabClick($event)"
-      (itemsLoaded) = "setLoaderValue($event)"
+      (itemsLoaded)="setLoaderValue($event)"
       [tabResize]="tabResize"
     ></item-row-container>
 
@@ -54,183 +54,216 @@
       (itemsLoaded) = "setLoaderValue($event)"
     ></item-row-container>
   </ng-container> -->
-  <!-- TODO: Switch CheckBoxComboBoxComponent to BS4 so that it can drop UP -->
-<!-- </cdk-virtual-scroll-viewport> -->
+    <!-- TODO: Switch CheckBoxComboBoxComponent to BS4 so that it can drop UP -->
+    <!-- </cdk-virtual-scroll-viewport> -->
 
-<div class="container">
-  <div class="row mb-2 align-items-center" [class.d-none]="expanded.isExpanded">
-    <div class="col-auto mr-1 ml-2 dropdown-label">{{ tl('itemsOrAssembliesBrowser.browseByWbsLabel') }}</div>
-    <div class="col-auto dropdown">
-      <bs-combo-box
-        id="organize-by-wbs-items"
-        [inheritBackground]="false"
-        [itemsSource]="wbsHierarchiesAndNone"
-        [selectedValue]="browseByWbsHierarchyId"
-        (onItem)="onBrowseByWbsChanged($event)"
-        height="24px"
-        width="100%"
-        menuWidth="auto"
-        menuHeight="auto"
-        fontSize="12px"
-        [icon]="'arrow_drop_down'"
-        iconColor="#8C8B96"
-        itemFontSize="12px"
-        iconSize="24px"
-        [isCssNoBorder]="true"
-        >
-      </bs-combo-box>
-    </div>
-  </div>
-
-  <div id="wbsCLRowLabels" class="row mb-2" [class.d-none]="expanded.isExpanded">
-    <div [ngClass]="isBrowseByWbsNone ? 'd-none' : 'col-3 pr-3'">
-      <div class="row justify-content-between">
-        <div class="col-auto pl-1 pr-1">{{wbsListResultsLabel}}</div>
-      </div>
-    </div>
-    <div [ngClass]="isBrowseByWbsNone ? 'col' : 'col-9'">
-      <div class="row">
-        <div class="col-3 pl-1">{{itemListCountLabel}}</div>
-        <div class="col-9 pr-1" style="text-align: right; text-overflow: ellipsis;">{{itemListResultsLabel}}</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="row">
-    <div [ngClass]="isBrowseByWbsNone || expanded.isExpanded ? 'd-none' : 'col-3 h-100 pr-3 scroll-box'">
-      <!-- <span style="border: 1px solid gray;">WBS browser goes here</span> -->
-      <div class="container items-container-wbs-height">
-        <div id="wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
-          @if (displayedWbsItems?.length > 0) {
-            <twineworkspace-estimate-wbs-item-container
-              [wbsItems]="displayedWbsItems"
-              [leafWbsHierarchyId]="leafWbsHierarchyId"
-              (wbsItemClicked)="onBrowserWbsItemClicked($event)"
-              >
-            </twineworkspace-estimate-wbs-item-container>
-          } @else {
-            <twineworkspace-empty-state
-              [id]="emptyStatePrefixId + '-noWbses'"
-              [icon]="emptyStateDataForWbsItems.icon"
-              iconWidth="154px"
-              [isHorizontal]="false"
-              maxTextWidth="320px"
-              [title]="emptyStateDataForWbsItems.title"
-              [innerText]="emptyStateDataForWbsItems.innerText">
-            </twineworkspace-empty-state>
-          }
+    <div class="container">
+      <div class="row mb-2 align-items-center" [class.d-none]="expanded.isExpanded">
+        <div class="col-auto mr-1 ml-2 dropdown-label">{{ tl('itemsOrAssembliesBrowser.browseByWbsLabel') }}</div>
+        <div class="col-auto dropdown">
+          <bs-combo-box
+            id="organize-by-wbs-items"
+            [inheritBackground]="false"
+            [itemsSource]="wbsHierarchiesAndNone"
+            [selectedValue]="browseByWbsHierarchyId"
+            (onItem)="onBrowseByWbsChanged($event)"
+            height="24px"
+            width="100%"
+            menuWidth="auto"
+            menuHeight="auto"
+            fontSize="12px"
+            [icon]="'arrow_drop_down'"
+            iconColor="#8C8B96"
+            itemFontSize="12px"
+            iconSize="24px"
+            [isCssNoBorder]="true"
+          >
+          </bs-combo-box>
         </div>
       </div>
-    </div>
 
-    <div [ngClass]="isBrowseByWbsNone ? 'col' : 'col-9'">
-      <div [ngClass]="['row', expanded.isExpanded ? 'd-none' : '']">
-        <div class="column-header-row col centerVertical">
-          <div class="row w-100 h-100">
-            <!-- <div class="col-auto column-header-cell" style="width: 10px">
+      <div id="wbsCLRowLabels" class="row mb-2" [class.d-none]="expanded.isExpanded">
+        <div [ngClass]="isBrowseByWbsNone ? 'd-none' : 'col-3 pr-3'">
+          <div class="row justify-content-between">
+            <div class="col-auto pl-1 pr-1">{{wbsListResultsLabel}}</div>
+          </div>
+        </div>
+        <div [ngClass]="isBrowseByWbsNone ? 'col' : 'col-9'">
+          <div class="row">
+            <div class="col-3 pl-1">{{itemListCountLabel}}</div>
+            <div class="col-9 pr-1" style="text-align: right; text-overflow: ellipsis">{{itemListResultsLabel}}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div [ngClass]="isBrowseByWbsNone || expanded.isExpanded ? 'd-none' : 'col-3 h-100 pr-3 scroll-box'">
+          <!-- <span style="border: 1px solid gray;">WBS browser goes here</span> -->
+          <div class="container items-container-wbs-height">
+            <div id="wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
+              @if (displayedWbsItems?.length > 0) {
+              <twineworkspace-estimate-wbs-item-container
+                [wbsItems]="displayedWbsItems"
+                [leafWbsHierarchyId]="leafWbsHierarchyId"
+                (wbsItemClicked)="onBrowserWbsItemClicked($event)"
+              >
+              </twineworkspace-estimate-wbs-item-container>
+              } @else {
+              <twineworkspace-empty-state
+                [id]="emptyStatePrefixId + '-noWbses'"
+                [icon]="emptyStateDataForWbsItems.icon"
+                iconWidth="154px"
+                [isHorizontal]="false"
+                maxTextWidth="320px"
+                [title]="emptyStateDataForWbsItems.title"
+                [innerText]="emptyStateDataForWbsItems.innerText"
+              >
+              </twineworkspace-empty-state>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div [ngClass]="isBrowseByWbsNone ? 'col' : 'col-9'">
+          <div [ngClass]="['row', expanded.isExpanded ? 'd-none' : '']">
+            <div class="column-header-row col centerVertical">
+              <div class="row w-100 h-100">
+                <!-- <div class="col-auto column-header-cell" style="width: 10px">
             &nbsp;
           </div> -->
-          <div id="header4" class="col-1 column-header-cell centerVertical" style="cursor: pointer">
-            <sorting-column-header
-              fieldName="costTypesText"
-              [isCssMedium]="true"
-              label="{{translate('costTypes')}}"
-              (onSortBy)="resortedRows()"
-              [columnHeadersLogic]="columnHeadersLogic">
-            </sorting-column-header>
-          </div>
-          <div id="header1" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
-            <sorting-column-header
-              fieldName="code"
-              [isCssMedium]="true"
-              label="{{translate('code')}}"
-              (onSortBy)="resortedRows()"
-              [columnHeadersLogic]="columnHeadersLogic">
-            </sorting-column-header>
-          </div>
-          <div id="header2" class="col-8 column-header-cell centerVertical" style="cursor: pointer">
-            <sorting-column-header
-              fieldName="description"
-              [isCssMedium]="true"
-              label="{{translate('description')}}"
-              (onSortBy)="resortedRows()"
-              [columnHeadersLogic]="columnHeadersLogic">
-            </sorting-column-header>
-          </div>
-          <div id="header3" class="col-1 column-header-cell centerVertical" style="cursor: pointer">
-            <sorting-column-header
-              fieldName="takeoffUnit"
-              [isCssMedium]="true"
-              label="{{translate('takeoffUnit')}}"
-              (onSortBy)="resortedRows()"
-              [columnHeadersLogic]="columnHeadersLogic">
-            </sorting-column-header>
-          </div>
+                <div id="header4" class="col-1 column-header-cell centerVertical" style="cursor: pointer">
+                  <sorting-column-header
+                    fieldName="costTypesText"
+                    [isCssMedium]="true"
+                    label="{{translate('costTypes')}}"
+                    (onSortBy)="resortedRows()"
+                    [columnHeadersLogic]="columnHeadersLogic"
+                  >
+                  </sorting-column-header>
+                </div>
+                <div id="header1" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
+                  <sorting-column-header
+                    fieldName="code"
+                    [isCssMedium]="true"
+                    label="{{translate('code')}}"
+                    (onSortBy)="resortedRows()"
+                    [columnHeadersLogic]="columnHeadersLogic"
+                  >
+                  </sorting-column-header>
+                </div>
+                <div id="header2" class="col-8 column-header-cell centerVertical" style="cursor: pointer">
+                  <sorting-column-header
+                    fieldName="description"
+                    [isCssMedium]="true"
+                    label="{{translate('description')}}"
+                    (onSortBy)="resortedRows()"
+                    [columnHeadersLogic]="columnHeadersLogic"
+                  >
+                  </sorting-column-header>
+                </div>
+                <div id="header3" class="col-1 column-header-cell centerVertical" style="cursor: pointer">
+                  <sorting-column-header
+                    fieldName="takeoffUnit"
+                    [isCssMedium]="true"
+                    label="{{translate('takeoffUnit')}}"
+                    (onSortBy)="resortedRows()"
+                    [columnHeadersLogic]="columnHeadersLogic"
+                  >
+                  </sorting-column-header>
+                </div>
+              </div>
+              <div class="col-auto">
+                <div class="column-header-cell" style="width: 40px">&nbsp;</div>
+              </div>
             </div>
-        <div class="col-auto">
-          <div class="column-header-cell" style="width: 40px">
-            &nbsp;
+            <div class="container items-container-height">
+              @if (itemRows?.length > 0) {
+              <cdk-virtual-scroll-viewport itemSize="56" style="height: auto; min-height: 100%">
+                <div
+                  *cdkVirtualFor="let itemRow of itemRows; let rowIndex = index"
+                  [id]="'item-row:' + itemRow.id"
+                  [attr.data-test-id]="'item-row:' + rowIndex"
+                  [ngClass]="{ focused: itemRow.focused }"
+                  class="row item-row centerVertical"
+                >
+                  <div
+                    class="col"
+                    style="height: 56px; width: calc(100vw / 2)"
+                    (click)="onItemRowClicked(itemRow)"
+                    (focus)="itemSetFocus(itemRow)"
+                    (focusout)="itemRemoveFocus(itemRow)"
+                    click-on-enter-or-space
+                    tabindex="0"
+                  >
+                    <div class="row">
+                      <div
+                        [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icons'"
+                        style="text-align: center; font-size: 16px"
+                        class="col-1 centerVertical"
+                        [title]="itemRow.costTypesText"
+                        (click)="onItemRowClicked(itemRow)"
+                      >
+                        @for (icon of itemRow.costTypesIcons; track $index) { @if (icon !== '') {
+                        <i
+                          [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icon:' + icon"
+                          class="ticons ticons-{{ icon }}"
+                          style="width: 16px; font-size: 16px; color: #363545"
+                        ></i>
+                        } @else {
+                        <i
+                          [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icon:empty'"
+                          class="ticons ticons-image"
+                          style="width: 16px; font-size: 16px; color: #363545; opacity: 0"
+                        ></i>
+                        } }
+                      </div>
+                      <div
+                        [attr.data-test-id]="'item-row-cell:' + rowIndex + ':code'"
+                        class="col-2 useEllipses item-row-cell"
+                        [title]="itemRow.code"
+                        (click)="onItemRowClicked(itemRow)"
+                      >
+                        {{itemRow.code}}
+                      </div>
+                      <div
+                        [attr.data-test-id]="'item-row-cell:' + rowIndex + ':description'"
+                        class="col-8 useEllipses item-row-cell"
+                        [title]="itemRow.description"
+                        (click)="onItemRowClicked(itemRow)"
+                      >
+                        {{itemRow.description}}
+                      </div>
+                      <div
+                        [attr.data-test-id]="'item-row-cell:' + rowIndex + ':takeoffUnit'"
+                        class="col-1 item-row-cell useEllipses text-center"
+                        [title]="itemRow.takeoffUnit"
+                        (click)="onItemRowClicked(itemRow)"
+                      >
+                        {{ itemRow.takeoffUnit}}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-auto more-menu text-right" style="width: 40px">
+                    <more-menu [items]="menuItems" (onItem)="moreClicked(itemRow, $event)"></more-menu>
+                  </div>
+                </div>
+              </cdk-virtual-scroll-viewport>
+              } @else { @if (!isLoading) {
+              <twineworkspace-empty-state
+                [id]="emptyStatePrefixId + '-noitems'"
+                [icon]="emptyStateData.icon"
+                iconWidth="154px"
+                [isHorizontal]="false"
+                [title]="emptyStateData.title"
+                [innerText]="emptyStateData.innerText"
+              >
+              </twineworkspace-empty-state>
+              } }
+            </div>
           </div>
         </div>
       </div>
-      <div class="container items-container-height">
-        @if (itemRows?.length > 0) {
-          <cdk-virtual-scroll-viewport
-            itemSize="56"
-            style="height: auto; min-height: 100%">
-            <div *cdkVirtualFor="let itemRow of itemRows; let rowIndex = index"
-              [id]="'item-row:' + itemRow.id"
-              [attr.data-test-id]="'item-row:' + rowIndex"
-              [ngClass]="{ focused: itemRow.focused }"
-              class="row item-row centerVertical">
-              <div class="col" style="height: 56px; width: calc(100vw / 2);" (click)="onItemRowClicked(itemRow)" (focus)="itemSetFocus(itemRow)" (focusout)="itemRemoveFocus(itemRow)"
-                click-on-enter-or-space tabindex="0">
-                <div class="row">
-                  <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icons'" style="text-align: center; font-size: 16px;" class="col-1 centerVertical " [title]="itemRow.costTypesText" (click)="onItemRowClicked(itemRow)">
-                    @for (icon of itemRow.costTypesIcons; track $index) {
-                      @if (icon !== '')
-                        {
-                        <i [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icon:' + icon" class="ticons ticons-{{ icon }}" style="width: 16px; font-size: 16px; color:#363545;"></i>
-                      }
-                      @else
-                      {
-                      <i [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icon:empty'" class="ticons ticons-image" style="width: 16px; font-size: 16px; color:#363545; opacity: 0"></i>
-                    }
-                  }
-                  </div>
-                  <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':code'" class="col-2 useEllipses item-row-cell" [title]="itemRow.code" (click)="onItemRowClicked(itemRow)">
-                    {{itemRow.code}}
-                  </div>
-                  <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':description'" class="col-8 useEllipses item-row-cell" [title]="itemRow.description" (click)="onItemRowClicked(itemRow)">
-                    {{itemRow.description}}
-                  </div>
-                  <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':takeoffUnit'" class="col-1 item-row-cell useEllipses text-center" [title]="itemRow.takeoffUnit" (click)="onItemRowClicked(itemRow)">
-                    {{ itemRow.takeoffUnit}}
-                </div>
-              </div>
-            </div>
-            <div class="col-auto more-menu text-right" style="width: 40px;">
-              <more-menu [items]="menuItems" (onItem)="moreClicked(itemRow, $event)"></more-menu>
-              </div>
-            </div>
-          </cdk-virtual-scroll-viewport>
-      } @else {
-        @if (!isLoading) {
-          <twineworkspace-empty-state
-            [id]="emptyStatePrefixId + '-noitems'"
-            [icon]="emptyStateData.icon"
-            iconWidth="154px"
-            [isHorizontal]="false"
-            [title]="emptyStateData.title"
-            [innerText]="emptyStateData.innerText">
-          </twineworkspace-empty-state>
-        }
-      }
     </div>
   </div>
-</div>
-</div>
-</div>
-</div>
 </div>
 <twineworkspace-spinner [loading]="showSpinner"></twineworkspace-spinner>

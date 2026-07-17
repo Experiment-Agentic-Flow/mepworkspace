@@ -1,7 +1,8 @@
-import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails, Region } from '@hcworkspace/shared/application-settings/model';
 import { Injectable, Signal } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ApplicationSettingsFacade } from '../+state/application-settings/application-settings.facade';
+import { map } from 'rxjs';
 
 /**
  * `ApplicationSettingsApiService`
@@ -20,6 +21,12 @@ export class ApplicationSettingsApiService implements ApplicationSettingsApi {
   companyDetails = this.applicationSettingsFacade.companyDetails;
   companyDetailsError = this.applicationSettingsFacade.companyDetailsError;
   isCompanyDetailsLoaded = this.applicationSettingsFacade.isCompanyDetailsLoaded;
+  countryCode$ = this.applicationSettingsFacade.region$.pipe(
+    map((region) => {
+      if (!region) return '';
+      return region === 'UK' ? 'GB' : region;
+    })
+  );
 
   constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {}
   saveCompanyDetails(companyDetails: CompanyDetails) {
