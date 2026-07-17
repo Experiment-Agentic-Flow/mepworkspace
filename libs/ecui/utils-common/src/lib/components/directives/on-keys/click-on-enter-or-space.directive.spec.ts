@@ -14,7 +14,8 @@ describe('ClickOnEnterOrSpaceDirective', () => {
   });
 
   describe('component creation', () => {
-    it('should create an instance', () => { // COVERAGE_ONLY
+    it('should create an instance', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeTruthy();
     });
   });

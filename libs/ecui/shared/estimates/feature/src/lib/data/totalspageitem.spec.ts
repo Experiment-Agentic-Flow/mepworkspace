@@ -1,7 +1,7 @@
-import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from './totalspageitem'
+import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from './totalspageitem';
 import { TotalsPageItemDto } from './totalspageitemdto';
-import { Estimate } from "./estimate";
-import { EstimateDataSource } from "./estimate-data-source";
+import { Estimate } from './estimate';
+import { EstimateDataSource } from './estimate-data-source';
 
 describe('TotalsPageItem', () => {
   describe('loadItemsIntoEstimate', () => {
@@ -11,12 +11,14 @@ describe('TotalsPageItem', () => {
 
       const mockEda = <any>{
         addItem() {},
-        updateItem () {},
-        deleteItem () {}
+        updateItem() {},
+        deleteItem() {},
       };
-      const mockTrans = <any>{ translate() {
-        return 'trans'
-      }};
+      const mockTrans = <any>{
+        translate() {
+          return 'trans';
+        },
+      };
 
       const dto = new TotalsPageItemDto();
       dto.id = 'id1';
@@ -43,8 +45,8 @@ describe('TotalsPageItem', () => {
       expect(estimate.totalsPageItems.length).toBe(5);
 
       const items = estimate.totalsPageItems.getAll();
-      const netCostItem = items.find(i => i.type === TotalsPageItemType.NetCosts);
-      const grandTotalItem = items.find(i => i.type === TotalsPageItemType.GrandTotal);
+      const netCostItem = items.find((i) => i.type === TotalsPageItemType.NetCosts);
+      const grandTotalItem = items.find((i) => i.type === TotalsPageItemType.GrandTotal);
       expect(netCostItem).toBeDefined();
       expect(grandTotalItem).toBeDefined();
       expect(netCostItem.name).toBe('trans');
@@ -59,12 +61,14 @@ describe('TotalsPageItem', () => {
 
       const mockEda = <any>{
         addItem() {},
-        updateItem () {},
-        deleteItem () {}
+        updateItem() {},
+        deleteItem() {},
       };
-      const mockTrans = <any>{ translate() {
-        return 'trans'
-      }};
+      const mockTrans = <any>{
+        translate() {
+          return 'trans';
+        },
+      };
 
       const dto = new TotalsPageItemDto();
       dto.id = 'id1';
@@ -91,8 +95,8 @@ describe('TotalsPageItem', () => {
       expect(estimate.totalsPageItems.length).toBe(3);
 
       const items = estimate.totalsPageItems.getAll();
-      const netCostItem = items.find(i => i.type === TotalsPageItemType.NetCosts);
-      const grandTotalItem = items.find(i => i.type === TotalsPageItemType.GrandTotal);
+      const netCostItem = items.find((i) => i.type === TotalsPageItemType.NetCosts);
+      const grandTotalItem = items.find((i) => i.type === TotalsPageItemType.GrandTotal);
       expect(netCostItem).toBeDefined();
       expect(grandTotalItem).toBeDefined();
       expect(netCostItem.name).toBe('net costs');
@@ -103,21 +107,31 @@ describe('TotalsPageItem', () => {
       const estimate = new Estimate('', '');
       EstimateDataSource.buildMockEstimate(estimate);
 
-      const mockEda = <any>{ addItem() {}, updateItem () {}, deleteItem () {} };
-      const mockTrans = <any>{ translate() { return 'trans' }};
+      const mockEda = <any>{ addItem() {}, updateItem() {}, deleteItem() {} };
+      const mockTrans = <any>{
+        translate() {
+          return 'trans';
+        },
+      };
 
       const dto = new TotalsPageItemDto();
-      dto.id = 'id1'; dto.order = 0; dto.name = 'first'; dto.type = TotalsPageItemType.Markup;
+      dto.id = 'id1';
+      dto.order = 0;
+      dto.name = 'first';
+      dto.type = TotalsPageItemType.Markup;
 
       const dto1 = new TotalsPageItemDto();
-      dto1.id = 'id2'; dto1.order = 0; dto1.type = TotalsPageItemType.Subtotal; dto1.name = 'second';
+      dto1.id = 'id2';
+      dto1.order = 0;
+      dto1.type = TotalsPageItemType.Subtotal;
+      dto1.name = 'second';
 
       jest.spyOn(mockEda, 'addItem');
       TotalsPageItem.loadItemsIntoEstimate(estimate, [dto, dto1], [], mockEda, mockTrans);
 
       const items = estimate.totalsPageItems.getAll();
-      const markupItem = items.find(i => i.name === 'first');
-      const subtotalItem = items.find(i => i.name === 'second');
+      const markupItem = items.find((i) => i.name === 'first');
+      const subtotalItem = items.find((i) => i.name === 'second');
       expect(markupItem.order).toBe(1);
       expect(subtotalItem.order).toBe(2);
     });
@@ -132,7 +146,7 @@ describe('TotalsPageItem', () => {
 
       item1.order = 3;
       item2.order = 100;
-      const result = [item2, grandTotal, item1, netCost].sort((a,b) => TotalsPageItem.sort(a,b));
+      const result = [item2, grandTotal, item1, netCost].sort((a, b) => TotalsPageItem.sort(a, b));
 
       expect(result[0].name).toBe('Net Costs');
       expect(result[0].type).toBe(TotalsPageItemType.NetCosts);
@@ -173,7 +187,8 @@ describe('TotalsPageItem', () => {
   });
 
   describe('general', () => {
-    it('should cover default helper methods', () => { // COVERAGE_ONLY
+    it('should cover default helper methods', () => {
+      // COVERAGE_ONLY
       expect(TotalsPageItem.defaultRecord()).toBeDefined();
       TotalsPageItem.resetDefaults();
       expect(TotalsPageItem.defaultObject()).toBeDefined();
@@ -186,4 +201,4 @@ describe('TotalsPageItem', () => {
       subject.clearCalculatedTotals([]);
     });
   });
-})
+});

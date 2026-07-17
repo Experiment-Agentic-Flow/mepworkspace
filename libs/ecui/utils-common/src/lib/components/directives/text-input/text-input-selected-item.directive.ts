@@ -20,7 +20,7 @@ export class TextInputSelectedItemDirective extends TextInputBase implements OnC
       this._hostElement.dispatchEvent(
         new KeyboardEvent('keypress', {
           bubbles: true,
-          key: 'a'
+          key: 'a',
         })
       );
     }

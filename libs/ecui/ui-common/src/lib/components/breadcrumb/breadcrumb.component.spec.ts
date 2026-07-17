@@ -11,13 +11,11 @@ describe('BreadcrumbComponent', () => {
   let component: BreadcrumbComponent;
   let fixture: ComponentFixture<BreadcrumbComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [BreadcrumbComponent, RouterTestingModule, UtilsCommonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -28,40 +26,49 @@ describe('BreadcrumbComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
   describe('items rendering', () => {
     it('should render items with correct text when items and item0TextOverride are set', () => {
-      component.items = [BreadcrumbItem.createRouteItem('Item1', 'URL1'), BreadcrumbItem.createClickItem('Item2', 'URL2'), BreadcrumbItem.createLabelItem('Item3')];
-      component.item0TextOverride = "Changed";
+      component.items = [
+        BreadcrumbItem.createRouteItem('Item1', 'URL1'),
+        BreadcrumbItem.createClickItem('Item2', 'URL2'),
+        BreadcrumbItem.createLabelItem('Item3'),
+      ];
+      component.item0TextOverride = 'Changed';
       fixture.detectChanges();
 
       const helper = new TestHelper(fixture.debugElement);
-      expect(helper.mustHaveIds(["bcrumb0", "bcrumb1", "bcrumb2"])).toEqual([]);
+      expect(helper.mustHaveIds(['bcrumb0', 'bcrumb1', 'bcrumb2'])).toEqual([]);
 
-      expect(helper.getById("bcrumb0").textContent).toBe(" Changed ");
-      expect(helper.getById("bcrumb1").textContent).toBe(" Item2 ");
-      expect(helper.getById("bcrumb2").textContent).toBe("Item3");
+      expect(helper.getById('bcrumb0').textContent).toBe(' Changed ');
+      expect(helper.getById('bcrumb1').textContent).toBe(' Item2 ');
+      expect(helper.getById('bcrumb2').textContent).toBe('Item3');
       expect(component.items.last().isItalic).toBe(false);
 
       // route and click items render as anchor tags; label items render as spans
-      expect(helper.getById("bcrumb0").tagName).toBe('A');
-      expect(helper.getById("bcrumb1").tagName).toBe('A');
-      expect(helper.getById("bcrumb2").tagName).toBe('SPAN');
+      expect(helper.getById('bcrumb0').tagName).toBe('A');
+      expect(helper.getById('bcrumb1').tagName).toBe('A');
+      expect(helper.getById('bcrumb2').tagName).toBe('SPAN');
 
       // titles reflect the original labels, not the override
-      expect(helper.getById("bcrumb0").title).toBe('Item1');
-      expect(helper.getById("bcrumb1").title).toBe('Item2');
-      expect(helper.getById("bcrumb2").title).toBe('Item3');
+      expect(helper.getById('bcrumb0').title).toBe('Item1');
+      expect(helper.getById('bcrumb1').title).toBe('Item2');
+      expect(helper.getById('bcrumb2').title).toBe('Item3');
     });
   });
 
   describe('navigateTo', () => {
     it('should navigate to the route when item is a route item', () => {
-      component.items = [BreadcrumbItem.createRouteItem('Item1', 'URL1'), BreadcrumbItem.createRouteItem('Item2', 'URL2'), BreadcrumbItem.createLabelItem('Item3')];
+      component.items = [
+        BreadcrumbItem.createRouteItem('Item1', 'URL1'),
+        BreadcrumbItem.createRouteItem('Item2', 'URL2'),
+        BreadcrumbItem.createLabelItem('Item3'),
+      ];
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
@@ -137,4 +144,3 @@ describe('BreadcrumbItem', () => {
     });
   });
 });
-

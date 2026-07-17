@@ -11,5 +11,5 @@ export enum ConditionCriteria {
   IsAssigned = 9,
   InSetOfValues = 10,
   Between = 11,
-  None = 12
+  None = 12,
 }

@@ -1,19 +1,32 @@
 @if (isVisible) {
   <div class="row">
-    <span id="{{id}}-title" class="chip-panel-title">{{panelTitle}}:</span>
+    <span id="{{ id }}-title" class="chip-panel-title">{{ panelTitle }}:</span>
   </div>
 }
-<expando-row rowHeight="3em" id="{{id}}-expando" [maxHeight]="'200px'" [disabled]="hasError">
+<expando-row rowHeight="3em" id="{{ id }}-expando" [maxHeight]="'200px'" [disabled]="hasError">
   @if (isVisible) {
     <div class="col-auto" style="margin-right: 8px">
-      <secondary-button [id]="id + 'Add'" [attr.data-product-id]="id + 'AddButton'" height="33px" [text]="addButtonTitle" isButtonMedium="true" (onButton)="add()"></secondary-button>
+      <secondary-button
+        [id]="id + 'Add'"
+        [attr.data-product-id]="id + 'AddButton'"
+        height="33px"
+        [text]="addButtonTitle"
+        isButtonMedium="true"
+        (onButton)="add()"
+      ></secondary-button>
     </div>
   }
   <!-- Don't support drag&drop due to complex logic it updates -->
-  <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap" style="height:100%; overflow-y:auto">
+  <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap" style="height: 100%; overflow-y: auto">
     @for (item of items; track item) {
-      <chip class="drop-box pb-1" [item]="item"
-        (onSave)="saveChip($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)" (onMenuItem)="onChipMenu.next($event)">
+      <chip
+        class="drop-box pb-1"
+        [item]="item"
+        (onSave)="saveChip($event)"
+        (onRemove)="removeChip($event)"
+        (onClick)="chipClicked($event)"
+        (onMenuItem)="onChipMenu.next($event)"
+      >
       </chip>
     }
     <!-- Chip editor -->

@@ -4,7 +4,6 @@ import { CostTypeDto } from './cost-type-dto';
 import { AdjustmentMethod, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
 export class CostTypeTemplates {
-
   static templates: CostTypeDto[] = [
     {
       id: '1',
@@ -38,7 +37,7 @@ export class CostTypeTemplates {
       displayNameTotal: 'Total',
       displayNameTotalAdjusted: 'Total - Adjusted',
       displayNameGrossUnitCost: 'Gross Unit Cost',
-      displayNameGrossTotal: 'Gross Total'
+      displayNameGrossTotal: 'Gross Total',
     },
     {
       id: '2',
@@ -76,7 +75,7 @@ export class CostTypeTemplates {
       displayNameTotal: 'Total',
       displayNameTotalAdjusted: 'Total - Adjusted',
       displayNameGrossUnitCost: 'Gross Unit Cost',
-      displayNameGrossTotal: 'Gross Total'
+      displayNameGrossTotal: 'Gross Total',
     },
     {
       id: '3',
@@ -110,7 +109,7 @@ export class CostTypeTemplates {
       displayNameTotal: 'Total',
       displayNameTotalAdjusted: 'Total - Adjusted',
       displayNameGrossUnitCost: 'Gross Unit Cost',
-      displayNameGrossTotal: 'Gross Total'
+      displayNameGrossTotal: 'Gross Total',
     },
     {
       id: '4',
@@ -144,7 +143,7 @@ export class CostTypeTemplates {
       displayNameTotal: 'Total',
       displayNameTotalAdjusted: 'Total - Adjusted',
       displayNameGrossUnitCost: 'Gross Unit Cost',
-      displayNameGrossTotal: 'Gross Total'
+      displayNameGrossTotal: 'Gross Total',
     },
     {
       id: '5',
@@ -178,8 +177,8 @@ export class CostTypeTemplates {
       displayNameTotal: 'Total',
       displayNameTotalAdjusted: 'Total - Adjusted',
       displayNameGrossUnitCost: 'Gross Unit Cost',
-      displayNameGrossTotal: 'Gross Total'
-    }
+      displayNameGrossTotal: 'Gross Total',
+    },
   ];
 
   static getTemplates(): CostTypeDto[] {
@@ -205,7 +204,7 @@ export class CostTypeTemplates {
   static getMockCostTypes(): CostType[] {
     const mock: CostType[] = [];
     let order = 1;
-    CostTypeTemplates.templates.forEach(costTypeTemplate => {
+    CostTypeTemplates.templates.forEach((costTypeTemplate) => {
       const costType = new CostType();
       CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
       costType.name = costTypeTemplate.name;
@@ -219,8 +218,8 @@ export class CostTypeTemplates {
   }
 
   static copyTemplate(costType: Object, costTypeTemplate: CostTypeDto) {
-    const dontCopy: string[] = ["name", "order", "id", "lastModified"];
-    Object.keys(costTypeTemplate).forEach(key => {
+    const dontCopy: string[] = ['name', 'order', 'id', 'lastModified'];
+    Object.keys(costTypeTemplate).forEach((key) => {
       const value = costTypeTemplate[key];
       let copy = true;
       if (dontCopy.includes(key)) {

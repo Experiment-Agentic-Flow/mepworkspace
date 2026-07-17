@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { TestHelper } from '../../../test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { FilterConditionComponent } from "./filter-condition-component";
+import { FilterConditionComponent } from './filter-condition-component';
 import { NoneCondition } from './none-condition';
 import { BetweenCondition } from './between-condition';
 import { ContainCondition } from './contain-condition';
@@ -13,7 +13,7 @@ describe('FilterConditionComponent', () => {
   let component: FilterConditionComponent;
   let fixture: ComponentFixture<FilterConditionComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [
@@ -24,15 +24,12 @@ describe('FilterConditionComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -42,7 +39,8 @@ describe('FilterConditionComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       component.condition = new NoneCondition();
       fixture.detectChanges();
       expect(component).toBeDefined();

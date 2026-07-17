@@ -9,9 +9,20 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { EstimateService, MEPEstimateDto, EstimateItemService, EstimatesConfig, EstimateTotalsService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import {
+  EstimateService,
+  MEPEstimateDto,
+  EstimateItemService,
+  EstimatesConfig,
+  EstimateTotalsService,
+} from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UiCommonModule, MoreKeys, SnackbarService } from '@hcworkspace/ecui/ui-common';
-import { Estimate, EstimateChangeNotifier, EstimateDataAccess, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
+import {
+  Estimate,
+  EstimateChangeNotifier,
+  EstimateDataAccess,
+  EstimateDataSource,
+} from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { WbsType } from '../../../../data/WbsType';
 import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
@@ -24,15 +35,15 @@ describe('EstimateWbsComponent', () => {
   let fixture: ComponentFixture<EstimateWbsComponent>;
   let estimate: Estimate;
 
-  const esSvc = <any> {
-    update: (value: MEPEstimateDto) => of(value)
+  const esSvc = <any>{
+    update: (value: MEPEstimateDto) => of(value),
   };
   const eiSvc = <any>{
     // batchdelete(request: any) { return of(request) },
     delete: (id: any) => of(true),
     // batchaddOldTakeoffService(request: any) { return of(request) },
     add: (dto: any) => of(dto),
-    addEstimateItems: (value: string[]) => of([])
+    addEstimateItems: (value: string[]) => of([]),
   };
   const totalSvc = <any>{
     updateEstimateTotalsById(item: any) {
@@ -52,7 +63,7 @@ describe('EstimateWbsComponent', () => {
     },
     batchDeleteTotalsPageItemsByIds(ids: string[]) {
       return of(ids?.length ?? 0);
-    }
+    },
   };
   const wbsLoadSave = <any>{
     updateWbsEstimateIntersects(item: any) {
@@ -65,27 +76,26 @@ describe('EstimateWbsComponent', () => {
       return of(true);
     },
     get wbsItemIntersectsUpdated$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsUpdateFailed$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsDeleted$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsDeleteFailed$() {
-      return of(undefined)
-    }
-
+      return of(undefined);
+    },
   };
 
   const ecNotifier = new EstimateChangeNotifier();
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const estimateServiceStub = <any>{
       get() {
         return of([]);
-      }
+      },
     };
 
     await TestBed.configureTestingModule({
@@ -99,10 +109,10 @@ describe('EstimateWbsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         StoreModule.forRoot({}),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [EstimateWbsComponent],
       providers: [
@@ -113,8 +123,8 @@ describe('EstimateWbsComponent', () => {
         WbsServiceStub.provide(),
         WbsLoadSaveServiceStub.provide(),
         { provide: EstimateTotalsService },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -128,7 +138,8 @@ describe('EstimateWbsComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -160,7 +171,9 @@ describe('EstimateWbsComponent', () => {
       estimate = new Estimate('@test1', 'test estimate 1');
       component.estimate = estimate;
       component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, '1', 'Test', 'test', [
+        new WbsType(estimate, '2', '', ''),
+      ]);
       const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
       const deletedSpy = jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleted$', 'get');
       deletedSpy.mockReturnValue(of(component.wbsHierarchyToDelete.id) as any);
@@ -174,7 +187,9 @@ describe('EstimateWbsComponent', () => {
       estimate = new Estimate('@test1', 'test estimate 1');
       component.estimate = estimate;
       component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "hierarchy-1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, 'hierarchy-1', 'Test', 'test', [
+        new WbsType(estimate, '2', '', ''),
+      ]);
       const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
       jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleted$', 'get').mockReturnValue(of('different-id') as any);
       const snackbarService = TestBed.inject(SnackbarService);
@@ -189,7 +204,8 @@ describe('EstimateWbsComponent', () => {
       // Covers the optional chaining fix: wbsHierarchyToDelete?.id in wbsHierarchyDeleteFailed$
       component.wbsHierarchyToDelete = undefined;
       const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
-      jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleteFailed$', 'get')
+      jest
+        .spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleteFailed$', 'get')
         .mockReturnValue(of({ id: 'some-id', error: {} }) as any);
       const snackbarService = TestBed.inject(SnackbarService);
       const snackbarSpy = jest.spyOn(snackbarService, 'show');
@@ -202,9 +218,12 @@ describe('EstimateWbsComponent', () => {
       estimate = new Estimate('@test2', 'test estimate 2');
       component.estimate = estimate;
       component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "hier-fail-1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, 'hier-fail-1', 'Test', 'test', [
+        new WbsType(estimate, '2', '', ''),
+      ]);
       const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
-      jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleteFailed$', 'get')
+      jest
+        .spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleteFailed$', 'get')
         .mockReturnValue(of({ id: 'hier-fail-1', error: {} }) as any);
       const snackbarService = TestBed.inject(SnackbarService);
       const snackbarSpy = jest.spyOn(snackbarService, 'show');
@@ -217,9 +236,12 @@ describe('EstimateWbsComponent', () => {
       estimate = new Estimate('@test3', 'test estimate 3');
       component.estimate = estimate;
       component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "hier-1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, 'hier-1', 'Test', 'test', [
+        new WbsType(estimate, '2', '', ''),
+      ]);
       const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
-      jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleteFailed$', 'get')
+      jest
+        .spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleteFailed$', 'get')
         .mockReturnValue(of({ id: 'different-id', error: {} }) as any);
       const snackbarService = TestBed.inject(SnackbarService);
       const snackbarSpy = jest.spyOn(snackbarService, 'show');
@@ -232,7 +254,14 @@ describe('EstimateWbsComponent', () => {
     it('should not call delete confirmation modal when key is not Delete or wbsHierarchy is undefined', () => {
       estimate = new Estimate('21', 'test 1');
       const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
-      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSaveInj, ecNotifier);
+      component.estimateDataAccess = new EstimateDataAccess(
+        estimate,
+        esSvc,
+        eiSvc,
+        totalSvc,
+        wbsLoadSaveInj,
+        ecNotifier
+      );
       const showSpy = jest.spyOn(component.confirmDeleteModal, 'show');
 
       component.moreClicked('undefined', undefined);
@@ -268,7 +297,7 @@ describe('EstimateWbsComponent', () => {
     it('should call init and show on confirmDeleteModal when onPromptDelete is called', () => {
       const showSpy = jest.spyOn(component.confirmDeleteModal, 'show');
       const initSpy = jest.spyOn(component.confirmDeleteModal, 'init');
-      component.wbsHierarchyToDelete = new WbsHierarchy("", "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+      component.wbsHierarchyToDelete = new WbsHierarchy('', '1', 'Test', 'test', [new WbsType(estimate, '2', '', '')]);
       component.onPromptDelete(false);
       expect(initSpy).toHaveBeenCalled();
       expect(showSpy).toHaveBeenCalled();
@@ -280,11 +309,18 @@ describe('EstimateWbsComponent', () => {
       estimate = new Estimate('@test', 'test estimate');
       EstimateDataSource.buildMockEstimate(estimate, 10);
       component.estimate = estimate;
-      const wbsHierarchy = new WbsHierarchy(estimate.id, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+      const wbsHierarchy = new WbsHierarchy(estimate.id, '1', 'Test', 'test', [new WbsType(estimate, '2', '', '')]);
       const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
 
       component.deleteLowestWbsTypeId = wbsHierarchy.wbsTypes.last().id;
-      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSaveInj, ecNotifier);
+      component.estimateDataAccess = new EstimateDataAccess(
+        estimate,
+        esSvc,
+        eiSvc,
+        totalSvc,
+        wbsLoadSaveInj,
+        ecNotifier
+      );
       component.wbsHierarchyToDelete = wbsHierarchy;
 
       const spy = jest.spyOn(wbsLoadSaveInj, 'deleteWbsHierarchy');
@@ -294,17 +330,25 @@ describe('EstimateWbsComponent', () => {
     });
 
     it('should call deleteWbsHierarchy with wbsHierarchyToDelete id when wbsTypes do not match', () => {
-
       estimate = new Estimate('@test', 'test estimate');
       EstimateDataSource.buildMockEstimate(estimate, 10);
       component.estimate = estimate;
       const wbsTypes = component.estimate.wbsTypes.getAll();
       const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
 
-      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, '1', 'Test', 'test', [
+        new WbsType(estimate, '2', '', ''),
+      ]);
 
       component.deleteLowestWbsTypeId = wbsTypes[0].id;
-      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSaveInj, ecNotifier);
+      component.estimateDataAccess = new EstimateDataAccess(
+        estimate,
+        esSvc,
+        eiSvc,
+        totalSvc,
+        wbsLoadSaveInj,
+        ecNotifier
+      );
 
       const spy = jest.spyOn(wbsLoadSaveInj, 'deleteWbsHierarchy');
 
@@ -316,15 +360,22 @@ describe('EstimateWbsComponent', () => {
   describe('wbsHierarchyWasDeleted', () => {
     it('should remove wbsHierarchy and wbsTypes from estimate when called with no matching estimate items', () => {
       estimate = new Estimate('@test1', 'test estimate 1');
-      const wbsType = new WbsType(estimate, "2", "3", "");
-      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [wbsType]);
-      const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const wbsType = new WbsType(estimate, '2', '3', '');
+      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, '1', 'Test', 'test', [wbsType]);
+      const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(
+        estimate,
+        esSvc,
+        eiSvc,
+        totalSvc,
+        wbsLoadSave,
+        ecNotifier
+      );
 
       estimate.wbsHierarchies.add(component.wbsHierarchyToDelete);
 
       component.wbsHierarchyWasDeleted(estimate, component.wbsHierarchyToDelete, estimateDataAccess);
 
-      expect(estimate.wbsHierarchies.getAll().some(h => h.id === '1')).toBe(false);
+      expect(estimate.wbsHierarchies.getAll().some((h) => h.id === '1')).toBe(false);
     });
   });
 
@@ -332,11 +383,10 @@ describe('EstimateWbsComponent', () => {
     it('should emit openWbsItems with wbsTypeId and caller when notifyOpenWbsItems is called', () => {
       const wbsHierarchy = new WbsHierarchy(undefined, 'wt-1', 'wt name 1');
       const openWbsItemsEmitSpy = jest.spyOn(component.openWbsItems, 'emit');
-      const trackableChangeUpdate = new TrackableChangeUpdate("", "", "", "id", "0", "1");
+      const trackableChangeUpdate = new TrackableChangeUpdate('', '', '', 'id', '0', '1');
       component.trackableChangeHappened(trackableChangeUpdate);
       component.notifyOpenWbsItems(wbsHierarchy);
-      expect(openWbsItemsEmitSpy).toHaveBeenCalledWith({wbsTypeId: 'wt-1', caller: 'estimate-wbs'});
+      expect(openWbsItemsEmitSpy).toHaveBeenCalledWith({ wbsTypeId: 'wt-1', caller: 'estimate-wbs' });
     });
   });
-
 });

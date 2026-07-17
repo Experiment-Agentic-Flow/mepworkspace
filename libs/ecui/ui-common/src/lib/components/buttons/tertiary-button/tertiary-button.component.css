@@ -1,22 +1,22 @@
 .tertiary-button {
-    color: #030303;
-    background-color: #c1c1c6;
+  color: #030303;
+  background-color: #c1c1c6;
 }
 
 .tertiary-button:hover {
-    background-color: #e8e8ec;
-    color: #030303;
+  background-color: #e8e8ec;
+  color: #030303;
 }
 
 .tertiary-button:focus {
-    background-color: #e8e8ec;
-    outline-width: 0;
-    color: #030303;
+  background-color: #e8e8ec;
+  outline-width: 0;
+  color: #030303;
 }
 
 .tertiary-button:disabled {
-    background-color: #cbcdd6;
-    color: black;
-    opacity: 0.5;
-    cursor: not-allowed;
+  background-color: #cbcdd6;
+  color: black;
+  opacity: 0.5;
+  cursor: not-allowed;
 }

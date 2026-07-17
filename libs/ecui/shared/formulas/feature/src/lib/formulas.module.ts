@@ -24,14 +24,8 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
     FormulasCalculatorComponent,
     SharedCostLibraryFeatureModule,
   ],
-  declarations: [
-    FormulasComponent,
-    FormulaRowComponent,
-    EditFormulaComponent,
-  ]
+  declarations: [FormulasComponent, FormulaRowComponent, EditFormulaComponent],
 })
-
 export class FormulasModule {
-  constructor() {
-  }
+  constructor() {}
 }

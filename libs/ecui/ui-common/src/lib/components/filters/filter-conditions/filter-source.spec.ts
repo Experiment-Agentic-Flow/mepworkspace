@@ -130,7 +130,7 @@ describe('FilterSource', () => {
     it('should update foundItems to only contain matching items when search is applied', () => {
       setupThreeItems();
       subject.findItems('alp');
-      const foundTexts = subject.foundItems.map(i => i.text);
+      const foundTexts = subject.foundItems.map((i) => i.text);
       expect(foundTexts).toContain('Alpha');
       expect(foundTexts).not.toContain('Beta');
       expect(foundTexts).not.toContain('Gamma');
@@ -140,7 +140,7 @@ describe('FilterSource', () => {
       setupThreeItems();
       subject.findItems('');
       expect(subject.foundItems.length).toBe(3);
-      expect(subject.dispalySource.every(i => i.found)).toBe(true);
+      expect(subject.dispalySource.every((i) => i.found)).toBe(true);
     });
   });
 
@@ -154,7 +154,7 @@ describe('FilterSource', () => {
       ];
       subject.initDisplaySource();
       expect(subject.foundItems.length).toBe(2);
-      expect(subject.foundItems.map(i => i.text)).toEqual(['Alpha', 'Beta']);
+      expect(subject.foundItems.map((i) => i.text)).toEqual(['Alpha', 'Beta']);
     });
 
     it('should not deduplicate when isUnique is false', () => {
@@ -209,7 +209,8 @@ describe('FilterSource', () => {
   });
 
   describe('addItem', () => {
-    it('should cover the rest', () => { // COVERAGE_ONLY
+    it('should cover the rest', () => {
+      // COVERAGE_ONLY
       expect(subject.dispalySource.length).toBe(0);
 
       subject.addItem({ id: '1', name: undefined, checked: true });
@@ -241,5 +242,4 @@ describe('FilterSource', () => {
       expect(item.found).toBe(true);
     });
   });
-
 });

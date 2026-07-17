@@ -102,8 +102,6 @@ export class TestSpreadsheetCommandExecuter extends SpreadsheetRowCellCommandExe
     return false;
   }
 
-
-
   // queryRepriceEstimateItem(arg?: any): boolean { return false; }
   // executeRepriceEstimateItem(arg?: any): boolean { return false; }
   // queryRepriceCostLibraryItem(arg?: any): boolean {return false; }
@@ -119,7 +117,8 @@ describe('TestSpreadsheetCommandExecuter', () => {
   });
 
   describe('component creation', () => {
-    it('should create the command executer', () => { // COVERAGE_ONLY
+    it('should create the command executer', () => {
+      // COVERAGE_ONLY
       subject = new TestSpreadsheetCommandExecuter('testItems', undefined);
       expect(subject).toBeDefined();
       // Just for coverage
