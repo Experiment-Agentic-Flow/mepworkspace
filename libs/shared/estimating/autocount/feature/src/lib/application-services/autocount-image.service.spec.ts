@@ -128,5 +128,21 @@ describe('AutocountImageService', () => {
       );
       expect(croppedImageDataURLs).toEqual([dataUrl]);
     });
+
+    it('should use the default rotation when one is not provided', async () => {
+      const croppedImageDataURLs = await service.getCroppedImageDataURLs(
+        [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
+        searchResult.url,
+        5
+      );
+
+      expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
+        [{ width: 10, height: 11, x: 3, y: 4 }],
+        searchResult.url,
+        5,
+        0
+      );
+      expect(croppedImageDataURLs).toEqual([dataUrl]);
+    });
   });
 });

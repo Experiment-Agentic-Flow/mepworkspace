@@ -106,6 +106,17 @@ describe('Autocount Selectors', () => {
         layerId: null,
       });
     });
+
+    it('should return null values when the selected search has no draft', () => {
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = getStyleAndLayerIdDraft(state);
+
+      expect(result).toEqual({
+        styleId: null,
+        layerId: null,
+      });
+    });
   });
 
   describe('isTranslationLoaded', () => {
