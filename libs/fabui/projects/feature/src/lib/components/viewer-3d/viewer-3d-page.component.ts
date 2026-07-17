@@ -1,18 +1,32 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, map, of, switchMap } from 'rxjs';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { ProjectModelsListComponent } from '@hcworkspace/fabui/project-models/feature';
+import { ProjectModelsService } from '@hcworkspace/fabui/project-models/data-access';
+import { IModel, SearchModelsRequest } from '@hcworkspace/fabui/project-models/models';
 import { Viewer3DComponent } from '@hcworkspace/fabui/viewer3D/feature';
+
+//--- one page fetches all project models; the loaded set is small, so a single large
+//--- page comfortably covers any id the URL or the models panel reports as loaded.
+const PROJECT_MODELS_REQUEST: SearchModelsRequest = {
+  pagination: { pageIndex: 0, pageSize: 500 },
+};
 
 @Component({
   selector: 'fabui-viewer-3d-page',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, Viewer3DComponent, ProjectModelsListComponent],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    FabuiPanelToolbarLayoutComponent,
+    Viewer3DComponent,
+    ProjectModelsListComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -24,13 +38,13 @@ import { Viewer3DComponent } from '@hcworkspace/fabui/viewer3D/feature';
   styleUrls: ['./viewer-3d-page.component.scss'],
 })
 export class Viewer3DPageComponent {
-
   private readonly route = inject(ActivatedRoute);
-  readonly projectId = toSignal(this.route.params.pipe(map(p => p['projectId'] ?? null)), { initialValue: null });
+  private readonly modelsService = inject(ProjectModelsService);
+  readonly projectId = toSignal(this.route.params.pipe(map((p) => p['projectId'] ?? null)), { initialValue: null });
   //--- modelId from URL query params - passed to project-models-list as initial loaded state
   readonly initialLoadedModelIds = toSignal(
     this.route.queryParamMap.pipe(
-      map(params => {
+      map((params) => {
         const raw = params.get('modelId') ?? '';
         return raw ? raw.split(',').filter(Boolean) : [];
       })
@@ -44,10 +58,53 @@ export class Viewer3DPageComponent {
   );
   isPanelOpen = signal<boolean>(false);
   activeTool = signal<ToolbarToolId | null>(null);
-  //--- tracks which models are currently loaded in the list panel; used to drive the 3D viewer
+  //--- Corsa model ids currently loaded in the viewer. Seeded from the URL (?modelId=)
+  //--- so navigating straight to the viewer auto-loads, and updated by the models
+  //--- panel's (loadedModelIdsChange) while it is open.
   readonly loadedModelIds = signal<string[]>([]);
 
-  constructor() {}
+  //--- All models for the project, fetched here (independent of the models panel) so the
+  //--- viewer can resolve loaded ids to their TC context even when the panel is closed.
+  private readonly projectModels = toSignal(
+    toObservable(this.projectId).pipe(
+      switchMap((id) =>
+        id
+          ? this.modelsService.searchModelsByProject(id, PROJECT_MODELS_REQUEST, 'viewer-3d-page').pipe(
+              map((res) => res.data ?? []),
+              catchError(() => of<IModel[]>([]))
+            )
+          : of<IModel[]>([])
+      )
+    ),
+    { initialValue: [] as IModel[] }
+  );
+
+  //--- resolve the loaded Corsa ids to full IModel objects (source of the viewer's TC context)
+  private readonly loadedModels = computed(() => {
+    const ids = new Set(this.loadedModelIds());
+    return this.projectModels().filter((m) => m.id != null && ids.has(m.id));
+  });
+
+  //--- TC project context + model ids the viewer needs, derived from the loaded models.
+  //--- Every model in a project shares the same trimbleConnect, so the first is representative.
+  readonly viewerTcProjectId = computed(() => this.loadedModels()[0]?.trimbleConnect?.projectId ?? null);
+  readonly viewerRegion = computed(() => this.loadedModels()[0]?.trimbleConnect?.region ?? null);
+  readonly viewerModelIds = computed(() =>
+    this.loadedModels()
+      .map((m) => m.modelId)
+      .filter((id): id is string => id != null)
+  );
+
+  constructor() {
+    //--- seed the loaded set from the URL (?modelId=) so navigating straight to the
+    //--- viewer loads the model(s) without needing to open the models panel.
+    effect(() => {
+      const seed = this.initialLoadedModelIds();
+      if (seed.length) {
+        this.loadedModelIds.set(seed);
+      }
+    });
+  }
 
   togglePanel(): void {
     this.isPanelOpen.set(!this.isPanelOpen());
@@ -90,5 +147,4 @@ export class Viewer3DPageComponent {
         this.closePanel();
     }
   }
-
 }

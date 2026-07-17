@@ -124,8 +124,7 @@ export class FormatDateTimePipe implements PipeTransform {
     value: TDateISODate | TDateISOTime | TDateISODateTime | string | null | undefined,
     option: 'date' | 'time' | 'datetime'
   ): string {
-
-    if (!value || !this.isISODate(value) && !this.isISOTime(value) && !this.isISODateTime(value)) {
+    if (!value || (!this.isISODate(value) && !this.isISOTime(value) && !this.isISODateTime(value))) {
       return '';
     }
 
@@ -147,5 +146,4 @@ export class FormatDateTimePipe implements PipeTransform {
 
     return this.isoToDateTime(value);
   }
-
 }

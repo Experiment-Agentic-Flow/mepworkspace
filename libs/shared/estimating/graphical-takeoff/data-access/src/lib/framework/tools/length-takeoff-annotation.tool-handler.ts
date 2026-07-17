@@ -744,7 +744,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     elevationPoint.showDecorations(false);
 
     if (elevationPoint.decorations) {
-      elevationPoint.visibleDecorations = this.sharedUserCompanySettingsApi.canvasSettings().showVerticalLength === VerticalLengths.showAlways;
+      elevationPoint.visibleDecorations =
+        this.sharedUserCompanySettingsApi.canvasSettings().showVerticalLength === VerticalLengths.showAlways;
       elevationPoint.showDecorations(true, true);
     }
 

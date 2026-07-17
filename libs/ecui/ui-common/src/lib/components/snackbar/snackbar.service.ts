@@ -1,38 +1,45 @@
-import { Injectable, EventEmitter } from '@angular/core'
-import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "./snackbar-entry"
+import { Injectable, EventEmitter } from '@angular/core';
+import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from './snackbar-entry';
 
 export enum SnackbarColors {
-  primary = "#C6DDEA",
-  success = "#D9E6D2",
-  warning = "#FFF0C8",
-  error = "#F6CBCD"
+  primary = '#C6DDEA',
+  success = '#D9E6D2',
+  warning = '#FFF0C8',
+  error = '#F6CBCD',
 }
 
 export enum SnackbarBorderColors {
-  primary = "#005995",
-  success = "#005B34",
-  warning = "#E88731",
-  error = "#E01C2B"
+  primary = '#005995',
+  success = '#005B34',
+  warning = '#E88731',
+  error = '#E01C2B',
 }
 
 export enum SnackbarTextColors {
-  primary = "#004F8D",
-  success = "#302F3C",
-  warning = "#302F3C",
-  error = "#302F3C"
+  primary = '#004F8D',
+  success = '#302F3C',
+  warning = '#302F3C',
+  error = '#302F3C',
 }
 
 // Snackbar service used by components (one at a time)
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class SnackbarService {
   // 4 secs
   static readonly intervalMs = 4000;
   onShow = new EventEmitter();
-  entry: SnackbarEntry;// | undefined;
+  entry: SnackbarEntry; // | undefined;
 
   // caller is the router like roles or users of calling component such as RolesComponent
   // SnackbarComponent uses it to detect router change
-  show(caller: string, messageType: SnackbarEntryMessageType, message: string, actionType: SnackbarEntryActionType, action: ((data) => void) | undefined = undefined, data: any = undefined) {
+  show(
+    caller: string,
+    messageType: SnackbarEntryMessageType,
+    message: string,
+    actionType: SnackbarEntryActionType,
+    action: ((data) => void) | undefined = undefined,
+    data: any = undefined
+  ) {
     this.entry = new SnackbarEntry(caller, messageType, message, actionType, action, data);
     this.onShow.emit();
   }

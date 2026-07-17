@@ -26,9 +26,7 @@ describe('ItemDescriptionComponent', () => {
         ReactiveFormsModule,
         ItemDescriptionComponent,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

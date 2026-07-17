@@ -11,10 +11,10 @@ import { DataEntryCell } from './data-entry-cell.interface';
 describe(EstimateInfoData.name, () => {
   let subject: EstimateInfoData;
   let estimate: Estimate;
-  let update: EventEmitter<{fieldName: string, oldValue: any}>;
+  let update: EventEmitter<{ fieldName: string; oldValue: any }>;
   const eid = 'eid';
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -22,12 +22,10 @@ describe(EstimateInfoData.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        TranslocoHelper.provide()
-      ]
+      providers: [TranslocoHelper.provide()],
     }).compileComponents();
   });
 
@@ -35,12 +33,13 @@ describe(EstimateInfoData.name, () => {
     const translation = TestBed.inject(TranslocoService);
 
     estimate = new Estimate(eid, 'Test Est');
-    update = new EventEmitter<{fieldName: string, oldValue: any}>();
+    update = new EventEmitter<{ fieldName: string; oldValue: any }>();
     subject = new EstimateInfoData(translation, estimate.estimateInfo, update);
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeDefined();
       expect(subject.estimateInfo).toBeDefined();
     });
@@ -60,26 +59,26 @@ describe(EstimateInfoData.name, () => {
     it('should create estimate data entry rows with correct row and cell structure when constructed', () => {
       expect(subject.estimateDataEntryRows?.length).toBe(7);
       expect(subject.estimateDataEntryRows[0].dataEntryCells?.length).toBe(2);
-      expect(subject.estimateDataEntryRows[0].dataEntryCells[0].fieldName).toBe("sections.jobEstimate.jobSize");
-      expect(subject.estimateDataEntryRows[0].dataEntryCells[1].fieldName).toBe("sections.jobEstimate.jobUnit");
+      expect(subject.estimateDataEntryRows[0].dataEntryCells[0].fieldName).toBe('sections.jobEstimate.jobSize');
+      expect(subject.estimateDataEntryRows[0].dataEntryCells[1].fieldName).toBe('sections.jobEstimate.jobUnit');
       expect(subject.estimateDataEntryRows[1].dataEntryCells?.length).toBe(2);
-      expect(subject.estimateDataEntryRows[1].dataEntryCells[0].fieldName).toBe("sections.jobEstimate.jobCode");
+      expect(subject.estimateDataEntryRows[1].dataEntryCells[0].fieldName).toBe('sections.jobEstimate.jobCode');
     });
 
     it('should create client data entry rows with correct row and cell structure when constructed', () => {
       expect(subject.clientDataEntryRows?.length).toBe(11);
       expect(subject.clientDataEntryRows[0].dataEntryCells?.length).toBe(1);
-      expect(subject.clientDataEntryRows[0].dataEntryCells[0].fieldName).toBe("sections.client.name");
+      expect(subject.clientDataEntryRows[0].dataEntryCells[0].fieldName).toBe('sections.client.name');
       expect(subject.clientDataEntryRows[5].dataEntryCells?.length).toBe(2);
-      expect(subject.clientDataEntryRows[5].dataEntryCells[0].fieldName).toBe("sections.client.stateOrProvince");
+      expect(subject.clientDataEntryRows[5].dataEntryCells[0].fieldName).toBe('sections.client.stateOrProvince');
     });
 
     it('should create client data entry wide rows with correct row and cell structure when constructed', () => {
       expect(subject.clientDataEntryWideRows?.length).toBe(8);
       expect(subject.clientDataEntryWideRows[0].dataEntryCells?.length).toBe(1);
-      expect(subject.clientDataEntryWideRows[0].dataEntryCells[0].fieldName).toBe("sections.client.name");
+      expect(subject.clientDataEntryWideRows[0].dataEntryCells[0].fieldName).toBe('sections.client.name');
       expect(subject.clientDataEntryWideRows[4].dataEntryCells?.length).toBe(2);
-      expect(subject.clientDataEntryWideRows[4].dataEntryCells[0].fieldName).toBe("sections.client.city");
+      expect(subject.clientDataEntryWideRows[4].dataEntryCells[0].fieldName).toBe('sections.client.city');
     });
   });
 
@@ -96,10 +95,10 @@ describe(EstimateInfoData.name, () => {
 
   describe('setupUnits', () => {
     it('should call setUpUnitAutoComplete only on UnitAutoComplete logics when setupUnits is called', () => {
-      let unitCell = { dataType: DataType.String, dataEntryMode: DataEntryMode.UnitAutoComplete} as DataEntryCell;
+      let unitCell = { dataType: DataType.String, dataEntryMode: DataEntryMode.UnitAutoComplete } as DataEntryCell;
       let unitLogic = subject.dataEntryCellToLogic(unitCell);
 
-      let textCell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput} as DataEntryCell;
+      let textCell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput } as DataEntryCell;
       let textLogic = subject.dataEntryCellToLogic(textCell);
 
       subject.allDataEntryLogics = [unitLogic, textLogic];
@@ -107,7 +106,7 @@ describe(EstimateInfoData.name, () => {
       let unitSpy = jest.spyOn(unitLogic, 'setUpUnitAutoComplete');
       let textSpy = jest.spyOn(textLogic, 'setUpUnitAutoComplete');
 
-      let unit = { code: "ft"} as UnitWithCode;
+      let unit = { code: 'ft' } as UnitWithCode;
       subject.setupUnits([unit]);
 
       expect(unitSpy).toHaveBeenCalledWith([unit]);
@@ -117,20 +116,28 @@ describe(EstimateInfoData.name, () => {
 
   describe('dataEntryCellToLogic', () => {
     it('should set comboBoxSelectedId to string boolean value when cell has Boolean type and ComboBox mode', () => {
-      let cell = { dataType: DataType.Boolean, dataEntryMode: DataEntryMode.ComboBox, fieldName: "testBoolean"} as DataEntryCell;
+      let cell = {
+        dataType: DataType.Boolean,
+        dataEntryMode: DataEntryMode.ComboBox,
+        fieldName: 'testBoolean',
+      } as DataEntryCell;
 
-      subject.estimateInfo["testBoolean"] = true;
+      subject.estimateInfo['testBoolean'] = true;
       let logic = subject.dataEntryCellToLogic(cell);
 
-      expect(logic.comboBoxSelectedId ).toBe("true");
+      expect(logic.comboBoxSelectedId).toBe('true');
 
-      subject.estimateInfo["testBoolean"] = false;
+      subject.estimateInfo['testBoolean'] = false;
       logic = subject.dataEntryCellToLogic(cell);
-      expect(logic.comboBoxSelectedId ).toBe("false");
+      expect(logic.comboBoxSelectedId).toBe('false');
     });
 
     it('should set disabled to true when cell isReadOnly', () => {
-      let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput, isReadOnly: true} as DataEntryCell;
+      let cell = {
+        dataType: DataType.String,
+        dataEntryMode: DataEntryMode.TextInput,
+        isReadOnly: true,
+      } as DataEntryCell;
       let logic = subject.dataEntryCellToLogic(cell);
       expect(logic.disabled).toBe(true);
     });
@@ -138,11 +145,11 @@ describe(EstimateInfoData.name, () => {
 
   describe('languageChanged', () => {
     it('should call localeChanged on textInputLogic entries when languageChanged is called', () => {
-      let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput} as DataEntryCell;
+      let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput } as DataEntryCell;
       let logic = subject.dataEntryCellToLogic(cell);
       subject.allDataEntryLogics = [logic];
 
-      let spy = jest.spyOn(logic.textInputLogic,'localeChanged');
+      let spy = jest.spyOn(logic.textInputLogic, 'localeChanged');
       subject.languageChanged();
       expect(spy).toHaveBeenCalled();
     });
@@ -150,39 +157,42 @@ describe(EstimateInfoData.name, () => {
 
   describe('cellValueChanged', () => {
     it('should emit updated event with fieldName and oldValue when value changes, and not emit when value is unchanged', () => {
-      subject.estimateInfo.sections.jobEstimate.jobCode = "testCode";
-      let fieldName = "sections.jobEstimate.jobCode";
-      let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput, fieldName: fieldName} as DataEntryCell;
+      subject.estimateInfo.sections.jobEstimate.jobCode = 'testCode';
+      let fieldName = 'sections.jobEstimate.jobCode';
+      let cell = {
+        dataType: DataType.String,
+        dataEntryMode: DataEntryMode.TextInput,
+        fieldName: fieldName,
+      } as DataEntryCell;
       let logic = subject.dataEntryCellToLogic(cell);
       subject.allDataEntryLogics = [logic];
 
       let spy = jest.spyOn(subject.updated, 'emit');
-      subject.cellValueChanged ("id", fieldName, DataType.String, "testCode");
+      subject.cellValueChanged('id', fieldName, DataType.String, 'testCode');
       expect(spy).toHaveBeenCalledTimes(0);
 
-      subject.cellValueChanged ("id", fieldName, DataType.String, "newCode");
+      subject.cellValueChanged('id', fieldName, DataType.String, 'newCode');
       expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: fieldName, oldValue: "testCode" }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: fieldName, oldValue: 'testCode' }));
 
       // check defaultValueFromDataType: undefined field treated as default empty string
       subject.estimateInfo.sections.jobEstimate.jobCode = undefined;
-      subject.cellValueChanged ("id", fieldName, DataType.String, "");
+      subject.cellValueChanged('id', fieldName, DataType.String, '');
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('bidDueDateValidator', () => {
-    const oct20 = "2030-10-20T12:00:00";
-    const oct19 = "2030-10-19T12:00:00";
-    const oct21 = "2030-10-21T12:00:00";
+    const oct20 = '2030-10-20T12:00:00';
+    const oct19 = '2030-10-19T12:00:00';
+    const oct21 = '2030-10-21T12:00:00';
 
     it('should should only allow setting bidDueDate to a Date that is before startDate', () => {
       // all dates are fine if no startDate
       subject.estimateInfo.sections.jobEstimate.startDate = undefined;
       expect(subject.bidDueDateValidator(new Date())).toBe(true);
-      subject.estimateInfo.sections.jobEstimate.startDate = "" as unknown as Date;
+      subject.estimateInfo.sections.jobEstimate.startDate = '' as unknown as Date;
       expect(subject.bidDueDateValidator(new Date())).toBe(true);
-
 
       subject.estimateInfo.sections.jobEstimate.startDate = new Date(oct20);
       expect(subject.bidDueDateValidator(new Date(oct20))).toBe(false);
@@ -195,15 +205,15 @@ describe(EstimateInfoData.name, () => {
   });
 
   describe('startDateValidator', () => {
-    const oct20 = "2030-10-20T12:00:00";
-    const oct19 = "2030-10-19T12:00:00";
-    const oct21 = "2030-10-21T12:00:00";
+    const oct20 = '2030-10-20T12:00:00';
+    const oct19 = '2030-10-19T12:00:00';
+    const oct21 = '2030-10-21T12:00:00';
 
     it('should only allow setting startDate to a Date that is after bidDueDate', () => {
       // all dates are fine if no bidDueDate
       subject.estimateInfo.sections.jobEstimate.bidDueDate = undefined;
       expect(subject.startDateValidator(new Date())).toBe(true);
-      subject.estimateInfo.sections.jobEstimate.bidDueDate = "" as unknown as Date;
+      subject.estimateInfo.sections.jobEstimate.bidDueDate = '' as unknown as Date;
       expect(subject.startDateValidator(new Date())).toBe(true);
 
       subject.estimateInfo.sections.jobEstimate.bidDueDate = new Date(oct20);

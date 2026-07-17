@@ -631,8 +631,7 @@ export class ModelPanelContentComponent {
   private async reapplyBomFiltersAfterVisualRulesIfNeeded(): Promise<void> {
     const state = this.viewerStateMachine.currentState();
     const baseConfig = VIEWER_STATE_CONFIGS[state];
-    const subFocusActive =
-      this.viewerStateMachine.isAssemblySubFocusActive() && state === ViewerState.WorkPackageFocus;
+    const subFocusActive = this.viewerStateMachine.isAssemblySubFocusActive() && state === ViewerState.WorkPackageFocus;
     const effectiveConfig = subFocusActive ? VIEWER_STATE_CONFIGS[ViewerState.AssemblyFocus] : baseConfig;
     if (effectiveConfig.silentFilter) {
       return;
@@ -736,10 +735,7 @@ export class ModelPanelContentComponent {
     return typed === ModelPanelContentComponent.CORSA_DOWNGRADE_CONFIRM_PHRASE;
   });
 
-  onModelClassificationAction(
-    file: FSObject,
-    action: 'corsa' | 'reference' | 'other' | 'remove',
-  ): void {
+  onModelClassificationAction(file: FSObject, action: 'corsa' | 'reference' | 'other' | 'remove'): void {
     const pid = this.selectedProject()?.id;
     if (!pid) return;
     const simplifiedIngestion = this.showViewerSimplifiedIngestion();
@@ -784,7 +780,7 @@ export class ModelPanelContentComponent {
   private applyClassificationAction(
     projectId: string,
     file: FSObject,
-    action: 'corsa' | 'reference' | 'other' | 'remove',
+    action: 'corsa' | 'reference' | 'other' | 'remove'
   ): void {
     const displayName = file.nm || 'Model';
     if (action === 'remove') {
@@ -877,9 +873,7 @@ export class ModelPanelContentComponent {
       });
       if (!stillPending) return;
       this.modelClassification.classify(projectId, fileId, 'corsa', file.nm, file.vid);
-      this.toastService.success(
-        `${file.nm || 'Model'} ingested as Fab — bill of materials is ready.`,
-      );
+      this.toastService.success(`${file.nm || 'Model'} ingested as Fab — bill of materials is ready.`);
     }, ModelPanelContentComponent.INGESTION_SIMULATION_MS);
 
     this.ingestionTimers.set(fileId, timer);
@@ -951,7 +945,6 @@ export class ModelPanelContentComponent {
       loadProjectFiles: (projectId) => this.loadProjectFiles(projectId),
     });
   }
-
 
   async checkConversionStatusForFiles(files: FSObject[]): Promise<void> {
     await checkConversionStatusForFiles(files, {

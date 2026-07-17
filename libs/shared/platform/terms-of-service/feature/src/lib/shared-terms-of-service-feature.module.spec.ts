@@ -4,7 +4,7 @@ import { SharedTermsOfServiceFeatureModule } from './shared-terms-of-service-fea
 describe('SharedTermsOfServiceFeatureModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedTermsOfServiceFeatureModule]
+      imports: [SharedTermsOfServiceFeatureModule],
     }).compileComponents();
   }));
 

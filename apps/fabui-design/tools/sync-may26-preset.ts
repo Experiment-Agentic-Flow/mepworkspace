@@ -54,7 +54,9 @@ function parseFlagMap(raw: string): FlagMap {
 function buildVisibleSetLines(flags: FlagMap): string[] {
   const invalidTypes = Object.entries(flags).filter(([, value]) => value !== true && value !== false);
   if (invalidTypes.length > 0) {
-    throw new Error(`Invalid values for keys: ${invalidTypes.map(([key]) => key).join(', ')}. Only true/false are allowed.`);
+    throw new Error(
+      `Invalid values for keys: ${invalidTypes.map(([key]) => key).join(', ')}. Only true/false are allowed.`
+    );
   }
 
   const visible = Object.entries(flags)

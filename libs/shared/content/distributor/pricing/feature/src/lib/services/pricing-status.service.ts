@@ -24,13 +24,13 @@ export class PricingStatusService {
     this.distributorPricingFacade.pricingRequestId$
       .pipe(filter((pricingRequestId) => !!pricingRequestId))
       .subscribe((pricingRequestId) => {
-        this.createHubConnection(pricingRequestId)
+        this.createHubConnection(pricingRequestId);
       });
 
     this.distributorPricingFacade.pricingRequestId$
       .pipe(filter((pricingRequestId) => !pricingRequestId))
-      .subscribe(_ => {
-        this.stopExistingHubConnection()
+      .subscribe((_) => {
+        this.stopExistingHubConnection();
       });
   }
 
@@ -40,9 +40,9 @@ export class PricingStatusService {
       .start()
       .then(() => {
         Object.keys(PricingStatuses).forEach((key) => {
-          if(isDialogVisible === true) {
+          if (isDialogVisible === true) {
             this.hubConnection.on(key, (arg) => {
-              if(key === PricingStatuses.ItemPriceUpdatesApplied || key === PricingStatuses.ItemPriceUpdatesFailed) {
+              if (key === PricingStatuses.ItemPriceUpdatesApplied || key === PricingStatuses.ItemPriceUpdatesFailed) {
                 this.pricingStatusesSubject.next([<PricingStatuses>key, arg]);
               }
             });

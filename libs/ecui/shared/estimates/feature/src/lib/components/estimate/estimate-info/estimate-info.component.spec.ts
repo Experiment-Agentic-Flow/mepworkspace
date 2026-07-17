@@ -16,18 +16,18 @@ describe(EstimateInfoComponent.name, () => {
   let component: EstimateInfoComponent;
   let fixture: ComponentFixture<EstimateInfoComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const unitsFacadeStub = <any>{
       get allUnitOfMeasureAndMetadata$() {
         return of(null);
       },
       loadAllUnitOfMeasureAndMetadata() {},
-      clearUnits() {}
+      clearUnits() {},
     };
     const unitRepositoryStub = <any>{
       getUnits: () => {
         return of([]);
-      }
+      },
     };
     const estimatesFacadeStub = <any>{
       get allEstimates$() {
@@ -41,7 +41,7 @@ describe(EstimateInfoComponent.name, () => {
       },
       loadAll() {},
       clearEstimatesState() {},
-      createEstimate() {}
+      createEstimate() {},
     };
 
     await TestBed.configureTestingModule({
@@ -56,17 +56,16 @@ describe(EstimateInfoComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-
       ],
       declarations: [EstimateInfoComponent],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -80,7 +79,8 @@ describe(EstimateInfoComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -158,7 +158,7 @@ describe(EstimateInfoComponent.name, () => {
       let estimate = new Estimate('2');
       estimate.name = 'project';
 
-      let changes: SimpleChanges = { estimate: new SimpleChange(undefined, estimate, true)};
+      let changes: SimpleChanges = { estimate: new SimpleChange(undefined, estimate, true) };
 
       component.ngOnChanges(changes);
 

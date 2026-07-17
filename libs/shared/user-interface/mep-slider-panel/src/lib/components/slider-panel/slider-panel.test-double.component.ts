@@ -12,9 +12,9 @@ import { SliderPanelComponent } from './slider-panel.component';
     // This is provided for convenience so that unit tests that directly refer to or inject SliderPanelComponent
     // can do so and still get the double component instance; for example tests that use:
     // fixture.debugElement.query(By.directive(SliderPanelComponent)).injector.get(SliderPanelComponent);
-    { provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelTestDoubleComponent) }
+    { provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelTestDoubleComponent) },
   ],
-  standalone: false
+  standalone: false,
 })
 export class SliderPanelTestDoubleComponent {
   @ContentChild('additionalButtonTemplate') public additionalButtonTemplate: TemplateRef<any>;

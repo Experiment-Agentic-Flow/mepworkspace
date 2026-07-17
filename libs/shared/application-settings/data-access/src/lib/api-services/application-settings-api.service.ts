@@ -25,7 +25,7 @@ export class ApplicationSettingsApiService implements ApplicationSettingsApi {
     map((region) => {
       if (!region) return '';
       return region === 'UK' ? 'GB' : region;
-    }),
+    })
   );
 
   constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {}

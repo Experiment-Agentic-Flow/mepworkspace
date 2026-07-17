@@ -74,9 +74,7 @@ describe('LivecountProjectsEffects', () => {
       actions$ = hot('-a', { a: LivecountProjectsActions.createProjectForJob(projectCreated.name) });
 
       expect(effects.createProjectForJob$).toSatisfyOnFlush(() => {
-        expect(effects.createProjectForJob$).toBeObservable(
-          hot('-a', { a: ProjectsActions.createProjectError() })
-        );
+        expect(effects.createProjectForJob$).toBeObservable(hot('-a', { a: ProjectsActions.createProjectError() }));
         expect(service.createProject).toHaveBeenCalledTimes(1);
       });
     });

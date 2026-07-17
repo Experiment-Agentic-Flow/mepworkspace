@@ -1,4 +1,4 @@
-import { Component, ContentChildren, QueryList } from "@angular/core"
+import { Component, ContentChildren, QueryList } from '@angular/core';
 import { Attribute } from './attribute.directive';
 
 /**
@@ -7,12 +7,9 @@ import { Attribute } from './attribute.directive';
 @Component({
   selector: 'attribute-list-panel',
   templateUrl: './attribute-list-panel.component.html',
-  styleUrls: [
-    "./attribute-list-panel.component.css"
-  ],
-  imports: []
+  styleUrls: ['./attribute-list-panel.component.css'],
+  imports: [],
 })
 export class AttributeListPanelComponent {
-
   @ContentChildren(Attribute) attributes: QueryList<Attribute>;
 }

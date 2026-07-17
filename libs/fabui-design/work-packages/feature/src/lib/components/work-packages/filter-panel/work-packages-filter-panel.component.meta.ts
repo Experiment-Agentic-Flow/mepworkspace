@@ -4,7 +4,8 @@ export const meta: ComponentMeta = {
   name: 'Work Packages Filter Panel',
   domain: 'work-packages',
   pattern: 'list-detail',
-  intent: 'Inline filter panel for Work Packages with collapsible sections: status, project, workshop, work area, material, and tags',
+  intent:
+    'Inline filter panel for Work Packages with collapsible sections: status, project, workshop, work area, material, and tags',
   personas: ['Workshop Superintendent', 'Project Manager'],
   states: ['expanded', 'collapsed', 'filters-active', 'no-filters'],
   primaryAction: undefined,
@@ -13,13 +14,8 @@ export const meta: ComponentMeta = {
     'Collapsible sections need aria-expanded',
     'Checkbox groups need accessible labels',
     'Clear all button needs descriptive label',
-    'Close button needs aria-label'
+    'Close button needs aria-label',
   ],
-  analytics: [
-    'wp_filter_panel_opened',
-    'wp_filter_panel_closed',
-    'wp_filter_changed',
-    'wp_filters_cleared'
-  ],
-  relatedScenarios: []
+  analytics: ['wp_filter_panel_opened', 'wp_filter_panel_closed', 'wp_filter_changed', 'wp_filters_cleared'],
+  relatedScenarios: [],
 };

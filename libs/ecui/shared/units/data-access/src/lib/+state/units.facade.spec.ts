@@ -18,7 +18,7 @@ import {
   ClearUnitsError,
   ClearDeletedUnit,
   ClearRestoredUnit,
-  ClearUpdatedUnit
+  ClearUpdatedUnit,
 } from './units.actions';
 import { UnitsState, initialStateUnits, unitsReducer } from './units.reducer';
 import { HttpClientModule } from '@angular/common/http';
@@ -86,22 +86,34 @@ describe('UnitsFacade', () => {
       unitSystemIndex,
       aliasCodes,
       isDeleted,
-      isBaseUnit
+      isBaseUnit,
     });
 
     createUnitSystems = (id: string, name = '', localizedSystemName = '', systemIndex = 0): UnitSystemDto => ({
       id,
       systemIndex: systemIndex,
       systemName: name || `name-${id}`,
-      localizedSystemName
+      localizedSystemName,
     });
 
-    createUnitTypes = (id: string, name = '', localizedTypeName = '', iconName: string = '', dimensionLength: number, dimensionTime: number, dimensionWeight: number, dimensionMoney: number): UnitTypeDto => ({
+    createUnitTypes = (
+      id: string,
+      name = '',
+      localizedTypeName = '',
+      iconName: string = '',
+      dimensionLength: number,
+      dimensionTime: number,
+      dimensionWeight: number,
+      dimensionMoney: number
+    ): UnitTypeDto => ({
       id,
       typeName: name || `name-${id}`,
       localizedTypeName,
       iconName,
-      dimensionLength, dimensionTime, dimensionWeight, dimensionMoney
+      dimensionLength,
+      dimensionTime,
+      dimensionWeight,
+      dimensionMoney,
     });
 
     createUnitOfMeasureAndMetadata = (
@@ -111,7 +123,7 @@ describe('UnitsFacade', () => {
     ): UnitOfMeasureAndMetadata => ({
       uom,
       unitSystem,
-      unitType
+      unitType,
     });
   });
 
@@ -119,14 +131,14 @@ describe('UnitsFacade', () => {
     @NgModule({
       imports: [
         StoreModule.forFeature('units', unitsReducer, { initialState: initialStateUnits }),
-        EffectsModule.forFeature([UnitsEffects])
+        EffectsModule.forFeature([UnitsEffects]),
       ],
-      providers: [UnitsFacade, { provide: UnitConfig, useValue: { unitURI: 'http://service/units' } }]
+      providers: [UnitsFacade, { provide: UnitConfig, useValue: { unitURI: 'http://service/units' } }],
     })
     class CustomFeatureModule {}
 
     @NgModule({
-      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
     })
     class RootModule {}
     TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });

@@ -1,5 +1,5 @@
 import { CostType } from './cost-type';
-import { CostTypeFlags, CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
+import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('CostType', () => {
   let costType: CostType;
@@ -21,7 +21,12 @@ describe('CostType', () => {
     it('should set material defaults when category is Material', () => {
       costType = new CostType('est-1', 'id-2', 'myName', 'myCode', CostCategory.Material);
       expect(costType.costCategory).toBe(CostCategory.Material);
-      expect(costType.costTypeFlags).toBe(CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable | CostTypeFlags.HasUnit);
+      expect(costType.costTypeFlags).toBe(
+        CostTypeFlags.ConversionZeroIsOne |
+          CostTypeFlags.ConversionDoNotRecalc |
+          CostTypeFlags.QuantityIsNotTotalizable |
+          CostTypeFlags.HasUnit
+      );
       expect(costType.hasRate).toBe(false);
       expect(costType.hasHours).toBe(false);
       expect(costType.isMaterialCostType).toBe(true);
@@ -63,7 +68,8 @@ describe('CostType', () => {
   });
 
   describe('defaultRecord', () => {
-    it('should return a default record when defaults are reset', () => { // COVERAGE_ONLY
+    it('should return a default record when defaults are reset', () => {
+      // COVERAGE_ONLY
       costType = CostType.defaultRecord();
       expect(costType).toBeTruthy();
       CostType.resetDefaults();
@@ -72,7 +78,8 @@ describe('CostType', () => {
   });
 
   describe('recalcOnFieldChange', () => {
-    it('should create a trackable change update when a field changes', () => { // COVERAGE_ONLY
+    it('should create a trackable change update when a field changes', () => {
+      // COVERAGE_ONLY
       const subject = new CostType('est-id', 'id', 'name', 'code');
       expect(subject.recalcOnFieldChange('code', '', '')).toBeDefined();
     });
@@ -118,7 +125,7 @@ describe('CostType', () => {
   describe('hasHours', () => {
     it('should return true when the category is labor, equipment, or subcontractor', () => {
       costType = new CostType('est-id', 'id', 'name', 'code');
-      [CostCategory.Labor, CostCategory.Equipment, CostCategory.Subcontractor].forEach(type => {
+      [CostCategory.Labor, CostCategory.Equipment, CostCategory.Subcontractor].forEach((type) => {
         costType.costCategory = type;
         expect(costType.hasHours).toBe(true);
       });
@@ -126,7 +133,7 @@ describe('CostType', () => {
 
     it('should return false when the category is material or other', () => {
       costType = new CostType('est-id', 'id', 'name', 'code');
-      [CostCategory.Material, CostCategory.Other].forEach(type => {
+      [CostCategory.Material, CostCategory.Other].forEach((type) => {
         costType.costCategory = type;
         expect(costType.hasHours).toBe(false);
       });

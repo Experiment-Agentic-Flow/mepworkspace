@@ -1,23 +1,42 @@
 import { EstimatingEntity } from './estimating-entity';
-import { Estimate } from './estimate'
-import { LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn, LabEqRateTableMember } from './lab-eq-types.interface';
+import { Estimate } from './estimate';
+import {
+  LabEqCrewOrFleet,
+  LabEqDatabase,
+  LabEqRateTable,
+  LabEqRateTableBaseColumn,
+  LabEqRateTableMember,
+} from './lab-eq-types.interface';
 import { EstimateItem, EstimateItemGroupRow } from './estimate-item';
 import { WbsItem } from './WbsItem';
 import { CostType } from './cost-type';
 import { CostCenter } from './cost-center';
 import { TypeId } from './TypeId';
-import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKeys, Undefined } from "@hcworkspace/ecui/utils-common";
+import {
+  Enumerable,
+  FieldPath,
+  FlagField,
+  RepositoryById,
+  RepositoryByKeys,
+  Undefined,
+} from '@hcworkspace/ecui/utils-common';
 import { Guid } from 'guid-typescript';
-import { AdjustmentMethod, CostCategory, ConversionUnitKey, CostItemFlags, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
+import {
+  AdjustmentMethod,
+  CostCategory,
+  ConversionUnitKey,
+  CostItemFlags,
+  CostTypeFlags,
+} from '@hcworkspace/ecui/shared/cost-types/model';
 import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { CostItemBase } from './cost-item-base';
 
 export class CostItem extends CostItemBase {
   static typeId = TypeId.CostItem;
   static nameof = (name: keyof CostItem) => name;
-  static typeDisplayName = "Cost Item"; // TODO: nomenclature // only for debugging, at this point.
+  static typeDisplayName = 'Cost Item'; // TODO: nomenclature // only for debugging, at this point.
 
   // these are connected when all the records have been downloaded from server
   public estimateItem: EstimateItem;
@@ -26,14 +45,12 @@ export class CostItem extends CostItemBase {
   public jobCostCategoryWbsItem: WbsItem | undefined;
 
   constructor(estimateOrEstimateId: string | Estimate, id: string) {
-    super(estimateOrEstimateId, id ?? Guid.create().toString())
+    super(estimateOrEstimateId, id ?? Guid.create().toString());
 
     this.initialize();
   }
 
-  private initialize() {
-
-  }
+  private initialize() {}
 
   // Rich's idea to just manage inverted productivities by special getter/setter
   get conversionInverted(): number {
@@ -122,11 +139,11 @@ export class CostItem extends CostItemBase {
 
   conversionUnitText(conversionUnit: string, takeoffUnit: string, hourText: string, unitText: string): string {
     const conversionByUnitIsInverted = conversionUnit == ConversionUnitKey.QtyPerTime;
-    if ( ! takeoffUnit) {
+    if (!takeoffUnit) {
       takeoffUnit = unitText;
     }
 
-    return conversionByUnitIsInverted ? takeoffUnit + "/" + hourText : hourText + "/" + takeoffUnit;
+    return conversionByUnitIsInverted ? takeoffUnit + '/' + hourText : hourText + '/' + takeoffUnit;
   }
 
   set rateTableDatabaseName(value: string) {
@@ -137,10 +154,12 @@ export class CostItem extends CostItemBase {
       labEqType = LabEqType.Equipment;
     }
 
-    if ( ! value) {
-      this.rateTableDatabaseId = "";
+    if (!value) {
+      this.rateTableDatabaseId = '';
     } else {
-      const entry = this.estimate?.labEqDatabases.find(database => database.name === value && database.type === labEqType);
+      const entry = this.estimate?.labEqDatabases.find(
+        (database) => database.name === value && database.type === labEqType
+      );
       if (entry) {
         this.rateTableDatabaseId = entry.id;
       }
@@ -149,13 +168,13 @@ export class CostItem extends CostItemBase {
 
   get rateTableDatabaseName(): string {
     const entry = this.estimate?.labEqDatabases.getById(this.rateTableDatabaseId);
-    return entry ? entry.name : "";
+    return entry ? entry.name : '';
   }
 
   // this is a crew name or fleet name based on the code Field
   get nameFromCode(): string {
     const entry = this.estimate?.labEqCrews.getByKeys([this.rateTableDatabaseId, this.code]);
-    return entry ? entry.name : "";
+    return entry ? entry.name : '';
   }
 
   private static defaultCostItem: CostItem;
@@ -173,41 +192,41 @@ export class CostItem extends CostItemBase {
 
     Object.setPrototypeOf(defaultRec, CostItem.prototype);
 
-    defaultObject[CostItem.nameof("id")] = "";
-    defaultObject[CostItem.nameof("estimateId")] = "";
-    defaultObject[CostItem.nameof("itemId")] = "";
-    defaultObject[CostItem.nameof("costTypeId")] = "";
-    defaultObject[CostItem.nameof("costCenterId")] = "";
-    defaultObject[CostItem.nameof("jobCostCategoryId")] = "";
-    defaultObject[CostItem.nameof("code")] = "";
-    defaultObject[CostItem.nameof("rateTableDatabaseId")] = "";
-    defaultObject[CostItem.nameof("rateTableName")] = "";
-    defaultObject[CostItem.nameof("rateTableColumnName")] = "";
+    defaultObject[CostItem.nameof('id')] = '';
+    defaultObject[CostItem.nameof('estimateId')] = '';
+    defaultObject[CostItem.nameof('itemId')] = '';
+    defaultObject[CostItem.nameof('costTypeId')] = '';
+    defaultObject[CostItem.nameof('costCenterId')] = '';
+    defaultObject[CostItem.nameof('jobCostCategoryId')] = '';
+    defaultObject[CostItem.nameof('code')] = '';
+    defaultObject[CostItem.nameof('rateTableDatabaseId')] = '';
+    defaultObject[CostItem.nameof('rateTableName')] = '';
+    defaultObject[CostItem.nameof('rateTableColumnName')] = '';
 
-    defaultObject[CostItem.nameof("costCategory")] = "";
+    defaultObject[CostItem.nameof('costCategory')] = '';
 
-    defaultObject[CostItem.nameof("conversion")] = 0;
+    defaultObject[CostItem.nameof('conversion')] = 0;
     //defaultObject[CostItem.nameof("conversionFlags")] = 0;
-    defaultObject[CostItem.nameof("conversionAdjusted")] = 0;
-    defaultObject[CostItem.nameof("quantity")] = 0;
-    defaultObject[CostItem.nameof("quantityAdjustment")] = 0;
-    defaultObject[CostItem.nameof("quantityAdjustmentMethod")] = 0;
-    defaultObject[CostItem.nameof("quantityAdjusted")] = 0;
+    defaultObject[CostItem.nameof('conversionAdjusted')] = 0;
+    defaultObject[CostItem.nameof('quantity')] = 0;
+    defaultObject[CostItem.nameof('quantityAdjustment')] = 0;
+    defaultObject[CostItem.nameof('quantityAdjustmentMethod')] = 0;
+    defaultObject[CostItem.nameof('quantityAdjusted')] = 0;
 
-    defaultObject[CostItem.nameof("unit")] = "";
+    defaultObject[CostItem.nameof('unit')] = '';
 
-    defaultObject[CostItem.nameof("rate")] = 0;
-    defaultObject[CostItem.nameof("costAdjustment")] = 0;
-    defaultObject[CostItem.nameof("costAdjustmentMethod")] = 0;
-    defaultObject[CostItem.nameof("rateAdjusted")] = 0;
-    defaultObject[CostItem.nameof("unitCost")] = 0;
-    defaultObject[CostItem.nameof("unitCostAdjusted")] = 0;
-    defaultObject[CostItem.nameof("total")] = 0;
-    defaultObject[CostItem.nameof("totalAdjusted")] = 0;
-    defaultObject[CostItem.nameof("grossTotal")] = 0;
-    defaultObject[CostItem.nameof("grossUnitCost")] = 0;
+    defaultObject[CostItem.nameof('rate')] = 0;
+    defaultObject[CostItem.nameof('costAdjustment')] = 0;
+    defaultObject[CostItem.nameof('costAdjustmentMethod')] = 0;
+    defaultObject[CostItem.nameof('rateAdjusted')] = 0;
+    defaultObject[CostItem.nameof('unitCost')] = 0;
+    defaultObject[CostItem.nameof('unitCostAdjusted')] = 0;
+    defaultObject[CostItem.nameof('total')] = 0;
+    defaultObject[CostItem.nameof('totalAdjusted')] = 0;
+    defaultObject[CostItem.nameof('grossTotal')] = 0;
+    defaultObject[CostItem.nameof('grossUnitCost')] = 0;
 
-    defaultObject[CostItem.nameof("flags")] = 0;
+    defaultObject[CostItem.nameof('flags')] = 0;
 
     Object.assign(defaultRec, defaultObject);
     CostItem.defaultCostItem = defaultRec;
@@ -256,15 +275,14 @@ export class CostItem extends CostItemBase {
     return value;
   }
 
-
   clone(copyTo?: CostItem): CostItem {
     const defaultCostItemKeys = this.defaultObjectKeys();
-    if ( ! copyTo) {
+    if (!copyTo) {
       copyTo = new CostItem(this.estimateId, this.id);
     }
 
-    defaultCostItemKeys.forEach(key => {
-      if (key !== CostItem.nameof("id")) {
+    defaultCostItemKeys.forEach((key) => {
+      if (key !== CostItem.nameof('id')) {
         if (this[key] !== undefined) {
           copyTo[key] = this[key];
         }
@@ -279,14 +297,16 @@ export class CostItem extends CostItemBase {
     const defaultCostItem = CostItem.defaultRecord();
     const defaultCostItemKeys = this.defaultObjectKeys();
 
-    defaultCostItemKeys.forEach(key => {
-      // grossTotal and grossUnitCost are computed client-side; never read from or written to the server DTO          
-      if (key !== CostItem.nameof("id") && key !== CostItem.nameof('grossTotal') && key !== CostItem.nameof('grossUnitCost')) {
-        if (this[key] != undefined)
-          dto[key] = this[key];
-        else if (!sparse)
-          dto[key] = defaultCostItem[key];
-        }
+    defaultCostItemKeys.forEach((key) => {
+      // grossTotal and grossUnitCost are computed client-side; never read from or written to the server DTO
+      if (
+        key !== CostItem.nameof('id') &&
+        key !== CostItem.nameof('grossTotal') &&
+        key !== CostItem.nameof('grossUnitCost')
+      ) {
+        if (this[key] != undefined) dto[key] = this[key];
+        else if (!sparse) dto[key] = defaultCostItem[key];
+      }
     });
 
     return dto;
@@ -296,19 +316,22 @@ export class CostItem extends CostItemBase {
     const defaultCostItem = CostItem.defaultRecord();
     const defaultCostItemKeys = this.defaultObjectKeys();
 
-    defaultCostItemKeys.forEach(key => {
-      if (key !== CostItem.nameof("id") && key !== CostItem.nameof('grossTotal') && key !== CostItem.nameof('grossUnitCost')) {
+    defaultCostItemKeys.forEach((key) => {
+      if (
+        key !== CostItem.nameof('id') &&
+        key !== CostItem.nameof('grossTotal') &&
+        key !== CostItem.nameof('grossUnitCost')
+      ) {
         if (dto[key] != undefined) {
           this[key] = dto[key];
-        }
-        else if (!sparse) {
+        } else if (!sparse) {
           this[key] = defaultCostItem[key];
         }
       }
     });
 
     // renamed field, deal with it.
-    const flags = dto["costItemFlags"];
+    const flags = dto['costItemFlags'];
     if (flags != undefined) {
       this.flags = flags;
     }
@@ -330,9 +353,13 @@ export class CostItem extends CostItemBase {
 
   // TODO: get rid of this once we have repaired all places that were incorrect
   static defaultCostCategoryFlags(costCategory: string): number {
-    let costTypeFlags = 0
+    let costTypeFlags = 0;
     if (costCategory === CostCategory.Material) {
-      costTypeFlags = CostTypeFlags.HasUnit | CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable;
+      costTypeFlags =
+        CostTypeFlags.HasUnit |
+        CostTypeFlags.ConversionZeroIsOne |
+        CostTypeFlags.ConversionDoNotRecalc |
+        CostTypeFlags.QuantityIsNotTotalizable;
     } else if (costCategory === CostCategory.Labor || costCategory === CostCategory.Equipment) {
       costTypeFlags = CostTypeFlags.HasRate;
     }
@@ -349,7 +376,11 @@ export class CostItem extends CostItemBase {
     if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
       costItem.conversionAdjusted = 0;
     } else {
-      costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+      costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(
+        CostItem.conversionMultiplier(costItem.conversion, costTypeFlags),
+        costItem.quantityAdjustment,
+        costItem.quantityAdjustmentMethod
+      );
     }
 
     if (previousValue !== costItem.conversionAdjusted) {
@@ -359,7 +390,8 @@ export class CostItem extends CostItemBase {
     previousValue = costItem.quantityAdjusted;
 
     if (takeoffQuantityAdjusted !== undefined) {
-      costItem.quantityAdjusted = CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags) * takeoffQuantityAdjusted;
+      costItem.quantityAdjusted =
+        CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags) * takeoffQuantityAdjusted;
     }
 
     if (previousValue !== costItem.quantityAdjusted) {
@@ -369,7 +401,11 @@ export class CostItem extends CostItemBase {
     if (costItem.rate) {
       previousValue = costItem.rateAdjusted;
 
-      costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+      costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+        costItem.rate,
+        costItem.costAdjustment,
+        costItem.costAdjustmentMethod
+      );
 
       if (previousValue !== costItem.rateAdjusted) {
         breakpoint = 3;
@@ -386,7 +422,11 @@ export class CostItem extends CostItemBase {
 
     previousValue = costItem.unitCostAdjusted;
 
-    costItem.unitCostAdjusted = CostItem.calculateAdjustedFromBase(costItem.unitCost, costItem.costAdjustment, costItem.costAdjustmentMethod);
+    costItem.unitCostAdjusted = CostItem.calculateAdjustedFromBase(
+      costItem.unitCost,
+      costItem.costAdjustment,
+      costItem.costAdjustmentMethod
+    );
 
     if (previousValue !== costItem.unitCostAdjusted) {
       breakpoint = 5;
@@ -411,10 +451,9 @@ export class CostItem extends CostItemBase {
     return CostItem.typeDisplayName;
   }
 
-  public getDefaultDescriptionOrName(): { fieldName: string, value: string } | undefined {
+  public getDefaultDescriptionOrName(): { fieldName: string; value: string } | undefined {
     return undefined;
   }
-
 
   // Under SQL, records were given a negative pseudo-id when created on the client and then when pushed up to SQL we would
   // exclude the id in the sent data and wait for the returned actually id SQL assigned.  We did this for performance reasons mainly
@@ -446,18 +485,23 @@ export class CostItem extends CostItemBase {
     return false;
   }
 
-  public recalcFromTakeoffQuantity(takeoffQuantityAdjusted: number, isGroupRow: boolean, preserveGrossValues = false): TrackableChangeUpdate {
+  public recalcFromTakeoffQuantity(
+    takeoffQuantityAdjusted: number,
+    isGroupRow: boolean,
+    preserveGrossValues = false
+  ): TrackableChangeUpdate {
     const costItem = this.cloneForCalculation();
     const costTypeFlags = costItem.costType.costTypeFlags;
 
     takeoffQuantityAdjusted = Undefined.toZero(takeoffQuantityAdjusted);
 
-    if (! isGroupRow) {
+    if (!isGroupRow) {
       costItem.total = costItem.unitCost * takeoffQuantityAdjusted;
       costItem.totalAdjusted = costItem.unitCostAdjusted * takeoffQuantityAdjusted;
       if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
         if (costItem.rate || costItem.quantityAdjustment) {
-          costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+          costItem.quantity =
+            takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
           costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
         } else {
           costItem.quantity = 0;
@@ -467,8 +511,8 @@ export class CostItem extends CostItemBase {
         costItem.quantity = CostItem.conversionMultiplier(costItem.conversion, costTypeFlags) * takeoffQuantityAdjusted;
         costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
       }
-
-    } else { // group row are the inverse - the totals are locked down so we back-calc
+    } else {
+      // group row are the inverse - the totals are locked down so we back-calc
       if (takeoffQuantityAdjusted) {
         costItem.unitCost = costItem.total / takeoffQuantityAdjusted;
         costItem.unitCostAdjusted = costItem.totalAdjusted / takeoffQuantityAdjusted;
@@ -492,19 +536,27 @@ export class CostItem extends CostItemBase {
 
       // we can show an effective Labor/Equip/Subs Factor
       if (costItem.costType.hasHours) {
-        costItem.quantityAdjustment = costItem.quantity && costItem.quantity != costItem.quantityAdjusted ? costItem.quantityAdjusted / costItem.quantity : 0;
+        costItem.quantityAdjustment =
+          costItem.quantity && costItem.quantity != costItem.quantityAdjusted
+            ? costItem.quantityAdjusted / costItem.quantity
+            : 0;
       }
 
       // we can show an effective cost adjustment
       //if (costItem.unitCost && costItem.unitCostAdjusted != costItem.unitCost)
-      costItem.costAdjustment = costItem.unitCost && costItem.unitCost != costItem.unitCostAdjusted ? costItem.unitCostAdjusted / costItem.unitCost : 0;
+      costItem.costAdjustment =
+        costItem.unitCost && costItem.unitCost != costItem.unitCostAdjusted
+          ? costItem.unitCostAdjusted / costItem.unitCost
+          : 0;
 
-      costItem.grossUnitCost = takeoffQuantityAdjusted ? (costItem.grossTotal / takeoffQuantityAdjusted) : 0;
+      costItem.grossUnitCost = takeoffQuantityAdjusted ? costItem.grossTotal / takeoffQuantityAdjusted : 0;
     }
 
-    const setGrossValues = !preserveGrossValues && (costItem.unitCostAdjusted !== this.unitCostAdjusted) || (costItem.totalAdjusted !== this.totalAdjusted);
+    const setGrossValues =
+      (!preserveGrossValues && costItem.unitCostAdjusted !== this.unitCostAdjusted) ||
+      costItem.totalAdjusted !== this.totalAdjusted;
 
-    const trackableChangeUpdate = this.getChanges("", "", "", costItem);
+    const trackableChangeUpdate = this.getChanges('', '', '', costItem);
 
     this.applyChanges(trackableChangeUpdate);
 
@@ -524,11 +576,20 @@ export class CostItem extends CostItemBase {
     costItem.grossUnitCost = toNaN ? NaN : costItem.unitCostAdjusted;
   }
 
-  public recalcGroupRowOnFieldNameChange(estimateItem: EstimateItem, fieldName: string, changeMethod: ChangeMethod): TrackableChangeUpdate {
+  public recalcGroupRowOnFieldNameChange(
+    estimateItem: EstimateItem,
+    fieldName: string,
+    changeMethod: ChangeMethod
+  ): TrackableChangeUpdate {
     // TODO when we support this kind of thing
     // this is the case where a user types directly into a heading row (or changes a droplist or combobox).
 
-    return new TrackableChangeUpdate(estimateItem ? estimateItem.id : "", estimateItem ? estimateItem.typeId : "", fieldName, changeMethod);
+    return new TrackableChangeUpdate(
+      estimateItem ? estimateItem.id : '',
+      estimateItem ? estimateItem.typeId : '',
+      fieldName,
+      changeMethod
+    );
   }
 
   public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
@@ -538,28 +599,38 @@ export class CostItem extends CostItemBase {
   // This static method can be called even when we don't have a live costItem record, because an estimate item might have, for example, no Labor costItem yet and the
   // user wants to type into a labor field, for example Labor Producttivity to make the estimateItem now include Labor.  So having a costType
   // in that case is enough.
-  public static fieldChangeAllowed(costItem: CostItem | undefined, costType: CostType | undefined, fieldName: string, changeMethod: ChangeMethod) {
+  public static fieldChangeAllowed(
+    costItem: CostItem | undefined,
+    costType: CostType | undefined,
+    fieldName: string,
+    changeMethod: ChangeMethod
+  ) {
     switch (fieldName) {
-      case CostItem.nameof("costAdjustment"):
-      {
-        if (costItem && costItem.costAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.costAdjustment >= 100) {
+      case CostItem.nameof('costAdjustment'): {
+        if (
+          costItem &&
+          costItem.costAdjustmentMethod === AdjustmentMethod.MarginPercent &&
+          costItem.costAdjustment >= 100
+        ) {
           return false; //not allowed
         }
 
         break;
       }
 
-      case CostItem.nameof("quantityAdjustment"):
-      {
-        if (costItem && costItem.quantityAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.quantityAdjustment >= 100) {
+      case CostItem.nameof('quantityAdjustment'): {
+        if (
+          costItem &&
+          costItem.quantityAdjustmentMethod === AdjustmentMethod.MarginPercent &&
+          costItem.quantityAdjustment >= 100
+        ) {
           return false;
         } //not allowed
 
         break;
       }
 
-      case CostItem.nameof("conversionUnit"):
-      {
+      case CostItem.nameof('conversionUnit'): {
         if (!costType?.hasHours || !costItem?.conversion) {
           return false; //not allowed
         }
@@ -567,9 +638,9 @@ export class CostItem extends CostItemBase {
         break;
       }
 
-      case CostItem.nameof("conversion"):
-      case CostItem.nameof("conversionAdjusted"):
-      case CostItem.nameof("conversionByUnit"): {
+      case CostItem.nameof('conversion'):
+      case CostItem.nameof('conversionAdjusted'):
+      case CostItem.nameof('conversionByUnit'): {
         if (!(costType?.hasHours || costType.isMaterialCostType)) {
           return false; //not allowed
         }
@@ -577,9 +648,9 @@ export class CostItem extends CostItemBase {
         break;
       }
 
-      case CostItem.nameof("grossUnitCost"):
-      case CostItem.nameof("grossTotal"):
-      case CostItem.nameof("isCostItemPopulated"): {
+      case CostItem.nameof('grossUnitCost'):
+      case CostItem.nameof('grossTotal'):
+      case CostItem.nameof('isCostItemPopulated'): {
         return false; // not allowed
       }
     }
@@ -587,7 +658,13 @@ export class CostItem extends CostItemBase {
     return true;
   }
 
-  public recalcFromParentOnFieldChange(estimateItem: EstimateItem, fieldName: string, changeMethod: ChangeMethod, isGroupRow: boolean, oldValue? : any): TrackableChangeUpdate {
+  public recalcFromParentOnFieldChange(
+    estimateItem: EstimateItem,
+    fieldName: string,
+    changeMethod: ChangeMethod,
+    isGroupRow: boolean,
+    oldValue?: any
+  ): TrackableChangeUpdate {
     if (isGroupRow) {
       return this.recalcGroupRowOnFieldNameChange(estimateItem, fieldName, changeMethod);
     }
@@ -604,7 +681,7 @@ export class CostItem extends CostItemBase {
   }
 
   public static conversionMultiplier(value: number, costTypeFlags: number) {
-    if ( ! FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+    if (!FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
       return value;
     }
 
@@ -612,11 +689,13 @@ export class CostItem extends CostItemBase {
   }
 
   static isLabEqFieldName(fieldName: string): boolean {
-    return fieldName === CostItem.nameof("code") ||
-        fieldName === CostItem.nameof("rateTableDatabaseId") ||
-        fieldName === CostItem.nameof("rateTableDatabaseName") ||
-        fieldName === CostItem.nameof("rateTableName") ||
-        fieldName === CostItem.nameof("rateTableColumnName");
+    return (
+      fieldName === CostItem.nameof('code') ||
+      fieldName === CostItem.nameof('rateTableDatabaseId') ||
+      fieldName === CostItem.nameof('rateTableDatabaseName') ||
+      fieldName === CostItem.nameof('rateTableName') ||
+      fieldName === CostItem.nameof('rateTableColumnName')
+    );
   }
 
   recalcOnLabEqChange(fieldName: string, oldValue: string): boolean {
@@ -624,11 +703,11 @@ export class CostItem extends CostItemBase {
     let isEquipment = costItem.costType.costCategory === CostCategory.Equipment;
     let isLabor = costItem.costType.costCategory === CostCategory.Labor;
 
-    if ( ! (isLabor || isEquipment)) {
+    if (!(isLabor || isEquipment)) {
       return false;
     }
 
-    if ( ! CostItem.isLabEqFieldName(fieldName)) {
+    if (!CostItem.isLabEqFieldName(fieldName)) {
       return false;
     }
 
@@ -637,7 +716,13 @@ export class CostItem extends CostItemBase {
     const labEqRateTables = isLabor ? this.estimate.labEqLaborRateTables : this.estimate.labEqEquipmentRateTables;
     const labEqRateTableMembers = this.estimate.labEqRateTableMembers;
 
-    return this.recalcOnLabEqChangeFromLabEqData(fieldName, labEqDatabases, labEqCrewsFleets, labEqRateTables, labEqRateTableMembers);
+    return this.recalcOnLabEqChangeFromLabEqData(
+      fieldName,
+      labEqDatabases,
+      labEqCrewsFleets,
+      labEqRateTables,
+      labEqRateTableMembers
+    );
   }
 
   recalcOnLabEqChangeFromLabEqData(
@@ -645,43 +730,47 @@ export class CostItem extends CostItemBase {
     labEqDatabases: RepositoryById<LabEqDatabase>,
     labEqCrewsFleets: RepositoryByKeys<LabEqCrewOrFleet>,
     labEqRateTables: RepositoryByKeys<LabEqRateTable>,
-    labEqRateTableMembers: RepositoryByKeys<LabEqRateTableMember>): boolean {
+    labEqRateTableMembers: RepositoryByKeys<LabEqRateTableMember>
+  ): boolean {
     const autoSelectIfOnlyOne = true; // TODO: is this a reasonable idea?  If only one rate table or column in this db or rate table, just choose it for the user?
 
     let costItem = this;
     //let oldLabEqDatabaseId = costItem.rateTableDatabaseId;
     let newLabEqDatabaseId = costItem.rateTableDatabaseId;
 
-    let selectedDatabase = this.estimate.labEqDatabases.find(db => db.id == newLabEqDatabaseId);
-    if ( ! selectedDatabase) {
-      costItem.rateTableDatabaseId = ""
-      newLabEqDatabaseId = "";
+    let selectedDatabase = this.estimate.labEqDatabases.find((db) => db.id == newLabEqDatabaseId);
+    if (!selectedDatabase) {
+      costItem.rateTableDatabaseId = '';
+      newLabEqDatabaseId = '';
     }
 
-    if (fieldName === CostItem.nameof("rateTableDatabaseId") || fieldName === CostItem.nameof("rateTableDatabaseName")) {
+    if (
+      fieldName === CostItem.nameof('rateTableDatabaseId') ||
+      fieldName === CostItem.nameof('rateTableDatabaseName')
+    ) {
       if (!newLabEqDatabaseId) {
-        costItem.rateTableName = "";
-        costItem.rateTableColumnName = "";
-        costItem.code = "";
+        costItem.rateTableName = '';
+        costItem.rateTableColumnName = '';
+        costItem.code = '';
       } else {
         const selectedCrewOrFleet = labEqCrewsFleets.getByKeys([newLabEqDatabaseId, costItem.code]);
-        if ( ! selectedCrewOrFleet) {
-          costItem.code = "";
+        if (!selectedCrewOrFleet) {
+          costItem.code = '';
         }
 
         let selectedRateTable: LabEqRateTable;
-        if ( ! costItem.rateTableName) {
+        if (!costItem.rateTableName) {
           if (autoSelectIfOnlyOne) {
-            const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
+            const labEqRateTablesThisDatabase = labEqRateTables.filter((rt) => rt.databaseId === newLabEqDatabaseId);
             if (labEqRateTablesThisDatabase.length === 1) {
               selectedRateTable = labEqRateTablesThisDatabase[0];
             }
           }
         } else {
           selectedRateTable = labEqRateTables.getByKeys([newLabEqDatabaseId, costItem.rateTableName]);
-          if ( ! selectedRateTable) {
+          if (!selectedRateTable) {
             if (autoSelectIfOnlyOne) {
-              const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
+              const labEqRateTablesThisDatabase = labEqRateTables.filter((rt) => rt.databaseId === newLabEqDatabaseId);
               if (labEqRateTablesThisDatabase.length === 1) {
                 selectedRateTable = labEqRateTablesThisDatabase[0];
               }
@@ -689,50 +778,50 @@ export class CostItem extends CostItemBase {
           }
         }
 
-        if ( ! selectedRateTable) {
-          costItem.rateTableName = "";
-          costItem.rateTableColumnName = "";
+        if (!selectedRateTable) {
+          costItem.rateTableName = '';
+          costItem.rateTableColumnName = '';
         } else {
           let selectedColumn: LabEqRateTableBaseColumn;
           costItem.rateTableName = selectedRateTable.name;
 
-          if ( ! costItem.rateTableColumnName) {
+          if (!costItem.rateTableColumnName) {
             if (autoSelectIfOnlyOne) {
               if (selectedRateTable.baseRateColumns.length === 1) {
                 selectedColumn = selectedRateTable.baseRateColumns[0];
               }
             }
           } else {
-            selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.rateTableColumnName);
+            selectedColumn = selectedRateTable.baseRateColumns.find((bcr) => bcr.name == costItem.rateTableColumnName);
           }
 
           if (selectedColumn) {
             costItem.rateTableColumnName = selectedColumn.name;
           } else {
-            costItem.rateTableColumnName = "";
+            costItem.rateTableColumnName = '';
           }
         }
       }
-    } else if (fieldName === CostItem.nameof("rateTableName")) {
-      if ( ! costItem.rateTableName) {
-        costItem.rateTableColumnName = "";
+    } else if (fieldName === CostItem.nameof('rateTableName')) {
+      if (!costItem.rateTableName) {
+        costItem.rateTableColumnName = '';
       } else {
         const selectedRateTable = labEqRateTables.getByKeys([newLabEqDatabaseId, costItem.rateTableName]);
-        if ( ! selectedRateTable) {
-          costItem.rateTableColumnName = "";
+        if (!selectedRateTable) {
+          costItem.rateTableColumnName = '';
         } else {
           let selectedColumn: LabEqRateTableBaseColumn;
-          if ( ! costItem.rateTableColumnName && selectedRateTable.baseRateColumns.length === 1) {
+          if (!costItem.rateTableColumnName && selectedRateTable.baseRateColumns.length === 1) {
             // TODO: is this a reasonable idea?  If only one base rate column in this rateTable, just choose it for the user?
             selectedColumn = selectedRateTable.baseRateColumns[0];
           } else if (costItem.rateTableColumnName) {
-            selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.rateTableColumnName);
+            selectedColumn = selectedRateTable.baseRateColumns.find((bcr) => bcr.name == costItem.rateTableColumnName);
           }
 
           if (selectedColumn) {
             costItem.rateTableColumnName = selectedColumn.name;
           } else {
-            costItem.rateTableColumnName = "";
+            costItem.rateTableColumnName = '';
           }
         }
       }
@@ -740,35 +829,49 @@ export class CostItem extends CostItemBase {
 
     // The current rule is that is we do not have a complete set, do not change the rate.
     // Another option would be to change the rateto zero, but we are not doing that
-    if ( ! (costItem.code && newLabEqDatabaseId && costItem.rateTableName && costItem.rateTableColumnName)) {
+    if (!(costItem.code && newLabEqDatabaseId && costItem.rateTableName && costItem.rateTableColumnName)) {
       return false;
     }
 
     return costItem.labEqRecalculateRate(labEqDatabases, labEqCrewsFleets, labEqRateTables, labEqRateTableMembers);
   }
 
-  labEqRecalculateRate(labEqDatabases: Enumerable<LabEqDatabase>, labEqCrewsFleets: Enumerable<LabEqCrewOrFleet>, labEqRateTables: Enumerable<LabEqRateTable>, labEqRateTableMembers: Enumerable<LabEqRateTableMember>) {
+  labEqRecalculateRate(
+    labEqDatabases: Enumerable<LabEqDatabase>,
+    labEqCrewsFleets: Enumerable<LabEqCrewOrFleet>,
+    labEqRateTables: Enumerable<LabEqRateTable>,
+    labEqRateTableMembers: Enumerable<LabEqRateTableMember>
+  ) {
     let costItem = this;
     let crewRate = 0;
     let compositeRate = 0;
     let crewQuantity = 0;
     let hadConsistentFields = false;
-    let selectedDatabase = labEqDatabases.find(db => db.id == costItem.rateTableDatabaseId);
+    let selectedDatabase = labEqDatabases.find((db) => db.id == costItem.rateTableDatabaseId);
 
     if (selectedDatabase) {
-      const selectedCrewOrFleet = labEqCrewsFleets.find(cf => cf.databaseId == costItem.rateTableDatabaseId && cf.code === costItem.code);
+      const selectedCrewOrFleet = labEqCrewsFleets.find(
+        (cf) => cf.databaseId == costItem.rateTableDatabaseId && cf.code === costItem.code
+      );
       if (selectedCrewOrFleet) {
-        const selectedRateTable = labEqRateTables.find(rt => rt.databaseId == costItem.rateTableDatabaseId && rt.name === costItem.rateTableName);
+        const selectedRateTable = labEqRateTables.find(
+          (rt) => rt.databaseId == costItem.rateTableDatabaseId && rt.name === costItem.rateTableName
+        );
         if (selectedRateTable) {
-          let selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.rateTableColumnName);
+          let selectedColumn = selectedRateTable.baseRateColumns.find(
+            (bcr) => bcr.name == costItem.rateTableColumnName
+          );
           if (selectedColumn) {
-            const columnIndex = selectedRateTable.baseRateColumns.findIndex(c => c.name === selectedColumn.name);
+            const columnIndex = selectedRateTable.baseRateColumns.findIndex((c) => c.name === selectedColumn.name);
 
             hadConsistentFields = true; // yay!
 
-            selectedCrewOrFleet.crewMembers.forEach(crewMember => {
-              const rateTableMember = labEqRateTableMembers.find(mem => mem.rateTableId == selectedRateTable.id && mem.tradeId == crewMember.tradeId);
-              const tradeRate = rateTableMember && columnIndex >= 0 ? rateTableMember.memberBaseRates[columnIndex].totalRate : 0;
+            selectedCrewOrFleet.crewMembers.forEach((crewMember) => {
+              const rateTableMember = labEqRateTableMembers.find(
+                (mem) => mem.rateTableId == selectedRateTable.id && mem.tradeId == crewMember.tradeId
+              );
+              const tradeRate =
+                rateTableMember && columnIndex >= 0 ? rateTableMember.memberBaseRates[columnIndex].totalRate : 0;
               const totalRate = tradeRate * crewMember.quantity;
 
               crewRate += totalRate;
@@ -794,17 +897,21 @@ export class CostItem extends CostItemBase {
     return rateWasChanged;
   }
 
-
   // This code was copied over from the server and converted to TypeScript.  Aditionally, this code
   // presumes the field has already been changed and thus this method does not receive the new
   // value to apply.  Also
-  public recalcCostItemValueChange(estimateItem: EstimateItem, fieldName: string, changeMethod: string, oldValue?: any): TrackableChangeUpdate {
+  public recalcCostItemValueChange(
+    estimateItem: EstimateItem,
+    fieldName: string,
+    changeMethod: string,
+    oldValue?: any
+  ): TrackableChangeUpdate {
     const takeoffQuantityAdjusted = Undefined.toValue(estimateItem.takeoffQuantityAdjusted, 0);
     const costItem = this.cloneForCalculation();
     const costTypeFlags = costItem.costType.costTypeFlags;
     const costTypeHasRate = (costTypeFlags & CostTypeFlags.HasRate) !== 0;
     const costTypeHasPrice = costItem.costType.costCategory === CostCategory.Material;
-    const changedFromZero = costItem[fieldName] !== 0 && ! oldValue;
+    const changedFromZero = costItem[fieldName] !== 0 && !oldValue;
     const isCostItemPopulated = costItem.isCostItemPopulated;
 
     let oldFlagValue = 0;
@@ -817,12 +924,12 @@ export class CostItem extends CostItemBase {
         costItem[fieldName] = newValue;
         // see if this fields is a labEq field that recalcs rate, if so recalc from that rate
         if (costItem.recalcOnLabEqChange(fieldName, oldValue)) {
-          fieldName = CostItem.nameof("rate");
+          fieldName = CostItem.nameof('rate');
         }
       }
 
       switch (fieldName) {
-        case CostItem.nameof("rate"): {
+        case CostItem.nameof('rate'): {
           //costItem.rate = value;
           costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
           costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
@@ -832,7 +939,8 @@ export class CostItem extends CostItemBase {
 
           if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
             if (costItem.isCostItemPopulated) {
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
             } else {
               costItem.quantity = 0;
@@ -843,7 +951,7 @@ export class CostItem extends CostItemBase {
           break;
         }
 
-        case CostItem.nameof("rateAdjusted"): {
+        case CostItem.nameof('rateAdjusted'): {
           //costItem.rateAdjusted = value;
           costItem.rate = costItem.calculateBaseCostFromAdjusted(costItem.rateAdjusted);
           costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
@@ -853,7 +961,8 @@ export class CostItem extends CostItemBase {
 
           if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
             if (costItem.isCostItemPopulated) {
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
             } else {
               costItem.quantity = 0;
@@ -864,17 +973,21 @@ export class CostItem extends CostItemBase {
           break;
         }
 
-        case CostItem.nameof("conversionInverted"):
-        case CostItem.nameof("conversionByUnit"):
-        case CostItem.nameof("conversion"): {
+        case CostItem.nameof('conversionInverted'):
+        case CostItem.nameof('conversionByUnit'):
+        case CostItem.nameof('conversion'): {
           //costItem.conversion = value;
           if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
             if (isCostItemPopulated) {
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(
+                CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+              );
               if (costItem.rate === 0 && costItem.unitCost && costItem.quantity) {
-                costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                costItem.rate =
+                  costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
                 costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
               }
             } else {
@@ -885,12 +998,14 @@ export class CostItem extends CostItemBase {
             }
           } else {
             costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
-            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+            costItem.quantity =
+              takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
             costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
           }
 
           if (costItem.rate !== 0) {
-            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.unitCost =
+              costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
             costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
             costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
             costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
@@ -899,11 +1014,13 @@ export class CostItem extends CostItemBase {
           break;
         }
 
-        case CostItem.nameof("conversionAdjustedInverted"):
-        case CostItem.nameof("conversionAdjustedByUnit"):
-        case CostItem.nameof("conversionAdjusted"): {
+        case CostItem.nameof('conversionAdjustedInverted'):
+        case CostItem.nameof('conversionAdjustedByUnit'):
+        case CostItem.nameof('conversionAdjusted'): {
           if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-            costItem.conversion = costItem.conversionAdjusted ? costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted) : 0;
+            costItem.conversion = costItem.conversionAdjusted
+              ? costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted)
+              : 0;
             const conversion = costItem.conversion ? costItem.conversion : 1;
             const conversionAdjusted = costItem.conversionAdjusted ? costItem.conversionAdjusted : 1;
 
@@ -911,7 +1028,11 @@ export class CostItem extends CostItemBase {
             //if (costItem.conversionAdjusted === 0 && costItem.quantityAdjustment) {
             //    costItem.quantityAdjustment = 0;
             //} else {
-            costItem.quantityAdjustment = CostItem.calculateAdjustment(conversionAdjusted, conversion, costItem.quantityAdjustmentMethod);
+            costItem.quantityAdjustment = CostItem.calculateAdjustment(
+              conversionAdjusted,
+              conversion,
+              costItem.quantityAdjustmentMethod
+            );
             //}
 
             if (costItem.isCostItemPopulated) {
@@ -923,24 +1044,31 @@ export class CostItem extends CostItemBase {
             }
           } else {
             costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+            costItem.quantity =
+              takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
             costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
           }
 
           if (costItem.rate !== 0) {
-            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.unitCost =
+              costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
             costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
             costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
             costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
           } else if (costItem.quantity && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-            costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+            costItem.rate =
+              costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+              costItem.rate,
+              costItem.costAdjustment,
+              costItem.costAdjustmentMethod
+            );
           }
 
           break;
         }
 
-        case CostItem.nameof("costAdjustment"): {
+        case CostItem.nameof('costAdjustment'): {
           // this should be handled elesewhere to prevent us from ever getting here
           if (costItem.costAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.costAdjustment >= 100) {
             return undefined;
@@ -957,7 +1085,7 @@ export class CostItem extends CostItemBase {
           break;
         }
 
-        case CostItem.nameof("costAdjustmentMethod"): {
+        case CostItem.nameof('costAdjustmentMethod'): {
           const costAdjustmentMethod = costItem.costAdjustmentMethod;
           // this should be handled elesewhere to prevent us from ever getting here
           if (costAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.costAdjustment >= 100) {
@@ -974,7 +1102,7 @@ export class CostItem extends CostItemBase {
           break;
         }
 
-        case CostItem.nameof("quantity"): {
+        case CostItem.nameof('quantity'): {
           // this should be handled elsewhere to prevent us from ever getting here
           if (takeoffQuantityAdjusted === 0) {
             return undefined;
@@ -985,7 +1113,7 @@ export class CostItem extends CostItemBase {
           costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
 
           if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-            if (isCostItemPopulated && ! costItem.quantity) {
+            if (isCostItemPopulated && !costItem.quantity) {
               costItem.rate = 0;
               costItem.rateAdjusted = 0;
               costItem.quantityAdjustment = 0;
@@ -993,32 +1121,39 @@ export class CostItem extends CostItemBase {
           }
 
           if (costItem.rate !== 0) {
-            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.unitCost =
+              costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
             costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
             costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
             costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
           } else if (costItem.quantity && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-            costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+            costItem.rate =
+              costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+              costItem.rate,
+              costItem.costAdjustment,
+              costItem.costAdjustmentMethod
+            );
           }
 
           break;
         }
 
-        case CostItem.nameof("quantityAdjusted"): {
-
+        case CostItem.nameof('quantityAdjusted'): {
           // this should be handled elesewhere to prevent us from ever getting here
           if (takeoffQuantityAdjusted === 0) {
-            console.log("recalcCostItemValueChange - exiting early on field: " + fieldName);
+            console.log('recalcCostItemValueChange - exiting early on field: ' + fieldName);
             return undefined;
           }
 
           if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
             // if we are zeroing material With Waste and the item is not a material item, then presume the user is clearing out this item
-            if ( ! isCostItemPopulated && costItem.quantityAdjusted === 0) {
+            if (!isCostItemPopulated && costItem.quantityAdjusted === 0) {
               costItem.quantity = 0;
               costItem.quantityAdjustment = 0;
-              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(
+                CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+              );
               if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
                 if (costItem.conversion === 1) {
                   costItem.conversion = 0;
@@ -1030,9 +1165,16 @@ export class CostItem extends CostItemBase {
             } else {
               // back-calc waste
               //const matTakeoffQty = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-              costItem.quantityAdjustment = CostItem.calculateAdjustment(costItem.quantityAdjusted, costItem.quantity, this.quantityAdjustmentMethod);
-              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.quantityAdjustment = CostItem.calculateAdjustment(
+                costItem.quantityAdjusted,
+                costItem.quantity,
+                this.quantityAdjustmentMethod
+              );
+              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(
+                CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+              );
               /*CostItem.debugAlertIfDiff(
                               takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags),
                               costItem.quantityAdjusted,
@@ -1046,7 +1188,11 @@ export class CostItem extends CostItemBase {
 
           if (costItem.rate !== 0) {
             let conversionAdjusted = CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-            if (costItem.conversionAdjusted === 0 && costItem.quantityAdjustment !== 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+            if (
+              costItem.conversionAdjusted === 0 &&
+              costItem.quantityAdjustment !== 0 &&
+              FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)
+            ) {
               conversionAdjusted = 0;
             }
 
@@ -1055,48 +1201,62 @@ export class CostItem extends CostItemBase {
             costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
             costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
           } else if (costItem.quantity && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-            costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+            costItem.rate =
+              costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+              costItem.rate,
+              costItem.costAdjustment,
+              costItem.costAdjustmentMethod
+            );
           }
 
           break;
         }
 
-        case CostItem.nameof("quantityAdjustment"): {
+        case CostItem.nameof('quantityAdjustment'): {
           //let quantityAdjustment = value;
           const quantityAdjustment = costItem.quantityAdjustment;
 
           // this should be handled elesewhere to prevent us from ever getting here
           if (costItem.quantityAdjustmentMethod === AdjustmentMethod.MarginPercent && quantityAdjustment >= 100) {
-            console.log("recalcCostItemValueChange - exiting early on field: " + fieldName);
+            console.log('recalcCostItemValueChange - exiting early on field: ' + fieldName);
             return undefined; //not allowed
           }
 
           costItem.quantityAdjustment = quantityAdjustment;
 
-          const conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+          const conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(
+            CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+          );
           if (conversionAdjusted === 1 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
             costItem.conversionAdjusted = 0;
           } else {
             costItem.conversionAdjusted = conversionAdjusted;
           }
 
-          costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+          costItem.quantity =
+            takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
           costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
 
           if (costItem.rate !== 0) {
-            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.unitCost =
+              costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
             costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
             costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
             costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
           } else if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-            costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+            costItem.rate =
+              costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+              costItem.rate,
+              costItem.costAdjustment,
+              costItem.costAdjustmentMethod
+            );
           }
           break;
         }
 
-        case CostItem.nameof("quantityAdjustmentMethod"): {
+        case CostItem.nameof('quantityAdjustmentMethod'): {
           //let quantityAdjustmentMethod = value;
           const quantityAdjustmentMethod = costItem.quantityAdjustmentMethod;
 
@@ -1106,16 +1266,23 @@ export class CostItem extends CostItemBase {
           }
 
           costItem.quantityAdjustmentMethod = quantityAdjustmentMethod;
-          const conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
-          if (costItem.conversionAdjusted === 1 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+          const conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(
+            CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+          );
+          if (
+            costItem.conversionAdjusted === 1 &&
+            FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)
+          ) {
             costItem.conversionAdjusted = 0;
           } else {
             costItem.conversionAdjusted = conversionAdjusted;
           }
 
-          costItem.quantityAdjusted = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+          costItem.quantityAdjusted =
+            takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
           if (costItem.rate !== 0) {
-            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.unitCost =
+              costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
             costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
             costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
             costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
@@ -1123,10 +1290,10 @@ export class CostItem extends CostItemBase {
           break;
         }
 
-        case CostItem.nameof("total"): {
+        case CostItem.nameof('total'): {
           // this should be handled elesewhere to prevent us from ever getting here
           if (takeoffQuantityAdjusted === 0) {
-            console.log("recalcCostItemValueChange - exiting early on field: " + fieldName);
+            console.log('recalcCostItemValueChange - exiting early on field: ' + fieldName);
             return undefined;
           }
 
@@ -1140,36 +1307,54 @@ export class CostItem extends CostItemBase {
             costItem.rateAdjusted = 0;
             costItem.conversion = 0;
             if (costItem.quantityAdjustment) {
-              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(
+                CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+              );
             } else {
               costItem.conversionAdjusted = costItem.conversion;
             }
           }
 
-          if (costItem.rate) {//} != 0 &&
+          if (costItem.rate) {
+            //} != 0 &&
             //costItem.conversionAdjusted != 0) {
             if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-              costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-              costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.rate =
+                costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+              costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+                costItem.rate,
+                costItem.costAdjustment,
+                costItem.costAdjustmentMethod
+              );
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
             } else {
               costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
               costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
             }
-          } else if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc) && (costItem.quantity || costItem.quantityAdjustment)) {
-            costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+          } else if (
+            FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc) &&
+            (costItem.quantity || costItem.quantityAdjustment)
+          ) {
+            costItem.rate =
+              costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+              costItem.rate,
+              costItem.costAdjustment,
+              costItem.costAdjustmentMethod
+            );
           }
           break;
         }
 
-        case CostItem.nameof("totalAdjusted"): {
+        case CostItem.nameof('totalAdjusted'): {
           // this should be handled elesewhere to prevent us from ever getting here
           if (takeoffQuantityAdjusted === 0) {
-            console.log("recalcCostItemValueChange - exiting early on field: " + fieldName);
+            console.log('recalcCostItemValueChange - exiting early on field: ' + fieldName);
             return undefined;
           }
 
@@ -1183,40 +1368,59 @@ export class CostItem extends CostItemBase {
             costItem.rateAdjusted = 0;
             costItem.conversion = 0;
             if (costItem.quantityAdjustment) {
-              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(
+                CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+              );
             } else {
               costItem.conversionAdjusted = costItem.conversion;
             }
           }
 
-          if (costItem.rate !== 0) {//} &&
+          if (costItem.rate !== 0) {
+            //} &&
             //costItem.conversionAdjusted != 0) {
             if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-              costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-              costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.rate =
+                costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+              costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+                costItem.rate,
+                costItem.costAdjustment,
+                costItem.costAdjustmentMethod
+              );
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
             } else {
               costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
               costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
             }
-          } else if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc) && (costItem.quantity || costItem.quantityAdjustment)) {
-            costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+          } else if (
+            FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc) &&
+            (costItem.quantity || costItem.quantityAdjustment)
+          ) {
+            costItem.rate =
+              costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+              costItem.rate,
+              costItem.costAdjustment,
+              costItem.costAdjustmentMethod
+            );
           }
           break;
         }
 
-        case CostItem.nameof("conversionUnit"): {
+        case CostItem.nameof('conversionUnit'): {
           // no change actually happens to any data, this is just the display mode
-          oldFlagValue = oldValue === ConversionUnitKey.TimePerQty ? CostItemFlags.None : CostItemFlags.showConversionInverted;
+          oldFlagValue =
+            oldValue === ConversionUnitKey.TimePerQty ? CostItemFlags.None : CostItemFlags.showConversionInverted;
           newFlagValue = costItem.flags;
           break;
         }
 
-        case CostItem.nameof("unit"): {
+        case CostItem.nameof('unit'): {
           // I don't think we should ever calculate the conversion on unit change, we can not reliable know the
           // subtleties of material conversion, the user will always have to enter what makes sense based on the situation
 
@@ -1237,7 +1441,7 @@ export class CostItem extends CostItemBase {
           break;
         }
 
-        case CostItem.nameof("unitCost"): {
+        case CostItem.nameof('unitCost'): {
           costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
           costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
           costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
@@ -1249,7 +1453,9 @@ export class CostItem extends CostItemBase {
             costItem.rateAdjusted = 0;
             costItem.conversion = 0;
             if (costItem.quantityAdjustment) {
-              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(
+                CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+              );
             } else {
               costItem.conversionAdjusted = costItem.conversion;
             }
@@ -1257,29 +1463,41 @@ export class CostItem extends CostItemBase {
 
           if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
             if (costItem.quantityAdjustment) {
-              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(
+                CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+              );
             } else {
               costItem.conversionAdjusted = costItem.conversion;
             }
 
-            if (costItem.rate !== 0 || (changedFromZero && (costItem.conversionAdjusted || costItem.quantityAdjustment))) {
-              costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-              costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+            if (
+              costItem.rate !== 0 ||
+              (changedFromZero && (costItem.conversionAdjusted || costItem.quantityAdjustment))
+            ) {
+              costItem.rate =
+                costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+              costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+                costItem.rate,
+                costItem.costAdjustment,
+                costItem.costAdjustmentMethod
+              );
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
             }
           } else {
             if (costItem.rate !== 0) {
               costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
               costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
             }
           }
           break;
         }
 
-        case CostItem.nameof("unitCostAdjusted"): {
+        case CostItem.nameof('unitCostAdjusted'): {
           costItem.unitCost = costItem.calculateBaseCostFromAdjusted(costItem.unitCostAdjusted);
           costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
           costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
@@ -1290,24 +1508,36 @@ export class CostItem extends CostItemBase {
             costItem.rateAdjusted = 0;
             costItem.conversion = 0;
             if (costItem.quantityAdjustment) {
-              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+              costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(
+                CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+              );
             } else {
               costItem.conversionAdjusted = costItem.conversion;
             }
           }
 
           if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-            if (costItem.rate !== 0 || (changedFromZero && (costItem.conversionAdjusted || costItem.quantityAdjustment))) {
-              costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-              costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+            if (
+              costItem.rate !== 0 ||
+              (changedFromZero && (costItem.conversionAdjusted || costItem.quantityAdjustment))
+            ) {
+              costItem.rate =
+                costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+              costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+                costItem.rate,
+                costItem.costAdjustment,
+                costItem.costAdjustmentMethod
+              );
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
             }
           } else {
             if (costItem.rate !== 0) {
               costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
               costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.quantity =
+                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
               /*CostItem.debugAlertIfDiff(
                                 takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags),
@@ -1318,23 +1548,26 @@ export class CostItem extends CostItemBase {
           break;
         }
 
-        case CostItem.nameof("code"):
-        case CostItem.nameof("rateTableDatabaseId"):
-        case CostItem.nameof("rateTableDatabaseName"):
-        case CostItem.nameof("rateTableName"):
-        case CostItem.nameof("rateTableColumnName"): {
+        case CostItem.nameof('code'):
+        case CostItem.nameof('rateTableDatabaseId'):
+        case CostItem.nameof('rateTableDatabaseName'):
+        case CostItem.nameof('rateTableName'):
+        case CostItem.nameof('rateTableColumnName'): {
           // these have been handled
           break;
         }
 
-
         default:
-          console.log("recalcCostItemValueChange() - fieldName did not match anything: " + fieldName);
-          return new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, "");
-
+          console.log('recalcCostItemValueChange() - fieldName did not match anything: ' + fieldName);
+          return new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, '');
       }
     } catch (error) {
-      console.log("recalcCostItemValueChange() - Exception thrown in recalcCostItemValueChange on field:" + fieldName + "error: " + JSON.stringify(error));
+      console.log(
+        'recalcCostItemValueChange() - Exception thrown in recalcCostItemValueChange on field:' +
+          fieldName +
+          'error: ' +
+          JSON.stringify(error)
+      );
     }
 
     if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
@@ -1352,16 +1585,16 @@ export class CostItem extends CostItemBase {
     }
 
     const setGrossValues =
-      fieldName === CostItem.nameof("unitCostAdjusted") ||
-            fieldName === CostItem.nameof("totalAdjusted") ||
-            costItem.unitCostAdjusted !== this.unitCostAdjusted ||
-            costItem.totalAdjusted !== this.totalAdjusted;
+      fieldName === CostItem.nameof('unitCostAdjusted') ||
+      fieldName === CostItem.nameof('totalAdjusted') ||
+      costItem.unitCostAdjusted !== this.unitCostAdjusted ||
+      costItem.totalAdjusted !== this.totalAdjusted;
 
     const trackableChangeUpdate = this.getChanges(estimateItem.id, estimateItem.typeId, fieldName, costItem);
     this.applyChanges(trackableChangeUpdate);
 
     if (oldFlagValue !== newFlagValue) {
-      trackableChangeUpdate.addFieldChange(CostItem.nameof("flags"), oldFlagValue, newFlagValue);
+      trackableChangeUpdate.addFieldChange(CostItem.nameof('flags'), oldFlagValue, newFlagValue);
     }
 
     if (setGrossValues) {
@@ -1371,20 +1604,26 @@ export class CostItem extends CostItemBase {
     return trackableChangeUpdate;
   }
 
-  public getChanges(id: string, typeId: string, fieldNameChanged: string, costItem: CostItem, fieldNameExclude?: string): TrackableChangeUpdate {
+  public getChanges(
+    id: string,
+    typeId: string,
+    fieldNameChanged: string,
+    costItem: CostItem,
+    fieldNameExclude?: string
+  ): TrackableChangeUpdate {
     const trackableChangeUpdate = new TrackableChangeUpdate(id, id, typeId, fieldNameChanged);
     const combined = { ...this, ...costItem };
     const defaultKeys = this.defaultObjectKeys();
-    const keys = Object.keys(combined).filter(k => defaultKeys.includes(k));
+    const keys = Object.keys(combined).filter((k) => defaultKeys.includes(k));
 
-    keys.forEach(key => {
+    keys.forEach((key) => {
       const oldValue = this[key];
       const newValue = costItem[key];
-      if (key == CostItem.nameof("grossTotal") || key == CostItem.nameof("grossUnitCost")) {
+      if (key == CostItem.nameof('grossTotal') || key == CostItem.nameof('grossUnitCost')) {
         // skip these
-      } else if (oldValue === undefined && (newValue === 0 || newValue === "" || newValue === false)) {
+      } else if (oldValue === undefined && (newValue === 0 || newValue === '' || newValue === false)) {
         // nothing to do
-      } else if (newValue === undefined && (oldValue === 0 || oldValue === "" || oldValue === false)) {
+      } else if (newValue === undefined && (oldValue === 0 || oldValue === '' || oldValue === false)) {
         // nothing to do
       } else if (key !== fieldNameExclude && oldValue !== newValue) {
         trackableChangeUpdate.addFieldChange(key, oldValue, newValue);
@@ -1395,7 +1634,7 @@ export class CostItem extends CostItemBase {
   }
 
   private applyChanges(trackableChangeUpdate: TrackableChangeUpdate): void {
-    Object.keys(trackableChangeUpdate.toValues).forEach(key => {
+    Object.keys(trackableChangeUpdate.toValues).forEach((key) => {
       this[key] = trackableChangeUpdate.toValues[key];
     });
   }
@@ -1468,24 +1707,26 @@ export class CostItem extends CostItemBase {
         baseValue = adjustedValue / (adjustment === 0 ? 1 : adjustment);
         break;
 
-      case AdjustmentMethod.MarkupPercent: {
-        const divideBy = 1 + adjustment / 100;
-        if (divideBy !== 0) {
-          baseValue = adjustedValue / divideBy;
+      case AdjustmentMethod.MarkupPercent:
+        {
+          const divideBy = 1 + adjustment / 100;
+          if (divideBy !== 0) {
+            baseValue = adjustedValue / divideBy;
+          }
         }
-      }
         break;
 
       case AdjustmentMethod.MarkupAmount:
         baseValue = adjustedValue - adjustment;
         break;
 
-      case AdjustmentMethod.DiscountPercent: {
-        const divideBy = 1 - adjustment / 100;
-        if (divideBy !== 0) {
-          baseValue = adjustedValue / divideBy;
+      case AdjustmentMethod.DiscountPercent:
+        {
+          const divideBy = 1 - adjustment / 100;
+          if (divideBy !== 0) {
+            baseValue = adjustedValue / divideBy;
+          }
         }
-      }
         break;
 
       case AdjustmentMethod.DiscountAmount:
@@ -1514,22 +1755,24 @@ export class CostItem extends CostItemBase {
         adjustment = baseValue / (adjValue === 0 ? 1 : adjValue);
         break;
 
-      case AdjustmentMethod.MarkupPercent: {
-        if (baseValue !== 0) {
-          adjustment = 100 * (adjValue / baseValue - 1);
+      case AdjustmentMethod.MarkupPercent:
+        {
+          if (baseValue !== 0) {
+            adjustment = 100 * (adjValue / baseValue - 1);
+          }
         }
-      }
         break;
 
       case AdjustmentMethod.MarkupAmount:
         adjustment = -(adjValue - baseValue);
         break;
 
-      case AdjustmentMethod.DiscountPercent: {
-        if (baseValue !== 0) {
-          adjustment = 100 * (adjValue / baseValue + 1);
+      case AdjustmentMethod.DiscountPercent:
+        {
+          if (baseValue !== 0) {
+            adjustment = 100 * (adjValue / baseValue + 1);
+          }
         }
-      }
         break;
 
       case AdjustmentMethod.DiscountAmount:
@@ -1547,10 +1790,10 @@ export class CostItem extends CostItemBase {
 
   static isNearlyEqual(value1: number, value2: number): boolean {
     const diff = Math.abs(value1 - value2);
-    const nearlySame = (diff < 0.00000001);
+    const nearlySame = diff < 0.00000001;
     //return nearlySame;
 
-    if ( ! nearlySame) {
+    if (!nearlySame) {
       return false;
     } else {
       return true;
@@ -1559,62 +1802,103 @@ export class CostItem extends CostItemBase {
 
   // This returns a string identifying the first field found to be inconsistent.
   // If the item appeas consistenty, return empty string
-  static calculationIsInconsistentOn(costItem: CostItemBase, costTypeFlags: number, takeoffQuantityAdjusted: number, isGroupRow: boolean): string {
+  static calculationIsInconsistentOn(
+    costItem: CostItemBase,
+    costTypeFlags: number,
+    takeoffQuantityAdjusted: number,
+    isGroupRow: boolean
+  ): string {
     if (costTypeFlags === undefined) {
       costTypeFlags = 0;
-      if (costItem.costCategory === "material") {
+      if (costItem.costCategory === 'material') {
         costTypeFlags = CostTypeFlags.ConversionZeroIsOne;
       }
     }
 
     const isCostItemPopulated = CostItem.isCostItemPopulated(costItem, costTypeFlags);
 
-    if ( ! (costItem.conversionAdjusted == 0 && costItem.conversion == 0)) {
-      if ( ! CostItem.isNearlyEqual(costItem.conversionAdjusted, CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod))) {
-        return CostItem.nameof("conversionAdjusted");
+    if (!(costItem.conversionAdjusted == 0 && costItem.conversion == 0)) {
+      if (
+        !CostItem.isNearlyEqual(
+          costItem.conversionAdjusted,
+          CostItem.calculateAdjustedFromBase(
+            CostItem.conversionMultiplier(costItem.conversion, costTypeFlags),
+            costItem.quantityAdjustment,
+            costItem.quantityAdjustmentMethod
+          )
+        )
+      ) {
+        return CostItem.nameof('conversionAdjusted');
       }
     }
 
-    const checkQty = ! (isGroupRow && FlagField.testFlag(costTypeFlags, CostTypeFlags.QuantityIsNotTotalizable));
+    const checkQty = !(isGroupRow && FlagField.testFlag(costTypeFlags, CostTypeFlags.QuantityIsNotTotalizable));
 
     if (checkQty) {
-      if (isCostItemPopulated && ! CostItem.isNearlyEqual(costItem.quantity, takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags))) {
-        return CostItem.nameof("quantity");
+      if (
+        isCostItemPopulated &&
+        !CostItem.isNearlyEqual(
+          costItem.quantity,
+          takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags)
+        )
+      ) {
+        return CostItem.nameof('quantity');
       }
 
-      if (isCostItemPopulated && ! CostItem.isNearlyEqual(costItem.quantityAdjusted, takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags))) {
-        return CostItem.nameof("quantityAdjusted");
+      if (
+        isCostItemPopulated &&
+        !CostItem.isNearlyEqual(
+          costItem.quantityAdjusted,
+          takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags)
+        )
+      ) {
+        return CostItem.nameof('quantityAdjusted');
       }
     }
 
     if (costItem.rate) {
-      if ( ! CostItem.isNearlyEqual(costItem.unitCost, costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags))) {
-        return CostItem.nameof("unitCost");
+      if (
+        !CostItem.isNearlyEqual(
+          costItem.unitCost,
+          costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags)
+        )
+      ) {
+        return CostItem.nameof('unitCost');
       }
 
-      if ( ! CostItem.isNearlyEqual(costItem.unitCostAdjusted, CostItem.calculateAdjustedFromBase(costItem.unitCost, costItem.costAdjustment, costItem.costAdjustmentMethod))) {
-        return CostItem.nameof("unitCostAdjusted");
+      if (
+        !CostItem.isNearlyEqual(
+          costItem.unitCostAdjusted,
+          CostItem.calculateAdjustedFromBase(costItem.unitCost, costItem.costAdjustment, costItem.costAdjustmentMethod)
+        )
+      ) {
+        return CostItem.nameof('unitCostAdjusted');
       }
 
-      if ( ! CostItem.isNearlyEqual(costItem.total, takeoffQuantityAdjusted * costItem.unitCost)) {
-        return CostItem.nameof("total");
+      if (!CostItem.isNearlyEqual(costItem.total, takeoffQuantityAdjusted * costItem.unitCost)) {
+        return CostItem.nameof('total');
       }
 
-      if ( ! CostItem.isNearlyEqual(costItem.totalAdjusted, takeoffQuantityAdjusted * costItem.unitCostAdjusted)) {
-        return CostItem.nameof("totalAdjusted");
+      if (!CostItem.isNearlyEqual(costItem.totalAdjusted, takeoffQuantityAdjusted * costItem.unitCostAdjusted)) {
+        return CostItem.nameof('totalAdjusted');
       }
     } else {
-      if ( ! CostItem.isNearlyEqual(costItem.unitCostAdjusted, CostItem.calculateAdjustedFromBase(costItem.unitCost, costItem.costAdjustment, costItem.costAdjustmentMethod))) {
-        return CostItem.nameof("unitCostAdjusted");
+      if (
+        !CostItem.isNearlyEqual(
+          costItem.unitCostAdjusted,
+          CostItem.calculateAdjustedFromBase(costItem.unitCost, costItem.costAdjustment, costItem.costAdjustmentMethod)
+        )
+      ) {
+        return CostItem.nameof('unitCostAdjusted');
       }
 
-      if ( ! isGroupRow) {
-        if ( ! CostItem.isNearlyEqual(costItem.total, takeoffQuantityAdjusted * costItem.unitCost)) {
-          return CostItem.nameof("unitCostAdjusted");
+      if (!isGroupRow) {
+        if (!CostItem.isNearlyEqual(costItem.total, takeoffQuantityAdjusted * costItem.unitCost)) {
+          return CostItem.nameof('unitCostAdjusted');
         }
 
-        if ( ! CostItem.isNearlyEqual(costItem.totalAdjusted, takeoffQuantityAdjusted * costItem.unitCostAdjusted)) {
-          return CostItem.nameof("unitCostAdjusted");
+        if (!CostItem.isNearlyEqual(costItem.totalAdjusted, takeoffQuantityAdjusted * costItem.unitCostAdjusted)) {
+          return CostItem.nameof('unitCostAdjusted');
         }
       }
     }
@@ -1622,25 +1906,30 @@ export class CostItem extends CostItemBase {
     const defRec = CostItem.defaultRecord();
     const defaultCostItemKeys = Object.keys(defRec);
 
-    defaultCostItemKeys.forEach(key => {
-      if (typeof defRec[key] === "number" && isNaN(costItem[key])) {
-        return "isNaN(" + key + ")";
+    defaultCostItemKeys.forEach((key) => {
+      if (typeof defRec[key] === 'number' && isNaN(costItem[key])) {
+        return 'isNaN(' + key + ')';
       }
     });
 
-    return "";
+    return '';
   }
 
   // if you just want a boolean telling you if the cost item calculations are consistent, here you go
   calculationIsConsistent(takeoffQuantityAdjusted: number, isGroupRow = false): boolean {
-    const inconsistentFieldName = CostItem.calculationIsInconsistentOn(this, this.costType.costTypeFlags, takeoffQuantityAdjusted, isGroupRow);
-    return inconsistentFieldName !== "";
+    const inconsistentFieldName = CostItem.calculationIsInconsistentOn(
+      this,
+      this.costType.costTypeFlags,
+      takeoffQuantityAdjusted,
+      isGroupRow
+    );
+    return inconsistentFieldName !== '';
   }
 
   // this attempts to put a cost item in a consistent state
   repairInconsistentCalculations(isGroupRow: boolean, takeoffQuantityAdjusted?: number): void {
     const breakOnRepairs = false;
-    const costItem = this;//.cloneForCalculation();
+    const costItem = this; //.cloneForCalculation();
     const beforeRepairs = this.cloneForCalculation();
 
     costItem.initializeFromCostType(isGroupRow, takeoffQuantityAdjusted);
@@ -1649,13 +1938,13 @@ export class CostItem extends CostItemBase {
       const defaultRecord = CostItem.defaultRecord();
       const defaultCostItemKeys = this.defaultObjectKeys();
 
-      defaultCostItemKeys.forEach(key => {
+      defaultCostItemKeys.forEach((key) => {
         if (defaultRecord[key] === 0) {
           const before = Undefined.toZero(beforeRepairs[key]);
           const after = Undefined.toZero(costItem[key]);
           if (before !== after) {
             // set a breakpoint here
-            console.log("repairInconsistentCalculations for problem on '" + key + "': " + before + " !== " + after);
+            console.log("repairInconsistentCalculations for problem on '" + key + "': " + before + ' !== ' + after);
           }
         }
       });
@@ -1677,7 +1966,12 @@ export class CostItem extends CostItemBase {
     CostItem.initializeFromCostType(this, this.costType, isGroupRow, takeoffQuantityAdjusted);
   }
 
-  static initializeFromCostType(costItem: CostItemBase, costType: CostType, isGroupRow: boolean, takeoffQuantityAdjusted?: number): void {
+  static initializeFromCostType(
+    costItem: CostItemBase,
+    costType: CostType,
+    isGroupRow: boolean,
+    takeoffQuantityAdjusted?: number
+  ): void {
     let costTypeFlags = 0;
     let costAdjustmentMethod = costItem.costAdjustmentMethod ?? AdjustmentMethod.Multiply;
     let quantityAdjustmentMethod = AdjustmentMethod.Multiply;
@@ -1687,7 +1981,7 @@ export class CostItem extends CostItemBase {
       quantityAdjustmentMethod = costType.quantityAdjustmentMethod ?? AdjustmentMethod.Multiply;
     } else {
       // TODO: should not get here!
-      console.log("initializeFromCostType with no costType!!")
+      console.log('initializeFromCostType with no costType!!');
       return;
     }
 
@@ -1698,40 +1992,62 @@ export class CostItem extends CostItemBase {
     costItem.costAdjustment = Undefined.toZero(costItem.costAdjustment);
     costItem.quantity = Undefined.toZero(costItem.quantity);
     costItem.quantityAdjustment = Undefined.toZero(costItem.quantityAdjustment);
-    costItem.quantityAdjusted = CostItem.calculateAdjustedFromBase(costItem.quantity, costItem.quantityAdjustment, quantityAdjustmentMethod);
+    costItem.quantityAdjusted = CostItem.calculateAdjustedFromBase(
+      costItem.quantity,
+      costItem.quantityAdjustment,
+      quantityAdjustmentMethod
+    );
 
     costItem.costAdjustmentMethod = costAdjustmentMethod;
     costItem.quantityAdjustmentMethod = quantityAdjustmentMethod;
     if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
       costItem.conversionAdjusted = 0;
     } else {
-      costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags), costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+      costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(
+        CostItem.conversionMultiplier(costItem.conversion, costTypeFlags),
+        costItem.quantityAdjustment,
+        costItem.quantityAdjustmentMethod
+      );
     }
 
-    costItem.unitCostAdjusted = CostItem.calculateAdjustedFromBase(costItem.unitCost, costItem.costAdjustment, costItem.costAdjustmentMethod);
+    costItem.unitCostAdjusted = CostItem.calculateAdjustedFromBase(
+      costItem.unitCost,
+      costItem.costAdjustment,
+      costItem.costAdjustmentMethod
+    );
 
     if (!isGroupRow) {
-
       if (takeoffQuantityAdjusted != undefined) {
-
         if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-          if (costItem.rate && takeoffQuantityAdjusted && ! costItem.quantity) {
-            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+          if (costItem.rate && takeoffQuantityAdjusted && !costItem.quantity) {
+            costItem.quantity =
+              takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
           }
         }
 
         costItem.total = costItem.unitCost * takeoffQuantityAdjusted;
         costItem.totalAdjusted = costItem.unitCostAdjusted * takeoffQuantityAdjusted;
-        costItem.quantityAdjusted = CostItem.calculateAdjustedFromBase(costItem.quantity, costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+        costItem.quantityAdjusted = CostItem.calculateAdjustedFromBase(
+          costItem.quantity,
+          costItem.quantityAdjustment,
+          costItem.quantityAdjustmentMethod
+        );
       }
 
       if (costItem.rate) {
         costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-        costItem.unitCostAdjusted = CostItem.calculateAdjustedFromBase(costItem.unitCost, costItem.costAdjustment, costItem.costAdjustmentMethod);
+        costItem.unitCostAdjusted = CostItem.calculateAdjustedFromBase(
+          costItem.unitCost,
+          costItem.costAdjustment,
+          costItem.costAdjustmentMethod
+        );
 
-        costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+        costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(
+          costItem.rate,
+          costItem.costAdjustment,
+          costItem.costAdjustmentMethod
+        );
       }
-
 
       if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
         if (costItem.conversion === 0 && costItem.quantityAdjustment == 0) {
@@ -1739,16 +2055,20 @@ export class CostItem extends CostItemBase {
         }
 
         if (costItem.rate || costItem.quantityAdjustment) {
-          costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-          costItem.quantityAdjusted = CostItem.calculateAdjustedFromBase(costItem.quantity, costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+          costItem.quantity =
+            takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+          costItem.quantityAdjusted = CostItem.calculateAdjustedFromBase(
+            costItem.quantity,
+            costItem.quantityAdjustment,
+            costItem.quantityAdjustmentMethod
+          );
         } else {
           costItem.quantity = 0;
           costItem.quantityAdjusted = 0;
         }
       }
-
-
-    } else { // group row are the inverse - the totals are locked down so we back-calc
+    } else {
+      // group row are the inverse - the totals are locked down so we back-calc
       if (takeoffQuantityAdjusted) {
         costItem.unitCost = costItem.total / takeoffQuantityAdjusted;
         costItem.unitCostAdjusted = costItem.totalAdjusted / takeoffQuantityAdjusted;
@@ -1782,14 +2102,16 @@ export class CostItem extends CostItemBase {
     CostItem.setGrossValues(costItem);
   }
 
-
   toSparse(): void {
     const defaultCostItem = CostItem.defaultRecord();
     const defaultCostItemKeys = this.defaultObjectKeys();
 
-    defaultCostItemKeys.forEach(key => {
-      if (this[key] === defaultCostItem[key] && (defaultCostItem[key] === 0 || defaultCostItem[key] === "" || defaultCostItem[key] === false)) {
-        delete(this[key]);
+    defaultCostItemKeys.forEach((key) => {
+      if (
+        this[key] === defaultCostItem[key] &&
+        (defaultCostItem[key] === 0 || defaultCostItem[key] === '' || defaultCostItem[key] === false)
+      ) {
+        delete this[key];
       }
     });
   }
@@ -1797,25 +2119,27 @@ export class CostItem extends CostItemBase {
   private _isCostItemPopulatedGroupRow: boolean;
 
   set isCostItemPopulated(value: boolean) {
-    if (this.estimateItem && ! (this.estimateItem.isNormalItem || this.estimateItem.isAssemblyHeader)) {
+    if (this.estimateItem && !(this.estimateItem.isNormalItem || this.estimateItem.isAssemblyHeader)) {
       this._isCostItemPopulatedGroupRow = value;
     }
   }
 
   // this is sort of the equivalent of IsLaborItem(), IsMaterialItem(), etc,
   get isCostItemPopulated(): boolean {
-    if (this.estimateItem && ! (this.estimateItem.isNormalItem || this.estimateItem.isAssemblyHeader)) {
+    if (this.estimateItem && !(this.estimateItem.isNormalItem || this.estimateItem.isAssemblyHeader)) {
       return this._isCostItemPopulatedGroupRow;
     }
 
-    return CostItem.isCostItemPopulated(this, this.costType ? this.costType.costTypeFlags : CostItem.defaultCostCategoryFlags(this.costCategory));
+    return CostItem.isCostItemPopulated(
+      this,
+      this.costType ? this.costType.costTypeFlags : CostItem.defaultCostCategoryFlags(this.costCategory)
+    );
   }
 
   static isCostItemPopulated(costItem: CostItemBase, costTypeFlags: number): boolean {
     const conversion = Undefined.toZero(costItem.conversion);
     const rate = Undefined.toZero(costItem.rate);
     const unitCost = Undefined.toZero(costItem.unitCost);
-
 
     // // The tests in WinEst are:
     // //      All Cost Types: UnitPrice or Total not zero
@@ -1847,7 +2171,11 @@ export class CostItem extends CostItemBase {
       return true;
     }
 
-    if (costItem.quantityAdjustment && costItem.quantityAdjustmentMethod !== AdjustmentMethod.None && costItem.quantityAdjustmentMethod !== AdjustmentMethod.Multiply) {
+    if (
+      costItem.quantityAdjustment &&
+      costItem.quantityAdjustmentMethod !== AdjustmentMethod.None &&
+      costItem.quantityAdjustmentMethod !== AdjustmentMethod.Multiply
+    ) {
       return true;
     }
 

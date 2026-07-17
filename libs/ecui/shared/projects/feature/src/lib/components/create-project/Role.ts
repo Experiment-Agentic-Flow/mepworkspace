@@ -9,13 +9,12 @@ export class RoleDto {
         cannotDeleteSystemRole: "84825955-3853-4efd-a63a-6c9d20bf279d",
     }*/
   static readonly nameKeys = {
-
-    twineAdmin: "Role_Name_TwineAdmin",
-    twineViewer: "Role_Name_TwineViewer",
-    projectOwner: "Role_Name_ProjectOwner",
-    editor: "Role_Name_Editor",
-    costLibraryAdmin: "Role_Name_CostLibraryAdmin",
-  }
+    twineAdmin: 'Role_Name_TwineAdmin',
+    twineViewer: 'Role_Name_TwineViewer',
+    projectOwner: 'Role_Name_ProjectOwner',
+    editor: 'Role_Name_Editor',
+    costLibraryAdmin: 'Role_Name_CostLibraryAdmin',
+  };
   /*static readonly constraints = {
 
         nameMaxLength: "50",
@@ -33,5 +32,3 @@ export class RoleDto {
   //description?: string;
   //permissions?: PermissionDto[];
 }
-
-

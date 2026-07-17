@@ -15,7 +15,7 @@ import {
   ClearRestoredUnit,
   ClearUnits,
   ClearCreatedUnit,
-  ClearUpdatedUnit
+  ClearUpdatedUnit,
 } from './units.actions';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitDto } from '../models/dto/unit-dto';

@@ -67,9 +67,7 @@ export class FederatedViewerPortService {
   readonly lastError$ = this.facade.lastError$;
   readonly incompatible$ = this.facade.incompatible$;
   /** Current viewer selection as app-side composite ids. */
-  readonly selection$: Observable<string[]> = this.facade.selection$.pipe(
-    map((refs) => this.refsToCompositeIds(refs)),
-  );
+  readonly selection$: Observable<string[]> = this.facade.selection$.pipe(map((refs) => this.refsToCompositeIds(refs)));
 
   constructor() {
     // Entity caches are only valid while their model stays loaded. Root-scoped
@@ -208,9 +206,7 @@ export class FederatedViewerPortService {
 
   /** Selection reports -> app-side composite ids (GUID composites). */
   refsToCompositeIds(refs: readonly Fab3DSelectionRef[]): string[] {
-    return refs.flatMap((ref) =>
-      ref.entities.map((entity) => this.toCompositeId(ref.modelId, entity.guid)),
-    );
+    return refs.flatMap((ref) => ref.entities.map((entity) => this.toCompositeId(ref.modelId, entity.guid)));
   }
 
   // -------------------------------------------------------------------------

@@ -104,20 +104,24 @@ See [workflow-extractions/README.md](./workflow-extractions/README.md) for the f
 ## Quick Start by Task
 
 **Build a new page:**
+
 1. [Mobile-Responsive Page Headers](./responsive/mobile-responsive-page-headers.md)
 2. [Responsive Quick Reference](./responsive/responsive-quick-reference.md)
 3. [Responsive Design Guide - Testing](./responsive/responsive-design-guide.md#testing--verification)
 
 **Make a component responsive:**
+
 1. [Responsive Design Guide](./responsive/responsive-design-guide.md)
 2. [Responsive Quick Reference](./responsive/responsive-quick-reference.md)
 3. [Responsive Layout Diagrams](./responsive/responsive-layout-diagrams.md)
 
 **Write unit tests:**
+
 1. [Angular 18 Testing Guide](./testing/angular18-testing-guide.md)
 2. [Unit Testing Guide](./testing/unit-testing-guide.md)
 
 **Add internationalization:**
+
 1. [Localization Parity Fixes](./architecture/localization-parity-fixes.md)
 
 ---

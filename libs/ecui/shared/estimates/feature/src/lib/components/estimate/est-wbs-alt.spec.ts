@@ -1,15 +1,20 @@
 // Helper file to make estimate.component.spec.ts shorter
-import { GridCellType } from "@hcworkspace/ecui/ui-common";
+import { GridCellType } from '@hcworkspace/ecui/ui-common';
 import { ContextMenu, ContextMenuCommand } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { CommandRouter, ViewConditionInfo, ViewSortInfo, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
+import {
+  CommandRouter,
+  ViewConditionInfo,
+  ViewSortInfo,
+  ViewTableRowsChangedReason,
+} from '@hcworkspace/ecui/ui-common';
 import { DataType, ChangeType } from '@hcworkspace/ecui/utils-common-model';
-import { EstimateComponent } from "../../..";
+import { EstimateComponent } from '../../..';
 import { EstimateItem } from '../../..';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { WbsType } from '../../data/WbsType';
-import { WbsItem } from "../../data/WbsItem";
-import { WbsItemFlags } from "../../data/WbsItemFlags"
+import { WbsItem } from '../../data/WbsItem';
+import { WbsItemFlags } from '../../data/WbsItemFlags';
 
 // It's similar to .NET UT
 // Another way is to add secondary spec files which use the same EstimateComponent
@@ -17,9 +22,9 @@ import { WbsItemFlags } from "../../data/WbsItemFlags"
 // For the primary, it'd better to use consistent stubs like WbsServiceStub to avoid the copy-and-paste problem
 function onAlternateItemCheckedTest(component: EstimateComponent) {
   const estimate = component.estimate;
-  let wbsHierarchy = new WbsHierarchy(estimate, "hierId1", "EstWbsHier");
-  let wbsType = new WbsType(estimate, "wbsTypeId1", "EstWbs", "EstWbs");
-  let wbsItem = new WbsItem(estimate, "wbsItemId1", "3000", "Concrete", wbsType);
+  let wbsHierarchy = new WbsHierarchy(estimate, 'hierId1', 'EstWbsHier');
+  let wbsType = new WbsType(estimate, 'wbsTypeId1', 'EstWbs', 'EstWbs');
+  let wbsItem = new WbsItem(estimate, 'wbsItemId1', '3000', 'Concrete', wbsType);
   wbsHierarchy.wbsTypeClient = wbsType.wbsTypeClient = WbsTypeClients.estimate;
   wbsType.clientId = estimate.id;
   wbsType.wbsItems.add(wbsItem);
@@ -30,14 +35,21 @@ function onAlternateItemCheckedTest(component: EstimateComponent) {
   estimate.wbsItems.add(wbsItem);
   wbsItem.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
 
-  component.onAlternateItemChecked([{id: 'wbsItemId1', checked: false}]);
+  component.onAlternateItemChecked([{ id: 'wbsItemId1', checked: false }]);
 
   estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = [wbsHierarchy.id];
-  component.updateEstimateInfo({fieldName: component.fieldNameForAlternateIds, oldValue: []});
+  component.updateEstimateInfo({ fieldName: component.fieldNameForAlternateIds, oldValue: [] });
   expect(estimate.alternateWbsTypeCodes).toEqual([wbsType.code]);
 
   // Coverage
-  const menu = {selectedItem: new ContextMenuCommand('spreadsheetRowCell.ClipboardCopy', 'Copy', new CommandRouter(), GridCellType.ColumnHeader)} as ContextMenu;
+  const menu = {
+    selectedItem: new ContextMenuCommand(
+      'spreadsheetRowCell.ClipboardCopy',
+      'Copy',
+      new CommandRouter(),
+      GridCellType.ColumnHeader
+    ),
+  } as ContextMenu;
   component.contextMenuItemClicked(menu);
   menu.selectedItem.name = 'spreadsheetRowCell.ClipboardCut';
   menu.selectedItem.caption = 'Cut';
@@ -78,21 +90,23 @@ function gridNeedsRefreshForWbsChangeTest(component: EstimateComponent) {
   expect(needy.reason).toBe(ViewTableRowsChangedReason.conditions);
 
   view.conditions.clear();
-  const wt = new WbsType(component.estimate, '1', "EstWbs", "EstWbs");
+  const wt = new WbsType(component.estimate, '1', 'EstWbs', 'EstWbs');
   view.sorts = [new ViewSortInfo(EstimateItem.typeId, `wbsItemsByCode.${wt.code}.code`, wt.name, DataType.String)];
   needy = component.gridNeedsRefreshForWbsChange([wt], ChangeType.Update);
   expect(needy.needsRefresh).toBe(true);
   expect(needy.reason).toBe(ViewTableRowsChangedReason.sorts);
 
-  view.conditions = [new ViewConditionInfo(EstimateItem.typeId, `wbsItemsByCode.${wt.code}.code`, wt.name, DataType.String)];
+  view.conditions = [
+    new ViewConditionInfo(EstimateItem.typeId, `wbsItemsByCode.${wt.code}.code`, wt.name, DataType.String),
+  ];
   needy = component.gridNeedsRefreshForWbsChange([wt], ChangeType.Update);
   expect(needy.needsRefresh).toBe(true);
   expect(needy.reason).toBe(ViewTableRowsChangedReason.conditions);
 }
 
 function wbsItemAddedUpdatedDeletedTest(component: EstimateComponent) {
-  const wbsHierarchy = new WbsHierarchy(component.estimate, "hierId1", "EstWbsHier");
-  const wbsType = new WbsType(component.estimate, '1', "EstWbs", "EstWbs");
+  const wbsHierarchy = new WbsHierarchy(component.estimate, 'hierId1', 'EstWbsHier');
+  const wbsType = new WbsType(component.estimate, '1', 'EstWbs', 'EstWbs');
   wbsType.wbsHierarchy = wbsHierarchy;
   wbsHierarchy.wbsTypes.push(wbsType);
   component.estimate.wbsHierarchies.add(wbsHierarchy);
@@ -104,7 +118,9 @@ function wbsItemAddedUpdatedDeletedTest(component: EstimateComponent) {
   const wbsFieldPrefix = EstimateItem.composeWbsItemFieldName(wbsType);
 
   // Conditions branch: view condition matches the wbs type field
-  view.conditions = [new ViewConditionInfo(EstimateItem.typeId, `${wbsFieldPrefix}.code`, wbsType.name, DataType.String)];
+  view.conditions = [
+    new ViewConditionInfo(EstimateItem.typeId, `${wbsFieldPrefix}.code`, wbsType.name, DataType.String),
+  ];
   view.sorts = [];
   component.refreshOnWbsItemAddedUpdatedDeleted(wbsType.id, undefined, ChangeType.Delete);
   expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.conditions);

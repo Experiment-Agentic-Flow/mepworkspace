@@ -1,10 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  ProviderScope,
-  TranslocoService,
-  TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
-} from '@jsverse/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
@@ -24,8 +19,8 @@ describe('ColumnFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -112,7 +107,9 @@ describe('ColumnFactory', () => {
       it(`should show translated source text`, () => {
         const transloco = TestBed.inject(TranslocoService);
         jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
-        jest.spyOn(transloco, 'translate').mockImplementation((key) => key === `${featureScopeName}.source.${source}` ? source : null);
+        jest
+          .spyOn(transloco, 'translate')
+          .mockImplementation((key) => (key === `${featureScopeName}.source.${source}` ? source : null));
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];

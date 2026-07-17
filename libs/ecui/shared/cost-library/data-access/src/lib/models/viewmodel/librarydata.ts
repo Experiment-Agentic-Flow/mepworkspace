@@ -1,13 +1,17 @@
-import { CostCenter as CostCenterVM} from './costcenter';
+import { CostCenter as CostCenterVM } from './costcenter';
 import { Item as ItemVM } from './item';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { LibraryDataDto } from '../dto/costlibraries/librarydata';
-import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
+import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { RepositoryById } from '@hcworkspace/ecui/utils-common';
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { ItemDto } from '../dto/costlibraries/item';
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import {
+  LabEqCrewDto,
+  LabEqDbDto,
+  LabEqRateTableDto,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 export class LibraryData {
@@ -107,38 +111,37 @@ export class LibraryData {
     */
     vm.costCenters = [];
     if (dto.costCenters.length > 0) {
-      dto.costCenters.forEach(cc => {
+      dto.costCenters.forEach((cc) => {
         vm.costCenters.push(CostCenterVM.fromDto(cc));
       });
     }
     vm.resetCostCenterOrders();
 
     const workBreakdownTypeIds = dto.workBreakdownTypeIds ?? [];
-    vm.allSelectableWbsHierarchies = allSystemWbsHierarchies.filter(wh => ! wh.isJobCostCategory);
-    vm.wbsHierarchies = allSystemWbsHierarchies.filter(wh => workBreakdownTypeIds.includes(wh.id));
-    vm.jobCostCategoryWbsHierarchies = vm.wbsHierarchies.filter(wh => wh.isJobCostCategory);
-    vm.wbsHierarchies = vm.wbsHierarchies.filter(wh => ! wh.isJobCostCategory);
+    vm.allSelectableWbsHierarchies = allSystemWbsHierarchies.filter((wh) => !wh.isJobCostCategory);
+    vm.wbsHierarchies = allSystemWbsHierarchies.filter((wh) => workBreakdownTypeIds.includes(wh.id));
+    vm.jobCostCategoryWbsHierarchies = vm.wbsHierarchies.filter((wh) => wh.isJobCostCategory);
+    vm.wbsHierarchies = vm.wbsHierarchies.filter((wh) => !wh.isJobCostCategory);
 
     const wbsRepository = new RepositoryById<WbsItem>();
     const wbsTypeRepository = new RepositoryById<WbsType>();
 
-    vm.wbsHierarchies.forEach(wh => {
-      wh.wbsTypes.forEach(wt => {
+    vm.wbsHierarchies.forEach((wh) => {
+      wh.wbsTypes.forEach((wt) => {
         wbsTypeRepository.add(wt);
-        wt.wbsItems.forEach(wi => {
+        wt.wbsItems.forEach((wi) => {
           wbsRepository.add(wi);
         });
       });
     });
 
-
     vm.items = [];
-    if ( ! itemDtos && dto.items) {
+    if (!itemDtos && dto.items) {
       itemDtos = dto.items;
     }
 
     if (itemDtos) {
-      itemDtos.forEach(itemdto => {
+      itemDtos.forEach((itemdto) => {
         const item = ItemVM.fromDto(itemdto, wbsTypeRepository, wbsRepository, systemCostTypes, vm.costCenters);
         //item.library = vm;
         vm.items.push(item);
@@ -154,19 +157,18 @@ export class LibraryData {
     vm.labEqEquipmentRateTables = labEqEquipmentRateTables ?? [];
 
     // TODO: remove this temp code when we have displayNameConversionUnit established
-    vm.systemCostTypes.forEach(ct => {
-      if (ct.costCategory === "labor" || ct.costCategory === "equipment" || ct.costCategory === "subcontractor") {
-        ct.displayNameConversionUnit = "Productivity Unit";
+    vm.systemCostTypes.forEach((ct) => {
+      if (ct.costCategory === 'labor' || ct.costCategory === 'equipment' || ct.costCategory === 'subcontractor') {
+        ct.displayNameConversionUnit = 'Productivity Unit';
       }
-    })
+    });
 
-    vm.wbsTypes = wbsTypeRepository.getAll().sort(wt => wt.order);
-    vm.jobCostCategoryWbsTypes = vm.wbsTypes.filter(wt => wt.isJobCostCategory);
-    vm.wbsTypes = vm.wbsTypes.filter(wt => ! wt.isJobCostCategory);
+    vm.wbsTypes = wbsTypeRepository.getAll().sort((wt) => wt.order);
+    vm.jobCostCategoryWbsTypes = vm.wbsTypes.filter((wt) => wt.isJobCostCategory);
+    vm.wbsTypes = vm.wbsTypes.filter((wt) => !wt.isJobCostCategory);
 
     return vm;
   }
-
 
   addCostCenter(center: CostCenterVM) {
     this.costCenters.push(center);
@@ -195,21 +197,21 @@ export class LibraryData {
     if (this.wbsHierarchies) {
       duplicate = this.wbsHierarchies.slice();
       duplicate.push(wbsHierarchy);
-      this.wbsHierarchies = duplicate.sort(wh => wh.order);
+      this.wbsHierarchies = duplicate.sort((wh) => wh.order);
     }
 
     if (this.allSelectableWbsHierarchies) {
       duplicate = this.allSelectableWbsHierarchies.slice();
       duplicate.push(wbsHierarchy);
-      this.allSelectableWbsHierarchies = duplicate.sort(wh => wh.order);
+      this.allSelectableWbsHierarchies = duplicate.sort((wh) => wh.order);
     }
     if (this.wbsTypes) {
       const duplicateWbsTypes = this.wbsTypes.slice();
-      wbsHierarchy.wbsTypes.forEach(wt => {
+      wbsHierarchy.wbsTypes.forEach((wt) => {
         duplicateWbsTypes.push(wt);
       });
 
-      this.wbsTypes = duplicateWbsTypes.sort(wt => wt.order);
+      this.wbsTypes = duplicateWbsTypes.sort((wt) => wt.order);
     }
   }
 
@@ -217,13 +219,13 @@ export class LibraryData {
   updateItemCostTypes() {
     this.itemCostTypes = [];
 
-    this.items?.forEach(item => {
+    this.items?.forEach((item) => {
       if (item.costItemsByCode) {
         for (const key in item.costItemsByCode) {
           if (key) {
             const ctCode = CostCenterVM.removeCostCenterFromCostKey(key);
-            if (!this.itemCostTypes.some(ict => ict.code === ctCode)) {
-              const ct = this.systemCostTypes.find(sct => sct.code === ctCode);
+            if (!this.itemCostTypes.some((ict) => ict.code === ctCode)) {
+              const ct = this.systemCostTypes.find((sct) => sct.code === ctCode);
               if (ct) {
                 this.itemCostTypes.push(ct);
               }
@@ -235,10 +237,10 @@ export class LibraryData {
   }
 
   itemUsesCostTypeById(id: string): boolean {
-    return this.itemCostTypes.some(ict => ict.id === id);
+    return this.itemCostTypes.some((ict) => ict.id === id);
   }
 
   itemUsesCostTypeByCode(code: string): boolean {
-    return this.itemCostTypes.some(ict => ict.code === code);
+    return this.itemCostTypes.some((ict) => ict.code === code);
   }
 }

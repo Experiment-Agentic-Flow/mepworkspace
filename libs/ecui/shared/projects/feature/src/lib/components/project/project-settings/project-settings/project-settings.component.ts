@@ -7,9 +7,25 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { WizardHelper } from '../../../create-project/WizardHelper';
 import {
-  ProjectDto, ProjectArchitectDto, ProjectClientDto, ProjectsFacade, ProjectArchitectService, ProjectClientService, ProjectService, ProjectTypeDto
+  ProjectDto,
+  ProjectArchitectDto,
+  ProjectClientDto,
+  ProjectsFacade,
+  ProjectArchitectService,
+  ProjectClientService,
+  ProjectService,
+  ProjectTypeDto,
 } from '@hcworkspace/ecui/shared/projects/data-access';
-import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, NameSearchProvider, SuggestionSelection, NameSearchType, KeyboardEventKey, TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  TextInputLogic,
+  TextInputLogicMode,
+  UnitSearchProvider,
+  NameSearchProvider,
+  SuggestionSelection,
+  NameSearchType,
+  KeyboardEventKey,
+  TextInputComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { DateTimeFormats, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 import { FileHelper } from '@hcworkspace/ecui/utils-common';
@@ -18,7 +34,7 @@ import { FileHelper } from '@hcworkspace/ecui/utils-common';
   selector: 'twineworkspace-project-settings',
   templateUrl: './project-settings.component.html',
   styleUrls: ['./project-settings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ProjectSettingsComponent {
   @ViewChild('projectNameInput') projectNameInput: TextInputComponent;
@@ -75,7 +91,7 @@ export class ProjectSettingsComponent {
   specialCharacterErrorArgs = '/^{}\\"<>|';
   isDroppedDownChanging = false;
   incrementBy = 12;
-  durationMaxValue = 120
+  durationMaxValue = 120;
   incrementalMaxValue = this.durationMaxValue + this.incrementBy;
 
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -86,7 +102,7 @@ export class ProjectSettingsComponent {
     architect: 'architect',
     clientName: 'clientName',
     clientAddress: 'clientAddress',
-    units: 'units'
+    units: 'units',
   };
 
   loadProjectSettingsData(value: ProjectDto, id: string, connectRole: string = 'USER') {
@@ -106,7 +122,6 @@ export class ProjectSettingsComponent {
     this.clientNameLogic.errorCode = '';
     this.clientAddressLogic.errorCode = '';
 
-
     if (this.project) {
       if (this.project.size) {
         this.sizeLogic.setInitialValue(this.project.size);
@@ -124,7 +139,7 @@ export class ProjectSettingsComponent {
       }
 
       if (this.project.projectArchitectId) {
-        const architect = this.architectData.find(arch => arch.id === this.project.projectArchitectId);
+        const architect = this.architectData.find((arch) => arch.id === this.project.projectArchitectId);
         if (architect) {
           this.architectLogic.value = architect.name;
           this.selectedArchitectId = architect.id;
@@ -132,7 +147,7 @@ export class ProjectSettingsComponent {
       }
 
       if (this.project.projectClientId) {
-        const client = this.clientData.find(client => client.id === this.project.projectClientId);
+        const client = this.clientData.find((client) => client.id === this.project.projectClientId);
         if (client) {
           this.clientNameLogic.value = client.name;
           this.selectedClientName = client.id;
@@ -147,7 +162,7 @@ export class ProjectSettingsComponent {
 
       this.getThumbnailUrl(this.project.id);
       if (this.project.projectTypeId !== null && this.projectTypes) {
-        this.projectType = this.projectTypes.find(pt => pt.id === this.project.projectTypeId)?.name;
+        this.projectType = this.projectTypes.find((pt) => pt.id === this.project.projectTypeId)?.name;
       }
     }
   }
@@ -168,12 +183,16 @@ export class ProjectSettingsComponent {
     this.clientAddressLogic.showError = false;
 
     this.unitLogic.showError = false;
-    this.durationLogic.value = "12";
+    this.durationLogic.value = '12';
     this.durationLogic.numberMinimumValue = 1;
     this.durationLogic.numberMaximumValue = this.durationMaxValue;
 
     this.projectName.validatorKey = () => WizardHelper.validateProjectNameKey(this.projectName);
-    this.projectName.validatorBlur = () => WizardHelper.validateProjectNameBlur(this.projectName, this.projects.map(p => p.name));
+    this.projectName.validatorBlur = () =>
+      WizardHelper.validateProjectNameBlur(
+        this.projectName,
+        this.projects.map((p) => p.name)
+      );
     //this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
 
     this.architectLogic.validatorKey = () => this.validateArchitectKey();
@@ -198,15 +217,15 @@ export class ProjectSettingsComponent {
 
     // this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
-    this.unitLogic.setInitialValue("");
-    this.unitRepository.getUnits().subscribe(units => {
+    this.unitLogic.setInitialValue('');
+    this.unitRepository.getUnits().subscribe((units) => {
       this.unitSearchProvider.setItems(units);
       this.unitSearchProvider.reloadSuggestions();
     });
 
     this.loadArchitectAndClient();
 
-    this.projectsFacade.projectUpdated$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(updatedProject => {
+    this.projectsFacade.projectUpdated$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((updatedProject) => {
       if (updatedProject) {
         this.project = updatedProject;
         this.project.thumbnailUrl = this.thumbnailUrl;
@@ -217,14 +236,14 @@ export class ProjectSettingsComponent {
 
     // TODO: Use Repository???
     // Get them if not done so
-    this.projectsFacade.allProjects$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(projects => {
+    this.projectsFacade.allProjects$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((projects) => {
       if (projects) {
         this.projects = projects;
       }
     });
     this.projectsFacade.loadAll();
 
-    this.projectsFacade.allProjectTypes$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(types => {
+    this.projectsFacade.allProjectTypes$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((types) => {
       this.projectTypes = types;
     });
     this.projectsFacade.loadAllProjectTypes();
@@ -244,7 +263,7 @@ export class ProjectSettingsComponent {
   }
 
   onFocusProjectNameInput() {
-    const element = document.getElementById("projectName");
+    const element = document.getElementById('projectName');
     if (element) {
       element.focus();
     }
@@ -258,7 +277,11 @@ export class ProjectSettingsComponent {
 
   beginEdit() {
     setTimeout(() => {
-      if (this.projectNameInput != undefined && this.projectNameInput.input && this.projectNameInput.input.nativeElement) {
+      if (
+        this.projectNameInput != undefined &&
+        this.projectNameInput.input &&
+        this.projectNameInput.input.nativeElement
+      ) {
         if (this.projectNameInput.input.nativeElement.setSelectionRange) {
           const len = this.projectNameInput.input.nativeElement.value.length;
           this.projectNameInput.input.nativeElement.setSelectionRange(len, len);
@@ -283,7 +306,7 @@ export class ProjectSettingsComponent {
         this.architectSearchProvider.setItems(this.architectData);
         this.architectSearchProvider.reloadSuggestions();
       },
-      error => console.log('Error getting architects', error)
+      (error) => console.log('Error getting architects', error)
     );
 
     // Load clients
@@ -293,14 +316,19 @@ export class ProjectSettingsComponent {
         this.clientSearchProvider.setItems(this.clientData);
         this.clientSearchProvider.reloadSuggestions();
       },
-      error => console.log('Error getting customer clients', error)
+      (error) => console.log('Error getting customer clients', error)
     );
   }
 
   saveSettings() {
     const patch = new JsonPatch();
 
-    if (!this.projectName.hasError && this.projectName.value && this.oldValue && this.projectName.value !== this.oldValue.name) {
+    if (
+      !this.projectName.hasError &&
+      this.projectName.value &&
+      this.oldValue &&
+      this.projectName.value !== this.oldValue.name
+    ) {
       patch.replace('/name', this.projectName.value.trim());
       this.projectNameChanged.emit(this.projectName.value.trim());
     }
@@ -315,7 +343,8 @@ export class ProjectSettingsComponent {
 
     if (
       this.architectLogic.hasValue &&
-      !this.architectLogic.hasError && this.oldValue &&
+      !this.architectLogic.hasError &&
+      this.oldValue &&
       this.selectedArchitectId !== this.oldValue.projectArchitectId
     ) {
       patch.replace('/projectArchitectId', this.selectedArchitectId);
@@ -327,7 +356,11 @@ export class ProjectSettingsComponent {
       patch.replace('/startDate', this.selectedDate.toDateString());
     }
 
-    if (this.durationLogic.hasValue && !this.durationLogic.hasError && (this.durationLogic.integerValue <= this.durationMaxValue) ) {
+    if (
+      this.durationLogic.hasValue &&
+      !this.durationLogic.hasError &&
+      this.durationLogic.integerValue <= this.durationMaxValue
+    ) {
       if (this.oldValue && this.oldValue.duration && this.durationLogic.integerValue !== this.oldValue.duration) {
         patch.replace('/duration', this.durationLogic.value);
       } else if (this.oldValue && !this.oldValue.duration) {
@@ -340,7 +373,8 @@ export class ProjectSettingsComponent {
 
     if (
       this.clientNameLogic.hasValue &&
-      !this.clientNameLogic.hasError && this.oldValue &&
+      !this.clientNameLogic.hasError &&
+      this.oldValue &&
       this.oldValue.projectClientId !== this.selectedClientName &&
       this.selectedClientName
     ) {
@@ -410,7 +444,7 @@ export class ProjectSettingsComponent {
     }
   }
 
-  onSuggestionSelected(selected: SuggestionSelection ) {
+  onSuggestionSelected(selected: SuggestionSelection) {
     // const element = document.getElementById('project-units-comboInput');
     // if(element)
     //   element.focus();
@@ -478,7 +512,7 @@ export class ProjectSettingsComponent {
             this.saveSettings();
           }
         },
-        error => console.log(`Error adding architect: ${name}`, error)
+        (error) => console.log(`Error adding architect: ${name}`, error)
       );
       setTimeout(() => this.projectSettingsSaved.emit(false), 250);
     } else if (create === WizardHelper.Update) {
@@ -489,12 +523,10 @@ export class ProjectSettingsComponent {
       }
 
       if (patch.items.length > 0) {
-        this.architectClient
-          .update(Object.throwIfUndefined(this.architect.id), patch)
-          .subscribe(
-            () => this.architectSearchProvider.reloadSuggestions(),
-            error => console.log(`Error updating name for architect: ${this.architect.id}`, error)
-          );
+        this.architectClient.update(Object.throwIfUndefined(this.architect.id), patch).subscribe(
+          () => this.architectSearchProvider.reloadSuggestions(),
+          (error) => console.log(`Error updating name for architect: ${this.architect.id}`, error)
+        );
       }
     }
     // this.projectSettingsSaved.emit(false);
@@ -527,7 +559,7 @@ export class ProjectSettingsComponent {
             this.saveSettings();
           }
         },
-        error => console.log(`Error adding customer's client: ${name}`, error)
+        (error) => console.log(`Error adding customer's client: ${name}`, error)
       );
       setTimeout(() => this.projectSettingsSaved.emit(false), 250);
     } else if (create === WizardHelper.Update) {
@@ -538,12 +570,10 @@ export class ProjectSettingsComponent {
 
       if (patch.items.length > 0) {
         // Update name of existing architect
-        this.clientClient
-          .update(Object.throwIfUndefined(this.client.id), patch)
-          .subscribe(
-            () => this.clientSearchProvider.reloadSuggestions(),
-            error => console.log(`Error updating name for customer's client: ${this.client.id}`, error)
-          );
+        this.clientClient.update(Object.throwIfUndefined(this.client.id), patch).subscribe(
+          () => this.clientSearchProvider.reloadSuggestions(),
+          (error) => console.log(`Error updating name for customer's client: ${this.client.id}`, error)
+        );
       }
     }
     // this.projectSettingsSaved.emit(false);
@@ -564,7 +594,7 @@ export class ProjectSettingsComponent {
             this.saveSettings();
           }
         },
-        error => console.log(`Error updating address for client '${this.client.name}'`, error)
+        (error) => console.log(`Error updating address for client '${this.client.name}'`, error)
       );
       setTimeout(() => this.projectSettingsSaved.emit(false), 250);
     }
@@ -588,7 +618,6 @@ export class ProjectSettingsComponent {
       this.saveSettings();
     }
   }
-
 
   /*validateNameKey(): boolean {
     if (this.projectName.value.length > ProjectDto.constraints.name.maxLength) {
@@ -663,7 +692,11 @@ export class ProjectSettingsComponent {
   }
 
   validateArchitectBlur(): boolean {
-    return WizardHelper.validateLength(this.architectLogic, ProjectArchitectDto.constraints.name.minLength, ProjectArchitectDto.constraints.name.maxLength);
+    return WizardHelper.validateLength(
+      this.architectLogic,
+      ProjectArchitectDto.constraints.name.minLength,
+      ProjectArchitectDto.constraints.name.maxLength
+    );
   }
 
   public getInnerTextById(id: string): string {
@@ -691,7 +724,11 @@ export class ProjectSettingsComponent {
   }
 
   validateClientNameBlur(): boolean {
-    return WizardHelper.validateLength(this.clientNameLogic, ProjectClientDto.constraints.name.minLength, ProjectClientDto.constraints.name.maxLength);
+    return WizardHelper.validateLength(
+      this.clientNameLogic,
+      ProjectClientDto.constraints.name.minLength,
+      ProjectClientDto.constraints.name.maxLength
+    );
   }
 
   validateClientAddressKey(): boolean {
@@ -716,19 +753,17 @@ export class ProjectSettingsComponent {
   private projectType: string;
   private thumbnailUrl: SafeUrl;
   get hasThumbnail(): boolean {
-    return this.thumbnailUrl !== undefined
+    return this.thumbnailUrl !== undefined;
   }
 
   private getThumbnailUrl(id: string) {
-    this.projectService.getThumbnail(id).subscribe(
-      blob => {
-        if (blob) {
-          var ou = URL.createObjectURL(blob);
-          var su = this.sanitizer.bypassSecurityTrustUrl(ou);
-          this.thumbnailUrl = this.project.thumbnailUrl = su;
-        }
+    this.projectService.getThumbnail(id).subscribe((blob) => {
+      if (blob) {
+        var ou = URL.createObjectURL(blob);
+        var su = this.sanitizer.bypassSecurityTrustUrl(ou);
+        this.thumbnailUrl = this.project.thumbnailUrl = su;
       }
-    );
+    });
   }
 
   // any for UT
@@ -745,11 +780,11 @@ export class ProjectSettingsComponent {
             this.getThumbnailUrl(this.project.id);
             this.projectSettingsSaved.emit(false);
           },
-          error => {
-            console.log("Error uploading thumbnail", error)
+          (error) => {
+            console.log('Error uploading thumbnail', error);
             this.projectSettingsSaved.emit(false);
           }
-        )
+        );
       }
     }
   }

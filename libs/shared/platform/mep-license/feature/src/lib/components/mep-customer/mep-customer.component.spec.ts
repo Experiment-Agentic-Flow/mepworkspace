@@ -25,7 +25,7 @@ describe('MepCustomerComponent', () => {
       accountName: undefined,
       ebsAccountNumber: '',
       sku: `sku-product-${id}`,
-    } as Customer);
+    }) as Customer;
 
   const licenseFacade = {
     sameCustomerSelection() {},
@@ -38,10 +38,7 @@ describe('MepCustomerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        MepCustomerComponent,
-        MockDirective(SpinnerDirective)
-      ],
+      declarations: [MepCustomerComponent, MockDirective(SpinnerDirective)],
       imports: [
         DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
@@ -49,7 +46,7 @@ describe('MepCustomerComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         CommonModule,
         FormsModule,
@@ -59,10 +56,9 @@ describe('MepCustomerComponent', () => {
         SharedLegacyUtilsCommonModule,
       ],
       providers: [
-
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -207,8 +203,22 @@ describe('MepCustomerComponent', () => {
   it('should display the correct content in ng-option', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.allCustomer$ = of([
-        { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
-        { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
+      {
+        accountId: '1',
+        accountName: 'Customer A',
+        productName: 'Product X',
+        sku: 'SKU12345',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-1',
+      },
+      {
+        accountId: '2',
+        accountName: 'Customer B',
+        productName: 'Product Y',
+        sku: 'SKU67890',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-2',
+      },
     ]);
 
     fixture = TestBed.createComponent(MepCustomerComponent);
@@ -230,9 +240,30 @@ describe('MepCustomerComponent', () => {
   it('should display the SKU content in ng-option if productName is not fill', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.allCustomer$ = of([
-      { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
-      { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
-      { accountId: '3', accountName: 'Customer C', productName: '', sku: 'SKU10111', expiration: new Date().toISOString(), uuid: 'uuid-3' },
+      {
+        accountId: '1',
+        accountName: 'Customer A',
+        productName: 'Product X',
+        sku: 'SKU12345',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-1',
+      },
+      {
+        accountId: '2',
+        accountName: 'Customer B',
+        productName: 'Product Y',
+        sku: 'SKU67890',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-2',
+      },
+      {
+        accountId: '3',
+        accountName: 'Customer C',
+        productName: '',
+        sku: 'SKU10111',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-3',
+      },
     ]);
 
     fixture = TestBed.createComponent(MepCustomerComponent);
@@ -257,11 +288,32 @@ describe('MepCustomerComponent', () => {
     component = fixture.componentInstance;
     debugElement = fixture.debugElement;
     component.customers$ = of([
-        { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
-        { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
+      {
+        accountId: '1',
+        accountName: 'Customer A',
+        productName: 'Product X',
+        sku: 'SKU12345',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-1',
+      },
+      {
+        accountId: '2',
+        accountName: 'Customer B',
+        productName: 'Product Y',
+        sku: 'SKU67890',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-2',
+      },
     ]);
 
-    component.selectedCustomer = { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' };
+    component.selectedCustomer = {
+      accountId: '1',
+      accountName: 'Customer A',
+      productName: 'Product X',
+      sku: 'SKU12345',
+      expiration: new Date().toISOString(),
+      uuid: 'uuid-1',
+    };
     fixture.detectChanges();
 
     const skuElement = debugElement.query(By.css('#customerSku'));
@@ -269,22 +321,36 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should display the correct title', () => {
-      fixture = TestBed.createComponent(MepCustomerComponent);
-      component = fixture.componentInstance;
-      debugElement = fixture.debugElement;
-      component.customers$ = of([
-          { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
-          { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
-      ]);
-      const translocoService = TestBed.inject(TranslocoService);
-      jest
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    debugElement = fixture.debugElement;
+    component.customers$ = of([
+      {
+        accountId: '1',
+        accountName: 'Customer A',
+        productName: 'Product X',
+        sku: 'SKU12345',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-1',
+      },
+      {
+        accountId: '2',
+        accountName: 'Customer B',
+        productName: 'Product Y',
+        sku: 'SKU67890',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-2',
+      },
+    ]);
+    const translocoService = TestBed.inject(TranslocoService);
+    jest
       .spyOn(translocoService, 'translate')
       .mockImplementation(() => 'chooseYourCompany')
       .mockReturnValue('Choose Your Company');
-      fixture.detectChanges();
+    fixture.detectChanges();
 
-      const titleElement = debugElement.query(By.css('#company-title'));
-      expect((titleElement.nativeElement as HTMLElement).textContent).toBe('Choose Your Company');
+    const titleElement = debugElement.query(By.css('#company-title'));
+    expect((titleElement.nativeElement as HTMLElement).textContent).toBe('Choose Your Company');
   });
 
   it('should call onCompanySelectionFormSubmit on form submit', () => {
@@ -292,8 +358,22 @@ describe('MepCustomerComponent', () => {
     component = fixture.componentInstance;
     debugElement = fixture.debugElement;
     component.customers$ = of([
-        { accountId: '1', accountName: 'Customer A', productName: 'Product X', sku: 'SKU12345', expiration: new Date().toISOString(), uuid: 'uuid-1' },
-        { accountId: '2', accountName: 'Customer B', productName: 'Product Y', sku: 'SKU67890', expiration: new Date().toISOString(), uuid: 'uuid-2' },
+      {
+        accountId: '1',
+        accountName: 'Customer A',
+        productName: 'Product X',
+        sku: 'SKU12345',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-1',
+      },
+      {
+        accountId: '2',
+        accountName: 'Customer B',
+        productName: 'Product Y',
+        sku: 'SKU67890',
+        expiration: new Date().toISOString(),
+        uuid: 'uuid-2',
+      },
     ]);
     jest.spyOn(component, 'onCompanySelectionFormSubmit');
     fixture.detectChanges();

@@ -16,7 +16,11 @@ import { filter } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
-import { ModelClassificationService, NewModelScanService, NEW_MODEL_SCAN_DURATION_MS } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  ModelClassificationService,
+  NewModelScanService,
+  NEW_MODEL_SCAN_DURATION_MS,
+} from '@hcworkspace/fabui-design/shared/data-access';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import {
   ModusWcButtonComponent,
@@ -70,7 +74,7 @@ export class ModelsTabComponent {
     // stopPropagation() on a later click phase, and on the Escape key for a11y.
     merge(
       fromEvent<PointerEvent>(this.document, 'pointerdown', { capture: true }),
-      fromEvent<KeyboardEvent>(this.document, 'keydown').pipe(filter((ev) => ev.key === 'Escape')),
+      fromEvent<KeyboardEvent>(this.document, 'keydown').pipe(filter((ev) => ev.key === 'Escape'))
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((ev) => {
@@ -97,7 +101,7 @@ export class ModelsTabComponent {
           this.noNewModelsFound.emit();
         }
       },
-      { allowSignalWrites: true },
+      { allowSignalWrites: true }
     );
   }
 
@@ -164,16 +168,16 @@ export class ModelsTabComponent {
     return files.filter((file) => (file.nm || '').toLowerCase().includes(search));
   });
   readonly corsaOutdatedFiles = computed(() =>
-    this.filteredCorsaFiles().filter((file) => this.outdatedModelIds().has(file.id)),
+    this.filteredCorsaFiles().filter((file) => this.outdatedModelIds().has(file.id))
   );
   readonly otherOutdatedFiles = computed(() =>
-    this.filteredOtherFiles().filter((file) => this.outdatedModelIds().has(file.id)),
+    this.filteredOtherFiles().filter((file) => this.outdatedModelIds().has(file.id))
   );
   readonly regularCorsaFiles = computed(() =>
-    this.filteredCorsaFiles().filter((file) => !this.outdatedModelIds().has(file.id)),
+    this.filteredCorsaFiles().filter((file) => !this.outdatedModelIds().has(file.id))
   );
   readonly regularOtherFiles = computed(() =>
-    this.filteredOtherFiles().filter((file) => !this.outdatedModelIds().has(file.id)),
+    this.filteredOtherFiles().filter((file) => !this.outdatedModelIds().has(file.id))
   );
 
   readonly newModelScanState = computed(() => this.newModelScan.getState(this.projectId())());
@@ -278,7 +282,9 @@ export class ModelsTabComponent {
   }
 
   isReference(file: FSObject): boolean {
-    return this.modelClassification.getEffectiveClassification(this.projectId(), file.id, file.nm || '') === 'reference';
+    return (
+      this.modelClassification.getEffectiveClassification(this.projectId(), file.id, file.nm || '') === 'reference'
+    );
   }
 
   badgeLabel(file: FSObject): 'FAB' | 'REF' | null {

@@ -1,70 +1,68 @@
-
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { Dimension, Gauge, Material, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('Hvac standards Selectors', () => {
   describe('getSelectedShopId', () => {
-    test.each(['DummyShopId1', 'DummyShopId2'])
-      ('should return the selected shop id', (expectedResult) => {
-        const storeState = {
-          'hvac-standards': {
-            selectedShopId: expectedResult
-          }
-        };
-        const result: string = hvacStandardsQuery.getSelectedShopId(storeState);
-        expect(result).toEqual(expectedResult);
-      });
+    test.each(['DummyShopId1', 'DummyShopId2'])('should return the selected shop id', (expectedResult) => {
+      const storeState = {
+        'hvac-standards': {
+          selectedShopId: expectedResult,
+        },
+      };
+      const result: string = hvacStandardsQuery.getSelectedShopId(storeState);
+      expect(result).toEqual(expectedResult);
+    });
   });
 
   describe('getSelectedMaterialId', () => {
-    test.each(['', 'MaterialId2'])
-      ('should return the selected material id', (expectedResult) => {
-        const storeState = {
-          'hvac-standards': {
-            selectedMaterialId: expectedResult
-          }
-        };
-        const result: string = hvacStandardsQuery.getSelectedMaterialId(storeState);
-        expect(result).toEqual(expectedResult);
-      });
+    test.each(['', 'MaterialId2'])('should return the selected material id', (expectedResult) => {
+      const storeState = {
+        'hvac-standards': {
+          selectedMaterialId: expectedResult,
+        },
+      };
+      const result: string = hvacStandardsQuery.getSelectedMaterialId(storeState);
+      expect(result).toEqual(expectedResult);
+    });
   });
 
   describe('getSelectedPressureClassId', () => {
-    test.each(['PressureClassId1', 'PressureClassId2'])
-      ('should return the selected pressure class id', (expectedResult) => {
+    test.each(['PressureClassId1', 'PressureClassId2'])(
+      'should return the selected pressure class id',
+      (expectedResult) => {
         const storeState = {
           'hvac-standards': {
-            selectedPressureClassId: expectedResult
-          }
+            selectedPressureClassId: expectedResult,
+          },
         };
         const result: string = hvacStandardsQuery.getSelectedPressureClassId(storeState);
         expect(result).toEqual(expectedResult);
-      });
+      }
+    );
   });
 
   describe('getSelectedStandardId', () => {
-    test.each(['StandardId1', 'StandardId2'])
-      ('should return the selected standard id', (expectedResult) => {
-        const storeState = {
-          'hvac-standards': {
-            selectedStandardId: expectedResult
-          }
-        };
-        const result: string = hvacStandardsQuery.getSelectedStandardId(storeState);
-        expect(result).toEqual(expectedResult);
-      });
+    test.each(['StandardId1', 'StandardId2'])('should return the selected standard id', (expectedResult) => {
+      const storeState = {
+        'hvac-standards': {
+          selectedStandardId: expectedResult,
+        },
+      };
+      const result: string = hvacStandardsQuery.getSelectedStandardId(storeState);
+      expect(result).toEqual(expectedResult);
+    });
   });
 
   describe('getGauges', () => {
     it('should return the gauges', () => {
       const gauges: Gauge[] = [
-        { 'id': 'gauge1Id', 'label': 16, 'cost': 1.00, 'weight': 1.00, },
-        { 'id': 'gauge2Id', 'label': 18, 'cost': 2.00, 'weight': 2.00, },
+        { id: 'gauge1Id', label: 16, cost: 1.0, weight: 1.0 },
+        { id: 'gauge2Id', label: 18, cost: 2.0, weight: 2.0 },
       ];
       const storeState = {
         'hvac-standards': {
-          gauges: gauges
-        }
+          gauges: gauges,
+        },
       };
       const result = hvacStandardsQuery.getGauges(storeState);
       expect(result).toEqual(gauges);
@@ -79,8 +77,8 @@ describe('Hvac standards Selectors', () => {
       ];
       const storeState = {
         'hvac-standards': {
-          materials: materials
-        }
+          materials: materials,
+        },
       };
       const result = hvacStandardsQuery.getMaterials(storeState);
       expect(result).toEqual(materials);
@@ -95,8 +93,8 @@ describe('Hvac standards Selectors', () => {
       ];
       const storeState = {
         'hvac-standards': {
-          dimensions: dimensions
-        }
+          dimensions: dimensions,
+        },
       };
       const result = hvacStandardsQuery.getDimensions(storeState);
       expect(result).toEqual(dimensions);
@@ -108,8 +106,8 @@ describe('Hvac standards Selectors', () => {
       const isSpinnerVisible = true;
       const storeState = {
         'hvac-standards': {
-          isSpinnerVisible: isSpinnerVisible
-        }
+          isSpinnerVisible: isSpinnerVisible,
+        },
       };
       const result = hvacStandardsQuery.getIsSpinnerVisible(storeState);
       expect(result).toEqual(isSpinnerVisible);
@@ -119,13 +117,21 @@ describe('Hvac standards Selectors', () => {
   describe('getStandards', () => {
     it('should return the standards', () => {
       const standards: UiStandard[] = [
-        { id: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', id: 'pressureClassId1' }] },
-        { id: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', id: 'pressureClassId2' }] },
+        {
+          id: 'standardId1',
+          name: 'Standard 1',
+          pressureClasses: [{ name: 'pressureClass 1', id: 'pressureClassId1' }],
+        },
+        {
+          id: 'standardId2',
+          name: 'Standard 2',
+          pressureClasses: [{ name: 'pressureClass 2', id: 'pressureClassId2' }],
+        },
       ];
       const storeState = {
         'hvac-standards': {
-          standards: standards
-        }
+          standards: standards,
+        },
       };
       const result = hvacStandardsQuery.getStandards(storeState);
       expect(result).toEqual(standards);
@@ -137,8 +143,8 @@ describe('Hvac standards Selectors', () => {
       const selectedProjectId = 'selectedProjectId';
       const storeState = {
         'hvac-standards': {
-          selectedProjectId: selectedProjectId
-        }
+          selectedProjectId: selectedProjectId,
+        },
       };
       const result = hvacStandardsQuery.getSelectedProjectId(storeState);
       expect(result).toEqual(selectedProjectId);

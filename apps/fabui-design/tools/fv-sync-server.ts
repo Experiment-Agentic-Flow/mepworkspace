@@ -63,7 +63,10 @@ function rewriteVisibleFlagsConstant(source: string, constantName: string, lines
   const replacement = [`const ${constantName} = new Set<FeatureFlagKey>([`, ...lines, ']);'].join('\n');
   const escapedName = escapeRegExp(constantName);
   // Remove multi-line array form: const NAME = new Set<FeatureFlagKey>([...]);
-  const arrayFormPattern = new RegExp(`\\n?const ${escapedName} = new Set<FeatureFlagKey>\\(\\[[\\s\\S]*?\\]\\);\\n?`, 'g');
+  const arrayFormPattern = new RegExp(
+    `\\n?const ${escapedName} = new Set<FeatureFlagKey>\\(\\[[\\s\\S]*?\\]\\);\\n?`,
+    'g'
+  );
   // Remove single-line expression form: const NAME = new Set<FeatureFlagKey>(expr);
   // e.g. FLAG_DEFS.map(...) — the array form regex won't match this
   const singleLinePattern = new RegExp(`\\n?const ${escapedName} = new Set<FeatureFlagKey>\\([^\\n]+\\);\\n?`, 'g');
@@ -99,9 +102,7 @@ function rewritePresetMetadata(source: string, presetId: string, label: string, 
   const escapedDescription = escapeSingleQuotedString(description);
 
   const labelPattern = new RegExp(`(id: '${escapedId}',\\s*\\n\\s*label: )'(?:\\\\.|[^'\\\\])*'(,)`);
-  const descriptionPattern = new RegExp(
-    `(id: '${escapedId}'[\\s\\S]*?\\n\\s*description: )'(?:\\\\.|[^'\\\\])*'(,)`
-  );
+  const descriptionPattern = new RegExp(`(id: '${escapedId}'[\\s\\S]*?\\n\\s*description: )'(?:\\\\.|[^'\\\\])*'(,)`);
 
   let updated = source;
   if (labelPattern.test(updated)) {
@@ -117,7 +118,7 @@ function upsertPresetDefinition(
   source: string,
   presetId: string,
   constantName: string,
-  metadata?: { label?: string; description?: string },
+  metadata?: { label?: string; description?: string }
 ): string {
   const idLiteral = `id: '${presetId}'`;
   if (source.includes(idLiteral)) {
@@ -139,7 +140,10 @@ function upsertPresetDefinition(
     '  },',
   ].join('\n');
 
-  const listCloseIndex = source.indexOf('\n];', source.indexOf('const PRESETS: readonly FeatureVisibilityPreset[] = ['));
+  const listCloseIndex = source.indexOf(
+    '\n];',
+    source.indexOf('const PRESETS: readonly FeatureVisibilityPreset[] = [')
+  );
   if (listCloseIndex === -1) {
     throw new Error('Could not append PRESETS entry');
   }
@@ -251,6 +255,8 @@ const server = createServer((req, res) => void handleSyncRequest(req, res));
 server.listen(PORT, () => {
   console.log(`[fv-sync] Companion server listening on http://localhost:${PORT}`);
   console.log(`[fv-sync] POST http://localhost:${PORT}/fv/sync-preset to sync preset overrides`);
-  console.log(`[fv-sync] POST http://localhost:${PORT}/fv/sync-deployment-target to sync dev/prod deployment constants`);
+  console.log(
+    `[fv-sync] POST http://localhost:${PORT}/fv/sync-deployment-target to sync dev/prod deployment constants`
+  );
   console.log(`[fv-sync] Target file: ${SERVICE_FILE}`);
 });

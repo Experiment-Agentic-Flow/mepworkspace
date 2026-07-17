@@ -6,11 +6,7 @@ import { MockComponent } from 'ng-mocks';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 
 import { HomePageComponent } from './home-page.component';
-import {
-  featureScopeFactory,
-  featureScopeName,
-  featureTranslationImporter,
-} from '../../transloco.scope';
+import { featureScopeFactory, featureScopeName, featureTranslationImporter } from '../../transloco.scope';
 
 const pageTranslations = {
   page: {

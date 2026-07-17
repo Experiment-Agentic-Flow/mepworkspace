@@ -30,27 +30,31 @@ describe('ImportDialogHandler', () => {
 
   const standardRequests = [
     { shopId: dummyShopId, name: 'ShopStandard 1', projectId: dummyProjectId, standardId: 'ShopStandard 1' },
-    { shopId: dummyShopId, name: 'AShopStandard 2', projectId: dummyProjectId, standardId: 'AShopStandard 2' }];
+    { shopId: dummyShopId, name: 'AShopStandard 2', projectId: dummyProjectId, standardId: 'AShopStandard 2' },
+  ];
 
   const standardDuplicatesRequests = [
     { shopId: dummyShopId, name: 'Standard 1 2', projectId: dummyProjectId, standardId: 'ShopStandard 1' },
-    { shopId: dummyShopId, name: 'Standard 1 1 1', projectId: dummyProjectId, standardId: 'AShopStandard 2' }]
+    { shopId: dummyShopId, name: 'Standard 1 1 1', projectId: dummyProjectId, standardId: 'AShopStandard 2' },
+  ];
 
   const projectStandardsDuplicates: UiStandard[] = [
     {
       id: 'standardId1',
       name: 'Standard 1',
-      pressureClasses: []
+      pressureClasses: [],
     },
     {
       id: 'standardId2',
       name: 'Standard 1 1',
-      pressureClasses: []
+      pressureClasses: [],
     },
   ];
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate(key: any) { return key },
+    translate(key: any) {
+      return key;
+    },
     config: {
       availableLangs: ['en-GB', 'en-US'],
       defaultLang: 'en-US',
@@ -85,7 +89,6 @@ describe('ImportDialogHandler', () => {
 
   describe('createImportDialog', () => {
     it('should set the expected dialog parameters and show the dialog', () => {
-
       const expectedParameters = {
         action: 'import',
         title: 'hvacStandards.standards.importDialog.title',
@@ -96,8 +99,8 @@ describe('ImportDialogHandler', () => {
           tipLabel: 'hvacStandards.standards.importDialog.tipLabel',
           tipText: 'hvacStandards.standards.importDialog.tipText',
           dropDonwPlaceholder: 'hvacStandards.standards.importDialog.dropDonwPlaceholder',
-          shopStandardslist$: of(sortedShopStandards)
-        }
+          shopStandardslist$: of(sortedShopStandards),
+        },
       };
 
       importDialogHandler.selectedProjectId = dummyProjectId;
@@ -112,32 +115,33 @@ describe('ImportDialogHandler', () => {
       expect(actualParameters.inputField.tipText).toBe(expectedParameters.inputField.tipText);
       expect(actualParameters.inputField.dropDonwPlaceholder).toBe(expectedParameters.inputField.dropDonwPlaceholder);
 
-      const expectedList = cold('(b|)', { b: shopStandards, });
+      const expectedList = cold('(b|)', { b: shopStandards });
       expect(actualParameters.inputField.shopStandardslist$).toBeObservable(expectedList);
     });
   });
 
   describe('importDialogCallback', () => {
+    test.each([
+      { shopStandards, requests: standardRequests },
+      { shopStandards: shopStandardsDuplicateNames, requests: standardDuplicatesRequests },
+    ])('should prepare data and call import shop standard from facade', (testCase) => {
+      const shopStandardIds = ['ShopStandard 1', 'AShopStandard 2', 'UiStandard 3'];
+      jest.spyOn(importDialogHandler, 'dialogHide').mockImplementation();
+      jest.spyOn(hvacFacade, 'importShopStandards').mockImplementation();
+      const data: any = {};
+      importDialogHandler.standardsDataSource = testCase.shopStandards;
+      importDialogHandler.projectStandars = projectStandardsDuplicates;
 
-    test.each([{ shopStandards, requests: standardRequests }, { shopStandards: shopStandardsDuplicateNames, requests: standardDuplicatesRequests }])
-      ('should prepare data and call import shop standard from facade', (testCase) => {
-        const shopStandardIds = ['ShopStandard 1', 'AShopStandard 2', 'UiStandard 3']
-        jest.spyOn(importDialogHandler, "dialogHide").mockImplementation();
-        jest.spyOn(hvacFacade, "importShopStandards").mockImplementation();
-        const data: any = {};
-        importDialogHandler.standardsDataSource = testCase.shopStandards;
-        importDialogHandler.projectStandars = projectStandardsDuplicates;
+      importDialogHandler.importDialogCallback(data, shopStandardIds);
 
-        importDialogHandler.importDialogCallback(data, shopStandardIds);
-
-        expect(importDialogHandler.dialogHide).toHaveBeenCalled();
-        expect(hvacFacade.importShopStandards).toHaveBeenCalledWith(dummyShopId, dummyProjectId, testCase.requests);
+      expect(importDialogHandler.dialogHide).toHaveBeenCalled();
+      expect(hvacFacade.importShopStandards).toHaveBeenCalledWith(dummyShopId, dummyProjectId, testCase.requests);
     });
 
     it('empty shop standards ids to import', () => {
-      const shopStandardIds = []
-      jest.spyOn(importDialogHandler, "dialogHide").mockImplementation();
-      jest.spyOn(hvacFacade, "importShopStandards").mockImplementation();
+      const shopStandardIds = [];
+      jest.spyOn(importDialogHandler, 'dialogHide').mockImplementation();
+      jest.spyOn(hvacFacade, 'importShopStandards').mockImplementation();
 
       const data: any = {};
       importDialogHandler.standardsDataSource = shopStandards;
@@ -160,5 +164,4 @@ describe('ImportDialogHandler', () => {
       expect(importDialogHandler.isDialogVisible$.value).toBe(false);
     });
   });
-
 });

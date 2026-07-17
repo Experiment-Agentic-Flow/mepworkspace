@@ -1,50 +1,50 @@
 {
-    "linkEstimate": {
-      "messageLeft": "In order to add files to the ",
-      "messageMiddle": "Document Manager ",
-      "messageRight": "you need to associate this job with a Trimble Connect project.",
-      "createProject": "Create New Project",
-      "selectProject": "Select Existing Project"
-    },
-    "estimateLandingPage": {
-      "subtitle": "Optimieren Sie Ihren Schätzungsprozess mit unserer umfassenden Werkzeugpalette. Von Zeichnungsimporten bis zur automatisierten Zählung – wir decken jeden Aspekt Ihres Workflows ab.",
-      "tiles": {
-        "drawings": {
-          "title": "Zeichnungen",
-          "description": "Laden Sie Ihre Zeichnungen hoch, um digital zu zählen und zu messen.",
-          "subDescriptions": {
-            "uploadPdf": "PDF-, PNG- oder TIFF-Dateien hochladen",
-            "versionTracking": "Zeichnungsversionen verwalten"
-          },
-          "buttonText": "Zeichnungen hinzufügen"
+  "linkEstimate": {
+    "messageLeft": "In order to add files to the ",
+    "messageMiddle": "Document Manager ",
+    "messageRight": "you need to associate this job with a Trimble Connect project.",
+    "createProject": "Create New Project",
+    "selectProject": "Select Existing Project"
+  },
+  "estimateLandingPage": {
+    "subtitle": "Optimieren Sie Ihren Schätzungsprozess mit unserer umfassenden Werkzeugpalette. Von Zeichnungsimporten bis zur automatisierten Zählung – wir decken jeden Aspekt Ihres Workflows ab.",
+    "tiles": {
+      "drawings": {
+        "title": "Zeichnungen",
+        "description": "Laden Sie Ihre Zeichnungen hoch, um digital zu zählen und zu messen.",
+        "subDescriptions": {
+          "uploadPdf": "PDF-, PNG- oder TIFF-Dateien hochladen",
+          "versionTracking": "Zeichnungsversionen verwalten"
         },
-        "workBreakdowns": {
-          "title": "Arbeitsstrukturen",
-          "description": "Organisieren Sie Ihr Projekt in kleinere, überschaubare Arbeitssegmente.",
-          "subDescriptions": {
-            "createStructure": "Aufschlüsselungen auf Schätzungsebene erstellen",
-            "phaseTracking": "Aufschlüsselungen Ihren Schätzungskomponenten zuweisen"
-          },
-          "buttonText": "Aufschlüsselungen einrichten"
+        "buttonText": "Zeichnungen hinzufügen"
+      },
+      "workBreakdowns": {
+        "title": "Arbeitsstrukturen",
+        "description": "Organisieren Sie Ihr Projekt in kleinere, überschaubare Arbeitssegmente.",
+        "subDescriptions": {
+          "createStructure": "Aufschlüsselungen auf Schätzungsebene erstellen",
+          "phaseTracking": "Aufschlüsselungen Ihren Schätzungskomponenten zuweisen"
         },
-        "designations": {
-          "title": "Bezeichnungen",
-          "description": "Definieren Sie Armaturen und Geräte und stellen Sie sie für die Mengenermittlung bereit.",
-          "subDescriptions": {
-            "detectFromSchedules": "Automatisieren Sie die Erstellung von Bezeichnungen mithilfe von Zeitplänen.",
-            "updatePrices": "Artikel für Angebot markieren"
-          },
-          "buttonText": "Bezeichnung erstellen"
+        "buttonText": "Aufschlüsselungen einrichten"
+      },
+      "designations": {
+        "title": "Bezeichnungen",
+        "description": "Definieren Sie Armaturen und Geräte und stellen Sie sie für die Mengenermittlung bereit.",
+        "subDescriptions": {
+          "detectFromSchedules": "Automatisieren Sie die Erstellung von Bezeichnungen mithilfe von Zeitplänen.",
+          "updatePrices": "Artikel für Angebot markieren"
         },
-        "takeoff": {
-          "title": "Mengenermittlung",
-          "description": "Identifizieren, messen und quantifizieren Sie jede Komponente.",
-          "subDescriptions": {
-            "materialDatabase": "Mengenermittlung aus integrierten Datenbanken",
-            "countObjects": "Auto Count für automatisierte Zählung verwenden"
-          },
-          "buttonText": "Mengenermittlung durchführen"
-        }
+        "buttonText": "Bezeichnung erstellen"
+      },
+      "takeoff": {
+        "title": "Mengenermittlung",
+        "description": "Identifizieren, messen und quantifizieren Sie jede Komponente.",
+        "subDescriptions": {
+          "materialDatabase": "Mengenermittlung aus integrierten Datenbanken",
+          "countObjects": "Auto Count für automatisierte Zählung verwenden"
+        },
+        "buttonText": "Mengenermittlung durchführen"
       }
     }
   }
+}

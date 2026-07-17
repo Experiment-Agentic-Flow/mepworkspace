@@ -5,8 +5,9 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'dx-autocomplete', template: '',
-  standalone: false
+  selector: 'dx-autocomplete',
+  template: '',
+  standalone: false,
 })
 export class DxAutocompleteTestDoubleComponent {
   @Input() placeholder;

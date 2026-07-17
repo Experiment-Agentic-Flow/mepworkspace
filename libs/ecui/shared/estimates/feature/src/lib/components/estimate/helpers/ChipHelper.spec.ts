@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
-import { ViewState, ViewConditionInfo, ViewSortInfo, FilterModel, EditingViewSortInfo } from '@hcworkspace/ecui/ui-common';
+import {
+  ViewState,
+  ViewConditionInfo,
+  ViewSortInfo,
+  FilterModel,
+  EditingViewSortInfo,
+} from '@hcworkspace/ecui/ui-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 import { EstimateItem } from '../../../..';
@@ -17,7 +23,7 @@ describe('ChipHelper', () => {
     it('should reorder chips and update viewState sorts when dropped', () => {
       const sorts = [
         new ViewSortInfo(EstimateItem.typeId, 'code', 'Code', DataType.String),
-        new ViewSortInfo(EstimateItem.typeId, 'description', 'Description', DataType.String)
+        new ViewSortInfo(EstimateItem.typeId, 'description', 'Description', DataType.String),
       ];
 
       chipHelper.allViewSortInfo = sorts;
@@ -42,7 +48,7 @@ describe('ChipHelper', () => {
     it('should reorder filter chips and update viewState conditions when dropped', () => {
       const conditions = [
         new ViewConditionInfo(EstimateItem.typeId, 'code', 'Code', DataType.String),
-        new ViewConditionInfo(EstimateItem.typeId, 'description', 'Description', DataType.String)
+        new ViewConditionInfo(EstimateItem.typeId, 'description', 'Description', DataType.String),
       ];
 
       chipHelper.updateViewConditionInfo(conditions);
@@ -71,7 +77,7 @@ describe('ChipHelper', () => {
     it('should reset chip items and populate all view sort info from viewState when resetSorts is called', () => {
       const sorts = [
         new ViewSortInfo(EstimateItem.typeId, 'code', 'Code', DataType.String),
-        new ViewSortInfo(EstimateItem.typeId, 'description', 'Description', DataType.String)
+        new ViewSortInfo(EstimateItem.typeId, 'description', 'Description', DataType.String),
       ];
 
       const viewState = new ViewState();

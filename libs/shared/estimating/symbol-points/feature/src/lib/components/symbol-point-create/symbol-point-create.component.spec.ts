@@ -65,7 +65,7 @@ describe('SymbolPointCreateComponent', () => {
         { provide: PdfLoader, useValue: pdfLoader },
         { provide: PdfRenderer, useValue: pdfRenderer },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     });
 

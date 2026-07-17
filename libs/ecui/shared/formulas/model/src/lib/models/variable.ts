@@ -12,7 +12,7 @@ export enum RoundingOption {
 export class Variable {
   static constraints = {
     name: { maxLength: 300 },
-    value: { maxLength: 15 }
+    value: { maxLength: 15 },
   };
 
   id: string;
@@ -42,7 +42,8 @@ export class Variable {
       variable.id != this.id ||
       variable.note != this.note ||
       variable.minimum != this.minimum ||
-      variable.maximum != this.maximum) {
+      variable.maximum != this.maximum
+    ) {
       return false;
     }
 
@@ -58,8 +59,8 @@ export class Variable {
       }
     }
 
-    return true;    
-  } 
+    return true;
+  }
 
   static clone(variable: Variable): Variable {
     const nv = new Variable();
@@ -117,7 +118,7 @@ export class Variable {
     return !(variable.minimum === 0 && variable.maximum === 0);
   }
 
-  static getChoiceByRoundingOption (choices: VariableChoice[], mode: RoundingOption, value: number): VariableChoice {
+  static getChoiceByRoundingOption(choices: VariableChoice[], mode: RoundingOption, value: number): VariableChoice {
     let choiceMatch: VariableChoice;
 
     if (choices.length == 0 || mode == RoundingOption.None) {
@@ -125,14 +126,14 @@ export class Variable {
     }
 
     if (mode == RoundingOption.MustBeExact) {
-      choiceMatch = choices.find(vc => vc.code == value);
+      choiceMatch = choices.find((vc) => vc.code == value);
     } else {
       if (choices.length == 1) {
         choiceMatch = choices[0];
       } else {
         // for all rounding modes, exact wins
-        choiceMatch = choices.find(vc => vc.code == value);
-        if ( ! choiceMatch) {
+        choiceMatch = choices.find((vc) => vc.code == value);
+        if (!choiceMatch) {
           const sortedChoices = [...choices];
           sortedChoices.sort((c1, c2) => c1.code - c2.code);
 
@@ -169,4 +170,3 @@ export class Variable {
     return choiceMatch;
   }
 }
-

@@ -9,15 +9,15 @@ export class FormulaSearchProvider extends SearchProvider {
     return this.items.length > 0;
   }
 
-  setItems(value: Array<{ id: string, name: string}>, sortItems: boolean = true) {
+  setItems(value: Array<{ id: string; name: string }>, sortItems: boolean = true) {
     this.items.clear();
     this.suggestions.clear();
 
     if (sortItems) {
-      value.sort((a, b)=> FieldUtils.compareStrings(a.name, b.name));
+      value.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     }
 
-    value.forEach(v => {
+    value.forEach((v) => {
       const fst = new FormulaSearchType(v, v.name);
       this.items.push(fst);
       this.suggestions.push(fst);
@@ -26,18 +26,18 @@ export class FormulaSearchProvider extends SearchProvider {
   }
 
   findItem(name: string): FormulaSearchType {
-    return this.items.find(i => i.toString().includes(name));
+    return this.items.find((i) => i.toString().includes(name));
   }
 
   matchItem(name: string): FormulaSearchType {
     // It returns the matched item
-    return this.items.find(i => i.toString() === name);
+    return this.items.find((i) => i.toString() === name);
   }
 
   // Reload suggestions for showing them all
   reloadSuggestions(noSortNeeded: boolean = false) {
     this.suggestions.clear();
-    this.items.forEach(item => this.suggestions.push(item));
+    this.items.forEach((item) => this.suggestions.push(item));
     // And there
   }
 

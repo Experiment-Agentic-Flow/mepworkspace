@@ -36,7 +36,7 @@ describe('AssemblyDetailsComponent', () => {
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       imports: [AssemblyDetailsComponent, ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -318,6 +318,11 @@ describe('AssemblyDetailsComponent', () => {
     const spy = jest.spyOn(component.changeAssemblyDetails, 'emit');
     component.assemblyDetailsForm.controls['key'].setValue('test-key');
 
-    expect(spy).toHaveBeenCalledWith({ assemblyName: null, key: 'test-key', takeoffTypeCount: true, takeoffTypeLength: false });
+    expect(spy).toHaveBeenCalledWith({
+      assemblyName: null,
+      key: 'test-key',
+      takeoffTypeCount: true,
+      takeoffTypeLength: false,
+    });
   });
 });

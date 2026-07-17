@@ -1,22 +1,20 @@
 import {
   AssemblyMemberItem,
   AssemblyMemberType,
-  BrowserListItem
+  BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
-  CostDto,
-  ItemDto
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { BrowserListWbsItem, WbsItem, WbsItemDto} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
-  AddEstimateTakeoffItem,
-} from './estimate-model';
+  BrowserListWbsItem,
+  WbsItem,
+  WbsItemDto,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { AddEstimateTakeoffItem } from './estimate-model';
 import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
 import { EstimateItem, EstimateDataSource, Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('AddEstimateTakeoffItem', () => {
-
   describe('toEstimateItem', () => {
     let assemblyMember: AssemblyMember;
     let assemblyDto: AssemblyDto;
@@ -59,7 +57,7 @@ describe('AddEstimateTakeoffItem', () => {
 
     it('should create EstimateItem with correct properties when converting from assembly BrowserListItem', () => {
       const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ""));
+      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ''));
       addEstimateTakeoffItem.assemblyMembersResolved = [itemDto];
 
       expect(addEstimateTakeoffItem.isAssembly).toBe(true);
@@ -79,7 +77,7 @@ describe('AddEstimateTakeoffItem', () => {
 
     it('should set all fields to empty values when loading from undefined assembly BrowserListItem', () => {
       const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(undefined, ""));
+      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(undefined, ''));
 
       expect(addEstimateTakeoffItem.id).toEqual('');
       expect(addEstimateTakeoffItem.code).toEqual('');
@@ -91,7 +89,7 @@ describe('AddEstimateTakeoffItem', () => {
 
     it('should create EstimateItem with empty code when converting from empty item BrowserListItem', () => {
       const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromItemDto(new ItemDto(), ""));
+      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromItemDto(new ItemDto(), ''));
 
       const estItem = addEstimateTakeoffItem.toEstimateItem(estimate);
 
@@ -106,7 +104,7 @@ describe('AddEstimateTakeoffItem', () => {
 
     it('should return empty string for keyFieldDisplayValue and partNumber when code is undefined', () => {
       const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromItemDto(new ItemDto(), ""));
+      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromItemDto(new ItemDto(), ''));
       addEstimateTakeoffItem.code = undefined;
 
       expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('');
@@ -172,7 +170,7 @@ describe('AddEstimateTakeoffItem', () => {
       const wbsDto = new WbsItemDto();
       const bli = BrowserListItem.createFromWbsItemDto(wbsDto);
 
-      bli.workBreakDownIds = { CSI: "1" };
+      bli.workBreakDownIds = { CSI: '1' };
       expect(Object.keys(bli.workBreakDownIds).length).toBe(0);
 
       bli.costItemsByCode = { Labor: new CostDto() };
@@ -326,7 +324,7 @@ describe('AddEstimateTakeoffItem', () => {
       const bli = BrowserListItem.createFromWbsItemDto(wbsDto);
 
       expect(bli.unit).toBeFalsy();
-      expect(bli.code).toBe("");
+      expect(bli.code).toBe('');
       expect(bli.partNumber).toBeFalsy();
     });
 
@@ -401,7 +399,7 @@ describe('AddEstimateTakeoffItem', () => {
       const member2 = new AssemblyMember();
       member2.id = '2';
       member2.description = 'test 2';
-      member2.memberType = AssemblyMemberType.Lookup;      
+      member2.memberType = AssemblyMemberType.Lookup;
       member2.items = [];
       member2.lookupVariables = [variable1.name, variable2.name];
 
@@ -416,10 +414,14 @@ describe('AddEstimateTakeoffItem', () => {
         const items = [item1, item2];
 
         return items.find((item) => item.id == id);
-      }
+      };
 
       const bli = BrowserListItem.createFromAssemblyDto(assemblyDto, 'center');
-      const addEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(bli, costLibraryId, costLibraryItemLookup);
+      const addEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
+        bli,
+        costLibraryId,
+        costLibraryItemLookup
+      );
 
       //addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, 'center'));
 
@@ -435,7 +437,6 @@ describe('AddEstimateTakeoffItem', () => {
       expect(specVars[1].name).toBe(variable2.name);
 
       expect(addEstimateTakeoffItem.assemblyHasLookupMembers).toBe(true);
-
-    });    
+    });
   });
 });

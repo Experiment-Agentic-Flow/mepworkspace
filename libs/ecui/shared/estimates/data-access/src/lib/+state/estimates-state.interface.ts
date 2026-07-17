@@ -35,5 +35,5 @@ export const initialEstimatesState: EstimatesState = {
   createdEstimateId: null,
   updated: null,
   error: null,
-  isCanvasTabOpening: false
+  isCanvasTabOpening: false,
 };

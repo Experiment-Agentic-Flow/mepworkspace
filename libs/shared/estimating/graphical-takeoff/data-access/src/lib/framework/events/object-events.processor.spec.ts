@@ -468,9 +468,21 @@ describe('ObjectEventsProcessor', () => {
     });
 
     [
-      { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon, polygonCircleType: MiscFabricGroupType.polygonCircle },
-      { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff, polygonCircleType: MiscFabricGroupType.polygonCircle },
-      { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace, polygonCircleType: MiscFabricGroupType.polygonWorkspaceCircle },
+      {
+        type: AnnotationType.polygon,
+        groupType: AnnotationGroupType.polygon,
+        polygonCircleType: MiscFabricGroupType.polygonCircle,
+      },
+      {
+        type: AnnotationType.polygon,
+        groupType: AnnotationGroupType.areaTakeoff,
+        polygonCircleType: MiscFabricGroupType.polygonCircle,
+      },
+      {
+        type: AnnotationType.polygonWorkspace,
+        groupType: AnnotationGroupType.polygonWorkspace,
+        polygonCircleType: MiscFabricGroupType.polygonWorkspaceCircle,
+      },
     ].forEach(({ type, groupType, polygonCircleType }) => {
       it(`should update points and position when move an annotation with groupType=${groupType}`, () => {
         const polygon = {
@@ -1561,8 +1573,7 @@ describe('ObjectEventsProcessor', () => {
   });
 });
 
-function checkPolygonCircleAreBuiltAndAddedToCanvas(polygon: any, polygonCircleType: MiscFabricGroupType)
-{
+function checkPolygonCircleAreBuiltAndAddedToCanvas(polygon: any, polygonCircleType: MiscFabricGroupType) {
   // Check that the polygon circles are built and added to canvas
   expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
 

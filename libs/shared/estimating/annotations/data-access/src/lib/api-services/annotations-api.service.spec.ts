@@ -547,13 +547,15 @@ describe('AnnotationsApiService', () => {
     });
   });
 
-   describe('updateDescriptionsByTakeoffIds', () => {
+  describe('updateDescriptionsByTakeoffIds', () => {
     it('should update the annotation description by takeoff id', () => {
       jest.spyOn(annotationsFacade, 'updateDescriptionsByTakeoffIds').mockImplementation();
-      const descriptionByTakeoffIds: DescriptionByTakeoffIds[] = [{
-        takeoffIds: ['takeoff-id-1', 'takeoff-id-2'],
-        description: 'New Description',
-      }]
+      const descriptionByTakeoffIds: DescriptionByTakeoffIds[] = [
+        {
+          takeoffIds: ['takeoff-id-1', 'takeoff-id-2'],
+          description: 'New Description',
+        },
+      ];
 
       TestBed.inject(AnnotationsApiService).updateDescriptionsByTakeoffIds(descriptionByTakeoffIds);
 

@@ -4,7 +4,7 @@ export class ChangeHistoryRowSection {
   headerText: string;
   entries: ChangeHistoryRowEntry[];
 
-  constructor(headerText = "") {
+  constructor(headerText = '') {
     this.entries = [];
     this.headerText = headerText;
   }

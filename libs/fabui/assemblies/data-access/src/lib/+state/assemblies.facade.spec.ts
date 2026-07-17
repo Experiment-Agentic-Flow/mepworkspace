@@ -77,7 +77,9 @@ describe('AssembliesFacade', () => {
   it('should include apiMessagesContext in loadAssemblies when provided', () => {
     const request = { pagination: { pageIndex: 0, pageSize: 10 } };
     facade.loadAssemblies(request, 'ctx');
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies({ request, apiMessagesContext: 'ctx' }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.loadAssemblies({ request, apiMessagesContext: 'ctx' })
+    );
   });
 
   it('should dispatch getAssembly', () => {
@@ -87,7 +89,9 @@ describe('AssembliesFacade', () => {
 
   it('should include apiMessagesContext in getAssembly when provided', () => {
     facade.getAssembly('asm-1', 'ctx');
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getAssembly({ id: 'asm-1', apiMessagesContext: 'ctx' }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.getAssembly({ id: 'asm-1', apiMessagesContext: 'ctx' })
+    );
   });
 
   it('should dispatch getCreationDefaults', () => {
@@ -106,7 +110,9 @@ describe('AssembliesFacade', () => {
   it('should include apiMessagesContext in createAssembly when provided', () => {
     const request = { projectId: 'proj-1', prefix: 'A', parts: [], color: '#ff0000' };
     facade.createAssembly(request, 'ctx');
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.createAssembly({ request, apiMessagesContext: 'ctx' }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.createAssembly({ request, apiMessagesContext: 'ctx' })
+    );
   });
 
   it('should dispatch updateAssembly', () => {
@@ -118,7 +124,9 @@ describe('AssembliesFacade', () => {
   it('should include apiMessagesContext in updateAssembly when provided', () => {
     const request = { operations: [{ op: 'replace' as const, path: '/color', value: '#blue' }] };
     facade.updateAssembly('asm-1', request, 'ctx');
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssembly({ id: 'asm-1', request, apiMessagesContext: 'ctx' }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.updateAssembly({ id: 'asm-1', request, apiMessagesContext: 'ctx' })
+    );
   });
 
   it('should dispatch deleteAssembly', () => {
@@ -128,7 +136,9 @@ describe('AssembliesFacade', () => {
 
   it('should include apiMessagesContext in deleteAssembly when provided', () => {
     facade.deleteAssembly('asm-1', 'ctx');
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ id: 'asm-1', apiMessagesContext: 'ctx' }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.deleteAssembly({ id: 'asm-1', apiMessagesContext: 'ctx' })
+    );
   });
 
   it('should dispatch enterCreationMode and exitCreationMode', () => {

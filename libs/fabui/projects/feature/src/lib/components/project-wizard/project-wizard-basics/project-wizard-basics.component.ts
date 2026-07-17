@@ -2,13 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, InputSignal, output, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import {
-  getProjectColors,
-  isLightColor,
-  ProjectColor,
-  Project,
-  TCProject,
-} from '@hcworkspace/fabui/projects/models';
+import { getProjectColors, isLightColor, ProjectColor, Project, TCProject } from '@hcworkspace/fabui/projects/models';
 import {
   FabuiModusWcDate,
   FabuiModusWcText,
@@ -133,7 +127,10 @@ export class ProjectWizardBasicsComponent {
   readonly isLightColor = isLightColor;
 
   readonly searchGeneralContractors = (nameFilter?: string) =>
-    this.generalContractorService.searchGeneralContractors(nameFilter, 'projects.wizard-basics.general-contractor-search');
+    this.generalContractorService.searchGeneralContractors(
+      nameFilter,
+      'projects.wizard-basics.general-contractor-search'
+    );
   readonly createGeneralContractor = (name: string) =>
     this.generalContractorService.createGeneralContractor(name, 'projects.wizard-basics.general-contractor-create');
 
@@ -174,7 +171,7 @@ export class ProjectWizardBasicsComponent {
     effect(() => {
       const draft = this.project();
       const suggestedProjectColor = this.suggestedProjectColor();
-      draft.color = !!draft.id ? draft.color : suggestedProjectColor ?? this.projectColors[0].hex;
+      draft.color = !!draft.id ? draft.color : (suggestedProjectColor ?? this.projectColors[0].hex);
 
       // Set relevant Corsa Project info from the selected TC Project
       if (this.firstTime) {
@@ -187,9 +184,7 @@ export class ProjectWizardBasicsComponent {
       }
 
       //--- convert ISO UTC date string to local YYYY-MM-DD for modus date picker
-      const localStartDate = draft.startDate
-        ? this.inputValueFromDateObject(new Date(draft.startDate))
-        : null;
+      const localStartDate = draft.startDate ? this.inputValueFromDateObject(new Date(draft.startDate)) : null;
       const localEstimatedCompletion = draft.estimatedCompletion
         ? this.inputValueFromDateObject(new Date(draft.estimatedCompletion))
         : null;
@@ -301,14 +296,17 @@ export class ProjectWizardBasicsComponent {
     const source = items.length > 0 ? items : fallback;
 
     const emptyOption: ISelectOption = { label: '', value: '' };
-    return [emptyOption, ...source.flatMap((item) => {
-      const value = item.value ?? '';
-      if (!value) {
-        return [];
-      }
+    return [
+      emptyOption,
+      ...source.flatMap((item) => {
+        const value = item.value ?? '';
+        if (!value) {
+          return [];
+        }
 
-      return [{ label: item.label ?? value, value }];
-    })];
+        return [{ label: item.label ?? value, value }];
+      }),
+    ];
   }
 
   markAllAsTouched(): void {

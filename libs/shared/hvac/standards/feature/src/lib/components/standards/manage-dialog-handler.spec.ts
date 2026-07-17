@@ -1,5 +1,10 @@
-import { CreateStandardRequest, PressureClass, UiStandard,
-  ReplacePressureClassRequest, UpdateStandard } from '@hcworkspace/shared/hvac/standards/model';
+import {
+  CreateStandardRequest,
+  PressureClass,
+  UiStandard,
+  ReplacePressureClassRequest,
+  UpdateStandard,
+} from '@hcworkspace/shared/hvac/standards/model';
 import { waitForAsync } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
@@ -12,7 +17,9 @@ describe('ManageDialogHandler', () => {
   let hvacFacade: HvacStandardsFacade;
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate(key: any) { return key },
+    translate(key: any) {
+      return key;
+    },
     config: {
       availableLangs: ['en-GB', 'en-US'],
       defaultLang: 'en-US',
@@ -64,7 +71,7 @@ describe('ManageDialogHandler', () => {
           label: 'hvacStandards.standards.editStandardDialog.standardName',
           maxLength: 128,
           duplicateNameErrorMessage: 'hvacStandards.standards.editStandardDialog.duplicateNameMessage',
-        }
+        },
       };
 
       manageDialogHandler.selectedStandardItem = selectedStandard;
@@ -77,7 +84,9 @@ describe('ManageDialogHandler', () => {
       expect(actualParameters.inputField.input).toBe(expectedParameters.inputField.input);
       expect(actualParameters.inputField.label).toBe(expectedParameters.inputField.label);
       expect(actualParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
-      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
+      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(
+        expectedParameters.inputField.duplicateNameErrorMessage
+      );
 
       const expectedList = cold('(b|)', { b: [defaultStandards[1]] });
       expect(actualParameters.inputField.list$).toBeObservable(expectedList);
@@ -96,7 +105,7 @@ describe('ManageDialogHandler', () => {
           label: 'hvacStandards.standards.editStandardDialog.standardName',
           maxLength: 128,
           duplicateNameErrorMessage: 'hvacStandards.standards.editStandardDialog.duplicateNameMessage',
-        }
+        },
       };
 
       const actualParameters = manageDialogHandler.createAddStandardDialog();
@@ -108,7 +117,9 @@ describe('ManageDialogHandler', () => {
       expect(actualParameters.inputField.input).toBe(expectedParameters.inputField.input);
       expect(actualParameters.inputField.label).toBe(expectedParameters.inputField.label);
       expect(actualParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
-      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
+      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(
+        expectedParameters.inputField.duplicateNameErrorMessage
+      );
       const expectedList = cold('(b|)', { b: defaultStandards });
       expect(actualParameters.inputField.list$).toBeObservable(expectedList);
     });
@@ -126,7 +137,7 @@ describe('ManageDialogHandler', () => {
           label: 'hvacStandards.standards.pressureClass.pressureDialog.pressureName',
           maxLength: 128,
           duplicateNameErrorMessage: 'hvacStandards.standards.pressureClass.pressureDialog.duplicateNameMessage',
-        }
+        },
       };
       const pressureClasses = [
         { id: 'Pressure 1', name: 'Pressure 1' },
@@ -144,7 +155,9 @@ describe('ManageDialogHandler', () => {
       expect(actualParameters.inputField.input).toBe(expectedParameters.inputField.input);
       expect(actualParameters.inputField.label).toBe(expectedParameters.inputField.label);
       expect(actualParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
-      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
+      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(
+        expectedParameters.inputField.duplicateNameErrorMessage
+      );
       const expectedList = cold('(b|)', { b: selectedStandard.pressureClasses });
       expect(actualParameters.inputField.list$).toBeObservable(expectedList);
     });
@@ -162,7 +175,7 @@ describe('ManageDialogHandler', () => {
           label: 'hvacStandards.standards.pressureClass.pressureDialog.pressureName',
           maxLength: 128,
           duplicateNameErrorMessage: 'hvacStandards.standards.pressureClass.pressureDialog.duplicateNameMessage',
-        }
+        },
       };
       const pressureClasses = [
         { id: 'Pressure 1', name: 'Pressure 1' },
@@ -180,7 +193,9 @@ describe('ManageDialogHandler', () => {
       expect(actualParameters.inputField.input).toBe(expectedParameters.inputField.input);
       expect(actualParameters.inputField.label).toBe(expectedParameters.inputField.label);
       expect(actualParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
-      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
+      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(
+        expectedParameters.inputField.duplicateNameErrorMessage
+      );
       const expectedList = cold('(b|)', { b: selectedStandard.pressureClasses });
       expect(actualParameters.inputField.list$).toBeObservable(expectedList);
     });
@@ -201,8 +216,8 @@ describe('ManageDialogHandler', () => {
 
   describe('addStandardDialogCallback', () => {
     it('should call createStandard with the input string and call dialogHide', () => {
-      const createSpy = jest.spyOn(manageDialogHandler, 'createStandard').mockImplementation(() => { });
-      const hideSpy = jest.spyOn(manageDialogHandler, 'dialogHide').mockImplementation(() => { });
+      const createSpy = jest.spyOn(manageDialogHandler, 'createStandard').mockImplementation(() => {});
+      const hideSpy = jest.spyOn(manageDialogHandler, 'dialogHide').mockImplementation(() => {});
       const data = { inputField: { input: ' standardName  ' } };
 
       manageDialogHandler.addStandardDialogCallback(data);
@@ -214,8 +229,8 @@ describe('ManageDialogHandler', () => {
 
   describe('addPressureDialogCallback', () => {
     it('should call createPressure with the input string and call dialogHide', () => {
-      const createSpy = jest.spyOn(manageDialogHandler, 'createPressure').mockImplementation(() => { });
-      const hideSpy = jest.spyOn(manageDialogHandler, 'dialogHide').mockImplementation(() => { });
+      const createSpy = jest.spyOn(manageDialogHandler, 'createPressure').mockImplementation(() => {});
+      const hideSpy = jest.spyOn(manageDialogHandler, 'dialogHide').mockImplementation(() => {});
       const data = { inputField: { input: ' pressureName  ' } };
 
       manageDialogHandler.addPressureDialogCallback(data);
@@ -227,8 +242,8 @@ describe('ManageDialogHandler', () => {
 
   describe('manageStandardDialogCallback', () => {
     it('should call editStandard with the input string and call dialogHide', () => {
-      const editSpy = jest.spyOn(manageDialogHandler, 'editStandard').mockImplementation(() => { });
-      const hideSpy = jest.spyOn(manageDialogHandler, 'dialogHide').mockImplementation(() => { });
+      const editSpy = jest.spyOn(manageDialogHandler, 'editStandard').mockImplementation(() => {});
+      const hideSpy = jest.spyOn(manageDialogHandler, 'dialogHide').mockImplementation(() => {});
       const data = { inputField: { input: ' standardName  ' } };
 
       manageDialogHandler.manageStandardDialogCallback(data);
@@ -240,8 +255,8 @@ describe('ManageDialogHandler', () => {
 
   describe('editPressureDialogCallback', () => {
     it('should call editPressure with the input string and call dialogHide', () => {
-      const editSpy = jest.spyOn(manageDialogHandler, 'editPressure').mockImplementation(() => { });
-      const hideSpy = jest.spyOn(manageDialogHandler, 'dialogHide').mockImplementation(() => { });
+      const editSpy = jest.spyOn(manageDialogHandler, 'editPressure').mockImplementation(() => {});
+      const hideSpy = jest.spyOn(manageDialogHandler, 'dialogHide').mockImplementation(() => {});
       const data = { inputField: { input: ' pressureName  ' } };
 
       manageDialogHandler.editPressureDialogCallback(data);
@@ -307,25 +322,23 @@ describe('ManageDialogHandler', () => {
     const shopId = 'Dummy shop id';
     const standardName = 'standardName';
     const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
-    const projectId = "Dummy project id";
-    
+    const projectId = 'Dummy project id';
+
     test.each([
       {
         projectId: projectId,
         standardDataSource: { id: standardId, name: standardName, pressureClasses: pressureClasses, projectId },
-        request: { name: standardName, shopId: shopId, projectId: projectId }
+        request: { name: standardName, shopId: shopId, projectId: projectId },
       },
       {
         projectId: null,
         standardDataSource: { id: standardId, name: standardName, pressureClasses: pressureClasses },
-        request: { name: standardName, shopId: shopId }
+        request: { name: standardName, shopId: shopId },
       },
-
-    ]) 
-    ('should call createStandard on the facade with the standardId and a CreateStandardRequest', (testCase) => {
+    ])('should call createStandard on the facade with the standardId and a CreateStandardRequest', (testCase) => {
       hvacFacade.selectedProjectId$ = of(testCase.projectId);
       hvacFacade.selectedShopId$ = of(shopId);
-      jest.spyOn(hvacFacade, "createStandard").mockImplementation();
+      jest.spyOn(hvacFacade, 'createStandard').mockImplementation();
 
       const request: CreateStandardRequest = testCase.request; // The pressure classes are not available when a standard is created
 
@@ -344,7 +357,7 @@ describe('ManageDialogHandler', () => {
       const standardName = 'standardName';
       manageDialogHandler.selectedStandardItem = { id: standardId } as UiStandard;
       const request = { name: pressureClassName, standardId };
-      jest.spyOn(hvacFacade, "createPressureClass").mockImplementation();
+      jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation();
 
       manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName }] as UiStandard[];
 
@@ -354,26 +367,30 @@ describe('ManageDialogHandler', () => {
     });
   });
 
-
   describe('editStandard', () => {
-    test.each([
-      { projectId: 'Dummy projectId' },
-      { projectId: null },
-    ])
-    ('should call editStandard on the facade with the standardId and a UpdateStandard', (testCase) => {
-      const standardId = 'standardId';
-      const standardName = 'standardName';
-      const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
-      const updateStandardModel: UpdateStandard = { name: standardName, projectId: testCase.projectId, pressureClasses: pressureClasses };
-      hvacFacade.selectedProjectId$ = of(testCase.projectId);
-      manageDialogHandler.selectedStandardItem = { id: standardId } as UiStandard;
-      manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: pressureClasses }];
-      jest.spyOn(hvacFacade, "editStandard").mockImplementation();
+    test.each([{ projectId: 'Dummy projectId' }, { projectId: null }])(
+      'should call editStandard on the facade with the standardId and a UpdateStandard',
+      (testCase) => {
+        const standardId = 'standardId';
+        const standardName = 'standardName';
+        const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
+        const updateStandardModel: UpdateStandard = {
+          name: standardName,
+          projectId: testCase.projectId,
+          pressureClasses: pressureClasses,
+        };
+        hvacFacade.selectedProjectId$ = of(testCase.projectId);
+        manageDialogHandler.selectedStandardItem = { id: standardId } as UiStandard;
+        manageDialogHandler.standardsDataSource = [
+          { id: standardId, name: standardName, pressureClasses: pressureClasses },
+        ];
+        jest.spyOn(hvacFacade, 'editStandard').mockImplementation();
 
-      manageDialogHandler.editStandard(standardName);
+        manageDialogHandler.editStandard(standardName);
 
-      expect(hvacFacade.editStandard).toHaveBeenCalledWith(standardId, updateStandardModel);
-    });
+        expect(hvacFacade.editStandard).toHaveBeenCalledWith(standardId, updateStandardModel);
+      }
+    );
   });
 
   describe('editPressure', () => {
@@ -383,9 +400,11 @@ describe('ManageDialogHandler', () => {
       const standardId = 'standardId';
       const standardName = 'standardName';
       const request: ReplacePressureClassRequest = { name: pressureClassName };
-      manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: [{ id: pressureClassId, name: pressureClassName }] }] as UiStandard[];
-      manageDialogHandler.selectedPressureClassItem = { id: pressureClassId } as PressureClass; 
-      jest.spyOn(hvacFacade, "editPressureClass").mockImplementation();
+      manageDialogHandler.standardsDataSource = [
+        { id: standardId, name: standardName, pressureClasses: [{ id: pressureClassId, name: pressureClassName }] },
+      ] as UiStandard[];
+      manageDialogHandler.selectedPressureClassItem = { id: pressureClassId } as PressureClass;
+      jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation();
 
       manageDialogHandler.editPressure(pressureClassName);
 

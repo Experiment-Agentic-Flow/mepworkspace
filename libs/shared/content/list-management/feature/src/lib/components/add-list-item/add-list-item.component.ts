@@ -8,7 +8,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   selector: 'mep-add-list-item',
   templateUrl: './add-list-item.component.html',
   styleUrls: ['./add-list-item.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddListItemComponent implements OnChanges {
   @Output() itemAdded = new EventEmitter<void>();

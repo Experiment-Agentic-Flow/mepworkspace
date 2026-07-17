@@ -1,5 +1,5 @@
-import { UnitDto } from "./dto/unit-dto";
-import { UnitTypeDto } from "./dto/unittype";
+import { UnitDto } from './dto/unit-dto';
+import { UnitTypeDto } from './dto/unittype';
 
 export class UnitBase {
   public name: string;
@@ -22,8 +22,8 @@ export class UnitBase {
     dimensionLength?: number,
     dimensionWeight?: number,
     dimensionTime?: number,
-    dimensionMoney?: number) {
-
+    dimensionMoney?: number
+  ) {
     //this.code = code;
     this.name = name;
     this.unitTypeDisplayName = unitTypeDisplayName;
@@ -37,11 +37,11 @@ export class UnitBase {
   }
 
   private static unitTypeDefinitionPart(dimension: number, key: string): string {
-    let part = "";
+    let part = '';
     if (dimension) {
       part += key;
       if (dimension > 1) {
-        part += "^" + dimension;
+        part += '^' + dimension;
       }
     }
 
@@ -50,19 +50,26 @@ export class UnitBase {
 
   static createUnitBase(unitDto: UnitDto, unitTypeDtos: UnitTypeDto[]): UnitBase {
     let unitType: UnitTypeDto;
-    let unitTypeDefinition = UnitBase.unitTypeDefinitionPart(unitDto.dimensionLength, "Length")
-            + UnitBase.unitTypeDefinitionPart(unitDto.dimensionTime, "Time")
-            + UnitBase.unitTypeDefinitionPart(unitDto.dimensionWeight, "Weight")
-            + UnitBase.unitTypeDefinitionPart(unitDto.dimensionMoney, "Money");
+    let unitTypeDefinition =
+      UnitBase.unitTypeDefinitionPart(unitDto.dimensionLength, 'Length') +
+      UnitBase.unitTypeDefinitionPart(unitDto.dimensionTime, 'Time') +
+      UnitBase.unitTypeDefinitionPart(unitDto.dimensionWeight, 'Weight') +
+      UnitBase.unitTypeDefinitionPart(unitDto.dimensionMoney, 'Money');
     let unitTypeDisplayName = unitTypeDefinition;
 
     if (unitTypeDtos) {
       if (unitDto.unitTypeId) {
-        unitType = unitTypeDtos.find(ut => ut.id === unitDto.unitTypeId);
+        unitType = unitTypeDtos.find((ut) => ut.id === unitDto.unitTypeId);
       }
 
-      if ( ! unitType) {
-        unitType = unitTypeDtos.find(ut => ut.dimensionLength === unitDto.dimensionLength && ut.dimensionTime === unitDto.dimensionTime && ut.dimensionWeight === unitDto.dimensionWeight && ut.dimensionMoney === unitDto.dimensionMoney);
+      if (!unitType) {
+        unitType = unitTypeDtos.find(
+          (ut) =>
+            ut.dimensionLength === unitDto.dimensionLength &&
+            ut.dimensionTime === unitDto.dimensionTime &&
+            ut.dimensionWeight === unitDto.dimensionWeight &&
+            ut.dimensionMoney === unitDto.dimensionMoney
+        );
       }
 
       if (unitType) {
@@ -70,7 +77,17 @@ export class UnitBase {
       }
     }
 
-    const unitBase = new UnitBase(unitDto.name, unitTypeDisplayName, unitTypeDefinition, unitDto.convertMultiply, unitDto.convertDivide, unitDto.dimensionLength, unitDto.dimensionWeight, unitDto.dimensionTime, unitDto.dimensionMoney);
+    const unitBase = new UnitBase(
+      unitDto.name,
+      unitTypeDisplayName,
+      unitTypeDefinition,
+      unitDto.convertMultiply,
+      unitDto.convertDivide,
+      unitDto.dimensionLength,
+      unitDto.dimensionWeight,
+      unitDto.dimensionTime,
+      unitDto.dimensionMoney
+    );
 
     return unitBase;
   }

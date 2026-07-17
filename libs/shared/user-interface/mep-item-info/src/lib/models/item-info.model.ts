@@ -1,4 +1,4 @@
 export interface ItemInfo {
-    fieldName: string;
-    fieldValue: string;
+  fieldName: string;
+  fieldValue: string;
 }

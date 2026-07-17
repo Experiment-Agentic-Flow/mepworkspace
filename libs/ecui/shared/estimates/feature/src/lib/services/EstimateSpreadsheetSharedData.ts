@@ -1,11 +1,11 @@
-import { Injectable } from '@angular/core'
-import { ParamMap } from '@angular/router'
+import { Injectable } from '@angular/core';
+import { ParamMap } from '@angular/router';
 
 /**
  * Provides a class that allows estimate state data to be shared
  * among the components of the EstimateSpreadsheetModule.
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class EstimateSpreadsheetSharedData {
   // DVR: I assume these two will be reformulated to meet TWINE's needs rather than ProjectSight's...
   //public organizationId: string;
@@ -13,6 +13,6 @@ export class EstimateSpreadsheetSharedData {
   public estimateId: string;
 
   public populateFromParamMap(map: ParamMap): void {
-    this.estimateId = Object.throwIfUndefined(map.get("estimateId"));
+    this.estimateId = Object.throwIfUndefined(map.get('estimateId'));
   }
 }

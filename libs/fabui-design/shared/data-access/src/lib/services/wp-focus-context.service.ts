@@ -194,11 +194,7 @@ export class WpFocusContextService {
     if (!id) return of(null);
     return this.tcProjects.getFilesAndFolders(id).pipe(
       map((result) => {
-        const picked = pickModelFileForWorkPackageOrFirst(
-          result.items as FsTreeRow[],
-          workPackageId ?? '',
-          id
-        );
+        const picked = pickModelFileForWorkPackageOrFirst(result.items as FsTreeRow[], workPackageId ?? '', id);
         if (!picked) return null;
         return {
           trimbleConnectProjectUuid: id,
@@ -223,8 +219,7 @@ export class WpFocusContextService {
     );
     if (!seed) return null;
 
-    const tcProjectId =
-      seed.trimbleConnectProjectId || parentProject?.trimbleConnect?.projectId?.trim();
+    const tcProjectId = seed.trimbleConnectProjectId || parentProject?.trimbleConnect?.projectId?.trim();
     if (!tcProjectId) return null;
 
     const modelId = seed.trimbleFileId || seed.modelId;
@@ -311,9 +306,11 @@ export class WpFocusContextService {
     }
 
     const focusRoute = returnTarget?.focusPath ?? '/focus';
-    const navigateToFocus = (
-      resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string }
-    ): void => {
+    const navigateToFocus = (resolved: {
+      trimbleConnectProjectUuid: string;
+      modelId: string;
+      modelName: string;
+    }): void => {
       this.dashboardModelCtx.getAndClear();
       const modelRef = { modelId: resolved.modelId, modelName: resolved.modelName };
       this.focusNav.setContext(buildContext(resolved, modelRef));
